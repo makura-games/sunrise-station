@@ -16,6 +16,9 @@
   - WeaponProtoKineticShotgun # Sunrise-Add
   - MechEquipmentKineticAccelerator # Sunrise-Add
   - BorgModuleMiningCombat # Sunrise-Add
+  - FiringPinExpedition # Sunrise added - экспедиционный ударник
+  radioChannels:
+  - Supply
   # These are roundstart but not replenishable for salvage
 
 - type: technology
