@@ -73,6 +73,12 @@
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: StaticPrice
     price: 100
+  - type: FiringPinHolder # Sunrise added - ударник игрушечной винтовки
+    supportedPins: [ Makeshift ]
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinMakeshift
 
 - type: entity
   parent: [ BaseItem, BaseToyGun ]
