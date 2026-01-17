@@ -181,6 +181,7 @@
     containers:
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
+      firing_pin: !type:Container # Sunrise added - контейнер ударника
   - type: MagazineVisuals
     magState: mag
     steps: 5
@@ -274,6 +275,7 @@
     containers:
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
+      firing_pin: !type:Container # Sunrise added - контейнер ударника
   - type: MagazineVisuals
     magState: mag
     steps: 1
