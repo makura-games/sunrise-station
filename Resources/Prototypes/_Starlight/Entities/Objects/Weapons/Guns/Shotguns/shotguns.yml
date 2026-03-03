@@ -323,7 +323,7 @@
 # it's the TOZ!
 - type: entity
   name: ZOZ-106
-  parent: [BaseWeaponShotgunAny, BaseGunWieldable, BaseSovietContraband]
+  parent: [BaseWeaponShotgunAny, BaseGunWieldable] # BaseSovietContraband
   id: WeaponShotgunToz106
   description: A cheap Soviet shotgun that received an indifferent welcome from hunters. Aim at the head and eyes for best results. Uses less-powerful 20 gauge shotgun shells.
   components:
@@ -390,7 +390,7 @@
 # fully shitposted TOZ with no mag restrictions!
 - type: entity
   name: TOZ-106
-  parent: [BaseWeaponShotgunAny, BaseGunWieldable, BaseSovietContraband]
+  parent: [BaseWeaponShotgunAny, BaseGunWieldable] # BaseSovietContraband
   id: WeaponShotgunToz106Shitpost
   description: Piotr said his custom ZOZ-106 could accept ANY magazine. No one believed him until it was too late.
   suffix: Admeme, DO NOT MAP

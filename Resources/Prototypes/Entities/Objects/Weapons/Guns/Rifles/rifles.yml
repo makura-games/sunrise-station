@@ -56,8 +56,8 @@
             - CartridgeLightRifle
   - type: ContainerContainer
     containers:
-      gun_magazine: !type:ContainerSlot ""
-      gun_chamber: !type:ContainerSlot ""
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
       firing_pin: !type:Container # Starlight
   - type: StaticPrice
     price: 500
