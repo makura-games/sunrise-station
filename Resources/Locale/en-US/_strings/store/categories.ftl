@@ -17,6 +17,7 @@ store-category-armor-protection = Armor protection
 store-category-pointless = Pointless
 store-category-objective = Objective
 store-discounted-items = Discounts
+store-second-hand-items = Second Hand
 
 # Revenant
 store-category-abilities = Abilities
