@@ -152,7 +152,7 @@ public sealed partial class SecondHandSystem : EntitySystem
                 {
                     ListingId = listing.ID,
                     Count = 1,
-                    SecondHandCategory = listing.SecondHandCategory!.Value,
+                    SecondHandCategory = categoryId,
                 });
             }
         }
@@ -195,25 +195,36 @@ public sealed partial class SecondHandSystem : EntitySystem
     /// Groups all second-hand-eligible listings from the catalog by their <see cref="SecondHandCategoryPrototype"/> ID.
     /// Listings without a <c>SecondHandCategory</c> are skipped.
     /// </summary>
-    private static Dictionary<ProtoId<SecondHandCategoryPrototype>, List<ListingDataWithCostModifiers>>
+    private Dictionary<ProtoId<SecondHandCategoryPrototype>, List<ListingDataWithCostModifiers>>
         GroupSecondHandListingsByCategory(IEnumerable<ListingDataWithCostModifiers> catalog)
     {
         var grouped = new Dictionary<ProtoId<SecondHandCategoryPrototype>, List<ListingDataWithCostModifiers>>();
         foreach (var listing in catalog)
         {
-            if (listing.SecondHandCategory == null)
+            var category = GetSecondHandCategory(listing);
+            if (category == null)
                 continue;
 
-            if (!grouped.TryGetValue(listing.SecondHandCategory.Value, out var list))
+            if (!grouped.TryGetValue(category.Value, out var list))
             {
                 list = new List<ListingDataWithCostModifiers>();
-                grouped[listing.SecondHandCategory.Value] = list;
+                grouped[category.Value] = list;
             }
 
             list.Add(listing);
         }
 
         return grouped;
+    }
+
+    private ProtoId<SecondHandCategoryPrototype>? GetSecondHandCategory(ListingData listing)
+    {
+        if (listing.SecondHandCategory is { } category)
+            return category;
+
+        return _prototypeManager.TryIndex<ListingPrototype>(listing.ID, out var prototype)
+            ? prototype.SecondHandCategory
+            : null;
     }
 
     /// <summary>

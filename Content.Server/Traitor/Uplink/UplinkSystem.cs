@@ -152,9 +152,11 @@ public sealed partial class UplinkSystem : EntitySystem
             TargetUser: mind,
             Store: store,
             UseDiscounts: giveDiscounts,
-            UseSecondHand: true,
             Listings: _store.GetAvailableListings(mind, store, storeComp)
-                .ToArray());
+                .ToArray())
+        {
+            UseSecondHand = true, // Sunrise-Edit: enable the fork's second-hand uplink tab.
+        };
         RaiseLocalEvent(ref uplinkInitializedEvent);
     }
 

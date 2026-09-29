@@ -9,7 +9,7 @@ namespace Content.Shared.Explosion.EntitySystems;
 /// Lets code in shared trigger explosions and handles explosion resistance examining.
 /// All processing is still done clientside.
 /// </summary>
-public abstract class SharedExplosionSystem : EntitySystem
+public abstract partial class SharedExplosionSystem : EntitySystem
 {
     /// <summary>
     ///     The "default" explosion prototype.
@@ -77,13 +77,4 @@ public abstract class SharedExplosionSystem : EntitySystem
     {
     }
 
-    /// <summary>
-    /// Directly sets the yield parameters of an <see cref="ExplosiveComponent"/>. Used by defect systems
-    /// that need to randomize explosive intensity without having direct write access to the component.
-    /// </summary>
-    public void SetExplosiveYield(Entity<ExplosiveComponent> explosive, float totalIntensity, float maxIntensity)
-    {
-        explosive.Comp.TotalIntensity = totalIntensity;
-        explosive.Comp.MaxIntensity = maxIntensity;
-    }
 }
