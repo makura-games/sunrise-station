@@ -152,6 +152,7 @@ public sealed partial class UplinkSystem : EntitySystem
             TargetUser: mind,
             Store: store,
             UseDiscounts: giveDiscounts,
+            UseSecondHand: true,
             Listings: _store.GetAvailableListings(mind, store, storeComp)
                 .ToArray());
         RaiseLocalEvent(ref uplinkInitializedEvent);

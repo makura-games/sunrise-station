@@ -606,6 +606,17 @@ public abstract partial class SharedGunSystem : EntitySystem
         Physics.ApplyLinearImpulse(user, -impulseVector, body: userPhysics);
     }
 
+    /// <summary>
+    /// Forces a gun into the specified available fire modes, correcting the selected mode if needed.
+    /// </summary>
+    public void SetAvailableModes(Entity<GunComponent> gun, SelectiveFire modes)
+    {
+        gun.Comp.AvailableModes = modes;
+        if ((gun.Comp.SelectedMode & modes) == 0)
+            gun.Comp.SelectedMode = modes;
+        Dirty(gun, gun.Comp);
+    }
+
     public void RefreshModifiers(Entity<GunComponent?> gun)
     {
         if (!Resolve(gun, ref gun.Comp))
