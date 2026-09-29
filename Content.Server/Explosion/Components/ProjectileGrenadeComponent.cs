@@ -7,7 +7,7 @@ namespace Content.Server.Explosion.Components;
 /// <summary>
 /// Grenades that, when triggered, explode into projectiles
 /// </summary>
-[RegisterComponent, Access(typeof(ProjectileGrenadeSystem), typeof(RandomExplosiveYieldDefectSystem))]
+[RegisterComponent, Access(typeof(ProjectileGrenadeSystem), typeof(RandomExplosiveYieldDefectSystem))] // Sunrise-Edit: allow the fork's explosive-yield defect to update this component.
 public sealed partial class ProjectileGrenadeComponent : Component
 {
     public Container Container = default!;

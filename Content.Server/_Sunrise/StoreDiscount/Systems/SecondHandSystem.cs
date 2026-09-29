@@ -15,7 +15,7 @@ namespace Content.Server.StoreDiscount.Systems;
 /// Populates the Second Hand tab of an uplink with a random selection of worn/damaged syndicate items.
 /// Mirrors the structure of <see cref="StoreDiscountSystem"/> but for second-hand item listings.
 /// </summary>
-public sealed class SecondHandSystem : EntitySystem
+public sealed partial class SecondHandSystem : EntitySystem
 {
     private static readonly ProtoId<StoreCategoryPrototype> SecondHandStoreCategoryKey = "SecondHandItems";
     private static readonly ProtoId<FeedbackPopupPrototype> SecondHandFeedbackPopupId = "SecondHandFeedback";
@@ -23,9 +23,9 @@ public sealed class SecondHandSystem : EntitySystem
     private const int MinSecondHandItems = 8;
     private const int MaxSecondHandItems = 14;
 
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly ServerFeedbackManager _feedbackManager = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private ServerFeedbackManager _feedbackManager = default!;
 
     public override void Initialize()
     {
@@ -152,7 +152,7 @@ public sealed class SecondHandSystem : EntitySystem
                 {
                     ListingId = listing.ID,
                     Count = 1,
-                    SecondHandCategory = listing.SecondHandCategory!.Value,
+                    SecondHandCategory = categoryId,
                 });
             }
         }
@@ -195,25 +195,36 @@ public sealed class SecondHandSystem : EntitySystem
     /// Groups all second-hand-eligible listings from the catalog by their <see cref="SecondHandCategoryPrototype"/> ID.
     /// Listings without a <c>SecondHandCategory</c> are skipped.
     /// </summary>
-    private static Dictionary<ProtoId<SecondHandCategoryPrototype>, List<ListingDataWithCostModifiers>>
+    private Dictionary<ProtoId<SecondHandCategoryPrototype>, List<ListingDataWithCostModifiers>>
         GroupSecondHandListingsByCategory(IEnumerable<ListingDataWithCostModifiers> catalog)
     {
         var grouped = new Dictionary<ProtoId<SecondHandCategoryPrototype>, List<ListingDataWithCostModifiers>>();
         foreach (var listing in catalog)
         {
-            if (listing.SecondHandCategory == null)
+            var category = GetSecondHandCategory(listing);
+            if (category == null)
                 continue;
 
-            if (!grouped.TryGetValue(listing.SecondHandCategory.Value, out var list))
+            if (!grouped.TryGetValue(category.Value, out var list))
             {
                 list = new List<ListingDataWithCostModifiers>();
-                grouped[listing.SecondHandCategory.Value] = list;
+                grouped[category.Value] = list;
             }
 
             list.Add(listing);
         }
 
         return grouped;
+    }
+
+    private ProtoId<SecondHandCategoryPrototype>? GetSecondHandCategory(ListingData listing)
+    {
+        if (listing.SecondHandCategory is { } category)
+            return category;
+
+        return _prototypeManager.TryIndex<ListingPrototype>(listing.ID, out var prototype)
+            ? prototype.SecondHandCategory
+            : null;
     }
 
     /// <summary>
