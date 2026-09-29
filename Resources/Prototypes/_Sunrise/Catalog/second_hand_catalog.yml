@@ -105,6 +105,107 @@
 
 # --- MELEE ---
 
+# --- SUNRISE ADAPTATIONS ---
+
+- type: listing
+  id: UplinkSecondHandSunriseWeaponEnergyCrossbowLargeWorn
+  name: uplink-second-hand-sunrise-energy-crossbow-large-name
+  description: uplink-second-hand-sunrise-energy-crossbow-large-desc
+  productEntity: WeaponEnergyCrossbowLargeWorn
+  secondHandCategory: rareSecondHand
+  cost:
+    Telecrystal: 3
+
+- type: listing
+  id: UplinkSecondHandSunrisePistolAPSWorn
+  name: uplink-second-hand-sunrise-pistol-aps-name
+  description: uplink-second-hand-sunrise-pistol-aps-desc
+  productEntity: SunriseWeaponPistolAPSWorn
+  secondHandCategory: rareSecondHand
+  cost:
+    Telecrystal: 3
+
+- type: listing
+  id: UplinkSecondHandSunriseDeagleWorn
+  name: uplink-second-hand-sunrise-deagle-name
+  description: uplink-second-hand-sunrise-deagle-desc
+  productEntity: WeaponPistolDeagleWorn
+  secondHandCategory: rareSecondHand
+  cost:
+    Telecrystal: 4
+
+- type: listing
+  id: UplinkSecondHandSunriseSKM24Worn
+  name: uplink-second-hand-sunrise-skm24-name
+  description: uplink-second-hand-sunrise-skm24-desc
+  productEntity: WeaponRifleSKM24Worn
+  secondHandCategory: rareSecondHand
+  cost:
+    Telecrystal: 4
+
+- type: listing
+  id: UplinkSecondHandSunriseSKM24SyndiWorn
+  name: uplink-second-hand-sunrise-skm24-syndi-name
+  description: uplink-second-hand-sunrise-skm24-syndi-desc
+  productEntity: WeaponRifleSKM24SyndiWorn
+  secondHandCategory: veryRareSecondHand
+  cost:
+    Telecrystal: 5
+
+- type: listing
+  id: UplinkSecondHandSunriseDragunovWorn
+  name: uplink-second-hand-sunrise-dragunov-name
+  description: uplink-second-hand-sunrise-dragunov-desc
+  productEntity: WeaponSniperDragunovWorn
+  secondHandCategory: veryRareSecondHand
+  cost:
+    Telecrystal: 6
+
+- type: listing
+  id: UplinkSecondHandSunriseUziWorn
+  name: uplink-second-hand-sunrise-uzi-name
+  description: uplink-second-hand-sunrise-uzi-desc
+  productEntity: SunriseWeaponSubMachineGunUziWorn
+  secondHandCategory: rareSecondHand
+  cost:
+    Telecrystal: 3
+
+- type: listing
+  id: UplinkSecondHandSunriseType88AMRWorn
+  name: uplink-second-hand-sunrise-type88-amr-name
+  description: uplink-second-hand-sunrise-type88-amr-desc
+  productEntity: WeaponRifleType88AMRWorn
+  secondHandCategory: veryRareSecondHand
+  cost:
+    Telecrystal: 6
+
+- type: listing
+  id: UplinkSecondHandSunriseMinotaurWorn
+  name: uplink-second-hand-sunrise-minotaur-name
+  description: uplink-second-hand-sunrise-minotaur-desc
+  productEntity: WeaponShotgunMinotaurWorn
+  secondHandCategory: rareSecondHand
+  cost:
+    Telecrystal: 4
+
+- type: listing
+  id: UplinkSecondHandSunriseBauer127Worn
+  name: uplink-second-hand-sunrise-bauer127-name
+  description: uplink-second-hand-sunrise-bauer127-desc
+  productEntity: WeaponRifleBauer127Worn
+  secondHandCategory: veryRareSecondHand
+  cost:
+    Telecrystal: 6
+
+- type: listing
+  id: UplinkSecondHandSunriseL6MaxWorn
+  name: uplink-second-hand-sunrise-l6max-name
+  description: uplink-second-hand-sunrise-l6max-desc
+  productEntity: WeaponLightMachineGunL6MaxWorn
+  secondHandCategory: veryRareSecondHand
+  cost:
+    Telecrystal: 7
+
 
 - type: listing
   id: UplinkSecondHandEnergySwordWorn
@@ -184,6 +285,126 @@
   description: uplink-second-hand-magazine-box-light-rifle-worn-desc
   productEntity: MagazineBoxLightRifleWorn
   secondHandCategory: commonSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineLightRifleWorn
+  name: uplink-second-hand-magazine-light-rifle-adapted-name
+  description: uplink-second-hand-magazine-light-rifle-adapted-desc
+  productEntity: MagazineLightRifleWorn
+  secondHandCategory: commonSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineLightRifleBeltBoxWorn
+  name: uplink-second-hand-magazine-light-rifle-belt-adapted-name
+  description: uplink-second-hand-magazine-light-rifle-belt-adapted-desc
+  productEntity: MagazineLightRifleBeltBoxWorn
+  secondHandCategory: commonSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandRifleHeavyMagazineWorn
+  name: uplink-second-hand-rifle-heavy-belt-adapted-name
+  description: uplink-second-hand-rifle-heavy-belt-adapted-desc
+  productEntity: RifleHeavyMagazineWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineRifleHeavyWorn
+  name: uplink-second-hand-magazine-heavy-rifle-adapted-name
+  description: uplink-second-hand-magazine-heavy-rifle-adapted-desc
+  productEntity: MagazineRifleHeavyWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineBoxBelt127Worn
+  name: uplink-second-hand-magazine-box-belt127-name
+  description: uplink-second-hand-magazine-box-belt127-desc
+  productEntity: MagazineBoxBelt127Worn
+  secondHandCategory: veryRareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineBauer127Worn
+  name: uplink-second-hand-magazine-bauer127-name
+  description: uplink-second-hand-magazine-bauer127-desc
+  productEntity: MagazineBauer127Worn
+  secondHandCategory: veryRareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazinePistol40SMGWorn
+  name: uplink-second-hand-magazine-pistol40-name
+  description: uplink-second-hand-magazine-pistol40-desc
+  productEntity: MagazinePistol40SubMachineGunWorn
+  secondHandCategory: commonSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineCaselessExtendedWorn
+  name: uplink-second-hand-magazine-caseless-extended-name
+  description: uplink-second-hand-magazine-caseless-extended-desc
+  productEntity: MagazinePistolSubMachineGunCaselessExtendedWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineDragunovWorn
+  name: uplink-second-hand-magazine-dragunov-name
+  description: uplink-second-hand-magazine-dragunov-desc
+  productEntity: MagazineDragunovWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineLightRifleMaximWorn
+  name: uplink-second-hand-magazine-light-rifle-maxim-name
+  description: uplink-second-hand-magazine-light-rifle-maxim-desc
+  productEntity: MagazineLightRifleMaximWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineGrenadeFragExtendedWorn
+  name: uplink-second-hand-magazine-grenade-extended-name
+  description: uplink-second-hand-magazine-grenade-extended-desc
+  productEntity: MagazineGrenadeFragExtendedWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineGrenadeEMPExtendedWorn
+  name: uplink-second-hand-magazine-grenade-emp-extended-name
+  description: uplink-second-hand-magazine-grenade-emp-extended-desc
+  productEntity: MagazineGrenadeEMPExtendedWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineGrenadeFlashExtendedWorn
+  name: uplink-second-hand-magazine-grenade-flash-extended-name
+  description: uplink-second-hand-magazine-grenade-flash-extended-desc
+  productEntity: MagazineGrenadeFlashExtendedWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineGrenadeBlastExtendedWorn
+  name: uplink-second-hand-magazine-grenade-blast-extended-name
+  description: uplink-second-hand-magazine-grenade-blast-extended-desc
+  productEntity: MagazineGrenadeBlastExtendedWorn
+  secondHandCategory: rareSecondHand
+  cost: {}
+
+- type: listing
+  id: UplinkSecondHandMagazineGrenadeBatonExtendedWorn
+  name: uplink-second-hand-magazine-grenade-baton-extended-name
+  description: uplink-second-hand-magazine-grenade-baton-extended-desc
+  productEntity: MagazineGrenadeBatonExtendedWorn
+  secondHandCategory: rareSecondHand
   cost: {}
 
 # --- EXPLOSIVES ---

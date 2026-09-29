@@ -8,7 +8,7 @@
   components:
   - type: RandomDefects
   - type: Gun
-    fireRate: 6
+    fireRate: 6.5
   - type: GunWieldBonus
     minAngle: -12
     maxAngle: -12
