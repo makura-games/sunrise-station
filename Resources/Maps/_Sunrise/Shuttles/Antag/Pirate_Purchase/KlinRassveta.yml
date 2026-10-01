@@ -13158,7 +13158,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 7.5,-10.5
       parent: 1
-- proto: ShuttleGunLightRifleFMJ
+- proto: ShuttleGunLightRiflePirate
   entities:
   - uid: 2862
     components:

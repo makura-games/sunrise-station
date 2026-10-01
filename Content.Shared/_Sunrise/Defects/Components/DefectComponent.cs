@@ -16,4 +16,10 @@ public abstract partial class DefectComponent : Component
     // Each concrete defect sets its own default; can be overridden in YAML.
     [DataField]
     public string DefectLabel = string.Empty;
+
+    /// <summary>
+    /// Скрывает этот дефект из имени и описания предмета, не отключая его механику.
+    /// </summary>
+    [DataField]
+    public bool Hide;
 }

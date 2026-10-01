@@ -2293,6 +2293,26 @@
       - SurplusBundle
 
 - type: listing
+  id: UplinkWornWeaponsCrateNuke
+  name: uplink-worn-weapons-crate-nuke-name
+  description: uplink-worn-weapons-crate-nuke-desc
+  icon: { sprite: Structures/Storage/Crates/syndicate_secure.rsi, state: icon }
+  productEntity: CrateSyndicateWornWeapons
+  cost:
+    Telecrystal: 25
+  categories:
+  - UplinkLootBoxes
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+      - LoneOpsUplink
+    blacklist:
+      components:
+      - SurplusBundle
+
+- type: listing
   id: UplinkSurplusBundleNuke
   name: uplink-surplus-bundle-name
   description: uplink-surplus-bundle-desc

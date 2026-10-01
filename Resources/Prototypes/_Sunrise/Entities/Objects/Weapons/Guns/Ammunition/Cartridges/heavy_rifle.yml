@@ -155,6 +155,22 @@
 
 # 7.62mmR cartridges
 - type: entity
+  id: CartridgeHeavyRifleRImprovised
+  name: improvised cartridge (7.62mmR)
+  description: A rough handmade 7.62mmR cartridge with an unreliable powder charge.
+  parent: [BaseCartridgeHeavyRifleR, BaseMinorContraband]
+  components:
+  - type: CartridgeAmmo
+    proto: BulletRifleTraceImprovised
+  - type: Sprite
+    layers:
+      - state: base
+        map: [ "enum.AmmoVisualLayers.Base" ]
+      - state: tip
+        map: [ "enum.AmmoVisualLayers.Tip" ]
+        color: "#717171"
+
+- type: entity
   id: CartridgeHeavyRifleRSP
   name: cartridge (7.62mmR SP)
   parent: BaseCartridgeHeavyRifleR

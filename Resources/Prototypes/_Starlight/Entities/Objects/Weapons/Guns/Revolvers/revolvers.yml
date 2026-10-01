@@ -23,7 +23,7 @@
     graph: MakeshiftRevolverGraph
     node: shotgun
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.30
+    dismantleChance: 0.15
     selfDamage:
       types:
         Blunt: 8
@@ -38,6 +38,22 @@
       - id: RifleStock
         launchAngle: 180
         prob: 0.80
+  - type: RandomDefects
+    defectChanceMultiplier: 1.35
+    defectSeverityMultiplier: 1.35
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.03
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 8
+    minAngleMax: 16
+    maxAngleMin: 30
+    maxAngleMax: 42
+  - type: BackfireDefect
+    prob: 0.15
+    backfireChance: 0.01
 
 - type: entity
   name: Improvised Revolver
@@ -56,8 +72,11 @@
   - type: Construction
     graph: ImprovisedRevolverGraph
     node: shotgun
+  - type: RandomDefects
+    defectChanceMultiplier: 1.15
+    defectSeverityMultiplier: 1.15
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.10
+    dismantleChance: 0.05
     items:
       - id: ModularBarrel
         launchAngle: 0
@@ -86,6 +105,9 @@
     capacity: 4
     chambers: [ null, null, null, null]
     ammoSlots: [ null, null, null, null]
+  - type: RandomDefects
+    defectChanceMultiplier: 0.70
+    defectSeverityMultiplier: 0.75
   - type: WeaponDismantleOnShoot
     dismantleChance: 0
 

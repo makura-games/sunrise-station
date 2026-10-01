@@ -14,21 +14,6 @@ ent-MagazineCannonBallGrapeshotMini = grapeshot suitcase
 
 ent-MagazineChainGun = chaingun ammo drum
     .desc = Heavy ammo drum for belt-fed chaingun.
-ent-MagazineChainGun250 = { ent-MagazineChainGun }
-    .suffix = 250
-    .desc = { ent-MagazineChainGun.desc }
-ent-MagazineChainGun200 = { ent-MagazineChainGun }
-    .suffix = 200
-    .desc = { ent-MagazineChainGun.desc }
-ent-MagazineChainGun100 = { ent-MagazineChainGun }
-    .suffix = 100
-    .desc = { ent-MagazineChainGun.desc }
-ent-MagazineChainGunImprovised = chaingun ammo drum (5.56mm improvised)
-    .desc = Heavy ammo drum packed with linked improvised 5.56mm rounds.
-ent-MagazineChainGunRandomSpawner = random chaingun ammo drum
-    .desc = { ent-MagazineChainGun.desc }
-ent-MagazineChainGunLooseAmmoSpawner = random chaingun loose ammo
-    .desc = { ent-BaseItem.desc }
 
 ent-WeaponPistolFlintlockPirateMarker = marker flintlock pistol
     .desc = A self-loading flintlock pistol that marks targets for pirate raiders.

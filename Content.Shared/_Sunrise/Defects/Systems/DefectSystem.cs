@@ -28,6 +28,16 @@ public sealed partial class DefectSystem : EntitySystem
         SubscribeLocalEvent<RandomDefectsComponent, MapInitEvent>(OnMapInit);
     }
 
+    /// <summary>
+    /// Возвращает множитель силы дефектов для предмета.
+    /// </summary>
+    public float GetDefectSeverityMultiplier(EntityUid uid)
+    {
+        return TryComp<RandomDefectsComponent>(uid, out var defects)
+            ? MathF.Max(0f, defects.DefectSeverityMultiplier)
+            : 1f;
+    }
+
     private void OnMapInit(Entity<RandomDefectsComponent> ent, ref MapInitEvent args)
     {
         if (_net.IsClient)
@@ -41,22 +51,21 @@ public sealed partial class DefectSystem : EntitySystem
             if (comp is not DefectComponent defect)
                 continue;
 
-            // Data check make sure probability isnt impossible value
-            if (defect.Prob >= 1.0f)
-                continue;
-
-            // Roll the probability
-            if (!_random.Prob(defect.Prob))
+            var chance = Math.Clamp(defect.Prob * MathF.Max(0f, ent.Comp.DefectChanceMultiplier), 0f, 1f);
+            if (!_random.Prob(chance))
                 toRemove.Add(comp.GetType());
         }
         foreach (var type in toRemove)
             RemComp(ent.Owner, type);
 
+        if (!ent.Comp.UpdateEntityMetadata)
+            return;
+
         // Collect surviving defect labels for naming.
         var labels = new List<string>();
         foreach (var comp in AllComps(ent.Owner))
         {
-            if (comp is DefectComponent defect && !string.IsNullOrEmpty(defect.DefectLabel))
+            if (comp is DefectComponent defect && !defect.Hide && !string.IsNullOrEmpty(defect.DefectLabel))
                 labels.Add(defect.DefectLabel);
         }
 

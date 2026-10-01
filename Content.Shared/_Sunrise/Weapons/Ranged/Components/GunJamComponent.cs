@@ -4,8 +4,8 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.Weapons.Ranged.Components;
 
-// Gives a gun a per-shot chance to jam. A jammed gun cannot fire until the player
-// racks the slide (Z / Use In Hand), which instantly clears the jam.
+// Даёт оружию шанс заклинить после выстрела. Клин устраняется действием оружия
+// (Z / Use In Hand) или отдельной клавишей затвора (C / CockGun).
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class GunJamDefectComponent : DefectComponent
 {
@@ -21,6 +21,12 @@ public sealed partial class GunJamDefectComponent : DefectComponent
     // Per-shot probability (0-1) of jamming after a successful shot.
     [DataField]
     public float JamChance = 0.05f;
+
+    /// <summary>
+    /// Время, необходимое персонажу для устранения клина.
+    /// </summary>
+    [DataField]
+    public TimeSpan ClearJamDelay = TimeSpan.FromSeconds(1.25);
 
     // Sound to play when the gun jams (simulates the action locking up).
     [DataField]

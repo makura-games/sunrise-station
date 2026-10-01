@@ -11,6 +11,12 @@
     proto: BulletGrenadeExplosiveShrapnel
     capacity: 1
     count: 1
+  - type: RandomAmmo
+    entries:
+    - proto: BulletGrenadeExplosiveShrapnel
+      weight: 3
+    - proto: BulletGrenadeExplosiveShrapnelDefective
+      weight: 1
   - type: Gun
     fireRate: 1
     projectileSpeed: 8
@@ -247,6 +253,8 @@
   - type: WorldTargetAction
     event: !type:ProjectileSpellEvent
       prototype: BulletGrenadeExplosiveShrapnel
+      additionalPrototypes:
+      - BulletGrenadeExplosiveShrapnelDefective
       speed: 8
   - type: SpeakOnAction
     sentence: action-speech-soviet-grenade

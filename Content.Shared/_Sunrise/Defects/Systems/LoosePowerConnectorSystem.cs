@@ -21,6 +21,7 @@ public sealed partial class LoosePowerConnectorSystem : EntitySystem
     [Dependency] private ItemToggleSystem _itemToggle = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DefectSystem _defectSystem = default!;
 
     public override void Initialize()
     {
@@ -63,7 +64,8 @@ public sealed partial class LoosePowerConnectorSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (!_random.Prob(ent.Comp.PowerFailChance))
+        var chance = Math.Clamp(ent.Comp.PowerFailChance * _defectSystem.GetDefectSeverityMultiplier(ent.Owner), 0f, 1f);
+        if (!_random.Prob(chance))
             return;
 
         _itemToggle.TryDeactivate((ent.Owner, toggle), args.User);

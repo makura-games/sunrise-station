@@ -903,9 +903,9 @@
         prob: 0.25
       - id: CartridgeMinigun
         prob: 0.25
-      - id: MagazineChainGun200
+      - id: MagazineChainGun
         prob: 0.25
-      - id: MagazineChainGun100
+      - id: MagazineChainGun
         prob: 0.25
       - !type:GroupSelector
         prob: 0.15

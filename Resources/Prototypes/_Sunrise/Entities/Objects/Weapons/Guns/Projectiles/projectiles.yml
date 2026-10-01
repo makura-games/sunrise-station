@@ -493,6 +493,21 @@
     capacity: 30
 
 - type: entity
+  id: BulletGrenadeExplosiveShrapnelDefective
+  name: defective explosive grenade
+  parent: BulletGrenadeExplosiveShrapnel
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RandomDefects
+  - type: RandomFuseDefect
+    minDelay: 1.5
+    maxDelay: 9
+  - type: RandomExplosiveYieldDefect
+    prob: 1
+    capacityMin: 8
+    capacityMax: 20
+
+- type: entity
   id: BulletSmokeGrenade
   name: Smoke grenade
   parent: BaseBulletGrenade

@@ -737,6 +737,13 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (_hands.GetActiveItem(user) is not { } gunUid)
             return;
 
+        // Sunrise added start - даём дефектам обработать нажатие затвора
+        var cockedEvent = new GunCockedEvent(user);
+        RaiseLocalEvent(gunUid, ref cockedEvent);
+        if (cockedEvent.Cancelled)
+            return;
+        // Sunrise added end
+
         if (TryComp<ChamberMagazineAmmoProviderComponent>(gunUid, out var chamber))
         {
             UseChambered(gunUid, chamber, user);

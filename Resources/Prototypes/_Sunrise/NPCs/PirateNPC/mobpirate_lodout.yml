@@ -192,24 +192,6 @@
     pocket2: ChemistryBottleSaline
 
 - type: startingGear
-  id: MobPirateT1BombardierFireGear
-  equipment:
-    gloves: ClothingHandsBombadaPirateT1
-    belt: WaistbagBoxTier1Grenade
-    shoes: ClothingShoesBootsCowboyBrownFilled
-    pocket1: PiratePouchTier1FireBomb
-    pocket2: ImprovisedGrenadeFirebomb
-
-- type: startingGear
-  id: MobPirateT1BombardierPipeGear
-  equipment:
-    gloves: ClothingHandsBombadaPirateT1
-    belt: WaistbagBoxTier1Grenade
-    shoes: ClothingShoesBootsCowboyWhiteFilled
-    pocket1: PiratePouchTier1FireBomb
-    pocket2: ImprovisedGrenadePipebomb
-
-- type: startingGear
   id: MobPirateT1BombardierGlassGear
   equipment:
     gloves: ClothingHandsBombadaPirateT1
@@ -401,22 +383,6 @@
     shoes: ClothingShoesBootsMagCombat
 
 - type: startingGear
-  id: MobPirateT3LaserSMGGear
-  equipment:
-    gloves: ClothingHandsSMGLaser
-    belt: ClothingBeltSyndieWebbingTier3SMGLaser
-    back: OxygenTankFilled
-    shoes: ClothingShoesBootsMagCombat
-
-- type: startingGear
-  id: MobPirateT3LaserCannonGear
-  equipment:
-    gloves: ClothingHandsSyndieLaserGun
-    belt: ClothingBeltSyndieWebbingTier3Cannon
-    back: OxygenTankFilled
-    shoes: ClothingShoesBootsMagCombat
-
-- type: startingGear
   id: MobPirateT3DMRGear
   equipment:
     gloves: ClothingHandsSKM28
@@ -454,7 +420,7 @@
     shoes: ClothingShoesBootsJackFilled
 
 - type: startingGear
-  id: MobPirateT3SniperGear
+  id: MobPirateT3SovietSniperGear
   equipment:
     gloves: ClothingHandsDragunov
     back: ClothingBackDuffelMercenaryTier3Sniper

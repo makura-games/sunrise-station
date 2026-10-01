@@ -19,6 +19,18 @@
   - type: BatteryAmmoProvider
     proto: CartridgeRifleFMJ
     fireCost: 5
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeRifleImprovised
+      weight: 1
+    - proto: CartridgeRifleSP
+      weight: 1
+    - proto: CartridgeRifleFMJ
+      weight: 1
+    - proto: CartridgeRifleAP
+      weight: 1
+    - proto: CartridgeRifleIncendiary
+      weight: 1
   - type: Appearance
   - type: AmmoCounter
   - type: StaticPrice
@@ -79,6 +91,14 @@
   - type: BatteryAmmoProvider
     proto: CartridgeRifleHeavyFMJ
     fireCost: 8
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeRifleHeavySP
+      weight: 1
+    - proto: CartridgeRifleHeavyFMJ
+      weight: 1
+    - proto: CartridgeRifleHeavyAP
+      weight: 1
   - type: Appearance
   - type: AmmoCounter
   - type: StaticPrice

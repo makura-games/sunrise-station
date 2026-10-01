@@ -375,3 +375,5 @@ uplink-estoc-name = Estoc DMR
 uplink-estoc-desc = A designated marksman rifle, fitted with a mid-range optic for longer-range combat.
 uplink-syndicate-ring-name = Syndicate Ring
 uplink-syndicate-ring-desc = A black-and-red ring that serves as the coupling core for assembling a double-bladed energy sword.
+uplink-worn-weapons-crate-nuke-name = Worn Weapons Crate
+uplink-worn-weapons-crate-nuke-desc = Contains five randomly selected worn weapons from the nuclear operative arsenal.

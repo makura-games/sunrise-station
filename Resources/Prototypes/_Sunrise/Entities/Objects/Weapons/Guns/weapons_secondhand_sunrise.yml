@@ -6,6 +6,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.35
     jamChance: 0.08
@@ -23,6 +24,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.35
     jamChance: 0.08
@@ -40,6 +42,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.4
     jamChance: 0.1
@@ -57,6 +60,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.4
     jamChance: 0.1
@@ -74,6 +78,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.4
     jamChance: 0.1
@@ -91,6 +96,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.4
     jamChance: 0.1
@@ -108,6 +114,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.45
     jamChance: 0.1
@@ -125,6 +132,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.4
     jamChance: 0.1
@@ -142,6 +150,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.4
     jamChance: 0.1
@@ -159,6 +168,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.4
     jamChance: 0.1
@@ -176,6 +186,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: GunJamDefect
     prob: 0.4
     jamChance: 0.12

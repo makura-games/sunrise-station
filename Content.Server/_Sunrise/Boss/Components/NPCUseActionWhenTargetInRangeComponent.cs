@@ -25,6 +25,12 @@ public sealed partial class NPCUseActionWhenTargetInRangeComponent : Component
     [DataField]
     public List<UseActionWhenTargetInRange> Actions = new();
 
+    /// <summary>
+    /// Выбирает только одно доступное действие случайным образом вместо запуска всех действий.
+    /// </summary>
+    [DataField]
+    public bool RandomAction;
+
     [DataField]
     public TimeSpan? Delay = TimeSpan.FromSeconds(1);
 

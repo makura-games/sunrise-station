@@ -1010,8 +1010,10 @@
     items:
     - id: MagazinePistolEmpty
       prob: 0.9
+    - id: MagazinePistolHighCapacityWorn
+      prob: 0.75
     - id: MagazinePistolHP
-      prob: 0.3
+      prob: 0.15
     - id: MagazinePistolEmpty
       amount: 2
       prob: 0.4
@@ -1235,12 +1237,6 @@
       orGroup: MGPool
     # Items
     - id: MagazineChainGun
-      orGroup: AmmoMGPool
-    - id: MagazineChainGun100
-      orGroup: AmmoMGPool
-    - id: MagazineChainGun200
-      orGroup: AmmoMGPool
-    - id: MagazineChainGun250
       orGroup: AmmoMGPool
     - id: LootSpawnerMaterialsSurplus
       prob: 0.9
@@ -2452,11 +2448,9 @@
     - id: CombatKnife
       prob: 0.15
     - id: WeaponLauncherM79
-      prob: 0.5
+      prob: 0.35
       orGroup: Grenadier
-    - id: WeaponLauncherM79Biocode
-      prob: 0.25
-      orGroup: Grenadier
+    # Биокодированный вариант убран из экспедиционного лута, обычный оставлен с меньшим шансом.
     - id: BriefcaseWeaponM79Filled
       prob: 0.25
       orGroup: Grenadier
@@ -2509,16 +2503,20 @@
     - id: CrateAmmunitionSmallDragunov
       prob: 0.05
       orGroup: dragunovPool
-    - id: WeaponSniperDragunov
-      prob: 0.5
+    - id: WeaponSniperDragunovWorn
+      prob: 0.7
       orGroup: dragunovPool
-    - id:  WeaponSniperDragunovBiocode
-      prob: 0.5
+    - id: WeaponSniperDragunov
+      prob: 0.15
       orGroup: dragunovPool
     # Items
     - id: MagazineDragunovSP
       amount: 2
-      prob: 0.3
+      prob: 0.1
+      orGroup: dragunovAmmoPool
+    - id: MagazineDragunovWorn
+      amount: 2
+      prob: 0.65
       orGroup: dragunovAmmoPool
     - id: MagazineDragunovExtended
       amount: 2
@@ -2952,10 +2950,12 @@
     items:
     - id: MagazineLightRifleEmpty
       prob: 0.9
+    - id: MagazineLightRifleWorn
+      prob: 0.65
     - id: MagazineLightRifleEmpty
       prob: 0.75
     - id: MagazineLightRifleFMJ
-      prob: 0.4
+      prob: 0.15
     - id: MagazineLightRifleFMJ
       prob: 0.25
     - id: MagazineLightRifleFMJ
@@ -3013,10 +3013,12 @@
       orGroup: Skm25Pool
     - id: MagazineLightRifleEmpty
       prob: 0.9
+    - id: MagazineLightRifleWorn
+      prob: 0.65
     - id: MagazineLightRifleEmpty
       prob: 0.75
     - id: MagazineLightRifleFMJ
-      prob: 0.4
+      prob: 0.15
     - id: MagazineLightRifleFMJ
       prob: 0.25
     - id: BoxMagazineLightRiflePractice
@@ -3175,10 +3177,12 @@
       prob: 0.5
     - id: MagazinePistolSubMachineGunEmpty
       prob: 0.9
+    - id: MagazinePistolSubMachineGunWorn
+      prob: 0.7
     - id: MagazinePistolSubMachineGunEmpty
       prob: 0.7
     - id: MagazinePistolSubMachineGunFMJ
-      prob: 0.4
+      prob: 0.15
     - id: MagazinePistolSubMachineGunFMJ
       prob: 0.3
     - id: MagazinePistolSubMachineGunUranium
@@ -3557,11 +3561,11 @@
     - id: PirateCashSpawner01
     - id: PirateCashSpawner03
     # Weapons
-    - id: WeaponLightMachineGunL6
-      prob: 0.5
+    - id: WeaponLightMachineGunL6Worn
+      prob: 0.7
       orGroup: WeaponMGPool
-    - id: WeaponLightMachineGunL6Biocode
-      prob: 0.5
+    - id: WeaponLightMachineGunL6
+      prob: 0.15
       orGroup: WeaponMGPool
     - id: MagazineRifleBoxSP
       prob: 0.15
@@ -3688,10 +3692,7 @@
     - id: PirateCashSpawner03
     # Weapons
     - id: WeaponSyndieLaserGun
-      prob: 0.3
-      orGroup: LaserGunPool
-    - id: WeaponSyndieLaserGunBiocode
-      prob: 0.3
+      prob: 0.15
       orGroup: LaserGunPool
     - id: WeaponLaserCannon
       prob: 0.3
@@ -3748,10 +3749,7 @@
     - id: PirateCashSpawner03
     # Weapons
     - id: WeaponSubMachineGunVector
-      prob: 0.4
-      orGroup: VectorSuperPool
-    - id: WeaponSubMachineGunVectorBiocode
-      prob: 0.5
+      prob: 0.15
       orGroup: VectorSuperPool
     # Items
     - id: PirateMedSpawner03

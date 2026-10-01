@@ -1,5 +1,6 @@
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Defects.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Random;
 
@@ -11,6 +12,7 @@ public sealed partial class GunBurstVarianceSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private DefectSystem _defectSystem = default!;
 
     public override void Initialize()
     {
@@ -26,7 +28,7 @@ public sealed partial class GunBurstVarianceSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        ent.Comp.CurrentShots = _random.Next(ent.Comp.MinShots, ent.Comp.MaxShots + 1);
+        ent.Comp.CurrentShots = RollShots(ent);
         Dirty(ent, ent.Comp);
 
         if (HasComp<GunComponent>(ent.Owner))
@@ -53,8 +55,16 @@ public sealed partial class GunBurstVarianceSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        ent.Comp.CurrentShots = _random.Next(ent.Comp.MinShots, ent.Comp.MaxShots + 1);
+        ent.Comp.CurrentShots = RollShots(ent);
         Dirty(ent, ent.Comp);
         _gun.RefreshModifiers(ent.Owner);
+    }
+
+    private int RollShots(Entity<GunBurstVarianceDefectComponent> ent)
+    {
+        var severity = _defectSystem.GetDefectSeverityMultiplier(ent.Owner);
+        var minShots = Math.Max(1, (int) MathF.Round(1f + (ent.Comp.MinShots - 1) * severity));
+        var maxShots = Math.Max(minShots, (int) MathF.Round(1f + (ent.Comp.MaxShots - 1) * severity));
+        return _random.Next(minShots, maxShots + 1);
     }
 }

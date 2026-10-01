@@ -1741,7 +1741,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 1.225327,9.585808
       parent: 2
-- proto: ShuttleGunLightRifleImprovised
+- proto: ShuttleGunLightRiflePirate
   entities:
   - uid: 248
     components:

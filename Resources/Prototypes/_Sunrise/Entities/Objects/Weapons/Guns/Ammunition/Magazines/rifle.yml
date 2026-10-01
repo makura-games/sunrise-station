@@ -345,6 +345,24 @@
   components:
   - type: BallisticAmmoProvider
     proto: CartridgeRifleImprovised
+  - type: MixedAmmoFill
+    minFillFraction: 1.0
+    maxFillFraction: 1.0
+    entries:
+      - proto: CartridgeRifleImprovised
+        weight: 20
+      - proto: CartridgeRifleSP
+        weight: 1
+      - proto: CartridgeRifleFMJ
+        weight: 1
+      - proto: CartridgeRifleAP
+        weight: 1
+      - proto: CartridgeRifleIncendiary
+        weight: 1
+      - proto: CartridgeRifleUranium
+        weight: 1
+      - proto: CartridgeRiflePractice
+        weight: 1
   - type: Sprite
     layers:
     - state: base

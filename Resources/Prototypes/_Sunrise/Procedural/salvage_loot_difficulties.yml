@@ -263,8 +263,11 @@
         - proto: WeaponTeslaGun
           prob: 0.1
           cost: 2
+        - proto: WeaponPistolViperWorn
+          prob: 0.8
+          cost: 4
         - proto: WeaponPistolViper
-          prob: 0.5
+          prob: 0.1
           cost: 4
         - proto: WeaponShotgunDoubleBarreled
           prob: 0.5

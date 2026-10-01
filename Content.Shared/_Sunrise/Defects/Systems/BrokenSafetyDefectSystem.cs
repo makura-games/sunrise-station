@@ -16,6 +16,7 @@ public sealed partial class BrokenSafetyDefectSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedGunSystem _gunSystem = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private DefectSystem _defectSystem = default!;
 
     public override void Initialize()
     {
@@ -26,7 +27,8 @@ public sealed partial class BrokenSafetyDefectSystem : EntitySystem
     private void OnGunShot(Entity<BrokenSafetyDefectComponent> ent, ref GunShotEvent args)
     {
         // Результат выбирается сервером и приходит клиентам вместе с GunComponent.
-        if (_net.IsClient || !_random.Prob(ent.Comp.ModeChangeChance))
+        var chance = Math.Clamp(ent.Comp.ModeChangeChance * _defectSystem.GetDefectSeverityMultiplier(ent.Owner), 0f, 1f);
+        if (_net.IsClient || !_random.Prob(chance))
             return;
 
         if (!_gunSystem.TryRandomizeFireMode(ent.Owner))

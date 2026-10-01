@@ -319,6 +319,55 @@
       minRange: 1
       maxRange: 0
 
+# Встроенное оружие советских NPC получает дефекты с разной интенсивностью по уровню.
+- type: entity
+  id: MobSovietWeaponDefectsT1
+  abstract: true
+  components:
+  - type: RandomDefects
+    updateEntityMetadata: false
+  - type: WeakRecoilSpringDefect
+    prob: 0.35
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.04
+  - type: GunSpreadDefect
+    prob: 0.35
+    spreadMultiplierMin: 1.15
+    spreadMultiplierMax: 1.8
+
+- type: entity
+  id: MobSovietWeaponDefectsT2
+  abstract: true
+  components:
+  - type: RandomDefects
+    updateEntityMetadata: false
+  - type: WeakRecoilSpringDefect
+    prob: 0.12
+  - type: GunJamDefect
+    prob: 0.25
+    jamChance: 0.02
+  - type: GunSpreadDefect
+    prob: 0.12
+    spreadMultiplierMin: 1.08
+    spreadMultiplierMax: 1.4
+
+- type: entity
+  id: MobSovietWeaponDefectsT3
+  abstract: true
+  components:
+  - type: RandomDefects
+    updateEntityMetadata: false
+  - type: WeakRecoilSpringDefect
+    prob: 0.07
+  - type: GunJamDefect
+    prob: 0.15
+    jamChance: 0.015
+  - type: GunSpreadDefect
+    prob: 0.07
+    spreadMultiplierMin: 1.05
+    spreadMultiplierMax: 1.25
+
 # Variations
 #region Tier 1
 # Squad Leader`s
@@ -328,6 +377,7 @@
   - MobMovementSpeedModifierRanged
   - MobSovietVeteranChatterBase
   - SovietSerzhantBase
+  - MobSovietWeaponDefectsT1
   id: MobSovietT1SLRifle
   components:
   - type: Loadout
@@ -336,6 +386,12 @@
   - type: BatteryAmmoProvider
     proto: CartridgeLightRifleFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRiflePractice
+      weight: 1
+    - proto: CartridgeLightRifleFMJ
+      weight: 9
   - type: BatterySelfRecharger
     autoRechargePauseTime: 5
     autoRechargeRate: 99
@@ -366,6 +422,7 @@
   - MobMovementSpeedModifierRanged
   - MobSovietVeteranChatterBase
   - SovietSerzhantBase
+  - MobSovietWeaponDefectsT1
   id: MobSovietT1SerzhantSMG
   components:
   - type: Loadout
@@ -374,6 +431,12 @@
   - type: BatteryAmmoProvider
     proto: CartridgePistolFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolPractice
+      weight: 1
+    - proto: CartridgePistolFMJ
+      weight: 9
   - type: BatterySelfRecharger
     autoRechargePauseTime: 2
     autoRechargeRate: 99
@@ -558,6 +621,7 @@
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   - SovietSoldierBase
+  - MobSovietWeaponDefectsT1
   id: MobSovietT1Pistol
   components:
   - type: TTS
@@ -573,6 +637,12 @@
     proto: CartridgePistolFMJ
     capacity: 11
     count: 11
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolPractice
+      weight: 1
+    - proto: CartridgePistolFMJ
+      weight: 9
   - type: Gun
     showExamineText: false
     minAngle: 10
@@ -594,6 +664,7 @@
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   - SovietSoldierBase
+  - MobSovietWeaponDefectsT1
   id: MobSovietT1Dp28
   components:
   - type: TTS
@@ -606,6 +677,14 @@
   - type: BatteryAmmoProvider
     proto: CartridgeHeavyRifleRFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 9
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 2
   - type: BatterySelfRecharger
     autoRechargePauseTime: 9
     autoRechargeRate: 999
@@ -636,6 +715,7 @@
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   - SovietSoldierBase
+  - MobSovietWeaponDefectsT1
   id: MobSovietT1PKM
   components:
   - type: TTS
@@ -648,6 +728,12 @@
   - type: BatteryAmmoProvider
     proto: CartridgeHeavyRifleRFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 9
   - type: BatterySelfRecharger
     autoRechargePauseTime: 4
     autoRechargeRate: 999
@@ -679,6 +765,7 @@
   name: soldier
   parent:
   - MobSovietT1Dp28
+  - MobSovietWeaponDefectsT1
   id: MobSovietT1RPD
   components:
   - type: Loadout
@@ -689,6 +776,14 @@
   - type: BatteryAmmoProvider
     proto: CartridgeLightRifleFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRiflePractice
+      weight: 1
+    - proto: CartridgeLightRifleFMJ
+      weight: 9
+    - proto: CartridgeLightRifleIncendiary
+      weight: 2
   - type: BatterySelfRecharger
     autoRechargePauseTime: 1
     autoRechargeRate: 999
@@ -729,6 +824,7 @@
   parent:
   - MobSovietBase
   - SovietSoldierBase
+  - MobSovietWeaponDefectsT1
   id: MobSovietT1Mosin
   description: Low-ranking soldiers armed with a variety of surplus weapons.
   components:
@@ -752,6 +848,12 @@
     proto: CartridgeHeavyRifleRFMJ
     capacity: 5
     count: 5
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 9
   - type: Gun
     showExamineText: false
     fireRate: 0.8
@@ -770,6 +872,7 @@
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   - SovietSoldierBase
+  - MobSovietWeaponDefectsT1
   id: MobSovietT1SMGAlt
   description: A Soviet drifter armed in light smg.
   components:
@@ -795,6 +898,14 @@
     proto: CartridgePistolFMJ
     capacity: 35
     count: 35
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolPractice
+      weight: 1
+    - proto: CartridgePistolSP
+      weight: 3
+    - proto: CartridgePistolFMJ
+      weight: 1
   - type: Gun
     showExamineText: false
     fireRate: 9
@@ -836,6 +947,14 @@
       state: wielded-inhand-right
   - type: TTS
     voice: Anduin
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRSP
+      weight: 3
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 1
 
 #region Tier 2
 - type: entity
@@ -896,6 +1015,7 @@
   - MobSovietMarineMelee
   - MobMovementSpeedModifierRanged
   - MobSovietBase
+  - MobSovietWeaponDefectsT2
   id: MobSovietT2Revolver
   description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
   components:
@@ -921,6 +1041,14 @@
     proto: CartridgePistol40SP
     capacity: 8
     count: 8
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistol40FMJ
+      weight: 6
+    - proto: CartridgePistol40AP
+      weight: 2
+    - proto: CartridgePistol40Incendiary
+      weight: 1
   - type: Gun
     showExamineText: false
     minAngle: 11
@@ -938,12 +1066,21 @@
   parent:
   - MobSovietMarineRanged
   - MobSovietT3Rifle
+  - MobSovietWeaponDefectsT2
   id: MobSovietT2Rifle
   description: A marine veteran in battered USSP uniform.
   components:
   - type: Loadout
     prototypes:
     - MobSovietGearRangedRifleSKM24Green
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleFMJ
+      weight: 6
+    - proto: CartridgeLightRifleAP
+      weight: 2
+    - proto: CartridgeLightRifleIncendiary
+      weight: 1
   - type: Sprite
     drawdepth: Mobs
     layers:
@@ -963,12 +1100,21 @@
   parent:
   - MobSovietMarineRanged
   - MobSovietT3Rifle
+  - MobSovietWeaponDefectsT2
   id: MobSovietT2RifleW
   description: A marine veteran in an old winter command coat.
   components:
   - type: Loadout
     prototypes:
     - MobSovietGearRangedRifleSKM24W
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleFMJ
+      weight: 6
+    - proto: CartridgeLightRifleAP
+      weight: 2
+    - proto: CartridgeLightRifleIncendiary
+      weight: 1
   - type: Sprite
     drawdepth: Mobs
     layers:
@@ -992,6 +1138,7 @@
   parent:
   - MobSovietMarineRanged
   - MobSovietBase
+  - MobSovietWeaponDefectsT2
   id: MobSovietT2Raider
   components:
   - type: Loadout
@@ -1011,6 +1158,14 @@
   - type: BatteryAmmoProvider
     proto: CartridgePistolFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolFMJ
+      weight: 6
+    - proto: CartridgePistolAP
+      weight: 2
+    - proto: CartridgePistolIncendiary
+      weight: 1
   - type: BatterySelfRecharger
     autoRechargePauseTime: 1
     autoRechargeRate: 99
@@ -1040,6 +1195,7 @@
   parent:
   - MobSovietMarineRanged
   - MobSovietBase
+  - MobSovietWeaponDefectsT3
   id: MobSovietT3Medic
   components:
   - type: MovementSpeedModifier
@@ -1078,6 +1234,16 @@
   - type: BatteryAmmoProvider
     proto: CartridgePistolFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolFMJ
+      weight: 5
+    - proto: CartridgePistolAP
+      weight: 3
+    - proto: CartridgePistolIncendiary
+      weight: 2
+    - proto: CartridgePistolUranium
+      weight: 2
   - type: BatterySelfRecharger
     autoRechargePauseTime: 4
     autoRechargeRate: 999
@@ -1163,6 +1329,7 @@
   - MobSovietMarineRanged
   - MobMovementSpeedModifierRanged
   - MobSovietBase
+  - MobSovietWeaponDefectsT3
   id: MobSovietT3Shotgun
   description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
   components:
@@ -1198,6 +1365,14 @@
     proto: ShellShotgunFlechette
     capacity: 8
     count: 8
+  - type: RandomAmmo
+    entries:
+    - proto: ShellShotgunFlechette
+      weight: 5
+    - proto: ShellShotgunIncendiary
+      weight: 3
+    - proto: ShellShotgunUranium
+      weight: 1
   - type: Gun
     fireRate: 2
     selectedMode: FullAuto
@@ -1223,20 +1398,11 @@
       maxRange: 12
 
 - type: entity
-  parent:
-  - MobSovietT3Shotgun
-  id: MobSovietT3ShotgunIncendiary
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: ShellShotgunIncendiary
-    capacity: 8
-    count: 8
-
-- type: entity
   name: marine ranger
   parent:
   - MobMovementSpeedModifierRanged
   - MobSovietVeteranChatterBase
+  - MobSovietWeaponDefectsT3
   id: MobSovietT3Rifle
   components:
   - type: NoSlip
@@ -1267,6 +1433,16 @@
   - type: BatteryAmmoProvider
     proto: CartridgeLightRifleFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleFMJ
+      weight: 5
+    - proto: CartridgeLightRifleAP
+      weight: 3
+    - proto: CartridgeLightRifleIncendiary
+      weight: 2
+    - proto: CartridgeLightRifleUranium
+      weight: 2
   - type: BatterySelfRecharger
     autoRechargePauseTime: 4
     autoRechargeRate: 99
@@ -1302,7 +1478,7 @@
 - type: entity
   name: Molot
   description: The Light Mech USSP, a communist variant of the Gygax, features light armor and a powerful auto-shotgun gun.
-  parent: [MobHostileBossBase, MobSovietVeteranChatterBase, MobPirateSparkEffectBase]
+  parent: [MobHostileBossBase, MobSovietVeteranChatterBase, MobPirateSparkEffectBase, MobSovietWeaponDefectsT2]
   id: MobSovietT2Mech
   components:
   - type: RadarBlip
@@ -1410,8 +1586,18 @@
     fuelCost: 25
     doAfterDelay: 10
   - type: BatteryAmmoProvider
-    proto: ShellShotgun
+    proto: CartridgeLightRifleFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRiflePractice
+      weight: 1
+    - proto: CartridgeLightRifleFMJ
+      weight: 5
+    - proto: CartridgeLightRifleIncendiary
+      weight: 2
+    - proto: CartridgeLightRifleAP
+      weight: 1
   - type: BatterySelfRecharger
     autoRechargePauseTime: 2
     autoRechargeRate: 999
@@ -1472,7 +1658,7 @@
 - type: entity
   name: Doll House
   description: The Heavy Mech USSP, a communist variant of the Durand, features stronger armor and a powerful machine gun.
-  parent: [MobHostileBossBase, MobSovietVeteranChatterBase, MobPirateSparkEffectBase]
+  parent: [MobHostileBossBase, MobSovietVeteranChatterBase, MobPirateSparkEffectBase, MobSovietWeaponDefectsT3]
   id: MobSovietT3Mech
   components:
   - type: RadarBlip
@@ -1606,6 +1792,16 @@
   - type: BatteryAmmoProvider
     proto: CartridgeHeavyRifleRFMJ
     fireCost: 1
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 5
+    - proto: CartridgeHeavyRifleRAP
+      weight: 3
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 2
+    - proto: CartridgeHeavyRifleRUranium
+      weight: 2
   - type: BatterySelfRecharger
     autoRechargePauseTime: 5
     autoRechargeRate: 999
@@ -1876,7 +2072,6 @@
       - MobSovietT2Rifle
       - MobSovietT2RifleW
       - MobSovietT3Shotgun
-      - MobSovietT3ShotgunIncendiary
       - MobSovietT3Rifle
       - MobSovietT2Raider
     rarePrototypes:
@@ -2208,7 +2403,7 @@
       id: MobSovietT3Rifle
       prob: 1
     - !type:EntSelector
-      id: MobSovietT3ShotgunIncendiary
+      id: MobSovietT3Shotgun
       prob: 1
 
 - type: entity

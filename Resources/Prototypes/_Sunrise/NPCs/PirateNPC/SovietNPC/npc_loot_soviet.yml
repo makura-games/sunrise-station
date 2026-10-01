@@ -32,6 +32,10 @@
       prob: 0.05
     - id: ClothingBackpackMessengerMercenary
       prob: 0.05
+    - id: GrenadeShrapnel
+      prob: 0.08
+    - id: GrenadeShrapnelWorn
+      prob: 0.04
 
 - type: entityTable
   id: SovietSmokingTable
@@ -307,14 +311,16 @@
   components:
   - type: SpawnItemsOnUse
     items:
-    - id: WeaponRifleSKM24Green
+    - id: WeaponRifleSKM24Worn
       prob: 0.25
     - id: MagazineLightRifleEmpty
       prob: 0.8
+    - id: MagazineLightRifleWorn
+      prob: 0.7
     - id: MagazineLightRifleEmpty
       prob: 0.6
     - id: MagazineLightRifleFMJ
-      prob: 0.4
+      prob: 0.15
     - id: MagazineLightRifleFMJ
       prob: 0.2
     - id: MagazineLightRifleAP
@@ -340,7 +346,7 @@
   components:
   - type: SpawnItemsOnUse
     items:
-    - id: WeaponSubMachineGunPPSH
+    - id: WeaponSubMachineGunPPSHWorn
       prob: 0.25
     - id: MagazinePistolSubMachineGunPPSH
       prob: 0.3
@@ -372,7 +378,7 @@
   components:
   - type: SpawnItemsOnUse
     items:
-    - id: WeaponSubMachineGunPPSH
+    - id: WeaponSubMachineGunPPSHWorn
       prob: 0.25
     - id: MagazinePistolSubMachineGunPPSH
       prob: 0.3
@@ -405,14 +411,16 @@
   components:
   - type: SpawnItemsOnUse
     items:
-    - id: WeaponRifleSKM24Green
+    - id: WeaponRifleSKM24Worn
       prob: 0.25
     - id: MagazineLightRifleEmpty
       prob: 0.8
+    - id: MagazineLightRifleWorn
+      prob: 0.7
     - id: MagazineLightRifleEmpty
       prob: 0.6
     - id: MagazineLightRifleFMJ
-      prob: 0.4
+      prob: 0.15
     - id: MagazineLightRifleFMJ
       prob: 0.2
     - id: MagazineLightRifleAP
@@ -439,7 +447,7 @@
     - id: WeaponPistolM1984
       prob: 0.25
       orGroup: Weapon
-    - id: WeaponSubMachineGunPPSH
+    - id: WeaponSubMachineGunPPSHWorn
       prob: 0.05
       orGroup: Weapon
     - id: MagazinePistolSubMachineGunPPSH
@@ -565,7 +573,7 @@
     # Cash
     - id: PirateCashSpawner08
     # Weapons
-    - id: WeaponLightMachineGunDP28
+    - id: WeaponLightMachineGunDP28Worn
       prob: 0.05
       orGroup: DP28Pool
     - id: WeaponPistolViper
@@ -604,12 +612,6 @@
     - id: PirateCashSpawner08
     - id: PirateCashSpawner08
     # Weapons
-    - id: WeaponLightMachineGunMG60
-      prob: 0.05
-      orGroup: DP28Pool
-    - id: WeaponLightMachineGunMG60Empty
-      prob: 0.25
-      orGroup: DP28Pool
     - id: WeaponPistolViper
       prob: 0.3
       orGroup: DP28Pool
@@ -668,7 +670,7 @@
     # Cash
     - id: PirateCashSpawner08
     # Weapons
-    - id: WeaponLightMachineGunRPD
+    - id: WeaponLightMachineGunRPDWorn
       prob: 0.05
       orGroup: MgPool
     - id: WeaponPistolViper
@@ -818,6 +820,8 @@
       prob: 0.15
     - id: WeaponSubMachineGunPPSH
       prob: 0.25
+    - id: WeaponSubMachineGunPPSHWorn
+      prob: 0.05
     - id: MagazinePistolSubMachineGunPPSH
       prob: 0.3
     - id: MagazinePistolSubMachineGunPPSH
@@ -947,11 +951,11 @@
     - id: WeaponShotgunEnforcer
       prob: 0.25
       orGroup: Weapons
-    - id: WeaponShotgunBulldogBiocode
-      prob: 0.3
+    - id: WeaponShotgunBulldogWorn
+      prob: 0.55
       orGroup: Weapons
     - id: WeaponShotgunBulldog
-      prob: 0.25
+      prob: 0.1
       orGroup: Weapons
     - id: MagazineShotgunXL
       prob: 0.05
@@ -1139,6 +1143,8 @@
     # Weapons
     - id: WeaponRifleSKM24Green
       prob: 0.9
+    - id: WeaponRifleSKM24Worn
+      prob: 0.08
     - id: MagazineLightRifleEmpty
       prob: 0.9
     - id: MagazineLightRifleEmpty
@@ -1223,19 +1229,21 @@
     # Cash
     - id: PirateCashSpawner06
     # Weapons
-    - id: WeaponRifleType88AMRBiocode
-      prob: 0.5
+    - id: WeaponRifleType88AMRWorn
+      prob: 0.7
       orGroup: PistolT3Pool
     - id: WeaponRifleType88AMR
-      prob: 0.5
+      prob: 0.15
       orGroup: PistolT3Pool
     # Armor
     - id: SovietSoldierPoolLootSpawner
     # Items
     - id: MagazineBauer127
       prob: 0.7
+    - id: MagazineBauer127Worn
+      prob: 0.65
     - id: MagazineBauer127Large
-      prob: 0.3
+      prob: 0.1
     - id: PirateMedSpawner01
     - id: MagazineBauer127Penetrator
       prob: 0.1
@@ -1335,13 +1343,13 @@
       prob: 0.3
     # Weapon
     - id: WeaponShotgunMinotaur
-      prob: 0.4
+      prob: 0.15
       orGroup: WeaponPool
-    - id: WeaponShotgunMinotaurBiocode
-      prob: 0.4
+    - id: WeaponShotgunMinotaurWorn
+      prob: 0.65
       orGroup: WeaponPool
     - id: MagazineShotgunXL
-      prob: 0.2
+      prob: 0.15
       orGroup: WeaponPool
     - id: MagazineShotgunFlechetteXL
       prob: 0.15

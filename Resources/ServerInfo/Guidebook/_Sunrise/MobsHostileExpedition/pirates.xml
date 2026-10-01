@@ -41,9 +41,7 @@
   <GuideEntityEmbed Entity="MobPirateT1MonkeyEDagger" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT1Hunter" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT1HunterSmash" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT1BombardierFire" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT1BombardierGlass" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT1BombardierPipe" Caption=""/>
+  <GuideEntityEmbed Entity="MobPirateT1Bombardier" Caption=""/>
   </Box>
 
   # Пираты
@@ -107,8 +105,6 @@
   <GuideEntityEmbed Entity="MobPirateT3Rifle" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3Rifle2" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3Revolver" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT3LaserSMG" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT3LaserCannon" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3SMG" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3Medic" Caption=""/>
   </Box>
@@ -120,14 +116,12 @@
   <GuideEntityEmbed Entity="MobPirateT3Tachanka" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3Grenadier" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3Infiltrator" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT3Sniper" Caption=""/>
+  <GuideEntityEmbed Entity="MobPirateT3SovietSniper" Caption=""/>
   </Box>
 
   # Киборги и боссы
   <Box>
   <GuideEntityEmbed Entity="MobPirateT1BorgAssault" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT2BorgAssault" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT3BorgAssault" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT1BorgMining" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT1BorgDerelict" Caption=""/>
   </Box>

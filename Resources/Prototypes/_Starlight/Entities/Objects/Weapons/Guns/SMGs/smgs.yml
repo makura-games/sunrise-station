@@ -145,7 +145,7 @@
     graph: MakeshiftSMGGraph
     node: shotgun
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.03 #Very low to account for automatic weapon fire, if entire mag is shot 3/10 SMGs will survive
+    dismantleChance: 0.015 # Снижено вдвое с учётом автоматического огня.
     selfDamage:
       types:
         Blunt: 5
@@ -163,6 +163,24 @@
       - id: MagazinePistolSubMachineGunImprovised
         launchAngle: 190
         prob: 1
+  - type: RandomDefects
+    defectChanceMultiplier: 1.35
+    defectSeverityMultiplier: 1.35
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.015
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 36
+    minAngleMax: 46
+    maxAngleMin: 64
+    maxAngleMax: 80
+  - type: BackfireDefect
+    prob: 0.10
+    backfireChance: 0.005
+  - type: BentSwitchDefect
+    prob: 0.15
 
 - type: entity
   name: improvised SMG
@@ -181,6 +199,9 @@
     sprite: _Starlight/Objects/Weapons/Guns/SMGs/makeshift_smg.rsi
   - type: Item
     size: Large
+  - type: RandomDefects
+    defectChanceMultiplier: 1.15
+    defectSeverityMultiplier: 1.15
   - type: Wieldable
     unwieldOnUse: false
   - type: GunWieldBonus
@@ -196,7 +217,7 @@
     graph: ImprovisedSMGGraph
     node: shotgun
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.01
+    dismantleChance: 0.005
     items:
       - id: ModularBarrel
         launchAngle: 0
@@ -242,6 +263,9 @@
     minAngle: 16
     angleIncrease: 3
     maxAngle: 32
+  - type: RandomDefects
+    defectChanceMultiplier: 0.70
+    defectSeverityMultiplier: 0.75
   - type: Appearance
   - type: WeaponDismantleOnShoot
     dismantleChance: 0

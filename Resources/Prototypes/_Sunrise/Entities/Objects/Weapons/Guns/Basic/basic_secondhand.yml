@@ -7,6 +7,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: SimpleDefect
     defectLabel: "failing charge coil"
   - type: RechargeBasicEntityAmmo

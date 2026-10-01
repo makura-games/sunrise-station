@@ -72,6 +72,9 @@ public sealed partial class NPCUseActionWhenTargetInRangeSystem : EntitySystem
         if (!Resolve(user, ref user.Comp, false))
             return false;
 
+        UseActionWhenTargetInRange? selectedAction = null;
+        var validActions = 0;
+
         foreach (var actionWhenTargetInRange in user.Comp.Actions)
         {
             if (TryComp<InstantActionComponent>(actionWhenTargetInRange.ActionEnt, out var instantAction))
@@ -90,6 +93,15 @@ public sealed partial class NPCUseActionWhenTargetInRangeSystem : EntitySystem
                 if (actionWhenTargetInRange.MaxRange != 0f && distance > actionWhenTargetInRange.MaxRange ||
                     actionWhenTargetInRange.MinRange != 0f && distance < actionWhenTargetInRange.MinRange)
                     continue;
+
+                if (user.Comp.RandomAction)
+                {
+                    validActions++;
+                    if (_random.Next(validActions) == 0)
+                        selectedAction = actionWhenTargetInRange;
+
+                    continue;
+                }
 
                 _actions.PerformAction((user, null),
                     (actionWhenTargetInRange.ActionEnt.Value, action),
@@ -113,6 +125,15 @@ public sealed partial class NPCUseActionWhenTargetInRangeSystem : EntitySystem
                     actionWhenTargetInRange.MinRange != 0f && distance < actionWhenTargetInRange.MinRange)
                     continue;
 
+                if (user.Comp.RandomAction)
+                {
+                    validActions++;
+                    if (_random.Next(validActions) == 0)
+                        selectedAction = actionWhenTargetInRange;
+
+                    continue;
+                }
+
                 _actions.SetEventTarget(actionWhenTargetInRange.ActionEnt.Value, target);
 
                 _actions.PerformAction((user, null),
@@ -120,6 +141,27 @@ public sealed partial class NPCUseActionWhenTargetInRangeSystem : EntitySystem
                     null,
                     false);
             }
+        }
+
+        if (selectedAction?.ActionEnt is not { } selectedActionEntity)
+            return true;
+
+        if (TryComp<InstantActionComponent>(selectedActionEntity, out var selectedInstantAction))
+        {
+            var selectedActionComponent = Comp<ActionComponent>(selectedActionEntity);
+            _actions.PerformAction((user, null),
+                (selectedActionEntity, selectedActionComponent),
+                selectedInstantAction.Event,
+                false);
+        }
+        else if (TryComp<WorldTargetActionComponent>(selectedActionEntity, out _))
+        {
+            var selectedActionComponent = Comp<ActionComponent>(selectedActionEntity);
+            _actions.SetEventTarget(selectedActionEntity, target);
+            _actions.PerformAction((user, null),
+                (selectedActionEntity, selectedActionComponent),
+                null,
+                false);
         }
 
         return true;
