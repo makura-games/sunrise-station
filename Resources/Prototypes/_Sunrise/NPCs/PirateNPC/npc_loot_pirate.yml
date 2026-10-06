@@ -1472,13 +1472,7 @@
       prob: 0.33
       orGroup: MurmilloHardsuitPool
     - id: SunriseClothingBackpackMessengerPirateMurmilloDamaged
-      prob: 0.25
-      orGroup: MurmilloHardsuitPool
-    - id: SunriseClothingBackpackMessengerPirateMurmillo
-      prob: 0.5
-      orGroup: MurmilloHardsuitPool
-    - id: SunriseClothingBackpackMessengerPirateMurmilloActive
-      prob: 0.1
+      prob: 0.15
       orGroup: MurmilloHardsuitPool
     - id: PirateMedSpawner03
     # Bonus Loot T2
@@ -4126,13 +4120,7 @@
       prob: 0.33
       orGroup: MurmilloHardsuitPool
     - id: SunriseClothingBackpackMessengerPirateMurmilloDamaged
-      prob: 0.25
-      orGroup: MurmilloHardsuitPool
-    - id: SunriseClothingBackpackMessengerPirateMurmillo
-      prob: 0.5
-      orGroup: MurmilloHardsuitPool
-    - id: SunriseClothingBackpackMessengerPirateMurmilloActive
-      prob: 0.1
+      prob: 0.15
       orGroup: MurmilloHardsuitPool
     - id: PirateMedSpawner03
     - id: WeaponCrusherBroadAxe
