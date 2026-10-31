@@ -9,7 +9,6 @@ humanoid-character-profile-summary =
     *[other] It is
 } {$age} years old.
 
-# Sunrise edit start
 humanoid-character-profile-summary-species-sex =
     { $gender ->
         [male] He is a
@@ -22,4 +21,3 @@ humanoid-character-profile-summary-species-sex =
        *[other] Unknown sex
     }).
 humanoid-character-profile-summary-dream-job = Preferred job: {$job}.
-# Sunrise edit end

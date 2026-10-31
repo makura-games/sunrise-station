@@ -7,23 +7,23 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.PlaytimeTop;
 
 /// <summary>
-/// Сообщение от сервера клиенту с данными топа игроков по онлайну.
-/// Содержит три группы: онлайн сейчас, активные за неделю, за всё время.
+/// Server to client message containing top players by playtime data.
+/// Contains groups: online now, active this week, active this month, and overall.
 /// </summary>
 public sealed class MsgPlaytimeTop : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.EntityEvent;
 
-    /// <summary>Топ подключённых сейчас игроков по общему онлайну.</summary>
+    /// <summary>Top of currently connected players by overall playtime.</summary>
     public List<PlaytimeTopEntry> OnlineNow { get; set; } = [];
 
-    /// <summary>Топ игроков за последние 7 дней.</summary>
+    /// <summary>Top players over the last 7 days.</summary>
     public List<PlaytimeTopEntry> ActiveWeek { get; set; } = [];
 
-    /// <summary>Топ игроков за последние 30 дней.</summary>
+    /// <summary>Top players over the last 30 days.</summary>
     public List<PlaytimeTopEntry> ActiveMonth { get; set; } = [];
 
-    /// <summary>Топ всех игроков по общему онлайну за всё время.</summary>
+    /// <summary>Top of all players by overall playtime.</summary>
     public List<PlaytimeTopEntry> AllTime { get; set; } = [];
 
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)

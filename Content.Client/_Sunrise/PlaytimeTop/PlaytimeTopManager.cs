@@ -6,19 +6,19 @@ using Robust.Shared.Network;
 namespace Content.Client._Sunrise.PlaytimeTop;
 
 /// <summary>
-/// Клиентский менеджер топа игроков по онлайну.
-/// Получает данные от сервера и уведомляет UI о обновлениях.
+/// Client manager for top players by playtime.
+/// Receives data from the server and notifies UI of updates.
 /// </summary>
-public sealed class PlaytimeTopManager
+public sealed partial class PlaytimeTopManager
 {
-    [Dependency] private readonly IClientNetManager _netManager = default!;
+    [Dependency] private IClientNetManager _netManager = default!;
 
     public List<PlaytimeTopEntry> OnlineNow { get; private set; } = [];
     public List<PlaytimeTopEntry> ActiveWeek { get; private set; } = [];
     public List<PlaytimeTopEntry> ActiveMonth { get; private set; } = [];
     public List<PlaytimeTopEntry> AllTime { get; private set; } = [];
 
-    /// <summary>Вызывается при получении обновлённых данных топа от сервера.</summary>
+    /// <summary>Invoked when updated top list data is received from the server.</summary>
     public event Action? PlaytimeTopChanged;
 
     public void Initialize()

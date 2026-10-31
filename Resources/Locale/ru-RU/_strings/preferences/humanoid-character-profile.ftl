@@ -13,7 +13,6 @@ humanoid-character-profile-summary =
        *[other] лет
     }.
 
-# Sunrise edit start
 humanoid-character-profile-summary-species-sex =
     { $gender ->
         [male] Он
@@ -26,5 +25,4 @@ humanoid-character-profile-summary-species-sex =
        *[other] неизвестного пола
     }.
 humanoid-character-profile-summary-dream-job = Желаемая должность: { $job }.
-# Sunrise edit end
 

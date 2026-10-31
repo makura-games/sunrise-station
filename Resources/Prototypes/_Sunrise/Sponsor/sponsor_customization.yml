@@ -1,3 +1,4 @@
+# Sponsor OOC titles
 - type: sponsorOocTitle
   id: ClassD
   title: "Класс D"
@@ -66,6 +67,7 @@
   id: Epsilon
   title: "ЭПСИЛОН"
 
+# Sponsor OOC solid colors
 - type: sponsorOocColor
   id: OocColorOrange
   color: "#ffa500"
@@ -110,6 +112,7 @@
   id: OocColorPinkAlpha
   color: "#f67c86"
 
+# Sponsor OOC solid colors
 - type: sponsorOocColor
   id: OocColorOrangeDelta
   color: "#f9aa26"
@@ -126,6 +129,7 @@
   id: OocColorMagenta
   color: "#ff00ff"
 
+# Sponsor OOC gradients
 - type: sponsorOocColor
   id: GradientRainbow
   colors:
@@ -146,9 +150,9 @@
 - type: sponsorOocColor
   id: GradientOcean
   colors:
-  - "#00008B"
-  - "#008B8B"
-  - "#00FFFF"
+  - "#0099ff"
+  - "#00d2fc"
+  - "#00ffff"
 
 - type: sponsorOocColor
   id: GradientToxic
@@ -160,7 +164,7 @@
 - type: sponsorOocColor
   id: GradientFire
   colors:
-  - "#8B0000"
+  - "#ff3d00"
   - "#FF4500"
   - "#FFD700"
 
@@ -195,16 +199,16 @@
 - type: sponsorOocColor
   id: GradientGold
   colors:
-  - "#8B6508"
-  - "#CD9B1D"
-  - "#FFD700"
+  - "#ffd700"
+  - "#ffeb3b"
+  - "#fff59d"
 
 - type: sponsorOocColor
   id: GradientCyberpunk
   colors:
   - "#00FFFF"
   - "#FF00FF"
-  - "#4B0082"
+  - "#9c27b0"
 
 - type: sponsorOocColor
   id: GradientCottonCandy

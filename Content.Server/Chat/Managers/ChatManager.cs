@@ -5,6 +5,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
 using Content.Server.Discord.DiscordLink;
+using Content.Server.Ghost;
 using Content.Server.Players.RateLimiting;
 using Content.Server.Preferences.Managers;
 using Content.Shared.Administration;
@@ -15,6 +16,7 @@ using Content.Shared.Mind;
 using Content.Shared.Players.RateLimiting;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Server.Player;
@@ -44,22 +46,26 @@ internal sealed partial class ChatManager : IChatManager
         { "revolutionary", "#aa00ff" }
     };
 
-    [Dependency] private readonly IReplayRecordingManager _replay = default!;
-    [Dependency] private readonly IServerNetManager _netManager = default!;
-    [Dependency] private readonly IAdminManager _adminManager = default!;
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IServerPreferencesManager _preferencesManager = default!;
-    [Dependency] private readonly IConfigurationManager _configurationManager = default!;
-    [Dependency] private readonly INetConfigurationManager _netConfigManager = default!;
-    [Dependency] private readonly IEntityManager _entityManager = default!;
-    [Dependency] private readonly PlayerRateLimitManager _rateLimitManager = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly DiscordChatLink _discordLink = default!;
-    // Sunrise added start - зависимость для озвучки лобби и админ-чата
-    [Dependency] private readonly PlayerCacheManager _playerCacheManager = default!;
+    [Dependency] private IReplayRecordingManager _replay = default!;
+    [Dependency] private IServerNetManager _netManager = default!;
+    [Dependency] private IAdminManager _adminManager = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private IServerPreferencesManager _preferencesManager = default!;
+    [Dependency] private IConfigurationManager _configurationManager = default!;
+    [Dependency] private INetConfigurationManager _netConfigManager = default!;
+    [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private PlayerRateLimitManager _rateLimitManager = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private DiscordChatLink _discordLink = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private ILocalizationManager _localizationManager = default!;
+    // Sunrise added start - зависимости для озвучки лобби, админ-чата и валидации эмодзи
+    [Dependency] private PlayerCacheManager _playerCacheManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    private ISharedSponsorsManager? _sponsorsManager;
     // Sunrise added end
-    private ISharedSponsorsManager? _sponsorsManager; // Sunrise-Edit - логика OOC-оформления для спонсоров
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!; // Sunrise-Edit - prototype manager for emoji validation
+
+    private ISawmill? _sawmill = default!;
 
     /// <summary>
     /// The maximum length a player-sent message can be sent
@@ -78,6 +84,8 @@ internal sealed partial class ChatManager : IChatManager
 
         _configurationManager.OnValueChanged(CCVars.OocEnabled, OnOocEnabledChanged, true);
         _configurationManager.OnValueChanged(CCVars.AdminOocEnabled, OnAdminOocEnabledChanged, true);
+
+        _sawmill = _logManager.GetSawmill("SERVER");
 
         RegisterRateLimits();
         IoCManager.Instance!.TryResolveType(out _sponsorsManager); // Sunrise-Edit - логика OOC-оформления для спонсоров
@@ -127,8 +135,11 @@ internal sealed partial class ChatManager : IChatManager
     {
         var wrappedMessage = Loc.GetString("chat-manager-server-wrap-message", ("message", FormattedMessage.EscapeText(message)));
         ChatMessageToAll(ChatChannel.Server, message, wrappedMessage, EntityUid.Invalid, hideChat: false, recordReplay: true, colorOverride: colorOverride);
-        Logger.InfoS("SERVER", message);
 
+        // _sawmill might have not been initialized when DispatchServerAnnouncement is called
+        // during server setup when some cvars are changed
+        _sawmill?.Info(message);
+        
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Server announcement: {message}");
     }
 
@@ -313,149 +324,8 @@ internal sealed partial class ChatManager : IChatManager
             colorOverride = prefs.AdminOOCColor;
         }
 
-        // Sunrise added start - логика OOC-оформления для спонсоров и администраторов
-        string? sponsorTitle = null;
-        Color? sponsorColor = null;
-
-        var isActiveAdmin = _adminManager.IsAdmin(player, includeDeAdmin: false);
-        var adminData = _adminManager.GetAdminData(player, includeDeAdmin: false);
-        var isSponsor = _sponsorsManager != null && _sponsorsManager.IsSponsor(player.UserId);
-        var isAllowedAdminBypass = isActiveAdmin && isSponsor;
-
-        if (_sponsorsManager != null)
-        {
-            _sponsorsManager.TryGetOocTitle(player.UserId, out sponsorTitle);
-            _sponsorsManager.TryGetOocColor(player.UserId, out sponsorColor);
-        }
-
-        var hasEmojiRights = (_sponsorsManager != null && _sponsorsManager.IsAllowedOocTitleEmoji(player.UserId)) || isAllowedAdminBypass;
-
-        var selectedTitleCVar = _netConfigManager.GetClientCVar(player.Channel, SunriseCCVars.SponsorOocTitle);
-        if (!string.IsNullOrEmpty(selectedTitleCVar) && selectedTitleCVar != "@none")
-        {
-            var isAllowedTitle = false;
-            if (_sponsorsManager != null && _sponsorsManager.TryGetPrototypes(player.UserId, out var prototypes))
-            {
-                isAllowedTitle = prototypes.Contains(selectedTitleCVar);
-            }
-            if (isAllowedAdminBypass && adminData != null && (selectedTitleCVar == adminData.Title || OocGradientHelper.TryResolveTitle(selectedTitleCVar, out _)))
-            {
-                isAllowedTitle = true;
-            }
-
-            if (isAllowedTitle)
-            {
-                if (OocGradientHelper.TryResolveTitle(selectedTitleCVar, out var resolvedTitle))
-                    sponsorTitle = resolvedTitle;
-                else
-                    sponsorTitle = selectedTitleCVar;
-            }
-        }
-
-        var selectedColorCVar = _netConfigManager.GetClientCVar(player.Channel, SunriseCCVars.SponsorOocColor);
-        var isGradient = OocGradientHelper.IsGradientId(selectedColorCVar);
-
-        if (isAllowedAdminBypass && adminData != null)
-        {
-            if (string.IsNullOrEmpty(sponsorTitle) || sponsorTitle == "@none")
-            {
-                sponsorTitle = adminData.Title;
-            }
-
-            if ((sponsorColor == null || selectedColorCVar == "@none") && !isGradient)
-            {
-                var adminColorHex = adminData.HasFlag(AdminFlags.Adminhelp) ? "#ff0000" : "#800080";
-                sponsorColor = Color.TryFromHex(adminColorHex);
-            }
-        }
-
-        string sponsorDisplayName;
-        if (isGradient && ServerOocGradientHelper.TryFormatGradientName(player.UserId, player.Name, _sponsorsManager, _player, _netConfigManager, _playerCacheManager, out var gradFormatted))
-        {
-            sponsorDisplayName = gradFormatted;
-            sponsorColor = null;
-        }
-        else
-        {
-            if (!string.IsNullOrEmpty(selectedColorCVar) && selectedColorCVar != "@none" && !isGradient)
-            {
-                var isAllowedColor = false;
-                var parsedColor = Color.TryFromHex(selectedColorCVar);
-
-                if (parsedColor != null)
-                {
-                    if (_sponsorsManager != null && _sponsorsManager.TryGetPrototypes(player.UserId, out var prototypes))
-                    {
-                        isAllowedColor = prototypes.Contains(selectedColorCVar);
-                    }
-
-                    if (isAllowedAdminBypass && adminData != null)
-                    {
-                        var adminColorHex = adminData.HasFlag(AdminFlags.Adminhelp) ? "#ff0000" : "#800080";
-                        if (selectedColorCVar.Equals(adminColorHex, StringComparison.OrdinalIgnoreCase))
-                        {
-                            isAllowedColor = true;
-                        }
-                    }
-
-                    if (isAllowedColor)
-                    {
-                        sponsorColor = parsedColor;
-                    }
-                }
-            }
-
-            var namePart = player.Name;
-            var titlePart = sponsorTitle;
-            sponsorDisplayName = string.IsNullOrWhiteSpace(titlePart)
-                ? namePart
-                : $"\\[{titlePart}\\] {namePart}";
-        }
-
-        var selectedEmojiCVar = _netConfigManager.GetClientCVar(player.Channel, SunriseCCVars.SponsorOocEmoji);
-        if (hasEmojiRights && !string.IsNullOrWhiteSpace(selectedEmojiCVar))
-        {
-            var emojiId = selectedEmojiCVar.Trim(':');
-            if (emojiSystem.IsEmojiAllowedForPlayer(emojiId, player.UserId, _sponsorsManager))
-            {
-                sponsorDisplayName = $"[emoji id=\"{emojiId}\" size=50] {sponsorDisplayName}";
-            }
-        }
-        // Sunrise added end
-
-        if (sponsorColor != null)
-        {
-            wrappedMessage = Loc.GetString("chat-manager-send-ooc-sponsor-wrap-message",
-                ("sponsorColor", sponsorColor.Value.ToHex()),
-                ("playerName", sponsorDisplayName),
-                ("message", escapedMessage));
-        }
-        else if (sponsorDisplayName != player.Name)
-        {
-            wrappedMessage = Loc.GetString("chat-manager-send-ooc-wrap-message",
-                ("playerName", sponsorDisplayName),
-                ("message", escapedMessage));
-        }
-        else if (_netConfigManager.GetClientCVar(player.Channel, CCVars.ShowOocPatronColor) &&
-                 player.Channel.UserData.PatronTier is { } patron &&
-                 PatronOocColors.TryGetValue(patron, out var patronColor))
-        {
-            wrappedMessage = Loc.GetString("chat-manager-send-ooc-patron-wrap-message",
-                ("patronColor", patronColor),
-                ("playerName", player.Name),
-                ("message", escapedMessage));
-        }
-        // Sunrise added end
-
-        // Sunrise added start - отдельный префикс администратора поверх sponsor/patron pipeline
-        var adminTitle = _adminManager.GetAdminData(player)?.Title;
-        if (!string.IsNullOrWhiteSpace(adminTitle) && sponsorDisplayName == player.Name && sponsorColor == null)
-        {
-            wrappedMessage = Loc.GetString("chat-manager-send-ooc-wrap-message",
-                ("playerName", FormatTitledDisplayName(adminTitle, player.Name)),
-                ("message", escapedMessage));
-        }
-        // Sunrise added end
+        // Sunrise-Edit - логика OOC-оформления спонсора/админа перенесена в ChatManager.Sunrise.cs
+        wrappedMessage = FormatOocMessage(player, escapedMessage, wrappedMessage, emojiSystem);
 
 
         //TODO: player.Name color, this will need to change the structure of the MsgChatMessage
@@ -519,12 +389,35 @@ internal sealed partial class ChatManager : IChatManager
 
     #region Utility
 
+    private bool IsValidWarpDestination(EntityUid source)
+    {
+        if (!source.Valid)
+            return false;
+
+        if (!_entityManager.TryGetComponent(source, out TransformComponent? transform))
+            return false;
+
+        return transform.MapID != MapId.Nullspace;
+    }
+
+    public string PrependFollowButtonIfAppropriate(string wrappedMessage, EntityUid source, INetChannel recipient)
+    {
+        if (IsValidWarpDestination(source) && ShouldShowFollowButton(recipient))
+        {
+            var btnText = _localizationManager.GetString("chat-manager-follow-button");
+            return $"[cmdlink=\"{btnText}\" command=\"{GhostFollowEntityCommand.CommandName} {_entityManager.GetNetEntity(source)}\" /] " + wrappedMessage;
+        }
+
+        return wrappedMessage;
+    }
+
     public void ChatMessageToOne(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat, INetChannel client, Color? colorOverride = null, bool recordReplay = false, string? audioPath = null, float audioVolume = 0, NetUserId? author = null)
     {
         var user = author == null ? null : EnsurePlayer(author);
         var netSource = _entityManager.GetNetEntity(source);
         user?.AddEntity(netSource);
 
+        wrappedMessage = PrependFollowButtonIfAppropriate(wrappedMessage, source, client);
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
         _netManager.ServerSendMessage(new MsgChatMessage() { Message = msg }, client);
 
@@ -547,8 +440,12 @@ internal sealed partial class ChatManager : IChatManager
         var netSource = _entityManager.GetNetEntity(source);
         user?.AddEntity(netSource);
 
-        var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
-        _netManager.ServerSendToMany(new MsgChatMessage() { Message = msg }, clients);
+        foreach (var client in clients)
+        {
+            var customWrapMessage = PrependFollowButtonIfAppropriate(wrappedMessage, source, client);
+            var msg = new ChatMessage(channel, message, customWrapMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
+            _netManager.ServerSendMessage(new MsgChatMessage { Message = msg }, client);
+        }
 
         if (!recordReplay)
             return;
@@ -556,6 +453,7 @@ internal sealed partial class ChatManager : IChatManager
         if ((channel & ChatChannel.AdminRelated) == 0 ||
             _configurationManager.GetCVar(CCVars.ReplayRecordAdminChat))
         {
+            var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
             _replay.RecordServerMessage(msg);
         }
     }
@@ -616,6 +514,22 @@ internal sealed partial class ChatManager : IChatManager
     }
 
     #endregion
+
+    private bool ShouldShowFollowButton(INetChannel recipient)
+    {
+        if (!_player.TryGetSessionByChannel(recipient, out var session))
+            return false;
+
+        if (_entityManager.TrySystem(out GhostSystem? ghost))
+        {
+            if (!ghost.CanGhostWarp(session, out _))
+            {
+                return false;
+            }
+        }
+
+        return _netConfigManager.GetClientCVar(recipient, CCVars.InterfaceChatFollowButton);
+    }
 }
 
 public enum OOCChatType : byte

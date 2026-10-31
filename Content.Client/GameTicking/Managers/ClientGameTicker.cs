@@ -1,4 +1,5 @@
 using Content.Client.Administration.Managers;
+using Content.Client._Sunrise.Lobby;
 using Content.Client.Gameplay;
 using Content.Client.Lobby;
 using Content.Client.RoundEnd;
@@ -11,23 +12,27 @@ using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Audio;
+using Content.Shared.GameTicking.Prototypes;
 
 namespace Content.Client.GameTicking.Managers
 {
     [UsedImplicitly]
     public sealed partial class ClientGameTicker : SharedGameTicker
     {
-        [Dependency] private readonly IStateManager _stateManager = default!;
-        [Dependency] private readonly IClientAdminManager _admin = default!;
-        [Dependency] private readonly IClyde _clyde = default!;
-        [Dependency] private readonly IUserInterfaceManager _userInterfaceManager = default!;
+        [Dependency] private IStateManager _stateManager = default!;
+        [Dependency] private IClientAdminManager _admin = default!;
+        [Dependency] private IClyde _clyde = default!;
+        [Dependency] private IUserInterfaceManager _userInterfaceManager = default!;
 
         private Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>>  _jobsAvailable = new();
         private Dictionary<NetEntity, string> _stationNames = new();
+        private Dictionary<NetEntity, ProtoId<JobWeightPrototype>?> _jobWeightsByStation = new();
 
         [ViewVariables] public bool AreWeReady { get; private set; }
         [ViewVariables] public bool IsGameStarted { get; private set; }
         [ViewVariables] public ResolvedSoundSpecifier? RestartSound { get; private set; }
+        [ViewVariables] public ProtoId<LobbyBackgroundPrototype>? LobbyBackground => null;
+
         // Sunrise-Start
         [ViewVariables] public string? LobbyType { get; private set; }
         [ViewVariables] public string? LobbyParallax { get; private set; }
@@ -44,6 +49,7 @@ namespace Content.Client.GameTicking.Managers
 
         [ViewVariables] public IReadOnlyDictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> JobsAvailable => _jobsAvailable;
         [ViewVariables] public IReadOnlyDictionary<NetEntity, string> StationNames => _stationNames;
+        [ViewVariables] public IReadOnlyDictionary<NetEntity, ProtoId<JobWeightPrototype>?> JobWeightsByStation => _jobWeightsByStation;
 
         public event Action? InfoBlobUpdated;
         public event Action? LobbyStatusUpdated;
@@ -111,6 +117,12 @@ namespace Content.Client.GameTicking.Managers
                 _stationNames[weh.Key] = weh.Value;
             }
 
+            _jobWeightsByStation.Clear();
+            foreach (var (station, jobWeights) in message.JobWeightsByStation)
+            {
+                _jobWeightsByStation[station] = jobWeights;
+            }
+
             LobbyJobsAvailableUpdated?.Invoke(JobsAvailable);
         }
 
@@ -123,7 +135,7 @@ namespace Content.Client.GameTicking.Managers
             LobbyParallax = null;
             LobbyAnimation = null;
             // Sunrise added end
-            _stateManager.RequestStateChange<LobbyState>();
+            _stateManager.RequestStateChange<SunriseLobbyState>(); // Sunrise-Edit
         }
 
         private void ConnectionStatus(TickerConnectionStatusEvent message)

@@ -56,13 +56,13 @@ public delegate void CalcPlayTimeTrackersCallback(ICommonSession player, HashSet
 /// </remarks>
 public sealed partial class PlayTimeTrackingManager : ISharedPlaytimeManager, IPostInjectInit
 {
-    [Dependency] private readonly IServerDbManager _db = default!;
-    [Dependency] private readonly IServerNetManager _net = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ITaskManager _task = default!;
-    [Dependency] private readonly IRuntimeLog _runtimeLog = default!;
-    [Dependency] private readonly UserDbDataManager _userDb = default!;
+    [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private IServerNetManager _net = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ITaskManager _task = default!;
+    [Dependency] private IRuntimeLog _runtimeLog = default!;
+    [Dependency] private UserDbDataManager _userDb = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -492,14 +492,19 @@ public sealed partial class PlayTimeTrackingManager : ISharedPlaytimeManager, IP
         public readonly HashSet<string> DbTrackersDirty = new();
 
         /// <summary>
-        /// Идентификатор текущей игровой сессии в базе данных.
+        /// Current playtime session database ID.
         /// </summary>
         public int? CurrentDbSessionId;
 
         /// <summary>
-        /// Время подключения игрока к серверу.
+        /// Connect time of the player to the server.
         /// </summary>
         public readonly DateTime ConnectTime = DateTime.UtcNow;
+
+        /// <summary>
+        /// Next heartbeat timestamp for the playtime session.
+        /// </summary>
+        public TimeSpan NextHeartbeat;
     }
 
     void IPostInjectInit.PostInject()

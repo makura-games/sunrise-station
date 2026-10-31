@@ -5,7 +5,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.PlaytimeTop;
 
 /// <summary>
-/// Запись топа игроков по онлайну: логин и суммарное время.
+/// Top player entry: username and total playtime.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed record PlaytimeTopEntry(string Username, TimeSpan TotalTime);

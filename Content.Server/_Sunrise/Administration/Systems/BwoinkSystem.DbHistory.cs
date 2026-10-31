@@ -18,6 +18,10 @@ public partial class BwoinkSystem
         var history = new List<BwoinkTextMessage>();
         var messages = (await _dbManager.GetAHelpMessagesByReceiverAsync(message.UserId)).OrderBy(x => x.SentAt);
 
+        var recordCache = new Dictionary<NetUserId, string>();
+        var adminCache = new Dictionary<NetUserId, AdminData?>();
+        var sessionCache = new Dictionary<NetUserId, ICommonSession?>();
+
         foreach (var entry in messages)
         {
             var senderId = (NetUserId) entry.SenderUserId;
@@ -25,22 +29,32 @@ public partial class BwoinkSystem
             if (!isAdmin && entry.AdminOnly && senderId != args.SenderSession.UserId)
                 continue;
 
-            var senderRecord = await _dbManager.GetPlayerRecordByUserId(senderId);
-            var name = senderRecord?.LastSeenUserName ?? senderId.ToString();
-
-            AdminData? senderAdminData = null;
-            ICommonSession? senderSession = null;
-
-            if (_playerManager.TryGetSessionById(senderId, out var session))
+            if (!recordCache.TryGetValue(senderId, out var name))
             {
-                senderSession = session;
-                senderAdminData = _adminManager.GetAdminData(session);
+                var senderRecord = await _dbManager.GetPlayerRecordByUserId(senderId);
+                name = senderRecord?.LastSeenUserName ?? senderId.ToString();
+                recordCache[senderId] = name;
             }
-            else
+
+            if (!sessionCache.TryGetValue(senderId, out var senderSession))
             {
-                var loadedAdminData = await _adminManager.LoadAdminData(senderId);
-                if (loadedAdminData is not null)
-                    senderAdminData = loadedAdminData.Value.dat;
+                _playerManager.TryGetSessionById(senderId, out senderSession);
+                sessionCache[senderId] = senderSession;
+            }
+
+            if (!adminCache.TryGetValue(senderId, out var senderAdminData))
+            {
+                if (senderSession != null)
+                {
+                    senderAdminData = _adminManager.GetAdminData(senderSession);
+                }
+                else
+                {
+                    var loadedAdminData = await _adminManager.LoadAdminData(senderId);
+                    if (loadedAdminData is not null)
+                        senderAdminData = loadedAdminData.Value.dat;
+                }
+                adminCache[senderId] = senderAdminData;
             }
 
             var adminPrefix = "";

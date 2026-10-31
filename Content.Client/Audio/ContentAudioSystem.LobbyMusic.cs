@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._Sunrise.Lobby;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Lobby;
 using Content.Shared.Audio.Events;
@@ -18,9 +19,9 @@ namespace Content.Client.Audio;
 // Part of ContentAudioSystem that is responsible for lobby music playing/stopping and round-end sound-effect.
 public sealed partial class ContentAudioSystem
 {
-    [Dependency] private readonly IBaseClient _client = default!;
-    [Dependency] private readonly ClientGameTicker _gameTicker = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
+    [Dependency] private IBaseClient _client = default!;
+    [Dependency] private ClientGameTicker _gameTicker = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
 
     private readonly AudioParams _lobbySoundtrackParams = new(-5f, 1, 0, 0, 0, false, 0f);
     private readonly AudioParams _roundEndSoundEffectParams = new(-5f, 1, 0, 0, 0, false, 0f);
@@ -91,7 +92,7 @@ public sealed partial class ContentAudioSystem
     {
         switch (args.NewState)
         {
-            case LobbyState:
+            case SunriseLobbyState: // Sunrise-Edit
                 StopRoundEndMusic(); // Sunrise added
                 StartLobbyMusic();
                 break;
@@ -121,7 +122,7 @@ public sealed partial class ContentAudioSystem
 
     private void LobbyMusicCVarChanged(bool musicEnabled)
     {
-        if (musicEnabled && _state.CurrentState is LobbyState)
+        if (musicEnabled && _state.CurrentState is SunriseLobbyState) // Sunrise-Edit
         {
             StartLobbyMusic();
         }
@@ -198,7 +199,7 @@ public sealed partial class ContentAudioSystem
             soundtrackFilename,
             Filter.Local(),
             false,
-            _lobbySoundtrackParams.WithVolume(_lobbySoundtrackParams.Volume + SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
+            _lobbySoundtrackParams.AddVolume(_lobbySoundtrackParams.Volume + SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
         );
         if (playResult == null)
         {
@@ -243,7 +244,10 @@ public sealed partial class ContentAudioSystem
             file,
             Filter.Local(),
             false,
-            _roundEndSoundEffectParams.WithVolume(-3f) // Sunrise-Edit
+            // Sunrise-Edit - сохраняем пониженную громкость звука конца раунда
+            _roundEndSoundEffectParams
+                .AddVolume(_roundEndSoundEffectParams.Volume + SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
+                .AddVolume(-3f)
         )?.Entity;
     }
 
@@ -292,7 +296,7 @@ public sealed partial class ContentAudioSystem
 
 /// <summary>
 /// Event of changing lobby soundtrack (or stopping lobby music - will pass null for <paramref name="SoundtrackFilename"/> in that case).
-/// Is used by <see cref="ContentAudioSystem.LobbySoundtrackChanged"/> and <see cref="LobbyState.UpdateLobbySoundtrackInfo"/>.
+/// Is used by <see cref="ContentAudioSystem.LobbySoundtrackChanged"/> and <see cref="SunriseLobbyState.UpdateLobbySoundtrackInfo"/>.
 /// </summary>
 /// <param name="SoundtrackFilename">Filename of newly set soundtrack, or null if soundtrack playback is stopped.</param>
 public sealed record LobbySoundtrackChangedEvent(string? SoundtrackFilename = null);

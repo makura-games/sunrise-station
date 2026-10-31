@@ -11,9 +11,12 @@ namespace Content.Client._Sunrise.Contributors;
 [GenerateTypedNameReferences]
 public sealed partial class ContributorEntryControl : PanelContainer
 {
+    [Dependency] private readonly IUriOpener _uriOpener = default!;
+
     public ContributorEntryControl()
     {
         RobustXamlLoader.Load(this);
+        IoCManager.InjectDependencies(this);
         TooltipDelay = 0.5f;
 
         // Use stylesheet-defined PanelDark and pseudo-class hover for styling.
@@ -41,6 +44,6 @@ public sealed partial class ContributorEntryControl : PanelContainer
         if (string.IsNullOrEmpty(githubLogin))
             return;
 
-        IoCManager.Resolve<IUriOpener>().OpenUri(new Uri($"https://github.com/{githubLogin}"));
+        _uriOpener.OpenUri(new Uri($"https://github.com/{githubLogin}"));
     }
 }

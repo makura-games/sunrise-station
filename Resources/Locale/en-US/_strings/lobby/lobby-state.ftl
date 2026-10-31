@@ -31,6 +31,4 @@ lobby-state-playtime-comment-concerning = You've played for {$playtime} today Pl
 lobby-state-playtime-comment-grasstouchless = {$playtime} Consider logging off to attend to your needs.
 lobby-state-playtime-comment-selfdestructive = {$playtime} Really?
 
-# Sunrise added start - PlaytimeComment lazy string
 lobby-state-playtime-comment-lazy = You’ve played a measly {$playtime} You are forbidden from touching grass.
-# Sunrise added end

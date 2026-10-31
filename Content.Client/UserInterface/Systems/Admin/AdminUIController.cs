@@ -1,4 +1,5 @@
-﻿using Content.Client.Administration.Managers;
+using Content.Client.Administration.Managers;
+using Content.Client._Sunrise.Lobby;
 using Content.Client.Administration.Systems;
 using Content.Client.Administration.UI;
 using Content.Client.Administration.UI.Tabs.ObjectsTab;
@@ -23,16 +24,16 @@ using static Robust.Client.UserInterface.Controls.BaseButton;
 namespace Content.Client.UserInterface.Systems.Admin;
 
 [UsedImplicitly]
-public sealed class AdminUIController : UIController,
+public sealed partial class AdminUIController : UIController,
     IOnStateEntered<GameplayState>,
-    IOnStateEntered<LobbyState>,
+    IOnStateEntered<SunriseLobbyState>, // Sunrise-Edit
     IOnSystemChanged<AdminSystem>
 {
-    [Dependency] private readonly IClientAdminManager _admin = default!;
-    [Dependency] private readonly IClientConGroupController _conGroups = default!;
-    [Dependency] private readonly IClientConsoleHost _conHost = default!;
-    [Dependency] private readonly IInputManager _input = default!;
-    [Dependency] private readonly VerbMenuUIController _verb = default!;
+    [Dependency] private IClientAdminManager _admin = default!;
+    [Dependency] private IClientConGroupController _conGroups = default!;
+    [Dependency] private IClientConsoleHost _conHost = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private VerbMenuUIController _verb = default!;
 
     private AdminMenuWindow? _window;
     private MenuButton? AdminButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.AdminButton;
@@ -62,7 +63,7 @@ public sealed class AdminUIController : UIController,
         AdminStatusUpdated();
     }
 
-    public void OnStateEntered(LobbyState state)
+    public void OnStateEntered(SunriseLobbyState state) // Sunrise-Edit
     {
         EnsureWindow();
         AdminStatusUpdated();

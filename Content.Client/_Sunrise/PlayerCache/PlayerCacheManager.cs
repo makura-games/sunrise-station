@@ -1,4 +1,4 @@
-// © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/space-sunrise/space-station-14/blob/master/CLA.txt
+// © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 
 using Content.Shared._Sunrise.InteractionsPanel.Data.UI;
 using Content.Shared._Sunrise.PlayerCache;
@@ -8,10 +8,10 @@ using Robust.Shared.Network;
 
 namespace Content.Client._Sunrise.PlayerCache;
 
-public sealed class PlayerCacheManager
+public sealed partial class PlayerCacheManager
 {
-    [Dependency] private readonly IClientNetManager _netManager = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private IClientNetManager _netManager = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private PlayerCacheData _cache = new();
 
@@ -43,6 +43,20 @@ public sealed class PlayerCacheManager
                 cache.EmoteVisibility = b;
                 SetCache(cache);
             });
+        _cfg.OnValueChanged(SunriseCCVars.SponsorOocTitle,
+            s =>
+            {
+                var cache = GetCache();
+                cache.OocTitle = s;
+                SetCache(cache);
+            });
+        _cfg.OnValueChanged(SunriseCCVars.SponsorOocColor,
+            s =>
+            {
+                var cache = GetCache();
+                cache.OocColor = s;
+                SetCache(cache);
+            });
         _cfg.OnValueChanged(SunriseCCVars.SponsorLobbyTtsEnabled,
             b =>
             {
@@ -64,20 +78,12 @@ public sealed class PlayerCacheManager
                 cache.AdminChatTtsEnabled = b;
                 SetCache(cache);
             });
-        _cfg.OnValueChanged(SunriseCCVars.SponsorOocTitle,
-            s =>
-            {
-                var cache = GetCache();
-                cache.OocTitle = s;
-                SetCache(cache);
-            });
-        _cfg.OnValueChanged(SunriseCCVars.SponsorOocColor,
-            s =>
-            {
-                var cache = GetCache();
-                cache.OocColor = s;
-                SetCache(cache);
-            });
+
+        CacheChanged += () =>
+        {
+            var sync = new MsgPlayerCacheSync { Cache = _cache };
+            _netManager.ClientSendMessage(sync);
+        };
     }
 
     private void OnCacheRequest(MsgPlayerCacheRequest msg)
@@ -87,11 +93,11 @@ public sealed class PlayerCacheManager
             GhostTheme = _cfg.GetCVar(SunriseCCVars.SponsorGhostTheme),
             Pet = _cfg.GetCVar(SunriseCCVars.SponsorPet),
             EmoteVisibility = _cfg.GetCVar(InteractionsCVars.EmoteVisibility),
+            OocTitle = _cfg.GetCVar(SunriseCCVars.SponsorOocTitle),
+            OocColor = _cfg.GetCVar(SunriseCCVars.SponsorOocColor),
             LobbyTtsEnabled = _cfg.GetCVar(SunriseCCVars.SponsorLobbyTtsEnabled),
             LobbyOthersTtsEnabled = _cfg.GetCVar(SunriseCCVars.TTSLobbyOthersEnabled),
             AdminChatTtsEnabled = _cfg.GetCVar(SunriseCCVars.TTSAdminChatEnabled),
-            OocTitle = _cfg.GetCVar(SunriseCCVars.SponsorOocTitle),
-            OocColor = _cfg.GetCVar(SunriseCCVars.SponsorOocColor),
         };
         SetCache(data);
     }
@@ -100,9 +106,21 @@ public sealed class PlayerCacheManager
     public void SetCache(PlayerCacheData data)
     {
         _cache = data;
-        var sync = new MsgPlayerCacheSync { Cache = data };
-        _netManager.ClientSendMessage(sync);
         CacheChanged?.Invoke();
+    }
+
+    public bool IsTutorialPromptSeen()
+    {
+        return _cfg.GetCVar(SunriseCCVars.TutorialPromptSeen);
+    }
+
+    public void SetTutorialPromptSeen()
+    {
+        if (IsTutorialPromptSeen())
+            return;
+
+        _cfg.SetCVar(SunriseCCVars.TutorialPromptSeen, true);
+        _cfg.SaveToFile();
     }
 
     public bool TryGetCachedGhostTheme(out string? theme)

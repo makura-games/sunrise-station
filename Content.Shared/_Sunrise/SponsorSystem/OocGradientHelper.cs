@@ -62,7 +62,7 @@ public static class OocGradientHelper
     }
 
     /// <summary>
-    /// Пытается разрешить отображаемый OOC титул по его идентификатору прототипа SponsorOocTitlePrototype.
+    /// Tries to resolve a visible OOC title by its SponsorOocTitlePrototype ID.
     /// </summary>
     public static bool TryResolveTitle(string titleOrProtoId, [NotNullWhen(true)] out string? title)
     {
@@ -77,7 +77,7 @@ public static class OocGradientHelper
     }
 
     /// <summary>
-    /// Пытается разрешить OOC цвет по его идентификатору прототипа SponsorOocColorPrototype.
+    /// Tries to resolve an OOC color by its SponsorOocColorPrototype ID.
     /// </summary>
     public static bool TryResolveColor(string colorOrProtoId, [NotNullWhen(true)] out Color? color)
     {
@@ -96,7 +96,7 @@ public static class OocGradientHelper
     }
 
     /// <summary>
-    /// Применяет градиент из массива цветов к переданному тексту, формируя разметку.
+    /// Applies a gradient from an array of colors to the passed text, forming markup.
     /// </summary>
     public static string ApplyGradient(string text, Color[] colors)
     {
@@ -141,7 +141,7 @@ public static class OocGradientHelper
     }
 
     /// <summary>
-    /// Применяет градиент к тексту по идентификатору прототипа градиента SponsorOocColorPrototype.
+    /// Applies a gradient to text by its SponsorOocColorPrototype ID.
     /// </summary>
     public static string ApplyGradientById(string text, string gradientId)
     {

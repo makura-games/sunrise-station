@@ -11,14 +11,14 @@ using Robust.Shared.IoC;
 namespace Content.Client._Sunrise.UserInterface.CustomControls;
 
 /// <summary>
-/// Общий хелпер для инициализации кнопки эмодзи и связывания её с окном выбора эмодзи.
+/// General helper for emoji button initialization and binding.
 /// </summary>
 public static class EmojiButtonHelper
 {
     /// <summary>
-    /// Инициализирует кнопку эмодзи (поддерживает как Button, так и TextureButton),
-    /// устанавливает иконку и настраивает открытие EmojiPickerWindow при клике.
-    /// Возвращает Action для закрытия и очистки создаваемого пикера.
+    /// Initializes the emoji button and configures the picker window.
+    /// Sets the icon and configures picker window opening on click.
+    /// Returns an Action to close and clean up the created picker.
     /// </summary>
     public static Action SetupEmojiButton(
         BaseButton emojiButton,

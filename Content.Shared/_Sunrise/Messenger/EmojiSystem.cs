@@ -8,11 +8,10 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Messenger;
 
 /// <summary>
-/// Система для работы с эмодзи в мессенджере
+/// System for handling messenger emojis.
 /// </summary>
-public abstract class SharedEmojiSystem : EntitySystem
+public abstract partial class SharedEmojiSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     private const ChatChannel EmojiSupportedChannels =
         ChatChannel.OOC
@@ -44,7 +43,7 @@ public abstract class SharedEmojiSystem : EntitySystem
     }
 
     /// <summary>
-    /// Парсит текст сообщения и заменяет коды эмодзи на их представление в формате для RichTextLabel
+    /// Parses message text and replaces emoji codes with RichTextLabel format.
     /// </summary>
     public string ParseEmojis(string text)
     {
@@ -58,7 +57,7 @@ public abstract class SharedEmojiSystem : EntitySystem
     }
 
     /// <summary>
-    /// Фильтрует/заменяет коды эмодзи в тексте, к которым у пользователя нет доступа.
+    /// Filters emoji codes the user doesn't have access to.
     /// </summary>
     public string FilterBlockedEmojis(string text, NetUserId userId, ISharedSponsorsManager? sponsorsManager)
     {
@@ -93,19 +92,19 @@ public abstract class SharedEmojiSystem : EntitySystem
 
     private void CollectEmojis()
     {
-        Emojis = _prototype.EnumeratePrototypes<EmojiPrototype>()
+        Emojis = ProtoMan.EnumeratePrototypes<EmojiPrototype>()
             .ToFrozenDictionary(e => e.Code, e => e);
     }
 
     /// <summary>
-    /// Проверяет, есть ли в строке ВОЗМОЖНЫЙ эмодзи.
-    /// Это быстрая проверка для early return,
-    /// чтобы не делать более сложную и точную проверку, если в строке нет ни одного эмодзи
+    /// Checks if string has a potential emoji.
+    /// Fast check for early return.
+    /// Prevents heavier regex validation if no emojis are present.
     /// </summary>
-    /// <param name="text">Текст для проверки</param>
-    /// <returns>Есть в строке возможный эмодзи или нет</returns>
+    /// <param name="text">Text to check</param>
+    /// <returns>Whether a potential emoji is present.</returns>
     /// <remarks>
-    /// Это чуть быстрее, чем регекс, я думаю тут это важно
+    /// Slightly faster than regex.
     /// </remarks>
     public static bool IsContainsAnyEmoji(string text)
     {
