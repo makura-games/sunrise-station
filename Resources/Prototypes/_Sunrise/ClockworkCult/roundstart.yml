@@ -1,0 +1,56 @@
+- type: entity
+  id: ClockworkCult
+  parent: BaseGameRule
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: GameRule
+    minPlayers: 20
+  - type: ClockworkCultRule
+  - type: AntagSelection
+    selectionTime: JobsAssigned
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: SunriseClockworkCultist
+      playerRatio: 15
+      range:
+        min: 1
+        max: 4
+  - type: DynamicRuleCost
+    cost: 150
+
+- type: antagSpecifier
+  parent: BaseAntagSpecifier
+  id: SunriseClockworkCultist
+  prefRoles: [ ClockworkCultist ]
+  briefing:
+    text: clockwork-cult-greeting
+    color: "#ffc83b"
+    sound: "/Audio/_Sunrise/ClockworkCult/clockcult.ogg"
+  startingGear: SunriseClockworkCultistGear
+  blacklist:
+    components:
+    - BibleUser
+  components:
+  - type: ClockworkCultist
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: CollectiveMind
+    minds:
+    - ClockworkCult
+  - type: RatvarianLanguage
+  - type: NpcFactionMember
+    factions:
+    - ClockworkCult
+  - type: StatusIcon
+  mindRoles:
+  - MindRoleClockworkCultist
+
+- type: startingGear
+  id: SunriseClockworkCultistGear
+  inhand:
+  - SunriseClockworkSlab
+  storage:
+    back:
+    - SheetBrass10

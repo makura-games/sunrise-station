@@ -1,0 +1,634 @@
+using Content.Shared._Sunrise.ClockworkCult;
+using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.FactionWorkshop;
+using Content.Shared._Sunrise.RadialSelector;
+using Content.Shared.Actions;
+using Content.Shared.Clothing.Components;
+using Content.Shared.Clothing.EntitySystems;
+using Content.Shared.DoAfter;
+using Content.Shared.Examine;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
+using Content.Shared.Inventory;
+using Content.Shared.Item;
+using Content.Shared.Popups;
+using Content.Shared.Stacks;
+using Content.Shared.UserInterface;
+using Content.Shared.Verbs;
+using Content.Shared.Whitelist;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Utility;
+
+namespace Content.Shared._Sunrise.ItemEnchant;
+
+public sealed partial class ItemEnchantSystem : EntitySystem
+{
+    [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ISerializationManager _seriMan = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private ClothingSystem _clothing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+
+    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private EntityQuery<EnchantableItemComponent> _enchantableQuery = default!;
+    [Dependency] private EntityQuery<ActiveItemEnchantComponent> _activeEnchantQuery = default!;
+    [Dependency] private EntityQuery<ClockworkStructureComponent> _clockworkStructureQuery = default!;
+    [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
+    [Dependency] private EntityQuery<MetaDataComponent> _metaQuery = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<ItemEnchanterComponent, InteractUsingEvent>(OnInteractUsing);
+        SubscribeLocalEvent<ItemEnchanterComponent, ItemEnchantDoAfterEvent>(OnDoAfter);
+
+        SubscribeLocalEvent<ClockworkCultistComponent, ClockworkPrepareMagicActionEvent>(OnPrepareMagicAction);
+
+        SubscribeLocalEvent<ActiveItemEnchantComponent, ExaminedEvent>(OnActiveEnchantExamined);
+        SubscribeLocalEvent<ActiveItemEnchantComponent, GetVerbsEvent<ActivationVerb>>(OnActiveEnchantGetVerbs);
+
+        SubscribeLocalEvent<UserInterfaceComponent, RadialSelectorSelectedMessage>(OnRadialSelectorSelected);
+
+        SubscribeLocalEvent<EnchantableItemComponent, ClockworkEnchantDoAfterEvent>(OnEnchantDoAfter);
+        SubscribeLocalEvent<ClockworkCultistComponent, ClockworkMidasDoAfterEvent>(OnMidasDoAfter);
+
+        InitializeMidas();
+        InitializeSlab();
+        InitializeShard();
+    }
+
+    #region Action & UI
+
+    private void OnPrepareMagicAction(EntityUid uid, ClockworkCultistComponent comp, ClockworkPrepareMagicActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        // If user already has an active Midas Aura in hand, toggle it off (dispel)
+        foreach (var held in _hands.EnumerateHeld(uid))
+        {
+            if (HasComp<SunriseTouchSpellMidasComponent>(held))
+            {
+                QueueDel(held);
+                _popup.PopupClient(Loc.GetString("clockwork-midas-dispelled"), uid, uid);
+                args.Handled = true;
+                return;
+            }
+        }
+
+        var uiSource = args.Action.Owner.IsValid() ? args.Action.Owner : uid;
+
+        if (TryOpenClockworkMagicMenu(uiSource, uid))
+            args.Handled = true;
+    }
+
+    private static readonly SpriteSpecifier.Rsi MidasIconSpecifier =
+        new(new ResPath("/Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi"), "midas_touch");
+
+    public bool TryOpenClockworkMagicMenu(EntityUid uiSource, EntityUid user)
+    {
+        var items = GetEnchantableItems(user);
+        var canMidas = TryComp<HandsComponent>(user, out _);
+        var hasHeartNear = IsHeartNear(user);
+
+        if (items.Count == 0 && !canMidas && !hasHeartNear)
+        {
+            _popup.PopupEntity(Loc.GetString("clockwork-magic-no-items"), user, user);
+            return false;
+        }
+
+        var entries = new List<RadialSelectorEntry>(items.Count + (canMidas ? 1 : 0));
+
+        foreach (var item in items)
+        {
+            entries.Add(new RadialSelectorEntry(
+                Id: $"item|{item.Entity}",
+                Text: item.Name,
+                PrototypeId: item.PrototypeId));
+        }
+
+        if (canMidas)
+        {
+            entries.Add(new RadialSelectorEntry(
+                Id: "midas_touch",
+                Text: Loc.GetString("clockwork-magic-midas-touch"),
+                Icon: MidasIconSpecifier));
+        }
+
+        _ui.OpenUi(uiSource, RadialSelectorUiKey.Key, user);
+        _ui.SetUiState(uiSource, RadialSelectorUiKey.Key, new RadialSelectorBuiState(entries));
+        return true;
+    }
+
+    public void OpenEnchantSelectionMenu(
+        EntityUid uiSource,
+        Entity<EnchantableItemComponent> item,
+        EntityUid user)
+    {
+        var entries = GetAvailableEnchantEntriesForItem(item, user);
+
+        _ui.OpenUi(uiSource, RadialSelectorUiKey.Key, user);
+        _ui.SetUiState(uiSource, RadialSelectorUiKey.Key, new RadialSelectorBuiState(entries));
+    }
+
+    private List<(NetEntity Entity, string Name, string? PrototypeId)> GetEnchantableItems(EntityUid user)
+    {
+        var list = new List<(NetEntity Entity, string Name, string? PrototypeId)>();
+        var seen = new HashSet<EntityUid>();
+
+        foreach (var entity in _inventory.GetHandOrInventoryEntities(user))
+        {
+            if (_enchantableQuery.HasComponent(entity) && seen.Add(entity))
+            {
+                list.Add(CreateItemEntry(entity));
+            }
+        }
+
+        var userCoords = _transform.GetMapCoordinates(user);
+        foreach (var ent in _lookup.GetEntitiesInRange<HeartOfRatvarComponent>(userCoords, 2.5f))
+        {
+            if (_enchantableQuery.HasComponent(ent.Owner) && seen.Add(ent.Owner))
+            {
+                list.Add(CreateItemEntry(ent.Owner));
+            }
+        }
+
+        return list;
+    }
+
+    private (NetEntity Entity, string Name, string? PrototypeId) CreateItemEntry(EntityUid uid)
+    {
+        var meta = _metaQuery.GetComponent(uid);
+        var protoId = meta.EntityPrototype?.ID;
+
+        return (GetNetEntity(uid), meta.EntityName, protoId);
+    }
+
+    private List<RadialSelectorEntry> GetAvailableEnchantEntriesForItem(
+        Entity<EnchantableItemComponent> item,
+        EntityUid user)
+    {
+        var list = new List<RadialSelectorEntry>();
+
+        if (item.Comp.AllowedEnchants != null)
+        {
+            var netItem = GetNetEntity(item.Owner);
+            foreach (var enchantId in item.Comp.AllowedEnchants)
+            {
+                if (!_proto.TryIndex(enchantId, out var proto))
+                    continue;
+
+                var cost = GetEnchantCost(enchantId, user);
+                var label = cost > 0
+                    ? $"{Loc.GetString(proto.Name)} ({cost})"
+                    : Loc.GetString(proto.Name);
+
+                list.Add(new RadialSelectorEntry(
+                    Id: $"enchant|{netItem}|{proto.ID}",
+                    Text: label,
+                    Icon: proto.Icon));
+            }
+        }
+
+        return list;
+    }
+
+    private bool IsHeartNear(EntityUid user)
+    {
+        var userCoords = _transform.GetMapCoordinates(user);
+        foreach (var ent in _lookup.GetEntitiesInRange<HeartOfRatvarComponent>(userCoords, 2.5f))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    private void OnRadialSelectorSelected(EntityUid uid, UserInterfaceComponent comp, RadialSelectorSelectedMessage args)
+    {
+        if (args.SelectedId == "midas_touch")
+        {
+            _ui.CloseUi(uid, RadialSelectorUiKey.Key, args.Actor);
+            StartMidasChanneling(args.Actor);
+            return;
+        }
+
+        if (args.SelectedId.StartsWith("item|"))
+        {
+            var netEntityStr = args.SelectedId["item|".Length..];
+            if (NetEntity.TryParse(netEntityStr, out var netItem))
+            {
+                var target = GetEntity(netItem);
+                if (_enchantableQuery.TryGetComponent(target, out var enchantable))
+                {
+                    OpenEnchantSelectionMenu(uid, (target, enchantable), args.Actor);
+                }
+            }
+            return;
+        }
+
+        if (args.SelectedId.StartsWith("enchant|"))
+        {
+            var parts = args.SelectedId.Split('|');
+            if (parts.Length == 3 && NetEntity.TryParse(parts[1], out var netItem))
+            {
+                var target = GetEntity(netItem);
+                if (_enchantableQuery.TryGetComponent(target, out var enchantable))
+                {
+                    _ui.CloseUi(uid, RadialSelectorUiKey.Key, args.Actor);
+                    StartEnchantingItem(args.Actor, (target, enchantable), parts[2]);
+                }
+            }
+        }
+    }
+
+    #endregion
+
+    #region Cost & Speed Calculations
+
+    public int GetEnchantCost(ProtoId<ItemEnchantPrototype> enchantId, EntityUid? user = null)
+    {
+        if (!_proto.TryIndex(enchantId, out var enchantProto))
+            return 0;
+
+        return CalculateCost(enchantProto.PowerCost, user);
+    }
+
+    public int CalculateCost(int baseCost, EntityUid? user = null)
+    {
+        if (baseCost <= 0)
+            return 0;
+
+        // Spells are free once Ratvar has risen.
+        var risenEv = new IsRatvarRisenEvent();
+        RaiseLocalEvent(ref risenEv);
+        if (risenEv.HasRisen)
+            return 0;
+
+        var cost = baseCost;
+
+        // Revealed cult grants a 25% discount.
+        if (user != null && HasComp<ClockworkRevealedComponent>(user.Value))
+            cost = (int)(cost * 0.75f);
+
+        return Math.Max(1, cost);
+    }
+
+    public TimeSpan GetCastDelay(TimeSpan baseDelay, EntityUid user)
+    {
+        var delay = baseDelay;
+
+        // Halve cast delay when standing near an anchored cult structure.
+        var userCoords = _transform.GetMapCoordinates(user);
+        foreach (var ent in _lookup.GetEntitiesInRange(userCoords, 1.5f))
+        {
+            if (_clockworkStructureQuery.HasComponent(ent) && _xformQuery.TryGetComponent(ent, out var xform) && xform.Anchored)
+            {
+                delay = TimeSpan.FromSeconds(delay.TotalSeconds / 2.0);
+                break;
+            }
+        }
+
+        return delay;
+    }
+
+    #endregion
+
+    #region Enchanting Execution
+
+    public void StartEnchantingItem(
+        EntityUid user,
+        Entity<EnchantableItemComponent> item,
+        ProtoId<ItemEnchantPrototype> enchantId)
+    {
+        if (!CanEnchant(item, enchantId, user))
+            return;
+
+        if (!_proto.TryIndex(enchantId, out var enchantProto))
+            return;
+
+        var delay = GetCastDelay(enchantProto.CastDelay, user);
+
+        var ev = new ClockworkEnchantDoAfterEvent(enchantId.Id, GetNetEntity(item.Owner));
+        var doAfterArgs = new DoAfterArgs(EntityManager, user, delay, ev, item.Owner, target: item.Owner)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = false,
+        };
+
+        _popup.PopupEntity(Loc.GetString("clockwork-magic-start-cast", ("item", item.Owner)), user, user);
+        _doAfter.TryStartDoAfter(doAfterArgs);
+    }
+
+    private void OnEnchantDoAfter(Entity<EnchantableItemComponent> ent, ref ClockworkEnchantDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
+
+        if (TryApplyEnchant(ent, args.EnchantId, args.User))
+            args.Handled = true;
+    }
+
+    public bool CanEnchant(
+        Entity<EnchantableItemComponent> item,
+        ProtoId<ItemEnchantPrototype> enchantId,
+        EntityUid? user = null,
+        bool quiet = false)
+    {
+        if (!_proto.TryIndex(enchantId, out _))
+            return false;
+
+        if (item.Comp.AllowedEnchants != null && !item.Comp.AllowedEnchants.Contains(enchantId))
+        {
+            if (!quiet && user != null)
+                _popup.PopupEntity(Loc.GetString("item-enchant-not-allowed"), item.Owner, user.Value);
+            return false;
+        }
+
+        var cost = GetEnchantCost(enchantId, user);
+        if (cost > 0)
+        {
+            var powerEv = new GetFactionWorkshopPowerEvent("Clockwork");
+            RaiseLocalEvent(ref powerEv);
+            if (powerEv.UsesPower && powerEv.AvailablePower < cost)
+            {
+                if (!quiet && user != null)
+                {
+                    _popup.PopupEntity(
+                        Loc.GetString("clockwork-not-enough-power", ("needed", cost), ("available", powerEv.AvailablePower)),
+                        item.Owner,
+                        user.Value);
+                }
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public bool TryApplyEnchant(
+        Entity<EnchantableItemComponent> item,
+        ProtoId<ItemEnchantPrototype> enchantId,
+        EntityUid? user = null)
+    {
+        if (!CanEnchant(item, enchantId, user))
+            return false;
+
+        if (!_proto.TryIndex(enchantId, out var enchantProto))
+            return false;
+
+        if (!_net.IsServer)
+            return true;
+
+        var cost = GetEnchantCost(enchantId, user);
+        if (cost > 0)
+        {
+            var powerEv = new GetFactionWorkshopPowerEvent("Clockwork");
+            RaiseLocalEvent(ref powerEv);
+            if (powerEv.UsesPower)
+            {
+                var consumeEv = new TryConsumeFactionWorkshopPowerEvent("Clockwork", cost);
+                RaiseLocalEvent(ref consumeEv);
+                if (!consumeEv.Success)
+                    return false;
+            }
+        }
+
+        if (_activeEnchantQuery.TryGetComponent(item.Owner, out var oldActive))
+            TryDisenchant((item.Owner, oldActive), null);
+
+        var activeComp = EnsureComp<ActiveItemEnchantComponent>(item.Owner);
+        activeComp.EnchantId = enchantId;
+        activeComp.RemainingCharges = enchantProto.Charges;
+        activeComp.MaxCharges = enchantProto.Charges;
+
+        if (TryComp<ItemComponent>(item.Owner, out var itemComp))
+            activeComp.OriginalHeldPrefix = itemComp.HeldPrefix;
+        if (TryComp<ClothingComponent>(item.Owner, out var clothingComp))
+            activeComp.OriginalEquippedPrefix = clothingComp.EquippedPrefix;
+
+        if (!string.IsNullOrEmpty(enchantProto.InhandPrefix))
+        {
+            _item.SetHeldPrefix(item.Owner, enchantProto.InhandPrefix);
+            if (clothingComp != null)
+                _clothing.SetEquippedPrefix(item.Owner, enchantProto.InhandPrefix);
+        }
+
+        foreach (var (name, data) in enchantProto.Components)
+        {
+            if (HasComp(item.Owner, data.Component.GetType()))
+                continue;
+
+            var comp = (Component)_factory.GetComponent(name);
+            var temp = (object)comp;
+            _seriMan.CopyTo(data.Component, ref temp);
+            AddComp(item.Owner, (Component)temp!, overwrite: true);
+            activeComp.AddedComponents.Add(name);
+        }
+
+        if (!string.IsNullOrEmpty(enchantProto.OverlayState))
+        {
+            EnsureComp<AppearanceComponent>(item.Owner);
+            _appearance.SetData(item.Owner, ItemEnchantVisuals.OverlayState, enchantProto.OverlayState);
+        }
+
+        item.Comp.AppliedEnchant = enchantId;
+        Dirty(item);
+        Dirty(item.Owner, activeComp);
+
+        if (enchantProto.ApplySound != null)
+            _audio.PlayPvs(enchantProto.ApplySound, item.Owner);
+
+        var ev = new ItemEnchantedEvent(user ?? item.Owner, enchantId);
+        RaiseLocalEvent(item.Owner, ref ev);
+
+        if (user != null)
+        {
+            _popup.PopupEntity(
+                Loc.GetString("item-enchant-success", ("item", item.Owner), ("enchant", Loc.GetString(enchantProto.Name))),
+                item.Owner,
+                user.Value);
+        }
+
+        return true;
+    }
+
+    public bool TryDisenchant(Entity<ActiveItemEnchantComponent> item, EntityUid? user = null)
+    {
+        if (!_net.IsServer)
+            return true;
+
+        if (_proto.TryIndex(item.Comp.EnchantId, out var enchantProto) && enchantProto.RemoveSound != null)
+            _audio.PlayPvs(enchantProto.RemoveSound, item.Owner);
+
+        if (TryComp<ItemComponent>(item.Owner, out var itemComp))
+            _item.SetHeldPrefix(item.Owner, item.Comp.OriginalHeldPrefix);
+        if (TryComp<ClothingComponent>(item.Owner, out var clothingComp))
+            _clothing.SetEquippedPrefix(item.Owner, item.Comp.OriginalEquippedPrefix);
+
+        foreach (var name in item.Comp.AddedComponents)
+        {
+            if (_factory.TryGetRegistration(name, out var registration))
+                RemComp(item.Owner, registration.Type);
+        }
+
+        if (TryComp<AppearanceComponent>(item.Owner, out var appearance))
+            _appearance.SetData(item.Owner, ItemEnchantVisuals.OverlayState, string.Empty, appearance);
+
+        if (_enchantableQuery.TryGetComponent(item.Owner, out var enchantable))
+        {
+            enchantable.AppliedEnchant = null;
+            Dirty(item.Owner, enchantable);
+        }
+
+        RemComp(item.Owner, item.Comp);
+
+        var ev = new ItemDisenchantedEvent(user ?? item.Owner);
+        RaiseLocalEvent(item.Owner, ref ev);
+
+        if (user != null)
+        {
+            _popup.PopupEntity(
+                Loc.GetString("item-enchant-faded", ("item", item.Owner)),
+                item.Owner,
+                user.Value);
+        }
+
+        return true;
+    }
+
+    public bool DeductCharge(Entity<ActiveItemEnchantComponent> item, int count = 1, EntityUid? user = null)
+    {
+        item.Comp.RemainingCharges -= count;
+        Dirty(item);
+
+        if (item.Comp.RemainingCharges <= 0)
+        {
+            TryDisenchant(item, user);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void OnActiveEnchantExamined(Entity<ActiveItemEnchantComponent> ent, ref ExaminedEvent args)
+    {
+        var enchantName = ent.Comp.EnchantId.Id;
+        if (_proto.TryIndex<ItemEnchantPrototype>(ent.Comp.EnchantId, out var enchantProto))
+        {
+            enchantName = Loc.TryGetString(enchantProto.Name, out var locName) ? locName : enchantProto.Name;
+        }
+
+        args.PushMarkup(Loc.GetString("clockwork-enchant-examined",
+            ("enchant", enchantName),
+            ("charges", ent.Comp.RemainingCharges),
+            ("maxCharges", ent.Comp.MaxCharges)));
+    }
+
+    private void OnActiveEnchantGetVerbs(Entity<ActiveItemEnchantComponent> ent, ref GetVerbsEvent<ActivationVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract)
+            return;
+
+        // Dispel enchantment verb
+        var user = args.User;
+        args.Verbs.Add(new ActivationVerb
+        {
+            Text = Loc.GetString("clockwork-disenchant-verb"),
+            Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/delete.svg.192dpi.png")),
+            Act = () =>
+            {
+                TryDisenchant(ent, user);
+            },
+            Priority = -1,
+        });
+    }
+
+    #endregion
+
+    #region Legacy Enchanter Scroll / Item
+
+    private void OnInteractUsing(Entity<ItemEnchanterComponent> enchanter, ref InteractUsingEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (!TryComp<EnchantableItemComponent>(args.Used, out var enchantable))
+            return;
+
+        if (!CanStartEnchanting(enchanter, (args.Used, enchantable), args.User))
+            return;
+
+        StartEnchanting(enchanter, (args.Used, enchantable), args.User);
+        args.Handled = true;
+    }
+
+    private void OnDoAfter(Entity<ItemEnchanterComponent> enchanter, ref ItemEnchantDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || args.Target == null)
+            return;
+
+        if (!TryComp<EnchantableItemComponent>(args.Target.Value, out var enchantable))
+            return;
+
+        if (TryApplyEnchant((args.Target.Value, enchantable), enchanter.Comp.Enchant, args.User))
+        {
+            if (enchanter.Comp.ConsumeOnUse)
+                QueueDel(enchanter.Owner);
+        }
+
+        args.Handled = true;
+    }
+
+    public bool CanStartEnchanting(
+        Entity<ItemEnchanterComponent> enchanter,
+        Entity<EnchantableItemComponent> item,
+        EntityUid user,
+        bool quiet = false)
+    {
+        if (enchanter.Comp.Whitelist != null && !_whitelist.IsValid(enchanter.Comp.Whitelist, user))
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("item-enchant-whitelist-fail"), enchanter.Owner, user);
+            return false;
+        }
+
+        return CanEnchant(item, enchanter.Comp.Enchant, user, quiet);
+    }
+
+    public void StartEnchanting(
+        Entity<ItemEnchanterComponent> enchanter,
+        Entity<EnchantableItemComponent> item,
+        EntityUid user)
+    {
+        var doAfterArgs = new DoAfterArgs(EntityManager, user, enchanter.Comp.DoAfterDelay, new ItemEnchantDoAfterEvent(), enchanter.Owner, target: item.Owner, used: enchanter.Owner)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = true,
+        };
+
+        _doAfter.TryStartDoAfter(doAfterArgs);
+    }
+
+    #endregion
+}

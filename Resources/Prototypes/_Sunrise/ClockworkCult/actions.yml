@@ -1,0 +1,68 @@
+- type: entity
+  parent: BaseAction
+  id: ActionClockworkStudyVeil
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: tome
+  - type: InstantAction
+    event: !type:ClockworkStudyVeilActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionPrepareClockworkMagic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: carve
+  - type: InstantAction
+    event: !type:ClockworkPrepareMagicActionEvent
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: -1
+
+- type: entity
+  parent: BaseAction
+  id: ActionClockworkActivateEnchant
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: carve
+  - type: InstantAction
+    event: !type:ClockworkActivateEnchantActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionToggleJudicialVisor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: hierophant
+  - type: InstantAction
+    event: !type:ClockworkToggleVisorActionEvent

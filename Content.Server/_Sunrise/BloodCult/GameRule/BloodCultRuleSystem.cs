@@ -12,6 +12,7 @@ using Content.Server.RoundEnd;
 using Content.Server.Storage.EntitySystems;
 using Content.Shared._Sunrise.BloodCult;
 using Content.Shared._Sunrise.BloodCult.Components;
+using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Actions;
@@ -515,7 +516,8 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
 
         RemoveClumsyStatusEffects(cultist);
 
-        EnsureComp<CultMemberComponent>(cultist);
+        var factionMember = EnsureComp<FactionMemberComponent>(cultist);
+        factionMember.Factions.Add(BloodCultFaction);
 
         var collectiveMind = EnsureComp<CollectiveMindComponent>(cultist);
         collectiveMind.Minds.Add("BloodCult");
@@ -535,7 +537,7 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
 
         cultistComponent.CultType = rule.CultType;
 
-        if (isHumanoid)
+        if (isHumanoid && assignMindData)
         {
             _inventorySystem.TryGetSlotEntity(cultist, "back", out var backPack);
 
@@ -559,8 +561,7 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
                 _chatManager.DispatchServerMessage(session, Loc.GetString("cult-role-greeting"));
             }
 
-            if (assignMindData)
-                _mindSystem.TryAddObjective(mindId, mind, _cultistKillObjective);
+            _mindSystem.TryAddObjective(mindId, mind, _cultistKillObjective);
         }
 
         Dirty(cultist, cultistComponent);

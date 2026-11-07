@@ -19,6 +19,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 - type: npcFaction
   id: NanoTrasen
   hostile:
@@ -38,6 +39,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 - type: npcFaction
   id: Mouse
   hostile:
@@ -65,6 +67,7 @@
   - Carps
   - Flesh
   - Xenoborg
+  - ClockworkCult
 
 - type: npcFaction
   id: SimpleHostile
@@ -88,6 +91,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 
 - type: npcFaction
   id: SimpleNeutral
@@ -112,6 +116,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 - type: npcFaction
   id: Xeno
   hostile:
@@ -133,6 +138,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 - type: npcFaction
   id: Zombie
   hostile:
@@ -155,6 +161,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 - type: npcFaction
   id: Revolutionary
   hostile:
@@ -172,6 +179,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 - type: npcFaction
   id: AllHostile
   hostile:
@@ -196,6 +204,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 - type: npcFaction
   id: Wizard
   hostile:

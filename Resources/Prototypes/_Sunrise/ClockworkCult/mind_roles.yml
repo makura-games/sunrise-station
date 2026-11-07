@@ -1,0 +1,10 @@
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleClockworkCultist
+  name: Clockwork Cultist Role
+  components:
+  - type: MindRole
+    antagPrototype: ClockworkCultist
+    exclusiveAntag: true
+    roleType: TeamAntagonist
+  - type: ClockworkCultistRole

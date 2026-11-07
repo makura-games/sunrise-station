@@ -1,0 +1,8 @@
+- type: antag
+  id: ClockworkCultist
+  name: roles-antag-clockwork-cultist-name
+  antagonist: true
+  setPreference: true
+  objective: roles-antag-clockwork-cultist-objective
+  playTimeTracker: AntagClockworkCultist
+  storytellerStress: 1

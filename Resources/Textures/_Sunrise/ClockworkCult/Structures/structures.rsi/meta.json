@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "beacon-off"
+    },
+    {
+      "name": "beacon"
+    },
+    {
+      "name": "altar-off"
+    },
+    {
+      "name": "altar"
+    },
+    {
+      "name": "altar-fast"
+    },
+    {
+      "name": "workshop-off"
+    },
+    {
+      "name": "workshop"
+    },
+    {
+      "name": "workshop_b"
+    },
+    {
+      "name": "workshop_m"
+    },
+    {
+      "name": "fabricator-off"
+    },
+    {
+      "name": "fabricator"
+    }
+  ]
+}

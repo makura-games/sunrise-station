@@ -1,0 +1,10 @@
+- type: factionIcon
+  id: ClockworkCultFaction
+  priority: 12
+  showTo:
+    components:
+    - ShowAntagIcons
+    - ClockworkCultist
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/clock_hud.rsi
+    state: clockwork

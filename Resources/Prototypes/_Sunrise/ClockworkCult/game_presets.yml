@@ -1,0 +1,13 @@
+- type: gamePreset
+  id: ClockworkCult
+  alias:
+  - clockwork
+  - clockcult
+  name: clockwork-cult-title
+  description: clockwork-cult-description
+  showInVote: true
+  minPlayers: 20
+  rules:
+  - ClockworkCult
+  - BasicStationEventScheduler
+  - BasicRoundstartVariation

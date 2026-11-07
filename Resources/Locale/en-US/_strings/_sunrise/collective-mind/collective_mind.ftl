@@ -10,3 +10,4 @@ collective-mind-carp = Карпы
 collective-mind-zombie = Зомби
 collective-mind-blood-cult = Культ Крови
 collective-mind-pirate = Пираты
+collective-mind-clockwork-cult = Clockwork Cult

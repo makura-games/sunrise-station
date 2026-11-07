@@ -1,0 +1,273 @@
+# Weapon
+- type: workshopRecipe
+  id: SunriseClockworkRecipeSlab
+  category: ClockworkCult
+  subCategory: Weapon
+  name: clockwork-recipe-slab
+  description: clockwork-recipe-slab-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_slab
+  products:
+  - SunriseClockworkSlab
+  materialCosts:
+    Brass: 5
+  powerCost: 0
+  craftTime: 1
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeSpear
+  category: ClockworkCult
+  subCategory: Weapon
+  name: clockwork-recipe-spear
+  description: clockwork-recipe-spear-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+    state: ratvarian_spear0
+  products:
+  - SunriseRatvarianSpear
+  materialCosts:
+    Brass: 100
+  powerCost: 400
+  craftTime: 6
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeHammer
+  category: ClockworkCult
+  subCategory: Weapon
+  name: clockwork-recipe-hammer
+  description: clockwork-recipe-hammer-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+    state: clock_hammer0
+  products:
+  - SunriseClockHammer
+  materialCosts:
+    Brass: 100
+  powerCost: 400
+  craftTime: 6
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeSword
+  category: ClockworkCult
+  subCategory: Weapon
+  name: clockwork-recipe-sword
+  description: clockwork-recipe-sword-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    state: clock_sword
+  products:
+  - SunriseRustlessSword
+  materialCosts:
+    Brass: 50
+  powerCost: 200
+  craftTime: 3
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeBuckler
+  category: ClockworkCult
+  subCategory: Weapon
+  name: clockwork-recipe-buckler
+  description: clockwork-recipe-buckler-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    state: brass_buckler
+  products:
+  - SunriseBrassBuckler
+  materialCosts:
+    Brass: 25
+  powerCost: 200
+  craftTime: 2
+
+# Clothing
+- type: workshopRecipe
+  id: SunriseClockworkRecipeRobe
+  category: ClockworkCult
+  subCategory: Clothing
+  name: clockwork-recipe-robe
+  description: clockwork-recipe-robe-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_robe
+  products:
+  - SunriseClothingOuterSuitClockRobe
+  materialCosts:
+    Brass: 20
+  powerCost: 80
+  craftTime: 3
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeCuirass
+  category: ClockworkCult
+  subCategory: Clothing
+  name: clockwork-recipe-cuirass
+  description: clockwork-recipe-cuirass-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_cuirass
+  products:
+  - SunriseClothingOuterArmorClockworkCuirass
+  materialCosts:
+    Brass: 200
+  powerCost: 400
+  craftTime: 10
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeGauntlets
+  category: ClockworkCult
+  subCategory: Clothing
+  name: clockwork-recipe-gauntlets
+  description: clockwork-recipe-gauntlets-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_gauntlets
+  products:
+  - SunriseClothingHandsGlovesClockworkGauntlets
+  materialCosts:
+    Brass: 40
+  powerCost: 200
+  craftTime: 5
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeTreads
+  category: ClockworkCult
+  subCategory: Clothing
+  name: clockwork-recipe-treads
+  description: clockwork-recipe-treads-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_treads
+  products:
+  - SunriseClothingShoesBootsClockworkTreads
+  materialCosts:
+    Brass: 15
+  powerCost: 50
+  craftTime: 2
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeHelmet
+  category: ClockworkCult
+  subCategory: Clothing
+  name: clockwork-recipe-helmet
+  description: clockwork-recipe-helmet-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_helmet
+  products:
+  - SunriseClothingHeadHelmetClockwork
+  materialCosts:
+    Brass: 15
+  powerCost: 100
+  craftTime: 3
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeVisor
+  category: ClockworkCult
+  subCategory: Clothing
+  name: clockwork-recipe-visor
+  description: clockwork-recipe-visor-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
+    state: judicial_visor_0
+  products:
+  - SunriseClothingEyesGlassesJudicialVisor
+  materialCosts:
+    Brass: 20
+  powerCost: 200
+  craftTime: 3
+
+# Consumables
+- type: workshopRecipe
+  id: SunriseClockworkRecipeBrassSheet
+  category: ClockworkCult
+  subCategory: Consumables
+  name: clockwork-recipe-sheet-brass
+  description: clockwork-recipe-sheet-brass-desc
+  icon:
+    sprite: Objects/Materials/Sheets/metal.rsi
+    state: brass
+  products:
+  - SheetBrass1
+  materialCosts: {}
+  powerCost: 200
+  craftTime: 1
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeCog
+  category: ClockworkCult
+  subCategory: Consumables
+  name: clockwork-recipe-cog
+  description: clockwork-recipe-cog-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: gear
+  products:
+  - SunriseIntegrationCog
+  materialCosts:
+    Brass: 5
+  powerCost: 0
+  craftTime: 1
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeSoulVessel
+  category: ClockworkCult
+  subCategory: Consumables
+  name: clockwork-recipe-soul-vessel
+  description: clockwork-recipe-soul-vessel-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: soul_vessel
+  products:
+  - SunriseSoulVessel
+  materialCosts:
+    Brass: 25
+  powerCost: 100
+  craftTime: 2
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeBorgUpgrade
+  category: ClockworkCult
+  subCategory: Consumables
+  name: clockwork-recipe-borg-upgrade
+  description: clockwork-recipe-borg-upgrade-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_mod
+  products:
+  - SunriseBorgUpgradeClockwork
+  materialCosts:
+    Brass: 50
+  powerCost: 200
+  craftTime: 5
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeMarauder
+  category: ClockworkCult
+  subCategory: Consumables
+  name: clockwork-recipe-marauder
+  description: clockwork-recipe-marauder-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: marauder_shell
+  products:
+  - SunriseMarauderShell
+  materialCosts:
+    Brass: 60
+  powerCost: 300
+  craftTime: 8
+
+- type: workshopRecipe
+  id: SunriseClockworkRecipeShard
+  category: ClockworkCult
+  subCategory: Consumables
+  name: clockwork-recipe-shard
+  description: clockwork-recipe-shard-desc
+  icon:
+    sprite: _Sunrise/ClockworkCult/Items/shard.rsi
+    state: shard
+  products:
+  - SunriseStrangeShard
+  materialCosts:
+    Brass: 100
+  powerCost: 500
+  craftTime: 5

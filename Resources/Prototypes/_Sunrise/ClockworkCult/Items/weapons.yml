@@ -1,0 +1,185 @@
+- type: entity
+  parent: BaseItem
+  id: SunriseRatvarianSpear
+  name: ratvarian spear
+  description: An ornate brass-tipped spear, forged to pierce through heretical armor.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+    state: ratvarian_spear0
+  - type: Item
+    size: Large
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+  - type: ClockworkSpear
+  - type: MeleeWeapon
+    damage:
+      types:
+        Piercing: 17
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Piercing: 30
+  - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Piercing: 8
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Heat: 25
+    hostileDamage:
+      types:
+        Heat: 40
+        Piercing: 20
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-item-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    selfHitOnAttack: true
+    dropOnFail: true
+    vomitNonMember: true
+    knockdownDuration: 5
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantSpearConfuse
+    - ClockworkEnchantSpearDisable
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockHammer
+  name: clockwork hammer
+  description: A massive brass warhammer with interlocking gears that deliver crushing kinetic blows.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+    state: clock_hammer0
+  - type: Item
+    size: Large
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 12
+  - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 13
+        Structural: 30
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Blunt: 20
+    hostileDamage:
+      types:
+        Heat: 35
+        Blunt: 30
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-item-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    selfHitOnAttack: true
+    dropOnFail: true
+    vomitNonMember: true
+    knockdownDuration: 6
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantHammerCrush
+    - ClockworkEnchantHammerKnockoff
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockSword
+  name: clockwork sword
+  description: A masterwork blade of polished, untarnished brass that hums with precision.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    state: clock_sword
+  - type: Item
+    size: Normal
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+  - type: MeleeWeapon
+    attackRate: 1.25
+    damage:
+      types:
+        Slash: 20
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Slash: 20
+    hostileDamage:
+      types:
+        Heat: 35
+        Slash: 25
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-item-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    selfHitOnAttack: true
+    dropOnFail: true
+    vomitNonMember: true
+    knockdownDuration: 5
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantSwordBloodshed
+    - ClockworkEnchantSwordSwordsman
+
+- type: entity
+  parent: SunriseClockSword
+  id: SunriseRustlessSword
+  name: rustless sword
+  description: A masterwork blade of polished, untarnished brass that hums with precision.
+
+- type: entity
+  parent: BaseItem
+  id: SunriseBrassBuckler
+  name: brass buckler
+  description: A sturdy brass shield reinforced with celestial gears, capable of deflecting blows and lasers.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    state: brass_buckler
+  - type: Item
+    size: Normal
+    sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 10
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Heat: 15
+    hostileDamage:
+      types:
+        Blunt: 20
+        Heat: 25
+    hostileFireStacks: 2
+    hostilePopupMessage: clockwork-buckler-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    vomitNonMember: true
+    knockdownDuration: 5
+    dropOnFail: true
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantBucklerFlash
+    - ClockworkEnchantBucklerPushoff

@@ -1,0 +1,136 @@
+- type: entity
+  id: SunriseMobClockworkGolem
+  name: brass golem
+  description: A massive automaton hammered from tempered brass and empowered by the Great Armorer, animated by a fallen cultist's mind.
+  parent:
+  - BaseMob
+  - MobCombat
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: marauder
+    noRot: true
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      350: Dead
+  - type: MobState
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.2
+    baseSprintSpeed: 3.5
+  - type: Hands
+    showInHands: true
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/punch1.ogg
+    damage:
+      types:
+        Blunt: 25
+        Slash: 10
+  - type: Examiner
+  - type: Speech
+  - type: Actions
+  - type: ClockworkCultist
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: NpcFactionMember
+    factions:
+    - ClockworkCult
+  - type: Reflect
+    reflectProb: 0.25
+    reflects:
+    - Energy
+    - NonEnergy
+
+- type: entity
+  name: clockwork marauder
+  id: SunriseMobClockworkMarauder
+  description: A stalwart automaton of glowing brass and crimson flame, wielding an impenetrable shield and razor-sharp blade.
+  parent:
+  - BaseSimpleMob
+  - MobCombat
+  - BaseMobDestructible
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: marauder
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 22
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: NpcFactionMember
+    factions:
+    - ClockworkCult
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: ClockworkCultist
+  - type: CollectiveMind
+    minds:
+    - ClockworkCult
+  - type: RatvarianLanguage
+  - type: Speech
+  - type: Reflect
+    reflectProb: 0.3
+    reflects:
+    - Energy
+    - NonEnergy
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 5.0
+
+- type: entity
+  name: cogscarab
+  id: SunriseMobCogscarab
+  description: A small, industrious drone composed of whirling cogs and delicate clockwork limbs, tirelessly maintaining Ratvar's empire.
+  parent:
+  - BaseSimpleMob
+  - MobCombat
+  - BaseMobDestructible
+  components:
+  - type: Sprite
+    drawdepth: SmallMobs
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: drone
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      50: Dead
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 5
+  - type: Hands
+    showInHands: false
+  - type: ComplexInteraction
+  - type: Speech
+  - type: CollectiveMind
+    minds:
+    - ClockworkCult
+  - type: RatvarianLanguage
+  - type: NpcFactionMember
+    factions:
+    - ClockworkCult
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: ClockworkCultist
+  - type: Cogscarab
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.0
+    baseSprintSpeed: 4.5
+
+

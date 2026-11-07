@@ -1,6 +1,7 @@
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared._Sunrise.BloodCult.Structures;
+using Content.Shared._Sunrise.ClockworkCult.Components; // Sunrise-Edit - Pinion airlock
 using Content.Shared.Doors.Components;
 using Robust.Shared.Serialization;
 using Content.Shared.Electrocution;
@@ -24,7 +25,7 @@ public abstract partial class SharedStationAiSystem
     /// </summary>
     private void OnAirlockBolt(EntityUid ent, DoorBoltComponent component, StationAiBoltEvent args)
     {
-        if (component.BoltWireCut || !PowerReceiver.IsPowered(ent) || HasComp<RunicDoorComponent>(ent)) // Sunrise-Edit
+        if (component.BoltWireCut || !PowerReceiver.IsPowered(ent) || HasComp<RunicDoorComponent>(ent) || HasComp<PinionDoorComponent>(ent)) // Sunrise-Edit
         {
             ShowDeviceNotRespondingPopup(args.User);
             _adminLogger.Add(LogType.Action,
@@ -59,7 +60,7 @@ public abstract partial class SharedStationAiSystem
     private void OnAirlockEmergencyAccess(EntityUid ent, AirlockComponent component, StationAiEmergencyAccessEvent args)
     {
         if (!PowerReceiver.IsPowered(ent)
-            || HasComp<RunicDoorComponent>(ent))
+            || HasComp<RunicDoorComponent>(ent) || HasComp<PinionDoorComponent>(ent)) // Sunrise-Edit
         {
             ShowDeviceNotRespondingPopup(args.User);
             _adminLogger.Add(LogType.Action,
@@ -87,7 +88,7 @@ public abstract partial class SharedStationAiSystem
         if (
             component.IsWireCut
             || !PowerReceiver.IsPowered(ent)
-            || HasComp<RunicDoorComponent>(ent)
+            || HasComp<RunicDoorComponent>(ent) || HasComp<PinionDoorComponent>(ent) // Sunrise-Edit
         )
         {
             ShowDeviceNotRespondingPopup(args.User);

@@ -146,6 +146,9 @@
   id: AntagBloodCultist
 
 - type: playTimeTracker
+  id: AntagClockworkCultist
+
+- type: playTimeTracker
   id: JobMiningSpecialist
 
 - type: playTimeTracker

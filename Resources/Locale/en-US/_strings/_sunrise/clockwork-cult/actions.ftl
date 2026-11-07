@@ -1,0 +1,24 @@
+action-name-prepare-clockwork-magic = Prepare Clockwork Magic
+action-desc-prepare-clockwork-magic = Prepare clockwork magic drawing power from Ratvar's energy pool.
+action-name-clockwork-study-veil = Study the Veil
+action-desc-clockwork-study-veil = Inspect current cult stage, objectives and the state of the Veil.
+action-name-clockwork-hierophant = Hierophant Network
+action-desc-clockwork-hierophant = Send a telepathic message to all Ratvarian cultists.
+action-name-clockwork-activate-enchant = Activate Equipment Enchantment
+action-desc-clockwork-activate-enchant = Release the magical enchantment infused into this piece of armor or gear.
+action-name-toggle-judicial-visor = Toggle Judicial Visor
+action-desc-toggle-judicial-visor = Toggle the visor between anti-flash mode and active flash illumination.
+
+clockwork-enchant-examined = Infused with enchantment: [color=gold]{$enchant}[/color] (Charges: [color=white]{$charges}/{$maxCharges}[/color]).
+clockwork-disenchant-verb = Dispel Enchantment
+clockwork-midas-dispelled = You dispelled the Midas Touch aura.
+clockwork-midas-brass-crafted = You transmuted brass into {$item}!
+clockwork-midas-not-enough-metal = You need at least 2 metal sheets to produce 1 brass sheet!
+clockwork-midas-success-metal = Your hand shines bright, transmuting metal into brass!
+clockwork-midas-success-plasteel = Your hand shines bright, transmuting plasteel into brass!
+clockwork-midas-silicon-converted = Your hand touches {$target}, submitting its mechanisms to Ratvar!
+clockwork-midas-fail-target = The spell will not work on this target!
+
+clockwork-goal-power-reached = Praise Ratvar! The required power has been achieved!
+clockwork-goal-beacons-reached = The Veil weakens! All required beacons are erected!
+clockwork-goal-cultists-reached = The army of Ratvar is assembled! Acolyte goal fulfilled!

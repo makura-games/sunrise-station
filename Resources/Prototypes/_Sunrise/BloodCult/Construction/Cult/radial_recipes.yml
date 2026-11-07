@@ -1,0 +1,137 @@
+- type: radialStructureRecipe
+  id: BloodCultRecipeNarsieAltarTome
+  category: BloodCult
+  subcategory: Narsie
+  name: cultStructure-AltarTome
+  resultConstruction: NarsieAltarTome
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: archives_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeNarbeeAltarTome
+  category: BloodCult
+  subcategory: Narbee
+  name: cultStructure-AltarTome
+  resultConstruction: NarbeeAltarTome
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: hell_archives_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeReaperAltarTome
+  category: BloodCult
+  subcategory: Reaper
+  name: cultStructure-AltarTome
+  resultConstruction: ReaperAltarTome
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: reaper_archives_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeNarsieCultPylon
+  category: BloodCult
+  subcategory: Narsie
+  name: cultStructure-Pylon
+  resultConstruction: NarsieCultPylon
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: pylon_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeNarbeeCultPylon
+  category: BloodCult
+  subcategory: Narbee
+  name: cultStructure-Pylon
+  resultConstruction: NarbeeCultPylon
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: hell_pylon_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeReaperCultPylon
+  category: BloodCult
+  subcategory: Reaper
+  name: cultStructure-Pylon
+  resultConstruction: ReaperCultPylon
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: reaper_pylon_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeNarsieCultBloodAltar
+  category: BloodCult
+  subcategory: Narsie
+  name: cultStructure-Altar
+  resultConstruction: NarsieCultBloodAltar
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: altar_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeNarbeeCultBloodAltar
+  category: BloodCult
+  subcategory: Narbee
+  name: cultStructure-Altar
+  resultConstruction: NarbeeCultBloodAltar
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: hell_altar_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeReaperCultBloodAltar
+  category: BloodCult
+  subcategory: Reaper
+  name: cultStructure-Altar
+  resultConstruction: ReaperCultBloodAltar
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: reaper_altar_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeNarsieCultForge
+  category: BloodCult
+  subcategory: Narsie
+  name: cultStructure-Forge
+  resultConstruction: NarsieCultForge
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: forge_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeNarbeeCultForge
+  category: BloodCult
+  subcategory: Narbee
+  name: cultStructure-Forge
+  resultConstruction: NarbeeCultForge
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: hell_forge_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeReaperCultForge
+  category: BloodCult
+  subcategory: Reaper
+  name: cultStructure-Forge
+  resultConstruction: ReaperCultForge
+  icon:
+    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
+    state: reaper_forge_off
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeAirlockGlassCult
+  category: BloodCult
+  name: cultStructure-Airlock
+  resultConstruction: AirlockGlassCult
+  icon:
+    sprite: _Sunrise/BloodCult/Structures/cult_airlock.rsi
+    state: closed
+
+- type: radialStructureRecipe
+  id: BloodCultRecipeCultGirder
+  category: BloodCult
+  name: cultStructure-Girder
+  resultConstruction: CultGirder
+  icon:
+    sprite: _Sunrise/BloodCult/Structures/cult_girder.rsi
+    state: cultgirder

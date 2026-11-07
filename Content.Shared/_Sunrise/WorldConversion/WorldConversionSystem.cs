@@ -1,0 +1,201 @@
+using System.Numerics;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Interaction.Events;
+using Content.Shared.Maps;
+using Content.Shared.Tag;
+using Content.Shared.Whitelist;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared._Sunrise.WorldConversion;
+
+public sealed partial class WorldConversionSystem : EntitySystem
+{
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ITileDefinitionManager _tileDef = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+
+    private static readonly HashSet<string> AlreadyConvertedPrototypes =
+    [
+        "WallBrass",
+        "WallClock",
+        "WallClockReinforced",
+        "WallClockFalse",
+        "WindowClockwork",
+        "RegalWindow",
+        "ReinforcedRegalWindow",
+        "SunriseWallGear",
+        "TableBrass",
+        "ChairBrass",
+        "PinionAirlock",
+        "PinionAirlockGlass"
+    ];
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<WorldConversionOnUseComponent, UseInHandEvent>(OnUseInHand);
+    }
+
+    private void OnUseInHand(Entity<WorldConversionOnUseComponent> ent, ref UseInHandEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        ConvertArea(Transform(args.User).Coordinates, ent.Comp.Radius, ent.Comp.ConversionMap);
+        args.Handled = true;
+    }
+
+    /// <summary>
+    /// Converts tiles and entities in the specified area according to a conversion map.
+    /// Optionally heals whitelisted entities in range.
+    /// </summary>
+    public void ConvertArea(
+        EntityCoordinates center,
+        float radius,
+        ProtoId<WorldConversionMapPrototype> mapId,
+        EntityWhitelist? healTargets = null,
+        DamageSpecifier? healAmount = null)
+    {
+        // Entity spawning and grid mutations are performed server-side
+        if (_net.IsClient)
+            return;
+
+        if (!_proto.TryIndex(mapId, out var mapProto))
+            return;
+
+        var mapCoords = _transform.ToMapCoordinates(center);
+
+        // 1. Grid tile conversion
+        if (_transform.GetGrid(center) is { } gridUid && TryComp<MapGridComponent>(gridUid, out var grid))
+        {
+            var centerTile = _maps.CoordinatesToTile(gridUid, grid, center);
+            var intRadius = (int)Math.Ceiling(radius);
+
+            for (var x = -intRadius; x <= intRadius; x++)
+            {
+                for (var y = -intRadius; y <= intRadius; y++)
+                {
+                    if (x * x + y * y > radius * radius)
+                        continue;
+
+                    var indices = centerTile + new Vector2i(x, y);
+                    var tileRef = _maps.GetTileRef(gridUid, grid, indices);
+
+                    if (tileRef.Tile.IsEmpty)
+                        continue;
+
+                    var currentDef = (ContentTileDefinition)_tileDef[tileRef.Tile.TypeId];
+                    if (mapProto.TileConversions.TryGetValue(currentDef.ID, out var targetTileId))
+                    {
+                        var targetDef = (ContentTileDefinition)_tileDef[targetTileId];
+                        _maps.SetTile(gridUid, grid, indices, new Tile(targetDef.TileId));
+                    }
+                    else if (mapProto.DefaultFloorTile != null && currentDef.ID != mapProto.DefaultFloorTile.Value)
+                    {
+                        var defaultDef = (ContentTileDefinition)_tileDef[mapProto.DefaultFloorTile.Value];
+                        _maps.SetTile(gridUid, grid, indices, new Tile(defaultDef.TileId));
+                    }
+                }
+            }
+        }
+
+        // 2. Entity conversion and healing
+        var entities = _lookup.GetEntitiesInRange(mapCoords, radius);
+        foreach (var ent in entities)
+        {
+            // Heal allies if whitelist matches
+            if (healTargets != null && healAmount != null && _whitelist.IsValid(healTargets, ent))
+            {
+                _damageable.TryChangeDamage(ent, healAmount);
+            }
+
+            var meta = MetaData(ent);
+            if (meta.EntityPrototype == null)
+                continue;
+
+            var protoId = meta.EntityPrototype.ID;
+            if (IsAlreadyConverted(protoId, mapProto))
+                continue;
+
+            var targetEntityProto = ResolveTargetPrototype(ent, protoId, mapProto);
+            if (targetEntityProto != null && targetEntityProto.Value.Id != protoId)
+            {
+                var xform = Transform(ent);
+                var coords = xform.Coordinates;
+                var rot = xform.LocalRotation;
+
+                QueueDel(ent);
+                var newEnt = Spawn(targetEntityProto.Value, coords);
+                _transform.SetLocalRotation(newEnt, rot);
+            }
+        }
+    }
+
+    private bool IsAlreadyConverted(string protoId, WorldConversionMapPrototype mapProto)
+    {
+        if (AlreadyConvertedPrototypes.Contains(protoId))
+            return true;
+
+        if (mapProto.EntityConversions.ContainsValue(protoId) ||
+            mapProto.WallConversions.ContainsValue(protoId) ||
+            mapProto.TagConversions.ContainsValue(protoId))
+        {
+            return true;
+        }
+
+        foreach (var parent in _proto.EnumerateParents<EntityPrototype>(protoId))
+        {
+            if (AlreadyConvertedPrototypes.Contains(parent.ID))
+                return true;
+        }
+
+        return false;
+    }
+
+    private EntProtoId? ResolveTargetPrototype(EntityUid ent, string protoId, WorldConversionMapPrototype mapProto)
+    {
+        if (mapProto.EntityConversions.TryGetValue(protoId, out var directTarget))
+            return directTarget;
+
+        if (mapProto.WallConversions.TryGetValue(protoId, out var wallTarget))
+            return wallTarget;
+
+        EntProtoId? fallbackParentTarget = null;
+        foreach (var parent in _proto.EnumerateParents<EntityPrototype>(protoId))
+        {
+            // Prefer glass airlocks over base Airlock during multiple inheritance
+            if (parent.ID == "AirlockGlass" && mapProto.EntityConversions.TryGetValue("AirlockGlass", out var glassTarget))
+                return glassTarget;
+
+            if (fallbackParentTarget != null)
+                continue;
+
+            if (mapProto.EntityConversions.TryGetValue(parent.ID, out var parentEntityTarget))
+                fallbackParentTarget = parentEntityTarget;
+            else if (mapProto.WallConversions.TryGetValue(parent.ID, out var parentWallTarget))
+                fallbackParentTarget = parentWallTarget;
+        }
+
+        if (fallbackParentTarget != null)
+            return fallbackParentTarget;
+
+        foreach (var (tag, tagTarget) in mapProto.TagConversions)
+        {
+            if (_tag.HasTag(ent, tag))
+                return tagTarget;
+        }
+
+        return null;
+    }
+}

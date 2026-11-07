@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "drone"
+    },
+    {
+      "name": "eyes-drone"
+    },
+    {
+      "name": "drone_holder"
+    },
+    {
+      "name": "drone_dead"
+    },
+    {
+      "name": "marauder"
+    },
+    {
+      "name": "mouse_clockwork"
+    },
+    {
+      "name": "mouse_clockwork_dead"
+    },
+    {
+      "name": "mouse_clockwork_sleep"
+    },
+    {
+      "name": "clik"
+    },
+    {
+      "name": "clik_dead"
+    },
+    {
+      "name": "cyborg"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+faction-workshop-window-title = Мастерская фракции
+faction-workshop-search-placeholder = Поиск чертежей...
+faction-workshop-materials-needed = Требуемые материалы:
+faction-workshop-no-material-cost = Не требует материалов
+faction-workshop-craft-button = Создать
+faction-workshop-stored-materials-header = Доступные материалы:
+faction-workshop-status-ready = Готов к созданию
+faction-workshop-status-busy = Занят (осталось {$seconds} сек.)
+faction-workshop-not-anchored = Мастерская должна быть закреплена для работы!
+faction-workshop-whitelist-fail = Вы не умеете пользоваться этой мастерской!
+faction-workshop-busy = Мастерская ещё занята! (осталось {$seconds} сек.)
+faction-workshop-missing-materials = В мастерской отсутствует хранилище материалов!
+faction-workshop-insufficient-material = Недостаточно {$material}! Требуется: {$cost}
+faction-workshop-crafted-success = Успешно создано: {$item}!

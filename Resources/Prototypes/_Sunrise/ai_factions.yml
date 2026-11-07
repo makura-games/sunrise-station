@@ -13,6 +13,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 
 - type: npcFaction
   id: Carps
@@ -33,6 +34,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 
 - type: npcFaction
   id: SpiderClan
@@ -52,6 +54,7 @@
   - BloodCult
   - Pirate
   - Soviet
+  - ClockworkCult
 
 - type: npcFaction
   id: Pirate
@@ -76,6 +79,7 @@
     - Soviet
     - SpiderClan
     - UraniumCrab
+    - ClockworkCult
 
 - type: npcFaction
   id: Soviet
@@ -100,6 +104,7 @@
     - Pirate
     - SpiderClan
     - UraniumCrab
+    - ClockworkCult
 
 - type: npcFaction
   id: UraniumCrab
@@ -132,3 +137,4 @@
     - Soviet
     - SpiderClan
     - UraniumCrab
+    - ClockworkCult

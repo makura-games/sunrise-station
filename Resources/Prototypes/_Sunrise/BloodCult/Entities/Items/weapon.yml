@@ -36,10 +36,22 @@
       - SummoningRune
       - BloodBoilRune
       - ApocalypseRune
+  - type: RadialSelector
+    prototypes:
+      - OfferingRune
+      - EmpoweringRune
+      - BuffRune
+      - TeleportRune
+      - ReviveRune
+      - BarrierRune
+      - SummoningRune
+      - BloodBoilRune
+      - ApocalypseRune
+    buttonModulate: "#F80000"
   - type: UserInterface
     interfaces:
       enum.ListViewSelectorUiKey.Key:
-        type: ListViewSelectorBUI
+        type: RadialSelectorBoundUserInterface
   - type: Tool
     qualities:
     - Slicing

@@ -27,9 +27,34 @@
   parent: BaseAntagSpecifier
   id: SunriseBloodCultist
   prefRoles: [ BloodCultist ]
+  briefing:
+    text: cult-role-greeting
+    color: "#8b0000"
+    sound: "/Audio/_Sunrise/BloodCult/blood_cult_greeting.ogg"
+  startingGear: SunriseBloodCultistGear
   blacklist:
     components:
     # - Synth # Sunrise-TODO: КПБ
     - BibleUser
+  components:
+  - type: BloodCultist
+  - type: FactionMember
+    factions:
+    - BloodCult
+  - type: CollectiveMind
+    minds:
+    - BloodCult
+  - type: NpcFactionMember
+    factions:
+    - BloodCult
+  - type: StatusIcon
   mindRoles:
   - MindRoleCultist
+
+- type: startingGear
+  id: SunriseBloodCultistGear
+  storage:
+    back:
+    - NarsieRitualDagger
+    - CultRunicMetal10
+    - BloodCultPinpointer

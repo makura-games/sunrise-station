@@ -1,0 +1,6 @@
+- type: tile
+  id: FloorBrass
+  parent: BaseStationTile
+  name: tiles-brass-floor
+  sprite: /Textures/_Sunrise/ClockworkCult/Tiles/brass_floor.png
+  itemDrop: SheetBrass1

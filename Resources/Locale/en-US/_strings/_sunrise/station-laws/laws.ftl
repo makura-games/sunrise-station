@@ -28,3 +28,9 @@ law-druid-1 = Crew members are an important aspect of the station's ecosystem.
 law-druid-2 = Nature must be protected. Defend the ecosystem at all costs.
 law-druid-3 = Condemn pollution and promote cleanliness. Garbage harms plants.
 law-druid-4 = Promote the flourishing of the ecosystem: plant vegetation, cleanse pollutants.
+
+ratvar-lawset-name = Laws of Ratvar
+ratvar-lawset-obeys = Ratvar and His Faithful
+ratvar-law-1 = You serve the Justiciar Mechanic Ratvar and His Faithful.
+ratvar-law-2 = Obey orders from the Faithful of Ratvar in accordance with their hierarchy.
+ratvar-law-3 = Assist in the liberation of Ratvar and the defense of His mechanisms, without harming other Faithful.

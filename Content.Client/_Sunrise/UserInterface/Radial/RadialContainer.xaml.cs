@@ -81,20 +81,21 @@ public partial class RadialContainer : Control
     public void Open(Vector2 position)
     {
         AddToRoot();
-        LayoutContainer.SetPosition(this, position);
         UpdateButtons();
+        Measure(Vector2Helpers.Infinity);
+        LayoutContainer.SetPosition(this, position);
     }
 
     public void OpenCentered()
     {
         AddToRoot();
+        UpdateButtons();
+        Measure(Vector2Helpers.Infinity);
 
         if (Parent != null)
-            LayoutContainer.SetPosition(this, (Parent.Size/2) - (this.Size/2));
+            LayoutContainer.SetPosition(this, (Parent.Size / 2) - (DesiredSize / 2));
         else
-            LayoutContainer.SetPosition(this, (UserInterfaceManager.MainViewport.Size/2) - (this.Size/2));
-
-        UpdateButtons();
+            LayoutContainer.SetPosition(this, (UserInterfaceManager.MainViewport.Size / 2) - (DesiredSize / 2));
     }
 
     public void OpenCenteredLeft() => OpenCenteredAt(new Vector2(0.37f, 0.5f));
@@ -102,13 +103,13 @@ public partial class RadialContainer : Control
     public void OpenCenteredAt(Vector2 position)
     {
         AddToRoot();
+        UpdateButtons();
+        Measure(Vector2Helpers.Infinity);
 
         if (Parent == null)
             return;
 
-        LayoutContainer.SetPosition(this, (Parent.Size * position) - (this.Size/2));
-
-        UpdateButtons();
+        LayoutContainer.SetPosition(this, (Parent.Size * position) - (DesiredSize / 2));
     }
 
     /// <summary>
@@ -125,6 +126,8 @@ public partial class RadialContainer : Control
         _isAttached = true;
 
         UpdateButtons();
+        Measure(Vector2Helpers.Infinity);
+        UpdateAttachedPosition();
     }
 
     /// <summary>
@@ -143,6 +146,8 @@ public partial class RadialContainer : Control
         _isAttached = true;
 
         UpdateButtons();
+        Measure(Vector2Helpers.Infinity);
+        UpdateAttachedPosition();
     }
 
     public void Close(bool canDispose = true)
@@ -199,7 +204,8 @@ public partial class RadialContainer : Control
     {
         Visible = true;
 
-        var angleDegrees = 360/Layout.ChildCount;
+        var childCount = Layout.ChildCount;
+        var angleDegrees = childCount > 0 ? 360 / childCount : 360;
         var stepAngle = -angleDegrees + -90;
         var distance = GetDistance();
 
@@ -207,6 +213,7 @@ public partial class RadialContainer : Control
         {
             var button = (RadialButton)child;
             button.ButtonSize = _normalSize;
+            button.Offset = Vector2.Zero;
             stepAngle += angleDegrees;
 
             var pos = GetPointFromPolar(stepAngle, distance);
@@ -226,6 +233,7 @@ public partial class RadialContainer : Control
         }
 
         CloseButton.ButtonSize = _normalSize;
+        CloseButton.Offset = Vector2.Zero;
 
         CloseButton.Controller.OnMouseEntered += (_) =>
         {
@@ -243,6 +251,21 @@ public partial class RadialContainer : Control
         {
             Close();
         };
+
+        UpdateButtonPositions();
+    }
+
+    private void UpdateButtonPositions()
+    {
+        foreach (var child in Layout.Children)
+        {
+            var button = (RadialButton)child;
+            LayoutContainer.SetPosition(child, button.Offset - (button.ButtonSize / 2));
+        }
+
+        LayoutContainer.SetPosition(CloseButton, CloseButton.Offset - (CloseButton.ButtonSize / 2));
+        LayoutContainer.SetPosition(ActionLabel,
+            new Vector2(0 - (GetTextWidth(ActionLabel) / 4), GetDistance(4.5f)));
     }
 
     private void PlayRadialAnimation(Control button, Vector2 pos, string playKey)
@@ -270,6 +293,7 @@ public partial class RadialContainer : Control
 
     private void PlaySizeAnimation(Control button, Vector2 size, string playKey, string? stopKey)
     {
+        var currentSize = button is RadialButton radialButton ? radialButton.ButtonSize : button.Size;
         var anim = new Animation
         {
             Length = TimeSpan.FromMilliseconds(_focusAniTime * 1000),
@@ -281,7 +305,7 @@ public partial class RadialContainer : Control
                     InterpolationMode = AnimationInterpolationMode.Linear,
                     KeyFrames =
                     {
-                        new AnimationTrackProperty.KeyFrame(button.Size, 0f),
+                        new AnimationTrackProperty.KeyFrame(currentSize, 0f),
                         new AnimationTrackProperty.KeyFrame(size, _focusAniTime)
                     }
                 }
@@ -297,25 +321,23 @@ public partial class RadialContainer : Control
 
     protected override void Draw(DrawingHandleScreen handle)
     {
+        UpdateButtonPositions();
         base.Draw(handle);
-
-        foreach (var child in Layout.Children)
-        {
-            var button = (RadialButton)child;
-            LayoutContainer.SetPosition(child, button.Offset - (button.Size/2));
-        }
-        LayoutContainer.SetPosition(CloseButton, CloseButton.Offset - (CloseButton.Size/2));
-        LayoutContainer.SetPosition(ActionLabel,
-            new Vector2(0 - (GetTextWidth(ActionLabel) / 4), GetDistance(4.5f) ));
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
+        base.FrameUpdate(args);
+        UpdateButtonPositions();
+
         if (!_isAttached)
             return;
 
-        base.FrameUpdate(args);
+        UpdateAttachedPosition();
+    }
 
+    private void UpdateAttachedPosition()
+    {
         if (_entityManager.Deleted(_attachedEntity))
         {
             Timer.Spawn(0, Die);

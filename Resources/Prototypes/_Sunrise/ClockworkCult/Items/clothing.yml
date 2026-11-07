@@ -1,0 +1,323 @@
+- type: entity
+  parent: ClothingOuterBase
+  id: SunriseClockworkRobe
+  name: clockwork robe
+  description: An ornate robe made from woven golden silks and brass threads, worn by servants of Ratvar.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_robe
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_robe
+  - type: ToggleableClothing
+    clothingPrototype: SunriseClockworkHood
+    slot: head
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.85
+        Heat: 0.7
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Heat: 15
+    hostileDamage:
+      types:
+        Heat: 30
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-armor-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    vomitNonMember: true
+    knockdownDuration: 5
+    dropOnFail: true
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantRobeInvis
+    - ClockworkEnchantRobeSpeed
+
+- type: entity
+  parent: SunriseClockworkRobe
+  id: SunriseClothingOuterSuitClockRobe
+
+- type: entity
+  parent: ClothingOuterBase
+  id: SunriseClockworkCuirass
+  name: clockwork cuirass
+  description: A masterwork breastplate crafted from thick brass plates and whirling gears that absorb and deflect kinetic impact.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_cuirass
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_cuirass
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.5
+        Piercing: 0.6
+        Heat: 0.4
+        Shock: 0.3
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Heat: 20
+    hostileDamage:
+      types:
+        Heat: 40
+    hostileFireStacks: 4
+    hostilePopupMessage: clockwork-armor-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    vomitNonMember: true
+    knockdownDuration: 6
+    dropOnFail: true
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantArmorReflect
+    - ClockworkEnchantArmorAbsorb
+    - ClockworkEnchantArmorHarden
+
+- type: entity
+  parent: SunriseClockworkCuirass
+  id: SunriseClothingOuterArmorClockworkCuirass
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClockworkHelmet
+  name: clockwork helmet
+  description: A solid brass helmet crowned with rotating clockwork gears, offering robust head protection.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_helmet
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_helmet
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.5
+        Piercing: 0.6
+        Heat: 0.5
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Heat: 20
+    hostileDamage:
+      types:
+        Heat: 35
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-armor-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    vomitNonMember: true
+    knockdownDuration: 5
+    dropOnFail: true
+  - type: EnchantableItem
+
+- type: entity
+  parent: SunriseClockworkHelmet
+  id: SunriseClothingHeadHelmetClockwork
+
+- type: entity
+  parent: ClothingShoesBase
+  id: SunriseClockworkTreads
+  name: clockwork treads
+  description: Heavy boots forged of interconnected brass treads that anchor the wearer firmly to the deck.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_treads
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_treads
+  - type: NoSlip
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.7
+        Heat: 0.5
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Shock: 20
+    hostileDamage:
+      types:
+        Heat: 30
+        Shock: 30
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-armor-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    vomitNonMember: true
+    knockdownDuration: 5
+    dropOnFail: true
+  - type: EnchantableItem
+
+- type: entity
+  parent: SunriseClockworkTreads
+  id: SunriseClothingShoesBootsClockworkTreads
+
+- type: entity
+  parent: ClothingHandsBase
+  id: SunriseClockworkGauntlets
+  name: clockwork gauntlets
+  description: Articulated brass gauntlets that insulate against electrical discharge and enhance the user's striking power.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_gauntlets
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_gauntlets
+  - type: Insulated
+  - type: MeleeWeapon
+    attackRate: 1.5
+    damage:
+      types:
+        Blunt: 8
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.7
+        Heat: 0.5
+        Shock: 0.1
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Shock: 25
+    hostileDamage:
+      types:
+        Heat: 35
+        Shock: 35
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-armor-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    vomitNonMember: true
+    knockdownDuration: 5
+    dropOnFail: true
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantGlovesFastpunch
+    - ClockworkEnchantGlovesStunhand
+    - ClockworkEnchantGlovesFire
+
+- type: entity
+  parent: SunriseClockworkGauntlets
+  id: SunriseClothingHandsGlovesClockworkGauntlets
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClockworkHood
+  name: clockwork hood
+  description: A consecrated hood of woven brass mesh, protecting the head and hiding the face of Ratvar's devout.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockhood
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_hood
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.85
+        Heat: 0.7
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Heat: 15
+    hostileDamage:
+      types:
+        Heat: 30
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-armor-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    vomitNonMember: true
+    knockdownDuration: 5
+    dropOnFail: true
+  - type: EnchantableItem
+
+- type: entity
+  parent: SunriseClockworkHood
+  id: SunriseClothingHeadClockworkHood
+
+- type: entity
+  parent: ClothingEyesBase
+  id: SunriseJudicialVisor
+  name: judicial visor
+  description: A brass ocular visor with clockwork lenses that shield the eyes from flashes and enhance perception.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
+    state: judicial_visor_0
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
+  - type: ClockworkJudicialVisor
+  - type: FlashImmunity
+  - type: PointLight
+    enabled: false
+    radius: 4.5
+    energy: 1.2
+    color: "#FFA500"
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Heat: 15
+    hostileDamage:
+      types:
+        Heat: 25
+    hostileFireStacks: 5
+    hostilePopupMessage: clockwork-visor-hostile-rejected
+    penaltyPopup: clockwork-visor-nonmember-rejected
+    flashNonMember: true
+    knockdownDuration: 2
+    dropOnFail: true
+
+- type: entity
+  parent: SunriseJudicialVisor
+  id: SunriseClothingEyesGlassesJudicialVisor

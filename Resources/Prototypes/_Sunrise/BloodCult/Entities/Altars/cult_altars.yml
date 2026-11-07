@@ -130,19 +130,16 @@
           collection: MetalBreak
   - type: Appearance
   - type: CultCraftStructureVisuals
-  - type: CultistFactory
-    products:
-      cultistFactoryProduction-ShuttleCurse:
-        - CultShuttleCurse
-      cultistFactoryProduction-Blindfold:
-        - CultClothingBlindfold
-      cultistFactoryProduction-VeilShifter:
-        - CultVeilShifter
-        - CultTorch
+  - type: FactionWorkshop
+    category: BloodCultAltarTome
+    cooldownDuration: 240
+    whitelist:
+      components:
+      - BloodCultist
   - type: UserInterface
     interfaces:
-      enum.CultistAltarUiKey.Key:
-        type: CultistFactoryBUI
+      enum.FactionWorkshopUiKey.Key:
+        type: FactionWorkshopBoundUserInterface
   - type: Construction
     graph: AltarTome
     node: tome
@@ -196,18 +193,16 @@
           collection: MetalBreak
   - type: Appearance
   - type: CultCraftStructureVisuals
-  - type: CultistFactory
-    products:
-      cultistFactoryProduction-Whetstone:
-        - CultSharpener
-      cultistFactoryProduction-ConstructShell:
-        - ConstructShell
-      cultistFactoryProduction-UnholyWater:
-        - DrinkUnholyWaterFull
+  - type: FactionWorkshop
+    category: BloodCultBloodAltar
+    cooldownDuration: 240
+    whitelist:
+      components:
+      - BloodCultist
   - type: UserInterface
     interfaces:
-      enum.CultistAltarUiKey.Key:
-        type: CultistFactoryBUI
+      enum.FactionWorkshopUiKey.Key:
+        type: FactionWorkshopBoundUserInterface
   - type: Construction
     graph: CultBloodAltar
     node: altar
@@ -261,22 +256,16 @@
           collection: MetalBreak
   - type: Appearance
   - type: CultCraftStructureVisuals
-  - type: CultistFactory
-    products:
-      cultistFactoryProduction-EldritchBlade:
-        - TrueEldritchBlade
-      cultistFactoryProduction-Halberd:
-        - CultOuterArmor
-      cultistFactoryProduction-ArmorCult:
-        - CultRobeModify
-      cultistFactoryProduction-RobeModify:
-        - CultMirrorShield
-      cultistFactoryProduction-MirrorShield:
-        - TrueHalberd
+  - type: FactionWorkshop
+    category: BloodCultForge
+    cooldownDuration: 240
+    whitelist:
+      components:
+      - BloodCultist
   - type: UserInterface
     interfaces:
-      enum.CultistAltarUiKey.Key:
-        type: CultistFactoryBUI
+      enum.FactionWorkshopUiKey.Key:
+        type: FactionWorkshopBoundUserInterface
   - type: Construction
     graph: CultForge
     node: forge
@@ -448,18 +437,8 @@
   - type: Construction
     graph: NarsieCultForge
     node: narsie_forge
-  - type: CultistFactory
-    products:
-      cultistFactoryProduction-EldritchBlade:
-      - NarsieEldritchBlade
-      cultistFactoryProduction-ArmorCult:
-      - CultOuterArmor
-      cultistFactoryProduction-RobeModify:
-      - CultRobeModify
-      cultistFactoryProduction-MirrorShield:
-      - CultMirrorShield
-      cultistFactoryProduction-Halberd:
-      - NarsieHalberd
+  - type: FactionWorkshop
+    category: BloodCultForgeNarsie
 
 - type: entity
   id: NarbeeCultForge
@@ -476,18 +455,8 @@
   - type: Construction
     graph: NarbeeCultForge
     node: narbee_forge
-  - type: CultistFactory
-    products:
-      cultistFactoryProduction-EldritchBlade:
-      - NarbeeEldritchBlade
-      cultistFactoryProduction-ArmorCult:
-      - CultOuterArmor
-      cultistFactoryProduction-RobeModify:
-      - CultRobeModify
-      cultistFactoryProduction-MirrorShield:
-      - CultMirrorShield
-      cultistFactoryProduction-Halberd:
-      - NarbeeHalberd
+  - type: FactionWorkshop
+    category: BloodCultForgeNarbee
 
 - type: entity
   id: ReaperCultForge
@@ -504,177 +473,6 @@
   - type: Construction
     graph: ReaperCultForge
     node: reaper_forge
-  - type: CultistFactory
-    products:
-      cultistFactoryProduction-EldritchBlade:
-      - ReaperEldritchBlade
-      cultistFactoryProduction-ArmorCult:
-      - CultOuterArmor
-      cultistFactoryProduction-RobeModify:
-      - CultRobeModify
-      cultistFactoryProduction-MirrorShield:
-      - CultMirrorShield
-      cultistFactoryProduction-Halberd:
-      - ReaperHalberd
+  - type: FactionWorkshop
+    category: BloodCultForgeReaper
 
-- type: cultStructure
-  id: CultStructureNarsieAltarTome
-  name: cultStructure-AltarTome
-  structureId: NarsieAltarTome
-  cultType: Narsie
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: archives_off
-
-- type: cultStructure
-  id: CultStructureNarbeeAltarTome
-  name: cultStructure-AltarTome
-  structureId: NarbeeAltarTome
-  cultType: Narbee
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: hell_archives_off
-
-- type: cultStructure
-  id: CultStructureReaperAltarTome
-  name: cultStructure-AltarTome
-  structureId: ReaperAltarTome
-  cultType: Reaper
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: reaper_archives_off
-
-- type: cultStructure
-  id: CultStructureNarsieCultPylon
-  name: cultStructure-Pylon
-  structureId: NarsieCultPylon
-  cultType: Narsie
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: pylon_off
-
-- type: cultStructure
-  id: CultStructureNarbeeCultPylon
-  name: cultStructure-Pylon
-  structureId: NarbeeCultPylon
-  cultType: Narbee
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: hell_pylon_off
-
-- type: cultStructure
-  id: CultStructureReaperCultPylon
-  name: cultStructure-Pylon
-  structureId: ReaperCultPylon
-  cultType: Reaper
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: reaper_pylon_off
-
-- type: cultStructure
-  id: CultStructureNarsieCultBloodAltar
-  name: cultStructure-Altar
-  structureId: NarsieCultBloodAltar
-  cultType: Narsie
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: altar_off
-
-- type: cultStructure
-  id: CultStructureNarbeeCultBloodAltar
-  name: cultStructure-Altar
-  structureId: NarbeeCultBloodAltar
-  cultType: Narbee
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: hell_altar_off
-
-- type: cultStructure
-  id: CultStructureReaperCultBloodAltar
-  name: cultStructure-Altar
-  structureId: ReaperCultBloodAltar
-  cultType: Reaper
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: reaper_altar_off
-
-- type: cultStructure
-  id: CultStructureNarsieCultForge
-  name: cultStructure-Forge
-  structureId: NarsieCultForge
-  cultType: Narsie
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: forge_off
-
-- type: cultStructure
-  id: CultStructureNarbeeCultForge
-  name: cultStructure-Forge
-  structureId: NarbeeCultForge
-  cultType: Narbee
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: hell_forge_off
-
-- type: cultStructure
-  id: CultStructureReaperCultForge
-  name: cultStructure-Forge
-  structureId: ReaperCultForge
-  cultType: Reaper
-  icon:
-    sprite: /Textures/_Sunrise/BloodCult/stuff.rsi
-    state: reaper_forge_off
-
-- type: cultStructure
-  id: CultStructureNarsieAirlockGlassCult
-  name: cultStructure-Airlock
-  structureId: AirlockGlassCult
-  cultType: Narsie
-  icon:
-    sprite: _Sunrise/BloodCult/Structures/cult_airlock.rsi
-    state: closed
-
-- type: cultStructure
-  id: CultStructureNarbeeAirlockGlassCult
-  name: cultStructure-Airlock
-  structureId: AirlockGlassCult
-  cultType: Narbee
-  icon:
-    sprite: _Sunrise/BloodCult/Structures/cult_airlock.rsi
-    state: closed
-
-- type: cultStructure
-  id: CultStructureReaperAirlockGlassCult
-  name: cultStructure-Airlock
-  structureId: AirlockGlassCult
-  cultType: Reaper
-  icon:
-    sprite: _Sunrise/BloodCult/Structures/cult_airlock.rsi
-    state: closed
-
-- type: cultStructure
-  id: CultStructureNarsieCultGirder
-  name: cultStructure-Girder
-  structureId: CultGirder
-  cultType: Narsie
-  icon:
-    sprite: _Sunrise/BloodCult/Structures/cult_girder.rsi
-    state: cultgirder
-
-- type: cultStructure
-  id: CultStructureNarbeeCultGirder
-  name: cultStructure-Girder
-  structureId: CultGirder
-  cultType: Narbee
-  icon:
-    sprite: _Sunrise/BloodCult/Structures/cult_girder.rsi
-    state: cultgirder
-
-- type: cultStructure
-  id: CultStructureCultGirder
-  name: cultStructure-Girder
-  structureId: CultGirder
-  cultType: Reaper
-  icon:
-    sprite: _Sunrise/BloodCult/Structures/cult_girder.rsi
-    state: cultgirder

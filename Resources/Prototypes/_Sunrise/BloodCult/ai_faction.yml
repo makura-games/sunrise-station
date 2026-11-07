@@ -1,4 +1,4 @@
-﻿- type: npcFaction
+- type: npcFaction
   id: BloodCult
   friendly:
   - BloodCult
@@ -14,3 +14,4 @@
   - Carps
   - AllHostile
   - Pirate
+  - ClockworkCult

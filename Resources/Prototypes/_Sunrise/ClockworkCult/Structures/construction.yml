@@ -1,0 +1,239 @@
+- type: constructionGraph
+  id: SunriseAltarCredence
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 4
+        doAfter: 4
+  - node: completed
+    entity: SunriseAltarCredence
+
+- type: construction
+  id: SunriseAltarCredence
+  graph: SunriseAltarCredence
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseHeraldsBeacon
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 6
+        doAfter: 6
+  - node: completed
+    entity: SunriseHeraldsBeacon
+
+- type: construction
+  id: SunriseHeraldsBeacon
+  graph: SunriseHeraldsBeacon
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseRatvarWorkshop
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 5
+        doAfter: 5
+  - node: completed
+    entity: SunriseRatvarWorkshop
+
+- type: construction
+  id: SunriseRatvarWorkshop
+  graph: SunriseRatvarWorkshop
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseCogscarabFabricator
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 5
+        doAfter: 5
+  - node: completed
+    entity: SunriseCogscarabFabricator
+
+- type: construction
+  id: SunriseCogscarabFabricator
+  graph: SunriseCogscarabFabricator
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseWallGear
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 1
+        doAfter: 2
+  - node: completed
+    entity: SunriseWallGear
+
+- type: construction
+  id: SunriseWallGear
+  graph: SunriseWallGear
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunrisePinionAirlock
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 4
+        doAfter: 5
+  - node: completed
+    entity: PinionAirlock
+
+- type: construction
+  id: SunrisePinionAirlock
+  graph: SunrisePinionAirlock
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunrisePinionAirlockGlass
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 4
+        doAfter: 5
+  - node: completed
+    entity: PinionAirlockGlass
+
+- type: construction
+  id: SunrisePinionAirlockGlass
+  graph: SunrisePinionAirlockGlass
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseWindowClockwork
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 2
+        doAfter: 3
+  - node: completed
+    entity: WindowClockwork
+
+- type: construction
+  id: SunriseWindowClockwork
+  graph: SunriseWindowClockwork
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked

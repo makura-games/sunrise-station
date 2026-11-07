@@ -1,0 +1,344 @@
+# Tome Altar
+- type: workshopRecipe
+  id: BloodCultRecipeShuttleCurse
+  category: BloodCultAltarTome
+  name: cultistFactoryProduction-ShuttleCurse
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/shuttle_curse.rsi
+    state: icon
+  products:
+  - CultShuttleCurse
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeBlindfold
+  category: BloodCultAltarTome
+  name: cultistFactoryProduction-Blindfold
+  icon:
+    sprite: Clothing/Eyes/Misc/blindfold.rsi
+    state: icon
+  products:
+  - CultClothingBlindfold
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeVeilShifter
+  category: BloodCultAltarTome
+  name: cultistFactoryProduction-VeilShifter
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/veil_shifter.rsi
+    state: icon-on
+  products:
+  - CultVeilShifter
+  - CultTorch
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+# Blood Altar
+- type: workshopRecipe
+  id: BloodCultRecipeWhetstone
+  category: BloodCultBloodAltar
+  name: cultistFactoryProduction-Whetstone
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/wetstone.rsi
+    state: cult_sharpener
+  products:
+  - CultSharpener
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeConstructShell
+  category: BloodCultBloodAltar
+  name: cultistFactoryProduction-ConstructShell
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/construct_cult.rsi
+    state: construct_cult
+  products:
+  - ConstructShell
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeUnholyWater
+  category: BloodCultBloodAltar
+  name: cultistFactoryProduction-UnholyWater
+  icon:
+    sprite: _Sunrise/BloodCult/holy_flask.rsi
+    state: icon
+  products:
+  - DrinkUnholyWaterFull
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+# Forge (Generic)
+- type: workshopRecipe
+  id: BloodCultRecipeTrueEldritchBlade
+  category: BloodCultForge
+  name: cultistFactoryProduction-EldritchBlade
+  icon:
+    sprite: Objects/Weapons/Melee/cult_blade.rsi
+    state: icon
+  products:
+  - TrueEldritchBlade
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeOuterArmor
+  category: BloodCultForge
+  name: cultistFactoryProduction-ArmorCult
+  icon:
+    sprite: Clothing/OuterClothing/Armor/cult_armour.rsi
+    state: icon
+  products:
+  - CultOuterArmor
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeRobeModify
+  category: BloodCultForge
+  name: cultistFactoryProduction-RobeModify
+  icon:
+    sprite: Clothing/OuterClothing/Misc/cultrobes.rsi
+    state: icon
+  products:
+  - CultRobeModify
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeMirrorShield
+  category: BloodCultForge
+  name: cultistFactoryProduction-MirrorShield
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/mirror_shield.rsi
+    state: icon
+  products:
+  - CultMirrorShield
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeTrueHalberd
+  category: BloodCultForge
+  name: cultistFactoryProduction-Halberd
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Melee/cult_halberd.rsi
+    state: icon
+  products:
+  - TrueHalberd
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+# Forge (Narsie)
+- type: workshopRecipe
+  id: BloodCultRecipeNarsieEldritchBlade
+  category: BloodCultForgeNarsie
+  name: cultistFactoryProduction-EldritchBlade
+  icon:
+    sprite: _Sunrise/BloodCult/stuff.rsi
+    state: blood_blade
+  products:
+  - NarsieEldritchBlade
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeNarsieOuterArmor
+  category: BloodCultForgeNarsie
+  name: cultistFactoryProduction-ArmorCult
+  icon:
+    sprite: Clothing/OuterClothing/Armor/cult_armour.rsi
+    state: icon
+  products:
+  - CultOuterArmor
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeNarsieRobeModify
+  category: BloodCultForgeNarsie
+  name: cultistFactoryProduction-RobeModify
+  icon:
+    sprite: Clothing/OuterClothing/Misc/cultrobes.rsi
+    state: icon
+  products:
+  - CultRobeModify
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeNarsieMirrorShield
+  category: BloodCultForgeNarsie
+  name: cultistFactoryProduction-MirrorShield
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/mirror_shield.rsi
+    state: icon
+  products:
+  - CultMirrorShield
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeNarsieHalberd
+  category: BloodCultForgeNarsie
+  name: cultistFactoryProduction-Halberd
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Melee/cult_halberd.rsi
+    state: icon
+  products:
+  - NarsieHalberd
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+# Forge (Narbee)
+- type: workshopRecipe
+  id: BloodCultRecipeNarbeeEldritchBlade
+  category: BloodCultForgeNarbee
+  name: cultistFactoryProduction-EldritchBlade
+  icon:
+    sprite: _Sunrise/BloodCult/stuff.rsi
+    state: hell_blade
+  products:
+  - NarbeeEldritchBlade
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeNarbeeOuterArmor
+  category: BloodCultForgeNarbee
+  name: cultistFactoryProduction-ArmorCult
+  icon:
+    sprite: Clothing/OuterClothing/Armor/cult_armour.rsi
+    state: icon
+  products:
+  - CultOuterArmor
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeNarbeeRobeModify
+  category: BloodCultForgeNarbee
+  name: cultistFactoryProduction-RobeModify
+  icon:
+    sprite: Clothing/OuterClothing/Misc/cultrobes.rsi
+    state: icon
+  products:
+  - CultRobeModify
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeNarbeeMirrorShield
+  category: BloodCultForgeNarbee
+  name: cultistFactoryProduction-MirrorShield
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/mirror_shield.rsi
+    state: icon
+  products:
+  - CultMirrorShield
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeNarbeeHalberd
+  category: BloodCultForgeNarbee
+  name: cultistFactoryProduction-Halberd
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/narbee_halberd.rsi
+    state: icon
+  products:
+  - NarbeeHalberd
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+# Forge (Reaper)
+- type: workshopRecipe
+  id: BloodCultRecipeReaperEldritchBlade
+  category: BloodCultForgeReaper
+  name: cultistFactoryProduction-EldritchBlade
+  icon:
+    sprite: _Sunrise/BloodCult/stuff.rsi
+    state: death_blade
+  products:
+  - ReaperEldritchBlade
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeReaperOuterArmor
+  category: BloodCultForgeReaper
+  name: cultistFactoryProduction-ArmorCult
+  icon:
+    sprite: Clothing/OuterClothing/Armor/cult_armour.rsi
+    state: icon
+  products:
+  - CultOuterArmor
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeReaperRobeModify
+  category: BloodCultForgeReaper
+  name: cultistFactoryProduction-RobeModify
+  icon:
+    sprite: Clothing/OuterClothing/Misc/cultrobes.rsi
+    state: icon
+  products:
+  - CultRobeModify
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeReaperMirrorShield
+  category: BloodCultForgeReaper
+  name: cultistFactoryProduction-MirrorShield
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/mirror_shield.rsi
+    state: icon
+  products:
+  - CultMirrorShield
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2
+
+- type: workshopRecipe
+  id: BloodCultRecipeReaperHalberd
+  category: BloodCultForgeReaper
+  name: cultistFactoryProduction-Halberd
+  icon:
+    sprite: _Sunrise/BloodCult/Entities/reaper_halberd.rsi
+    state: icon
+  products:
+  - ReaperHalberd
+  materialCosts: {}
+  powerCost: 0
+  craftTime: 2

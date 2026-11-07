@@ -1,13 +1,1 @@
-- type: !PartialOnly entity
-  id: PinionAirlock
-  components:
-  - type: Sprite
-    layers: !Remove
-    sprite: _Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
-
-- type: !PartialOnly entity
-  id: PinionAirlockGlass
-  components:
-  - type: Sprite
-    layers: !Remove
-    sprite: _Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
+# Sunrise-Edit - replaced by full prototype definition in _Sunrise/ClockworkCult/Structures/airlocks.yml

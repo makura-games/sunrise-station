@@ -1,0 +1,171 @@
+using Content.Shared.Damage.Systems;
+using Content.Shared.Interaction;
+using Content.Shared.Popups;
+using Content.Shared.Weapons.Melee.Events;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared._Sunrise.Disguise;
+
+public sealed partial class DisguiseSystem : EntitySystem
+{
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+
+    private static readonly SoundSpecifier SparkSound = new SoundCollectionSpecifier("sparks");
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<DisguisableComponent, DamageDealtEvent>(OnDamageDealt);
+        SubscribeLocalEvent<DisguisableComponent, AnchorStateChangedEvent>(OnAnchorChanged);
+        SubscribeLocalEvent<DisguisableComponent, AttackedEvent>(OnAttacked);
+        SubscribeLocalEvent<DisguisableComponent, InteractUsingEvent>(OnInteractUsing);
+    }
+
+    private void OnAttacked(Entity<DisguisableComponent> ent, ref AttackedEvent args)
+    {
+        if (!IsDisguised(ent))
+            return;
+
+        TryRevealDisguise(ent, args.User);
+    }
+
+    private void OnInteractUsing(Entity<DisguisableComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (!IsDisguised(ent))
+            return;
+
+        if (TryRevealDisguise(ent, args.User))
+            args.Handled = true;
+    }
+
+    private void OnDamageDealt(Entity<DisguisableComponent> ent, ref DamageDealtEvent args)
+    {
+        if (!ent.Comp.RevealOnDamage)
+            return;
+
+        if (ent.Comp.ActiveDisguise != null)
+            TryRevealDisguise(ent);
+    }
+
+    private void OnAnchorChanged(Entity<DisguisableComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        if (!args.Anchored && ent.Comp.RevealOnUnanchor)
+        {
+            if (ent.Comp.ActiveDisguise != null)
+                TryRevealDisguise(ent);
+        }
+    }
+
+    public bool IsDisguised(Entity<DisguisableComponent> ent) => ent.Comp.ActiveDisguise != null;
+
+    public bool IsDisguised(EntityUid uid, DisguisableComponent? comp = null)
+    {
+        if (!Resolve(uid, ref comp, false))
+            return false;
+
+        return comp.ActiveDisguise != null;
+    }
+
+    public bool CanDisguise(Entity<DisguisableComponent> ent, EntProtoId disguiseProto)
+    {
+        if (!ent.Comp.DisguisePrototypes.Contains(disguiseProto))
+            return false;
+
+        return _proto.HasIndex(disguiseProto);
+    }
+
+    public bool TryDisguise(Entity<DisguisableComponent> ent, EntProtoId disguiseProto)
+    {
+        if (!CanDisguise(ent, disguiseProto))
+            return false;
+
+        DoDisguise(ent, disguiseProto);
+        return true;
+    }
+
+    private void DoDisguise(Entity<DisguisableComponent> ent, EntProtoId disguiseProto)
+    {
+        if (!_proto.TryIndex(disguiseProto, out var proto))
+            return;
+
+        var meta = MetaData(ent.Owner);
+        ent.Comp.OriginalName ??= meta.EntityName;
+        ent.Comp.OriginalDescription ??= meta.EntityDescription;
+
+        ent.Comp.ActiveDisguise = disguiseProto;
+        Dirty(ent);
+
+        _metaData.SetEntityName(ent.Owner, proto.Name, meta);
+        _metaData.SetEntityDescription(ent.Owner, proto.Description, meta);
+
+        _appearance.SetData(ent.Owner, DisguiseVisuals.Disguised, true);
+        _appearance.SetData(ent.Owner, DisguiseVisuals.PrototypeId, disguiseProto.Id);
+    }
+
+    public bool CanRevealDisguise(Entity<DisguisableComponent> ent)
+    {
+        return ent.Comp.ActiveDisguise != null;
+    }
+
+    public bool TryRevealDisguise(Entity<DisguisableComponent> ent, EntityUid? user = null)
+    {
+        if (!CanRevealDisguise(ent))
+            return false;
+
+        DoRevealDisguise(ent, user);
+        return true;
+    }
+
+    public bool TryRevealDisguise(EntityUid uid, DisguisableComponent? comp = null, EntityUid? user = null)
+    {
+        if (!Resolve(uid, ref comp, false))
+            return false;
+
+        return TryRevealDisguise((uid, comp), user);
+    }
+
+    private void DoRevealDisguise(Entity<DisguisableComponent> ent, EntityUid? user = null)
+    {
+        var meta = MetaData(ent.Owner);
+        if (ent.Comp.OriginalName != null)
+            _metaData.SetEntityName(ent.Owner, ent.Comp.OriginalName, meta);
+
+        if (ent.Comp.OriginalDescription != null)
+            _metaData.SetEntityDescription(ent.Owner, ent.Comp.OriginalDescription, meta);
+
+        ent.Comp.ActiveDisguise = null;
+        Dirty(ent);
+
+        _appearance.SetData(ent.Owner, DisguiseVisuals.Disguised, false);
+
+        _audio.PlayPredicted(SparkSound, ent.Owner, user);
+
+        if (user != null)
+        {
+            _popup.PopupPredicted(
+                Loc.GetString("disguise-revealed", ("entity", ent.Owner)),
+                ent.Owner,
+                user.Value);
+        }
+    }
+
+    public bool TryToggleDisguise(Entity<DisguisableComponent> ent, EntProtoId disguiseProto)
+    {
+        if (ent.Comp.ActiveDisguise == disguiseProto)
+            return TryRevealDisguise(ent);
+
+        return TryDisguise(ent, disguiseProto);
+    }
+}

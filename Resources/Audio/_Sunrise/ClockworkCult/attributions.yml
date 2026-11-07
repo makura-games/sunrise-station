@@ -1,0 +1,15 @@
+- files:
+  - clockcult.ogg
+  - clockcult_gateway_active.ogg
+  - clockcult_gateway_charging.ogg
+  - clockcult_gateway_closing.ogg
+  - clockcult_gateway_disrupted.ogg
+  - heart_beat.ogg
+  - heart_tick_tock.ogg
+  - integration_cog_install.ogg
+  - invoke_general.ogg
+  - ratvar_attack.ogg
+  - reconstruct.ogg
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from ss220-space/Paradise"
+  source: "https://github.com/ss220-space/Paradise"

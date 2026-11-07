@@ -1,0 +1,31 @@
+- type: entity
+  parent: Airlock
+  id: PinionAirlock
+  name: pinion airlock
+  description: A reinforced brass airlock adorned with clockwork gears and sacred iconography.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
+  - type: Construction
+    graph: SunrisePinionAirlock
+    node: completed
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: PinionDoor
+
+- type: entity
+  parent: AirlockGlass
+  id: PinionAirlockGlass
+  name: glass pinion airlock
+  description: A reinforced glass airlock framed with rotating celestial gears and brass filigree.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
+  - type: Construction
+    graph: SunrisePinionAirlockGlass
+    node: completed
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: PinionDoor

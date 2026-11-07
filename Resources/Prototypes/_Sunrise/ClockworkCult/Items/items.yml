@@ -1,0 +1,451 @@
+- type: entity
+  parent: BaseItem
+  id: SunriseClockworkSlab
+  name: clockwork slab
+  description: A hefty brass slab engraved with glowing celestial scripture, serving as the focus for Ratvarian invocations.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_slab
+  - type: Item
+    size: Small
+  - type: Appearance
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantSlabStun
+    - ClockworkEnchantSlabKnock
+    - ClockworkEnchantSlabReform
+    - ClockworkEnchantSlabTeleport
+    - ClockworkEnchantSlabHeal
+    - ClockworkEnchantSlabHide
+  - type: ClockworkSlab
+  - type: UserInterface
+    interfaces:
+      enum.ClockworkMagicUiKey.Key:
+        type: ClockworkMagicBoundUserInterface
+        interactionRange: -1
+      enum.ClockworkMagicUiKey.Teleport:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: -1
+      enum.ClockworkMagicUiKey.Disguise:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: -1
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Heat: 25
+        Shock: 20
+    knockdownDuration: 3
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseIntegrationCog
+  name: integration cog
+  description: A self-winding brass gear that hums with energy, designed to be integrated into an APC to siphon grid power.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: gear
+  - type: Item
+    size: Tiny
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Heat: 15
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseSoulVessel
+  name: soul vessel
+  description: A brass and glass container engineered to hold the captured consciousness of mortals.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    layers:
+    - state: soul_vessel
+      map: ["base"]
+  - type: Item
+    size: Small
+  - type: Organ
+  - type: Brain
+  - type: BorgBrain
+  - type: Input
+    context: human
+  - type: BlockMovement
+    blockInteraction: false
+  - type: Examiner
+  - type: MobState
+    allowedStates:
+    - Alive
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableGhostRoleVisuals.Status:
+        base:
+          Off: { state: soul_vessel }
+          Searching: { state: soul_vessel_search }
+          On: { state: soul_vessel_occupied }
+  - type: ToggleableGhostRole
+    examineTextMindPresent: clockwork-soul-vessel-installed
+    examineTextMindSearching: clockwork-soul-vessel-searching
+    examineTextNoMind: clockwork-soul-vessel-off
+    beginSearchingText: clockwork-soul-vessel-begin-searching
+    roleName: clockwork-soul-vessel-role-name
+    roleDescription: clockwork-soul-vessel-role-description
+    roleRules: clockwork-soul-vessel-role-rules
+    mindRoles:
+    - MindRoleClockworkCultist
+    wipeVerbText: clockwork-soul-vessel-wipe-verb
+    wipeVerbPopup: clockwork-soul-vessel-wiped
+    stopSearchVerbText: clockwork-soul-vessel-stop-search-verb
+    stopSearchVerbPopup: clockwork-soul-vessel-stopped-search
+  - type: ClockworkSoulVessel
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Shock: 20
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseStrangeShard
+  name: strange brass shard
+  description: A shard of refined resonant brass, pulsating with the warmth of the Great Armorer.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: shard
+  - type: Item
+    size: Tiny
+  - type: Appearance
+  - type: ClockworkShard
+  - type: EnchantableItem
+    allowedEnchants:
+    - ClockworkEnchantShardEmp
+    - ClockworkEnchantShardTime
+    - ClockworkEnchantShardReconstruct
+  - type: UserInterface
+    interfaces:
+      enum.ClockworkMagicUiKey.Key:
+        type: ClockworkMagicBoundUserInterface
+        interactionRange: -1
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Heat: 20
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseTouchSpellMidas
+  name: midas touch aura
+  description: A dripping brass aura charged to transmute objects into celestial brass.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    state: midas_touch
+  - type: Item
+    size: Huge
+  - type: SunriseTouchSpellMidas
+  - type: UserInterface
+    interfaces:
+      enum.ClockworkMagicUiKey.MidasChoice:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: -1
+
+- type: entity
+  id: SunriseClockworkTimeStopDome
+  name: temporal stasis dome
+  description: A temporal distortion bubble created by a shattered resonance shard.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Effects/chronofield.rsi
+    state: chronofield
+    scale: 3, 3
+  - type: ClockworkTimeStopDome
+    radius: 4
+    duration: 8
+    speedMultiplier: 0.25
+  - type: TimedDespawn
+    lifetime: 8
+
+- type: entity
+  id: SunriseEffectReconstruct
+  name: reconstruct shockwave
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_reconstruct_96x96.rsi
+    state: clockwork_gateway_active
+  - type: TimedDespawn
+    lifetime: 3
+
+- type: entity
+  parent: PinpointerBase
+  id: SunriseClockworkPinpointer
+  name: clockwork pinpointer
+  description: A directional indicator tuned to track lost parts of the celestial machinery across space.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    layers:
+    - state: clock_pointer
+      map: ["enum.PinpointerLayers.Base"]
+    - state: pinonnull
+      sprite: _Sunrise/Objects/Devices/pinpointer.rsi
+      map: ["enum.PinpointerLayers.Screen"]
+      shader: unshaded
+      visible: false
+  - type: Icon
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_pointer
+  - type: Item
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    size: Small
+  - type: Pinpointer
+    component: ClockworkPart
+    canRetarget: false
+    mediumDistance: 16
+    closeDistance: 8
+    reachedDistance: 1
+  - type: ClockworkPinpointer
+  - type: GenericVisualizer
+    visuals:
+      enum.PinpointerVisuals.IsActive:
+        enum.PinpointerLayers.Base:
+          True: { state: clock_pointer_active }
+          False: { state: clock_pointer }
+        enum.PinpointerLayers.Screen:
+          True: { visible: True }
+          False: { visible: False }
+      enum.PinpointerVisuals.TargetDistance:
+        enum.PinpointerLayers.Screen:
+          Unknown: { state: pinonnull }
+          Reached: { state: pinondirect }
+          Close: { state: pinonclose }
+          Medium: { state: pinonmedium }
+          Far: { state: pinonfar }
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Shock: 15
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockworkPartDial
+  name: celestial clock dial
+  description: A massive brass dial inscribed with celestial runes. It forms the central seal of the Heart of Ratvar.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: ratvarpart1
+  - type: Item
+    size: Huge
+  - type: ClockworkPart
+    partType: Dial
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Heat: 50
+        Shock: 50
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockworkPartUpper
+  name: celestial upper mechanism
+  description: An intricate brass escapement and crown gear, pulsating with holy energy. It fits the upper seal of Ratvar's Heart.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: ratvarpart3
+  - type: Item
+    size: Large
+  - type: ClockworkPart
+    partType: Upper
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Heat: 50
+        Shock: 50
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockworkPartLower
+  name: celestial lower mechanism
+  description: A dense cluster of planetary gearsets and brass counterweights, warm with resonant power. It fits the lower seal of Ratvar's Heart.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: ratvarpart2
+  - type: Item
+    size: Large
+  - type: ClockworkPart
+    partType: Lower
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Heat: 50
+        Shock: 50
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseMarauderShell
+  name: clockwork marauder shell
+  description: An unactivated shell of a clockwork marauder, awaiting a soul vessel to bring it to life.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: marauder_shell
+  - type: Item
+    size: Normal
+  - type: MarauderShell
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Shock: 20
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseBorgUpgradeClockwork
+  name: clocked cyborg upgrade
+  description: A divine upgrade module infused with celestial brass gears, converting and fortifying a cyborg.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_mod
+  - type: Item
+    size: Small
+  - type: ClockworkBorgUpgrade
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Shock: 20
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseCogscarabShell
+  name: unactivated cogscarab
+  description: A strange, drone-like machine. It looks lifeless.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    layers:
+    - state: cogscarab_shell
+      map: ["base"]
+  - type: Item
+    size: Small
+  - type: Appearance
+  - type: Input
+    context: human
+  - type: BlockMovement
+    blockInteraction: false
+  - type: Examiner
+  - type: MobState
+    allowedStates:
+    - Alive
+  - type: ToggleableGhostRole
+    examineTextMindPresent: clockwork-cogscarab-shell-installed
+    examineTextMindSearching: clockwork-cogscarab-shell-searching
+    examineTextNoMind: clockwork-cogscarab-shell-off
+    beginSearchingText: clockwork-cogscarab-shell-begin-searching
+    roleName: clockwork-cogscarab-role-name
+    roleDescription: clockwork-cogscarab-role-description
+    roleRules: clockwork-cogscarab-role-rules
+    mindRoles:
+    - MindRoleClockworkCultist
+    wipeVerbText: clockwork-cogscarab-shell-wipe-verb
+    wipeVerbPopup: clockwork-cogscarab-shell-wiped
+    stopSearchVerbText: clockwork-cogscarab-shell-stop-search-verb
+    stopSearchVerbPopup: clockwork-cogscarab-shell-stopped-search
+  - type: CogscarabShell
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Shock: 20
+    dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseBrassmaker
+  name: brassmaking melter
+  description: A machine, spinning and whirring just to refine metal into sheets of celestial brass.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: brassmaker
+  - type: Item
+    size: Small
+  - type: ClockworkBrassmaker
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Shock: 20
+    dropOnFail: true
+
+- type: entity
+  parent: Omnitool
+  id: SunriseClockworkOmnitool
+  name: clockwork omnitool
+  description: An intricate brass multipurpose tool incorporating pliers, screwdrivers, crowbars, wrenches and network multi-tools.
+  components:
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Shock: 15
+    dropOnFail: true

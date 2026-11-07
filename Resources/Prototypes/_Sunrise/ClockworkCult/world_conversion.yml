@@ -1,0 +1,29 @@
+- type: worldConversionMap
+  id: ClockworkWorldConversion
+  defaultFloorTile: FloorBrass
+  wallConversions:
+    WallSolid: WallClock
+    WallReinforced: WallClockReinforced
+    WallCult: WallClock
+    BaseWall: WallClock
+  entityConversions:
+    Girder: SunriseWallGear
+    ReinforcedGirder: SunriseWallGear
+    BaseGirder: SunriseWallGear
+    Window: WindowClockwork
+    ReinforcedWindow: WindowClockwork
+    BaseWindowStructure: WindowClockwork
+    Table: TableBrass
+    TableReinforced: TableBrass
+    TableBase: TableBrass
+    CounterBase: TableBrass
+    Chair: ChairBrass
+    Stool: ChairBrass
+    ChairBase: ChairBrass
+    StoolBase: ChairBrass
+    SeatBase: ChairBrass
+    AirlockGlass: PinionAirlockGlass
+    Airlock: PinionAirlock
+  tagConversions:
+    Window: WindowClockwork
+    Table: TableBrass

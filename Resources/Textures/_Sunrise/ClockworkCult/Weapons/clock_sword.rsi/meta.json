@@ -1,0 +1,42 @@
+{
+    "version":  1,
+    "license":  "CC-BY-SA-3.0",
+    "copyright":  "Taken from ss220-space/Paradise",
+    "size":  {
+                 "x":  32,
+                 "y":  32
+             },
+    "states":  [
+                   {
+                       "name":  "clock_sword"
+                   },
+                   {
+                       "name":  "clock_sword_overlay_1"
+                   },
+                   {
+                       "name":  "clock_sword_overlay_2"
+                   },
+                   {
+                       "name":  "clock_sword_1"
+                   },
+                   {
+                       "name":  "clock_sword_2"
+                   },
+                   {
+                       "name":  "inhand-left",
+                       "directions":  4
+                   },
+                   {
+                       "name":  "1-inhand-right",
+                       "directions":  4
+                   },
+                   {
+                       "name":  "2-inhand-left",
+                       "directions":  4
+                   },
+                   {
+                       "name":  "2-inhand-right",
+                       "directions":  4
+                   }
+               ]
+}

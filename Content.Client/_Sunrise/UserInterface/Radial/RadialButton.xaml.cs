@@ -33,8 +33,8 @@ public partial class RadialButton : Control
     [Animatable]
     public Vector2 ButtonSize
     {
-        get => this.Size;
-        set => this.SetSize = value;
+        get => float.IsNaN(SetSize.X) || float.IsNaN(SetSize.Y) ? Size : SetSize;
+        set => SetSize = value;
     }
 
     public RadialButton()
