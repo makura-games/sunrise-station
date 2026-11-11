@@ -166,8 +166,8 @@ public sealed partial class GunSystem : SharedGunSystem
         {
             if (TryComp<ProjectileSpreadComponent>(ammoEnt, out var ammoSpreadComp))
             {
-                var spreadEvent = new GunGetAmmoSpreadEvent(ammoSpreadComp.Spread);
-                RaiseLocalEvent(gun, ref spreadEvent);
+                var spreadEvent = new GunGetAmmoSpreadEvent(ammoSpreadComp.Spread, user); // Sunrise-Edit 
+                RaiseLocalEvent(gunUid, ref spreadEvent); // Sunrise-Edit 
 
                 var angles = LinearSpread(mapAngle - spreadEvent.Spread / 2,
                     mapAngle + spreadEvent.Spread / 2, ammoSpreadComp.Count);
