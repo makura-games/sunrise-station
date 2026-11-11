@@ -1,0 +1,29 @@
+- type: reagent
+  id: Nootropil
+  name: reagent-name-nootropil
+  desc: reagent-desc-nootropil
+  group: Medicine
+  physicalDesc: reagent-physical-desc-chalky
+  flavor: medicine
+  color: "#b7d7e8"
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:ChemRestoreNeuro
+        sourceId: Nootropil
+        restorePerUnit: 5
+        addictionPerDose: 8
+
+- type: reagent
+  id: Detox
+  name: reagent-name-detox
+  desc: reagent-desc-detox
+  group: Medicine
+  physicalDesc: reagent-physical-desc-crystalline
+  flavor: medicine
+  color: "#b9d1c2"
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:ChemDetox
+        addictionReductionPerUnit: 5
