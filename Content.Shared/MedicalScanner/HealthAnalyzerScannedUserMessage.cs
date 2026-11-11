@@ -47,7 +47,7 @@ public struct HealthAnalyzerUiState
         bool? unrevivable,
         float? hungerLevel = null,
         float? thirstLevel = null,
-        float? neuroLevel = null)
+        float? neuroLevel = null) // Fish-edit: добавляем уровень нейронов в данные сканера
     {
         TargetEntity = targetEntity;
         Temperature = temperature;
