@@ -1,13 +1,14 @@
 using Content.Shared.NPC.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.FactionEquipment.Components;
 
 /// <summary>
 /// Faction member component for universal friendly fire prevention and access checks.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class FactionMemberComponent : Component
 {
     /// <summary>
@@ -33,5 +34,6 @@ public sealed partial class FactionMemberComponent : Component
 
     public EntityUid? LastAttackedEntity;
 
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan? NextPopupTime;
 }

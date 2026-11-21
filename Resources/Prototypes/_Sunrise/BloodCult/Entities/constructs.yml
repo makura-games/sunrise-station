@@ -61,9 +61,7 @@
       tags:
         - CannotSuicide
         - DoorBumpOpener
-    - type: FactionMember
-      factions:
-        - BloodCult
+    - type: CultMember
     - type: SunriseDamagePopup
     - type: TTS
       voice: dragon_knight_dragon_dota_2

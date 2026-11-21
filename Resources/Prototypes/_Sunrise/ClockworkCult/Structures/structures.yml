@@ -178,6 +178,11 @@
     whitelist:
       components:
       - ClockworkCultist
+    conversionTargetMaterial: Brass
+    conversionRatios:
+      Steel: 5
+      Glass: 5
+      Plasteel: 2
   - type: Construction
     graph: SunriseRatvarWorkshop
     node: completed

@@ -1,7 +1,6 @@
 ﻿using System.Threading;
 using Content.Shared._Sunrise.BloodCult.Components;
 using Content.Shared._Sunrise.BloodCult.Pentagram;
-using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared.EntityEffects;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
@@ -50,12 +49,8 @@ public sealed partial class DeconvertCultistEntityEffectSystem : EntityEffectSys
 
         cultist.HolyConvertToken = null;
         entityManager.RemoveComponent<BloodCultistComponent>(uid);
-        if (entityManager.TryGetComponent<FactionMemberComponent>(uid, out var factionMember))
-        {
-            factionMember.Factions.Remove("BloodCult");
-            if (factionMember.Factions.Count == 0)
-                entityManager.RemoveComponent<FactionMemberComponent>(uid);
-        }
+        if (entityManager.HasComponent<CultMemberComponent>(uid))
+            entityManager.RemoveComponent<CultMemberComponent>(uid);
         entityManager.System<TagSystem>().RemoveTag(uid, _сultistTag);
         entityManager.System<TagSystem>().AddTag(uid, _deconvertedTag);
     }

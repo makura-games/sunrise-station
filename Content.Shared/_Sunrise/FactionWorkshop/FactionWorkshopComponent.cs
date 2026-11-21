@@ -1,4 +1,5 @@
 using Content.Shared.Materials;
+using Content.Shared.Stacks;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -69,4 +70,16 @@ public sealed partial class FactionWorkshopComponent : Component
     /// </summary>
     [DataField]
     public int UnitsPerSheet = 100;
+
+    /// <summary>
+    /// Target material produced when converting stacks in this workshop.
+    /// </summary>
+    [DataField]
+    public ProtoId<MaterialPrototype>? ConversionTargetMaterial;
+
+    /// <summary>
+    /// Stack-to-material conversion ratios (StackTypeId -> required stack count per 1 converted sheet).
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<StackPrototype>, int> ConversionRatios = new();
 }

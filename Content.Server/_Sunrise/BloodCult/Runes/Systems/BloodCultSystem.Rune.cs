@@ -15,7 +15,6 @@ using Content.Shared._Sunrise.BloodCult.Components;
 using Content.Shared._Sunrise.BloodCult.Items;
 using Content.Shared._Sunrise.BloodCult.Runes;
 using Content.Shared._Sunrise.BloodCult.UI;
-using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Bible.Components;
 using Content.Shared.Body.Components;
@@ -82,7 +81,6 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
             SubscribeLocalEvent<CultRuneTeleportComponent, GetVerbsEvent<ActivationVerb>>(
                 OnTeleportRuneInteractionVerb);
             SubscribeLocalEvent<RuneDrawerProviderComponent, ListViewItemSelectedMessage>(OnRuneSelected);
-            SubscribeLocalEvent<RuneDrawerProviderComponent, RadialSelectorSelectedMessage>(OnRuneRadialSelected);
             SubscribeLocalEvent<CultRuneTeleportComponent, TeleportRunesListWindowItemSelectedMessage>(
                 OnTeleportRuneSelected);
 
@@ -174,26 +172,15 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
             RuneDrawerProviderComponent component,
             ListViewItemSelectedMessage args)
         {
-            HandleRuneSelection(args.Actor, args.SelectedItem);
-        }
+            var runePrototype = args.SelectedItem;
 
-        private void OnRuneRadialSelected(EntityUid uid,
-            RuneDrawerProviderComponent component,
-            RadialSelectorSelectedMessage args)
-        {
-            if (args.Actor is { } user)
-                HandleRuneSelection(user, args.SelectedId);
-        }
-
-        private void HandleRuneSelection(EntityUid user, string runePrototype)
-        {
-            if (!IsCorrectLocation(user, out _))
+            if (!IsCorrectLocation(args.Actor, out var coords))
                 return;
 
-            if (!TryComp<ActorComponent>(user, out _))
+            if (!TryComp<ActorComponent>(args.Actor, out var actorComponent))
                 return;
 
-            if (!TryDraw(user, runePrototype))
+            if (!TryDraw(args.Actor, runePrototype))
                 return;
         }
 

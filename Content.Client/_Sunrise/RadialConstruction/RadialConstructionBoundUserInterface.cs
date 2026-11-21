@@ -2,6 +2,7 @@ using Content.Client._Sunrise.UserInterface.Radial;
 using Content.Client.Construction;
 using Content.Shared._Sunrise.RadialConstruction;
 using Content.Shared.Construction.Prototypes;
+using Content.Shared.Popups;
 using Robust.Client.GameObjects;
 using Robust.Client.Placement;
 using Robust.Client.Player;
@@ -19,10 +20,19 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
 
     private RadialContainer? _menu;
     private bool _selected;
+    private HashSet<ProtoId<RadialStructureRecipePrototype>> _limitReachedRecipes = new();
 
     public RadialConstructionBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
         IoCManager.InjectDependencies(this);
+    }
+
+    protected override void UpdateState(BoundUserInterfaceState state)
+    {
+        base.UpdateState(state);
+
+        if (state is RadialConstructionBoundUserInterfaceState radialState)
+            _limitReachedRecipes = radialState.LimitReachedRecipes;
     }
 
     protected override void Open()
@@ -64,6 +74,19 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
             var radialButton = _menu.AddButton(Loc.GetString(recipe.Name), texture);
             radialButton.Controller.OnPressed += _ =>
             {
+                if (_limitReachedRecipes.Contains(recipe.ID))
+                {
+                    if (user != null && recipe.MaxCountPerMap != null)
+                    {
+                        var popup = _entMan.System<SharedPopupSystem>();
+                        popup.PopupEntity(
+                            Loc.GetString("radial-construction-limit-reached", ("limit", recipe.MaxCountPerMap.Value)),
+                            user.Value,
+                            user.Value);
+                    }
+                    return;
+                }
+
                 if (user != null && !radialSystem.CanConstruct(user.Value, recipe))
                     return;
 

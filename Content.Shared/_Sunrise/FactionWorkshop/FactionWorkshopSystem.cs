@@ -89,25 +89,23 @@ public sealed partial class FactionWorkshopSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!CanOpenWorkshop(ent, args.User))
+        if (ent.Comp.ConversionTargetMaterial is not { } targetMaterial || ent.Comp.ConversionRatios.Count == 0)
             return;
 
         if (!TryComp<StackComponent>(args.Used, out var stack))
             return;
 
-        int ratio;
-        if (stack.StackTypeId == "Steel" || stack.StackTypeId == "Glass")
-        {
-            ratio = 5;
-        }
-        else if (stack.StackTypeId == "Plasteel")
-        {
-            ratio = 2;
-        }
-        else
-        {
+        if (!ent.Comp.ConversionRatios.TryGetValue(stack.StackTypeId, out var ratio) || ratio <= 0)
             return;
-        }
+
+        if (!CanOpenWorkshop(ent, args.User))
+            return;
+
+        if (!TryComp<MaterialStorageComponent>(ent.Owner, out var storage))
+            return;
+
+        if (!_materialStorage.IsMaterialWhitelisted((ent.Owner, storage), targetMaterial))
+            return;
 
         var candidateCount = stack.Count;
         if (candidateCount < ratio)
@@ -119,15 +117,15 @@ public sealed partial class FactionWorkshopSystem : EntitySystem
 
         var sheetsToConvert = candidateCount / ratio;
         var consumed = sheetsToConvert * ratio;
+        var materialToAdd = sheetsToConvert * ent.Comp.UnitsPerSheet;
+
+        if (!_materialStorage.CanChangeMaterialAmount(ent.Owner, targetMaterial, materialToAdd, storage))
+            return;
 
         if (!_stack.TryUse((args.Used, stack), consumed))
             return;
 
-        if (!TryComp<MaterialStorageComponent>(ent.Owner, out var storage))
-            return;
-
-        var brassToAdd = sheetsToConvert * ent.Comp.UnitsPerSheet;
-        _materialStorage.TryChangeMaterialAmount(ent.Owner, "Brass", brassToAdd, storage);
+        _materialStorage.TryChangeMaterialAmount(ent.Owner, targetMaterial, materialToAdd, storage);
 
         _popup.PopupEntity(Loc.GetString("faction-workshop-reconstructed-metal", ("sheets", sheetsToConvert)), ent.Owner, args.User);
         UpdateUiState(ent);

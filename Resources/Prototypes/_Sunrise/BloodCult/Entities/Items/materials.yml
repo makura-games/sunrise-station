@@ -1,4 +1,4 @@
-- type: material
+﻿- type: material
   id: CultRunicMetal
   stackEntity: CultRunicMetal1
   name: materials-runic-metal
@@ -40,15 +40,11 @@
         - runic_2
         - runic_3
     - type: Appearance
-    - type: RadialBuilderMaterial
-      category: BloodCult
-      whitelist:
-        components:
-        - BloodCultist
+    - type: RunicMetal
     - type: UserInterface
       interfaces:
-        enum.RadialConstructionUiKey.Key:
-          type: RadialConstructionBoundUserInterface
+        enum.CultStructureCraftUiKey.Key:
+          type: StructureCraftBoundUserInterface
     - type: Item
 
 - type: entity

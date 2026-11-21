@@ -1,5 +1,4 @@
 using Content.Shared._Sunrise.BloodCult.Components;
-using Content.Shared.Antag;
 using Content.Shared.StatusIcon.Components;
 using Robust.Client.Player;
 using Robust.Shared.Prototypes;
@@ -17,13 +16,15 @@ public sealed partial class ShowCultHudSystem : EntitySystem
         SubscribeLocalEvent<BloodCultistComponent, GetStatusIconsEvent>(OnGetStatusIconsEvent);
     }
 
-    private void OnGetStatusIconsEvent(Entity<BloodCultistComponent> ent, ref GetStatusIconsEvent args)
+    private void OnGetStatusIconsEvent(EntityUid uid,
+        BloodCultistComponent bloodCultistComponent,
+        ref GetStatusIconsEvent args)
     {
-        var localEntity = _player.LocalEntity;
-        if (!HasComp<ShowAntagIconsComponent>(localEntity) && !HasComp<BloodCultistComponent>(localEntity))
+        var ent = _player.LocalSession?.AttachedEntity;
+        if (!HasComp<BloodCultistComponent>(ent))
             return;
 
-        if (ProtoMan.TryIndex(ent.Comp.StatusIcon, out var iconPrototype))
+        if (ProtoMan.TryIndex(bloodCultistComponent.StatusIcon, out var iconPrototype))
             args.StatusIcons.Add(iconPrototype);
     }
 }

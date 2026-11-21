@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Construction.Components;
+using Content.Shared._Sunrise.RadialConstruction; // Sunrise-Edit - проверка лимита структур на карту
 using Content.Shared._Sunrise.UnbuildableGrid;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
@@ -31,6 +32,7 @@ namespace Content.Server.Construction
         [Dependency] private SharedHandsSystem _handsSystem = default!;
         [Dependency] private EntityLookupSystem _lookupSystem = default!;
         [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+        [Dependency] private RadialConstructionSystem _radialConstruction = default!; // Sunrise-Edit - проверка лимита структур на карту
 
         // --- WARNING! LEGACY CODE AHEAD! ---
         // This entire file contains the legacy code for initial construction.
@@ -463,6 +465,12 @@ namespace Content.Server.Construction
 
             // Sunrise-start
             if (HasComp<UnbuildableGridComponent>(location.EntityId))
+            {
+                Cleanup();
+                return;
+            }
+
+            if (!_radialConstruction.CanConstructByConstructionId(user, ev.PrototypeName))
             {
                 Cleanup();
                 return;

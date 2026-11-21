@@ -1,8 +1,8 @@
-using Content.Shared._Sunrise.RadialConstruction;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
 using Content.Shared.Whitelist;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.RadialConstruction;
@@ -13,6 +13,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private INetManager _net = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
     public override void Initialize()
@@ -30,8 +31,26 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         if (!CanOpenMenu(ent, args.User))
             return;
 
+        if (_net.IsServer)
+            UpdateUiState(ent, args.User);
+
         _ui.TryToggleUi(ent.Owner, RadialConstructionUiKey.Key, args.User);
         args.Handled = true;
+    }
+
+    private void UpdateUiState(Entity<RadialBuilderMaterialComponent> ent, EntityUid user)
+    {
+        var limitReached = new HashSet<ProtoId<RadialStructureRecipePrototype>>();
+        foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
+        {
+            if (recipe.Category != ent.Comp.Category || recipe.MaxCountPerMap == null)
+                continue;
+
+            if (!CanConstruct(user, recipe, quiet: true))
+                limitReached.Add(recipe.ID);
+        }
+
+        _ui.SetUiState(ent.Owner, RadialConstructionUiKey.Key, new RadialConstructionBoundUserInterfaceState(limitReached));
     }
 
     public bool CanOpenMenu(Entity<RadialBuilderMaterialComponent> ent, EntityUid user)
@@ -40,6 +59,20 @@ public sealed partial class RadialConstructionSystem : EntitySystem
             return true;
 
         return _whitelist.IsValid(ent.Comp.Whitelist, user);
+    }
+
+    public bool CanConstructByConstructionId(EntityUid user, string constructionId, bool quiet = false)
+    {
+        foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
+        {
+            if (recipe.MaxCountPerMap == null || recipe.ResultConstruction.Id != constructionId)
+                continue;
+
+            if (!CanConstruct(user, recipe, quiet))
+                return false;
+        }
+
+        return true;
     }
 
     public bool CanConstruct(EntityUid user, RadialStructureRecipePrototype recipe, bool quiet = false)
@@ -80,10 +113,8 @@ public sealed partial class RadialConstructionSystem : EntitySystem
                 {
                     if (!quiet)
                     {
-                        _popup.PopupClient(
-                            Loc.GetString("radial-construction-limit-reached", ("limit", recipe.MaxCountPerMap.Value)),
-                            user,
-                            user);
+                        var msg = Loc.GetString("radial-construction-limit-reached", ("limit", recipe.MaxCountPerMap.Value));
+                        _popup.PopupEntity(msg, user, user);
                     }
                     return false;
                 }
