@@ -1,3 +1,5 @@
+using Content.Shared._Sunrise.CollectiveMind;
+using Content.Shared.NPC.Prototypes;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -11,11 +13,23 @@ public sealed partial class ClockworkCultistComponent : Component
     [DataField, AutoNetworkedField]
     public ProtoId<FactionIconPrototype> StatusIcon = "ClockworkCultFaction";
 
-    [DataField, AutoNetworkedField]
-    public bool HandsGlowing = false;
+    /// <summary>
+    /// NPC and friendly-fire faction ID assigned to Clockwork cultists.
+    /// </summary>
+    [DataField]
+    public ProtoId<NpcFactionPrototype> ClockworkFactionId = "ClockworkCult";
 
-    [DataField, AutoNetworkedField]
-    public bool HasHalo = false;
+    /// <summary>
+    /// Station crew NPC faction ID removed on conversion and restored on deconversion.
+    /// </summary>
+    [DataField]
+    public ProtoId<NpcFactionPrototype> NanoTrasenFactionId = "NanoTrasen";
+
+    /// <summary>
+    /// Collective mind channel ID for Hierophant's Network.
+    /// </summary>
+    [DataField]
+    public ProtoId<CollectiveMindPrototype> CollectiveMindId = "ClockworkCult";
 
     /// <summary>
     /// Action entity for inspecting Ratvar's Veil.

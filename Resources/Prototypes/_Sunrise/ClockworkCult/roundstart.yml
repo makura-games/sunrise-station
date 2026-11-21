@@ -6,6 +6,19 @@
   - type: GameRule
     minPlayers: 20
   - type: ClockworkCultRule
+    basePowerGoal: 120
+    powerRevealRatio: 0.67
+    revealVisualDelay: 20
+    needHeartPowerCostRatio: 0.6
+    ritualZonesCount: 3
+    lowpopThreshold: 70
+    lowpopPowerPerCrew: 26
+    highpopPowerPerCrew: 18
+    lowpopCrewRevealRatio: 0.35
+    highpopCrewRevealRatio: 0.25
+    workshopFactionId: Clockwork
+    clockworkFactionId: ClockworkCult
+    nanoTrasenFactionId: NanoTrasen
   - type: AntagSelection
     selectionTime: JobsAssigned
     lateJoinAdditional: true
@@ -31,6 +44,8 @@
   blacklist:
     components:
     - BibleUser
+    - MindShield
+    - MindShieldStatus
   components:
   - type: ClockworkCultist
   - type: FactionMember

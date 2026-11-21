@@ -1,19 +1,19 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server.Chat.Managers;
+using Content.Shared._Sunrise.Bible;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared.Actions;
-using Content.Shared.Bible;
 using Content.Shared.Bible.Components;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
 using Content.Shared.Mind;
+using Content.Shared.Mindshield;
 using Content.Shared.Mindshield.Components;
-using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Revolutionary.Components;
@@ -23,8 +23,8 @@ using Content.Shared.Speech.Components;
 using Content.Shared.StatusIcon.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Server.Audio;
+using Robust.Shared.Containers;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.ClockworkCult;
 
@@ -38,16 +38,13 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
+    [Dependency] private MindShieldSystem _mindShield = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private IChatManager _chatMan = default!;
     [Dependency] private InventorySystem _inventorySystem = default!;
     [Dependency] private SharedStorageSystem _storageSystem = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
-
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFactionId = "ClockworkCult";
-    private static readonly ProtoId<NpcFactionPrototype> NanoTrasenFactionId = "NanoTrasen";
-    private static readonly string CollectiveMindId = "ClockworkCult";
 
     public override void Initialize()
     {
@@ -57,8 +54,9 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         SubscribeLocalEvent<ClockworkCultistComponent, ComponentShutdown>(OnCultistShutdown);
 
         SubscribeLocalEvent<MindShieldComponent, ComponentInit>(OnMindShieldInit);
-        SubscribeLocalEvent<ClockworkCultistComponent, ImplantImplantedEvent>(OnImplantInserted);
-        SubscribeLocalEvent<ClockworkCultistComponent, SunriseBibleUsedEvent>(OnBibleUsed);
+        SubscribeLocalEvent<ClockworkCultistComponent, EntInsertedIntoContainerMessage>(OnContainerInserted);
+        SubscribeLocalEvent<ClockworkCultistComponent, DidEquipEvent>(OnItemEquipped);
+        SubscribeLocalEvent<ClockworkCultistComponent, SunriseBiblePrayerCompletedEvent>(OnBiblePrayerCompleted);
         SubscribeLocalEvent<ClockworkCultistComponent, TryDeconvertClockworkCultistEvent>(OnHolyWaterDeconvert);
     }
 
@@ -72,7 +70,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         if (HasComp<ClockworkCultistComponent>(target))
             return false;
 
-        if (HasComp<MindShieldComponent>(target))
+        _mindShield.GetMindshieldStatus(target, out var isMindshielded, out _);
+        if (isMindshielded || HasComp<MindShieldComponent>(target))
             return false;
 
         if (HasComp<BibleUserComponent>(target))
@@ -100,36 +99,17 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
                 _roles.MindRemoveRole<RevolutionaryRoleComponent>(mindId);
         }
 
+        // Базовые компоненты, фракции, CollectiveMind, язык, экшены и синхронизацию Reveal настраивает OnCultistStartup.
         var cultistComp = EnsureComp<ClockworkCultistComponent>(target);
-
-        if (!HasComp<StatusIconComponent>(target))
-            EnsureComp<StatusIconComponent>(target);
-
-        var factionMember = EnsureComp<FactionMemberComponent>(target);
-        factionMember.Factions.Add(ClockworkFactionId);
-
-        var collective = EnsureComp<CollectiveMindComponent>(target);
-        if (!collective.Minds.Contains(CollectiveMindId))
-            collective.Minds.Add(CollectiveMindId);
-
-        EnsureComp<RatvarianLanguageComponent>(target);
-
-        _faction.AddFaction(target, ClockworkFactionId);
-        _faction.RemoveFaction(target, NanoTrasenFactionId);
 
         if (_mind.TryGetMind(target, out var targetMindId, out _))
         {
             _roles.MindAddRole(targetMindId, cultistComp.MindRoleCultistPrototypeId);
         }
 
-        GrantClockworkActions(target, cultistComp);
-
         rule ??= _ruleSystem.GetRule();
         if (rule != null)
         {
-            if (rule.IsRevealed)
-                EnsureComp<ClockworkRevealedComponent>(target);
-
             if (TryComp<ActorComponent>(target, out var actor))
                 _audio.PlayEntity(cultistComp.GreetingSound, Filter.SinglePlayer(actor.PlayerSession), target, false);
 
@@ -157,7 +137,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         Dirty(uid, comp);
     }
 
-    public void RemoveClockworkActions(EntityUid uid, ClockworkCultistComponent? comp = null)
+    public void RemoveClockworkActions(EntityUid uid, ClockworkCultistComponent? comp = null, bool dirty = true)
     {
         if (comp == null && !TryComp(uid, out comp))
             return;
@@ -174,7 +154,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             comp.PrepareMagicAction = null;
         }
 
-        Dirty(uid, comp);
+        if (dirty)
+            Dirty(uid, comp);
     }
 
     public bool TryDeconvertCultist(EntityUid target)
@@ -182,28 +163,40 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         if (!TryComp<ClockworkCultistComponent>(target, out var cultistComp))
             return false;
 
-        RemoveClockworkActions(target, cultistComp);
+        var clockworkFactionId = cultistComp.ClockworkFactionId;
+        var nanoTrasenFactionId = cultistComp.NanoTrasenFactionId;
+        var collectiveMindId = cultistComp.CollectiveMindId;
+
+        // Снятие экшенов выполняется в OnCultistShutdown без лишнего Dirty на удаляемом компоненте.
         RemComp<ClockworkCultistComponent>(target);
         RemComp<ClockworkRevealedComponent>(target);
 
         if (TryComp<FactionMemberComponent>(target, out var factionMember))
         {
-            factionMember.Factions.Remove(ClockworkFactionId);
-            if (factionMember.Factions.Count == 0)
-                RemComp<FactionMemberComponent>(target);
+            if (factionMember.Factions.Remove(clockworkFactionId))
+            {
+                if (factionMember.Factions.Count == 0)
+                    RemComp<FactionMemberComponent>(target);
+                else
+                    Dirty(target, factionMember);
+            }
         }
 
         if (TryComp<CollectiveMindComponent>(target, out var collective))
         {
-            collective.Minds.Remove(CollectiveMindId);
-            if (collective.Minds.Count == 0)
-                RemComp<CollectiveMindComponent>(target);
+            if (collective.Minds.Remove(collectiveMindId))
+            {
+                if (collective.Minds.Count == 0)
+                    RemComp<CollectiveMindComponent>(target);
+                else
+                    Dirty(target, collective);
+            }
         }
 
         RemComp<RatvarianLanguageComponent>(target);
 
-        _faction.RemoveFaction(target, ClockworkFactionId);
-        _faction.AddFaction(target, NanoTrasenFactionId);
+        _faction.RemoveFaction(target, clockworkFactionId);
+        _faction.AddFaction(target, nanoTrasenFactionId);
 
         if (_mind.TryGetMind(target, out var mindId, out var mind))
         {
@@ -230,36 +223,52 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         return true;
     }
 
+    private void SyncRevealState(EntityUid target, ClockworkCultRuleComponent rule)
+    {
+        if (!rule.PowerVisualApplied && !rule.CrewVisualApplied)
+            return;
+
+        var revealed = EnsureComp<ClockworkRevealedComponent>(target);
+        revealed.PowerRevealed = rule.PowerVisualApplied;
+        revealed.CrewRevealed = rule.CrewVisualApplied;
+        Dirty(target, revealed);
+    }
+
     private void OnCultistStartup(Entity<ClockworkCultistComponent> ent, ref ComponentStartup args)
     {
         var target = ent.Owner;
+        var cultistComp = ent.Comp;
 
         if (!HasComp<StatusIconComponent>(target))
             EnsureComp<StatusIconComponent>(target);
 
         var factionMember = EnsureComp<FactionMemberComponent>(target);
-        factionMember.Factions.Add(ClockworkFactionId);
+        if (factionMember.Factions.Add(cultistComp.ClockworkFactionId))
+            Dirty(target, factionMember);
 
         var collective = EnsureComp<CollectiveMindComponent>(target);
-        if (!collective.Minds.Contains(CollectiveMindId))
-            collective.Minds.Add(CollectiveMindId);
+        if (!collective.Minds.Contains(cultistComp.CollectiveMindId))
+        {
+            collective.Minds.Add(cultistComp.CollectiveMindId);
+            Dirty(target, collective);
+        }
 
         EnsureComp<RatvarianLanguageComponent>(target);
 
-        _faction.AddFaction(target, ClockworkFactionId);
-        _faction.RemoveFaction(target, NanoTrasenFactionId);
+        _faction.AddFaction(target, cultistComp.ClockworkFactionId);
+        _faction.RemoveFaction(target, cultistComp.NanoTrasenFactionId);
 
         if (!HasComp<ClockworkSoulVesselComponent>(target))
-            GrantClockworkActions(target, ent.Comp);
+            GrantClockworkActions(target, cultistComp);
 
         var rule = _ruleSystem.GetRule();
-        if (rule is { IsRevealed: true })
-            EnsureComp<ClockworkRevealedComponent>(target);
+        if (rule != null)
+            SyncRevealState(target, rule);
     }
 
     private void OnCultistShutdown(Entity<ClockworkCultistComponent> ent, ref ComponentShutdown args)
     {
-        RemoveClockworkActions(ent.Owner, ent.Comp);
+        RemoveClockworkActions(ent.Owner, ent.Comp, dirty: false);
     }
 
     private void OnMindShieldInit(Entity<MindShieldComponent> ent, ref ComponentInit args)
@@ -268,15 +277,29 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             TryDeconvertCultist(ent.Owner);
     }
 
-    private void OnImplantInserted(Entity<ClockworkCultistComponent> ent, ref ImplantImplantedEvent args)
+    private void OnContainerInserted(Entity<ClockworkCultistComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
-        if (HasComp<MindShieldComponent>(ent.Owner) || HasComp<MindShieldImplantComponent>(args.Implant))
+        // Имплант MindShield помещается в контейнер "implant" моба, а не вешает MindShieldComponent на самого моба.
+        if (args.Container.ID != ImplanterComponent.ImplantSlotId)
+            return;
+
+        if (HasComp<MindShieldComponent>(args.Entity) || HasComp<MindShieldImplantComponent>(args.Entity))
             TryDeconvertCultist(ent.Owner);
     }
 
-    private void OnBibleUsed(Entity<ClockworkCultistComponent> ent, ref SunriseBibleUsedEvent args)
+    private void OnItemEquipped(Entity<ClockworkCultistComponent> ent, ref DidEquipEvent args)
     {
-        TryDeconvertCultist(ent.Owner);
+        if (HasComp<MindShieldComponent>(args.Equipment))
+            TryDeconvertCultist(ent.Owner);
+    }
+
+    private void OnBiblePrayerCompleted(Entity<ClockworkCultistComponent> ent, ref SunriseBiblePrayerCompletedEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (TryDeconvertCultist(ent.Owner))
+            args.Handled = true;
     }
 
     private void OnHolyWaterDeconvert(Entity<ClockworkCultistComponent> ent, ref TryDeconvertClockworkCultistEvent args)

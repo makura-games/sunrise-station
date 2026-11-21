@@ -3,10 +3,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.CollectiveMind
 {
-    [RegisterComponent, NetworkedComponent]
+    [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
     public sealed partial class CollectiveMindComponent : Component
     {
-        [DataField]
+        [DataField, AutoNetworkedField]
         public List<ProtoId<CollectiveMindPrototype>> Minds = [];
     }
 }

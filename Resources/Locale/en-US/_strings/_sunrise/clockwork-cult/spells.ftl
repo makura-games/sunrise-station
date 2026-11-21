@@ -99,7 +99,8 @@ clockwork-zone-unknown = Unknown compartment
 
 # Ratvar Curses on Reveal
 
-clockwork-reveal-cultists-notice = [color=#ffb700]The Clockwork Cult has been revealed! Your brass hands glow bright and enchantments cost 25% less power![/color]
+clockwork-power-reveal-cultists-notice = [color=#ffb700]The veil begins to stutter in fear as the power of Ratvar grows — your hands are beginning to glow...[/color]
+clockwork-crew-reveal-cultists-notice = [color=#ffb700]Your cult has grown too large to hide — a golden halo is about to manifest above you![/color]
 
 # Stages and Transitions
 clockwork-stage-demands-power = [color=#ffb700]The first clockers have assembled. Begin gathering power and anchoring beacons![/color]

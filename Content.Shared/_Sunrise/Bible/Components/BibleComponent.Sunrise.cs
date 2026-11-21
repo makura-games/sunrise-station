@@ -15,4 +15,10 @@ public sealed partial class BibleComponent
     /// </summary>
     [DataField(required: true)]
     public DamageSpecifier DamageUnholy = default!;
+
+    /// <summary>
+    /// Duration of the chaplain's prayer DoAfter used for universal cult deconversion rituals.
+    /// </summary>
+    [DataField]
+    public TimeSpan PrayerDuration = TimeSpan.FromSeconds(15);
 }

@@ -1,0 +1,3 @@
+sunrise-bible-prayer-verb = Utter prayer
+sunrise-bible-prayer-start = You begin uttering a prayer...
+sunrise-bible-prayer-finished = You finish your prayer.

@@ -1,14 +1,14 @@
 {
-    "license":  "CC-BY-SA-3.0",
-    "copyright":  "Sunrise Station",
-    "states":  [
-                   {
-                       "name":  "clockwork"
-                   }
-               ],
-    "version":  1,
-    "size":  {
-                 "y":  8,
-                 "x":  8
-             }
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 8,
+    "y": 8
+  },
+  "states": [
+    {
+      "name": "clockwork"
+    }
+  ]
 }

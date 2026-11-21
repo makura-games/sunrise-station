@@ -98,7 +98,8 @@ clockwork-study-stage-asleep = [color=#a0a0a0]Ратвар всё ещё спи�
 clockwork-zone-unknown = Неизвестный отсек
 
 
-clockwork-reveal-cultists-notice = [color=#ffb700]Культ Ратвара раскрыт! Ваши руки озарились сиянием латуни, а чары стали доступнее на 25%![/color]
+clockwork-power-reveal-cultists-notice = [color=#ffb700]Завеса содрогается от растущей мощи Ратвара! Ваши руки вот-вот озарятся сиянием латуни...[/color]
+clockwork-crew-reveal-cultists-notice = [color=#ffb700]Культ Ратвара разросся — скрывать свою истинную природу больше невозможно! Над вами вот-вот воссияет золотой нимб.[/color]
 
 # Стадии и переходы
 clockwork-stage-demands-power = [color=#ffb700]В рядах экипажа появились первые праведники. Начните сбор энергии и установку маяков![/color]
