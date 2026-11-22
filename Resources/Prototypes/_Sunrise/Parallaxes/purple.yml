@@ -7,21 +7,39 @@
       slowness: 0.998046875
       scale: "1, 1"
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        clusterContrast: 0.7
+        palette: ["#B05CFF", "#D08BFF", "#FF6FD8", "#9FB8FF", "#FFFFFF"]
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
+        !type:SpiralGalaxyParallaxTextureSource
+        arms: 3
+        twist: 2.2
+        tilt: 0.42
+        angle: 35
+        coreColor: "#FFD9F2"
+        armColor: "#C49BFF"
+      slowness: 0.9997
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "7.5, 4"
+      controlHomePosition: "540, -240"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:SunParallaxTextureSource
+        diskRadius: 0.09
+        color: "#FFB08A"
+        coronaColor: "#FF5A3A"
+        coronaSize: 0.08
+        spikeStrength: 0.18
+      slowness: 0.9993
+      tiled: false
+      scale: "0.6, 0.6"
+      worldAdjustPosition: "-8, -4.5"
+      controlHomePosition: "-600, 260"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet4.png"
@@ -30,7 +48,21 @@
       tiled: false
   layersLQ:
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:SpiralGalaxyParallaxTextureSource
+        arms: 3
+        twist: 2.2
+        tilt: 0.42
+        angle: 35
+        coreColor: "#FFD9F2"
+        armColor: "#C49BFF"
+      slowness: 0.9997
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "7.5, 4"
+      controlHomePosition: "540, -240"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
   layersLQUseHQ: false

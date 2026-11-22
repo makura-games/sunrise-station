@@ -1,27 +1,20 @@
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using JetBrains.Annotations;
-using Robust.Client.Graphics;
 
 #pragma warning disable IDE0130 // Пространство имён совпадает с расширяемой vanilla-подсистемой.
 namespace Content.Client.Parallax.Data;
 
 /// <summary>
-/// Provides a white backing texture and a logical canvas size for a procedural parallax layer.
+/// Процедурный слой с произвольным шейдером из конфига слоя. Параметры берутся из shader-прототипа,
+/// кроме <c>seed</c>, который подставляется автоматически.
 /// </summary>
 [UsedImplicitly]
 [DataDefinition]
-public sealed partial class ShaderParallaxTextureSource : IParallaxTextureSource
+public sealed partial class ShaderParallaxTextureSource : ProceduralParallaxTextureSource
 {
-    /// <summary>
-    /// Logical size of the procedural canvas in pixels.
-    /// </summary>
-    [DataField]
-    public Vector2 Size { get; private set; } = new(1920f, 1080f);
-
-    Task<Texture> IParallaxTextureSource.GenerateTexture(CancellationToken cancel)
+    public ShaderParallaxTextureSource()
     {
-        return Task.FromResult(Texture.White);
+        // Звёздные поля рассчитаны на холст размером с экран 1080p.
+        Size = new Vector2(1920f, 1080f);
     }
 }

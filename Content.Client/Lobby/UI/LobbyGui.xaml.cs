@@ -330,6 +330,7 @@ namespace Content.Client.Lobby.UI
             {
                 var tex = layer.Texture;
                 var rotation = layer.Config.Rotation; // Sunrise-Edit — вращаем геометрию слоя без UV-обрезки.
+                var modulate = ParallaxDrawingHelpers.GetFadeModulate(layer, (float) _timing.RealTime.TotalSeconds); // Sunrise-Edit — плавное проявление после загрузки.
                 var texSize = new Vector2i(
                     Math.Max(1, (int)(layer.TextureSize.X * Size.X * layer.Config.Scale.X / 1920)),
                     Math.Max(1, (int)(layer.TextureSize.Y * Size.X * layer.Config.Scale.Y / 1920))
@@ -343,6 +344,10 @@ namespace Content.Client.Lobby.UI
 
                 var currentTime = (float) _timing.RealTime.TotalSeconds;
                 var offset = Offset + new Vector2(currentTime * 100f, currentTime * 0f);
+                // Sunrise added start - звёздное небо рисуется одним проходом в координатах неба.
+                if (ParallaxDrawingHelpers.TryDrawScreenSky(handle, layer, PixelSize, 32f * Size.X / 1920f, offset, currentTime, modulate))
+                    continue;
+                // Sunrise added end
 
                 if (layer.Config.Tiled)
                 {
@@ -364,7 +369,8 @@ namespace Content.Client.Lobby.UI
                                 handle,
                                 tex,
                                 UIBox2.FromDimensions(new Vector2(x, y), texSize),
-                                rotation);
+                                rotation,
+                                modulate); // Sunrise-Edit
                         }
                     }
                 }
@@ -375,7 +381,8 @@ namespace Content.Client.Lobby.UI
                         handle,
                         tex,
                         UIBox2.FromDimensions(origin, texSize),
-                        rotation);
+                        rotation,
+                        modulate); // Sunrise-Edit
                 }
             }
         }

@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Client.Parallax.Data;
 using Content.Shared.CCVar;
+using Robust.Client.Graphics; // Sunrise-Edit — shader-ресурсы слоёв.
 using Robust.Shared.Prototypes;
 using Robust.Shared.Configuration;
 
@@ -48,14 +49,14 @@ public sealed partial class ParallaxManager : IParallaxManager
 
         _sawmill.Debug($"Unloading parallax {name}");
 
-        var removedLq = _parallaxesLQ.Remove(name, out var layersLq);
-        var removedHq = _parallaxesHQ.Remove(name, out var layersHq);
-
         // Sunrise added start - общий HQ/LQ-массив владеет ресурсами только один раз.
-        if (removedLq)
+        _parallaxesLQ.Remove(name, out var layersLq);
+        _parallaxesHQ.Remove(name, out var layersHq);
+
+        if (layersLq != null)
             UnloadPreparedLayers(layersLq);
 
-        if (removedHq && !ReferenceEquals(layersLq, layersHq))
+        if (layersHq != null && !ReferenceEquals(layersLq, layersHq))
             UnloadPreparedLayers(layersHq);
         // Sunrise added end
     }
@@ -105,6 +106,8 @@ public sealed partial class ParallaxManager : IParallaxManager
 
             cancel.ThrowIfCancellationRequested();
 
+            layers = FinalizeLoadedLayers(name, layers); // Sunrise-Edit — пропуск сломанных слоёв, seed, uniforms и время появления.
+
             _loadingParallaxes.Remove(name);
 
             _parallaxesLQ[name] = layers[1];
@@ -124,8 +127,10 @@ public sealed partial class ParallaxManager : IParallaxManager
         }
         finally
         {
-            // Sunrise-Edit — после ошибки загрузку этого параллакса можно повторить.
-            _loadingParallaxes.Remove(name);
+            // Sunrise-Edit — после ошибки загрузку можно повторить, а отменённая загрузка не снимает запись новой.
+            if (_loadingParallaxes.TryGetValue(name, out var current) && current == token)
+                _loadingParallaxes.Remove(name);
+
             token.Dispose();
         }
     }
@@ -150,11 +155,15 @@ public sealed partial class ParallaxManager : IParallaxManager
         List<ParallaxLayerPrepared> loadedLayers,
         CancellationToken cancel = default)
     {
-        // Sunrise added start - обычные звёзды карт заменяются GPU-слоем без изменения upstream-прототипов.
-        var textureSource = ResolveLayerTextureSource(config, out var shaderId);
-        var shader = CreateLayerShader(textureSource, shaderId, out var ownsShader);
+        // Sunrise added start - обычные звёзды карт заменяются GPU-слоем, а сломанный слой не роняет весь параллакс.
+        var textureSource = config.Texture;
+        ShaderInstance? shader = null;
+        var ownsShader = false;
         try
         {
+            textureSource = ResolveLayerTextureSource(config, out var shaderId);
+            shader = CreateLayerShader(textureSource, shaderId, out ownsShader);
+
             var texture = await textureSource.GenerateTexture(cancel);
             var prepared = new ParallaxLayerPrepared
             {
@@ -169,12 +178,26 @@ public sealed partial class ParallaxManager : IParallaxManager
             loadedLayers.Add(prepared);
             return prepared;
         }
-        catch
+        catch (OperationCanceledException)
         {
             if (ownsShader)
                 shader?.Dispose();
 
             throw;
+        }
+        catch (Exception ex)
+        {
+            if (ownsShader)
+                shader?.Dispose();
+
+            _sawmill.Error($"Failed to load parallax layer {textureSource.GetType().Name} (shader: {config.Shader ?? "none"}), the layer is skipped: {ex}");
+            return new ParallaxLayerPrepared
+            {
+                Texture = Texture.Transparent,
+                TextureSource = textureSource,
+                Config = config,
+                Failed = true,
+            };
         }
         // Sunrise added end
     }

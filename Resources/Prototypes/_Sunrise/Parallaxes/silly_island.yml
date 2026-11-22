@@ -21,7 +21,6 @@
       scrolling: "-0.1, -0.1"
   layersLQ:
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
   layersLQUseHQ: false

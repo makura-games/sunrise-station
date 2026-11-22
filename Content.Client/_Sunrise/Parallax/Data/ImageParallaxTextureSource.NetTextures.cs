@@ -1,8 +1,8 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Client._Sunrise;
+using Robust.Client;
 using Robust.Client.Graphics;
-using Robust.Shared.Network;
 using Robust.Shared.Utility;
 
 #pragma warning disable IDE0130 // Пространство имён совпадает с расширяемой vanilla-подсистемой.
@@ -12,7 +12,7 @@ public sealed partial class ImageParallaxTextureSource
 {
     private const string NetworkTexturePrefix = "/NetTextures/";
 
-    private static bool TryGenerateNetworkTexture(
+    internal static bool TryGenerateNetworkTexture(
         ResPath path,
         CancellationToken cancel,
         out Task<Texture> texture)
@@ -31,15 +31,14 @@ public sealed partial class ImageParallaxTextureSource
     private static async Task<Texture> GenerateNetworkTexture(string resourcePath, CancellationToken cancel)
     {
         cancel.ThrowIfCancellationRequested();
-        var netManager = IoCManager.Resolve<IClientNetManager>();
-        await WaitForConnection(netManager, cancel);
+        await WaitForSession(IoCManager.Resolve<IBaseClient>(), cancel);
         cancel.ThrowIfCancellationRequested();
 
         var textureManager = IoCManager.Resolve<NetTexturesManager>();
         if (textureManager.TryGetTexture(resourcePath, out var cachedTexture) && cachedTexture != null)
             return cachedTexture;
 
-        var completion = new TaskCompletionSource<Texture>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completion = new TaskCompletionSource<Texture>(); // TaskCreationOptions запрещён sandbox-ом.
 
         void OnResourceLoaded(string loadedPath)
         {
@@ -78,28 +77,42 @@ public sealed partial class ImageParallaxTextureSource
         }
     }
 
-    private static async Task WaitForConnection(IClientNetManager netManager, CancellationToken cancel)
+    /// <summary>
+    /// Ждёт, пока сессия игрока будет полностью построена.
+    /// </summary>
+    /// <remarks>
+    /// Сетевое событие подключения приходит раньше, чем сервер готов отвечать на запросы NetTextures.
+    /// Запрос, отправленный в этот момент, теряется, а повторно клиент его не шлёт, поэтому параллакс,
+    /// загружаемый при старте клиента (Default, фон меню), навсегда оставался чёрным.
+    /// </remarks>
+    private static async Task WaitForSession(IBaseClient client, CancellationToken cancel)
     {
         cancel.ThrowIfCancellationRequested();
-        if (netManager.IsConnected)
+        if (IsSessionReady(client.RunLevel))
             return;
 
-        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completion = new TaskCompletionSource(); // TaskCreationOptions запрещён sandbox-ом.
 
-        void OnConnected(object? _, NetChannelArgs __)
+        void OnRunLevelChanged(object? _, RunLevelChangedEventArgs args)
         {
-            completion.TrySetResult();
+            if (IsSessionReady(args.NewLevel))
+                completion.TrySetResult();
         }
 
-        netManager.Connected += OnConnected;
+        client.RunLevelChanged += OnRunLevelChanged;
         try
         {
-            if (!netManager.IsConnected)
+            if (!IsSessionReady(client.RunLevel))
                 await completion.Task.WaitAsync(cancel);
         }
         finally
         {
-            netManager.Connected -= OnConnected;
+            client.RunLevelChanged -= OnRunLevelChanged;
         }
+    }
+
+    private static bool IsSessionReady(ClientRunLevel runLevel)
+    {
+        return runLevel is ClientRunLevel.Connected or ClientRunLevel.InGame;
     }
 }

@@ -274,6 +274,7 @@ public sealed partial class SunriseLobbyGui : UIScreen
         {
             var tex = layer.Texture;
             var rotation = layer.Config.Rotation;
+            var modulate = ParallaxDrawingHelpers.GetFadeModulate(layer, (float) _timing.RealTime.TotalSeconds);
 
             var screenScale = Math.Max(1f, Size.X) / 1920f;
             var scaledWidth = Math.Max(1, (int) (layer.TextureSize.X * layer.Config.Scale.X * screenScale));
@@ -287,6 +288,9 @@ public sealed partial class SunriseLobbyGui : UIScreen
 
             var currentTime = (float) _timing.RealTime.TotalSeconds;
             var offset = Offset + new Vector2(currentTime * 100f, currentTime * 0f);
+            // Звёздное небо рисуется одним проходом в координатах неба.
+            if (ParallaxDrawingHelpers.TryDrawScreenSky(handle, layer, PixelSize, 32f * Size.X / 1920f, offset, currentTime, modulate))
+                continue;
 
             if (layer.Config.Tiled)
             {
@@ -308,7 +312,8 @@ public sealed partial class SunriseLobbyGui : UIScreen
                             handle,
                             tex,
                             UIBox2.FromDimensions(new Vector2(x, y), texSize),
-                            rotation);
+                            rotation,
+                            modulate);
                     }
                 }
             }
@@ -319,7 +324,8 @@ public sealed partial class SunriseLobbyGui : UIScreen
                     handle,
                     tex,
                     UIBox2.FromDimensions(origin, texSize),
-                    rotation);
+                    rotation,
+                    modulate);
             }
         }
     }

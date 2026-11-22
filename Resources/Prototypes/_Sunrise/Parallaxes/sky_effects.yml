@@ -1,0 +1,40 @@
+# Слои эффектов неба. Подключаются прототипами skyEffect и рисуются поверх параллакса карты.
+- type: parallax
+  id: SunriseSkyEffectMeteors
+  layers:
+    - texture:
+        !type:ShaderParallaxTextureSource
+      fullscreen: true
+      shader: SunriseSkyMeteors
+
+- type: parallax
+  id: SunriseSkyEffectSolarFlare
+  layers:
+    - texture:
+        !type:ShaderParallaxTextureSource
+      fullscreen: true
+      shader: SunriseSkySolarFlareGlow
+
+- type: parallax
+  id: SunriseSkyEffectIonStorm
+  layers:
+    - texture:
+        !type:ShaderParallaxTextureSource
+      fullscreen: true
+      shader: SunriseSkyIonStormAurora
+
+- type: parallax
+  id: SunriseSkyEffectNukeArmed
+  layers:
+    - texture:
+        !type:ShaderParallaxTextureSource
+      fullscreen: true
+      shader: SunriseSkyNukeArmedGlow
+
+- type: parallax
+  id: SunriseSkyEffectNukeDetonation
+  layers:
+    - texture:
+        !type:ShaderParallaxTextureSource
+      fullscreen: true
+      shader: SunriseSkyNukeDetonationGlow

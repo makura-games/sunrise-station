@@ -7,21 +7,23 @@
       slowness: 0.998046875
       scale: "1, 1"
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        densityScale: 0.75
+        palette: ["#FF6A1F", "#FF9A4A", "#FFC27A", "#FFE6C4", "#FFFFFF"]
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:BlackHoleParallaxTextureSource
+        tilt: 0.18
+        diskAngle: -12
+        hotColor: "#FFF4D8"
+        coolColor: "#FF5A14"
+      slowness: 0.9995
+      tiled: false
+      scale: "0.8, 0.8"
+      worldAdjustPosition: "8, 4.5"
+      controlHomePosition: "560, -260"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet2.png"
@@ -30,7 +32,19 @@
       tiled: false
   layersLQ:
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:BlackHoleParallaxTextureSource
+        tilt: 0.18
+        diskAngle: -12
+        hotColor: "#FFF4D8"
+        coolColor: "#FF5A14"
+      slowness: 0.9995
+      tiled: false
+      scale: "0.8, 0.8"
+      worldAdjustPosition: "8, 4.5"
+      controlHomePosition: "560, -260"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
   layersLQUseHQ: false

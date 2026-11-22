@@ -1,0 +1,90 @@
+// Метеорный поток для эффекта неба: косые раскалённые треки, пролетающие через весь экран.
+light_mode unshaded;
+
+uniform highp vec2 uvPixelSpan;
+uniform highp float seed;
+uniform highp vec2 direction;
+uniform highp float laneWidth;
+uniform mediump float density;
+uniform highp float speed;
+uniform highp float trailLength;
+uniform mediump float thickness;
+uniform highp float cycle;
+uniform lowp vec4 headColor;
+uniform lowp vec4 tailColor;
+
+highp float meteorHash(highp vec2 value)
+{
+    highp vec2 cell = mod(floor(value) + vec2(seed, seed * 0.371), vec2(4096.0));
+    highp vec3 hashValue = fract(vec3(cell.x, cell.y, cell.x) * vec3(0.1031, 0.1030, 0.0973));
+    hashValue += dot(hashValue, hashValue.yzx + vec3(33.33));
+    return fract((hashValue.x + hashValue.y) * hashValue.z);
+}
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+// Переводит излучаемый свет в цвет с альфой, чтобы свечение складывалось с чёрным космосом.
+highp vec4 emissive(highp vec3 light, highp vec2 fragCoord)
+{
+    highp float alpha = clamp(max(max(light.r, light.g), light.b), 0.0, 1.0);
+    alpha = clamp(alpha + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+void fragment()
+{
+    // Координаты в единицах высоты экрана, чтобы треки не растягивались на широких мониторах.
+    highp float aspect = uvPixelSpan.y / max(uvPixelSpan.x, 0.000001);
+    highp vec2 screenPoint = vec2(UV.x * aspect, UV.y);
+    highp float pixel = max(uvPixelSpan.y, 0.000001);
+
+    highp vec2 forward = normalize(direction);
+    highp vec2 across = vec2(-forward.y, forward.x);
+    highp float along = dot(screenPoint, forward);
+    highp float side = dot(screenPoint, across);
+
+    // Диапазон проекции экрана на направление полёта.
+    highp float alongMin = min(0.0, aspect * forward.x) + min(0.0, forward.y);
+    highp float alongMax = max(0.0, aspect * forward.x) + max(0.0, forward.y);
+
+    mediump vec3 light = vec3(0.0);
+    for (lowp int layer = 0; layer < 2; layer++)
+    {
+        highp float layerIndex = float(layer);
+        highp float width = laneWidth * (1.0 - layerIndex * 0.37);
+        highp float lane = floor(side / width);
+        highp vec2 laneKey = vec2(lane, layerIndex * 131.0);
+
+        highp float laneCenter = (lane + 0.5) * width + (meteorHash(laneKey + vec2(3.0, 0.0)) - 0.5) * width * 0.6;
+        highp float acrossPixels = abs(side - laneCenter) / pixel;
+
+        highp float laneSpeed = speed * mix(0.6, 1.4, meteorHash(laneKey + vec2(11.0, 0.0)));
+        highp float laneCycle = cycle * mix(0.7, 1.6, meteorHash(laneKey + vec2(23.0, 0.0)));
+        highp float timeline = TIME / laneCycle + meteorHash(laneKey + vec2(37.0, 0.0));
+        highp float cycleIndex = floor(timeline);
+
+        // Не в каждом цикле по полосе пролетает метеор.
+        if (meteorHash(laneKey + vec2(0.0, cycleIndex)) > density)
+            continue;
+
+        highp float head = alongMin - 0.1 + fract(timeline) * laneCycle * laneSpeed;
+        highp float behind = head - along;
+        if (behind < -pixel * 3.0 || behind > trailLength || head - trailLength > alongMax)
+            continue;
+
+        mediump float trail = clamp(1.0 - behind / trailLength, 0.0, 1.0);
+        mediump float core = exp(-(acrossPixels * acrossPixels) / max(thickness * thickness, 0.01));
+        mediump float headGlow = exp(-(behind * behind) / (pixel * pixel * 9.0)) * exp(-acrossPixels / max(thickness * 2.0, 0.1));
+        mediump vec3 color = mix(tailColor.rgb, headColor.rgb, trail * trail * trail);
+        light += color * (trail * trail * core + headGlow) * (1.0 - layerIndex * 0.45);
+    }
+
+    COLOR = emissive(light, FRAGCOORD.xy);
+}

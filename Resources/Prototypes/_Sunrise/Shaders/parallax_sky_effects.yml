@@ -1,0 +1,76 @@
+# Полноэкранные слои эффектов неба.
+- type: shader
+  id: SunriseSkyMeteors
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_meteors.swsl"
+  params:
+    direction: 0.82, -0.57
+    laneWidth: 0.045
+    density: 0.35
+    speed: 1.3
+    trailLength: 0.28
+    thickness: 1.3
+    cycle: 2.6
+    headColor: "#FFF6E0FF"
+    tailColor: "#FF6A2AFF"
+
+- type: shader
+  id: SunriseSkySolarFlareGlow
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_sky_glow.swsl"
+  params:
+    glowColor: "#FFE2A0FF"
+    origin: 1.15, 1.2
+    radius: 0.55
+    rayCount: 7.0
+    rayStrength: 0.8
+    vignette: 0.12
+    uniformFill: 0.04
+    intensity: 0.75
+    flickerSpeed: 2.3
+    flickerAmount: 0.35
+
+- type: shader
+  id: SunriseSkyIonStormAurora
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_aurora.swsl"
+  params:
+    primaryColor: "#2BFFD5FF"
+    secondaryColor: "#9B5CFFFF"
+    intensity: 0.65
+    speed: 0.6
+    bandScale: 2.4
+    flickerSpeed: 5.0
+    burstChance: 0.18
+
+- type: shader
+  id: SunriseSkyNukeArmedGlow
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_sky_glow.swsl"
+  params:
+    glowColor: "#FF2A1FFF"
+    origin: 0.5, 0.5
+    radius: 0.01
+    rayCount: 5.0
+    rayStrength: 0.0
+    vignette: 0.55
+    uniformFill: 0.0
+    intensity: 0.8
+    flickerSpeed: 0.0
+    flickerAmount: 0.0
+
+- type: shader
+  id: SunriseSkyNukeDetonationGlow
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_sky_glow.swsl"
+  params:
+    glowColor: "#FFF4E6FF"
+    origin: 0.5, 0.5
+    radius: 0.6
+    rayCount: 11.0
+    rayStrength: 0.6
+    vignette: 0.3
+    uniformFill: 0.85
+    intensity: 1.0
+    flickerSpeed: 9.0
+    flickerAmount: 0.15

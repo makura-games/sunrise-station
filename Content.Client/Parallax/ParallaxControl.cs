@@ -54,6 +54,11 @@ public sealed partial class ParallaxControl : Control
         {
             var tex = layer.Texture;
             var rotation = layer.Config.Rotation; // Sunrise-Edit — вращаем геометрию слоя без UV-обрезки.
+            var modulate = ParallaxDrawingHelpers.GetFadeModulate(layer, (float) _timing.RealTime.TotalSeconds); // Sunrise-Edit — плавное проявление после загрузки.
+            // Sunrise added start - звёздное небо рисуется одним проходом в координатах неба.
+            if (ParallaxDrawingHelpers.TryDrawScreenSky(handle, layer, PixelSize, 32f * Size.X / 1920f * ScaleX, offset, currentTime, modulate))
+                continue;
+            // Sunrise added end
             var texSize = new Vector2i(
                 (int)(layer.TextureSize.X * Size.X * layer.Config.Scale.X / 1920 * ScaleX),
                 (int)(layer.TextureSize.Y * Size.X * layer.Config.Scale.Y / 1920 * ScaleY)
@@ -89,7 +94,8 @@ public sealed partial class ParallaxControl : Control
                             handle,
                             tex,
                             UIBox2.FromDimensions(new Vector2(x, y), texSize),
-                            rotation);
+                            rotation,
+                            modulate); // Sunrise-Edit
                     }
                 }
             }
@@ -100,7 +106,8 @@ public sealed partial class ParallaxControl : Control
                     handle,
                     tex,
                     UIBox2.FromDimensions(origin, texSize),
-                    rotation);
+                    rotation,
+                    modulate); // Sunrise-Edit
             }
         }
     }

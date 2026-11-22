@@ -6,21 +6,8 @@
         path: "/NetTextures/Parallaxes/BoxParallax.png"
       slowness: 0.998046875
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/BoxParallaxBlackHole.png"
@@ -28,7 +15,6 @@
       tiled: false
   layersLQ:
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
   layersLQUseHQ: false

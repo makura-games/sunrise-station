@@ -6,120 +6,375 @@
   layers:
     # Sunrise added start - редкие туманности из масок референса движутся независимо от звёзд.
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/fire_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/fire_noise.png
+        size: 1343, 1343
+        ellipse: 0.6757, 0.3861
+        angle: -0.28rad
+        maskScale: 1.05, 0.9
+        maskOffset: -0.02, 0.04
+        detailScale: 2.7
+        detailOffset: 0.13, 0.47
+        flowSpeed: 0.0045, -0.00175
+        maskThreshold: 0.34
+        maskExponent: 1.35
+        edgeSoftness: 0.3
+        warpStrength: 0.065
+        detailStrength: 0.38
+        filamentStrength: 0.26
+        opacity: 0.24
+        color: "#FF267FFF"
+        secondaryColor: "#50105FFF"
       slowness: 0.9984
-      scrolling: "0.018, -0.007"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaMagenta
+      tiled: false
+      worldAdjustPosition: "-13.8, -7.425"
+      controlHomePosition: "-441.6, 237.6"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/wavy_blotch_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/wavy_blotch_noise.png
+        size: 824.6, 824.6
+        ellipse: 0.7072, 0.4191
+        angle: 0.37rad
+        maskScale: 0.92, 1.08
+        maskOffset: 0.04, -0.03
+        detailScale: 3.15
+        detailOffset: 0.61, 0.18
+        flowSpeed: -0.003, 0.004
+        maskThreshold: 0.37
+        maskExponent: 1.2
+        edgeSoftness: 0.26
+        warpStrength: 0.052
+        detailStrength: 0.34
+        filamentStrength: 0.2
+        opacity: 0.28
+        color: "#00FFADFF"
+        secondaryColor: "#1648A8FF"
       slowness: 0.9971
-      scrolling: "-0.012, 0.016"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaCyan
+      tiled: false
+      worldAdjustPosition: "12, 6.75"
+      controlHomePosition: "384, -216"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/dendritic_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/dendritic_noise.png
+        size: 1165, 1165
+        ellipse: 0.6676, 0.3709
+        angle: -0.43rad
+        maskScale: 1.12, 0.88
+        maskOffset: -0.05, -0.02
+        detailScale: 2.35
+        detailOffset: 0.32, 0.76
+        flowSpeed: 0.00225, 0.00525
+        maskThreshold: 0.29
+        maskExponent: 1.45
+        edgeSoftness: 0.3
+        warpStrength: 0.074
+        detailStrength: 0.42
+        filamentStrength: 0.32
+        opacity: 0.22
+        color: "#4C00FFFF"
+        secondaryColor: "#A31568FF"
       slowness: 0.9958
-      scrolling: "0.009, 0.021"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaViolet
+      tiled: false
+      worldAdjustPosition: "13.2, -7.762"
+      controlHomePosition: "422.4, 248.4"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/fire_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/fire_noise.png
+        size: 874.5, 874.5
+        ellipse: 0.7163, 0.2964
+        angle: 0.16rad
+        maskScale: 1.18, 0.82
+        maskOffset: 0.03, -0.06
+        detailScale: 3.45
+        detailOffset: 0.82, 0.29
+        flowSpeed: -0.004, -0.00275
+        maskThreshold: 0.4
+        maskExponent: 1.3
+        edgeSoftness: 0.25
+        warpStrength: 0.048
+        detailStrength: 0.36
+        filamentStrength: 0.18
+        opacity: 0.2
+        color: "#367BFFFF"
+        secondaryColor: "#00BFD0FF"
       slowness: 0.9947
-      scrolling: "-0.016, -0.011"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaAzure
+      tiled: false
+      worldAdjustPosition: "-21.6, 8.775"
+      controlHomePosition: "-691.2, -280.8"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/wavy_blotch_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/wavy_blotch_noise.png
+        size: 698.5, 698.5
+        ellipse: 0.6803, 0.4329
+        angle: -0.62rad
+        maskScale: 0.86, 1.2
+        maskOffset: -0.07, 0.03
+        detailScale: 2.55
+        detailOffset: 0.24, 0.91
+        flowSpeed: 0.0035, 0.00325
+        maskThreshold: 0.36
+        maskExponent: 1.4
+        edgeSoftness: 0.28
+        warpStrength: 0.07
+        detailStrength: 0.44
+        filamentStrength: 0.28
+        opacity: 0.19
+        color: "#C51F68FF"
+        secondaryColor: "#48116EFF"
       slowness: 0.9935
-      scrolling: "0.014, 0.013"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaRose
+      tiled: false
+      worldAdjustPosition: "-0.6, 0.675"
+      controlHomePosition: "-19.2, -21.6"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/dendritic_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/dendritic_noise.png
+        size: 685.6, 685.6
+        ellipse: 0.5356, 0.7246
+        angle: 0.51rad
+        maskScale: 1.08, 0.94
+        maskOffset: 0.05, 0.06
+        detailScale: 3.7
+        detailOffset: 0.73, 0.55
+        flowSpeed: -0.002, 0.00475
+        maskThreshold: 0.43
+        maskExponent: 1.25
+        edgeSoftness: 0.24
+        warpStrength: 0.045
+        detailStrength: 0.32
+        filamentStrength: 0.34
+        opacity: 0.18
+        color: "#00C8A0FF"
+        secondaryColor: "#174A82FF"
       slowness: 0.9922
-      scrolling: "-0.008, 0.019"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaTeal
+      tiled: false
+      worldAdjustPosition: "22.8, 0.3375"
+      controlHomePosition: "729.6, -10.8"
+      seedJitter: "6, 4"
+      hueJitter: 30
     # Sunrise added end
     # Sunrise added start - процедурные звёзды заменяют обычные generated-слои.
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+    # Sunrise added end
+    # Sunrise added start - далёкие скопления и галактика делают небо по умолчанию узнаваемым.
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
+        !type:GlobularClusterParallaxTextureSource
+      slowness: 0.9995
+      tiled: false
+      scale: "0.75, 0.75"
+      worldAdjustPosition: "-7.5, 4.5"
+      controlHomePosition: "-580, -260"
+      seedJitter: "3, 2"
+      hueJitter: 20
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
+        !type:GlobularClusterParallaxTextureSource
+        gridSize: 70
+        coreRadius: 0.15
+        glowStrength: 0.4
+        haloColor: "#A9C4FF"
+      slowness: 0.9992
+      tiled: false
+      scale: "0.5, 0.5"
+      worldAdjustPosition: "8, -4.5"
+      controlHomePosition: "620, 250"
+      seedJitter: "3, 2"
+      hueJitter: 20
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:SpiralGalaxyParallaxTextureSource
+        angle: 18
+      slowness: 0.9997
+      tiled: false
+      scale: "0.6, 0.6"
+      worldAdjustPosition: "8, 5"
+      controlHomePosition: "600, -280"
+      seedJitter: "3, 2"
+      hueJitter: 20
     # Sunrise added end
   layersLQ:
     # Sunrise added start - сохраняем независимые туманности при упрощённом параллаксе.
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/fire_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/fire_noise.png
+        size: 1343, 1343
+        ellipse: 0.6757, 0.3861
+        angle: -0.28rad
+        maskScale: 1.05, 0.9
+        maskOffset: -0.02, 0.04
+        detailScale: 2.7
+        detailOffset: 0.13, 0.47
+        flowSpeed: 0.0045, -0.00175
+        maskThreshold: 0.34
+        maskExponent: 1.35
+        edgeSoftness: 0.3
+        warpStrength: 0.065
+        detailStrength: 0.38
+        filamentStrength: 0.26
+        opacity: 0.24
+        color: "#FF267FFF"
+        secondaryColor: "#50105FFF"
       slowness: 0.9984
-      scrolling: "0.018, -0.007"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaMagenta
+      tiled: false
+      worldAdjustPosition: "-13.8, -7.425"
+      controlHomePosition: "-441.6, 237.6"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/wavy_blotch_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/wavy_blotch_noise.png
+        size: 824.6, 824.6
+        ellipse: 0.7072, 0.4191
+        angle: 0.37rad
+        maskScale: 0.92, 1.08
+        maskOffset: 0.04, -0.03
+        detailScale: 3.15
+        detailOffset: 0.61, 0.18
+        flowSpeed: -0.003, 0.004
+        maskThreshold: 0.37
+        maskExponent: 1.2
+        edgeSoftness: 0.26
+        warpStrength: 0.052
+        detailStrength: 0.34
+        filamentStrength: 0.2
+        opacity: 0.28
+        color: "#00FFADFF"
+        secondaryColor: "#1648A8FF"
       slowness: 0.9971
-      scrolling: "-0.012, 0.016"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaCyan
+      tiled: false
+      worldAdjustPosition: "12, 6.75"
+      controlHomePosition: "384, -216"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/dendritic_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/dendritic_noise.png
+        size: 1165, 1165
+        ellipse: 0.6676, 0.3709
+        angle: -0.43rad
+        maskScale: 1.12, 0.88
+        maskOffset: -0.05, -0.02
+        detailScale: 2.35
+        detailOffset: 0.32, 0.76
+        flowSpeed: 0.00225, 0.00525
+        maskThreshold: 0.29
+        maskExponent: 1.45
+        edgeSoftness: 0.3
+        warpStrength: 0.074
+        detailStrength: 0.42
+        filamentStrength: 0.32
+        opacity: 0.22
+        color: "#4C00FFFF"
+        secondaryColor: "#A31568FF"
       slowness: 0.9958
-      scrolling: "0.009, 0.021"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaViolet
+      tiled: false
+      worldAdjustPosition: "13.2, -7.762"
+      controlHomePosition: "422.4, 248.4"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/fire_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/fire_noise.png
+        size: 874.5, 874.5
+        ellipse: 0.7163, 0.2964
+        angle: 0.16rad
+        maskScale: 1.18, 0.82
+        maskOffset: 0.03, -0.06
+        detailScale: 3.45
+        detailOffset: 0.82, 0.29
+        flowSpeed: -0.004, -0.00275
+        maskThreshold: 0.4
+        maskExponent: 1.3
+        edgeSoftness: 0.25
+        warpStrength: 0.048
+        detailStrength: 0.36
+        filamentStrength: 0.18
+        opacity: 0.2
+        color: "#367BFFFF"
+        secondaryColor: "#00BFD0FF"
       slowness: 0.9947
-      scrolling: "-0.016, -0.011"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaAzure
+      tiled: false
+      worldAdjustPosition: "-21.6, 8.775"
+      controlHomePosition: "-691.2, -280.8"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/wavy_blotch_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/wavy_blotch_noise.png
+        size: 698.5, 698.5
+        ellipse: 0.6803, 0.4329
+        angle: -0.62rad
+        maskScale: 0.86, 1.2
+        maskOffset: -0.07, 0.03
+        detailScale: 2.55
+        detailOffset: 0.24, 0.91
+        flowSpeed: 0.0035, 0.00325
+        maskThreshold: 0.36
+        maskExponent: 1.4
+        edgeSoftness: 0.28
+        warpStrength: 0.07
+        detailStrength: 0.44
+        filamentStrength: 0.28
+        opacity: 0.19
+        color: "#C51F68FF"
+        secondaryColor: "#48116EFF"
       slowness: 0.9935
-      scrolling: "0.014, 0.013"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaRose
+      tiled: false
+      worldAdjustPosition: "-0.6, 0.675"
+      controlHomePosition: "-19.2, -21.6"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Nebula/dendritic_noise.png"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/dendritic_noise.png
+        size: 685.6, 685.6
+        ellipse: 0.5356, 0.7246
+        angle: 0.51rad
+        maskScale: 1.08, 0.94
+        maskOffset: 0.05, 0.06
+        detailScale: 3.7
+        detailOffset: 0.73, 0.55
+        flowSpeed: -0.002, 0.00475
+        maskThreshold: 0.43
+        maskExponent: 1.25
+        edgeSoftness: 0.24
+        warpStrength: 0.045
+        detailStrength: 0.32
+        filamentStrength: 0.34
+        opacity: 0.18
+        color: "#00C8A0FF"
+        secondaryColor: "#174A82FF"
       slowness: 0.9922
-      scrolling: "-0.008, 0.019"
-      scale: "3.75, 2.109375"
-      shader: SunriseParallaxNebulaTeal
+      tiled: false
+      worldAdjustPosition: "22.8, 0.3375"
+      controlHomePosition: "729.6, -10.8"
+      seedJitter: "6, 4"
+      hueJitter: 30
     # Sunrise added end
     # Sunrise added start - сохраняем разделение микрозвёзд и цветных звёзд в LQ без generated-слоя.
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.95
-      shader: SunriseParallaxStarsDim
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+    # Sunrise added end
+    # Sunrise added start - главный объект неба по умолчанию остаётся и в LQ.
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:GlobularClusterParallaxTextureSource
+      slowness: 0.9995
+      tiled: false
+      scale: "0.75, 0.75"
+      worldAdjustPosition: "-7.5, 4.5"
+      controlHomePosition: "-580, -260"
+      seedJitter: "3, 2"
+      hueJitter: 20
     # Sunrise added end
   layersLQUseHQ: false
 
@@ -134,28 +389,14 @@
       scale: "3, 3"
     # Sunrise added start - меню и hyperspace используют только процедурные звёзды.
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.25
-      shader: SunriseParallaxStarsBright
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.15
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.375
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.125
-      shader: SunriseParallaxStarsDimFar
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldFastSpace
     # Sunrise added end
   layersLQ:
     # Sunrise added start - LQ-режим не запускает CPU-генератор обычных звёзд.
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.5
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldFastSpaceLowQuality
     # Sunrise added end
   layersLQUseHQ: false
 

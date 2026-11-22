@@ -2,15 +2,19 @@
   id: PebbleStation
   layers:
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/Pebble.png"
-      slowness: 0.98
-      scale: 0.5,0.5
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldPebble
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.97
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.96
-      shader: SunriseParallaxStarsBright
+        !type:SunParallaxTextureSource
+        diskRadius: 0.13
+        color: "#FFD9A8"
+        coronaColor: "#FF8C3A"
+        rayCount: 7
+        spikeStrength: 0.25
+      slowness: 0.9995
+      tiled: false
+      scale: "0.8, 0.8"
+      worldAdjustPosition: "-7.5, 4.5"
+      controlHomePosition: "-560, -260"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15

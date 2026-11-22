@@ -10,21 +10,8 @@
       rotation: 45
       shader: SunriseParallaxMilkyWayEarth
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
   layersLQ:
     - texture:
         !type:ImageParallaxTextureSource
@@ -35,13 +22,8 @@
       rotation: 45
       shader: SunriseParallaxMilkyWayEarth
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.95
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
   layersLQUseHQ: false
 
 - type: parallax
@@ -56,21 +38,8 @@
       rotation: 90
       shader: SunriseParallaxMilkyWayDisk
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
   layersLQ:
     - texture:
         !type:ImageParallaxTextureSource
@@ -81,11 +50,6 @@
       rotation: 45
       shader: SunriseParallaxMilkyWayDisk
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.95
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
   layersLQUseHQ: false

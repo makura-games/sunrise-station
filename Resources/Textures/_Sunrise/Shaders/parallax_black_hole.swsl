@@ -1,0 +1,131 @@
+// Чёрная дыра: непрозрачный горизонт, фотонное кольцо, наклонный аккреционный диск
+// с кеплеровским вращением и доплеровским усилением, линзированная дуга задней части диска.
+light_mode unshaded;
+
+uniform highp vec2 uvPixelSpan;
+uniform highp float seed;
+uniform mediump float hueShift;
+uniform highp float horizonRadius;
+uniform highp float diskInner;
+uniform highp float diskOuter;
+uniform highp float tilt;
+uniform highp float diskAngle;
+uniform lowp vec4 hotColor;
+uniform lowp vec4 coolColor;
+uniform mediump float spinSpeed;
+uniform mediump float dopplerStrength;
+uniform mediump float ringBrightness;
+uniform mediump float lensStrength;
+uniform mediump float turbulence;
+uniform mediump float brightness;
+
+highp vec2 rotatePoint(highp vec2 value, highp float angle)
+{
+    highp float angleSin = sin(angle);
+    highp float angleCos = cos(angle);
+    return vec2(value.x * angleCos - value.y * angleSin, value.x * angleSin + value.y * angleCos);
+}
+
+// Свет диска в точке его плоскости.
+mediump vec3 diskLight(highp vec2 diskPoint)
+{
+    highp float radius = length(diskPoint);
+    if (radius <= diskInner || radius >= diskOuter)
+        return vec3(0.0);
+
+    highp float width = max(diskOuter - diskInner, 0.001);
+    highp float position = (radius - diskInner) / width;
+    mediump float radial = pow(1.0 - position, 1.6) * smoothstep(0.0, 0.06, position)
+        * (1.0 - smoothstep(0.85, 1.0, position));
+
+    // Кеплеровское вращение: внутренние слои обгоняют внешние, и полосы закручиваются.
+    highp float angularSpeed = spinSpeed / pow(max(radius / max(diskInner, 0.001), 1.0), 1.5);
+    highp vec2 orbiting = rotatePoint(diskPoint, -TIME * angularSpeed + seed);
+    mediump float streaks = zNoise(orbiting * 9.0 + vec2(seed * 0.01)) * 0.6
+        + zNoise(orbiting * 23.0 - vec2(seed * 0.02)) * 0.4;
+    mediump float rings = 0.75 + 0.25 * sin(radius * 90.0 + streaks * 4.0);
+    mediump float emission = radial * mix(1.0, streaks * 1.7 * rings, turbulence);
+
+    // Приближающаяся сторона ярче и белее.
+    mediump float approach = diskPoint.x / max(radius, 0.0001);
+    mediump float beaming = pow(clamp(1.0 + dopplerStrength * approach, 0.2, 2.0), 2.5);
+
+    mediump vec3 color = mix(coolColor.rgb, hotColor.rgb, pow(1.0 - position, 1.4));
+    color = mix(color, vec3(1.0), (1.0 - smoothstep(0.0, 0.25, position)) * 0.5 + max(approach, 0.0) * dopplerStrength * 0.25);
+    return color * emission * beaming;
+}
+
+// Сдвиг оттенка по seed раунда. Поворот вокруг серой оси сохраняет яркость.
+mediump vec3 rotateHue(mediump vec3 color, mediump float angle)
+{
+    const mediump vec3 axis = vec3(0.57735);
+    mediump float angleCos = cos(angle);
+    mediump vec3 rotated = color * angleCos + cross(axis, color) * sin(angle) + axis * dot(axis, color) * (1.0 - angleCos);
+    return max(rotated, vec3(0.0));
+}
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+// Свет поверх непрозрачного горизонта: альфа — максимум из закрытия и яркости света.
+highp vec4 emissive(highp vec3 light, highp float occlusion, highp vec2 fragCoord)
+{
+    highp float lightAlpha = clamp(max(max(light.r, light.g), light.b), 0.0, 1.0);
+    highp float alpha = clamp(max(occlusion, lightAlpha) + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+void fragment()
+{
+    highp vec2 screenPoint = rotatePoint(UV * 2.0 - 1.0, diskAngle);
+    highp float radius = length(screenPoint);
+    if (radius >= 1.0)
+    {
+        COLOR = vec4(0.0);
+        return;
+    }
+
+    highp float edge = max(uvPixelSpan.x, uvPixelSpan.y) * 3.0;
+
+    // Прямое изображение диска: плоскость сжата по вертикали наклоном.
+    highp vec2 diskPoint = vec2(screenPoint.x, screenPoint.y / max(tilt, 0.05));
+    mediump vec3 directLight = diskLight(diskPoint);
+
+    // Ближняя половина диска лежит ниже центра и проходит перед горизонтом.
+    mediump float frontMask = 1.0 - smoothstep(-edge, edge, screenPoint.y);
+
+    // Свет задней половины огибает дыру и образует дугу вокруг горизонта.
+    mediump vec3 lensedLight = vec3(0.0);
+    highp float lensRadius = horizonRadius * 1.08;
+    highp float lensWidth = max((diskOuter - diskInner) * 0.55 * lensStrength, 0.001);
+    highp float lensPosition = (radius - lensRadius) / lensWidth;
+    if (lensPosition > 0.0 && lensPosition < 1.0)
+    {
+        highp vec2 direction = screenPoint / max(radius, 0.0001);
+        highp vec2 lensedPoint = direction * mix(diskInner, diskOuter, lensPosition);
+        mediump float upper = smoothstep(-0.35, 0.6, direction.y);
+        mediump float fade = (1.0 - lensPosition * 0.5) * smoothstep(0.0, 0.08, lensPosition);
+        lensedLight = diskLight(lensedPoint) * mix(0.25, 1.0, upper) * fade;
+    }
+
+    // Фотонное кольцо — тонкая яркая окружность у самого горизонта.
+    highp float ringWidth = edge + horizonRadius * 0.025;
+    highp float ringOffset = (radius - horizonRadius * 1.03) / ringWidth;
+    mediump vec3 ringLight = hotColor.rgb * exp(-ringOffset * ringOffset) * ringBrightness;
+
+    mediump float horizon = 1.0 - smoothstep(horizonRadius - edge, horizonRadius + edge, radius);
+    mediump vec3 haloLight = hotColor.rgb * exp(-max(radius - horizonRadius, 0.0) / 0.25) * 0.08;
+
+    // Всё, что за горизонтом, им закрыто. Ближняя часть диска рисуется поверх.
+    mediump vec3 backLight = (directLight * (1.0 - frontMask) + lensedLight + ringLight + haloLight) * (1.0 - horizon);
+    mediump vec3 light = (backLight + directLight * frontMask) * brightness;
+
+    mediump float quadFade = 1.0 - smoothstep(0.85, 1.0, radius);
+    COLOR = emissive(rotateHue(light * quadFade, hueShift), horizon, FRAGCOORD.xy);
+}

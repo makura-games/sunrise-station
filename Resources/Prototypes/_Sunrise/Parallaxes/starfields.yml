@@ -1,0 +1,217 @@
+# Звёздные поля неба. Каждое рисуется одним полноэкранным проходом слоя SkyParallaxTextureSource.
+# Ячейки крупные, чтобы мягкий ореол звезды помещался в соседние ячейки, плотность пересчитана на площадь.
+
+# Стандартное небо: тусклые точечные звёзды и редкие цветные звёзды на четырёх глубинах.
+- type: parallaxStarfield
+  id: SunriseStarfieldStandard
+  planes:
+  - slowness: 0.984352
+    style: Point
+    cellSize: 0.03125
+    density: 0.02
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#C9D0DC"
+  - slowness: 0.989375
+    style: Point
+    cellSize: 0.03125
+    density: 0.029
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#F2F4F8"
+  - slowness: 0.987265625
+    style: Bloom
+    cellSize: 0.375
+    density: 0.053
+    radius: 1.38, 2.88
+    brightness: 0.88
+    opacity: 0.82
+  - slowness: 0.996625
+    style: Bloom
+    cellSize: 0.5
+    density: 0.032
+    radius: 3.2, 4
+    brightness: 1.05
+
+# Упрощённое небо для LQ-режима.
+- type: parallaxStarfield
+  id: SunriseStarfieldLowQuality
+  planes:
+  - slowness: 0.875
+    style: Bloom
+    cellSize: 0.375
+    density: 0.2
+    radius: 1.02, 2.16
+    brightness: 0.82
+    opacity: 0.72
+    twinkleAmount: 0.55
+
+# LQ-небо с дополнительным слоем точечных звёзд.
+- type: parallaxStarfield
+  id: SunriseStarfieldLowQualityDense
+  planes:
+  - slowness: 0.95
+    style: Point
+    cellSize: 0.03125
+    density: 0.029
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#F2F4F8"
+  - slowness: 0.875
+    style: Bloom
+    cellSize: 0.375
+    density: 0.2
+    radius: 1.02, 2.16
+    brightness: 0.82
+    opacity: 0.72
+    twinkleAmount: 0.55
+
+# Меню и гиперпространство: глубины разнесены сильнее, поэтому звёзды заметно движутся.
+- type: parallaxStarfield
+  id: SunriseStarfieldFastSpace
+  planes:
+  - slowness: 0.125
+    style: Point
+    cellSize: 0.03125
+    density: 0.02
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#C9D0DC"
+  - slowness: 0.375
+    style: Point
+    cellSize: 0.03125
+    density: 0.029
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#F2F4F8"
+  - slowness: 0.15
+    style: Bloom
+    cellSize: 0.375
+    density: 0.053
+    radius: 1.38, 2.88
+    brightness: 0.88
+    opacity: 0.82
+  - slowness: 0.25
+    style: Bloom
+    cellSize: 0.5
+    density: 0.032
+    radius: 3.2, 4
+    brightness: 1.05
+
+- type: parallaxStarfield
+  id: SunriseStarfieldFastSpaceLowQuality
+  planes:
+  - slowness: 0.5
+    style: Bloom
+    cellSize: 0.375
+    density: 0.2
+    radius: 1.02, 2.16
+    brightness: 0.82
+    opacity: 0.72
+    twinkleAmount: 0.55
+
+# Близкие звёзды для карт с быстрым параллаксом.
+- type: parallaxStarfield
+  id: SunriseStarfieldAngle
+  planes:
+  - slowness: 0.95
+    style: Point
+    cellSize: 0.03125
+    density: 0.029
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#F2F4F8"
+  - slowness: 0.94
+    style: Bloom
+    cellSize: 0.5
+    density: 0.032
+    radius: 3.2, 4
+    brightness: 1.05
+
+- type: parallaxStarfield
+  id: SunriseStarfieldPebble
+  planes:
+  - slowness: 0.97
+    style: Point
+    cellSize: 0.03125
+    density: 0.029
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#F2F4F8"
+  - slowness: 0.96
+    style: Bloom
+    cellSize: 0.5
+    density: 0.032
+    radius: 3.2, 4
+    brightness: 1.05
+
+# Замены слоёв CPU-генератора звёзд vanilla. Глубина берётся из slowness заменяемого слоя.
+- type: parallaxStarfield
+  id: SunriseStarfieldGeneratedLowQuality
+  replacesGenerated:
+  - /Prototypes/Parallaxes/parallax_config.toml
+  planes:
+  - style: Bloom
+    cellSize: 0.375
+    density: 0.2
+    radius: 1.02, 2.16
+    brightness: 0.82
+    opacity: 0.72
+    twinkleAmount: 0.55
+
+- type: parallaxStarfield
+  id: SunriseStarfieldGeneratedBright
+  replacesGenerated:
+  - /Prototypes/Parallaxes/parallax_config_stars.toml
+  planes:
+  - style: Bloom
+    cellSize: 0.5
+    density: 0.032
+    radius: 3.2, 4
+    brightness: 1.05
+
+- type: parallaxStarfield
+  id: SunriseStarfieldGeneratedBrightFar
+  replacesGenerated:
+  - /Prototypes/Parallaxes/parallax_config_stars-2.toml
+  planes:
+  - style: Bloom
+    cellSize: 0.375
+    density: 0.053
+    radius: 1.38, 2.88
+    brightness: 0.88
+    opacity: 0.82
+
+- type: parallaxStarfield
+  id: SunriseStarfieldGeneratedDim
+  replacesGenerated:
+  - /Prototypes/Parallaxes/parallax_config_stars_dim.toml
+  planes:
+  - style: Point
+    cellSize: 0.03125
+    density: 0.029
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#F2F4F8"
+
+- type: parallaxStarfield
+  id: SunriseStarfieldGeneratedDimFar
+  replacesGenerated:
+  - /Prototypes/Parallaxes/parallax_config_stars_dim-2.toml
+  - /Prototypes/Parallaxes/parallax_config_stars_dim-3.toml
+  planes:
+  - style: Point
+    cellSize: 0.03125
+    density: 0.02
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#C9D0DC"

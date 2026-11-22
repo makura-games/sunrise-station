@@ -7,21 +7,22 @@
       slowness: 0.998046875
       scale: "0.5, 0.5"
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        palette: ["#FFB24A", "#FFC86B", "#FFE2A0", "#BFD4FF", "#FFFFFF"]
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:SunParallaxTextureSource
+        diskRadius: 0.17
+        color: "#FFF3D9"
+        coronaColor: "#FFB24A"
+        rayCount: 11
+      slowness: 0.9996
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "-7.5, 4.5"
+      controlHomePosition: "-560, -260"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/AvriteParallaxNeb.png"
@@ -30,7 +31,19 @@
       tiled: false
   layersLQ:
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:SunParallaxTextureSource
+        diskRadius: 0.17
+        color: "#FFF3D9"
+        coronaColor: "#FFB24A"
+        rayCount: 11
+      slowness: 0.9996
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "-7.5, 4.5"
+      controlHomePosition: "-560, -260"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
   layersLQUseHQ: false

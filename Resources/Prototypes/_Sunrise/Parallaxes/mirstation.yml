@@ -7,21 +7,36 @@
       slowness: 0.998046875
       scale: "1, 1"
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        densityScale: 1.25
+        palette: ["#7FA8FF", "#A9C8FF", "#D6E6FF", "#FFE9C4", "#FFFFFF"]
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
+        !type:SunParallaxTextureSource
+        diskRadius: 0.12
+        color: "#DDE8FF"
+        coronaColor: "#7FA8FF"
+        coronaSize: 0.16
+        spikeCount: 6
+        spikeStrength: 0.28
+      slowness: 0.9996
+      tiled: false
+      scale: "0.7, 0.7"
+      worldAdjustPosition: "-8, 5"
+      controlHomePosition: "-620, -300"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:GlobularClusterParallaxTextureSource
+        coreColor: "#FFE2B0"
+        haloColor: "#C8D8FF"
+      slowness: 0.9993
+      tiled: false
+      scale: "0.7, 0.7"
+      worldAdjustPosition: "7, -5"
+      controlHomePosition: "520, 280"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet2.png"
@@ -30,7 +45,21 @@
       tiled: false
   layersLQ:
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:SunParallaxTextureSource
+        diskRadius: 0.12
+        color: "#DDE8FF"
+        coronaColor: "#7FA8FF"
+        coronaSize: 0.16
+        spikeCount: 6
+        spikeStrength: 0.28
+      slowness: 0.9996
+      tiled: false
+      scale: "0.7, 0.7"
+      worldAdjustPosition: "-8, 5"
+      controlHomePosition: "-620, -300"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
   layersLQUseHQ: false

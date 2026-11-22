@@ -1,0 +1,51 @@
+# Реакция неба на события раунда.
+- type: skyEffect
+  id: SunriseSkyMeteorSwarm
+  parallax: SunriseSkyEffectMeteors
+  fadeIn: 6
+  fadeOut: 12
+  gameRules:
+  - MeteorSwarm
+
+- type: skyEffect
+  id: SunriseSkySolarFlare
+  parallax: SunriseSkyEffectSolarFlare
+  tint: "#FFE6A0"
+  tintStrength: 0.07
+  pulsePeriod: 4
+  pulseAmount: 0.35
+  fadeIn: 3
+  fadeOut: 15
+  gameRules:
+  - SolarFlare
+
+- type: skyEffect
+  id: SunriseSkyIonStorm
+  parallax: SunriseSkyEffectIonStorm
+  tint: "#6B3CFF"
+  tintStrength: 0.05
+  fadeIn: 4
+  fadeOut: 15
+  minDuration: 45
+  gameRules:
+  - IonStorm
+
+# Взведённая ядерная бомба. Запускается сервером напрямую, без игрового правила.
+- type: skyEffect
+  id: SunriseSkyNukeArmed
+  parallax: SunriseSkyEffectNukeArmed
+  tint: "#FF1A1A"
+  tintStrength: 0.08
+  pulsePeriod: 2
+  pulseAmount: 0.6
+  fadeIn: 2
+  fadeOut: 4
+
+# Детонация ядерной бомбы. Запускается сервером напрямую, без игрового правила.
+- type: skyEffect
+  id: SunriseSkyNukeDetonation
+  parallax: SunriseSkyEffectNukeDetonation
+  tint: "#FFFFFF"
+  tintStrength: 0.6
+  fadeIn: 0.15
+  fadeOut: 20

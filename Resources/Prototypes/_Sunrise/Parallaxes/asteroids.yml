@@ -7,21 +7,36 @@
       slowness: 0.998046875
       scale: "1, 1"
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        clusterScale: 0.05
+        clusterContrast: 0.8
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
+        !type:GlobularClusterParallaxTextureSource
+        coreRadius: 0.09
+        starDensity: 0.95
+        coreColor: "#FFDDA8"
+        haloColor: "#FFF1D6"
+      slowness: 0.9995
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "-7, 4.5"
+      controlHomePosition: "-560, -250"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:GlobularClusterParallaxTextureSource
+        gridSize: 72
+        coreRadius: 0.16
+        glowStrength: 0.35
+        haloColor: "#A9C4FF"
+      slowness: 0.9992
+      tiled: false
+      scale: "0.55, 0.55"
+      worldAdjustPosition: "8.5, -3"
+      controlHomePosition: "640, 200"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Asteroids.png"
@@ -29,7 +44,19 @@
       scale: "0.8, 0.8"
   layersLQ:
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:GlobularClusterParallaxTextureSource
+        coreRadius: 0.09
+        starDensity: 0.95
+        coreColor: "#FFDDA8"
+        haloColor: "#FFF1D6"
+      slowness: 0.9995
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "-7, 4.5"
+      controlHomePosition: "-560, -250"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
   layersLQUseHQ: false

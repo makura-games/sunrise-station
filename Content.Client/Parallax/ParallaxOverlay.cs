@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.Parallax.Data; // Sunrise-Edit — слой звёздного неба.
 using Content.Client.Parallax.Managers;
 using Content.Shared.CCVar;
 using Content.Shared.Parallax.Biomes;
@@ -49,82 +50,113 @@ public sealed partial class ParallaxOverlay : Overlay
             return;
 
         var position = args.Viewport.Eye?.Position.Position ?? Vector2.Zero;
-        var worldHandle = args.WorldHandle;
 
         var layers = _parallax.GetParallaxLayers(args.MapId);
         var realTime = (float) _timing.RealTime.TotalSeconds;
 
-        foreach (var layer in layers)
+        // Sunrise edit start - слои рисуются через кеш неба, плавную смену параллакса и эффекты неба.
+        DrawSunriseSky(in args, layers, position, realTime);
+        // Sunrise edit end
+    }
+
+    // Sunrise edit start - тело vanilla-цикла вынесено в метод, чтобы слой можно было рисовать в render target.
+    private void DrawLayer(
+        DrawingHandleWorld worldHandle,
+        in ParallaxLayerPrepared layer,
+        in SkyDrawContext context,
+        int index,
+        Color modulate)
+    {
+        var tex = layer.Texture;
+        var rotation = layer.Config.Rotation;
+        var position = context.EyePosition;
+        var realTime = context.RealTime;
+
+        // Полноэкранный слой не участвует в parallax-сдвиге.
+        if (layer.Config.Fullscreen)
         {
-            var tex = layer.Texture;
-            var rotation = layer.Config.Rotation; // Sunrise-Edit — вращаем геометрию слоя без UV-обрезки.
+            ApplyFrameParameters(layer, in context, index);
+            ParallaxDrawingHelpers.DrawFullscreenLayer(worldHandle, layer, context.WorldBounds, context.ViewportSize, modulate);
+            return;
+        }
 
-            // Size of the texture in world units.
-            // Sunrise-Edit — процедурный слой использует логический размер вместо backing texture 1x1.
-            var size = (layer.TextureSize / EyeManager.PixelsPerMeter) * layer.Config.Scale;
+        // Звёздное небо рисуется одним проходом в координатах неба.
+        if (layer.TextureSource is SkyParallaxTextureSource sky)
+        {
+            DrawSkyLayer(worldHandle, layer, sky, in context, index, modulate);
+            return;
+        }
 
-            // Sunrise added start - размер процедурной звезды остаётся стабильным при изменении camera zoom.
-            var eyeScale = args.Viewport.Eye?.Scale ?? Vector2.One;
-            var renderedTextureSize = layer.TextureSize
-                * layer.Config.Scale
-                * args.Viewport.RenderScale
-                * eyeScale;
-            ParallaxDrawingHelpers.UpdateShaderParameters(layer, renderedTextureSize);
-            using var shaderScope = ParallaxDrawingHelpers.PushShader(worldHandle, layer.Shader);
-            // Sunrise added end
+        // Size of the texture in world units.
+        // Процедурный слой использует логический размер вместо backing texture 1x1.
+        var size = (layer.TextureSize / EyeManager.PixelsPerMeter) * layer.Config.Scale;
 
-            // The "home" position is the effective origin of this layer.
-            // Parallax shifting is relative to the home, and shifts away from the home and towards the Eye centre.
-            // The effects of this are such that a slowness of 1 anchors the layer to the centre of the screen, while a slowness of 0 anchors the layer to the world.
-            // (For values 0.0 to 1.0 this is in effect a lerp, but it's deliberately unclamped.)
-            // The ParallaxAnchor adapts the parallax for station positioning and possibly map-specific tweaks.
-            var home = layer.Config.WorldHomePosition + _manager.ParallaxAnchor;
-            var scrolled = layer.Config.Scrolling * realTime;
+        // Размер процедурной звезды остаётся стабильным при изменении camera zoom.
+        var renderedTextureSize = layer.TextureSize
+            * layer.Config.Scale
+            * context.RenderScale
+            * context.EyeScale;
+        ParallaxDrawingHelpers.UpdateShaderParameters(layer, renderedTextureSize);
+        ApplyFrameParameters(layer, in context, index);
+        using var shaderScope = ParallaxDrawingHelpers.PushShader(worldHandle, layer.Shader);
 
-            // Origin - start with the parallax shift itself.
-            var originBL = (position - home) * layer.Config.Slowness + scrolled;
+        // The "home" position is the effective origin of this layer.
+        // Parallax shifting is relative to the home, and shifts away from the home and towards the Eye centre.
+        // The effects of this are such that a slowness of 1 anchors the layer to the centre of the screen, while a slowness of 0 anchors the layer to the world.
+        // (For values 0.0 to 1.0 this is in effect a lerp, but it's deliberately unclamped.)
+        // The ParallaxAnchor adapts the parallax for station positioning and possibly map-specific tweaks.
+        var home = layer.Config.WorldHomePosition + _manager.ParallaxAnchor;
+        var scrolled = layer.Config.Scrolling * realTime;
 
-            // Place at the home.
-            originBL += home;
+        // Origin - start with the parallax shift itself.
+        var originBL = (position - home) * layer.Config.Slowness + scrolled;
 
-            // Adjust.
-            originBL += layer.Config.WorldAdjustPosition;
+        // Place at the home.
+        originBL += home;
 
-            // Centre the image.
-            originBL -= size / 2;
+        // Adjust.
+        originBL += layer.Config.WorldAdjustPosition;
 
-            if (layer.Config.Tiled)
+        // Положение объекта неба меняется от раунда к раунду.
+        originBL += GetSeedJitter(layer, in context, index);
+
+        // Centre the image.
+        originBL -= size / 2;
+
+        if (layer.Config.Tiled)
+        {
+            // Remove offset so we can floor.
+            var flooredBL = context.WorldAABB.BottomLeft - originBL;
+
+            // Floor to background size.
+            flooredBL = (flooredBL / size).Floored() * size;
+
+            // Re-offset.
+            flooredBL += originBL;
+
+            for (var x = flooredBL.X; x < context.WorldAABB.Right; x += size.X)
             {
-                // Remove offset so we can floor.
-                var flooredBL = args.WorldAABB.BottomLeft - originBL;
-
-                // Floor to background size.
-                flooredBL = (flooredBL / size).Floored() * size;
-
-                // Re-offset.
-                flooredBL += originBL;
-
-                for (var x = flooredBL.X; x < args.WorldAABB.Right; x += size.X)
+                for (var y = flooredBL.Y; y < context.WorldAABB.Top; y += size.Y)
                 {
-                    for (var y = flooredBL.Y; y < args.WorldAABB.Top; y += size.Y)
-                    {
-                        ParallaxDrawingHelpers.DrawTextureRect(
-                            worldHandle,
-                            tex,
-                            Box2.FromDimensions(new Vector2(x, y), size),
-                            rotation);
-                    }
+                    ParallaxDrawingHelpers.DrawTextureRect(
+                        worldHandle,
+                        tex,
+                        Box2.FromDimensions(new Vector2(x, y), size),
+                        rotation,
+                        modulate);
                 }
             }
-            else
-            {
-                ParallaxDrawingHelpers.DrawTextureRect(
-                    worldHandle,
-                    tex,
-                    Box2.FromDimensions(originBL, size),
-                    rotation);
-            }
+        }
+        else
+        {
+            ParallaxDrawingHelpers.DrawTextureRect(
+                worldHandle,
+                tex,
+                Box2.FromDimensions(originBL, size),
+                rotation,
+                modulate);
         }
     }
+    // Sunrise edit end
 }
 

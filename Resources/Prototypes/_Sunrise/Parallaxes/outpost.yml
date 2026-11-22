@@ -7,21 +7,26 @@
       slowness: 0.998046875
       scale: "0.5, 0.5"
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.996625
-      shader: SunriseParallaxStarsBright
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        densityScale: 0.9
+        palette: ["#5A3CFF", "#8A6BFF", "#B49CFF", "#7FD8FF", "#FFFFFF"]
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.989375
-      shader: SunriseParallaxStarsDim
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.987265625
-      shader: SunriseParallaxStarsBrightFar
-    - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.984352
-      shader: SunriseParallaxStarsDimFar
+        !type:BlackHoleParallaxTextureSource
+        horizonRadius: 0.13
+        diskOuter: 0.62
+        tilt: 0.3
+        diskAngle: 20
+        hotColor: "#E8F1FF"
+        coolColor: "#5A3CFF"
+        spinSpeed: 0.7
+      slowness: 0.9996
+      tiled: false
+      scale: "0.6, 0.6"
+      worldAdjustPosition: "-8, -4.5"
+      controlHomePosition: "-600, 240"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/DeltaParallaxNeb.png"
@@ -41,7 +46,22 @@
       scale: "1, 1"
   layersLQ:
     - texture:
-        !type:ShaderParallaxTextureSource
-      slowness: 0.875
-      shader: SunriseParallaxStarsLowQuality
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:BlackHoleParallaxTextureSource
+        horizonRadius: 0.13
+        diskOuter: 0.62
+        tilt: 0.3
+        diskAngle: 20
+        hotColor: "#E8F1FF"
+        coolColor: "#5A3CFF"
+        spinSpeed: 0.7
+      slowness: 0.9996
+      tiled: false
+      scale: "0.6, 0.6"
+      worldAdjustPosition: "-8, -4.5"
+      controlHomePosition: "-600, 240"
+      seedJitter: "2.5, 1.5"
+      hueJitter: 15
   layersLQUseHQ: false
