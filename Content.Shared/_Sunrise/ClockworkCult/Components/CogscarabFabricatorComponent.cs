@@ -1,6 +1,7 @@
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
@@ -32,6 +33,28 @@ public sealed partial class CogscarabFabricatorComponent : Component
     [DataField]
     public EntProtoId ShellPrototype = "SunriseCogscarabShell";
 
+    /// <summary>
+    /// Optional sound played when producing a cogscarab shell (null by default, matching Paradise DM).
+    /// </summary>
     [DataField]
-    public SoundSpecifier ProduceSound = new SoundPathSpecifier("/Audio/Machines/printer.ogg");
+    public SoundSpecifier? ProduceSound;
+}
+
+[Serializable, NetSerializable]
+public enum CogscarabFabricatorLayers : byte
+{
+    Base,
+}
+
+[Serializable, NetSerializable]
+public enum CogscarabFabricatorVisuals : byte
+{
+    State,
+}
+
+[Serializable, NetSerializable]
+public enum CogscarabFabricatorVisualState : byte
+{
+    Off,
+    On,
 }

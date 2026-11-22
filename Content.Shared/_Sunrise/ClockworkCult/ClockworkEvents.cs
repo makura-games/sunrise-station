@@ -11,7 +11,13 @@ namespace Content.Shared._Sunrise.ClockworkCult;
 public sealed partial class ClockworkConvertDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
-/// DoAfter event triggered when installing an integration cog onto an APC.
+/// DoAfter event triggered when slicing open an APC cover using an integration cog (stage 1).
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class OpenApcCoverCogDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>
+/// DoAfter event triggered when installing an integration cog onto an open APC (stage 2).
 /// </summary>
 [Serializable, NetSerializable]
 public sealed partial class InstallIntegrationCogDoAfterEvent : SimpleDoAfterEvent;
@@ -21,12 +27,6 @@ public sealed partial class InstallIntegrationCogDoAfterEvent : SimpleDoAfterEve
 /// </summary>
 [Serializable, NetSerializable]
 public sealed partial class PryIntegrationCogDoAfterEvent : SimpleDoAfterEvent;
-
-/// <summary>
-/// DoAfter event triggered when dismantling a wall gear from a station bulkhead.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class DisassembleWallGearDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
 /// DoAfter event triggered when winding up and activating an inactive cogscarab.

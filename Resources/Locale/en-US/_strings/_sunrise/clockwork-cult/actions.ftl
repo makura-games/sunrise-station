@@ -8,12 +8,17 @@ action-name-clockwork-activate-enchant = Activate Equipment Enchantment
 action-desc-clockwork-activate-enchant = Release the magical enchantment infused into this piece of armor or gear.
 action-name-toggle-judicial-visor = Toggle Judicial Visor
 action-desc-toggle-judicial-visor = Toggle the visor between anti-flash mode and active flash illumination.
+ent-ActionClockworkMidasTouch = Touch of Midas
+    .desc = Imbues your hand with a golden aura to transmute steel, plasteel, brass, and silicons.
 
 clockwork-enchant-examined = Infused with enchantment: [color=gold]{$enchant}[/color] (Charges: [color=white]{$charges}/{$maxCharges}[/color]).
 clockwork-disenchant-verb = Dispel Enchantment
 clockwork-midas-dispelled = You dispelled the Midas Touch aura.
+clockwork-midas-already-prepared = You have already prepared Midas Touch!
+clockwork-midas-no-empty-hand = You need an empty hand to invoke Midas Touch!
+clockwork-midas-invoked = Your hand glows with golden brass as you invoke Midas Touch.
 clockwork-midas-brass-crafted = You transmuted brass into {$item}!
-clockwork-midas-not-enough-metal = You need at least 2 metal sheets to produce 1 brass sheet!
+clockwork-midas-not-enough-metal = You need at least {$required} metal sheets to produce 1 brass sheet!
 clockwork-midas-success-metal = Your hand shines bright, transmuting metal into brass!
 clockwork-midas-success-plasteel = Your hand shines bright, transmuting plasteel into brass!
 clockwork-midas-silicon-converted = Your hand touches {$target}, submitting its mechanisms to Ratvar!

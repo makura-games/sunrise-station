@@ -66,3 +66,21 @@
     - state: hierophant
   - type: InstantAction
     event: !type:ClockworkToggleVisorActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionClockworkMidasTouch
+  name: Midas Touch
+  description: Empowers your hand with a golden aura to transmute steel, plasteel, brass, or silicons.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 0.5
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: midas_touch
+  - type: InstantAction
+    event: !type:ClockworkMidasTouchActionEvent

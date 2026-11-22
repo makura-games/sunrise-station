@@ -39,71 +39,23 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
 
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
 
-    private float _updateTimer = 0f;
-
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<ClockworkAltarComponent, GetVerbsEvent<ActivationVerb>>(AddAltarVerbs);
+        SubscribeLocalEvent<ClockworkAltarComponent, AnchorStateChangedEvent>(OnAnchorChanged);
     }
 
-    public override void Update(float frameTime)
+    private void OnAnchorChanged(Entity<ClockworkAltarComponent> ent, ref AnchorStateChangedEvent args)
     {
-        base.Update(frameTime);
-
-        _updateTimer += frameTime;
-        if (_updateTimer < 1.0f)
-            return;
-
-        _updateTimer = 0f;
-
-        var rule = _ruleSystem.GetRule();
-        if (rule == null)
-            return;
-
-        var curTime = _timing.CurTime;
-        var altarQuery = EntityQueryEnumerator<ClockworkAltarComponent, TransformComponent, StrapComponent>();
-        while (altarQuery.MoveNext(out var altarUid, out var altar, out var altarXform, out var strap))
+        if (!args.Anchored)
         {
-            if (curTime < altar.NextSecond)
-                continue;
-
-            altar.NextSecond = curTime + altar.TickInterval;
-
-            var isAnchored = altarXform.Anchored;
-            var isDisguised = _disguise.IsDisguised(altarUid);
-
-            var victim = strap.BuckledEntities.Count > 0 ? strap.BuckledEntities.First() : EntityUid.Invalid;
-            var isCultistVictim = victim != EntityUid.Invalid && _cultistSystem.IsCultist(victim);
-            var hasVictim = victim != EntityUid.Invalid && !isCultistVictim && _mobStateQuery.HasComponent(victim);
-
-            var hasNearCultist = false;
-            if (isAnchored && !isDisguised && hasVictim)
-            {
-                var cultistQuery = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent, MobStateComponent>();
-                while (cultistQuery.MoveNext(out var cultistUid, out _, out var cultistXform, out var mobState))
-                {
-                    if (cultistUid == victim)
-                        continue;
-
-                    if (_mobState.IsAlive(cultistUid, mobState) &&
-                        cultistXform.Coordinates.InRange(EntityManager, altarXform.Coordinates, 1.5f))
-                    {
-                        hasNearCultist = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!isAnchored || isDisguised || !hasVictim || !hasNearCultist)
-            {
-                ResetAltar(altarUid, altar, isAnchored);
-                continue;
-            }
-
-            ProcessRitualTick(altarUid, altar, altarXform, victim, rule);
+            ResetAltar(ent.Owner, ent.Comp, isAnchored: false);
+            return;
         }
+
+        _appearance.SetData(ent.Owner, ClockworkAltarVisuals.State, ClockworkAltarVisualState.Idle);
     }
 
     private void ResetAltar(EntityUid altarUid, ClockworkAltarComponent altar, bool isAnchored)
@@ -220,6 +172,60 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                 Act = () => _ruleSystem.TrySummonHeartOnAltar(altar, user, rule),
                 Impact = LogImpact.High,
             });
+        }
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var rule = _ruleSystem.GetRule();
+        if (rule == null)
+            return;
+
+        var curTime = _timing.CurTime;
+        var altarQuery = EntityQueryEnumerator<ClockworkAltarComponent, TransformComponent, StrapComponent>();
+        while (altarQuery.MoveNext(out var altarUid, out var altar, out var altarXform, out var strap))
+        {
+            if (curTime < altar.NextSecond)
+                continue;
+
+            altar.NextSecond = curTime + altar.TickInterval;
+
+            var isAnchored = altarXform.Anchored;
+            var isDisguised = _disguise.IsDisguised(altarUid);
+
+            var victim = strap.BuckledEntities.Count > 0 ? strap.BuckledEntities.First() : EntityUid.Invalid;
+            var isCultistVictim = victim != EntityUid.Invalid && _cultistSystem.IsCultist(victim);
+            var hasVictim = victim != EntityUid.Invalid && !isCultistVictim && _mobStateQuery.HasComponent(victim);
+
+            // На 2-й фазе (извлечение души) присутствие культиста рядом уже не требуется (как в эталоне Paradise).
+            var inSecondStage = altar.RitualSeconds >= altar.ConvertThresholdSeconds;
+            var hasNearCultist = inSecondStage;
+            if (!hasNearCultist && isAnchored && !isDisguised && hasVictim)
+            {
+                var cultistQuery = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent, MobStateComponent>();
+                while (cultistQuery.MoveNext(out var cultistUid, out _, out var cultistXform, out var mobState))
+                {
+                    if (cultistUid == victim)
+                        continue;
+
+                    if (_mobState.IsAlive(cultistUid, mobState) &&
+                        cultistXform.Coordinates.InRange(EntityManager, altarXform.Coordinates, 1.5f))
+                    {
+                        hasNearCultist = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!isAnchored || isDisguised || !hasVictim || !hasNearCultist)
+            {
+                ResetAltar(altarUid, altar, isAnchored);
+                continue;
+            }
+
+            ProcessRitualTick(altarUid, altar, altarXform, victim, rule);
         }
     }
 }

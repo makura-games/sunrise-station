@@ -11,6 +11,8 @@ materials-steel = steel
 materials-gold = gold
 materials-silver = silver
 materials-plasteel = plasteel
+# Sunrise-Edit - локализация латуни
+materials-brass = brass
 
 # Other
 materials-biomass = biomass

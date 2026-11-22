@@ -62,3 +62,11 @@ public sealed partial class IntegrationCogApcComponent : Component
     [DataField]
     public SoundSpecifier? PrySound = new SoundPathSpecifier("/Audio/Items/deconstruct.ogg");
 }
+
+/// <summary>
+/// Marker component identifying an integration cog item that can be installed into an APC.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class IntegrationCogItemComponent : Component
+{
+}

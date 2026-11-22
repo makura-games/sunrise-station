@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.FactionWorkshop;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -6,6 +7,11 @@ namespace Content.Shared._Sunrise.ItemEnchant;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class EnchantableItemComponent : Component
 {
+    /// <summary>
+    /// Faction power pool queried when enchanting this item.
+    /// </summary>
+    [DataField]
+    public ProtoId<SunriseFactionPrototype> Faction = "Clockwork";
     /// <summary>
     /// Currently active enchantment on this item.
     /// </summary>

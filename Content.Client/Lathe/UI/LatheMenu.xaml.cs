@@ -40,6 +40,9 @@ public sealed partial class LatheMenu : FancyWindow
 
     public EntityUid Entity;
 
+    // Sunrise-Edit - кэш запаса дополнительной энергии из LatheUpdateState
+    private int? _availablePower;
+
     public LatheMenu()
     {
         RobustXamlLoader.Load(this);
@@ -89,6 +92,21 @@ public sealed partial class LatheMenu : FancyWindow
 
         MaterialsList.SetOwner(Entity);
     }
+
+    // Sunrise added start - обновление отображения запаса дополнительной энергии
+    public void SetAvailablePower(int? availablePower)
+    {
+        _availablePower = availablePower;
+        if (availablePower == null)
+        {
+            PowerLabel.Visible = false;
+            return;
+        }
+
+        PowerLabel.Visible = true;
+        PowerLabel.Text = Loc.GetString("lathe-menu-power-display", ("power", availablePower.Value));
+    }
+    // Sunrise added end
 
     /// <summary>
     /// Populates the list of all the recipes
@@ -212,6 +230,21 @@ public sealed partial class LatheMenu : FancyWindow
 
             sb.AppendLine(tooltipText);
         }
+
+        // Sunrise added start - отображение стоимости рецепта в дополнительной энергии
+        if (prototype.PowerCost > 0)
+        {
+            if (_availablePower != null && _availablePower.Value < prototype.PowerCost)
+            {
+                var missingPower = prototype.PowerCost - _availablePower.Value;
+                sb.AppendLine(Loc.GetString("lathe-menu-power-cost-missing", ("cost", prototype.PowerCost), ("missing", missingPower)));
+            }
+            else
+            {
+                sb.AppendLine(Loc.GetString("lathe-menu-power-cost", ("cost", prototype.PowerCost)));
+            }
+        }
+        // Sunrise added end
 
         var desc = _lathe.GetRecipeDescription(prototype);
         if (!string.IsNullOrWhiteSpace(desc))

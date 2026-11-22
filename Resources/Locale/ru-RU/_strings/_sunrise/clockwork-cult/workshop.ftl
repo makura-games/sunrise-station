@@ -83,3 +83,16 @@ clockwork-enchant-heart-heal = Волна Исцеления
 clockwork-enchant-heart-heal-desc = Следующий удар пульса Сердца Ратвара исцеляет культистов и Мародёров, останавливает кровотечения и вводит эпинефрин.
 clockwork-enchant-heart-stun = Оглушающий Ритм
 clockwork-enchant-heart-stun-desc = Следующий удар пульса Сердца Ратвара сбивает с ног и накладывает немоту на всех не-культистов в радиусе.
+
+# Интерфейс и уведомления верстака
+lathe-menu-power-display = Энергия культа: {$power}
+lathe-menu-power-cost = Энергия: {$cost}
+lathe-menu-power-cost-missing = Энергия: {$cost} ([color=red]не хватает {$missing}[/color])
+lathe-category-clockwork-weapon = Оружие
+lathe-category-clockwork-clothing = Броня и одежда
+lathe-category-clockwork-consumables = Расходники
+clockwork-workshop-disguised = Этот верстак замаскирован. Сначала снимите маскировку заводной плитой!
+clockwork-workshop-not-anchored = Верстак должен быть закреплён для работы!
+clockwork-workshop-whitelist-fail = Вы пытаетесь понять, как устроен этот верстак, но безуспешно.
+clockwork-workshop-need-more-metal = Нужно минимум {$required} листов для переплавки в латунь.
+clockwork-workshop-reconstructed-metal = Переплавлено в {$sheets} лист(ов) латуни.

@@ -124,7 +124,7 @@
   graph:
   - node: start
     edges:
-    - to: completed
+    - to: gear
       completed:
       - !type:SnapToGrid
         southRotation: true
@@ -132,14 +132,70 @@
       - material: Brass
         amount: 1
         doAfter: 2
-  - node: completed
+  - node: gear
     entity: SunriseWallGear
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 1
+      - !type:DeleteEntity {}
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      steps:
+      - tool: Welding
+        doAfter: 2
+    - to: wallClock
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: Brass
+        amount: 2
+        doAfter: 2
+    - to: wallClockFalse
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      steps:
+      - material: Brass
+        amount: 2
+        doAfter: 2
+  - node: wallClock
+    entity: WallClock
+    edges:
+    - to: gear
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 1
+      steps:
+      - tool: Welding
+        doAfter: 8
+  - node: wallClockFalse
+    entity: WallClockFalse
+    edges:
+    - to: gear
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 1
+      steps:
+      - tool: Welding
+        doAfter: 12
 
 - type: construction
   id: SunriseWallGear
   graph: SunriseWallGear
   startNode: start
-  targetNode: completed
+  targetNode: gear
   hide: true
   category: construction-category-structures
   objectType: Structure

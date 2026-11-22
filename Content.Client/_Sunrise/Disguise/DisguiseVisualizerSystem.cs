@@ -5,10 +5,34 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Disguise;
 
+/// <summary>
+/// Client-side visualizer that swaps an entity's visible sprite layers for a disguised prototype layer
+/// and restores only the layers that were visible prior to disguising.
+/// </summary>
 public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<DisguisableComponent>
 {
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+
+    private readonly Dictionary<EntityUid, HashSet<int>> _previouslyVisibleLayers = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<DisguisableComponent, ComponentShutdown>(OnShutdown);
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _previouslyVisibleLayers.Clear();
+    }
+
+    private void OnShutdown(Entity<DisguisableComponent> ent, ref ComponentShutdown args)
+    {
+        _previouslyVisibleLayers.Remove(ent.Owner);
+    }
 
     protected override void OnAppearanceChange(EntityUid uid, DisguisableComponent component, ref AppearanceChangeEvent args)
     {
@@ -44,7 +68,21 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
             disguiseLayerIndex = SpriteSystem.LayerMapReserve((uid, sprite), DisguiseVisualLayers.Disguise);
         }
 
-        for (var i = 0; i < sprite.AllLayers.Count(); i++)
+        var layerCount = sprite.AllLayers.Count();
+
+        // Запоминаем только те слои, которые действительно были видимы до наложения маскировки.
+        if (!_previouslyVisibleLayers.ContainsKey(uid))
+        {
+            var visibleSet = new HashSet<int>();
+            for (var i = 0; i < layerCount; i++)
+            {
+                if (i != disguiseLayerIndex && sprite[i].Visible)
+                    visibleSet.Add(i);
+            }
+            _previouslyVisibleLayers[uid] = visibleSet;
+        }
+
+        for (var i = 0; i < layerCount; i++)
         {
             if (i != disguiseLayerIndex)
                 SpriteSystem.LayerSetVisible((uid, sprite), i, false);
@@ -75,10 +113,14 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
             SpriteSystem.LayerSetVisible((uid, sprite), foundIndex, false);
         }
 
-        for (var i = 0; i < sprite.AllLayers.Count(); i++)
+        if (!_previouslyVisibleLayers.Remove(uid, out var previouslyVisible))
+            return;
+
+        var layerCount = sprite.AllLayers.Count();
+        foreach (var layerIdx in previouslyVisible)
         {
-            if (disguiseLayerIndex == null || i != disguiseLayerIndex.Value)
-                SpriteSystem.LayerSetVisible((uid, sprite), i, true);
+            if (layerIdx >= 0 && layerIdx < layerCount && (disguiseLayerIndex == null || layerIdx != disguiseLayerIndex.Value))
+                SpriteSystem.LayerSetVisible((uid, sprite), layerIdx, true);
         }
     }
 }

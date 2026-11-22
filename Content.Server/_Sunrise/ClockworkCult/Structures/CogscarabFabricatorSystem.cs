@@ -13,9 +13,34 @@ public sealed partial class CogscarabFabricatorSystem : EntitySystem
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<CogscarabFabricatorComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<CogscarabFabricatorComponent, AnchorStateChangedEvent>(OnAnchorChanged);
+    }
+
+    private void OnStartup(Entity<CogscarabFabricatorComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.NextProduction == TimeSpan.Zero)
+            ent.Comp.NextProduction = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.ProductionInterval);
+
+        UpdateVisualState(ent.Owner);
+    }
+
+    private void OnAnchorChanged(Entity<CogscarabFabricatorComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        if (args.Anchored)
+            ent.Comp.NextProduction = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.ProductionInterval);
+
+        UpdateVisualState(ent.Owner, args.Anchored);
+    }
 
     public override void Update(float frameTime)
     {
@@ -55,5 +80,14 @@ public sealed partial class CogscarabFabricatorSystem : EntitySystem
 
             _popup.PopupCoordinates(Loc.GetString("clockwork-fabricator-produced-scarab"), xform.Coordinates);
         }
+    }
+
+    private void UpdateVisualState(EntityUid uid, bool? anchoredOverride = null)
+    {
+        var isAnchored = anchoredOverride ?? (_xformQuery.TryGetComponent(uid, out var xform) && xform.Anchored);
+        _appearance.SetData(
+            uid,
+            CogscarabFabricatorVisuals.State,
+            isAnchored ? CogscarabFabricatorVisualState.On : CogscarabFabricatorVisualState.Off);
     }
 }

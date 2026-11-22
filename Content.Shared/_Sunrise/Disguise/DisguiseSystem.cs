@@ -112,6 +112,9 @@ public sealed partial class DisguiseSystem : EntitySystem
 
         _appearance.SetData(ent.Owner, DisguiseVisuals.Disguised, true);
         _appearance.SetData(ent.Owner, DisguiseVisuals.PrototypeId, disguiseProto.Id);
+
+        var ev = new DisguiseStateChangedEvent(true);
+        RaiseLocalEvent(ent.Owner, ref ev);
     }
 
     public bool CanRevealDisguise(Entity<DisguisableComponent> ent)
@@ -159,6 +162,9 @@ public sealed partial class DisguiseSystem : EntitySystem
                 ent.Owner,
                 user.Value);
         }
+
+        var ev = new DisguiseStateChangedEvent(false);
+        RaiseLocalEvent(ent.Owner, ref ev);
     }
 
     public bool TryToggleDisguise(Entity<DisguisableComponent> ent, EntProtoId disguiseProto)
@@ -169,3 +175,9 @@ public sealed partial class DisguiseSystem : EntitySystem
         return TryDisguise(ent, disguiseProto);
     }
 }
+
+/// <summary>
+/// Raised on an entity when its disguise state changes.
+/// </summary>
+[ByRefEvent]
+public readonly record struct DisguiseStateChangedEvent(bool Disguised);

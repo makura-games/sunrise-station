@@ -10,6 +10,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Stack;
 using Content.Shared._Sunrise.Economy;
+using Content.Shared._Sunrise.Lathe; // Sunrise-Edit - события дополнительной валюты и условий старта печати
 using Content.Shared.Atmos;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
@@ -179,8 +180,36 @@ namespace Content.Server.Lathe
             if (!CanProduce(uid, recipe, quantity, component))
                 return false;
 
+            // Sunrise edit start - атомарное списание дополнительной валюты и материалов с откатом при ошибке
+            var consumeEv = new LatheConsumeCurrencyEvent(uid, recipe, quantity);
+            RaiseLocalEvent(uid, ref consumeEv);
+            if (consumeEv.Cancelled)
+                return false;
+
+            List<(ProtoId<MaterialPrototype> Mat, int Total)>? deductedMaterials = null;
             foreach (var (mat, amount) in GetAdjustedAmount(component, recipe))
-                _materialStorage.TryChangeMaterialAmount(uid, mat, -amount * quantity);
+            {
+                var total = amount * quantity;
+                if (total <= 0)
+                    continue;
+
+                if (!_materialStorage.TryChangeMaterialAmount(uid, mat, -total))
+                {
+                    if (deductedMaterials != null)
+                    {
+                        foreach (var (rolledBackMat, rolledBackAmount) in deductedMaterials)
+                            _materialStorage.TryChangeMaterialAmount(uid, rolledBackMat, rolledBackAmount);
+                    }
+
+                    var rollbackEv = new LatheRefundCurrencyEvent(uid, recipe, quantity);
+                    RaiseLocalEvent(uid, ref rollbackEv);
+                    return false;
+                }
+
+                deductedMaterials ??= new List<(ProtoId<MaterialPrototype>, int)>();
+                deductedMaterials.Add((mat, total));
+            }
+            // Sunrise edit end
 
             if (component.Queue.Last is { } node && node.ValueRef.Recipe == recipe.ID)
                 node.ValueRef.ItemsRequested += quantity;
@@ -196,6 +225,13 @@ namespace Content.Server.Lathe
                 return false;
             if (component.CurrentRecipe != null || component.Queue.Count <= 0 || !this.IsPowered(uid, EntityManager))
                 return false;
+
+            // Sunrise added start - событийная проверка дополнительных условий старта печати
+            var canStartEv = new LatheCanStartProducingEvent(uid);
+            RaiseLocalEvent(uid, ref canStartEv);
+            if (canStartEv.Cancelled)
+                return false;
+            // Sunrise added end
 
             var batch = component.Queue.First();
             batch.ItemsPrinted++;
@@ -287,7 +323,12 @@ namespace Content.Server.Lathe
             if (producing == null && component.Queue.First is { } node)
                 producing = node.Value.Recipe;
 
-            var state = new LatheUpdateState(GetAvailableRecipes(uid, component), component.Queue.ToArray(), producing);
+            // Sunrise edit start - запрос опционального запаса дополнительной энергии для UI
+            var powerEv = new LatheGetAvailablePowerEvent(uid);
+            RaiseLocalEvent(uid, ref powerEv);
+
+            var state = new LatheUpdateState(GetAvailableRecipes(uid, component), component.Queue.ToArray(), producing, powerEv.AvailablePower);
+            // Sunrise edit end
             _uiSys.SetUiState(uid, LatheUiKey.Key, state);
         }
 
@@ -455,6 +496,11 @@ namespace Content.Server.Lathe
 
             foreach (var (mat, amount) in GetAdjustedAmount(lathe, recipe!))
                 _materialStorage.TryChangeMaterialAmount(uid, mat, amount);
+
+            // Sunrise added start - возврат дополнительной валюты при прерывании печати
+            var refundEv = new LatheRefundCurrencyEvent(uid, recipe!, 1);
+            RaiseLocalEvent(uid, ref refundEv);
+            // Sunrise added end
         }
 
         /// <summary>
@@ -469,6 +515,14 @@ namespace Content.Server.Lathe
 
             foreach (var (mat, amount) in GetAdjustedAmount(lathe, recipe!))
                 _materialStorage.TryChangeMaterialAmount(uid, mat, amount * delta);
+
+            // Sunrise added start - возврат дополнительной валюты при удалении партии из очереди
+            if (delta > 0)
+            {
+                var refundEv = new LatheRefundCurrencyEvent(uid, recipe!, delta);
+                RaiseLocalEvent(uid, ref refundEv);
+            }
+            // Sunrise added end
         }
 
         public void AbortProduction(EntityUid uid, LatheComponent? component = null)

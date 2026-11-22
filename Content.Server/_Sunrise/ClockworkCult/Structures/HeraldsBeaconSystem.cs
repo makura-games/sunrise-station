@@ -1,6 +1,10 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
+using Content.Shared.Body.Components;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Maps;
 using Robust.Server.Audio;
@@ -12,7 +16,8 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Handles Herald's Beacon logic: power generation, cultist healing aura, scarab wind-up, and floor conversion.
+/// Handles Herald's Beacon logic: power generation, cultist healing aura, holy water purging,
+/// scarab wind-up, floor conversion, and anchor visuals.
 /// </summary>
 public sealed partial class HeraldsBeaconSystem : EntitySystem
 {
@@ -20,23 +25,39 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private ITileDefinitionManager _tileDef = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
 
-    private float _updateTimer = 0f;
+    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
+    [Dependency] private EntityQuery<SolutionManagerComponent> _solutionManagerQuery = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<HeraldsBeaconComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<HeraldsBeaconComponent, AnchorStateChangedEvent>(OnAnchorChanged);
+    }
+
+    private void OnStartup(Entity<HeraldsBeaconComponent> ent, ref ComponentStartup args)
+    {
+        UpdateVisualState(ent.Owner);
+    }
+
+    private void OnAnchorChanged(Entity<HeraldsBeaconComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        UpdateVisualState(ent.Owner, args.Anchored);
+    }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-
-        _updateTimer += frameTime;
-        if (_updateTimer < 1.0f)
-            return;
-
-        _updateTimer = 0f;
 
         var rule = _ruleSystem.GetRule();
         if (rule == null)
@@ -59,7 +80,7 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
             if (beacon.PulseSound != null)
                 _audio.PlayPvs(beacon.PulseSound, uid);
 
-            HealNearbyCultists(xform.Coordinates, beacon);
+            HealAndPurgeNearbyCultists(xform.Coordinates, beacon);
             WindUpNearbyScarabs(xform.Coordinates, beacon);
 
             if (_random.Prob(beacon.TileConversionChance))
@@ -69,30 +90,61 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
         }
     }
 
-    private void HealNearbyCultists(EntityCoordinates center, HeraldsBeaconComponent beacon)
+    private void HealAndPurgeNearbyCultists(EntityCoordinates center, HeraldsBeaconComponent beacon)
     {
-        if (beacon.HealAmount.GetTotal() <= 0)
-            return;
+        var canHeal = beacon.HealAmount.GetTotal() > 0;
 
         var cultists = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent>();
         while (cultists.MoveNext(out var cultistUid, out _, out var cultistXform))
         {
-            if (cultistXform.Coordinates.InRange(EntityManager, center, beacon.Range))
-            {
+            if (!cultistXform.Coordinates.InRange(EntityManager, center, beacon.Range))
+                continue;
+
+            PurgeHolyWater(cultistUid, beacon.HolyWaterReagent);
+
+            if (canHeal)
                 _damageable.TryChangeDamage(cultistUid, -beacon.HealAmount, true);
+        }
+    }
+
+    private void PurgeHolyWater(EntityUid target, string reagentId)
+    {
+        if (_bloodstreamQuery.TryGetComponent(target, out var bloodstream))
+        {
+            TryRemoveReagent(bloodstream.BloodSolution, reagentId);
+            TryRemoveReagent(bloodstream.TemporarySolution, reagentId);
+            TryRemoveReagent(bloodstream.MetabolitesSolution, reagentId);
+        }
+
+        if (_solutionManagerQuery.TryGetComponent(target, out var manager))
+        {
+            foreach (var (_, soln) in _solutionContainer.EnumerateSolutions((target, manager)))
+            {
+                TryRemoveReagent(soln, reagentId);
             }
         }
+    }
+
+    private void TryRemoveReagent(Entity<SolutionComponent>? soln, string reagentId)
+    {
+        if (soln == null)
+            return;
+
+        var qty = soln.Value.Comp.Solution.GetTotalPrototypeQuantity(reagentId);
+        if (qty > 0)
+            _solutionContainer.RemoveReagent(soln.Value, reagentId, qty);
     }
 
     private void WindUpNearbyScarabs(EntityCoordinates center, HeraldsBeaconComponent beacon)
     {
         var scarabs = EntityQueryEnumerator<CogscarabComponent, TransformComponent>();
-        while (scarabs.MoveNext(out _, out var scarab, out var scarabXform))
+        while (scarabs.MoveNext(out var scarabUid, out var scarab, out var scarabXform))
         {
             if (scarabXform.Coordinates.InRange(EntityManager, center, beacon.ScarabRange))
             {
                 scarab.WindUpSeconds = beacon.ScarabWindUpSeconds;
                 scarab.WindUpRemaining = TimeSpan.FromSeconds(beacon.ScarabWindUpSeconds);
+                Dirty(scarabUid, scarab);
             }
         }
     }
@@ -126,5 +178,14 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
                 break;
             }
         }
+    }
+
+    private void UpdateVisualState(EntityUid uid, bool? anchoredOverride = null)
+    {
+        var isAnchored = anchoredOverride ?? (_xformQuery.TryGetComponent(uid, out var xform) && xform.Anchored);
+        _appearance.SetData(
+            uid,
+            HeraldsBeaconVisuals.State,
+            isAnchored ? HeraldsBeaconVisualState.On : HeraldsBeaconVisualState.Off);
     }
 }

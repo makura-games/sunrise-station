@@ -1,11 +1,12 @@
 - type: entity
-  parent: BaseStructure
+  parent: [BaseStructure, BaseStructureHealth]
   id: SunriseAltarCredence
   name: altar of credence
   description: A massive brass altar intricately detailed with brass gears and humming with divine power.
   components:
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    drawdepth: HighFloorObjects
     layers:
     - state: altar
       map: ["enum.ClockworkAltarLayers.Base"]
@@ -28,6 +29,9 @@
         !type:DamageTrigger
         damage: 300
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
       - !type:DoActsBehavior
         acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
@@ -69,14 +73,23 @@
     - TableWood
 
 - type: entity
-  parent: BaseStructure
+  parent: [BaseStructure, BaseStructureHealth]
   id: SunriseHeraldsBeacon
   name: herald's beacon
   description: A towering brass beacon that resonates with the celestial energy of the Justiciar.
   components:
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
-    state: beacon
+    layers:
+    - state: beacon
+      map: ["enum.HeraldsBeaconLayers.Base"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.HeraldsBeaconVisuals.State:
+        enum.HeraldsBeaconLayers.Base:
+          Off: { state: beacon-off }
+          On: { state: beacon }
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -98,6 +111,9 @@
         !type:DamageTrigger
         damage: 250
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/creepyshriek.ogg
       - !type:DoActsBehavior
         acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
@@ -111,6 +127,7 @@
   - type: ClockworkStructure
     castTimeModifier: 0.5
     bonusRadius: 2.0
+    canAnchorWithSlab: false
   - type: HeraldsBeacon
     powerPerPulse: 10
     range: 5.0
@@ -130,14 +147,25 @@
     color: "#ffdd66"
 
 - type: entity
-  parent: BaseStructure
+  parent: [BaseStructure, BaseStructureHealth]
   id: SunriseRatvarWorkshop
   name: workshop of ratvar
   description: A divine forge and assembly station dedicated to the crafting of Ratvarian armaments and mechanisms.
   components:
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
-    state: workshop
+    layers:
+    - state: workshop
+      map: ["enum.ClockworkWorkshopLayers.Base"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ClockworkWorkshopVisuals.State:
+        enum.ClockworkWorkshopLayers.Base:
+          Off: { state: workshop-off }
+          Idle: { state: workshop }
+          Working: { state: workshop_m }
+          Inserting: { state: workshop_b }
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -157,8 +185,11 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 350
+        damage: 400
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
       - !type:DoActsBehavior
         acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
@@ -172,9 +203,10 @@
   - type: ClockworkStructure
     castTimeModifier: 0.5
     bonusRadius: 2.0
-  - type: FactionWorkshop
-    category: ClockworkCult
-    faction: Clockwork
+  - type: Lathe
+    staticPacks:
+    - SunriseClockworkWorkshopStatic
+  - type: ClockworkWorkshop
     whitelist:
       components:
       - ClockworkCultist
@@ -190,10 +222,12 @@
     insertOnInteract: true
     materialWhiteList:
     - Brass
+  - type: ActivatableUI
+    key: enum.LatheUiKey.Key
   - type: UserInterface
     interfaces:
-      enum.FactionWorkshopUiKey.Key:
-        type: FactionWorkshopBoundUserInterface
+      enum.LatheUiKey.Key:
+        type: LatheBoundUserInterface
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -455,14 +489,23 @@
     - ClockworkCult
 
 - type: entity
-  parent: BaseStructure
+  parent: [BaseStructure, BaseStructureHealth]
   id: SunriseCogscarabFabricator
   name: cogscarab fabricator
   description: A whirring mechanical vat designed to forge and assemble cogscarab scout drones for the Ratvarian host.
   components:
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
-    state: fabricator
+    layers:
+    - state: fabricator
+      map: ["enum.CogscarabFabricatorLayers.Base"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CogscarabFabricatorVisuals.State:
+        enum.CogscarabFabricatorLayers.Base:
+          Off: { state: fabricator-off }
+          On: { state: fabricator }
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -484,6 +527,9 @@
         !type:DamageTrigger
         damage: 250
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
       - !type:DoActsBehavior
         acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
@@ -510,7 +556,7 @@
     - TableWood
 
 - type: entity
-  parent: BaseStructure
+  parent: [BaseStructureDynamic, BaseStructureHealth]
   id: SunriseWallGear
   name: massive gear
   description: A massive brass gear embedded into the structure. Effectively serves as a girder for celestial architecture.
@@ -539,6 +585,9 @@
         !type:DamageTrigger
         damage: 150
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
       - !type:DoActsBehavior
         acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
@@ -548,14 +597,14 @@
             max: 1
   - type: Transform
     anchored: true
+  - type: Anchorable
   - type: InteractionOutline
   - type: ClockworkStructure
     castTimeModifier: 0.8
     bonusRadius: 1.0
-  - type: ClockworkWallGear
   - type: Construction
     graph: SunriseWallGear
-    node: completed
+    node: gear
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -579,6 +628,25 @@
   name: clockwork wall
   description: A resilient wall forged of brass gears and celestial metal.
   components:
+  - type: Construction
+    graph: SunriseWallGear
+    node: wallClock
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: gear
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -598,6 +666,9 @@
   name: false clockwork wall
   description: A brass wall with loose gears that can be easily pushed aside to pass through.
   components:
+  - type: Construction
+    graph: SunriseWallGear
+    node: wallClockFalse
   - type: Physics
     bodyType: Static
   - type: Fixtures

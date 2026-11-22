@@ -8,12 +8,17 @@ action-name-clockwork-activate-enchant = Активировать чары эк�
 action-desc-clockwork-activate-enchant = Высвободить энергию зачарования, наложенного на эту броню или экипировку.
 action-name-toggle-judicial-visor = Переключить режим визора
 action-desc-toggle-judicial-visor = Переключает визор правосудия между защитным антибликовым режимом и активным освещением.
+ent-ActionClockworkMidasTouch = Прикосновение Мидаса
+    .desc = Наделяет руку золотой аурой для превращения стали, пластали, латуни и силиконов.
 
 clockwork-enchant-examined = На предмет наложены чары: [color=gold]{$enchant}[/color] (Заряды: [color=white]{$charges}/{$maxCharges}[/color]).
 clockwork-disenchant-verb = Развеять чары
 clockwork-midas-dispelled = Вы развеяли ауру Прикосновения Мидаса.
+clockwork-midas-already-prepared = Вы уже подготовили Прикосновение Мидаса!
+clockwork-midas-no-empty-hand = Для призыва Прикосновения Мидаса нужна свободная рука!
+clockwork-midas-invoked = Ваша рука вспыхивает золотым сиянием Прикосновения Мидаса.
 clockwork-midas-brass-crafted = Вы перековали латунь в {$item}!
-clockwork-midas-not-enough-metal = Вам требуется как минимум 2 листа металла, чтобы получить 1 лист латуни!
+clockwork-midas-not-enough-metal = Вам требуется как минимум {$required} листов металла, чтобы получить 1 лист латуни!
 clockwork-midas-success-metal = Ваша рука озаряется ярким светом, превращая металл в латунь!
 clockwork-midas-success-plasteel = Ваша рука озаряется ярким светом, превращая пласталь в латунь!
 clockwork-midas-silicon-converted = Рука касается {$target}, подчиняя механизмы воле Ратвара!

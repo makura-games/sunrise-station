@@ -1,7 +1,9 @@
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
@@ -64,8 +66,33 @@ public sealed partial class HeraldsBeaconComponent : Component
     public float ScarabWindUpSeconds = 150f;
 
     /// <summary>
-    /// Sound played when the beacon pulses.
+    /// Holy water reagent ID purged from nearby cultists on each pulse.
     /// </summary>
     [DataField]
-    public SoundSpecifier? PulseSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg");
+    public ProtoId<ReagentPrototype> HolyWaterReagent = "Holywater";
+
+    /// <summary>
+    /// Optional sound played when the beacon pulses (null by default, matching Paradise DM).
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? PulseSound;
+}
+
+[Serializable, NetSerializable]
+public enum HeraldsBeaconLayers : byte
+{
+    Base,
+}
+
+[Serializable, NetSerializable]
+public enum HeraldsBeaconVisuals : byte
+{
+    State,
+}
+
+[Serializable, NetSerializable]
+public enum HeraldsBeaconVisualState : byte
+{
+    Off,
+    On,
 }

@@ -71,6 +71,10 @@ namespace Content.Shared.Research.Prototypes
         [DataField]
         public bool ApplyMaterialDiscount = true;
 
+        // Sunrise-Edit - стоимость рецепта в дополнительной энергии (например, энергии культа Ратвара)
+        [DataField]
+        public int PowerCost;
+
         /// <summary>
         /// List of categories used for visually sorting lathe recipes in the UI.
         /// </summary>

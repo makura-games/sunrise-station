@@ -15,3 +15,10 @@ public sealed partial class ClockworkStudyVeilActionEvent : InstantActionEvent
 public sealed partial class ClockworkPrepareMagicActionEvent : InstantActionEvent
 {
 }
+
+/// <summary>
+/// Prepared action that toggles the Midas Touch aura in an empty hand until consumed.
+/// </summary>
+public sealed partial class ClockworkMidasTouchActionEvent : InstantActionEvent
+{
+}

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._Sunrise.Lathe; // Sunrise-Edit - хук проверки дополнительной валюты и условий работы протолата
 using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Lathe.Prototypes;
@@ -96,6 +97,14 @@ public abstract partial class SharedLatheSystem : EntitySystem
             if (_materialStorage.GetMaterialAmount(uid, material) < adjustedAmount * amount)
                 return false;
         }
+
+        // Sunrise added start - проверка дополнительной валюты и условий работы (например, верстак Ратвара)
+        var canProduceEv = new LatheCanProduceEvent(uid, recipe, amount);
+        RaiseLocalEvent(uid, ref canProduceEv);
+        if (canProduceEv.Cancelled)
+            return false;
+        // Sunrise added end
+
         return true;
     }
 

@@ -121,19 +121,18 @@ clockwork-structure-disguised = Remove the disguise first!
 clockwork-slab-not-cultist = The Clockwork Slab rejects your touch!
 
 # APC Cog
-clockwork-integration-cog-installing = You begin integrating the cog into the APC...
-clockwork-integration-cog-installed = [color=#ffb700]Integration cog successfully installed into APC! Power siphoning started.[/color]
-clockwork-integration-cog-prying = You begin prying the integration cog out with a crowbar...
-clockwork-integration-cog-pried = You pry the integration cog out of the APC!
-clockwork-integration-cog-panel-closed = Open the APC maintenance panel first to pry out the cog!
+clockwork-integration-cog-slicing-cover = You start slicing the APC's cover lock...
+clockwork-integration-cog-cover-sliced = You have sliced the APC's cover lock apart, and it swings open.
+clockwork-integration-cog-installing = You press the integration cog into the APC's internals...
+clockwork-integration-cog-installed = Replicant alloy covers the APC's innards. This APC will now passively provide power to the cult.
+clockwork-integration-cog-examined-open = [color=#e23636]Its innards have been replaced by strange brass machinery![/color]
+clockwork-integration-cog-examined-cultist = [color=#ffb700]There is an integration cog installed![/color]
+clockwork-integration-cog-prying = You painstakingly start tearing the brass mechanism out of the APC...
+clockwork-integration-cog-pried = The integration cog comes free with a clank and snaps in two as the machinery returns to normal!
 clockwork-integration-cog-already-has = This APC already has an integration cog installed!
 
-# Wall Gear
-clockwork-wall-gear-need-brass = You need at least one brass sheet!
-clockwork-wall-gear-build-wall = You construct a monolithic brass wall!
-clockwork-wall-gear-build-falsewall = You construct a hollow brass falsewall!
-clockwork-wall-gear-disassembled = You disassemble the gear into a brass sheet!
-clockwork-pinion-door-shocked = [color=#ff4500]The door shocks you with searing current![/color]
+# Pinion Airlock
+clockwork-pinion-door-shocked = The door shocks you with searing current!
 
 # Soul Vessel
 clockwork-soul-vessel-not-cultist = The mysterious brass cube rejects your touch!

@@ -50,8 +50,10 @@
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: gear
+    scale: 0.5, 0.5
   - type: Item
     size: Tiny
+  - type: IntegrationCogItem
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -160,10 +162,26 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: midas_touch
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clocked_hand
+    color: "#FFDF00"
+  - type: PointLight
+    radius: 2.0
+    energy: 1.5
+    color: "#FFDF00"
   - type: Item
     size: Huge
+    inhandVisuals:
+      left:
+      - sprite: _Sunrise/ClockworkCult/Objects/midas_hand.rsi
+        state: inhand-left
+        color: "#FFDF00"
+        shader: unshaded
+      right:
+      - sprite: _Sunrise/ClockworkCult/Objects/midas_hand.rsi
+        state: inhand-right
+        color: "#FFDF00"
+        shader: unshaded
   - type: SunriseTouchSpellMidas
   - type: UserInterface
     interfaces:

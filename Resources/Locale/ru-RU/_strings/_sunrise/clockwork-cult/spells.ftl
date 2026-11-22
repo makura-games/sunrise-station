@@ -120,19 +120,18 @@ clockwork-structure-disguised = Сначала снимите маскировк
 clockwork-slab-not-cultist = Табличка Ратвара отвергает ваше прикосновение!
 
 # Шестерня интеграции в ЛКП
-clockwork-integration-cog-installing = Вы начинаете интегрировать шестерню в ЛКП...
-clockwork-integration-cog-installed = [color=#ffb700]Шестерня интеграции успешно установлена в ЛКП! Теперь оно питает культ.[/color]
-clockwork-integration-cog-prying = Вы начинаете выламывать шестерню интеграции ломом...
-clockwork-integration-cog-pried = Вы выламываете шестерню интеграции из ЛКП!
-clockwork-integration-cog-panel-closed = Откройте панель проводов ЛКП, чтобы извлечь шестерню!
+clockwork-integration-cog-slicing-cover = Вы начинаете взламывать замок крышки ЛКП...
+clockwork-integration-cog-cover-sliced = Замок крышки ЛКП срезан, панель распахивается.
+clockwork-integration-cog-installing = Вы вдавливаете шестерню интеграции во внутренности ЛКП...
+clockwork-integration-cog-installed = Латунный сплав покрывает внутренности ЛКП. Теперь щиток пассивно питает культ.
+clockwork-integration-cog-examined-open = [color=#e23636]Внутренности заменены странными латунными механизмами![/color]
+clockwork-integration-cog-examined-cultist = [color=#ffb700]Внутри установлена интеграционная шестерня![/color]
+clockwork-integration-cog-prying = Вы с усилием начинаете выламывать латунный механизм из ЛКП...
+clockwork-integration-cog-pried = Шестерня интеграции с лязгом вырывается наружу и ломается пополам, а механизм ЛКП возвращается в норму!
 clockwork-integration-cog-already-has = В этом ЛКП уже установлена шестерня интеграции!
 
-# Стеновая шестерня и шлюзы
-clockwork-wall-gear-need-brass = Вам нужен хотя бы один лист латуни!
-clockwork-wall-gear-build-wall = Вы возводите монолитную латунную стену!
-clockwork-wall-gear-build-falsewall = Вы возводите проходную латунную фальшстену!
-clockwork-wall-gear-disassembled = Вы разбираете шестерню на лист латуни!
-clockwork-pinion-door-shocked = [color=#ff4500]Шлюз бьёт вас раскаленным током![/color]
+# Шестерёнчатый шлюз
+clockwork-pinion-door-shocked = Шлюз бьёт вас раскаленным током!
 
 # Сосуд Души
 clockwork-soul-vessel-not-cultist = Таинственный латунный куб отвергает ваше прикосновение!

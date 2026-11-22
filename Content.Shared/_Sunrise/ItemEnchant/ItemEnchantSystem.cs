@@ -46,6 +46,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedStackSystem _stack = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
 
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<EnchantableItemComponent> _enchantableQuery = default!;
@@ -83,22 +84,64 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         if (args.Handled)
             return;
 
-        // If user already has an active Midas Aura in hand, toggle it off (dispel)
-        foreach (var held in _hands.EnumerateHeld(uid))
-        {
-            if (HasComp<SunriseTouchSpellMidasComponent>(held))
-            {
-                QueueDel(held);
-                _popup.PopupClient(Loc.GetString("clockwork-midas-dispelled"), uid, uid);
-                args.Handled = true;
-                return;
-            }
-        }
-
         var uiSource = args.Action.Owner.IsValid() ? args.Action.Owner : uid;
 
-        if (TryOpenClockworkMagicMenu(uiSource, uid))
+        if (TryPrepareMagic((uid, comp), uiSource))
             args.Handled = true;
+    }
+
+    /// <summary>
+    /// Checks whether the cultist can use the Prepare Clockwork Magic action (dispel an active Midas aura or open the magic menu).
+    /// </summary>
+    public bool CanPrepareMagic(Entity<ClockworkCultistComponent?> ent, bool quiet = false)
+    {
+        if (!_cultistQuery.Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        if (TryGetHeldMidasAura(ent.Owner, out _))
+            return true;
+
+        var items = GetEnchantableItems(ent.Owner);
+        var canMidas = HasComp<HandsComponent>(ent.Owner);
+        var hasHeartNear = IsHeartNear(ent.Owner);
+
+        if (items.Count == 0 && !canMidas && !hasHeartNear)
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("clockwork-magic-no-items"), ent.Owner, ent.Owner);
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Dispels an active Midas Touch aura in hand or opens the clockwork magic radial menu.
+    /// </summary>
+    public bool TryPrepareMagic(Entity<ClockworkCultistComponent?> ent, EntityUid uiSource)
+    {
+        if (!_cultistQuery.Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        if (!CanPrepareMagic((ent.Owner, ent.Comp)))
+            return false;
+
+        return PrepareMagic((ent.Owner, ent.Comp), uiSource);
+    }
+
+    private bool PrepareMagic(Entity<ClockworkCultistComponent> ent, EntityUid uiSource)
+    {
+        // Если в руке уже есть активная аура Мидаса — развеиваем её.
+        if (TryGetHeldMidasAura(ent.Owner, out var held))
+        {
+            if (_net.IsServer)
+                QueueDel(held);
+
+            _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), ent.Owner, ent.Owner);
+            return true;
+        }
+
+        return TryOpenClockworkMagicMenu(uiSource, ent.Owner);
     }
 
     private static readonly SpriteSpecifier.Rsi MidasIconSpecifier =
@@ -367,7 +410,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         var cost = GetEnchantCost(enchantId, user);
         if (cost > 0)
         {
-            var powerEv = new GetFactionWorkshopPowerEvent("Clockwork");
+            var powerEv = new GetFactionWorkshopPowerEvent(item.Comp.Faction);
             RaiseLocalEvent(ref powerEv);
             if (powerEv.UsesPower && powerEv.AvailablePower < cost)
             {
@@ -402,11 +445,11 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         var cost = GetEnchantCost(enchantId, user);
         if (cost > 0)
         {
-            var powerEv = new GetFactionWorkshopPowerEvent("Clockwork");
+            var powerEv = new GetFactionWorkshopPowerEvent(item.Comp.Faction);
             RaiseLocalEvent(ref powerEv);
             if (powerEv.UsesPower)
             {
-                var consumeEv = new TryConsumeFactionWorkshopPowerEvent("Clockwork", cost);
+                var consumeEv = new TryConsumeFactionWorkshopPowerEvent(item.Comp.Faction, cost);
                 RaiseLocalEvent(ref consumeEv);
                 if (!consumeEv.Success)
                     return false;
@@ -592,7 +635,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
 
         if (TryApplyEnchant((args.Target.Value, enchantable), enchanter.Comp.Enchant, args.User))
         {
-            if (enchanter.Comp.ConsumeOnUse)
+            if (enchanter.Comp.ConsumeOnUse && _net.IsServer)
                 QueueDel(enchanter.Owner);
         }
 

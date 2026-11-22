@@ -83,3 +83,16 @@ clockwork-enchant-heart-heal = Healing Wave
 clockwork-enchant-heart-heal-desc = The next pulse of the Heart of Ratvar heals cultists and Marauders, stops bleeding, and injects epinephrine.
 clockwork-enchant-heart-stun = Stunning Cadence
 clockwork-enchant-heart-stun-desc = The next pulse of the Heart of Ratvar knocks down and mutes all non-cultists in range.
+
+# Workshop UI & Popups
+lathe-menu-power-display = Cult Power: {$power}
+lathe-menu-power-cost = Power: {$cost}
+lathe-menu-power-cost-missing = Power: {$cost} ([color=red]missing {$missing}[/color])
+lathe-category-clockwork-weapon = Weapons
+lathe-category-clockwork-clothing = Armor & Clothing
+lathe-category-clockwork-consumables = Consumables
+clockwork-workshop-disguised = This workshop is disguised. Reveal it with a clockwork slab first!
+clockwork-workshop-not-anchored = The workshop must be anchored to operate!
+clockwork-workshop-whitelist-fail = You try to understand how this workshop operates, to no avail.
+clockwork-workshop-need-more-metal = You need at least {$required} sheets to reconstruct into brass.
+clockwork-workshop-reconstructed-metal = Reconstructed into {$sheets} brass sheet(s).

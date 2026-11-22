@@ -37,7 +37,6 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
-    [Dependency] private FactionWorkshopSystem _workshop = default!;
     [Dependency] private HeartOfRatvarSystem _heartSystem = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
 
@@ -401,14 +400,8 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         if (rule == null)
             return;
 
-        var query = EntityQueryEnumerator<FactionWorkshopComponent>();
-        while (query.MoveNext(out var uid, out var comp))
-        {
-            if (comp.Faction == rule.WorkshopFactionId)
-            {
-                _workshop.UpdateUiState((uid, comp));
-            }
-        }
+        var ev = new ClockworkPowerChangedEvent(rule.ClockworkPower);
+        RaiseLocalEvent(ref ev);
     }
 
     public void NotifyCultists(string message)

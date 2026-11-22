@@ -1,80 +1,37 @@
 using Content.Server.Doors.Systems;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.ClockworkCult.Systems;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Doors;
-using Content.Shared.Interaction;
-using Content.Shared.NPC.Prototypes;
-using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Robust.Server.Audio;
-using Robust.Shared.Audio;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
-public sealed partial class PinionDoorSystem : EntitySystem
+/// <summary>
+/// Server-side logic for clockwork pinion airlocks that allow cultists through
+/// and shock unauthorized users with a cooldown to prevent stunlocking.
+/// </summary>
+public sealed partial class PinionDoorSystem : SharedPinionDoorSystem
 {
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DoorSystem _doorSystem = default!;
     [Dependency] private PowerReceiverSystem _powerReceiver = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private NpcFactionSystem _faction = default!;
 
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = "ClockworkCult";
-
-    public override void Initialize()
+    protected override void OnUnauthorizedAttempt(Entity<PinionDoorComponent> ent, EntityUid user)
     {
-        base.Initialize();
-
-        SubscribeLocalEvent<PinionDoorComponent, BeforeDoorOpenedEvent>(OnBeforeDoorOpened);
-        SubscribeLocalEvent<PinionDoorComponent, BeforeDoorClosedEvent>(OnBeforeDoorClosed);
-        SubscribeLocalEvent<PinionDoorComponent, InteractHandEvent>(OnInteractHand);
+        Process(ent, user);
     }
 
-    private void OnBeforeDoorOpened(Entity<PinionDoorComponent> ent, ref BeforeDoorOpenedEvent args)
-    {
-        if (!args.User.HasValue)
-            return;
-
-        if (!Process(ent, args.User.Value))
-        {
-            args.Cancel();
-        }
-    }
-
-    private void OnBeforeDoorClosed(Entity<PinionDoorComponent> ent, ref BeforeDoorClosedEvent args)
-    {
-        if (!args.User.HasValue)
-            return;
-
-        if (!Process(ent, args.User.Value))
-        {
-            args.Cancel();
-        }
-    }
-
-    private void OnInteractHand(Entity<PinionDoorComponent> ent, ref InteractHandEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        if (!Process(ent, args.User))
-        {
-            args.Handled = true;
-        }
-    }
-
-    public bool IsClockworkMember(EntityUid user)
-    {
-        return HasComp<ClockworkCultistComponent>(user) ||
-               HasComp<CogscarabComponent>(user) ||
-               _faction.IsMember(user, ClockworkFaction);
-    }
-
+    /// <summary>
+    /// Checks whether the user may operate the pinion airlock; shocks and denies non-cultists if powered and off cooldown.
+    /// </summary>
     public bool Process(Entity<PinionDoorComponent> ent, EntityUid user)
     {
         if (IsClockworkMember(user))
@@ -82,6 +39,12 @@ public sealed partial class PinionDoorSystem : EntitySystem
 
         if (!_powerReceiver.IsPowered(ent.Owner))
             return false;
+
+        var curTime = _timing.CurTime;
+        if (curTime < ent.Comp.NextShockTime)
+            return false;
+
+        ent.Comp.NextShockTime = curTime + ent.Comp.ShockCooldown;
 
         _doorSystem.Deny(ent.Owner);
 
