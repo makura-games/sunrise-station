@@ -71,6 +71,8 @@
     disguisePrototypes:
     - TableBrass
     - TableWood
+    - Rack
+    - Girder
 
 - type: entity
   parent: [BaseStructure, BaseStructureHealth]
@@ -235,6 +237,8 @@
     disguisePrototypes:
     - TableBrass
     - TableWood
+    - Rack
+    - Girder
 
 - type: entity
   parent: BaseStructure
@@ -554,6 +558,8 @@
     disguisePrototypes:
     - TableBrass
     - TableWood
+    - Rack
+    - Girder
 
 - type: entity
   parent: [BaseStructureDynamic, BaseStructureHealth]
@@ -661,14 +667,22 @@
     damageModifierSet: Metallic
 
 - type: entity
-  parent: WallClock
+  parent: [BaseWall, StructureHealthWall]
   id: WallClockFalse
   name: false clockwork wall
-  description: A brass wall with loose gears that can be easily pushed aside to pass through.
+  description: A brass wall with loose gears that can be easily pushed aside by the faithful to pass through.
   components:
-  - type: Construction
-    graph: SunriseWallGear
-    node: wallClockFalse
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Structures/false_wall.rsi
+    drawdepth: Walls
+    layers:
+    - state: closed
+      map: ["enum.DoorVisualLayers.Base"]
+  - type: Icon
+    sprite: _Sunrise/ClockworkCult/Structures/false_wall.rsi
+    state: closed
+  - type: AnimationPlayer
+  - type: Appearance
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -676,14 +690,75 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,0.5,0.5"
+          bounds: "-0.46,-0.46,0.46,0.46"
+        density: 100
         mask:
-        - None
+        - FullTileMask
         layer:
-        - None
-        hard: false
-  - type: Airtight
-    airBlocked: false
+        - WallLayer
+  - type: Door
+    bumpOpen: false
+    clickOpen: true
+    canCrush: false
+    performCollisionCheck: false
+    occludes: true
+    changeAirtight: true
+    openDrawDepth: Walls
+    closedDrawDepth: Walls
+    closeTimeOne: 0.2
+    closeTimeTwo: 0.2
+    openTimeOne: 0.2
+    openTimeTwo: 0.2
+    openingAnimationTime: 0.4
+    closingAnimationTime: 0.4
+  - type: IconSmooth
+    key: walls
+    mode: NoSprite
+  - type: ClockworkFalseWall
+  - type: Construction
+    graph: SunriseWallGear
+    node: wallClockFalse
+  - type: Damageable
+    damageModifierSet: BrassMod
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: gear
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: Tag
+    tags:
+    - Structure
+    - ForceNoFixRotations
+
+- type: entity
+  parent: BaseSecretDoor
+  id: SunriseWallSolidFalse
+  name: solid wall
+  components:
+  - type: IconSmooth
+    key: walls
+    mode: NoSprite
+  - type: Door
+    performCollisionCheck: false
+    occludes: true
+    changeAirtight: true
+    openingAnimationTime: 0.4
+    closingAnimationTime: 0.4
+  - type: ClockworkFalseWall
 
 - type: entity
   id: SunriseEffectClockworkSteam

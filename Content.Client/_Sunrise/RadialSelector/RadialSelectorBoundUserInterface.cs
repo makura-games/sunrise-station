@@ -117,6 +117,7 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
             }
 
             var selectedId = entry.Id;
+            var keepOpen = entry.KeepOpenOnSelect;
             button.Controller.OnPressed += _ =>
             {
                 _selected = true;
@@ -127,7 +128,9 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
                     _menu.Close();
                     _menu = null;
                 }
-                Close();
+
+                if (!keepOpen)
+                    Close();
             };
         }
 
@@ -143,7 +146,11 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
         {
             if (oldEntries[i].Id != newEntries[i].Id ||
                 oldEntries[i].Text != newEntries[i].Text ||
-                oldEntries[i].PrototypeId != newEntries[i].PrototypeId)
+                oldEntries[i].PrototypeId != newEntries[i].PrototypeId ||
+                oldEntries[i].TexturePath != newEntries[i].TexturePath ||
+                !Equals(oldEntries[i].Icon, newEntries[i].Icon) ||
+                oldEntries[i].Modulate != newEntries[i].Modulate ||
+                oldEntries[i].KeepOpenOnSelect != newEntries[i].KeepOpenOnSelect)
             {
                 return false;
             }

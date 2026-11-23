@@ -14,7 +14,8 @@ public sealed record RadialSelectorEntry(
     string? PrototypeId = null,
     string? TexturePath = null,
     SpriteSpecifier? Icon = null,
-    Color? Modulate = null);
+    Color? Modulate = null,
+    bool KeepOpenOnSelect = false);
 
 /// <summary>
 /// Universal BoundUserInterfaceState for radial selectors.

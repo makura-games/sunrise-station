@@ -188,7 +188,8 @@ public sealed class ClockworkCultCoreTest
                 Assert.That(entMan.TryGetComponent<CollectiveMindComponent>(victim, out var collective), Is.True);
                 Assert.That(collective!.Minds.Contains(ClockworkCollectiveMind), Is.True);
 
-                Assert.That(entMan.HasComponent<RatvarianLanguageComponent>(victim), Is.True);
+                // По DM культисты говорят обычно; язык Ратвара применяется только как временный статус-эффект или при шёпоте в +ч.
+                Assert.That(entMan.HasComponent<RatvarianLanguageComponent>(victim), Is.False);
                 Assert.That(factionSys.IsMember(victim, ClockworkNpcFaction), Is.True);
                 Assert.That(factionSys.IsMember(victim, NanoTrasenNpcFaction), Is.False);
 

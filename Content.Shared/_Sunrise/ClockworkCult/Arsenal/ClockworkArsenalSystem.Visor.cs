@@ -1,10 +1,7 @@
 using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared.Actions;
-using Content.Shared.Flash;
 using Content.Shared.Flash.Components;
-using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Popups;
 using Content.Shared.Toggleable;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Arsenal;
@@ -41,14 +38,17 @@ public sealed partial class ClockworkArsenalSystem
             args.Handled = true;
     }
 
+    /// <summary>
+    /// Validates whether a user can switch modes on the judicial visor.
+    /// </summary>
     public bool CanToggleVisor(Entity<ClockworkJudicialVisorComponent> ent, EntityUid user, bool quiet = false)
     {
-        if (!_cultistQuery.HasComponent(user))
-            return false;
-
-        return true;
+        return _cultistQuery.HasComponent(user);
     }
 
+    /// <summary>
+    /// Switches the judicial visor between flash protection and night vision modes.
+    /// </summary>
     public bool TryToggleVisor(Entity<ClockworkJudicialVisorComponent> ent, EntityUid user)
     {
         if (!CanToggleVisor(ent, user))
@@ -61,28 +61,27 @@ public sealed partial class ClockworkArsenalSystem
     private void ToggleVisor(Entity<ClockworkJudicialVisorComponent> ent, EntityUid user)
     {
         ent.Comp.IsActive = !ent.Comp.IsActive;
+        Dirty(ent);
 
         if (ent.Comp.IsActive)
         {
             RemComp<FlashImmunityComponent>(ent.Owner);
-            _pointLight.SetEnabled(ent.Owner, true);
-            _clothing.SetEquippedPrefix(ent.Owner, "judicial_visor_1");
+            _nightVision.SetEnabled(ent.Owner, true, viewer: user);
+            _clothing.SetEquippedPrefix(ent.Owner, "on");
             _appearance.SetData(ent.Owner, ToggleableVisuals.Enabled, true);
 
             _audio.PlayPredicted(VisorOnSound, ent.Owner, user);
-            _popup.PopupEntity(Loc.GetString("clockwork-visor-toggled-on"), user, user);
+            _popup.PopupClient(Loc.GetString("clockwork-visor-toggled-on"), user, user);
         }
         else
         {
             EnsureComp<FlashImmunityComponent>(ent.Owner);
-            _pointLight.SetEnabled(ent.Owner, false);
-            _clothing.SetEquippedPrefix(ent.Owner, "judicial_visor_0");
+            _nightVision.SetEnabled(ent.Owner, false, viewer: user);
+            _clothing.SetEquippedPrefix(ent.Owner, null);
             _appearance.SetData(ent.Owner, ToggleableVisuals.Enabled, false);
 
             _audio.PlayPredicted(VisorOffSound, ent.Owner, user);
-            _popup.PopupEntity(Loc.GetString("clockwork-visor-toggled-off"), user, user);
+            _popup.PopupClient(Loc.GetString("clockwork-visor-toggled-off"), user, user);
         }
-
-        Dirty(ent);
     }
 }

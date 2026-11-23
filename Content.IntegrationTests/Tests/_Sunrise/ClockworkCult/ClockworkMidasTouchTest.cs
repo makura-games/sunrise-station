@@ -9,12 +9,15 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Stacks;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 
 [TestFixture]
 public sealed class ClockworkMidasTouchTest
 {
+    private static readonly EntProtoId MidasActionProtoId = "ActionClockworkMidasTouch";
+
     [Test]
     public async Task MidasConversionAndBrassChoiceTest()
     {
@@ -37,7 +40,7 @@ public sealed class ClockworkMidasTouchTest
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
 
             // 0. Подготовленный экшен: переключение ауры в руке не удаляет экшен, пока заклинание не применено.
-            var midasAction = actionsSys.AddAction(cultist, "ActionClockworkMidasTouch");
+            var midasAction = actionsSys.AddAction(cultist, MidasActionProtoId);
             Assert.That(midasAction, Is.Not.Null);
 
             var toggleOn = new ClockworkMidasTouchActionEvent { Performer = cultist, Action = (midasAction!.Value, null!) };

@@ -37,5 +37,11 @@ ent-WallClockReinforced = reinforced clockwork wall
 ent-WallClockFalse = false clockwork wall
     .desc = A brass wall with loose gears that can be easily pushed aside to pass through.
 
+ent-SunriseWallSolidFalse = { ent-WallSolid }
+    .desc = { ent-WallSolid.desc }
+
+ent-WallBrass = brass wall
+    .desc = A warm metallic wall forged of polished brass. A faint clanging of gears echoes within.
+
 ent-SunriseEffectClockworkSteam = steam
     .desc = A thick cloud of hot steam.

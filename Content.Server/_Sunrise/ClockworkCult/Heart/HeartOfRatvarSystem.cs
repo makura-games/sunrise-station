@@ -93,7 +93,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
 
     private static readonly SoundSpecifier BellSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg");
     private static readonly SoundSpecifier DisruptedSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult_gateway_disrupted.ogg");
-    private static readonly SoundSpecifier RatvarRisesSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg");
+    private static readonly SoundSpecifier RatvarRisesSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_rises.ogg");
     private static readonly SoundSpecifier HeartBeatSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_beat.ogg");
     private static readonly SoundSpecifier ReconstructSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/reconstruct.ogg");
     private static readonly SoundSpecifier GearTickingSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg");
@@ -117,6 +117,14 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         SubscribeLocalEvent<ArkOfClockworkJusticarComponent, DestructionEventArgs>(OnArkDestruction);
 
         SubscribeLocalEvent<ClockworkPinpointerComponent, ActivateInWorldEvent>(OnPinpointerActivate);
+        SubscribeLocalEvent<GetClockworkAltarLocationEvent>(OnGetAltarLocation);
+    }
+
+    private void OnGetAltarLocation(ref GetClockworkAltarLocationEvent args)
+    {
+        var location = FormattedMessage.RemoveMarkupOrThrow(_navMap.GetNearestBeaconString(args.Altar, onlyName: true));
+        if (!string.IsNullOrWhiteSpace(location))
+            args.Location = location;
     }
 
     public override void Update(float frameTime)
@@ -359,14 +367,8 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         if (rule != null && rule.Stage == ClockworkCultStage.NeedHeart)
         {
             if (TryStartSummonHeartOnAltar(altar, args.User))
-            {
                 args.Handled = true;
-                return;
-            }
         }
-
-        _ruleSystem.HandleAltarInteraction(altar, args.User);
-        args.Handled = true;
     }
 
     public bool TryStartSummonHeartOnAltar(Entity<ClockworkAltarComponent> altar, EntityUid user)

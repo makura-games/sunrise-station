@@ -52,18 +52,88 @@
     event: !type:ClockworkActivateEnchantActionEvent
 
 - type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantSwordSwordsman
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    layers:
+    - state: clock_sword_2
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantBucklerFlash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    layers:
+    - state: brass_buckler_2
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantRobeInvis
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: robe_enchant_1
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantRobeSpeed
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: robe_enchant_2
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantArmorHarden
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: cuirass_enchant_3
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantGlovesFastpunch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: gauntlets_enchant_1
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantGlovesFire
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: gauntlets_enchant_3
+
+- type: entity
   parent: BaseAction
   id: ActionToggleJudicialVisor
   categories: [ HideSpawnMenu ]
   components:
   - type: Action
     useDelay: 1
-    itemIconStyle: NoItem
+    itemIconStyle: BigItem
     checkCanInteract: false
   - type: Sprite
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    sprite: /Textures/_Sunrise/ClockworkCult/Items/judicial_visor.rsi
     layers:
-    - state: hierophant
+    - state: judicial_visor_0
   - type: InstantAction
     event: !type:ClockworkToggleVisorActionEvent
 

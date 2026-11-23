@@ -14,7 +14,6 @@ using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws;
-using Content.Shared.Speech.Components;
 using Robust.Server.Audio;
 using Robust.Shared.Prototypes;
 
@@ -102,8 +101,6 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         var collective = EnsureComp<CollectiveMindComponent>(borgUid);
         if (!collective.Minds.Contains("ClockworkCult"))
             collective.Minds.Add("ClockworkCult");
-
-        EnsureComp<RatvarianLanguageComponent>(borgUid);
 
         if (_mind.TryGetMind(borgUid, out var mindId, out _))
         {

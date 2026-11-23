@@ -54,7 +54,6 @@
   - type: CollectiveMind
     minds:
     - ClockworkCult
-  - type: RatvarianLanguage
   - type: NpcFactionMember
     factions:
     - ClockworkCult

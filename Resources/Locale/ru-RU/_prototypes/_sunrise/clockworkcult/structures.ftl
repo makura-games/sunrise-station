@@ -37,5 +37,11 @@ ent-WallClockReinforced = укрепленная заводная стена
 ent-WallClockFalse = фальшивая заводная стена
     .desc = Латунная стена с подвижными шестернями, сквозь которую можно пройти.
 
+ent-SunriseWallSolidFalse = { ent-WallSolid }
+    .desc = { ent-WallSolid.desc }
+
+ent-WallBrass = латунная стена
+    .desc = Теплая металлическая стена из полированной латуни. Внутри слышен тихий перестук шестерен.
+
 ent-SunriseEffectClockworkSteam = пар
     .desc = Густой клуб горячего пара.

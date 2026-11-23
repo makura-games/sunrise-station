@@ -1,6 +1,8 @@
 - type: worldConversionMap
   id: ClockworkWorldConversion
   defaultFloorTile: FloorBrass
+  floorConversionChance: 0.2
+  wallConversionChance: 0.2
   wallConversions:
     WallSolid: WallClock
     WallReinforced: WallClockReinforced

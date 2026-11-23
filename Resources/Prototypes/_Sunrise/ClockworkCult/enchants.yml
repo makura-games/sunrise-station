@@ -4,90 +4,84 @@
   name: clockwork-enchant-slab-stun
   description: clockwork-enchant-slab-stun-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: stun
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_1
   powerCost: 0
   castDelay: 4
   charges: 1
   overlayState: clock_slab_overlay_1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FFD700"
 
 - type: itemEnchant
   id: ClockworkEnchantSlabKnock
   name: clockwork-enchant-slab-knock
   description: clockwork-enchant-slab-knock-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: handcuffs
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_2
   powerCost: 0
   castDelay: 3
-  charges: 3
+  charges: 1
   overlayState: clock_slab_overlay_2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#E5A823"
 
 - type: itemEnchant
   id: ClockworkEnchantSlabReform
   name: clockwork-enchant-slab-reform
   description: clockwork-enchant-slab-reform-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: carve
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_3
   powerCost: 0
   castDelay: 3
-  charges: 4
+  charges: 1
   overlayState: clock_slab_overlay_3
   applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FFD700"
+    path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantSlabTeleport
   name: clockwork-enchant-slab-teleport
   description: clockwork-enchant-slab-teleport-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: beacon
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_4
   powerCost: 0
   castDelay: 3
   charges: 1
   overlayState: clock_slab_overlay_4
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#DAA520"
 
 - type: itemEnchant
   id: ClockworkEnchantSlabHeal
   name: clockwork-enchant-slab-heal
   description: clockwork-enchant-slab-heal-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: hand
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_5
   powerCost: 0
   castDelay: 4
   charges: 1
   overlayState: clock_slab_overlay_5
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FF8C00"
 
 - type: itemEnchant
   id: ClockworkEnchantSlabHide
   name: clockwork-enchant-slab-hide
   description: clockwork-enchant-slab-hide-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: slab
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_6
   powerCost: 0
   castDelay: 3
   charges: 1
   overlayState: clock_slab_overlay_6
   applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#B8860B"
+    path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
 
 # Чары Странного Осколка (SunriseStrangeShard)
 - type: itemEnchant
@@ -95,45 +89,42 @@
   name: clockwork-enchant-shard-emp
   description: clockwork-enchant-shard-emp-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: emp
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: shard_enchant_1
   powerCost: 0
   castDelay: 5
   charges: 1
   overlayState: shard_overlay_1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#00FFFF"
 
 - type: itemEnchant
   id: ClockworkEnchantShardTime
   name: clockwork-enchant-shard-time
   description: clockwork-enchant-shard-time-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: cog
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: shard_enchant_2
   powerCost: 0
   castDelay: 5
   charges: 1
   overlayState: shard_overlay_2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#9370DB"
 
 - type: itemEnchant
   id: ClockworkEnchantShardReconstruct
   name: clockwork-enchant-shard-reconstruct
   description: clockwork-enchant-shard-reconstruct-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: tome
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: shard_enchant_3
   powerCost: 0
   castDelay: 5
   charges: 1
   overlayState: shard_overlay_3
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg
-  visualColor: "#FFD700"
 
 # Чары Оружия и Экипировки
 # Чары Ратварианского Копья (SunriseRatvarianSpear)
@@ -147,11 +138,9 @@
   powerCost: 0
   castDelay: 3
   charges: 1
-  overlayState: ratvarian_spear_1
-  inhandPrefix: 1
+  overlayState: ratvarian_spear0_overlay_1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#E5A823"
   components:
   - type: ClockworkSpearConfuseEnchant
 
@@ -165,11 +154,9 @@
   powerCost: 0
   castDelay: 3
   charges: 1
-  overlayState: ratvarian_spear_2
-  inhandPrefix: 2
+  overlayState: ratvarian_spear0_overlay_2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#00FFFF"
   components:
   - type: ClockworkSpearDisableEnchant
 
@@ -184,11 +171,9 @@
   powerCost: 0
   castDelay: 3
   charges: 1
-  overlayState: clock_hammer_1
-  inhandPrefix: 1
+  overlayState: clock_hammer0_overlay_1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
-  visualColor: "#FF8C00"
   components:
   - type: ClockworkHammerCrushEnchant
 
@@ -202,11 +187,9 @@
   powerCost: 0
   castDelay: 3
   charges: 1
-  overlayState: clock_hammer_2
-  inhandPrefix: 2
+  overlayState: clock_hammer0_overlay_2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
-  visualColor: "#DAA520"
   components:
   - type: ClockworkHammerKnockoffEnchant
 
@@ -221,11 +204,9 @@
   powerCost: 0
   castDelay: 2
   charges: 1
-  overlayState: clock_sword_1
-  inhandPrefix: 1
+  overlayState: clock_sword_overlay_1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FF0000"
   components:
   - type: ClockworkSwordBloodshedEnchant
 
@@ -239,50 +220,48 @@
   powerCost: 0
   castDelay: 3
   charges: 1
-  overlayState: clock_sword_2
-  inhandPrefix: 2
+  overlayState: clock_sword_overlay_2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#DAA520"
   components:
   - type: ClockworkSwordSwordsmanEnchant
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantSwordSwordsman
 
 # Чары Латунного Баклера (SunriseBrassBuckler)
-- type: itemEnchant
-  id: ClockworkEnchantBucklerFlash
-  name: clockwork-enchant-buckler-flash
-  description: clockwork-enchant-buckler-flash-desc
-  icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
-    state: brass_buckler_1
-  powerCost: 0
-  castDelay: 3
-  charges: 1
-  overlayState: brass_buckler_1
-  inhandPrefix: 1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FFFFE0"
-  components:
-  - type: ClockworkBucklerFlashEnchant
-
 - type: itemEnchant
   id: ClockworkEnchantBucklerPushoff
   name: clockwork-enchant-buckler-pushoff
   description: clockwork-enchant-buckler-pushoff-desc
   icon:
     sprite: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    state: brass_buckler_1
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayState: brass_buckler_overlay_1
+  applySound:
+    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
+  components:
+  - type: ClockworkBucklerPushoffEnchant
+
+- type: itemEnchant
+  id: ClockworkEnchantBucklerFlash
+  name: clockwork-enchant-buckler-flash
+  description: clockwork-enchant-buckler-flash-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
     state: brass_buckler_2
   powerCost: 0
   castDelay: 3
   charges: 1
-  overlayState: brass_buckler_2
-  inhandPrefix: 2
+  overlayState: brass_buckler_overlay_2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FFA500"
   components:
-  - type: ClockworkBucklerPushoffEnchant
+  - type: ClockworkBucklerFlashEnchant
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantBucklerFlash
 
 # Чары Робы Праведника (SunriseClothingOuterSuitClockRobe)
 - type: itemEnchant
@@ -290,36 +269,36 @@
   name: clockwork-enchant-robe-invis
   description: clockwork-enchant-robe-invis-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
-    state: clockwork_robe
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: robe_enchant_1
   powerCost: 0
   castDelay: 3
   charges: 1
-  inhandPrefix: 1
+  overlayState: clockwork_robe_overlay_1
   applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#B8860B"
+    path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
   components:
   - type: ClockworkRobeInvisEnchant
   - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantRobeInvis
 
 - type: itemEnchant
   id: ClockworkEnchantRobeSpeed
   name: clockwork-enchant-robe-speed
   description: clockwork-enchant-robe-speed-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
-    state: clockwork_robe
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: robe_enchant_2
   powerCost: 0
   castDelay: 4
   charges: 1
-  inhandPrefix: 2
+  overlayState: clockwork_robe_overlay_2
   applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FFD700"
+    path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
   components:
   - type: ClockworkRobeSpeedEnchant
   - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantRobeSpeed
 
 # Чары Часовой Кирасы (SunriseClothingOuterArmorClockworkCuirass)
 - type: itemEnchant
@@ -327,23 +306,21 @@
   name: clockwork-enchant-armor-reflect
   description: clockwork-enchant-armor-reflect-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
-    state: clockwork_cuirass
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: cuirass_enchant_1
   powerCost: 0
   castDelay: 4
   charges: 7
   overlayState: clockwork_cuirass_overlay_1
-  inhandPrefix: 1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg
-  visualColor: "#B8860B"
   components:
   - type: ClockworkArmorReflectEnchant
   - type: Reflect
     reflectProb: 1.0
+    reflectingInHands: false
     reflects:
     - Energy
-    - NonEnergy
     slotFlags: OUTERCLOTHING
 
 - type: itemEnchant
@@ -351,16 +328,14 @@
   name: clockwork-enchant-armor-absorb
   description: clockwork-enchant-armor-absorb-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
-    state: clockwork_cuirass
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: cuirass_enchant_2
   powerCost: 0
   castDelay: 2
   charges: 1
   overlayState: clockwork_cuirass_overlay_2
-  inhandPrefix: 2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg
-  visualColor: "#FFD700"
   components:
   - type: ClockworkArmorAbsorbEnchant
 
@@ -369,19 +344,18 @@
   name: clockwork-enchant-armor-harden
   description: clockwork-enchant-armor-harden-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
-    state: clockwork_cuirass
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: cuirass_enchant_3
   powerCost: 0
   castDelay: 5
   charges: 1
   overlayState: clockwork_cuirass_overlay_3
-  inhandPrefix: 3
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg
-  visualColor: "#FF4500"
   components:
   - type: ClockworkArmorHardenEnchant
   - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantArmorHarden
 
 # Чары Часовых Перчаток (SunriseClothingHandsGlovesClockworkGauntlets)
 - type: itemEnchant
@@ -389,35 +363,32 @@
   name: clockwork-enchant-gloves-fastpunch
   description: clockwork-enchant-gloves-fastpunch-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
-    state: clockwork_gauntlets
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: gauntlets_enchant_1
   powerCost: 0
   castDelay: 3
   charges: 1
   overlayState: clockwork_gauntlets_overlay_1
-  inhandPrefix: 1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
-  visualColor: "#FF8C00"
   components:
   - type: ClockworkGlovesFastpunchEnchant
   - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantGlovesFastpunch
 
 - type: itemEnchant
   id: ClockworkEnchantGlovesStunhand
   name: clockwork-enchant-gloves-stunhand
   description: clockwork-enchant-gloves-stunhand-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
-    state: clockwork_gauntlets
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: gauntlets_enchant_2
   powerCost: 0
   castDelay: 4
   charges: 1
   overlayState: clockwork_gauntlets_overlay_2
-  inhandPrefix: 2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
-  visualColor: "#00BFFF"
   components:
   - type: ClockworkGlovesStunhandEnchant
 
@@ -426,38 +397,18 @@
   name: clockwork-enchant-gloves-fire
   description: clockwork-enchant-gloves-fire-desc
   icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
-    state: clockwork_gauntlets
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: gauntlets_enchant_3
   powerCost: 0
   castDelay: 3
   charges: 1
-  inhandPrefix: 3
+  overlayState: clockwork_gauntlets_overlay_3
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
-  visualColor: "#FF4500"
   components:
   - type: ClockworkGlovesFireEnchant
   - type: ClockworkEnchantActivatable
-
-- type: itemEnchant
-  id: ClockworkEnchantConversion
-  name: clockwork-enchant-conversion
-  description: clockwork-enchant-conversion-desc
-  icon:
-    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
-    state: carve
-  powerCost: 0
-  castDelay: 3
-  charges: 4
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FFD700"
-  components:
-  - type: WorldConversionOnUse
-    conversionMap: ClockworkWorldConversion
-    radius: 3.5
-
-# Чары Сердца Ратвара (SunriseHeartOfRatvar)
+    action: ActionClockworkEnchantGlovesFire
 - type: itemEnchant
   id: ClockworkEnchantHeartEmp
   name: clockwork-enchant-heart-emp
@@ -470,7 +421,6 @@
   charges: 1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#00FFFF"
 
 - type: itemEnchant
   id: ClockworkEnchantHeartHeal
@@ -484,7 +434,6 @@
   charges: 1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#FF8C00"
 
 - type: itemEnchant
   id: ClockworkEnchantHeartStun
@@ -498,4 +447,3 @@
   charges: 1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
-  visualColor: "#9370DB"

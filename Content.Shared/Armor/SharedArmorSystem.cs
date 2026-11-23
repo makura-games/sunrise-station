@@ -109,4 +109,17 @@ public abstract partial class SharedArmorSystem : EntitySystem
 
         return msg;
     }
+
+    // Sunrise edit start - замена модификаторов брони в рантайме без мутации прототипного экземпляра
+    /// <summary>
+    /// Replaces the armor modifier set on an entity.
+    /// </summary>
+    public void SetModifiers(Entity<ArmorComponent?> ent, DamageModifierSet modifiers)
+    {
+        if (!Resolve(ent, ref ent.Comp))
+            return;
+
+        ent.Comp.Modifiers = modifiers;
+    }
+    // Sunrise edit end
 }

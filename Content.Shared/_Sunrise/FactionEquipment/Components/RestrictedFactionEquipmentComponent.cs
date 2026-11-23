@@ -107,4 +107,16 @@ public sealed partial class RestrictedFactionEquipmentComponent : Component
     /// </summary>
     [DataField]
     public bool FlashNonMember;
+
+    /// <summary>
+    /// Cooldown between applying penalty damage and stun to the same unauthorized user.
+    /// </summary>
+    [DataField]
+    public TimeSpan PenaltyCooldown = TimeSpan.FromSeconds(2.5);
+
+    /// <summary>
+    /// Server-side timestamp cache preventing spam penalties against the same user.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<EntityUid, TimeSpan> UserPenaltyCooldowns = new();
 }

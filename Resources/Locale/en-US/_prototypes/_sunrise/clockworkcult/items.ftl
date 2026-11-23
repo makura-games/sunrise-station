@@ -33,3 +33,15 @@ ent-SunriseCogscarabShell = unactivated cogscarab
 
 ent-SunriseTouchSpellMidas = Midas touch aura
     .desc = A dripping brass aura charged to transmute objects into celestial brass.
+
+ent-SunriseClockworkTimeStopDome = temporal stasis dome
+    .desc = A temporal distortion bubble created by a shattered resonance shard.
+
+ent-SunriseEffectReconstruct = reconstruct shockwave
+    .desc = A surge of golden energy restoring surrounding matter and mending the faithful.
+
+ent-SunriseMarauderShell = clockwork marauder shell
+    .desc = An unactivated shell of a clockwork marauder, awaiting a soul vessel to bring it to life.
+
+ent-SunriseBorgUpgradeClockwork = clocked cyborg upgrade
+    .desc = A divine upgrade module infused with celestial brass gears, converting and fortifying a cyborg.

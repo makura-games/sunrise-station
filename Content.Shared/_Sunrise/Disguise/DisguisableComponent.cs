@@ -4,7 +4,7 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Disguise;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class DisguisableComponent : Component
 {
     /// <summary>
@@ -42,6 +42,12 @@ public sealed partial class DisguisableComponent : Component
     /// </summary>
     [DataField]
     public bool RevealOnUnanchor = true;
+
+    /// <summary>
+    /// Whether interacting with another item reveals the disguise.
+    /// </summary>
+    [DataField]
+    public bool RevealOnInteractUsing = true;
 }
 
 [Serializable, NetSerializable]

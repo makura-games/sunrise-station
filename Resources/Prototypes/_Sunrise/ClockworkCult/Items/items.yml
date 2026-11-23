@@ -19,17 +19,31 @@
     - ClockworkEnchantSlabHeal
     - ClockworkEnchantSlabHide
   - type: ClockworkSlab
+  - type: Disguisable
+    revealOnDamage: false
+    revealOnUnanchor: false
+    revealOnInteractUsing: false
+    disguisePrototypes:
+    - PlushieLizard
+    - PlushieBee
+    - PlushieHampter
+    - PlushieNuke
+    - PlushieRouny
+    - PlushieArachind
+    - PlushieSharkBlue
+    - PlushieSharkPink
+    - PlushieSharkGrey
   - type: UserInterface
     interfaces:
-      enum.ClockworkMagicUiKey.Key:
-        type: ClockworkMagicBoundUserInterface
-        interactionRange: -1
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
       enum.ClockworkMagicUiKey.Teleport:
         type: RadialSelectorBoundUserInterface
-        interactionRange: -1
+        interactionRange: 2.0
       enum.ClockworkMagicUiKey.Disguise:
         type: RadialSelectorBoundUserInterface
-        interactionRange: -1
+        interactionRange: 2.0
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -135,6 +149,16 @@
     size: Tiny
   - type: Appearance
   - type: ClockworkShard
+  - type: Tool
+    qualities:
+    - Slicing
+  - type: MeleeWeapon
+    attackRate: 1.5
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      types:
+        Slash: 5
   - type: EnchantableItem
     allowedEnchants:
     - ClockworkEnchantShardEmp
@@ -142,16 +166,16 @@
     - ClockworkEnchantShardReconstruct
   - type: UserInterface
     interfaces:
-      enum.ClockworkMagicUiKey.Key:
-        type: ClockworkMagicBoundUserInterface
-        interactionRange: -1
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
       - ClockworkCultist
     penaltyDamage:
       types:
-        Heat: 20
+        Heat: 20 # TODO: Застревание осколка в некультистах при попытке взять. Если хирургия позволяет.
     dropOnFail: true
 
 - type: entity
@@ -200,13 +224,15 @@
   - type: Sprite
     sprite: Effects/chronofield.rsi
     state: chronofield
-    scale: 3, 3
+    scale: 5.6, 5.6
+    color: "#E8C87A99"
   - type: ClockworkTimeStopDome
-    radius: 4
-    duration: 8
-    speedMultiplier: 0.25
+    radius: 2.5
+    speedMultiplier: 0.15
+    attackRateMultiplier: 0.33
+    projectileSpeedMultiplier: 0.08
   - type: TimedDespawn
-    lifetime: 8
+    lifetime: 10
 
 - type: entity
   id: SunriseEffectReconstruct
@@ -218,8 +244,11 @@
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Effects/clockwork_reconstruct_96x96.rsi
     state: clockwork_gateway_active
+    scale: 0.1, 0.1
+    color: "#FFFFFF80"
+  - type: ClockworkReconstructEffect
   - type: TimedDespawn
-    lifetime: 3
+    lifetime: 4
 
 - type: entity
   parent: PinpointerBase

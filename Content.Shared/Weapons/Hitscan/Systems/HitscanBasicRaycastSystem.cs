@@ -59,6 +59,30 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
 
         var distanceTried = result?.Distance ?? ent.Comp.MaxDistance;
 
+        // Sunrise added start - перехват hitscan-лучей куполом остановки времени
+        var beforeEv = new BeforeHitscanRaycastEvent
+        {
+            FromCoordinates = args.FromCoordinates,
+            ShotDirection = args.ShotDirection,
+            Gun = args.Gun,
+            Shooter = args.Shooter,
+            Target = args.Target,
+            Hitscan = ent.Owner,
+            MaxDistance = ent.Comp.MaxDistance,
+            HitDistance = distanceTried,
+        };
+        RaiseLocalEvent(ref beforeEv);
+
+        if (beforeEv.Cancel)
+            return;
+
+        if (beforeEv.TruncateDistance is { } truncatedDistance)
+        {
+            FireEffects(args.FromCoordinates, truncatedDistance, args.ShotDirection.ToAngle(), ent.Owner);
+            return;
+        }
+        // Sunrise added end
+
         // Do visuals without an event. They should always happen and putting it on the attempt event is weird!
         // If more stuff gets added here, it should probably be turned into an event.
         FireEffects(args.FromCoordinates, distanceTried, args.ShotDirection.ToAngle(), ent.Owner);

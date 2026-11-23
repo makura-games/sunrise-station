@@ -39,4 +39,22 @@ public sealed partial class WorldConversionMapPrototype : IPrototype
     /// </summary>
     [DataField]
     public Dictionary<ProtoId<TagPrototype>, EntProtoId> TagConversions = new();
+
+    /// <summary>
+    /// Probability (0..1) that an eligible floor tile will be converted per pulse.
+    /// </summary>
+    [DataField]
+    public float FloorConversionChance = 1f;
+
+    /// <summary>
+    /// Probability (0..1) that an eligible wall will be converted per pulse.
+    /// </summary>
+    [DataField]
+    public float WallConversionChance = 1f;
+
+    /// <summary>
+    /// Optional per-prototype conversion probabilities overriding default entity conversion chance.
+    /// </summary>
+    [DataField]
+    public Dictionary<EntProtoId, float> EntityConversionChances = new();
 }

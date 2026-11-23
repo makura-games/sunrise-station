@@ -9,6 +9,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
+using Content.Shared.Sound;
 using Content.Shared.Stacks;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -31,7 +32,7 @@ public sealed partial class ItemEnchantSystem
         SubscribeLocalEvent<ClockworkCultistComponent, ClockworkMidasTouchActionEvent>(OnMidasAction);
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, AfterInteractEvent>(OnMidasAfterInteract);
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, DroppedEvent>(OnMidasDropped);
-        SubscribeLocalEvent<SunriseTouchSpellMidasComponent, UseInHandEvent>(OnMidasUseInHand);
+        SubscribeLocalEvent<SunriseTouchSpellMidasComponent, UseInHandEvent>(OnMidasUseInHand, before: new[] { typeof(SharedEmitSoundSystem) });
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, RadialSelectorSelectedMessage>(OnMidasRadialSelected);
     }
 
@@ -52,7 +53,7 @@ public sealed partial class ItemEnchantSystem
         if (_net.IsServer)
             QueueDel(ent.Owner);
 
-        _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), args.User, args.User);
+        _popup.PopupClient(Loc.GetString("clockwork-midas-dispelled"), args.User, args.User);
         args.Handled = true;
     }
 
@@ -106,7 +107,7 @@ public sealed partial class ItemEnchantSystem
 
         if (HasPreparedMidasAction(uid))
         {
-            _popup.PopupEntity(Loc.GetString("clockwork-midas-already-prepared"), uid, uid);
+            _popup.PopupClient(Loc.GetString("clockwork-midas-already-prepared"), uid, uid);
             args.Handled = true;
             return;
         }
@@ -163,7 +164,7 @@ public sealed partial class ItemEnchantSystem
         if (!_hands.TryGetEmptyHand(ent.Owner, out _))
         {
             if (!quiet)
-                _popup.PopupEntity(Loc.GetString("clockwork-midas-no-empty-hand"), ent.Owner, ent.Owner);
+                _popup.PopupClient(Loc.GetString("clockwork-midas-no-empty-hand"), ent.Owner, ent.Owner);
             return false;
         }
 
@@ -245,7 +246,7 @@ public sealed partial class ItemEnchantSystem
         if (_cultistQuery.HasComponent(target) || _clockworkStructureQuery.HasComponent(target))
         {
             if (!quiet)
-                _popup.PopupEntity(Loc.GetString("clockwork-midas-fail-clockwork"), target, user);
+                _popup.PopupClient(Loc.GetString("clockwork-midas-fail-clockwork"), target, user);
             return false;
         }
 
@@ -262,7 +263,7 @@ public sealed partial class ItemEnchantSystem
                 {
                     if (!quiet)
                     {
-                        _popup.PopupEntity(
+                        _popup.PopupClient(
                             Loc.GetString("clockwork-midas-not-enough-metal", ("required", comp.MetalToBrassRatio)),
                             target,
                             user);
@@ -281,7 +282,7 @@ public sealed partial class ItemEnchantSystem
         }
 
         if (!quiet)
-            _popup.PopupEntity(Loc.GetString("clockwork-midas-fail-target"), target, user);
+            _popup.PopupClient(Loc.GetString("clockwork-midas-fail-target"), target, user);
         return false;
     }
 
@@ -310,7 +311,7 @@ public sealed partial class ItemEnchantSystem
             if (_net.IsServer)
                 QueueDel(held);
 
-            _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), ent.Owner, ent.Owner);
+            _popup.PopupClient(Loc.GetString("clockwork-midas-dispelled"), ent.Owner, ent.Owner);
             return;
         }
 

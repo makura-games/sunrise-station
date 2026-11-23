@@ -145,3 +145,24 @@ public record struct HitscanDamageDealtEvent
     /// </summary>
     public DamageSpecifier DamageDealt;
 }
+
+// Sunrise added start - перехват hitscan-лучей куполом остановки времени
+/// <summary>
+/// Broadcast before a hitscan raycast applies its effects and damage, allowing systems such as
+/// temporal stasis domes to cancel or truncate the ray.
+/// </summary>
+[ByRefEvent]
+public struct BeforeHitscanRaycastEvent
+{
+    public EntityCoordinates FromCoordinates;
+    public Vector2 ShotDirection;
+    public EntityUid Gun;
+    public EntityUid? Shooter;
+    public EntityUid? Target;
+    public EntityUid Hitscan;
+    public float MaxDistance;
+    public float HitDistance;
+    public bool Cancel;
+    public float? TruncateDistance;
+}
+// Sunrise added end

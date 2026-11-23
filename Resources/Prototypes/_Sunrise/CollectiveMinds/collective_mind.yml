@@ -77,3 +77,12 @@
   color: "#d4af37"
   voiceId: necrophos_dota_2
   showAuthor: true
+  effects:
+  - !type:CollectiveMindWhisperEffect
+    useRatvarianAccent: true
+    speakerBlacklist:
+      components:
+      - BorgChassis
+      - StationAiCore
+      - Cogscarab
+      - ClockworkSoulVessel

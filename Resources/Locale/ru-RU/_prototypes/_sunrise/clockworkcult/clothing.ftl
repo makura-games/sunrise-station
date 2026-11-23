@@ -15,3 +15,27 @@ ent-SunriseClothingHandsGlovesClockworkGauntlets = латунные рукави
 
 ent-SunriseClothingEyesGlassesJudicialVisor = визор правосудия
     .desc = Латунный окулярный визор со священными линзами, защищающий глаза от вспышек и обостряющий восприятие.
+
+ent-SunriseClockworkRobe = { ent-SunriseClothingOuterSuitClockRobe }
+    .desc = { ent-SunriseClothingOuterSuitClockRobe.desc }
+
+ent-SunriseClockworkCuirass = { ent-SunriseClothingOuterArmorClockworkCuirass }
+    .desc = { ent-SunriseClothingOuterArmorClockworkCuirass.desc }
+
+ent-SunriseClockworkHelmet = { ent-SunriseClothingHeadHelmetClockwork }
+    .desc = { ent-SunriseClothingHeadHelmetClockwork.desc }
+
+ent-SunriseClockworkTreads = { ent-SunriseClothingShoesBootsClockworkTreads }
+    .desc = { ent-SunriseClothingShoesBootsClockworkTreads.desc }
+
+ent-SunriseClockworkGauntlets = { ent-SunriseClothingHandsGlovesClockworkGauntlets }
+    .desc = { ent-SunriseClothingHandsGlovesClockworkGauntlets.desc }
+
+ent-SunriseClockworkHood = заводной капюшон
+    .desc = Освященный капюшон из плетеной латунной сетки, защищающий голову и скрывающий лицо праведника.
+
+ent-SunriseClothingHeadClockworkHood = { ent-SunriseClockworkHood }
+    .desc = { ent-SunriseClockworkHood.desc }
+
+ent-SunriseJudicialVisor = { ent-SunriseClothingEyesGlassesJudicialVisor }
+    .desc = { ent-SunriseClothingEyesGlassesJudicialVisor.desc }

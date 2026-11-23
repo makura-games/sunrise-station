@@ -3,3 +3,6 @@ ent-SunriseMobClockworkMarauder = clockwork marauder
 
 ent-SunriseMobCogscarab = cogscarab
     .desc = A swift construction drone continuously harvesting brass and fabricating clockwork structures.
+
+ent-SunriseMobClockworkGolem = brass golem
+    .desc = A massive automaton hammered from tempered brass and empowered by the Great Armorer, animated by a fallen cultist's mind.

@@ -91,8 +91,21 @@ public sealed partial class ChatSystem
             admins,
             collectiveMind.Color);
 
-        // Raise event for TTS
+        // Raise event for TTS and collective mind side effects
         RaiseLocalEvent(new CollectiveMindSpokeEvent(source, message, receivers, collectiveMind.ID));
+    }
+
+    /// <summary>
+    /// Sends a local whisper from an entity without running radio, collective mind, or abductor routing.
+    /// </summary>
+    public void SendCollectiveMindWhisper(
+        EntityUid source,
+        string message,
+        ChatTransmitRange range = ChatTransmitRange.Normal,
+        bool hideLog = true,
+        bool ignoreActionBlocker = false)
+    {
+        SendEntityWhisper(source, message, range, null, null, hideLog, ignoreActionBlocker);
     }
 
     /// <summary>

@@ -41,12 +41,6 @@ public sealed partial class ItemEnchantPrototype : IPrototype
     public SoundSpecifier? RemoveSound;
 
     /// <summary>
-    /// Color tint applied to the item sprite or visualizer while enchanted.
-    /// </summary>
-    [DataField]
-    public Color? VisualColor;
-
-    /// <summary>
     /// Cult power cost required to apply this enchantment.
     /// </summary>
     [DataField]

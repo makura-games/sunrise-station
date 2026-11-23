@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
@@ -37,6 +38,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
     [Dependency] private SharedChatSystem _chat = default!;
     [Dependency] private VomitSystem _vomit = default!;
     [Dependency] private SharedFlashSystem _flash = default!;
+    [Dependency] private DisguiseSystem _disguise = default!;
 
     public override void Initialize()
     {
@@ -167,11 +169,15 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
     public bool CanUseEquipment(Entity<RestrictedFactionEquipmentComponent> ent, EntityUid user, bool quiet = false)
     {
+        // Замаскированный предмет (например, плита в облике плюшки) не выдаёт себя и не бьёт током.
+        if (_disguise.IsDisguised(ent.Owner))
+            return true;
+
         if (_whitelist.IsValid(ent.Comp.AllowedUsers, user))
             return true;
 
         if (!quiet)
-            _popup.PopupEntity(Loc.GetString(ent.Comp.PenaltyPopup, ("item", ent.Owner)), user, user);
+            _popup.PopupClient(Loc.GetString(ent.Comp.PenaltyPopup, ("item", ent.Owner)), user, user);
 
         return false;
     }
@@ -198,6 +204,29 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         // Применяем штрафы только на сервере
         if (_net.IsClient)
             return;
+
+        var curTime = _timing.CurTime;
+        if (ent.Comp.UserPenaltyCooldowns.TryGetValue(user, out var nextAllowed) && curTime < nextAllowed)
+        {
+            if (ent.Comp.DropOnFail)
+                _hands.TryDrop(user, ent.Owner);
+            return;
+        }
+
+        if (ent.Comp.UserPenaltyCooldowns.Count > 16)
+        {
+            var expired = new List<EntityUid>();
+            foreach (var (trackedUser, expiry) in ent.Comp.UserPenaltyCooldowns)
+            {
+                if (Deleted(trackedUser) || curTime >= expiry)
+                    expired.Add(trackedUser);
+            }
+
+            foreach (var trackedUser in expired)
+                ent.Comp.UserPenaltyCooldowns.Remove(trackedUser);
+        }
+
+        ent.Comp.UserPenaltyCooldowns[user] = curTime + ent.Comp.PenaltyCooldown;
 
         var isHostile = IsHostileUser(ent, user);
 
@@ -226,9 +255,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
             return;
         }
 
-        // Обычный не-член фракции
-        _popup.PopupEntity(Loc.GetString(ent.Comp.PenaltyPopup, ("item", ent.Owner)), user, user);
-
+        // Обычный не-член фракции (попап уже показан в CanUseEquipment, если включён).
         if (ent.Comp.PenaltyDamage != null)
             _damageable.TryChangeDamage(user, ent.Comp.PenaltyDamage, origin: ent.Owner);
 

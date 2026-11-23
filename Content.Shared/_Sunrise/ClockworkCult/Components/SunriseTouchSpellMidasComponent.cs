@@ -64,7 +64,7 @@ public sealed partial class SunriseTouchSpellMidasComponent : Component
     /// Sound played when Midas Touch successfully transmutes or converts a target.
     /// </summary>
     [DataField]
-    public SoundSpecifier? CastSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg");
+    public SoundSpecifier? CastSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/cult_spell.ogg");
 
     /// <summary>
     /// Phrase whispered by the caster upon successfully applying Midas Touch (matches <c>clock_magic.dm</c>).

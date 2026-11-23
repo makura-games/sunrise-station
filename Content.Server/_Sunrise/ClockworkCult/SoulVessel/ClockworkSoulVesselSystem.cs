@@ -16,7 +16,6 @@ using Content.Shared.Roles;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.Laws.Components;
-using Content.Shared.Speech.Components;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
@@ -126,8 +125,6 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
         if (!collective.Minds.Contains("ClockworkCult"))
             collective.Minds.Add("ClockworkCult");
 
-        EnsureComp<RatvarianLanguageComponent>(vessel);
-
         _faction.AddFaction(vessel, ClockworkFactionId);
         _faction.RemoveFaction(vessel, NanoTrasenFactionId);
 
@@ -163,8 +160,6 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
         var collective = EnsureComp<CollectiveMindComponent>(borg);
         if (!collective.Minds.Contains("ClockworkCult"))
             collective.Minds.Add("ClockworkCult");
-
-        EnsureComp<RatvarianLanguageComponent>(borg);
 
         if (_mind.TryGetMind(borg, out var mindId, out _))
         {

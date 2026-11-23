@@ -9,6 +9,7 @@ using Content.Shared.Database;
 using Content.Shared.Effects;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
@@ -34,6 +35,7 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityQuery<EmbeddableProjectileComponent> _embedQuery = default!;
 
     public override void Initialize()
     {
@@ -119,7 +121,9 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
         var isStructure = TryComp<InjurableComponent>(args.Target, out var injurable) &&
             injurable.DamageContainer?.Id.Contains("Structural") == true;
 
-        if (HasComp<MobStateComponent>(args.Target) || isStructure)
+        var willEmbed = _embedQuery.TryGetComponent(uid, out var embed) && embed.EmbedOnThrow;
+
+        if (!willEmbed && (HasComp<MobStateComponent>(args.Target) || isStructure))
         {
             var canImpact = weight >= 4;
 

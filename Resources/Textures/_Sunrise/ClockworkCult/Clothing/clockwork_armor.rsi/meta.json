@@ -88,6 +88,38 @@
     {
       "name": "judicial_visor_1-equipped-EYES",
       "directions": 4
+    },
+    {
+      "name": "clockwork_robe_overlay_1"
+    },
+    {
+      "name": "clockwork_robe_overlay_2"
+    },
+    {
+      "name": "clockwork_gauntlets_overlay_3",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "clockwork_helmet-equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "clockwork_hood-equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "clockhood-equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "clockwork_gauntlets-equipped-HAND",
+      "directions": 4
     }
   ]
 }

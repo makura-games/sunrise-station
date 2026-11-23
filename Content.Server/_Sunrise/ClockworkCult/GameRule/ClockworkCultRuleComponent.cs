@@ -117,13 +117,13 @@ public sealed partial class ClockworkCultRuleComponent : Component
     public SoundSpecifier GreetingSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg");
 
     [DataField]
-    public SoundSpecifier RiseSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg");
+    public SoundSpecifier RiseSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_rises.ogg");
 
     [DataField]
-    public SoundSpecifier? PowerRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg");
+    public SoundSpecifier? PowerRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_reveal.ogg");
 
     [DataField]
-    public SoundSpecifier? CrewRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg");
+    public SoundSpecifier? CrewRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_reveal.ogg");
 
     [DataField]
     public EntProtoId? ConversionItem = "SunriseClockworkSlab";

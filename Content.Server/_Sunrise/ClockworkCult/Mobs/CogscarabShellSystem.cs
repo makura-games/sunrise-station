@@ -11,7 +11,6 @@ using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
-using Content.Shared.Speech.Components;
 using Robust.Server.Audio;
 using Robust.Shared.Prototypes;
 
@@ -112,8 +111,6 @@ public sealed partial class CogscarabShellSystem : EntitySystem
         var collective = EnsureComp<CollectiveMindComponent>(scarab);
         if (!collective.Minds.Contains("ClockworkCult"))
             collective.Minds.Add("ClockworkCult");
-
-        EnsureComp<RatvarianLanguageComponent>(scarab);
 
         if (fabUid != null && _fabricatorQuery.TryGetComponent(fabUid.Value, out var fabComp))
         {

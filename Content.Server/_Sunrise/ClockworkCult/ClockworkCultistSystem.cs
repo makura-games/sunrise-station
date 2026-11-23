@@ -19,7 +19,6 @@ using Content.Shared.Popups;
 using Content.Shared.Revolutionary.Components;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
-using Content.Shared.Speech.Components;
 using Content.Shared.StatusIcon.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Server.Audio;
@@ -193,8 +192,6 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             }
         }
 
-        RemComp<RatvarianLanguageComponent>(target);
-
         _faction.RemoveFaction(target, clockworkFactionId);
         _faction.AddFaction(target, nanoTrasenFactionId);
 
@@ -252,8 +249,6 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             collective.Minds.Add(cultistComp.CollectiveMindId);
             Dirty(target, collective);
         }
-
-        EnsureComp<RatvarianLanguageComponent>(target);
 
         _faction.AddFaction(target, cultistComp.ClockworkFactionId);
         _faction.RemoveFaction(target, cultistComp.NanoTrasenFactionId);

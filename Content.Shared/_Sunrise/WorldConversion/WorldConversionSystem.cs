@@ -9,6 +9,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Shared._Sunrise.WorldConversion;
 
@@ -23,6 +24,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private static readonly HashSet<string> AlreadyConvertedPrototypes =
     [
@@ -98,11 +100,17 @@ public sealed partial class WorldConversionSystem : EntitySystem
                     var currentDef = (ContentTileDefinition)_tileDef[tileRef.Tile.TypeId];
                     if (mapProto.TileConversions.TryGetValue(currentDef.ID, out var targetTileId))
                     {
+                        if (mapProto.FloorConversionChance < 1f && !_random.Prob(mapProto.FloorConversionChance))
+                            continue;
+
                         var targetDef = (ContentTileDefinition)_tileDef[targetTileId];
                         _maps.SetTile(gridUid, grid, indices, new Tile(targetDef.TileId));
                     }
                     else if (mapProto.DefaultFloorTile != null && currentDef.ID != mapProto.DefaultFloorTile.Value)
                     {
+                        if (mapProto.FloorConversionChance < 1f && !_random.Prob(mapProto.FloorConversionChance))
+                            continue;
+
                         var defaultDef = (ContentTileDefinition)_tileDef[mapProto.DefaultFloorTile.Value];
                         _maps.SetTile(gridUid, grid, indices, new Tile(defaultDef.TileId));
                     }
@@ -128,9 +136,16 @@ public sealed partial class WorldConversionSystem : EntitySystem
             if (IsAlreadyConverted(protoId, mapProto))
                 continue;
 
-            var targetEntityProto = ResolveTargetPrototype(ent, protoId, mapProto);
+            var targetEntityProto = ResolveTargetPrototype(ent, protoId, mapProto, out var isWall);
             if (targetEntityProto != null && targetEntityProto.Value.Id != protoId)
             {
+                var chance = isWall ? mapProto.WallConversionChance : 1f;
+                if (mapProto.EntityConversionChances.TryGetValue(protoId, out var customChance))
+                    chance = customChance;
+
+                if (chance < 1f && !_random.Prob(chance))
+                    continue;
+
                 var xform = Transform(ent);
                 var coords = xform.Coordinates;
                 var rot = xform.LocalRotation;
@@ -163,39 +178,62 @@ public sealed partial class WorldConversionSystem : EntitySystem
         return false;
     }
 
-    private EntProtoId? ResolveTargetPrototype(EntityUid ent, string protoId, WorldConversionMapPrototype mapProto)
+    private EntProtoId? ResolveTargetPrototype(EntityUid ent, string protoId, WorldConversionMapPrototype mapProto, out bool isWall)
     {
         if (mapProto.EntityConversions.TryGetValue(protoId, out var directTarget))
+        {
+            isWall = false;
             return directTarget;
+        }
 
         if (mapProto.WallConversions.TryGetValue(protoId, out var wallTarget))
+        {
+            isWall = true;
             return wallTarget;
+        }
 
         EntProtoId? fallbackParentTarget = null;
+        var fallbackIsWall = false;
         foreach (var parent in _proto.EnumerateParents<EntityPrototype>(protoId))
         {
             // Prefer glass airlocks over base Airlock during multiple inheritance
             if (parent.ID == "AirlockGlass" && mapProto.EntityConversions.TryGetValue("AirlockGlass", out var glassTarget))
+            {
+                isWall = false;
                 return glassTarget;
+            }
 
             if (fallbackParentTarget != null)
                 continue;
 
             if (mapProto.EntityConversions.TryGetValue(parent.ID, out var parentEntityTarget))
+            {
                 fallbackParentTarget = parentEntityTarget;
+                fallbackIsWall = false;
+            }
             else if (mapProto.WallConversions.TryGetValue(parent.ID, out var parentWallTarget))
+            {
                 fallbackParentTarget = parentWallTarget;
+                fallbackIsWall = true;
+            }
         }
 
         if (fallbackParentTarget != null)
+        {
+            isWall = fallbackIsWall;
             return fallbackParentTarget;
+        }
 
         foreach (var (tag, tagTarget) in mapProto.TagConversions)
         {
             if (_tag.HasTag(ent, tag))
+            {
+                isWall = false;
                 return tagTarget;
+            }
         }
 
+        isWall = false;
         return null;
     }
 }

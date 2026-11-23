@@ -60,9 +60,6 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
         if (!_proto.TryIndex<EntityPrototype>(protoId, out var targetProto))
             return;
 
-        if (!targetProto.TryComp(out SpriteComponent? protoSprite, _factory))
-            return;
-
         if (!SpriteSystem.LayerMapTryGet((uid, sprite), DisguiseVisualLayers.Disguise, out var disguiseLayerIndex, false))
         {
             disguiseLayerIndex = SpriteSystem.LayerMapReserve((uid, sprite), DisguiseVisualLayers.Disguise);
@@ -88,19 +85,53 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
                 SpriteSystem.LayerSetVisible((uid, sprite), i, false);
         }
 
-        var protoLayer = protoSprite.AllLayers.FirstOrDefault();
-        if (protoLayer?.Rsi != null)
+        var resolvedVisual = false;
+        if (targetProto.TryComp(out SpriteComponent? protoSprite, _factory))
         {
-            SpriteSystem.LayerSetRsi((uid, sprite), disguiseLayerIndex, protoLayer.Rsi);
-            SpriteSystem.LayerSetRsiState((uid, sprite), disguiseLayerIndex, protoLayer.RsiState);
-        }
-        else if (protoSprite.BaseRSI != null)
-        {
-            SpriteSystem.LayerSetRsi((uid, sprite), disguiseLayerIndex, protoSprite.BaseRSI);
-            if (protoLayer != null)
-                SpriteSystem.LayerSetRsiState((uid, sprite), disguiseLayerIndex, protoLayer.RsiState);
+            var protoLayer = protoSprite.AllLayers.FirstOrDefault();
+            if (protoLayer != null && protoLayer.RsiState.IsValid)
+            {
+                var rsi = protoLayer.Rsi ?? protoSprite.BaseRSI;
+                if (rsi != null)
+                {
+                    SpriteSystem.LayerSetRsi((uid, sprite), disguiseLayerIndex, rsi, protoLayer.RsiState);
+                    resolvedVisual = true;
+                }
+                else if (protoLayer.Texture != null)
+                {
+                    SpriteSystem.LayerSetTexture((uid, sprite), disguiseLayerIndex, protoLayer.Texture);
+                    resolvedVisual = true;
+                }
+            }
         }
 
+        // У IconSmooth-сущностей (например, TableWood/TableBrass) Sprite-слоёв в прототипе нет — берём иконку из IconComponent.
+        if (!resolvedVisual && targetProto.TryComp(out IconComponent? protoIcon, _factory) && protoIcon.Icon != null)
+        {
+            SpriteSystem.LayerSetSprite((uid, sprite), disguiseLayerIndex, protoIcon.Icon);
+            resolvedVisual = true;
+        }
+
+        if (!resolvedVisual && protoSprite?.BaseRSI != null)
+        {
+            if (protoSprite.BaseRSI.TryGetState("full", out _))
+            {
+                SpriteSystem.LayerSetRsi((uid, sprite), disguiseLayerIndex, protoSprite.BaseRSI, "full");
+                resolvedVisual = true;
+            }
+            else if (protoSprite.BaseRSI.TryGetState("icon", out _))
+            {
+                SpriteSystem.LayerSetRsi((uid, sprite), disguiseLayerIndex, protoSprite.BaseRSI, "icon");
+                resolvedVisual = true;
+            }
+        }
+
+        if (!resolvedVisual)
+        {
+            SpriteSystem.LayerSetTexture((uid, sprite), disguiseLayerIndex, SpriteSystem.GetPrototypeIcon(targetProto).Default);
+        }
+
+        SpriteSystem.LayerSetColor((uid, sprite), disguiseLayerIndex, Color.White);
         SpriteSystem.LayerSetVisible((uid, sprite), disguiseLayerIndex, true);
     }
 

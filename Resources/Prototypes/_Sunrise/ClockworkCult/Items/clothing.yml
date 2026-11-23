@@ -7,19 +7,28 @@
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_robe
+  - type: Appearance
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_robe
   - type: ToggleableClothing
     clothingPrototype: SunriseClockworkHood
     slot: head
+    verbText: toggle-clothing-verb-hood
+    action: ActionToggleSuitPiece
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:ContainerSlot {}
+  - type: ClockworkHideGlowingArms
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.8
-        Slash: 0.8
-        Piercing: 0.85
-        Heat: 0.7
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.7
+        Heat: 0.6
+        Shock: 0.8
+        Caustic: 0.9
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -42,6 +51,11 @@
     allowedEnchants:
     - ClockworkEnchantRobeInvis
     - ClockworkEnchantRobeSpeed
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
 
 - type: entity
   parent: SunriseClockworkRobe
@@ -56,17 +70,24 @@
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_cuirass
+  - type: Appearance
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_cuirass
+  - type: PointLight
+    enabled: false
+    radius: 1.5
+    energy: 1.5
+    color: "#FF0000"
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.6
-        Slash: 0.5
-        Piercing: 0.6
-        Heat: 0.4
-        Shock: 0.3
+        Blunt: 0.55
+        Slash: 0.55
+        Piercing: 0.65
+        Heat: 0.55
+        Shock: 0.7
+        Caustic: 0.0
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -90,6 +111,11 @@
     - ClockworkEnchantArmorReflect
     - ClockworkEnchantArmorAbsorb
     - ClockworkEnchantArmorHarden
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
 
 - type: entity
   parent: SunriseClockworkCuirass
@@ -107,13 +133,16 @@
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_helmet
+  - type: FireProtection
+    reduction: 0.25
   - type: Armor
     modifiers:
       coefficients:
         Blunt: 0.6
-        Slash: 0.5
-        Piercing: 0.6
+        Slash: 0.6
+        Piercing: 0.4
         Heat: 0.5
+        Caustic: 0.0
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -132,7 +161,6 @@
     vomitNonMember: true
     knockdownDuration: 5
     dropOnFail: true
-  - type: EnchantableItem
 
 - type: entity
   parent: SunriseClockworkHelmet
@@ -150,14 +178,18 @@
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_treads
+    unequipDelay: 6
+    stripDelay: 6
   - type: NoSlip
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.7
-        Slash: 0.7
-        Piercing: 0.7
+        Blunt: 0.65
+        Slash: 0.65
+        Piercing: 0.55
         Heat: 0.5
+        Shock: 0.7
+        Caustic: 0.0
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -177,7 +209,6 @@
     vomitNonMember: true
     knockdownDuration: 5
     dropOnFail: true
-  - type: EnchantableItem
 
 - type: entity
   parent: SunriseClockworkTreads
@@ -192,23 +223,20 @@
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_gauntlets
+  - type: Appearance
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_gauntlets
   - type: Insulated
-  - type: MeleeWeapon
-    attackRate: 1.5
-    damage:
-      types:
-        Blunt: 8
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.7
-        Slash: 0.7
-        Piercing: 0.7
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.5
         Heat: 0.5
         Shock: 0.1
+        Caustic: 0.0
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -233,6 +261,11 @@
     - ClockworkEnchantGlovesFastpunch
     - ClockworkEnchantGlovesStunhand
     - ClockworkEnchantGlovesFire
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
 
 - type: entity
   parent: SunriseClockworkGauntlets
@@ -253,10 +286,12 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.8
-        Slash: 0.8
-        Piercing: 0.85
-        Heat: 0.7
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.9
+        Heat: 0.95
+        Shock: 0.95
+        Caustic: 0.9
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -275,7 +310,6 @@
     vomitNonMember: true
     knockdownDuration: 5
     dropOnFail: true
-  - type: EnchantableItem
 
 - type: entity
   parent: SunriseClockworkHood
@@ -289,16 +323,23 @@
   components:
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
-    state: judicial_visor_0
+    layers:
+    - state: judicial_visor_0
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: judicial_visor_1 }
+          False: { state: judicial_visor_0 }
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
   - type: ClockworkJudicialVisor
   - type: FlashImmunity
-  - type: PointLight
+  - type: NightVision
     enabled: false
-    radius: 4.5
-    energy: 1.2
-    color: "#FFA500"
+    relayOverlay: true
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:

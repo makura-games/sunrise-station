@@ -9,7 +9,6 @@ using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
-using Content.Shared.Speech.Components;
 using Content.Shared.Speech.EntitySystems;
 using Robust.Server.Audio;
 using Robust.Shared.Prototypes;
@@ -112,8 +111,6 @@ public sealed partial class MarauderShellSystem : EntitySystem
         var collective = EnsureComp<CollectiveMindComponent>(marauder);
         if (!collective.Minds.Contains("ClockworkCult"))
             collective.Minds.Add("ClockworkCult");
-
-        EnsureComp<RatvarianLanguageComponent>(marauder);
 
         if (shell.Comp.FormSound != null)
             _audio.PlayPvs(shell.Comp.FormSound, coords);

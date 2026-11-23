@@ -14,7 +14,10 @@
       "name": "clocked_hand"
     },
     {
-      "name": "clock_slab"
+      "name": "clock_slab",
+      "delays": [
+        [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+      ]
     },
     {
       "name": "clock_slab_overlay_1"

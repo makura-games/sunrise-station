@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Hands.Components;
 using Content.Shared.Humanoid;
@@ -18,6 +19,7 @@ public sealed partial class ClockworkRevealVisualizerSystem : EntitySystem
 
     private const string RevealRsiPath = "/Textures/_Sunrise/ClockworkCult/Effects/clockwork_reveal.rsi";
     private const string GlovesSlot = "gloves";
+    private const string OuterClothingSlot = "outerClothing";
     private static readonly Color GlowColor = Color.FromHex("#ffb700");
     private static readonly Vector2 HaloOffset = new(0f, 0.5f);
 
@@ -49,7 +51,6 @@ public sealed partial class ClockworkRevealVisualizerSystem : EntitySystem
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return;
 
-        // Гарантированно снимаем все слои раскрытия со спрайта при деконвертации.
         _sprite.RemoveLayer((ent.Owner, sprite), RevealLayers.LeftArm, logMissing: false);
         _sprite.RemoveLayer((ent.Owner, sprite), RevealLayers.RightArm, logMissing: false);
         _sprite.RemoveLayer((ent.Owner, sprite), RevealLayers.Halo, logMissing: false);
@@ -62,13 +63,13 @@ public sealed partial class ClockworkRevealVisualizerSystem : EntitySystem
 
     private void OnEquip(Entity<ClockworkRevealedComponent> ent, ref DidEquipEvent args)
     {
-        if (args.Slot == GlovesSlot)
+        if (args.Slot is GlovesSlot or OuterClothingSlot)
             UpdateVisuals(ent);
     }
 
     private void OnUnequip(Entity<ClockworkRevealedComponent> ent, ref DidUnequipEvent args)
     {
-        if (args.Slot == GlovesSlot)
+        if (args.Slot is GlovesSlot or OuterClothingSlot)
             UpdateVisuals(ent);
     }
 
@@ -80,7 +81,9 @@ public sealed partial class ClockworkRevealVisualizerSystem : EntitySystem
 
         var isHumanoid = HasComp<HumanoidProfileComponent>(uid);
         var hasGloves = _inventory.TryGetSlotEntity(uid, GlovesSlot, out _);
-        var showArms = ent.Comp.PowerRevealed && isHumanoid && HasComp<HandsComponent>(uid) && !hasGloves;
+        var hideByOuter = _inventory.TryGetSlotEntity(uid, OuterClothingSlot, out var outerEnt) &&
+            HasComp<ClockworkHideGlowingArmsComponent>(outerEnt);
+        var showArms = ent.Comp.PowerRevealed && isHumanoid && HasComp<HandsComponent>(uid) && !hasGloves && !hideByOuter;
         var showHalo = ent.Comp.CrewRevealed && isHumanoid;
 
         var leftLayer = _sprite.LayerMapReserve((uid, sprite), RevealLayers.LeftArm);

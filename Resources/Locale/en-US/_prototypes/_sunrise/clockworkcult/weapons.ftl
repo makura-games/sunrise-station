@@ -9,3 +9,6 @@ ent-SunriseRustlessSword = rustless sword
 
 ent-SunriseBrassBuckler = brass buckler
     .desc = A sturdy brass shield reinforced with celestial gears, capable of deflecting blows and lasers.
+
+ent-SunriseClockSword = clockwork sword
+    .desc = A masterwork blade of polished, untarnished brass that hums with precision.
