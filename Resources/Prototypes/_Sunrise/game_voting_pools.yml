@@ -1,0 +1,7 @@
+- type: gameVotingPool
+  id: SunriseDefaultVotingPool
+  presetPools:
+    ui-vote-preset-category-regular:
+    - DefaultHighPopPresetPool
+    ui-vote-storyteller-entry:
+    - StorytellerPresetPool
