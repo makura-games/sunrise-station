@@ -3,4 +3,26 @@
   parent: BaseStationTile
   name: tiles-brass-floor
   sprite: /Textures/_Sunrise/ClockworkCult/Tiles/brass_floor.png
-  itemDrop: SheetBrass1
+  itemDrop: SunriseFloorTileItemBrass
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileBrass
+  name: stack-sunrise-brass-tile
+  spawn: SunriseFloorTileItemBrass
+
+- type: entity
+  parent: FloorTileItemBase
+  id: SunriseFloorTileItemBrass
+  name: brass floor tile
+  components:
+  - type: Sprite
+    state: brass
+  - type: Item
+    heldPrefix: gold
+  - type: FloorTile
+    outputs:
+      - Plating
+      - FloorBrass
+  - type: Stack
+    stackType: SunriseFloorTileBrass

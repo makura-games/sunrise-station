@@ -1,0 +1,19 @@
+- type: alert
+  id: SunriseCogscarabWindUp
+  icons:
+  - sprite: /Textures/_Sunrise/ClockworkCult/Interface/scarab_windup.rsi
+    state: windup_display-1
+  - sprite: /Textures/_Sunrise/ClockworkCult/Interface/scarab_windup.rsi
+    state: windup_display-2
+  - sprite: /Textures/_Sunrise/ClockworkCult/Interface/scarab_windup.rsi
+    state: windup_display-3
+  - sprite: /Textures/_Sunrise/ClockworkCult/Interface/scarab_windup.rsi
+    state: windup_display-4
+  - sprite: /Textures/_Sunrise/ClockworkCult/Interface/scarab_windup.rsi
+    state: windup_display-5
+  - sprite: /Textures/_Sunrise/ClockworkCult/Interface/scarab_windup.rsi
+    state: windup_display-6
+  minSeverity: 1
+  maxSeverity: 6
+  name: alerts-cogscarab-windup-name
+  description: alerts-cogscarab-windup-desc

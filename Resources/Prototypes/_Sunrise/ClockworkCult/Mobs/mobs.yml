@@ -9,7 +9,7 @@
   - type: Sprite
     drawdepth: Mobs
     sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
-    state: marauder
+    state: golem
     noRot: true
   - type: Damageable
     damageModifierSet: Metallic
@@ -25,13 +25,18 @@
     baseSprintSpeed: 3.5
   - type: Hands
     showInHands: true
+    startingHands:
+      hand_right:
+        location: Right
+      hand_left:
+        location: Left
+  - type: ComplexInteraction
   - type: MeleeWeapon
     soundHit:
       path: /Audio/Weapons/punch1.ogg
     damage:
       types:
-        Blunt: 25
-        Slash: 10
+        Blunt: 14
   - type: Examiner
   - type: Speech
   - type: CollectiveMind
@@ -39,17 +44,13 @@
     - ClockworkCult
   - type: Actions
   - type: ClockworkCultist
+  - type: ClockworkGolem
   - type: FactionMember
     factions:
     - ClockworkCult
   - type: NpcFactionMember
     factions:
     - ClockworkCult
-  - type: Reflect
-    reflectProb: 0.25
-    reflects:
-    - Energy
-    - NonEnergy
 
 - type: entity
   name: clockwork marauder
@@ -64,6 +65,26 @@
     drawdepth: Mobs
     sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
     state: marauder
+    noRot: true
+  - type: PointLight
+    radius: 2.5
+    energy: 1.5
+    color: "#E09A2B"
+  - type: NightVision
+    enabled: true
+  - type: MovementIgnoreGravity
+  - type: GravityAffected
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 180
+        mask:
+        - FlyingMobMask
+        layer:
+        - FlyingMobLayer
   - type: Damageable
     damageModifierSet: Metallic
   - type: Injurable
@@ -75,9 +96,11 @@
   - type: MeleeWeapon
     damage:
       types:
-        Slash: 22
+        Slash: 18
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
+  - type: CombatMode
+    canDisarm: true
   - type: NpcFactionMember
     factions:
     - ClockworkCult
@@ -85,15 +108,11 @@
     factions:
     - ClockworkCult
   - type: ClockworkCultist
+  - type: ClockworkMarauder
   - type: CollectiveMind
     minds:
     - ClockworkCult
   - type: Speech
-  - type: Reflect
-    reflectProb: 0.3
-    reflects:
-    - Energy
-    - NonEnergy
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.5
     baseSprintSpeed: 5.0
@@ -110,7 +129,31 @@
   - type: Sprite
     drawdepth: SmallMobs
     sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
-    state: drone
+    noRot: true
+    layers:
+    - state: drone
+      map: ["enum.BorgVisualLayers.Body"]
+    - state: eyes-drone
+      shader: unshaded
+      map: ["enum.BorgVisualLayers.Light"]
+  - type: SpriteMovement
+    movementLayers:
+      enum.BorgVisualLayers.Body:
+        state: drone_moving
+    noMovementLayers:
+      enum.BorgVisualLayers.Body:
+        state: drone
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.25
+        density: 50
+        mask:
+        - SmallMobMask
+        layer:
+        - SmallMobLayer
   - type: Damageable
     damageModifierSet: Metallic
   - type: Injurable
@@ -118,15 +161,46 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      50: Dead
+      35: Dead
   - type: MeleeWeapon
     damage:
       types:
         Blunt: 5
+  - type: BorgChassis
+    maxModules: 3
+    moduleWhitelist:
+      tags:
+      - SunriseBorgModuleClockwork
+    brainWhitelist:
+      tags:
+      - SunriseClockworkUninsertable
+    hasMindState: eyes-drone
+    noMindState: eyes-drone
+  - type: ContainerContainer
+    containers:
+      borg_brain: !type:ContainerSlot { }
+      borg_module: !type:Container { }
+  - type: ContainerFill
+    containers:
+      borg_module:
+      - SunriseBorgModuleClockworkTools
+      - SunriseBorgModuleClockworkBrass
+      - SunriseBorgModuleClockworkGripper
+  - type: Inventory
+    templateId: drone
   - type: Hands
     showInHands: false
+    disableExplosionRecursion: true
+    canBeStripped: false
   - type: ComplexInteraction
+  - type: VentCrawler
+  - type: FlashImmunity
+  - type: Alerts
   - type: Speech
+    speechVerb: Robotic
+    speechSounds: Borg
+  - type: TypingIndicator
+    proto: robot
   - type: CollectiveMind
     minds:
     - ClockworkCult

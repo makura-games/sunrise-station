@@ -4,6 +4,8 @@ using Content.Shared._Sunrise.FactionWorkshop;
 using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands;
+using Content.Shared.Hands.Components;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
@@ -22,6 +24,9 @@ namespace Content.Shared._Sunrise.ItemEnchant;
 /// </summary>
 public sealed partial class ItemEnchantSystem
 {
+    [Dependency] private SharedStationAiSystem _stationAi = default!;
+    [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
+
     private static readonly EntProtoId MidasSpellPrototype = "SunriseTouchSpellMidas";
     private static readonly EntProtoId MidasActionPrototype = "ActionClockworkMidasTouch";
     private static readonly ProtoId<SunriseFactionPrototype> DefaultMidasFaction = "Clockwork";
@@ -34,6 +39,7 @@ public sealed partial class ItemEnchantSystem
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, DroppedEvent>(OnMidasDropped);
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, UseInHandEvent>(OnMidasUseInHand, before: new[] { typeof(SharedEmitSoundSystem) });
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, RadialSelectorSelectedMessage>(OnMidasRadialSelected);
+        SubscribeLocalEvent<SunriseTouchSpellMidasComponent, ClockworkMidasSiliconDoAfterEvent>(OnMidasSiliconDoAfter);
     }
 
     private void OnMidasAction(Entity<ClockworkCultistComponent> ent, ref ClockworkMidasTouchActionEvent args)
@@ -51,9 +57,11 @@ public sealed partial class ItemEnchantSystem
             return;
 
         if (_net.IsServer)
+        {
             QueueDel(ent.Owner);
+            _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), args.User, args.User);
+        }
 
-        _popup.PopupClient(Loc.GetString("clockwork-midas-dispelled"), args.User, args.User);
         args.Handled = true;
     }
 
@@ -107,7 +115,14 @@ public sealed partial class ItemEnchantSystem
 
         if (HasPreparedMidasAction(uid))
         {
-            _popup.PopupClient(Loc.GetString("clockwork-midas-already-prepared"), uid, uid);
+            if (_net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-midas-already-prepared"), uid, uid);
+            args.Handled = true;
+            return;
+        }
+
+        if (!_net.IsServer)
+        {
             args.Handled = true;
             return;
         }
@@ -119,12 +134,6 @@ public sealed partial class ItemEnchantSystem
             RaiseLocalEvent(ref consumeEv);
             if (!consumeEv.Success)
                 return;
-        }
-
-        if (!_net.IsServer)
-        {
-            args.Handled = true;
-            return;
         }
 
         // Выдаём подготовленный одноразовый экшен (как в clock_magic.dm:194-200).
@@ -150,6 +159,15 @@ public sealed partial class ItemEnchantSystem
             args.Handled = true;
     }
 
+    private bool CanUseMidasTouch(EntityUid user)
+    {
+        return HasComp<HandsComponent>(user)
+            && !_borgQuery.HasComponent(user)
+            && !_scarabQuery.HasComponent(user)
+            && !HasComp<StationAiHeldComponent>(user)
+            && !_aiCoreQuery.HasComponent(user);
+    }
+
     /// <summary>
     /// Checks whether the cultist can toggle (dispel an active aura or summon a new one into an empty hand) Midas Touch.
     /// </summary>
@@ -158,13 +176,16 @@ public sealed partial class ItemEnchantSystem
         if (!_cultistQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
+        if (!CanUseMidasTouch(ent.Owner))
+            return false;
+
         if (TryGetHeldMidasAura(ent.Owner, out _))
             return true;
 
         if (!_hands.TryGetEmptyHand(ent.Owner, out _))
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-midas-no-empty-hand"), ent.Owner, ent.Owner);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-midas-no-empty-hand"), ent.Owner, ent.Owner);
             return false;
         }
 
@@ -191,6 +212,12 @@ public sealed partial class ItemEnchantSystem
     /// </summary>
     public void StartMidasChanneling(EntityUid user)
     {
+        if (!CanUseMidasTouch(user))
+        {
+            _popup.PopupEntity(Loc.GetString("clockwork-magic-no-items"), user, user);
+            return;
+        }
+
         if (HasPreparedMidasAction(user))
         {
             _popup.PopupEntity(Loc.GetString("clockwork-midas-already-prepared"), user, user);
@@ -235,7 +262,10 @@ public sealed partial class ItemEnchantSystem
         EntityUid user,
         bool quiet = false)
     {
-        if (!Resolve(midasAura, ref midasAura.Comp, false))
+        if (!Resolve(midasAura, ref midasAura.Comp, false)
+            || Deleted(midasAura.Owner)
+            || !_cultistQuery.HasComponent(user)
+            || !CanUseMidasTouch(user))
             return false;
 
         if (target == user || Deleted(target))
@@ -243,15 +273,39 @@ public sealed partial class ItemEnchantSystem
 
         var comp = midasAura.Comp;
 
-        if (_cultistQuery.HasComponent(target) || _clockworkStructureQuery.HasComponent(target))
+        if (_aiCoreQuery.TryGetComponent(target, out var aiCore))
+        {
+            if (_stationAi.TryGetHeld((target, aiCore), out var brainUid)
+                && !Deleted(brainUid.Value)
+                && !_mobState.IsDead(brainUid.Value)
+                && _cultistQuery.HasComponent(brainUid.Value))
+            {
+                if (!quiet)
+                    _popup.PopupEntity(Loc.GetString("clockwork-midas-ai-already-converted"), target, user);
+                return false;
+            }
+
+            return true;
+        }
+
+        if (_cultistQuery.HasComponent(target) || _clockworkStructureQuery.HasComponent(target) || _scarabQuery.HasComponent(target))
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-midas-fail-clockwork"), target, user);
+                _popup.PopupEntity(Loc.GetString("clockwork-midas-fail-clockwork"), target, user);
             return false;
         }
 
-        if (HasComp<BorgChassisComponent>(target) || HasComp<StationAiCoreComponent>(target))
+        if (_borgQuery.HasComponent(target))
+        {
+            if (_mobState.IsDead(target))
+            {
+                if (!quiet)
+                    _popup.PopupEntity(Loc.GetString("clockwork-midas-silicon-dead"), target, user);
+                return false;
+            }
+
             return true;
+        }
 
         if (TryComp<StackComponent>(target, out var stack))
         {
@@ -263,7 +317,7 @@ public sealed partial class ItemEnchantSystem
                 {
                     if (!quiet)
                     {
-                        _popup.PopupClient(
+                        _popup.PopupEntity(
                             Loc.GetString("clockwork-midas-not-enough-metal", ("required", comp.MetalToBrassRatio)),
                             target,
                             user);
@@ -282,7 +336,7 @@ public sealed partial class ItemEnchantSystem
         }
 
         if (!quiet)
-            _popup.PopupClient(Loc.GetString("clockwork-midas-fail-target"), target, user);
+            _popup.PopupEntity(Loc.GetString("clockwork-midas-fail-target"), target, user);
         return false;
     }
 
@@ -309,9 +363,11 @@ public sealed partial class ItemEnchantSystem
         if (TryGetHeldMidasAura(ent.Owner, out var held))
         {
             if (_net.IsServer)
+            {
                 QueueDel(held);
+                _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), ent.Owner, ent.Owner);
+            }
 
-            _popup.PopupClient(Loc.GetString("clockwork-midas-dispelled"), ent.Owner, ent.Owner);
             return;
         }
 
@@ -336,15 +392,27 @@ public sealed partial class ItemEnchantSystem
     {
         var comp = midasAura.Comp;
 
-        if (HasComp<BorgChassisComponent>(target) || HasComp<StationAiCoreComponent>(target))
+        if (_aiCoreQuery.TryGetComponent(target, out var aiCore))
         {
-            var convertEv = new ConvertSiliconToClockworkEvent(target, user);
-            RaiseLocalEvent(convertEv);
+            var hasBrain = _stationAi.TryGetHeld((target, aiCore), out var brainUid) && !Deleted(brainUid.Value);
+            if (!hasBrain || _mobState.IsDead(brainUid!.Value))
+            {
+                // Пустое ядро или мёртвый ИИ мгновенно трансмутируются в скорлупу мародёра.
+                var aiCoords = _transform.GetMoverCoordinates(target);
+                Spawn(comp.MarauderShellPrototype, aiCoords);
+                _audio.PlayPvs(comp.CastSound ?? MidasCastSound, aiCoords);
+                _popup.PopupEntity(Loc.GetString("clockwork-midas-ai-marauder"), user, user, PopupType.Medium);
+                QueueDel(target);
+                CompleteMidasCast(midasAura, user);
+                return true;
+            }
 
-            _audio.PlayPvs(comp.CastSound ?? MidasCastSound, target);
-            _popup.PopupCoordinates(Loc.GetString("clockwork-midas-silicon-converted", ("target", target)), _transform.GetMoverCoordinates(target), PopupType.Medium);
-            CompleteMidasCast(midasAura, user);
-            return true;
+            return StartSiliconMidasDoAfter(midasAura, target, user, "clockwork-midas-ai-start");
+        }
+
+        if (_borgQuery.HasComponent(target))
+        {
+            return StartSiliconMidasDoAfter(midasAura, target, user, "clockwork-midas-borg-start");
         }
 
         if (!TryComp<StackComponent>(target, out var stack))
@@ -435,6 +503,78 @@ public sealed partial class ItemEnchantSystem
         return false;
     }
 
+    private bool StartSiliconMidasDoAfter(
+        Entity<SunriseTouchSpellMidasComponent> midasAura,
+        EntityUid target,
+        EntityUid user,
+        string startPopupKey)
+    {
+        var comp = midasAura.Comp;
+        var doAfterArgs = new DoAfterArgs(
+            EntityManager,
+            user,
+            comp.SiliconConvertDelay,
+            new ClockworkMidasSiliconDoAfterEvent(),
+            midasAura.Owner,
+            target: target,
+            used: midasAura.Owner)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = true,
+        };
+
+        if (!_doAfter.TryStartDoAfter(doAfterArgs))
+            return false;
+
+        _popup.PopupEntity(
+            Loc.GetString(startPopupKey, ("user", Identity.Entity(user, EntityManager)), ("target", Identity.Entity(target, EntityManager))),
+            target,
+            PopupType.MediumCaution);
+        _audio.PlayPvs(comp.SiliconStartSound, target);
+        Spawn(comp.SparksPrototype, _transform.GetMoverCoordinates(target));
+        return true;
+    }
+
+    private void OnMidasSiliconDoAfter(Entity<SunriseTouchSpellMidasComponent> midasAura, ref ClockworkMidasSiliconDoAfterEvent args)
+    {
+        if (args.Cancelled
+            || args.Handled
+            || Deleted(midasAura.Owner)
+            || !_cultistQuery.HasComponent(args.User)
+            || args.Target is not { } target
+            || Deleted(target))
+        {
+            return;
+        }
+
+        if (!_net.IsServer)
+        {
+            args.Handled = true;
+            return;
+        }
+
+        if (!CanApplyMidasTouch((midasAura.Owner, midasAura.Comp), target, args.User, quiet: true))
+            return;
+
+        if (_aiCoreQuery.TryGetComponent(target, out var aiCore))
+        {
+            var hasBrain = _stationAi.TryGetHeld((target, aiCore), out var brainUid) && !Deleted(brainUid.Value);
+            if (!hasBrain || _mobState.IsDead(brainUid!.Value))
+                return;
+        }
+
+        var convertEv = new ConvertSiliconToClockworkEvent(target, args.User, stunBorg: true, stunDuration: midasAura.Comp.BorgStunDuration);
+        RaiseLocalEvent(convertEv);
+        if (!convertEv.Success)
+            return;
+
+        _audio.PlayPvs(midasAura.Comp.CastSound ?? MidasCastSound, target);
+        _popup.PopupCoordinates(Loc.GetString("clockwork-midas-silicon-converted", ("target", target)), _transform.GetMoverCoordinates(target), PopupType.Medium);
+        CompleteMidasCast(midasAura, args.User);
+        args.Handled = true;
+    }
+
     private void CompleteMidasCast(Entity<SunriseTouchSpellMidasComponent> ent, EntityUid user)
     {
         if (ent.Comp.SourceAction is { } actionEnt && !Deleted(actionEnt))
@@ -443,9 +583,10 @@ public sealed partial class ItemEnchantSystem
             QueueDel(actionEnt);
         }
 
-        if (!string.IsNullOrWhiteSpace(ent.Comp.CastWhisperPhrase))
+        var whisperPhrase = Loc.GetString(ent.Comp.CastWhisperPhrase);
+        if (!string.IsNullOrWhiteSpace(whisperPhrase))
         {
-            var whisperEv = new ClockworkMidasAppliedEvent(user, ent.Comp.CastWhisperPhrase);
+            var whisperEv = new ClockworkMidasAppliedEvent(user, whisperPhrase);
             RaiseLocalEvent(ref whisperEv);
         }
 

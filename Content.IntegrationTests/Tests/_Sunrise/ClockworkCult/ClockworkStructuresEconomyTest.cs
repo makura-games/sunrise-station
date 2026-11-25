@@ -78,9 +78,9 @@ public sealed class ClockworkStructuresEconomyTest
             solutionSys.TryAddReagent(bloodSoln!.Value, "Holywater", 15);
             Assert.That(bloodSolution!.GetTotalPrototypeQuantity("Holywater").Float(), Is.GreaterThan(0f));
 
-            // Создаём скарабея с неполным заводом.
-            scarab = entMan.SpawnEntity("MobHuman", coords);
-            var scarabComp = entMan.EnsureComponent<CogscarabComponent>(scarab);
+            // Создаём реального скарабея с неполным заводом.
+            scarab = entMan.SpawnEntity("SunriseMobCogscarab", coords);
+            var scarabComp = entMan.GetComponent<CogscarabComponent>(scarab);
             scarabComp.WindUpSeconds = 30f;
 
             beacon = entMan.SpawnEntity("SunriseHeraldsBeacon", coords);
@@ -101,14 +101,14 @@ public sealed class ClockworkStructuresEconomyTest
             Assert.That(rule.ClockworkPower, Is.GreaterThan(powerBeforeBeacon));
 
             var cultistDmg = entMan.GetComponent<DamageableComponent>(cultist);
-            Assert.That(damageSys.GetTotalDamage((cultist, cultistDmg)).Float(), Is.LessThan(30f));
+            Assert.That(damageSys.GetPositiveDamage((cultist, cultistDmg)).GetTotal().Float(), Is.LessThan(30f));
 
             var bloodstream = entMan.GetComponent<BloodstreamComponent>(cultist);
             Assert.That(solutionSys.TryGetSolution(cultist, bloodstream.BloodSolutionName, out _, out var bloodSolution), Is.True);
             Assert.That(bloodSolution!.GetTotalPrototypeQuantity("Holywater").Float(), Is.EqualTo(0f));
 
             var scarabComp = entMan.GetComponent<CogscarabComponent>(scarab);
-            Assert.That(scarabComp.WindUpSeconds, Is.EqualTo(150f));
+            Assert.That(scarabComp.WindUpSeconds, Is.GreaterThan(40f));
 
             // Открепляем Маяк -> визуал Off и генерация останавливается.
             xformSys.Unanchor(beacon, entMan.GetComponent<TransformComponent>(beacon));
@@ -217,7 +217,7 @@ public sealed class ClockworkStructuresEconomyTest
 
             var battery = entMan.GetComponent<BatteryComponent>(apc);
             batterySys.SetCharge((apc, battery), battery.MaxCharge);
-            chargeBeforeCog = batterySys.GetCharge((apc, battery));
+            chargeBeforeCog = batterySys.GetCharge(apc).Charge;
 
             entMan.EnsureComponent<IntegrationCogApcComponent>(apc);
             powerBeforeCog = rule.ClockworkPower;
@@ -230,7 +230,7 @@ public sealed class ClockworkStructuresEconomyTest
             Assert.That(rule.ClockworkPower, Is.GreaterThan(powerBeforeCog));
 
             var battery = entMan.GetComponent<BatteryComponent>(apc);
-            Assert.That(batterySys.GetCharge((apc, battery)), Is.LessThan(chargeBeforeCog));
+            Assert.That(batterySys.GetCharge(apc).Charge, Is.LessThan(chargeBeforeCog));
 
             var netBattery = entMan.GetComponent<PowerNetworkBatteryComponent>(apc);
             Assert.That(netBattery.CanCharge, Is.False);
@@ -310,10 +310,10 @@ public sealed class ClockworkStructuresEconomyTest
             Assert.That(entMan.Deleted(anchoredGear), Is.True);
 
             var foundWallClock = false;
-            var metaQuery = entMan.EntityQueryEnumerator<MetaDataComponent>();
-            while (metaQuery.MoveNext(out _, out var meta))
+            var lookupSys = server.System<EntityLookupSystem>();
+            foreach (var ent in lookupSys.GetEntitiesInRange(coords, 1.5f))
             {
-                if (meta.EntityPrototype?.ID == "WallClock")
+                if (entMan.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == "WallClock")
                 {
                     foundWallClock = true;
                     break;
@@ -342,10 +342,10 @@ public sealed class ClockworkStructuresEconomyTest
             Assert.That(entMan.Deleted(unanchoredGear), Is.True);
 
             var foundWallClockFalse = false;
-            var metaQuery = entMan.EntityQueryEnumerator<MetaDataComponent>();
-            while (metaQuery.MoveNext(out _, out var meta))
+            var lookupSys = server.System<EntityLookupSystem>();
+            foreach (var ent in lookupSys.GetEntitiesInRange(coords2, 1.5f))
             {
-                if (meta.EntityPrototype?.ID == "WallClockFalse")
+                if (entMan.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == "WallClockFalse")
                 {
                     foundWallClockFalse = true;
                     break;
@@ -371,12 +371,12 @@ public sealed class ClockworkStructuresEconomyTest
 
             // Первый удар током проходит.
             Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
-            var dmgAfterFirst = damageSys.GetTotalDamage((outsider, outsiderDmg)).Float();
+            var dmgAfterFirst = damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float();
             Assert.That(dmgAfterFirst, Is.GreaterThan(0f));
 
             // Повторный клик в пределах ShockCooldown не должен добавлять урон.
             Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
-            Assert.That(damageSys.GetTotalDamage((outsider, outsiderDmg)).Float(), Is.EqualTo(dmgAfterFirst));
+            Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(), Is.EqualTo(dmgAfterFirst));
         });
 
         await pair.RunSeconds(2.7f);
@@ -385,11 +385,11 @@ public sealed class ClockworkStructuresEconomyTest
         {
             var doorComp = entMan.GetComponent<PinionDoorComponent>(pinionDoor);
             var outsiderDmg = entMan.GetComponent<DamageableComponent>(outsider);
-            var dmgBeforeSecond = damageSys.GetTotalDamage((outsider, outsiderDmg)).Float();
+            var dmgBeforeSecond = damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float();
 
             // После истечения кулдауна шок снова срабатывает.
             Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
-            Assert.That(damageSys.GetTotalDamage((outsider, outsiderDmg)).Float(), Is.GreaterThan(dmgBeforeSecond));
+            Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(), Is.GreaterThan(dmgBeforeSecond));
         });
 
         await pair.CleanReturnAsync();

@@ -30,6 +30,12 @@ public sealed partial class ClockworkEnchantDoAfterEvent : SimpleDoAfterEvent
 public sealed partial class ClockworkMidasDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
+/// DoAfter event for converting a living cyborg or station AI with Midas Touch.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class ClockworkMidasSiliconDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>
 /// DoAfter event for short range blink teleportation with a clockwork slab.
 /// </summary>
 [Serializable, NetSerializable]
@@ -82,17 +88,22 @@ public enum ClockworkMagicUiKey : byte
 }
 
 /// <summary>
-/// Event raised to convert a silicon/borg into a servant of Ratvar.
+/// Event raised to convert a silicon/borg/AI into a servant of Ratvar.
 /// </summary>
 public sealed class ConvertSiliconToClockworkEvent : EntityEventArgs
 {
     public readonly EntityUid Target;
     public readonly EntityUid User;
+    public readonly bool StunBorg;
+    public readonly TimeSpan? StunDuration;
+    public bool Success;
 
-    public ConvertSiliconToClockworkEvent(EntityUid target, EntityUid user)
+    public ConvertSiliconToClockworkEvent(EntityUid target, EntityUid user, bool stunBorg = false, TimeSpan? stunDuration = null)
     {
         Target = target;
         User = user;
+        StunBorg = stunBorg;
+        StunDuration = stunDuration;
     }
 }
 

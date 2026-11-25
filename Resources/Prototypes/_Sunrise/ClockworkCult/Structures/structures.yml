@@ -279,7 +279,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1500
+        damage: 1000
       behaviors:
       - !type:DoActsBehavior
         acts: ["Destruction"]
@@ -589,7 +589,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 150
+        damage: 100
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -669,18 +669,22 @@
 - type: entity
   parent: [BaseWall, StructureHealthWall]
   id: WallClockFalse
-  name: false clockwork wall
-  description: A brass wall with loose gears that can be easily pushed aside by the faithful to pass through.
+  name: clockwork wall
+  description: A resilient wall forged of brass gears and celestial metal.
   components:
+  - type: Transform
+    anchored: true
   - type: Sprite
-    sprite: _Sunrise/ClockworkCult/Structures/false_wall.rsi
+    sprite: Structures/Walls/brass.rsi
     drawdepth: Walls
     layers:
-    - state: closed
+    - sprite: _Sunrise/ClockworkCult/Structures/false_wall.rsi
+      state: closed
       map: ["enum.DoorVisualLayers.Base"]
+      visible: false
   - type: Icon
-    sprite: _Sunrise/ClockworkCult/Structures/false_wall.rsi
-    state: closed
+    sprite: Structures/Walls/brass.rsi
+    state: full
   - type: AnimationPlayer
   - type: Appearance
   - type: Physics
@@ -713,7 +717,7 @@
     closingAnimationTime: 0.4
   - type: IconSmooth
     key: walls
-    mode: NoSprite
+    base: brass
   - type: ClockworkFalseWall
   - type: Construction
     graph: SunriseWallGear
@@ -749,9 +753,10 @@
   id: SunriseWallSolidFalse
   name: solid wall
   components:
-  - type: IconSmooth
-    key: walls
-    mode: NoSprite
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+    flags: None
   - type: Door
     performCollisionCheck: false
     occludes: true

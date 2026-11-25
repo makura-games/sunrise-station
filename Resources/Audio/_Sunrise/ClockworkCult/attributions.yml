@@ -1,4 +1,5 @@
 - files:
+  - airlockforced.ogg
   - clash.ogg
   - clock_beacon_pulse.ogg
   - clockcult.ogg
@@ -24,6 +25,7 @@
   - steam_whoosh.ogg
   - throwtap.ogg
   - thudswoosh.ogg
+  - veryfar_noise.ogg
   license: "CC-BY-SA-3.0"
   copyright: "Taken from ss220-space/Paradise"
   source: "https://github.com/ss220-space/Paradise"

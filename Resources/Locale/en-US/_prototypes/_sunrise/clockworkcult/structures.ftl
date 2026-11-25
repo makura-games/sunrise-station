@@ -34,8 +34,8 @@ ent-WindowClockwork = clockwork window
 ent-WallClockReinforced = reinforced clockwork wall
     .desc = A heavily reinforced brass wall interlaced with spinning celestial mechanisms.
 
-ent-WallClockFalse = false clockwork wall
-    .desc = A brass wall with loose gears that can be easily pushed aside to pass through.
+ent-WallClockFalse = { ent-WallClock }
+    .desc = { ent-WallClock.desc }
 
 ent-SunriseWallSolidFalse = { ent-WallSolid }
     .desc = { ent-WallSolid.desc }

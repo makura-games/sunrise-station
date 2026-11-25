@@ -95,12 +95,24 @@
   - type: BorgBrain
   - type: Input
     context: human
+  - type: InputMover
   - type: BlockMovement
     blockInteraction: false
   - type: Examiner
   - type: MobState
     allowedStates:
     - Alive
+  - type: Speech
+    speechSounds: Pai
+  - type: TypingIndicator
+    proto: robot
+  - type: Actions
+  - type: DoAfter
+  - type: NameIdentifier
+    group: PositronicBrain
+  - type: Tag
+    tags:
+    - CannotSuicide
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -431,6 +443,7 @@
   - type: Appearance
   - type: Input
     context: human
+  - type: InputMover
   - type: BlockMovement
     blockInteraction: false
   - type: Examiner
@@ -488,6 +501,9 @@
   name: clockwork omnitool
   description: An intricate brass multipurpose tool incorporating pliers, screwdrivers, crowbars, wrenches and network multi-tools.
   components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: multitool_brass
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -496,3 +512,29 @@
       types:
         Shock: 15
     dropOnFail: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseFallenArmor
+  name: fallen marauder armor
+  description: The shattered brass plating of a destroyed clockwork marauder, still warm to the touch.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: fallen_armor
+  - type: Item
+    size: Normal
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockworkGolemRemains
+  name: brass golem remains
+  description: A pile of scorched brass plates and shattered gears, all that remains of a clockwork golem.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clockgolem_dead
+  - type: Item
+    size: Large

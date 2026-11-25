@@ -19,7 +19,6 @@ public sealed partial class ItemEnchantSystem
 {
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private WorldConversionSystem _worldConversion = default!;
 
     [Dependency] private EntityQuery<ClockworkShardComponent> _shardQuery = default!;
     [Dependency] private EntityQuery<MindContainerComponent> _mindContainerQuery = default!;
@@ -345,7 +344,7 @@ public sealed partial class ItemEnchantSystem
         var coords = xform.Coordinates;
         var mapCoords = _transform.GetMapCoordinates(waveUid, xform);
 
-        _worldConversion.ConvertArea(coords, wave.Radius, wave.ConversionMap);
+        RaiseLocalEvent(new WorldConversionRequestedEvent(coords, wave.Radius, wave.ConversionMap));
 
         foreach (var ent in _lookup.GetEntitiesInRange(mapCoords, wave.Radius))
         {
@@ -360,8 +359,8 @@ public sealed partial class ItemEnchantSystem
             if (!_cultistQuery.HasComponent(ent) || _mobState.IsDead(ent))
                 continue;
 
-            HealUpTo(ent, wave.BruteHeal, wave.User, "Brute");
-            HealUpTo(ent, wave.BurnHeal, wave.User, "Burn");
+            HealUpTo(ent, wave.BruteHeal, wave.User, BruteDamageTypes);
+            HealUpTo(ent, wave.BurnHeal, wave.User, BurnDamageTypes);
             _bloodstream.TryModifyBleedAmount(ent, -100f);
 
             if (_bloodstreamQuery.TryGetComponent(ent, out var blood)

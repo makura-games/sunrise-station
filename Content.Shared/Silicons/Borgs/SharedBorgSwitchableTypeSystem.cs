@@ -69,6 +69,13 @@ public abstract partial class SharedBorgSwitchableTypeSystem : EntitySystem
 
     private void SelectTypeMessageHandler(Entity<BorgSwitchableTypeComponent> ent, ref BorgSelectTypeMessage args)
     {
+        // Sunrise added start - отменяемое событие перед выбором типа шасси борга
+        var beforeEv = new BeforeBorgSelectTypeEvent(args.Prototype);
+        RaiseLocalEvent(ent.Owner, ref beforeEv);
+        if (beforeEv.Cancelled)
+            return;
+        // Sunrise added end
+
         if (ent.Comp.SelectedBorgType != null)
             return;
 
@@ -140,3 +147,9 @@ public abstract partial class SharedBorgSwitchableTypeSystem : EntitySystem
         }
     }
 }
+
+/// <summary>
+/// Raised on a borg before selecting a switchable borg type, allowing systems to cancel the selection.
+/// </summary>
+[ByRefEvent]
+public record struct BeforeBorgSelectTypeEvent(ProtoId<BorgTypePrototype> Prototype, bool Cancelled = false); // Sunrise-Edit - отменяемое событие перед выбором типа борга

@@ -1,16 +1,15 @@
+using Content.Server.Administration.Managers;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Roles;
 using Content.Shared._Sunrise.ClockworkCult.Components;
-using Content.Shared._Sunrise.CollectiveMind;
-using Content.Shared._Sunrise.FactionEquipment.Components;
+using Content.Shared.Ghost.Roles.Components;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
-using Content.Shared.NPC.Prototypes;
-using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
+using Content.Shared.Verbs;
 using Robust.Server.Audio;
 using Robust.Shared.Prototypes;
 
@@ -23,21 +22,44 @@ public sealed partial class CogscarabShellSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private ToggleableGhostRoleSystem _toggleableGhostRole = default!;
-    [Dependency] private NpcFactionSystem _faction = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IAdminManager _admin = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<CogscarabFabricatorComponent> _fabricatorQuery = default!;
-    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
+    [Dependency] private EntityQuery<ToggleableGhostRoleComponent> _toggleableQuery = default!;
 
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFactionId = "ClockworkCult";
     private static readonly EntProtoId MindRoleCultistPrototypeId = "MindRoleClockworkCultist";
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<CogscarabShellComponent, UseInHandEvent>(OnUseInHand);
+        SubscribeLocalEvent<CogscarabShellComponent, UseInHandEvent>(OnUseInHand, before: [typeof(ToggleableGhostRoleSystem)]);
         SubscribeLocalEvent<CogscarabShellComponent, MindAddedMessage>(OnMindAdded);
+        SubscribeLocalEvent<CogscarabShellComponent, GetVerbsEvent<ActivationVerb>>(OnGetVerbs, after: [typeof(ToggleableGhostRoleSystem)]);
+        SubscribeLocalEvent<CogscarabShellComponent, EntityTerminatingEvent>(OnTerminating);
+    }
+
+    private void OnTerminating(Entity<CogscarabShellComponent> ent, ref EntityTerminatingEvent args)
+    {
+        if (ent.Comp.Fabricator is { } fabUid && _fabricatorQuery.TryGetComponent(fabUid, out var fabComp))
+            fabComp.ProducedEntities.Remove(ent.Owner);
+    }
+
+    private void OnGetVerbs(Entity<CogscarabShellComponent> ent, ref GetVerbsEvent<ActivationVerb> args)
+    {
+        if (_admin.IsAdmin(args.User) || (_cultistQuery.HasComp(args.User) && !_scarabQuery.HasComp(args.User)))
+            return;
+
+        if (!_toggleableQuery.TryGetComponent(ent.Owner, out var toggleable))
+            return;
+
+        var wipeText = Loc.GetString(toggleable.WipeVerbText);
+        var stopText = Loc.GetString(toggleable.StopSearchVerbText);
+        args.Verbs.RemoveWhere(v => v.Text == wipeText || v.Text == stopText);
     }
 
     private void OnUseInHand(Entity<CogscarabShellComponent> ent, ref UseInHandEvent args)
@@ -45,8 +67,9 @@ public sealed partial class CogscarabShellSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (TryActivateShell(ent, args.User))
-            args.Handled = true;
+        TryActivateShell(ent, args.User);
+        // Блокируем стандартную активацию ToggleableGhostRoleSystem для не-культистов
+        args.Handled = true;
     }
 
     public bool TryActivateShell(Entity<CogscarabShellComponent> shell, EntityUid user)
@@ -63,14 +86,14 @@ public sealed partial class CogscarabShellSystem : EntitySystem
         if (!_cultistQuery.HasComp(user))
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-cogscarab-shell-not-cultist"), shell.Owner, user, PopupType.SmallCaution);
+                _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-shell-not-cultist"), shell.Owner, user, PopupType.SmallCaution);
             return false;
         }
 
         if (HasComp<GhostTakeoverAvailableComponent>(shell.Owner))
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-cogscarab-shell-already-searching"), shell.Owner, user, PopupType.Medium);
+                _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-shell-already-searching"), shell.Owner, user, PopupType.Medium);
             return false;
         }
 
@@ -80,12 +103,13 @@ public sealed partial class CogscarabShellSystem : EntitySystem
     private void DoActivateShell(Entity<CogscarabShellComponent> shell, EntityUid user)
     {
         _toggleableGhostRole.ActivateGhostRole(shell.Owner);
+        _appearance.SetData(shell.Owner, ToggleableGhostRoleVisuals.Status, ToggleableGhostRoleStatus.Searching);
         _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-shell-booting"), shell.Owner, user);
     }
 
     private void OnMindAdded(Entity<CogscarabShellComponent> ent, ref MindAddedMessage args)
     {
-        var coords = _xformQuery.GetComponent(ent.Owner).Coordinates;
+        var coords = _transform.GetMoverCoordinates(ent.Owner);
         _mind.TryGetMind(ent.Owner, out var mindId, out _);
 
         var fabUid = ent.Comp.Fabricator;
@@ -97,20 +121,17 @@ public sealed partial class CogscarabShellSystem : EntitySystem
         if (mindId != default)
         {
             _mind.TransferTo(mindId, scarab);
-            _roles.MindAddRole(mindId, MindRoleCultistPrototypeId);
+            if (!_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
+                _roles.MindAddRole(mindId, MindRoleCultistPrototypeId);
         }
 
         EnsureComp<ClockworkCultistComponent>(scarab);
 
-        var faction = EnsureComp<FactionMemberComponent>(scarab);
-        if (!faction.Factions.Contains(ClockworkFactionId))
-            faction.Factions.Add(ClockworkFactionId);
-
-        _faction.AddFaction(scarab, ClockworkFactionId);
-
-        var collective = EnsureComp<CollectiveMindComponent>(scarab);
-        if (!collective.Minds.Contains("ClockworkCult"))
-            collective.Minds.Add("ClockworkCult");
+        if (_scarabQuery.TryGetComponent(scarab, out var scarabComp))
+        {
+            scarabComp.Fabricator = fabUid;
+            Dirty(scarab, scarabComp);
+        }
 
         if (fabUid != null && _fabricatorQuery.TryGetComponent(fabUid.Value, out var fabComp))
         {

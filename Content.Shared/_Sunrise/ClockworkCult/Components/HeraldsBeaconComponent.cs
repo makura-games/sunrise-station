@@ -1,5 +1,6 @@
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
+using Content.Shared.Maps;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -51,19 +52,7 @@ public sealed partial class HeraldsBeaconComponent : Component
     /// Target tile definition ID for conversion.
     /// </summary>
     [DataField]
-    public string TargetTileId = "FloorBrass";
-
-    /// <summary>
-    /// Range for winding up cogscarabs.
-    /// </summary>
-    [DataField]
-    public float ScarabRange = 7.0f;
-
-    /// <summary>
-    /// Wind-up duration in seconds for cogscarabs.
-    /// </summary>
-    [DataField]
-    public float ScarabWindUpSeconds = 150f;
+    public ProtoId<ContentTileDefinition> TargetTileId = "FloorBrass";
 
     /// <summary>
     /// Holy water reagent ID purged from nearby cultists on each pulse.

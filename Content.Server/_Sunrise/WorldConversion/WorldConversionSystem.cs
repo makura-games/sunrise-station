@@ -1,4 +1,4 @@
-using System.Numerics;
+using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Interaction.Events;
@@ -7,17 +7,15 @@ using Content.Shared.Tag;
 using Content.Shared.Whitelist;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
-namespace Content.Shared._Sunrise.WorldConversion;
+namespace Content.Server._Sunrise.WorldConversion;
 
 public sealed partial class WorldConversionSystem : EntitySystem
 {
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private ITileDefinitionManager _tileDef = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -47,6 +45,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<WorldConversionOnUseComponent, UseInHandEvent>(OnUseInHand);
+        SubscribeLocalEvent<WorldConversionRequestedEvent>(OnWorldConversionRequested);
+    }
+
+    private void OnWorldConversionRequested(WorldConversionRequestedEvent ev)
+    {
+        ConvertArea(ev.Center, ev.Radius, ev.MapId);
     }
 
     private void OnUseInHand(Entity<WorldConversionOnUseComponent> ent, ref UseInHandEvent args)
@@ -69,10 +73,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
         EntityWhitelist? healTargets = null,
         DamageSpecifier? healAmount = null)
     {
-        // Entity spawning and grid mutations are performed server-side
-        if (_net.IsClient)
-            return;
-
         if (!_proto.TryIndex(mapId, out var mapProto))
             return;
 

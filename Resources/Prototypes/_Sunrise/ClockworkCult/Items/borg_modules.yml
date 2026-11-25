@@ -1,0 +1,284 @@
+- type: entity
+  parent: WelderBorgAdvanced
+  id: SunriseClockworkWelder
+  name: clockwork welder
+  description: A self-fueling brass welding tool forged for Ratvar's mechanical servants.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    layers:
+    - state: brasswelder
+    - state: brasswelder-on
+      visible: false
+      shader: unshaded
+      map: ["enum.ToggleableVisuals.Layer"]
+
+- type: entity
+  parent: CrowbarBorg
+  id: SunriseClockworkCrowbar
+  name: clockwork crowbar
+  description: A gilded brass prybar forged for Ratvar's mechanical servants.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: crowbar_brass
+
+- type: entity
+  parent: WrenchBorg
+  id: SunriseClockworkWrench
+  name: clockwork wrench
+  description: A heavy brass wrench balanced for rapid clockwork assembly.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: wrench_brass
+
+- type: entity
+  parent: ScrewdriverBorg
+  id: SunriseClockworkScrewdriver
+  name: clockwork screwdriver
+  description: A finely machined brass screwdriver tuned for celestial mechanisms.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: screwdriver_brass
+
+- type: entity
+  parent: WirecutterBorg
+  id: SunriseClockworkWirecutter
+  name: clockwork wirecutters
+  description: Razor-edged brass wirecutters fitted into a clockwork chassis.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: cutters_brass
+
+- type: entity
+  parent: Multitool
+  id: SunriseClockworkMultitool
+  name: clockwork multitool
+  description: A brass diagnostic instrument pulsing with Ratvar's current.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    layers:
+    - state: multitool_brass
+
+- type: entity
+  parent: FireExtinguisherBorg
+  id: SunriseClockworkExtinguisher
+  name: clockwork extinguisher
+  description: A pressurized brass extinguisher integrated into a clockwork chassis.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    layers:
+    - state: brass_extinguisher_closed
+      map: ["enum.ToggleableVisuals.Layer"]
+  - type: Item
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    size: Normal
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: brass_extinguisher_open }
+          False: { state: brass_extinguisher_closed }
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockworkGripperPlaceholder
+  name: clockwork gripper
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_gripper
+
+- type: entity
+  id: SunriseBorgModuleClockworkTools
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: clockwork tool module
+  description: An integrated brass module containing seven clockwork engineering tools and an extinguisher.
+  components:
+  - type: Tag
+    tags:
+    - SunriseBorgModuleClockwork
+  - type: BorgModule
+    defaultModule: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_gripper
+  - type: ItemBorgModule
+    hands:
+    - item: SunriseClockworkScrewdriver
+    - item: SunriseClockworkWirecutter
+    - item: SunriseClockworkCrowbar
+    - item: SunriseClockworkWrench
+    - item: SunriseClockworkWelder
+    - item: SunriseClockworkMultitool
+    - item: SunriseClockworkExtinguisher
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: tool-module }
+
+- type: entity
+  id: SunriseBorgModuleClockworkBrass
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: clockwork brassmaker module
+  description: An integrated brassmaking melter and brass sheet manipulator.
+  components:
+  - type: Tag
+    tags:
+    - SunriseBorgModuleClockwork
+  - type: BorgModule
+    defaultModule: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: brassmaker
+  - type: ItemBorgModule
+    hands:
+    - item: SunriseBrassmaker
+    - hand:
+        emptyRepresentative: SheetBrass1
+        emptyLabel: clockwork-borg-slot-brass-empty
+        whitelist:
+          tags:
+          - SunriseClockworkBrassSheet
+  - type: BorgModuleIcon
+    icon: { sprite: _Sunrise/ClockworkCult/Objects/items.rsi, state: brassmaker }
+
+- type: entity
+  id: SunriseBorgModuleClockworkGripper
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: clockwork gripper module
+  description: A trio of precision clockwork grippers for hauling sheets, rods, cables, tiles, electronics, and cult relics.
+  components:
+  - type: Tag
+    tags:
+    - SunriseBorgModuleClockwork
+  - type: BorgModule
+    defaultModule: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_gripper
+  - type: ItemBorgModule
+    hands:
+    - hand:
+        emptyRepresentative: SunriseClockworkGripperPlaceholder
+        emptyLabel: clockwork-borg-slot-gripper-empty
+        whitelist:
+          tags:
+          - Sheet
+          - ConstructionMaterial
+          - PartRodMetal
+          - CableCoil
+          components:
+          - IntegrationCogItem
+          - ClockworkShard
+          - ClockworkSoulVessel
+          - FloorTile
+          - Circuitboard
+          - DoorElectronics
+          - ApcElectronics
+    - hand:
+        emptyRepresentative: SunriseClockworkGripperPlaceholder
+        emptyLabel: clockwork-borg-slot-gripper-empty
+        whitelist:
+          tags:
+          - Sheet
+          - ConstructionMaterial
+          - PartRodMetal
+          - CableCoil
+          components:
+          - IntegrationCogItem
+          - ClockworkShard
+          - ClockworkSoulVessel
+          - FloorTile
+          - Circuitboard
+          - DoorElectronics
+          - ApcElectronics
+    - hand:
+        emptyRepresentative: SunriseClockworkGripperPlaceholder
+        emptyLabel: clockwork-borg-slot-gripper-empty
+        whitelist:
+          tags:
+          - Sheet
+          - ConstructionMaterial
+          - PartRodMetal
+          - CableCoil
+          components:
+          - IntegrationCogItem
+          - ClockworkShard
+          - ClockworkSoulVessel
+          - FloorTile
+          - Circuitboard
+          - DoorElectronics
+          - ApcElectronics
+  - type: BorgModuleIcon
+    icon: { sprite: _Sunrise/ClockworkCult/Objects/items.rsi, state: clock_gripper }
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockworkBorgSpear
+  name: ratvarian borg spear
+  description: A brass spear integrated directly into a clocked cyborg chassis.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+    state: ratvarian_spear0
+  - type: Item
+    size: Large
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    angle: 0
+    animation: WeaponArcThrust
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      types:
+        Piercing: 25
+  - type: Blocking
+    passiveBlockFraction: 0.25
+    activeBlockFraction: 0.5
+    passiveBlockModifier:
+      coefficients:
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.75
+        Heat: 0.75
+    activeBlockModifier:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+
+- type: entity
+  id: SunriseBorgModuleClockworkCombat
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: clockwork combat module
+  description: An integrated brass module containing a clockwork slab and an unenchantable Ratvarian spear.
+  components:
+  - type: Tag
+    tags:
+    - SunriseBorgModuleClockwork
+  - type: BorgModule
+    defaultModule: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+    state: ratvarian_spear0
+  - type: ItemBorgModule
+    hands:
+    - item: SunriseClockworkSlab
+    - item: SunriseClockworkBorgSpear
+  - type: BorgModuleIcon
+    icon: { sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi, state: ratvarian_spear0 }

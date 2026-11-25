@@ -25,6 +25,7 @@ using Content.Shared.Jittering;
 using Content.Shared.Lock;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Random.Helpers;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.Sound;
@@ -74,7 +75,6 @@ public sealed partial class ItemEnchantSystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IRobustRandom _random = default!;
 
     [Dependency] private EntityQuery<ClockworkSlabComponent> _slabQuery = default!;
     [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!;
@@ -748,8 +748,8 @@ public sealed partial class ItemEnchantSystem
 
         if (!_wallQuery.HasComponent(target))
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-slab-reform-invalid-target"), target, user);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-slab-reform-invalid-target"), target, user);
             return false;
         }
 
@@ -928,22 +928,22 @@ public sealed partial class ItemEnchantSystem
 
         if (distance > slab.Comp.BlinkMaxRange)
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-slab-teleport-too-far"), user, user);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-too-far"), user, user);
             return false;
         }
 
         if (distance < slab.Comp.BlinkMinRange)
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-slab-teleport-too-close"), user, user);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-too-close"), user, user);
             return false;
         }
 
         if (!_examine.InRangeUnOccluded(user, targetCoords, range: slab.Comp.BlinkMaxRange))
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-slab-teleport-blocked"), user, user);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-blocked"), user, user);
             return false;
         }
 
@@ -954,8 +954,8 @@ public sealed partial class ItemEnchantSystem
 
         if (_teleport.IsDestinationBlocked(user, targetMapCoords, targetRot))
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-slab-teleport-blocked"), user, user);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-blocked"), user, user);
             return false;
         }
 
@@ -990,7 +990,8 @@ public sealed partial class ItemEnchantSystem
             return false;
 
         StartTeleportChanneling(user, slab.Comp.TeleportDoAfterDelay);
-        _popup.PopupClient(Loc.GetString("clockwork-slab-teleport-channeling"), user, user);
+        if (_net.IsServer)
+            _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-channeling"), user, user);
         return true;
     }
 
@@ -1015,15 +1016,23 @@ public sealed partial class ItemEnchantSystem
 
         if (!_cultistQuery.HasComponent(target))
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-slab-heal-fail-noncult"), target, user);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-slab-heal-fail-noncult"), target, user);
             return false;
         }
 
         if (_borgQuery.HasComponent(target) || _aiCoreQuery.HasComponent(target))
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-slab-heal-fail-silicon"), target, user);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-slab-heal-fail-silicon"), target, user);
+            return false;
+        }
+
+        if (_damageableQuery.TryGetComponent(target, out var damageable) &&
+            _damageable.GetPositiveDamage((target, damageable)).Empty)
+        {
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-slab-heal-fail-full"), target, user);
             return false;
         }
 
@@ -1060,8 +1069,8 @@ public sealed partial class ItemEnchantSystem
 
         if (_humanoidQuery.HasComponent(target))
         {
-            HealUpTo(target, slab.Comp.HumanoidBruteHeal, user, "Brute");
-            HealUpTo(target, slab.Comp.HumanoidBurnHeal, user, "Burn");
+            HealUpTo(target, slab.Comp.HumanoidBruteHeal, user, BruteDamageTypes);
+            HealUpTo(target, slab.Comp.HumanoidBurnHeal, user, BurnDamageTypes);
         }
         else
         {
@@ -1167,7 +1176,8 @@ public sealed partial class ItemEnchantSystem
         if (!_net.IsServer || !_disguisableQuery.TryGetComponent(slab.Owner, out var disguisable))
             return;
 
-        var chosen = _random.Pick(disguisable.DisguisePrototypes);
+        var rand = SharedRandomExtensions.PredictedRandom(_timing, GetNetEntity(slab.Owner), GetNetEntity(user));
+        var chosen = disguisable.DisguisePrototypes[rand.Next(disguisable.DisguisePrototypes.Count)];
         if (!_disguise.TryDisguise((slab.Owner, disguisable), chosen))
             return;
 
@@ -1204,8 +1214,7 @@ public sealed partial class ItemEnchantSystem
 
     private bool HasWallOnTile(EntityUid gridUid, MapGridComponent grid, Vector2i tile, EntityUid ignoreWall)
     {
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
-        while (anchored.MoveNext(out var ent))
+        foreach (var ent in _maps.GetAnchoredEntities(gridUid, grid, tile))
         {
             if (ent == ignoreWall)
                 continue;
@@ -1314,14 +1323,19 @@ public sealed partial class ItemEnchantSystem
         }
     }
 
-    private void HealUpTo(EntityUid target, float amount, EntityUid? user, ProtoId<DamageGroupPrototype>? group = null)
+    private static readonly ProtoId<DamageTypePrototype>[] BruteDamageTypes = ["Blunt", "Slash", "Piercing"];
+    private static readonly ProtoId<DamageTypePrototype>[] BurnDamageTypes = ["Heat", "Shock", "Cold", "Caustic"];
+
+    private void HealUpTo(
+        EntityUid target,
+        float amount,
+        EntityUid? user,
+        IReadOnlyList<ProtoId<DamageTypePrototype>>? damageTypes = null)
     {
         if (!_damageableQuery.TryGetComponent(target, out var damageable))
             return;
 
-        var positive = group != null
-            ? _damageable.GetPositiveDamage((target, damageable), group.Value)
-            : _damageable.GetPositiveDamage((target, damageable));
+        var positive = _damageable.GetPositiveDamage((target, damageable));
 
         var remaining = FixedPoint2.New(amount);
         if (remaining <= FixedPoint2.Zero || positive.Empty)
@@ -1332,6 +1346,9 @@ public sealed partial class ItemEnchantSystem
         {
             if (remaining <= FixedPoint2.Zero)
                 break;
+
+            if (damageTypes != null && !ContainsDamageType(damageTypes, type))
+                continue;
 
             var take = FixedPoint2.Min(current, remaining);
             healSpec.DamageDict[type] = -take;
@@ -1349,6 +1366,17 @@ public sealed partial class ItemEnchantSystem
                 ignoreGlobalModifiers: true,
                 ignoreVariance: true);
         }
+    }
+
+    private static bool ContainsDamageType(IReadOnlyList<ProtoId<DamageTypePrototype>> types, string targetType)
+    {
+        for (var i = 0; i < types.Count; i++)
+        {
+            if (types[i].Id == targetType)
+                return true;
+        }
+
+        return false;
     }
 
     #endregion

@@ -1,12 +1,8 @@
 using Content.Server.Roles;
 using Content.Shared._Sunrise.ClockworkCult.Components;
-using Content.Shared._Sunrise.CollectiveMind;
-using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Jittering;
 using Content.Shared.Mind;
-using Content.Shared.NPC.Prototypes;
-using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.Speech.EntitySystems;
@@ -23,13 +19,12 @@ public sealed partial class MarauderShellSystem : EntitySystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedJitteringSystem _jittering = default!;
     [Dependency] private StutteringSystem _stuttering = default!;
-    [Dependency] private NpcFactionSystem _faction = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<ClockworkSoulVesselComponent> _vesselQuery = default!;
-    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
 
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFactionId = "ClockworkCult";
     private static readonly EntProtoId MindRoleCultistPrototypeId = "MindRoleClockworkCultist";
 
     public override void Initialize()
@@ -51,7 +46,15 @@ public sealed partial class MarauderShellSystem : EntitySystem
     public bool TryInsertVessel(Entity<MarauderShellComponent> shell, EntityUid user, EntityUid used)
     {
         if (!CanInsertVessel(shell, user, used))
+        {
+            // Наказание не-культиста при попытке вставить вместилище души
+            if (_vesselQuery.HasComp(used) && !_cultistQuery.HasComp(user))
+            {
+                _jittering.DoJitter(user, TimeSpan.FromSeconds(10), true);
+                _stuttering.DoStutter(user, TimeSpan.FromSeconds(10), true);
+            }
             return false;
+        }
 
         DoInsertVessel(shell, user, used);
         return true;
@@ -62,21 +65,17 @@ public sealed partial class MarauderShellSystem : EntitySystem
         if (!_vesselQuery.HasComp(used))
             return false;
 
-        if (!_cultistQuery.HasComp(user))
+        if (!_cultistQuery.HasComp(user) || _scarabQuery.HasComp(user))
         {
             if (!quiet)
-            {
-                _jittering.DoJitter(user, TimeSpan.FromSeconds(10), true);
-                _stuttering.DoStutter(user, TimeSpan.FromSeconds(10), true);
-                _popup.PopupClient(Loc.GetString("clockwork-marauder-shell-dread"), shell.Owner, user, PopupType.LargeCaution);
-            }
+                _popup.PopupEntity(Loc.GetString("clockwork-marauder-shell-dread"), shell.Owner, user, PopupType.LargeCaution);
             return false;
         }
 
         if (!_mind.TryGetMind(used, out _, out _))
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-marauder-shell-no-soul"), shell.Owner, user, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString("clockwork-marauder-shell-no-soul"), shell.Owner, user, PopupType.MediumCaution);
             return false;
         }
 
@@ -85,7 +84,7 @@ public sealed partial class MarauderShellSystem : EntitySystem
 
     private void DoInsertVessel(Entity<MarauderShellComponent> shell, EntityUid user, EntityUid used)
     {
-        var coords = _xformQuery.GetComponent(shell.Owner).Coordinates;
+        var coords = _transform.GetMoverCoordinates(shell.Owner);
 
         _mind.TryGetMind(used, out var mindId, out _);
 
@@ -96,21 +95,12 @@ public sealed partial class MarauderShellSystem : EntitySystem
 
         if (mindId != default)
         {
-            _mind.TransferTo(mindId, marauder);
-            _roles.MindAddRole(mindId, MindRoleCultistPrototypeId);
+            _mind.TransferTo(mindId, marauder, ghostCheckOverride: true);
+            if (!_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
+                _roles.MindAddRole(mindId, MindRoleCultistPrototypeId);
         }
 
         EnsureComp<ClockworkCultistComponent>(marauder);
-
-        var faction = EnsureComp<FactionMemberComponent>(marauder);
-        if (!faction.Factions.Contains(ClockworkFactionId))
-            faction.Factions.Add(ClockworkFactionId);
-
-        _faction.AddFaction(marauder, ClockworkFactionId);
-
-        var collective = EnsureComp<CollectiveMindComponent>(marauder);
-        if (!collective.Minds.Contains("ClockworkCult"))
-            collective.Minds.Add("ClockworkCult");
 
         if (shell.Comp.FormSound != null)
             _audio.PlayPvs(shell.Comp.FormSound, coords);

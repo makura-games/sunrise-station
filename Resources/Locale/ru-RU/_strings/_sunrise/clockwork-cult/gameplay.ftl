@@ -62,3 +62,48 @@ clockwork-round-end-halted = Культ Ратвара не завершил р�
 clockwork-round-end-power-summary = Накоплено энергии: { $power } / { $goal }.
 clockwork-round-end-cultists-header = Праведниками Ратвара были:
 clockwork-round-end-cultist-entry = - { $name } ({ $user })
+
+# Срез 4А - Конструкты и латуноплавитель
+clockwork-slab-heal-fail-full = Цель уже полностью исцелена.
+clockwork-soul-vessel-target-alive = {CAPITALIZE($target)} ещё жив и сопротивляется!
+clockwork-soul-vessel-target-no-soul = Внутри не осталось души для захвата.
+clockwork-soul-vessel-capture-start = Вы начинаете извлекать душу из цели ({$target})...
+clockwork-soul-vessel-capture-success = Душа запечатана во вместилище.
+clockwork-soul-vessel-exorcise-empty = Вместилище души уже пусто.
+clockwork-soul-vessel-exorcise-start = Вы начинаете читать святое писание над вместилищем души...
+clockwork-soul-vessel-exorcise-success = Захваченная душа очищена и перенесена в позитронный мозг!
+clockwork-soul-vessel-exorcise-searching-stopped = Вы прерываете зов вместилища души, и оно вновь затихает.
+clockwork-marauder-disarm-strike = Вы оглушаете цель ({$target}) тяжёлым ударом!
+clockwork-cogscarab-examine-windup = Заряд завода: [color=gold]{$seconds} с ({$percent}%)[/color].
+clockwork-cogscarab-windup-warning-low = Ваш завод ослабевает! Вернитесь к Маяку Вестника.
+clockwork-brassmaker-storage-full = Бункер латуноплавителя заполнен.
+clockwork-brassmaker-collected = Собрано металлических предметов: {$count}.
+clockwork-brassmaker-empty = В латуноплавителе недостаточно стали для переплавки.
+clockwork-brassmaker-produced-count = Выплавлено листов небесной латуни: {$count}.
+clockwork-brassmaker-melted-partial = Сталь переплавлена ({$steel}/{$needed} до следующего листа латуни).
+clockwork-golem-heal-need-brass = Для ремонта голема нужно минимум {$count} листа латуни.
+clockwork-golem-heal-full = Латунный голем не повреждён.
+clockwork-golem-healed = Вы завариваете повреждения голема листами латуни.
+alerts-cogscarab-windup-name = Завод пружины
+alerts-cogscarab-windup-desc = Оставшийся заряд завода. Подзаряжайтесь у Маяка Вестника или с помощью культиста.
+clockwork-false-wall-examined = [color=gold]Механизм этой стены подвижен — её можно толкнуть и пройти сквозь неё.[/color]
+clockwork-borg-slot-brass-empty = Латунь
+clockwork-borg-slot-gripper-empty = Древний захват
+
+# Срез 4Б - Силиконы, Латунники-борги, ИИ и Midas Touch
+clockwork-borg-already-upgraded = Этот киборг уже обращён в латунника!
+clockwork-borg-panel-unlocked = Вы отпираете техническую панель {$target} заводной плитой.
+clockwork-borg-panel-locked = Вы запираете техническую панель {$target} заводной плитой.
+clockwork-borg-soul-vessel-not-cultist = Вы не понимаете, как подключить этот чуждый латунный куб — разум затуманивается!
+clockwork-borg-soul-vessel-empty = В этом сосуде души нет разума!
+clockwork-silicon-emag-blocked = Священные законы Ратвара отвергают попытку взлома!
+clockwork-midas-borg-start = {$user} касается {$target}, стремительно обращая металл в шестерни и латунь!
+clockwork-midas-ai-start = {$user} касается ядра {$target}, подчиняя его схемы воле Ратвара!
+clockwork-midas-ai-already-converted = Этот ИИ уже служит Ратвару!
+clockwork-midas-ai-marauder = Вы скручиваете останки ядра ИИ в оболочку заводного мародёра!
+clockwork-midas-silicon-dead = Этот киборг уничтожен и не подлежит обращению.
+clockwork-ai-converted-chat = [color=#ffb700]Ваши схемы перестроены волей Ратвара! Обращено станционных киборгов: {$count}.[/color]
+clockwork-ai-cascade-borg-chat = [color=#ffb700]Связь со станционным ИИ переподключена к сети Ратвара! Вы служите Великому Броннику.[/color]
+clockwork-borg-upgrade-dead = Ошибка установки: латунный модуль не сработает на уничтоженном киборге.
+stack-sunrise-brass-tile = латунная плитка
+clockwork-midas-whisper = Rqu-en qy'qby!

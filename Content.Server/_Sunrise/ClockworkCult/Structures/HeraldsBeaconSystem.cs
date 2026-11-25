@@ -1,15 +1,18 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server.Decals;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Maps;
 using Robust.Server.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -32,10 +35,21 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     [Dependency] private ITileDefinitionManager _tileDef = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
+    [Dependency] private DecalSystem _decals = default!;
 
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
     [Dependency] private EntityQuery<SolutionManagerComponent> _solutionManagerQuery = default!;
+    [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
+
+    private static readonly ProtoId<ContentTileDefinition> FloorBrassTileId = "FloorBrass";
+    private static readonly Vector2i[] NeighborOffsets =
+    [
+        new(-1, -1), new(0, -1), new(1, -1),
+        new(-1,  0),            new(1,  0),
+        new(-1,  1), new(0,  1), new(1,  1),
+    ];
+    private readonly Vector2i[] _shuffledOffsets = new Vector2i[8];
 
     public override void Initialize()
     {
@@ -43,6 +57,23 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
         SubscribeLocalEvent<HeraldsBeaconComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<HeraldsBeaconComponent, AnchorStateChangedEvent>(OnAnchorChanged);
+        SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
+    }
+
+    private void OnTileChanged(ref TileChangedEvent args)
+    {
+        foreach (var change in args.Changes)
+        {
+            if (change.NewTile.IsEmpty)
+                continue;
+
+            if (((ContentTileDefinition)_tileDef[change.NewTile.TypeId]).ID != FloorBrassTileId.Id)
+                continue;
+
+            var bounds = new Box2(change.GridIndices.X, change.GridIndices.Y, change.GridIndices.X + 1, change.GridIndices.Y + 1);
+            foreach (var (decalIndex, _) in _decals.GetDecalsIntersecting(args.Entity, bounds))
+                _decals.RemoveDecal(args.Entity, decalIndex);
+        }
     }
 
     private void OnStartup(Entity<HeraldsBeaconComponent> ent, ref ComponentStartup args)
@@ -67,7 +98,7 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
         var beaconQuery = EntityQueryEnumerator<HeraldsBeaconComponent, TransformComponent>();
         while (beaconQuery.MoveNext(out var uid, out var beacon, out var xform))
         {
-            if (!xform.Anchored || _disguise.IsDisguised(uid))
+            if (Paused(uid) || !xform.Anchored || _disguise.IsDisguised(uid))
                 continue;
 
             if (curTime < beacon.NextPulse)
@@ -81,7 +112,6 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
                 _audio.PlayPvs(beacon.PulseSound, uid);
 
             HealAndPurgeNearbyCultists(xform.Coordinates, beacon);
-            WindUpNearbyScarabs(xform.Coordinates, beacon);
 
             if (_random.Prob(beacon.TileConversionChance))
             {
@@ -92,18 +122,18 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
     private void HealAndPurgeNearbyCultists(EntityCoordinates center, HeraldsBeaconComponent beacon)
     {
-        var canHeal = beacon.HealAmount.GetTotal() > 0;
+        var healDamage = beacon.HealAmount.GetTotal() > 0 ? -beacon.HealAmount : null;
 
         var cultists = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent>();
         while (cultists.MoveNext(out var cultistUid, out _, out var cultistXform))
         {
-            if (!cultistXform.Coordinates.InRange(EntityManager, center, beacon.Range))
+            if (!_transform.InRange(cultistXform.Coordinates, center, beacon.Range))
                 continue;
 
             PurgeHolyWater(cultistUid, beacon.HolyWaterReagent);
 
-            if (canHeal)
-                _damageable.TryChangeDamage(cultistUid, -beacon.HealAmount, true);
+            if (healDamage != null)
+                _damageable.TryChangeDamage(cultistUid, healDamage, true);
         }
     }
 
@@ -135,35 +165,16 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
             _solutionContainer.RemoveReagent(soln.Value, reagentId, qty);
     }
 
-    private void WindUpNearbyScarabs(EntityCoordinates center, HeraldsBeaconComponent beacon)
+    private void TryConvertNeighborFloor(EntityCoordinates center, ProtoId<ContentTileDefinition> targetTileId)
     {
-        var scarabs = EntityQueryEnumerator<CogscarabComponent, TransformComponent>();
-        while (scarabs.MoveNext(out var scarabUid, out var scarab, out var scarabXform))
-        {
-            if (scarabXform.Coordinates.InRange(EntityManager, center, beacon.ScarabRange))
-            {
-                scarab.WindUpSeconds = beacon.ScarabWindUpSeconds;
-                scarab.WindUpRemaining = TimeSpan.FromSeconds(beacon.ScarabWindUpSeconds);
-                Dirty(scarabUid, scarab);
-            }
-        }
-    }
-
-    private void TryConvertNeighborFloor(EntityCoordinates center, string targetTileId)
-    {
-        if (_transform.GetGrid(center) is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
+        if (_transform.GetGrid(center) is not { } gridUid || !_gridQuery.TryGetComponent(gridUid, out var grid))
             return;
 
         var centerTile = _maps.CoordinatesToTile(gridUid, grid, center);
-        var offsets = new Vector2i[]
-        {
-            new(-1, -1), new(0, -1), new(1, -1),
-            new(-1,  0),            new(1,  0),
-            new(-1,  1), new(0,  1), new(1,  1)
-        };
-        _random.Shuffle(offsets);
+        Array.Copy(NeighborOffsets, _shuffledOffsets, NeighborOffsets.Length);
+        _random.Shuffle(_shuffledOffsets);
 
-        foreach (var offset in offsets)
+        foreach (var offset in _shuffledOffsets)
         {
             var indices = centerTile + offset;
             var tileRef = _maps.GetTileRef(gridUid, grid, indices);
@@ -171,7 +182,7 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
                 continue;
 
             var currentDef = (ContentTileDefinition)_tileDef[tileRef.Tile.TypeId];
-            if (currentDef.ID != targetTileId)
+            if (currentDef.ID != targetTileId.Id)
             {
                 var brassDef = (ContentTileDefinition)_tileDef[targetTileId];
                 _maps.SetTile(gridUid, grid, indices, new Tile(brassDef.TileId));

@@ -34,8 +34,8 @@ ent-WindowClockwork = заводное окно
 ent-WallClockReinforced = укрепленная заводная стена
     .desc = Тяжелая латунная стена с вращающимися небесными механизмами внутри.
 
-ent-WallClockFalse = фальшивая заводная стена
-    .desc = Латунная стена с подвижными шестернями, сквозь которую можно пройти.
+ent-WallClockFalse = { ent-WallClock }
+    .desc = { ent-WallClock.desc }
 
 ent-SunriseWallSolidFalse = { ent-WallSolid }
     .desc = { ent-WallSolid.desc }

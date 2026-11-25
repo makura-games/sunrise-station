@@ -19,6 +19,7 @@ using Content.Shared.Popups;
 using Content.Shared.Revolutionary.Components;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.StatusIcon.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Server.Audio;
@@ -44,6 +45,11 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     [Dependency] private SharedStorageSystem _storageSystem = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
+
+    [Dependency] private EntityQuery<ClockworkMarauderComponent> _marauderQuery = default!;
+    [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
+    [Dependency] private EntityQuery<StationAiHeldComponent> _stationAiHeldQuery = default!;
+    [Dependency] private EntityQuery<StationAiCustomizationComponent> _stationAiCustomizationQuery = default!;
 
     public override void Initialize()
     {
@@ -132,7 +138,14 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     public void GrantClockworkActions(EntityUid uid, ClockworkCultistComponent comp)
     {
         _actions.AddAction(uid, ref comp.StudyVeilAction, comp.ActionStudyVeilPrototypeId);
-        _actions.AddAction(uid, ref comp.PrepareMagicAction, comp.ActionPrepareMagicPrototypeId);
+        // Мародёр, скарабей и ИИ станции не используют свитки и заклинания Ратвара
+        if (!_marauderQuery.HasComp(uid)
+            && !_scarabQuery.HasComp(uid)
+            && !_stationAiHeldQuery.HasComp(uid)
+            && !_stationAiCustomizationQuery.HasComp(uid))
+        {
+            _actions.AddAction(uid, ref comp.PrepareMagicAction, comp.ActionPrepareMagicPrototypeId);
+        }
         Dirty(uid, comp);
     }
 
@@ -157,7 +170,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             Dirty(uid, comp);
     }
 
-    public bool TryDeconvertCultist(EntityUid target)
+    public bool TryDeconvertCultist(EntityUid target, bool silent = false)
     {
         if (!TryComp<ClockworkCultistComponent>(target, out var cultistComp))
             return false;
@@ -200,17 +213,20 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             _roles.MindRemoveRole<ClockworkCultistRoleComponent>((mindId, mind));
         }
 
-        _popup.PopupEntity(Loc.GetString("clockwork-cultist-deconverted-popup"), target, target, PopupType.Large);
-
-        if (TryComp<ActorComponent>(target, out var actor))
+        if (!silent)
         {
-            _chatMan.ChatMessageToOne(
-                Content.Shared.Chat.ChatChannel.Server,
-                Loc.GetString("clockwork-cultist-deconverted-chat"),
-                Loc.GetString("clockwork-cultist-deconverted-chat"),
-                EntityUid.Invalid,
-                false,
-                actor.PlayerSession.Channel);
+            _popup.PopupEntity(Loc.GetString("clockwork-cultist-deconverted-popup"), target, target, PopupType.Large);
+
+            if (TryComp<ActorComponent>(target, out var actor))
+            {
+                _chatMan.ChatMessageToOne(
+                    Content.Shared.Chat.ChatChannel.Server,
+                    Loc.GetString("clockwork-cultist-deconverted-chat"),
+                    Loc.GetString("clockwork-cultist-deconverted-chat"),
+                    EntityUid.Invalid,
+                    false,
+                    actor.PlayerSession.Channel);
+            }
         }
 
         var rule = _ruleSystem.GetRule();

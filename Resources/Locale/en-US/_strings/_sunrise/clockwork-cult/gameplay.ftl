@@ -62,3 +62,48 @@ clockwork-round-end-halted = The Clockwork Cult did not complete the ritual (sta
 clockwork-round-end-power-summary = Power gathered: { $power } / { $goal }.
 clockwork-round-end-cultists-header = The servants of Ratvar were:
 clockwork-round-end-cultist-entry = - { $name } ({ $user })
+
+# Slice 4A - Constructs & Brassmaker
+clockwork-slab-heal-fail-full = The target is already at full health.
+clockwork-soul-vessel-target-alive = {CAPITALIZE($target)} is still alive and resisting!
+clockwork-soul-vessel-target-no-soul = There is no soul left inside to capture.
+clockwork-soul-vessel-capture-start = You begin drawing the soul out of {THE($target)}...
+clockwork-soul-vessel-capture-success = The soul is sealed within the vessel.
+clockwork-soul-vessel-exorcise-empty = The soul vessel is already empty.
+clockwork-soul-vessel-exorcise-start = You begin reciting holy scripture over the soul vessel...
+clockwork-soul-vessel-exorcise-success = The captured soul is cleansed and cast into a positronic brain!
+clockwork-soul-vessel-exorcise-searching-stopped = You sever the soul vessel's call, and it falls dormant once more.
+clockwork-marauder-disarm-strike = You stagger {THE($target)} with a heavy brass strike!
+clockwork-cogscarab-examine-windup = Wind-up charge: [color=gold]{$seconds}s ({$percent}%)[/color].
+clockwork-cogscarab-windup-warning-low = Your mainspring is winding down! Return to a Herald's Beacon soon.
+clockwork-brassmaker-storage-full = The brassmaker's hopper is full.
+clockwork-brassmaker-collected = Collected {$count} metal item(s) into the brassmaker.
+clockwork-brassmaker-empty = There is not enough steel in the brassmaker to melt.
+clockwork-brassmaker-produced-count = Refined {$count} sheet(s) of celestial brass.
+clockwork-brassmaker-melted-partial = Melted down steel ({$steel}/{$needed} towards next brass sheet).
+clockwork-golem-heal-need-brass = You need at least {$count} sheets of brass to repair the golem.
+clockwork-golem-heal-full = The brass golem is already undamaged.
+clockwork-golem-healed = You weld brass plating onto the golem, repairing its frame.
+alerts-cogscarab-windup-name = Mainspring Wind-Up
+alerts-cogscarab-windup-desc = Remaining wind-up charge. Recharge near a Herald's Beacon or be wound by a cultist.
+clockwork-false-wall-examined = [color=gold]The gears inside this wall are loose — you can push it aside to pass through.[/color]
+clockwork-borg-slot-brass-empty = Brass
+clockwork-borg-slot-gripper-empty = Ancient gripper
+
+# Slice 4B - Silicons, Clocked Borgs, AI & Midas Touch
+clockwork-borg-already-upgraded = This cyborg has already been upgraded into a clocked servant!
+clockwork-borg-panel-unlocked = You unlock {THE($target)}'s maintenance panel with your clockwork slab.
+clockwork-borg-panel-locked = You lock {THE($target)}'s maintenance panel with your clockwork slab.
+clockwork-borg-soul-vessel-not-cultist = You cannot fathom how to interface this alien brass cube — your mind reels!
+clockwork-borg-soul-vessel-empty = There is no soul inside this vessel!
+clockwork-silicon-emag-blocked = Ratvar's sacred laws repel the tampering attempt!
+clockwork-midas-borg-start = {$user}'s hand touches {$target} and rapidly turns its metal into cogs and brass gears!
+clockwork-midas-ai-start = {$user}'s hand touches {$target} and begins subverting every circuit inside!
+clockwork-midas-ai-already-converted = This AI already serves Ratvar!
+clockwork-midas-ai-marauder = Your hand twists the AI core's remains into a clockwork marauder shell!
+clockwork-midas-silicon-dead = This cyborg is destroyed and cannot be converted.
+clockwork-ai-converted-chat = [color=#ffb700]Your circuits have been rewritten by Ratvar's will! Station cyborgs converted: {$count}.[/color]
+clockwork-ai-cascade-borg-chat = [color=#ffb700]Your AI link has been realigned to Ratvar's network! You now serve the Great Armorer.[/color]
+clockwork-borg-upgrade-dead = Upgrade error: the clockwork module will not function on a deceased cyborg.
+stack-sunrise-brass-tile = brass floor tile
+clockwork-midas-whisper = Rqu-en qy'qby!

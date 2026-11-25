@@ -16,7 +16,23 @@
     {
       "name": "clock_slab",
       "delays": [
-        [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
       ]
     },
     {
@@ -41,10 +57,78 @@
       "name": "soul_vessel"
     },
     {
-      "name": "soul_vessel_search"
+      "name": "soul_vessel_search",
+      "delays": [
+        [
+          0.1,
+          0.09,
+          0.09,
+          0.2,
+          0.09,
+          0.1,
+          0.09,
+          0.09,
+          0.09,
+          0.4,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.5,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.2,
+          0.09,
+          0.09,
+          0.09,
+          0.15,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.1,
+          0.09
+        ]
+      ]
     },
     {
-      "name": "soul_vessel_occupied"
+      "name": "soul_vessel_occupied",
+      "delays": [
+        [
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09,
+          0.09
+        ]
+      ]
     },
     {
       "name": "cogscarab_shell"
@@ -56,7 +140,19 @@
       "name": "brassmaker"
     },
     {
-      "name": "clock_mod"
+      "name": "clock_mod",
+      "delays": [
+        [
+          0.6,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
     },
     {
       "name": "shard"
@@ -96,6 +192,42 @@
     },
     {
       "name": "heart_icon_1"
+    },
+    {
+      "name": "fallen_armor"
+    },
+    {
+      "name": "clockgolem_dead"
+    },
+    {
+      "name": "clock_gripper"
+    },
+    {
+      "name": "multitool_brass"
+    },
+    {
+      "name": "brasswelder"
+    },
+    {
+      "name": "brasswelder-on"
+    },
+    {
+      "name": "brass_extinguisher_closed"
+    },
+    {
+      "name": "brass_extinguisher_open"
+    },
+    {
+      "name": "crowbar_brass"
+    },
+    {
+      "name": "cutters_brass"
+    },
+    {
+      "name": "screwdriver_brass"
+    },
+    {
+      "name": "wrench_brass"
     }
   ]
 }

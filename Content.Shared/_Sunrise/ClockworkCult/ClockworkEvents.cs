@@ -47,6 +47,24 @@ public sealed partial class SummonHeartOnAltarDoAfterEvent : SimpleDoAfterEvent;
 public sealed partial class BreakSealDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
+/// DoAfter event triggered when capturing a soul into a soul vessel.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class SoulVesselCaptureDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>
+/// DoAfter event triggered when exorcising a soul vessel with a Bible.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class SoulVesselExorcismDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>
+/// DoAfter event triggered when a clockwork golem repairs itself with brass.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class ClockworkGolemHealDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>
 /// Raised when Ratvar is successfully summoned onto the station.
 /// </summary>
 [ByRefEvent]

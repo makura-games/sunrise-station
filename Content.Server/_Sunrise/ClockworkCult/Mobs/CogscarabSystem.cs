@@ -1,11 +1,20 @@
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
+using Content.Shared.Alert;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
-using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Silicons.Borgs;
+using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Tools;
 using Content.Shared.Tools.Systems;
 using Robust.Server.Audio;
@@ -15,6 +24,10 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.ClockworkCult.Mobs;
 
+/// <summary>
+/// Server system managing cogscarab wind-up decay/recharge, HUD alerts, manual winding,
+/// zero-windup damage, and death/termination cleanup.
+/// </summary>
 public sealed partial class CogscarabSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
@@ -24,33 +37,88 @@ public sealed partial class CogscarabSystem : EntitySystem
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedBorgSystem _borg = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ClockworkCultistSystem _cultist = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
-    [Dependency] private EntityQuery<HeraldsBeaconComponent> _beaconQuery = default!;
+    [Dependency] private EntityQuery<CogscarabFabricatorComponent> _fabricatorQuery = default!;
+    [Dependency] private EntityQuery<BorgChassisComponent> _borgQuery = default!;
+    [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
-    private static readonly ProtoId<ToolQualityPrototype> AnchoringQuality = "Anchoring";
-    private static readonly SoundSpecifier RatchetSound = new SoundPathSpecifier("/Audio/Items/ratchet.ogg");
+    private readonly HashSet<Entity<HeraldsBeaconComponent>> _beaconLookupBuffer = new();
 
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<CogscarabComponent, MapInitEvent>(OnScarabMapInit);
+        SubscribeLocalEvent<CogscarabComponent, MindAddedMessage>(OnScarabMindAdded);
         SubscribeLocalEvent<CogscarabComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<CogscarabComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<CogscarabComponent, WindUpCogscarabDoAfterEvent>(OnWindUpDoAfter);
-        SubscribeLocalEvent<CogscarabComponent, MapInitEvent>(OnScarabMapInit);
+        SubscribeLocalEvent<CogscarabComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<CogscarabComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<CogscarabComponent, EntityTerminatingEvent>(OnTerminating);
     }
 
     private void OnScarabMapInit(Entity<CogscarabComponent> ent, ref MapInitEvent args)
     {
-        var coords = _xformQuery.GetComponent(ent.Owner).Coordinates;
-        var omnitool = Spawn("SunriseClockworkOmnitool", coords);
-        var brassmaker = Spawn("SunriseBrassmaker", coords);
-        _hands.TryPickupAnyHand(ent.Owner, omnitool);
-        _hands.TryPickupAnyHand(ent.Owner, brassmaker);
+        UpdateWindUpAlert(ent.Owner, ent.Comp);
+        EnsureChassisActive(ent.Owner);
+    }
+
+    private void OnScarabMindAdded(Entity<CogscarabComponent> ent, ref MindAddedMessage args)
+    {
+        EnsureChassisActive(ent.Owner);
+    }
+
+    private void EnsureChassisActive(EntityUid uid)
+    {
+        if (!_borgQuery.TryGetComponent(uid, out var chassis) || chassis.Active)
+            return;
+
+        if (_mind.TryGetMind(uid, out _, out _))
+            _borg.SetActive((uid, chassis), true);
+    }
+
+    private void OnExamined(Entity<CogscarabComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange)
+            return;
+
+        var seconds = (int) MathF.Ceiling(ent.Comp.WindUpSeconds);
+        var percent = ent.Comp.MaxWindUpSeconds > 0f
+            ? (int) MathF.Round(ent.Comp.WindUpSeconds / ent.Comp.MaxWindUpSeconds * 100f)
+            : 0;
+        args.PushMarkup(Loc.GetString("clockwork-cogscarab-examine-windup", ("seconds", seconds), ("percent", percent)));
+    }
+
+    private void OnMobStateChanged(Entity<CogscarabComponent> ent, ref MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Dead)
+            return;
+
+        ReleaseFabricatorSlot(ent.Owner, ent.Comp);
+        _cultist.TryDeconvertCultist(ent.Owner, silent: true);
+        QueueDel(ent.Owner);
+    }
+
+    private void OnTerminating(Entity<CogscarabComponent> ent, ref EntityTerminatingEvent args)
+    {
+        ReleaseFabricatorSlot(ent.Owner, ent.Comp);
+    }
+
+    private void ReleaseFabricatorSlot(EntityUid uid, CogscarabComponent comp)
+    {
+        if (comp.Fabricator is { } fabUid && _fabricatorQuery.TryGetComponent(fabUid, out var fabComp))
+            fabComp.ProducedEntities.Remove(uid);
     }
 
     private void OnInteractHand(Entity<CogscarabComponent> ent, ref InteractHandEvent args)
@@ -85,19 +153,17 @@ public sealed partial class CogscarabSystem : EntitySystem
         if (!_cultistQuery.HasComp(user) && !_scarabQuery.HasComp(user))
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-cogscarab-windup-not-cultist"), scarab.Owner, user, PopupType.SmallCaution);
+                _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-windup-not-cultist"), scarab.Owner, user, PopupType.SmallCaution);
             return false;
         }
 
-        if (used != null && !_tool.HasQuality(used.Value, AnchoringQuality))
-        {
+        if (used != null && !_tool.HasQuality(used.Value, scarab.Comp.AnchoringQuality))
             return false;
-        }
 
         if (scarab.Comp.WindUpSeconds >= scarab.Comp.MaxWindUpSeconds)
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-cogscarab-already-wound"), scarab.Owner, user, PopupType.Medium);
+                _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-already-wound"), scarab.Owner, user, PopupType.Medium);
             return false;
         }
 
@@ -106,16 +172,22 @@ public sealed partial class CogscarabSystem : EntitySystem
 
     private void DoStartWindUp(Entity<CogscarabComponent> scarab, EntityUid user, EntityUid? used)
     {
-        var doAfterArgs = new DoAfterArgs(EntityManager, user, TimeSpan.FromSeconds(3), new WindUpCogscarabDoAfterEvent(), scarab.Owner, target: scarab.Owner, used: used)
+        var doAfterArgs = new DoAfterArgs(
+            EntityManager,
+            user,
+            TimeSpan.FromSeconds(scarab.Comp.WindUpDuration),
+            new WindUpCogscarabDoAfterEvent(),
+            scarab.Owner,
+            target: scarab.Owner,
+            used: used)
         {
             BreakOnDamage = true,
             BreakOnMove = true,
             NeedHand = true
         };
 
-        _doAfter.TryStartDoAfter(doAfterArgs);
-
-        _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-winding-start", ("user", user), ("target", scarab.Owner)), scarab.Owner, user);
+        if (_doAfter.TryStartDoAfter(doAfterArgs))
+            _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-winding-start", ("user", user), ("target", scarab.Owner)), scarab.Owner, user);
     }
 
     private void OnWindUpDoAfter(Entity<CogscarabComponent> ent, ref WindUpCogscarabDoAfterEvent args)
@@ -123,15 +195,30 @@ public sealed partial class CogscarabSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
+        if (!CanStartWindUp(ent, args.User, args.Used))
+            return;
+
         args.Handled = true;
 
         ent.Comp.WindUpSeconds = ent.Comp.MaxWindUpSeconds;
-        ent.Comp.Warned60 = false;
-        ent.Comp.Warned30 = false;
-        Dirty(ent.Owner, ent.Comp);
+        ent.Comp.LowWindUpWarned = false;
+        DirtyField(ent.Owner, ent.Comp, nameof(CogscarabComponent.WindUpSeconds));
+        UpdateWindUpAlert(ent.Owner, ent.Comp);
 
-        _audio.PlayPvs(RatchetSound, ent.Owner);
+        if (ent.Comp.RatchetSound != null)
+            _audio.PlayPvs(ent.Comp.RatchetSound, ent.Owner);
         _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-wound-up", ("user", args.User), ("target", ent.Owner)), ent.Owner);
+    }
+
+    private void UpdateWindUpAlert(EntityUid uid, CogscarabComponent scarab)
+    {
+        // По DM windup_display-1 = полный завод (150 с), windup_display-6 = разряжен (0 с)
+        var severity = (short) Math.Clamp(6 - (int) MathF.Round(scarab.WindUpSeconds / 30f), 1, 6);
+        if (scarab.LastAlertSeverity == severity)
+            return;
+
+        scarab.LastAlertSeverity = severity;
+        _alerts.ShowAlert(uid, scarab.WindUpAlertId, severity);
     }
 
     public override void Update(float frameTime)
@@ -143,19 +230,23 @@ public sealed partial class CogscarabSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var scarab, out var xform))
         {
-            if (curTime < scarab.NextTick)
+            if (Paused(uid) || curTime < scarab.NextTick)
                 continue;
 
             scarab.NextTick = curTime + TimeSpan.FromSeconds(1);
 
-            var nearActiveBeacon = false;
-            var beaconQuery = EntityQueryEnumerator<HeraldsBeaconComponent, TransformComponent>();
-            while (beaconQuery.MoveNext(out var beaconUid, out var beacon, out var beaconXform))
-            {
-                if (!beaconXform.Anchored || _disguise.IsDisguised(beaconUid))
-                    continue;
+            if (_mobStateQuery.TryGetComponent(uid, out var mobState) && _mobState.IsDead(uid, mobState))
+                continue;
 
-                if (beaconXform.Coordinates.InRange(EntityManager, xform.Coordinates, 7f))
+            var prevWindUp = scarab.WindUpSeconds;
+            var nearActiveBeacon = false;
+            _beaconLookupBuffer.Clear();
+            _lookup.GetEntitiesInRange(xform.Coordinates, scarab.BeaconRange, _beaconLookupBuffer);
+            foreach (var beacon in _beaconLookupBuffer)
+            {
+                if (_xformQuery.TryGetComponent(beacon.Owner, out var beaconXform)
+                    && beaconXform.Anchored
+                    && !_disguise.IsDisguised(beacon.Owner))
                 {
                     nearActiveBeacon = true;
                     break;
@@ -164,41 +255,32 @@ public sealed partial class CogscarabSystem : EntitySystem
 
             if (nearActiveBeacon)
             {
-                scarab.WindUpSeconds = scarab.MaxWindUpSeconds;
-                scarab.Warned60 = false;
-                scarab.Warned30 = false;
-                Dirty(uid, scarab);
-                continue;
+                scarab.WindUpSeconds = MathF.Min(scarab.MaxWindUpSeconds, scarab.WindUpSeconds + scarab.BeaconWindUpRate);
+                if (scarab.WindUpSeconds > scarab.MaxWindUpSeconds * 0.5f)
+                    scarab.LowWindUpWarned = false;
+            }
+            else
+            {
+                scarab.WindUpSeconds = MathF.Max(0f, scarab.WindUpSeconds - 1f);
+
+                if (scarab.WindUpSeconds <= scarab.MaxWindUpSeconds * 0.5f && !scarab.LowWindUpWarned)
+                {
+                    scarab.LowWindUpWarned = true;
+                    _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-windup-warning-low"), uid, uid, PopupType.MediumCaution);
+                }
+
+                if (scarab.WindUpSeconds <= 0f)
+                {
+                    _damageable.TryChangeDamage(uid, scarab.ZeroWindUpDamage, ignoreResistances: true);
+                }
             }
 
-            scarab.WindUpSeconds -= 1f;
-
-            if (scarab.WindUpSeconds > 60f)
+            if (MathF.Abs(scarab.WindUpSeconds - prevWindUp) > 0.001f)
             {
-                scarab.Warned60 = false;
-                scarab.Warned30 = false;
-            }
-            else if (scarab.WindUpSeconds <= 60f && scarab.WindUpSeconds > 30f && !scarab.Warned60)
-            {
-                scarab.Warned60 = true;
-                _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-windup-warning-60"), uid, uid, PopupType.MediumCaution);
-            }
-            else if (scarab.WindUpSeconds <= 30f && scarab.WindUpSeconds > 0f && !scarab.Warned30)
-            {
-                scarab.Warned30 = true;
-                _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-windup-warning-30"), uid, uid, PopupType.LargeCaution);
-            }
-            else if (scarab.WindUpSeconds <= 0f)
-            {
-                var coords = xform.Coordinates;
-                Spawn("SunriseCogscarabShell", coords);
-
-                _popup.PopupCoordinates(Loc.GetString("clockwork-cogscarab-shut-down"), coords, PopupType.LargeCaution);
-                QueueDel(uid);
-                continue;
+                DirtyField(uid, scarab, nameof(CogscarabComponent.WindUpSeconds));
             }
 
-            Dirty(uid, scarab);
+            UpdateWindUpAlert(uid, scarab);
         }
     }
 }

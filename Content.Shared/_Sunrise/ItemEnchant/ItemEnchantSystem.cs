@@ -279,17 +279,20 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         if (!_cultistQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
+        if (_scarabQuery.HasComponent(ent.Owner))
+            return false;
+
         if (TryGetHeldMidasAura(ent.Owner, out _))
             return true;
 
         var items = GetEnchantableItems(ent.Owner);
-        var canMidas = HasComp<HandsComponent>(ent.Owner);
+        var canMidas = CanUseMidasTouch(ent.Owner);
         var hasHeartNear = IsHeartNear(ent.Owner);
 
         if (items.Count == 0 && !canMidas && !hasHeartNear)
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-magic-no-items"), ent.Owner, ent.Owner);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-magic-no-items"), ent.Owner, ent.Owner);
             return false;
         }
 
@@ -316,9 +319,11 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         if (TryGetHeldMidasAura(ent.Owner, out var held))
         {
             if (_net.IsServer)
+            {
                 QueueDel(held);
+                _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), ent.Owner, ent.Owner);
+            }
 
-            _popup.PopupClient(Loc.GetString("clockwork-midas-dispelled"), ent.Owner, ent.Owner);
             return true;
         }
 
@@ -340,12 +345,13 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     public bool TryOpenClockworkMagicMenu(EntityUid uiSource, EntityUid user)
     {
         var items = GetEnchantableItems(user);
-        var canMidas = TryComp<HandsComponent>(user, out _);
+        var canMidas = CanUseMidasTouch(user);
         var hasHeartNear = IsHeartNear(user);
 
         if (items.Count == 0 && !canMidas && !hasHeartNear)
         {
-            _popup.PopupClient(Loc.GetString("clockwork-magic-no-items"), user, user);
+            if (_net.IsServer)
+                _popup.PopupEntity(Loc.GetString("clockwork-magic-no-items"), user, user);
             return false;
         }
 
@@ -492,15 +498,15 @@ public sealed partial class ItemEnchantSystem : EntitySystem
 
         if (user != null && !IsItemAccessibleForEnchant(item.Owner, user.Value))
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("item-enchant-must-hold"), item.Owner, user.Value);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("item-enchant-must-hold"), item.Owner, user.Value);
             return false;
         }
 
         if (comp.AllowedEnchants != null && !comp.AllowedEnchants.Contains(enchantId))
         {
-            if (!quiet && user != null)
-                _popup.PopupClient(Loc.GetString("item-enchant-not-allowed"), item.Owner, user.Value);
+            if (!quiet && user != null && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("item-enchant-not-allowed"), item.Owner, user.Value);
             return false;
         }
 
@@ -511,9 +517,9 @@ public sealed partial class ItemEnchantSystem : EntitySystem
             RaiseLocalEvent(ref powerEv);
             if (powerEv.UsesPower && powerEv.AvailablePower < cost)
             {
-                if (!quiet && user != null)
+                if (!quiet && user != null && _net.IsServer)
                 {
-                    _popup.PopupClient(
+                    _popup.PopupEntity(
                         Loc.GetString("clockwork-not-enough-power", ("needed", cost), ("available", powerEv.AvailablePower)),
                         item.Owner,
                         user.Value);
@@ -705,8 +711,8 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     {
         if (enchanter.Comp.Whitelist != null && !_whitelist.IsValid(enchanter.Comp.Whitelist, user))
         {
-            if (!quiet)
-                _popup.PopupClient(Loc.GetString("item-enchant-whitelist-fail"), enchanter.Owner, user);
+            if (!quiet && _net.IsServer)
+                _popup.PopupEntity(Loc.GetString("item-enchant-whitelist-fail"), enchanter.Owner, user);
             return false;
         }
 

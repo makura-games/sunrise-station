@@ -45,3 +45,51 @@ ent-SunriseMarauderShell = clockwork marauder shell
 
 ent-SunriseBorgUpgradeClockwork = clocked cyborg upgrade
     .desc = A divine upgrade module infused with celestial brass gears, converting and fortifying a cyborg.
+
+ent-SunriseFallenArmor = fallen marauder armor
+    .desc = The shattered brass plating of a destroyed clockwork marauder, still warm to the touch.
+
+ent-SunriseClockworkGolemRemains = brass golem remains
+    .desc = A pile of scorched brass plates and shattered gears, all that remains of a clockwork golem.
+
+ent-SunriseClockworkWelder = clockwork welder
+    .desc = A self-fueling brass welding tool forged for Ratvar's mechanical servants.
+
+ent-SunriseClockworkExtinguisher = clockwork extinguisher
+    .desc = A pressurized brass extinguisher integrated into a clockwork chassis.
+
+ent-SunriseClockworkGripperPlaceholder = clockwork gripper
+    .desc = A precision brass manipulator for carrying materials and cult relics.
+
+ent-SunriseBorgModuleClockworkTools = clockwork tool module
+    .desc = An integrated brass module containing a clockwork omnitool, welder, and extinguisher.
+
+ent-SunriseBorgModuleClockworkBrass = clockwork brassmaker module
+    .desc = An integrated brassmaking melter and brass sheet manipulator.
+
+ent-SunriseBorgModuleClockworkGripper = clockwork gripper module
+    .desc = A trio of precision clockwork grippers for hauling sheets, rods, cables, tiles, electronics, and cult relics.
+
+ent-SunriseClockworkCrowbar = clockwork crowbar
+    .desc = A gilded brass prybar forged for Ratvar's mechanical servants.
+
+ent-SunriseClockworkWrench = clockwork wrench
+    .desc = A heavy brass wrench balanced for rapid clockwork assembly.
+
+ent-SunriseClockworkScrewdriver = clockwork screwdriver
+    .desc = A finely machined brass screwdriver tuned for celestial mechanisms.
+
+ent-SunriseClockworkWirecutter = clockwork wirecutters
+    .desc = Razor-edged brass wirecutters fitted into a cogscarab chassis.
+
+ent-SunriseClockworkMultitool = clockwork multitool
+    .desc = A brass diagnostic instrument pulsing with Ratvar's current.
+
+ent-SunriseClockworkBorgSpear = ratvarian borg spear
+    .desc = A brass spear integrated directly into a clocked cyborg chassis.
+
+ent-SunriseBorgModuleClockworkCombat = clockwork combat module
+    .desc = An integrated brass module containing a clockwork slab and an unenchantable Ratvarian spear.
+
+ent-SunriseFloorTileItemBrass = brass floor tile
+    .desc = Tightly-pressed brass tiles. They emit a minute vibration in your hand.

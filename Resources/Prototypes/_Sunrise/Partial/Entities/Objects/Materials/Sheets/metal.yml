@@ -1,0 +1,10 @@
+- type: !PartialOnly entity
+  id: SheetBrass
+  components:
+  - type: Tag
+    tags:
+    - Sheet
+    - Metal
+    - ConstructionMaterial
+    - NoPaint
+    - SunriseClockworkBrassSheet

@@ -1,5 +1,6 @@
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Doors;
+using Content.Shared.Examine;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
@@ -11,12 +12,13 @@ namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
 /// <summary>
 /// Restricts <see cref="ClockworkFalseWallComponent"/> doors so only cultists and constructs can toggle them,
-/// silently ignoring non-cultists and allowing closing over cult structures while still blocking closing on mobs.
+/// hides false-wall examine hints from non-cultists, and allows closing over cult structures.
 /// </summary>
 public sealed partial class ClockworkFalseWallSystem : EntitySystem
 {
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
@@ -26,12 +28,31 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
 
     private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = "ClockworkCult";
 
+    private readonly HashSet<Entity<MobStateComponent>> _mobLookupBuffer = new();
+
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ClockworkFalseWallComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<ClockworkFalseWallComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<ClockworkFalseWallComponent, BeforeDoorOpenedEvent>(OnBeforeDoorOpened);
         SubscribeLocalEvent<ClockworkFalseWallComponent, BeforeDoorClosedEvent>(OnBeforeDoorClosed);
+    }
+
+    private void OnStartup(Entity<ClockworkFalseWallComponent> ent, ref ComponentStartup args)
+    {
+        // Фальшивая стена всегда должна быть закреплена на сетке, чтобы не выдавать себя при осмотре
+        if (_xformQuery.TryGetComponent(ent.Owner, out var xform) && xform.GridUid != null && !xform.Anchored)
+            _transform.AnchorEntity(ent.Owner, xform);
+    }
+
+    private void OnExamined(Entity<ClockworkFalseWallComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange || !IsClockworkMember(args.Examiner))
+            return;
+
+        args.PushMarkup(Loc.GetString("clockwork-false-wall-examined"));
     }
 
     private void OnBeforeDoorOpened(Entity<ClockworkFalseWallComponent> ent, ref BeforeDoorOpenedEvent args)
@@ -70,15 +91,15 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
         }
 
         var tile = _map.CoordinatesToTile(gridUid, grid, xform.Coordinates);
-        var mobs = new HashSet<Entity<MobStateComponent>>();
+        _mobLookupBuffer.Clear();
         _lookup.GetLocalEntitiesIntersecting(
             gridUid,
             tile,
-            mobs,
+            _mobLookupBuffer,
             gridComp: grid,
             flags: LookupFlags.All & ~(LookupFlags.Sensors | LookupFlags.Contained));
 
-        return mobs.Count > 0;
+        return _mobLookupBuffer.Count > 0;
     }
 
     /// <summary>

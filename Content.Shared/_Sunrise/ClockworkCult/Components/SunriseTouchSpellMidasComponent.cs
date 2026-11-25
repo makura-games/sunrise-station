@@ -70,7 +70,37 @@ public sealed partial class SunriseTouchSpellMidasComponent : Component
     /// Phrase whispered by the caster upon successfully applying Midas Touch (matches <c>clock_magic.dm</c>).
     /// </summary>
     [DataField]
-    public string CastWhisperPhrase = "Rqu-en qy'qby!";
+    public LocId CastWhisperPhrase = "clockwork-midas-whisper";
+
+    /// <summary>
+    /// Marauder shell prototype spawned when transmuting an empty or dead station AI core.
+    /// </summary>
+    [DataField]
+    public EntProtoId MarauderShellPrototype = "SunriseMarauderShell";
+
+    /// <summary>
+    /// Sparks effect prototype spawned when channeling Midas Touch on a silicon.
+    /// </summary>
+    [DataField]
+    public EntProtoId SparksPrototype = "EffectSparks";
+
+    /// <summary>
+    /// Sound played when starting Midas Touch channeling on a silicon.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier SiliconStartSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/airlockforced.ogg");
+
+    /// <summary>
+    /// DoAfter duration when converting a living cyborg or station AI.
+    /// </summary>
+    [DataField]
+    public TimeSpan SiliconConvertDelay = TimeSpan.FromSeconds(9);
+
+    /// <summary>
+    /// Stun/paralyze duration applied to a cyborg after Midas Touch conversion.
+    /// </summary>
+    [DataField]
+    public TimeSpan BorgStunDuration = TimeSpan.FromSeconds(6);
 
     /// <summary>
     /// Brass stack awaiting selection in the radial menu; consumed only after a confirmed choice.

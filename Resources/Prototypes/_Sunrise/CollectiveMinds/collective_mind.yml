@@ -84,5 +84,6 @@
       components:
       - BorgChassis
       - StationAiCore
+      - StationAiHeld
       - Cogscarab
       - ClockworkSoulVessel

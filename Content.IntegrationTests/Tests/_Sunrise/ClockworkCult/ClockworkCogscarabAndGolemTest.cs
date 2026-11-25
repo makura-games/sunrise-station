@@ -1,0 +1,429 @@
+using System.Linq;
+using System.Numerics;
+using Content.Server._Sunrise.ClockworkCult;
+using Content.Server.Decals;
+using Content.Server.Ghost.Roles;
+using Content.Server.Ghost.Roles.Components;
+using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.VentCraw;
+using Content.Shared.Alert;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Decals;
+using Content.Shared.Examine;
+using Content.Shared.Flash.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
+using Content.Shared.Interaction.Events;
+using Content.Shared.Inventory;
+using Content.Shared.Maps;
+using Content.Shared.Mind;
+using Content.Shared.PowerCell.Components;
+using Content.Shared.Silicons.Borgs.Components;
+using Content.Shared.Silicons.Laws.Components;
+using Content.Shared.Stacks;
+using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Reflect;
+using Content.Shared.Wires;
+using Robust.Server.Player;
+using Robust.Shared.Containers;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
+
+namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
+
+[TestFixture]
+public sealed class ClockworkCogscarabAndGolemTest
+{
+    private static readonly ProtoId<AlertPrototype> WindUpAlertId = "SunriseCogscarabWindUp";
+
+    [Test]
+    public async Task CogscarabOptionAModulesWindUpAndFabricatorSlotTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var damageSys = server.System<DamageableSystem>();
+        var mindSys = server.System<SharedMindSystem>();
+        var alertsSys = server.System<AlertsSystem>();
+        var protoMan = server.ProtoMan;
+
+        var mapData = await pair.CreateTestMap();
+        var coords = mapData.GridCoords;
+
+        EntityUid scarab = default;
+        EntityUid beacon = default;
+        EntityUid fabricator = default;
+        EntityUid shell = default;
+
+        await server.WaitAssertion(() =>
+        {
+            scarab = entMan.SpawnEntity("SunriseMobCogscarab", coords);
+
+            // Облегчённое BorgChassis без батареи, панели проводов и законов
+            Assert.That(entMan.TryGetComponent<BorgChassisComponent>(scarab, out var chassis), Is.True);
+            Assert.That(chassis!.MaxModules, Is.EqualTo(3));
+            Assert.That(chassis.ModuleContainer.ContainedEntities.Count, Is.EqualTo(3));
+            Assert.That(entMan.HasComponent<InventoryComponent>(scarab), Is.True);
+            Assert.That(entMan.HasComponent<VentCrawlerComponent>(scarab), Is.True);
+            Assert.That(entMan.HasComponent<FlashImmunityComponent>(scarab), Is.True);
+
+            Assert.That(entMan.HasComponent<PowerCellSlotComponent>(scarab), Is.False);
+            Assert.That(entMan.HasComponent<PowerCellDrawComponent>(scarab), Is.False);
+            Assert.That(entMan.HasComponent<WiresPanelComponent>(scarab), Is.False);
+            Assert.That(entMan.HasComponent<SiliconLawProviderComponent>(scarab), Is.False);
+
+            // Вселение Mind активирует шасси и все 3 модуля SunriseBorgModuleClockwork*, без выдачи PrepareMagicAction
+            var (mindId, _) = mindSys.CreateMind(null, "Scarab Mind");
+            mindSys.TransferTo(mindId, scarab, ghostCheckOverride: true);
+            Assert.That(chassis.Active, Is.True);
+            Assert.That(entMan.GetComponent<ClockworkCultistComponent>(scarab).PrepareMagicAction, Is.Null);
+            foreach (var mod in chassis.ModuleContainer.ContainedEntities)
+            {
+                Assert.That(entMan.GetComponent<BorgModuleComponent>(mod).Installed, Is.True);
+            }
+
+            var scarabComp = entMan.GetComponent<CogscarabComponent>(scarab);
+            Assert.That(scarabComp.MaxWindUpSeconds, Is.EqualTo(150f).Within(0.01f));
+            Assert.That(scarabComp.WindUpSeconds, Is.EqualTo(150f).Within(0.01f));
+
+            // Неинвертированный HUD-алерт: 150 с = severity 1
+            var alertKey = protoMan.Index(WindUpAlertId).AlertKey;
+            Assert.That(alertsSys.TryGetAlertState(scarab, alertKey, out var alertFull), Is.True);
+            Assert.That(alertFull.Severity, Is.EqualTo(1));
+
+            // Слот Фабрикатора освобождается при QueueDel оболочки и при QueueDel скарабея
+            fabricator = entMan.SpawnEntity("SunriseCogscarabFabricator", coords.Offset(new Vector2(2f, 0f)));
+            var fabComp = entMan.GetComponent<CogscarabFabricatorComponent>(fabricator);
+            shell = entMan.SpawnEntity("SunriseCogscarabShell", coords.Offset(new Vector2(2f, 0f)));
+            entMan.GetComponent<CogscarabShellComponent>(shell).Fabricator = fabricator;
+            fabComp.ProducedEntities.Add(shell);
+            entMan.QueueDeleteEntity(shell);
+
+            scarabComp.Fabricator = fabricator;
+            fabComp.ProducedEntities.Add(scarab);
+        });
+
+        await pair.RunTicksSync(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var fabComp = entMan.GetComponent<CogscarabFabricatorComponent>(fabricator);
+            Assert.That(fabComp.ProducedEntities.Contains(shell), Is.False);
+        });
+
+        // Вдали от Маяка завод снижается на ~1 с/с
+        await pair.RunSeconds(2.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            var scarabComp = entMan.GetComponent<CogscarabComponent>(scarab);
+            Assert.That(scarabComp.WindUpSeconds, Is.LessThan(150f));
+
+            // При 0 с наносится 2 Blunt/с и алерт становится severity 6
+            scarabComp.WindUpSeconds = 0f;
+            entMan.Dirty(scarab, scarabComp);
+        });
+
+        await pair.RunSeconds(2.2f);
+
+        await server.WaitAssertion(() =>
+        {
+            var alertKey = protoMan.Index(WindUpAlertId).AlertKey;
+            Assert.That(alertsSys.TryGetAlertState(scarab, alertKey, out var alertEmpty), Is.True);
+            Assert.That(alertEmpty.Severity, Is.EqualTo(6));
+            Assert.That(damageSys.GetPositiveDamage((scarab, entMan.GetComponent<DamageableComponent>(scarab))).GetTotal().Float(), Is.GreaterThanOrEqualTo(2f));
+
+            // Рядом с активным Маяком подзарядка +10 с/с
+            beacon = entMan.SpawnEntity("SunriseHeraldsBeacon", coords);
+            var xform = entMan.GetComponent<TransformComponent>(beacon);
+            if (!xform.Anchored)
+                server.System<SharedTransformSystem>().AnchorEntity(beacon, xform);
+        });
+
+        await pair.RunSeconds(2.2f);
+
+        await server.WaitAssertion(() =>
+        {
+            var scarabComp = entMan.GetComponent<CogscarabComponent>(scarab);
+            Assert.That(scarabComp.WindUpSeconds, Is.GreaterThanOrEqualTo(10f));
+
+            // При 35 урона (Dead) скарабей удаляется и освобождает слот Фабрикатора
+            damageSys.TryChangeDamage(scarab, new DamageSpecifier { DamageDict = { ["Blunt"] = 50 } }, ignoreResistances: true, ignoreVariance: true);
+        });
+
+        await pair.RunTicksSync(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.Deleted(scarab), Is.True);
+            var fabComp = entMan.GetComponent<CogscarabFabricatorComponent>(fabricator);
+            Assert.That(fabComp.ProducedEntities.Contains(scarab), Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BrassmakerAndGolemHandsTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var cultistSys = server.System<ClockworkCultistSystem>();
+        var damageSys = server.System<DamageableSystem>();
+        var stackSys = server.System<SharedStackSystem>();
+        var handsSys = server.System<SharedHandsSystem>();
+        var mindSys = server.System<SharedMindSystem>();
+        var interactSys = server.System<SharedInteractionSystem>();
+        var lookupSys = server.System<EntityLookupSystem>();
+
+        var mapData = await pair.CreateTestMap();
+        var coords = mapData.GridCoords;
+
+        EntityUid cultist = default;
+        EntityUid brassmaker = default;
+        EntityUid steel = default;
+        EntityUid canister = default;
+        EntityUid heldSteel = default;
+        EntityUid existingBrass = default;
+        EntityUid golem = default;
+        EntityUid brass = default;
+        EntityUid golemMind = default;
+        var golemDamageBeforeHeal = 0f;
+
+        await server.WaitAssertion(() =>
+        {
+            cultist = entMan.SpawnEntity("MobHuman", coords);
+            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
+
+            brassmaker = entMan.SpawnEntity("SunriseBrassmaker", coords);
+            Assert.That(handsSys.TryPickupAnyHand(cultist, brassmaker), Is.True);
+
+            // Отказ на канистре (нет ItemComponent) и на предмете в руках/контейнере
+            canister = entMan.SpawnEntity("AirCanister", coords.Offset(new Vector2(0.2f, 0.2f)));
+            Assert.That(interactSys.InteractUsing(cultist, brassmaker, canister, entMan.GetComponent<TransformComponent>(canister).Coordinates, checkCanInteract: false), Is.False);
+
+            heldSteel = entMan.SpawnEntity("SheetSteel1", coords);
+            handsSys.TryPickupAnyHand(cultist, heldSteel);
+            Assert.That(interactSys.InteractUsing(cultist, brassmaker, heldSteel, entMan.GetComponent<TransformComponent>(heldSteel).Coordinates, checkCanInteract: false), Is.False);
+            handsSys.TryDrop(cultist, heldSteel, checkActionBlocker: false);
+
+            // Держим уже 29 листов латуни в другой руке -> при выплавке 2 листов стек дополняется до 30 и 1 лишний спавнится отдельно
+            existingBrass = entMan.SpawnEntity("SheetBrass1", coords);
+            stackSys.SetCount((existingBrass, null), 29);
+            Assert.That(handsSys.TryPickupAnyHand(cultist, existingBrass), Is.True);
+
+            // 9 листов стали * 100 = 900 стали -> 2 листа латуни + 100 остаток
+            steel = entMan.SpawnEntity("SheetSteel1", coords.Offset(new Vector2(0.2f, 0f)));
+            stackSys.SetCount((steel, null), 9);
+
+            Assert.That(interactSys.InteractUsing(cultist, brassmaker, steel, entMan.GetComponent<TransformComponent>(steel).Coordinates, checkCanInteract: false), Is.True);
+            Assert.That(interactSys.UseInHandInteraction(cultist, brassmaker, checkCanInteract: false), Is.True);
+
+            var bmComp = entMan.GetComponent<ClockworkBrassmakerComponent>(brassmaker);
+            Assert.That(bmComp.StoredSteel, Is.EqualTo(100));
+            Assert.That(entMan.GetComponent<StackComponent>(existingBrass).Count, Is.EqualTo(30));
+
+            // Голем: реальные стартовые руки, ComplexInteraction, Blunt 14, без Reflect, саморемонт своими руками и сохранность Mind при смерти
+            golem = entMan.SpawnEntity("SunriseMobClockworkGolem", coords.Offset(new Vector2(1f, 0f)));
+            Assert.That(entMan.HasComponent<ReflectComponent>(golem), Is.False);
+            Assert.That(entMan.HasComponent<ClockworkGolemComponent>(golem), Is.True);
+            Assert.That(handsSys.EnumerateHands(golem).Count(), Is.GreaterThanOrEqualTo(2));
+
+            var (mindId, _) = mindSys.CreateMind(null, "Golem Mind");
+            golemMind = mindId;
+            mindSys.TransferTo(mindId, golem, ghostCheckOverride: true);
+
+            var melee = entMan.GetComponent<MeleeWeaponComponent>(golem);
+            Assert.That(melee.Damage.DamageDict["Blunt"].Float(), Is.EqualTo(14f).Within(0.01f));
+
+            damageSys.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 60 } }, ignoreResistances: true, ignoreVariance: true);
+            golemDamageBeforeHeal = damageSys.GetPositiveDamage((golem, entMan.GetComponent<DamageableComponent>(golem))).GetTotal().Float();
+            Assert.That(golemDamageBeforeHeal, Is.GreaterThan(40f));
+
+            brass = entMan.SpawnEntity("SheetBrass1", coords);
+            stackSys.SetCount((brass, null), 5);
+            Assert.That(handsSys.TryPickupAnyHand(golem, brass), Is.True);
+
+            Assert.That(interactSys.InteractUsing(golem, brass, golem, entMan.GetComponent<TransformComponent>(golem).Coordinates, checkCanInteract: false), Is.True);
+        });
+
+        await pair.RunSeconds(1.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            var brassStack = entMan.GetComponent<StackComponent>(brass);
+            Assert.That(brassStack.Count, Is.EqualTo(3));
+            Assert.That(damageSys.GetPositiveDamage((golem, entMan.GetComponent<DamageableComponent>(golem))).GetTotal().Float(), Is.LessThan(golemDamageBeforeHeal - 30f));
+
+            // Смерть сбрасывает латунь на пол, спавнит SunriseClockworkGolemRemains и сохраняет Mind
+            damageSys.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 400 } }, ignoreResistances: true, ignoreVariance: true);
+        });
+
+        await pair.RunTicksSync(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.Deleted(golem), Is.True);
+            Assert.That(entMan.Deleted(golemMind), Is.False);
+            Assert.That(entMan.Deleted(brass), Is.False);
+
+            var foundRemains = false;
+            foreach (var ent in lookupSys.GetEntitiesInRange(coords, 1.5f))
+            {
+                if (entMan.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == "SunriseClockworkGolemRemains")
+                {
+                    foundRemains = true;
+                    break;
+                }
+            }
+            Assert.That(foundRemains, Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task WallGearFalseWallAndDecalCleanupTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var cultistSys = server.System<ClockworkCultistSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var examineSys = server.System<ExamineSystemShared>();
+        var decalSys = server.System<DecalSystem>();
+        var mapSys = server.System<SharedMapSystem>();
+        var tileDefMan = server.ResolveDependency<ITileDefinitionManager>();
+        var interactSys = server.System<SharedInteractionSystem>();
+        var lookupSys = server.System<EntityLookupSystem>();
+
+        var mapData = await pair.CreateTestMap();
+        var coords = mapData.GridCoords;
+
+        EntityUid cultist = default;
+        EntityUid nonCultist = default;
+        EntityUid gear = default;
+        EntityUid screwdriver = default;
+        EntityUid falseWall = default;
+        EntityUid solidFalseWall = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var gridUid = mapData.Grid.Owner;
+            var gridComp = entMan.GetComponent<MapGridComponent>(gridUid);
+            var platingDef = (ContentTileDefinition) tileDefMan["Plating"];
+            mapSys.SetTile(gridUid, gridComp, new Vector2i(-2, 0), new Tile(platingDef.TileId));
+            mapSys.SetTile(gridUid, gridComp, new Vector2i(-1, 0), new Tile(platingDef.TileId));
+            mapSys.SetTile(gridUid, gridComp, new Vector2i(1, 0), new Tile(platingDef.TileId));
+
+            cultist = entMan.SpawnEntity("MobHuman", coords);
+            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
+            nonCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0f)));
+
+            // 1. Открученная SunriseWallGear разбирается отвёрткой в SheetBrass1
+            gear = entMan.SpawnEntity("SunriseWallGear", coords.Offset(new Vector2(1f, 0f)));
+            xformSys.Unanchor(gear, entMan.GetComponent<TransformComponent>(gear));
+            screwdriver = entMan.SpawnEntity("Screwdriver", coords);
+            Assert.That(interactSys.InteractUsing(cultist, screwdriver, gear, entMan.GetComponent<TransformComponent>(gear).Coordinates, checkCanInteract: false), Is.True);
+
+            // 2. Фальшивая стена закреплена и не выдаёт себя не-культисту при осмотре
+            falseWall = entMan.SpawnEntity("WallClockFalse", coords.Offset(new Vector2(-1f, 0f)));
+            solidFalseWall = entMan.SpawnEntity("SunriseWallSolidFalse", coords.Offset(new Vector2(-2f, 0f)));
+            Assert.That(entMan.GetComponent<TransformComponent>(falseWall).Anchored, Is.True);
+            Assert.That(entMan.GetComponent<TransformComponent>(solidFalseWall).Anchored, Is.True);
+
+            var unanchoredText = Loc.GetString("examinable-unanchored", ("target", falseWall));
+            var hintText = Loc.GetString("clockwork-false-wall-examined");
+
+            var nonCultExamine = examineSys.GetExamineText(falseWall, nonCultist).ToMarkup();
+            Assert.That(nonCultExamine, Does.Not.Contain(unanchoredText));
+            Assert.That(nonCultExamine, Does.Not.Contain(hintText));
+
+            var solidUnanchoredText = Loc.GetString("examinable-unanchored", ("target", solidFalseWall));
+            var solidExamine = examineSys.GetExamineText(solidFalseWall, nonCultist).ToMarkup();
+            Assert.That(solidExamine, Does.Not.Contain(solidUnanchoredText));
+
+            var cultExamine = examineSys.GetExamineText(falseWall, cultist).ToMarkup();
+            Assert.That(cultExamine, Does.Contain(hintText));
+
+            // 3. Декаль на тайле удаляется при переводе тайла в FloorBrass
+            var tileIdx = mapSys.CoordinatesToTile(gridUid, gridComp, coords);
+            var decalCoords = new EntityCoordinates(gridUid, tileIdx.X + 0.5f, tileIdx.Y + 0.5f);
+            Assert.That(decalSys.TryAddDecal("BrickTileDarkBox", decalCoords, out _), Is.True);
+            Assert.That(decalSys.GetDecalsIntersecting(gridUid, new Box2(tileIdx.X, tileIdx.Y, tileIdx.X + 1, tileIdx.Y + 1)).Count, Is.GreaterThan(0));
+
+            var brassDef = (ContentTileDefinition)tileDefMan["FloorBrass"];
+            mapSys.SetTile(gridUid, gridComp, tileIdx, new Tile(brassDef.TileId));
+            Assert.That(decalSys.GetDecalsIntersecting(gridUid, new Box2(tileIdx.X, tileIdx.Y, tileIdx.X + 1, tileIdx.Y + 1)).Count, Is.EqualTo(0));
+        });
+
+        await pair.RunSeconds(2.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.Deleted(gear), Is.True);
+            var foundBrass = false;
+            foreach (var ent in lookupSys.GetEntitiesInRange(coords, 1.5f))
+            {
+                if (entMan.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == "SheetBrass1")
+                {
+                    foundBrass = true;
+                    break;
+                }
+            }
+            Assert.That(foundBrass, Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CogscarabShellActivationFromHandTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var cultistSys = server.System<ClockworkCultistSystem>();
+        var handsSys = server.System<SharedHandsSystem>();
+        var interactSys = server.System<SharedInteractionSystem>();
+        var ghostRoleSys = server.System<GhostRoleSystem>();
+        var containerSys = server.System<SharedContainerSystem>();
+        var mindSys = server.System<SharedMindSystem>();
+        var playerMan = server.ResolveDependency<IPlayerManager>();
+
+        var mapData = await pair.CreateTestMap();
+        var coords = mapData.GridCoords;
+
+        await server.WaitAssertion(() =>
+        {
+            var cultist = entMan.SpawnEntity("MobHuman", coords);
+            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
+
+            var shell = entMan.SpawnEntity("SunriseCogscarabShell", coords);
+            Assert.That(handsSys.TryPickupAnyHand(cultist, shell), Is.True);
+            Assert.That(interactSys.UseInHandInteraction(cultist, shell, checkCanInteract: false), Is.True);
+            Assert.That(entMan.TryGetComponent<GhostRoleComponent>(shell, out var ghostRole), Is.True);
+
+            var playerSession = playerMan.Sessions.First();
+            Assert.That(ghostRoleSys.Takeover(playerSession, ghostRole!.Identifier), Is.True);
+
+            var mindId = mindSys.GetMind(playerSession.UserId);
+            Assert.That(mindId, Is.Not.Null);
+
+            var scarab = entMan.GetComponent<MindComponent>(mindId!.Value).OwnedEntity;
+            Assert.That(scarab, Is.Not.Null);
+            Assert.That(entMan.GetComponent<MetaDataComponent>(scarab!.Value).EntityPrototype?.ID, Is.EqualTo("SunriseMobCogscarab"));
+            Assert.That(containerSys.IsEntityInContainer(scarab.Value), Is.False);
+            Assert.That(entMan.GetComponent<TransformComponent>(scarab.Value).ParentUid, Is.EqualTo(mapData.Grid.Owner));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+}
