@@ -51,6 +51,11 @@ public struct ParallaxLayerPrepared
     /// The layer failed to load and is removed from the parallax instead of breaking it entirely.
     /// </summary>
     public bool Failed { get; set; }
+
+    /// <summary>
+    /// The layer needs a network texture that is unavailable until the client connects to a server.
+    /// </summary>
+    public bool Deferred { get; set; }
     // Sunrise added end
 }
 

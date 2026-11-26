@@ -1,0 +1,132 @@
+// Далёкие корабли в мире: тёмный силуэт, огонь двигателя, длинный шлейф и навигационные огни.
+// Число кораблей и скорость каждого свои у каждого запуска.
+light_mode unshaded;
+
+uniform highp vec2 uvPixelSpan;
+uniform highp float seed;
+uniform highp float effectTime;
+uniform highp float effectDuration;
+uniform highp float effectSeed;
+uniform lowp vec4 engineColor;
+uniform lowp vec4 trailColor;
+
+highp float hash11(highp float value)
+{
+    highp vec2 cell = mod(vec2(floor(value), floor(value * 0.37 + 11.0)), vec2(4096.0));
+    highp vec3 hashValue = fract(vec3(cell.x, cell.y, cell.x) * vec3(0.1031, 0.1030, 0.0973));
+    hashValue += dot(hashValue, hashValue.yzx + vec3(33.33));
+    return fract((hashValue.x + hashValue.y) * hashValue.z);
+}
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+// Излучаемый свет поверх неба. darkness закрывает небо под силуэтом.
+highp vec4 skyEffectOutput(highp vec3 light, highp float darkness, highp vec2 fragCoord)
+{
+    highp float alpha = clamp(max(max(max(light.r, light.g), light.b), darkness), 0.0, 1.0);
+    alpha = clamp(alpha + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+void fragment()
+{
+    // Слой — большой квад в мире. Координаты в единицах его высоты, поэтому объект
+    // приближается и отдаляется вместе с камерой, а не приклеен к экрану.
+    highp float aspect = uvPixelSpan.y / max(uvPixelSpan.x, 0.000001);
+    highp vec2 point = vec2(UV.x * aspect, UV.y);
+    highp vec2 center = vec2(0.5 * aspect, 0.5);
+    highp float pixel = max(uvPixelSpan.y, 0.000001);
+    highp float progress = clamp(effectTime / max(effectDuration, 1.0), 0.0, 1.0);
+
+    highp float side = hash11(effectSeed) < 0.5 ? -1.0 : 1.0;
+    highp vec2 direction = normalize(vec2(side, (hash11(effectSeed + 3.0) - 0.5) * 0.4));
+    highp vec2 normal = vec2(-direction.y, direction.x);
+    highp vec2 pathCenter = center + vec2(0.0, (hash11(effectSeed + 5.0) - 0.5) * 0.1);
+
+    // От одиночного корабля до звена из шести.
+    highp float shipCount = 1.0 + floor(hash11(effectSeed + 9.0) * 6.0);
+    mediump vec3 light = vec3(0.0);
+    mediump float darkness = 0.0;
+    for (lowp int i = 0; i < 6; i++)
+    {
+        highp float index = float(i);
+        if (index >= shipCount)
+            break;
+
+        // У каждого корабля своя скорость, полоса и задержка старта.
+        highp float shipSeed = effectSeed + index * 37.0;
+        highp float speed = mix(0.55, 1.25, hash11(shipSeed + 1.0));
+        highp float delay = hash11(shipSeed + 2.0) * 0.25;
+        highp float lane = (hash11(shipSeed + 4.0) - 0.5) * 0.09;
+        highp float travel = (progress - delay) * speed;
+        highp vec2 ship = pathCenter + normal * lane + direction * (travel - 0.35) * 0.9;
+
+        highp vec2 relative = point - ship;
+        highp float along = dot(relative, direction);
+        highp float across = dot(relative, normal);
+
+        // Шлейф: длинный, чуть расширяется и рвётся на клочки к концу.
+        highp float behind = -along;
+        highp float trailLength = 0.035 + 0.05 * speed;
+        if (behind > 0.0 && behind < trailLength)
+        {
+            highp float fade = 1.0 - behind / trailLength;
+            highp float width = max(0.00035 + behind * 0.012, pixel * 0.8);
+            highp float profile = across / width;
+            mediump float wisps = 0.7 + 0.3 * zNoise(vec2(behind * 160.0 - TIME * 1.5, index * 9.0));
+            light += trailColor.rgb * exp(-profile * profile) * fade * fade * wisps * 0.5;
+        }
+
+        // Огонь двигателя: яркая точка не меньше пары экранных пикселей.
+        highp float glowRadius = max(0.0011, pixel * 1.6);
+        highp float glowScaled = length(relative) / glowRadius;
+        mediump float flicker = 0.9 + 0.1 * sin(TIME * 21.0 + index * 5.0);
+        light += mix(engineColor.rgb, vec3(1.0), 0.55) * exp(-glowScaled * glowScaled) * flicker;
+        light += engineColor.rgb * exp(-length(relative) / (glowRadius * 3.0)) * 0.25;
+
+        // Силуэт: тёмная стрела с дельта-крылом закрывает звёзды позади. Двигатель — в хвосте.
+        highp float hullLength = max(0.0065, pixel * 14.0);
+        highp float hullAlong = along / hullLength;
+        highp float hullAcross = abs(across) / hullLength;
+        highp float bodyWidth = 0.09 * (1.0 - smoothstep(0.55, 1.0, hullAlong));
+        highp float wingWidth = 0.34 * clamp((0.5 - hullAlong) / 0.45, 0.0, 1.0);
+        highp float halfWidth = max(bodyWidth, wingWidth);
+        highp float hullEdge = pixel / hullLength;
+        mediump float hull = (1.0 - smoothstep(halfWidth - hullEdge, halfWidth + hullEdge, hullAcross))
+            * step(0.0, hullAlong) * step(hullAlong, 1.0);
+        darkness = max(darkness, hull * 0.95);
+
+        // Огни как у настоящего борта: постоянные красный и зелёный на законцовках крыла,
+        // белый строб двойной вспышкой там же и красный проблесковый маяк на корпусе.
+        highp float lightRadius = max(0.0005, pixel * 1.0);
+        highp vec2 local = vec2(along, across);
+        highp vec2 portTip = (local - vec2(0.06, -0.31) * hullLength) / lightRadius;
+        highp vec2 starboardTip = (local - vec2(0.06, 0.31) * hullLength) / lightRadius;
+        highp vec2 beaconPoint = (local - vec2(0.48, 0.0) * hullLength) / lightRadius;
+        mediump float portGlow = exp(-dot(portTip, portTip));
+        mediump float starboardGlow = exp(-dot(starboardTip, starboardTip));
+
+        highp float strobePhase = fract(TIME * 0.75 + index * 0.31);
+        mediump float strobe = step(strobePhase, 0.035) + step(0.11, strobePhase) * step(strobePhase, 0.145);
+        mediump float beaconWave = max(sin(TIME * 4.2 + index * 1.7), 0.0);
+        beaconWave *= beaconWave;
+        beaconWave *= beaconWave;
+
+        light += vec3(1.0, 0.16, 0.12) * portGlow * 0.75;
+        light += vec3(0.15, 1.0, 0.3) * starboardGlow * 0.75;
+        light += vec3(1.0) * (portGlow + starboardGlow) * strobe * 1.5;
+        light += vec3(1.0, 0.1, 0.08) * exp(-dot(beaconPoint, beaconPoint)) * beaconWave;
+    }
+
+    // Квад гасит всё к своим краям, а эффект плавно начинается и заканчивается.
+    mediump float edge = 1.0 - smoothstep(0.38, 0.5, abs(UV.x - 0.5));
+    mediump float envelope = smoothstep(0.0, 0.03, progress) * (1.0 - smoothstep(0.97, 1.0, progress));
+    COLOR = skyEffectOutput(light * envelope * edge, darkness * envelope * edge, FRAGCOORD.xy);
+}

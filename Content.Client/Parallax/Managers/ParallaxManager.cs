@@ -162,6 +162,20 @@ public sealed partial class ParallaxManager : IParallaxManager
         try
         {
             textureSource = ResolveLayerTextureSource(config, out var shaderId);
+
+            // До подключения к серверу сетевых текстур нет: слой откладывается, а остальные рисуются сразу.
+            if (ShouldDeferLayer(textureSource))
+            {
+                return new ParallaxLayerPrepared
+                {
+                    Texture = Texture.Transparent,
+                    TextureSource = textureSource,
+                    Config = config,
+                    Failed = true,
+                    Deferred = true,
+                };
+            }
+
             shader = CreateLayerShader(textureSource, shaderId, out ownsShader);
 
             var texture = await textureSource.GenerateTexture(cancel);

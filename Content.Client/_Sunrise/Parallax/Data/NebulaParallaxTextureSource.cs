@@ -12,9 +12,9 @@ using Robust.Shared.Utility;
 namespace Content.Client.Parallax.Data;
 
 /// <summary>
-/// Туманность как объект неба: квад со своей позицией и размером, форма которого задаётся маской,
-/// а внутренний узор медленно течёт. В отличие от тайлового слоя не повторяется сеткой
-/// и не зависит от пропорций холста.
+/// Туманность как объект неба: квад со своей позицией, силуэт которого задаётся маской.
+/// Это тёмное полупрозрачное газовое облако с рваным краем, клубящейся структурой, прожилками и слабой кромкой.
+/// Форма статична, цвет задаётся полями, поэтому одна маска даёт туманности разных цветов.
 /// </summary>
 [UsedImplicitly]
 [DataDefinition]
@@ -23,117 +23,123 @@ public sealed partial class NebulaParallaxTextureSource : ProceduralParallaxText
     private static readonly ProtoId<ShaderPrototype> Shader = "SunriseParallaxNebula";
 
     /// <summary>
-    /// Текстура маски, задающая форму и узор туманности. Поддерживаются пути NetTextures.
+    /// Текстура маски: красный канал — поле формы, зелёный — прожилки. Поддерживаются пути NetTextures.
     /// </summary>
     [DataField(required: true)]
     public ResPath Mask { get; private set; }
 
     /// <summary>
-    /// Полуоси оболочки туманности в долях половины высоты квада.
-    /// Вместе с размытием края должны помещаться в квад, иначе край обрежется.
-    /// </summary>
-    [DataField]
-    public Vector2 Ellipse = new(0.65f, 0.38f);
-
-    /// <summary>
-    /// Поворот туманности внутри квада.
+    /// Поворот маски внутри квада.
     /// </summary>
     [DataField]
     public Angle Angle = Angle.Zero;
 
     /// <summary>
-    /// Масштаб маски внутри оболочки.
+    /// Отражает маску по горизонтали, чтобы одна форма не узнавалась на разных картах.
     /// </summary>
     [DataField]
-    public Vector2 MaskScale = Vector2.One;
+    public bool Flip;
 
     /// <summary>
-    /// Сдвиг маски внутри оболочки.
+    /// Гасит поле маски к краям квада круглым окном. Нужно шумовым маскам, которые заполняют весь квад.
+    /// Маскам с готовым силуэтом окно не нужно.
     /// </summary>
     [DataField]
-    public Vector2 MaskOffset = Vector2.Zero;
+    public bool Envelope;
 
     /// <summary>
-    /// Масштаб детальных выборок маски.
+    /// Значение поля маски, по которому проходит край туманности.
     /// </summary>
     [DataField]
-    public float DetailScale = 2.7f;
+    public float Threshold = 0.5f;
 
     /// <summary>
-    /// Сдвиг детальных выборок маски.
+    /// Полуширина сглаживания края в единицах поля. Чем меньше, тем резче силуэт.
     /// </summary>
     [DataField]
-    public Vector2 DetailOffset = Vector2.Zero;
+    public float EdgeSoftness = 0.09f;
 
     /// <summary>
-    /// Скорость течения внутреннего узора в долях маски в секунду.
+    /// Насколько шум рвёт край на языки и клочья. Ноль — гладкий силуэт маски.
     /// </summary>
     [DataField]
-    public Vector2 FlowSpeed = Vector2.Zero;
+    public float EdgeRaggedness = 1f;
 
     /// <summary>
-    /// Порог плотности, ниже которого туманность прозрачна.
+    /// Ширина светящейся кромки в единицах поля.
     /// </summary>
     [DataField]
-    public float MaskThreshold = 0.34f;
+    public float RimWidth = 0.35f;
 
     /// <summary>
-    /// Контраст крупной формы.
+    /// Яркость кромки.
     /// </summary>
     [DataField]
-    public float MaskExponent = 1.35f;
+    public float RimStrength = 0.25f;
 
     /// <summary>
-    /// Мягкость края оболочки.
+    /// Яркость нутра без прожилок. Малые значения дают тёмное пылевое облако.
     /// </summary>
     [DataField]
-    public float EdgeSoftness = 0.3f;
+    public float InteriorBrightness = 0.1f;
 
     /// <summary>
-    /// Сила искажения формы шумом.
+    /// Яркость прожилок.
     /// </summary>
     [DataField]
-    public float WarpStrength = 0.065f;
+    public float VeinStrength = 0.45f;
 
     /// <summary>
-    /// Сила разбиения формы на облачные полости.
+    /// Берёт прожилки из зелёного канала маски. Иначе они строятся как хребты мелкой выборки маски.
     /// </summary>
     [DataField]
-    public float DetailStrength = 0.38f;
+    public bool VeinsFromMask;
 
     /// <summary>
-    /// Сила тонких прожилок.
+    /// Масштаб мелкой выборки для прожилок, когда они не берутся из маски.
     /// </summary>
     [DataField]
-    public float FilamentStrength = 0.26f;
+    public float VeinScale = 3.2f;
 
     /// <summary>
-    /// Множитель непрозрачности.
+    /// Скорость едва заметного дрейфа прожилок в долях маски в секунду. Силуэт при этом не меняется.
     /// </summary>
     [DataField]
-    public float Opacity = 0.24f;
+    public float VeinDrift;
 
     /// <summary>
-    /// Предел непрозрачности, чтобы туманность не закрывала звёзды целиком.
+    /// Яркость горячих участков на кромке. Ноль их отключает.
     /// </summary>
     [DataField]
-    public float MaxOpacity = 0.42f;
+    public float HotStrength = 0.4f;
 
     /// <summary>
-    /// Основной цвет плотных областей.
+    /// Цвет горячих участков.
     /// </summary>
     [DataField]
-    public Color Color = Color.FromHex("#FF267F");
+    public Color HotColor = Color.FromHex("#FFD9B0");
 
     /// <summary>
-    /// Цвет разреженных областей.
+    /// Общая непрозрачность. Сквозь разрежённые места газа видны звёзды.
     /// </summary>
     [DataField]
-    public Color SecondaryColor = Color.FromHex("#50105F");
+    public float Opacity = 0.42f;
+
+    /// <summary>
+    /// Цвет светлых областей: кромки и прожилок.
+    /// </summary>
+    [DataField]
+    public Color Color = Color.FromHex("#7A3CC8");
+
+    /// <summary>
+    /// Цвет тёмного нутра.
+    /// </summary>
+    [DataField]
+    public Color SecondaryColor = Color.FromHex("#1A0A30");
 
     public NebulaParallaxTextureSource()
     {
-        Size = new Vector2(1024f, 1024f);
+        Size = new Vector2(640f, 640f);
     }
 
     public override ProtoId<ShaderPrototype>? DefaultShader => Shader;
@@ -141,21 +147,22 @@ public sealed partial class NebulaParallaxTextureSource : ProceduralParallaxText
     public override void ApplyParameters(ShaderInstance shader, float seed, IDependencyCollection dependencies)
     {
         base.ApplyParameters(shader, seed, dependencies);
-        shader.SetParameter("ellipse", Vector2.Max(Ellipse, new Vector2(0.01f)));
         shader.SetParameter("nebulaAngle", (float) Angle.Theta);
-        shader.SetParameter("maskScale", MaskScale);
-        shader.SetParameter("maskOffset", MaskOffset);
-        shader.SetParameter("detailScale", DetailScale);
-        shader.SetParameter("detailOffset", DetailOffset);
-        shader.SetParameter("flowSpeed", FlowSpeed);
-        shader.SetParameter("maskThreshold", MaskThreshold);
-        shader.SetParameter("maskExponent", MaskExponent);
-        shader.SetParameter("edgeSoftness", EdgeSoftness);
-        shader.SetParameter("warpStrength", WarpStrength);
-        shader.SetParameter("detailStrength", DetailStrength);
-        shader.SetParameter("filamentStrength", FilamentStrength);
+        shader.SetParameter("flip", Flip ? 1f : 0f);
+        shader.SetParameter("envelope", Envelope ? 1f : 0f);
+        shader.SetParameter("threshold", Threshold);
+        shader.SetParameter("edgeSoftness", MathF.Max(EdgeSoftness, 0.001f));
+        shader.SetParameter("edgeRaggedness", EdgeRaggedness);
+        shader.SetParameter("rimWidth", RimWidth);
+        shader.SetParameter("rimStrength", RimStrength);
+        shader.SetParameter("interiorBrightness", InteriorBrightness);
+        shader.SetParameter("veinStrength", VeinStrength);
+        shader.SetParameter("veinsFromMask", VeinsFromMask ? 1f : 0f);
+        shader.SetParameter("veinScale", VeinScale);
+        shader.SetParameter("veinDrift", VeinDrift);
+        shader.SetParameter("hotStrength", HotStrength);
+        shader.SetParameter("hotColor", HotColor);
         shader.SetParameter("opacityScale", Opacity);
-        shader.SetParameter("maxOpacity", MaxOpacity);
         shader.SetParameter("nebulaColor", Color);
         shader.SetParameter("secondaryColor", SecondaryColor);
     }

@@ -31,8 +31,25 @@ public abstract partial class SharedSkyEffectSystem : EntitySystem
 
         var id = skyEffects.NextId++;
         skyEffects.Effects.Add(new SkyEffectEntry(id, effect, now, end));
+        UpdateSun((map, skyEffects));
         Dirty(map, skyEffects);
         return id;
+    }
+
+    /// <summary>
+    /// Обновляет сведения о солнце на карте. Источник угла есть только у сервера.
+    /// </summary>
+    protected virtual void UpdateSun(Entity<SkyEffectsComponent> map)
+    {
+    }
+
+    /// <summary>
+    /// Текущее направление на солнце для карты с учётом его движения с момента синхронизации.
+    /// </summary>
+    public Angle GetSunAngle(SkyEffectsComponent skyEffects)
+    {
+        var elapsed = (_timing.CurTime - skyEffects.SunAngleTime).TotalSeconds;
+        return new Angle(skyEffects.SunAngle.Theta + skyEffects.SunAngularVelocity * elapsed).Reduced();
     }
 
     /// <summary>

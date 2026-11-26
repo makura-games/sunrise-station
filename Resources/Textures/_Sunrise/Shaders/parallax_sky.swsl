@@ -14,10 +14,17 @@ uniform mediump vec2[6] planeStyle;
 uniform lowp vec4[6] planeTint;
 uniform lowp vec4[5] palette;
 uniform mediump float paletteWhiteMix;
-uniform highp float clusterScale;
+uniform highp float[6] planeCluster;
 uniform mediump float clusterContrast;
 uniform highp float seed;
 uniform highp float roundSeed;
+uniform highp vec2[4] lensCenter;
+uniform highp float[4] lensRadius;
+uniform highp float lensCount;
+uniform highp float warpStretch;
+uniform highp vec2 warpDirection;
+uniform highp float warpAnchor;
+uniform lowp vec4 starTint;
 
 highp float skyHash(highp vec2 value)
 {
@@ -131,6 +138,23 @@ highp float ditherNoise(highp vec2 fragCoord)
     return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
 }
 
+// Плавный шум плотности на решётке из clusterCells ячеек. Решётка заворачивается с тем же периодом,
+// что и хеш звёзд, поэтому скопления не меняются при завороте сдвига плоскости.
+mediump float clusterValue(highp vec2 coordinate, highp float clusterCells, highp vec2 seedOffset)
+{
+    highp vec2 point = coordinate / clusterCells;
+    highp vec2 base = floor(point);
+    highp vec2 blend = point - base;
+    blend = blend * blend * (3.0 - 2.0 * blend);
+    highp vec2 period = vec2(4096.0 / clusterCells);
+    highp vec2 salt = seedOffset + vec2(211.0, 173.0);
+    mediump float bottomLeft = skyHash(mod(base, period) + salt);
+    mediump float bottomRight = skyHash(mod(base + vec2(1.0, 0.0), period) + salt);
+    mediump float topLeft = skyHash(mod(base + vec2(0.0, 1.0), period) + salt);
+    mediump float topRight = skyHash(mod(base + vec2(1.0, 1.0), period) + salt);
+    return mix(mix(bottomLeft, bottomRight, blend.x), mix(topLeft, topRight, blend.x), blend.y);
+}
+
 // Переводит излучаемый свет в цвет с альфой, чтобы свечение складывалось с чёрным космосом.
 highp vec4 emissive(highp vec3 light, highp vec2 fragCoord)
 {
@@ -145,6 +169,29 @@ highp vec4 emissive(highp vec3 light, highp vec2 fragCoord)
 void fragment()
 {
     highp vec2 skyPosition = UV2;
+
+    // Гравитационное линзирование точечной массой: точка на расстоянии d берёт звёзды из d - R^2 / d.
+    // Внутри радиуса Эйнштейна появляется перевёрнутое второе изображение, как у настоящей линзы.
+    for (lowp int l = 0; l < 4; l++)
+    {
+        if (float(l) >= lensCount)
+            break;
+
+        highp vec2 lensOffset = skyPosition - lensCenter[l];
+        highp float distanceSquared = max(dot(lensOffset, lensOffset), 0.0004);
+        highp float deflection = max(1.0 - lensRadius[l] * lensRadius[l] / distanceSquared, -4.0);
+        skyPosition = lensCenter[l] + lensOffset * deflection;
+    }
+
+    // Гиперпространство: небо сжимается вдоль оси полёта, поэтому каждая звезда на экране
+    // вытягивается в полосу во столько же раз. Якорь впереди по курсу уводит звёзды назад.
+    if (warpStretch > 1.001)
+    {
+        highp float along = dot(skyPosition, warpDirection);
+        highp float compressed = warpAnchor + (along - warpAnchor) / warpStretch;
+        skyPosition += warpDirection * (compressed - along);
+    }
+
     mediump vec3 light = vec3(0.0);
 
     // Шесть — максимум плоскостей, его же проверяет C#.
@@ -160,8 +207,8 @@ void fragment()
         highp vec2 seedOffset = vec2(seed + roundSeed + float(i) * 131.0, (seed + roundSeed) * 0.417 + float(i) * 57.0);
 
         // Крупный шум плотности даёт скопления и пустоты, разные на каждой плоскости.
-        mediump float clusterNoise = zNoise(planePosition * clusterScale + seedOffset * 0.013);
-        mediump float cluster = mix(1.0, smoothstep(0.25, 0.85, clusterNoise) * 2.2, clusterContrast);
+        mediump float clusterNoise = clusterValue(coordinate, max(planeCluster[i], 1.0), seedOffset);
+        mediump float cluster = mix(1.0, smoothstep(0.2, 0.9, clusterNoise) * 2.2, clusterContrast);
         mediump float cutoff = 1.0 - clamp(planeGrid[i].y * cluster, 0.0, 1.0);
         if (cutoff >= 1.0)
             continue;
@@ -218,6 +265,10 @@ void fragment()
             light += best;
         }
     }
+
+    // Эффекты неба перекрашивают звёзды, сохраняя их яркость.
+    mediump float luminance = max(max(light.r, light.g), light.b);
+    light = mix(light, starTint.rgb * luminance, starTint.a);
 
     COLOR = emissive(light, FRAGCOORD.xy);
 }

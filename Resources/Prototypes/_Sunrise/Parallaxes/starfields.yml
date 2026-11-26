@@ -215,3 +215,54 @@
     twinkleSpeed: 1.6
     twinkleAmount: 0.65
     color: "#C9D0DC"
+
+# Небо движущейся станции Train: плоскости текут вниз, ближние быстрее дальних.
+- type: parallaxStarfield
+  id: SunriseStarfieldTrain
+  planes:
+  - slowness: 0.984352
+    scrolling: 0, -0.45
+    style: Point
+    cellSize: 0.03125
+    density: 0.02
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#C9D0DC"
+  - slowness: 0.989375
+    scrolling: 0, -0.52
+    style: Point
+    cellSize: 0.03125
+    density: 0.029
+    radius: 1, 1
+    twinkleSpeed: 1.6
+    twinkleAmount: 0.65
+    color: "#F2F4F8"
+  - slowness: 0.987265625
+    scrolling: 0, -0.6
+    style: Bloom
+    cellSize: 0.375
+    density: 0.053
+    radius: 1.38, 2.88
+    brightness: 0.88
+    opacity: 0.82
+  - slowness: 0.996625
+    scrolling: 0, -0.7
+    style: Bloom
+    cellSize: 0.5
+    density: 0.032
+    radius: 3.2, 4
+    brightness: 1.05
+
+- type: parallaxStarfield
+  id: SunriseStarfieldTrainLowQuality
+  planes:
+  - slowness: 0.875
+    scrolling: 0, -0.475
+    style: Bloom
+    cellSize: 0.375
+    density: 0.2
+    radius: 1.02, 2.16
+    brightness: 0.82
+    opacity: 0.72
+    twinkleAmount: 0.55

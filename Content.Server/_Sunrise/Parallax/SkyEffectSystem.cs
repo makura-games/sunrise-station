@@ -1,36 +1,71 @@
-using Content.Server.Nuke;
+using Content.Server._Sunrise.BloodCult;
+using Content.Server._Sunrise.BloodCult.GameRule;
+using Content.Server.Solar.EntitySystems;
 using Content.Server.Station.Systems;
+using Content.Server.Tesla.Components;
 using Content.Shared._Sunrise.Parallax;
-using Content.Shared._Sunrise.Storyteller;
+using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
-using Content.Shared.Nuke;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Singularity.Components;
+using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Parallax;
 
 /// <summary>
-/// Серверная часть эффектов неба: связывает события раунда с прототипами <see cref="SkyEffectPrototype"/>
-/// и запускает их на картах станций, а также удаляет полностью угасшие записи.
+/// Серверная часть эффектов неба: связывает события раунда с прототипами <see cref="SkyEffectPrototype"/>,
+/// следит за угрозами, видимыми с неба, и разыгрывает редкие небесные события раунда.
 /// </summary>
 public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
 {
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private PowerSolarSystem _solar = default!;
     [Dependency] private StationSystem _station = default!;
 
-    private static readonly ProtoId<SkyEffectPrototype> NukeArmedEffect = "SunriseSkyNukeArmed";
-    private static readonly ProtoId<SkyEffectPrototype> NukeDetonationEffect = "SunriseSkyNukeDetonation";
-    private static readonly TimeSpan NukeDetonationDuration = TimeSpan.FromSeconds(4);
-    private static readonly TimeSpan NukeArmedMargin = TimeSpan.FromSeconds(5);
+    private static readonly ProtoId<SkyEffectPrototype> CultRiseEffect = "SunriseSkyBloodCultRise";
+    private static readonly ProtoId<SkyEffectPrototype> CultNarsieEffect = "SunriseSkyBloodCultNarsie";
+    private static readonly ProtoId<SkyEffectPrototype> SupernovaEffect = "SunriseSkySupernova";
+    private static readonly ProtoId<SkyEffectPrototype> CometEffect = "SunriseSkyComet";
+    private static readonly ProtoId<SkyEffectPrototype> ShipsEffect = "SunriseSkyShips";
+    private static readonly ProtoId<SkyEffectPrototype> TeslaEffect = "SunriseSkyTesla";
+    private static readonly ProtoId<SkyEffectPrototype> HyperspaceEffect = "SunriseSkyHyperspace";
+
     private static readonly TimeSpan CleanupInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ThreatPollInterval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan CometDuration = TimeSpan.FromSeconds(150);
+    private static readonly TimeSpan ShipsDuration = TimeSpan.FromSeconds(100);
+
+    // Тесла без поля сдерживания в этом радиусе считается вырвавшейся.
+    private const float TeslaContainmentRange = 10f;
+
+    private const float SupernovaChance = 0.15f;
 
     // Правило или любой его предок -> эффекты, которые оно запускает.
     private readonly Dictionary<string, List<ProtoId<SkyEffectPrototype>>> _ruleTriggers = new();
     private readonly HashSet<ProtoId<SkyEffectPrototype>> _effectBuffer = new();
     private readonly HashSet<EntityUid> _mapBuffer = new();
-    private readonly List<EntityUid> _sourceBuffer = new();
+    private readonly HashSet<EntityUid> _threatMaps = new();
+    private readonly HashSet<Entity<ContainmentFieldComponent>> _fieldBuffer = new();
+
+    // Карта -> запись эффекта, который держится, пока на карте есть угроза.
+    private readonly Dictionary<EntityUid, int> _cultRiseEffects = new();
+    private readonly Dictionary<EntityUid, int> _teslaEffects = new();
+    private readonly List<EntityUid> _removeBuffer = new();
+
     private TimeSpan _nextCleanup;
+    private TimeSpan _nextThreatPoll;
+    private TimeSpan? _supernovaTime;
+    private TimeSpan? _nextComet;
+    private TimeSpan? _nextShips;
+    private bool _narsieSummoned;
 
     public override void Initialize()
     {
@@ -39,9 +74,10 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeLocalEvent<GameRuleStartedEvent>(OnGameRuleStarted);
         SubscribeLocalEvent<GameRuleEndedEvent>(OnGameRuleEnded);
-        SubscribeLocalEvent<SunriseNukeArmedEvent>(OnNukeArmed);
-        SubscribeLocalEvent<NukeDisarmSuccessEvent>(OnNukeDisarmed);
-        SubscribeLocalEvent<NukeExplodedEvent>(OnNukeExploded);
+        SubscribeLocalEvent<RoundStartedEvent>(OnRoundStarted);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeLocalEvent<CultNarsieSummoned>(OnNarsieSummoned);
+        SubscribeLocalEvent<FTLMapComponent, ComponentStartup>(OnFtlMapStartup);
 
         RebuildRuleTriggers();
     }
@@ -76,71 +112,50 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
         StopSourceEffects(args.RuleEntity);
     }
 
-    private void OnNukeArmed(SunriseNukeArmedEvent args)
+    private void OnRoundStarted(RoundStartedEvent args)
     {
-        // Событие не содержит саму бомбу, поэтому подхватываем все взведённые бомбы без эффекта.
-        var query = EntityQueryEnumerator<NukeComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var nuke, out var xform))
+        ResetRoundState();
+        if (!_cfg.GetCVar(SunriseCCVars.ParallaxSkyEvents))
+            return;
+
+        // Сверхновая редкая: о ней должны говорить, а не привыкать к ней.
+        var now = _timing.CurTime;
+        if (_random.Prob(SupernovaChance))
+            _supernovaTime = now + TimeSpan.FromMinutes(_random.NextFloat(10f, 50f));
+
+        _nextComet = now + TimeSpan.FromMinutes(_random.NextFloat(8f, 25f));
+        _nextShips = now + TimeSpan.FromMinutes(_random.NextFloat(5f, 20f));
+    }
+
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent args)
+    {
+        ResetRoundState();
+    }
+
+    private void OnNarsieSummoned(CultNarsieSummoned args)
+    {
+        if (_narsieSummoned)
+            return;
+
+        _narsieSummoned = true;
+        foreach (var map in CollectStationMaps())
         {
-            if (nuke.Status != NukeStatus.ARMED || HasComp<SkyEffectSourceComponent>(uid))
-                continue;
-
-            if (xform.MapUid is not { } map)
-                continue;
-
-            // Запас по времени страхует от бомб, которые исчезли без события обезвреживания.
-            var duration = TimeSpan.FromSeconds(nuke.RemainingTime) + NukeArmedMargin;
-            var id = StartEffect(map, NukeArmedEffect, duration);
-            EnsureComp<SkyEffectSourceComponent>(uid).Effects.Add((map, id));
+            StartEffect(map, CultNarsieEffect);
         }
     }
 
-    private void OnNukeDisarmed(NukeDisarmSuccessEvent args)
+    private void OnFtlMapStartup(Entity<FTLMapComponent> ent, ref ComponentStartup args)
     {
-        // Источники собираем заранее: остановка удаляет компонент, по которому идёт перечисление.
-        _sourceBuffer.Clear();
-        var query = EntityQueryEnumerator<SkyEffectSourceComponent, NukeComponent>();
-        while (query.MoveNext(out var uid, out _, out var nuke))
-        {
-            if (nuke.Status != NukeStatus.ARMED)
-                _sourceBuffer.Add(uid);
-        }
-
-        foreach (var source in _sourceBuffer)
-        {
-            StopSourceEffects(source);
-        }
+        // Гиперпространство постоянно: эффект живёт столько же, сколько сама карта.
+        StartEffect(ent, HyperspaceEffect);
     }
 
-    private void OnNukeExploded(NukeExplodedEvent args)
+    protected override void UpdateSun(Entity<SkyEffectsComponent> map)
     {
-        _sourceBuffer.Clear();
-        var query = EntityQueryEnumerator<SkyEffectSourceComponent, NukeComponent>();
-        while (query.MoveNext(out var uid, out _, out _))
-        {
-            _sourceBuffer.Add(uid);
-        }
-
-        foreach (var source in _sourceBuffer)
-        {
-            StopSourceEffects(source);
-        }
-
-        _mapBuffer.Clear();
-        if (args.OwningStation is { } station && _station.GetLargestGrid(station) is { } grid &&
-            Transform(grid).MapUid is { } stationMap)
-        {
-            _mapBuffer.Add(stationMap);
-        }
-        else
-        {
-            CollectStationMaps(_mapBuffer);
-        }
-
-        foreach (var map in _mapBuffer)
-        {
-            StartEffect(map, NukeDetonationEffect, NukeDetonationDuration);
-        }
+        // Угол тот же, что у солнечных панелей: вспышка приходит с той стороны, куда они поворачиваются.
+        map.Comp.SunAngle = _solar.TowardsSun;
+        map.Comp.SunAngularVelocity = _solar.SunAngularVelocity.Theta;
+        map.Comp.SunAngleTime = _timing.CurTime;
     }
 
     /// <summary>
@@ -150,13 +165,12 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
     /// <param name="effect">Прототип эффекта.</param>
     public void StartOnStationMaps(EntityUid source, ProtoId<SkyEffectPrototype> effect)
     {
-        _mapBuffer.Clear();
-        CollectStationMaps(_mapBuffer);
-        if (_mapBuffer.Count == 0)
+        var maps = CollectStationMaps();
+        if (maps.Count == 0)
             return;
 
         var sourceEffects = EnsureComp<SkyEffectSourceComponent>(source);
-        foreach (var map in _mapBuffer)
+        foreach (var map in maps)
         {
             sourceEffects.Effects.Add((map, StartEffect(map, effect)));
         }
@@ -183,6 +197,14 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        if (now >= _nextThreatPoll)
+        {
+            _nextThreatPoll = now + ThreatPollInterval;
+            UpdateThreats();
+        }
+
+        UpdateScheduledEvents(now);
+
         if (now < _nextCleanup)
             return;
 
@@ -194,6 +216,105 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
             if (skyEffects.Effects.Count > 0)
                 RemoveExpiredEffects((uid, skyEffects), now);
         }
+    }
+
+    private void UpdateThreats()
+    {
+        // Культ дошёл до пентаграмм: небо над станцией начинает краснеть.
+        _threatMaps.Clear();
+        var pentagrams = EntityQueryEnumerator<PentagramComponent>();
+        if (!_narsieSummoned && pentagrams.MoveNext(out _, out _))
+            _threatMaps.UnionWith(CollectStationMaps());
+
+        SyncThreatEffect(_cultRiseEffects, _threatMaps, CultRiseEffect);
+
+        // Вырвавшаяся тесла наполняет небо разрядами, как ионный шторм.
+        _threatMaps.Clear();
+        var teslas = EntityQueryEnumerator<TeslaEnergyBallComponent, TransformComponent>();
+        while (teslas.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.MapUid is not { } map)
+                continue;
+
+            _fieldBuffer.Clear();
+            _lookup.GetEntitiesInRange(xform.Coordinates, TeslaContainmentRange, _fieldBuffer);
+            if (_fieldBuffer.Count == 0)
+                _threatMaps.Add(map);
+        }
+
+        SyncThreatEffect(_teslaEffects, _threatMaps, TeslaEffect);
+    }
+
+    private void UpdateScheduledEvents(TimeSpan now)
+    {
+        if (_supernovaTime is { } supernova && now >= supernova)
+        {
+            _supernovaTime = null;
+            foreach (var map in CollectStationMaps())
+            {
+                StartEffect(map, SupernovaEffect);
+            }
+        }
+
+        if (_nextComet is { } comet && now >= comet)
+        {
+            _nextComet = now + TimeSpan.FromMinutes(_random.NextFloat(15f, 35f));
+            foreach (var map in CollectStationMaps())
+            {
+                StartEffect(map, CometEffect, CometDuration);
+            }
+        }
+
+        if (_nextShips is { } ships && now >= ships)
+        {
+            _nextShips = now + TimeSpan.FromMinutes(_random.NextFloat(12f, 30f));
+            foreach (var map in CollectStationMaps())
+            {
+                StartEffect(map, ShipsEffect, ShipsDuration);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Держит эффект запущенным ровно на тех картах, где сейчас есть угроза.
+    /// </summary>
+    private void SyncThreatEffect(
+        Dictionary<EntityUid, int> tracked,
+        HashSet<EntityUid> activeMaps,
+        ProtoId<SkyEffectPrototype> effect)
+    {
+        _removeBuffer.Clear();
+        foreach (var (map, id) in tracked)
+        {
+            if (activeMaps.Contains(map) && !TerminatingOrDeleted(map))
+                continue;
+
+            if (!TerminatingOrDeleted(map))
+                StopEffect(map, id);
+
+            _removeBuffer.Add(map);
+        }
+
+        foreach (var map in _removeBuffer)
+        {
+            tracked.Remove(map);
+        }
+
+        foreach (var map in activeMaps)
+        {
+            if (!tracked.ContainsKey(map))
+                tracked[map] = StartEffect(map, effect);
+        }
+    }
+
+    private void ResetRoundState()
+    {
+        _cultRiseEffects.Clear();
+        _teslaEffects.Clear();
+        _supernovaTime = null;
+        _nextComet = null;
+        _nextShips = null;
+        _narsieSummoned = false;
     }
 
     private void RebuildRuleTriggers()
@@ -214,12 +335,18 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
         }
     }
 
-    private void CollectStationMaps(HashSet<EntityUid> maps)
+    /// <summary>
+    /// Собирает карты станций. Возвращает общий буфер, действительный до следующего вызова.
+    /// </summary>
+    private HashSet<EntityUid> CollectStationMaps()
     {
+        _mapBuffer.Clear();
         foreach (var station in _station.GetStationsSet())
         {
             if (_station.GetLargestGrid(station) is { } grid && Transform(grid).MapUid is { } map)
-                maps.Add(map);
+                _mapBuffer.Add(map);
         }
+
+        return _mapBuffer;
     }
 }

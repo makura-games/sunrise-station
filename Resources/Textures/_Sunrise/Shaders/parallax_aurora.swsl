@@ -62,7 +62,9 @@ void fragment()
     highp float burstSlot = floor(burstClock);
     if (auroraHash(burstSlot) < burstChance)
     {
-        mediump float burst = pow(1.0 - fract(burstClock), 4.0) * 0.35;
+        // Разряд плавно нарастает и гаснет внутри своего слота: мгновенное включение давало резкую вспышку по краям.
+        mediump float phase = fract(burstClock);
+        mediump float burst = smoothstep(0.0, 0.3, phase) * (1.0 - smoothstep(0.3, 1.0, phase)) * 0.18;
         light += secondaryColor.rgb * burst;
     }
 

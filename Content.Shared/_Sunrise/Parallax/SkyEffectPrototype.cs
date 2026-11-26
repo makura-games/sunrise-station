@@ -65,6 +65,25 @@ public sealed partial class SkyEffectPrototype : IPrototype
     public TimeSpan MinDuration = TimeSpan.Zero;
 
     /// <summary>
+    /// Сила гиперпространственного растяжения звёзд неба в полосы, от 0 до 1.
+    /// Каждая звезда постепенно вытягивается вдоль направления полёта.
+    /// </summary>
+    [DataField]
+    public float Warp;
+
+    /// <summary>
+    /// Цвет, в который перекрашиваются звёзды неба, пока эффект активен.
+    /// </summary>
+    [DataField]
+    public Color StarTint = Color.White;
+
+    /// <summary>
+    /// Сила перекраски звёзд при полном весе эффекта, от 0 до 1.
+    /// </summary>
+    [DataField]
+    public float StarTintStrength;
+
+    /// <summary>
     /// Игровые правила, при запуске которых эффект включается на картах станций.
     /// Допускаются abstract-родители: правило подходит, если любой его предок есть в списке.
     /// </summary>

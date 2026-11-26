@@ -23,6 +23,24 @@ public sealed partial class SkyEffectsComponent : Component
     /// </summary>
     [ViewVariables]
     public int NextId;
+
+    /// <summary>
+    /// Направление на солнце в момент <see cref="SunAngleTime"/>. Тот же угол, по которому работают солнечные панели.
+    /// </summary>
+    [AutoNetworkedField, ViewVariables]
+    public Angle SunAngle;
+
+    /// <summary>
+    /// Угловая скорость солнца в радианах в секунду, чтобы клиент продолжал движение сам.
+    /// </summary>
+    [AutoNetworkedField, ViewVariables]
+    public double SunAngularVelocity;
+
+    /// <summary>
+    /// Серверное время, которому соответствует <see cref="SunAngle"/>.
+    /// </summary>
+    [AutoNetworkedField, ViewVariables]
+    public TimeSpan SunAngleTime;
 }
 
 /// <summary>

@@ -120,6 +120,9 @@ public sealed partial class ParallaxOverlay : Overlay
         // Положение объекта неба меняется от раунда к раунду.
         originBL += GetSeedJitter(layer, in context, index);
 
+        // Небесный объект не уходит за край экрана при любом размере вида.
+        originBL = ClampToView(layer, in context, originBL, size);
+
         // Centre the image.
         originBL -= size / 2;
 

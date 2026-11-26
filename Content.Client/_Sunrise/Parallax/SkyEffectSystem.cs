@@ -76,10 +76,52 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
 
             var weight = GetWeight(entry, effect, now);
             if (weight > MinVisibleWeight)
-                _activeEffects.Add(new ActiveSkyEffect(effect, weight));
+            {
+                var elapsed = (float) (now - entry.Start).TotalSeconds;
+                var duration = entry.End is { } end ? (float) (end - entry.Start).TotalSeconds : 0f;
+                AddActiveEffect(new ActiveSkyEffect(effect, weight, elapsed, duration, entry.Id));
+            }
         }
 
         return _activeEffects;
+    }
+
+    /// <summary>
+    /// Добавляет эффект в список кадра. У одного прототипа эффекта общие слои и шейдер, поэтому
+    /// два запуска одного эффекта нельзя нарисовать с разными параметрами: второй перезаписал бы
+    /// время первого, и уже идущая сверхновая началась бы заново. Из дублей остаётся самый заметный,
+    /// а при равном весе — запущенный раньше.
+    /// </summary>
+    private void AddActiveEffect(ActiveSkyEffect added)
+    {
+        for (var i = 0; i < _activeEffects.Count; i++)
+        {
+            var existing = _activeEffects[i];
+            if (existing.Effect != added.Effect)
+                continue;
+
+            var addedIsBetter = added.Weight > existing.Weight + 0.05f ||
+                                (MathF.Abs(added.Weight - existing.Weight) <= 0.05f && added.Elapsed > existing.Elapsed);
+            if (addedIsBetter)
+                _activeEffects[i] = added;
+
+            return;
+        }
+
+        _activeEffects.Add(added);
+    }
+
+    /// <summary>
+    /// Направление на солнце в мире для карты. Известно, только если на карте запускались эффекты неба.
+    /// </summary>
+    public bool TryGetSunDirection(EntityUid map, out System.Numerics.Vector2 direction)
+    {
+        direction = default;
+        if (!_skyEffectsQuery.TryComp(map, out var skyEffects) || skyEffects.SunAngleTime == TimeSpan.Zero)
+            return false;
+
+        direction = GetSunAngle(skyEffects).ToWorldVec();
+        return true;
     }
 
     /// <summary>
@@ -87,5 +129,13 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
     /// </summary>
     /// <param name="Effect">Прототип эффекта.</param>
     /// <param name="Weight">Вес от 0 до 1 с учётом появления, угасания и пульсации.</param>
-    public readonly record struct ActiveSkyEffect(SkyEffectPrototype Effect, float Weight);
+    /// <param name="Elapsed">Секунды с запуска эффекта.</param>
+    /// <param name="Duration">Длительность эффекта в секундах, ноль — до явной остановки.</param>
+    /// <param name="Id">Идентификатор записи, задаёт случайные параметры конкретного запуска.</param>
+    public readonly record struct ActiveSkyEffect(
+        SkyEffectPrototype Effect,
+        float Weight,
+        float Elapsed,
+        float Duration,
+        int Id);
 }

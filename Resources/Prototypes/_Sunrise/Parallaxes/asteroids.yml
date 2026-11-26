@@ -20,9 +20,9 @@
       slowness: 0.9995
       tiled: false
       scale: "0.9, 0.9"
-      worldAdjustPosition: "-7, 4.5"
+      worldAdjustPosition: "-5.04, 3.2"
       controlHomePosition: "-560, -250"
-      seedJitter: "2.5, 1.5"
+      seedJitter: "1.5, 1"
       hueJitter: 15
     - texture:
         !type:GlobularClusterParallaxTextureSource
@@ -33,9 +33,9 @@
       slowness: 0.9992
       tiled: false
       scale: "0.55, 0.55"
-      worldAdjustPosition: "8.5, -3"
+      worldAdjustPosition: "5.5, -2.16"
       controlHomePosition: "640, 200"
-      seedJitter: "2.5, 1.5"
+      seedJitter: "1.5, 1"
       hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
@@ -55,8 +55,8 @@
       slowness: 0.9995
       tiled: false
       scale: "0.9, 0.9"
-      worldAdjustPosition: "-7, 4.5"
+      worldAdjustPosition: "-5.04, 3.2"
       controlHomePosition: "-560, -250"
-      seedJitter: "2.5, 1.5"
+      seedJitter: "1.5, 1"
       hueJitter: 15
   layersLQUseHQ: false

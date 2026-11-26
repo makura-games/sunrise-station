@@ -12,6 +12,14 @@ public sealed partial class ImageParallaxTextureSource
 {
     private const string NetworkTexturePrefix = "/NetTextures/";
 
+    /// <summary>
+    /// Проверяет, что текстура по этому пути приходит с сервера через NetTextures.
+    /// </summary>
+    internal static bool IsNetworkPath(ResPath path)
+    {
+        return path.ToString().StartsWith(NetworkTexturePrefix, StringComparison.Ordinal);
+    }
+
     internal static bool TryGenerateNetworkTexture(
         ResPath path,
         CancellationToken cancel,

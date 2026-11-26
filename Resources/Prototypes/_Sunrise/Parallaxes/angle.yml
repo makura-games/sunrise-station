@@ -12,9 +12,9 @@
       slowness: 0.9994
       tiled: false
       scale: "0.8, 0.8"
-      worldAdjustPosition: "7.5, 4.5"
+      worldAdjustPosition: "5.4, 3.2"
       controlHomePosition: "560, -250"
-      seedJitter: "2.5, 1.5"
+      seedJitter: "1.5, 1"
       hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource

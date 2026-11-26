@@ -21,4 +21,10 @@ public sealed partial class SunriseCCVars
     /// </summary>
     public static readonly CVarDef<bool> ParallaxRoundSeed =
         CVarDef.Create("sunrise.parallax_round_seed", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Разыгрывает случайные небесные события раунда: сверхновую, кометы, пролетающие корабли.
+    /// </summary>
+    public static readonly CVarDef<bool> ParallaxSkyEvents =
+        CVarDef.Create("sunrise.parallax_sky_events", true, CVar.SERVERONLY);
 }

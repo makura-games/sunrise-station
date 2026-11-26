@@ -1,6 +1,6 @@
 - type: lobbyParallax
   id: Aspid
-  parallax: AspidStation
+  parallax: SunriseAspidStation
 
 - type: lobbyParallax
   id: Lighthouse
@@ -28,19 +28,19 @@
 
 - type: lobbyParallax
   id: Bagel
-  parallax: BagelStation
+  parallax: SunriseBagelStation
 
 - type: lobbyParallax
   id: Kettle
-  parallax: KettleStation
+  parallax: SunriseKettleStation
 
 - type: lobbyParallax
   id: Avrite
-  parallax: AvriteStation
+  parallax: SunriseAvriteStation
 
 - type: lobbyParallax
   id: Delta
-  parallax: DeltaStation
+  parallax: SunriseDeltaStation
 
 - type: lobbyParallax
   id: Tortuga
@@ -60,7 +60,7 @@
 
 - type: lobbyParallax
   id: Train
-  parallax: TrainStation
+  parallax: SunriseTrainStation
 
 - type: lobbyParallax
   id: Core
@@ -68,7 +68,7 @@
 
 - type: lobbyParallax
   id: Box
-  parallax: BoxStation
+  parallax: SunriseBoxStation
 
 - type: lobbyParallax
   id: AsteroidParallax
@@ -84,7 +84,7 @@
 
 - type: lobbyParallax
   id: Purple
-  parallax: Purple
+  parallax: SunrisePurple
 
 - type: lobbyParallax
   id: PilgrimAiur

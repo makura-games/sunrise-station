@@ -33,6 +33,12 @@ public abstract partial class ProceduralParallaxTextureSource : IParallaxTexture
     public virtual ProtoId<ShaderPrototype>? DefaultShader => null;
 
     /// <summary>
+    /// Удерживать нетайловый слой в пределах видимой области. Нужно небесным объектам:
+    /// размер вида у игроков разный, и объект с позицией у края мог оказаться за экраном.
+    /// </summary>
+    public virtual bool KeepInView => false;
+
+    /// <summary>
     /// Переносит параметры источника в уникальный экземпляр шейдера слоя.
     /// Вызывается один раз после загрузки параллакса.
     /// </summary>

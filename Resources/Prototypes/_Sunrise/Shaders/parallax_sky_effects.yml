@@ -17,18 +17,15 @@
 - type: shader
   id: SunriseSkySolarFlareGlow
   kind: source
-  path: "/Textures/_Sunrise/Shaders/parallax_sky_glow.swsl"
+  path: "/Textures/_Sunrise/Shaders/parallax_solar_flare.swsl"
   params:
-    glowColor: "#FFE2A0FF"
-    origin: 1.15, 1.2
-    radius: 0.55
-    rayCount: 7.0
-    rayStrength: 0.8
-    vignette: 0.12
-    uniformFill: 0.04
-    intensity: 0.75
-    flickerSpeed: 2.3
-    flickerAmount: 0.35
+    origin: 1.12, -0.12
+    hotColor: "#FFFBEAFF"
+    glowColor: "#FFC46BFF"
+    intensity: 0.85
+    rayStrength: 0.55
+    waveStrength: 0.35
+    wavePeriod: 9.0
 
 - type: shader
   id: SunriseSkyIonStormAurora
@@ -44,33 +41,67 @@
     burstChance: 0.18
 
 - type: shader
-  id: SunriseSkyNukeArmedGlow
+  id: SunriseSkyBloodCultRise
   kind: source
-  path: "/Textures/_Sunrise/Shaders/parallax_sky_glow.swsl"
+  path: "/Textures/_Sunrise/Shaders/parallax_blood_sky.swsl"
   params:
-    glowColor: "#FF2A1FFF"
-    origin: 0.5, 0.5
-    radius: 0.01
-    rayCount: 5.0
-    rayStrength: 0.0
-    vignette: 0.55
-    uniformFill: 0.0
-    intensity: 0.8
-    flickerSpeed: 0.0
-    flickerAmount: 0.0
+    intensity: 0.55
+    cloudColor: "#8B0A0AFF"
 
 - type: shader
-  id: SunriseSkyNukeDetonationGlow
+  id: SunriseSkyBloodCultNarsie
   kind: source
-  path: "/Textures/_Sunrise/Shaders/parallax_sky_glow.swsl"
+  path: "/Textures/_Sunrise/Shaders/parallax_blood_sky.swsl"
   params:
-    glowColor: "#FFF4E6FF"
-    origin: 0.5, 0.5
-    radius: 0.6
-    rayCount: 11.0
-    rayStrength: 0.6
-    vignette: 0.3
-    uniformFill: 0.85
     intensity: 1.0
-    flickerSpeed: 9.0
-    flickerAmount: 0.15
+    cloudColor: "#A00F0FFF"
+
+- type: shader
+  id: SunriseSkySupernova
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_supernova.swsl"
+  params:
+    buildUpSeconds: 90.0
+    starColor: "#CFE3FFFF"
+    filamentColor: "#FF8A1FFF"
+    shockColor: "#FFE08AFF"
+    interiorColor: "#8A3208FF"
+
+- type: shader
+  id: SunriseSkyComet
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_comet.swsl"
+  params:
+    comaColor: "#9FFFD8FF"
+    ionColor: "#7FB8FFFF"
+    dustColor: "#FFF0D0FF"
+    intensity: 1.0
+
+- type: shader
+  id: SunriseSkyShips
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_ships.swsl"
+  params:
+    engineColor: "#7FB8FFFF"
+    trailColor: "#5F9BFFFF"
+
+# Разлом пространства культа крови: квад в мире, на первом этапе закрыт, на втором раскрыт.
+- type: shader
+  id: SunriseSkyBloodCultRiftClosed
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_blood_rift.swsl"
+  params:
+    intensity: 0.7
+    riftOpen: 0.0
+    rimColor: "#FF2A1FFF"
+    beyondColor: "#B0140AFF"
+
+- type: shader
+  id: SunriseSkyBloodCultRiftOpen
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_blood_rift.swsl"
+  params:
+    intensity: 1.0
+    riftOpen: 1.0
+    rimColor: "#FF3A1FFF"
+    beyondColor: "#C8180CFF"

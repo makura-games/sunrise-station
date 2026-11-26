@@ -18,22 +18,66 @@ public sealed partial class ParallaxOverlay
     private SkyEffectSystem? _skyEffect;
     private ShaderInstance? _tintShader;
 
-    private void DrawSkyEffects(in OverlayDrawArgs args, in SkyDrawContext context)
+    /// <param name="args">Аргументы отрисовки оверлея.</param>
+    /// <param name="context">Параметры кадра.</param>
+    /// <param name="visibility">Множитель видимости: во время смены параллакса эффекты новой карты проявляются вместе с ней.</param>
+    private void DrawSkyEffects(in OverlayDrawArgs args, in SkyDrawContext context, float visibility)
     {
         // Конструктор оверлея vanilla, поэтому систему получаем лениво.
         _skyEffect ??= _entManager.System<SkyEffectSystem>();
 
-        var effects = _skyEffect.GetActiveEffects(_mapSystem.GetMapOrInvalid(args.MapId));
+        var mapUid = _mapSystem.GetMapOrInvalid(args.MapId);
+
+        // Направление на солнце в координатах экрана: X вправо, Y вниз, как у UV полноэкранного слоя.
+        var sunDirection = System.Numerics.Vector2.Zero;
+        if (_skyEffect.TryGetSunDirection(mapUid, out var worldSun))
+        {
+            var local = System.Numerics.Vector2.TransformNormal(worldSun, args.Viewport.GetWorldToLocalMatrix());
+            if (local.LengthSquared() > 0.000001f)
+                sunDirection = System.Numerics.Vector2.Normalize(local);
+        }
+
+        var effects = _skyEffect.GetActiveEffects(mapUid);
         for (var i = 0; i < effects.Count; i++)
         {
-            var (effect, weight) = effects[i];
+            var active = effects[i];
+            var weight = active.Weight * visibility;
+            if (weight <= 0f)
+                continue;
 
             // Тонировка идёт первой, чтобы не гасить собственные слои эффекта.
-            if (effect.TintStrength > 0f)
-                DrawTint(in args, effect.Tint.WithAlpha(Math.Clamp(effect.TintStrength * weight, 0f, 1f)));
+            if (active.Effect.TintStrength > 0f)
+                DrawTint(in args, active.Effect.Tint.WithAlpha(Math.Clamp(active.Effect.TintStrength * weight, 0f, 1f)));
 
-            if (effect.Parallax is { } parallax)
-                DrawLayers(args.WorldHandle, _manager.GetParallaxLayers(parallax), in context, Color.White.WithAlpha(weight));
+            if (active.Effect.Parallax is not { } parallax)
+                continue;
+
+            var layers = _manager.GetParallaxLayers(parallax);
+            ApplyEffectParameters(layers, in active, context.RoundSeed, sunDirection);
+            DrawLayers(args.WorldHandle, layers, in context, Color.White.WithAlpha(weight));
+        }
+    }
+
+    /// <summary>
+    /// Передаёт шейдерам эффекта возраст, длительность и seed конкретного запуска.
+    /// Так сверхновая знает свою фазу, комета — свою траекторию, а солнечная вспышка — сторону солнца.
+    /// </summary>
+    private static void ApplyEffectParameters(
+        ParallaxLayerPrepared[] layers,
+        in SkyEffectSystem.ActiveSkyEffect active,
+        int roundSeed,
+        System.Numerics.Vector2 sunDirection)
+    {
+        var seed = (float) ((active.Id * 977 + roundSeed * 131) % 4096);
+        foreach (var layer in layers)
+        {
+            if (layer.Shader == null)
+                continue;
+
+            layer.Shader.SetParameter("effectTime", active.Elapsed);
+            layer.Shader.SetParameter("effectDuration", active.Duration);
+            layer.Shader.SetParameter("effectSeed", seed);
+            layer.Shader.SetParameter("sunDirection", sunDirection);
         }
     }
 

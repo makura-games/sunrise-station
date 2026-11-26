@@ -100,18 +100,19 @@ void fragment()
     // Ближняя половина диска лежит ниже центра и проходит перед горизонтом.
     mediump float frontMask = 1.0 - smoothstep(-edge, edge, screenPoint.y);
 
-    // Свет задней половины огибает дыру и образует дугу вокруг горизонта.
+    // Свет задней половины огибает дыру: весь диск сжат в тонкую дугу у фотонного кольца.
+    // Дуга видна в основном над горизонтом, снизу остаётся слабое вторичное изображение.
     mediump vec3 lensedLight = vec3(0.0);
-    highp float lensRadius = horizonRadius * 1.08;
-    highp float lensWidth = max((diskOuter - diskInner) * 0.55 * lensStrength, 0.001);
+    highp float lensRadius = horizonRadius * 1.06;
+    highp float lensWidth = max((diskOuter - diskInner) * 0.22 * lensStrength, 0.001);
     highp float lensPosition = (radius - lensRadius) / lensWidth;
     if (lensPosition > 0.0 && lensPosition < 1.0)
     {
         highp vec2 direction = screenPoint / max(radius, 0.0001);
         highp vec2 lensedPoint = direction * mix(diskInner, diskOuter, lensPosition);
-        mediump float upper = smoothstep(-0.35, 0.6, direction.y);
-        mediump float fade = (1.0 - lensPosition * 0.5) * smoothstep(0.0, 0.08, lensPosition);
-        lensedLight = diskLight(lensedPoint) * mix(0.25, 1.0, upper) * fade;
+        mediump float upper = smoothstep(-0.1, 0.55, direction.y);
+        mediump float fade = smoothstep(0.0, 0.15, lensPosition) * (1.0 - smoothstep(0.45, 1.0, lensPosition));
+        lensedLight = diskLight(lensedPoint) * mix(0.1, 0.7, upper) * fade;
     }
 
     // Фотонное кольцо — тонкая яркая окружность у самого горизонта.
@@ -120,7 +121,7 @@ void fragment()
     mediump vec3 ringLight = hotColor.rgb * exp(-ringOffset * ringOffset) * ringBrightness;
 
     mediump float horizon = 1.0 - smoothstep(horizonRadius - edge, horizonRadius + edge, radius);
-    mediump vec3 haloLight = hotColor.rgb * exp(-max(radius - horizonRadius, 0.0) / 0.25) * 0.08;
+    mediump vec3 haloLight = hotColor.rgb * exp(-max(radius - horizonRadius, 0.0) / 0.12) * 0.035;
 
     // Всё, что за горизонтом, им закрыто. Ближняя часть диска рисуется поверх.
     mediump vec3 backLight = (directLight * (1.0 - frontMask) + lensedLight + ringLight + haloLight) * (1.0 - horizon);

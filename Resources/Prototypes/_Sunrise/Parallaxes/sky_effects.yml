@@ -24,17 +24,63 @@
       shader: SunriseSkyIonStormAurora
 
 - type: parallax
-  id: SunriseSkyEffectNukeArmed
+  id: SunriseSkyEffectBloodCultRise
   layers:
     - texture:
         !type:ShaderParallaxTextureSource
       fullscreen: true
-      shader: SunriseSkyNukeArmedGlow
+      shader: SunriseSkyBloodCultRise
+    - texture:
+        !type:ShaderParallaxTextureSource
+        size: 640, 640
+      tiled: false
+      slowness: 0.9995
+      worldAdjustPosition: "0, 2"
+      shader: SunriseSkyBloodCultRiftClosed
 
 - type: parallax
-  id: SunriseSkyEffectNukeDetonation
+  id: SunriseSkyEffectBloodCultNarsie
   layers:
     - texture:
         !type:ShaderParallaxTextureSource
       fullscreen: true
-      shader: SunriseSkyNukeDetonationGlow
+      shader: SunriseSkyBloodCultNarsie
+    - texture:
+        !type:ShaderParallaxTextureSource
+        size: 640, 640
+      tiled: false
+      slowness: 0.9995
+      worldAdjustPosition: "0, 2"
+      shader: SunriseSkyBloodCultRiftOpen
+
+- type: parallax
+  id: SunriseSkyEffectSupernova
+  layers:
+    - texture:
+        !type:ShaderParallaxTextureSource
+        size: 224, 224
+      tiled: false
+      slowness: 0.9996
+      worldAdjustPosition: "-6, 4.5"
+      seedJitter: "5, 2.5"
+      shader: SunriseSkySupernova
+
+- type: parallax
+  id: SunriseSkyEffectComet
+  layers:
+    - texture:
+        !type:ShaderParallaxTextureSource
+        size: 3840, 2160
+      tiled: false
+      slowness: 0.997
+      shader: SunriseSkyComet
+
+- type: parallax
+  id: SunriseSkyEffectShips
+  layers:
+    - texture:
+        !type:ShaderParallaxTextureSource
+        size: 3840, 2160
+      tiled: false
+      slowness: 0.997
+      shader: SunriseSkyShips

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._Sunrise;
 using Content.Client.Parallax.Data;
 using Content.Shared._Sunrise.Parallax;
+using Robust.Client;
 using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -14,6 +15,10 @@ public sealed partial class ParallaxManager : IPostInjectInit
 {
     [Dependency] private NetTexturesManager _netTexturesManager = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IBaseClient _baseClient = default!;
+
+    // Параллаксы, у которых часть слоёв ждёт подключения к серверу.
+    private readonly HashSet<string> _deferredParallaxes = new();
 
     /// <summary>
     /// Заменяет слой CPU-генератора звёзд vanilla на звёздное небо, если какой-либо
@@ -102,6 +107,10 @@ public sealed partial class ParallaxManager : IPostInjectInit
             {
                 var layer = layers[i];
 
+                // После подключения параллакс с отложенными слоями загрузится заново.
+                if (layer.Deferred)
+                    _deferredParallaxes.Add(name);
+
                 // Сломанный слой уже залогирован при загрузке и просто выпадает из параллакса.
                 if (layer.Failed)
                     continue;
@@ -169,8 +178,46 @@ public sealed partial class ParallaxManager : IPostInjectInit
         }
     }
 
+    /// <summary>
+    /// Слой с сетевой текстурой нельзя загрузить, пока сессия на сервере не построена.
+    /// Раньше такой слой ждал подключения и держал чёрным весь параллакс, например фон главного меню.
+    /// </summary>
+    private bool ShouldDeferLayer(IParallaxTextureSource textureSource)
+    {
+        if (IsSessionReady(_baseClient.RunLevel))
+            return false;
+
+        return textureSource switch
+        {
+            ImageParallaxTextureSource image => ImageParallaxTextureSource.IsNetworkPath(image.Path),
+            NebulaParallaxTextureSource nebula => ImageParallaxTextureSource.IsNetworkPath(nebula.Mask),
+            _ => false,
+        };
+    }
+
+    private void OnRunLevelChanged(object? sender, RunLevelChangedEventArgs args)
+    {
+        if (!IsSessionReady(args.NewLevel) || IsSessionReady(args.OldLevel) || _deferredParallaxes.Count == 0)
+            return;
+
+        // Сессия готова: параллаксы с отложенными слоями загружаются заново уже целиком.
+        var names = new List<string>(_deferredParallaxes);
+        _deferredParallaxes.Clear();
+        foreach (var name in names)
+        {
+            UnloadParallax(name);
+            _ = LoadParallaxByName(name);
+        }
+    }
+
+    private static bool IsSessionReady(ClientRunLevel runLevel)
+    {
+        return runLevel is ClientRunLevel.Connected or ClientRunLevel.InGame;
+    }
+
     void IPostInjectInit.PostInject()
     {
         _netTexturesManager.ResourcesInvalidated += OnNetworkTexturesInvalidated;
+        _baseClient.RunLevelChanged += OnRunLevelChanged;
     }
 }

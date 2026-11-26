@@ -95,12 +95,21 @@ public sealed partial class BlackHoleParallaxTextureSource : ProceduralParallaxT
     [DataField]
     public float Brightness = 1f;
 
+    /// <summary>
+    /// Радиус Эйнштейна в долях радиуса холста: на этом расстоянии звёзды неба за дырой растягиваются в кольцо.
+    /// Ноль отключает искривление звёзд.
+    /// </summary>
+    [DataField]
+    public float Lensing = 0.3f;
+
     public BlackHoleParallaxTextureSource()
     {
         Size = new Vector2(320f, 320f);
     }
 
     public override ProtoId<ShaderPrototype>? DefaultShader => Shader;
+
+    public override bool KeepInView => true;
 
     public override void ApplyParameters(ShaderInstance shader, float seed, IDependencyCollection dependencies)
     {

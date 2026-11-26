@@ -89,6 +89,8 @@ public sealed partial class SpiralGalaxyParallaxTextureSource : ProceduralParall
 
     public override ProtoId<ShaderPrototype>? DefaultShader => Shader;
 
+    public override bool KeepInView => true;
+
     public override void ApplyParameters(ShaderInstance shader, float seed, IDependencyCollection dependencies)
     {
         base.ApplyParameters(shader, seed, dependencies);

@@ -68,6 +68,12 @@ public sealed partial class SkyParallaxTextureSource : ProceduralParallaxTexture
     private readonly Vector2[] _scrolling = new Vector2[ParallaxStarfieldPrototype.MaxPlanes];
     private readonly float[] _period = new float[ParallaxStarfieldPrototype.MaxPlanes];
     private readonly Vector2[] _shifts = new Vector2[ParallaxStarfieldPrototype.MaxPlanes];
+
+    // Состояние гиперпространства: сдвиг плоскостей накапливается по кадрам, пока звёзды растянуты.
+    private readonly Vector2[] _warpShifts = new Vector2[ParallaxStarfieldPrototype.MaxPlanes];
+    private Vector2 _lastCamera;
+    private float _lastTime;
+    private bool _warpActive;
     private int _planeCount;
 
     public SkyParallaxTextureSource()
@@ -110,6 +116,8 @@ public sealed partial class SkyParallaxTextureSource : ProceduralParallaxTexture
         var twinkle = new Vector2[max];
         var style = new Vector2[max];
         var tint = new Color[max];
+        var cluster = new float[max];
+        var clusterScale = MathF.Max(ClusterScale ?? starfield.ClusterScale, 0.0001f);
 
         _planeCount = Math.Min(starfield.Planes.Count, max);
         for (var i = 0; i < _planeCount; i++)
@@ -131,6 +139,11 @@ public sealed partial class SkyParallaxTextureSource : ProceduralParallaxTexture
                 ? new Vector2(0f, plane.SizeExponent)
                 : new Vector2(1f, plane.BrightnessExponent);
             tint[i] = plane.Color * Tint;
+
+            // Шум скоплений живёт на решётке из степени двойки ячеек: так он повторяется с тем же периодом,
+            // что и хеш звёзд, и небо не меняется при завороте сдвига, например при переходе через ноль координат.
+            var clusterCells = 1f / (clusterScale * cellSize);
+            cluster[i] = Math.Clamp(MathF.Pow(2f, MathF.Round(MathF.Log2(clusterCells))), 1f, 1024f);
         }
 
         var sourcePalette = Palette ?? starfield.Palette;
@@ -149,9 +162,9 @@ public sealed partial class SkyParallaxTextureSource : ProceduralParallaxTexture
         shader.SetParameter("planeTwinkle", twinkle);
         shader.SetParameter("planeStyle", style);
         shader.SetParameter("planeTint", tint);
+        shader.SetParameter("planeCluster", cluster);
         shader.SetParameter("palette", palette);
         shader.SetParameter("paletteWhiteMix", starfield.PaletteWhiteMix);
-        shader.SetParameter("clusterScale", ClusterScale ?? starfield.ClusterScale);
         shader.SetParameter("clusterContrast", ClusterContrast ?? starfield.ClusterContrast);
     }
 
@@ -174,6 +187,32 @@ public sealed partial class SkyParallaxTextureSource : ProceduralParallaxTexture
     }
 
     /// <summary>
+    /// Передаёт шейдеру гравитационные линзы, растяжение звёзд гиперпространства и перекраску звёзд.
+    /// </summary>
+    /// <param name="shader">Шейдер слоя.</param>
+    /// <param name="lensOffsets">Центры линз в метрах относительно глаза, массив из четырёх элементов.</param>
+    /// <param name="lensRadii">Радиусы Эйнштейна в метрах, массив из четырёх элементов.</param>
+    /// <param name="lensCount">Число используемых линз.</param>
+    /// <param name="warp">Растяжение звёзд текущего кадра.</param>
+    /// <param name="starTint">Цвет перекраски звёзд, альфа — сила перекраски.</param>
+    public void ApplyModifiers(
+        ShaderInstance shader,
+        Vector2[] lensOffsets,
+        float[] lensRadii,
+        int lensCount,
+        in SkyWarp warp,
+        Color starTint)
+    {
+        shader.SetParameter("lensCenter", lensOffsets);
+        shader.SetParameter("lensRadius", lensRadii);
+        shader.SetParameter("lensCount", (float) lensCount);
+        shader.SetParameter("warpStretch", MathF.Max(warp.Stretch, 1f));
+        shader.SetParameter("warpDirection", warp.Direction);
+        shader.SetParameter("warpAnchor", warp.Anchor);
+        shader.SetParameter("starTint", starTint);
+    }
+
+    /// <summary>
     /// Обновляет сдвиг плоскостей для кадра.
     /// </summary>
     /// <param name="shader">Шейдер слоя.</param>
@@ -184,28 +223,68 @@ public sealed partial class SkyParallaxTextureSource : ProceduralParallaxTexture
     /// UI-рендер: смещение плоскости пропорционально slowness, как у тайловых слоёв лобби.
     /// </param>
     /// <param name="pixelsPerMeter">Число экранных пикселей на метр неба.</param>
+    /// <param name="warp">Растяжение звёзд текущего кадра.</param>
     public void ApplyPlaneShifts(
         ShaderInstance shader,
         Vector2 camera,
         float time,
         float layerSlowness,
         bool screenSpace,
-        float pixelsPerMeter)
+        float pixelsPerMeter,
+        in SkyWarp warp)
     {
+        // Пока звёзды растянуты, небо сжато вдоль оси полёта. Абсолютный сдвиг в сжатом пространстве
+        // менялся бы скачками при росте растяжения, поэтому сдвиг накапливается по кадрам.
+        var warping = !screenSpace && warp.Stretch > 1.001f;
+        var integrate = warping && _warpActive && (camera - _lastCamera).Length() < 64f;
+        var cameraDelta = camera - _lastCamera;
+        var timeDelta = time - _lastTime;
+
         for (var i = 0; i < _planeCount; i++)
         {
             var slowness = _slowness[i] ?? layerSlowness;
             var factor = screenSpace ? slowness : 1f - slowness;
-            var shift = camera * factor - _scrolling[i] * time;
+            var period = _period[i];
+
+            Vector2 shift;
+            if (integrate)
+            {
+                var delta = cameraDelta * factor - _scrolling[i] * timeDelta;
+                var along = Vector2.Dot(delta, warp.Direction);
+                delta += warp.Direction * (along / warp.Stretch - along);
+                shift = _warpShifts[i] + delta;
+            }
+            else
+            {
+                shift = camera * factor - _scrolling[i] * time;
+            }
 
             // Заворачиваем на период хеша, чтобы координаты в шейдере оставались малыми и точными.
-            var period = _period[i];
-            _shifts[i] = new Vector2(
+            shift = new Vector2(
                 shift.X - MathF.Floor(shift.X / period) * period,
                 shift.Y - MathF.Floor(shift.Y / period) * period);
+            _warpShifts[i] = shift;
+            _shifts[i] = shift;
         }
+
+        _warpActive = warping;
+        _lastCamera = camera;
+        _lastTime = time;
 
         shader.SetParameter("planeShift", _shifts);
         shader.SetParameter("pixelsPerMeter", MathF.Max(pixelsPerMeter, 0.001f));
     }
+}
+
+/// <summary>
+/// Растяжение звёзд неба в гиперпространстве.
+/// </summary>
+/// <param name="Stretch">Во сколько раз звёзды вытянуты вдоль оси, единица — без растяжения.</param>
+/// <param name="Direction">Единичный вектор оси полёта в мире.</param>
+/// <param name="Anchor">
+/// Расстояние в метрах до точки впереди по курсу, от которой звёзды разбегаются при растяжении.
+/// </param>
+public readonly record struct SkyWarp(float Stretch, Vector2 Direction, float Anchor)
+{
+    public static readonly SkyWarp None = new(1f, Vector2.UnitY, 0f);
 }

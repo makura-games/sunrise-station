@@ -64,6 +64,10 @@ internal static class ParallaxDrawingHelpers
     // Буфер вершин квада неба. Отрисовка идёт только из главного потока.
     private static readonly DrawVertexUV2DColor[] SkyVertices = new DrawVertexUV2DColor[6];
 
+    // В UI нет линз и гиперпространства, но массивы uniforms должны быть полного размера.
+    private static readonly Vector2[] NoLensOffsets = new Vector2[4];
+    private static readonly float[] NoLensRadii = new float[4];
+
     /// <summary>
     /// Рисует квад, в UV2 вершин которого лежат координаты неба в метрах.
     /// Шейдер неба получает их интерполяцией без зависимости от ориентации UV квада.
@@ -120,8 +124,9 @@ internal static class ParallaxDrawingHelpers
         // Экранная ось Y направлена вниз, а ось неба — вверх.
         var safePixelsPerMeter = MathF.Max(pixelsPerMeter, 0.001f);
         var camera = new Vector2(offset.X, -offset.Y) / safePixelsPerMeter;
-        sky.ApplyPlaneShifts(layer.Shader, camera, realTime, layer.Config.Slowness, screenSpace: true, safePixelsPerMeter);
+        sky.ApplyPlaneShifts(layer.Shader, camera, realTime, layer.Config.Slowness, screenSpace: true, safePixelsPerMeter, SkyWarp.None);
         sky.ApplyFrameParameters(layer.Shader, 0, 0f);
+        sky.ApplyModifiers(layer.Shader, NoLensOffsets, NoLensRadii, 0, SkyWarp.None, Color.White.WithAlpha(0f));
 
         var half = pixelSize / 2f / safePixelsPerMeter;
         using var shaderScope = PushShader(handle, layer.Shader);

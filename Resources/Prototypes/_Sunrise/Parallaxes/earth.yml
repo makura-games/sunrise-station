@@ -12,9 +12,9 @@
       slowness: 0.9997
       tiled: false
       scale: "0.7, 0.7"
-      worldAdjustPosition: "-8, 5"
+      worldAdjustPosition: "-5.5, 3.2"
       controlHomePosition: "-620, -280"
-      seedJitter: "2.5, 1.5"
+      seedJitter: "1.5, 1"
       hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
@@ -34,8 +34,8 @@
       slowness: 0.9997
       tiled: false
       scale: "0.7, 0.7"
-      worldAdjustPosition: "-8, 5"
+      worldAdjustPosition: "-5.5, 3.2"
       controlHomePosition: "-620, -280"
-      seedJitter: "2.5, 1.5"
+      seedJitter: "1.5, 1"
       hueJitter: 15
   layersLQUseHQ: false
