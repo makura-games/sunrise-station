@@ -68,6 +68,36 @@ public sealed partial class ClockworkAltarComponent : Component
     /// </summary>
     [DataField]
     public TimeSpan TickInterval = TimeSpan.FromSeconds(1);
+
+    /// <summary>
+    /// Прототип Сердца Ратвара, призываемого на Алтаре.
+    /// </summary>
+    [DataField]
+    public EntProtoId HeartPrototype = "SunriseHeartOfRatvar";
+
+    /// <summary>
+    /// Прототип указателя небесных деталей, выдаваемого при призыве Сердца.
+    /// </summary>
+    [DataField]
+    public EntProtoId PinpointerPrototype = "SunriseClockworkPinpointer";
+
+    /// <summary>
+    /// Количество указателей, спавнящихся при призыве Сердца.
+    /// </summary>
+    [DataField]
+    public int PinpointerSpawnCount = 3;
+
+    /// <summary>
+    /// Визуальный эффект реконструкции при призыве Сердца.
+    /// </summary>
+    [DataField]
+    public EntProtoId ReconstructEffectPrototype = "SunriseEffectReconstruct";
+
+    /// <summary>
+    /// Звук призыва Сердца на Алтаре.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? SummonHeartSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/reconstruct.ogg");
 }
 
 [Serializable, NetSerializable]

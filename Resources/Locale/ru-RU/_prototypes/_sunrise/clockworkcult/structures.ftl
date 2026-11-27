@@ -45,3 +45,6 @@ ent-WallBrass = латунная стена
 
 ent-SunriseEffectClockworkSteam = пар
     .desc = Густой клуб горячего пара.
+
+ent-SunriseEffectHeartPulse = импульс сердца Ратвара
+    .desc = Волна золотой энергии, расходящаяся от Сердца Ратвара.

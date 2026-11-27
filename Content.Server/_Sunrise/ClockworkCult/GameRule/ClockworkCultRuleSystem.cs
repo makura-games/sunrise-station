@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Server._Sunrise.ClockworkCult.Heart;
 using Content.Server.Antag;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
@@ -10,6 +9,7 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.FactionWorkshop;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.Humanoid;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Station.Components;
@@ -37,7 +37,6 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
-    [Dependency] private HeartOfRatvarSystem _heartSystem = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
 
     public override void Initialize()
@@ -182,6 +181,32 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
 
         if (rule.Stage == ClockworkCultStage.DemandsPower)
         {
+            var allGoalsReached = rule.ClockworkPower >= rule.PowerGoal &&
+                                  activeBeacons >= rule.BeaconGoal &&
+                                  aliveCultists >= rule.CultistsGoal;
+
+            if (allGoalsReached)
+            {
+                rule.PowerGoalReached = true;
+                rule.BeaconGoalReached = true;
+                rule.CultistGoalReached = true;
+                rule.Stage = ClockworkCultStage.NeedHeart;
+
+                var powerCost = (int)Math.Round(rule.NeedHeartPowerCostRatio * rule.PowerGoal);
+                rule.ClockworkPower = Math.Max(0, rule.ClockworkPower - powerCost);
+                UpdateAllWorkshopsPower();
+
+                var z1 = rule.RitualZones.Count > 0 ? rule.RitualZones[0].Name : Loc.GetString("clockwork-zone-unknown");
+                var z2 = rule.RitualZones.Count > 1 ? rule.RitualZones[1].Name : Loc.GetString("clockwork-zone-unknown");
+                var z3 = rule.RitualZones.Count > 2 ? rule.RitualZones[2].Name : Loc.GetString("clockwork-zone-unknown");
+
+                NotifyCultists(Loc.GetString("clockwork-study-stage-2",
+                    ("zone1", z1),
+                    ("zone2", z2),
+                    ("zone3", z3)));
+                return;
+            }
+
             if (rule.ClockworkPower >= rule.PowerGoal && !rule.PowerGoalReached)
             {
                 rule.PowerGoalReached = true;
@@ -198,26 +223,6 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
             {
                 rule.CultistGoalReached = true;
                 NotifyCultists(Loc.GetString("clockwork-goal-cultists-reached"));
-            }
-
-            if (rule.ClockworkPower >= rule.PowerGoal &&
-                activeBeacons >= rule.BeaconGoal &&
-                aliveCultists >= rule.CultistsGoal)
-            {
-                rule.Stage = ClockworkCultStage.NeedHeart;
-
-                var powerCost = (int)Math.Round(rule.NeedHeartPowerCostRatio * rule.PowerGoal);
-                rule.ClockworkPower = Math.Max(0, rule.ClockworkPower - powerCost);
-                UpdateAllWorkshopsPower();
-
-                var z1 = rule.RitualZones.Count > 0 ? rule.RitualZones[0].Name : Loc.GetString("clockwork-zone-unknown");
-                var z2 = rule.RitualZones.Count > 1 ? rule.RitualZones[1].Name : Loc.GetString("clockwork-zone-unknown");
-                var z3 = rule.RitualZones.Count > 2 ? rule.RitualZones[2].Name : Loc.GetString("clockwork-zone-unknown");
-
-                NotifyCultists(Loc.GetString("clockwork-stage-need-heart-zones",
-                    ("zone1", z1),
-                    ("zone2", z2),
-                    ("zone3", z3)));
             }
         }
     }
@@ -243,15 +248,26 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     /// <summary>
     /// Checks and triggers Crew Reveal (crew threshold): CentComm announcement and halo for cultists.
     /// </summary>
-    public void CheckCrewReveal(ClockworkCultRuleComponent rule, int aliveCultists)
+    public void CheckCrewReveal(ClockworkCultRuleComponent rule, int aliveCultists, bool force = false)
     {
-        if (rule.CrewRevealed || aliveCultists < rule.RevealCrewThreshold)
+        if (rule.CrewRevealed || (!force && aliveCultists < rule.RevealCrewThreshold))
             return;
 
         rule.CrewRevealed = true;
 
-        var crewCount = _player.Sessions.Count(s => s.AttachedEntity != null && _mobState.IsAlive(s.AttachedEntity.Value));
-        var percent = crewCount > 0 ? (int)Math.Round((double)aliveCultists / crewCount * 100) : 0;
+        // Считаем всех живых гуманоидов (включая культистов), чтобы процент не превышал 100%.
+        var crewCount = 0;
+        var crewQuery = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent>();
+        while (crewQuery.MoveNext(out var uid, out _, out var mobState))
+        {
+            if (_mobState.IsAlive(uid, mobState))
+                crewCount++;
+        }
+
+        crewCount = Math.Max(crewCount, aliveCultists);
+        var percent = crewCount > 0
+            ? Math.Clamp((int)Math.Round((double)aliveCultists / crewCount * 100), 1, 100)
+            : 100;
         var announcement = Loc.GetString("clockwork-reveal-announcement", ("percent", percent));
 
         _chat.DispatchGlobalAnnouncement(
@@ -315,20 +331,6 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         while (cultistQuery.MoveNext(out var uid, out _, out var actor))
         {
             _audio.PlayEntity(sound, Filter.SinglePlayer(actor.PlayerSession), uid, false);
-        }
-    }
-
-    public void TrySummonHeartOnAltar(Entity<ClockworkAltarComponent> altar, EntityUid user, ClockworkCultRuleComponent rule)
-    {
-        _heartSystem.TryStartSummonHeartOnAltar(altar, user);
-    }
-
-    public void HandleAltarInteraction(Entity<ClockworkAltarComponent> altar, EntityUid user)
-    {
-        var rule = GetRule();
-        if (rule != null && rule.Stage == ClockworkCultStage.NeedHeart)
-        {
-            TrySummonHeartOnAltar(altar, user, rule);
         }
     }
 
@@ -463,7 +465,10 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
                 report = Loc.GetString("clockwork-study-stage-3", ("remaining", remainingCurses));
                 break;
             case ClockworkCultStage.NeedsSummoning:
-                report = Loc.GetString("clockwork-study-stage-4");
+                var arkQuery = EntityQueryEnumerator<ArkOfClockworkJusticarComponent>();
+                report = Loc.GetString(arkQuery.MoveNext(out _, out _)
+                    ? "clockwork-summoning-ritual-begun"
+                    : "clockwork-study-stage-4");
                 break;
             case ClockworkCultStage.HasRisen:
                 report = Loc.GetString("clockwork-study-stage-5");

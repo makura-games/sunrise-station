@@ -47,10 +47,11 @@ public sealed class ClockworkCultCoreTest
         EntityUid mob1 = default;
         EntityUid mob2 = default;
         ClockworkCultRuleComponent rule = default!;
+        EntityUid ruleEnt = default;
 
         await server.WaitAssertion(() =>
         {
-            var ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
             ticker.StartGameRule(ruleEnt);
             Assert.That(entMan.TryGetComponent(ruleEnt, out rule!), Is.True);
 
@@ -122,6 +123,7 @@ public sealed class ClockworkCultCoreTest
             Assert.That(entMan.TryGetComponent<ClockworkRevealedComponent>(mob2, out var revealed2), Is.True);
             Assert.That(revealed2!.PowerRevealed, Is.True);
             Assert.That(revealed2.CrewRevealed, Is.True);
+            entMan.DeleteEntity(ruleEnt);
         });
 
         await pair.CleanReturnAsync();

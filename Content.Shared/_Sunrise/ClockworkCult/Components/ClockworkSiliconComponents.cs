@@ -17,13 +17,13 @@ public sealed partial class ClockworkBorgPreset
     public ProtoId<SiliconLawsetPrototype> LawsetId = "RatvarLawset";
 
     [DataField]
-    public List<EntProtoId> Modules =
-    [
+    public List<EntProtoId> Modules = new()
+    {
         "SunriseBorgModuleClockworkCombat",
         "SunriseBorgModuleClockworkTools",
         "SunriseBorgModuleClockworkBrass",
         "SunriseBorgModuleClockworkGripper",
-    ];
+    };
 
     [DataField]
     public ProtoId<TagPrototype> ModuleTag = "SunriseBorgModuleClockwork";

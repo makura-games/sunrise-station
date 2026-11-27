@@ -97,9 +97,9 @@ clockwork-hierophant-message-format = [color=#ffb700]✦ [Hierophant Network] {C
 
 # Study the Veil
 clockwork-study-stage-1 = [color=#ffb700]Ratvar seeks the power through the station! Help him break the Veil.[/color] [color=#ffd700]Power: {$power} / {$powerGoal} | Beacons: {$beacons} / {$beaconGoal} | Cultists: {$cultists} / {$cultistsGoal}[/color]
-clockwork-study-stage-2 = [color=#ffb700]The Veil has weakened! Summon the Heart of Ratvar at an Altar of Credence in one of the ritual zones:[/color] [color=#ffd700]1) {$zone1}; 2) {$zone2}; 3) {$zone3}[/color]
+clockwork-study-stage-2 = [color=#ffb700]The Veil has weakened! Apply a Strange Shard to an Altar of Credence in one of the ritual zones to summon the Heart of Ratvar:[/color] [color=#ffd700]1) {$zone1}; 2) {$zone2}; 3) {$zone3}[/color]
 clockwork-study-stage-3 = [color=#ffb700]The Heart has been summoned! Break the remaining seals ({$remaining} / 3) by attaching celestial parts.[/color]
-clockwork-study-stage-4 = [color=#ffb700]The seals are broken! Defend the Ark of the Clockwork Justiciar until Ratvar arrives![/color]
+clockwork-study-stage-4 = [color=#ffb700]All seals are broken! Pierce the Heart of Ratvar with a Strange Shard to awaken the Ark of the Clockwork Justiciar![/color]
 clockwork-study-stage-5 = [color=#ffb700]"I AM HERE." — Ratvar has risen! Bring Him the unclocked ones![/color]
 clockwork-study-stage-fallen = [color=#e23636]Ratvar has been banished and the Heart destroyed! Fight to your last breath![/color]
 clockwork-study-stage-asleep = [color=#a0a0a0]Ratvar is still asleep...[/color]
@@ -112,7 +112,6 @@ clockwork-crew-reveal-cultists-notice = [color=#ffb700]Your cult has grown too l
 
 # Stages and Transitions
 clockwork-stage-demands-power = [color=#ffb700]The first clockers have assembled. Begin gathering power and anchoring beacons![/color]
-clockwork-stage-need-heart-zones = [color=#ffb700]The Veil is fragile! Requirements met. Activate an Altar of Credence in one of the ritual zones to summon the Heart of Ratvar: {$zone1}, {$zone2}, or {$zone3}![/color]
 
 # Deconversion
 clockwork-cultist-deconverted-popup = An unfamiliar white light flashes through your mind, cleansing the taint of Ratvar!

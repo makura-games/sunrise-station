@@ -49,6 +49,12 @@ public sealed partial class HeraldsBeaconComponent : Component
     public float TileConversionChance = 0.2f;
 
     /// <summary>
+    /// Радиус конвертации полов вокруг маяка (в тайлах).
+    /// </summary>
+    [DataField]
+    public int TileConversionRadius = 5;
+
+    /// <summary>
     /// Target tile definition ID for conversion.
     /// </summary>
     [DataField]

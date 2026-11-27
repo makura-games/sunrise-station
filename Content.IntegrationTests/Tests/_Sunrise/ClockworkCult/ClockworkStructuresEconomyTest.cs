@@ -50,6 +50,7 @@ public sealed class ClockworkStructuresEconomyTest
         var coords = map.GridCoords;
 
         ClockworkCultRuleComponent rule = default!;
+        EntityUid ruleEnt = default;
         EntityUid cultist = default;
         EntityUid beacon = default;
         EntityUid scarab = default;
@@ -61,7 +62,7 @@ public sealed class ClockworkStructuresEconomyTest
         // ===== 1. Herald's Beacon =====
         await server.WaitAssertion(() =>
         {
-            var ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
             ticker.StartGameRule(ruleEnt);
             Assert.That(entMan.TryGetComponent(ruleEnt, out rule!), Is.True);
 
@@ -257,6 +258,7 @@ public sealed class ClockworkStructuresEconomyTest
         await server.WaitAssertion(() =>
         {
             Assert.That(rule.ClockworkPower, Is.EqualTo(powerBeforeCog));
+            entMan.DeleteEntity(ruleEnt);
         });
 
         await pair.CleanReturnAsync();

@@ -41,11 +41,6 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     public float PulseRange = 8f;
 
     /// <summary>
-    /// Compatibility property for older references.
-    /// </summary>
-    public TimeSpan TotalDuration => CountdownDuration;
-
-    /// <summary>
     /// Current stage of activation (1, 2, or 3).
     /// </summary>
     [DataField, AutoNetworkedField]
@@ -56,4 +51,14 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool SummonComplete;
+
+    /// <summary>
+    /// Активный зацикленный аудиопоток текущей стадии Ковчега.
+    /// </summary>
+    public EntityUid? StageAudioStream;
+
+    /// <summary>
+    /// Активный аудиопоток пульса Ковчега (для исключения наложения звуков).
+    /// </summary>
+    public EntityUid? PulseAudioStream;
 }

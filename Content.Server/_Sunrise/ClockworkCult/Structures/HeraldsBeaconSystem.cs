@@ -43,13 +43,7 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
 
     private static readonly ProtoId<ContentTileDefinition> FloorBrassTileId = "FloorBrass";
-    private static readonly Vector2i[] NeighborOffsets =
-    [
-        new(-1, -1), new(0, -1), new(1, -1),
-        new(-1,  0),            new(1,  0),
-        new(-1,  1), new(0,  1), new(1,  1),
-    ];
-    private readonly Vector2i[] _shuffledOffsets = new Vector2i[8];
+    private readonly List<Vector2i> _tileOffsetBuffer = new();
 
     public override void Initialize()
     {
@@ -115,7 +109,7 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
             if (_random.Prob(beacon.TileConversionChance))
             {
-                TryConvertNeighborFloor(xform.Coordinates, beacon.TargetTileId);
+                TryConvertNeighborFloor(xform.Coordinates, beacon.TargetTileId, beacon.TileConversionRadius);
             }
         }
     }
@@ -165,16 +159,44 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
             _solutionContainer.RemoveReagent(soln.Value, reagentId, qty);
     }
 
-    private void TryConvertNeighborFloor(EntityCoordinates center, ProtoId<ContentTileDefinition> targetTileId)
+    /// <summary>
+    /// Конвертирует тайл под маяком (0, 0), если он ещё не латунный, либо случайный тайл в пределах радиуса.
+    /// </summary>
+    public bool TryConvertNeighborFloor(EntityCoordinates center, ProtoId<ContentTileDefinition> targetTileId, int radius = 5)
     {
         if (_transform.GetGrid(center) is not { } gridUid || !_gridQuery.TryGetComponent(gridUid, out var grid))
-            return;
+            return false;
 
         var centerTile = _maps.CoordinatesToTile(gridUid, grid, center);
-        Array.Copy(NeighborOffsets, _shuffledOffsets, NeighborOffsets.Length);
-        _random.Shuffle(_shuffledOffsets);
+        var brassDef = (ContentTileDefinition)_tileDef[targetTileId];
 
-        foreach (var offset in _shuffledOffsets)
+        // Сначала обязательно конвертируем тайл прямо под маяком.
+        var centerTileRef = _maps.GetTileRef(gridUid, grid, centerTile);
+        if (!centerTileRef.Tile.IsEmpty)
+        {
+            var centerDef = (ContentTileDefinition)_tileDef[centerTileRef.Tile.TypeId];
+            if (centerDef.ID != targetTileId.Id)
+            {
+                _maps.SetTile(gridUid, grid, centerTile, new Tile(brassDef.TileId));
+                return true;
+            }
+        }
+
+        _tileOffsetBuffer.Clear();
+        for (var dx = -radius; dx <= radius; dx++)
+        {
+            for (var dy = -radius; dy <= radius; dy++)
+            {
+                if (dx == 0 && dy == 0)
+                    continue;
+
+                _tileOffsetBuffer.Add(new Vector2i(dx, dy));
+            }
+        }
+
+        _random.Shuffle(_tileOffsetBuffer);
+
+        foreach (var offset in _tileOffsetBuffer)
         {
             var indices = centerTile + offset;
             var tileRef = _maps.GetTileRef(gridUid, grid, indices);
@@ -184,11 +206,12 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
             var currentDef = (ContentTileDefinition)_tileDef[tileRef.Tile.TypeId];
             if (currentDef.ID != targetTileId.Id)
             {
-                var brassDef = (ContentTileDefinition)_tileDef[targetTileId];
                 _maps.SetTile(gridUid, grid, indices, new Tile(brassDef.TileId));
-                break;
+                return true;
             }
         }
+
+        return false;
     }
 
     private void UpdateVisualState(EntityUid uid, bool? anchoredOverride = null)

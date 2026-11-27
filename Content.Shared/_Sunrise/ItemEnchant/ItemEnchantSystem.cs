@@ -755,6 +755,9 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         var userCoords = _transform.GetMapCoordinates(user);
         foreach (var ent in _lookup.GetEntitiesInRange<HeartOfRatvarComponent>(userCoords, 2.5f))
         {
+            if (ent.Comp.CurseDial || ent.Comp.Overheated)
+                continue;
+
             if (_enchantableQuery.HasComponent(ent.Owner) && seen.Add(ent.Owner))
                 list.Add(CreateItemEntry(ent.Owner));
         }
@@ -778,9 +781,15 @@ public sealed partial class ItemEnchantSystem : EntitySystem
 
         if (item.Comp.AllowedEnchants != null)
         {
+            _activeEnchantQuery.TryGetComponent(item.Owner, out var activeEnchant);
+            var isHeart = _heartQuery.HasComponent(item.Owner);
+
             var netItem = GetNetEntity(item.Owner);
             foreach (var enchantId in item.Comp.AllowedEnchants)
             {
+                if (isHeart && activeEnchant != null && enchantId == activeEnchant.EnchantId)
+                    continue;
+
                 if (!_proto.TryIndex(enchantId, out var proto))
                     continue;
 
@@ -810,7 +819,9 @@ public sealed partial class ItemEnchantSystem : EntitySystem
                 return true;
         }
 
-        if (_heartQuery.HasComponent(item)
+        if (_heartQuery.TryGetComponent(item, out var heart)
+            && !heart.CurseDial
+            && !heart.Overheated
             && _xformQuery.TryGetComponent(user, out var userXform)
             && _xformQuery.TryGetComponent(item, out var itemXform)
             && _transform.InRange(userXform.Coordinates, itemXform.Coordinates, 2.5f))
@@ -824,9 +835,10 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     private bool IsHeartNear(EntityUid user)
     {
         var userCoords = _transform.GetMapCoordinates(user);
-        foreach (var _ in _lookup.GetEntitiesInRange<HeartOfRatvarComponent>(userCoords, 2.5f))
+        foreach (var ent in _lookup.GetEntitiesInRange<HeartOfRatvarComponent>(userCoords, 2.5f))
         {
-            return true;
+            if (!ent.Comp.CurseDial && !ent.Comp.Overheated && _enchantableQuery.HasComponent(ent.Owner))
+                return true;
         }
         return false;
     }

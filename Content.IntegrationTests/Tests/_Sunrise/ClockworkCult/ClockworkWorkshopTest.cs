@@ -50,10 +50,11 @@ public sealed class ClockworkWorkshopTest
         EntityUid workshop = default;
         EntityUid steelStack = default;
         ClockworkCultRuleComponent rule = default!;
+        EntityUid ruleEnt = default;
 
         await server.WaitAssertion(() =>
         {
-            var ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
             ticker.StartGameRule(ruleEnt);
             Assert.That(entMan.TryGetComponent(ruleEnt, out rule!), Is.True);
 
@@ -174,6 +175,7 @@ public sealed class ClockworkWorkshopTest
 
             // 3 листа из MaterialStorage + 3..6 листов из SpawnEntitiesBehavior при разрушении.
             Assert.That(droppedBrass, Is.InRange(6, 9));
+            entMan.DeleteEntity(ruleEnt);
         });
 
         await pair.CleanReturnAsync();

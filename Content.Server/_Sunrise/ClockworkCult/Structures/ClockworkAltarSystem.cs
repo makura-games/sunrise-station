@@ -1,5 +1,5 @@
-using System.Linq;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server._Sunrise.ClockworkCult.Heart;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
@@ -7,13 +7,11 @@ using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Database;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
-using Content.Shared.Verbs;
 using Robust.Server.Audio;
 using Robust.Shared.Timing;
 
@@ -34,8 +32,10 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
+    [Dependency] private HeartOfRatvarSystem _heartSystem = default!;
 
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
 
@@ -43,7 +43,6 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ClockworkAltarComponent, GetVerbsEvent<ActivationVerb>>(AddAltarVerbs);
         SubscribeLocalEvent<ClockworkAltarComponent, AnchorStateChangedEvent>(OnAnchorChanged);
     }
 
@@ -51,6 +50,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
     {
         if (!args.Anchored)
         {
+            _heartSystem.ForceCloseAltarConfirmDialog(ent.Owner);
             ResetAltar(ent.Owner, ent.Comp, isAnchored: false);
             return;
         }
@@ -154,27 +154,6 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
         }
     }
 
-    private void AddAltarVerbs(Entity<ClockworkAltarComponent> altar, ref GetVerbsEvent<ActivationVerb> args)
-    {
-        if (!args.CanAccess || !args.CanInteract || _disguise.IsDisguised(altar.Owner))
-            return;
-
-        var user = args.User;
-        if (!_cultistSystem.IsCultist(user))
-            return;
-
-        var rule = _ruleSystem.GetRule();
-        if (rule != null && rule.Stage == ClockworkCultStage.NeedHeart)
-        {
-            args.Verbs.Add(new ActivationVerb
-            {
-                Text = Loc.GetString("clockwork-altar-verb-summon-heart"),
-                Act = () => _ruleSystem.TrySummonHeartOnAltar(altar, user, rule),
-                Impact = LogImpact.High,
-            });
-        }
-    }
-
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -195,7 +174,12 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
             var isAnchored = altarXform.Anchored;
             var isDisguised = _disguise.IsDisguised(altarUid);
 
-            var victim = strap.BuckledEntities.Count > 0 ? strap.BuckledEntities.First() : EntityUid.Invalid;
+            var victim = EntityUid.Invalid;
+            foreach (var buckled in strap.BuckledEntities)
+            {
+                victim = buckled;
+                break;
+            }
             var isCultistVictim = victim != EntityUid.Invalid && _cultistSystem.IsCultist(victim);
             var hasVictim = victim != EntityUid.Invalid && !isCultistVictim && _mobStateQuery.HasComponent(victim);
 
@@ -211,7 +195,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                         continue;
 
                     if (_mobState.IsAlive(cultistUid, mobState) &&
-                        cultistXform.Coordinates.InRange(EntityManager, altarXform.Coordinates, 1.5f))
+                        _transform.InRange(cultistXform.Coordinates, altarXform.Coordinates, 1.5f))
                     {
                         hasNearCultist = true;
                         break;

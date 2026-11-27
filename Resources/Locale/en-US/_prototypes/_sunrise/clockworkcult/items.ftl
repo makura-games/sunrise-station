@@ -13,15 +13,6 @@ ent-SunriseStrangeShard = strange brass shard
 ent-SunriseClockworkPinpointer = clockwork pinpointer
     .desc = A directional indicator tuned to track lost parts of the celestial machinery across space.
 
-ent-SunriseClockworkPartDial = celestial clock dial
-    .desc = A massive brass dial inscribed with celestial runes. It forms the central seal of the Heart of Ratvar.
-
-ent-SunriseClockworkPartUpper = celestial upper mechanism
-    .desc = An intricate brass escapement and crown gear, pulsating with holy energy. It fits the upper seal of Ratvar's Heart.
-
-ent-SunriseClockworkPartLower = celestial lower mechanism
-    .desc = A dense cluster of planetary gearsets and brass counterweights, warm with resonant power. It fits the lower seal of Ratvar's Heart.
-
 ent-SunriseBrassmaker = brassmaker
     .desc = A spinning and whirring mechanism that refines raw matter into sheets of celestial brass.
 

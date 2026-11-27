@@ -45,3 +45,6 @@ ent-WallBrass = brass wall
 
 ent-SunriseEffectClockworkSteam = steam
     .desc = A thick cloud of hot steam.
+
+ent-SunriseEffectHeartPulse = pulse of Ratvar's heart
+    .desc = A wave of golden energy radiating from the Heart of Ratvar.

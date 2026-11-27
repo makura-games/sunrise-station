@@ -1,4 +1,5 @@
 using Content.Server.Popups;
+using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Pinpointer;
 using Content.Shared.Verbs;
 using Robust.Shared.Random;
@@ -21,6 +22,10 @@ public sealed partial class PinpointerSystem
     private void AddSwitchVerb(Entity<PinpointerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
         if (!args.CanInteract || !args.CanAccess)
+            return;
+
+        // Заводной компас переключает цели собственной логикой в HeartOfRatvarSystem.
+        if (HasComp<ClockworkPinpointerComponent>(ent))
             return;
 
         var user = args.User;

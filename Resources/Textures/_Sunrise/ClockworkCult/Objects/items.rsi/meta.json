@@ -182,7 +182,10 @@
       "name": "clock_pointer"
     },
     {
-      "name": "clock_pointer_active"
+      "name": "clock_pointer_arrow"
+    },
+    {
+      "name": "clock_pointer_direct"
     },
     {
       "name": "heart_icon_2"

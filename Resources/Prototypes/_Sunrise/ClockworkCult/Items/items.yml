@@ -269,23 +269,36 @@
   description: A directional indicator tuned to track lost parts of the celestial machinery across space.
   components:
   - type: Sprite
+    noRot: true
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     layers:
     - state: clock_pointer
       map: ["enum.PinpointerLayers.Base"]
-    - state: pinonnull
-      sprite: _Sunrise/Objects/Devices/pinpointer.rsi
+    - state: clock_pointer_arrow
       map: ["enum.PinpointerLayers.Screen"]
+      offset: "-0.09375, -0.09375"
       shader: unshaded
       visible: false
   - type: Icon
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: clock_pointer
   - type: Item
-    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    sprite: _Sunrise/Objects/Devices/pinpointer.rsi
     size: Small
+    inhandVisuals:
+      left:
+      - state: inhand-left-base
+        color: "#ffb700"
+      - state: inhand-left-stripe
+        color: "#b8860b"
+      - state: inhand-left-top
+      right:
+      - state: inhand-right-base
+        color: "#ffb700"
+      - state: inhand-right-stripe
+        color: "#b8860b"
+      - state: inhand-right-top
   - type: Pinpointer
-    component: ClockworkPart
     canRetarget: false
     mediumDistance: 16
     closeDistance: 8
@@ -294,19 +307,16 @@
   - type: GenericVisualizer
     visuals:
       enum.PinpointerVisuals.IsActive:
-        enum.PinpointerLayers.Base:
-          True: { state: clock_pointer_active }
-          False: { state: clock_pointer }
         enum.PinpointerLayers.Screen:
           True: { visible: True }
           False: { visible: False }
       enum.PinpointerVisuals.TargetDistance:
         enum.PinpointerLayers.Screen:
-          Unknown: { state: pinonnull }
-          Reached: { state: pinondirect }
-          Close: { state: pinonclose }
-          Medium: { state: pinonmedium }
-          Far: { state: pinonfar }
+          Unknown: { state: clock_pointer_direct }
+          Reached: { state: clock_pointer_direct }
+          Close: { state: clock_pointer_arrow }
+          Medium: { state: clock_pointer_arrow }
+          Far: { state: clock_pointer_arrow }
   - type: RestrictedFactionEquipment
     allowedUsers:
       components:
@@ -314,75 +324,6 @@
     penaltyDamage:
       types:
         Shock: 15
-    dropOnFail: true
-
-- type: entity
-  parent: BaseItem
-  id: SunriseClockworkPartDial
-  name: celestial clock dial
-  description: A massive brass dial inscribed with celestial runes. It forms the central seal of the Heart of Ratvar.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
-    state: ratvarpart1
-  - type: Item
-    size: Huge
-  - type: ClockworkPart
-    partType: Dial
-  - type: RestrictedFactionEquipment
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Heat: 50
-        Shock: 50
-    dropOnFail: true
-
-- type: entity
-  parent: BaseItem
-  id: SunriseClockworkPartUpper
-  name: celestial upper mechanism
-  description: An intricate brass escapement and crown gear, pulsating with holy energy. It fits the upper seal of Ratvar's Heart.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
-    state: ratvarpart3
-  - type: Item
-    size: Large
-  - type: ClockworkPart
-    partType: Upper
-  - type: RestrictedFactionEquipment
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Heat: 50
-        Shock: 50
-    dropOnFail: true
-
-- type: entity
-  parent: BaseItem
-  id: SunriseClockworkPartLower
-  name: celestial lower mechanism
-  description: A dense cluster of planetary gearsets and brass counterweights, warm with resonant power. It fits the lower seal of Ratvar's Heart.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
-    state: ratvarpart2
-  - type: Item
-    size: Large
-  - type: ClockworkPart
-    partType: Lower
-  - type: RestrictedFactionEquipment
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Heat: 50
-        Shock: 50
     dropOnFail: true
 
 - type: entity

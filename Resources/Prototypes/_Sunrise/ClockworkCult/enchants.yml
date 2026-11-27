@@ -416,8 +416,9 @@
   icon:
     sprite: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
     state: heart_icon_1
+  overlayState: heart_overlay_1
   powerCost: 0
-  castDelay: 1
+  castDelay: 5
   charges: 1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
@@ -429,8 +430,9 @@
   icon:
     sprite: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
     state: heart_icon_2
+  overlayState: heart_overlay_2
   powerCost: 0
-  castDelay: 1
+  castDelay: 5
   charges: 1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
@@ -442,8 +444,9 @@
   icon:
     sprite: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
     state: heart_icon_3
+  overlayState: heart_overlay_3
   powerCost: 0
-  castDelay: 1
+  castDelay: 5
   charges: 1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg

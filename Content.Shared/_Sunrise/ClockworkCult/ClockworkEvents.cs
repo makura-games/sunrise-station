@@ -35,16 +35,10 @@ public sealed partial class PryIntegrationCogDoAfterEvent : SimpleDoAfterEvent;
 public sealed partial class WindUpCogscarabDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
-/// DoAfter event triggered when manifesting the Heart of Ratvar upon the primary altar.
+/// Событие DoAfter при установке небесной детали в Сердце Ратвара.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed partial class SummonHeartOnAltarDoAfterEvent : SimpleDoAfterEvent;
-
-/// <summary>
-/// DoAfter event triggered when breaking a celestial seal on the Heart of Ratvar.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class BreakSealDoAfterEvent : SimpleDoAfterEvent;
+public sealed partial class InstallHeartPartDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
 /// DoAfter event triggered when capturing a soul into a soul vessel.

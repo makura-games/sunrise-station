@@ -241,7 +241,7 @@
     - Girder
 
 - type: entity
-  parent: BaseStructure
+  parent: [BaseStructure, BaseStructureHealth]
   id: SunriseHeartOfRatvar
   name: the heart of ratvar
   description: A colossal mechanism of pulsing celestial brass resembling an anatomical heart. Its rhythmic ticking echoes through reality itself.
@@ -251,9 +251,6 @@
     layers:
     - state: heart
       map: ["base"]
-    - state: heartbeat_particles
-      map: ["particles"]
-      shader: unshaded
     - state: heart_dialcurse
       map: ["curse_dial"]
     - state: heart_curse_upper
@@ -279,7 +276,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1000
+        damage: 3000
       behaviors:
       - !type:DoActsBehavior
         acts: ["Destruction"]
@@ -290,19 +287,24 @@
             max: 20
   - type: Transform
     anchored: true
+  - type: Appearance
   - type: InteractionOutline
   - type: ClockworkStructure
     castTimeModifier: 0.25
     bonusRadius: 5.0
     canAnchorWithSlab: false
   - type: HeartOfRatvar
-    pulseInterval: 5
+    pulseInterval: 30
+    tickInterval: 4
     captureRange: 3.0
+    captureRangeStep: 2.0
+    maxCaptureRange: 15.0
+    summonArkPowerCost: 250
   - type: UserInterface
     interfaces:
-      enum.ClockworkMagicUiKey.Key:
-        type: ClockworkMagicBoundUserInterface
-        interactionRange: -1
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.5
   - type: EnchantableItem
     allowedEnchants:
     - ClockworkEnchantHeartEmp
@@ -315,6 +317,22 @@
     radius: 5.0
     energy: 2.0
     color: "#ffaa00"
+
+- type: entity
+  id: SunriseEffectHeartPulse
+  name: heart pulse
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Structures/clockheart.rsi
+    drawdepth: Effects
+    layers:
+    - state: pulse
+      shader: unshaded
+  - type: TimedDespawn
+    lifetime: 0.9
 
 - type: entity
   parent: BaseStructure
@@ -372,37 +390,29 @@
 - type: entity
   parent: BaseStructure
   id: SunriseClockworkSealDial
-  name: celestial clock dial seal
-  description: A massive brass dial inscribed with celestial runes, anchoring one of the seals of Ratvar's Heart.
+  name: big brass dial
+  description: A massive brass dial inscribed with celestial runes. Must be dragged to the Heart of Ratvar to break its primary seal.
   components:
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: ratvarpart1
   - type: Physics
-    bodyType: Static
+    bodyType: Dynamic
+    linearDamping: 10.0
+    angularDamping: 10.0
   - type: Fixtures
     fixtures:
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.45,-0.45,0.45,0.45"
-        density: 200
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 65
         mask:
-        - MachineMask
-        layer:
-        - MachineLayer
-  - type: Damageable
-    damageModifierSet: Metallic
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 300
-      behaviors:
-      - !type:DoActsBehavior
-        acts: ["Destruction"]
+        - Impassable
+        layer: []
   - type: Transform
-    anchored: true
+    anchored: false
+  - type: Pullable
   - type: InteractionOutline
   - type: ClockworkPart
     partType: Dial
@@ -411,83 +421,55 @@
     - ClockworkCult
 
 - type: entity
-  parent: BaseStructure
+  parent: BaseItem
   id: SunriseClockworkSealUpper
-  name: celestial upper mechanism seal
-  description: An intricate brass escapement and crown gear, pulsating with holy energy and binding the Heart of Ratvar.
+  name: upper brass mechanism
+  description: An intricate brass escapement and crown gear, pulsating with holy energy. Must be installed into the Heart of Ratvar after the dial.
   components:
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: ratvarpart3
-  - type: Physics
-    bodyType: Static
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.45,-0.45,0.45,0.45"
-        density: 200
-        mask:
-        - MachineMask
-        layer:
-        - MachineLayer
-  - type: Damageable
-    damageModifierSet: Metallic
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 300
-      behaviors:
-      - !type:DoActsBehavior
-        acts: ["Destruction"]
-  - type: Transform
-    anchored: true
-  - type: InteractionOutline
+  - type: Item
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    size: Huge
   - type: ClockworkPart
     partType: Upper
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Heat: 35
+    dropOnFail: true
+    penaltyPopup: clockwork-part-non-cultist-burn
   - type: FactionMember
     factions:
     - ClockworkCult
 
 - type: entity
-  parent: BaseStructure
+  parent: BaseItem
   id: SunriseClockworkSealLower
-  name: celestial lower mechanism seal
-  description: A dense cluster of planetary gearsets and brass counterweights, radiating binding energy to constrain Ratvar.
+  name: lower brass mechanism
+  description: A dense cluster of planetary gearsets and brass counterweights. Must be installed into the Heart of Ratvar after the dial.
   components:
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: ratvarpart2
-  - type: Physics
-    bodyType: Static
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.45,-0.45,0.45,0.45"
-        density: 200
-        mask:
-        - MachineMask
-        layer:
-        - MachineLayer
-  - type: Damageable
-    damageModifierSet: Metallic
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 300
-      behaviors:
-      - !type:DoActsBehavior
-        acts: ["Destruction"]
-  - type: Transform
-    anchored: true
-  - type: InteractionOutline
+  - type: Item
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    size: Huge
   - type: ClockworkPart
     partType: Lower
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    penaltyDamage:
+      types:
+        Heat: 35
+    dropOnFail: true
+    penaltyPopup: clockwork-part-non-cultist-burn
   - type: FactionMember
     factions:
     - ClockworkCult

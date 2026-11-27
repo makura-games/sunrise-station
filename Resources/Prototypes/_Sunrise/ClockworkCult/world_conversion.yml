@@ -27,5 +27,4 @@
     AirlockGlass: PinionAirlockGlass
     Airlock: PinionAirlock
   tagConversions:
-    Window: WindowClockwork
     Table: TableBrass
