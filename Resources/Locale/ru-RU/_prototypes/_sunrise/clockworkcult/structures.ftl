@@ -31,6 +31,13 @@ ent-SunriseWallGear = массивная шестерня
 ent-WindowClockwork = заводное окно
     .desc = Укрепленное окно в изящной латунной раме с небесным узором.
 
+ent-SunriseWindowClockworkDirectional = направленное заводное окно
+    .desc = Направленное укреплённое окно в раме из небесной латуни.
+
+ent-SunriseWindowClockworkDirectionalCorner = { ent-SunriseWindowClockworkDirectional }
+    .suffix = Угловое
+    .desc = Угловое направленное укреплённое окно в раме из небесной латуни.
+
 ent-WallClockReinforced = укрепленная заводная стена
     .desc = Тяжелая латунная стена с вращающимися небесными механизмами внутри.
 
@@ -48,3 +55,18 @@ ent-SunriseEffectClockworkSteam = пар
 
 ent-SunriseEffectHeartPulse = импульс сердца Ратвара
     .desc = Волна золотой энергии, расходящаяся от Сердца Ратвара.
+
+ent-SunriseClockworkFloorConvertEffect = сияние Ратвара
+    .desc = Тёплая золотая вспышка, перековывающая пол в небесную латунь.
+
+ent-SunriseClockworkWallConvertEffect = сияние Ратвара
+    .desc = Тёплая золотая вспышка, перековывающая стену в заводную латунь.
+
+ent-SunriseClockworkDoorConvertEffect = сияние Ратвара
+    .desc = Тёплая золотая вспышка, превращающая шлюз в латунный механизм.
+
+ent-SunriseClockworkWindowConvertEffect = сияние Ратвара
+    .desc = Тёплая золотая вспышка, обрамляющая окно небесной латунью.
+
+ent-SunriseClockworkGearConvertEffect = сияние Ратвара
+    .desc = Тёплая золотая вспышка, скручивающая металл в небесные шестерни.

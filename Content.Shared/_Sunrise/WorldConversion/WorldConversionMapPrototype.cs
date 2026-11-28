@@ -11,50 +11,86 @@ public sealed partial class WorldConversionMapPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     /// <summary>
-    /// Default floor tile to convert regular floor tiles into.
+    /// Тайл пола по умолчанию, в который обращаются обычные тайлы пола.
     /// </summary>
     [DataField]
     public ProtoId<ContentTileDefinition>? DefaultFloorTile;
 
     /// <summary>
-    /// Floor tile mapping: Source tile -> Target tile.
+    /// Сопоставление тайлов пола: исходный тайл -> целевой тайл.
     /// </summary>
     [DataField]
     public Dictionary<ProtoId<ContentTileDefinition>, ProtoId<ContentTileDefinition>> TileConversions = new();
 
     /// <summary>
-    /// Wall mapping: Source wall entity -> Target wall entity.
+    /// Сопоставление стен: исходный прототип стены -> целевой прототип стены.
     /// </summary>
     [DataField]
     public Dictionary<EntProtoId, EntProtoId> WallConversions = new();
 
     /// <summary>
-    /// Direct entity mapping: Source entity prototype -> Target entity prototype.
+    /// Прямое сопоставление сущностей: исходный прототип сущности -> целевой прототип сущности.
     /// </summary>
     [DataField]
     public Dictionary<EntProtoId, EntProtoId> EntityConversions = new();
 
     /// <summary>
-    /// Tag fallback mapping: Entity tag -> Target entity prototype.
+    /// Резервное сопоставление по тегам: тег сущности -> целевой прототип сущности.
     /// </summary>
     [DataField]
     public Dictionary<ProtoId<TagPrototype>, EntProtoId> TagConversions = new();
 
     /// <summary>
-    /// Probability (0..1) that an eligible floor tile will be converted per pulse.
+    /// Вероятность (0..1) обращения подходящего тайла пола за один импульс.
     /// </summary>
     [DataField]
     public float FloorConversionChance = 1f;
 
     /// <summary>
-    /// Probability (0..1) that an eligible wall will be converted per pulse.
+    /// Вероятность (0..1) обращения подходящей стены за один импульс.
     /// </summary>
     [DataField]
     public float WallConversionChance = 1f;
 
     /// <summary>
-    /// Optional per-prototype conversion probabilities overriding default entity conversion chance.
+    /// Переопределение вероятности обращения для отдельных прототипов сущностей.
     /// </summary>
     [DataField]
     public Dictionary<EntProtoId, float> EntityConversionChances = new();
+
+    /// <summary>
+    /// Прототип визуального эффекта, спавнящегося при конвертации тайла пола.
+    /// </summary>
+    [DataField]
+    public EntProtoId? FloorConvertEffect;
+
+    /// <summary>
+    /// Прототип визуального эффекта, спавнящегося при конвертации стены.
+    /// </summary>
+    [DataField]
+    public EntProtoId? WallConvertEffect;
+
+    /// <summary>
+    /// Прототип визуального эффекта, спавнящегося при конвертации шлюза.
+    /// </summary>
+    [DataField]
+    public EntProtoId? DoorConvertEffect;
+
+    /// <summary>
+    /// Прототип визуального эффекта, спавнящегося при конвертации окна.
+    /// </summary>
+    [DataField]
+    public EntProtoId? WindowConvertEffect;
+
+    /// <summary>
+    /// Прототип визуального эффекта по умолчанию для прочих обращённых структур и предметов.
+    /// </summary>
+    [DataField]
+    public EntProtoId? EntityConvertEffect;
+
+    /// <summary>
+    /// Удалять ли декали с тайла пола при его обращении в целевой тайл этой карты конверсии.
+    /// </summary>
+    [DataField]
+    public bool ClearDecalsOnFloorConvert = true;
 }

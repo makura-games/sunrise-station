@@ -159,13 +159,16 @@ public sealed partial class ClockworkArsenalSystem
                 if (_cultistQuery.HasComponent(target) || !_mobStateQuery.HasComponent(target))
                     continue;
 
+                var targetCoords = _transform.GetMapCoordinates(target);
                 if (_borgQuery.HasComponent(target))
                 {
-                    _emp.EmpPulse(_transform.GetMapCoordinates(target), 1.5f, 1500f, TimeSpan.FromSeconds(10), args.User);
+                    _emp.EmpPulse(targetCoords, 1.5f, 1500f, TimeSpan.FromSeconds(10), args.User);
+                    _expandingWave.SpawnEmpWave(targetCoords, 1.5f);
                 }
                 else
                 {
-                    _emp.EmpPulse(_transform.GetMapCoordinates(target), 1.2f, 5000f, TimeSpan.FromSeconds(10), args.User);
+                    _emp.EmpPulse(targetCoords, 1.2f, 5000f, TimeSpan.FromSeconds(10), args.User);
+                    _expandingWave.SpawnEmpWave(targetCoords, 1.2f);
                     _stamina.TakeStaminaDamage(target, 65f, source: args.User, with: spear.Owner);
                 }
 

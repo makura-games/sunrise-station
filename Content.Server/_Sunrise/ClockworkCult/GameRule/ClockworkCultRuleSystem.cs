@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Antag;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
@@ -10,6 +11,7 @@ using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.FactionWorkshop;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Humanoid;
+using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Station.Components;
@@ -17,6 +19,7 @@ using Content.Shared.Warps;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -24,7 +27,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.ClockworkCult.GameRule;
 
 /// <summary>
-/// Manages the Ratvar Clockwork Cult game rule: stages, progression, goals, and round-end summary.
+/// Управляет игровым правилом Заводного культа Ратвара: стадиями, целями, раскрытием культа и итогами раунда.
 /// </summary>
 public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCultRuleComponent>
 {
@@ -38,6 +41,10 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private ITileDefinitionManager _tileDefMan = default!;
+    [Dependency] private AtmosphereSystem _atmosphere = default!;
+    [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
 
     public override void Initialize()
     {
@@ -115,26 +122,155 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
                 }
             }
 
-            var candidates = new List<(string Name, EntityCoordinates Coords)>();
+            var pressurizedCandidates = new List<(string Name, EntityCoordinates Coords)>();
+            var fallbackCandidates = new List<(string Name, EntityCoordinates Coords)>();
             var warpQuery = EntityQueryEnumerator<WarpPointComponent, TransformComponent>();
             while (warpQuery.MoveNext(out _, out var warp, out var xform))
             {
-                if (string.IsNullOrWhiteSpace(warp.Location))
+                if (!IsValidStationRitualPoint(warp, xform, stationGrids, out var hasSafeAtmosphere))
                     continue;
 
-                if (xform.GridUid == null || !stationGrids.Contains(xform.GridUid.Value))
-                    continue;
-
-                var locName = Loc.GetString(warp.Location);
-                candidates.Add((locName, xform.Coordinates));
+                var locName = Loc.GetString(warp.Location!);
+                if (hasSafeAtmosphere)
+                    pressurizedCandidates.Add((locName, xform.Coordinates));
+                else
+                    fallbackCandidates.Add((locName, xform.Coordinates));
             }
 
-            if (candidates.Count > 0)
+            if (pressurizedCandidates.Count > 0 || fallbackCandidates.Count > 0)
             {
-                _random.Shuffle(candidates);
-                rule.RitualZones = candidates.DistinctBy(c => c.Name).Take(rule.RitualZonesCount).ToList();
+                _random.Shuffle(pressurizedCandidates);
+                _random.Shuffle(fallbackCandidates);
+
+                var selected = new List<(string Name, EntityCoordinates Coords)>(rule.RitualZonesCount);
+                var usedNames = new HashSet<string>();
+
+                foreach (var candidate in pressurizedCandidates)
+                {
+                    if (selected.Count >= rule.RitualZonesCount)
+                        break;
+
+                    if (usedNames.Add(candidate.Name))
+                        selected.Add(candidate);
+                }
+
+                if (selected.Count < rule.RitualZonesCount)
+                {
+                    foreach (var candidate in fallbackCandidates)
+                    {
+                        if (selected.Count >= rule.RitualZonesCount)
+                            break;
+
+                        if (usedNames.Add(candidate.Name))
+                            selected.Add(candidate);
+                    }
+                }
+
+                rule.RitualZones = selected;
             }
         }
+    }
+
+    /// <summary>
+    /// Проверяет, является ли тайл пустым, решёткой или космическим (по определению тайла MapAtmosphere / isSpace).
+    /// </summary>
+    public bool IsEmptyOrSpaceTile(EntityUid gridUid, MapGridComponent grid, EntityUid? mapUid, Vector2i indices)
+    {
+        var tileRef = _maps.GetTileRef(gridUid, grid, indices);
+        if (tileRef.Tile.IsEmpty)
+            return true;
+
+        var tileDef = (ContentTileDefinition)_tileDefMan[tileRef.Tile.TypeId];
+        return tileDef.MapAtmosphere;
+    }
+
+    /// <summary>
+    /// Проверяет, что рядом с точкой есть хотя бы один сплошной квадрат 3×3 без пустоты, решёток и космоса.
+    /// </summary>
+    private bool HasSolid3x3Near(EntityUid gridUid, MapGridComponent grid, EntityUid? mapUid, Vector2i origin, int searchRadius = 2)
+    {
+        for (var ox = -searchRadius; ox <= searchRadius; ox++)
+        {
+            for (var oy = -searchRadius; oy <= searchRadius; oy++)
+            {
+                var center = origin + new Vector2i(ox, oy);
+                var allSolid = true;
+
+                for (var dx = -1; dx <= 1 && allSolid; dx++)
+                {
+                    for (var dy = -1; dy <= 1; dy++)
+                    {
+                        if (IsEmptyOrSpaceTile(gridUid, grid, mapUid, center + new Vector2i(dx, dy)))
+                        {
+                            allSolid = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (allSolid)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Проверяет, пригодна ли точка WarpPoint на гриде станции для ритуальной зоны или спавна деталей
+    /// (исключает маяки в космосе, на решётках и на узких внешних мостиках).
+    /// </summary>
+    public bool IsValidStationRitualPoint(
+        WarpPointComponent warp,
+        TransformComponent xform,
+        HashSet<EntityUid> stationGrids,
+        out bool hasSafeAtmosphere)
+    {
+        hasSafeAtmosphere = false;
+
+        if (warp.Follow || string.IsNullOrWhiteSpace(warp.Location))
+            return false;
+
+        if (xform.GridUid is not { } gridUid || !stationGrids.Contains(gridUid))
+            return false;
+
+        if (!_gridQuery.TryGetComponent(gridUid, out var grid))
+            return false;
+
+        var centerTile = _maps.CoordinatesToTile(gridUid, grid, xform.Coordinates);
+        if (IsEmptyOrSpaceTile(gridUid, grid, xform.MapUid, centerTile))
+            return false;
+
+        if (!HasSolid3x3Near(gridUid, grid, xform.MapUid, centerTile, searchRadius: 2))
+            return false;
+
+        if (_atmosphere.HasAtmosphere(gridUid))
+        {
+            ReadOnlySpan<Vector2i> checkOffsets =
+            [
+                Vector2i.Zero,
+                new Vector2i(1, 0),
+                new Vector2i(-1, 0),
+                new Vector2i(0, 1),
+                new Vector2i(0, -1),
+            ];
+
+            foreach (var offset in checkOffsets)
+            {
+                var checkTile = centerTile + offset;
+                if (IsEmptyOrSpaceTile(gridUid, grid, xform.MapUid, checkTile))
+                    continue;
+
+                var mixture = _atmosphere.GetTileMixture(gridUid, xform.MapUid, checkTile);
+                if (mixture != null && mixture.Pressure >= 20f)
+                {
+                    hasSafeAtmosphere = true;
+                    break;
+                }
+            }
+        }
+
+        return true;
     }
 
     public int GetActiveBeaconsCount()
@@ -228,7 +364,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     }
 
     /// <summary>
-    /// Checks and triggers Power Reveal (~67% of power goal): glowing hands for cultists, no CentComm announcement.
+    /// Проверяет и активирует Power Reveal (свечение рук у культистов без объявления ЦК).
     /// </summary>
     public void CheckPowerReveal(ClockworkCultRuleComponent rule)
     {
@@ -246,7 +382,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     }
 
     /// <summary>
-    /// Checks and triggers Crew Reveal (crew threshold): CentComm announcement and halo for cultists.
+    /// Проверяет и активирует Crew Reveal (объявление ЦК и нимб для культистов).
     /// </summary>
     public void CheckCrewReveal(ClockworkCultRuleComponent rule, int aliveCultists, bool force = false)
     {
@@ -255,7 +391,6 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
 
         rule.CrewRevealed = true;
 
-        // Считаем всех живых гуманоидов (включая культистов), чтобы процент не превышал 100%.
         var crewCount = 0;
         var crewQuery = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent>();
         while (crewQuery.MoveNext(out var uid, out _, out var mobState))
@@ -435,51 +570,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         if (rule == null)
             return;
 
-        string report;
-        switch (rule.Stage)
-        {
-            case ClockworkCultStage.DemandsPower:
-                var activeBeacons = GetActiveBeaconsCount();
-                var aliveCultists = GetAliveCultistsCount();
-                report = Loc.GetString("clockwork-study-stage-1",
-                    ("power", rule.ClockworkPower),
-                    ("powerGoal", rule.PowerGoal),
-                    ("beacons", activeBeacons),
-                    ("beaconGoal", rule.BeaconGoal),
-                    ("cultists", aliveCultists),
-                    ("cultistsGoal", rule.CultistsGoal));
-                break;
-            case ClockworkCultStage.NeedHeart:
-                var z1 = rule.RitualZones.Count > 0 ? rule.RitualZones[0].Name : Loc.GetString("clockwork-zone-unknown");
-                var z2 = rule.RitualZones.Count > 1 ? rule.RitualZones[1].Name : Loc.GetString("clockwork-zone-unknown");
-                var z3 = rule.RitualZones.Count > 2 ? rule.RitualZones[2].Name : Loc.GetString("clockwork-zone-unknown");
-                report = Loc.GetString("clockwork-study-stage-2",
-                    ("zone1", z1),
-                    ("zone2", z2),
-                    ("zone3", z3));
-                break;
-            case ClockworkCultStage.BreakSeals:
-                var remainingCurses = rule.RemainingSeals;
-                if (rule.ActiveHeart != null && TryComp<HeartOfRatvarComponent>(rule.ActiveHeart.Value, out var heart))
-                    remainingCurses = heart.TotalCurses;
-                report = Loc.GetString("clockwork-study-stage-3", ("remaining", remainingCurses));
-                break;
-            case ClockworkCultStage.NeedsSummoning:
-                var arkQuery = EntityQueryEnumerator<ArkOfClockworkJusticarComponent>();
-                report = Loc.GetString(arkQuery.MoveNext(out _, out _)
-                    ? "clockwork-summoning-ritual-begun"
-                    : "clockwork-study-stage-4");
-                break;
-            case ClockworkCultStage.HasRisen:
-                report = Loc.GetString("clockwork-study-stage-5");
-                break;
-            case ClockworkCultStage.HasFallen:
-                report = Loc.GetString("clockwork-study-stage-fallen");
-                break;
-            default:
-                report = Loc.GetString("clockwork-study-stage-asleep");
-                break;
-        }
+        var report = GetStudyVeilReport(rule);
 
         _chatMan.ChatMessageToOne(
             Content.Shared.Chat.ChatChannel.Emotes,
@@ -488,6 +579,56 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
             EntityUid.Invalid,
             false,
             actor.PlayerSession.Channel);
+    }
+
+    /// <summary>
+    /// Формирует текст отчёта способности «Изучить Завесу» для текущей стадии культа.
+    /// </summary>
+    public string GetStudyVeilReport(ClockworkCultRuleComponent rule)
+    {
+        switch (rule.Stage)
+        {
+            case ClockworkCultStage.DemandsPower:
+                var activeBeacons = GetActiveBeaconsCount();
+                var aliveCultists = GetAliveCultistsCount();
+                return Loc.GetString("clockwork-study-stage-1",
+                    ("power", rule.ClockworkPower),
+                    ("powerGoal", rule.PowerGoal),
+                    ("beacons", activeBeacons),
+                    ("beaconGoal", rule.BeaconGoal),
+                    ("cultists", aliveCultists),
+                    ("cultistsGoal", rule.CultistsGoal));
+
+            case ClockworkCultStage.NeedHeart:
+                var z1 = rule.RitualZones.Count > 0 ? rule.RitualZones[0].Name : Loc.GetString("clockwork-zone-unknown");
+                var z2 = rule.RitualZones.Count > 1 ? rule.RitualZones[1].Name : Loc.GetString("clockwork-zone-unknown");
+                var z3 = rule.RitualZones.Count > 2 ? rule.RitualZones[2].Name : Loc.GetString("clockwork-zone-unknown");
+                return Loc.GetString("clockwork-study-stage-2",
+                    ("zone1", z1),
+                    ("zone2", z2),
+                    ("zone3", z3));
+
+            case ClockworkCultStage.BreakSeals:
+                var remainingCurses = rule.RemainingSeals;
+                if (rule.ActiveHeart != null && TryComp<HeartOfRatvarComponent>(rule.ActiveHeart.Value, out var heart))
+                    remainingCurses = heart.TotalCurses;
+                return Loc.GetString("clockwork-study-stage-3", ("remaining", remainingCurses));
+
+            case ClockworkCultStage.NeedsSummoning:
+                return Loc.GetString("clockwork-study-stage-4");
+
+            case ClockworkCultStage.SummoningArk:
+                return Loc.GetString("clockwork-study-stage-ark");
+
+            case ClockworkCultStage.HasRisen:
+                return Loc.GetString("clockwork-study-stage-5");
+
+            case ClockworkCultStage.HasFallen:
+                return Loc.GetString("clockwork-study-stage-fallen");
+
+            default:
+                return Loc.GetString("clockwork-study-stage-asleep");
+        }
     }
 
     protected override void AppendRoundEndText(

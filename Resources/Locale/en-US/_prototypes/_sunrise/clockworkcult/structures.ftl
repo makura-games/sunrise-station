@@ -31,6 +31,13 @@ ent-SunriseWallGear = massive gear
 ent-WindowClockwork = clockwork window
     .desc = A reinforced window framed with intricate brass and etched with celestial geometry.
 
+ent-SunriseWindowClockworkDirectional = directional clockwork window
+    .desc = A directional reinforced window framed with celestial brass.
+
+ent-SunriseWindowClockworkDirectionalCorner = { ent-SunriseWindowClockworkDirectional }
+    .suffix = Corner
+    .desc = A corner directional reinforced window framed with celestial brass.
+
 ent-WallClockReinforced = reinforced clockwork wall
     .desc = A heavily reinforced brass wall interlaced with spinning celestial mechanisms.
 
@@ -48,3 +55,18 @@ ent-SunriseEffectClockworkSteam = steam
 
 ent-SunriseEffectHeartPulse = pulse of Ratvar's heart
     .desc = A wave of golden energy radiating from the Heart of Ratvar.
+
+ent-SunriseClockworkFloorConvertEffect = ratvar's light
+    .desc = A warm golden flash reshaping the floor into celestial brass.
+
+ent-SunriseClockworkWallConvertEffect = ratvar's light
+    .desc = A warm golden flash forging the wall into clockwork brass.
+
+ent-SunriseClockworkDoorConvertEffect = ratvar's light
+    .desc = A warm golden flash reshaping the airlock into brass mechanisms.
+
+ent-SunriseClockworkWindowConvertEffect = ratvar's light
+    .desc = A warm golden flash framing the window in celestial brass.
+
+ent-SunriseClockworkGearConvertEffect = ratvar's light
+    .desc = A warm golden flash twisting metal into celestial brasswork.

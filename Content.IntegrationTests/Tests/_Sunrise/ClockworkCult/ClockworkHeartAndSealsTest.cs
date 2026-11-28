@@ -311,6 +311,8 @@ public sealed class ClockworkHeartAndSealsTest
             rule.ClockworkPower = 250;
             Assert.That(heartSys.TryActivateArkWithShard((heartUid, heartComp), shard, cultist), Is.True);
             Assert.That(rule.ClockworkPower, Is.EqualTo(0));
+            Assert.That(rule.Stage, Is.EqualTo(ClockworkCultStage.SummoningArk));
+            Assert.That(rule.ActiveArk, Is.Not.Null);
             Assert.That(entMan.EntityQuery<ArkOfClockworkJusticarComponent>().Any(), Is.True);
             entMan.DeleteEntity(ruleEnt);
         });
@@ -433,7 +435,7 @@ public sealed class ClockworkHeartAndSealsTest
             var nonCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0, 1)));
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
 
-            // 1. Маяк обязательно конвертирует тайл под собой (0, 0) первым.
+            // 1. Маяк обязательно конвертирует тайл под собой (0, 0) первым и спавнит визуальный эффект конвертации пола.
             var beaconCoords = coords.Offset(new Vector2(5, 0));
             var centerTile = mapSys.CoordinatesToTile(map.Grid.Owner, map.Grid.Comp, beaconCoords);
             mapSys.SetTile(map.Grid.Owner, map.Grid.Comp, centerTile, new Tile(1));
@@ -442,7 +444,29 @@ public sealed class ClockworkHeartAndSealsTest
             var afterDef = (ContentTileDefinition)tileDefMan[afterTile.Tile.TypeId];
             Assert.That(afterDef.ID, Is.EqualTo("FloorBrass"));
 
-            // 2. Тройной шлюз -> 3 латунных шлюза; обычное окно -> латунное; направленное окно -> не тронуто.
+            var floorEffectsAfterFirst = 0;
+            var effectQuery = entMan.EntityQueryEnumerator<MetaDataComponent, Robust.Shared.Spawners.TimedDespawnComponent>();
+            while (effectQuery.MoveNext(out _, out var effectMeta, out _))
+            {
+                if (effectMeta.EntityPrototype?.ID == "SunriseClockworkFloorConvertEffect")
+                    floorEffectsAfterFirst++;
+            }
+
+            Assert.That(floorEffectsAfterFirst, Is.EqualTo(1));
+
+            // Повторный вызов по уже латунному тайлу (radius = 0) возвращает false и не спавнит лишних эффектов.
+            Assert.That(beaconSys.TryConvertNeighborFloor(beaconCoords, "FloorBrass", 0), Is.False);
+            var floorEffectsAfterSecond = 0;
+            var effectQuery2 = entMan.EntityQueryEnumerator<MetaDataComponent>();
+            while (effectQuery2.MoveNext(out _, out var effectMeta))
+            {
+                if (effectMeta.EntityPrototype?.ID == "SunriseClockworkFloorConvertEffect")
+                    floorEffectsAfterSecond++;
+            }
+
+            Assert.That(floorEffectsAfterSecond, Is.EqualTo(floorEffectsAfterFirst));
+
+            // 2. Тройной шлюз -> 3 латунных шлюза; обычное окно -> латунное; направленное окно -> направленное латунное.
             var convCenter = coords.Offset(new Vector2(15, 0));
             EnsureFloor3x3(mapSys, map.Grid, convCenter);
             var tripleAirlock = entMan.SpawnEntity("TripleGlassAirlock", convCenter);
@@ -452,7 +476,7 @@ public sealed class ClockworkHeartAndSealsTest
 
             Assert.That(entMan.IsQueuedForDeletion(tripleAirlock), Is.True);
             Assert.That(entMan.IsQueuedForDeletion(fullWindow), Is.True);
-            Assert.That(entMan.IsQueuedForDeletion(dirWindow), Is.False);
+            Assert.That(entMan.IsQueuedForDeletion(dirWindow), Is.True);
 
             var airlockCount = 0;
             var clockWindowCount = 0;
@@ -669,6 +693,293 @@ public sealed class ClockworkHeartAndSealsTest
             Assert.That(standingSys.IsDown(cultist), Is.False);
 
             playerMan.SetAttachedEntity(session, null);
+            entMan.DeleteEntity(ruleEnt);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RitualZonesAndAltarExcludeSpaceLatticeBeacons()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var cultistSys = server.System<ClockworkCultistSystem>();
+        var heartSys = server.System<HeartOfRatvarSystem>();
+        var ruleSys = server.System<ClockworkCultRuleSystem>();
+        var handsSys = server.System<SharedHandsSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var mapSys = server.System<SharedMapSystem>();
+        var tileDefMan = server.ResolveDependency<Robust.Shared.Map.ITileDefinitionManager>();
+
+        var map = await pair.CreateTestMap();
+        var interiorCoords = map.GridCoords;
+        var latticeCoords = map.GridCoords.Offset(new Vector2(20, 0));
+
+        await server.WaitAssertion(() =>
+        {
+            EnsureFloor3x3(mapSys, map.Grid, interiorCoords);
+
+            // Создаём отдельную площадку 3×3 из решёток (isSpace: true) с маяком «Соляры».
+            var latticeDef = (Content.Shared.Maps.ContentTileDefinition)tileDefMan["Lattice"];
+            var latticeCenter = mapSys.CoordinatesToTile(map.Grid.Owner, map.Grid.Comp, latticeCoords);
+            for (var dx = -1; dx <= 1; dx++)
+            {
+                for (var dy = -1; dy <= 1; dy++)
+                {
+                    mapSys.SetTile(map.Grid.Owner, map.Grid.Comp, latticeCenter + new Vector2i(dx, dy), new Tile(latticeDef.TileId));
+                }
+            }
+
+            var stationEnt = entMan.SpawnEntity(null, interiorCoords);
+            var stationData = entMan.EnsureComponent<Content.Shared.Station.Components.StationDataComponent>(stationEnt);
+            server.System<Content.Server.Station.Systems.StationSystem>()
+                .AddGridToStation(stationEnt, map.Grid.Owner, map.Grid.Comp, stationData);
+
+            var interiorWarp = entMan.SpawnEntity("WarpPoint", interiorCoords);
+            entMan.GetComponent<Content.Shared.Warps.WarpPointComponent>(interiorWarp).Location = "Инженерка";
+
+            var latticeWarp = entMan.SpawnEntity("WarpPoint", latticeCoords);
+            entMan.GetComponent<Content.Shared.Warps.WarpPointComponent>(latticeWarp).Location = "Соляры";
+
+            var ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleEnt);
+            var rule = entMan.GetComponent<ClockworkCultRuleComponent>(ruleEnt);
+            rule.RitualZones.Clear();
+            ruleSys.RecalculateGoals(rule);
+
+            Assert.That(rule.RitualZones.Any(z => z.Name == "Инженерка"), Is.True);
+            Assert.That(rule.RitualZones.Any(z => z.Name == "Соляры"), Is.False);
+
+            // Даже при пустом списке зон Алтарь на решётках в космосе не допускает призыв Сердца.
+            rule.Stage = ClockworkCultStage.NeedHeart;
+            rule.RitualZones.Clear();
+
+            var cultist = entMan.SpawnEntity("MobHuman", latticeCoords);
+            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
+
+            var altarUid = entMan.SpawnEntity(AltarProtoId, latticeCoords);
+            var altarComp = entMan.GetComponent<ClockworkAltarComponent>(altarUid);
+            var altarXform = entMan.GetComponent<TransformComponent>(altarUid);
+            if (!altarXform.Anchored)
+                xformSys.AnchorEntity((altarUid, altarXform));
+
+            var shardUid = entMan.SpawnEntity(ShardProtoId, latticeCoords);
+            Assert.That(handsSys.TryPickupAnyHand(cultist, shardUid), Is.True);
+
+            Assert.That(heartSys.CanSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist, quiet: true), Is.False);
+
+            entMan.DeleteEntity(ruleEnt);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CelestialPartsProtectedFromNonCultistsAndContainers()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var cultistSys = server.System<ClockworkCultistSystem>();
+        var pullingSys = server.System<PullingSystem>();
+        var entityStorageSys = server.System<Content.Server.Storage.EntitySystems.EntityStorageSystem>();
+        var disposalSys = server.System<Content.Server.Disposal.Unit.DisposalUnitSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var mapSys = server.System<SharedMapSystem>();
+
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+
+        await server.WaitAssertion(() =>
+        {
+            EnsureFloor3x3(mapSys, map.Grid, coords);
+            var ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleEnt);
+            var rule = entMan.GetComponent<ClockworkCultRuleComponent>(ruleEnt);
+
+            var nonCultist = entMan.SpawnEntity("MobHuman", coords);
+            var cultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(1, 0)));
+            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
+
+            var dial = entMan.SpawnEntity("SunriseClockworkSealDial", coords);
+            var upper = entMan.SpawnEntity("SunriseClockworkSealUpper", coords);
+            var lower = entMan.SpawnEntity("SunriseClockworkSealLower", coords);
+
+            // 1. Не-культист НЕ может тащить ни одну из трёх деталей; повторный спам перетаскиванием не бьёт уроном из-за кулдауна.
+            var dmgSys = server.System<DamageableSystem>();
+            var dmgBefore = dmgSys.GetAllDamage(nonCultist).GetTotal();
+            Assert.That(pullingSys.TryStartPull(nonCultist, dial), Is.False);
+            var dmgAfterFirstPull = dmgSys.GetAllDamage(nonCultist).GetTotal();
+            Assert.That(dmgAfterFirstPull, Is.GreaterThan(dmgBefore));
+            Assert.That(pullingSys.TryStartPull(nonCultist, dial), Is.False);
+            Assert.That(dmgSys.GetAllDamage(nonCultist).GetTotal(), Is.EqualTo(dmgAfterFirstPull));
+            Assert.That(pullingSys.TryStartPull(nonCultist, upper), Is.False);
+            Assert.That(pullingSys.TryStartPull(nonCultist, lower), Is.False);
+
+            // Культист может тащить детали.
+            Assert.That(pullingSys.TryStartPull(cultist, dial), Is.True);
+            pullingSys.TryStopPull(dial, entMan.GetComponent<Content.Shared.Movement.Pulling.Components.PullableComponent>(dial), cultist);
+
+            // 2. Не-культист НЕ может закрыть пустой ящик поверх детали (EntityStorage).
+            var crate = entMan.SpawnEntity("CrateGenericSteel", coords);
+            var crateStorage = entMan.GetComponent<Content.Shared.Storage.Components.EntityStorageComponent>(crate);
+            Assert.That(entityStorageSys.TryOpenStorage(nonCultist, crate), Is.True);
+            Assert.That(entityStorageSys.TryCloseStorage(crate, nonCultist), Is.True);
+            Assert.That(crateStorage.Contents.Contains(upper), Is.False);
+            Assert.That(crateStorage.Contents.Contains(dial), Is.False);
+
+            // Культист может сложить деталь в ящик при закрытии.
+            Assert.That(entityStorageSys.TryOpenStorage(cultist, crate), Is.True);
+            Assert.That(entityStorageSys.TryCloseStorage(crate, cultist), Is.True);
+            Assert.That(crateStorage.Contents.Contains(upper), Is.True);
+            Assert.That(entityStorageSys.TryOpenStorage(cultist, crate), Is.True);
+
+            // 3. Культист может положить деталь из руки в рюкзак на полу; не-культист НЕ может положить деталь в рюкзак оглушённого культиста.
+            var handsSys = server.System<SharedHandsSystem>();
+            var storageSys = server.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>();
+            var inventorySys = server.System<Content.Shared.Inventory.InventorySystem>();
+            var stunSys = server.System<SharedStunSystem>();
+            var containerSys = server.System<Robust.Shared.Containers.SharedContainerSystem>();
+
+            var floorBackpack = entMan.SpawnEntity("ClothingBackpack", coords.Offset(new Vector2(1, 0)));
+            Assert.That(handsSys.TryPickupAnyHand(cultist, upper), Is.True);
+            Assert.That(storageSys.Insert(floorBackpack, upper, out _, user: cultist), Is.True);
+            Assert.That(containerSys.TryRemoveFromContainer(upper), Is.True);
+            xformSys.SetCoordinates(upper, coords);
+
+            var stunnedCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(1, 0)));
+            Assert.That(cultistSys.TryConvertCultist(stunnedCultist, giveConversionItem: false, rule: rule), Is.True);
+            var cultistBackpack = entMan.SpawnEntity("ClothingBackpack", coords.Offset(new Vector2(1, 0)));
+            Assert.That(inventorySys.TryEquip(stunnedCultist, stunnedCultist, cultistBackpack, "back", silent: true, force: true), Is.True);
+            stunSys.TryAddStunDuration(stunnedCultist, TimeSpan.FromSeconds(5));
+            Assert.That(storageSys.Insert(cultistBackpack, upper, out _, user: nonCultist), Is.False);
+            Assert.That(containerSys.IsEntityInContainer(upper), Is.False);
+
+            // 4. Запрещена вставка детали в сторонние контейнеры (Bin).
+            var paperBin = entMan.SpawnEntity("PaperBin", coords.Offset(new Vector2(-1, 0)));
+            var binSys = server.System<Content.Shared.Storage.EntitySystems.BinSystem>();
+            Assert.That(binSys.TryInsertIntoBin(paperBin, upper), Is.False);
+
+            // 5. Не-культист НЕ может закинуть деталь в мусоропровод (DisposalUnit).
+            var disposal = entMan.SpawnEntity("DisposalUnit", coords.Offset(new Vector2(0, 1)));
+            var disposalComp = entMan.GetComponent<Content.Shared.Disposal.Components.DisposalUnitComponent>(disposal);
+            var disposalXform = entMan.GetComponent<TransformComponent>(disposal);
+            if (!disposalXform.Anchored)
+                xformSys.AnchorEntity((disposal, disposalXform));
+
+            var canDropEv = new Content.Shared.DragDrop.CanDropTargetEvent(nonCultist, lower);
+            entMan.EventBus.RaiseLocalEvent(disposal, ref canDropEv);
+            Assert.That(canDropEv.CanDrop, Is.False);
+
+            var dragDropEv = new Content.Shared.DragDrop.DragDropTargetEvent(nonCultist, lower);
+            entMan.EventBus.RaiseLocalEvent(disposal, ref dragDropEv);
+            Assert.That(dragDropEv.Handled, Is.False);
+            Assert.That(disposalComp.Container?.Contains(lower) ?? false, Is.False);
+
+            // 6. CheckPartsStationBounds корректно извлекает деталь из контейнера за пределами грида и возвращает на грид.
+            var heartSys = server.System<HeartOfRatvarSystem>();
+            var tempHeart = entMan.SpawnEntity(HeartProtoId, coords.Offset(new Vector2(1, -1)));
+            var tempWarp = entMan.SpawnEntity("WarpPoint", coords.Offset(new Vector2(0, -1)));
+            entMan.GetComponent<Content.Shared.Warps.WarpPointComponent>(tempWarp).Location = "TestContainerReturn";
+            Assert.That(handsSys.TryPickupAnyHand(cultist, upper), Is.True);
+            xformSys.SetMapCoordinates(cultist, new MapCoordinates(new Vector2(500, 500), map.MapId));
+            Assert.That(containerSys.IsEntityInContainer(upper), Is.True);
+            heartSys.CheckPartsStationBounds();
+            Assert.That(containerSys.IsEntityInContainer(upper), Is.False);
+            Assert.That(entMan.GetComponent<TransformComponent>(upper).GridUid, Is.EqualTo(map.Grid.Owner));
+
+            entMan.DeleteEntity(tempHeart);
+            entMan.DeleteEntity(tempWarp);
+            entMan.DeleteEntity(ruleEnt);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Тест 8: ЭМИ-пульс Сердца бьёт по живым не-культистам и их носимой экипировке, а также по киборгам,
+    /// не затрагивая культистов, священников и стационарную электронику комнаты (APC и лампы).
+    /// </summary>
+    [Test]
+    public async Task HeartEnchantEmpPulseAffectsMobsAndEquipmentOnlyTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var cultistSys = server.System<ClockworkCultistSystem>();
+        var enchantSys = server.System<ItemEnchantSystem>();
+        var invSys = server.System<Content.Shared.Inventory.InventorySystem>();
+        var powerCellSys = server.System<Content.Shared.PowerCell.PowerCellSystem>();
+        var batterySys = server.System<Content.Shared.Power.EntitySystems.SharedBatterySystem>();
+        var mapSys = server.System<SharedMapSystem>();
+
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+
+        EntityUid ruleEnt = default;
+        EntityUid heartUid = default;
+        EntityUid enemy = default;
+        EntityUid enemyHeadset = default;
+        EntityUid cultist = default;
+        EntityUid cultistHeadset = default;
+        EntityUid chaplain = default;
+        EntityUid chaplainHeadset = default;
+        EntityUid borg = default;
+        EntityUid apc = default;
+        EntityUid light = default;
+
+        await server.WaitAssertion(() =>
+        {
+            EnsureFloor3x3(mapSys, map.Grid, coords);
+            ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleEnt);
+            var rule = entMan.GetComponent<ClockworkCultRuleComponent>(ruleEnt);
+
+            cultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(1, 0)));
+            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
+            cultistHeadset = entMan.SpawnEntity("ClothingHeadsetService", coords);
+            Assert.That(invSys.TryEquip(cultist, cultist, cultistHeadset, "ears", silent: true, force: true), Is.True);
+
+            enemy = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(-1, 0)));
+            enemyHeadset = entMan.SpawnEntity("ClothingHeadsetService", coords);
+            Assert.That(invSys.TryEquip(enemy, enemy, enemyHeadset, "ears", silent: true, force: true), Is.True);
+
+            chaplain = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0, 1)));
+            entMan.EnsureComponent<BibleUserComponent>(chaplain);
+            chaplainHeadset = entMan.SpawnEntity("ClothingHeadsetService", coords);
+            Assert.That(invSys.TryEquip(chaplain, chaplain, chaplainHeadset, "ears", silent: true, force: true), Is.True);
+
+            borg = entMan.SpawnEntity("PlayerBorgBattery", coords.Offset(new Vector2(0, -1)));
+            apc = entMan.SpawnEntity("APCBasic", coords.Offset(new Vector2(2, 0)));
+            light = entMan.SpawnEntity("PoweredFloorlight", coords.Offset(new Vector2(-2, 0)));
+
+            heartUid = entMan.SpawnEntity(HeartProtoId, coords);
+            var heartComp = entMan.GetComponent<HeartOfRatvarComponent>(heartUid);
+            heartComp.CurseDial = false;
+            heartComp.PulseInterval = TimeSpan.FromSeconds(1);
+            heartComp.NextPulse = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime + TimeSpan.FromSeconds(0.5);
+
+            Assert.That(enchantSys.TryApplyEnchant(heartUid, heartComp.EmpEnchantId, cultist), Is.True);
+        });
+
+        await pair.RunSeconds(0.7f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<Content.Shared.Emp.EmpDisabledComponent>(enemyHeadset), Is.True);
+            Assert.That(powerCellSys.TryGetBatteryFromSlot(borg, out var borgBattery), Is.True);
+            Assert.That(batterySys.GetCharge(borgBattery!.Value.AsNullable()), Is.LessThan(borgBattery.Value.Comp.MaxCharge));
+
+            Assert.That(entMan.HasComponent<Content.Shared.Emp.EmpDisabledComponent>(cultistHeadset), Is.False);
+            Assert.That(entMan.HasComponent<Content.Shared.Emp.EmpDisabledComponent>(chaplainHeadset), Is.False);
+            Assert.That(entMan.HasComponent<Content.Shared.Emp.EmpDisabledComponent>(apc), Is.False);
+            Assert.That(entMan.HasComponent<Content.Shared.Emp.EmpDisabledComponent>(light), Is.False);
+
             entMan.DeleteEntity(ruleEnt);
         });
 

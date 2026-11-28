@@ -3,28 +3,70 @@
   defaultFloorTile: FloorBrass
   floorConversionChance: 0.2
   wallConversionChance: 0.2
+  floorConvertEffect: SunriseClockworkFloorConvertEffect
+  wallConvertEffect: SunriseClockworkWallConvertEffect
+  doorConvertEffect: SunriseClockworkDoorConvertEffect
+  windowConvertEffect: SunriseClockworkWindowConvertEffect
+  entityConvertEffect: SunriseClockworkGearConvertEffect
   wallConversions:
     WallSolid: WallClock
-    WallReinforced: WallClockReinforced
+    WallSolidRust: WallClock
     WallCult: WallClock
+    WallReinforced: WallClockReinforced
+    WallReinforcedRust: WallClockReinforced
+    WallPlastitanium: WallClockReinforced
+    WallShuttle: WallClockReinforced
     BaseWall: WallClock
   entityConversions:
-    Girder: SunriseWallGear
-    ReinforcedGirder: SunriseWallGear
-    BaseGirder: SunriseWallGear
     Window: WindowClockwork
+    TintedWindow: WindowClockwork
     ReinforcedWindow: WindowClockwork
+    PlasmaWindow: WindowClockwork
+    ReinforcedPlasmaWindow: WindowClockwork
+    UraniumWindow: WindowClockwork
+    ReinforcedUraniumWindow: WindowClockwork
+    ShuttleWindow: WindowClockwork
+    PlastitaniumWindowSquareBase: WindowClockwork
     BaseWindowStructure: WindowClockwork
+    WindowDirectionalCorner: SunriseWindowClockworkDirectionalCorner
+    WindowReinforcedDirectionalCorner: SunriseWindowClockworkDirectionalCorner
+    PlasmaWindowDirectionalCorner: SunriseWindowClockworkDirectionalCorner
+    PlasmaReinforcedWindowDirectionalCorner: SunriseWindowClockworkDirectionalCorner
+    UraniumWindowDirectionalCorner: SunriseWindowClockworkDirectionalCorner
+    UraniumReinforcedWindowDirectionalCorner: SunriseWindowClockworkDirectionalCorner
+    WindowDirectional: SunriseWindowClockworkDirectional
+    WindowReinforcedDirectional: SunriseWindowClockworkDirectional
+    WindowFrostedDirectional: SunriseWindowClockworkDirectional
+    PlasmaWindowDirectional: SunriseWindowClockworkDirectional
+    PlasmaReinforcedWindowDirectional: SunriseWindowClockworkDirectional
+    UraniumWindowDirectional: SunriseWindowClockworkDirectional
+    UraniumReinforcedWindowDirectional: SunriseWindowClockworkDirectional
+    BaseWindowStructureDirectional: SunriseWindowClockworkDirectional
     Table: TableBrass
     TableReinforced: TableBrass
     TableBase: TableBrass
     CounterBase: TableBrass
+    TableFrame: TableBrass
+    CounterWoodFrame: TableBrass
+    CounterMetalFrame: TableBrass
     Chair: ChairBrass
     Stool: ChairBrass
     ChairBase: ChairBrass
     StoolBase: ChairBrass
+    OfficeChairBase: ChairBrass
+    UnanchoredChairBase: ChairBrass
     SeatBase: ChairBrass
+    BenchComfy: ChairBrass
+    SofaBaseMiddle: ChairBrass
+    SofaMiddle: ChairBrass
+    SofaLeft: ChairBrass
+    SofaRight: ChairBrass
+    SofaCorner: ChairBrass
     AirlockGlass: PinionAirlockGlass
     Airlock: PinionAirlock
+    MobMouse: SunriseMobClockworkMouse
+    MobCorgiIan: SunriseMobClockworkIan
+    MobCorgiIanPup: SunriseMobClockworkIan
+    MobCorgi: SunriseMobClockworkIan
   tagConversions:
     Table: TableBrass

@@ -1,0 +1,30 @@
+# Clear to deep dark-bronze void.
+[[layers]]
+type = "clear"
+color = "#0E0703"
+
+# Soft golden-amber nebula (low-frequency fbm, no grain).
+[[layers]]
+type = "noise"
+seed = 4219
+innercolor = "#8A5212"
+outercolor = "#1C0E05"
+noise_type = "fbm"
+frequency = "1.4"
+octaves = 4
+power = "0.28"
+threshold = "0.45"
+
+# Soften nebula edges with smooth fbm mask.
+[[layers]]
+type = "noise"
+noise_type = "fbm"
+innercolor = "#0E0703"
+outercolor = "#0E0703"
+destfactor = "SrcAlpha"
+seed = 7731
+octaves = 3
+power = "0.32"
+lacunarity = "1.6"
+frequency = "1.8"
+threshold = "0.0"

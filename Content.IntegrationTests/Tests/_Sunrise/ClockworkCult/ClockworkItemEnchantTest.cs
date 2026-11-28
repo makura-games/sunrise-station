@@ -722,6 +722,104 @@ public sealed class ClockworkItemEnchantTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// Проверяет, что чара «Реконструкция» на Странном осколке в радиусе 4 тайлов гарантированно обращает
+    /// мышей и Иана в заводные формы (с переносом Mind и эффектом SunriseClockworkGearConvertEffect)
+    /// и исцеляет уже существующего Клика без повторной перековки.
+    /// </summary>
+    [Test]
+    public async Task ShardReconstructConvertsMouseAndIanWithMindTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var cultistSys = server.System<ClockworkCultistSystem>();
+        var enchantSys = server.System<ItemEnchantSystem>();
+        var handsSys = server.System<SharedHandsSystem>();
+        var damageSys = server.System<DamageableSystem>();
+        var mindSys = server.System<SharedMindSystem>();
+        var mapSys = server.System<SharedMapSystem>();
+        var tileDefMan = server.ResolveDependency<ITileDefinitionManager>();
+
+        var map = await pair.CreateTestMap();
+        var coords = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+
+        EntityUid cultist = default;
+        EntityUid shard = default;
+        EntityUid mouse = default;
+        EntityUid ian = default;
+        EntityUid existingClik = default;
+        EntityUid mouseMindId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            FillPlatingFloor(mapSys, tileDefMan, map.Grid, radius: 5);
+
+            cultist = entMan.SpawnEntity("MobHuman", coords);
+            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
+
+            mouse = entMan.SpawnEntity("MobMouse", coords.Offset(new Vector2(2f, 0f)));
+            ian = entMan.SpawnEntity("MobCorgiIan", coords.Offset(new Vector2(-2f, 0f)));
+            existingClik = entMan.SpawnEntity("SunriseMobClockworkIan", coords.Offset(new Vector2(0f, 2f)));
+
+            mouseMindId = mindSys.CreateMind(null, "ReconstructMouseMind");
+            mindSys.TransferTo(mouseMindId, mouse, ghostCheckOverride: true);
+
+            damageSys.TryChangeDamage(existingClik, new DamageSpecifier { DamageDict = { ["Blunt"] = 30 } }, true);
+
+            shard = entMan.SpawnEntity(ShardProtoId, coords);
+            Assert.That(handsSys.TryPickupAnyHand(cultist, shard), Is.True);
+            Assert.That(enchantSys.TryApplyEnchant(shard, "ClockworkEnchantShardReconstruct", cultist), Is.True);
+
+            var crushEv = new UseInHandEvent(cultist);
+            entMan.EventBus.RaiseLocalEvent(shard, crushEv);
+            Assert.That(crushEv.Handled, Is.True);
+        });
+
+        await pair.RunSeconds(2.15f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.EntityExists(mouse), Is.False);
+            Assert.That(entMan.EntityExists(ian), Is.False);
+            Assert.That(entMan.EntityExists(existingClik), Is.True);
+            Assert.That(damageSys.GetAllDamage(existingClik).GetTotal().Float(), Is.LessThan(30f));
+
+            var mouseCount = 0;
+            var clikCount = 0;
+            var gearEffectCount = 0;
+            var query = entMan.EntityQueryEnumerator<MetaDataComponent>();
+            while (query.MoveNext(out _, out var meta))
+            {
+                switch (meta.EntityPrototype?.ID)
+                {
+                    case "SunriseMobClockworkMouse":
+                        mouseCount++;
+                        break;
+                    case "SunriseMobClockworkIan":
+                        clikCount++;
+                        break;
+                    case "SunriseClockworkGearConvertEffect":
+                        gearEffectCount++;
+                        break;
+                }
+            }
+
+            Assert.That(mouseCount, Is.EqualTo(1));
+            Assert.That(clikCount, Is.EqualTo(2));
+            Assert.That(gearEffectCount, Is.GreaterThanOrEqualTo(2));
+
+            var mindComp = entMan.GetComponent<MindComponent>(mouseMindId);
+            Assert.That(mindComp.OwnedEntity, Is.Not.Null);
+            var ownedMouse = mindComp.OwnedEntity!.Value;
+            Assert.That(entMan.EntityExists(ownedMouse), Is.True);
+            Assert.That(entMan.GetComponent<MetaDataComponent>(ownedMouse).EntityPrototype?.ID, Is.EqualTo("SunriseMobClockworkMouse"));
+            Assert.That(entMan.HasComponent<ClockworkAnimalComponent>(ownedMouse), Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task Slice3AFixRegressionTest()
     {

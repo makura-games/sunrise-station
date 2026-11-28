@@ -50,14 +50,14 @@ public sealed partial class TTSSystem : EntitySystem
         };
 
 
-    private const int MaxMessageChars = 100 * 2; // same as SingleBubbleCharLimit * 2
+    private const int MaxMessageChars = 100 * 2; // Двойной лимит SingleBubbleCharLimit.
     private bool _isEnabled;
     private string _defaultAnnounceVoice = "Hanson";
     private List<ICommonSession> _ignoredRecipients = new();
     private const float AnnouncementTtsVolumeModifier = 0.68f; // громкость объявлений в динамиках по сравнению с обычной речью
     private const int MaxAnnouncementTtsSources = 4;
-    private const float WhisperVoiceVolumeModifier = 0.6f; // how far whisper goes in world units
-    private const int WhisperVoiceRange = 3; // how far whisper goes in world units
+    private const float WhisperVoiceVolumeModifier = 0.6f; // Модификатор громкости шёпота.
+    private const int WhisperVoiceRange = 3; // Дальность слышимости шёпота в мировых единицах.
     private string _radioEffect = string.Empty;
 
     public override void Initialize()
@@ -135,7 +135,6 @@ public sealed partial class TTSSystem : EntitySystem
         if (!_isEnabled || args.Message.Length > MaxMessageChars)
             return;
 
-        // Get the collective mind prototype to use its voice
         if (!ProtoMan.TryIndex<CollectiveMindPrototype>(args.CollectiveMindId, out var collectiveMindProto))
             return;
 
@@ -171,22 +170,18 @@ public sealed partial class TTSSystem : EntitySystem
     }
 
     /// <summary>
-    /// Handles station-wide announcements by finding all speakers on the station and playing the announcement through them.
+    /// Воспроизводит станционное объявление через все работающие громкоговорители станции.
     /// </summary>
     private void OnAnnouncementSpeaker(ref AnnouncementSpeakerEvent ev)
     {
-        // Find all speakers on the station
         var speakers = _announcementSpeakerSystem.GetStationSpeakers(ev.Station);
 
         if (speakers.Count == 0)
         {
-            // Fallback: If no speakers are found, log a warning
-            // In the future, this could send to a single communications console or similar
             Logger.Warning($"No announcement speakers found on station {ToPrettyString(ev.Station)}. Announcement not played: {ev.Message}");
             return;
         }
 
-        // Play announcement sound via PVS for each speaker on server side
         if (ev.AnnouncementSound != null)
         {
             foreach (var speaker in speakers)
@@ -194,7 +189,6 @@ public sealed partial class TTSSystem : EntitySystem
                 if (!TryComp<AnnouncementSpeakerComponent>(speaker, out var speakerComp))
                     continue;
 
-                // Check if speaker is enabled and has power
                 if (!speakerComp.Enabled)
                     continue;
 
@@ -204,7 +198,6 @@ public sealed partial class TTSSystem : EntitySystem
                         continue;
                 }
 
-                // Play announcement sound via PVS from this speaker
                 var audioParams = (ev.AnnouncementSoundParams ?? AudioParams.Default).WithMaxDistance(speakerComp.Range);
 
                 if (speakerComp.VolumeModifier <= 0f)
@@ -317,8 +310,7 @@ public sealed partial class TTSSystem : EntitySystem
 
     private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype)
     {
-        // If it's a whisper into a radio, generate speech without whisper
-        // attributes to prevent an additional speech synthesis event
+        // Для шёпота синтезируем речь без модификаторов шёпота, чтобы не дублировать генерацию при передаче в рацию.
         var soundData = await GenerateTTS(message, voicePrototype);
         if (soundData is null)
             return;
@@ -376,6 +368,33 @@ public sealed partial class TTSSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Глобально воспроизводит TTS-сообщение всем подключённым игрокам, не отключившим TTS.
+    /// </summary>
+    // ReSharper disable once InconsistentNaming
+    public async void PlayGlobalTts(
+        string message,
+        ProtoId<TTSVoicePrototype>? voiceId = null,
+        float volumeModifier = 1.2f,
+        string? effect = null)
+    {
+        if (!_isEnabled || string.IsNullOrWhiteSpace(message))
+            return;
+
+        if (!GetVoicePrototype(voiceId, out var protoVoice))
+            return;
+
+        var recipients = Filter.Broadcast().RemovePlayers(_ignoredRecipients);
+        if (!recipients.Recipients.Any())
+            return;
+
+        var soundData = await GenerateTTS(message, protoVoice, effect);
+        if (soundData is null)
+            return;
+
+        RaiseNetworkEvent(new PlayTTSEvent(soundData, sourceUid: null, isRadio: false, volumeModifier: volumeModifier), recipients);
+    }
+
     // ReSharper disable once InconsistentNaming
     public async Task<byte[]?> GenerateTTS(string text, TTSVoicePrototype voicePrototype, string? effect = null)
     {
@@ -390,7 +409,7 @@ public sealed partial class TTSSystem : EntitySystem
         }
         catch (Exception e)
         {
-            // Catch TTS exceptions to prevent a server crash.
+            // Перехватываем исключения TTS, чтобы ошибка синтеза не роняла сервер.
             Logger.Error($"TTS System error: {e.Message}");
         }
 

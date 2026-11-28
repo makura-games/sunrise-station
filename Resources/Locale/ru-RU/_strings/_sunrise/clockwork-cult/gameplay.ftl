@@ -16,10 +16,20 @@ clockwork-cannot-summon-seals-active = Сердце не может открыт
 clockwork-centcomm-paranormal-announcer = Отдел высших измерений ЦК
 clockwork-reveal-announcement = На вашей станции обнаружена внепространственная активность, связанная с Заводным культом Ратвара. По нашим данным, в ряды культа обращено около { $percent } процентов экипажа. Служба безопасности получает право свободно применять летальную силу против культистов.
 clockwork-altar-summon-heart-announcement = В районе «{ $location }» обнаружен аномально высокий выброс энергии — вероятно появление блюспейс-артефакта потустороннего божества Ратвара. Служба безопасности получает право свободно применять летальную силу для уничтожения угрозы.
-clockwork-ark-summoning-started-announcement = В районе «{ $location }» обнаружена аномально высокая концентрация энергии — попытка вызвать внепространственного бога Ратвара. Сорвите ритуал любой ценой! Действие космического закона приостановлено, весь экипаж должен уничтожать культистов на месте.
+clockwork-ark-summoning-started-announcement = В районе «{ $location }» зафиксирована попытка призыва бога Ратвара. Сорвите ритуал любой ценой! Космический закон приостановлен — уничтожайте культистов на месте.
 clockwork-summoning-ritual-begun = Ковчег Правосудия активирован! Защищайте врата до завершения ритуала пришествия Ратвара!
-clockwork-ratvar-has-risen-announcement = РАТВАР ВОССТАЛ! ЦАРСТВО ВЕЧНЫХ ШЕСТЕРЕН ПОГЛОЩАЕТ ЭТУ РЕАЛЬНОСТЬ!
+clockwork-ratvar-has-risen-sender = ???
+clockwork-ratvar-has-risen-announcement = СЫЗНОВА СВЕТОЧ ВОССИЯЛ ПОСРЕДЬ СИХ УТЛЫХ ЗВЕЗД!
 clockwork-ark-disrupted-announcement = Небесные врата потерпели катастрофический коллапс структуры! Ритуал призыва сорван!
+clockwork-ratvar-mesmerize-popup = От одного только взгляда на Ратвара ваше сознание раскалывается!
+clockwork-ratvar-reforged-popup = Сияние Ратвара распыляет вашу плоть и перековывает душу в вечную латунь!
+clockwork-brass-petrified-examine = [color=gold]Застыл в неподвижной золотистой латунной статуе.[/color]
+clockwork-wave-petrified-popup = Волна божественной латуни обращает ваше тело в неподвижную статую!
+clockwork-wave-petrify-resisted = Ваша воля сдерживает латунное окаменение, но волна сбивает вас с ног и обжигает!
+clockwork-wave-borg-converted = Волна Ратвара перепрошивает ваши контуры под Волю Заводного Юстициара!
+clockwork-animal-converted-popup = Сияние Ратвара обращает ваше тело в вечную латунь!
+clockwork-petting-success-mouse = Вы гладите { $target } по { POSS-ADJ($target) } прохладной латунной голове.
+clockwork-petting-success-clik = Вы гладите { $target } по { POSS-ADJ($target) } звонкой латунной голове.
 
 
 # Ритуал Алтаря Доверия
@@ -48,6 +58,39 @@ clockwork-pinpointer-no-targets = Не осталось небесных печ�
 # Ковчег
 clockwork-ark-stage-2-announcement = Блюспейс-разлом стремительно расширяется! Немедленно уничтожьте Ковчег!
 clockwork-ark-stage-3-announcement = КРИТИЧЕСКАЯ НЕСТАБИЛЬНОСТЬ ПРОСТРАНСТВА! До прорыва остаются секунды!
+clockwork-ark-examine-stage-1-cult = [color=#ffb700]Ковчег накачивает энергию в блюспейс-поле.[/color]
+clockwork-ark-examine-stage-2-cult = [color=#ffb700]Поле разрывает ткань пространства, открывая проход в темницу Ратвара.[/color]
+clockwork-ark-examine-stage-3-cult = [color=#ffb700]Блюспейс-поле стабилизировано! Ратвар вот-вот пройдёт сквозь врата![/color]
+clockwork-ark-examine-breaching-cult = [color=#ffd700]Врата распахиваются! Сам Ратвар выступает из Риба в эту реальность![/color]
+clockwork-ark-examine-disrupting-cult = [color=#e23636]Ковчег неудержимо пульсирует перед коллапсом! Его уже не спасти![/color]
+clockwork-ark-examine-stage-1-crew = [color=#e23636]Вы видите вихревую блюспейс-аномалию, стремительно набирающую мощь.[/color]
+clockwork-ark-examine-stage-2-crew = [color=#e23636]Аномалия стабилизируется — сквозь неё уже проступают силуэты чуждого мира.[/color]
+clockwork-ark-examine-stage-3-crew = [color=#ff4444]Аномалия стабильна! Нечто колоссальное вот-вот прорвётся наружу![/color]
+clockwork-ark-examine-breaching-crew = [color=#ff4444]Прорыв неизбежен! Реальность вокруг Ковчега трещит по швам![/color]
+clockwork-ark-examine-disrupting-crew = [color=#ff8800]Ковчег начинает бесконтрольно пульсировать... лучше бежать![/color]
+clockwork-ark-disrupting-warning = Ковчег начинает бесконтрольно пульсировать... лучше отойти подальше!
+clockwork-ark-fallen-rollback = Ковчег пал! Примените Странный осколок на Алтарь Верующих в ритуальной зоне, чтобы призвать новое Сердце.
+clockwork-apocalypse-stage-1-announcement = Обнаружено вторжение внепространственного бога Ратвара. Помощь будет направлена в ближайшее время. Лояльному экипажу — сдерживать угрозу.
+clockwork-apocalypse-stage-2-announcement = Код Дельта! Помощь в пути. Всему лояльному экипажу закрепиться на позициях и ожидать подкрепления.
+clockwork-apocalypse-threat-cleared-announcement = Сенсоры более не фиксируют присутствия Ратвара. Санкционирована экстренная эвакуация.
+location-sunrise-ratvar = Ратвар
+clockwork-part-non-cultist-container-blocked = Небесная деталь обжигает руки и вырывается — вы не можете спрятать её!
+cmd-clockwork_test_ark-desc = Разворачивает тестовый цикл Сердца Ратвара и запускает Ковчег Правосудия.
+cmd-clockwork_test_ark-help = Использование: clockwork_test_ark [countdownSeconds] [apocalypseScale]
+cmd-clockwork_test_ark-hint-countdown = Длительность отсчёта Ковчега в секундах (необязательно)
+cmd-clockwork_test_ark-hint-scale = Множитель таймеров фазы апокалипсиса (необязательно, например 0.25)
+cmd-clockwork_test_ark-no-entity = Команду можно вызывать только из игрового тела (с привязанной сущностью).
+cmd-clockwork_test_ark-invalid-countdown = Некорректное значение countdownSeconds: { $value }
+cmd-clockwork_test_ark-invalid-scale = Некорректное значение apocalypseScale: { $value }
+cmd-clockwork_test_ark-err-no-transform = У вызвавшего игрока отсутствует TransformComponent.
+cmd-clockwork_test_ark-err-no-rule = Не удалось запустить правило ClockworkCult.
+cmd-clockwork_test_ark-err-convert-failed = Не удалось обратить сущность игрока в культиста Ратвара.
+cmd-clockwork_test_ark-err-no-zone = Нет валидных ритуальных зон на гриде, а игрок не находится на станции.
+cmd-clockwork_test_ark-err-summon-heart-failed = Не удалось призвать Сердце Ратвара.
+cmd-clockwork_test_ark-err-heart-missing = Сердце Ратвара не было создано после призыва.
+cmd-clockwork_test_ark-err-activate-ark-failed = Не удалось запустить Ковчег Правосудия (Stage={ $stage }, RemainingSeals={ $seals }).
+cmd-clockwork_test_ark-err-ark-missing = Ковчег Правосудия не найден после активации.
+cmd-clockwork_test_ark-report = Ковчег Правосудия запущен в зоне «{ $zone }» ({ $x }, { $y }, Map { $map }). Обратный отсчёт: { $countdown } с, прорыв: { $breach } с, апокалипсис: T+{ $stage1 } с / +{ $delta } с / +{ $climax } с (+{ $climaxDuration } с).
 
 # Итоги раунда
 clockwork-round-end-victory = [color=#ffb700]Ратвар восстал! Культ одержал победу![/color]

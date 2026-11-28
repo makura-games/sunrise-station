@@ -10,6 +10,7 @@ public enum ClockworkCultStage : byte
     NeedHeart = 2,
     BreakSeals = 3,
     NeedsSummoning = 4,
-    HasRisen = 5,
-    HasFallen = 6
+    SummoningArk = 5,
+    HasRisen = 6,
+    HasFallen = 7
 }

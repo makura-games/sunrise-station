@@ -132,16 +132,16 @@
     noRot: true
     layers:
     - state: drone
-      map: ["enum.BorgVisualLayers.Body"]
+      map: ["enum.BorgVisualLayers.Body", "movement"]
     - state: eyes-drone
       shader: unshaded
       map: ["enum.BorgVisualLayers.Light"]
   - type: SpriteMovement
     movementLayers:
-      enum.BorgVisualLayers.Body:
+      movement:
         state: drone_moving
     noMovementLayers:
-      enum.BorgVisualLayers.Body:
+      movement:
         state: drone
   - type: Fixtures
     fixtures:
@@ -215,5 +215,332 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.0
     baseSprintSpeed: 4.5
+
+- type: entity
+  id: SunriseRatvarSpawnEffect
+  name: Ratvar
+  description: Reality tears apart in blinding golden gears as the Clockwork Justiciar emerges.
+  components:
+  - type: Sprite
+    sprite: Mobs/Demons/ratvar.rsi
+    drawdepth: Ghosts
+    noRot: true
+    scale: 1.15, 1.15
+    layers:
+    - state: spawn
+      shader: unshaded
+  - type: PointLight
+    radius: 16.0
+    energy: 6.5
+    color: "#ffb700"
+  - type: TimedDespawn
+    lifetime: 3.5
+
+- type: entity
+  id: SunriseRatvarJusticiar
+  name: Ratvar, the Clockwork Justiciar
+  description: A towering celestial automaton of golden brass and blinding gears. Reality itself bends and reshapes into brass before His gaze.
+  components:
+  - type: Sprite
+    drawdepth: Ghosts
+    noRot: true
+    layers:
+    - sprite: _Sunrise/ClockworkCult/Effects/clockwork_reconstruct_96x96.rsi
+      state: clockwork_gateway_active
+      scale: 3.5, 3.5
+      color: "#FFD700AA"
+      shader: unshaded
+    - sprite: Mobs/Demons/ratvar.rsi
+      state: ratvar
+      scale: 1.15, 1.15
+      shader: unshaded
+  - type: PointLight
+    radius: 16.0
+    energy: 6.0
+    color: "#ffb700"
+  - type: AmbientSound
+    volume: -2
+    range: 24
+    sound:
+      path: /Audio/Ambience/ambireebe1.ogg
+  - type: Physics
+    bodyType: Dynamic
+    bodyStatus: InAir
+    linearDamping: 0
+    angularDamping: 0
+    fixedRotation: true
+  - type: TileFrictionModifier
+    modifier: 0
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        restitution: 0.8
+        density: 1
+        mask:
+        - None
+        layer:
+        - None
+  - type: MovementIgnoreGravity
+  - type: CanMoveInAir
+  - type: Clickable
+  - type: CargoSellBlacklist
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: RatvarJusticiar
+    conversionInterval: 1.5
+    conversionRadius: 8.0
+    conversionMap: ClockworkWorldConversion
+    moveSpeed: 0.42
+    directionChangeInterval: 7.0
+  - type: WarpPoint
+    follow: true
+    location: location-sunrise-ratvar
+
+- type: entity
+  id: SunriseMobClockworkMouse
+  name: clockwork mouse
+  description: A fancy clocked mouse. And it still squeaks!
+  parent:
+  - BaseSimpleMob
+  - MobCombat
+  - BaseMobDestructible
+  - MobNightVision
+  components:
+  - type: Sprite
+    drawdepth: SmallMobs
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    noRot: true
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: mouse_clockwork
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: mouse_clockwork_moving
+    noMovementLayers:
+      movement:
+        state: mouse_clockwork
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: mouse_clockwork
+      Critical:
+        Base: mouse_clockwork_sleep
+      Dead:
+        Base: mouse_clockwork_dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+        density: 100
+        mask:
+        - SmallMobMask
+        layer:
+        - SmallMobLayer
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Injurable
+    damageContainer: Silicon
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      15: Critical
+      25: Dead
+  - type: MobState
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 5.0
+  - type: VentCrawler
+  - type: CanEscapeInventory
+  - type: CombatMode
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Piercing: 2
+  - type: Speech
+    speechSounds: Squeak
+    speechVerb: SmallMob
+    allowedEmotes: ['Squeak']
+  - type: Vocal
+    emoteSounds: Mouse
+  - type: ReplacementAccent
+    accent: mouse
+  - type: InteractionPopup
+    interactSuccessString: clockwork-petting-success-mouse
+    interactFailureString: petting-failure-generic
+    interactSuccessSound:
+      path: /Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg
+  - type: HTN
+    constantlyReplan: false
+    rootTask:
+      task: IdleCompound
+  - type: NpcFactionMember
+    factions:
+    - ClockworkCult
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: ClockworkAnimal
+  - type: Tag
+    tags:
+    - Mouse
+    - VimPilot
+    - StunImmune
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 60
+      behaviors:
+      - !type:GibBehavior
+        recursive: false
+
+- type: entity
+  id: SunriseMobClockworkIan
+  name: Cli-k
+  description: A brass Ian that clicks and ticks with gears!
+  parent:
+  - BaseUniquePet
+  - BaseSimpleMob
+  - StripableInventoryBase
+  - MobCombat
+  - BaseMobDestructible
+  - MobNightVision
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    noRot: true
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: clik
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: clik
+      Critical:
+        Base: clik_dead
+      Dead:
+        Base: clik_dead
+  - type: PointLight
+    radius: 1.5
+    energy: 0.8
+    color: "#E09A2B"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 70
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Injurable
+    damageContainer: Silicon
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      80: Critical
+      100: Dead
+  - type: MobState
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 4.5
+  - type: Inventory
+    speciesId: dog
+    templateId: Corgi
+    displacements:
+      belt:
+        sizeMaps:
+          32:
+            sprite: Mobs/Pets/displacements.rsi
+            state: corgi_belt_displacement
+      ears:
+        sizeMaps:
+          32:
+            sprite: Mobs/Pets/displacements.rsi
+            state: corgi_belt_displacement
+      head:
+        sizeMaps:
+          32:
+            sprite: Mobs/Pets/displacements.rsi
+            state: corgi_head_displacement
+      eyes:
+        sizeMaps:
+          32:
+            sprite: Mobs/Pets/displacements.rsi
+            state: corgi_head_displacement
+      mask:
+        sizeMaps:
+          32:
+            sprite: Mobs/Pets/displacements.rsi
+            state: corgi_mask_displacement
+  - type: Speech
+    speechVerb: Canine
+    speechSounds: Dog
+  - type: ReplacementAccent
+    accent: dog
+  - type: InteractionPopup
+    interactSuccessString: clockwork-petting-success-clik
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      path: /Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg
+  - type: CombatMode
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Blunt: 5
+        Piercing: 3
+  - type: HTN
+    rootTask:
+      task: IdleCompound
+  - type: Grammar
+    attributes:
+      proper: true
+      gender: male
+  - type: CanEscapeInventory
+  - type: NpcFactionMember
+    factions:
+    - ClockworkCult
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: ClockworkAnimal
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - VimPilot
+    - DoorBumpOpener
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 250
+      behaviors:
+      - !type:GibBehavior
+        recursive: false
+
 
 

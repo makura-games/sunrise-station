@@ -335,7 +335,7 @@
     lifetime: 0.9
 
 - type: entity
-  parent: BaseStructure
+  parent: [BaseStructure, BaseStructureHealth]
   id: SunriseArkOfClockworkJusticar
   name: ark of the clockwork justiciar
   description: A towering, roaring amalgamation of brass gears and celestial spires anchoring a massive gateway into Reebe.
@@ -343,6 +343,11 @@
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Structures/clockheart.rsi
     layers:
+    - sprite: _Sunrise/ClockworkCult/Effects/clockwork_reconstruct_96x96.rsi
+      state: clockwork_gateway_active
+      shader: unshaded
+      visible: false
+      map: ["gateway"]
     - state: summoning_stage_1
       map: ["base"]
   - type: Physics
@@ -379,13 +384,19 @@
     countdownDuration: 180
     pulseInterval: 5
     pulseRange: 8.0
+    effectTickInterval: 1
+    powerPerTick: 10
+    wallDismantleRadius: 2
+    disruptionDelay: 2.7
+    breachDuration: 12.5
+    ratvarPrototype: SunriseRatvarJusticiar
   - type: FactionMember
     factions:
     - ClockworkCult
   - type: PointLight
-    radius: 7.0
-    energy: 3.0
-    color: "#ff8800"
+    radius: 8.0
+    energy: 3.5
+    color: "#ffaa00"
 
 - type: entity
   parent: BaseStructure
@@ -611,6 +622,31 @@
     - ClockworkCult
 
 - type: entity
+  parent: WindowReinforcedDirectional
+  id: SunriseWindowClockworkDirectional
+  name: directional clockwork window
+  description: A directional reinforced window framed with celestial brass.
+  components:
+  - type: Sprite
+    color: "#E6B84C"
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+
+- type: entity
+  parent: WindowReinforcedDirectionalCorner
+  id: SunriseWindowClockworkDirectionalCorner
+  name: directional clockwork window
+  suffix: Corner
+  description: A corner directional reinforced window framed with celestial brass.
+  components:
+  - type: Sprite
+    color: "#E6B84C"
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+
+- type: entity
   parent: WallBrass
   id: WallClock
   name: clockwork wall
@@ -761,3 +797,97 @@
     state: chemsmoke_white
     scale: 0.5, 0.5
     drawdepth: Effects
+
+- type: entity
+  id: BaseSunriseClockworkConvertEffect
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.80
+  - type: Transform
+    noRot: true
+    anchored: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+  - type: PointLight
+    radius: 2.0
+    energy: 1.5
+    color: "#ffaa00"
+    castShadows: false
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkFloorConvertEffect
+  name: ratvar's light
+  description: A warm golden flash reshaping the floor into celestial brass.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: HighFloorObjects
+    layers:
+    - state: ratvarfloorglow
+      shader: unshaded
+    - state: ratvarbeamglow
+      shader: unshaded
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkWallConvertEffect
+  name: ratvar's light
+  description: A warm golden flash forging the wall into clockwork brass.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+    layers:
+    - state: ratvarwallglow
+      shader: unshaded
+    - state: ratvarbeamglow
+      shader: unshaded
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkDoorConvertEffect
+  name: ratvar's light
+  description: A warm golden flash reshaping the airlock into brass mechanisms.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+    layers:
+    - state: ratvardoorglow
+      shader: unshaded
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkWindowConvertEffect
+  name: ratvar's light
+  description: A warm golden flash framing the window in celestial brass.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+    layers:
+    - state: ratvarwindowglow
+      shader: unshaded
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkGearConvertEffect
+  name: ratvar's light
+  description: A warm golden flash twisting metal into celestial brasswork.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+    layers:
+    - state: ratvargearglow
+      shader: unshaded

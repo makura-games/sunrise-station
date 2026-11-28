@@ -1,6 +1,7 @@
 using Content.Shared.Damage;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
@@ -18,7 +19,7 @@ public enum ClockworkPartType : byte
 /// <summary>
 /// Компонент потерянной детали Сердца Ратвара (циферблат, верхний или нижний механизм).
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkPartComponent : Component
 {
     /// <summary>
@@ -28,7 +29,7 @@ public sealed partial class ClockworkPartComponent : Component
     public ClockworkPartType PartType = ClockworkPartType.Dial;
 
     /// <summary>
-    /// Длительность установки детали в Сердце (по DM — 5 секунд).
+    /// Длительность установки детали в Сердце.
     /// </summary>
     [DataField]
     public TimeSpan InstallDelay = TimeSpan.FromSeconds(5);
@@ -41,4 +42,16 @@ public sealed partial class ClockworkPartComponent : Component
     {
         DamageDict = { ["Heat"] = 35 }
     };
+
+    /// <summary>
+    /// Кулдаун повторного ожогового урона при попытке не-культиста потянуть деталь.
+    /// </summary>
+    [DataField]
+    public TimeSpan PullBurnCooldown = TimeSpan.FromSeconds(1.5);
+
+    /// <summary>
+    /// Время следующего допустимого ожогового урона при попытке потянуть деталь.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextPullBurnTime = TimeSpan.Zero;
 }

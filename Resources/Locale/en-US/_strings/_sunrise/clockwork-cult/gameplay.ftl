@@ -16,10 +16,20 @@ clockwork-cannot-summon-seals-active = The Heart cannot channel the gateway whil
 clockwork-centcomm-paranormal-announcer = CentComm Higher Dimensions
 clockwork-reveal-announcement = Extradimensional activity linked to the Clockwork Cult of Ratvar has been detected aboard your station. Data indicates that roughly { $percent } percent of the crew has been converted to the cult. Security is authorized to freely use lethal force against cultists.
 clockwork-altar-summon-heart-announcement = An anomalously high energy surge has been detected in "{ $location }" — a bluespace artifact belonging to the extradimensional deity Ratvar is likely manifesting. Security is authorized to freely use lethal force to destroy the threat.
-clockwork-ark-summoning-started-announcement = An anomalously high concentration of energy has been detected in "{ $location }" — an attempt to summon the extradimensional god Ratvar. Disrupt the ritual at all costs! Space Law is suspended; all crew must eliminate cultists on sight.
+clockwork-ark-summoning-started-announcement = An attempt to summon the god Ratvar has been detected in "{ $location }". Disrupt the ritual at all costs! Space Law is suspended — eliminate cultists on sight.
 clockwork-summoning-ritual-begun = The Ark of the Clockwork Justiciar has been activated! Defend it until Ratvar steps through!
-clockwork-ratvar-has-risen-announcement = RATVAR HAS RISEN! THE CLOCKWORK REALM CLAIMS THIS REALITY!
+clockwork-ratvar-has-risen-sender = ???
+clockwork-ratvar-has-risen-announcement = ONCE AGAIN MY LIGHT SHINES AMONG THESE PATHETIC STARS!
 clockwork-ark-disrupted-announcement = The celestial gateway has suffered catastrophic structural collapse! The ritual was disrupted!
+clockwork-ratvar-mesmerize-popup = The mere sight of Ratvar shatters your consciousness!
+clockwork-ratvar-reforged-popup = Ratvar's radiance reduces your flesh to dust and reforges your soul in eternal brass!
+clockwork-brass-petrified-examine = [color=gold]Frozen as a motionless golden brass statue.[/color]
+clockwork-wave-petrified-popup = The wave of divine brass petrifies your body into a motionless statue!
+clockwork-wave-petrify-resisted = Your will resists full brass petrification, but the wave knocks you down and sears your flesh!
+clockwork-wave-borg-converted = Ratvar's wave rewrites your circuits to serve the Clockwork Justiciar!
+clockwork-animal-converted-popup = Ratvar's radiance reforges your body into eternal brass!
+clockwork-petting-success-mouse = You pet {THE($target)} on {POSS-ADJ($target)} cool brass head.
+clockwork-petting-success-clik = You pet {THE($target)} on {POSS-ADJ($target)} clicking brass head.
 
 
 # Altar of Credence ritual
@@ -48,6 +58,39 @@ clockwork-pinpointer-no-targets = No celestial seals remain.
 # Ark
 clockwork-ark-stage-2-announcement = The bluespace rift is expanding rapidly! Destroy the Ark immediately!
 clockwork-ark-stage-3-announcement = CRITICAL SPATIAL INSTABILITY! Breach is seconds away!
+clockwork-ark-examine-stage-1-cult = [color=#ffb700]The Ark is feeding power into the bluespace field.[/color]
+clockwork-ark-examine-stage-2-cult = [color=#ffb700]The field is ripping open a copy of itself in Ratvar's prison.[/color]
+clockwork-ark-examine-stage-3-cult = [color=#ffb700]With the bluespace field established, Ratvar is preparing to come through![/color]
+clockwork-ark-examine-breaching-cult = [color=#ffd700]The gateway tears wide open! Ratvar Himself is stepping through from Reebe![/color]
+clockwork-ark-examine-disrupting-cult = [color=#e23636]The Ark pulses uncontrollably on the brink of collapse! Nothing can save it now![/color]
+clockwork-ark-examine-stage-1-crew = [color=#e23636]You see a swirling bluespace anomaly steadily growing in intensity.[/color]
+clockwork-ark-examine-stage-2-crew = [color=#e23636]The anomaly is stable, and you can see flashes of something from it.[/color]
+clockwork-ark-examine-stage-3-crew = [color=#ff4444]The anomaly is stable! Something is coming through![/color]
+clockwork-ark-examine-breaching-crew = [color=#ff4444]Breach imminent! Reality itself is shattering around the Ark![/color]
+clockwork-ark-examine-disrupting-crew = [color=#ff8800]The Ark begins to pulse uncontrollably... you might want to run![/color]
+clockwork-ark-disrupting-warning = The Ark begins to pulse uncontrollably... you might want to run!
+clockwork-ark-fallen-rollback = The Ark has fallen! Apply a Strange Shard to an Altar of Credence in a ritual zone to summon a new Heart.
+clockwork-apocalypse-stage-1-announcement = Incursion by the extradimensional god Ratvar detected. Assistance is being dispatched shortly. Loyal crew: contain the threat.
+clockwork-apocalypse-stage-2-announcement = Code Delta! Reinforcements inbound. All loyal crew, fortify your positions and await support.
+clockwork-apocalypse-threat-cleared-announcement = Sensors no longer detect Ratvar's presence. Emergency evacuation has been authorized.
+location-sunrise-ratvar = Ratvar
+clockwork-part-non-cultist-container-blocked = The celestial part sears your hands and resists — you cannot stow it away!
+cmd-clockwork_test_ark-desc = Deploys a test Heart of Ratvar cycle and launches the Ark of the Clockwork Justiciar.
+cmd-clockwork_test_ark-help = Usage: clockwork_test_ark [countdownSeconds] [apocalypseScale]
+cmd-clockwork_test_ark-hint-countdown = Ark countdown duration in seconds (optional)
+cmd-clockwork_test_ark-hint-scale = Multiplier for apocalypse phase timers (optional, e.g. 0.25)
+cmd-clockwork_test_ark-no-entity = This command can only be invoked from an in-game body (with an attached entity).
+cmd-clockwork_test_ark-invalid-countdown = Invalid countdownSeconds value: { $value }
+cmd-clockwork_test_ark-invalid-scale = Invalid apocalypseScale value: { $value }
+cmd-clockwork_test_ark-err-no-transform = Caller entity has no TransformComponent.
+cmd-clockwork_test_ark-err-no-rule = Failed to start the ClockworkCult game rule.
+cmd-clockwork_test_ark-err-convert-failed = Failed to convert caller entity into a Clockwork Cultist.
+cmd-clockwork_test_ark-err-no-zone = No valid ritual zones found on grid, and caller is not on a station grid.
+cmd-clockwork_test_ark-err-summon-heart-failed = Failed to summon the Heart of Ratvar.
+cmd-clockwork_test_ark-err-heart-missing = The Heart of Ratvar was not created after summoning.
+cmd-clockwork_test_ark-err-activate-ark-failed = Failed to activate the Ark of the Clockwork Justiciar (Stage={ $stage }, RemainingSeals={ $seals }).
+cmd-clockwork_test_ark-err-ark-missing = The Ark of the Clockwork Justiciar was not found after activation.
+cmd-clockwork_test_ark-report = Ark of the Clockwork Justiciar launched in "{ $zone }" ({ $x }, { $y }, Map { $map }). Countdown: { $countdown }s, breach: { $breach }s, apocalypse: T+{ $stage1 }s / +{ $delta }s / +{ $climax }s (+{ $climaxDuration }s).
 
 # Round end
 clockwork-round-end-victory = [color=#ffb700]Ratvar has risen! The Clockwork Cult is victorious![/color]

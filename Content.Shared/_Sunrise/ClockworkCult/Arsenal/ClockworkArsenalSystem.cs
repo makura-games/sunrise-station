@@ -1,5 +1,6 @@
 using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.Actions;
 using Content.Shared.Armor;
@@ -47,8 +48,7 @@ using Robust.Shared.Timing;
 namespace Content.Shared._Sunrise.ClockworkCult.Arsenal;
 
 /// <summary>
-/// Manages Ratvarian Arsenal weapons, enchanted armor, gloves, buff lifecycles, and Judicial Visors.
-/// Follows OnEvent -> TryDo -> CanDo -> Do across all interactive mechanics.
+/// Управляет оружием, зачарованной бронёй, перчатками, циклами усилений и Судейскими визорами Арсенала Ратвара.
 /// </summary>
 public sealed partial class ClockworkArsenalSystem : EntitySystem
 {
@@ -84,6 +84,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     [Dependency] private SharedNightVisionSystem _nightVision = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedChatSystem _chat = default!;
+    [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
 
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
@@ -278,7 +279,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     }
 
     /// <summary>
-    /// Ends the active swordsman buff on a sword and cleans up related effects.
+    /// Завершает активное усиление мечника на мече и очищает связанные эффекты.
     /// </summary>
     public void EndSwordsmanBuff(Entity<ClockworkSwordsmanBuffComponent> ent, bool deductCharge = true, bool notify = true)
     {
@@ -297,7 +298,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     }
 
     /// <summary>
-    /// Ends the active robe camouflage buff and reveals the wearer.
+    /// Завершает активное усиление маскировки мантии и раскрывает владельца.
     /// </summary>
     public void EndRobeInvisBuff(Entity<ClockworkRobeInvisBuffComponent> ent, bool deductCharge = true, bool notify = true)
     {
@@ -316,7 +317,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     }
 
     /// <summary>
-    /// Ends the active robe haste buff and refreshes wearer movement speed.
+    /// Завершает активное усиление ускорения мантии и обновляет скорость передвижения владельца.
     /// </summary>
     public void EndRobeSpeedBuff(Entity<ClockworkRobeSpeedBuffComponent> ent, bool deductCharge = true, bool notify = true)
     {
@@ -335,7 +336,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     }
 
     /// <summary>
-    /// Ends the active cuirass harden buff and restores its armor modifiers.
+    /// Завершает активное усиление закалки кирасы и восстанавливает модификаторы брони.
     /// </summary>
     public void EndCuirassHardenBuff(Entity<ClockworkCuirassHardenBuffComponent> ent, bool deductCharge = true, bool notify = true)
     {
@@ -354,7 +355,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     }
 
     /// <summary>
-    /// Ends the active fast-punch buff on gauntlets.
+    /// Завершает активное усиление быстрых ударов на перчатках.
     /// </summary>
     public void EndGlovesFastpunchBuff(Entity<ClockworkGlovesFastpunchBuffComponent> ent, bool deductCharge = true, bool notify = true)
     {
@@ -373,7 +374,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     }
 
     /// <summary>
-    /// Ends the active incendiary flame buff on gauntlets.
+    /// Завершает активное огненное усиление на перчатках.
     /// </summary>
     public void EndGlovesFireBuff(Entity<ClockworkGlovesFireBuffComponent> ent, bool deductCharge = true, bool notify = true)
     {

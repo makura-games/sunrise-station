@@ -1,0 +1,36 @@
+- type: parallax
+  id: ClockworkRatvar
+  layers:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: "clockwork_nebula_v2"
+        configPath: "/Prototypes/_Sunrise/Parallaxes/parallax_config_clockwork_nebula.toml"
+      slowness: 0.996
+      scale: "2.5, 2.5"
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: "clockwork_stars_far_v2"
+        configPath: "/Prototypes/_Sunrise/Parallaxes/parallax_config_clockwork_stars_far.toml"
+      slowness: 0.992
+      scale: "1.5, 1.5"
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: "clockwork_clouds_v2"
+        configPath: "/Prototypes/_Sunrise/Parallaxes/parallax_config_clockwork_clouds.toml"
+      slowness: 0.982
+      scale: "3, 3"
+      scrolling: "0.008, 0.003"
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: "clockwork_stars_near_v2"
+        configPath: "/Prototypes/_Sunrise/Parallaxes/parallax_config_clockwork_stars_near.toml"
+      slowness: 0.972
+      scale: "1.5, 1.5"
+  layersLQ:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: "clockwork_nebula_lq_v2"
+        configPath: "/Prototypes/_Sunrise/Parallaxes/parallax_config_clockwork_nebula.toml"
+      slowness: 0.875
+      scale: "2.5, 2.5"
+  layersLQUseHQ: false

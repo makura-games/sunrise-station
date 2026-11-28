@@ -1,53 +1,166 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Component for the Ark of the Clockwork Justiciar gateway structure.
-/// Maintains the countdown to Ratvar's arrival.
+/// Компонент Ковчега Правосудия — врат призыва Ратвара.
+/// Хранит таймер обратного отсчёта, динамические пороги стадий, тики эффектов, срыв и фазу прорыва.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
 public sealed partial class ArkOfClockworkJusticarComponent : Component
 {
     /// <summary>
-    /// When the ritual finishes and Ratvar arrives.
+    /// Время завершения основного обратного отсчёта и начала прорыва Ратвара.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan CountdownEnd;
 
     /// <summary>
-    /// Total duration of the summoning ritual (default 180 seconds).
+    /// Общая длительность ритуала призыва (по умолчанию 180 секунд).
     /// </summary>
     [DataField, AutoNetworkedField]
     public TimeSpan CountdownDuration = TimeSpan.FromSeconds(180);
 
     /// <summary>
-    /// Timestamp for next pulse effect during defense.
+    /// Доля прогресса обратного отсчёта для перехода на 2-ю стадию Ковчега.
+    /// </summary>
+    [DataField]
+    public float Stage2ProgressThreshold = 1f / 3f;
+
+    /// <summary>
+    /// Доля прогресса обратного отсчёта для перехода на 3-ю стадию Ковчега.
+    /// </summary>
+    [DataField]
+    public float Stage3ProgressThreshold = 2f / 3f;
+
+    /// <summary>
+    /// Время следующего пульса лечения и конверсии Ковчега.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextPulse = TimeSpan.Zero;
 
     /// <summary>
-    /// Interval between Ark pulses (5 seconds).
+    /// Интервал между пульсами Ковчега (5 секунд).
     /// </summary>
     [DataField]
     public TimeSpan PulseInterval = TimeSpan.FromSeconds(5);
 
     /// <summary>
-    /// Radius of the Ark pulse waves (8 tiles).
+    /// Радиус пульса Ковчега (8 тайлов).
     /// </summary>
     [DataField]
     public float PulseRange = 8f;
 
     /// <summary>
-    /// Current stage of activation (1, 2, or 3).
+    /// Время следующего активного тика Ковчега (прирост энергии и разборка стен).
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextEffectTick = TimeSpan.Zero;
+
+    /// <summary>
+    /// Интервал активного тика Ковчега.
+    /// </summary>
+    [DataField]
+    public TimeSpan EffectTickInterval = TimeSpan.FromSeconds(1);
+
+    /// <summary>
+    /// Пассивный прирост энергии культа за один тик Ковчега.
+    /// </summary>
+    [DataField]
+    public int PowerPerTick = 10;
+
+    /// <summary>
+    /// Радиус разборки обычных стен вокруг Ковчега в тайлах.
+    /// </summary>
+    [DataField]
+    public int WallDismantleRadius = 2;
+
+    /// <summary>
+    /// Текущая стадия активации Ковчега (1, 2 или 3).
     /// </summary>
     [DataField, AutoNetworkedField]
     public int ActivationStage;
 
     /// <summary>
-    /// Whether the summoning was completed and Ratvar has risen.
+    /// Находится ли Ковчег в состоянии срыва перед взрывом (задержка 2.7 секунды).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool Disrupting;
+
+    /// <summary>
+    /// Задержка между разрушением Ковчега и взрывом с откатом.
+    /// </summary>
+    [DataField]
+    public TimeSpan DisruptionDelay = TimeSpan.FromSeconds(2.7);
+
+    /// <summary>
+    /// Время, когда произойдёт финальный взрыв сорванного Ковчега.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan DisruptionExplosionTime = TimeSpan.Zero;
+
+    /// <summary>
+    /// Runtime-флаг защиты от повторного срабатывания взрыва до завершения удаления.
+    /// </summary>
+    public bool DisruptionFinished;
+
+    /// <summary>
+    /// Идёт ли финальная 12.5-секундная фаза прорыва Ратвара (Ковчег неуязвим).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool Breaching;
+
+    /// <summary>
+    /// Длительность финальной фазы прорыва.
+    /// </summary>
+    [DataField]
+    public TimeSpan BreachDuration = TimeSpan.FromSeconds(12.5);
+
+    /// <summary>
+    /// Время начала финальной фазы прорыва (для клиентской анимации).
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan BreachStartTime = TimeSpan.Zero;
+
+    /// <summary>
+    /// Время завершения фазы прорыва и пробуждения Ратвара.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan BreachEndTime = TimeSpan.Zero;
+
+    /// <summary>
+    /// Радиус моментальной конверсии окружения при пробуждении Ратвара.
+    /// </summary>
+    [DataField]
+    public float AwakeningConversionRadius = 12f;
+
+    /// <summary>
+    /// Прототип визуального эффекта появления Ратвара, запускаемого в конце фазы прорыва.
+    /// </summary>
+    [DataField]
+    public EntProtoId RatvarSpawnEffectPrototype = "SunriseRatvarSpawnEffect";
+
+    /// <summary>
+    /// За сколько секунд до окончания прорыва запускается анимация появления Ратвара.
+    /// </summary>
+    [DataField]
+    public TimeSpan SpawnEffectLeadTime = TimeSpan.FromSeconds(3.5);
+
+    /// <summary>
+    /// Runtime-флаг, что эффект появления Ратвара уже был запущен в текущей фазе прорыва.
+    /// </summary>
+    public bool SpawnEffectSpawned;
+
+    /// <summary>
+    /// Прототип пробуждённого Ратвара, появляющегося после прорыва.
+    /// </summary>
+    [DataField]
+    public EntProtoId RatvarPrototype = "SunriseRatvarJusticiar";
+
+    /// <summary>
+    /// Завершён ли призыв и пробудился ли Ратвар.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool SummonComplete;
@@ -61,4 +174,9 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// Активный аудиопоток пульса Ковчега (для исключения наложения звуков).
     /// </summary>
     public EntityUid? PulseAudioStream;
+
+    /// <summary>
+    /// Активный аудиопоток финальной фазы прорыва (ratvar_rises.ogg).
+    /// </summary>
+    public EntityUid? BreachAudioStream;
 }

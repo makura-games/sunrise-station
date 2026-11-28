@@ -2,3 +2,13 @@
   id: SunriseLightingOverlay
   kind: source
   path: "/Textures/_Sunrise/Shaders/light.swsl"
+
+- type: shader
+  id: SunriseClockworkApocalypse
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/clockwork_apocalypse.swsl"
+
+- type: shader
+  id: SunriseExpandingWave
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/sunrise_expanding_wave.swsl"

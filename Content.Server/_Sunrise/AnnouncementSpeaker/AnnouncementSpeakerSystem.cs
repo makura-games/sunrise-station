@@ -17,13 +17,12 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.AnnouncementSpeaker;
 
 /// <summary>
-/// System that manages announcement speakers distributed across stations.
-/// Replaces global announcements with spatial audio from speaker networks.
+/// Управляет станционными громкоговорителями объявлений, заменяя глобальные объявления пространственным звуком через сеть динамиков.
 /// </summary>
 public sealed partial class AnnouncementSpeakerSystem : EntitySystem
 {
     /// <summary>
-    /// Represents a queued announcement waiting to be played.
+    /// Объявление, ожидающее воспроизведения в очереди.
     /// </summary>
     private sealed record QueuedAnnouncement(EntityUid Station, string Message, ResolvedSoundSpecifier? AnnouncementSound,
         AudioParams? AnnouncementSoundParams, string? AnnounceVoice, byte[]? TtsData)
@@ -42,11 +41,11 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     private string _defaultAnnounceVoice = "Hanson";
     private string _announceEffect = string.Empty;
 
-    // Queue system for preventing overlapping announcements
+    // Очередь для предотвращения наложения объявлений друг на друга.
     private readonly Queue<QueuedAnnouncement> _announcementQueue = new();
     private bool _isPlayingAnnouncement = false;
     private TimeSpan _currentAnnouncementEndTime;
-    private const float AnnouncementDurationEstimate = 5.0f; // Estimate 5 seconds per announcement
+    private const float AnnouncementDurationEstimate = 5.0f; // Оценочная длительность объявления без TTS (5 секунд).
 
     public override void Initialize()
     {
@@ -67,17 +66,15 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Processes the announcement queue and plays the next announcement if none is currently playing.
+    /// Обрабатывает очередь объявлений и запускает следующее, когда текущее завершилось.
     /// </summary>
     private void ProcessAnnouncementQueue()
     {
-        // Check if current announcement has finished
         if (_isPlayingAnnouncement && _timing.CurTime >= _currentAnnouncementEndTime)
         {
             _isPlayingAnnouncement = false;
         }
 
-        // If not playing and have queued announcements, play next one
         if (!_isPlayingAnnouncement && _announcementQueue.Count > 0)
         {
             var announcement = _announcementQueue.Dequeue();
@@ -86,7 +83,7 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Immediately plays an announcement without queuing.
+    /// Немедленно воспроизводит объявление без постановки в очередь.
     /// </summary>
     private void PlayAnnouncementNow(QueuedAnnouncement announcement)
     {
@@ -109,7 +106,7 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Gets all functional announcement speakers on a station.
+    /// Возвращает все громкоговорители объявлений на указанной станции.
     /// </summary>
     public List<EntityUid> GetStationSpeakers(EntityUid station)
     {
@@ -118,13 +115,11 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
         if (!TryComp<StationDataComponent>(station, out var stationData))
             return speakers;
 
-        // Look through all grids on the station for speakers
         foreach (var grid in stationData.Grids)
         {
             var query = EntityQueryEnumerator<AnnouncementSpeakerComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out var speakerComp, out var xform))
             {
-                // Check if the speaker is on this grid
                 if (xform.GridUid == grid)
                 {
                     speakers.Add(uid);
@@ -136,9 +131,7 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Dispatches an announcement to all speakers on a station.
-    /// This is the main entry point for the announcement speaker system.
-    /// Uses the queue system to prevent overlapping announcements.
+    /// Отправляет объявление на все громкоговорители указанной станции с использованием очереди.
     /// </summary>
     public async void DispatchAnnouncementToSpeakers(EntityUid station, string message, SoundSpecifier? announcementSound = null, string? announceVoice = null)
     {
@@ -157,20 +150,16 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
 
         if (!_isPlayingAnnouncement)
         {
-            // If no announcement is playing, play immediately
             PlayAnnouncementNow(queuedAnnouncement);
         }
         else
         {
-            // Queue the announcement to play after current one finishes
             _announcementQueue.Enqueue(queuedAnnouncement);
         }
     }
 
     /// <summary>
-    /// Dispatches an announcement to speakers on all stations.
-    /// Used for server-wide announcements like round start/end.
-    /// Uses the queue system to prevent overlapping announcements.
+    /// Отправляет объявление на громкоговорители всех станций с использованием очереди.
     /// </summary>
     public async void DispatchAnnouncementToAllStations(string message, SoundSpecifier? announcementSound = null, string? announceVoice = null)
     {
@@ -185,6 +174,9 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
         var stationQuery = EntityQueryEnumerator<StationDataComponent>();
         while (stationQuery.MoveNext(out var stationUid, out var stationData))
         {
+            if (!HasStationSpeakers(stationData))
+                continue;
+
             var queuedAnnouncement = new QueuedAnnouncement(stationUid, message, resolvedSound, soundParams, announceVoice, generatedTts)
             {
                 QueuedAt = _timing.CurTime
@@ -192,19 +184,32 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
 
             if (!_isPlayingAnnouncement)
             {
-                // If no announcement is playing, play immediately
                 PlayAnnouncementNow(queuedAnnouncement);
             }
             else
             {
-                // Queue the announcement to play after current one finishes
                 _announcementQueue.Enqueue(queuedAnnouncement);
             }
         }
     }
 
+    private bool HasStationSpeakers(StationDataComponent stationData)
+    {
+        foreach (var grid in stationData.Grids)
+        {
+            var query = EntityQueryEnumerator<AnnouncementSpeakerComponent, TransformComponent>();
+            while (query.MoveNext(out _, out _, out var xform))
+            {
+                if (xform.GridUid == grid)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
-    /// Gets a voice prototype by ID, with fallback to default voice.
+    /// Возвращает прототип голоса по идентификатору или голос по умолчанию.
     /// </summary>
     private bool GetVoicePrototype(ProtoId<TTSVoicePrototype> voiceId, [NotNullWhen(true)] out TTSVoicePrototype? voicePrototype)
     {
@@ -216,7 +221,7 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Generates TTS audio for an announcement with the megaphone effect.
+    /// Генерирует TTS-аудио для объявления с эффектом мегафона.
     /// </summary>
     private async Task<byte[]?> GenerateTtsForAnnouncement(string text, TTSVoicePrototype voicePrototype)
     {
@@ -232,8 +237,7 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Checks if a player has any working announcement speakers within range.
-    /// Used to determine if they should receive announcement messages in chat.
+    /// Проверяет, есть ли рядом с игроком работающие громкоговорители объявлений.
     /// </summary>
     public bool HasWorkingSpeakersNearby(EntityUid playerEntity)
     {
@@ -242,22 +246,18 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
 
         var playerPos = playerTransform.Coordinates;
 
-        // Find all speakers and check if any are in range and working
         var query = EntityQueryEnumerator<AnnouncementSpeakerComponent, TransformComponent>();
         while (query.MoveNext(out var speakerUid, out var speakerComp, out var speakerTransform))
         {
-            // Check if speaker is enabled
             if (!speakerComp.Enabled)
                 continue;
 
-            // Check if speaker has power (if required)
             if (speakerComp.RequiresPower)
             {
                 if (!TryComp<ApcPowerReceiverComponent>(speakerUid, out var powerReceiver) || !powerReceiver.Powered)
                     continue;
             }
 
-            // Check if player is within range of this speaker
             if (playerPos.TryDistance(EntityManager, speakerTransform.Coordinates, out var distance) &&
                 distance <= speakerComp.Range)
             {
@@ -269,26 +269,23 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Gets all speakers on all stations that are working.
-    /// Used to determine if any announcements can be played at all.
+    /// Проверяет наличие хотя бы одного работающего громкоговорителя на всех станциях.
     /// </summary>
     public bool HasAnyWorkingSpeakers()
     {
         var query = EntityQueryEnumerator<AnnouncementSpeakerComponent>();
         while (query.MoveNext(out var speakerUid, out var speakerComp))
         {
-            // Check if speaker is enabled
             if (!speakerComp.Enabled)
                 continue;
 
-            // Check if speaker has power (if required)
             if (speakerComp.RequiresPower)
             {
                 if (!TryComp<ApcPowerReceiverComponent>(speakerUid, out var powerReceiver) || !powerReceiver.Powered)
                     continue;
             }
 
-            return true; // Found at least one working speaker
+            return true;
         }
 
         return false;
@@ -296,7 +293,7 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
 
     private static TimeSpan GetWavDurationFromBytes(byte[] wavData)
     {
-        // WAV header is 44 bytes for PCM
+        // Заголовок PCM WAV занимает 44 байта.
         if (wavData.Length < 44)
             return TimeSpan.Zero;
         int sampleRate = BitConverter.ToInt32(wavData, 24);

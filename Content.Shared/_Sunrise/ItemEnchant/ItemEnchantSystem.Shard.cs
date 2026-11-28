@@ -12,8 +12,8 @@ using Robust.Shared.Map;
 namespace Content.Shared._Sunrise.ItemEnchant;
 
 /// <summary>
-/// Strange Shard partial of <see cref="ItemEnchantSystem"/>: handles shard crushing enchantments
-/// (EMP burst, temporal stasis dome, area reconstruction) and dead cultist golem resurrection.
+/// Модуль Странного осколка <see cref="ItemEnchantSystem"/>: обрабатывает активацию чар при раздавливании
+/// (ЭМИ-всплеск, купол стазиса, реконструкция области) и воскрешение мёртвого культиста в латунного голема.
 /// </summary>
 public sealed partial class ItemEnchantSystem
 {
@@ -78,7 +78,7 @@ public sealed partial class ItemEnchantSystem
     #region Main Logic
 
     /// <summary>
-    /// Checks whether interacting with a world target via a strange shard is valid (cultist golem revival).
+    /// Проверяет допустимость взаимодействия Странным осколком по цели в мире (воскрешение культиста в голема).
     /// </summary>
     public bool CanShardAfterInteract(
         Entity<ClockworkShardComponent?> shard,
@@ -94,7 +94,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to handle a world interaction with a strange shard.
+    /// Пытается выполнить взаимодействие Странным осколком с целью в мире.
     /// </summary>
     public bool TryShardAfterInteract(
         Entity<ClockworkShardComponent?> shard,
@@ -109,7 +109,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Checks whether <paramref name="user"/> can use a strange shard in hand (open enchant menu or crush to trigger).
+    /// Проверяет, может ли <paramref name="user"/> использовать Странный осколок в руке (открыть меню чар или раздавить).
     /// </summary>
     public bool CanUseShardInHand(Entity<ClockworkShardComponent?> shard, EntityUid user, bool quiet = false)
     {
@@ -126,7 +126,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to open the enchant selection menu or crush an already enchanted shard in hand.
+    /// Открывает меню выбора чар или раздавливает уже зачарованный осколок в руке.
     /// </summary>
     public bool TryUseShardInHand(Entity<ClockworkShardComponent?> shard, EntityUid user)
     {
@@ -153,7 +153,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Checks whether <paramref name="target"/> is a dead cultist with a mind present, eligible to be revived as a brass golem.
+    /// Проверяет, является ли <paramref name="target"/> мёртвым культистом с разумом, пригодным для воскрешения в латунного голема.
     /// </summary>
     public bool CanReviveCultistAsGolem(
         Entity<ClockworkShardComponent?> shard,
@@ -182,7 +182,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to consume <paramref name="shard"/> and revive a dead cultist into a brass golem.
+    /// Поглощает <paramref name="shard"/> и воскрешает мёртвого культиста в латунного голема.
     /// </summary>
     public bool TryReviveCultistAsGolem(Entity<ClockworkShardComponent?> shard, EntityUid target, EntityUid user)
     {
@@ -235,7 +235,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Checks whether <paramref name="user"/> can crush an enchanted shard to release its stored power.
+    /// Проверяет, может ли <paramref name="user"/> раздавить зачарованный осколок для высвобождения силы.
     /// </summary>
     public bool CanActivateShardEnchant(
         Entity<ClockworkShardComponent?> shard,
@@ -250,7 +250,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to crush <paramref name="shard"/> and trigger its active enchantment effect.
+    /// Раздавливает <paramref name="shard"/> и запускает эффект активной чары.
     /// </summary>
     public bool TryActivateShardEnchant(
         Entity<ClockworkShardComponent?> shard,
@@ -280,9 +280,11 @@ public sealed partial class ItemEnchantSystem
 
         if (activeEnchant.EnchantId == shard.Comp.EmpEnchant)
         {
-            // По DM-эталону (empulse 4, 6) запускаем внешний лёгкий и внутренний сильный ЭМИ-импульс.
+            // Запускаем внешний лёгкий и внутренний сильный ЭМИ-импульс.
             _emp.EmpPulse(userCoords, shard.Comp.EmpLightRange, shard.Comp.EmpLightEnergy, shard.Comp.EmpLightDisableDuration, user);
             _emp.EmpPulse(userCoords, shard.Comp.EmpRange, shard.Comp.EmpEnergy, shard.Comp.EmpDisableDuration, user);
+            _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpRange, trailWidth: 1.8f, speed: 17f, opacity: 0.90f);
+            _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpLightRange, trailWidth: 1.3f, speed: 22f, opacity: 0.72f);
         }
         else if (activeEnchant.EnchantId == shard.Comp.TimeEnchant)
         {
@@ -304,7 +306,7 @@ public sealed partial class ItemEnchantSystem
     {
         _audio.PlayPvs(shard.Comp.ReconstructSound, moverCoords);
 
-        // По DM сначала спавнится расширяющаяся волна, а конвертация и исцеление срабатывают через 2 секунды.
+        // Сначала спавнится расширяющаяся волна, а конвертация и исцеление срабатывают через 2 секунды.
         var waveUid = Spawn(shard.Comp.ReconstructVisualPrototype, moverCoords);
         var wave = EnsureComp<ClockworkReconstructEffectComponent>(waveUid);
         wave.SpawnTime = _timing.CurTime;
@@ -348,12 +350,18 @@ public sealed partial class ItemEnchantSystem
 
         foreach (var ent in _lookup.GetEntitiesInRange(mapCoords, wave.Radius))
         {
-            // По DM волна реконструкции обращает в культ оказавшихся в радиусе киборгов и ИИ.
             if ((_borgQuery.HasComponent(ent) || _aiCoreQuery.HasComponent(ent))
                 && !_cultistQuery.HasComponent(ent)
                 && !_mobState.IsDead(ent))
             {
                 RaiseLocalEvent(new ConvertSiliconToClockworkEvent(ent, wave.User ?? waveUid));
+            }
+
+            if (_clockworkAnimalQuery.HasComponent(ent) && !_mobState.IsDead(ent))
+            {
+                HealUpTo(ent, wave.BruteHeal, wave.User, BruteDamageTypes);
+                HealUpTo(ent, wave.BurnHeal, wave.User, BurnDamageTypes);
+                continue;
             }
 
             if (!_cultistQuery.HasComponent(ent) || _mobState.IsDead(ent))

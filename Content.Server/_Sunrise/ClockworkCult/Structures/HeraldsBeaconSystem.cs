@@ -1,5 +1,5 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
-using Content.Server.Decals;
+using Content.Server._Sunrise.WorldConversion;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Body.Components;
@@ -11,7 +11,6 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Maps;
 using Robust.Server.Audio;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -19,8 +18,8 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Handles Herald's Beacon logic: power generation, cultist healing aura, holy water purging,
-/// scarab wind-up, floor conversion, and anchor visuals.
+/// Управляет логикой Маяка Вестника: генерацией энергии культа, аурой исцеления культистов,
+/// очищением от святой воды, обращением полов и визуальным состоянием.
 /// </summary>
 public sealed partial class HeraldsBeaconSystem : EntitySystem
 {
@@ -31,19 +30,13 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedMapSystem _maps = default!;
-    [Dependency] private ITileDefinitionManager _tileDef = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
-    [Dependency] private DecalSystem _decals = default!;
+    [Dependency] private WorldConversionSystem _worldConversion = default!;
 
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
     [Dependency] private EntityQuery<SolutionManagerComponent> _solutionManagerQuery = default!;
-    [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
-
-    private static readonly ProtoId<ContentTileDefinition> FloorBrassTileId = "FloorBrass";
-    private readonly List<Vector2i> _tileOffsetBuffer = new();
 
     public override void Initialize()
     {
@@ -51,23 +44,6 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
         SubscribeLocalEvent<HeraldsBeaconComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<HeraldsBeaconComponent, AnchorStateChangedEvent>(OnAnchorChanged);
-        SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
-    }
-
-    private void OnTileChanged(ref TileChangedEvent args)
-    {
-        foreach (var change in args.Changes)
-        {
-            if (change.NewTile.IsEmpty)
-                continue;
-
-            if (((ContentTileDefinition)_tileDef[change.NewTile.TypeId]).ID != FloorBrassTileId.Id)
-                continue;
-
-            var bounds = new Box2(change.GridIndices.X, change.GridIndices.Y, change.GridIndices.X + 1, change.GridIndices.Y + 1);
-            foreach (var (decalIndex, _) in _decals.GetDecalsIntersecting(args.Entity, bounds))
-                _decals.RemoveDecal(args.Entity, decalIndex);
-        }
     }
 
     private void OnStartup(Entity<HeraldsBeaconComponent> ent, ref ComponentStartup args)
@@ -109,7 +85,12 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
             if (_random.Prob(beacon.TileConversionChance))
             {
-                TryConvertNeighborFloor(xform.Coordinates, beacon.TargetTileId, beacon.TileConversionRadius);
+                _worldConversion.TryConvertNeighborFloor(
+                    xform.Coordinates,
+                    beacon.ConversionMap,
+                    beacon.TileConversionRadius,
+                    playEffect: true,
+                    targetTileOverride: beacon.TargetTileId);
             }
         }
     }
@@ -160,58 +141,16 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     }
 
     /// <summary>
-    /// Конвертирует тайл под маяком (0, 0), если он ещё не латунный, либо случайный тайл в пределах радиуса.
+    /// Конвертирует тайл под маяком (0, 0), если он ещё не целевой, либо случайный тайл в пределах радиуса через <see cref="WorldConversionSystem"/>.
     /// </summary>
     public bool TryConvertNeighborFloor(EntityCoordinates center, ProtoId<ContentTileDefinition> targetTileId, int radius = 5)
     {
-        if (_transform.GetGrid(center) is not { } gridUid || !_gridQuery.TryGetComponent(gridUid, out var grid))
-            return false;
-
-        var centerTile = _maps.CoordinatesToTile(gridUid, grid, center);
-        var brassDef = (ContentTileDefinition)_tileDef[targetTileId];
-
-        // Сначала обязательно конвертируем тайл прямо под маяком.
-        var centerTileRef = _maps.GetTileRef(gridUid, grid, centerTile);
-        if (!centerTileRef.Tile.IsEmpty)
-        {
-            var centerDef = (ContentTileDefinition)_tileDef[centerTileRef.Tile.TypeId];
-            if (centerDef.ID != targetTileId.Id)
-            {
-                _maps.SetTile(gridUid, grid, centerTile, new Tile(brassDef.TileId));
-                return true;
-            }
-        }
-
-        _tileOffsetBuffer.Clear();
-        for (var dx = -radius; dx <= radius; dx++)
-        {
-            for (var dy = -radius; dy <= radius; dy++)
-            {
-                if (dx == 0 && dy == 0)
-                    continue;
-
-                _tileOffsetBuffer.Add(new Vector2i(dx, dy));
-            }
-        }
-
-        _random.Shuffle(_tileOffsetBuffer);
-
-        foreach (var offset in _tileOffsetBuffer)
-        {
-            var indices = centerTile + offset;
-            var tileRef = _maps.GetTileRef(gridUid, grid, indices);
-            if (tileRef.Tile.IsEmpty)
-                continue;
-
-            var currentDef = (ContentTileDefinition)_tileDef[tileRef.Tile.TypeId];
-            if (currentDef.ID != targetTileId.Id)
-            {
-                _maps.SetTile(gridUid, grid, indices, new Tile(brassDef.TileId));
-                return true;
-            }
-        }
-
-        return false;
+        return _worldConversion.TryConvertNeighborFloor(
+            center,
+            "ClockworkWorldConversion",
+            radius,
+            playEffect: true,
+            targetTileOverride: targetTileId);
     }
 
     private void UpdateVisualState(EntityUid uid, bool? anchoredOverride = null)

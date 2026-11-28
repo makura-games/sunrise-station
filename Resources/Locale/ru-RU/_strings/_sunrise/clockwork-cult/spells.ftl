@@ -100,6 +100,7 @@ clockwork-study-stage-1 = [color=#ffb700]Ратвар жаждет силы ст
 clockwork-study-stage-2 = [color=#ffb700]Завеса ослаблена! Примените Странный осколок на Алтарь Верующих в одной из ритуальных зон, чтобы призвать Сердце Ратвара:[/color] [color=#ffd700]1) {$zone1}; 2) {$zone2}; 3) {$zone3}[/color]
 clockwork-study-stage-3 = [color=#ffb700]Сердце призвано! Сломайте оставшиеся печати ({$remaining} / 3), прикрепив недостающие детали.[/color]
 clockwork-study-stage-4 = [color=#ffb700]Все печати сняты! Пронзите Сердце Ратвара Странным осколком, чтобы пробудить Ковчег Правосудия![/color]
+clockwork-study-stage-ark = [color=#ffb700]Ковчег Правосудия пробуждён! Обороняйте врата любой ценой, пока Ратвар не ступит в этот мир![/color]
 clockwork-study-stage-5 = [color=#ffb700]«Я ЗДЕСЬ.» — Ратвар воссиял! Приведите к Нему неочищенных![/color]
 clockwork-study-stage-fallen = [color=#e23636]Ратвар изгнан, Сердце уничтожено! Сражайтесь до последнего вздоха![/color]
 clockwork-study-stage-asleep = [color=#a0a0a0]Ратвар всё ещё спит...[/color]

@@ -1,16 +1,21 @@
+using System.Numerics;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Robust.Client.GameObjects;
+using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.ClockworkCult;
 
 /// <summary>
-/// Manages celestial seal layers on the Heart of Ratvar and activation stages of the Ark of the Clockwork Justicar.
+/// Управляет слоями небесных печатей на Сердце Ратвара, стадиями/срывом/прорывом Ковчега Правосудия.
 /// </summary>
 public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
     private const string BaseLayer = "base";
+    private const string GatewayLayer = "gateway";
     private const string DialCurseLayer = "curse_dial";
     private const string UpperCurseLayer = "curse_upper";
     private const string LowerCurseLayer = "curse_lower";
@@ -46,9 +51,44 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
         UpdateArkVisuals(ent);
     }
 
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var curTime = _timing.CurTime;
+        var query = EntityQueryEnumerator<ArkOfClockworkJusticarComponent, SpriteComponent>();
+        while (query.MoveNext(out var uid, out var ark, out var sprite))
+        {
+            if (!ark.Breaching || ark.BreachStartTime == TimeSpan.Zero)
+                continue;
+
+            if (!_sprite.LayerMapTryGet((uid, sprite), GatewayLayer, out var gatewayIdx, false))
+                continue;
+
+            var duration = Math.Max(0.01, ark.BreachDuration.TotalSeconds);
+            var progress = (float)Math.Clamp((curTime - ark.BreachStartTime).TotalSeconds / duration, 0.0, 1.0);
+
+            if (progress < 0.96f)
+            {
+                var t = progress / 0.96f;
+                var scale = MathHelper.Lerp(1.0f, 4.2f, t);
+                _sprite.LayerSetScale((uid, sprite), gatewayIdx, new Vector2(scale, scale));
+                _sprite.LayerSetColor((uid, sprite), gatewayIdx, Color.White);
+            }
+            else
+            {
+                var t = (progress - 0.96f) / 0.04f;
+                var scale = MathHelper.Lerp(4.2f, 4.6f, t);
+                var alpha = MathHelper.Lerp(1.0f, 0.15f, t);
+                _sprite.LayerSetScale((uid, sprite), gatewayIdx, new Vector2(scale, scale));
+                _sprite.LayerSetColor((uid, sprite), gatewayIdx, Color.White.WithAlpha(alpha));
+            }
+        }
+    }
+
     private void UpdateHeartVisuals(Entity<HeartOfRatvarComponent> ent)
     {
-        if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
+        if (!_spriteQuery.TryGetComponent(ent.Owner, out var sprite))
             return;
 
         if (_sprite.LayerMapTryGet((ent.Owner, sprite), DialCurseLayer, out var dialIdx, false))
@@ -63,15 +103,49 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
 
     private void UpdateArkVisuals(Entity<ArkOfClockworkJusticarComponent> ent)
     {
-        if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
+        if (!_spriteQuery.TryGetComponent(ent.Owner, out var sprite))
             return;
 
         var stage = Math.Clamp(ent.Comp.ActivationStage, 1, 3);
         var stateName = $"summoning_stage_{stage}";
 
         if (_sprite.LayerMapTryGet((ent.Owner, sprite), BaseLayer, out var baseIdx, false))
+        {
             _sprite.LayerSetRsiState((ent.Owner, sprite), baseIdx, stateName);
+            _sprite.LayerSetColor((ent.Owner, sprite), baseIdx, Color.White);
+            _sprite.LayerSetScale((ent.Owner, sprite), baseIdx, Vector2.One);
+        }
         else
+        {
             _sprite.LayerSetRsiState((ent.Owner, sprite), 0, stateName);
+            _sprite.LayerSetColor((ent.Owner, sprite), 0, Color.White);
+            _sprite.LayerSetScale((ent.Owner, sprite), 0, Vector2.One);
+        }
+
+        if (_sprite.LayerMapTryGet((ent.Owner, sprite), GatewayLayer, out var gatewayIdx, false))
+        {
+            if (ent.Comp.Disrupting)
+            {
+                _sprite.LayerSetVisible((ent.Owner, sprite), gatewayIdx, true);
+                _sprite.LayerSetRsiState((ent.Owner, sprite), gatewayIdx, "clockwork_gateway_disrupted");
+                _sprite.LayerSetScale((ent.Owner, sprite), gatewayIdx, new Vector2(1.35f, 1.35f));
+                _sprite.LayerSetColor((ent.Owner, sprite), gatewayIdx, Color.White);
+            }
+            else if (ent.Comp.Breaching)
+            {
+                _sprite.LayerSetVisible((ent.Owner, sprite), gatewayIdx, true);
+                _sprite.LayerSetRsiState((ent.Owner, sprite), gatewayIdx, "clockwork_gateway_active");
+                _sprite.LayerSetColor((ent.Owner, sprite), gatewayIdx, Color.White);
+            }
+            else
+            {
+                _sprite.LayerSetVisible((ent.Owner, sprite), gatewayIdx, false);
+                _sprite.LayerSetScale((ent.Owner, sprite), gatewayIdx, Vector2.One);
+                _sprite.LayerSetColor((ent.Owner, sprite), gatewayIdx, Color.White);
+            }
+        }
+
+        _sprite.SetScale((ent.Owner, sprite), Vector2.One);
+        _sprite.SetColor((ent.Owner, sprite), Color.White);
     }
 }

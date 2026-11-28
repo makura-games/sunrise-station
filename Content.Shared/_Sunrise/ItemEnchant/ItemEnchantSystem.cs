@@ -1,5 +1,6 @@
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.FactionWorkshop;
 using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.Actions;
@@ -28,8 +29,8 @@ using Robust.Shared.Utility;
 namespace Content.Shared._Sunrise.ItemEnchant;
 
 /// <summary>
-/// Core partial of <see cref="ItemEnchantSystem"/>: manages generic item enchantments, radial selection menus,
-/// charge tracking, Midas menu entry integration, and cast time/cost calculations.
+/// Базовый модуль <see cref="ItemEnchantSystem"/>: управляет зачарованием предметов, радиальными меню выбора,
+/// учётом зарядов, интеграцией с аурой Мидаса и расчётом стоимости и длительности каста.
 /// </summary>
 public sealed partial class ItemEnchantSystem : EntitySystem
 {
@@ -52,12 +53,14 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     [Dependency] private SharedStackSystem _stack = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
 
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<EnchantableItemComponent> _enchantableQuery = default!;
     [Dependency] private EntityQuery<ActiveItemEnchantComponent> _activeEnchantQuery = default!;
     [Dependency] private EntityQuery<ClockworkStructureComponent> _clockworkStructureQuery = default!;
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
+    [Dependency] private EntityQuery<ClockworkAnimalComponent> _clockworkAnimalQuery = default!;
     [Dependency] private EntityQuery<HeartOfRatvarComponent> _heartQuery = default!;
     [Dependency] private EntityQuery<MetaDataComponent> _metaQuery = default!;
 
@@ -272,7 +275,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     #region Main Logic
 
     /// <summary>
-    /// Checks whether the cultist can use the Prepare Clockwork Magic action (dispel an active Midas aura or open the magic menu).
+    /// Проверяет, может ли культист использовать действие «Подготовить магию культа» (развеять ауру Мидаса или открыть меню магии).
     /// </summary>
     public bool CanPrepareMagic(Entity<ClockworkCultistComponent?> ent, bool quiet = false)
     {
@@ -300,7 +303,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Dispels an active Midas Touch aura in hand or opens the clockwork magic radial menu.
+    /// Развеивает активную ауру Мидаса в руке или открывает радиальное меню заводной магии.
     /// </summary>
     public bool TryPrepareMagic(Entity<ClockworkCultistComponent?> ent, EntityUid uiSource)
     {
@@ -327,7 +330,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
             return true;
         }
 
-        // По DM, если в активной руке уже есть зачаровываемый предмет, открываем сразу его меню чар.
+        // Если в активной руке уже есть зачаровываемый предмет — сразу открываем его меню чар.
         if (_hands.TryGetActiveItem(ent.Owner, out var activeItem)
             && _enchantableQuery.TryGetComponent(activeItem.Value, out var enchantable))
         {
@@ -340,7 +343,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Opens the top-level clockwork magic radial menu listing carried enchantable items and Midas Touch.
+    /// Открывает верхнеуровневое радиальное меню заводной магии со списком зачаровываемых предметов и касания Мидаса.
     /// </summary>
     public bool TryOpenClockworkMagicMenu(EntityUid uiSource, EntityUid user)
     {
@@ -380,7 +383,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Opens the radial menu of allowed enchantments for the specified <paramref name="item"/>.
+    /// Открывает радиальное меню доступных чар для указанного предмета <paramref name="item"/>.
     /// </summary>
     public void OpenEnchantSelectionMenu(
         EntityUid uiSource,
@@ -398,7 +401,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns the effective cult power cost of <paramref name="enchantId"/> for <paramref name="user"/>.
+    /// Возвращает итоговую стоимость чар <paramref name="enchantId"/> в энергии культа для <paramref name="user"/>.
     /// </summary>
     public int GetEnchantCost(ProtoId<ItemEnchantPrototype> enchantId, EntityUid? user = null)
     {
@@ -409,7 +412,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Applies global cult modifiers (such as risen Ratvar or revealed discount) to a base power cost.
+    /// Применяет глобальные модификаторы культа (пробуждение Ратвара, скидка раскрытия) к базовой стоимости.
     /// </summary>
     public int CalculateCost(int baseCost, EntityUid? user = null)
     {
@@ -430,7 +433,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns the effective cast delay, halving <paramref name="baseDelay"/> near an anchored cult structure.
+    /// Возвращает эффективную задержку каста, уменьшая <paramref name="baseDelay"/> вдвое рядом с закреплённой структурой культа.
     /// </summary>
     public TimeSpan GetCastDelay(TimeSpan baseDelay, EntityUid user)
     {
@@ -453,7 +456,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Starts the DoAfter channeling required to apply <paramref name="enchantId"/> onto <paramref name="item"/>.
+    /// Запускает DoAfter для наложения чар <paramref name="enchantId"/> на предмет <paramref name="item"/>.
     /// </summary>
     public void StartEnchantingItem(
         EntityUid user,
@@ -481,7 +484,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Validates whether <paramref name="enchantId"/> can be applied to <paramref name="item"/> without mutating state.
+    /// Проверяет без изменения состояния, можно ли наложить чары <paramref name="enchantId"/> на предмет <paramref name="item"/>.
     /// </summary>
     public bool CanEnchant(
         Entity<EnchantableItemComponent> item,
@@ -532,7 +535,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Attempts to apply <paramref name="enchantId"/> onto <paramref name="item"/>, consuming power and replacing any prior enchant.
+    /// Накладывает чары <paramref name="enchantId"/> на предмет <paramref name="item"/>, списывая энергию и заменяя предыдущие чары.
     /// </summary>
     public bool TryApplyEnchant(
         Entity<EnchantableItemComponent> item,
@@ -626,7 +629,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Removes an active enchantment from <paramref name="item"/>, restoring sprite prefixes, overlays, and dynamic components.
+    /// Снимает активные чары с предмета <paramref name="item"/>, восстанавливая префиксы спрайтов, оверлеи и динамические компоненты.
     /// </summary>
     public bool TryDisenchant(Entity<ActiveItemEnchantComponent> item, EntityUid? user = null)
     {
@@ -677,7 +680,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Consumes charges from an enchanted item on the server and disenchants it if charges reach zero.
+    /// Списывает заряды с зачарованного предмета на сервере и снимает чары при исчерпании зарядов.
     /// </summary>
     public bool DeductCharge(Entity<ActiveItemEnchantComponent> item, int count = 1, EntityUid? user = null)
     {
@@ -701,7 +704,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Validates whether a legacy item enchanter can begin enchanting <paramref name="item"/> for <paramref name="user"/>.
+    /// Проверяет, может ли устаревший зачарователь начать зачарование предмета <paramref name="item"/> для <paramref name="user"/>.
     /// </summary>
     public bool CanStartEnchanting(
         Entity<ItemEnchanterComponent> enchanter,
@@ -720,7 +723,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Starts the DoAfter for a legacy item enchanter to apply its enchantment to <paramref name="item"/>.
+    /// Запускает DoAfter устаревшего зачарователя для наложения чар на предмет <paramref name="item"/>.
     /// </summary>
     public void StartEnchanting(
         Entity<ItemEnchanterComponent> enchanter,

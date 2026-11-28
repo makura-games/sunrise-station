@@ -39,8 +39,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Sunrise.ClockworkCult.Silicons;
 
 /// <summary>
-/// Server system handling clockwork silicon conversion: borg upgrades, slab panel lock toggling,
-/// soul vessel borg assembly, disassembly/death cleanup, and Midas/Reconstruction borg &amp; AI conversion.
+/// Серверная система обращения синтетиков в Заводной культ: улучшение киборгов, блокировка панели плитой,
+/// сборка киборга из вместилища души, очистка при разборке/смерти и обращение киборгов и ИИ.
 /// </summary>
 public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
 {
@@ -175,6 +175,26 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     }
 
     #region Core Silicon Conversion
+
+    /// <summary>
+    /// Выполняет полную конвертацию шасси киборга в заводного служителя Ратвара (для ауры Ратвара и финальной волны).
+    /// </summary>
+    public bool TryConvertBorgFull(Entity<BorgChassisComponent> borg)
+    {
+        if (_scarabQuery.HasComp(borg.Owner) || _clockBorgQuery.HasComp(borg.Owner))
+            return false;
+
+        ConvertBorgFull(borg, ClockworkBorgPreset.Default);
+        return true;
+    }
+
+    /// <summary>
+    /// Переводит ядро станционного ИИ и всех связанных киборгов на законы Ратвара.
+    /// </summary>
+    public bool TryConvertStationAiToClockwork(Entity<StationAiCoreComponent> core)
+    {
+        return ConvertStationAi(core, DefaultRatvarLawsetId);
+    }
 
     private void ApplyClockworkSiliconConversion(
         EntityUid uid,

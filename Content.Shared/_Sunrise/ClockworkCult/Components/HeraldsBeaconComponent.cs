@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.Maps;
@@ -13,37 +14,37 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 public sealed partial class HeraldsBeaconComponent : Component
 {
     /// <summary>
-    /// Clockwork power generated every pulse interval.
+    /// Количество энергии культа, генерируемое за каждый импульс маяка.
     /// </summary>
     [DataField, AutoNetworkedField]
     public int PowerPerPulse = 10;
 
     /// <summary>
-    /// Healing applied to friendly cultists in range every pulse interval.
+    /// Количество лечения, применяемое к союзным культистам в радиусе за импульс.
     /// </summary>
     [DataField]
     public DamageSpecifier HealAmount = new();
 
     /// <summary>
-    /// Range of the beacon healing aura.
+    /// Радиус ауры исцеления маяка.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float Range = 5.0f;
 
     /// <summary>
-    /// Next time the beacon pulses.
+    /// Время следующего импульса маяка.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextPulse = TimeSpan.Zero;
 
     /// <summary>
-    /// Pulse interval.
+    /// Интервал между импульсами маяка.
     /// </summary>
     [DataField]
     public TimeSpan PulseInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// Chance to convert neighboring floor to brass.
+    /// Вероятность обращения соседнего тайла пола в латунь за импульс.
     /// </summary>
     [DataField]
     public float TileConversionChance = 0.2f;
@@ -55,19 +56,25 @@ public sealed partial class HeraldsBeaconComponent : Component
     public int TileConversionRadius = 5;
 
     /// <summary>
-    /// Target tile definition ID for conversion.
+    /// Идентификатор целевого тайла для обращения пола.
     /// </summary>
     [DataField]
     public ProtoId<ContentTileDefinition> TargetTileId = "FloorBrass";
 
     /// <summary>
-    /// Holy water reagent ID purged from nearby cultists on each pulse.
+    /// Карта конверсии мира, используемая маяком для обращения соседних полов и спавна эффекта.
+    /// </summary>
+    [DataField]
+    public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
+
+    /// <summary>
+    /// Идентификатор реагента святой воды, выводимой из культистов поблизости.
     /// </summary>
     [DataField]
     public ProtoId<ReagentPrototype> HolyWaterReagent = "Holywater";
 
     /// <summary>
-    /// Optional sound played when the beacon pulses (null by default, matching Paradise DM).
+    /// Необязательный звук импульса маяка (по умолчанию отсутствует).
     /// </summary>
     [DataField]
     public SoundSpecifier? PulseSound;

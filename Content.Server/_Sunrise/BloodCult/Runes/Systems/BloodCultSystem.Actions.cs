@@ -247,7 +247,11 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
                 return;
 
             if (HasComp<BorgChassisComponent>(args.Target))
-                _empSystem.EmpPulse(_transformSystem.GetMapCoordinates(args.Target), 2, 100000, TimeSpan.FromSeconds(5));
+            {
+                var borgCoords = _transformSystem.GetMapCoordinates(args.Target);
+                _empSystem.EmpPulse(borgCoords, 2, 100000, TimeSpan.FromSeconds(5));
+                _expandingWave.SpawnEmpWave(borgCoords, 2f);
+            }
 
             _stunSystem.TryAddParalyzeDuration(args.Target, TimeSpan.FromSeconds(3));
             _stuttering.DoStutter(args.Target, TimeSpan.FromSeconds(30), true);
@@ -320,8 +324,11 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
             BloodCultistComponent component,
             CultEmpPulseTargetActionEvent args)
         {
-            _empSystem.EmpPulse(_transformSystem.GetMapCoordinates(uid), 5, 10000, TimeSpan.FromSeconds(5));
-            _empSystem.EmpPulse(_transformSystem.GetMapCoordinates(uid), 2, 100000, TimeSpan.FromSeconds(10));
+            var casterCoords = _transformSystem.GetMapCoordinates(uid);
+            _empSystem.EmpPulse(casterCoords, 5, 10000, TimeSpan.FromSeconds(5));
+            _empSystem.EmpPulse(casterCoords, 2, 100000, TimeSpan.FromSeconds(10));
+            _expandingWave.SpawnEmpWave(casterCoords, 5f, trailWidth: 1.6f, speed: 20f, opacity: 0.78f);
+            _expandingWave.SpawnEmpWave(casterCoords, 2f, trailWidth: 1.2f, speed: 15f, opacity: 0.90f);
 
             args.Handled = true;
         }

@@ -1,0 +1,30 @@
+# Clear to black.
+[[layers]]
+type = "clear"
+color = "#000000"
+
+# Sparse distant warm-gold stars.
+[[layers]]
+type = "points"
+closecolor = "#C9A76E"
+count = 160
+seed = 1942
+
+# Bright warm-white stars.
+[[layers]]
+type = "points"
+closecolor = "#FFEAC2"
+count = 35
+seed = 6454
+
+# Soft amber halo for bright stars.
+[[layers]]
+type = "points"
+closecolor = "#4A3412"
+pointsize = 2
+count = 35
+seed = 6454
+
+# Colour-to-alpha.
+[[layers]]
+type = "toalpha"

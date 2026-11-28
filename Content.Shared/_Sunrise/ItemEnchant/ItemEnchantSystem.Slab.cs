@@ -51,8 +51,8 @@ using Robust.Shared.Timing;
 namespace Content.Shared._Sunrise.ItemEnchant;
 
 /// <summary>
-/// Clockwork Slab partial of <see cref="ItemEnchantSystem"/>: handles slab interactions and the 6 slab invocations
-/// (stun, knock, reform, teleport, heal, and structure/self disguise).
+/// Модуль Заводной плиты <see cref="ItemEnchantSystem"/>: обрабатывает взаимодействия с плитой и 6 её чар
+/// (оглушение, взлом, перековка стены, телепортация, лечение и маскировка структур/себя).
 /// </summary>
 public sealed partial class ItemEnchantSystem
 {
@@ -264,8 +264,8 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// ToolOpenableComponent's tool-quality fields are not networked, so on the client we restore them from the
-    /// active disguise prototype to keep context menu verbs identical to a real plushie.
+    /// Поля качества инструмента в ToolOpenableComponent не реплицируются, поэтому на клиенте восстанавливаем их
+    /// из прототипа активной маскировки, чтобы глаголы контекстного меню совпадали с настоящей плюшкой.
     /// </summary>
     private void SyncClientToolOpenableFromDisguise(EntityUid uid, ToolOpenableComponent toolOpenable)
     {
@@ -387,7 +387,7 @@ public sealed partial class ItemEnchantSystem
     #region Main Logic
 
     /// <summary>
-    /// Checks whether the cultist can invoke an active slab enchantment on a world target or tile.
+    /// Проверяет, может ли культист применить активные чары плиты к цели в мире или тайлу.
     /// </summary>
     public bool CanSlabAfterInteract(
         Entity<ClockworkSlabComponent?> slab,
@@ -436,7 +436,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to invoke the currently prepared slab enchantment against <paramref name="target"/> or <paramref name="clickLocation"/>.
+    /// Пытается применить подготовленные чары плиты к <paramref name="target"/> или <paramref name="clickLocation"/>.
     /// </summary>
     public bool TrySlabAfterInteract(
         Entity<ClockworkSlabComponent?> slab,
@@ -500,7 +500,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Checks whether <paramref name="user"/> can use the slab in hand (reveal/hug a disguised slab, self-cast, or open menus).
+    /// Проверяет, может ли <paramref name="user"/> использовать плиту в руке (раскрыть/обнять замаскированную, применить на себя или открыть меню).
     /// </summary>
     public bool CanUseSlabInHand(Entity<ClockworkSlabComponent?> slab, EntityUid user, bool quiet = false)
     {
@@ -529,7 +529,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Handles in-hand activation of the clockwork slab according to its disguise and active enchantment state.
+    /// Обрабатывает активацию заводной плиты в руке с учётом маскировки и активных чар.
     /// </summary>
     public bool TryUseSlabInHand(Entity<ClockworkSlabComponent?> slab, EntityUid user)
     {
@@ -581,7 +581,7 @@ public sealed partial class ItemEnchantSystem
     #region Slab Stun
 
     /// <summary>
-    /// Checks whether the stun invocation can affect <paramref name="target"/> without mutating state.
+    /// Проверяет без изменения состояния, может ли чара оглушения подействовать на <paramref name="target"/>.
     /// </summary>
     public bool CanSlabStun(Entity<ClockworkSlabComponent?> slab, EntityUid target, bool quiet = false)
     {
@@ -594,7 +594,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to strike <paramref name="target"/> with the slab stun invocation.
+    /// Пытается поразить <paramref name="target"/> чарой оглушения плиты.
     /// </summary>
     public bool TrySlabStun(
         Entity<ClockworkSlabComponent?> slab,
@@ -636,6 +636,7 @@ public sealed partial class ItemEnchantSystem
         {
             var coords = _transform.GetMapCoordinates(target);
             _emp.EmpPulse(coords, slab.Comp.StunBorgEmpRange, slab.Comp.StunBorgEmpEnergy, slab.Comp.StunBorgEmpDuration, user);
+            _expandingWave.SpawnEmpWave(coords, slab.Comp.StunBorgEmpRange);
         }
         else
         {
@@ -655,7 +656,7 @@ public sealed partial class ItemEnchantSystem
     #region Slab Knock
 
     /// <summary>
-    /// Checks whether the knock invocation can unbolt, unlock, open, or uncuff <paramref name="target"/>.
+    /// Проверяет, может ли чара взлома разблокировать/открыть <paramref name="target"/> или снять наручники.
     /// </summary>
     public bool CanSlabKnock(Entity<ClockworkSlabComponent?> slab, EntityUid target, bool quiet = false)
     {
@@ -673,7 +674,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to open a closed/bolted door, unlock a storage container, or remove handcuffs on <paramref name="target"/>.
+    /// Открывает закрытый/заболченный шлюз, отпирает хранилище или снимает наручники с <paramref name="target"/>.
     /// </summary>
     public bool TrySlabKnock(
         Entity<ClockworkSlabComponent?> slab,
@@ -735,7 +736,7 @@ public sealed partial class ItemEnchantSystem
     #region Slab Reform
 
     /// <summary>
-    /// Checks whether <paramref name="target"/> can be terraformed into a false brass wall.
+    /// Проверяет, можно ли преобразовать <paramref name="target"/> в потайную латунную стену.
     /// </summary>
     public bool CanSlabReform(
         Entity<ClockworkSlabComponent?> slab,
@@ -768,7 +769,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to instantaneously terraform <paramref name="target"/> into a false brass wall.
+    /// Мгновенно преобразует <paramref name="target"/> в потайную латунную стену.
     /// </summary>
     public bool TrySlabReform(Entity<ClockworkSlabComponent?> slab, EntityUid target, EntityUid user)
     {
@@ -817,7 +818,7 @@ public sealed partial class ItemEnchantSystem
     #region Slab Teleport
 
     /// <summary>
-    /// Checks whether there is at least one anchored, undisguised altar available for teleportation.
+    /// Проверяет, есть ли хотя бы один закреплённый алтарь, доступный для телепортации.
     /// </summary>
     public bool CanOpenTeleportMenu(Entity<ClockworkSlabComponent?> slab, EntityUid user, bool quiet = false)
     {
@@ -842,7 +843,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to open the radial selection menu of anchored altars for long-range teleportation.
+    /// Открывает радиальное меню выбора закреплённых алтарей для дальней телепортации.
     /// </summary>
     public bool TryOpenTeleportMenu(Entity<ClockworkSlabComponent?> slab, EntityUid user)
     {
@@ -908,7 +909,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Checks distance, line of sight, and destination collision before starting a short-range slab blink.
+    /// Проверяет дистанцию, линию видимости и проходимость цели перед коротким блинком плитой.
     /// </summary>
     public bool CanStartShortTeleport(
         Entity<ClockworkSlabComponent?> slab,
@@ -963,7 +964,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to begin the short-range blink teleport DoAfter toward <paramref name="targetCoords"/>.
+    /// Запускает DoAfter короткого блинка в точку <paramref name="targetCoords"/>.
     /// </summary>
     public bool TryStartShortTeleport(Entity<ClockworkSlabComponent?> slab, EntityCoordinates targetCoords, EntityUid user)
     {
@@ -1000,7 +1001,7 @@ public sealed partial class ItemEnchantSystem
     #region Slab Heal
 
     /// <summary>
-    /// Validates whether <paramref name="target"/> can receive wound mending from a clockwork slab.
+    /// Проверяет, можно ли исцелить раны цели <paramref name="target"/> заводной плитой.
     /// </summary>
     public bool CanSlabHeal(
         Entity<ClockworkSlabComponent?> slab,
@@ -1040,7 +1041,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to mend wounds on <paramref name="target"/> and deduct a charge from the slab.
+    /// Исцеляет раны <paramref name="target"/> и списывает один заряд с плиты.
     /// </summary>
     public bool TrySlabHeal(
         Entity<ClockworkSlabComponent?> slab,
@@ -1090,7 +1091,7 @@ public sealed partial class ItemEnchantSystem
     #region Slab Hide
 
     /// <summary>
-    /// Checks whether <paramref name="target"/> supports being disguised via the slab hide invocation.
+    /// Проверяет, поддерживает ли <paramref name="target"/> маскировку с помощью чары скрытия плиты.
     /// </summary>
     public bool CanSlabHide(Entity<ClockworkSlabComponent?> slab, EntityUid target, bool quiet = false)
     {
@@ -1105,7 +1106,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to open the disguise radial selector menu for <paramref name="target"/>.
+    /// Открывает радиальное меню выбора маскировки для цели <paramref name="target"/>.
     /// </summary>
     public bool TrySlabHide(Entity<ClockworkSlabComponent?> slab, EntityUid target, EntityUid user)
     {
@@ -1139,7 +1140,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Checks whether <paramref name="slab"/> can self-disguise as a plushie in hand.
+    /// Проверяет, может ли <paramref name="slab"/> замаскироваться под плюшевую игрушку в руке.
     /// </summary>
     public bool CanSlabSelfHide(Entity<ClockworkSlabComponent?> slab, bool quiet = false)
     {
@@ -1151,7 +1152,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to disguise the clockwork slab itself as a random plushie and consume one charge.
+    /// Маскирует заводную плиту под случайную плюшевую игрушку и списывает один заряд.
     /// </summary>
     public bool TrySlabSelfHide(
         Entity<ClockworkSlabComponent?> slab,
