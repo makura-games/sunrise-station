@@ -6,7 +6,7 @@ namespace Content.Shared.StationAi;
 /// <summary>
 /// Attached to entities that grant vision to the station AI, such as cameras.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(SharedStationAiSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(SharedStationAiSystem), typeof(Content.Shared.Silicons.StationAi.StationAiVisionSystem))]
 public sealed partial class StationAiVisionComponent : Component
 {
     /// <summary>
@@ -38,4 +38,9 @@ public sealed partial class StationAiVisionComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float Range = 7.5f;
+
+    // Sunrise-Edit start: теги ограничивают камеры специальными сетями наблюдения.
+    [DataField, AutoNetworkedField]
+    public HashSet<string> Tags = new();
+    // Sunrise-Edit end
 }

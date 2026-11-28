@@ -4,6 +4,7 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects.Components.Localization;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Enums;
 
 namespace Content.Shared.Humanoid;
 
@@ -17,6 +18,16 @@ public sealed partial class HumanoidProfileSystem : EntitySystem
 
         SubscribeLocalEvent<HumanoidProfileComponent, ExaminedEvent>(OnExamined);
     }
+
+    // Sunrise-Edit start: allows gameplay systems to update gender while keeping grammar synchronized.
+    public void SetGender(Entity<HumanoidProfileComponent> entity, Gender gender)
+    {
+        entity.Comp.Gender = gender;
+        Dirty(entity);
+        if (TryComp<GrammarComponent>(entity, out var grammar))
+            _grammar.SetGender((entity.Owner, grammar), gender);
+    }
+    // Sunrise-Edit end
 
     public void ApplyProfileTo(Entity<HumanoidProfileComponent?> ent, HumanoidCharacterProfile profile)
     {

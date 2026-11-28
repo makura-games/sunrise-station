@@ -30,6 +30,15 @@ public sealed partial class ClothingSpeedModifierSystem : EntitySystem
         SubscribeLocalEvent<ClothingSpeedModifierComponent, ItemToggledEvent>(OnToggled);
     }
 
+    // Sunrise-Edit start: expose controlled speed changes to xenobiology potions.
+    public void SetModifiers(Entity<ClothingSpeedModifierComponent> entity, float walk, float sprint)
+    {
+        entity.Comp.WalkModifier = walk;
+        entity.Comp.SprintModifier = sprint;
+        Dirty(entity);
+    }
+    // Sunrise-Edit end
+
     private void OnGetState(EntityUid uid, ClothingSpeedModifierComponent component, ref ComponentGetState args)
     {
         args.State = new ClothingSpeedModifierComponentState(component.WalkModifier, component.SprintModifier);

@@ -31,6 +31,9 @@ public sealed partial class StationAiOverlay : Overlay
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
 
     private readonly HashSet<Vector2i> _visibleTiles = new();
+    // Sunrise-Edit start: теги нужны, чтобы отфильтровать изображение камеры по её сети.
+    private readonly Dictionary<Vector2i, HashSet<string>> _visibleTileTags = new();
+    // Sunrise-Edit end
 
     private readonly OverlayResourceCache<CachedResources> _resources = new();
 
@@ -75,6 +78,9 @@ public sealed partial class StationAiOverlay : Overlay
             && _entManager.TryGetComponent(playerEnt, out RelayInputMoverComponent? relay))
             playerEnt = relay.RelayEntity;
         // Starlight-abductor end
+        // Sunrise-Edit start: получаем фильтр удалённой камеры после обработки relay-сущности.
+        _entManager.TryGetComponent(playerEnt, out StationAiOverlayComponent? relayStationAiOverlay);
+        // Sunrise-Edit end
         _entManager.TryGetComponent(playerEnt, out TransformComponent? playerXform);
         var gridUid = playerXform?.GridUid ?? EntityUid.Invalid;
         _entManager.TryGetComponent(gridUid, out MapGridComponent? grid);
@@ -92,7 +98,8 @@ public sealed partial class StationAiOverlay : Overlay
             {
                 _accumulator = MathF.Max(0f, _accumulator + _updateRate);
                 _visibleTiles.Clear();
-                _entManager.System<StationAiVisionSystem>().GetView((gridUid, broadphase, grid), worldBounds, _visibleTiles);
+                _visibleTileTags.Clear();
+                _entManager.System<StationAiVisionSystem>().GetView((gridUid, broadphase, grid), worldBounds, _visibleTiles, _visibleTileTags);
             }
 
             var gridMatrix = xforms.GetWorldMatrix(gridUid);
@@ -105,8 +112,27 @@ public sealed partial class StationAiOverlay : Overlay
 
                 foreach (var tile in _visibleTiles)
                 {
-                    var aabb = lookups.GetLocalBounds(tile, grid.TileSize);
-                    worldHandle.DrawRect(aabb, Color.White);
+                    // Sunrise-Edit start: оставляем плитку, только если у неё есть каждый обязательный тег.
+                    var visible = relayStationAiOverlay == null || relayStationAiOverlay.RequiredTags.Count == 0;
+                    if (!visible && relayStationAiOverlay != null && _visibleTileTags.TryGetValue(tile, out var tags))
+                    {
+                        visible = true;
+                        foreach (var requiredTag in relayStationAiOverlay.RequiredTags)
+                        {
+                            if (tags.Contains(requiredTag))
+                                continue;
+
+                            visible = false;
+                            break;
+                        }
+                    }
+
+                    if (visible)
+                    {
+                        var aabb = lookups.GetLocalBounds(tile, grid.TileSize);
+                        worldHandle.DrawRect(aabb, Color.White);
+                    }
+                    // Sunrise-Edit end
                 }
             },
             Color.Transparent);
