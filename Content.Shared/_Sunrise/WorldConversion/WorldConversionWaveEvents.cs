@@ -27,13 +27,15 @@ public sealed class WorldConversionWaveStartedEvent(
 /// </summary>
 public sealed class WorldConversionWaveAdvancedEvent(
     ProtoId<WorldConversionMapPrototype> conversionMap, MapId mapId, Vector2 epicenter,
-    float radiusSquared, bool applyEntityEffects) : EntityEventArgs
+    float radiusSquared, bool applyEntityEffects, WorldConversionWorkBudget budget) : EntityEventArgs
 {
     public readonly ProtoId<WorldConversionMapPrototype> ConversionMap = conversionMap;
     public readonly MapId MapId = mapId;
     public readonly Vector2 Epicenter = epicenter;
     public readonly float RadiusSquared = radiusSquared;
     public readonly bool ApplyEntityEffects = applyEntityEffects;
+    public readonly WorldConversionWorkBudget Budget = budget;
+    public bool HasPendingWork;
 }
 
 /// <summary>

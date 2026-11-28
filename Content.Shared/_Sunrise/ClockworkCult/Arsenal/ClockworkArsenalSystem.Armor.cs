@@ -64,6 +64,9 @@ public sealed partial class ClockworkArsenalSystem
         // Кираса: пассивные чары Reflection и Absorb.
         SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, ItemEnchantedEvent>(OnCuirassReflectEnchanted);
         SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, ReflectedEvent>(OnCuirassReflected);
+        SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, HitScanReflectAttemptEvent>(
+            OnCuirassDirectHitscanReflected,
+            after: [typeof(ReflectSystem)]);
         SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, InventoryRelayedEvent<HitScanReflectAttemptEvent>>(
             OnCuirassHitscanReflected,
             after: [typeof(ReflectSystem)]);
@@ -406,18 +409,15 @@ public sealed partial class ClockworkArsenalSystem
         HandleCuirassReflected(ent.Owner);
     }
 
-    internal void RecordCuirassHitscanReflectedBefore(EntityUid cuirass, bool reflectedBefore)
-    {
-        _hitscanReflectedBefore[cuirass] = reflectedBefore;
-    }
-
     private void OnCuirassHitscanReflected(Entity<ClockworkArmorReflectEnchantComponent> ent, ref InventoryRelayedEvent<HitScanReflectAttemptEvent> args)
     {
-        var wasReflectedBefore = _hitscanReflectedBefore.Remove(ent.Owner, out var prev) && prev;
-        if (wasReflectedBefore || !args.Args.Reflected)
-            return;
+        OnCuirassDirectHitscanReflected(ent, ref args.Args);
+    }
 
-        HandleCuirassReflected(ent.Owner);
+    private void OnCuirassDirectHitscanReflected(Entity<ClockworkArmorReflectEnchantComponent> ent, ref HitScanReflectAttemptEvent args)
+    {
+        if (args.Reflected && args.Reflector == ent.Owner)
+            HandleCuirassReflected(ent.Owner);
     }
 
     private void HandleCuirassReflected(EntityUid cuirass)
@@ -661,31 +661,4 @@ public sealed partial class ClockworkArsenalSystem
     }
 
     #endregion
-}
-
-/// <summary>
-/// Captures <see cref="HitScanReflectAttemptEvent.Reflected"/> before <see cref="ReflectSystem"/> processes the cuirass,
-/// so charges are not deducted when another item (e.g. a buckler) already reflected the beam.
-/// </summary>
-public sealed partial class ClockworkCuirassPreReflectSystem : EntitySystem
-{
-    [Dependency] private ClockworkArsenalSystem _arsenal = default!;
-    [Dependency] private EntityQuery<ClockworkArmorReflectEnchantComponent> _reflectEnchantQuery = default!;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<EnchantableItemComponent, InventoryRelayedEvent<HitScanReflectAttemptEvent>>(
-            OnBeforeHitscanReflected,
-            before: [typeof(ReflectSystem)]);
-    }
-
-    private void OnBeforeHitscanReflected(Entity<EnchantableItemComponent> ent, ref InventoryRelayedEvent<HitScanReflectAttemptEvent> args)
-    {
-        if (!_reflectEnchantQuery.HasComponent(ent.Owner))
-            return;
-
-        _arsenal.RecordCuirassHitscanReflectedBefore(ent.Owner, args.Args.Reflected);
-    }
 }

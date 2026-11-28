@@ -88,6 +88,11 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
         if (args.Target == args.Component.Thrower)
             return;
 
+        var attempt = new Content.Shared._Sunrise.Throwing.ThrownDamageAttemptEvent(args.Target, args.Component.Thrower);
+        RaiseLocalEvent(uid, ref attempt);
+        if (attempt.Cancelled)
+            return;
+
         // Try to get item/physics info
         TryComp<PhysicsComponent>(uid, out var physics);
         ItemSizePrototype? sizeProto = null;

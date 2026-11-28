@@ -6,19 +6,19 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 public sealed partial class ClockworkStructureComponent : Component
 {
     /// <summary>
-    /// Multiplier applied to enchantment cast time when near this structure.
+    /// Множитель времени наложения чар рядом со структурой.
     /// </summary>
     [DataField]
     public float CastTimeModifier = 0.5f;
 
     /// <summary>
-    /// Radius around the structure where the cast time bonus applies.
+    /// Радиус действия ускорения наложения чар.
     /// </summary>
     [DataField]
     public float BonusRadius = 2.0f;
 
     /// <summary>
-    /// Whether this structure can be anchored or unanchored using a clockwork slab.
+    /// Можно ли закреплять и откреплять структуру заводной плитой.
     /// </summary>
     [DataField]
     public bool CanAnchorWithSlab = true;

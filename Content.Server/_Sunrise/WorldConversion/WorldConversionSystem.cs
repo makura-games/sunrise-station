@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Numerics;
 using Content.Server._Sunrise.Doors.Components;
 using Content.Server.Atmos.Components;
@@ -16,6 +15,7 @@ using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Station.Components;
+using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Content.Shared.Wall;
 using Content.Shared.Whitelist;
@@ -56,6 +56,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedStackSystem _stack = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private EntityQuery<DecalChunkComponent> _decalChunkQuery = default!;
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
@@ -77,13 +78,23 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private readonly Dictionary<string, ProtoConversionInfo> _protoInfoCache = new();
     private readonly Dictionary<int, Tile?> _tileTargetCache = new();
     private readonly HashSet<string> _mapConvertedTargetsCache = new();
-    private readonly List<List<(EntityUid GridUid, Vector2i Indices, Tile Tile, Tile OriginalTile)>> _waveTileRings = new();
-    private readonly List<List<EntityUid>> _waveEntityRings = new();
+    private readonly Dictionary<int, List<(EntityUid GridUid, Vector2i Indices, Tile Tile, Tile OriginalTile)>> _waveTileRings = new();
+    private readonly Dictionary<int, List<EntityUid>> _waveEntityRings = new();
     private readonly HashSet<NetUserId> _waveHitSessions = new();
     private readonly Dictionary<EntityUid, List<(Vector2i GridIndices, Tile Tile)>> _waveRingTilesByGrid = new();
     private readonly List<EntityUid> _prepGrids = new();
-    private readonly List<Box2> _prepTileBoxes = new();
-    private readonly List<EntityUid> _prepEntityScanBuffer = new();
+    private readonly WorldConversionEntityIndex _waveChildren = new();
+    private int _prepEntityCursor;
+    private int _prepEntityLimit;
+    private readonly WorldConversionEntityIndex _waveActors = new();
+    private int _ringActorIndex;
+    private int _ringActorLimit;
+    private int _ringTileIndex;
+    private int _ringEntityIndex;
+    private bool _ringStarted;
+    private bool _ringEffectsDone;
+    private int _ringPriorityIndex;
+    private Vector2? _ringEntityPosition;
     private readonly HashSet<(EntityUid Grid, Vector2i Indices)> _conversionTileWrites = new();
     private readonly HashSet<Vector2i> _changedDecalTiles = new();
     private readonly HashSet<Vector2i> _touchedDecalChunks = new();
@@ -108,9 +119,15 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private int _waveRingCount;
     private int _prepGridIndex;
     private bool _prepGridInitialized;
-    private int _prepTileBoxIndex;
+    private int _prepChunkX;
+    private int _prepChunkY;
+    private int _prepChunkMinY;
+    private int _prepChunkMaxX;
+    private int _prepChunkMaxY;
+    private long _prepChunkTileIndex;
+    private int _prepChunkSize;
+    private bool _prepChunkActive;
     private bool _prepGridTilesDone;
-    private int _prepEntityScanIndex;
     private int _prepMaxRing = -1;
     private Matrix3x2 _prepGridMatrix;
 
@@ -118,8 +135,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private const int FastMaxTilesPerTick = 250;
     private const int MaxEntityCostPerTick = 12;
     private const int FastMaxEntityCostPerTick = 24;
-    private const double PrepTickBudgetMs = 2.5;
-    private const double UpdateTickBudgetMs = 6.0;
     private const int MaxEffectsPerAreaConversion = 64;
     private const float WaveRingStep = 2.5f;
     private const float DefaultWaveTargetDuration = 19.0f;
@@ -129,6 +144,16 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private static readonly ProtoId<TagPrototype> WindowTag = "Window";
     private static readonly ProtoId<TagPrototype> DiagonalTag = "Diagonal";
 
+    /// <summary>
+    /// Число кооперативных шагов последнего Update, включая подготовку и обработчики фронта.
+    /// </summary>
+    public int LastUpdateWorkSteps { get; private set; }
+
+    /// <summary>
+    /// Время последнего Update фронта, включая неделимые вызовы ECS и обработчики событий.
+    /// </summary>
+    public double LastUpdateElapsedMilliseconds { get; private set; }
+
     public override void Initialize()
     {
         base.Initialize();
@@ -137,6 +162,31 @@ public sealed partial class WorldConversionSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
+        EntityManager.ComponentAdded += OnIndexedComponentAdded;
+        EntityManager.ComponentRemoved += OnIndexedComponentRemoved;
+    }
+
+    public override void Shutdown()
+    {
+        EntityManager.ComponentAdded -= OnIndexedComponentAdded;
+        EntityManager.ComponentRemoved -= OnIndexedComponentRemoved;
+        base.Shutdown();
+    }
+
+    private void OnIndexedComponentAdded(AddedComponentEventArgs args)
+    {
+        if (args.BaseArgs.Component is ActorComponent)
+            _waveActors.Add(args.BaseArgs.Owner);
+        if (args.BaseArgs.Component is TransformComponent)
+            _waveChildren.Add(args.BaseArgs.Owner);
+    }
+
+    private void OnIndexedComponentRemoved(RemovedComponentEventArgs args)
+    {
+        if (args.BaseArgs.Component is ActorComponent)
+            _waveActors.Remove(args.BaseArgs.Owner);
+        if (args.BaseArgs.Component is TransformComponent)
+            _waveChildren.Remove(args.BaseArgs.Owner);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
@@ -285,6 +335,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
         ClearPendingConversions();
+        _waveActors.Clear();
+        _waveChildren.Clear();
     }
 
     /// <summary>
@@ -301,8 +353,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _priorityEntitiesQueue.Clear();
         _pendingEntitiesQueue.Clear();
         _prepGrids.Clear();
-        _prepTileBoxes.Clear();
-        _prepEntityScanBuffer.Clear();
+        _prepEntityCursor = 0;
+        _prepEntityLimit = 0;
         _activeBulkMapId = null;
 
         if (_activeWaveId != 0)
@@ -324,22 +376,39 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _waveRingCount = 0;
         _prepGridIndex = 0;
         _prepGridInitialized = false;
-        _prepTileBoxIndex = 0;
         _prepGridTilesDone = false;
-        _prepEntityScanIndex = 0;
         _prepMaxRing = -1;
+        _ringStarted = false;
+        _ringEffectsDone = false;
+        _ringActorIndex = 0;
+        _ringTileIndex = 0;
+        _ringEntityIndex = 0;
+        _ringPriorityIndex = 0;
+        _ringEntityPosition = null;
         _waveHitSessions.Clear();
         _waveRingTilesByGrid.Clear();
-        foreach (var ring in _waveTileRings)
-            ring.Clear();
-        foreach (var ring in _waveEntityRings)
-            ring.Clear();
+        _waveTileRings.Clear();
+        _waveEntityRings.Clear();
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        var budget = new WorldConversionWorkBudget();
+        LastUpdateWorkSteps = 0;
+        try
+        {
+            UpdateConversion(frameTime, budget);
+        }
+        finally
+        {
+            LastUpdateWorkSteps = budget.SpentSteps;
+            LastUpdateElapsedMilliseconds = budget.ElapsedMilliseconds;
+        }
+    }
 
+    private void UpdateConversion(float frameTime, WorldConversionWorkBudget budget)
+    {
         if (_wavePreparing && _waveMapProtoId != null)
         {
             if (!_proto.TryIndex(_waveMapProtoId.Value, out var prepProto))
@@ -348,7 +417,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 return;
             }
 
-            StepWavePreparation(prepProto, unlimited: false);
+            StepWavePreparation(prepProto, budget);
             return;
         }
 
@@ -369,11 +438,13 @@ public sealed partial class WorldConversionSystem : EntitySystem
             }
 
             _waveStepTimer += frameTime;
-            if (_waveCurrentRing < _waveRingCount && _waveStepTimer >= _waveStepInterval)
+            if (_waveCurrentRing < _waveRingCount && (_ringStarted || _waveStepTimer >= _waveStepInterval))
             {
-                _waveStepTimer = MathF.Min(_waveStepTimer - _waveStepInterval, _waveStepInterval);
-                ProcessWaveRing(_waveCurrentRing, waveProto);
-                _waveCurrentRing++;
+                if (ProcessWaveRing(_waveCurrentRing, budget))
+                {
+                    _waveStepTimer = MathF.Min(_waveStepTimer - _waveStepInterval, _waveStepInterval);
+                    _waveCurrentRing++;
+                }
             }
 
             if (_waveCurrentRing >= _waveRingCount)
@@ -393,7 +464,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
             foreach (var list in _waveRingTilesByGrid.Values)
                 list.Clear();
 
-            while (tickTiles < tileBudget && _pendingWaveTilesQueue.TryDequeue(out var tileEntry))
+            while (tickTiles < tileBudget && _pendingWaveTilesQueue.Count > 0 && budget.TrySpend() &&
+                   _pendingWaveTilesQueue.TryDequeue(out var tileEntry))
             {
                 tickTiles++;
                 if (!_gridQuery.TryComp(tileEntry.GridUid, out var currentGrid) ||
@@ -446,12 +518,11 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 return;
             }
 
-            var startTimestamp = Stopwatch.GetTimestamp();
             var costBudget = _waveFastMode ? FastMaxEntityCostPerTick : MaxEntityCostPerTick;
             var spentCost = 0;
 
             while (spentCost < costBudget &&
-                   (_waveFastMode || Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds < UpdateTickBudgetMs) &&
+                   budget.TrySpend() &&
                    TryDequeueConversionEntity(out var ent))
             {
                 if (TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent))
@@ -551,157 +622,134 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _wavePreparing = true;
         _prepGridIndex = 0;
         _prepGridInitialized = false;
-        _prepTileBoxes.Clear();
-        _prepTileBoxIndex = 0;
         _prepGridTilesDone = false;
-        _prepEntityScanBuffer.Clear();
-        _prepEntityScanIndex = 0;
+        _prepEntityCursor = 0;
+        _prepEntityLimit = _waveChildren.Count;
         _prepMaxRing = -1;
 
-        StepWavePreparation(mapProto, unlimited: _waveFastMode);
+        // Подготовка начинается в Update и использует общий бюджет, включая быстрый режим.
     }
 
-    private void StepWavePreparation(WorldConversionMapPrototype mapProto, bool unlimited)
+    private void StepWavePreparation(WorldConversionMapPrototype mapProto, WorldConversionWorkBudget budget)
     {
-        var startTimestamp = Stopwatch.GetTimestamp();
-
-        while (_prepGridIndex < _prepGrids.Count)
+        while (_prepGridIndex < _prepGrids.Count && budget.TrySpend())
         {
             var gridUid = _prepGrids[_prepGridIndex];
-            if (!_gridQuery.TryGetComponent(gridUid, out var grid) || !_xformQuery.TryGetComponent(gridUid, out var gridXform))
+            if (TerminatingOrDeleted(gridUid) || EntityManager.IsQueuedForDeletion(gridUid) ||
+                !_gridQuery.TryComp(gridUid, out var grid) || !_xformQuery.TryComp(gridUid, out var gridXform))
             {
-                _prepGridIndex++;
-                _prepGridInitialized = false;
-                _prepTileBoxes.Clear();
-                _prepTileBoxIndex = 0;
-                _prepGridTilesDone = false;
-                _prepEntityScanBuffer.Clear();
-                _prepEntityScanIndex = 0;
+                FinishPreparationGrid();
                 continue;
             }
 
             _prepGridMatrix = _transform.GetWorldMatrix(gridXform, _xformQuery);
-
             if (!_prepGridInitialized)
             {
-                _prepTileBoxes.Clear();
-                _prepTileBoxIndex = 0;
-                var localAabb = grid.LocalAABB;
-                var tileSize = (float)grid.TileSize;
-                if (!localAabb.IsEmpty() && tileSize > 0f)
-                {
-                    const int blockTiles = 16;
-                    var minTx = (int)MathF.Floor(localAabb.Left / tileSize);
-                    var maxTx = (int)MathF.Ceiling(localAabb.Right / tileSize) - 1;
-                    var minTy = (int)MathF.Floor(localAabb.Bottom / tileSize);
-                    var maxTy = (int)MathF.Ceiling(localAabb.Top / tileSize) - 1;
-
-                    for (var tx0 = minTx; tx0 <= maxTx; tx0 += blockTiles)
-                    {
-                        var tx1 = Math.Min(tx0 + blockTiles, maxTx + 1);
-                        for (var ty0 = minTy; ty0 <= maxTy; ty0 += blockTiles)
-                        {
-                            var ty1 = Math.Min(ty0 + blockTiles, maxTy + 1);
-                            _prepTileBoxes.Add(new Box2(
-                                (tx0 + 0.05f) * tileSize,
-                                (ty0 + 0.05f) * tileSize,
-                                (tx1 - 0.05f) * tileSize,
-                                (ty1 - 0.05f) * tileSize));
-                        }
-                    }
-                }
-
-                _prepGridTilesDone = _prepTileBoxes.Count == 0;
+                // Пустой чанк стоит один шаг; список всех чанков заранее не создаётся.
+                var bounds = grid.LocalAABB;
+                _prepChunkSize = ResolvePreparationChunkSize(grid);
+                var chunkWorldSize = (float) grid.TileSize * _prepChunkSize;
+                _prepChunkX = (int) MathF.Floor(bounds.Left / chunkWorldSize);
+                _prepChunkY = _prepChunkMinY = (int) MathF.Floor(bounds.Bottom / chunkWorldSize);
+                _prepChunkMaxX = (int) MathF.Ceiling(bounds.Right / chunkWorldSize) - 1;
+                _prepChunkMaxY = (int) MathF.Ceiling(bounds.Top / chunkWorldSize) - 1;
+                _prepChunkActive = false;
+                _prepGridTilesDone = bounds.IsEmpty();
                 _prepGridInitialized = true;
             }
 
-            if (!_prepGridTilesDone)
+            while (!_prepGridTilesDone)
             {
-                var tileSize = (float)grid.TileSize;
-                var halfTile = tileSize * 0.5f;
-
-                while (_prepTileBoxIndex < _prepTileBoxes.Count)
+                if (!_prepChunkActive)
                 {
-                    var box = _prepTileBoxes[_prepTileBoxIndex++];
-                    var tiles = _maps.GetLocalTilesIntersecting(gridUid, grid, box);
-                    foreach (var tileRef in tiles)
-                    {
-                        if (tileRef.Tile.IsEmpty)
-                            continue;
-
-                        var targetTile = ResolveTileTarget(tileRef.Tile.TypeId, mapProto);
-                        if (targetTile == null)
-                            continue;
-
-                        var localCenter = new Vector2(tileRef.GridIndices.X * tileSize + halfTile, tileRef.GridIndices.Y * tileSize + halfTile);
-                        var worldPos = Vector2.Transform(localCenter, _prepGridMatrix);
-                        var ring = (int)(Vector2.Distance(worldPos, _waveEpicenter) / WaveRingStep);
-                        EnsureWaveRingCapacity(ring);
-                        _waveTileRings[ring].Add((gridUid, tileRef.GridIndices, targetTile.Value, tileRef.Tile));
-                        if (ring > _prepMaxRing)
-                            _prepMaxRing = ring;
-                    }
-
-                    if (!unlimited && Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds >= PrepTickBudgetMs)
+                    if (!budget.TrySpend())
                         return;
+                    if (!_maps.HasChunk(gridUid, grid, new Vector2i(_prepChunkX, _prepChunkY)))
+                    {
+                        AdvancePreparationChunk();
+                        continue;
+                    }
+                    _prepChunkActive = true;
+                    _prepChunkTileIndex = 0;
                 }
-
-                _prepGridTilesDone = true;
-                _prepTileBoxes.Clear();
-                _prepEntityScanBuffer.Clear();
-                _prepEntityScanIndex = 0;
-
-                var childEnum = gridXform.ChildEnumerator;
-                while (childEnum.MoveNext(out var child))
-                    _prepEntityScanBuffer.Add(child);
-
-                if (!unlimited && Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds >= PrepTickBudgetMs)
+                if (!budget.TrySpend())
                     return;
-            }
-
-            while (_prepEntityScanIndex < _prepEntityScanBuffer.Count)
-            {
-                var child = _prepEntityScanBuffer[_prepEntityScanIndex++];
-                if (TerminatingOrDeleted(child) || EntityManager.IsQueuedForDeletion(child))
+                var indices = new Vector2i(
+                    _prepChunkX * _prepChunkSize + (int) (_prepChunkTileIndex / _prepChunkSize),
+                    _prepChunkY * _prepChunkSize + (int) (_prepChunkTileIndex % _prepChunkSize));
+                if (++_prepChunkTileIndex >= (long) _prepChunkSize * _prepChunkSize)
+                {
+                    _prepChunkActive = false;
+                    AdvancePreparationChunk();
+                }
+                var tile = _maps.GetTileRef(gridUid, grid, indices).Tile;
+                if (tile.IsEmpty || ResolveTileTarget(tile.TypeId, mapProto) is not { } target)
                     continue;
-
-                if (!TryGetConversionCandidate(child, mapProto, out _))
-                    continue;
-
-                if (!_xformQuery.TryGetComponent(child, out var childXform))
-                    continue;
-
-                var worldPos = childXform.ParentUid == gridUid
-                    ? Vector2.Transform(childXform.LocalPosition, _prepGridMatrix)
-                    : _transform.GetWorldPosition(childXform, _xformQuery);
-                var ring = (int)(Vector2.Distance(worldPos, _waveEpicenter) / WaveRingStep);
+                var localCenter = ((Vector2) indices + new Vector2(0.5f)) * grid.TileSize;
+                var ring = (int) (Vector2.Distance(Vector2.Transform(localCenter, _prepGridMatrix), _waveEpicenter) / WaveRingStep);
                 EnsureWaveRingCapacity(ring);
-                _waveEntityRings[ring].Add(child);
-                if (ring > _prepMaxRing)
-                    _prepMaxRing = ring;
-
-                if (!unlimited && (_prepEntityScanIndex & 63) == 0 && Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds >= PrepTickBudgetMs)
-                    return;
+                _waveTileRings[ring].Add((gridUid, indices, target, tile));
+                _prepMaxRing = Math.Max(_prepMaxRing, ring);
             }
 
-            _prepGridIndex++;
-            _prepGridInitialized = false;
-            _prepTileBoxes.Clear();
-            _prepTileBoxIndex = 0;
-            _prepGridTilesDone = false;
-            _prepEntityScanBuffer.Clear();
-            _prepEntityScanIndex = 0;
+            FinishPreparationGrid();
         }
+        if (_prepGridIndex < _prepGrids.Count)
+            return;
 
+        // Верхняя граница снимка фиксирована: новые дети не перезапускают оплаченный префикс.
+        while (_prepEntityCursor < _prepEntityLimit)
+        {
+            if (!budget.TrySpend())
+                return;
+            if (_waveChildren[_prepEntityCursor++] is not { } child ||
+                TerminatingOrDeleted(child) || EntityManager.IsQueuedForDeletion(child) ||
+                !_xformQuery.TryComp(child, out var childXform) || !_targetGridsBuffer.Contains(childXform.ParentUid) ||
+                !TryGetConversionCandidate(child, mapProto, out _))
+                continue;
+            var worldPos = _transform.GetWorldPosition(childXform, _xformQuery);
+            var ring = (int) (Vector2.Distance(worldPos, _waveEpicenter) / WaveRingStep);
+            EnsureWaveRingCapacity(ring);
+            _waveEntityRings[ring].Add(child);
+            _prepMaxRing = Math.Max(_prepMaxRing, ring);
+        }
         FinalizeWavePreparation();
+    }
+
+    private void FinishPreparationGrid()
+    {
+        _prepGridIndex++;
+        _prepGridInitialized = false;
+    }
+
+    private void AdvancePreparationChunk()
+    {
+        if (++_prepChunkY <= _prepChunkMaxY)
+            return;
+        _prepChunkY = _prepChunkMinY;
+        _prepGridTilesDone = ++_prepChunkX > _prepChunkMaxX;
+    }
+
+    private int ResolvePreparationChunkSize(MapGridComponent grid)
+    {
+        // Размер чанка закрыт движком: находим границу через публичное преобразование за <= 16 вызовов.
+        var lower = 1;
+        var upper = (int) ushort.MaxValue;
+        while (lower < upper)
+        {
+            var middle = lower + (upper - lower) / 2;
+            if (_maps.GridTileToChunkIndices(grid, new Vector2i(middle, 0)).X > 0)
+                upper = middle;
+            else
+                lower = middle + 1;
+        }
+        return lower;
     }
 
     private void FinalizeWavePreparation()
     {
         _wavePreparing = false;
         _prepGrids.Clear();
-        _prepTileBoxes.Clear();
-        _prepEntityScanBuffer.Clear();
 
         if (_prepMaxRing < 0)
         {
@@ -767,75 +815,84 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
     private void EnsureWaveRingCapacity(int ringIndex)
     {
-        while (_waveTileRings.Count <= ringIndex)
-        {
-            _waveTileRings.Add(new List<(EntityUid, Vector2i, Tile, Tile)>());
-            _waveEntityRings.Add(new List<EntityUid>());
-        }
+        if (_waveTileRings.ContainsKey(ringIndex))
+            return;
+        _waveTileRings.Add(ringIndex, new List<(EntityUid, Vector2i, Tile, Tile)>());
+        _waveEntityRings.Add(ringIndex, new List<EntityUid>());
     }
 
-    private void ProcessWaveRing(int ringIndex, WorldConversionMapPrototype mapProto)
+    private bool ProcessWaveRing(int ringIndex, WorldConversionWorkBudget budget)
     {
-        _playerPosBuffer.Clear();
-        var waveFrontRadiusSq = ((ringIndex + 1) * WaveRingStep) * ((ringIndex + 1) * WaveRingStep);
-
-        var actorQuery = EntityQueryEnumerator<ActorComponent, TransformComponent>();
-        while (actorQuery.MoveNext(out var playerUid, out var actor, out var actorXform))
+        if (!_ringStarted)
         {
-            if (actorXform.MapID != _waveMapId)
+            EnsureWaveRingCapacity(ringIndex);
+            _playerPosBuffer.Clear();
+            _ringActorLimit = _waveActors.Count;
+            _ringStarted = true;
+        }
+        var radiusSquared = MathF.Pow((ringIndex + 1) * WaveRingStep, 2);
+        while (_ringActorIndex < _ringActorLimit)
+        {
+            if (!budget.TrySpend())
+                return false;
+            if (_waveActors[_ringActorIndex++] is not { } uid ||
+                !TryComp<ActorComponent>(uid, out var actor) || !_xformQuery.TryComp(uid, out var xform) ||
+                xform.MapID != _waveMapId || TerminatingOrDeleted(uid))
                 continue;
-
-            var playerPos = _transform.GetWorldPosition(actorXform, _xformQuery);
-            _playerPosBuffer.Add(playerPos);
-
-            var userId = actor.PlayerSession.UserId;
-            if (!_waveHitSessions.Contains(userId) && (playerPos - _waveEpicenter).LengthSquared() <= waveFrontRadiusSq)
-            {
-                _waveHitSessions.Add(userId);
+            var position = _transform.GetWorldPosition(xform, _xformQuery);
+            _playerPosBuffer.Add(position);
+            if ((position - _waveEpicenter).LengthSquared() <= radiusSquared && _waveHitSessions.Add(actor.PlayerSession.UserId))
                 RaiseLocalEvent(new WorldConversionWavePlayerReachedEvent(_waveMapProtoId!.Value, actor.PlayerSession));
-            }
         }
 
-        RaiseLocalEvent(new WorldConversionWaveAdvancedEvent(
-            _waveMapProtoId!.Value, _waveMapId, _waveEpicenter, waveFrontRadiusSq, _waveApplyEntityEffects));
-
-        var tileRing = _waveTileRings[ringIndex];
-        if (tileRing.Count > 0)
+        if (!_ringEffectsDone)
         {
-            foreach (var tileEntry in tileRing)
-                _pendingWaveTilesQueue.Enqueue(tileEntry);
-
-            tileRing.Clear();
+            var advanced = new WorldConversionWaveAdvancedEvent(
+                _waveMapProtoId!.Value, _waveMapId, _waveEpicenter, radiusSquared, _waveApplyEntityEffects, budget);
+            RaiseLocalEvent(advanced);
+            if (advanced.HasPendingWork)
+                return false;
+            _ringEffectsDone = true;
         }
 
-        var entityRing = _waveEntityRings[ringIndex];
-        if (entityRing.Count > 0)
+        var tiles = _waveTileRings[ringIndex];
+        while (_ringTileIndex < tiles.Count)
         {
-            var priorityRadiusSq = PriorityPlayerRadius * PriorityPlayerRadius;
-            foreach (var ent in entityRing)
+            if (!budget.TrySpend())
+                return false;
+            _pendingWaveTilesQueue.Enqueue(tiles[_ringTileIndex++]);
+        }
+
+        var entities = _waveEntityRings[ringIndex];
+        while (_ringEntityIndex < entities.Count)
+        {
+            if (!budget.TrySpend())
+                return false;
+            var uid = entities[_ringEntityIndex];
+            if (_ringEntityPosition == null && _xformQuery.TryComp(uid, out var xform))
+                _ringEntityPosition = _transform.GetWorldPosition(xform, _xformQuery);
+            var priority = false;
+            while (_ringEntityPosition is { } position && _ringPriorityIndex < _playerPosBuffer.Count)
             {
-                var isPriority = false;
-                if (_playerPosBuffer.Count > 0 && _xformQuery.TryGetComponent(ent, out var entXform))
+                if (!budget.TrySpend())
+                    return false;
+                if ((position - _playerPosBuffer[_ringPriorityIndex++]).LengthSquared() <= PriorityPlayerRadius * PriorityPlayerRadius)
                 {
-                    var entPos = _transform.GetWorldPosition(entXform, _xformQuery);
-                    foreach (var pPos in _playerPosBuffer)
-                    {
-                        if ((entPos - pPos).LengthSquared() <= priorityRadiusSq)
-                        {
-                            isPriority = true;
-                            break;
-                        }
-                    }
+                    priority = true;
+                    break;
                 }
-
-                if (isPriority)
-                    _priorityEntitiesQueue.Enqueue(ent);
-                else
-                    _pendingEntitiesQueue.Enqueue(ent);
             }
-
-            entityRing.Clear();
+            (priority ? _priorityEntitiesQueue : _pendingEntitiesQueue).Enqueue(uid);
+            _ringEntityIndex++;
+            _ringEntityPosition = null;
+            _ringPriorityIndex = 0;
         }
+
+        _waveTileRings.Remove(ringIndex);
+        _waveEntityRings.Remove(ringIndex);
+        _ringActorIndex = _ringTileIndex = _ringEntityIndex = 0;
+        _ringEffectsDone = _ringStarted = false;
+        return true;
     }
 
     /// <summary>
@@ -967,6 +1024,27 @@ public sealed partial class WorldConversionSystem : EntitySystem
         newEnt = Spawn(targetProto, coords);
         _transform.SetLocalRotation(newEnt, rot);
 
+        if (TryComp<StackComponent>(oldEnt, out var oldStack) && TryComp<StackComponent>(newEnt, out var newStack))
+        {
+            var maxCount = _stack.GetMaxCount(newStack);
+            if (maxCount <= 0)
+            {
+                QueueDel(newEnt);
+                return false;
+            }
+            var remaining = oldStack.Count;
+            _stack.SetCount((newEnt, newStack), Math.Min(remaining, maxCount));
+            remaining -= newStack.Count;
+            // Размеры стопок разных материалов могут отличаться; остаток не теряется.
+            while (remaining > 0)
+            {
+                var remainder = Spawn(targetProto, coords);
+                var count = Math.Min(remaining, maxCount);
+                _stack.SetCount(remainder, count);
+                remaining -= count;
+            }
+        }
+
         if (_inventoryQuery.TryGetComponent(oldEnt, out var inventory) &&
             _inventory.TryGetContainerSlotEnumerator(oldEnt, out var slotEnum))
         {
@@ -984,6 +1062,21 @@ public sealed partial class WorldConversionSystem : EntitySystem
         {
             _mind.TransferTo(mindId, newEnt, mind: mindComp);
             RaiseLocalEvent(new WorldConversionMindTransferredEvent(newEnt));
+        }
+
+        // У машин сохраняем всё содержимое, включая пациента, батареи и плату.
+        // Контейнеры тела мобов обслуживаются переносом разума и инвентарём выше.
+        if (!_mobStateQuery.HasComponent(oldEnt) && TryComp<ContainerManagerComponent>(oldEnt, out var manager))
+        {
+            foreach (var container in _container.GetAllContainers(oldEnt, manager))
+            {
+                _container.EmptyContainer(container, force: true, destination: coords);
+                if (container.ContainedEntities.Count == 0)
+                    continue;
+
+                QueueDel(newEnt);
+                return false;
+            }
         }
 
         QueueDel(oldEnt);

@@ -141,6 +141,7 @@ public sealed class ClockworkCogscarabAndGolemTest
             Assert.That(damageSys.GetPositiveDamage((scarab, entMan.GetComponent<DamageableComponent>(scarab))).GetTotal().Float(), Is.GreaterThanOrEqualTo(2f));
 
             // Рядом с активным Маяком подзарядка +10 с/с
+            ClockworkWave4AMechanicsTest.AddStationArea(entMan, mapData.Grid);
             beacon = entMan.SpawnEntity("SunriseHeraldsBeacon", coords);
             var xform = entMan.GetComponent<TransformComponent>(beacon);
             if (!xform.Anchored)

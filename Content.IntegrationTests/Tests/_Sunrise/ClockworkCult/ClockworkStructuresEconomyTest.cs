@@ -80,6 +80,7 @@ public sealed class ClockworkStructuresEconomyTest
             Assert.That(bloodSolution!.GetTotalPrototypeQuantity("Holywater").Float(), Is.GreaterThan(0f));
 
             // Создаём реального скарабея с неполным заводом.
+            ClockworkWave4AMechanicsTest.AddStationArea(entMan, map.Grid);
             scarab = entMan.SpawnEntity("SunriseMobCogscarab", coords);
             var scarabComp = entMan.GetComponent<CogscarabComponent>(scarab);
             scarabComp.WindUpSeconds = 30f;

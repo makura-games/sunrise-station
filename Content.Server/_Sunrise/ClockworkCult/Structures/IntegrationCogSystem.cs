@@ -26,6 +26,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Structures;
 /// </summary>
 public sealed partial class IntegrationCogSystem : EntitySystem
 {
+    [Dependency] private ClockworkPowerPulseSystem _powerPulse = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AudioSystem _audio = default!;
@@ -239,6 +240,10 @@ public sealed partial class IntegrationCogSystem : EntitySystem
 
         args.Handled = true;
 
+        if (!CanPryCog(ent, args.User, quiet: true) || args.Used == null ||
+            !_tool.HasQuality(args.Used.Value, PryingQuality))
+            return;
+
         if (!TryComp<IntegrationCogApcComponent>(ent.Owner, out var cog))
             return;
 
@@ -289,7 +294,7 @@ public sealed partial class IntegrationCogSystem : EntitySystem
                     netBattery!.CanCharge = false;
 
                 if (rule != null)
-                    _ruleSystem.AdjustClockworkPower(cog.PowerPerPulse, rule);
+                    _powerPulse.QueuePower(cog.PowerPerPulse);
 
                 _battery.UseCharge((apcUid, battery), cog.EnergyDrain);
 

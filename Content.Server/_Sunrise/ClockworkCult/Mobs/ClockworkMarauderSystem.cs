@@ -131,6 +131,7 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         var scatter = Angle.FromDegrees(_random.NextFloat(-35f, 35f));
         args.Direction = scatter.RotateVec(-args.Direction);
         args.Reflected = true;
+        args.Reflector = ent.Owner;
 
         if (ent.Comp.EnergyReflectSound != null)
             _audio.PlayPvs(ent.Comp.EnergyReflectSound, ent.Owner);

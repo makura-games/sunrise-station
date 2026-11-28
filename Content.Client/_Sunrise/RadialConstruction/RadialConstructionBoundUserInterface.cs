@@ -73,8 +73,6 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
             _entMan.EventBus.RaiseLocalEvent(user.Value, ref ev);
         }
 
-        var radialSystem = _entMan.System<RadialConstructionSystem>();
-
         foreach (var recipe in recipes)
         {
             var texture = sprite.Frame0(recipe.Icon);
@@ -93,9 +91,6 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
                     }
                     return;
                 }
-
-                if (user != null && !radialSystem.CanConstruct(user.Value, recipe))
-                    return;
 
                 _selected = true;
                 CreateBlueprint(recipe.ResultConstruction);

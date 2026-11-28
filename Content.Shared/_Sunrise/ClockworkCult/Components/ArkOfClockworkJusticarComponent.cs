@@ -81,7 +81,13 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// Текущая стадия активации Ковчега (1, 2 или 3).
     /// </summary>
     [DataField, AutoNetworkedField]
-    public int ActivationStage;
+    public ClockworkArkStage ActivationStage;
+
+    /// <summary>
+    /// Фактическое начало заключительной стадии обратного отсчёта.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan OpeningStartTime;
 
     /// <summary>
     /// Находится ли Ковчег в состоянии срыва перед взрывом (задержка 2.7 секунды).

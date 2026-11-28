@@ -1,7 +1,9 @@
+using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Alert;
+using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -44,10 +46,12 @@ public sealed partial class CogscarabSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ClockworkCultistSystem _cultist = default!;
+    [Dependency] private CogscarabFabricatorSystem _fabricator = default!;
+    [Dependency] private ClockworkConstructionPolicySystem _beaconPolicy = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
-    [Dependency] private EntityQuery<CogscarabFabricatorComponent> _fabricatorQuery = default!;
     [Dependency] private EntityQuery<BorgChassisComponent> _borgQuery = default!;
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
@@ -66,12 +70,43 @@ public sealed partial class CogscarabSystem : EntitySystem
         SubscribeLocalEvent<CogscarabComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CogscarabComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<CogscarabComponent, EntityTerminatingEvent>(OnTerminating);
+        SubscribeLocalEvent<CogscarabComponent, CogscarabHideActionEvent>(OnHideAction);
+        SubscribeLocalEvent<CogscarabComponent, ComponentShutdown>(OnScarabShutdown);
     }
 
     private void OnScarabMapInit(Entity<CogscarabComponent> ent, ref MapInitEvent args)
     {
         UpdateWindUpAlert(ent.Owner, ent.Comp);
         EnsureChassisActive(ent.Owner);
+        _actions.AddAction(ent.Owner, ref ent.Comp.HideAction, ent.Comp.HideActionPrototype);
+    }
+
+    private void OnHideAction(Entity<CogscarabComponent> ent, ref CogscarabHideActionEvent args)
+    {
+        if (!args.Handled)
+            args.Handled = TryToggleHide(ent.AsNullable());
+    }
+
+    public bool CanToggleHide(Entity<CogscarabComponent?> ent, bool quiet = false)
+    {
+        return Resolve(ent, ref ent.Comp, false) && !TerminatingOrDeleted(ent) &&
+            !EntityManager.IsQueuedForDeletion(ent) && !_mobState.IsDead(ent.Owner);
+    }
+
+    public bool TryToggleHide(Entity<CogscarabComponent?> ent)
+    {
+        if (!CanToggleHide(ent) || !Resolve(ent, ref ent.Comp, false))
+            return false;
+        ent.Comp.Hidden = !ent.Comp.Hidden;
+        _actions.SetToggled(ent.Comp.HideAction, ent.Comp.Hidden);
+        Dirty(ent);
+        return true;
+    }
+
+    private void OnScarabShutdown(Entity<CogscarabComponent> ent, ref ComponentShutdown args)
+    {
+        ent.Comp.Hidden = false;
+        _actions.RemoveAction(ent.Comp.HideAction);
     }
 
     private void OnScarabMindAdded(Entity<CogscarabComponent> ent, ref MindAddedMessage args)
@@ -117,8 +152,8 @@ public sealed partial class CogscarabSystem : EntitySystem
 
     private void ReleaseFabricatorSlot(EntityUid uid, CogscarabComponent comp)
     {
-        if (comp.Fabricator is { } fabUid && _fabricatorQuery.TryGetComponent(fabUid, out var fabComp))
-            fabComp.ProducedEntities.Remove(uid);
+        if (comp.Fabricator is { } fabUid)
+            _fabricator.ReleaseSlot(fabUid, uid);
     }
 
     private void OnInteractHand(Entity<CogscarabComponent> ent, ref InteractHandEvent args)
@@ -246,9 +281,7 @@ public sealed partial class CogscarabSystem : EntitySystem
             _lookup.GetEntitiesInRange(xform.Coordinates, scarab.BeaconRange, _beaconLookupBuffer);
             foreach (var beacon in _beaconLookupBuffer)
             {
-                if (_xformQuery.TryGetComponent(beacon.Owner, out var beaconXform)
-                    && beaconXform.Anchored
-                    && !_disguise.IsDisguised(beacon.Owner))
+                if (_beaconPolicy.IsActiveBeacon(beacon.Owner))
                 {
                     nearActiveBeacon = true;
                     break;

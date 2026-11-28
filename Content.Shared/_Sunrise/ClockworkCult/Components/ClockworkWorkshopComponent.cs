@@ -63,12 +63,6 @@ public sealed partial class ClockworkWorkshopComponent : Component
     /// </summary>
     [DataField]
     public SoundSpecifier? ConvertSound;
-
-    /// <summary>
-    /// Tracks previous producing state to refresh workshop visuals when fabrication finishes.
-    /// </summary>
-    [ViewVariables]
-    public bool WasProducing;
 }
 
 [Serializable, NetSerializable]

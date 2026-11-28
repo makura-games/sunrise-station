@@ -1,7 +1,19 @@
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Map;
 
 namespace Content.Shared._Sunrise.RadialConstruction;
+
+/// <summary>
+/// Дополнительная политика строительства по месту, в том числе при завершении резервации.
+/// </summary>
+[ByRefEvent]
+public record struct RadialConstructionAttemptEvent(
+    EntityUid User,
+    string ConstructionId,
+    EntityCoordinates Location,
+    RadialConstructionSystem.ConstructionReservation? Reservation = null,
+    bool Cancelled = false);
 
 /// <summary>
 /// Event raised on the user to filter or modify the list of recipes displayed in the radial construction menu.

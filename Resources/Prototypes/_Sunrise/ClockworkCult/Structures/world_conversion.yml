@@ -1,0 +1,32 @@
+# Формы окружения после реконструкции. Используют существующие спрайты и физику исходных объектов.
+- type: entity
+  parent: Windoor
+  id: SunriseClockworkWindoor
+  name: Латунная стеклянная дверь
+  components:
+  - type: Sprite
+    color: "#D6B85C"
+
+- type: entity
+  parent: Grille
+  id: SunriseClockworkGrille
+  name: Латунная решётка
+  components:
+  - type: Sprite
+    color: "#D6B85C"
+
+- type: entity
+  parent: Catwalk
+  id: SunriseClockworkCatwalk
+  name: Латунный мостик
+  components:
+  - type: Sprite
+    color: "#D6B85C"
+
+- type: entity
+  parent: Girder
+  id: SunriseClockworkGirder
+  name: Латунная балка
+  components:
+  - type: Sprite
+    color: "#D6B85C"

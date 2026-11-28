@@ -11,9 +11,21 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 /// <summary>
 /// Tracks a cogscarab's wind-up timer, beacon recharge rate, zero-windup damage, alert HUD, and fabricator link.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true), AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true), AutoGenerateComponentPause]
 public sealed partial class CogscarabComponent : Component
 {
+    /// <summary>
+    /// Укрытие под мебелью; состояние определяет глубину отрисовки на клиенте.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool Hidden;
+
+    [DataField]
+    public EntProtoId HideActionPrototype = "SunriseActionCogscarabHide";
+
+    [DataField]
+    public EntityUid? HideAction;
+
     /// <summary>
     /// Maximum wind-up duration in seconds (Paradise CLOCK_MAX_WIND_UP_TIMER = 150).
     /// </summary>
@@ -69,8 +81,9 @@ public sealed partial class CogscarabComponent : Component
     public ProtoId<AlertPrototype> WindUpAlertId = "SunriseCogscarabWindUp";
 
     /// <summary>
-    /// Optional fabricator entity that produced this cogscarab.
+    /// Фабрикатор, создавший скарабея; ссылка сохраняется вместе со списком занятых слотов.
     /// </summary>
+    [DataField]
     public EntityUid? Fabricator;
 
     /// <summary>

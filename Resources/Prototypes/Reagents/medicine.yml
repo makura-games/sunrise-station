@@ -1266,6 +1266,9 @@
           reagent: Holywater
           min: 10 # Пусть культистов крови не будут выбивать сразу из раунда, а попробуют перевести в нормальных людей
       # Sunrise-End
+      # Sunrise added start - накопительное воздействие воды только на шестерёнчатый культ
+      - !type:ClockworkHolyWater
+      # Sunrise added end
     Bloodstream:
       effects:
       - !type:HealthChange

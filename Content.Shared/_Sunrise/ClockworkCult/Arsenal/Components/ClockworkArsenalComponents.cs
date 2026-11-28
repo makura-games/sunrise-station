@@ -19,25 +19,12 @@ public sealed partial class ClockworkSpearComponent : Component
 }
 
 /// <summary>
-/// Marks thrown Ratvarian arsenal weapons so fellow cultists catch them safely out of the air.
+/// Помечает оружие Арсенала Ратвара, которое культисты безопасно перехватывают.
+/// Временное подавление втыкания хранится только в серверном состоянии системы.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ClockworkThrownWeaponComponent : Component
 {
-    /// <summary>
-    /// Whether temporarily suppressed throw embed flags must be restored after collision processing.
-    /// </summary>
-    public bool RestorePending;
-
-    /// <summary>
-    /// Simulation tick after which suppressed throw flags should be restored.
-    /// </summary>
-    public uint RestoreAfterTick;
-
-    /// <summary>
-    /// Whether <c>EmbeddableProjectileComponent.EmbedOnThrow</c> should be restored to true.
-    /// </summary>
-    public bool RestoreEmbedOnThrow;
 }
 
 /// <summary>
@@ -165,6 +152,12 @@ public sealed partial class ClockworkSwordSwordsmanEnchantComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkSwordsmanBuffComponent : Component
 {
+    /// <summary>
+    /// Запрет снятия добавлен этой активацией, а не другим источником.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool AddedUnremoveable;
+
     /// <summary>
     /// Timestamp when the swordsman flurry expires.
     /// </summary>

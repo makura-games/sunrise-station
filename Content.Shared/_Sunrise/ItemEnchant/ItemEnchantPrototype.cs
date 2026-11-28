@@ -77,7 +77,7 @@ public sealed partial class ItemEnchantPrototype : IPrototype
     public bool GrantSelfAction;
 
     /// <summary>
-    /// Base charge capacity granted by this enchantment.
+    /// Начальное число зарядов чар; должно быть положительным.
     /// </summary>
     [DataField]
     public int Charges = 1;

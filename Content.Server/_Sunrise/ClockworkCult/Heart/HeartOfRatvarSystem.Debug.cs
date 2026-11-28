@@ -18,6 +18,11 @@ public sealed partial class HeartOfRatvarSystem
     private static readonly EntProtoId TestCultRuleProto = "ClockworkCult";
 
     /// <summary>
+    /// Допустимое положительное время или масштаб тестового сценария без переполнений таймеров.
+    /// </summary>
+    public static bool IsValidTestDuration(float value) => float.IsFinite(value) && value > 0f && value <= 3600f;
+
+    /// <summary>
     /// Подготавливает и запускает полный сценарий Ковчега Правосудия для админ-команды <c>clockwork_test_ark</c>
     /// через штатные системы правила, призыва Сердца, снятия трёх печатей и активации Ковчега.
     /// </summary>
@@ -30,6 +35,17 @@ public sealed partial class HeartOfRatvarSystem
     {
         report = string.Empty;
         error = string.Empty;
+
+        if (countdownSeconds is { } countdown && !IsValidTestDuration(countdown))
+        {
+            error = Loc.GetString("cmd-clockwork_test_ark-invalid-countdown", ("value", countdown));
+            return false;
+        }
+        if (apocalypseScale is { } scaleValue && !IsValidTestDuration(scaleValue))
+        {
+            error = Loc.GetString("cmd-clockwork_test_ark-invalid-scale", ("value", scaleValue));
+            return false;
+        }
 
         if (!_xformQuery.TryGetComponent(playerUid, out var playerXform))
         {
@@ -78,7 +94,7 @@ public sealed partial class HeartOfRatvarSystem
         rule.ActiveHeart = null;
         rule.ActiveRatvar = null;
         rule.ApocalypseActive = false;
-        rule.ApocalypseStage = 0;
+        rule.ApocalypseStage = ClockworkApocalypseStage.Inactive;
 
         if (!_cultistQuery.HasComponent(playerUid))
             _cultistSystem.TryConvertCultist(playerUid, giveConversionItem: false, rule: rule);

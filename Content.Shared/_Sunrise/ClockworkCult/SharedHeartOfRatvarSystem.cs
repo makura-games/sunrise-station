@@ -69,9 +69,6 @@ public sealed partial class SharedHeartOfRatvarSystem : EntitySystem
 
         args.Cancelled = true;
 
-        if (!_timing.IsFirstTimePredicted)
-            return;
-
         var curTime = _timing.CurTime;
         if (curTime < ent.Comp.NextPullBurnTime)
             return;
@@ -79,7 +76,8 @@ public sealed partial class SharedHeartOfRatvarSystem : EntitySystem
         ent.Comp.NextPullBurnTime = curTime + ent.Comp.PullBurnCooldown;
         Dirty(ent.Owner, ent.Comp);
         _damageable.TryChangeDamage(args.PullerUid, ent.Comp.NonCultistBurnDamage, origin: ent.Owner);
-        _popup.PopupEntity(Loc.GetString("clockwork-part-non-cultist-burn"), ent.Owner, args.PullerUid, PopupType.LargeCaution);
+        if (_timing.IsFirstTimePredicted)
+            _popup.PopupEntity(Loc.GetString("clockwork-part-non-cultist-burn"), ent.Owner, args.PullerUid, PopupType.LargeCaution);
     }
 
     private void OnHeartCanDropTarget(Entity<HeartOfRatvarComponent> ent, ref CanDropTargetEvent args)

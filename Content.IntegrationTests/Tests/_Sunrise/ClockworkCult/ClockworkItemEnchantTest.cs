@@ -1,3 +1,4 @@
+using Content.Server.NPC.Systems;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Linq;
 using System.Numerics;
@@ -640,14 +641,14 @@ public sealed class ClockworkItemEnchantTest
 
             // Проверяем чару Reconstruction на Осколке (отложенная волна 2с, лечение культистов, конверсия боргов и вероятностная конвертация полов).
             var wound = new DamageSpecifier();
-            wound.DamageDict["Blunt"] = 50;
-            wound.DamageDict["Heat"] = 50;
+            wound.DamageDict["Blunt"] = 45;
+            wound.DamageDict["Heat"] = 45;
             damageSys.TryChangeDamage(cultist, wound, ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true);
             var dmgBefore = damageSys.GetAllDamage(cultist).DamageDict;
             bruteBefore = dmgBefore["Blunt"].Float();
             burnBefore = dmgBefore["Heat"].Float();
-            Assert.That(bruteBefore, Is.GreaterThanOrEqualTo(50f));
-            Assert.That(burnBefore, Is.GreaterThanOrEqualTo(50f));
+            Assert.That(bruteBefore, Is.GreaterThanOrEqualTo(45f));
+            Assert.That(burnBefore, Is.GreaterThanOrEqualTo(45f));
 
             reconstructBorg = entMan.SpawnEntity("BorgChassisSelectable", coords.Offset(new Vector2(2f, 0f)));
             Assert.That(entMan.HasComponent<ClockworkCultistComponent>(reconstructBorg), Is.False);
@@ -767,8 +768,9 @@ public sealed class ClockworkItemEnchantTest
         EntityUid ian = default;
         EntityUid existingClik = default;
         EntityUid mouseMindId = default;
+        EntityUid reconstructWave = default;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             FillPlatingFloor(mapSys, tileDefMan, map.Grid, radius: 5);
 
@@ -784,6 +786,12 @@ public sealed class ClockworkItemEnchantTest
 
             damageSys.TryChangeDamage(existingClik, new DamageSpecifier { DamageDict = { ["Blunt"] = 30 } }, true);
 
+            // Этот сценарий проверяет реконструкцию в заданном радиусе, а не случайное блуждание NPC за две секунды зарядки.
+            var npcs = server.System<NPCSystem>();
+            npcs.SleepNPC(mouse);
+            npcs.SleepNPC(ian);
+            npcs.SleepNPC(existingClik);
+
             shard = entMan.SpawnEntity(ShardProtoId, coords);
             Assert.That(handsSys.TryPickupAnyHand(cultist, shard), Is.True);
             Assert.That(enchantSys.TryApplyEnchant(shard, "ClockworkEnchantShardReconstruct", cultist), Is.True);
@@ -791,12 +799,21 @@ public sealed class ClockworkItemEnchantTest
             var crushEv = new UseInHandEvent(cultist);
             entMan.EventBus.RaiseLocalEvent(shard, crushEv);
             Assert.That(crushEv.Handled, Is.True);
+            var waves = entMan.EntityQueryEnumerator<ClockworkReconstructEffectComponent>();
+            while (waves.MoveNext(out var waveUid, out var wave))
+            {
+                if (wave.User == cultist)
+                    reconstructWave = waveUid;
+            }
+            Assert.That(reconstructWave, Is.Not.EqualTo(default(EntityUid)));
         });
 
         await pair.RunSeconds(2.15f);
 
         await server.WaitAssertion(() =>
         {
+            Assert.That(entMan.GetComponent<ClockworkReconstructEffectComponent>(reconstructWave).Triggered, Is.True,
+                "Проверяем завершение зарядки отдельно от результата обращения.");
             Assert.That(entMan.EntityExists(mouse), Is.False);
             Assert.That(entMan.EntityExists(ian), Is.False);
             Assert.That(entMan.EntityExists(existingClik), Is.True);

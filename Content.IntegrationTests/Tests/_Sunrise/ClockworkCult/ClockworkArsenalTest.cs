@@ -251,6 +251,20 @@ public sealed class ClockworkArsenalTest
             Assert.That(damageSys.GetTotalDamage(allyCultist), Is.EqualTo(allyDmgBefore));
             Assert.That(entMan.GetComponent<EmbeddableProjectileComponent>(spear).EmbeddedIntoUid, Is.Null);
             Assert.That(handsSys.IsHolding(allyCultist, spear, out _), Is.True);
+            // Перехват подавляет только урон данного броска: соседние удары и лечение в том же тике работают.
+            damageSys.TryChangeDamage(allyCultist, new DamageSpecifier { DamageDict = { ["Blunt"] = 10 } }, ignoreResistances: true, origin: cultist, ignoreVariance: true);
+            Assert.That(damageSys.GetTotalDamage(allyCultist), Is.EqualTo(allyDmgBefore + 10));
+            damageSys.TryChangeDamage(allyCultist, new DamageSpecifier { DamageDict = { ["Blunt"] = 5 } }, ignoreResistances: true, ignoreVariance: true);
+            Assert.That(damageSys.GetTotalDamage(allyCultist), Is.EqualTo(allyDmgBefore + 15));
+            damageSys.TryChangeDamage(allyCultist, new DamageSpecifier { DamageDict = { ["Blunt"] = -3 } }, ignoreResistances: true, origin: cultist, ignoreVariance: true);
+            Assert.That(damageSys.GetTotalDamage(allyCultist), Is.EqualTo(allyDmgBefore + 12));
+            var ordinary = entMan.SpawnEntity("Crowbar", coords);
+            var ordinaryThrow = entMan.EnsureComponent<ThrownItemComponent>(ordinary);
+            ordinaryThrow.Thrower = cultist;
+            entMan.EnsureComponent<Content.Shared._Sunrise.Throwing.Components.SunriseThrownItemDamageComponent>(ordinary);
+            thrownSys.ThrowCollideInteraction(ordinaryThrow, ordinary, allyCultist);
+            Assert.That(damageSys.GetTotalDamage(allyCultist), Is.GreaterThan(allyDmgBefore + 12));
+
             handsSys.TryDrop(allyCultist, spear);
 
             // 2. Заводной молот: Crusher (бонус 15 Blunt + нокдаун) и блок об BibleUser.
@@ -298,6 +312,14 @@ public sealed class ClockworkArsenalTest
             Assert.That(actionsSys.GetActions(cultist).Any(a => a.Owner == swordActionId), Is.False);
 
             // Bloodshed: потеря крови и кровотечение.
+            // Чужой запрет снятия не принадлежит усилению мечника и переживает его завершение.
+            entMan.EnsureComponent<UnremoveableComponent>(sword);
+            Assert.That(enchantSys.TryApplyEnchant(sword, "ClockworkEnchantSwordSwordsman", cultist), Is.True);
+            Assert.That(arsenalSys.TryActivateSwordsman((sword, entMan.GetComponent<ClockworkSwordSwordsmanEnchantComponent>(sword)), cultist), Is.True);
+            arsenalSys.EndSwordsmanBuff((sword, entMan.GetComponent<ClockworkSwordsmanBuffComponent>(sword)), deductCharge: true, notify: false);
+            Assert.That(entMan.HasComponent<UnremoveableComponent>(sword), Is.True);
+            entMan.RemoveComponent<UnremoveableComponent>(sword);
+
             Assert.That(enchantSys.TryApplyEnchant(sword, "ClockworkEnchantSwordBloodshed", cultist), Is.True);
             var bloodshedHit = new MeleeHitEvent(new List<EntityUid> { victim }, cultist, sword, new(), null);
             entMan.EventBus.RaiseLocalEvent(sword, bloodshedHit);
@@ -512,6 +534,7 @@ public sealed class ClockworkArsenalTest
             var hitscanEv = new HitScanReflectAttemptEvent(shooter, cuirass, ReflectType.Energy, Vector2.UnitX, false);
             entMan.EventBus.RaiseLocalEvent(cultist, ref hitscanEv);
             Assert.That(hitscanEv.Reflected, Is.True);
+            Assert.That(hitscanEv.Reflector, Is.EqualTo(cuirass));
             Assert.That(entMan.GetComponent<ActiveItemEnchantComponent>(cuirass).RemainingCharges, Is.EqualTo(6));
 
             // Если хитскан уже был отражён до кирасы (например, баклером), заряд кирасы не тратится.
@@ -519,6 +542,24 @@ public sealed class ClockworkArsenalTest
             entMan.EventBus.RaiseLocalEvent(cultist, ref alreadyReflectedEv);
             Assert.That(alreadyReflectedEv.Reflected, Is.True);
             Assert.That(entMan.GetComponent<ActiveItemEnchantComponent>(cuirass).RemainingCharges, Is.EqualTo(6));
+
+            // Другая вещь действительно отражает луч, а не только оставляет флаг Reflected.
+            var otherReflector = entMan.SpawnEntity(BucklerProtoId, coords);
+            var otherReflect = entMan.EnsureComponent<ReflectComponent>(otherReflector);
+            otherReflect.ReflectProb = 1f;
+            otherReflect.Reflects = ReflectType.Energy;
+            var reflectedElsewhere = new HitScanReflectAttemptEvent(shooter, cuirass, ReflectType.Energy, Vector2.UnitX, false);
+            entMan.EventBus.RaiseLocalEvent(otherReflector, ref reflectedElsewhere);
+            Assert.That(reflectedElsewhere.Reflector, Is.EqualTo(otherReflector));
+            var relayed = new InventoryRelayedEvent<HitScanReflectAttemptEvent>(reflectedElsewhere, cultist);
+            entMan.EventBus.RaiseLocalEvent(cuirass, relayed);
+            Assert.That(entMan.GetComponent<ActiveItemEnchantComponent>(cuirass).RemainingCharges, Is.EqualTo(6));
+
+            // При попадании непосредственно в предмет отражение также расходует его заряд.
+            var direct = new HitScanReflectAttemptEvent(shooter, cuirass, ReflectType.Energy, Vector2.UnitX, false);
+            entMan.EventBus.RaiseLocalEvent(cuirass, ref direct);
+            Assert.That(direct.Reflector, Is.EqualTo(cuirass));
+            Assert.That(entMan.GetComponent<ActiveItemEnchantComponent>(cuirass).RemainingCharges, Is.EqualTo(5));
 
             // 3. Кираса: Absorb не сгорает на лечении и внутреннем удушье, но поглощает внешний боевой удар.
             Assert.That(enchantSys.TryApplyEnchant(cuirass, "ClockworkEnchantArmorAbsorb", cultist), Is.True);

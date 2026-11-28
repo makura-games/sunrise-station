@@ -3,6 +3,11 @@ using Content.Shared.Actions;
 namespace Content.Shared._Sunrise.ClockworkCult;
 
 /// <summary>
+/// Переключает укрытие скарабея под окружающими объектами.
+/// </summary>
+public sealed partial class CogscarabHideActionEvent : InstantActionEvent;
+
+/// <summary>
 /// Action to inspect the current state and progress of Ratvar's Veil.
 /// </summary>
 public sealed partial class ClockworkStudyVeilActionEvent : InstantActionEvent

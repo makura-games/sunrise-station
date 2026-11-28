@@ -356,16 +356,10 @@ public sealed partial class ClockworkItemEnchantSystem
         var mapCoords = _transform.GetMapCoordinates(waveUid, xform);
 
         RaiseLocalEvent(new WorldConversionRequestedEvent(coords, wave.Radius, wave.ConversionMap));
+        RaiseLocalEvent(new ClockworkReconstructionEvent(coords, wave.Radius, wave.User ?? waveUid));
 
         foreach (var ent in _lookup.GetEntitiesInRange(mapCoords, wave.Radius))
         {
-            if ((_borgQuery.HasComponent(ent) || _aiCoreQuery.HasComponent(ent))
-                && !_cultistQuery.HasComponent(ent)
-                && !_mobState.IsDead(ent))
-            {
-                RaiseLocalEvent(new ConvertSiliconToClockworkEvent(ent, wave.User ?? waveUid));
-            }
-
             if (_clockworkAnimalQuery.HasComponent(ent) && !_mobState.IsDead(ent))
             {
                 HealUpTo(ent, wave.BruteHeal, wave.User, BruteDamageTypes);

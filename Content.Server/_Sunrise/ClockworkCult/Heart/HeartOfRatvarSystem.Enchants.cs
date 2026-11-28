@@ -72,11 +72,10 @@ public sealed partial class HeartOfRatvarSystem
             if (activeEnchant.EnchantId == heart.EmpEnchantId)
             {
                 var mapCoords = _transform.ToMapCoordinates(xform.Coordinates);
-                _lookupBuffer.Clear();
-                _lookup.GetEntitiesInRange(xform.Coordinates, pulseRange, _lookupBuffer);
+                _aura.CollectTargets(xform.Coordinates, pulseRange, _lookupBuffer);
                 foreach (var entity in _lookupBuffer)
                 {
-                    if (_cultistQuery.HasComponent(entity) || _bibleUserQuery.HasComponent(entity))
+                    if (IsProtectedFromHeartEnchant(entity))
                         continue;
 
                     if (!_mobStateQuery.TryGetComponent(entity, out var mobState) || !_mobState.IsAlive(entity, mobState))
@@ -93,13 +92,10 @@ public sealed partial class HeartOfRatvarSystem
             {
                 _clockworkWave.SpawnHeartHealWave(_transform.ToMapCoordinates(xform.Coordinates), pulseRange);
 
-                var cultists = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent>();
-                while (cultists.MoveNext(out var cultistUid, out _, out var cultistXform))
+                _aura.CollectTargets(xform.Coordinates, pulseRange, _lookupBuffer);
+                foreach (var cultistUid in _lookupBuffer)
                 {
-                    if (_mobStateQuery.TryGetComponent(cultistUid, out var mobState) && !_mobState.IsAlive(cultistUid, mobState))
-                        continue;
-
-                    if (!_transform.InRange(cultistXform.Coordinates, xform.Coordinates, pulseRange))
+                    if (!_aura.IsLivingCultist(cultistUid))
                         continue;
 
                     _damageable.TryChangeDamage(cultistUid, EnchantPulseHealDamage, true);
@@ -117,11 +113,10 @@ public sealed partial class HeartOfRatvarSystem
             {
                 _clockworkWave.SpawnHeartStunWave(_transform.ToMapCoordinates(xform.Coordinates), pulseRange);
 
-                _lookupBuffer.Clear();
-                _lookup.GetEntitiesInRange(xform.Coordinates, pulseRange, _lookupBuffer);
+                _aura.CollectTargets(xform.Coordinates, pulseRange, _lookupBuffer);
                 foreach (var entity in _lookupBuffer)
                 {
-                    if (_cultistQuery.HasComponent(entity) || _bibleUserQuery.HasComponent(entity))
+                    if (IsProtectedFromHeartEnchant(entity))
                         continue;
 
                     if (!_mobStateQuery.TryGetComponent(entity, out var mobState) || !_mobState.IsAlive(entity, mobState))
@@ -146,16 +141,9 @@ public sealed partial class HeartOfRatvarSystem
             heart.Overheated = false;
 
             _worldConversion.ConvertArea(xform.Coordinates, pulseRange, heart.ConversionMap);
+            RaiseLocalEvent(new Content.Shared._Sunrise.ClockworkCult.ClockworkReconstructionEvent(xform.Coordinates, pulseRange, uid));
 
-            var cultists = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent>();
-            while (cultists.MoveNext(out var cultistUid, out _, out var cultistXform))
-            {
-                if (_mobStateQuery.TryGetComponent(cultistUid, out var mobState) && !_mobState.IsAlive(cultistUid, mobState))
-                    continue;
-
-                if (_transform.InRange(cultistXform.Coordinates, xform.Coordinates, pulseRange))
-                    _damageable.TryChangeDamage(cultistUid, BasicPulseHealDamage, true);
-            }
+            HealCultistsInRange(xform.Coordinates, pulseRange, BasicPulseHealDamage);
         }
 
         Dirty(uid, heart);
@@ -314,7 +302,7 @@ public sealed partial class HeartOfRatvarSystem
                     if (TerminatingOrDeleted(contained) || EntityManager.IsQueuedForDeletion(contained))
                         continue;
 
-                    if (_cultistQuery.HasComponent(contained) || _bibleUserQuery.HasComponent(contained))
+                    if (IsProtectedFromHeartEnchant(contained))
                         continue;
 
                     _emp.TryEmpEffects(contained, energyConsumption, duration, sourceUid);

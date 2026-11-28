@@ -75,6 +75,9 @@ public sealed partial class ReflectSystem : EntitySystem
         {
             args.Direction = dir.Value;
             args.Reflected = true;
+            // Sunrise added start - сохраняем предмет, выполнивший отражение
+            args.Reflector = ent.Owner;
+            // Sunrise added end
         }
     }
 
@@ -96,6 +99,9 @@ public sealed partial class ReflectSystem : EntitySystem
         {
             args.Direction = dir.Value;
             args.Reflected = true;
+            // Sunrise added start - сохраняем предмет, выполнивший отражение
+            args.Reflector = ent.Owner;
+            // Sunrise added end
         }
     }
 

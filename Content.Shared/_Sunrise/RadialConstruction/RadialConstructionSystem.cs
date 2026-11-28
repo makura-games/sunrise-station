@@ -18,6 +18,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     private readonly HashSet<ConstructionReservation> _reservations = new();
+    public IReadOnlyCollection<ConstructionReservation> Reservations => _reservations;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
     public override void Initialize()
@@ -25,7 +26,12 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<RadialBuilderMaterialComponent, UseInHandEvent>(OnUseInHand);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _reservations.Clear());
+        InitializeQuotaIndex();
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _reservations.Clear();
+            ClearQuotaIndex();
+        });
     }
 
     private void OnUseInHand(Entity<RadialBuilderMaterialComponent> ent, ref UseInHandEvent args)
@@ -41,7 +47,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         var limitReached = new HashSet<ProtoId<RadialStructureRecipePrototype>>();
         foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
         {
-            if (recipe.Category != ent.Comp.Category || recipe.MaxCountPerMap == null)
+            if (recipe.Category != ent.Comp.Category)
                 continue;
 
             if (!CanConstruct(user, recipe, quiet: true))
@@ -95,7 +101,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     {
         foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
         {
-            if (recipe.MaxCountPerMap == null || recipe.ResultConstruction.Id != constructionId)
+            if (recipe.ResultConstruction.Id != constructionId)
                 continue;
 
             if (!CanConstruct(user, recipe, quiet))
@@ -107,20 +113,23 @@ public sealed partial class RadialConstructionSystem : EntitySystem
 
     public bool CanConstruct(EntityUid user, RadialStructureRecipePrototype recipe, bool quiet = false)
     {
-        if (recipe.MaxCountPerMap == null)
-            return true;
-
         if (!_xformQuery.TryGetComponent(user, out var userXform))
             return false;
 
-        return CanConstructOnMap(user, recipe, userXform.MapID, quiet);
+        return CanConstructOnMap(user, recipe, userXform.Coordinates, quiet);
     }
 
-    private bool CanConstructOnMap(EntityUid user, RadialStructureRecipePrototype recipe, MapId mapId, bool quiet, ConstructionReservation? ownReservation = null)
+    private bool CanConstructOnMap(EntityUid user, RadialStructureRecipePrototype recipe, EntityCoordinates location, bool quiet, ConstructionReservation? ownReservation = null)
     {
+        var attempt = new RadialConstructionAttemptEvent(user, recipe.ResultConstruction.Id, location, ownReservation);
+        RaiseLocalEvent(ref attempt);
+        if (attempt.Cancelled)
+            return false;
+
         if (recipe.MaxCountPerMap == null)
             return true;
 
+        var mapId = _transform.ToMapCoordinates(location).MapId;
         var count = 0;
         foreach (var reservation in _reservations)
         {
@@ -131,34 +140,23 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         if (recipe.MaxCountPerMap <= count)
             return LimitReached();
 
-        var targetProtoId = recipe.ResultPrototype?.Id;
+        var targetProtoId = ResolveResultPrototype(user, recipe);
+        EnsureQuotaIndex(user);
 
-        if (targetProtoId == null && _proto.TryIndex(recipe.ResultConstruction, out var construction))
+        if (_quotaByMap.TryGetValue(mapId, out var entities))
         {
-            if (_proto.TryIndex(construction.Graph, out var graph)
-                && graph.Nodes.TryGetValue(construction.TargetNode, out var node)
-                && node.Entity != null)
+            foreach (var uid in entities)
             {
-                targetProtoId = node.Entity.GetId(null, user, new Content.Shared.Construction.GraphNodeEntityArgs(EntityManager));
-            }
-        }
+                if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
+                    continue;
 
-        if (targetProtoId == null)
-            return true;
-
-        var query = AllEntityQuery<TransformComponent, MetaDataComponent>();
-        while (query.MoveNext(out var uid, out var xform, out var meta))
-        {
-            if (xform.MapID != mapId || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
-                continue;
-
-            if (meta.EntityPrototype?.ID == targetProtoId ||
-                (TryComp<RadialConstructionInProgressComponent>(uid, out var progress) && progress.ConstructionId == recipe.ResultConstruction.Id))
-            {
-                count++;
-                if (count >= recipe.MaxCountPerMap.Value)
+                var entry = _quotaEntries[uid];
+                if ((targetProtoId != null && entry.Prototype == targetProtoId) ||
+                    entry.ConstructionId == recipe.ResultConstruction.Id)
                 {
-                    return LimitReached();
+                    count++;
+                    if (count >= recipe.MaxCountPerMap.Value)
+                        return LimitReached();
                 }
             }
         }
@@ -179,13 +177,14 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     public bool TryReserveConstruction(EntityUid user, string constructionId, EntityCoordinates location, out ConstructionReservation reservation)
     {
         var mapId = _transform.ToMapCoordinates(location).MapId;
-        reservation = new ConstructionReservation(this, user, constructionId, mapId);
+        reservation = new ConstructionReservation(this, user, constructionId, mapId, location);
         foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
         {
-            if (recipe.ResultConstruction.Id == constructionId && !CanConstructOnMap(user, recipe, mapId, false))
+            if (recipe.ResultConstruction.Id == constructionId && !CanConstructOnMap(user, recipe, location, false))
                 return false;
         }
         _reservations.Add(reservation);
+        _quotaMenusDirty = true;
         return true;
     }
 
@@ -197,7 +196,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
         {
             if (recipe.ResultConstruction.Id == reservation.ConstructionId &&
-                !CanConstructOnMap(reservation.User, recipe, reservation.MapId, false, reservation))
+                !CanConstructOnMap(reservation.User, recipe, location, false, reservation))
                 return false;
         }
         return true;
@@ -206,6 +205,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     public void TrackUnfinishedConstruction(ConstructionReservation reservation, EntityUid structure)
     {
         EnsureComp<RadialConstructionInProgressComponent>(structure).ConstructionId = reservation.ConstructionId;
+        RefreshQuotaEntity(structure);
     }
 
     public sealed class ConstructionReservation : IDisposable
@@ -214,18 +214,21 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         public readonly EntityUid User;
         public readonly string ConstructionId;
         public readonly MapId MapId;
+        public readonly EntityCoordinates Location;
 
-        internal ConstructionReservation(RadialConstructionSystem system, EntityUid user, string constructionId, MapId mapId)
+        internal ConstructionReservation(RadialConstructionSystem system, EntityUid user, string constructionId, MapId mapId, EntityCoordinates location)
         {
             _system = system;
             User = user;
             ConstructionId = constructionId;
             MapId = mapId;
+            Location = location;
         }
 
         public void Dispose()
         {
-            _system._reservations.Remove(this);
+            if (_system._reservations.Remove(this))
+                _system._quotaMenusDirty = true;
         }
     }
 }

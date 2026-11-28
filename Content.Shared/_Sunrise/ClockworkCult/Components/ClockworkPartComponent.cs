@@ -52,6 +52,6 @@ public sealed partial class ClockworkPartComponent : Component
     /// <summary>
     /// Время следующего допустимого ожогового урона при попытке потянуть деталь.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField]
     public TimeSpan NextPullBurnTime = TimeSpan.Zero;
 }

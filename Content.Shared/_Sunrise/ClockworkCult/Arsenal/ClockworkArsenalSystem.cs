@@ -2,6 +2,7 @@ using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared.GameTicking;
 using Content.Shared.Actions;
 using Content.Shared.Armor;
 using Content.Shared.Bible.Components;
@@ -125,11 +126,9 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     private static readonly SoundSpecifier VisorOnSound = new SoundPathSpecifier("/Audio/_Sunrise/Items/Goggles/activate.ogg");
     private static readonly SoundSpecifier VisorOffSound = new SoundPathSpecifier("/Audio/_Sunrise/Items/Goggles/deactivate.ogg");
 
-    // Кратковременная защита культиста от урона DamageOtherOnHit на тике перехвата оружия Ратвара.
-    private readonly Dictionary<EntityUid, (EntityUid? Thrower, uint Tick)> _suppressedThrowDamage = new();
-
-    // Кэш состояния Reflected до срабатывания ReflectSystem на кирасе, чтобы не списывать заряд за чужое отражение.
-    private readonly Dictionary<EntityUid, bool> _hitscanReflectedBefore = new();
+    // Только сервер хранит отложенное восстановление втыкания после столкновения.
+    private readonly Dictionary<EntityUid, uint> _pendingThrowRestores = new();
+    private readonly List<EntityUid> _expiredThrowRestores = new();
 
     public override void Initialize()
     {
@@ -139,14 +138,14 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
         InitializeWeapons();
         InitializeArmor();
         InitializeVisor();
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ClearThrowBuffers());
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
 
-        _suppressedThrowDamage.Clear();
-        _hitscanReflectedBefore.Clear();
+        ClearThrowBuffers();
     }
 
     public override void Update(float frameTime)
@@ -157,53 +156,40 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
         UpdateBuffs();
     }
 
-    private void RestoreThrownWeapons()
+    private void ClearThrowBuffers()
     {
-        // Возвращаем флаг втыкания и очищаем тиковые записи отмены броскового урона после тика столкновения.
-        var curTick = _timing.CurTick.Value;
-        var thrownQuery = EntityQueryEnumerator<ClockworkThrownWeaponComponent>();
-        while (thrownQuery.MoveNext(out var uid, out var weapon))
-        {
-            if (!weapon.RestorePending || curTick <= weapon.RestoreAfterTick)
-                continue;
-
-            RestoreThrownWeaponState((uid, weapon));
-        }
-
-        if (_suppressedThrowDamage.Count > 0)
-        {
-            List<EntityUid>? expired = null;
-            foreach (var (victim, entry) in _suppressedThrowDamage)
-            {
-                if (curTick <= entry.Tick)
-                    continue;
-
-                expired ??= new List<EntityUid>();
-                expired.Add(victim);
-            }
-
-            if (expired != null)
-            {
-                foreach (var victim in expired)
-                {
-                    _suppressedThrowDamage.Remove(victim);
-                }
-            }
-        }
+        _pendingThrowRestores.Clear();
+        _expiredThrowRestores.Clear();
     }
 
-    private void RestoreThrownWeaponState(Entity<ClockworkThrownWeaponComponent> weapon)
+    private void RestoreThrownWeapons()
     {
-        if (weapon.Comp.RestoreEmbedOnThrow && _embedQuery.TryGetComponent(weapon.Owner, out var embed))
-        {
-            embed.EmbedOnThrow = true;
-            if (_net.IsServer)
-                Dirty(weapon.Owner, embed);
+        if (!_net.IsServer || _pendingThrowRestores.Count == 0)
+            return;
 
-            weapon.Comp.RestoreEmbedOnThrow = false;
+        var curTick = _timing.CurTick.Value;
+        _expiredThrowRestores.Clear();
+        foreach (var (weapon, tick) in _pendingThrowRestores)
+        {
+            if (curTick > tick || TerminatingOrDeleted(weapon))
+                _expiredThrowRestores.Add(weapon);
         }
 
-        weapon.Comp.RestorePending = false;
+        foreach (var weapon in _expiredThrowRestores)
+            RestoreThrownWeaponState(weapon);
+        _expiredThrowRestores.Clear();
+    }
+
+    private void RestoreThrownWeaponState(EntityUid weapon)
+    {
+        if (!_pendingThrowRestores.Remove(weapon) || TerminatingOrDeleted(weapon))
+            return;
+
+        if (_embedQuery.TryGetComponent(weapon, out var embed))
+        {
+            embed.EmbedOnThrow = true;
+            Dirty(weapon, embed);
+        }
     }
 
     private void UpdateBuffs()

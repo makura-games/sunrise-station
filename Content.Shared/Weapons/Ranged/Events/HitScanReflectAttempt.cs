@@ -11,5 +11,12 @@ namespace Content.Shared.Weapons.Ranged.Events;
 [ByRefEvent]
 public record struct HitScanReflectAttemptEvent(EntityUid? Shooter, EntityUid SourceItem, ReflectType Reflective, Vector2 Direction, bool Reflected) : IInventoryRelayEvent
 {
+    // Sunrise added start - передаём фактического автора отражения получателям результата
+    /// <summary>
+    /// Сущность, успешно отразившая луч; не меняется последующими получателями события.
+    /// </summary>
+    public EntityUid? Reflector;
+    // Sunrise added end
+
     SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
 }

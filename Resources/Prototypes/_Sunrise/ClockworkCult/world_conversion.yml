@@ -17,6 +17,8 @@
   - SunriseMobClockworkMouse
   - SunriseMobClockworkIan
   defaultFloorTile: FloorBrass
+  tileConversions:
+    Lattice: FloorBrass
   floorConversionChance: 0.2
   wallConversionChance: 0.2
   floorConvertEffect: SunriseClockworkFloorConvertEffect
@@ -34,6 +36,18 @@
     WallShuttle: WallClockReinforced
     BaseWall: WallClock
   entityConversions:
+    BaseWindoor: SunriseClockworkWindoor
+    Grille: SunriseClockworkGrille
+    GrilleDiagonal: SunriseClockworkGrille
+    GrilleBroken: SunriseClockworkGrille
+    Catwalk: SunriseClockworkCatwalk
+    BaseGirder: SunriseClockworkGirder
+    SheetSteel: SheetBrass
+    CryoPod: Ash
+    MedicalScanner: Ash
+    BorgCharger: Ash
+    PowerCellRecharger: Ash
+    WeaponCapacitorRecharger: Ash
     Window: WindowClockwork
     TintedWindow: WindowClockwork
     ReinforcedWindow: WindowClockwork

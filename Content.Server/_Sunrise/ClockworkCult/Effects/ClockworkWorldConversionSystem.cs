@@ -1,4 +1,5 @@
 using Content.Server._Sunrise.ClockworkCult.Silicons;
+using Content.Server._Sunrise.WorldConversion;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.Effects;
@@ -10,6 +11,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Humanoid;
+using Content.Shared.GameTicking;
 using Content.Shared.Mindshield;
 using Content.Shared.Mindshield.Components;
 using Content.Shared.Mobs.Components;
@@ -57,6 +59,9 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
     [Dependency] private ClockworkWaveSystem _waves = default!;
 
     private readonly HashSet<EntityUid> _waveAffectedMobs = new();
+    private readonly WorldConversionEntityIndex _effectCandidates = new();
+    private int _effectCursor;
+    private int? _effectLimit;
     private static readonly ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
 
     private static readonly EntProtoId PetrifyEffectProto = "SunriseClockworkGearConvertEffect";
@@ -80,6 +85,38 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
         SubscribeLocalEvent<WorldConversionWavePlayerReachedEvent>(OnPlayerReached);
         SubscribeLocalEvent<WorldConversionWaveStoppedEvent>(OnWaveStopped);
         SubscribeLocalEvent<WorldConversionMindTransferredEvent>(OnMindTransferred);
+        EntityManager.ComponentAdded += OnIndexedComponentAdded;
+        EntityManager.ComponentRemoved += OnIndexedComponentRemoved;
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+    }
+
+    public override void Shutdown()
+    {
+        EntityManager.ComponentAdded -= OnIndexedComponentAdded;
+        EntityManager.ComponentRemoved -= OnIndexedComponentRemoved;
+        base.Shutdown();
+    }
+
+    private void OnIndexedComponentAdded(AddedComponentEventArgs args)
+    {
+        if (args.BaseArgs.Component is MobStateComponent or StationAiCoreComponent)
+            _effectCandidates.Add(args.BaseArgs.Owner);
+    }
+
+    private void OnIndexedComponentRemoved(RemovedComponentEventArgs args)
+    {
+        var uid = args.BaseArgs.Owner;
+        if (args.BaseArgs.Component is MobStateComponent && !HasComp<StationAiCoreComponent>(uid) ||
+            args.BaseArgs.Component is StationAiCoreComponent && !HasComp<MobStateComponent>(uid))
+            _effectCandidates.Remove(uid);
+    }
+
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        _effectCandidates.Clear();
+        _waveAffectedMobs.Clear();
+        _effectCursor = 0;
+        _effectLimit = null;
     }
 
     private void OnWaveStarted(WorldConversionWaveStartedEvent ev)
@@ -88,6 +125,8 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
             return;
 
         _waveAffectedMobs.Clear();
+        _effectCursor = 0;
+        _effectLimit = null;
         if (ev.ShowVisual)
             ev.VisualWaveId = _waves.SpawnConversionWave(ev.MapId, ev.Epicenter, ev.StartRadius, ev.MaxRadius, ev.Speed);
     }
@@ -111,6 +150,8 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
     private void OnWaveStopped(WorldConversionWaveStoppedEvent ev)
     {
         _waveAffectedMobs.Clear();
+        _effectCursor = 0;
+        _effectLimit = null;
     }
 
     private void OnMindTransferred(WorldConversionMindTransferredEvent ev)
@@ -121,95 +162,112 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
 
     private void ApplyWaveEffectToNonCultists(WorldConversionWaveAdvancedEvent ev)
     {
-        var mobQuery = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
-        while (mobQuery.MoveNext(out var mobUid, out var mobState, out var mobXform))
+        // Список пополняется событиями компонентов; кольцо продолжает сохранённый курсор.
+        _effectLimit ??= _effectCandidates.Count;
+        while (_effectCursor < _effectLimit.Value)
         {
-            if (mobXform.MapID != ev.MapId ||
-                _waveAffectedMobs.Contains(mobUid) ||
-                TerminatingOrDeleted(mobUid) ||
-                EntityManager.IsQueuedForDeletion(mobUid) ||
-                _ghostQuery.HasComponent(mobUid) ||
-                _cultistQuery.HasComponent(mobUid) ||
-                _clockworkAnimalQuery.HasComponent(mobUid) ||
-                _clockBorgQuery.HasComponent(mobUid) ||
-                _scarabQuery.HasComponent(mobUid) ||
-                _ratvarQuery.HasComponent(mobUid) ||
-                _godmodeQuery.HasComponent(mobUid))
+            if (!ev.Budget.TrySpend())
             {
-                continue;
+                ev.HasPendingWork = true;
+                return;
             }
-
-            if (!_mobState.IsAlive(mobUid, mobState))
+            if (_effectCandidates[_effectCursor++] is not { } uid || !_xformQuery.TryComp(uid, out var xform))
                 continue;
+            if (TryComp<MobStateComponent>(uid, out var mobState))
+                ApplyMobWaveEffect(uid, mobState, xform, ev);
+            if (TryComp<StationAiCoreComponent>(uid, out var aiCore))
+                ApplyAiWaveEffect(uid, aiCore, xform, ev);
+        }
+        _effectCursor = 0;
+        _effectLimit = null;
+    }
 
-            var mobWorldPos = _transform.GetWorldPosition(mobXform, _xformQuery);
-            if ((mobWorldPos - ev.Epicenter).LengthSquared() > ev.RadiusSquared)
-                continue;
+    private void ApplyMobWaveEffect(EntityUid mobUid, MobStateComponent mobState, TransformComponent mobXform,
+        WorldConversionWaveAdvancedEvent ev)
+    {
+        if (mobXform.MapID != ev.MapId ||
+            _waveAffectedMobs.Contains(mobUid) ||
+            TerminatingOrDeleted(mobUid) ||
+            EntityManager.IsQueuedForDeletion(mobUid) ||
+            _ghostQuery.HasComponent(mobUid) ||
+            _cultistQuery.HasComponent(mobUid) ||
+            _clockworkAnimalQuery.HasComponent(mobUid) ||
+            _clockBorgQuery.HasComponent(mobUid) ||
+            _scarabQuery.HasComponent(mobUid) ||
+            _ratvarQuery.HasComponent(mobUid) ||
+            _godmodeQuery.HasComponent(mobUid))
+        {
+            return;
+        }
 
-            _waveAffectedMobs.Add(mobUid);
+        if (!_mobState.IsAlive(mobUid, mobState))
+            return;
 
-            if (_borgQuery.TryGetComponent(mobUid, out var borg))
+        var mobWorldPos = _transform.GetWorldPosition(mobXform, _xformQuery);
+        if ((mobWorldPos - ev.Epicenter).LengthSquared() > ev.RadiusSquared)
+            return;
+
+        _waveAffectedMobs.Add(mobUid);
+
+        if (_borgQuery.TryGetComponent(mobUid, out var borg))
+        {
+            if (_borgUpgrade.TryConvertBorgFull((mobUid, borg)))
             {
-                if (_borgUpgrade.TryConvertBorgFull((mobUid, borg)))
-                {
-                    _popup.PopupEntity(Loc.GetString("clockwork-wave-borg-converted"), mobUid, mobUid, PopupType.LargeCaution);
-                }
-                else
-                {
-                    _emp.TryEmpEffects(mobUid, 50000f, TimeSpan.FromSeconds(15));
-                    var borgPetrified = EnsureComp<ClockworkBrassPetrifiedComponent>(mobUid);
-                    Dirty(mobUid, borgPetrified);
-                    Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
-                }
-
-                continue;
-            }
-
-            if (!_humanoidQuery.HasComponent(mobUid))
-                continue;
-
-            _mindShield.GetMindshieldStatus(mobUid, out var isMindshielded, out _);
-            var resisted = isMindshielded || _mindShieldQuery.HasComponent(mobUid) || _bibleUserQuery.HasComponent(mobUid);
-
-            if (resisted)
-            {
-                _stun.TryKnockdown(mobUid, TimeSpan.FromSeconds(4), force: true);
-                _damageable.TryChangeDamage(mobUid, WaveResistDamage, true);
-                _popup.PopupEntity(Loc.GetString("clockwork-wave-petrify-resisted"), mobUid, mobUid, PopupType.LargeCaution);
+                _popup.PopupEntity(Loc.GetString("clockwork-wave-borg-converted"), mobUid, mobUid, PopupType.LargeCaution);
             }
             else
             {
-                var petrified = EnsureComp<ClockworkBrassPetrifiedComponent>(mobUid);
-                Dirty(mobUid, petrified);
+                _emp.TryEmpEffects(mobUid, 50000f, TimeSpan.FromSeconds(15));
+                var borgPetrified = EnsureComp<ClockworkBrassPetrifiedComponent>(mobUid);
+                Dirty(mobUid, borgPetrified);
                 Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
-                _stun.TryAddStunDuration(mobUid, TimeSpan.FromSeconds(30));
-                _statusEffects.TryAddStatusEffectDuration(mobUid, MutedStatusEffectProto, TimeSpan.FromSeconds(30));
-                _popup.PopupEntity(Loc.GetString("clockwork-wave-petrified-popup"), mobUid, mobUid, PopupType.LargeCaution);
             }
+
+            return;
         }
 
-        var aiQuery = EntityQueryEnumerator<StationAiCoreComponent, TransformComponent>();
-        while (aiQuery.MoveNext(out var aiCoreUid, out var aiCore, out var aiXform))
+        if (!_humanoidQuery.HasComponent(mobUid))
+            return;
+
+        _mindShield.GetMindshieldStatus(mobUid, out var isMindshielded, out _);
+        var resisted = isMindshielded || _mindShieldQuery.HasComponent(mobUid) || _bibleUserQuery.HasComponent(mobUid);
+
+        if (resisted)
         {
-            if (aiXform.MapID != ev.MapId ||
-                _waveAffectedMobs.Contains(aiCoreUid) ||
-                TerminatingOrDeleted(aiCoreUid) ||
-                EntityManager.IsQueuedForDeletion(aiCoreUid) ||
-                _convertedAiCoreQuery.HasComponent(aiCoreUid) ||
-                _godmodeQuery.HasComponent(aiCoreUid))
-            {
-                continue;
-            }
-
-            var aiWorldPos = _transform.GetWorldPosition(aiXform, _xformQuery);
-            if ((aiWorldPos - ev.Epicenter).LengthSquared() > ev.RadiusSquared)
-                continue;
-
-            _waveAffectedMobs.Add(aiCoreUid);
-
-            if (_borgUpgrade.TryConvertStationAiToClockwork((aiCoreUid, aiCore)))
-                Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(aiCoreUid, aiXform));
+            _stun.TryKnockdown(mobUid, TimeSpan.FromSeconds(4), force: true);
+            _damageable.TryChangeDamage(mobUid, WaveResistDamage, true);
+            _popup.PopupEntity(Loc.GetString("clockwork-wave-petrify-resisted"), mobUid, mobUid, PopupType.LargeCaution);
+        }
+        else
+        {
+            var petrified = EnsureComp<ClockworkBrassPetrifiedComponent>(mobUid);
+            Dirty(mobUid, petrified);
+            Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
+            _stun.TryAddStunDuration(mobUid, TimeSpan.FromSeconds(30));
+            _statusEffects.TryAddStatusEffectDuration(mobUid, MutedStatusEffectProto, TimeSpan.FromSeconds(30));
+            _popup.PopupEntity(Loc.GetString("clockwork-wave-petrified-popup"), mobUid, mobUid, PopupType.LargeCaution);
         }
     }
 
+    private void ApplyAiWaveEffect(EntityUid aiCoreUid, StationAiCoreComponent aiCore, TransformComponent aiXform,
+        WorldConversionWaveAdvancedEvent ev)
+    {
+        if (aiXform.MapID != ev.MapId ||
+            _waveAffectedMobs.Contains(aiCoreUid) ||
+            TerminatingOrDeleted(aiCoreUid) ||
+            EntityManager.IsQueuedForDeletion(aiCoreUid) ||
+            _convertedAiCoreQuery.HasComponent(aiCoreUid) ||
+            _godmodeQuery.HasComponent(aiCoreUid))
+        {
+            return;
+        }
+
+        var aiWorldPos = _transform.GetWorldPosition(aiXform, _xformQuery);
+        if ((aiWorldPos - ev.Epicenter).LengthSquared() > ev.RadiusSquared)
+            return;
+
+        _waveAffectedMobs.Add(aiCoreUid);
+        if (_borgUpgrade.TryConvertStationAiToClockwork((aiCoreUid, aiCore)))
+            Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(aiCoreUid, aiXform));
+    }
 }

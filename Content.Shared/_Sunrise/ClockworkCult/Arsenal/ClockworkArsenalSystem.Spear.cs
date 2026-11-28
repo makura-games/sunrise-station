@@ -1,7 +1,7 @@
 using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Damage;
-using Content.Shared.Damage.Systems;
+using Content.Shared._Sunrise.Throwing;
 using Content.Shared.Popups;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee.Events;
@@ -14,7 +14,7 @@ public sealed partial class ClockworkArsenalSystem
     {
         SubscribeLocalEvent<ClockworkThrownWeaponComponent, ThrownEvent>(OnThrownWeaponThrown);
         SubscribeLocalEvent<ClockworkCultistComponent, ThrowHitByEvent>(OnCultistThrowHitBy);
-        SubscribeLocalEvent<ClockworkCultistComponent, BeforeDamageChangedEvent>(OnCultistBeforeDamageChanged);
+        SubscribeLocalEvent<ClockworkThrownWeaponComponent, ThrownDamageAttemptEvent>(OnThrownDamageAttempt);
         SubscribeLocalEvent<ClockworkThrownWeaponComponent, ThrowDoHitEvent>(OnThrownWeaponDoHit);
 
         SubscribeLocalEvent<ClockworkSpearComponent, ThrownEvent>(OnSpearThrown);
@@ -23,42 +23,30 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnThrownWeaponThrown(Entity<ClockworkThrownWeaponComponent> weapon, ref ThrownEvent args)
     {
-        if (weapon.Comp.RestorePending)
+        if (_net.IsServer)
             RestoreThrownWeaponState(weapon);
     }
 
     private void OnCultistThrowHitBy(Entity<ClockworkCultistComponent> cultist, ref ThrowHitByEvent args)
     {
-        if (!TryComp<ClockworkThrownWeaponComponent>(args.Thrown, out var thrownWeapon))
+        if (!_net.IsServer || !HasComp<ClockworkThrownWeaponComponent>(args.Thrown))
             return;
 
         if (cultist.Owner == args.Component.Thrower)
             return;
 
-        var curTick = _timing.CurTick.Value;
-
         if (_embedQuery.TryGetComponent(args.Thrown, out var embed) && embed.EmbedOnThrow)
         {
-            thrownWeapon.RestoreEmbedOnThrow = true;
+            _pendingThrowRestores[args.Thrown] = _timing.CurTick.Value;
             embed.EmbedOnThrow = false;
-            if (_net.IsServer)
-                Dirty(args.Thrown, embed);
-
-            thrownWeapon.RestorePending = true;
-            thrownWeapon.RestoreAfterTick = curTick;
+            Dirty(args.Thrown, embed);
         }
-
-        _suppressedThrowDamage[cultist.Owner] = (args.Component.Thrower, curTick);
     }
 
-    private void OnCultistBeforeDamageChanged(Entity<ClockworkCultistComponent> cultist, ref BeforeDamageChangedEvent args)
+    private void OnThrownDamageAttempt(Entity<ClockworkThrownWeaponComponent> weapon, ref ThrownDamageAttemptEvent args)
     {
-        if (_suppressedThrowDamage.TryGetValue(cultist.Owner, out var entry)
-            && entry.Tick == _timing.CurTick.Value
-            && (entry.Thrower == args.Origin || args.Origin == null))
-        {
+        if (_net.IsServer && args.Target != args.Thrower && _cultistQuery.HasComponent(args.Target))
             args.Cancelled = true;
-        }
     }
 
     private void OnThrownWeaponDoHit(Entity<ClockworkThrownWeaponComponent> weapon, ref ThrowDoHitEvent args)

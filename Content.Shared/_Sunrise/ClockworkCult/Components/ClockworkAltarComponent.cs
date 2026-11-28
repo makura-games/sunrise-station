@@ -57,8 +57,11 @@ public sealed partial class ClockworkAltarComponent : Component
     [DataField]
     public SoundSpecifier? SoulExtractSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/reconstruct.ogg");
 
-    [DataField, AutoNetworkedField]
-    public int RitualSeconds = 0;
+    /// <summary>
+    /// Серверный прогресс ритуала, принадлежащий конкретной пристёгнутой жертве.
+    /// </summary>
+    public int RitualSeconds;
+    public EntityUid? RitualVictim;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextSecond = TimeSpan.Zero;

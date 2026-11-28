@@ -30,3 +30,5 @@ ent-ActionClockworkEnchantGlovesFire = Red Flame
 
 ent-ActionToggleJudicialVisor = Toggle Judicial Visor
     .desc = Switches the judicial visor between protective anti-glare mode and night vision.
+ent-SunriseActionCogscarabHide = Hide
+    .desc = Hide beneath furniture or emerge again.

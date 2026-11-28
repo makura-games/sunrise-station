@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Server.Antag;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Managers;
@@ -40,6 +41,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
+    [Dependency] private ClockworkConstructionPolicySystem _beaconPolicy = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private ITileDefinitionManager _tileDefMan = default!;
@@ -286,7 +288,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         var query = EntityQueryEnumerator<HeraldsBeaconComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.Anchored && !_disguise.IsDisguised(uid))
+            if (_beaconPolicy.IsActiveBeacon(uid))
                 count++;
         }
         return count;
@@ -324,9 +326,9 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
 
         if (rule.Stage == ClockworkCultStage.DemandsPower)
         {
-            var allGoalsReached = rule.ClockworkPower >= rule.PowerGoal &&
-                                  activeBeacons >= rule.BeaconGoal &&
-                                  aliveCultists >= rule.CultistsGoal;
+            var allGoalsReached = (rule.PowerGoalReached || rule.ClockworkPower >= rule.PowerGoal) &&
+                                  (rule.BeaconGoalReached || activeBeacons >= rule.BeaconGoal) &&
+                                  (rule.CultistGoalReached || aliveCultists >= rule.CultistsGoal);
 
             if (allGoalsReached)
             {

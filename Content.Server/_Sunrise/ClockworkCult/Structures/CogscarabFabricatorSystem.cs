@@ -11,10 +11,10 @@ public sealed partial class CogscarabFabricatorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
@@ -31,6 +31,7 @@ public sealed partial class CogscarabFabricatorSystem : EntitySystem
         if (ent.Comp.NextProduction == TimeSpan.Zero)
             ent.Comp.NextProduction = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.ProductionInterval);
 
+        ReconcileProducedEntities(ent.AsNullable());
         UpdateVisualState(ent.Owner);
     }
 
@@ -54,14 +55,8 @@ public sealed partial class CogscarabFabricatorSystem : EntitySystem
             if (!xform.Anchored || _disguise.IsDisguised(uid))
                 continue;
 
-            fab.ProducedEntities.RemoveAll(ent => Deleted(ent) || _mobState.IsDead(ent));
-
             if (fab.ProducedEntities.Count >= fab.MaxActiveDrones)
-            {
-                if (fab.NextProduction < curTime + TimeSpan.FromSeconds(fab.ProductionInterval))
-                    fab.NextProduction = curTime + TimeSpan.FromSeconds(fab.ProductionInterval);
                 continue;
-            }
 
             if (curTime < fab.NextProduction)
                 continue;
@@ -80,6 +75,65 @@ public sealed partial class CogscarabFabricatorSystem : EntitySystem
 
             _popup.PopupCoordinates(Loc.GetString("clockwork-fabricator-produced-scarab"), xform.Coordinates);
         }
+    }
+
+    /// <summary>
+    /// Восстанавливает обратные ссылки после загрузки и исключает устаревшие записи сохранённого списка.
+    /// </summary>
+    public void ReconcileProducedEntities(Entity<CogscarabFabricatorComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent.Owner))
+            return;
+
+        var wasFull = ent.Comp.ProducedEntities.Count >= ent.Comp.MaxActiveDrones;
+        for (var i = ent.Comp.ProducedEntities.Count - 1; i >= 0; i--)
+        {
+            var produced = ent.Comp.ProducedEntities[i];
+            if (TerminatingOrDeleted(produced) || EntityManager.IsQueuedForDeletion(produced) || _mobState.IsDead(produced))
+            {
+                ent.Comp.ProducedEntities.RemoveAt(i);
+                continue;
+            }
+
+            if (TryComp<CogscarabShellComponent>(produced, out var shell))
+                shell.Fabricator = ent.Owner;
+            else if (TryComp<CogscarabComponent>(produced, out var scarab))
+                scarab.Fabricator = ent.Owner;
+            else
+                ent.Comp.ProducedEntities.RemoveAt(i);
+        }
+
+        if (wasFull && ent.Comp.ProducedEntities.Count < ent.Comp.MaxActiveDrones)
+            ent.Comp.NextProduction = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.ProductionInterval);
+    }
+
+    /// <summary>
+    /// Освобождает слот и запускает новый производственный интервал при выходе из заполненного состояния.
+    /// </summary>
+    public void ReleaseSlot(Entity<CogscarabFabricatorComponent?> ent, EntityUid produced)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent.Owner))
+            return;
+
+        var wasFull = ent.Comp.ProducedEntities.Count >= ent.Comp.MaxActiveDrones;
+        if (!ent.Comp.ProducedEntities.Remove(produced))
+            return;
+
+        if (wasFull && ent.Comp.ProducedEntities.Count < ent.Comp.MaxActiveDrones)
+            ent.Comp.NextProduction = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.ProductionInterval);
+    }
+
+    /// <summary>
+    /// Заменяет оболочку активированным скарабеем без освобождения слота и переноса производственного таймера.
+    /// </summary>
+    public void ReplaceShell(Entity<CogscarabFabricatorComponent?> ent, EntityUid shell, EntityUid scarab)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent.Owner))
+            return;
+
+        var index = ent.Comp.ProducedEntities.IndexOf(shell);
+        if (index >= 0)
+            ent.Comp.ProducedEntities[index] = scarab;
     }
 
     private void UpdateVisualState(EntityUid uid, bool? anchoredOverride = null)

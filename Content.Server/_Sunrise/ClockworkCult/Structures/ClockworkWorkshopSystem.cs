@@ -1,4 +1,5 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server._Sunrise.ClockworkCult.Structures.Components;
 using Content.Server.Lathe;
 using Content.Server.Lathe.Components;
 using Content.Server.Materials;
@@ -51,6 +52,7 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         base.Initialize();
 
         SubscribeLocalEvent<ClockworkWorkshopComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<ClockworkWorkshopComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<ClockworkWorkshopComponent, AnchorStateChangedEvent>(OnAnchorChanged);
         SubscribeLocalEvent<ClockworkWorkshopComponent, DisguiseStateChangedEvent>(OnDisguiseChanged);
         SubscribeLocalEvent<ClockworkWorkshopComponent, ActivatableUIOpenAttemptEvent>(OnUiOpenAttempt);
@@ -63,7 +65,7 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheConsumeCurrencyEvent>(OnConsumeCurrency);
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheRefundCurrencyEvent>(OnRefundCurrency);
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheGetAvailablePowerEvent>(OnGetAvailablePower);
-        SubscribeLocalEvent<ClockworkWorkshopComponent, LatheStartPrintingEvent>(OnStartPrinting);
+        SubscribeLocalEvent<ClockworkWorkshopComponent, LatheProductionStateChangedEvent>(OnProductionStateChanged);
         SubscribeLocalEvent<ClockworkWorkshopComponent, MaterialEntityInsertedEvent>(OnMaterialInserted);
 
         SubscribeLocalEvent<ClockworkWorkshopComponent, DestructionEventArgs>(OnDestruction);
@@ -75,34 +77,15 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         base.Update(frameTime);
 
         var curTime = _timing.CurTime;
-        var currentPower = GetAvailablePower();
-        var query = EntityQueryEnumerator<ClockworkWorkshopComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        var query = EntityQueryEnumerator<ClockworkWorkshopInsertingComponent, ClockworkWorkshopComponent>();
+        while (query.MoveNext(out var uid, out _, out var comp))
         {
-            var needsVisualUpdate = false;
+            if (comp.InsertingUntil is { } until && curTime < until)
+                continue;
 
-            if (comp.InsertingUntil != null && curTime >= comp.InsertingUntil.Value)
-            {
-                comp.InsertingUntil = null;
-                needsVisualUpdate = true;
-            }
-
-            var isProducing = _producingQuery.HasComponent(uid);
-            if (comp.WasProducing != isProducing)
-            {
-                comp.WasProducing = isProducing;
-                needsVisualUpdate = true;
-            }
-
-            if (needsVisualUpdate)
-                UpdateVisualState((uid, comp));
-
-            // Живое обновление открытого UI даже при прямом изменении ClockworkPower через VV.
-            if (_ui.IsUiOpen(uid, LatheUiKey.Key) && comp.CachedAvailablePower != currentPower)
-            {
-                SyncCachedPower((uid, comp), currentPower);
-                _lathe.UpdateUserInterfaceState(uid);
-            }
+            comp.InsertingUntil = null;
+            RemCompDeferred<ClockworkWorkshopInsertingComponent>(uid);
+            UpdateVisualState((uid, comp));
         }
     }
 
@@ -121,6 +104,8 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
     private void OnStartup(Entity<ClockworkWorkshopComponent> ent, ref ComponentStartup args)
     {
         SyncCachedPower(ent, GetAvailablePower());
+        if (ent.Comp.InsertingUntil != null)
+            EnsureComp<ClockworkWorkshopInsertingComponent>(ent);
         UpdateVisualState(ent);
     }
 
@@ -132,6 +117,12 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         UpdateVisualState(ent);
     }
 
+    private void OnShutdown(Entity<ClockworkWorkshopComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TerminatingOrDeleted(ent))
+            RemCompDeferred<ClockworkWorkshopInsertingComponent>(ent);
+    }
+
     private void OnDisguiseChanged(Entity<ClockworkWorkshopComponent> ent, ref DisguiseStateChangedEvent args)
     {
         if (args.Disguised)
@@ -140,15 +131,16 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         UpdateVisualState(ent);
     }
 
-    private void OnStartPrinting(Entity<ClockworkWorkshopComponent> ent, ref LatheStartPrintingEvent args)
+    private void OnProductionStateChanged(Entity<ClockworkWorkshopComponent> ent, ref LatheProductionStateChangedEvent args)
     {
-        ent.Comp.WasProducing = true;
-        UpdateVisualState(ent);
+        if (!TerminatingOrDeleted(ent))
+            UpdateVisualState(ent, producingOverride: args.Producing);
     }
 
     private void OnMaterialInserted(Entity<ClockworkWorkshopComponent> ent, ref MaterialEntityInsertedEvent args)
     {
         ent.Comp.InsertingUntil = _timing.CurTime + ent.Comp.InsertingVisualDuration;
+        EnsureComp<ClockworkWorkshopInsertingComponent>(ent);
         UpdateVisualState(ent);
     }
 
@@ -306,6 +298,7 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
             _audio.PlayPvs(ent.Comp.ConvertSound, ent.Owner);
 
         ent.Comp.InsertingUntil = _timing.CurTime + ent.Comp.InsertingVisualDuration;
+        EnsureComp<ClockworkWorkshopInsertingComponent>(ent);
         UpdateVisualState(ent);
 
         _popup.PopupEntity(Loc.GetString("clockwork-workshop-reconstructed-metal", ("sheets", sheetsToConvert)), ent.Owner, user);
@@ -401,7 +394,7 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         Dirty(ent);
     }
 
-    private void UpdateVisualState(Entity<ClockworkWorkshopComponent> ent)
+    private void UpdateVisualState(Entity<ClockworkWorkshopComponent> ent, bool? producingOverride = null)
     {
         var isAnchored = XformQuery.TryGetComponent(ent.Owner, out var xform) && xform.Anchored;
         ClockworkWorkshopVisualState state;
@@ -414,7 +407,8 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         {
             state = ClockworkWorkshopVisualState.Inserting;
         }
-        else if (_producingQuery.HasComponent(ent.Owner))
+        else if (producingOverride ?? (_producingQuery.TryGetComponent(ent.Owner, out var producing) &&
+                                      producing.LifeStage < ComponentLifeStage.Stopping))
         {
             state = ClockworkWorkshopVisualState.Working;
         }

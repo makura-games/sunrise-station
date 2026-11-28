@@ -3,6 +3,9 @@ using Content.Server._Sunrise.WorldConversion;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
+using Content.Shared.Humanoid;
+using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
@@ -23,13 +26,16 @@ namespace Content.Server._Sunrise.ClockworkCult.Structures;
 /// </summary>
 public sealed partial class HeraldsBeaconSystem : EntitySystem
 {
+    [Dependency] private ClockworkAuraSystem _aura = default!;
+    [Dependency] private ClockworkConstructionPolicySystem _policy = default!;
+    [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private ClockworkPowerPulseSystem _powerPulse = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
     [Dependency] private WorldConversionSystem _worldConversion = default!;
@@ -37,6 +43,8 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
     [Dependency] private EntityQuery<SolutionManagerComponent> _solutionManagerQuery = default!;
+
+    private readonly HashSet<EntityUid> _auraTargets = new();
 
     public override void Initialize()
     {
@@ -68,7 +76,7 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
         var beaconQuery = EntityQueryEnumerator<HeraldsBeaconComponent, TransformComponent>();
         while (beaconQuery.MoveNext(out var uid, out var beacon, out var xform))
         {
-            if (Paused(uid) || !xform.Anchored || _disguise.IsDisguised(uid))
+            if (Paused(uid) || !_policy.IsActiveBeacon(uid))
                 continue;
 
             if (curTime < beacon.NextPulse)
@@ -76,7 +84,7 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
             beacon.NextPulse = curTime + beacon.PulseInterval;
 
-            _ruleSystem.AdjustClockworkPower(beacon.PowerPerPulse, rule);
+            _powerPulse.QueuePower(beacon.PowerPerPulse);
 
             if (beacon.PulseSound != null)
                 _audio.PlayPvs(beacon.PulseSound, uid);
@@ -99,16 +107,24 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     {
         var healDamage = beacon.HealAmount.GetTotal() > 0 ? -beacon.HealAmount : null;
 
-        var cultists = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent>();
-        while (cultists.MoveNext(out var cultistUid, out _, out var cultistXform))
+        _aura.CollectTargets(center, beacon.Range, _auraTargets);
+        foreach (var cultistUid in _auraTargets)
         {
-            if (!_transform.InRange(cultistXform.Coordinates, center, beacon.Range))
+            if (!HasComp<ClockworkCultistComponent>(cultistUid) && !HasComp<ClockworkAnimalComponent>(cultistUid))
                 continue;
 
             PurgeHolyWater(cultistUid, beacon.HolyWaterReagent);
 
-            if (healDamage != null)
-                _damageable.TryChangeDamage(cultistUid, healDamage, true);
+            if (HasComp<ClockworkAnimalComponent>(cultistUid))
+                _aura.HealDamage(cultistUid, 8, 0, allTypes: true);
+            else if (HasComp<BorgChassisComponent>(cultistUid))
+                _aura.HealDamage(cultistUid, 5, 5);
+            else if (healDamage != null)
+                _aura.HealDamage(cultistUid, beacon.HealAmount.DamageDict.GetValueOrDefault("Blunt").Float(),
+                    beacon.HealAmount.DamageDict.GetValueOrDefault("Heat").Float());
+
+            if (HasComp<HumanoidProfileComponent>(cultistUid))
+                _bloodstream.TryModifyBloodLevel(cultistUid, 10);
         }
     }
 

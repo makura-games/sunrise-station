@@ -26,7 +26,8 @@ public sealed partial class ClockworkTestArkCommand : LocalizedEntityCommands
         float? countdownSeconds = null;
         if (args.Length >= 1)
         {
-            if (!float.TryParse(args[0], System.Globalization.CultureInfo.InvariantCulture, out var parsedCountdown) || parsedCountdown <= 0f)
+            if (!float.TryParse(args[0], System.Globalization.CultureInfo.InvariantCulture, out var parsedCountdown) ||
+                !HeartOfRatvarSystem.IsValidTestDuration(parsedCountdown))
             {
                 shell.WriteError(Loc.GetString("cmd-clockwork_test_ark-invalid-countdown", ("value", args[0])));
                 return;
@@ -37,7 +38,8 @@ public sealed partial class ClockworkTestArkCommand : LocalizedEntityCommands
         float? apocalypseScale = null;
         if (args.Length >= 2)
         {
-            if (!float.TryParse(args[1], System.Globalization.CultureInfo.InvariantCulture, out var parsedScale) || parsedScale <= 0f)
+            if (!float.TryParse(args[1], System.Globalization.CultureInfo.InvariantCulture, out var parsedScale) ||
+                !HeartOfRatvarSystem.IsValidTestDuration(parsedScale))
             {
                 shell.WriteError(Loc.GetString("cmd-clockwork_test_ark-invalid-scale", ("value", args[1])));
                 return;

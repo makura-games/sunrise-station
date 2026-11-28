@@ -7,6 +7,9 @@ using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared.Actions;
 using Content.Shared.Bible.Components;
+using Content.Shared.Body;
+using Content.Shared.Chemistry.Components.SolutionManager;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Implants.Components;
 using Content.Shared.Inventory;
@@ -45,6 +48,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     [Dependency] private SharedStorageSystem _storageSystem = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private BodySystem _body = default!;
 
     [Dependency] private EntityQuery<ClockworkMarauderComponent> _marauderQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
@@ -315,6 +320,36 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
 
     private void OnHolyWaterDeconvert(Entity<ClockworkCultistComponent> ent, ref TryDeconvertClockworkCultistEvent args)
     {
-        TryDeconvertCultist(ent.Owner);
+        if (!TryDeconvertCultist(ent.Owner))
+            return;
+
+        ent.Comp.HolyWaterExposureSeconds = 0;
+        ent.Comp.HolyWaterSymptoms = false;
+        ent.Comp.LastHolyWaterExposure = null;
+        if (TryComp<SolutionManagerComponent>(ent.Owner, out var manager))
+            RemoveHolyWater((ent.Owner, manager));
+        foreach (var organ in _body.EnumerateOrgans<SolutionManagerComponent>(ent.Owner))
+            RemoveHolyWater((organ.Owner, organ.Comp2));
+
+        void RemoveHolyWater(Entity<SolutionManagerComponent?> owner)
+        {
+            foreach (var (_, solution) in _solutions.EnumerateSolutions(owner))
+            {
+                var quantity = solution.Comp.Solution.GetTotalPrototypeQuantity("Holywater");
+                if (quantity > 0)
+                    _solutions.RemoveReagent(solution, "Holywater", quantity);
+            }
+        }
+
+        if (_inventorySystem.TryGetContainerSlotEnumerator(ent.Owner, out var slots))
+        {
+            while (slots.NextItem(out var item, out var slot))
+            {
+                if (TryComp<RestrictedFactionEquipmentComponent>(item, out var restricted) &&
+                    restricted.AllowedUsers.Components is { } components &&
+                    Array.IndexOf(components, "ClockworkCultist") >= 0)
+                    _inventorySystem.TryUnequip(ent.Owner, ent.Owner, slot.Name, silent: true, force: true);
+            }
+        }
     }
 }

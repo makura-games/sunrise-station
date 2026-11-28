@@ -44,6 +44,12 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<ClockworkAltarComponent, AnchorStateChangedEvent>(OnAnchorChanged);
+        SubscribeLocalEvent<ClockworkAltarComponent, UnstrappedEvent>(OnUnstrapped);
+    }
+
+    private void OnUnstrapped(Entity<ClockworkAltarComponent> ent, ref UnstrappedEvent args)
+    {
+        ResetAltar(ent.Owner, ent.Comp, Transform(ent).Anchored);
     }
 
     private void OnAnchorChanged(Entity<ClockworkAltarComponent> ent, ref AnchorStateChangedEvent args)
@@ -60,6 +66,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
 
     private void ResetAltar(EntityUid altarUid, ClockworkAltarComponent altar, bool isAnchored)
     {
+        altar.RitualVictim = null;
         if (altar.RitualSeconds > 0)
         {
             altar.RitualSeconds = 0;
@@ -91,7 +98,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
         var isDead = _mobState.IsDead(victim);
         var canConvert = !isDead && _cultistSystem.CanConvertToClockwork(victim);
 
-        if (altar.RitualSeconds == altar.ConvertThresholdSeconds && canConvert)
+        if (altar.RitualSeconds >= altar.ConvertThresholdSeconds && canConvert)
         {
             if (_cultistSystem.TryConvertCultist(victim, giveConversionItem: true, rule: rule))
             {
@@ -183,6 +190,9 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
             var isCultistVictim = victim != EntityUid.Invalid && _cultistSystem.IsCultist(victim);
             var hasVictim = victim != EntityUid.Invalid && !isCultistVictim && _mobStateQuery.HasComponent(victim);
 
+            if (altar.RitualVictim != victim)
+                ResetAltar(altarUid, altar, isAnchored);
+
             // На 2-й фазе (извлечение души) присутствие культиста рядом уже не требуется (как в эталоне Paradise).
             var inSecondStage = altar.RitualSeconds >= altar.ConvertThresholdSeconds;
             var hasNearCultist = inSecondStage;
@@ -209,6 +219,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                 continue;
             }
 
+            altar.RitualVictim = victim;
             ProcessRitualTick(altarUid, altar, altarXform, victim, rule);
         }
     }

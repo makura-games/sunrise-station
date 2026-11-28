@@ -10,6 +10,13 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ClockworkCultistComponent : Component
 {
+    /// <summary>
+    /// Серверный прогресс непрерывного воздействия святой воды и начало симптомов.
+    /// </summary>
+    public float HolyWaterExposureSeconds;
+    public bool HolyWaterSymptoms;
+    public TimeSpan? LastHolyWaterExposure;
+
     [DataField, AutoNetworkedField]
     public ProtoId<FactionIconPrototype> StatusIcon = "ClockworkCultFaction";
 

@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Server.Administration.Managers;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
@@ -25,9 +26,9 @@ public sealed partial class CogscarabShellSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private CogscarabFabricatorSystem _fabricator = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
-    [Dependency] private EntityQuery<CogscarabFabricatorComponent> _fabricatorQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
     [Dependency] private EntityQuery<ToggleableGhostRoleComponent> _toggleableQuery = default!;
 
@@ -45,8 +46,8 @@ public sealed partial class CogscarabShellSystem : EntitySystem
 
     private void OnTerminating(Entity<CogscarabShellComponent> ent, ref EntityTerminatingEvent args)
     {
-        if (ent.Comp.Fabricator is { } fabUid && _fabricatorQuery.TryGetComponent(fabUid, out var fabComp))
-            fabComp.ProducedEntities.Remove(ent.Owner);
+        if (ent.Comp.Fabricator is { } fabUid)
+            _fabricator.ReleaseSlot(fabUid, ent.Owner);
     }
 
     private void OnGetVerbs(Entity<CogscarabShellComponent> ent, ref GetVerbsEvent<ActivationVerb> args)
@@ -133,11 +134,8 @@ public sealed partial class CogscarabShellSystem : EntitySystem
             Dirty(scarab, scarabComp);
         }
 
-        if (fabUid != null && _fabricatorQuery.TryGetComponent(fabUid.Value, out var fabComp))
-        {
-            fabComp.ProducedEntities.Remove(ent.Owner);
-            fabComp.ProducedEntities.Add(scarab);
-        }
+        if (fabUid != null)
+            _fabricator.ReplaceShell(fabUid.Value, ent.Owner, scarab);
 
         if (ent.Comp.BootSound != null)
             _audio.PlayPvs(ent.Comp.BootSound, coords);

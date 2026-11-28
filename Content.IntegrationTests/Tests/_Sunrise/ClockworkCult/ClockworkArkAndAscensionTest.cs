@@ -132,7 +132,7 @@ public sealed class ClockworkArkAndAscensionTest
             // Задаём нестандартную длительность 3с, чтобы проверить динамические пороги (1/3 и 2/3, не 60/120с).
             arkComp.CountdownDuration = TimeSpan.FromSeconds(3);
             arkComp.CountdownEnd = timing.CurTime + arkComp.CountdownDuration;
-            Assert.That(arkComp.ActivationStage, Is.EqualTo(1));
+            Assert.That(arkComp.ActivationStage, Is.EqualTo(ClockworkArkStage.Invocation));
 
             var cultText1 = FormattedMessage.RemoveMarkupOrThrow(examineSys.GetExamineText(arkUid, cultist).ToMarkup());
             var crewText1 = FormattedMessage.RemoveMarkupOrThrow(examineSys.GetExamineText(arkUid, crew).ToMarkup());
@@ -145,7 +145,7 @@ public sealed class ClockworkArkAndAscensionTest
         await server.WaitAssertion(() =>
         {
             var arkComp = entMan.GetComponent<ArkOfClockworkJusticarComponent>(arkUid);
-            Assert.That(arkComp.ActivationStage, Is.EqualTo(2));
+            Assert.That(arkComp.ActivationStage, Is.EqualTo(ClockworkArkStage.Charging));
 
             var cultText2 = FormattedMessage.RemoveMarkupOrThrow(examineSys.GetExamineText(arkUid, cultist).ToMarkup());
             var crewText2 = FormattedMessage.RemoveMarkupOrThrow(examineSys.GetExamineText(arkUid, crew).ToMarkup());
@@ -158,7 +158,7 @@ public sealed class ClockworkArkAndAscensionTest
         await server.WaitAssertion(() =>
         {
             var arkComp = entMan.GetComponent<ArkOfClockworkJusticarComponent>(arkUid);
-            Assert.That(arkComp.ActivationStage, Is.EqualTo(3));
+            Assert.That(arkComp.ActivationStage, Is.EqualTo(ClockworkArkStage.Opening));
 
             var cultText3 = FormattedMessage.RemoveMarkupOrThrow(examineSys.GetExamineText(arkUid, cultist).ToMarkup());
             var crewText3 = FormattedMessage.RemoveMarkupOrThrow(examineSys.GetExamineText(arkUid, crew).ToMarkup());
@@ -475,7 +475,7 @@ public sealed class ClockworkArkAndAscensionTest
                 Assert.That(rule.HasRisen, Is.True);
                 Assert.That(rule.ActiveArk, Is.Null);
                 Assert.That(rule.ApocalypseActive, Is.True);
-                Assert.That(rule.ApocalypseStage, Is.EqualTo(1));
+                Assert.That(rule.ApocalypseStage, Is.EqualTo(ClockworkApocalypseStage.Presence));
                 Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
 
                 var ratvarQuery = entMan.EntityQueryEnumerator<RatvarJusticiarComponent, MetaDataComponent>();
@@ -509,7 +509,7 @@ public sealed class ClockworkArkAndAscensionTest
             await pair.RunSeconds(0.3f);
             await server.WaitAssertion(() =>
             {
-                Assert.That(rule.ApocalypseStage, Is.GreaterThanOrEqualTo(2));
+                Assert.That(rule.ApocalypseStage, Is.GreaterThanOrEqualTo(ClockworkApocalypseStage.Warning));
                 Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
             });
 
@@ -517,7 +517,7 @@ public sealed class ClockworkArkAndAscensionTest
             await pair.RunSeconds(0.3f);
             await server.WaitAssertion(() =>
             {
-                Assert.That(rule.ApocalypseStage, Is.GreaterThanOrEqualTo(3));
+                Assert.That(rule.ApocalypseStage, Is.GreaterThanOrEqualTo(ClockworkApocalypseStage.Delta));
                 var alertComp = entMan.GetComponent<AlertLevelComponent>(stationUid);
                 Assert.That(alertComp.CurrentAlertLevel, Is.EqualTo(rule.ApocalypseAlertLevel));
                 Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
@@ -527,7 +527,7 @@ public sealed class ClockworkArkAndAscensionTest
             await pair.RunSeconds(0.3f);
             await server.WaitAssertion(() =>
             {
-                Assert.That(rule.ApocalypseStage, Is.GreaterThanOrEqualTo(4));
+                Assert.That(rule.ApocalypseStage, Is.GreaterThanOrEqualTo(ClockworkApocalypseStage.Climax));
                 Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
             });
 
@@ -535,7 +535,7 @@ public sealed class ClockworkArkAndAscensionTest
             await pair.RunSeconds(0.8f);
             await server.WaitAssertion(() =>
             {
-                Assert.That(rule.ApocalypseStage, Is.EqualTo(6));
+                Assert.That(rule.ApocalypseStage, Is.EqualTo(ClockworkApocalypseStage.Flash));
                 Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
 
                 // После вспышки полы грида пакетно обращены в FloorBrass.
@@ -549,7 +549,7 @@ public sealed class ClockworkArkAndAscensionTest
             EntityUid? postRoundAmbient = null;
             await server.WaitAssertion(() =>
             {
-                Assert.That(rule.ApocalypseStage, Is.EqualTo(7));
+                Assert.That(rule.ApocalypseStage, Is.EqualTo(ClockworkApocalypseStage.Finished));
                 Assert.That(rule.ApocalypseActive, Is.False);
                 Assert.That(rule.ApocalypseAmbientStream, Is.Not.Null);
                 Assert.That(entMan.EntityExists(rule.ApocalypseAmbientStream!.Value), Is.True);
@@ -619,7 +619,7 @@ public sealed class ClockworkArkAndAscensionTest
             rule.ApocalypseDeltaDelay = 0.2f;
             rule.ApocalypseClimaxDelay = 0.4f;
             rule.ApocalypseActive = true;
-            rule.ApocalypseStage = 1;
+            rule.ApocalypseStage = ClockworkApocalypseStage.Presence;
             rule.ApocalypseStartTime = timing.CurTime;
 
             ratvarUid = entMan.SpawnEntity("SunriseRatvarJusticiar", coords);
@@ -634,7 +634,7 @@ public sealed class ClockworkArkAndAscensionTest
         await server.WaitAssertion(() =>
         {
             Assert.That(rule.ApocalypseActive, Is.False);
-            Assert.That(rule.ApocalypseStage, Is.EqualTo(7));
+            Assert.That(rule.ApocalypseStage, Is.EqualTo(ClockworkApocalypseStage.Finished));
             Assert.That(rule.ActiveRatvar, Is.Null);
             Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
             Assert.That(roundEnd.IsRoundEndRequested(), Is.True);

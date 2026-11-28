@@ -30,3 +30,5 @@ ent-ActionClockworkEnchantGlovesFire = Красное пламя
 
 ent-ActionToggleJudicialVisor = Переключить режим визора
     .desc = Переключает визор правосудия между защитным антибликовым режимом и ночным зрением.
+ent-SunriseActionCogscarabHide = Укрыться
+    .desc = Спрятаться под мебелью или снова показаться.

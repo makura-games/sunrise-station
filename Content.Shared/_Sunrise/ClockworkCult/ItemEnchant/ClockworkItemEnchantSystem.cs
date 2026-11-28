@@ -387,26 +387,28 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     }
 
     /// <summary>
-    /// Возвращает эффективную задержку каста, уменьшая <paramref name="baseDelay"/> вдвое рядом с закреплённой структурой культа.
+    /// Возвращает задержку каста с настроенным множителем ближайших закреплённых структур культа.
     /// </summary>
     public TimeSpan GetCastDelay(TimeSpan baseDelay, EntityUid user)
     {
-        var delay = baseDelay;
-
+        var modifier = float.PositiveInfinity;
         var userCoords = _transform.GetMapCoordinates(user);
-        foreach (var ent in _lookup.GetEntitiesInRange(userCoords, 1.5f))
+        var structures = EntityQueryEnumerator<ClockworkStructureComponent, TransformComponent>();
+        while (structures.MoveNext(out var uid, out var structure, out var xform))
         {
-            if (_clockworkStructureQuery.HasComponent(ent)
-                && _xformQuery.TryGetComponent(ent, out var xform)
-                && xform.Anchored
-                && !_disguise.IsDisguised(ent))
+            if (!xform.Anchored || _disguise.IsDisguised(uid) ||
+                !float.IsFinite(structure.BonusRadius) || structure.BonusRadius < 0f ||
+                !float.IsFinite(structure.CastTimeModifier) || structure.CastTimeModifier < 0f ||
+                !_transform.GetMapCoordinates(uid, xform).InRange(userCoords, structure.BonusRadius))
             {
-                delay = TimeSpan.FromSeconds(delay.TotalSeconds / 2.0);
-                break;
+                continue;
             }
+
+            // Перекрывающиеся ауры не перемножаются: действует наибольшее ускорение.
+            modifier = Math.Min(modifier, structure.CastTimeModifier);
         }
 
-        return delay;
+        return TimeSpan.FromSeconds(baseDelay.TotalSeconds * (float.IsFinite(modifier) ? modifier : 1f));
     }
 
     /// <summary>

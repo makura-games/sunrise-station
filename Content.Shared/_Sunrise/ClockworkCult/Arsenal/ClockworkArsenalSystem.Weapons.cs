@@ -125,7 +125,8 @@ public sealed partial class ClockworkArsenalSystem
         impact.ExpireTime = _timing.CurTime + TimeSpan.FromSeconds(2.5);
         Dirty(target, impact);
 
-        _throwing.TryThrow(target, direction, speed, origin);
+        if (!_throwing.TryThrow(target, direction, speed, origin))
+            RemComp<ClockworkKnockbackImpactComponent>(target);
     }
 
     private void OnKnockbackStartCollide(Entity<ClockworkKnockbackImpactComponent> ent, ref StartCollideEvent args)
@@ -246,7 +247,8 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnSwordsmanBuffShutdown(Entity<ClockworkSwordsmanBuffComponent> ent, ref ComponentShutdown args)
     {
-        RemComp<UnremoveableComponent>(ent.Owner);
+        if (ent.Comp.AddedUnremoveable)
+            RemComp<UnremoveableComponent>(ent.Owner);
 
         if (_meleeQuery.TryGetComponent(ent.Owner, out var melee))
         {
@@ -294,6 +296,7 @@ public sealed partial class ClockworkArsenalSystem
 
     private void ActivateSwordsman(Entity<ClockworkSwordSwordsmanEnchantComponent> sword, EntityUid user)
     {
+        var addedUnremoveable = !HasComp<UnremoveableComponent>(sword.Owner);
         EnsureComp<UnremoveableComponent>(sword.Owner);
 
         var originalRate = 1.25f;
@@ -305,6 +308,7 @@ public sealed partial class ClockworkArsenalSystem
         }
 
         var buff = EnsureComp<ClockworkSwordsmanBuffComponent>(sword.Owner);
+        buff.AddedUnremoveable = addedUnremoveable;
         buff.EndTime = _timing.CurTime + TimeSpan.FromSeconds(9);
         buff.OriginalAttackRate = originalRate;
         buff.BuffedDamage = 15f;

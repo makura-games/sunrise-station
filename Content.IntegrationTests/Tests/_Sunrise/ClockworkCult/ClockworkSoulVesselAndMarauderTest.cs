@@ -337,6 +337,15 @@ public sealed class ClockworkSoulVesselAndMarauderTest
             entMan.EventBus.RaiseLocalEvent(marauder, ref backAttempt);
             Assert.That(backAttempt.Cancelled, Is.False);
 
+            var shield = entMan.GetComponent<ClockworkMarauderComponent>(marauder);
+            var originalReflectChance = shield.EnergyReflectChance;
+            shield.EnergyReflectChance = 1f;
+            var frontHitscan = new HitScanReflectAttemptEvent(nonCultist, nonCultist, ReflectType.Energy, new Vector2(0f, 1f), false);
+            entMan.EventBus.RaiseLocalEvent(marauder, ref frontHitscan);
+            Assert.That(frontHitscan.Reflected, Is.True);
+            Assert.That(frontHitscan.Reflector, Is.EqualTo(marauder));
+            shield.EnergyReflectChance = originalReflectChance;
+
             // Хитскан в спину (0, -1) никогда не отражается
             var backHitscan = new HitScanReflectAttemptEvent(nonCultist, nonCultist, ReflectType.Energy, new Vector2(0f, -1f), false);
             entMan.EventBus.RaiseLocalEvent(marauder, ref backHitscan);

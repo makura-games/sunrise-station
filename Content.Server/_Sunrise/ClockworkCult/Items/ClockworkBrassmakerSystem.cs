@@ -73,6 +73,9 @@ public sealed partial class ClockworkBrassmakerSystem : EntitySystem
         if (!CanCollect(brassmaker, user))
             return false;
 
+        if (!_brassmakerQuery.Resolve(brassmaker, ref brassmaker.Comp, false))
+            return false;
+
         return DoCollect((brassmaker.Owner, brassmaker.Comp!), user, target, clickLocation);
     }
 

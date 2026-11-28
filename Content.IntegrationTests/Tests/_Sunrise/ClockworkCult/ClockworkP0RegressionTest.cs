@@ -109,7 +109,7 @@ public sealed class ClockworkP0RegressionTest
             ticker.StartGameRule(uid);
             var rule = server.EntMan.GetComponent<ClockworkCultRuleComponent>(uid);
             rule.ApocalypseActive = true;
-            rule.ApocalypseStage = 6;
+            rule.ApocalypseStage = ClockworkApocalypseStage.Flash;
             rule.ApocalypseClimaxDuration = 0f;
             rule.ApocalypseClimaxStartTime = server.ResolveDependency<IGameTiming>().CurTime;
             rule.ApocalypseConversionStarted = true;
@@ -117,7 +117,7 @@ public sealed class ClockworkP0RegressionTest
                 new Tile(((ContentTileDefinition)server.ResolveDependency<ITileDefinitionManager>()["FloorSteel"]).TileId));
             conversion.StartStationConversionWave(map.MapId, Vector2.Zero, "ClockworkWorldConversion", 1f);
             server.System<HeartOfRatvarSystem>().Update(0f);
-            Assert.That(rule.ApocalypseStage, Is.EqualTo(6), "Финал ждёт конверсию.");
+            Assert.That(rule.ApocalypseStage, Is.EqualTo(ClockworkApocalypseStage.Flash), "Финал ждёт конверсию.");
             ticker.EndGameRule(uid);
         });
         await server.WaitAssertion(() =>
@@ -281,7 +281,7 @@ public sealed class ClockworkP0RegressionTest
             ticker.StartGameRule(ruleUid);
             var rule = server.EntMan.GetComponent<ClockworkCultRuleComponent>(ruleUid);
             rule.Stage = ClockworkCultStage.HasRisen;
-            rule.ApocalypseStage = 7;
+            rule.ApocalypseStage = ClockworkApocalypseStage.Finished;
             rule.ApocalypseOutcome = completed ? ClockworkApocalypseOutcome.Completed : ClockworkApocalypseOutcome.Averted;
             ticker.EndRound();
             var observer = server.EntMan.SpawnEntity("MobObserver", map.GridCoords);

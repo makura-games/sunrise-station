@@ -129,7 +129,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         if (!_enchantableQuery.Resolve(item.Owner, ref comp, false))
             return false;
 
-        if (!_proto.TryIndex(enchantId, out _))
+        if (!_proto.TryIndex(enchantId, out var prototype) || prototype.Charges <= 0)
             return false;
 
         if (TerminatingOrDeleted(item.Owner) || EntityManager.IsQueuedForDeletion(item.Owner))
@@ -330,7 +330,14 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     /// Списывает заряды с зачарованного предмета на сервере и снимает чары при исчерпании зарядов.
     /// </summary>
     public bool DeductCharge(Entity<ActiveItemEnchantComponent> item, int count = 1, EntityUid? user = null)
+        => DeductCharge(item, out _, count, user);
+
+    /// <summary>
+    /// Возвращает успех списания; исчерпание зарядов сообщается отдельно через <paramref name="exhausted"/>.
+    /// </summary>
+    public bool DeductCharge(Entity<ActiveItemEnchantComponent> item, out bool exhausted, int count = 1, EntityUid? user = null)
     {
+        exhausted = false;
         if (!_net.IsServer || count <= 0)
             return false;
 
@@ -338,16 +345,19 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         if (!_activeEnchantQuery.Resolve(item.Owner, ref comp, false))
             return false;
 
+        if (comp.RemainingCharges < count || TerminatingOrDeleted(item.Owner) || EntityManager.IsQueuedForDeletion(item.Owner))
+            return false;
+
         comp.RemainingCharges -= count;
         Dirty(item.Owner, comp);
 
         if (comp.RemainingCharges <= 0)
         {
+            exhausted = true;
             TryDisenchant((item.Owner, comp), user);
-            return true;
         }
 
-        return false;
+        return true;
     }
 
     /// <summary>

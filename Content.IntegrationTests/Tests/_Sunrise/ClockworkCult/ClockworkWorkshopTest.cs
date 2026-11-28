@@ -3,6 +3,7 @@ using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Server.GameTicking;
 using Content.Server.Lathe;
+using Content.Server.Lathe.Components;
 using Content.Server.Materials;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Damage;
@@ -25,6 +26,33 @@ public sealed class ClockworkWorkshopTest
     private static readonly ProtoId<MaterialPrototype> BrassMaterial = "Brass";
     private static readonly ProtoId<LatheRecipePrototype> SpearRecipeId = "SunriseClockworkRecipeSpear";
     private static readonly ProtoId<LatheRecipePrototype> BrassSheetRecipeId = "SunriseClockworkRecipeBrassSheet";
+
+    [Test]
+    public async Task ProductionLifecycleUpdatesWorkshopAppearanceWithoutPolling()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var appearance = server.System<SharedAppearanceSystem>();
+        var map = await pair.CreateTestMap();
+        ClockworkWorkshopVisualState started = default;
+        ClockworkWorkshopVisualState stopped = default;
+
+        await server.WaitPost(() =>
+        {
+            var workshop = entMan.SpawnEntity(WorkshopProtoId, map.GridCoords);
+            entMan.EnsureComponent<LatheProducingComponent>(workshop);
+            appearance.TryGetData(workshop, ClockworkWorkshopVisuals.State, out started);
+            entMan.RemoveComponent<LatheProducingComponent>(workshop);
+            appearance.TryGetData(workshop, ClockworkWorkshopVisuals.State, out stopped);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(started, Is.EqualTo(ClockworkWorkshopVisualState.Working));
+            Assert.That(stopped, Is.EqualTo(ClockworkWorkshopVisualState.Idle));
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task ClockworkWorkshopLatheFlowTest()

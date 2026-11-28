@@ -106,7 +106,7 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
         if (!_spriteQuery.TryGetComponent(ent.Owner, out var sprite))
             return;
 
-        var stage = Math.Clamp(ent.Comp.ActivationStage, 1, 3);
+        var stage = Math.Clamp((int) ent.Comp.ActivationStage, 1, 3);
         var stateName = $"summoning_stage_{stage}";
 
         if (_sprite.LayerMapTryGet((ent.Owner, sprite), BaseLayer, out var baseIdx, false))

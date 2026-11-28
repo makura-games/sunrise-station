@@ -222,6 +222,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     private readonly List<EntityUid> _staleAltarDialogsBuffer = new();
     private readonly HashSet<EntityUid> _stoppedRituals = new();
     private TimeSpan _nextPartBoundsCheck = TimeSpan.Zero;
+    private TimeSpan _nextAltarConfirmCheck;
 
     public override void Initialize()
     {
@@ -315,6 +316,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
 
         _stoppedRituals.Clear();
         _nextPartBoundsCheck = TimeSpan.Zero;
+        _nextAltarConfirmCheck = TimeSpan.Zero;
         _activeAltarConfirmDialogs.Clear();
         _staleAltarDialogsBuffer.Clear();
         _lookupBuffer.Clear();
@@ -346,8 +348,11 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
 
         var curTime = _timing.CurTime;
 
-        if (_activeAltarConfirmDialogs.Count > 0)
+        if (_activeAltarConfirmDialogs.Count > 0 && curTime >= _nextAltarConfirmCheck)
+        {
+            _nextAltarConfirmCheck = curTime + TimeSpan.FromSeconds(1);
             ValidateOpenAltarConfirmDialogs();
+        }
 
         if (curTime >= _nextPartBoundsCheck)
         {

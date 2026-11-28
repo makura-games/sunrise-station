@@ -36,7 +36,8 @@ public sealed partial class ClockworkTestWaveCommand : LocalizedEntityCommands
         var duration = 19.0f;
         if (args.Length >= 1)
         {
-            if (!float.TryParse(args[0], CultureInfo.InvariantCulture, out var parsedDuration) || parsedDuration < 0.5f)
+            if (!float.TryParse(args[0], CultureInfo.InvariantCulture, out var parsedDuration) ||
+                !float.IsFinite(parsedDuration) || parsedDuration < 0.5f || parsedDuration > 60f)
             {
                 shell.WriteError(Loc.GetString("cmd-clockwork_test_wave-invalid-duration", ("value", args[0])));
                 return;

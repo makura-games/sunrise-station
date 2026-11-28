@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using System.Text;
 using Content.Client.Resources;
@@ -27,6 +26,10 @@ public partial class RadialContainer : Control
     private bool _isAttached;
 
     private bool _isOpened;
+    private IReadOnlyList<Robust.Shared.Utility.MarkupNode>? _cachedLabelNodes;
+    private Font? _cachedLabelFont;
+    private float _cachedLabelScale;
+    private int _cachedLabelWidth;
 
     private Vector2 _focusSize = new (64, 64);
     private Vector2 _normalSize = new (50, 50);
@@ -254,8 +257,11 @@ public partial class RadialContainer : Control
         }
 
         LayoutContainer.SetPosition(CloseButton, CloseButton.Offset - (CloseButton.ButtonSize / 2));
-        LayoutContainer.SetPosition(ActionLabel,
-            new Vector2(0 - (GetTextWidth(ActionLabel) / 4), GetDistance(4.5f)));
+        if (ActionLabel.Visible)
+        {
+            LayoutContainer.SetPosition(ActionLabel,
+                new Vector2(-GetTextWidth(ActionLabel) / 4f, GetDistance(4.5f)));
+        }
     }
 
     private void PlayRadialAnimation(Control button, Vector2 pos, string playKey)
@@ -307,12 +313,6 @@ public partial class RadialContainer : Control
 
         if (!button.HasRunningAnimation(playKey))
             button.PlayAnimation(anim, playKey);
-    }
-
-    protected override void Draw(DrawingHandleScreen handle)
-    {
-        UpdateButtonPositions();
-        base.Draw(handle);
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -370,8 +370,11 @@ public partial class RadialContainer : Control
     private int GetTextWidth(RichTextLabel text)
     {
         var font = GetFont(text);
-        var msg = text.GetMessage();
+        var nodes = text.Nodes;
+        if (ReferenceEquals(_cachedLabelNodes, nodes) && ReferenceEquals(_cachedLabelFont, font) && _cachedLabelScale == UIScale)
+            return _cachedLabelWidth;
 
+        var msg = text.GetMessage();
         if (msg == null)
             return 0;
 
@@ -385,6 +388,10 @@ public partial class RadialContainer : Control
                 width += metrics.Value.Advance;
         }
 
+        _cachedLabelNodes = nodes;
+        _cachedLabelFont = font;
+        _cachedLabelScale = UIScale;
+        _cachedLabelWidth = width;
         return width;
     }
 
@@ -408,13 +415,7 @@ public partial class RadialContainer : Control
     {
         var distance = FocusSize * 1.2f;
 
-        if (Enumerable.Count<Control>(Layout.Children) <= MaxButtons)
-            return distance + offset;
-
-        for (var i = 0; i < (Enumerable.Count<Control>(Layout.Children) - MaxButtons); i++)
-        {
-            distance += (NormalSize/3);
-        }
+        distance += Math.Max(0, Layout.ChildCount - MaxButtons) * (NormalSize / 3);
 
         return distance + offset;
     }

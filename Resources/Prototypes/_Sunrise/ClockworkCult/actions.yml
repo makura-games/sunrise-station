@@ -154,3 +154,20 @@
     - state: midas_touch
   - type: InstantAction
     event: !type:ClockworkMidasTouchActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: SunriseActionCogscarabHide
+  categories: [ HideSpawnMenu ]
+  name: Укрыться
+  description: Спрятаться под мебелью или снова показаться.
+  components:
+  - type: Action
+    useDelay: 0.5
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    layers:
+    - state: drone
+  - type: InstantAction
+    event: !type:CogscarabHideActionEvent
