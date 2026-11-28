@@ -1,4 +1,7 @@
 using Content.Shared.Bible.Components;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.DoAfter;
 using Content.Shared.Humanoid;
 using Content.Shared.Mobs.Systems;
@@ -33,6 +36,9 @@ public record struct SunriseBiblePrayerCompletedEvent(
 public sealed partial class SunriseBiblePrayerSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -53,7 +59,7 @@ public sealed partial class SunriseBiblePrayerSystem : EntitySystem
         if (!TryComp<BibleComponent>(args.Using.Value, out var bible))
             return;
 
-        if (!CanStartPrayer((args.Using.Value, bible), args.User, ent.Owner))
+        if (!CanStartPrayer((args.Using.Value, bible), args.User, ent.Owner, quiet: true))
             return;
 
         var user = args.User;
@@ -68,9 +74,14 @@ public sealed partial class SunriseBiblePrayerSystem : EntitySystem
         });
     }
 
-    public bool CanStartPrayer(Entity<BibleComponent> bible, EntityUid user, EntityUid target)
+    public bool CanStartPrayer(Entity<BibleComponent?> bible, EntityUid user, EntityUid target, bool quiet = false)
     {
-        if (user == target)
+        if (!Resolve(bible, ref bible.Comp, false) || TerminatingOrDeleted(bible)
+            || EntityManager.IsQueuedForDeletion(bible) || TerminatingOrDeleted(user) || TerminatingOrDeleted(target))
+            return false;
+
+        if (user == target || !_mobState.IsAlive(user) || !_hands.IsHolding(user, bible.Owner)
+            || !_blocker.CanInteract(user, target) || !_interaction.InRangeUnobstructed(user, target, popup: !quiet))
             return false;
 
         if (!HasComp<BibleUserComponent>(user))
@@ -82,16 +93,16 @@ public sealed partial class SunriseBiblePrayerSystem : EntitySystem
         return true;
     }
 
-    public bool TryStartPrayer(Entity<BibleComponent> bible, EntityUid user, EntityUid target, TimeSpan? durationOverride = null)
+    public bool TryStartPrayer(Entity<BibleComponent?> bible, EntityUid user, EntityUid target, TimeSpan? durationOverride = null, bool quiet = false)
     {
-        if (!CanStartPrayer(bible, user, target))
+        if (!CanStartPrayer(bible, user, target, quiet) || !Resolve(bible, ref bible.Comp, false))
             return false;
 
         // Одинаковый DoAfter и нейтральный текст для всех людей исключают мета-проверку скрытых культистов.
         var doAfterArgs = new DoAfterArgs(
             EntityManager,
             user,
-            durationOverride ?? bible.Comp.PrayerDuration,
+            durationOverride ?? bible.Comp!.PrayerDuration,
             new SunriseBiblePrayerDoAfterEvent(),
             bible.Owner,
             target: target,
@@ -105,7 +116,8 @@ public sealed partial class SunriseBiblePrayerSystem : EntitySystem
         if (!_doAfter.TryStartDoAfter(doAfterArgs))
             return false;
 
-        _popup.PopupEntity(Loc.GetString("sunrise-bible-prayer-start"), target, user);
+        if (!quiet)
+            _popup.PopupEntity(Loc.GetString("sunrise-bible-prayer-start"), target, user);
         return true;
     }
 
@@ -116,7 +128,7 @@ public sealed partial class SunriseBiblePrayerSystem : EntitySystem
 
         args.Handled = true;
 
-        if (_net.IsClient)
+        if (_net.IsClient || !CanStartPrayer(ent.AsNullable(), args.User, args.Target.Value, quiet: true))
             return;
 
         var ev = new SunriseBiblePrayerCompletedEvent(args.User, args.Target.Value, ent.Owner);

@@ -46,6 +46,8 @@
         type: RadialSelectorBoundUserInterface
         interactionRange: 2.0
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -70,6 +72,8 @@
     size: Tiny
   - type: IntegrationCogItem
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -141,6 +145,8 @@
     factions:
     - ClockworkCult
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -184,6 +190,8 @@
         type: RadialSelectorBoundUserInterface
         interactionRange: 2.0
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -320,6 +328,8 @@
           Medium: { state: clock_pointer_arrow }
           Far: { state: clock_pointer_arrow }
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -341,6 +351,8 @@
     size: Normal
   - type: MarauderShell
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -362,6 +374,8 @@
     size: Small
   - type: ClockworkBorgUpgrade
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -409,6 +423,8 @@
     stopSearchVerbPopup: clockwork-cogscarab-shell-stopped-search
   - type: CogscarabShell
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -430,6 +446,8 @@
     size: Small
   - type: ClockworkBrassmaker
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -448,6 +466,8 @@
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: multitool_brass
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist

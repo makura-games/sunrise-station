@@ -383,7 +383,8 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
     {
         if (TryComp<CollectiveMindComponent>(uid, out var collectiveMind))
         {
-            collectiveMind.Minds.Remove("BloodCult");
+            if (collectiveMind.Minds.Remove("BloodCult"))
+                Dirty(uid, collectiveMind);
 
             if (collectiveMind.Minds.Count == 0)
                 RemComp<CollectiveMindComponent>(uid);
@@ -518,7 +519,11 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
         EnsureComp<CultMemberComponent>(cultist);
 
         var collectiveMind = EnsureComp<CollectiveMindComponent>(cultist);
-        collectiveMind.Minds.Add("BloodCult");
+        if (!collectiveMind.Minds.Contains("BloodCult"))
+        {
+            collectiveMind.Minds.Add("BloodCult");
+            Dirty(cultist, collectiveMind);
+        }
 
         _tagSystem.AddTag(cultist, CultistTag);
 

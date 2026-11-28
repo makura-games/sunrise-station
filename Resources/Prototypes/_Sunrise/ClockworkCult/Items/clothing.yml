@@ -30,6 +30,7 @@
         Shock: 0.8
         Caustic: 0.9
   - type: RestrictedFactionEquipment
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -90,6 +91,7 @@
         Shock: 0.7
         Caustic: 0.0
   - type: RestrictedFactionEquipment
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -146,6 +148,7 @@
         Heat: 0.5
         Caustic: 0.0
   - type: RestrictedFactionEquipment
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -193,6 +196,7 @@
         Shock: 0.7
         Caustic: 0.0
   - type: RestrictedFactionEquipment
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -240,6 +244,7 @@
         Shock: 0.1
         Caustic: 0.0
   - type: RestrictedFactionEquipment
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -296,6 +301,7 @@
         Shock: 0.95
         Caustic: 0.9
   - type: RestrictedFactionEquipment
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -344,6 +350,7 @@
     enabled: false
     relayOverlay: true
   - type: RestrictedFactionEquipment
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist

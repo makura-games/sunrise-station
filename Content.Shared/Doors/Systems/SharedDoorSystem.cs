@@ -322,7 +322,16 @@ public abstract partial class SharedDoorSystem : EntitySystem
             return false;
 
         if (!CanOpen(uid, door, user, quiet))
+        {
+            // Sunrise added start - отделяем фактический отказ от чистой проверки двери
+            if (user is { } actor && !Paused(uid))
+            {
+                var ev = new Content.Shared._Sunrise.Doors.DoorOperationDeniedEvent(actor);
+                RaiseLocalEvent(uid, ref ev);
+            }
+            // Sunrise added end
             return false;
+        }
 
         StartOpening(uid, door, user, predicted);
 
@@ -427,7 +436,16 @@ public abstract partial class SharedDoorSystem : EntitySystem
             return false;
 
         if (!CanClose(uid, door, user))
+        {
+            // Sunrise added start - отделяем фактический отказ от чистой проверки двери
+            if (user is { } actor && !Paused(uid))
+            {
+                var ev = new Content.Shared._Sunrise.Doors.DoorOperationDeniedEvent(actor);
+                RaiseLocalEvent(uid, ref ev);
+            }
+            // Sunrise added end
             return false;
+        }
 
         StartClosing(uid, door, user, predicted);
         return true;

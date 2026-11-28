@@ -28,7 +28,7 @@ public sealed partial class CollectiveMindPrototype : IPrototype
     /// Optional side effects triggered on the speaker when sending a message in this collective mind channel.
     /// </summary>
     [DataField]
-    public List<CollectiveMindEffect> Effects { get; private set; } = [];
+    public List<CollectiveMindEffect> Effects { get; private set; } = new();
 
     [IdDataField, ViewVariables]
     public string ID { get; private set; } = default!;

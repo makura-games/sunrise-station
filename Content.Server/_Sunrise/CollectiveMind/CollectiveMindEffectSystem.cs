@@ -4,7 +4,6 @@ using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
-using Content.Shared.Speech.EntitySystems;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
@@ -22,7 +21,6 @@ public sealed partial class CollectiveMindEffectSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private RatvarianLanguageSystem _ratvarianLanguage = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
@@ -80,8 +78,12 @@ public sealed partial class CollectiveMindEffectSystem : EntitySystem
         if (string.IsNullOrWhiteSpace(text))
             return;
 
-        if (whisper.UseRatvarianAccent)
-            text = _ratvarianLanguage.Accentuate(text);
+        if (whisper.Accent is { } accent)
+        {
+            var ev = new CollectiveMindTransformWhisperEvent(accent, text);
+            RaiseLocalEvent(ref ev);
+            text = ev.Message;
+        }
 
         _chat.SendCollectiveMindWhisper(
             args.Source,

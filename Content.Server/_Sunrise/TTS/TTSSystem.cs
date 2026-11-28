@@ -384,15 +384,22 @@ public sealed partial class TTSSystem : EntitySystem
         if (!GetVoicePrototype(voiceId, out var protoVoice))
             return;
 
-        var recipients = Filter.Broadcast().RemovePlayers(_ignoredRecipients);
-        if (!recipients.Recipients.Any())
+        var ticker = EntityManager.System<Content.Server.GameTicking.GameTicker>();
+        var roundId = ticker.RoundId;
+        var roundStart = ticker.RoundStartTimeSpan;
+        var runLevel = ticker.RunLevel;
+        if (!Filter.Broadcast().RemovePlayers(_ignoredRecipients).Recipients.Any())
             return;
 
         var soundData = await GenerateTTS(message, protoVoice, effect);
-        if (soundData is null)
+        if (soundData is null || !_isEnabled || ticker.RoundId != roundId
+            || ticker.RoundStartTimeSpan != roundStart || ticker.RunLevel != runLevel)
             return;
 
-        RaiseNetworkEvent(new PlayTTSEvent(soundData, sourceUid: null, isRadio: false, volumeModifier: volumeModifier), recipients);
+        // За время синтеза игроки могли переподключиться или отключить озвучку.
+        var recipients = Filter.Broadcast().RemovePlayers(_ignoredRecipients);
+        if (recipients.Recipients.Any())
+            RaiseNetworkEvent(new PlayTTSEvent(soundData, sourceUid: null, isRadio: false, volumeModifier: volumeModifier), recipients);
     }
 
     // ReSharper disable once InconsistentNaming

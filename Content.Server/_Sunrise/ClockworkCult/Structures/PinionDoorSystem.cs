@@ -1,6 +1,7 @@
 using Content.Server.Doors.Systems;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.Doors;
 using Content.Shared._Sunrise.ClockworkCult.Systems;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Popups;
@@ -24,9 +25,15 @@ public sealed partial class PinionDoorSystem : SharedPinionDoorSystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
-    protected override void OnUnauthorizedAttempt(Entity<PinionDoorComponent> ent, EntityUid user)
+    public override void Initialize()
     {
-        Process(ent, user);
+        base.Initialize();
+        SubscribeLocalEvent<PinionDoorComponent, DoorOperationDeniedEvent>(OnOperationDenied);
+    }
+
+    private void OnOperationDenied(Entity<PinionDoorComponent> ent, ref DoorOperationDeniedEvent args)
+    {
+        Process(ent, args.User);
     }
 
     /// <summary>

@@ -33,7 +33,6 @@ public abstract partial class SharedPinionDoorSystem : EntitySystem
             return;
 
         args.Cancel();
-        OnUnauthorizedAttempt(ent, args.User.Value);
     }
 
     private void OnBeforeDoorClosed(Entity<PinionDoorComponent> ent, ref BeforeDoorClosedEvent args)
@@ -42,7 +41,6 @@ public abstract partial class SharedPinionDoorSystem : EntitySystem
             return;
 
         args.Cancel();
-        OnUnauthorizedAttempt(ent, args.User.Value);
     }
 
     /// <summary>
@@ -55,10 +53,4 @@ public abstract partial class SharedPinionDoorSystem : EntitySystem
             || _faction.IsMember(user, ClockworkFaction);
     }
 
-    /// <summary>
-    /// Hook invoked when a non-cultist attempts to open or close a pinion airlock.
-    /// </summary>
-    protected virtual void OnUnauthorizedAttempt(Entity<PinionDoorComponent> ent, EntityUid user)
-    {
-    }
 }

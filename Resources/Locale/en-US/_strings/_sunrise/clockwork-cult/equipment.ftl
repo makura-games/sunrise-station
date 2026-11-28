@@ -4,6 +4,7 @@ clockwork-item-nonmember-rejected = The mechanism rejects outsiders!
 clockwork-visor-hostile-rejected = The visor blinds enemies of the cult!
 clockwork-visor-nonmember-rejected = This visor does not obey outsiders!
 clockwork-item-hostile-rejected = Ratvar's weapon wounds the impure!
+clockwork-weapon-self-hit = {$item} turns against you and strikes you!
 clockwork-buckler-hostile-rejected = Ratvar's shield repels the heretic!
 
 # Arsenal messages

@@ -523,7 +523,9 @@ namespace Content.Client.IconSmoothing
             Clockwise = 4,
         }
 
-        private enum CornerLayers : byte
+        // Sunrise edit start - открываем устойчивые ключи слоёв для визуализации сглаженных дверей
+        public enum CornerLayers : byte
+        // Sunrise edit end
         {
             SE,
             NE,

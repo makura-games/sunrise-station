@@ -14,7 +14,7 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
-    private readonly Dictionary<EntityUid, HashSet<int>> _previouslyVisibleLayers = new();
+    private readonly Dictionary<EntityUid, HashSet<ISpriteLayer>> _previouslyVisibleLayers = new();
 
     public override void Initialize()
     {
@@ -31,7 +31,10 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
 
     private void OnShutdown(Entity<DisguisableComponent> ent, ref ComponentShutdown args)
     {
-        _previouslyVisibleLayers.Remove(ent.Owner);
+        if (TryComp<SpriteComponent>(ent.Owner, out var sprite))
+            RemoveDisguise(ent.Owner, sprite);
+        else
+            _previouslyVisibleLayers.Remove(ent.Owner);
     }
 
     protected override void OnAppearanceChange(EntityUid uid, DisguisableComponent component, ref AppearanceChangeEvent args)
@@ -70,11 +73,11 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
         // Запоминаем только те слои, которые действительно были видимы до наложения маскировки.
         if (!_previouslyVisibleLayers.ContainsKey(uid))
         {
-            var visibleSet = new HashSet<int>();
+            var visibleSet = new HashSet<ISpriteLayer>();
             for (var i = 0; i < layerCount; i++)
             {
                 if (i != disguiseLayerIndex && sprite[i].Visible)
-                    visibleSet.Add(i);
+                    visibleSet.Add(sprite[i]);
             }
             _previouslyVisibleLayers[uid] = visibleSet;
         }
@@ -148,10 +151,11 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
             return;
 
         var layerCount = sprite.AllLayers.Count();
-        foreach (var layerIdx in previouslyVisible)
+        // Индексы меняются при вставке и удалении слоёв; восстанавливаем сохранившиеся объекты слоёв.
+        for (var i = 0; i < layerCount; i++)
         {
-            if (layerIdx >= 0 && layerIdx < layerCount && (disguiseLayerIndex == null || layerIdx != disguiseLayerIndex.Value))
-                SpriteSystem.LayerSetVisible((uid, sprite), layerIdx, true);
+            if (i != disguiseLayerIndex && previouslyVisible.Contains(sprite[i]))
+                SpriteSystem.LayerSetVisible((uid, sprite), i, true);
         }
     }
 }

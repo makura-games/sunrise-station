@@ -33,14 +33,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!CanOpenMenu(ent, args.User))
-            return;
-
-        if (_net.IsServer)
-            UpdateUiState(ent, args.User);
-
-        _ui.TryToggleUi(ent.Owner, RadialConstructionUiKey.Key, args.User);
-        args.Handled = true;
+        args.Handled = TryOpenMenu(ent.AsNullable(), args.User);
     }
 
     private void UpdateUiState(Entity<RadialBuilderMaterialComponent> ent, EntityUid user)
@@ -76,8 +69,22 @@ public sealed partial class RadialConstructionSystem : EntitySystem
                 state?.LimitReachedRecipes ?? new HashSet<ProtoId<RadialStructureRecipePrototype>>(), personalLimits));
     }
 
-    public bool CanOpenMenu(Entity<RadialBuilderMaterialComponent> ent, EntityUid user)
+    public bool TryOpenMenu(Entity<RadialBuilderMaterialComponent?> ent, EntityUid user)
     {
+        if (!CanOpenMenu(ent, user) || !Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        if (_net.IsServer)
+            UpdateUiState((ent.Owner, ent.Comp!), user);
+
+        return _ui.TryToggleUi(ent.Owner, RadialConstructionUiKey.Key, user);
+    }
+
+    public bool CanOpenMenu(Entity<RadialBuilderMaterialComponent?> ent, EntityUid user, bool quiet = false)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent))
+            return false;
+
         if (ent.Comp.Whitelist == null)
             return true;
 

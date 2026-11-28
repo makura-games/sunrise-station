@@ -447,6 +447,8 @@
   - type: ClockworkPart
     partType: Upper
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist
@@ -474,6 +476,8 @@
   - type: ClockworkPart
     partType: Lower
   - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist

@@ -4,6 +4,7 @@ clockwork-item-nonmember-rejected = Механизм отвергает пост
 clockwork-visor-hostile-rejected = Визор ослепляет врага культа!
 clockwork-visor-nonmember-rejected = Этот визор не подчиняется чужакам!
 clockwork-item-hostile-rejected = Оружие Ратвара ранит нечестивца!
+clockwork-weapon-self-hit = {$item} обращается против вас и наносит удар!
 clockwork-buckler-hostile-rejected = Щит Ратвара отталкивает еретика!
 
 # Сообщения арсенала Ратвара

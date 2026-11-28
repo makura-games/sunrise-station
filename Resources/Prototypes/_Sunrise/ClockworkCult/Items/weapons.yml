@@ -78,6 +78,8 @@
         Piercing: 0.5
         Heat: 0.5
   - type: RestrictedFactionEquipment
+    igniteHostile: true
+    selfHitPopup: clockwork-weapon-self-hit
     allowedUsers:
       components:
       - ClockworkCultist
@@ -164,6 +166,8 @@
         Piercing: 0.5
         Heat: 0.5
   - type: RestrictedFactionEquipment
+    igniteHostile: true
+    selfHitPopup: clockwork-weapon-self-hit
     allowedUsers:
       components:
       - ClockworkCultist
@@ -221,6 +225,8 @@
       types:
         Slash: 15
   - type: RestrictedFactionEquipment
+    igniteHostile: true
+    selfHitPopup: clockwork-weapon-self-hit
     allowedUsers:
       components:
       - ClockworkCultist
@@ -305,6 +311,7 @@
         Piercing: 0.25
         Heat: 0.25
   - type: RestrictedFactionEquipment
+    igniteHostile: true
     allowedUsers:
       components:
       - ClockworkCultist

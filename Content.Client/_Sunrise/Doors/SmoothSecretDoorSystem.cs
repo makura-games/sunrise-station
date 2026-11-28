@@ -1,6 +1,7 @@
 using Content.Client.Doors;
 using Content.Client.IconSmoothing;
 using Content.Shared.Doors.Components;
+using Content.Shared._Sunrise.Disguise;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
@@ -31,7 +32,8 @@ public sealed partial class SmoothSecretDoorSystem : EntitySystem
 
     private void OnAppearanceChange(Entity<IconSmoothComponent> entity, ref AppearanceChangeEvent args)
     {
-        if (args.Sprite == null || !_doorQuery.HasComp(entity.Owner))
+        if (args.Sprite == null || !_doorQuery.HasComp(entity.Owner)
+            || (TryComp<DisguisableComponent>(entity.Owner, out var disguise) && disguise.ActiveDisguise != null))
             return;
 
         if (!_appearance.TryGetData<DoorState>(entity, DoorVisuals.State, out var state, args.Component))
@@ -51,11 +53,11 @@ public sealed partial class SmoothSecretDoorSystem : EntitySystem
             return;
 
         var closed = state == DoorState.Closed;
-        var layerIdx = 0;
-        foreach (var _ in sprite.AllLayers)
+        _sprite.LayerSetVisible((uid, sprite), doorLayerIdx, !closed);
+        foreach (var corner in Enum.GetValues<IconSmoothSystem.CornerLayers>())
         {
-            _sprite.LayerSetVisible((uid, sprite), layerIdx, layerIdx == doorLayerIdx ? !closed : closed);
-            layerIdx++;
+            if (_sprite.LayerMapTryGet((uid, sprite), corner, out var index, false))
+                _sprite.LayerSetVisible((uid, sprite), index, closed);
         }
 
         if (!closed && _xformQuery.TryGetComponent(uid, out var xform)

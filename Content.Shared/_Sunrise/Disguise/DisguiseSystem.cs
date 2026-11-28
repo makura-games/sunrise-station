@@ -4,7 +4,6 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
-using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
@@ -37,23 +36,22 @@ public sealed partial class DisguiseSystem : EntitySystem
 
         SubscribeLocalEvent<DisguisableComponent, DamageDealtEvent>(OnDamageDealt);
         SubscribeLocalEvent<DisguisableComponent, AnchorStateChangedEvent>(OnAnchorChanged);
-        SubscribeLocalEvent<DisguisableComponent, AttackedEvent>(OnAttacked);
         SubscribeLocalEvent<DisguisableComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<DisguisableComponent, StrapAttemptEvent>(OnStrapAttempt);
+        if (_net.IsServer)
+            SubscribeLocalEvent<DisguisableComponent, ComponentShutdown>(OnShutdown);
+    }
+
+    private void OnShutdown(Entity<DisguisableComponent> ent, ref ComponentShutdown args)
+    {
+        if (_net.IsServer && !TerminatingOrDeleted(ent) && ent.Comp.ActiveDisguise != null)
+            DoRevealDisguise(ent);
     }
 
     private void OnStrapAttempt(Entity<DisguisableComponent> ent, ref StrapAttemptEvent args)
     {
         if (IsDisguised(ent))
             args.Cancelled = true;
-    }
-
-    private void OnAttacked(Entity<DisguisableComponent> ent, ref AttackedEvent args)
-    {
-        if (!IsDisguised(ent))
-            return;
-
-        TryRevealDisguise(ent, args.User);
     }
 
     private void OnInteractUsing(Entity<DisguisableComponent> ent, ref InteractUsingEvent args)
@@ -70,7 +68,7 @@ public sealed partial class DisguiseSystem : EntitySystem
 
     private void OnDamageDealt(Entity<DisguisableComponent> ent, ref DamageDealtEvent args)
     {
-        if (!ent.Comp.RevealOnDamage)
+        if (!ent.Comp.RevealOnDamage || !args.Damage.AnyPositive())
             return;
 
         if (ent.Comp.ActiveDisguise != null)
@@ -171,7 +169,10 @@ public sealed partial class DisguiseSystem : EntitySystem
             return;
 
         if (_strapQuery.TryGetComponent(ent.Owner, out var strap))
+        {
+            ent.Comp.OriginalStrapEnabled ??= strap.Enabled;
             _buckle.StrapSetEnabled(ent.Owner, false, strap);
+        }
 
         var meta = MetaData(ent.Owner);
         ent.Comp.OriginalName ??= meta.EntityName;
@@ -233,11 +234,15 @@ public sealed partial class DisguiseSystem : EntitySystem
         if (ent.Comp.OriginalDescription != null)
             _metaData.SetEntityDescription(ent.Owner, ent.Comp.OriginalDescription, meta);
 
+        ent.Comp.OriginalName = null;
+        ent.Comp.OriginalDescription = null;
+
         ent.Comp.ActiveDisguise = null;
         Dirty(ent);
 
-        if (_strapQuery.TryGetComponent(ent.Owner, out var strap))
-            _buckle.StrapSetEnabled(ent.Owner, true, strap);
+        if (ent.Comp.OriginalStrapEnabled is { } enabled && _strapQuery.TryGetComponent(ent.Owner, out var strap))
+            _buckle.StrapSetEnabled(ent.Owner, enabled, strap);
+        ent.Comp.OriginalStrapEnabled = null;
 
         _appearance.SetData(ent.Owner, DisguiseVisuals.Disguised, false);
 

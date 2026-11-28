@@ -53,6 +53,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, UseInHandEvent>(OnUseInHand);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, AttemptMeleeEvent>(OnMeleeAttempt);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, AttemptShootEvent>(OnShootAttempt);
+        SubscribeLocalEvent<RestrictedFactionEquipmentComponent, EntityUnpausedEvent>(OnUnpaused);
     }
 
     private void OnAttackAttempt(Entity<FactionMemberComponent> ent, ref AttackAttemptEvent args)
@@ -78,6 +79,9 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         if (target == ent.Comp.LastAttackedEntity && !(_timing.CurTime > ent.Comp.NextPopupTime))
             return;
 
+        if (_net.IsClient)
+            return;
+
         _popup.PopupEntity(Loc.GetString(ent.Comp.FriendlyFirePopup, ("entity", target)), ent, ent);
         ent.Comp.NextPopupTime = _timing.CurTime + ent.Comp.PopupCooldown;
         ent.Comp.LastAttackedEntity = target;
@@ -85,7 +89,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
     private void OnPickupAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref GettingPickedUpAttemptEvent args)
     {
-        if (!CanUseEquipment(ent, args.User, quiet: !args.ShowPopup))
+        if (!CanUseEquipment(ent.AsNullable(), args.User, quiet: true))
         {
             args.Cancel();
             ApplyPenalty(ent, args.User);
@@ -94,7 +98,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
     private void OnEquippedAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref BeingEquippedAttemptEvent args)
     {
-        if (!CanUseEquipment(ent, args.EquipTarget))
+        if (!CanUseEquipment(ent.AsNullable(), args.EquipTarget, quiet: true))
         {
             args.Cancel();
             ApplyPenalty(ent, args.EquipTarget);
@@ -106,7 +110,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!CanUseEquipment(ent, args.User))
+        if (!CanUseEquipment(ent.AsNullable(), args.User, quiet: true))
         {
             args.Handled = true;
             ApplyPenalty(ent, args.User);
@@ -118,39 +122,11 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (!CanUseEquipment(ent, args.User))
+        if (!CanUseEquipment(ent.AsNullable(), args.User, quiet: true))
         {
             args.Cancelled = true;
 
-            if (ent.Comp.SelfHitOnAttack)
-            {
-                if (!_net.IsClient)
-                {
-                    if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee))
-                    {
-                        _damageable.TryChangeDamage(args.User, melee.Damage, origin: ent.Owner);
-                    }
-                    else if (ent.Comp.PenaltyDamage != null)
-                    {
-                        _damageable.TryChangeDamage(args.User, ent.Comp.PenaltyDamage, origin: ent.Owner);
-                    }
-
-                    _hands.TryDrop(args.User, ent.Owner);
-
-                    var stunDuration = ent.Comp.KnockdownDuration > TimeSpan.Zero
-                        ? ent.Comp.KnockdownDuration
-                        : TimeSpan.FromSeconds(5);
-                    _stun.TryKnockdown(args.User, stunDuration, force: true);
-
-                    _chat.TryEmoteWithChat(args.User, "Scream");
-                    _popup.PopupEntity(Loc.GetString("clockwork-weapon-self-hit", ("item", ent.Owner)), args.User, args.User);
-                }
-            }
-            else
-            {
-                args.Message = Loc.GetString(ent.Comp.PenaltyPopup);
-                ApplyPenalty(ent, args.User);
-            }
+            ApplyPenalty(ent, args.User, selfHit: ent.Comp.SelfHitOnAttack);
         }
     }
 
@@ -159,16 +135,21 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (!CanUseEquipment(ent, args.User))
+        if (!CanUseEquipment(ent.AsNullable(), args.User, quiet: true))
         {
             args.Cancelled = true;
-            args.Message = Loc.GetString(ent.Comp.PenaltyPopup);
             ApplyPenalty(ent, args.User);
         }
     }
 
-    public bool CanUseEquipment(Entity<RestrictedFactionEquipmentComponent> ent, EntityUid user, bool quiet = false)
+    public bool CanUseEquipment(Entity<RestrictedFactionEquipmentComponent?> ent, EntityUid user, bool quiet = false)
     {
+        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent) || Paused(ent))
+            return false;
+
+        // Скрытые компоненты пользователей и whitelist доступны только серверу.
+        if (_net.IsClient)
+            return true;
         // Замаскированный предмет (например, плита в облике плюшки) не выдаёт себя и не бьёт током.
         if (_disguise.IsDisguised(ent.Owner))
             return true;
@@ -177,7 +158,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
             return true;
 
         if (!quiet)
-            _popup.PopupClient(Loc.GetString(ent.Comp.PenaltyPopup, ("item", ent.Owner)), user, user);
+            _popup.PopupEntity(Loc.GetString(ent.Comp.PenaltyPopup, ("item", ent.Owner)), user, user);
 
         return false;
     }
@@ -199,10 +180,16 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         return false;
     }
 
-    public void ApplyPenalty(Entity<RestrictedFactionEquipmentComponent> ent, EntityUid user)
+    private void OnUnpaused(Entity<RestrictedFactionEquipmentComponent> ent, ref EntityUnpausedEvent args)
+    {
+        foreach (var (user, expiry) in ent.Comp.UserPenaltyCooldowns.ToArray())
+            ent.Comp.UserPenaltyCooldowns[user] = expiry + args.PausedTime;
+    }
+
+    public void ApplyPenalty(Entity<RestrictedFactionEquipmentComponent> ent, EntityUid user, bool selfHit = false)
     {
         // Применяем штрафы только на сервере
-        if (_net.IsClient)
+        if (_net.IsClient || Paused(ent))
             return;
 
         var curTime = _timing.CurTime;
@@ -227,6 +214,23 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         }
 
         ent.Comp.UserPenaltyCooldowns[user] = curTime + ent.Comp.PenaltyCooldown;
+
+        if (selfHit)
+        {
+            if (TryComp<MeleeWeaponComponent>(ent, out var melee))
+                _damageable.TryChangeDamage(user, melee.Damage, origin: ent);
+            else if (ent.Comp.PenaltyDamage != null)
+                _damageable.TryChangeDamage(user, ent.Comp.PenaltyDamage, origin: ent);
+
+            if (ent.Comp.DropOnFail)
+                _hands.TryDrop(user, ent);
+            if (ent.Comp.KnockdownDuration > TimeSpan.Zero)
+                _stun.TryKnockdown(user, ent.Comp.KnockdownDuration, force: true);
+            _chat.TryEmoteWithChat(user, "Scream");
+            if (ent.Comp.SelfHitPopup is { } popup)
+                _popup.PopupEntity(Loc.GetString(popup, ("item", ent.Owner)), user, user);
+            return;
+        }
 
         var isHostile = IsHostileUser(ent, user);
 
@@ -255,7 +259,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
             return;
         }
 
-        // Обычный не-член фракции (попап уже показан в CanUseEquipment, если включён).
+        _popup.PopupEntity(Loc.GetString(ent.Comp.PenaltyPopup, ("item", ent.Owner)), user, user);
         if (ent.Comp.PenaltyDamage != null)
             _damageable.TryChangeDamage(user, ent.Comp.PenaltyDamage, origin: ent.Owner);
 

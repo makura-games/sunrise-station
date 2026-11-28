@@ -193,14 +193,15 @@ public sealed partial class ZombieSystem
         // Sunrise-Start
         RemComp<CuffableComponent>(target);
 
+        // Sunrise edit start - синхронизируем реальную смену каналов коллективного разума
         var collectiveMindComponent = EnsureComp<CollectiveMindComponent>(target);
-        foreach (var collectiveMind in collectiveMindComponent.Minds.ToArray())
+        if (collectiveMindComponent.Minds.Count != 1 || !collectiveMindComponent.Minds.Contains("Zombie"))
         {
-            collectiveMindComponent.Minds.Remove(collectiveMind);
-        }
-
-        if (!collectiveMindComponent.Minds.Contains("Zombie"))
+            collectiveMindComponent.Minds.Clear();
             collectiveMindComponent.Minds.Add("Zombie");
+            Dirty(target, collectiveMindComponent);
+        }
+        // Sunrise edit end
         // Sunrise-End
 
         if (mobState.CurrentState == MobState.Alive)

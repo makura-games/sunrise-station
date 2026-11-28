@@ -7,6 +7,6 @@ namespace Content.Shared._Sunrise.CollectiveMind
     public sealed partial class CollectiveMindComponent : Component
     {
         [DataField, AutoNetworkedField]
-        public List<ProtoId<CollectiveMindPrototype>> Minds = [];
+        public List<ProtoId<CollectiveMindPrototype>> Minds = new();
     }
 }

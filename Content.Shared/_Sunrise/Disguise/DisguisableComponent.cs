@@ -32,6 +32,12 @@ public sealed partial class DisguisableComponent : Component
     public string? OriginalDescription;
 
     /// <summary>
+    /// Состояние крепления до первой маскировки текущего цикла.
+    /// </summary>
+    [DataField]
+    public bool? OriginalStrapEnabled;
+
+    /// <summary>
     /// Whether taking damage reveals the disguise.
     /// </summary>
     [DataField]

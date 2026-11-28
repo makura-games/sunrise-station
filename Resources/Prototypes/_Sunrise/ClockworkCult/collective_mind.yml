@@ -1,0 +1,17 @@
+- type: collectiveMind
+  id: ClockworkCult
+  name: collective-mind-clockwork-cult
+  keycode: 'ч'
+  color: "#d4af37"
+  voiceId: necrophos_dota_2
+  showAuthor: true
+  effects:
+  - !type:CollectiveMindWhisperEffect
+    accent: Ratvarian
+    speakerBlacklist:
+      components:
+      - BorgChassis
+      - StationAiCore
+      - StationAiHeld
+      - Cogscarab
+      - ClockworkSoulVessel

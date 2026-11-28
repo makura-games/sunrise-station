@@ -33,13 +33,13 @@ public sealed partial class CollectiveMindWhisperEffect : CollectiveMindEffect
     /// When empty, the original collective mind message is whispered.
     /// </summary>
     [DataField]
-    public List<LocId> Phrases = [];
+    public List<LocId> Phrases = new();
 
     /// <summary>
-    /// If true, transforms the whispered message using <see cref="Content.Shared.Speech.EntitySystems.RatvarianLanguageSystem"/>.
+    /// Необязательный идентификатор поставщика акцента для побочного шёпота.
     /// </summary>
     [DataField]
-    public bool UseRatvarianAccent;
+    public string? Accent;
 
     /// <summary>
     /// Whether to suppress duplicate admin chat logs for the side-effect whisper.

@@ -27,11 +27,7 @@ public sealed partial class RadialSelectorSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!CanOpen(ent, args.User))
-            return;
-
-        _ui.OpenUi(ent.Owner, RadialSelectorUiKey.Key, args.User);
-        args.Handled = true;
+        args.Handled = TryOpen(ent.AsNullable(), args.User);
     }
 
     private void OnGetVerbs(Entity<RadialSelectorComponent> ent, ref GetVerbsEvent<ActivationVerb> args)
@@ -42,17 +38,14 @@ public sealed partial class RadialSelectorSystem : EntitySystem
         if (ent.Comp.VerbText == null)
             return;
 
-        if (!CanOpen(ent, args.User))
+        if (!CanOpen(ent.AsNullable(), args.User, quiet: true))
             return;
 
         var user = args.User;
         args.Verbs.Add(new ActivationVerb
         {
             Text = Loc.GetString(ent.Comp.VerbText.Value),
-            Act = () =>
-            {
-                _ui.OpenUi(ent.Owner, RadialSelectorUiKey.Key, user);
-            },
+            Act = () => TryOpen(ent.AsNullable(), user),
         });
     }
 
@@ -72,8 +65,19 @@ public sealed partial class RadialSelectorSystem : EntitySystem
             new RadialSelectorBuiState(state?.Entries ?? new List<RadialSelectorEntry>(), personalEntries));
     }
 
-    public bool CanOpen(Entity<RadialSelectorComponent> ent, EntityUid user)
+    public bool TryOpen(Entity<RadialSelectorComponent?> ent, EntityUid user)
     {
+        if (!CanOpen(ent, user))
+            return false;
+
+        return _ui.TryOpenUi(ent.Owner, RadialSelectorUiKey.Key, user);
+    }
+
+    public bool CanOpen(Entity<RadialSelectorComponent?> ent, EntityUid user, bool quiet = false)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent))
+            return false;
+
         if (ent.Comp.Whitelist != null && !_whitelist.IsValid(ent.Comp.Whitelist, user))
             return false;
 

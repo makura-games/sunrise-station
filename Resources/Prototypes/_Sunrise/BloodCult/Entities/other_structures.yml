@@ -26,6 +26,7 @@
       weldedLayer: GlassLayer
     - type: RadiationBlocker
       resistance: 2
+    - type: StationAiRemoteAccessBlocked
     - type: RunicDoor
       throwSpeed: 15
       paralyzeTime: 3

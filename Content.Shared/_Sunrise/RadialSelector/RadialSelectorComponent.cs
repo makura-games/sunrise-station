@@ -15,7 +15,7 @@ public sealed partial class RadialSelectorComponent : Component
     /// Static list of entity prototypes that can be selected from this radial menu.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public List<EntProtoId> Prototypes = [];
+    public List<EntProtoId> Prototypes = new();
 
     /// <summary>
     /// Background highlight color applied to all buttons in this radial selector.

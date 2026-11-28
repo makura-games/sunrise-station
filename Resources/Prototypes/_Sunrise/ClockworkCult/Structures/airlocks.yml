@@ -12,6 +12,7 @@
   - type: FactionMember
     factions:
     - ClockworkCult
+  - type: StationAiRemoteAccessBlocked
   - type: PinionDoor
 
 - type: entity
@@ -28,4 +29,5 @@
   - type: FactionMember
     factions:
     - ClockworkCult
+  - type: StationAiRemoteAccessBlocked
   - type: PinionDoor

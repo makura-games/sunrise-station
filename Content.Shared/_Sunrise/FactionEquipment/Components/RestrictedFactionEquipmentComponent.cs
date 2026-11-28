@@ -9,26 +9,26 @@ namespace Content.Shared._Sunrise.FactionEquipment.Components;
 /// <summary>
 /// Restricts equipment usage to a whitelist and penalizes unauthorized users.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class RestrictedFactionEquipmentComponent : Component
 {
     /// <summary>
     /// Whitelist of entities allowed to use this equipment.
     /// </summary>
-    [DataField(required: true), AutoNetworkedField]
+    [DataField(required: true)]
     public EntityWhitelist AllowedUsers = new();
 
     /// <summary>
     /// Hostile users (e.g. opposing cults) that receive increased penalties.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntityWhitelist? HostileUsers;
 
     /// <summary>
     /// Hostile faction IDs that receive severe punishment upon violating access restrictions.
     /// </summary>
     [DataField]
-    public List<ProtoId<NpcFactionPrototype>> HostileFactions = new() { "BloodCult" };
+    public List<ProtoId<NpcFactionPrototype>> HostileFactions = new();
 
     /// <summary>
     /// Damage applied to unauthorized users on interaction attempt.
@@ -58,7 +58,7 @@ public sealed partial class RestrictedFactionEquipmentComponent : Component
     /// Whether hostile users should be ignited.
     /// </summary>
     [DataField]
-    public bool IgniteHostile = true;
+    public bool IgniteHostile;
 
     /// <summary>
     /// Knockdown duration applied on violation.
@@ -89,6 +89,12 @@ public sealed partial class RestrictedFactionEquipmentComponent : Component
     /// </summary>
     [DataField]
     public LocId PenaltyPopup = "sunrise-faction-equipment-rejected";
+
+    /// <summary>
+    /// Сообщение о наказании при попытке атаковать своим оружием.
+    /// </summary>
+    [DataField]
+    public LocId? SelfHitPopup;
 
     /// <summary>
     /// Specific message shown to hostile users when access is rejected.
