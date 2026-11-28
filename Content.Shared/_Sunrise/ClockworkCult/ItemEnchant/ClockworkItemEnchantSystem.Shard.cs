@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Body.Components;
@@ -9,13 +10,13 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Sound;
 using Robust.Shared.Map;
 
-namespace Content.Shared._Sunrise.ItemEnchant;
+namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 
 /// <summary>
-/// Модуль Странного осколка <see cref="ItemEnchantSystem"/>: обрабатывает активацию чар при раздавливании
+/// Модуль Странного осколка <see cref="ClockworkItemEnchantSystem"/>: обрабатывает активацию чар при раздавливании
 /// (ЭМИ-всплеск, купол стазиса, реконструкция области) и воскрешение мёртвого культиста в латунного голема.
 /// </summary>
-public sealed partial class ItemEnchantSystem
+public sealed partial class ClockworkItemEnchantSystem
 {
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;

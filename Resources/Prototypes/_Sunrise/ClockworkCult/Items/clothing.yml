@@ -48,6 +48,7 @@
     knockdownDuration: 5
     dropOnFail: true
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantRobeInvis
     - ClockworkEnchantRobeSpeed
@@ -107,6 +108,7 @@
     knockdownDuration: 6
     dropOnFail: true
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantArmorReflect
     - ClockworkEnchantArmorAbsorb
@@ -257,6 +259,7 @@
     knockdownDuration: 5
     dropOnFail: true
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantGlovesFastpunch
     - ClockworkEnchantGlovesStunhand

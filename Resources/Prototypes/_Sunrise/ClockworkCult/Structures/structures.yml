@@ -306,6 +306,7 @@
         type: RadialSelectorBoundUserInterface
         interactionRange: 2.5
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantHeartEmp
     - ClockworkEnchantHeartHeal

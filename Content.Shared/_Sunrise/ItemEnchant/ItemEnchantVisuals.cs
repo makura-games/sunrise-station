@@ -7,6 +7,7 @@ public enum ItemEnchantVisuals : byte
 {
     OverlayState,
     InhandPrefix,
+    OverlayRsi,
 }
 
 public enum ItemEnchantLayers : byte

@@ -57,7 +57,7 @@ public sealed partial class ClockworkTestWaveCommand : LocalizedEntityCommands
             mapCoords.Position,
             "ClockworkWorldConversion",
             targetDurationSeconds: duration,
-            affectNonCultists: true);
+            applyEntityEffects: true);
 
         shell.WriteLine(Loc.GetString(
             "cmd-clockwork_test_wave-started",

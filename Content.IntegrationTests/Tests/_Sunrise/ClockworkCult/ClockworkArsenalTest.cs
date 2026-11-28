@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -198,7 +199,7 @@ public sealed class ClockworkArsenalTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var arsenalSys = server.System<ClockworkArsenalSystem>();
         var handsSys = server.System<SharedHandsSystem>();
         var wieldSys = server.System<SharedWieldableSystem>();
@@ -370,7 +371,7 @@ public sealed class ClockworkArsenalTest
         var entMan = server.EntMan;
         var timing = server.ResolveDependency<IGameTiming>();
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var arsenalSys = server.System<ClockworkArsenalSystem>();
         var actionsSys = server.System<SharedActionsSystem>();
         var invSys = server.System<InventorySystem>();

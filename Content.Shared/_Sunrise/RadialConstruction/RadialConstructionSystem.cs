@@ -55,7 +55,25 @@ public sealed partial class RadialConstructionSystem : EntitySystem
                 limitReached.Add(recipe.ID);
         }
 
-        _ui.SetUiState(ent.Owner, RadialConstructionUiKey.Key, new RadialConstructionBoundUserInterfaceState(limitReached));
+        SetPersonalLimitReachedRecipes(ent.Owner, user, limitReached);
+    }
+
+    /// <summary>
+    /// Обновляет список достигнутых лимитов одного пользователя без замены списков остальных.
+    /// </summary>
+    public void SetPersonalLimitReachedRecipes(
+        EntityUid owner,
+        EntityUid actor,
+        HashSet<ProtoId<RadialStructureRecipePrototype>> limitReachedRecipes)
+    {
+        _ui.TryGetUiState<RadialConstructionBoundUserInterfaceState>(owner, RadialConstructionUiKey.Key, out var state);
+        var personalLimits = state == null
+            ? new Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>()
+            : new Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>(state.PersonalLimitReachedRecipes);
+        personalLimits[GetNetEntity(actor)] = new HashSet<ProtoId<RadialStructureRecipePrototype>>(limitReachedRecipes);
+        _ui.SetUiState(owner, RadialConstructionUiKey.Key,
+            new RadialConstructionBoundUserInterfaceState(
+                state?.LimitReachedRecipes ?? new HashSet<ProtoId<RadialStructureRecipePrototype>>(), personalLimits));
     }
 
     public bool CanOpenMenu(Entity<RadialBuilderMaterialComponent> ent, EntityUid user)

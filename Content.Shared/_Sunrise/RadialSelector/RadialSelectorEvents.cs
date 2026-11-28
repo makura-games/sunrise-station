@@ -25,9 +25,18 @@ public sealed class RadialSelectorBuiState : BoundUserInterfaceState
 {
     public readonly List<RadialSelectorEntry> Entries;
 
-    public RadialSelectorBuiState(List<RadialSelectorEntry> entries)
+    /// <summary>
+    /// Персональные варианты меню по сетевой сущности пользователя.
+    /// Движок отправляет весь словарь всем пользователям открытого интерфейса.
+    /// </summary>
+    public readonly Dictionary<NetEntity, List<RadialSelectorEntry>> PersonalEntries;
+
+    public RadialSelectorBuiState(
+        List<RadialSelectorEntry> entries,
+        Dictionary<NetEntity, List<RadialSelectorEntry>>? personalEntries = null)
     {
         Entries = entries;
+        PersonalEntries = personalEntries ?? new Dictionary<NetEntity, List<RadialSelectorEntry>>();
     }
 }
 

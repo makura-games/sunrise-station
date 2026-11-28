@@ -91,7 +91,7 @@ public sealed partial class HeartOfRatvarSystem
             }
             else if (activeEnchant.EnchantId == heart.HealEnchantId)
             {
-                _expandingWave.SpawnHeartHealWave(_transform.ToMapCoordinates(xform.Coordinates), pulseRange);
+                _clockworkWave.SpawnHeartHealWave(_transform.ToMapCoordinates(xform.Coordinates), pulseRange);
 
                 var cultists = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent>();
                 while (cultists.MoveNext(out var cultistUid, out _, out var cultistXform))
@@ -115,7 +115,7 @@ public sealed partial class HeartOfRatvarSystem
             }
             else if (activeEnchant.EnchantId == heart.StunEnchantId)
             {
-                _expandingWave.SpawnHeartStunWave(_transform.ToMapCoordinates(xform.Coordinates), pulseRange);
+                _clockworkWave.SpawnHeartStunWave(_transform.ToMapCoordinates(xform.Coordinates), pulseRange);
 
                 _lookupBuffer.Clear();
                 _lookup.GetEntitiesInRange(xform.Coordinates, pulseRange, _lookupBuffer);

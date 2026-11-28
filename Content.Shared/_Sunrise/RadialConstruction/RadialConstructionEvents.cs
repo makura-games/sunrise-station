@@ -21,8 +21,17 @@ public sealed class RadialConstructionBoundUserInterfaceState : BoundUserInterfa
 {
     public HashSet<ProtoId<RadialStructureRecipePrototype>> LimitReachedRecipes;
 
-    public RadialConstructionBoundUserInterfaceState(HashSet<ProtoId<RadialStructureRecipePrototype>> limitReachedRecipes)
+    /// <summary>
+    /// Списки достигнутых лимитов для отдельных пользователей интерфейса.
+    /// </summary>
+    public readonly Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>> PersonalLimitReachedRecipes;
+
+    public RadialConstructionBoundUserInterfaceState(
+        HashSet<ProtoId<RadialStructureRecipePrototype>> limitReachedRecipes,
+        Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>? personalLimitReachedRecipes = null)
     {
         LimitReachedRecipes = limitReachedRecipes;
+        PersonalLimitReachedRecipes = personalLimitReachedRecipes ??
+            new Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>();
     }
 }

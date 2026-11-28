@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
@@ -244,7 +245,7 @@ public sealed class ClockworkSoulVesselAndMarauderTest
         var cultistSys = server.System<ClockworkCultistSystem>();
         var mindSys = server.System<SharedMindSystem>();
         var damageSys = server.System<DamageableSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var xformSys = server.System<SharedTransformSystem>();
         var physicsSys = server.System<SharedPhysicsSystem>();
         var meleeSys = server.System<SharedMeleeWeaponSystem>();

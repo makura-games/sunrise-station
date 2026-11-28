@@ -1,5 +1,21 @@
 - type: worldConversionMap
   id: ClockworkWorldConversion
+  protectedPrototypes:
+  - WallBrass
+  - WallClock
+  - WallClockReinforced
+  - WallClockFalse
+  - WindowClockwork
+  - SunriseWindowClockworkDirectional
+  - SunriseWindowClockworkDirectionalCorner
+  - RegalWindow
+  - SunriseWallGear
+  - TableBrass
+  - ChairBrass
+  - PinionAirlock
+  - PinionAirlockGlass
+  - SunriseMobClockworkMouse
+  - SunriseMobClockworkIan
   defaultFloorTile: FloorBrass
   floorConversionChance: 0.2
   wallConversionChance: 0.2

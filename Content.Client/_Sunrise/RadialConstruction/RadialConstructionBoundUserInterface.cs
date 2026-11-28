@@ -31,8 +31,15 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
     {
         base.UpdateState(state);
 
-        if (state is RadialConstructionBoundUserInterfaceState radialState)
-            _limitReachedRecipes = radialState.LimitReachedRecipes;
+        if (state is not RadialConstructionBoundUserInterfaceState radialState)
+            return;
+
+        _limitReachedRecipes = radialState.LimitReachedRecipes;
+        if (_player.LocalEntity is { } actor &&
+            radialState.PersonalLimitReachedRecipes.TryGetValue(_entMan.GetNetEntity(actor), out var personalLimits))
+        {
+            _limitReachedRecipes = personalLimits;
+        }
     }
 
     protected override void Open()

@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.FactionWorkshop;
@@ -16,13 +17,13 @@ using Content.Shared.Stacks;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
-namespace Content.Shared._Sunrise.ItemEnchant;
+namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 
 /// <summary>
-/// Midas Touch partial of <see cref="ItemEnchantSystem"/>: handles channeling the prepared action,
-/// toggling the in-hand golden aura, and transmuting steel, plasteel, brass, and silicons.
+/// Модуль касания Мидаса: подготовка действия, аура в руке
+/// и превращение металлов и силиконов.
 /// </summary>
-public sealed partial class ItemEnchantSystem
+public sealed partial class ClockworkItemEnchantSystem
 {
     [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
@@ -56,13 +57,35 @@ public sealed partial class ItemEnchantSystem
         if (args.Handled)
             return;
 
+        args.Handled = TryDispelMidasAura(ent.AsNullable(), args.User);
+    }
+
+    /// <summary>
+    /// Проверяет, что пользователь удерживает действующую ауру.
+    /// </summary>
+    public bool CanDispelMidasAura(Entity<SunriseTouchSpellMidasComponent?> ent, EntityUid user, bool quiet = false)
+    {
+        return Resolve(ent, ref ent.Comp, false)
+            && !TerminatingOrDeleted(ent.Owner)
+            && !EntityManager.IsQueuedForDeletion(ent.Owner)
+            && _hands.IsHolding(user, ent.Owner);
+    }
+
+    /// <summary>
+    /// Развеивает ауру из руки пользователя.
+    /// </summary>
+    public bool TryDispelMidasAura(Entity<SunriseTouchSpellMidasComponent?> ent, EntityUid user)
+    {
+        if (!CanDispelMidasAura(ent, user))
+            return false;
+
         if (_net.IsServer)
         {
             QueueDel(ent.Owner);
-            _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), args.User, args.User);
+            _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), user, user);
         }
 
-        args.Handled = true;
+        return true;
     }
 
     private void OnMidasRadialSelected(Entity<SunriseTouchSpellMidasComponent> ent, ref RadialSelectorSelectedMessage args)
@@ -88,7 +111,7 @@ public sealed partial class ItemEnchantSystem
         if (selectedProto == null || brassTarget == null || Deleted(brassTarget.Value))
             return;
 
-        if (!_interaction.InRangeUnobstructed(args.Actor, brassTarget.Value))
+        if (!CanApplyMidasTouch(ent.AsNullable(), brassTarget.Value, args.Actor, quiet: true))
             return;
 
         var targetCoords = _transform.GetMoverCoordinates(brassTarget.Value);
@@ -152,7 +175,7 @@ public sealed partial class ItemEnchantSystem
 
     private void OnMidasAfterInteract(EntityUid uid, SunriseTouchSpellMidasComponent comp, AfterInteractEvent args)
     {
-        if (args.Handled || args.Target == null)
+        if (args.Handled || args.Target == null || !args.CanReach)
             return;
 
         if (TryApplyMidasTouch((uid, comp), args.Target.Value, args.User))
@@ -169,7 +192,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Checks whether the cultist can toggle (dispel an active aura or summon a new one into an empty hand) Midas Touch.
+    /// Проверяет возможность развеять ауру или призвать её в пустую руку.
     /// </summary>
     public bool CanToggleMidasAura(Entity<ClockworkCultistComponent?> ent, bool quiet = false)
     {
@@ -193,7 +216,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Toggles the in-hand Midas Touch aura: dispels an already held aura or spawns a new one linked to <paramref name="sourceAction"/>.
+    /// Переключает ауру в руке, привязывая новую к действию <paramref name="sourceAction"/>.
     /// </summary>
     public bool TryToggleMidasAura(Entity<ClockworkCultistComponent?> ent, EntityUid? sourceAction = null)
     {
@@ -208,7 +231,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Starts channeling Midas Touch to grant the cultist a prepared one-use action.
+    /// Начинает подготовку одноразового действия касания Мидаса.
     /// </summary>
     public void StartMidasChanneling(EntityUid user)
     {
@@ -254,7 +277,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Validates whether Midas Touch can be applied to <paramref name="target"/> without mutating component state.
+    /// Проверяет возможность касания цели без изменения состояния.
     /// </summary>
     public bool CanApplyMidasTouch(
         Entity<SunriseTouchSpellMidasComponent?> midasAura,
@@ -268,7 +291,10 @@ public sealed partial class ItemEnchantSystem
             || !CanUseMidasTouch(user))
             return false;
 
-        if (target == user || Deleted(target))
+        if (target == user || TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target)
+            || EntityManager.IsQueuedForDeletion(midasAura.Owner)
+            || !_hands.IsHolding(user, midasAura.Owner)
+            || !_interaction.InRangeUnobstructed(user, target))
             return false;
 
         var comp = midasAura.Comp;
@@ -341,7 +367,7 @@ public sealed partial class ItemEnchantSystem
     }
 
     /// <summary>
-    /// Attempts to apply Midas Touch to <paramref name="target"/> (transmuting steel/plasteel/brass or converting a silicon).
+    /// Пытается превратить металл или обратить силикона касанием Мидаса.
     /// </summary>
     public bool TryApplyMidasTouch(Entity<SunriseTouchSpellMidasComponent?> midasAura, EntityUid target, EntityUid user)
     {
@@ -470,7 +496,7 @@ public sealed partial class ItemEnchantSystem
             };
 
             _ui.OpenUi(midasAura.Owner, ClockworkMagicUiKey.MidasChoice, user);
-            _ui.SetUiState(midasAura.Owner, ClockworkMagicUiKey.MidasChoice, new RadialSelectorBuiState(entries));
+            _selector.SetPersonalEntries(midasAura.Owner, user, entries, ClockworkMagicUiKey.MidasChoice);
             return true;
         }
 

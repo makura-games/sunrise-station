@@ -9,8 +9,6 @@ clockwork-midas-fail-protected = Невозможно обратить этот 
 clockwork-midas-success-item = Предмет ярко вспыхивает искрами и трансмутирует в лист латуни!
 clockwork-midas-success-mob = Существо застывает и обращается в священную латунь!
 item-enchant-already-enchanted = Этот предмет уже зачарован! Дождитесь исчерпания зарядов.
-item-enchant-must-hold = Предмет должен находиться у вас в руках или в слоте экипировки!
-item-enchant-faded = Чары на {$item} иссякли и рассеялись.
 
 clockwork-slab-stun-blocked = Священная защита цели поглотила энергию оглушения!
 clockwork-slab-stun-success = Вспышка золотого света ослепляет и сокрушает {$target}!

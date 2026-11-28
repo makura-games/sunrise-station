@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using Content.Server._Sunrise.AnnouncementSpeaker;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Silicons;
@@ -13,6 +14,7 @@ using Content.Server.Pinpointer;
 using Content.Server.RoundEnd;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.ClockworkCult.Effects;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.ItemEnchant;
@@ -87,7 +89,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     [Dependency] private NavMapSystem _navMap = default!;
     [Dependency] private SharedPinpointerSystem _pinpointer = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private ItemEnchantSystem _itemEnchant = default!;
+    [Dependency] private ClockworkItemEnchantSystem _itemEnchant = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -104,6 +106,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     [Dependency] private ITileDefinitionManager _tileDefMan = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
     [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
+    [Dependency] private ClockworkWaveSystem _clockworkWave = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private GibbingSystem _gibbing = default!;

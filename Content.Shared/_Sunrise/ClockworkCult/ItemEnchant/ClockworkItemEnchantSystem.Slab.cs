@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
@@ -48,13 +49,13 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
-namespace Content.Shared._Sunrise.ItemEnchant;
+namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 
 /// <summary>
-/// Модуль Заводной плиты <see cref="ItemEnchantSystem"/>: обрабатывает взаимодействия с плитой и 6 её чар
+/// Модуль Заводной плиты <see cref="ClockworkItemEnchantSystem"/>: обрабатывает взаимодействия с плитой и 6 её чар
 /// (оглушение, взлом, перековка стены, телепортация, лечение и маскировка структур/себя).
 /// </summary>
-public sealed partial class ItemEnchantSystem
+public sealed partial class ClockworkItemEnchantSystem
 {
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
@@ -286,7 +287,9 @@ public sealed partial class ItemEnchantSystem
     {
         StopTeleportChanneling(args.User);
 
-        if (args.Cancelled || args.Handled)
+        if (args.Cancelled || args.Handled
+            || !_cultistQuery.HasComponent(args.User)
+            || !IsItemAccessibleForEnchant(slab.Owner, args.User))
             return;
 
         if (!_activeEnchantQuery.TryGetComponent(slab.Owner, out var activeEnchant)
@@ -323,7 +326,9 @@ public sealed partial class ItemEnchantSystem
     {
         StopTeleportChanneling(args.User);
 
-        if (args.Cancelled || args.Handled)
+        if (args.Cancelled || args.Handled
+            || !_cultistQuery.HasComponent(args.User)
+            || !IsItemAccessibleForEnchant(slab.Owner, args.User))
             return;
 
         if (!_activeEnchantQuery.TryGetComponent(slab.Owner, out var activeEnchant)
@@ -345,19 +350,8 @@ public sealed partial class ItemEnchantSystem
             return;
         }
 
-        var targetMapCoords = _transform.ToMapCoordinates(destination);
-        var targetRot = _xformQuery.TryGetComponent(destination.EntityId, out var targetXform)
-            ? _transform.GetWorldRotation(targetXform)
-            : Angle.Zero;
-
-        if (!_examine.InRangeUnOccluded(args.User, destination, range: slab.Comp.BlinkMaxRange)
-            || _teleport.IsDestinationBlocked(args.User, targetMapCoords, targetRot))
-        {
-            _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-blocked"), args.User, args.User);
-            args.Handled = true;
+        if (!CanStartShortTeleport(slab.AsNullable(), destination, args.User))
             return;
-        }
-
         _transform.SetCoordinates(args.User, destination);
         _audio.PlayPvs(slab.Comp.TeleportSound, args.User);
         Spawn(slab.Comp.SparkEffectPrototype, destination);
@@ -905,7 +899,7 @@ public sealed partial class ItemEnchantSystem
         }
 
         _ui.OpenUi(slab.Owner, ClockworkMagicUiKey.Teleport, user);
-        _ui.SetUiState(slab.Owner, ClockworkMagicUiKey.Teleport, new RadialSelectorBuiState(entries));
+        _selector.SetPersonalEntries(slab.Owner, user, entries, ClockworkMagicUiKey.Teleport);
     }
 
     /// <summary>
@@ -920,7 +914,9 @@ public sealed partial class ItemEnchantSystem
         if (!_slabQuery.Resolve(slab, ref slab.Comp, false))
             return false;
 
-        if (!targetCoords.IsValid(EntityManager))
+        if (!_cultistQuery.HasComponent(user)
+            || !IsItemAccessibleForEnchant(slab.Owner, user)
+            || !targetCoords.IsValid(EntityManager))
             return false;
 
         var userCoords = _transform.GetMoverCoordinates(user);
@@ -1136,7 +1132,7 @@ public sealed partial class ItemEnchantSystem
         }
 
         _ui.OpenUi(slab.Owner, ClockworkMagicUiKey.Disguise, user);
-        _ui.SetUiState(slab.Owner, ClockworkMagicUiKey.Disguise, new RadialSelectorBuiState(entries));
+        _selector.SetPersonalEntries(slab.Owner, user, entries, ClockworkMagicUiKey.Disguise);
     }
 
     /// <summary>

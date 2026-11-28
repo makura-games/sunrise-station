@@ -53,7 +53,13 @@ public sealed partial class ItemEnchantPrototype : IPrototype
     public TimeSpan CastDelay = TimeSpan.FromSeconds(3);
 
     /// <summary>
-    /// Visual overlay state name applied to the item sprite while enchanted.
+    /// RSI-ресурс слоя зачарования. Используется вместе с OverlayState.
+    /// </summary>
+    [DataField]
+    public ResPath? OverlayRsi;
+
+    /// <summary>
+    /// Имя состояния слоя зачарования в OverlayRsi.
     /// </summary>
     [DataField]
     public string? OverlayState;

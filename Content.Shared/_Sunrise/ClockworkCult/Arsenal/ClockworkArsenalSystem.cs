@@ -71,7 +71,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private ItemEnchantSystem _enchant = default!;
+    [Dependency] private Content.Shared._Sunrise.ClockworkCult.ItemEnchant.ClockworkItemEnchantSystem _enchant = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private ActionContainerSystem _actionContainer = default!;
     [Dependency] private InventorySystem _inventory = default!;

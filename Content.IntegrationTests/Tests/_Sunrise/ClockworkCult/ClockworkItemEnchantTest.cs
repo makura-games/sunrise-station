@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Linq;
 using System.Numerics;
 using Content.Client._Sunrise.Disguise;
@@ -219,7 +220,7 @@ public sealed class ClockworkItemEnchantTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var handsSys = server.System<SharedHandsSystem>();
         var statusSys = server.System<StatusEffectsSystem>();
         var damageSys = server.System<DamageableSystem>();
@@ -494,8 +495,8 @@ public sealed class ClockworkItemEnchantTest
             Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(slab, ClockworkMagicUiKey.Teleport, out var tpState), Is.True);
             var altarIdStr = entMan.GetNetEntity(altar).ToString();
             var beaconIdStr = entMan.GetNetEntity(beacon).ToString();
-            Assert.That(tpState!.Entries.Any(e => e.Id == altarIdStr), Is.True);
-            Assert.That(tpState.Entries.Any(e => e.Id == beaconIdStr), Is.False);
+            Assert.That(tpState!.PersonalEntries[entMan.GetNetEntity(cultist)].Any(e => e.Id == altarIdStr), Is.True);
+            Assert.That(tpState.PersonalEntries[entMan.GetNetEntity(cultist)].Any(e => e.Id == beaconIdStr), Is.False);
 
             // Ставим стену для проверки LOS-блокировки в направлении (0, +2), цель (0, +4).
             entMan.SpawnEntity("WallSolid", coords.Offset(new Vector2(0f, 2f)));
@@ -535,7 +536,7 @@ public sealed class ClockworkItemEnchantTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var handsSys = server.System<SharedHandsSystem>();
         var damageSys = server.System<DamageableSystem>();
         var solutionSys = server.System<SharedSolutionContainerSystem>();
@@ -750,7 +751,7 @@ public sealed class ClockworkItemEnchantTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var handsSys = server.System<SharedHandsSystem>();
         var damageSys = server.System<DamageableSystem>();
         var mindSys = server.System<SharedMindSystem>();
@@ -844,7 +845,7 @@ public sealed class ClockworkItemEnchantTest
         var client = pair.Client;
         var entMan = server.EntMan;
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var handsSys = server.System<SharedHandsSystem>();
         var damageSys = server.System<DamageableSystem>();
         var mobStateSys = server.System<MobStateSystem>();
@@ -897,12 +898,12 @@ public sealed class ClockworkItemEnchantTest
             var actionUid = cultistComp.PrepareMagicAction!.Value;
             Assert.That(enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
             Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(actionUid, RadialSelectorUiKey.Key, out var topMenuState), Is.True);
-            Assert.That(topMenuState!.Entries.Any(e => e.Id == "midas_touch"), Is.True);
+            Assert.That(topMenuState!.PersonalEntries[entMan.GetNetEntity(cultist)].Any(e => e.Id == "midas_touch"), Is.True);
 
             Assert.That(handsSys.TryPickupAnyHand(cultist, slab), Is.True);
             Assert.That(enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
             Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(slab, RadialSelectorUiKey.Key, out var slabMenuState), Is.True);
-            Assert.That(slabMenuState!.Entries.All(e => e.Id.StartsWith("enchant|")), Is.True);
+            Assert.That(slabMenuState!.PersonalEntries[entMan.GetNetEntity(cultist)].All(e => e.Id.StartsWith("enchant|")), Is.True);
 
             // Переключаем активную руку на пустую -> в топе появляется плита с KeepOpenOnSelect = true.
             var handNames = handsSys.EnumerateHands(cultist).ToList();
@@ -913,7 +914,7 @@ public sealed class ClockworkItemEnchantTest
                 Assert.That(enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
                 Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(actionUid, RadialSelectorUiKey.Key, out var offhandState), Is.True);
                 var slabNetId = $"item|{entMan.GetNetEntity(slab)}";
-                Assert.That(offhandState!.Entries.Any(e => e.Id == slabNetId && e.KeepOpenOnSelect), Is.True);
+                Assert.That(offhandState!.PersonalEntries[entMan.GetNetEntity(cultist)].Any(e => e.Id == slabNetId && e.KeepOpenOnSelect), Is.True);
             }
 
             // 4. Маскировка TableWood (IconSmooth) + блок пристёгивания + локализация раскрытия + плюшка-плитка без раскрытия не-культистом.

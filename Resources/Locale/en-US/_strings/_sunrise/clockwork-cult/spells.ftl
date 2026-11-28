@@ -9,8 +9,6 @@ clockwork-midas-fail-protected = Cannot transmute this critical object!
 clockwork-midas-success-item = The item flashes with sparks and transmutes into brass!
 clockwork-midas-success-mob = The creature freezes and turns into solid brass!
 item-enchant-already-enchanted = This item is already enchanted! Wait until charges deplete.
-item-enchant-must-hold = The item must be held in your hands or equipped!
-item-enchant-faded = The enchantment on {$item} has faded away.
 
 clockwork-slab-stun-blocked = Target's holy protection absorbed the stun energy!
 clockwork-slab-stun-success = A flash of golden light blinds and overwhelms {$target}!

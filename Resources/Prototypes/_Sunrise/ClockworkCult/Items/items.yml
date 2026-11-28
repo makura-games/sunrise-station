@@ -11,6 +11,7 @@
     size: Small
   - type: Appearance
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantSlabStun
     - ClockworkEnchantSlabKnock
@@ -172,6 +173,7 @@
       types:
         Slash: 5
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantShardEmp
     - ClockworkEnchantShardTime

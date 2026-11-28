@@ -1039,7 +1039,7 @@ public sealed class ClockworkArkAndAscensionTest
     }
 
     /// <summary>
-    /// Тест 10: Финальная волна конвертации (<c>affectNonCultists: true</c>) обращает обычных неверных в латунные статуи,
+    /// Тест 10: Финальная волна конвертации (<c>applyEntityEffects: true</c>) обращает обычных неверных в латунные статуи,
     /// носители MindShield и священники сопротивляются (получают урон и нокдаун без окаменения),
     /// культисты и когскарабы не затрагиваются, а киборги и ИИ конвертируются в культ Ратвара.
     /// </summary>
@@ -1098,7 +1098,7 @@ public sealed class ClockworkArkAndAscensionTest
                 epicenter,
                 "ClockworkWorldConversion",
                 targetDurationSeconds: 1f,
-                affectNonCultists: true);
+                applyEntityEffects: true);
         });
 
         await WaitForConversion(pair, worldConv);
@@ -1210,7 +1210,7 @@ public sealed class ClockworkArkAndAscensionTest
                 epicenter,
                 "ClockworkWorldConversion",
                 targetDurationSeconds: 0.35f,
-                affectNonCultists: true);
+                applyEntityEffects: true);
         });
 
         await pair.RunSeconds(0.8f);

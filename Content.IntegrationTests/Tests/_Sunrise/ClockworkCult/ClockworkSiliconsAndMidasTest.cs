@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
@@ -63,7 +64,7 @@ public sealed class ClockworkSiliconsAndMidasTest
         var containerSys = server.System<SharedContainerSystem>();
         var mindSys = server.System<SharedMindSystem>();
         var handsSys = server.System<SharedHandsSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var interactSys = server.System<SharedInteractionSystem>();
         var mobStateSys = server.System<MobStateSystem>();
 
@@ -457,7 +458,7 @@ public sealed class ClockworkSiliconsAndMidasTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var lawSys = server.System<SiliconLawSystem>();
         var emagSys = server.System<EmagSystem>();
         var chargesSys = server.System<SharedChargesSystem>();

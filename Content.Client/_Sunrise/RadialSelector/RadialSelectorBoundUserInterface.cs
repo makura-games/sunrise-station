@@ -3,6 +3,7 @@ using Content.Client._Sunrise.UserInterface.Radial;
 using Content.Shared._Sunrise.RadialSelector;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -18,6 +19,7 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
     private RadialContainer? _menu;
     private bool _selected;
@@ -60,7 +62,14 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
         if (state is not RadialSelectorBuiState selectorState)
             return;
 
-        BuildMenu(selectorState.Entries);
+        var entries = selectorState.Entries;
+        if (_player.LocalEntity is { } actor &&
+            selectorState.PersonalEntries.TryGetValue(_entityManager.GetNetEntity(actor), out var personalEntries))
+        {
+            entries = personalEntries;
+        }
+
+        BuildMenu(entries);
     }
 
     public void BuildMenu(IEnumerable<RadialSelectorEntry> entries)

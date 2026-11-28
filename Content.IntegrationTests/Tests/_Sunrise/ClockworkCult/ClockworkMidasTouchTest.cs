@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Collections.Generic;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult;
@@ -25,7 +26,7 @@ public sealed class ClockworkMidasTouchTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var stackSys = server.System<SharedStackSystem>();
         var uiSys = server.System<UserInterfaceSystem>();
         var actionsSys = server.System<SharedActionsSystem>();
@@ -85,6 +86,7 @@ public sealed class ClockworkMidasTouchTest
 
             var brassAfterSteel = CountAndClearBrass(entMan);
             Assert.That(brassAfterSteel, Is.EqualTo(2));
+            entMan.DeleteEntity(midas1);
 
             // 2. Конверсия пластали 1:1 (3 листа пластали -> 3 листа латуни).
             var plasteel = entMan.SpawnEntity("SheetPlasteel1", coords);
@@ -92,11 +94,13 @@ public sealed class ClockworkMidasTouchTest
             stackSys.SetCount((plasteel, plasteelStack), 3);
 
             var midas2 = entMan.SpawnEntity("SunriseTouchSpellMidas", coords);
+            Assert.That(handsSys.TryPickupAnyHand(cultist, midas2), Is.True);
             Assert.That(enchantSys.TryApplyMidasTouch(midas2, plasteel, cultist), Is.True);
             Assert.That(entMan.IsQueuedForDeletion(midas2), Is.True);
 
             var brassAfterPlasteel = CountAndClearBrass(entMan);
             Assert.That(brassAfterPlasteel, Is.EqualTo(3));
+            entMan.DeleteEntity(midas2);
 
             // 3. Выбор по латуни: закрытие UI без выбора НЕ должно списывать лист латуни.
             var brass = entMan.SpawnEntity("SheetBrass1", coords);
@@ -104,6 +108,7 @@ public sealed class ClockworkMidasTouchTest
             stackSys.SetCount((brass, brassStack), 2);
 
             var midas3 = entMan.SpawnEntity("SunriseTouchSpellMidas", coords);
+            Assert.That(handsSys.TryPickupAnyHand(cultist, midas3), Is.True);
             var midas3Comp = entMan.GetComponent<SunriseTouchSpellMidasComponent>(midas3);
             Assert.That(enchantSys.TryApplyMidasTouch((midas3, midas3Comp), brass, cultist), Is.True);
 

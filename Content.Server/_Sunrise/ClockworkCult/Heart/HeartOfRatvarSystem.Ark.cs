@@ -752,7 +752,7 @@ public sealed partial class HeartOfRatvarSystem
                             waveEpicenter,
                             "ClockworkWorldConversion",
                             waveDuration,
-                            affectNonCultists: true);
+                            applyEntityEffects: true);
                     }
                 }
 

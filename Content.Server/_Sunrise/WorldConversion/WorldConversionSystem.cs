@@ -1,41 +1,24 @@
 using System.Diagnostics;
 using System.Numerics;
-using Content.Server._Sunrise.ClockworkCult.Silicons;
 using Content.Server._Sunrise.Doors.Components;
 using Content.Server.Atmos.Components;
-using Content.Shared._Sunrise.ClockworkCult;
-using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.WorldConversion;
-using Content.Shared.Bible.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Decals;
 using Content.Shared.Doors.Components;
-using Content.Shared.Emp;
 using Content.Shared.GameTicking;
-using Content.Shared.Ghost.Components;
-using Content.Shared.Humanoid;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Maps;
 using Content.Shared.Mind;
-using Content.Shared.Mindshield;
-using Content.Shared.Mindshield.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Popups;
-using Content.Shared.Silicons.Borgs.Components;
-using Content.Shared.Silicons.StationAi;
 using Content.Shared.Station.Components;
-using Content.Shared.StatusEffectNew;
-using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Wall;
 using Content.Shared.Whitelist;
-using Robust.Shared.Audio;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
@@ -59,7 +42,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!;
     [Dependency] private EntityQuery<SunriseMultiTileAirtightComponent> _multiTileQuery = default!;
     [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
@@ -72,31 +54,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
     [Dependency] private EntityQuery<TagComponent> _tagQuery = default!;
     [Dependency] private ChunkEntitySystem _chunkEntities = default!;
     [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedStunSystem _stun = default!;
-    [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private MindShieldSystem _mindShield = default!;
-    [Dependency] private SharedEmpSystem _emp = default!;
-    [Dependency] private ClockworkBorgUpgradeSystem _borgUpgrade = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private EntityQuery<DecalChunkComponent> _decalChunkQuery = default!;
-    [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
-    [Dependency] private EntityQuery<GhostComponent> _ghostQuery = default!;
-    [Dependency] private EntityQuery<HumanoidProfileComponent> _humanoidQuery = default!;
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
-    [Dependency] private EntityQuery<BibleUserComponent> _bibleUserQuery = default!;
-    [Dependency] private EntityQuery<MindShieldComponent> _mindShieldQuery = default!;
-    [Dependency] private EntityQuery<BorgChassisComponent> _borgQuery = default!;
-    [Dependency] private EntityQuery<ClockworkBorgComponent> _clockBorgQuery = default!;
-    [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
-    [Dependency] private EntityQuery<StationAiCoreComponent> _aiCoreQuery = default!;
-    [Dependency] private EntityQuery<ClockworkConvertedAiCoreComponent> _convertedAiCoreQuery = default!;
-    [Dependency] private EntityQuery<RatvarJusticiarComponent> _ratvarQuery = default!;
     [Dependency] private SharedMindSystem _mind = default!;
-    [Dependency] private EntityQuery<ClockworkAnimalComponent> _clockworkAnimalQuery = default!;
-    [Dependency] private EntityQuery<GodmodeComponent> _godmodeQuery = default!;
     [Dependency] private EntityQuery<InventoryComponent> _inventoryQuery = default!;
 
     private readonly record struct ProtoConversionInfo(
@@ -117,7 +80,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private readonly List<List<(EntityUid GridUid, Vector2i Indices, Tile Tile, Tile OriginalTile)>> _waveTileRings = new();
     private readonly List<List<EntityUid>> _waveEntityRings = new();
     private readonly HashSet<NetUserId> _waveHitSessions = new();
-    private readonly HashSet<EntityUid> _waveAffectedMobs = new();
     private readonly Dictionary<EntityUid, List<(Vector2i GridIndices, Tile Tile)>> _waveRingTilesByGrid = new();
     private readonly List<EntityUid> _prepGrids = new();
     private readonly List<Box2> _prepTileBoxes = new();
@@ -133,7 +95,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private bool _wavePreparing;
     private bool _waveActive;
     private bool _waveFastMode;
-    private bool _waveAffectNonCultists;
+    private bool _waveApplyEntityEffects;
     private bool _wavePreferTilesThisTick = true;
     private uint _activeWaveId;
     private MapId _waveMapId;
@@ -166,43 +128,11 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private const float PriorityPlayerRadius = 18f;
     private static readonly ProtoId<TagPrototype> WindowTag = "Window";
     private static readonly ProtoId<TagPrototype> DiagonalTag = "Diagonal";
-    private static readonly EntProtoId PetrifyEffectProto = "SunriseClockworkGearConvertEffect";
-    private static readonly EntProtoId MutedStatusEffectProto = "StatusEffectMuted";
-    private static readonly SoundSpecifier WavePassSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/cult_spell.ogg", AudioParams.Default.WithVolume(-1f));
-    private static readonly DamageSpecifier WaveResistDamage = new()
-    {
-        DamageDict =
-        {
-            ["Heat"] = 25,
-            ["Shock"] = 20,
-        }
-    };
-
-    private static readonly HashSet<string> AlreadyConvertedPrototypes =
-    [
-        "WallBrass",
-        "WallClock",
-        "WallClockReinforced",
-        "WallClockFalse",
-        "WindowClockwork",
-        "SunriseWindowClockworkDirectional",
-        "SunriseWindowClockworkDirectionalCorner",
-        "RegalWindow",
-        "ReinforcedRegalWindow",
-        "SunriseWallGear",
-        "TableBrass",
-        "ChairBrass",
-        "PinionAirlock",
-        "PinionAirlockGlass",
-        "SunriseMobClockworkMouse",
-        "SunriseMobClockworkIan"
-    ];
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<WorldConversionOnUseComponent, UseInHandEvent>(OnUseInHand);
         SubscribeLocalEvent<WorldConversionRequestedEvent>(OnWorldConversionRequested);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
@@ -365,6 +295,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
     public void ClearPendingConversions()
     {
+        RaiseLocalEvent(new WorldConversionWaveStoppedEvent());
         _conversionTileWrites.Clear();
         _pendingWaveTilesQueue.Clear();
         _priorityEntitiesQueue.Clear();
@@ -383,7 +314,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _wavePreparing = false;
         _waveActive = false;
         _waveFastMode = false;
-        _waveAffectNonCultists = false;
+        _waveApplyEntityEffects = false;
         _wavePreferTilesThisTick = true;
         _waveMapId = MapId.Nullspace;
         _waveMapProtoId = null;
@@ -398,7 +329,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _prepEntityScanIndex = 0;
         _prepMaxRing = -1;
         _waveHitSessions.Clear();
-        _waveAffectedMobs.Clear();
         _waveRingTilesByGrid.Clear();
         foreach (var ring in _waveTileRings)
             ring.Clear();
@@ -528,7 +458,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
                     continue;
 
                 var cost = GetEntityConversionCost(ent);
-                var spawnMobEffect = _waveAffectNonCultists && _mobStateQuery.HasComponent(ent);
+                var spawnMobEffect = _waveApplyEntityEffects && _mobStateQuery.HasComponent(ent);
                 TryConvertEntityForced(ent, mapProto, playEffect: spawnMobEffect);
                 spentCost += cost;
             }
@@ -567,7 +497,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     }
 
     /// <summary>
-    /// Запускает расширяющуюся круговую волну конвертации станции от заданного эпицентра (обычно от позиции Ратвара):
+    /// Запускает расширяющуюся круговую волну конвертации станции от заданного эпицентра (от выбранного источника):
     /// подготовка раскладывается на тики без стартового фриза, а полы и сущности обрабатываются порционно в <see cref="Update"/>.
     /// </summary>
     public void StartStationConversionWave(
@@ -575,7 +505,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         Vector2 epicenterWorldPos,
         ProtoId<WorldConversionMapPrototype> mapIdProto,
         float targetDurationSeconds = DefaultWaveTargetDuration,
-        bool affectNonCultists = false)
+        bool applyEntityEffects = false)
     {
         if (!_proto.TryIndex(mapIdProto, out var mapProto))
             return;
@@ -617,7 +547,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _activeBulkMapId = mapIdProto;
         _waveTargetDuration = targetDurationSeconds;
         _waveFastMode = targetDurationSeconds < 0.5f;
-        _waveAffectNonCultists = affectNonCultists;
+        _waveApplyEntityEffects = applyEntityEffects;
         _wavePreparing = true;
         _prepGridIndex = 0;
         _prepGridInitialized = false;
@@ -788,12 +718,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _waveStepInterval = Math.Clamp(_waveTargetDuration / Math.Max(1, _waveRingCount), minInterval, MaxWaveStepInterval);
         _waveStepTimer = _waveStepInterval; // Запускаем 0-е кольцо на первом же тике после подготовки.
 
-        if (!_waveFastMode)
-        {
-            var maxRadius = _waveRingCount * WaveRingStep + 1.0f;
-            var waveSpeed = WaveRingStep / _waveStepInterval;
-            _activeWaveId = _expandingWave.SpawnConversionWave(_waveMapId, _waveEpicenter, WaveRingStep + 0.75f, maxRadius, waveSpeed);
-        }
+        var started = new WorldConversionWaveStartedEvent(
+            _waveMapProtoId!.Value, _waveMapId, _waveEpicenter,
+            WaveRingStep + 0.75f, _waveRingCount * WaveRingStep + 1.0f,
+            WaveRingStep / _waveStepInterval, !_waveFastMode);
+        RaiseLocalEvent(started);
+        _activeWaveId = started.VisualWaveId;
     }
 
     private void SetConvertedTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices, Tile tile, bool clearDecals)
@@ -862,14 +792,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
             if (!_waveHitSessions.Contains(userId) && (playerPos - _waveEpicenter).LengthSquared() <= waveFrontRadiusSq)
             {
                 _waveHitSessions.Add(userId);
-                _audio.PlayGlobal(WavePassSound, Filter.SinglePlayer(actor.PlayerSession), false);
-                RaiseNetworkEvent(new ClockworkShaderImpulseEvent(1.0f, 0.30f), actor.PlayerSession);
-                RaiseNetworkEvent(new ClockworkCameraShakeEvent(0.42f, 0.9f), actor.PlayerSession);
+                RaiseLocalEvent(new WorldConversionWavePlayerReachedEvent(_waveMapProtoId!.Value, actor.PlayerSession));
             }
         }
 
-        if (_waveAffectNonCultists)
-            ApplyWaveEffectToNonCultists(waveFrontRadiusSq);
+        RaiseLocalEvent(new WorldConversionWaveAdvancedEvent(
+            _waveMapProtoId!.Value, _waveMapId, _waveEpicenter, waveFrontRadiusSq, _waveApplyEntityEffects));
 
         var tileRing = _waveTileRings[ringIndex];
         if (tileRing.Count > 0)
@@ -907,99 +835,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             }
 
             entityRing.Clear();
-        }
-    }
-
-    private void ApplyWaveEffectToNonCultists(float waveFrontRadiusSq)
-    {
-        var mobQuery = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
-        while (mobQuery.MoveNext(out var mobUid, out var mobState, out var mobXform))
-        {
-            if (mobXform.MapID != _waveMapId ||
-                _waveAffectedMobs.Contains(mobUid) ||
-                TerminatingOrDeleted(mobUid) ||
-                EntityManager.IsQueuedForDeletion(mobUid) ||
-                _ghostQuery.HasComponent(mobUid) ||
-                _cultistQuery.HasComponent(mobUid) ||
-                _clockworkAnimalQuery.HasComponent(mobUid) ||
-                _clockBorgQuery.HasComponent(mobUid) ||
-                _scarabQuery.HasComponent(mobUid) ||
-                _ratvarQuery.HasComponent(mobUid) ||
-                _godmodeQuery.HasComponent(mobUid))
-            {
-                continue;
-            }
-
-            if (!_mobState.IsAlive(mobUid, mobState))
-                continue;
-
-            var mobWorldPos = _transform.GetWorldPosition(mobXform, _xformQuery);
-            if ((mobWorldPos - _waveEpicenter).LengthSquared() > waveFrontRadiusSq)
-                continue;
-
-            _waveAffectedMobs.Add(mobUid);
-
-            if (_borgQuery.TryGetComponent(mobUid, out var borg))
-            {
-                if (_borgUpgrade.TryConvertBorgFull((mobUid, borg)))
-                {
-                    _popup.PopupEntity(Loc.GetString("clockwork-wave-borg-converted"), mobUid, mobUid, PopupType.LargeCaution);
-                }
-                else
-                {
-                    _emp.TryEmpEffects(mobUid, 50000f, TimeSpan.FromSeconds(15));
-                    var borgPetrified = EnsureComp<ClockworkBrassPetrifiedComponent>(mobUid);
-                    Dirty(mobUid, borgPetrified);
-                    Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
-                }
-
-                continue;
-            }
-
-            if (!_humanoidQuery.HasComponent(mobUid))
-                continue;
-
-            _mindShield.GetMindshieldStatus(mobUid, out var isMindshielded, out _);
-            var resisted = isMindshielded || _mindShieldQuery.HasComponent(mobUid) || _bibleUserQuery.HasComponent(mobUid);
-
-            if (resisted)
-            {
-                _stun.TryKnockdown(mobUid, TimeSpan.FromSeconds(4), force: true);
-                _damageable.TryChangeDamage(mobUid, WaveResistDamage, true);
-                _popup.PopupEntity(Loc.GetString("clockwork-wave-petrify-resisted"), mobUid, mobUid, PopupType.LargeCaution);
-            }
-            else
-            {
-                var petrified = EnsureComp<ClockworkBrassPetrifiedComponent>(mobUid);
-                Dirty(mobUid, petrified);
-                Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
-                _stun.TryAddStunDuration(mobUid, TimeSpan.FromSeconds(30));
-                _statusEffects.TryAddStatusEffectDuration(mobUid, MutedStatusEffectProto, TimeSpan.FromSeconds(30));
-                _popup.PopupEntity(Loc.GetString("clockwork-wave-petrified-popup"), mobUid, mobUid, PopupType.LargeCaution);
-            }
-        }
-
-        var aiQuery = EntityQueryEnumerator<StationAiCoreComponent, TransformComponent>();
-        while (aiQuery.MoveNext(out var aiCoreUid, out var aiCore, out var aiXform))
-        {
-            if (aiXform.MapID != _waveMapId ||
-                _waveAffectedMobs.Contains(aiCoreUid) ||
-                TerminatingOrDeleted(aiCoreUid) ||
-                EntityManager.IsQueuedForDeletion(aiCoreUid) ||
-                _convertedAiCoreQuery.HasComponent(aiCoreUid) ||
-                _godmodeQuery.HasComponent(aiCoreUid))
-            {
-                continue;
-            }
-
-            var aiWorldPos = _transform.GetWorldPosition(aiXform, _xformQuery);
-            if ((aiWorldPos - _waveEpicenter).LengthSquared() > waveFrontRadiusSq)
-                continue;
-
-            _waveAffectedMobs.Add(aiCoreUid);
-
-            if (_borgUpgrade.TryConvertStationAiToClockwork((aiCoreUid, aiCore)))
-                Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(aiCoreUid, aiXform));
         }
     }
 
@@ -1080,7 +915,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     }
 
     /// <summary>
-    /// Принудительно обращает подходящего моба (например, мышь или Иана) в заводную форму с переносом разума игрока.
+    /// Принудительно обращает подходящего моба в новую форму с переносом разума игрока.
     /// </summary>
     public bool TryConvertMobEntity(
         EntityUid ent,
@@ -1148,7 +983,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
             mindComp.VisitingEntity == null)
         {
             _mind.TransferTo(mindId, newEnt, mind: mindComp);
-            _popup.PopupEntity(Loc.GetString("clockwork-animal-converted-popup"), newEnt, newEnt, PopupType.LargeCaution);
+            RaiseLocalEvent(new WorldConversionMindTransferredEvent(newEnt));
         }
 
         QueueDel(oldEnt);
@@ -1158,15 +993,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private void OnWorldConversionRequested(WorldConversionRequestedEvent ev)
     {
         ConvertArea(ev.Center, ev.Radius, ev.MapId, playEffect: ev.PlayEffect);
-    }
-
-    private void OnUseInHand(Entity<WorldConversionOnUseComponent> ent, ref UseInHandEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        ConvertArea(Transform(args.User).Coordinates, ent.Comp.Radius, ent.Comp.ConversionMap);
-        args.Handled = true;
     }
 
     /// <summary>
@@ -1523,12 +1349,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
     private bool IsAlreadyConverted(string protoId, WorldConversionMapPrototype mapProto)
     {
-        if (AlreadyConvertedPrototypes.Contains(protoId) || _mapConvertedTargetsCache.Contains(protoId))
+        if (mapProto.ProtectedPrototypes.Contains(protoId) || _mapConvertedTargetsCache.Contains(protoId))
             return true;
 
         foreach (var parent in _proto.EnumerateParents<EntityPrototype>(protoId))
         {
-            if (AlreadyConvertedPrototypes.Contains(parent.ID))
+            if (mapProto.ProtectedPrototypes.Contains(parent.ID))
                 return true;
         }
 

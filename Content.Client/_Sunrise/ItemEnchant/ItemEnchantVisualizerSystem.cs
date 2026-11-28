@@ -12,8 +12,6 @@ public sealed partial class ItemEnchantVisualizerSystem : EntitySystem
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private AppearanceSystem _appearance = default!;
 
-    private static readonly ResPath DefaultItemsRsi = new("/Textures/_Sunrise/ClockworkCult/Objects/items.rsi");
-
     public override void Initialize()
     {
         base.Initialize();
@@ -48,18 +46,12 @@ public sealed partial class ItemEnchantVisualizerSystem : EntitySystem
     public void UpdateVisuals(EntityUid uid, SpriteComponent sprite, AppearanceComponent appearance)
     {
         if (_appearance.TryGetData<string>(uid, ItemEnchantVisuals.OverlayState, out var overlayState, appearance)
-            && !string.IsNullOrEmpty(overlayState))
+            && !string.IsNullOrEmpty(overlayState)
+            && _appearance.TryGetData<ResPath>(uid, ItemEnchantVisuals.OverlayRsi, out var overlayRsi, appearance))
         {
             _sprite.LayerMapReserve((uid, sprite), ItemEnchantLayers.Overlay);
 
-            if (sprite.BaseRSI != null && sprite.BaseRSI.TryGetState(overlayState, out _))
-            {
-                _sprite.LayerSetRsi((uid, sprite), ItemEnchantLayers.Overlay, sprite.BaseRSI);
-            }
-            else
-            {
-                _sprite.LayerSetRsi((uid, sprite), ItemEnchantLayers.Overlay, DefaultItemsRsi);
-            }
+            _sprite.LayerSetRsi((uid, sprite), ItemEnchantLayers.Overlay, overlayRsi);
 
             _sprite.LayerSetRsiState((uid, sprite), ItemEnchantLayers.Overlay, overlayState);
             _sprite.LayerSetVisible((uid, sprite), ItemEnchantLayers.Overlay, true);

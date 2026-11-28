@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
@@ -332,7 +333,7 @@ public sealed class ClockworkHeartAndSealsTest
         var entMan = server.EntMan;
         var ticker = server.System<GameTicker>();
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var statusSys = server.System<StatusEffectsSystem>();
 
         var map = await pair.CreateTestMap();
@@ -912,7 +913,7 @@ public sealed class ClockworkHeartAndSealsTest
         var entMan = server.EntMan;
         var ticker = server.System<GameTicker>();
         var cultistSys = server.System<ClockworkCultistSystem>();
-        var enchantSys = server.System<ItemEnchantSystem>();
+        var enchantSys = server.System<ClockworkItemEnchantSystem>();
         var invSys = server.System<Content.Shared.Inventory.InventorySystem>();
         var powerCellSys = server.System<Content.Shared.PowerCell.PowerCellSystem>();
         var batterySys = server.System<Content.Shared.Power.EntitySystems.SharedBatterySystem>();

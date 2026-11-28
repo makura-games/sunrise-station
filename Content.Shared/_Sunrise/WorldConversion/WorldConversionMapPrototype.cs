@@ -7,6 +7,12 @@ namespace Content.Shared._Sunrise.WorldConversion;
 [Prototype]
 public sealed partial class WorldConversionMapPrototype : IPrototype
 {
+    /// <summary>
+    /// Прототипы и их потомки, исключённые из повторной конверсии.
+    /// </summary>
+    [DataField]
+    public HashSet<EntProtoId> ProtectedPrototypes = new();
+
     [IdDataField]
     public string ID { get; private set; } = default!;
 

@@ -98,6 +98,7 @@
     vomitNonMember: true
     knockdownDuration: 5
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantSpearConfuse
     - ClockworkEnchantSpearDisable
@@ -183,6 +184,7 @@
     vomitNonMember: true
     knockdownDuration: 6
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantHammerCrush
     - ClockworkEnchantHammerKnockoff
@@ -239,6 +241,7 @@
     vomitNonMember: true
     knockdownDuration: 5
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantSwordBloodshed
     - ClockworkEnchantSwordSwordsman
@@ -321,6 +324,7 @@
     knockdownDuration: 5
     dropOnFail: true
   - type: EnchantableItem
+    faction: Clockwork
     allowedEnchants:
     - ClockworkEnchantBucklerFlash
     - ClockworkEnchantBucklerPushoff
