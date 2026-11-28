@@ -144,8 +144,7 @@ public sealed partial class CogscarabSystem : EntitySystem
         if (!CanStartWindUp(scarab, user, used))
             return false;
 
-        DoStartWindUp(scarab, user, used);
-        return true;
+        return DoStartWindUp(scarab, user, used);
     }
 
     public bool CanStartWindUp(Entity<CogscarabComponent> scarab, EntityUid user, EntityUid? used, bool quiet = false)
@@ -170,7 +169,7 @@ public sealed partial class CogscarabSystem : EntitySystem
         return true;
     }
 
-    private void DoStartWindUp(Entity<CogscarabComponent> scarab, EntityUid user, EntityUid? used)
+    private bool DoStartWindUp(Entity<CogscarabComponent> scarab, EntityUid user, EntityUid? used)
     {
         var doAfterArgs = new DoAfterArgs(
             EntityManager,
@@ -186,8 +185,11 @@ public sealed partial class CogscarabSystem : EntitySystem
             NeedHand = true
         };
 
-        if (_doAfter.TryStartDoAfter(doAfterArgs))
-            _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-winding-start", ("user", user), ("target", scarab.Owner)), scarab.Owner, user);
+        if (!_doAfter.TryStartDoAfter(doAfterArgs))
+            return false;
+
+        _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-winding-start", ("user", user), ("target", scarab.Owner)), scarab.Owner, user);
+        return true;
     }
 
     private void OnWindUpDoAfter(Entity<CogscarabComponent> ent, ref WindUpCogscarabDoAfterEvent args)

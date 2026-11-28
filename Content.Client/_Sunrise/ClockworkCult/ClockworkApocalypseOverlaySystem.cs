@@ -185,7 +185,7 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
 
         if (ev.Phase == ClockworkWorldShaderPhase.None)
         {
-            _overlay.BeginFadeOut();
+            ResetAndRemoveOverlay();
             return;
         }
 

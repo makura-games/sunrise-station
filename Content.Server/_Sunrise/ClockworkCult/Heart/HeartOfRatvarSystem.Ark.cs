@@ -61,6 +61,9 @@ public sealed partial class HeartOfRatvarSystem
     /// </summary>
     public bool CanActivateArkWithShard(Entity<HeartOfRatvarComponent> heart, EntityUid shard, EntityUid user, bool quiet = false)
     {
+        if (IsRitualUnavailable(heart.Owner) || IsRitualUnavailable(shard) || IsRitualUnavailable(user))
+            return false;
+
         if (!_cultistQuery.HasComponent(user))
             return false;
 
@@ -98,11 +101,10 @@ public sealed partial class HeartOfRatvarSystem
         if (rule == null)
             return;
 
+        QueueDel(shard);
         _ruleSystem.AdjustClockworkPower(-heart.Comp.SummonArkPowerCost, rule);
         heart.Comp.Summoning = true;
         Dirty(heart.Owner, heart.Comp);
-
-        QueueDel(shard);
 
         if (_xformQuery.TryGetComponent(heart.Owner, out var heartXform))
             TransformHeartToArk((heart.Owner, heart.Comp, heartXform));
@@ -114,6 +116,9 @@ public sealed partial class HeartOfRatvarSystem
     public void TransformHeartToArk(Entity<HeartOfRatvarComponent, TransformComponent> ent)
     {
         var (heartUid, heartComp, heartXform) = ent;
+        if (IsRitualUnavailable(heartUid))
+            return;
+
         StopHeartSounds(heartComp);
         var coords = heartXform.Coordinates;
         var arkProto = heartComp.ArkPrototype;
@@ -150,7 +155,7 @@ public sealed partial class HeartOfRatvarSystem
         var arkQuery = EntityQueryEnumerator<ArkOfClockworkJusticarComponent, TransformComponent>();
         while (arkQuery.MoveNext(out var arkUid, out var ark, out var arkXform))
         {
-            if (Paused(arkUid) || ark.SummonComplete)
+            if (Paused(arkUid) || IsRitualUnavailable(arkUid) || ark.SummonComplete)
                 continue;
 
             if (ark.Disrupting)
@@ -422,16 +427,7 @@ public sealed partial class HeartOfRatvarSystem
         var disruptedMsg = Loc.GetString("clockwork-ark-disrupted-announcement");
         DispatchCentCommAnnouncement(disruptedMsg, Color.Red, playDefaultJingle: false);
 
-        var rule = _ruleSystem.GetRule();
-        if (rule != null && rule.Stage != ClockworkCultStage.HasRisen)
-        {
-            rule.ActiveArk = null;
-            rule.ActiveHeart = null;
-            rule.RemainingSeals = 3;
-            rule.Stage = ClockworkCultStage.NeedHeart;
-            _ruleSystem.NotifyCultists(Loc.GetString("clockwork-ark-fallen-rollback"));
-        }
-
+        RollbackLostRitual(uid);
         QueueDel(uid);
     }
 
@@ -508,6 +504,8 @@ public sealed partial class HeartOfRatvarSystem
             rule.ActiveHeart = null;
             rule.ActiveRatvar = ratvarUid;
             rule.Stage = ClockworkCultStage.HasRisen;
+            rule.ApocalypseOutcome = ClockworkApocalypseOutcome.None;
+            rule.ApocalypseConversionStarted = false;
             rule.ApocalypseActive = true;
             rule.ApocalypseStartTime = _timing.CurTime;
             rule.ApocalypseStage = 1;
@@ -592,13 +590,8 @@ public sealed partial class HeartOfRatvarSystem
             var cleanupQuery = EntityQueryEnumerator<ClockworkCultRuleComponent>();
             while (cleanupQuery.MoveNext(out _, out var cleanupRule))
             {
-                StopApocalypseAmbient(cleanupRule);
-                if (!cleanupRule.ApocalypseActive)
-                    continue;
-
-                cleanupRule.ApocalypseActive = false;
-                _worldConversion.ClearPendingConversions();
-                RaiseNetworkEvent(new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None));
+                if (cleanupRule.ApocalypseActive || cleanupRule.ApocalypseAmbientStream != null || cleanupRule.ApocalypseChargeStream != null)
+                    CancelRitualSequence(cleanupRule);
             }
             return;
         }
@@ -607,10 +600,10 @@ public sealed partial class HeartOfRatvarSystem
         if (_gameTicker.RunLevel != GameRunLevel.InRound)
             return;
 
-        var query = EntityQueryEnumerator<ClockworkCultRuleComponent>();
-        while (query.MoveNext(out _, out var rule))
+        var query = EntityQueryEnumerator<ClockworkCultRuleComponent, Content.Shared.GameTicking.Components.ActiveGameRuleComponent>();
+        while (query.MoveNext(out var ruleUid, out var rule, out _))
         {
-            if (!rule.ApocalypseActive)
+            if (IsRitualUnavailable(ruleUid) || !rule.ApocalypseActive)
                 continue;
 
             var elapsed = (float)(curTime - rule.ApocalypseStartTime).TotalSeconds;
@@ -684,11 +677,12 @@ public sealed partial class HeartOfRatvarSystem
                 {
                     rule.ApocalypseActive = false;
                     rule.ApocalypseStage = 7;
+                    rule.ApocalypseOutcome = ClockworkApocalypseOutcome.Averted;
                     rule.ActiveRatvar = null;
                     StopApocalypseAmbient(rule);
 
                     DispatchCentCommAnnouncement(Loc.GetString("clockwork-apocalypse-threat-cleared-announcement"), Color.Gold, playDefaultJingle: true);
-                    RaiseNetworkEvent(new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None));
+                    RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
 
                     if (!_roundEnd.IsRoundEndRequested())
                         _roundEnd.RequestRoundEnd(TimeSpan.FromMinutes(3), checkCooldown: false, cantRecall: true);
@@ -752,6 +746,7 @@ public sealed partial class HeartOfRatvarSystem
                     if (waveMapId != MapId.Nullspace)
                     {
                         var waveDuration = Math.Clamp(rule.ApocalypseClimaxDuration - rule.ApocalypseClimaxWaveOffset - 1.5f, 0.25f, 19.0f);
+                        rule.ApocalypseConversionStarted = true;
                         _worldConversion.StartStationConversionWave(
                             waveMapId,
                             waveEpicenter,
@@ -786,9 +781,11 @@ public sealed partial class HeartOfRatvarSystem
                     RaiseNetworkEvent(new ClockworkCameraShakeEvent(0.55f, 1.6f));
                 }
 
-                if (climaxElapsed >= rule.ApocalypseClimaxDuration)
+                if (climaxElapsed >= rule.ApocalypseClimaxDuration &&
+                    (!rule.ApocalypseConversionStarted || !_worldConversion.HasPendingConversions))
                 {
                     rule.ApocalypseStage = 7;
+                    rule.ApocalypseOutcome = ClockworkApocalypseOutcome.Completed;
                     rule.ApocalypseActive = false;
 
                     // Сохраняем глобальный эмбиент и пост-апокалиптический шейдер на весь PostRound до рестарта.
@@ -797,12 +794,8 @@ public sealed partial class HeartOfRatvarSystem
                     else
                         _audio.SetVolume(rule.ApocalypseAmbientStream, -4f);
 
-                    _worldConversion.ClearPendingConversions();
-                    RaiseNetworkEvent(new ClockworkApocalypseOverlayEvent(
-                        ClockworkWorldShaderPhase.Presence,
-                        0f,
-                        3600f,
-                        rule.ApocalypseClimaxFlashOffset));
+                    rule.ApocalypseConversionStarted = false;
+                    RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
                     _roundEnd.EndRound();
                 }
             }
@@ -866,7 +859,7 @@ public sealed partial class HeartOfRatvarSystem
         var query = EntityQueryEnumerator<RatvarJusticiarComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
-            if (Paused(uid))
+            if (Paused(uid) || IsRitualUnavailable(uid))
                 continue;
 
             if (curTime >= comp.NextDirectionChange || comp.CurrentDirection.LengthSquared() < 0.01f)
@@ -1175,21 +1168,18 @@ public sealed partial class HeartOfRatvarSystem
     private void OnPlayerAttachedForShader(PlayerAttachedEvent args)
     {
         var ev = BuildCurrentShaderPhaseEvent();
-        if (ev.Phase != ClockworkWorldShaderPhase.None)
-            RaiseNetworkEvent(ev, args.Player);
+        RaiseNetworkEvent(ev, args.Player);
     }
 
     private ClockworkApocalypseOverlayEvent BuildCurrentShaderPhaseEvent()
     {
         var curTime = _timing.CurTime;
         var rule = _ruleSystem.GetRule();
-        if (rule != null && rule.Stage == ClockworkCultStage.HasRisen && rule.ApocalypseStage == 7 && _gameTicker.RunLevel == GameRunLevel.PostRound)
+        if (rule != null && rule.Stage == ClockworkCultStage.HasRisen && rule.ApocalypseOutcome != ClockworkApocalypseOutcome.None)
         {
-            return new ClockworkApocalypseOverlayEvent(
-                ClockworkWorldShaderPhase.Presence,
-                0f,
-                3600f,
-                rule.ApocalypseClimaxFlashOffset);
+            return rule.ApocalypseOutcome == ClockworkApocalypseOutcome.Completed
+                ? new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.Presence, 0f, 3600f, rule.ApocalypseClimaxFlashOffset)
+                : new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None);
         }
 
         if (rule != null && rule.ApocalypseActive)
@@ -1215,10 +1205,13 @@ public sealed partial class HeartOfRatvarSystem
             }
         }
 
+        if (rule == null)
+            return new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None);
+
         var arkQuery = EntityQueryEnumerator<ArkOfClockworkJusticarComponent>();
-        while (arkQuery.MoveNext(out _, out var ark))
+        while (arkQuery.MoveNext(out var arkUid, out var ark))
         {
-            if (ark.Disrupting || ark.SummonComplete)
+            if (IsRitualUnavailable(arkUid) || rule.ActiveArk != arkUid || ark.Disrupting || ark.SummonComplete)
                 continue;
 
             if (ark.Breaching)
@@ -1251,11 +1244,6 @@ public sealed partial class HeartOfRatvarSystem
     {
         StopArkSounds(ent.Comp);
 
-        if (!ent.Comp.SummonComplete)
-            RaiseNetworkEvent(new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None));
-
-        var rule = _ruleSystem.GetRule();
-        if (rule != null && rule.ActiveArk == ent.Owner)
-            rule.ActiveArk = null;
+        RollbackLostRitual(ent.Owner);
     }
 }

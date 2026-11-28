@@ -108,13 +108,13 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private readonly List<EntityCoordinates> _multiTileBuffer = new();
     private readonly List<Vector2> _playerPosBuffer = new();
     private readonly HashSet<EntityUid> _targetGridsBuffer = new();
-    private readonly Queue<(EntityUid GridUid, Vector2i Indices, Tile Tile)> _pendingWaveTilesQueue = new();
+    private readonly Queue<(EntityUid GridUid, Vector2i Indices, Tile Tile, Tile OriginalTile)> _pendingWaveTilesQueue = new();
     private readonly Queue<EntityUid> _priorityEntitiesQueue = new();
     private readonly Queue<EntityUid> _pendingEntitiesQueue = new();
     private readonly Dictionary<string, ProtoConversionInfo> _protoInfoCache = new();
     private readonly Dictionary<int, Tile?> _tileTargetCache = new();
     private readonly HashSet<string> _mapConvertedTargetsCache = new();
-    private readonly List<List<(EntityUid GridUid, Vector2i Indices, Tile Tile)>> _waveTileRings = new();
+    private readonly List<List<(EntityUid GridUid, Vector2i Indices, Tile Tile, Tile OriginalTile)>> _waveTileRings = new();
     private readonly List<List<EntityUid>> _waveEntityRings = new();
     private readonly HashSet<NetUserId> _waveHitSessions = new();
     private readonly HashSet<EntityUid> _waveAffectedMobs = new();
@@ -122,8 +122,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private readonly List<EntityUid> _prepGrids = new();
     private readonly List<Box2> _prepTileBoxes = new();
     private readonly List<EntityUid> _prepEntityScanBuffer = new();
-    private readonly HashSet<int> _decalClearingTileTypeIds = new();
-    private bool _decalClearingTilesBuilt;
+    private readonly HashSet<(EntityUid Grid, Vector2i Indices)> _conversionTileWrites = new();
     private readonly HashSet<Vector2i> _changedDecalTiles = new();
     private readonly HashSet<Vector2i> _touchedDecalChunks = new();
     private readonly List<ushort> _decalsToRemove = new();
@@ -216,38 +215,11 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _tileTargetCache.Clear();
         _mapConvertedTargetsCache.Clear();
         _protoResolveCacheMapId = null;
-        _decalClearingTilesBuilt = false;
-        _decalClearingTileTypeIds.Clear();
-    }
-
-    private void EnsureDecalClearingTilesCache()
-    {
-        if (_decalClearingTilesBuilt)
-            return;
-
-        _decalClearingTileTypeIds.Clear();
-        foreach (var mapProto in _proto.EnumeratePrototypes<WorldConversionMapPrototype>())
-        {
-            if (!mapProto.ClearDecalsOnFloorConvert)
-                continue;
-
-            if (mapProto.DefaultFloorTile != null && _tileDef.TryGetDefinition(mapProto.DefaultFloorTile.Value, out var defaultDef))
-                _decalClearingTileTypeIds.Add(defaultDef.TileId);
-
-            foreach (var targetTileId in mapProto.TileConversions.Values)
-            {
-                if (_tileDef.TryGetDefinition(targetTileId, out var targetDef))
-                    _decalClearingTileTypeIds.Add(targetDef.TileId);
-            }
-        }
-
-        _decalClearingTilesBuilt = true;
     }
 
     private void OnTileChanged(ref TileChangedEvent args)
     {
-        EnsureDecalClearingTilesCache();
-        if (_decalClearingTileTypeIds.Count == 0)
+        if (_conversionTileWrites.Count == 0)
             return;
 
         _changedDecalTiles.Clear();
@@ -255,7 +227,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
         foreach (var change in args.Changes)
         {
-            if (change.NewTile.IsEmpty || !_decalClearingTileTypeIds.Contains(change.NewTile.TypeId))
+            if (change.NewTile.IsEmpty || !_conversionTileWrites.Contains((args.Entity, change.GridIndices)))
                 continue;
 
             _changedDecalTiles.Add(change.GridIndices);
@@ -341,7 +313,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         var centerTileRef = _maps.GetTileRef(gridUid, grid, centerTile);
         if (!centerTileRef.Tile.IsEmpty && centerTileRef.Tile.TypeId != targetDef.TileId)
         {
-            _maps.SetTile(gridUid, grid, centerTile, new Tile(targetDef.TileId));
+            SetConvertedTile(gridUid, grid, centerTile, new Tile(targetDef.TileId), mapProto.ClearDecalsOnFloorConvert);
             if (playEffect && mapProto.FloorConvertEffect is { } centerEffect)
                 Spawn(centerEffect, _maps.GridTileToLocal(gridUid, grid, centerTile));
             return true;
@@ -371,7 +343,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
             if (tileRef.Tile.IsEmpty || tileRef.Tile.TypeId == targetDef.TileId)
                 continue;
 
-            _maps.SetTile(gridUid, grid, indices, new Tile(targetDef.TileId));
+            SetConvertedTile(gridUid, grid, indices, new Tile(targetDef.TileId), mapProto.ClearDecalsOnFloorConvert);
             if (playEffect && mapProto.FloorConvertEffect is { } effectProto)
                 Spawn(effectProto, _maps.GridTileToLocal(gridUid, grid, indices));
             return true;
@@ -388,8 +360,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
     /// <summary>
     /// Очищает очередь поэтапной и волновой конверсии станции.
     /// </summary>
+    public bool HasPendingConversions => _wavePreparing || _waveActive ||
+        _pendingWaveTilesQueue.Count > 0 || _priorityEntitiesQueue.Count > 0 || _pendingEntitiesQueue.Count > 0;
+
     public void ClearPendingConversions()
     {
+        _conversionTileWrites.Clear();
         _pendingWaveTilesQueue.Clear();
         _priorityEntitiesQueue.Clear();
         _pendingEntitiesQueue.Clear();
@@ -489,6 +465,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
             while (tickTiles < tileBudget && _pendingWaveTilesQueue.TryDequeue(out var tileEntry))
             {
+                tickTiles++;
+                if (!_gridQuery.TryComp(tileEntry.GridUid, out var currentGrid) ||
+                    TerminatingOrDeleted(tileEntry.GridUid) || EntityManager.IsQueuedForDeletion(tileEntry.GridUid) ||
+                    _maps.GetTileRef(tileEntry.GridUid, currentGrid, tileEntry.Indices).Tile != tileEntry.OriginalTile)
+                    continue;
+
                 if (!_waveRingTilesByGrid.TryGetValue(tileEntry.GridUid, out var list))
                 {
                     list = new List<(Vector2i, Tile)>();
@@ -496,13 +478,30 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 }
 
                 list.Add((tileEntry.Indices, tileEntry.Tile));
-                tickTiles++;
+
             }
 
             foreach (var (gridUid, list) in _waveRingTilesByGrid)
             {
                 if (list.Count > 0 && _gridQuery.TryGetComponent(gridUid, out var grid))
-                    _maps.SetTiles(gridUid, grid, list);
+                {
+                    var clearDecals = _waveMapProtoId is { } mapId &&
+                        _proto.Index(mapId).ClearDecalsOnFloorConvert;
+                    if (clearDecals)
+                    {
+                        foreach (var (indices, _) in list)
+                            _conversionTileWrites.Add((gridUid, indices));
+                    }
+
+                    try
+                    {
+                        _maps.SetTiles(gridUid, grid, list);
+                    }
+                    finally
+                    {
+                        _conversionTileWrites.Clear();
+                    }
+                }
             }
 
             if (!_waveFastMode)
@@ -708,7 +707,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
                         var worldPos = Vector2.Transform(localCenter, _prepGridMatrix);
                         var ring = (int)(Vector2.Distance(worldPos, _waveEpicenter) / WaveRingStep);
                         EnsureWaveRingCapacity(ring);
-                        _waveTileRings[ring].Add((gridUid, tileRef.GridIndices, targetTile.Value));
+                        _waveTileRings[ring].Add((gridUid, tileRef.GridIndices, targetTile.Value, tileRef.Tile));
                         if (ring > _prepMaxRing)
                             _prepMaxRing = ring;
                     }
@@ -797,6 +796,21 @@ public sealed partial class WorldConversionSystem : EntitySystem
         }
     }
 
+    private void SetConvertedTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices, Tile tile, bool clearDecals)
+    {
+        if (clearDecals)
+            _conversionTileWrites.Add((gridUid, indices));
+        try
+        {
+            _maps.SetTile(gridUid, grid, indices, tile);
+        }
+        finally
+        {
+            if (clearDecals)
+                _conversionTileWrites.Remove((gridUid, indices));
+        }
+    }
+
     private Tile? ResolveTileTarget(int typeId, WorldConversionMapPrototype mapProto)
     {
         if (_tileTargetCache.TryGetValue(typeId, out var cached))
@@ -825,7 +839,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     {
         while (_waveTileRings.Count <= ringIndex)
         {
-            _waveTileRings.Add(new List<(EntityUid, Vector2i, Tile)>());
+            _waveTileRings.Add(new List<(EntityUid, Vector2i, Tile, Tile)>());
             _waveEntityRings.Add(new List<EntityUid>());
         }
     }
@@ -1202,7 +1216,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
                         if (!ignoreChance && mapProto.FloorConversionChance < 1f && !_random.Prob(mapProto.FloorConversionChance))
                             continue;
 
-                        _maps.SetTile(gridUid, grid, indices, new Tile(targetDef.TileId));
+                        SetConvertedTile(gridUid, grid, indices, new Tile(targetDef.TileId), mapProto.ClearDecalsOnFloorConvert);
                         if (playEffect && spawnedEffects < MaxEffectsPerAreaConversion && mapProto.FloorConvertEffect is { } floorEffect)
                         {
                             Spawn(floorEffect, _maps.GridTileToLocal(gridUid, grid, indices));
@@ -1218,7 +1232,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
                         if (!ignoreChance && mapProto.FloorConversionChance < 1f && !_random.Prob(mapProto.FloorConversionChance))
                             continue;
 
-                        _maps.SetTile(gridUid, grid, indices, new Tile(defaultDef.TileId));
+                        SetConvertedTile(gridUid, grid, indices, new Tile(defaultDef.TileId), mapProto.ClearDecalsOnFloorConvert);
                         if (playEffect && spawnedEffects < MaxEffectsPerAreaConversion && mapProto.FloorConvertEffect is { } floorEffect)
                         {
                             Spawn(floorEffect, _maps.GridTileToLocal(gridUid, grid, indices));

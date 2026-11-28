@@ -113,7 +113,8 @@ public sealed partial class ItemEnchantSystem
     /// </summary>
     public bool CanUseShardInHand(Entity<ClockworkShardComponent?> shard, EntityUid user, bool quiet = false)
     {
-        if (!_shardQuery.Resolve(shard, ref shard.Comp, false))
+        if (TerminatingOrDeleted(shard.Owner) || EntityManager.IsQueuedForDeletion(shard.Owner) ||
+            !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 
         if (!_cultistQuery.HasComponent(user))
@@ -130,7 +131,8 @@ public sealed partial class ItemEnchantSystem
     /// </summary>
     public bool TryUseShardInHand(Entity<ClockworkShardComponent?> shard, EntityUid user)
     {
-        if (!_shardQuery.Resolve(shard, ref shard.Comp, false))
+        if (TerminatingOrDeleted(shard.Owner) || EntityManager.IsQueuedForDeletion(shard.Owner) ||
+            !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 
         if (!CanUseShardInHand((shard.Owner, shard.Comp), user))
@@ -161,7 +163,11 @@ public sealed partial class ItemEnchantSystem
         EntityUid user,
         bool quiet = false)
     {
-        if (!_shardQuery.Resolve(shard, ref shard.Comp, false))
+        if (TerminatingOrDeleted(shard.Owner) || EntityManager.IsQueuedForDeletion(shard.Owner) ||
+            !_shardQuery.Resolve(shard, ref shard.Comp, false))
+            return false;
+
+        if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target))
             return false;
 
         if (!_mobState.IsDead(target) || !_cultistQuery.HasComponent(target))
@@ -186,7 +192,8 @@ public sealed partial class ItemEnchantSystem
     /// </summary>
     public bool TryReviveCultistAsGolem(Entity<ClockworkShardComponent?> shard, EntityUid target, EntityUid user)
     {
-        if (!_shardQuery.Resolve(shard, ref shard.Comp, false))
+        if (TerminatingOrDeleted(shard.Owner) || EntityManager.IsQueuedForDeletion(shard.Owner) ||
+            !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 
         if (!CanReviveCultistAsGolem((shard.Owner, shard.Comp), target, user))
@@ -204,6 +211,9 @@ public sealed partial class ItemEnchantSystem
         if (!_mindContainerQuery.TryGetComponent(target, out var mindComp) || mindComp.Mind == null)
             return;
 
+        // Помечаем оба одноразовых ресурса до побочных эффектов.
+        QueueDel(shard.Owner);
+        QueueDel(target);
         var targetCoords = _transform.GetMoverCoordinates(target);
 
         // Сбрасываем предметы из рук и весь инвентарь трупа на пол перед удалением тела.
@@ -220,15 +230,11 @@ public sealed partial class ItemEnchantSystem
             }
         }
 
-        QueueDel(shard.Owner);
-
         var golem = Spawn(shard.Comp.GolemPrototype, targetCoords);
 
         _mind.TransferTo(mindComp.Mind.Value, golem);
 
         EnsureComp<ClockworkCultistComponent>(golem);
-
-        QueueDel(target);
 
         _audio.PlayPvs(shard.Comp.ReviveSound, golem);
         _popup.PopupEntity(Loc.GetString("clockwork-shard-revive-success"), golem, user);
@@ -243,7 +249,8 @@ public sealed partial class ItemEnchantSystem
         EntityUid user,
         bool quiet = false)
     {
-        if (!_shardQuery.Resolve(shard, ref shard.Comp, false))
+        if (TerminatingOrDeleted(shard.Owner) || EntityManager.IsQueuedForDeletion(shard.Owner) ||
+            !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 
         return _cultistQuery.HasComponent(user);
@@ -257,7 +264,8 @@ public sealed partial class ItemEnchantSystem
         ActiveItemEnchantComponent activeEnchant,
         EntityUid user)
     {
-        if (!_shardQuery.Resolve(shard, ref shard.Comp, false))
+        if (TerminatingOrDeleted(shard.Owner) || EntityManager.IsQueuedForDeletion(shard.Owner) ||
+            !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 
         if (!CanActivateShardEnchant((shard.Owner, shard.Comp), activeEnchant, user))
@@ -272,6 +280,7 @@ public sealed partial class ItemEnchantSystem
         if (!_net.IsServer)
             return;
 
+        QueueDel(shard.Owner);
         var userCoords = _transform.GetMapCoordinates(user);
         var moverCoords = _transform.GetMoverCoordinates(user);
 
@@ -295,7 +304,6 @@ public sealed partial class ItemEnchantSystem
             ActivateReconstruct(shard, user, moverCoords, userCoords);
         }
 
-        QueueDel(shard.Owner);
     }
 
     #endregion

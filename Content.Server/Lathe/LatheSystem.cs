@@ -10,7 +10,9 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Stack;
 using Content.Shared._Sunrise.Economy;
-using Content.Shared._Sunrise.Lathe; // Sunrise-Edit - события дополнительной валюты и условий старта печати
+// Sunrise added start - события дополнительной валюты и условий старта печати
+using Content.Shared._Sunrise.Lathe;
+// Sunrise added end
 using Content.Shared.Atmos;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;

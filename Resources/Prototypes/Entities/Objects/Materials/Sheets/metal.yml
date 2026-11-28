@@ -109,7 +109,7 @@
       reagents:
       - ReagentId: Brass
         Quantity: 10
-  # Sunrise-Edit start - Радиальное строительство культистов Ратвара из листов латуни
+  # Sunrise added start - радиальное строительство культистов Ратвара из листов латуни
   - type: RadialBuilderMaterial
     category: ClockworkCult
     whitelist:
@@ -119,7 +119,7 @@
     interfaces:
       enum.RadialConstructionUiKey.Key:
         type: RadialConstructionBoundUserInterface
-  # Sunrise-Edit end
+  # Sunrise added end
 
 - type: entity
   parent: SheetBrass

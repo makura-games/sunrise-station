@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.IntegrationTests.Pair;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Heart;
@@ -47,6 +48,19 @@ public sealed class ClockworkArkAndAscensionTest
     private static readonly EntProtoId AltarProtoId = "SunriseAltarCredence";
     private static readonly EntProtoId HeartProtoId = "SunriseHeartOfRatvar";
     private static readonly EntProtoId ShardProtoId = "SunriseStrangeShard";
+
+    private static async Task WaitForConversion(TestPair pair, WorldConversionSystem conversion)
+    {
+        for (var i = 0; i < 200; i++)
+        {
+            await pair.RunTicksSync(5);
+            var pending = false;
+            await pair.Server.WaitAssertion(() => pending = conversion.HasPendingConversions);
+            if (!pending)
+                return;
+        }
+        Assert.Fail("Конверсия не завершилась за отведённое число тиков.");
+    }
 
     private static void EnsureFloorArea(SharedMapSystem mapSys, ITileDefinitionManager tileDefMan, Entity<MapGridComponent> grid, EntityCoordinates center, int radius)
     {
@@ -842,10 +856,10 @@ public sealed class ClockworkArkAndAscensionTest
 
             // Запуск круговой волны не должен бросать InvalidOperationException.
             var epicenter = xformSys.ToMapCoordinates(coords).Position;
-            worldConv.StartStationConversionWave(map.MapId, epicenter, "ClockworkWorldConversion", targetDurationSeconds: 0.35f);
+            worldConv.StartStationConversionWave(map.MapId, epicenter, "ClockworkWorldConversion", targetDurationSeconds: 1f);
         });
 
-        await pair.RunSeconds(0.8f);
+        await WaitForConversion(pair, worldConv);
 
         await server.WaitAssertion(() =>
         {
@@ -1083,11 +1097,11 @@ public sealed class ClockworkArkAndAscensionTest
                 map.MapId,
                 epicenter,
                 "ClockworkWorldConversion",
-                targetDurationSeconds: 0.35f,
+                targetDurationSeconds: 1f,
                 affectNonCultists: true);
         });
 
-        await pair.RunSeconds(0.6f);
+        await WaitForConversion(pair, worldConv);
 
         await server.WaitAssertion(() =>
         {

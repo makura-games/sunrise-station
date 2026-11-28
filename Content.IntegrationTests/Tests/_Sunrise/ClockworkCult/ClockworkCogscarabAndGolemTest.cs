@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server.Decals;
+using Content.Server._Sunrise.WorldConversion;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
@@ -260,7 +261,11 @@ public sealed class ClockworkCogscarabAndGolemTest
         {
             var brassStack = entMan.GetComponent<StackComponent>(brass);
             Assert.That(brassStack.Count, Is.EqualTo(3));
-            Assert.That(damageSys.GetPositiveDamage((golem, entMan.GetComponent<DamageableComponent>(golem))).GetTotal().Float(), Is.LessThan(golemDamageBeforeHeal - 30f));
+            // HealEvenly применяет настроенный разброс лечения; проверяем гарантированную нижнюю границу.
+            var minimumHeal = entMan.GetComponent<ClockworkGolemComponent>(golem).HealAmount *
+                (1f - damageSys.NegativeVariance) * damageSys.UniversalAllHealModifier * damageSys.HealModifier;
+            Assert.That(damageSys.GetPositiveDamage((golem, entMan.GetComponent<DamageableComponent>(golem))).GetTotal().Float(),
+                Is.LessThanOrEqualTo(golemDamageBeforeHeal - minimumHeal + 0.01f));
 
             // Смерть сбрасывает латунь на пол, спавнит SunriseClockworkGolemRemains и сохраняет Mind
             damageSys.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 400 } }, ignoreResistances: true, ignoreVariance: true);
@@ -353,7 +358,7 @@ public sealed class ClockworkCogscarabAndGolemTest
             var cultExamine = examineSys.GetExamineText(falseWall, cultist).ToMarkup();
             Assert.That(cultExamine, Does.Contain(hintText));
 
-            // 3. Декаль на тайле удаляется при переводе тайла в FloorBrass
+            // 3. Ручная укладка латуни сохраняет декаль; конверсия очищает её.
             var tileIdx = mapSys.CoordinatesToTile(gridUid, gridComp, coords);
             var decalCoords = new EntityCoordinates(gridUid, tileIdx.X + 0.5f, tileIdx.Y + 0.5f);
             Assert.That(decalSys.TryAddDecal("BrickTileDarkBox", decalCoords, out _), Is.True);
@@ -361,6 +366,10 @@ public sealed class ClockworkCogscarabAndGolemTest
 
             var brassDef = (ContentTileDefinition)tileDefMan["FloorBrass"];
             mapSys.SetTile(gridUid, gridComp, tileIdx, new Tile(brassDef.TileId));
+            Assert.That(decalSys.GetDecalsIntersecting(gridUid, new Box2(tileIdx.X, tileIdx.Y, tileIdx.X + 1, tileIdx.Y + 1)).Count, Is.GreaterThan(0));
+            var steelDef = (ContentTileDefinition)tileDefMan["FloorSteel"];
+            mapSys.SetTile(gridUid, gridComp, tileIdx, new Tile(steelDef.TileId));
+            server.System<WorldConversionSystem>().TryConvertNeighborFloor(coords, "ClockworkWorldConversion", radius: 0);
             Assert.That(decalSys.GetDecalsIntersecting(gridUid, new Box2(tileIdx.X, tileIdx.Y, tileIdx.X + 1, tileIdx.Y + 1)).Count, Is.EqualTo(0));
         });
 

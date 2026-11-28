@@ -25,7 +25,7 @@ public sealed partial class HeartOfRatvarSystem
         var heartQuery = EntityQueryEnumerator<HeartOfRatvarComponent, TransformComponent>();
         while (heartQuery.MoveNext(out var uid, out var heart, out var xform))
         {
-            if (Paused(uid))
+            if (Paused(uid) || IsRitualUnavailable(uid))
                 continue;
 
             // Пока печать циферблата не снята, Сердце не тикает и не пульсирует.

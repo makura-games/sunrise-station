@@ -11,6 +11,7 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Server.GameTicking;
 using Content.Server.Pinpointer;
 using Content.Server.RoundEnd;
+using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.Effects;
@@ -216,6 +217,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     private readonly List<EntityUid> _empItemBuffer = new();
     private readonly Dictionary<EntityUid, ConfirmSummonHeartEui> _activeAltarConfirmDialogs = new();
     private readonly List<EntityUid> _staleAltarDialogsBuffer = new();
+    private readonly HashSet<EntityUid> _stoppedRituals = new();
     private TimeSpan _nextPartBoundsCheck = TimeSpan.Zero;
 
     public override void Initialize()
@@ -229,13 +231,75 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
 
         SubscribeLocalEvent<HeartOfRatvarComponent, ComponentShutdown>(OnHeartShutdown);
         SubscribeLocalEvent<ClockworkCultRuleComponent, ComponentShutdown>(OnRuleShutdown);
+        SubscribeLocalEvent<ClockworkCultRuleEndedEvent>(OnRuleEnded);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<GetClockworkAltarLocationEvent>(OnGetAltarLocation);
     }
 
     private void OnRuleShutdown(Entity<ClockworkCultRuleComponent> ent, ref ComponentShutdown args)
     {
-        StopApocalypseAmbient(ent.Comp);
+        CancelRitualSequence(ent.Comp);
+    }
+
+    private void OnRuleEnded(ClockworkCultRuleEndedEvent args)
+    {
+        CancelRitualSequence(args.Rule);
+    }
+
+    private void CancelRitualSequence(ClockworkCultRuleComponent rule)
+    {
+        StopApocalypseAmbient(rule);
+        if (rule.ActiveHeart is { } stoppedHeart)
+            _stoppedRituals.Add(stoppedHeart);
+        if (rule.ActiveArk is { } stoppedArk)
+            _stoppedRituals.Add(stoppedArk);
+        if (rule.ActiveRatvar is { } stoppedRatvar)
+            _stoppedRituals.Add(stoppedRatvar);
+        rule.ApocalypseActive = false;
+        rule.ApocalypseOutcome = ClockworkApocalypseOutcome.Cancelled;
+        if (rule.ApocalypseConversionStarted)
+        {
+            _worldConversion.ClearPendingConversions();
+            rule.ApocalypseConversionStarted = false;
+        }
+
+        if (rule.ActiveHeart is { } heart && _heartQuery.TryComp(heart, out var heartComp))
+            StopHeartSounds(heartComp);
+        if (rule.ActiveArk is { } ark && _arkQuery.TryComp(ark, out var arkComp))
+            StopArkSounds(arkComp);
+        RaiseNetworkEvent(new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None));
+    }
+
+    private bool IsRitualUnavailable(EntityUid uid)
+    {
+        return TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) || _stoppedRituals.Contains(uid);
+    }
+
+    /// <summary>
+    /// Откатывает только потерю отслеживаемого объекта. Сначала снимает ссылку, поэтому повторный вызов безопасен.
+    /// </summary>
+    private bool RollbackLostRitual(EntityUid uid)
+    {
+        var rule = _ruleSystem.GetRule();
+        if (rule == null || rule.Stage == ClockworkCultStage.HasRisen ||
+            (rule.ActiveHeart != uid && rule.ActiveArk != uid))
+            return false;
+
+        var wasHeart = rule.ActiveHeart == uid;
+        rule.ActiveHeart = null;
+        rule.ActiveArk = null;
+        rule.RemainingSeals = 3;
+        rule.Stage = ClockworkCultStage.NeedHeart;
+        var parts = EntityQueryEnumerator<ClockworkPartComponent>();
+        while (parts.MoveNext(out var part, out _))
+            QueueDel(part);
+
+        _ruleSystem.NotifyCultists(Loc.GetString(wasHeart
+            ? "clockwork-heart-destroyed-rollback"
+            : "clockwork-ark-fallen-rollback"));
+        RaiseNetworkEvent(new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None));
+        UpdateAllPinpointers();
+        return true;
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
@@ -243,9 +307,10 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         var query = EntityQueryEnumerator<ClockworkCultRuleComponent>();
         while (query.MoveNext(out _, out var rule))
         {
-            StopApocalypseAmbient(rule);
+            CancelRitualSequence(rule);
         }
 
+        _stoppedRituals.Clear();
         _nextPartBoundsCheck = TimeSpan.Zero;
         _activeAltarConfirmDialogs.Clear();
         _staleAltarDialogsBuffer.Clear();
@@ -327,5 +392,6 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     private void OnHeartShutdown(Entity<HeartOfRatvarComponent> ent, ref ComponentShutdown args)
     {
         StopHeartSounds(ent.Comp);
+        RollbackLostRitual(ent.Owner);
     }
 }

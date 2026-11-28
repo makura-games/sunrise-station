@@ -371,6 +371,8 @@ public sealed class ClockworkItemEnchantTest
             // Проверяем, что WallSolidRust (имеет WallReplacementMarkerComponent) тоже мгновенно преобразуется в WallClockFalse.
             rustedWall = entMan.SpawnEntity("WallSolidRust", coords.Offset(new Vector2(-1f, -2f)));
             Assert.That(enchantSys.TryApplyEnchant(slab, "ClockworkEnchantSlabReform", cultist), Is.True);
+            Assert.That(enchantSys.TrySlabReform((slab, entMan.GetComponent<ClockworkSlabComponent>(slab)), wallToReform, cultist), Is.False);
+            Assert.That(entMan.HasComponent<ActiveItemEnchantComponent>(slab), Is.True);
             var reformRusted = new AfterInteractEvent(cultist, slab, rustedWall, entMan.GetComponent<TransformComponent>(rustedWall).Coordinates, true);
             entMan.EventBus.RaiseLocalEvent(slab, reformRusted);
             Assert.That(reformRusted.Handled, Is.True);
@@ -570,6 +572,9 @@ public sealed class ClockworkItemEnchantTest
 
             wall = entMan.SpawnEntity("WallSolid", coords.Offset(new Vector2(0f, 1f)));
 
+            // Настроение не должно менять контрольную скорость во время проверки купола.
+            entMan.RemoveComponent<Content.Server._Sunrise.Mood.MoodComponent>(nonCultist);
+            movementSpeedSys.RefreshMovementSpeedModifiers(nonCultist);
             var moveMod = entMan.GetComponent<MovementSpeedModifierComponent>(nonCultist);
             baseWalkSpeed = moveMod.WalkSpeedModifier;
             baseSprintSpeed = moveMod.SprintSpeedModifier;
@@ -654,6 +659,17 @@ public sealed class ClockworkItemEnchantTest
             entMan.EventBus.RaiseLocalEvent(shard, crushEv);
             Assert.That(crushEv.Handled, Is.True);
             Assert.That(entMan.Deleted(shard) || entMan.IsQueuedForDeletion(shard), Is.True);
+
+            // Повторный вызов в том же тике не создаёт вторую волну.
+            Assert.That(enchantSys.TryUseShardInHand((shard, entMan.GetComponent<ClockworkShardComponent>(shard)), cultist), Is.False);
+
+            var otherDeadCultist = entMan.SpawnEntity("MobHuman", coords);
+            Assert.That(cultistSys.TryConvertCultist(otherDeadCultist, giveConversionItem: false), Is.True);
+            server.System<MobStateSystem>().ChangeMobState(otherDeadCultist, MobState.Dead);
+            var otherMind = server.System<SharedMindSystem>().CreateMind(null, "Second target");
+            server.System<SharedMindSystem>().TransferTo(otherMind, otherDeadCultist);
+            Assert.That(enchantSys.TryReviveCultistAsGolem((shard, entMan.GetComponent<ClockworkShardComponent>(shard)), otherDeadCultist, cultist), Is.False);
+            Assert.That(entMan.IsQueuedForDeletion(otherDeadCultist), Is.False);
 
             // Сразу после раздавливания эффект ещё не сработал: задержка волны составляет 2 секунды.
             var dmgImmediate = damageSys.GetAllDamage(cultist).DamageDict;
@@ -956,6 +972,7 @@ public sealed class ClockworkItemEnchantTest
             Assert.That(reviveEv.Handled, Is.True);
             Assert.That(entMan.IsQueuedForDeletion(shard), Is.True);
             Assert.That(entMan.IsQueuedForDeletion(deadCultist), Is.True);
+            Assert.That(enchantSys.TryReviveCultistAsGolem((shard, entMan.GetComponent<ClockworkShardComponent>(shard)), deadCultist, cultist), Is.False);
             Assert.That(entMan.Deleted(heldCrowbar) || entMan.IsQueuedForDeletion(heldCrowbar), Is.False);
             Assert.That(entMan.GetComponent<TransformComponent>(heldCrowbar).ParentUid, Is.Not.EqualTo(deadCultist));
         });

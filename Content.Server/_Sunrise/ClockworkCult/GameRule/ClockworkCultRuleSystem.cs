@@ -71,6 +71,12 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         RecalculateGoals(component);
     }
 
+    protected override void Ended(EntityUid uid, ClockworkCultRuleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)
+    {
+        base.Ended(uid, component, gameRule, args);
+        RaiseLocalEvent(new ClockworkCultRuleEndedEvent(component));
+    }
+
     protected override void ActiveTick(EntityUid uid, ClockworkCultRuleComponent component, GameRuleComponent gameRule, float frameTime)
     {
         base.ActiveTick(uid, component, gameRule, frameTime);
@@ -87,10 +93,11 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
 
     public ClockworkCultRuleComponent? GetRule()
     {
-        var query = EntityQueryEnumerator<ClockworkCultRuleComponent>();
-        while (query.MoveNext(out _, out var rule))
+        var query = EntityQueryEnumerator<ClockworkCultRuleComponent, ActiveGameRuleComponent>();
+        while (query.MoveNext(out var uid, out var rule, out _))
         {
-            return rule;
+            if (!TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid))
+                return rule;
         }
         return null;
     }
@@ -660,3 +667,8 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         }
     }
 }
+
+/// <summary>
+/// Уведомляет исполнителя ритуала после штатной остановки игрового правила.
+/// </summary>
+public sealed record ClockworkCultRuleEndedEvent(ClockworkCultRuleComponent Rule);

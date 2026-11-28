@@ -9,6 +9,7 @@ using Content.Shared.NPC.Systems;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Hitscan.Events;
+using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Map;
@@ -138,7 +139,7 @@ public sealed partial class ClockworkTimeStopDomeSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
-        if (args.ShotDirection.LengthSquared() < 1e-6f)
+        if (args.MaxDistance <= 0f || args.ShotDirection.LengthSquared() < 1e-6f)
             return;
 
         var dir = Vector2.Normalize(args.ShotDirection);
@@ -152,7 +153,7 @@ public sealed partial class ClockworkTimeStopDomeSystem : EntitySystem
         var domeQuery = EntityQueryEnumerator<ClockworkTimeStopDomeComponent, TransformComponent>();
         while (domeQuery.MoveNext(out var domeUid, out var dome, out var xform))
         {
-            if (dome.LifeStage >= ComponentLifeStage.Stopping || TerminatingOrDeleted(domeUid))
+            if (dome.LifeStage >= ComponentLifeStage.Stopping || TerminatingOrDeleted(domeUid) || EntityManager.IsQueuedForDeletion(domeUid))
                 continue;
 
             var domeMap = _transform.GetMapCoordinates(domeUid, xform);
@@ -190,7 +191,8 @@ public sealed partial class ClockworkTimeStopDomeSystem : EntitySystem
                 dir,
                 args.Gun,
                 args.Shooter,
-                args.Target));
+                args.Target,
+                MathF.Max(0f, args.MaxDistance - bestT)));
 
             var visual = Spawn(FrozenHitscanVisualPrototype, entryCoords);
             bestDome.FrozenVisuals.Add(visual);
@@ -236,10 +238,15 @@ public sealed partial class ClockworkTimeStopDomeSystem : EntitySystem
 
     private void ReleaseHitscanShot(FrozenHitscanShot shot)
     {
+        if (shot.RemainingDistance <= 0f)
+            return;
+
         if (!Exists(shot.FromCoordinates.EntityId) || TerminatingOrDeleted(shot.FromCoordinates.EntityId))
             return;
 
         var hitscanEnt = Spawn(shot.HitscanProtoId, MapCoordinates.Nullspace);
+        if (TryComp<HitscanBasicRaycastComponent>(hitscanEnt, out var raycast))
+            raycast.MaxDistance = shot.RemainingDistance;
         var gun = Exists(shot.Gun) && !TerminatingOrDeleted(shot.Gun)
             ? shot.Gun
             : shot.FromCoordinates.EntityId;

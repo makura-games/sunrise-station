@@ -77,4 +77,5 @@ public readonly record struct FrozenHitscanShot(
     Vector2 ShotDirection,
     EntityUid Gun,
     EntityUid? Shooter,
-    EntityUid? Target);
+    EntityUid? Target,
+    float RemainingDistance);

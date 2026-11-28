@@ -239,9 +239,9 @@ public sealed class ClockworkSiliconsAndMidasTest
             {
                 var clientUid = clientEntMan.GetEntity(entMan.GetNetEntity(serverUid));
                 Assert.That(clientEntMan.TryGetComponent<SpriteMovementComponent>(clientUid, out var moveComp), Is.True);
-                Assert.That(moveComp!.NoMovementLayers["movement"].State, Is.EqualTo("cyborg"));
-                Assert.That(moveComp.MovementLayers["movement"].State, Is.EqualTo("cyborg_moving"));
-                Assert.That(moveComp.NoMovementLayers["movement"].RsiPath, Does.Contain("clockwork_mobs.rsi"));
+                Assert.That(moveComp!.NoMovementLayers["clockwork-movement"].State, Is.EqualTo("cyborg"));
+                Assert.That(moveComp.MovementLayers["clockwork-movement"].State, Is.EqualTo("cyborg_moving"));
+                Assert.That(moveComp.NoMovementLayers["clockwork-movement"].RsiPath, Does.Contain("clockwork_mobs.rsi"));
 
                 var sprite = clientEntMan.GetComponent<SpriteComponent>(clientUid);
                 if (clientSprite.TryGetLayer((clientUid, sprite), BorgVisualLayers.Light, out var lightLayer, false))
@@ -452,7 +452,8 @@ public sealed class ClockworkSiliconsAndMidasTest
     [Test]
     public async Task MidasTouchStationAiAndCancelTest()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        // Сценарий проверяет серверные состояния и не требует сериализации PVS для клиента.
+        await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var entMan = server.EntMan;
         var cultistSys = server.System<ClockworkCultistSystem>();

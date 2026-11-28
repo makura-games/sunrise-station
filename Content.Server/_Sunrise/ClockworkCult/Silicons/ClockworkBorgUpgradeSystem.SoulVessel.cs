@@ -31,8 +31,7 @@ public sealed partial class ClockworkBorgUpgradeSystem
             return false;
         }
 
-        DoInsertSoulVesselIntoBorg(borg, user, used);
-        return true;
+        return DoInsertSoulVesselIntoBorg(borg, user, used);
     }
 
     public bool CanInsertSoulVesselIntoBorg(Entity<BorgChassisComponent> borg, EntityUid user, EntityUid used, bool quiet = false)
@@ -67,19 +66,21 @@ public sealed partial class ClockworkBorgUpgradeSystem
         return true;
     }
 
-    private void DoInsertSoulVesselIntoBorg(Entity<BorgChassisComponent> borg, EntityUid user, EntityUid used)
+    private bool DoInsertSoulVesselIntoBorg(Entity<BorgChassisComponent> borg, EntityUid user, EntityUid used)
     {
         if (!_vesselQuery.TryGetComponent(used, out _))
-            return;
+            return false;
 
         _mind.TryGetMind(used, out var mindId, out var mindComp);
-        _container.Insert(used, borg.Comp.BrainContainer);
+        if (!_container.Insert(used, borg.Comp.BrainContainer))
+            return false;
 
         if (mindId != default && !_mind.TryGetMind(borg.Owner, out _, out _))
             _mind.TransferTo(mindId, borg.Owner, ghostCheckOverride: true, mind: mindComp);
 
         if (mindId != default && !_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
             _roles.MindAddRole(mindId, DefaultMindRoleCultistId);
+        return true;
     }
 
     /// <summary>

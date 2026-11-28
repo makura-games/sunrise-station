@@ -797,7 +797,7 @@ public sealed partial class ItemEnchantSystem
         if (!_net.IsServer)
             return true;
 
-        if (Deleted(target) || !IsReformableWall(slab.Comp, target))
+        if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) || !IsReformableWall(slab.Comp, target))
             return false;
 
         var wallXform = _xformQuery.GetComponent(target);

@@ -43,7 +43,7 @@ void fragment()
     if (signedDist >= 0.0)
     {
         highp float fwdSigma = max(0.08, effOuter * 0.43);
-        forwardGlow = exp(-(signedDist * signedDist) / (fwdSigma * fwdSigma)) * smoothstep(effOuter, 0.0, signedDist);
+        forwardGlow = exp(-(signedDist * signedDist) / (fwdSigma * fwdSigma)) * (1.0 - smoothstep(0.0, effOuter, signedDist));
     }
 
     // 2. Яркий гребень и горячее ядро фронта (с истончением к границе)

@@ -191,13 +191,16 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
         if (!CanCaptureSoul(vessel, user, target, out var isBrain))
             return false;
 
-        DoStartCapture(vessel, user, target, isBrain);
-        return true;
+        return DoStartCapture(vessel, user, target, isBrain);
     }
 
     public bool CanCaptureSoul(Entity<ClockworkSoulVesselComponent> vessel, EntityUid user, EntityUid target, out bool isBrain, bool quiet = false)
     {
         isBrain = false;
+
+        if (TerminatingOrDeleted(vessel.Owner) || EntityManager.IsQueuedForDeletion(vessel.Owner) ||
+            TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target))
+            return false;
 
         if (target == vessel.Owner || target == user || _vesselQuery.HasComp(target))
             return false;
@@ -251,7 +254,7 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
         return true;
     }
 
-    private void DoStartCapture(Entity<ClockworkSoulVesselComponent> vessel, EntityUid user, EntityUid target, bool isBrain)
+    private bool DoStartCapture(Entity<ClockworkSoulVesselComponent> vessel, EntityUid user, EntityUid target, bool isBrain)
     {
         var duration = isBrain ? vessel.Comp.CaptureBrainTime : vessel.Comp.CaptureBodyTime;
         var doAfterArgs = new DoAfterArgs(
@@ -268,8 +271,11 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
             NeedHand = true,
         };
 
-        if (_doAfter.TryStartDoAfter(doAfterArgs))
-            _popup.PopupEntity(Loc.GetString("clockwork-soul-vessel-capture-start", ("target", target)), target, user);
+        if (!_doAfter.TryStartDoAfter(doAfterArgs))
+            return false;
+
+        _popup.PopupEntity(Loc.GetString("clockwork-soul-vessel-capture-start", ("target", target)), target, user);
+        return true;
     }
 
     private void OnCaptureDoAfter(Entity<ClockworkSoulVesselComponent> ent, ref SoulVesselCaptureDoAfterEvent args)
@@ -284,6 +290,8 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
             return;
 
         args.Handled = true;
+        // Резервируем душу до переноса разума и запуска роли призрака.
+        QueueDel(target);
 
         var hasActiveSession = mindComp.UserId != null &&
                                _player.TryGetSessionById(mindComp.UserId.Value, out var session) &&
@@ -308,7 +316,6 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
             Spawn(ent.Comp.AshPrototype, targetCoords);
         }
 
-        QueueDel(target);
         _popup.PopupEntity(Loc.GetString("clockwork-soul-vessel-capture-success"), ent.Owner, args.User, PopupType.Medium);
     }
 
@@ -347,8 +354,7 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
         if (!CanExorciseVessel(vessel, user, used))
             return false;
 
-        DoStartExorcism(vessel, user, used);
-        return true;
+        return DoStartExorcism(vessel, user, used);
     }
 
     public bool CanExorciseVessel(Entity<ClockworkSoulVesselComponent> vessel, EntityUid user, EntityUid used, bool quiet = false)
@@ -366,7 +372,7 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
         return true;
     }
 
-    private void DoStartExorcism(Entity<ClockworkSoulVesselComponent> vessel, EntityUid user, EntityUid used)
+    private bool DoStartExorcism(Entity<ClockworkSoulVesselComponent> vessel, EntityUid user, EntityUid used)
     {
         var doAfterArgs = new DoAfterArgs(
             EntityManager,
@@ -382,13 +388,16 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
             NeedHand = true,
         };
 
-        if (_doAfter.TryStartDoAfter(doAfterArgs))
+        if (!_doAfter.TryStartDoAfter(doAfterArgs))
+            return false;
+
         {
             if (vessel.Comp.ExorcismSound != null)
                 _audio.PlayPvs(vessel.Comp.ExorcismSound, vessel.Owner);
 
             _popup.PopupEntity(Loc.GetString("clockwork-soul-vessel-exorcise-start"), vessel.Owner, user);
         }
+        return true;
     }
 
     private void OnExorcismDoAfter(Entity<ClockworkSoulVesselComponent> ent, ref SoulVesselExorcismDoAfterEvent args)

@@ -283,6 +283,13 @@ public sealed partial class ClockworkCultRuleComponent : Component
     public byte ApocalypseStage;
 
     /// <summary>
+    /// Итог последовательности; завершённая стадия сама по себе не означает победу Ратвара.
+    /// </summary>
+    public ClockworkApocalypseOutcome ApocalypseOutcome;
+
+    public bool ApocalypseConversionStarted;
+
+    /// <summary>
     /// Время старта финальной кульминации.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
@@ -417,4 +424,12 @@ public sealed partial class ClockworkCultRuleComponent : Component
     public bool IsRevealed => PowerRevealed || CrewRevealed;
 
     public bool HasRisen => Stage == ClockworkCultStage.HasRisen;
+}
+
+public enum ClockworkApocalypseOutcome : byte
+{
+    None,
+    Averted,
+    Completed,
+    Cancelled,
 }

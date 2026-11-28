@@ -8,11 +8,19 @@ using Robust.Shared.Containers;
 namespace Content.Client._Sunrise.ClockworkCult;
 
 /// <summary>
-/// Renders clockwork visuals for converted cyborgs and converted station AI cores.
+/// Отображает заводных боргов и обращённые ядра ИИ, сохраняя исходные слои.
 /// </summary>
 public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+
+    private readonly Dictionary<EntityUid, Dictionary<int, bool>> _hiddenBorgLayers = new();
+    private const string MovementLayer = "clockwork-movement";
+
+    private enum ClockworkBorgLayers : byte
+    {
+        Body,
+    }
 
     private enum ClockworkAiCoreLayers : byte
     {
@@ -49,11 +57,23 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
 
     private void OnBorgShutdown(Entity<ClockworkBorgComponent> ent, ref ComponentShutdown args)
     {
-        if (!TryComp<SpriteMovementComponent>(ent.Owner, out var spriteMovement))
+        if (TryComp<SpriteMovementComponent>(ent.Owner, out var spriteMovement))
+        {
+            spriteMovement.NoMovementLayers.Remove(MovementLayer);
+            spriteMovement.MovementLayers.Remove(MovementLayer);
+        }
+
+        if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return;
 
-        spriteMovement.NoMovementLayers.Remove("movement");
-        spriteMovement.MovementLayers.Remove("movement");
+        if (_hiddenBorgLayers.Remove(ent.Owner, out var hidden))
+        {
+            foreach (var (index, visible) in hidden)
+                _sprite.LayerSetVisible((ent.Owner, sprite), index, visible);
+        }
+
+        _sprite.LayerMapRemove((ent.Owner, sprite), MovementLayer);
+        _sprite.RemoveLayer((ent.Owner, sprite), ClockworkBorgLayers.Body, logMissing: false);
     }
 
     private void OnBorgAppearance(Entity<ClockworkBorgComponent> ent, ref AppearanceChangeEvent args)
@@ -76,14 +96,12 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
         if (!TryComp<SpriteMovementComponent>(ent.Owner, out var spriteMovement))
             return;
 
-        spriteMovement.NoMovementLayers.Clear();
-        spriteMovement.NoMovementLayers["movement"] = new PrototypeLayerData
+        spriteMovement.NoMovementLayers[MovementLayer] = new PrototypeLayerData
         {
             RsiPath = ent.Comp.SpriteRsiPath.ToString(),
             State = ent.Comp.BodyState,
         };
-        spriteMovement.MovementLayers.Clear();
-        spriteMovement.MovementLayers["movement"] = new PrototypeLayerData
+        spriteMovement.MovementLayers[MovementLayer] = new PrototypeLayerData
         {
             RsiPath = ent.Comp.SpriteRsiPath.ToString(),
             State = ent.Comp.MovementState,
@@ -95,22 +113,7 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return;
 
-        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), BorgVisualLayers.Body, out var bodyLayer, false))
-        {
-            bodyLayer = 0;
-            var hasLayers = false;
-            foreach (var _ in sprite.AllLayers)
-            {
-                hasLayers = true;
-                break;
-            }
-
-            if (!hasLayers)
-                bodyLayer = _sprite.LayerMapReserve((ent.Owner, sprite), BorgVisualLayers.Body);
-            else
-                _sprite.LayerMapSet((ent.Owner, sprite), BorgVisualLayers.Body, bodyLayer);
-        }
-
+        var bodyLayer = _sprite.LayerMapReserve((ent.Owner, sprite), ClockworkBorgLayers.Body);
         var isMoving = TryComp<SpriteMovementComponent>(ent.Owner, out var spriteMovement) && spriteMovement.IsMoving;
         _sprite.LayerSetData((ent.Owner, sprite), bodyLayer, new PrototypeLayerData
         {
@@ -119,17 +122,27 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
             Visible = true,
         });
 
-        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), "movement", out _, false))
-            _sprite.LayerMapSet((ent.Owner, sprite), "movement", bodyLayer);
+        _sprite.LayerMapSet((ent.Owner, sprite), MovementLayer, bodyLayer);
 
-        if (_sprite.LayerMapTryGet((ent.Owner, sprite), BorgVisualLayers.Light, out var lightLayer, false))
-            _sprite.LayerSetVisible((ent.Owner, sprite), lightLayer, false);
+        // У старых шасси нет единого ключа тела: сохраняем видимость всех исходных слоёв.
+        var layerIndex = 0;
+        foreach (var _ in sprite.AllLayers)
+        {
+            if (layerIndex != bodyLayer)
+                HideLayer(layerIndex);
+            layerIndex++;
+        }
 
-        if (_sprite.LayerMapTryGet((ent.Owner, sprite), BorgVisualLayers.LightStatus, out var statusLayer, false))
-            _sprite.LayerSetVisible((ent.Owner, sprite), statusLayer, false);
-
-        if (_sprite.LayerMapTryGet((ent.Owner, sprite), "light", out var stringLightLayer, false))
-            _sprite.LayerSetVisible((ent.Owner, sprite), stringLightLayer, false);
+        void HideLayer(int index)
+        {
+            if (!_hiddenBorgLayers.TryGetValue(ent.Owner, out var hidden))
+            {
+                hidden = new Dictionary<int, bool>();
+                _hiddenBorgLayers.Add(ent.Owner, hidden);
+            }
+            hidden.TryAdd(index, sprite[index].Visible);
+            _sprite.LayerSetVisible((ent.Owner, sprite), index, false);
+        }
     }
 
     private void OnAiCoreStartup(Entity<ClockworkConvertedAiCoreComponent> ent, ref ComponentStartup args)

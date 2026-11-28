@@ -40,8 +40,9 @@ public sealed partial class LatheMenu : FancyWindow
 
     public EntityUid Entity;
 
-    // Sunrise-Edit - кэш запаса дополнительной энергии из LatheUpdateState
+    // Sunrise added start - кэш запаса дополнительной энергии из LatheUpdateState
     private int? _availablePower;
+    // Sunrise added end
 
     public LatheMenu()
     {

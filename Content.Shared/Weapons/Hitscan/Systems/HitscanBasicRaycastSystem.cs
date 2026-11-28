@@ -35,17 +35,19 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     private void OnHitscanFired(Entity<HitscanBasicRaycastComponent> ent, ref HitscanTraceEvent args)
     {
         var shooter = args.Shooter ?? args.Gun;
-        // Sunrise edit start - ignore shooter's mech for hitscan raycast
+        // Sunrise edit start - исключаем мех стрелка и учитываем исчерпанную дальность
         var ignored = shooter;
         if (TryComp<VehicleOperatorComponent>(ignored, out var vehicleOperator) &&
             vehicleOperator.Vehicle is { } vehicle)
         {
             ignored = vehicle;
         }
-        // Sunrise edit end
         var mapCords = _transform.ToMapCoordinates(args.FromCoordinates);
         var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
+        if (ent.Comp.MaxDistance <= 0f)
+            return;
         var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, ignored, false);
+        // Sunrise edit end
 
         var target = args.Target;
         // If you are in a container, use the raycast result

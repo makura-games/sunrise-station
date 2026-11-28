@@ -46,8 +46,7 @@ public sealed partial class ClockworkStructureSystem : EntitySystem
         if (!CanAnchorWithSlab(ent, used, user))
             return false;
 
-        DoAnchorWithSlab(ent, used, user);
-        return true;
+        return DoAnchorWithSlab(ent, used, user);
     }
 
     public bool CanAnchorWithSlab(Entity<ClockworkStructureComponent> ent, EntityUid used, EntityUid user, bool quiet = false)
@@ -81,7 +80,7 @@ public sealed partial class ClockworkStructureSystem : EntitySystem
         return true;
     }
 
-    public void DoAnchorWithSlab(Entity<ClockworkStructureComponent> ent, EntityUid used, EntityUid user)
+    public bool DoAnchorWithSlab(Entity<ClockworkStructureComponent> ent, EntityUid used, EntityUid user)
     {
         var xform = _xformQuery.GetComponent(ent.Owner);
         if (xform.Anchored)
@@ -100,7 +99,9 @@ public sealed partial class ClockworkStructureSystem : EntitySystem
             else
             {
                 _popup.PopupEntity(Loc.GetString("clockwork-structure-anchor-failed", ("structure", ent.Owner)), ent.Owner, user, PopupType.SmallCaution);
+                return false;
             }
         }
+        return true;
     }
 }

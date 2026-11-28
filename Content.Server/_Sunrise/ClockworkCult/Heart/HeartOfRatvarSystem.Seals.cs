@@ -248,8 +248,7 @@ public sealed partial class HeartOfRatvarSystem
         if (!CanStartInstallPart(heart, part, user))
             return false;
 
-        DoStartInstallPart(heart, part, user);
-        return true;
+        return DoStartInstallPart(heart, part, user);
     }
 
     /// <summary>
@@ -260,7 +259,7 @@ public sealed partial class HeartOfRatvarSystem
         if (!_cultistQuery.HasComponent(user))
             return false;
 
-        if (Deleted(part.Owner))
+        if (IsRitualUnavailable(heart.Owner) || IsRitualUnavailable(part.Owner))
             return false;
 
         switch (part.Comp.PartType)
@@ -318,7 +317,7 @@ public sealed partial class HeartOfRatvarSystem
         }
     }
 
-    private void DoStartInstallPart(Entity<HeartOfRatvarComponent> heart, Entity<ClockworkPartComponent> part, EntityUid user)
+    private bool DoStartInstallPart(Entity<HeartOfRatvarComponent> heart, Entity<ClockworkPartComponent> part, EntityUid user)
     {
         var doAfterArgs = new DoAfterArgs(
             EntityManager,
@@ -336,8 +335,11 @@ public sealed partial class HeartOfRatvarSystem
             DuplicateCondition = DuplicateConditions.None,
         };
 
-        if (_doAfter.TryStartDoAfter(doAfterArgs))
-            _popup.PopupEntity(Loc.GetString("clockwork-heart-install-part-doafter"), heart.Owner, user);
+        if (!_doAfter.TryStartDoAfter(doAfterArgs))
+            return false;
+
+        _popup.PopupEntity(Loc.GetString("clockwork-heart-install-part-doafter"), heart.Owner, user);
+        return true;
     }
 
     private void OnHeartInstallPartDoAfter(Entity<HeartOfRatvarComponent> heart, ref InstallHeartPartDoAfterEvent args)
@@ -348,8 +350,7 @@ public sealed partial class HeartOfRatvarSystem
         if (!_partQuery.TryGetComponent(args.Used.Value, out var part))
             return;
 
-        args.Handled = true;
-        TryCompleteInstallPart(heart, (args.Used.Value, part), args.User);
+        args.Handled = TryCompleteInstallPart(heart, (args.Used.Value, part), args.User);
     }
 
     /// <summary>
@@ -441,28 +442,14 @@ public sealed partial class HeartOfRatvarSystem
         StopHeartSounds(ent.Comp);
         _audio.PlayPvs(ent.Comp.DestroySound, ent.Owner, AudioParams.Default.WithMaxDistance(7f));
 
-        var partsQuery = EntityQueryEnumerator<ClockworkPartComponent>();
-        while (partsQuery.MoveNext(out var partUid, out _))
+        if (RollbackLostRitual(ent.Owner))
         {
-            QueueDel(partUid);
-        }
-
-        var rule = _ruleSystem.GetRule();
-        if (rule != null && rule.Stage != ClockworkCultStage.HasRisen)
-        {
-            rule.ActiveHeart = null;
-            rule.RemainingSeals = 3;
-            rule.Stage = ClockworkCultStage.NeedHeart;
-
-            _ruleSystem.NotifyCultists(Loc.GetString("clockwork-heart-destroyed-rollback"));
             _chat.DispatchGlobalAnnouncement(
                 Loc.GetString("clockwork-heart-destroyed-announcement"),
                 sender: Loc.GetString("clockwork-centcomm-paranormal-announcer"),
                 playDefault: true,
                 colorOverride: Color.Gold);
         }
-
-        UpdateAllPinpointers();
     }
 
     private void OnPinpointerActivate(Entity<ClockworkPinpointerComponent> ent, ref ActivateInWorldEvent args)

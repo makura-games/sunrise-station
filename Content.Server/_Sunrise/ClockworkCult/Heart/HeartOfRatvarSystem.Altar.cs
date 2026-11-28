@@ -35,8 +35,7 @@ public sealed partial class HeartOfRatvarSystem
         if (!_cultistQuery.HasComponent(args.User))
             return;
 
-        args.Handled = true;
-        TryRequestSummonHeartOnAltar(altar, args.Used, args.User);
+        args.Handled = TryRequestSummonHeartOnAltar(altar, args.Used, args.User);
     }
 
     /// <summary>
@@ -269,6 +268,7 @@ public sealed partial class HeartOfRatvarSystem
         if (rule == null || rule.Stage != ClockworkCultStage.NeedHeart || HasActiveHeart(rule) || HasActiveArk(rule))
             return;
 
+        QueueDel(shardUid);
         ForceCloseAltarConfirmDialog(altar.Owner);
 
         var coords = Transform(altar.Owner).Coordinates;
@@ -282,7 +282,6 @@ public sealed partial class HeartOfRatvarSystem
 
         PushEntitiesOutOfHeartZone(coords, altar.Owner, shardUid);
 
-        QueueDel(shardUid);
         QueueDel(altar.Owner);
 
         var heartUid = Spawn(heartProto, coords);

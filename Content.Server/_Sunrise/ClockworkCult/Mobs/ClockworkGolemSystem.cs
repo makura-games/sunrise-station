@@ -60,8 +60,7 @@ public sealed partial class ClockworkGolemSystem : EntitySystem
         if (!CanHeal(golem, user, used))
             return false;
 
-        DoStartHeal(golem, user, used);
-        return true;
+        return DoStartHeal(golem, user, used);
     }
 
     public bool CanHeal(Entity<ClockworkGolemComponent> golem, EntityUid user, EntityUid used, bool quiet = false)
@@ -90,7 +89,7 @@ public sealed partial class ClockworkGolemSystem : EntitySystem
         return true;
     }
 
-    private void DoStartHeal(Entity<ClockworkGolemComponent> golem, EntityUid user, EntityUid used)
+    private bool DoStartHeal(Entity<ClockworkGolemComponent> golem, EntityUid user, EntityUid used)
     {
         var doAfterArgs = new DoAfterArgs(
             EntityManager,
@@ -106,7 +105,7 @@ public sealed partial class ClockworkGolemSystem : EntitySystem
             NeedHand = true
         };
 
-        _doAfter.TryStartDoAfter(doAfterArgs);
+        return _doAfter.TryStartDoAfter(doAfterArgs);
     }
 
     private void OnHealDoAfter(Entity<ClockworkGolemComponent> ent, ref ClockworkGolemHealDoAfterEvent args)

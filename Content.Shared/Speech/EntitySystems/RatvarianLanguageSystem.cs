@@ -38,7 +38,9 @@ public sealed partial class RatvarianLanguageSystem : RelayAccentSystem<Ratvaria
     private static readonly Regex GuaPattern = new("(gu)(a)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex AndPattern = new(@"\b(\s)(and)(\s)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex TomyPattern = new(@"(to|my)\s", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Regex ProperNouns = new("(ratvar)|(nezbere)|(sevtuq)|(nzcrentr)|(inath-neq)|(ратвар)|(незбере)|(севтуг)|(нзкрентр)|(инат-нек)", RegexOptions.Compiled | RegexOptions.IgnoreCase); // Sunrise-Edit - добавлены русские имена божеств Ратвара
+    // Sunrise edit start - добавлены русские имена божеств Ратвара
+    private static readonly Regex ProperNouns = new("(ratvar)|(nezbere)|(sevtuq)|(nzcrentr)|(inath-neq)|(ратвар)|(незбере)|(севтуг)|(нзкрентр)|(инат-нек)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    // Sunrise edit end
 
     // Sunrise added start - поддержка кириллицы для языка Ратвара
     private static readonly Regex CyrillicPrepositions = new(@"\b(и|в|к|на|от)\s+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
