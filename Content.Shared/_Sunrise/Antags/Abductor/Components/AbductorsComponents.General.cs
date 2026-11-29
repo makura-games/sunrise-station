@@ -106,6 +106,18 @@ public sealed partial class AbductorsAbilitiesComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? SendAgent;
 
+    [DataField, AutoNetworkedField]
+    public EntityUid? SwitchAgentArmor;
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? SendMessage;
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? ScanAppearance;
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? SelectAppearance;
+
 
     [DataField]
     public EntityUid[] HiddenActions = [];
@@ -139,6 +151,11 @@ public sealed partial class GizmoMarkEvent : EntityTargetActionEvent
 {
 
 }
+public sealed partial class AbductorSwitchAgentArmorEvent : InstantActionEvent;
+public sealed partial class AbductorSendMessageActionEvent : EntityTargetActionEvent;
+public sealed partial class AbductorGizmoScanActionEvent : EntityTargetActionEvent;
+public sealed partial class AbductorSelectAppearanceActionEvent : InstantActionEvent;
+
 public sealed partial class AbductorReturnToShipEvent : InstantActionEvent
 {
 

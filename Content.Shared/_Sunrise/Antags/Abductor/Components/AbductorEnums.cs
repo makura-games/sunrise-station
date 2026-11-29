@@ -3,6 +3,18 @@
 namespace Content.Shared._Sunrise.Antags.Abductor;
 
 [Serializable, NetSerializable]
+public enum AbductorGizmoVisuals : byte
+{
+    ScanMode,
+}
+
+[Serializable, NetSerializable]
+public enum AbductorGizmoUiKey : byte
+{
+    Disguises,
+}
+
+[Serializable, NetSerializable]
 public enum AbductorExperimentatorVisuals : byte
 {
     Full

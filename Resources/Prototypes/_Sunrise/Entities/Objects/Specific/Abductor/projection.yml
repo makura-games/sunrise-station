@@ -1,0 +1,88 @@
+- type: entity
+  parent: StripableInventoryBase
+  id: AbductorVestProjection
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: full
+  - type: Appearance
+  - type: Transform
+    noRot: true
+  - type: InteractionOutline
+  - type: Clickable
+  - type: AbductorProjection
+
+- type: entity
+  abstract: true
+  id: AbductorProjectionClothingBase
+  components:
+  - type: FleetingClothing
+    removedSound:
+      collection: GlassBreak
+    removedPopup: abductor-projection-clothing-removed
+    examineWearer: null
+    examineOthers: null
+  - type: FlavorProfile
+    flavors: []
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingBack]
+  id: AbductorProjectionClothingBack
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingBelt]
+  id: AbductorProjectionClothingBelt
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingEars]
+  id: AbductorProjectionClothingEars
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingEyes]
+  id: AbductorProjectionClothingEyes
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingGloves]
+  id: AbductorProjectionClothingGloves
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingHead]
+  id: AbductorProjectionClothingHead
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingMask]
+  id: AbductorProjectionClothingMask
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingNeck]
+  id: AbductorProjectionClothingNeck
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingInner]
+  id: AbductorProjectionClothingInner
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingOuter]
+  id: AbductorProjectionClothingOuter
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingFeet]
+  id: AbductorProjectionClothingFeet
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [AbductorProjectionClothingBase, ChangelingFleshClothingSuitStorage]
+  id: AbductorProjectionClothingSuitStorage
+  categories: [ HideSpawnMenu ]
+

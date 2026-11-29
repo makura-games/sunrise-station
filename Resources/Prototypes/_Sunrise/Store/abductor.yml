@@ -11,6 +11,12 @@
   productEntity: ClothingHeadHelmetAbductor
 
 - type: abductorListing
+  id: AbductorMessageDevice
+  name: abductors-ui-shop-message-device
+  cost: 1
+  productEntity: AbductorMessageDevice
+
+- type: abductorListing
   id: AbductorGizmo
   name: abductors-ui-shop-AbductorGizmo
   cost: 1
@@ -39,3 +45,15 @@
   name: abductors-ui-shop-AbductorExtractor
   cost: 2
   productEntity: AbductorExtractor
+
+- type: abductorListing
+  id: AbductorChameleonProjector
+  name: abductors-ui-shop-chameleon-projector
+  cost: 2
+  productEntity: AbductorChameleonProjector
+
+- type: abductorListing
+  id: AbductorHoloprojectorField
+  name: abductors-ui-shop-deflector-projector
+  cost: 2
+  productEntity: AbductorHoloprojectorField

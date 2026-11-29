@@ -67,7 +67,7 @@
           angle: 60
           animation: WeaponArcThrust
         - type: CuffsOnHit
-          proto: Cablecuffs
+          proto: AbductorHandcuffs
 
       sleep: !type:ItemSwitchState
         verb: wonderprode-sleep

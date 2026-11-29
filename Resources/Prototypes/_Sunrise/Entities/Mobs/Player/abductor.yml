@@ -60,6 +60,9 @@
     raffle:
       settings: default
   - type: AbductorAgent
+  - type: AutoImplant
+    implants:
+    - ReviverImplant
   - type: Loadout
     prototypes:
       - AbductorAgentGear
@@ -73,9 +76,10 @@
   equipment:
     ears: ClothingHeadsetAltAbductor
     jumpsuit: ClothingUniformJumpsuitAbductor
-    gloves: ClothingHandsGlovesCombat
+    gloves: ClothingHandsGlovesRobohands
     shoes: ClothingShoesBootsAbductor
     pocket1: AbductorGizmo
+    pocket2: AbductorMessageDevice
     id: AbductorIDCard
 
 - type: startingGear
@@ -87,6 +91,7 @@
     gloves: ClothingHandsGlovesCombat
     shoes: ClothingShoesBootsAbductor
     pocket1: Silencer
+    pocket2: WeaponAlien
     belt: ClothingAbductorBeltFilled
     outerClothing: ClothingOuterArmorAbductor
     id: AbductorIDCard
