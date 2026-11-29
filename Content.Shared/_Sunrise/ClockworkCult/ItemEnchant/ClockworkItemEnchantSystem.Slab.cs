@@ -363,7 +363,12 @@ public sealed partial class ClockworkItemEnchantSystem
 
     private void OnSlabRadialSelected(Entity<ClockworkSlabComponent> slab, ref RadialSelectorSelectedMessage args)
     {
-        if (Equals(args.UiKey, ClockworkMagicUiKey.Disguise))
+        if (Equals(args.UiKey, ClockworkMagicUiKey.RitualGuidance))
+        {
+            var ev = new ClockworkRitualGuidanceSelectionEvent(args.Actor, args.SelectedId);
+            RaiseLocalEvent(slab.Owner, ref ev);
+        }
+        else if (Equals(args.UiKey, ClockworkMagicUiKey.Disguise))
         {
             var parts = args.SelectedId.Split('|');
             if (parts.Length == 2 && NetEntity.TryParse(parts[0], out var netTarget))
@@ -554,7 +559,12 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
-        if (activeEnchant.EnchantId == slab.Comp.TeleportEnchant)
+        if (activeEnchant.EnchantId == slab.Comp.RitualGuidanceEnchant)
+        {
+            var ev = new ClockworkRitualGuidanceRequestEvent(user);
+            RaiseLocalEvent(slab.Owner, ref ev);
+        }
+        else if (activeEnchant.EnchantId == slab.Comp.TeleportEnchant)
         {
             DoOpenTeleportMenu(slab, user);
         }

@@ -1,0 +1,27 @@
+- type: itemEnchant
+  id: SunriseClockworkEnchantSlabRitualGuidance
+  name: clockwork-enchant-slab-ritual-guidance
+  description: clockwork-enchant-slab-ritual-guidance-desc
+  icon:
+    sprite: /Textures/Markers/Waypointers/waypointer.rsi
+    state: marker1
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayState: clock_slab_overlay_4
+  applySound:
+    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
+
+- type: waypointer
+  parent: BaseWaypointer
+  id: SunriseRitualWaypointer
+  name: clockwork-enchant-slab-ritual-guidance
+  trackedComponents:
+  - type: ClockworkCultist
+  color: "#FFD166"
+  maxRange: 50
+  workOnGrid: true
+  workInCombat: true
+  hideBeyondMaxRange: false
+  radialMenuIconPath: Markers/Waypointers/waypointer_action.rsi

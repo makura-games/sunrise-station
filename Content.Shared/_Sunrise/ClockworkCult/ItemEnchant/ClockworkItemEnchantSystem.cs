@@ -556,10 +556,12 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     /// Передаёт применение чар общему механизму.
     /// </summary>
     public bool TryApplyEnchant(Entity<EnchantableItemComponent> item, ProtoId<ItemEnchantPrototype> id, EntityUid? user = null)
-        => _enchant.TryApplyEnchant(item, id, user);
+        => (id != "SunriseClockworkEnchantSlabRitualGuidance" || CanPrepareRitualGuidance()) &&
+            _enchant.TryApplyEnchant(item, id, user);
 
     public bool CanEnchant(Entity<EnchantableItemComponent> item, ProtoId<ItemEnchantPrototype> id, EntityUid? user = null, bool quiet = false)
-        => _enchant.CanEnchant(item, id, user, quiet);
+        => (id != "SunriseClockworkEnchantSlabRitualGuidance" || CanPrepareRitualGuidance()) &&
+            _enchant.CanEnchant(item, id, user, quiet);
 
     public bool DeductCharge(Entity<ActiveItemEnchantComponent> item, int count = 1, EntityUid? user = null)
         => _enchant.DeductCharge(item, count, user);

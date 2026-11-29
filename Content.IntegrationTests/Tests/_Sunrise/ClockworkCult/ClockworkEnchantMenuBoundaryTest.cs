@@ -62,6 +62,7 @@ public sealed class ClockworkEnchantMenuBoundaryTest
             var firstEntries = state!.PersonalEntries[entMan.GetNetEntity(firstActor)];
             var secondEntries = state.PersonalEntries[entMan.GetNetEntity(secondActor)];
             var expectedSlabEntries = entMan.GetComponent<EnchantableItemComponent>(slab).AllowedEnchants!
+                .Where(id => id.Id != "SunriseClockworkEnchantSlabRitualGuidance")
                 .Select(id => $"enchant|{entMan.GetNetEntity(slab)}|{id.Id}");
             var expectedShardEntries = entMan.GetComponent<EnchantableItemComponent>(shard).AllowedEnchants!
                 .Select(id => $"enchant|{entMan.GetNetEntity(shard)}|{id.Id}");

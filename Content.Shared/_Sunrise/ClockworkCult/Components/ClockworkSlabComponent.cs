@@ -49,6 +49,12 @@ public sealed partial class ClockworkSlabComponent : Component
     public ProtoId<ItemEnchantPrototype> HideEnchant = "ClockworkEnchantSlabHide";
 
     /// <summary>
+    /// Идентификатор чар личного наведения к ритуальной зоне.
+    /// </summary>
+    [DataField]
+    public ProtoId<ItemEnchantPrototype> RitualGuidanceEnchant = "SunriseClockworkEnchantSlabRitualGuidance";
+
+    /// <summary>
     /// Прототип немоты для неправедников при оглушении.
     /// </summary>
     [DataField]

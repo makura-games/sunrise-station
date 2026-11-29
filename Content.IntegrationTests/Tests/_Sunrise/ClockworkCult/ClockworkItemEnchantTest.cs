@@ -110,7 +110,7 @@ public sealed class ClockworkItemEnchantTest
             // Валидация всех чар Таблички и Осколка.
             var slabEnchantable = entMan.GetComponent<EnchantableItemComponent>(slab);
             var shardEnchantable = entMan.GetComponent<EnchantableItemComponent>(shard);
-            Assert.That(slabEnchantable.AllowedEnchants, Is.Not.Null.And.Count.EqualTo(6));
+            Assert.That(slabEnchantable.AllowedEnchants, Is.Not.Null.And.Count.EqualTo(7));
             Assert.That(shardEnchantable.AllowedEnchants, Is.Not.Null.And.Count.EqualTo(3));
 
             foreach (var enchantId in slabEnchantable.AllowedEnchants!.Concat(shardEnchantable.AllowedEnchants!))
