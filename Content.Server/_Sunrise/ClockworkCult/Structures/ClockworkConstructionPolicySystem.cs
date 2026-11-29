@@ -2,7 +2,6 @@ using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.RadialConstruction;
-using Content.Shared.Warps;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
@@ -10,7 +9,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
 /// Ограничивает культовое строительство станционными областями и возможностями строителя.
-/// Область определяется ближайшей именованной неподвижной точкой на том же гриде станции.
+/// Область определяется сохранённой разметкой грида или пространственным сектором.
 /// </summary>
 public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
 {
@@ -23,6 +22,7 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<RadialConstructionAttemptEvent>(OnConstructionAttempt);
+        InitializeAreas();
     }
 
     private void OnConstructionAttempt(ref RadialConstructionAttemptEvent args)
@@ -62,19 +62,7 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
             _map.GetTileRef(gridUid.Value, grid, location).Tile.IsEmpty)
             return false;
 
-        var position = _transform.ToMapCoordinates(location).Position;
-        var distance = float.PositiveInfinity;
-        var points = EntityQueryEnumerator<WarpPointComponent, TransformComponent>();
-        while (points.MoveNext(out var uid, out var point, out var xform))
-        {
-            if (point.Follow || point.Location == null || xform.GridUid != gridUid || TerminatingOrDeleted(uid))
-                continue;
-            var candidate = (_transform.GetWorldPosition(uid) - position).LengthSquared();
-            if (candidate >= distance)
-                continue;
-            distance = candidate;
-            area = point.Location;
-        }
+        area = GetAreaId(gridUid.Value, location);
 
         station = owner;
         return !string.IsNullOrEmpty(area);

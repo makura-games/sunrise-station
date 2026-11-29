@@ -90,6 +90,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
             return;
 
         component.NextUpdateTime = _timing.CurTime + component.UpdateInterval;
+        RefreshRitualZones(component);
         CheckStageProgression(component);
     }
 
@@ -121,61 +122,12 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
 
         if (rule.RitualZones.Count < rule.RitualZonesCount)
         {
-            var stationGrids = new HashSet<EntityUid>();
-            var stationQuery = EntityQueryEnumerator<StationDataComponent>();
-            while (stationQuery.MoveNext(out _, out var stationData))
+            foreach (var candidate in GetRitualZoneCandidates())
             {
-                foreach (var grid in stationData.Grids)
-                {
-                    stationGrids.Add(grid);
-                }
-            }
-
-            var pressurizedCandidates = new List<(string Name, EntityCoordinates Coords)>();
-            var fallbackCandidates = new List<(string Name, EntityCoordinates Coords)>();
-            var warpQuery = EntityQueryEnumerator<WarpPointComponent, TransformComponent>();
-            while (warpQuery.MoveNext(out _, out var warp, out var xform))
-            {
-                if (!IsValidStationRitualPoint(warp, xform, stationGrids, out var hasSafeAtmosphere))
-                    continue;
-
-                var locName = Loc.GetString(warp.Location!);
-                if (hasSafeAtmosphere)
-                    pressurizedCandidates.Add((locName, xform.Coordinates));
-                else
-                    fallbackCandidates.Add((locName, xform.Coordinates));
-            }
-
-            if (pressurizedCandidates.Count > 0 || fallbackCandidates.Count > 0)
-            {
-                _random.Shuffle(pressurizedCandidates);
-                _random.Shuffle(fallbackCandidates);
-
-                var selected = new List<(string Name, EntityCoordinates Coords)>(rule.RitualZonesCount);
-                var usedNames = new HashSet<string>();
-
-                foreach (var candidate in pressurizedCandidates)
-                {
-                    if (selected.Count >= rule.RitualZonesCount)
-                        break;
-
-                    if (usedNames.Add(candidate.Name))
-                        selected.Add(candidate);
-                }
-
-                if (selected.Count < rule.RitualZonesCount)
-                {
-                    foreach (var candidate in fallbackCandidates)
-                    {
-                        if (selected.Count >= rule.RitualZonesCount)
-                            break;
-
-                        if (usedNames.Add(candidate.Name))
-                            selected.Add(candidate);
-                    }
-                }
-
-                rule.RitualZones = selected;
+                if (rule.RitualZones.Count >= rule.RitualZonesCount)
+                    break;
+                if (!rule.RitualZones.Any(z => z.Name == candidate.Name))
+                    rule.RitualZones.Add(candidate);
             }
         }
     }

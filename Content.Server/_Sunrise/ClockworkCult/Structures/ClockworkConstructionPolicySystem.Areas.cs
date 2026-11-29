@@ -1,0 +1,80 @@
+using System.Numerics;
+using Content.Shared.GameTicking;
+using Content.Shared.Warps;
+using Robust.Server.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+
+namespace Content.Server._Sunrise.ClockworkCult.Structures;
+
+public sealed partial class ClockworkConstructionPolicySystem
+{
+    private const int SectorSize = 20;
+    private readonly Dictionary<EntityUid, List<ClockworkArea>> _areas = new();
+
+    private void InitializeAreas()
+    {
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _areas.Clear());
+        SubscribeLocalEvent<MapGridComponent, EntityTerminatingEvent>(OnAreaGridTerminating);
+        SubscribeLocalEvent<GridSplitEvent>(OnAreaGridSplit);
+    }
+
+    private void OnAreaGridTerminating(Entity<MapGridComponent> ent, ref EntityTerminatingEvent args)
+    {
+        _areas.Remove(ent.Owner);
+    }
+
+    private void OnAreaGridSplit(ref GridSplitEvent args)
+    {
+        // Снимок старого грида не меняем. Новые гриды снимут разметку после переноса сущностей.
+        foreach (var grid in args.NewGrids)
+            _areas.Remove(grid);
+    }
+
+    /// <summary>
+    /// Сохраняет разметку при первом обращении: удаление физических точек больше не меняет границы.
+    /// Координаты и идентификаторы привязаны к гриду, а не к существованию исходного маяка.
+    /// </summary>
+    public IReadOnlyList<ClockworkArea> GetAreaSnapshot(EntityUid grid)
+    {
+        if (_areas.TryGetValue(grid, out var snapshot))
+            return snapshot;
+
+        snapshot = new List<ClockworkArea>();
+        var points = EntityQueryEnumerator<WarpPointComponent, TransformComponent>();
+        while (points.MoveNext(out var uid, out var point, out var xform))
+        {
+            if (point.Follow || point.Location == null || xform.GridUid != grid ||
+                TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
+                continue;
+
+            var local = _transform.WithEntityId(xform.Coordinates, grid).Position;
+            snapshot.Add(new ClockworkArea($"{grid.Id}:area:{point.Location}", point.Location, local));
+        }
+        _areas.Add(grid, snapshot);
+        return snapshot;
+    }
+
+    private string GetAreaId(EntityUid grid, EntityCoordinates location)
+    {
+        var position = _transform.WithEntityId(location, grid).Position;
+        var snapshot = GetAreaSnapshot(grid);
+        ClockworkArea? nearest = null;
+        var distance = float.PositiveInfinity;
+        foreach (var point in snapshot)
+        {
+            var candidate = Vector2.DistanceSquared(point.LocalPosition, position);
+            if (candidate >= distance)
+                continue;
+            distance = candidate;
+            nearest = point;
+        }
+
+        return nearest?.Id ?? $"{grid.Id}:sector:{MathF.Floor(position.X / SectorSize)}:{MathF.Floor(position.Y / SectorSize)}";
+    }
+
+    /// <summary>
+    /// Неизменяемая точка разметки станционной области в локальных координатах грида.
+    /// </summary>
+    public sealed record ClockworkArea(string Id, string Name, Vector2 LocalPosition);
+}

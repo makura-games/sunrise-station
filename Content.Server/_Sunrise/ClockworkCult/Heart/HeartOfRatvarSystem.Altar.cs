@@ -177,7 +177,8 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         var inZone = rule.RitualZones.Count == 0 ||
-                     rule.RitualZones.Any(z => _transform.InRange(z.Coords, altarXform.Coordinates, 10f));
+                     rule.RitualZones.Any(z => _ruleSystem.IsRitualZoneAvailable(z.Coords) &&
+                         _transform.InRange(z.Coords, altarXform.Coordinates, 10f));
 
         if (!inZone)
         {
@@ -242,6 +243,9 @@ public sealed partial class HeartOfRatvarSystem
 
         if (!TryComp<ClockworkAltarComponent>(altarUid, out var altar))
             return false;
+
+        if (_ruleSystem.GetRule() is { } rule)
+            _ruleSystem.RefreshRitualZones(rule);
 
         if (!CanSummonHeartOnAltar((altarUid, altar), shardUid, user))
             return false;

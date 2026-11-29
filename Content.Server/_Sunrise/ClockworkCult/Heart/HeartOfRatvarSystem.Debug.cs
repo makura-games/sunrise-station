@@ -159,7 +159,7 @@ public sealed partial class HeartOfRatvarSystem
                 return false;
             }
 
-            zoneCoords = playerXform.Coordinates;
+            zoneCoords = _transform.WithEntityId(playerXform.Coordinates, pGrid);
             zoneName = GetLocationOrUnknown(zoneCoords);
             rule.RitualZones.Add((zoneName, zoneCoords));
             gridUid = pGrid;
