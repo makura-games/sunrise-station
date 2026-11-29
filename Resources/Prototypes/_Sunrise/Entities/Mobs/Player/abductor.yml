@@ -87,7 +87,6 @@
     gloves: ClothingHandsGlovesCombat
     shoes: ClothingShoesBootsAbductor
     pocket1: Silencer
-    pocket2: WeaponAlien
     belt: ClothingAbductorBeltFilled
     outerClothing: ClothingOuterArmorAbductor
     id: AbductorIDCard

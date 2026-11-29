@@ -710,6 +710,8 @@
     - Abductor
     messages:
     - abductor-gun-restricted-1
+  - type: Gun
+    projectileSpeed: 18
   - type: Sprite
     sprite: _Sunrise/Abductor/Objects/Weapons/Guns/Battery/alien.rsi
     layers:
@@ -723,17 +725,14 @@
     shape:
     - 0, 0, 1, 1
   - type: BatteryAmmoProvider
-    proto: BulletDisabler
-    fireCost: 50
+    proto: CartridgeAbductorStun
+    fireCost: 125
   - type: BatteryWeaponFireModes
     fireModes:
-    - proto: BulletDisabler
-      fireCost: 50
-      name: energy-gun-disable
-      #state: base
-    - proto: BulletLaserWindowPiercingMagnum
-      fireCost: 50
-      name: energy-gun-lethal
+    - proto: CartridgeAbductorStun
+      fireCost: 125
+    - proto: CartridgeAbductorLethal
+      fireCost: 125
   - type: MagazineVisuals
     magState: mag
     steps: 5
