@@ -27,6 +27,15 @@ public sealed partial class CogscarabComponent : Component
     public EntityUid? HideAction;
 
     /// <summary>
+    /// Переключаемое действие поиска ближайшего действующего маяка.
+    /// </summary>
+    [DataField]
+    public EntProtoId RechargeGuidanceActionPrototype = "SunriseActionCogscarabFindBeacon";
+
+    [DataField]
+    public EntityUid? RechargeGuidanceAction;
+
+    /// <summary>
     /// Максимальный завод в секундах (Paradise CLOCK_MAX_WIND_UP_TIMER = 150).
     /// </summary>
     [DataField]

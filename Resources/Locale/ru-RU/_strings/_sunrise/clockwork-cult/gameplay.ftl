@@ -112,7 +112,7 @@ clockwork-soul-vessel-exorcise-success = Захваченная душа очи�
 clockwork-soul-vessel-exorcise-searching-stopped = Вы прерываете зов вместилища души, и оно вновь затихает.
 clockwork-marauder-disarm-strike = Вы оглушаете цель ({$target}) тяжёлым ударом!
 clockwork-cogscarab-examine-windup = Заряд завода: [color=gold]{$seconds} с ({$percent}%)[/color].
-clockwork-cogscarab-windup-warning-low = Ваш завод ослабевает! Вернитесь к Маяку Вестника.
+clockwork-cogscarab-windup-warning-low = Ваш завод ослабевает! Поиск источника завода включён. Следуйте за стрелкой к ближайшему Маяку Вестника.
 clockwork-brassmaker-storage-full = Бункер латуноплавителя заполнен.
 clockwork-brassmaker-collected = Собрано металлических предметов: {$count}.
 clockwork-brassmaker-empty = В латуноплавителе недостаточно стали для переплавки.

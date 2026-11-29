@@ -1,0 +1,33 @@
+- type: entity
+  parent: BaseAction
+  id: SunriseActionCogscarabFindBeacon
+  categories: [ HideSpawnMenu ]
+  name: Find a Herald's Beacon
+  description: Toggle guidance to the nearest active Herald's Beacon to restore your wind-up.
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    layers:
+    - state: beacon-off
+      map: ["enum.ActionVisuals.Icon"]
+    - state: beacon
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
+  - type: InstantAction
+    event: !type:CogscarabFindBeaconActionEvent
+
+- type: waypointer
+  parent: BaseWaypointer
+  id: SunriseCogscarabRechargeWaypointer
+  name: Cogscarab recharge waypointer
+  trackedComponents:
+  - type: HeraldsBeacon
+  color: "#FFD166"
+  maxRange: 25
+  workOnGrid: true
+  workInCombat: true
+  hideBeyondMaxRange: false
+  radialMenuIconPath: Markers/Waypointers/waypointer_action.rsi

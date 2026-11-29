@@ -112,7 +112,7 @@ clockwork-soul-vessel-exorcise-success = The captured soul is cleansed and cast 
 clockwork-soul-vessel-exorcise-searching-stopped = You sever the soul vessel's call, and it falls dormant once more.
 clockwork-marauder-disarm-strike = You stagger {THE($target)} with a heavy brass strike!
 clockwork-cogscarab-examine-windup = Wind-up charge: [color=gold]{$seconds}s ({$percent}%)[/color].
-clockwork-cogscarab-windup-warning-low = Your mainspring is winding down! Return to a Herald's Beacon soon.
+clockwork-cogscarab-windup-warning-low = Your mainspring is winding down! Wind-up source search enabled. Follow the arrow to the nearest Herald's Beacon.
 clockwork-brassmaker-storage-full = The brassmaker's hopper is full.
 clockwork-brassmaker-collected = Collected {$count} metal item(s) into the brassmaker.
 clockwork-brassmaker-empty = There is not enough steel in the brassmaker to melt.

@@ -6,13 +6,14 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.ClockworkCult;
 
 /// <summary>
-/// Личная стрелка upstream, кольцо прибытия и разорванная дуга недоступной цели. Подписей нет.
+/// Личные указатели к ритуальным зонам и зарядным маякам: стрелка upstream, кольцо прибытия и недоступная цель без подписей.
 /// </summary>
 public sealed partial class ClockworkRitualGuidanceOverlay : Overlay
 {
@@ -24,6 +25,7 @@ public sealed partial class ClockworkRitualGuidanceOverlay : Overlay
     private readonly WaypointerOverlay _arrows;
     private readonly TransformSystem _transform;
     private static readonly ProtoId<WaypointerPrototype> Waypointer = "SunriseRitualWaypointer";
+    private static readonly ProtoId<WaypointerPrototype> RechargeWaypointer = "SunriseCogscarabRechargeWaypointer";
     private static readonly Color Gold = Color.FromHex("#FFD166");
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
@@ -38,21 +40,38 @@ public sealed partial class ClockworkRitualGuidanceOverlay : Overlay
     protected override void Draw(in OverlayDrawArgs args)
     {
         if (_player.LocalEntity is not { } uid ||
-            !_entities.TryGetComponent<ClockworkRitualGuidanceComponent>(uid, out var guidance) ||
-            guidance.ExpiresAt <= _timing.CurTime ||
             !_entities.TryGetComponent<TransformComponent>(uid, out var xform) || xform.MapID != args.MapId ||
             _entities.GetComponent<MetaDataComponent>(uid).EntityPaused)
             return;
 
+        MapCoordinates target;
+        ClockworkRitualGuidanceState state;
+        var prototype = Waypointer;
+        // Для скарабея поиск зарядки имеет приоритет: два указателя одновременно не перекрывают друг друга.
+        if (_entities.TryGetComponent<CogscarabRechargeGuidanceComponent>(uid, out var recharge))
+        {
+            target = recharge.Target;
+            state = recharge.State;
+            prototype = RechargeWaypointer;
+        }
+        else if (_entities.TryGetComponent<ClockworkRitualGuidanceComponent>(uid, out var ritual) &&
+                 ritual.ExpiresAt > _timing.CurTime)
+        {
+            target = ritual.Target;
+            state = ritual.State;
+        }
+        else
+            return;
+
         var center = _transform.GetRenderWorldPosition(uid);
         var handle = args.WorldHandle;
-        if (guidance.State == ClockworkRitualGuidanceState.Tracking && guidance.Target.MapId == args.MapId)
+        if (state == ClockworkRitualGuidanceState.Tracking && target.MapId == args.MapId)
         {
-            _arrows.DrawSunriseRitualArrow(handle, _prototypes.Index(Waypointer), center, guidance.Target.Position);
+            _arrows.DrawSunriseGuidanceArrow(handle, _prototypes.Index(prototype), center, target.Position);
             return;
         }
 
-        if (guidance.State == ClockworkRitualGuidanceState.InsideZone && guidance.Target.MapId == args.MapId)
+        if (state == ClockworkRitualGuidanceState.InsideZone && target.MapId == args.MapId)
         {
             handle.DrawCircle(center, 0.85f, Gold, false);
             handle.DrawCircle(center, 0.9f, Gold, false);

@@ -9,7 +9,7 @@ public sealed partial class WaypointerOverlay
     /// <summary>
     /// Рисует исходную стрелку upstream для одной сохранённой точки, не создавая физическую цель.
     /// </summary>
-    public void DrawSunriseRitualArrow(DrawingHandleWorld handle, WaypointerPrototype prototype,
+    public void DrawSunriseGuidanceArrow(DrawingHandleWorld handle, WaypointerPrototype prototype,
         Vector2 playerPosition, Vector2 targetPosition)
     {
         handle.UseShader(_unshadedShader);

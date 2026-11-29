@@ -8,6 +8,11 @@ namespace Content.Shared._Sunrise.ClockworkCult;
 public sealed partial class CogscarabHideActionEvent : InstantActionEvent;
 
 /// <summary>
+/// Включает личный поиск действующего Маяка Вестника для восстановления завода.
+/// </summary>
+public sealed partial class CogscarabFindBeaconActionEvent : InstantActionEvent;
+
+/// <summary>
 /// Действие просмотра состояния и прогресса Завесы Ратвара.
 /// </summary>
 public sealed partial class ClockworkStudyVeilActionEvent : InstantActionEvent

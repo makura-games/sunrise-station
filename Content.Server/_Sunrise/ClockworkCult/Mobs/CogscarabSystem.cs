@@ -72,6 +72,7 @@ public sealed partial class CogscarabSystem : EntitySystem
         SubscribeLocalEvent<CogscarabComponent, EntityTerminatingEvent>(OnTerminating);
         SubscribeLocalEvent<CogscarabComponent, CogscarabHideActionEvent>(OnHideAction);
         SubscribeLocalEvent<CogscarabComponent, ComponentShutdown>(OnScarabShutdown);
+        InitializeRechargeGuidance();
     }
 
     private void OnScarabMapInit(Entity<CogscarabComponent> ent, ref MapInitEvent args)
@@ -79,6 +80,7 @@ public sealed partial class CogscarabSystem : EntitySystem
         UpdateWindUpAlert(ent.Owner, ent.Comp);
         EnsureChassisActive(ent.Owner);
         _actions.AddAction(ent.Owner, ref ent.Comp.HideAction, ent.Comp.HideActionPrototype);
+        _actions.AddAction(ent.Owner, ref ent.Comp.RechargeGuidanceAction, ent.Comp.RechargeGuidanceActionPrototype);
     }
 
     private void OnHideAction(Entity<CogscarabComponent> ent, ref CogscarabHideActionEvent args)
@@ -107,6 +109,8 @@ public sealed partial class CogscarabSystem : EntitySystem
     {
         ent.Comp.Hidden = false;
         _actions.RemoveAction(ent.Comp.HideAction);
+        _actions.RemoveAction(ent.Comp.RechargeGuidanceAction);
+        RemCompDeferred<CogscarabRechargeGuidanceComponent>(ent.Owner);
     }
 
     private void OnScarabMindAdded(Entity<CogscarabComponent> ent, ref MindAddedMessage args)
@@ -260,11 +264,12 @@ public sealed partial class CogscarabSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateRechargeGuidance();
 
         var curTime = _timing.CurTime;
         var query = EntityQueryEnumerator<CogscarabComponent, TransformComponent>();
 
-        while (query.MoveNext(out var uid, out var scarab, out var xform))
+        while (query.MoveNext(out var uid, out var scarab, out _))
         {
             if (Paused(uid) || curTime < scarab.NextTick)
                 continue;
@@ -275,17 +280,7 @@ public sealed partial class CogscarabSystem : EntitySystem
                 continue;
 
             var prevWindUp = scarab.WindUpSeconds;
-            var nearActiveBeacon = false;
-            _beaconLookupBuffer.Clear();
-            _lookup.GetEntitiesInRange(xform.Coordinates, scarab.BeaconRange, _beaconLookupBuffer);
-            foreach (var beacon in _beaconLookupBuffer)
-            {
-                if (_beaconPolicy.IsActiveBeacon(beacon.Owner))
-                {
-                    nearActiveBeacon = true;
-                    break;
-                }
-            }
+            var nearActiveBeacon = IsNearRechargeBeacon((uid, scarab));
 
             if (nearActiveBeacon)
             {
@@ -300,7 +295,7 @@ public sealed partial class CogscarabSystem : EntitySystem
                 if (scarab.WindUpSeconds <= scarab.MaxWindUpSeconds * 0.5f && !scarab.LowWindUpWarned)
                 {
                     scarab.LowWindUpWarned = true;
-                    _popup.PopupEntity(Loc.GetString("clockwork-cogscarab-windup-warning-low"), uid, uid, PopupType.MediumCaution);
+                    TryStartRechargeGuidance((uid, scarab), automatic: true);
                 }
 
                 if (scarab.WindUpSeconds <= 0f)
