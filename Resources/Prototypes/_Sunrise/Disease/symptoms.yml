@@ -355,11 +355,10 @@
     visualType: Medium
     messages: [ "disease-symptom-regeneration-onset" ]
   effects:
-  - !type:HealthChange
+  - !type:EvenHealthChange
     damage:
-      groups:
-        Brute: -0.85
-        Burn: -0.85
+      Brute: -0.85
+      Burn: -0.85
   - !type:Satiate
     satiationType: Hunger
     factor: -0.15
@@ -446,10 +445,9 @@
     visualType: Small
     messages: [ "disease-symptom-detoxification-onset" ]
   effects:
-  - !type:HealthChange
+  - !type:EvenHealthChange
     damage:
-      groups:
-        Toxin: -1
+      Toxin: -1
   - !type:StaminaDamage
     damage: 4
 
@@ -469,10 +467,9 @@
     visualType: Small
     messages: [ "disease-symptom-capacious-lungs-onset" ]
   effects:
-  - !type:HealthChange
+  - !type:EvenHealthChange
     damage:
-      groups:
-        Airloss: -1
+      Airloss: -1
   - !type:Satiate
     satiationType: Hunger
     factor: -0.15
