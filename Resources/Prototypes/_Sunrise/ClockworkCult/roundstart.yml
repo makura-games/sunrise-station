@@ -63,8 +63,7 @@
 
 - type: startingGear
   id: SunriseClockworkCultistGear
-  inhand:
-  - SunriseClockworkSlab
   storage:
     back:
+    - SunriseClockworkSlab
     - SheetBrass10

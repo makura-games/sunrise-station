@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server.Antag;
+using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.Bible;
 using Content.Shared._Sunrise.ClockworkCult;
@@ -8,14 +10,19 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared._Sunrise.FactionWorkshop;
+using Content.Shared.Antag;
 using Content.Shared.Bible.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Implants;
 using Content.Shared.Interaction;
+using Content.Shared.Inventory;
 using Content.Shared.Mindshield.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
+using Content.Shared.Roles;
 using Content.Shared.Speech.Components;
+using Content.Shared.Station;
+using Content.Shared.Storage;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -26,10 +33,63 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 public sealed class ClockworkCultCoreTest
 {
     private static readonly EntProtoId ClockworkGameRuleProtoId = "ClockworkCult";
+    private static readonly ProtoId<AntagSpecifierPrototype> ClockworkCultistSpecifier = "SunriseClockworkCultist";
     private static readonly ProtoId<NpcFactionPrototype> ClockworkNpcFaction = "ClockworkCult";
     private static readonly ProtoId<NpcFactionPrototype> NanoTrasenNpcFaction = "NanoTrasen";
     private static readonly ProtoId<SunriseFactionPrototype> ClockworkWorkshopFaction = "Clockwork";
     private static readonly ProtoId<CollectiveMindPrototype> ClockworkCollectiveMind = "ClockworkCult";
+
+    [Test]
+    public async Task ClockworkCultStartingGearInBackpackTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var inventory = server.System<InventorySystem>();
+        var hands = server.System<SharedHandsSystem>();
+        var spawning = server.System<SharedStationSpawningSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var ruleUid = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleUid);
+            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var backpack = entMan.SpawnEntity("ClothingBackpack", map.GridCoords);
+            Assert.That(inventory.TryEquip(human, backpack, "back", silent: true, force: true), Is.True);
+
+            var specifier = server.ProtoMan.Index(ClockworkCultistSpecifier);
+            Assert.That(specifier.StartingGear, Is.EqualTo(new ProtoId<StartingGearPrototype>("SunriseClockworkCultistGear")));
+            spawning.EquipStartingGear(human, specifier.StartingGear);
+
+            var contents = entMan.GetComponent<StorageComponent>(backpack).Container.ContainedEntities;
+            Assert.That(contents, Has.Exactly(1).Matches<EntityUid>(
+                item => entMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID == "SunriseClockworkSlab"));
+            Assert.That(contents, Has.Exactly(1).Matches<EntityUid>(
+                item => entMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID == "SheetBrass10"));
+
+            var selected = new AfterAntagEntitySelectedEvent(null, human,
+                (ruleUid, entMan.GetComponent<AntagSelectionComponent>(ruleUid)), specifier);
+            entMan.EventBus.RaiseLocalEvent(ruleUid, ref selected);
+
+            Assert.That(entMan.HasComponent<ClockworkCultistComponent>(human), Is.True);
+            Assert.That(contents, Has.Count.EqualTo(2));
+            foreach (var item in contents)
+            {
+                Assert.That(hands.IsHolding(human, item), Is.False);
+            }
+
+            var slabs = entMan.EntityQueryEnumerator<ClockworkSlabComponent>();
+            Assert.That(slabs.MoveNext(out var slab, out _), Is.True);
+            Assert.That(contents, Does.Contain(slab));
+            Assert.That(slabs.MoveNext(out _, out _), Is.False, "Стартовая плита не дублируется.");
+
+            entMan.DeleteEntity(ruleUid);
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task ClockworkCultRevealSeparationTest()
