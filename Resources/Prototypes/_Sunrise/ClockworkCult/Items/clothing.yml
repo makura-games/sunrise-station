@@ -321,10 +321,6 @@
     dropOnFail: true
 
 - type: entity
-  parent: SunriseClockworkHood
-  id: SunriseClothingHeadClockworkHood
-
-- type: entity
   parent: ClothingEyesBase
   id: SunriseJudicialVisor
   name: judicial visor

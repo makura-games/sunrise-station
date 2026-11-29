@@ -34,8 +34,5 @@ ent-SunriseClockworkGauntlets = { ent-SunriseClothingHandsGlovesClockworkGauntle
 ent-SunriseClockworkHood = заводной капюшон
     .desc = Освященный капюшон из плетеной латунной сетки, защищающий голову и скрывающий лицо праведника.
 
-ent-SunriseClothingHeadClockworkHood = { ent-SunriseClockworkHood }
-    .desc = { ent-SunriseClockworkHood.desc }
-
 ent-SunriseJudicialVisor = { ent-SunriseClothingEyesGlassesJudicialVisor }
     .desc = { ent-SunriseClothingEyesGlassesJudicialVisor.desc }

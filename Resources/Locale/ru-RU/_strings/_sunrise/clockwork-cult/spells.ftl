@@ -48,11 +48,11 @@ clockwork-enchant-slab-hide-desc = Маскирует постройку кул�
 
 # Зачарования Осколка
 clockwork-enchant-shard-emp = Электромагнитный импульс
-clockwork-enchant-shard-emp-desc = При раздавливании осколка вызывает сокрушительный ЭМИ-импульс радиусом 5 тайлов.
+clockwork-enchant-shard-emp-desc = При раздавливании осколка вызывает сильный ЭМИ-импульс радиусом 4 тайла и слабый радиусом 6 тайлов.
 clockwork-enchant-shard-time = Остановка времени
-clockwork-enchant-shard-time-desc = Создает купол замедления времени, сковывающий всех не-культистов на 75%.
+clockwork-enchant-shard-time-desc = Создаёт купол замедления времени, замедляющий передвижение всех некультистов на 85%.
 clockwork-enchant-shard-reconstruct = Реконструкция
-clockwork-enchant-shard-reconstruct-desc = Вызывает масштабную волну преобразования, исцеляющую союзников и вводящую адреналин.
+clockwork-enchant-shard-reconstruct-desc = Вызывает волну реконструкции, преобразующую окружение и обращающую силиконов в слуг Ратвара, исцеляющую союзников и вводящую адреналин.
 
 # Зачарования Арсенала
 clockwork-enchant-spear-confuse = Смятение

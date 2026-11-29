@@ -34,8 +34,5 @@ ent-SunriseClockworkGauntlets = { ent-SunriseClothingHandsGlovesClockworkGauntle
 ent-SunriseClockworkHood = clockwork hood
     .desc = A consecrated hood of woven brass mesh, protecting the head and hiding the face of Ratvar's devout.
 
-ent-SunriseClothingHeadClockworkHood = { ent-SunriseClockworkHood }
-    .desc = { ent-SunriseClockworkHood.desc }
-
 ent-SunriseJudicialVisor = { ent-SunriseClothingEyesGlassesJudicialVisor }
     .desc = { ent-SunriseClothingEyesGlassesJudicialVisor.desc }

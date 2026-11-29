@@ -16,9 +16,6 @@ ent-SunriseClockworkPinpointer = clockwork pinpointer
 ent-SunriseBrassmaker = brassmaker
     .desc = A spinning and whirring mechanism that refines raw matter into sheets of celestial brass.
 
-ent-SunriseClockworkOmnitool = clockwork omnitool
-    .desc = An exquisite multi-functional brass tool combining wirecutters, screwdriver, crowbar, wrench, and multitool.
-
 ent-SunriseCogscarabShell = unactivated cogscarab
     .desc = A strange, drone-like machine. It looks lifeless.
 

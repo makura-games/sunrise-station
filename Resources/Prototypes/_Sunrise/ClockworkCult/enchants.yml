@@ -100,7 +100,7 @@
   powerCost: 0
   castDelay: 5
   charges: 1
-  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
   overlayState: shard_overlay_1
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
@@ -115,7 +115,7 @@
   powerCost: 0
   castDelay: 5
   charges: 1
-  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
   overlayState: shard_overlay_2
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
@@ -130,7 +130,7 @@
   powerCost: 0
   castDelay: 5
   charges: 1
-  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
   overlayState: shard_overlay_3
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg

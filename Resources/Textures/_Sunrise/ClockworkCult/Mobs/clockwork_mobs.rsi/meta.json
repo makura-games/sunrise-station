@@ -16,12 +16,6 @@
       "directions": 4
     },
     {
-      "name": "drone_holder"
-    },
-    {
-      "name": "drone_dead"
-    },
-    {
       "name": "marauder",
       "directions": 4,
       "delays": [

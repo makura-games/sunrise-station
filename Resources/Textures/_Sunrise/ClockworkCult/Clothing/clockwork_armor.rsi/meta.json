@@ -8,16 +8,7 @@
   },
   "states": [
     {
-      "name": "judicial_visor_0"
-    },
-    {
-      "name": "judicial_visor_1"
-    },
-    {
       "name": "clockwork_robe"
-    },
-    {
-      "name": "clockwork_robe_hood"
     },
     {
       "name": "clockhood"
@@ -58,35 +49,7 @@
       "directions": 4
     },
     {
-      "name": "clockwork_helmet-equipped-HEAD",
-      "directions": 4
-    },
-    {
-      "name": "clockwork_hood-equipped-HEAD",
-      "directions": 4
-    },
-    {
-      "name": "clockhood-equipped-HEAD",
-      "directions": 4
-    },
-    {
-      "name": "clockwork_gauntlets-equipped-HANDS",
-      "directions": 4
-    },
-    {
       "name": "clockwork_treads-equipped-FEET",
-      "directions": 4
-    },
-    {
-      "name": "judicial_visor-equipped-EYES",
-      "directions": 4
-    },
-    {
-      "name": "judicial_visor_0-equipped-EYES",
-      "directions": 4
-    },
-    {
-      "name": "judicial_visor_1-equipped-EYES",
       "directions": 4
     },
     {
@@ -111,10 +74,6 @@
     },
     {
       "name": "clockwork_hood-equipped-HELMET",
-      "directions": 4
-    },
-    {
-      "name": "clockhood-equipped-HELMET",
       "directions": 4
     },
     {

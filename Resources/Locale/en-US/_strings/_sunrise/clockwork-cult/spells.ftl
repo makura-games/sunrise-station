@@ -48,11 +48,11 @@ clockwork-enchant-slab-hide-desc = Disguises a cult structure as station machine
 
 # Shard Enchants
 clockwork-enchant-shard-emp = Electromagnetic Pulse
-clockwork-enchant-shard-emp-desc = Triggers a massive EMP pulse in a 5-tile radius when crushed.
+clockwork-enchant-shard-emp-desc = Triggers a strong EMP pulse within 4 tiles and a weak pulse within 6 tiles when crushed.
 clockwork-enchant-shard-time = Stop Time
-clockwork-enchant-shard-time-desc = Deploys a time stasis dome that slows non-cultists by 75%.
+clockwork-enchant-shard-time-desc = Deploys a time stasis dome that slows non-cultists' movement by 85%.
 clockwork-enchant-shard-reconstruct = Reconstruction
-clockwork-enchant-shard-reconstruct-desc = Triggers a massive reconstruction wave, healing allies and injecting epinephrine.
+clockwork-enchant-shard-reconstruct-desc = Triggers a reconstruction wave that converts the surroundings and turns silicons into servants of Ratvar, healing allies and injecting epinephrine.
 
 # Arsenal Enchants
 clockwork-enchant-spear-confuse = Confusion

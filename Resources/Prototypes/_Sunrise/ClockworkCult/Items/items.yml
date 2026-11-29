@@ -162,7 +162,7 @@
   description: A shard of refined resonant brass, pulsating with the warmth of the Great Armorer.
   components:
   - type: Sprite
-    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    sprite: _Sunrise/ClockworkCult/Items/shard.rsi
     state: shard
   - type: Item
     size: Tiny
@@ -454,26 +454,6 @@
     penaltyDamage:
       types:
         Shock: 20
-    dropOnFail: true
-
-- type: entity
-  parent: Omnitool
-  id: SunriseClockworkOmnitool
-  name: clockwork omnitool
-  description: An intricate brass multipurpose tool incorporating pliers, screwdrivers, crowbars, wrenches and network multi-tools.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
-    state: multitool_brass
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Shock: 15
     dropOnFail: true
 
 - type: entity
