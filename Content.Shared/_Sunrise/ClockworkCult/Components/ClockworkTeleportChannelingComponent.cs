@@ -4,7 +4,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Applied while a cultist is channeling a clockwork slab teleportation to tint and fade their sprite.
+/// Меняет цвет и прозрачность культиста во время подготовки телепортации плитой.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkTeleportChannelingComponent : Component

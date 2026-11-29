@@ -10,7 +10,7 @@ using static Robust.Client.GameObjects.SpriteComponent;
 namespace Content.Client._Sunrise.Doors;
 
 /// <summary>
-/// Updates sprite layers and direction offset for secret doors that use corner icon smoothing.
+/// Обновляет слои и смещение направления потайных дверей с угловым сглаживанием.
 /// </summary>
 public sealed partial class SmoothSecretDoorSystem : EntitySystem
 {

@@ -148,8 +148,8 @@ public record struct HitscanDamageDealtEvent
 
 // Sunrise added start - перехват hitscan-лучей куполом остановки времени
 /// <summary>
-/// Broadcast before a hitscan raycast applies its effects and damage, allowing systems such as
-/// temporal stasis domes to cancel or truncate the ray.
+/// Вызывается до применения эффектов и урона hitscan, позволяя системам, например
+/// куполам временного стазиса, отменить или укоротить луч.
 /// </summary>
 [ByRefEvent]
 public struct BeforeHitscanRaycastEvent

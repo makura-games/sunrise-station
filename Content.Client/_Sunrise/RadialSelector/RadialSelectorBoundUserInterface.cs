@@ -11,8 +11,8 @@ using Robust.Shared.Utility;
 namespace Content.Client._Sunrise.RadialSelector;
 
 /// <summary>
-/// Universal BoundUserInterface for radial selection menus.
-/// Supports both static prototypes defined in RadialSelectorComponent and dynamic entries pushed via RadialSelectorBuiState.
+/// Универсальный BoundUserInterface для радиального выбора.
+/// Поддерживает прототипы из RadialSelectorComponent и динамические пункты из RadialSelectorBuiState.
 /// </summary>
 public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterface
 {
@@ -36,7 +36,7 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
         _selected = false;
         _lastEntries = null;
 
-        // If the entity has static prototypes on RadialSelectorComponent, build immediately on Open()
+        // Если RadialSelectorComponent задаёт статические прототипы, строим меню сразу в Open().
         if (_entityManager.TryGetComponent<RadialSelectorComponent>(Owner, out var selector) &&
             selector.Prototypes.Count > 0)
         {

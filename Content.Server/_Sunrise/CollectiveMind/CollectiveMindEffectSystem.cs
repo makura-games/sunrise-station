@@ -12,7 +12,7 @@ using Robust.Shared.Random;
 namespace Content.Server._Sunrise.CollectiveMind;
 
 /// <summary>
-/// Executes optional <see cref="CollectiveMindEffect"/> side effects when an entity speaks in a collective mind channel.
+/// Выполняет настроенные эффекты <see cref="CollectiveMindEffect"/> при речи в канале коллективного разума.
 /// </summary>
 public sealed partial class CollectiveMindEffectSystem : EntitySystem
 {

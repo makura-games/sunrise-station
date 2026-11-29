@@ -6,8 +6,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._Sunrise.Disguise;
 
 /// <summary>
-/// Client-side visualizer that swaps an entity's visible sprite layers for a disguised prototype layer
-/// and restores only the layers that were visible prior to disguising.
+/// Заменяет видимые слои спрайта слоем прототипа маскировки
+/// и восстанавливает только слои, видимые до маскировки.
 /// </summary>
 public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<DisguisableComponent>
 {

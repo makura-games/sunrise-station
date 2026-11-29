@@ -25,8 +25,8 @@ using Robust.Shared.Timing;
 namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
 /// <summary>
-/// Manages temporal stasis domes spawned by crushed shards: freezes non-cultist movement,
-/// physical projectiles, thrown items, and hitscan rays for the lifetime of the dome.
+/// Управляет куполами стазиса от осколков: замораживает движение неправедников,
+/// снаряды, брошенные предметы и лучи hitscan на время существования купола.
 /// </summary>
 public sealed partial class ClockworkTimeStopDomeSystem : EntitySystem
 {

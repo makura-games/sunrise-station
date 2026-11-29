@@ -16,7 +16,7 @@ public record struct RadialConstructionAttemptEvent(
     bool Cancelled = false);
 
 /// <summary>
-/// Event raised on the user to filter or modify the list of recipes displayed in the radial construction menu.
+/// Событие на пользователе для фильтрации и изменения рецептов радиального меню строительства.
 /// </summary>
 [ByRefEvent]
 public record struct RadialConstructionFilterRecipesEvent(
@@ -26,7 +26,7 @@ public record struct RadialConstructionFilterRecipesEvent(
     List<RadialStructureRecipePrototype> Recipes);
 
 /// <summary>
-/// BUI state carrying server-verified recipes that have reached their per-map limit.
+/// Состояние BUI с проверенными сервером рецептами, достигшими лимита карты.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class RadialConstructionBoundUserInterfaceState : BoundUserInterfaceState

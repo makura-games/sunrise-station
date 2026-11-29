@@ -145,6 +145,14 @@ public enum EmagType
     Interaction = 1 << 1,
     Access = 1 << 2
 }
+// Sunrise added start - отменяемое событие перед взломом ЕМАГом
+/// <summary>
+/// Вызывается на цели перед <see cref="GotEmaggedEvent"/>, позволяя отменить попытку взлома.
+/// </summary>
+[ByRefEvent]
+public record struct BeforeGotEmaggedEvent(EntityUid UserUid, EmagType Type, EntityUid? EmagUid = null, bool Cancelled = false);
+// Sunrise added end
+
 /// <summary>
 /// Shows a popup to emag user (client side only!) and adds <see cref="EmaggedComponent"/> to the entity when handled
 /// </summary>
@@ -153,11 +161,5 @@ public enum EmagType
 /// <param name="Handled">Did the emagging succeed? Causes a user-only popup to show on client side</param>
 /// <param name="Repeatable">Can the entity be emagged more than once? Prevents adding of <see cref="EmaggedComponent"/></param>
 /// <remarks>Needs to be handled in shared/client, not just the server, to actually show the emagging popup</remarks>
-/// <summary>
-/// Raised on the target before <see cref="GotEmaggedEvent"/> to allow cancelling an emag attempt.
-/// </summary>
 [ByRefEvent]
-public record struct BeforeGotEmaggedEvent(EntityUid UserUid, EmagType Type, EntityUid? EmagUid = null, bool Cancelled = false); // Sunrise-Edit - отменяемое событие до взлома ЕМАГом
-
-[ByRefEvent]
-public record struct GotEmaggedEvent(EntityUid UserUid, EmagType Type, bool Handled = false, bool Repeatable = false, EntityUid? EmagUid = null); // Sunrise-Edit - передача сущности ЕМАГа
+public record struct GotEmaggedEvent(EntityUid UserUid, EmagType Type, bool Handled = false, bool Repeatable = false, EntityUid? EmagUid = null); // Sunrise edit - передача сущности ЕМАГа

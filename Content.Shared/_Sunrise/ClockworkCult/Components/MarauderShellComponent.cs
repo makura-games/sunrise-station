@@ -1,10 +1,9 @@
 using Robust.Shared.Audio;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent]
 public sealed partial class MarauderShellComponent : Component
 {
     [DataField]

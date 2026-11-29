@@ -3,7 +3,6 @@ using Content.Server._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Whitelist;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -56,36 +55,6 @@ public sealed class ClockworkWave2ATest
                 item, ItemEnchantVisuals.OverlayState, out var state), Is.True);
             Assert.That(state, Is.EqualTo("clock_slab_overlay_1"));
         });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task EnchanterRechecksWhitelistAfterChanneling()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var map = await pair.CreateTestMap();
-        EntityUid item = default;
-        await server.WaitAssertion(() =>
-        {
-            var em = server.EntMan;
-            var user = em.SpawnEntity("MobHuman", map.GridCoords);
-            item = em.SpawnEntity("Crowbar", map.GridCoords);
-            var enchantable = em.AddComponent<EnchantableItemComponent>(item);
-            var tool = em.SpawnEntity("Crowbar", map.GridCoords);
-            var enchanter = em.AddComponent<ItemEnchanterComponent>(tool);
-            enchanter.Enchant = "ClockworkEnchantSlabStun";
-            enchanter.DoAfterDelay = TimeSpan.FromSeconds(0.2);
-            var hands = server.System<SharedHandsSystem>();
-            Assert.That(hands.TryPickupAnyHand(user, item), Is.True);
-            Assert.That(hands.TryPickupAnyHand(user, tool), Is.True);
-            Assert.That(server.System<ItemEnchantSystem>().TryStartEnchanting(
-                (tool, enchanter), (item, enchantable), user), Is.True);
-            enchanter.Whitelist = new EntityWhitelist { Components = new[] { "ClockworkCultist" } };
-        });
-        await pair.RunSeconds(0.5f);
-        await server.WaitAssertion(() =>
-            Assert.That(server.EntMan.HasComponent<ActiveItemEnchantComponent>(item), Is.False));
         await pair.CleanReturnAsync();
     }
 

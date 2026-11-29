@@ -9,133 +9,133 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Marks a strange brass shard that can be enchanted and crushed to unleash powerful Ratvarian effects.
+/// Маркер странного латунного осколка, который можно зачаровать и раздавить ради эффектов Ратвара.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ClockworkShardComponent : Component
 {
     /// <summary>
-    /// Enchantment ID for triggering an EMP burst on shard crush.
+    /// Идентификатор чар ЭМИ при раздавливании осколка.
     /// </summary>
     [DataField]
     public ProtoId<ItemEnchantPrototype> EmpEnchant = "ClockworkEnchantShardEmp";
 
     /// <summary>
-    /// Enchantment ID for spawning a temporal stasis dome on shard crush.
+    /// Идентификатор чар купола стазиса при раздавливании осколка.
     /// </summary>
     [DataField]
     public ProtoId<ItemEnchantPrototype> TimeEnchant = "ClockworkEnchantShardTime";
 
     /// <summary>
-    /// Enchantment ID for triggering an area reconstruction wave on shard crush.
+    /// Идентификатор чар волны реконструкции при раздавливании осколка.
     /// </summary>
     [DataField]
     public ProtoId<ItemEnchantPrototype> ReconstructEnchant = "ClockworkEnchantShardReconstruct";
 
     /// <summary>
-    /// Golem mob prototype spawned when reviving a dead cultist with a shard.
+    /// Прототип голема при возрождении мёртвого культиста осколком.
     /// </summary>
     [DataField]
     public EntProtoId GolemPrototype = "SunriseMobClockworkGolem";
 
     /// <summary>
-    /// Temporal stasis dome entity prototype spawned by the time stop enchantment.
+    /// Прототип купола стазиса, создаваемого чарами остановки времени.
     /// </summary>
     [DataField]
     public EntProtoId TimeDomePrototype = "SunriseClockworkTimeStopDome";
 
     /// <summary>
-    /// Visual effect entity spawned by the reconstruction enchantment.
+    /// Прототип визуального эффекта чар реконструкции.
     /// </summary>
     [DataField]
     public EntProtoId ReconstructVisualPrototype = "SunriseEffectReconstruct";
 
     /// <summary>
-    /// World conversion map prototype used by the reconstruction enchantment.
+    /// Карта конверсии мира для чар реконструкции.
     /// </summary>
     [DataField]
     public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
 
     /// <summary>
-    /// Stimulant reagent injected into healed cultists during reconstruction.
+    /// Реагент стимулятора для вылеченных реконструкцией культистов.
     /// </summary>
     [DataField]
     public ProtoId<ReagentPrototype> EpinephrineReagent = "Epinephrine";
 
     /// <summary>
-    /// Units of <see cref="EpinephrineReagent"/> injected into each healed cultist.
+    /// Количество <see cref="EpinephrineReagent"/> для каждого вылеченного культиста.
     /// </summary>
     [DataField]
     public FixedPoint2 EpinephrineAmount = FixedPoint2.New(5);
 
     /// <summary>
-    /// Sound played when the shard is crushed in hand.
+    /// Звук раздавливания осколка в руке.
     /// </summary>
     [DataField]
     public SoundSpecifier ShatterSound = new SoundCollectionSpecifier("WindowShatter");
 
     /// <summary>
-    /// Sound played when the reconstruction wave detonates.
+    /// Звук срабатывания волны реконструкции.
     /// </summary>
     [DataField]
     public SoundSpecifier ReconstructSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/reconstruct.ogg");
 
     /// <summary>
-    /// Sound played when a dead cultist is revived as a golem.
+    /// Звук возрождения мёртвого культиста големом.
     /// </summary>
     [DataField]
     public SoundSpecifier ReviveSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg");
 
     /// <summary>
-    /// Radius of the heavy inner EMP pulse triggered by crushing an EMP-enchanted shard.
+    /// Радиус сильного внутреннего ЭМИ при раздавливании зачарованного осколка.
     /// </summary>
     [DataField]
     public float EmpRange = 4f;
 
     /// <summary>
-    /// Energy drained by the shard's heavy inner EMP burst.
+    /// Энергия, поглощаемая сильным внутренним ЭМИ осколка.
     /// </summary>
     [DataField]
     public float EmpEnergy = 10000f;
 
     /// <summary>
-    /// Duration electronics remain disabled inside the heavy inner EMP radius.
+    /// Длительность отключения электроники сильным внутренним ЭМИ.
     /// </summary>
     [DataField]
     public TimeSpan EmpDisableDuration = TimeSpan.FromSeconds(15);
 
     /// <summary>
-    /// Radius of the light outer EMP pulse triggered by crushing an EMP-enchanted shard.
+    /// Радиус слабого внешнего ЭМИ при раздавливании зачарованного осколка.
     /// </summary>
     [DataField]
     public float EmpLightRange = 6f;
 
     /// <summary>
-    /// Energy drained by the shard's light outer EMP burst.
+    /// Энергия, поглощаемая слабым внешним ЭМИ осколка.
     /// </summary>
     [DataField]
     public float EmpLightEnergy = 3000f;
 
     /// <summary>
-    /// Duration electronics remain disabled inside the light outer EMP radius.
+    /// Длительность отключения электроники слабым внешним ЭМИ.
     /// </summary>
     [DataField]
     public TimeSpan EmpLightDisableDuration = TimeSpan.FromSeconds(8);
 
     /// <summary>
-    /// Radius of world conversion and healing during reconstruction.
+    /// Радиус конверсии мира и лечения при реконструкции.
     /// </summary>
     [DataField]
     public float ReconstructRadius = 4f;
 
     /// <summary>
-    /// Brute damage healed on nearby living cultists during reconstruction.
+    /// Лечение механического урона живых культистов рядом при реконструкции.
     /// </summary>
     [DataField]
     public float ReconstructBruteHeal = 40f;
 
     /// <summary>
-    /// Burn damage healed on nearby living cultists during reconstruction.
+    /// Лечение ожогового урона живых культистов рядом при реконструкции.
     /// </summary>
     [DataField]
     public float ReconstructBurnHeal = 40f;

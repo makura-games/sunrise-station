@@ -25,7 +25,7 @@ public sealed partial class CollectiveMindPrototype : IPrototype
     public bool ShowAuthor { get; private set; } = false;
 
     /// <summary>
-    /// Optional side effects triggered on the speaker when sending a message in this collective mind channel.
+    /// Необязательные эффекты на говорящем при сообщении в этот канал коллективного разума.
     /// </summary>
     [DataField]
     public List<CollectiveMindEffect> Effects { get; private set; } = new();

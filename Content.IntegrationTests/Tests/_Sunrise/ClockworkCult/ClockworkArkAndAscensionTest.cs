@@ -62,18 +62,6 @@ public sealed class ClockworkArkAndAscensionTest
         Assert.Fail("Конверсия не завершилась за отведённое число тиков.");
     }
 
-    private static void EnsureFloorArea(SharedMapSystem mapSys, ITileDefinitionManager tileDefMan, Entity<MapGridComponent> grid, EntityCoordinates center, int radius)
-    {
-        var floorId = ((ContentTileDefinition)tileDefMan["FloorSteel"]).TileId;
-        var centerTile = mapSys.CoordinatesToTile(grid.Owner, grid.Comp, center);
-        for (var dx = -radius; dx <= radius; dx++)
-        {
-            for (var dy = -radius; dy <= radius; dy++)
-            {
-                mapSys.SetTile(grid.Owner, grid.Comp, centerTile + new Vector2i(dx, dy), new Tile(floorId));
-            }
-        }
-    }
 
     /// <summary>
     /// Тест 1: Разделение стадий NeedsSummoning и SummoningArk в StudyVeil,
@@ -105,7 +93,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 2);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 2);
             ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
             ticker.StartGameRule(ruleEnt);
             rule = entMan.GetComponent<ClockworkCultRuleComponent>(ruleEnt);
@@ -201,7 +189,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 4);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 4);
             // Делаем тайл (0, 3) пустым космосом, чтобы стена на (0, 2) была внешней обшивкой.
             var centerTile = mapSys.CoordinatesToTile(map.Grid.Owner, map.Grid.Comp, coords);
             mapSys.SetTile(map.Grid.Owner, map.Grid.Comp, centerTile + new Vector2i(0, 3), Tile.Empty);
@@ -278,7 +266,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 8);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 8);
 
             ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
             ticker.StartGameRule(ruleEnt);
@@ -339,7 +327,7 @@ public sealed class ClockworkArkAndAscensionTest
             Assert.That(rule.RitualZones.Count, Is.EqualTo(1));
 
             // Культист может заново призвать Сердце на Алтаре в сохранённой ритуальной зоне.
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, retryCoords, 1);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, retryCoords, 1);
             xformSys.SetCoordinates(cultist, retryCoords);
             var newAltar = entMan.SpawnEntity(AltarProtoId, retryCoords);
             var altarXform = entMan.GetComponent<TransformComponent>(newAltar);
@@ -388,18 +376,26 @@ public sealed class ClockworkArkAndAscensionTest
         EntityUid stationUid = default;
         EntityUid ratvarUid = default;
 
+        var originalLobbyEnabled = false;
+        var originalRestartTime = 0f;
+        await server.WaitPost(() =>
+        {
+            originalLobbyEnabled = config.GetCVar(CCVars.GameLobbyEnabled);
+            originalRestartTime = config.GetCVar(CCVars.RoundRestartTime);
+        });
+
         try
         {
-            await server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
                 config.SetCVar(CCVars.GameLobbyEnabled, true);
                 config.SetCVar(CCVars.RoundRestartTime, 0.5f);
-
-                EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 3);
-
-                // Создаём станцию с AlertLevelComponent для проверки перехода на код Дельта.
+                ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 3, floorId: "FloorSteel");
+            });
+            // Создаём станцию с AlertLevelComponent для проверки перехода на код Дельта.
+            await server.WaitPost(() =>
+            {
                 stationUid = entMan.SpawnEntity("DevStation", MapCoordinates.Nullspace);
-
                 ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
                 ticker.StartGameRule(ruleEnt);
                 rule = entMan.GetComponent<ClockworkCultRuleComponent>(ruleEnt);
@@ -410,22 +406,25 @@ public sealed class ClockworkArkAndAscensionTest
                 rule.ApocalypseClimaxDuration = 1.0f;
                 rule.ApocalypseClimaxWaveOffset = 0.15f;
                 rule.ApocalypseClimaxFlashOffset = 0.6f;
-
                 cultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(2, 0)));
-                Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
-
-                var heartUid = entMan.SpawnEntity(HeartProtoId, coords);
-                var heartComp = entMan.GetComponent<HeartOfRatvarComponent>(heartUid);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
+            var heartUid = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity(HeartProtoId, coords));
+            var heartComp = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<HeartOfRatvarComponent>(heartUid));
+            await server.WaitPost(() =>
+            {
                 heartSys.TransformHeartToArk((heartUid, heartComp, entMan.GetComponent<TransformComponent>(heartUid)));
                 arkUid = rule.ActiveArk!.Value;
-
-                var arkComp = entMan.GetComponent<ArkOfClockworkJusticarComponent>(arkUid);
-                arkComp.CountdownDuration = TimeSpan.FromSeconds(0.6);
-                arkComp.CountdownEnd = timing.CurTime + arkComp.CountdownDuration;
-                arkComp.BreachDuration = TimeSpan.FromSeconds(0.8);
-                arkComp.SpawnEffectLeadTime = TimeSpan.FromSeconds(0.7);
-                arkComp.StageAudioStream = entMan.SpawnEntity(null, coords);
-                arkComp.PulseAudioStream = entMan.SpawnEntity(null, coords);
+            });
+            var initialArkComp = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<ArkOfClockworkJusticarComponent>(arkUid));
+            await server.WaitPost(() =>
+            {
+                initialArkComp.CountdownDuration = TimeSpan.FromSeconds(0.6);
+                initialArkComp.CountdownEnd = timing.CurTime + initialArkComp.CountdownDuration;
+                initialArkComp.BreachDuration = TimeSpan.FromSeconds(0.8);
+                initialArkComp.SpawnEffectLeadTime = TimeSpan.FromSeconds(0.7);
+                initialArkComp.StageAudioStream = entMan.SpawnEntity(null, coords);
+                initialArkComp.PulseAudioStream = entMan.SpawnEntity(null, coords);
             });
 
             // После окончания обратного отсчёта Ковчег входит в фазу прорыва и становится неуязвимым.
@@ -457,11 +456,17 @@ public sealed class ClockworkArkAndAscensionTest
                 var examineText = FormattedMessage.RemoveMarkupOrThrow(examineSys.GetExamineText(arkUid, cultist).ToMarkup());
                 Assert.That(examineText, Does.Contain(FormattedMessage.RemoveMarkupOrThrow(Loc.GetString("clockwork-ark-examine-breaching-cult"))));
 
-                // Урон во время прорыва игнорируется.
-                var fatalDamage = new DamageSpecifier();
-                fatalDamage.DamageDict["Blunt"] = 5000;
+            });
+
+            // Урон во время прорыва игнорируется.
+            await server.WaitPost(() =>
+            {
+                var fatalDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = 5000 } };
                 damageSys.TryChangeDamage(arkUid, fatalDamage, ignoreResistances: true);
-                Assert.That(arkComp.Disrupting, Is.False);
+            });
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(entMan.GetComponent<ArkOfClockworkJusticarComponent>(arkUid).Disrupting, Is.False);
                 Assert.That(entMan.EntityExists(arkUid), Is.True);
             });
 
@@ -574,10 +579,10 @@ public sealed class ClockworkArkAndAscensionTest
         }
         finally
         {
-            await server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
-                config.SetCVar(CCVars.RoundRestartTime, CCVars.RoundRestartTime.DefaultValue);
-                config.SetCVar(CCVars.GameLobbyEnabled, CCVars.GameLobbyEnabled.DefaultValue);
+                config.SetCVar(CCVars.RoundRestartTime, originalRestartTime);
+                config.SetCVar(CCVars.GameLobbyEnabled, originalLobbyEnabled);
             });
         }
 
@@ -609,7 +614,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 2);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 2);
 
             ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
             ticker.StartGameRule(ruleEnt);
@@ -664,7 +669,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 5);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 5);
 
             // Ставим внутренние препятствия прямо в 3×3 зоне, как в реальном отсеке станции.
             entMan.SpawnEntity("WallSolid", coords.Offset(new Vector2(1, 0)));
@@ -720,8 +725,8 @@ public sealed class ClockworkArkAndAscensionTest
             Assert.That(risenText, Is.Not.Empty);
             Assert.That(risenText, Is.Not.EqualTo("clockwork-ratvar-has-risen-announcement"));
 
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 3);
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, bulkCoords, 3);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 3, floorId: "FloorSteel");
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, bulkCoords, 3);
 
             // Размещаем стены и окно для конверсии с эффектами.
             entMan.SpawnEntity("WallSolid", coords.Offset(new Vector2(1, 0)));
@@ -834,7 +839,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 15);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 15);
             player = entMan.SpawnEntity("MobHuman", coords);
 
             // Ближние и дальние кольца от эпицентра (coords).
@@ -882,6 +887,9 @@ public sealed class ClockworkArkAndAscensionTest
             var query = entMan.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out var meta, out var xform))
             {
+                if (xform.MapID != map.MapId)
+                    continue;
+
                 var id = meta.EntityPrototype?.ID;
                 switch (id)
                 {
@@ -973,7 +981,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 9);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 9);
 
             ratvarUid = entMan.SpawnEntity("SunriseRatvarJusticiar", coords);
             var ratvarComp = entMan.GetComponent<RatvarJusticiarComponent>(ratvarUid);
@@ -1070,7 +1078,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 4);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 4);
 
             normalHeathen = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(1, 0)));
             mindShieldHeathen = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(-1, 0)));
@@ -1149,7 +1157,7 @@ public sealed class ClockworkArkAndAscensionTest
 
         await server.WaitAssertion(() =>
         {
-            EnsureFloorArea(mapSys, tileDefMan, map.Grid, coords, 9);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, coords, 9);
 
             ratvarUid = entMan.SpawnEntity("SunriseRatvarJusticiar", coords);
             var ratvarComp = entMan.GetComponent<RatvarJusticiarComponent>(ratvarUid);

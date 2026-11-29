@@ -8,7 +8,7 @@ using Robust.Shared.Utility;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Shared configuration preset for converting a cyborg chassis into a Clockwork Servant.
+/// Общий пресет обращения шасси киборга в заводного слугу.
 /// </summary>
 [DataDefinition]
 public sealed partial class ClockworkBorgPreset
@@ -49,11 +49,11 @@ public sealed partial class ClockworkBorgPreset
     [DataField]
     public EntProtoId MindRolePrototype = "MindRoleClockworkCultist";
 
-    public static readonly ClockworkBorgPreset Default = new();
+    public static ClockworkBorgPreset Default => new();
 }
 
 /// <summary>
-/// Marks a cyborg chassis converted into a full Clockwork Servant and drives its 4-directional chassis sprite.
+/// Маркер обращённого заводного борга с настройками спрайта шасси на четыре направления.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class ClockworkBorgComponent : Component
@@ -69,7 +69,7 @@ public sealed partial class ClockworkBorgComponent : Component
 }
 
 /// <summary>
-/// Marks a station AI core whose held AI has been converted to Ratvar and renders the clockwork frame overlay.
+/// Маркер ядра станционного ИИ, обращённого к Ратвару, с настройками слоя заводной рамки.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class ClockworkConvertedAiCoreComponent : Component

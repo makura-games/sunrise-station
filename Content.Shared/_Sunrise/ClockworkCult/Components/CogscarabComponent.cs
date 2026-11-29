@@ -9,7 +9,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Tracks a cogscarab's wind-up timer, beacon recharge rate, zero-windup damage, alert HUD, and fabricator link.
+/// Хранит завод когскараба, зарядку у маяка, урон при разрядке, состояние индикатора и связь с фабрикатором.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true), AutoGenerateComponentPause]
 public sealed partial class CogscarabComponent : Component
@@ -27,55 +27,55 @@ public sealed partial class CogscarabComponent : Component
     public EntityUid? HideAction;
 
     /// <summary>
-    /// Maximum wind-up duration in seconds (Paradise CLOCK_MAX_WIND_UP_TIMER = 150).
+    /// Максимальный завод в секундах (Paradise CLOCK_MAX_WIND_UP_TIMER = 150).
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float MaxWindUpSeconds = 150f;
 
     /// <summary>
-    /// Current remaining wind-up duration in seconds.
+    /// Текущий оставшийся завод в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float WindUpSeconds = 150f;
 
     /// <summary>
-    /// Range in tiles within which an active Herald's Beacon recharges the cogscarab.
+    /// Радиус в тайлах, в котором активный маяк подзаряжает когскараба.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float BeaconRange = 5f;
 
     /// <summary>
-    /// Wind-up seconds restored per second when near an active Herald's Beacon.
+    /// Секунды завода, восстанавливаемые за секунду рядом с активным маяком.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float BeaconWindUpRate = 10f;
 
     /// <summary>
-    /// Damage dealt per second when wind-up reaches 0.
+    /// Урон за секунду при нулевом заводе.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public DamageSpecifier ZeroWindUpDamage = new() { DamageDict = { ["Blunt"] = 2f } };
 
     /// <summary>
-    /// Duration of the manual wind-up DoAfter in seconds.
+    /// Длительность DoAfter ручного завода в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float WindUpDuration = 3f;
 
     /// <summary>
-    /// Tool quality allowed to wind up the cogscarab in addition to bare hands.
+    /// Качество инструмента для завода когскараба вместо голых рук.
     /// </summary>
     [DataField]
     public ProtoId<ToolQualityPrototype> AnchoringQuality = "Anchoring";
 
     /// <summary>
-    /// Sound played when a cogscarab is wound up.
+    /// Звук завода когскараба.
     /// </summary>
     [DataField]
     public SoundSpecifier? RatchetSound = new SoundPathSpecifier("/Audio/Items/ratchet.ogg");
 
     /// <summary>
-    /// Alert prototype displayed on the cogscarab HUD for its wind-up level.
+    /// Прототип индикатора уровня завода когскараба.
     /// </summary>
     [DataField]
     public ProtoId<AlertPrototype> WindUpAlertId = "SunriseCogscarabWindUp";
@@ -87,17 +87,17 @@ public sealed partial class CogscarabComponent : Component
     public EntityUid? Fabricator;
 
     /// <summary>
-    /// Whether the low-wind-up warning popup has already been shown below 50%.
+    /// Показано ли предупреждение о заводе ниже 50%.
     /// </summary>
     public bool LowWindUpWarned;
 
     /// <summary>
-    /// Last displayed alert severity, used to avoid redundant ShowAlert calls.
+    /// Последний показанный уровень индикатора для исключения лишних вызовов ShowAlert.
     /// </summary>
     public short LastAlertSeverity;
 
     /// <summary>
-    /// Next simulation tick timestamp for wind-up decay/recharge.
+    /// Время следующего шага расхода или восстановления завода.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextTick;

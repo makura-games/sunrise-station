@@ -39,7 +39,7 @@ public sealed partial class ClockworkArsenalSystem
     }
 
     /// <summary>
-    /// Validates whether a user can switch modes on the judicial visor.
+    /// Проверяет возможность переключения режима судебного визора.
     /// </summary>
     public bool CanToggleVisor(Entity<ClockworkJudicialVisorComponent> ent, EntityUid user, bool quiet = false)
     {
@@ -47,7 +47,7 @@ public sealed partial class ClockworkArsenalSystem
     }
 
     /// <summary>
-    /// Switches the judicial visor between flash protection and night vision modes.
+    /// Переключает судебный визор между защитой от вспышек и ночным зрением.
     /// </summary>
     public bool TryToggleVisor(Entity<ClockworkJudicialVisorComponent> ent, EntityUid user)
     {

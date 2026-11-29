@@ -117,7 +117,7 @@ public partial class RadialContainer : Control
     }
 
     /// <summary>
-    /// Open on attached entity in the world.
+    /// Открывает меню на привязанной сущности в мире.
     /// </summary>
     public void OpenAttached(EntityUid uid)
     {
@@ -135,7 +135,7 @@ public partial class RadialContainer : Control
     }
 
     /// <summary>
-    /// Open on our (player) attached entity.
+    /// Открывает меню на привязанной сущности игрока.
     /// </summary>
     public void OpenAttachedLocalPlayer()
     {
@@ -342,7 +342,7 @@ public partial class RadialContainer : Control
         if (session == null)
             return;
 
-        // Check distance beetween entities
+        // Проверяем расстояние между сущностями.
         if (_entityManager.TryGetComponent<TransformComponent>(session.AttachedEntity, out var myxform))
         {
             var onePoint = xform.WorldPosition;
@@ -361,7 +361,7 @@ public partial class RadialContainer : Control
 
         var lowerCenter = _eyeManager.WorldToScreen(worldPos) / UIScale;
         var screenPos = lowerCenter - new Vector2(DesiredSize.X / 2, DesiredSize.Y / 2);
-        // Round to nearest 0.5
+        // Округляем до ближайшего значения с шагом 0.5.
         screenPos = (screenPos * 2).Rounded() / 2;
 
         LayoutContainer.SetPosition(this, screenPos);

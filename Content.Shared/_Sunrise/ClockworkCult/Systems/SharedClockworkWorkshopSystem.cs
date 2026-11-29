@@ -5,8 +5,8 @@ using Content.Shared._Sunrise.Lathe;
 namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
 /// <summary>
-/// Base shared system for <see cref="ClockworkWorkshopComponent"/> handling <see cref="LatheCanProduceEvent"/>
-/// on both client (via cached power) and server (overridden with authoritative cult power).
+/// Общая система <see cref="ClockworkWorkshopComponent"/>, обрабатывающая <see cref="LatheCanProduceEvent"/>
+/// на клиенте по кешу энергии и на сервере по актуальной энергии культа.
 /// </summary>
 public abstract partial class SharedClockworkWorkshopSystem : EntitySystem
 {

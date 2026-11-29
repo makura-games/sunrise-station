@@ -12,7 +12,7 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 /// Компонент центральной реликвии культа — Сердца Ратвара.
 /// Хранит состояние трёх печатей, перегрев чар, таймеры пульса/тиканья и настраиваемые прототипы.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true), AutoGenerateComponentPause]
 public sealed partial class HeartOfRatvarComponent : Component
 {
     /// <summary>
@@ -47,7 +47,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// <summary>
     /// Активен ли ритуал призыва Ковчега.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public bool Summoning;
 
     /// <summary>
@@ -77,7 +77,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// <summary>
     /// Текущий радиус волны пульса (растёт с каждым пульсом на <see cref="CaptureRangeStep"/> до <see cref="MaxCaptureRange"/>).
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float CaptureRange = 3f;
 
     /// <summary>
@@ -95,7 +95,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// <summary>
     /// Общее количество выполненных пульсов.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int PulseCount;
 
     /// <summary>
@@ -131,7 +131,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// <summary>
     /// Карта конверсии мира, применяемая при обычных пульсах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
 
     /// <summary>

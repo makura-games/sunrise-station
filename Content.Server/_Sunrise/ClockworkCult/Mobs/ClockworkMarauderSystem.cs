@@ -21,8 +21,8 @@ using Robust.Shared.Random;
 namespace Content.Server._Sunrise.ClockworkCult.Mobs;
 
 /// <summary>
-/// Server system for clockwork marauders: frontal shield deflection, force threshold,
-/// stamina disarm strikes, and fallen armor loot on death.
+/// Управляет фронтальным отражением щита марадёра, порогом урона,
+/// уроном выносливости при разоружении и выпадением брони при смерти.
 /// </summary>
 public sealed partial class ClockworkMarauderSystem : EntitySystem
 {

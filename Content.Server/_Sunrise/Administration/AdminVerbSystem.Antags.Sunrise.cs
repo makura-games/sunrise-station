@@ -88,7 +88,7 @@ public sealed partial class AdminVerbSystem
         };
         args.Verbs.Add(bloodCultist);
 
-        // Clockwork Cultists
+        // Заводные культисты
         Verb clockworkCultist = new()
         {
             Text = Loc.GetString("admin-verb-text-make-clockwork-cultist"),

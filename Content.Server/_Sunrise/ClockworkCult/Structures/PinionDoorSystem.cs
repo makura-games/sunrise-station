@@ -12,8 +12,8 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Server-side logic for clockwork pinion airlocks that allow cultists through
-/// and shock unauthorized users with a cooldown to prevent stunlocking.
+/// Серверная логика зубчатых шлюзов: пропускает культистов
+/// и бьёт чужаков током с задержкой между ударами.
 /// </summary>
 public sealed partial class PinionDoorSystem : SharedPinionDoorSystem
 {
@@ -37,7 +37,7 @@ public sealed partial class PinionDoorSystem : SharedPinionDoorSystem
     }
 
     /// <summary>
-    /// Checks whether the user may operate the pinion airlock; shocks and denies non-cultists if powered and off cooldown.
+    /// Проверяет доступ к зубчатому шлюзу; при отказе бьёт неправедника током, если есть питание и истёк кулдаун.
     /// </summary>
     public bool Process(Entity<PinionDoorComponent> ent, EntityUid user)
     {

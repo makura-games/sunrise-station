@@ -10,7 +10,7 @@ using Robust.Shared.Network;
 namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
 /// <summary>
-/// Event raised on the server when an unspecialized cultist borg triggers type selection to become a Clocked Borg.
+/// Серверное событие выбора заводного шасси неспециализированным боргом-культистом.
 /// </summary>
 public sealed class SelectClockworkBorgTypeEvent(EntityUid borg) : EntityEventArgs
 {
@@ -18,7 +18,7 @@ public sealed class SelectClockworkBorgTypeEvent(EntityUid borg) : EntityEventAr
 }
 
 /// <summary>
-/// Protects converted clockwork silicons and AI cores from being emagged and forces unspecialized cult borgs into the Clockwork chassis.
+/// Защищает обращённых силиконов и ядра ИИ от ЕМАГа и назначает заводное шасси неспециализированным боргам культа.
 /// </summary>
 public sealed partial class SharedClockworkSiliconSystem : EntitySystem
 {

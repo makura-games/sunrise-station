@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.FactionWorkshop;
 using Content.Shared.Stacks;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -7,116 +6,110 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Active Touch of Midas spell component, allowing the caster to transmute metals, brass, and silicons.
+/// Активное касание Мидаса для преобразования металлов, латуни и силиконов.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class SunriseTouchSpellMidasComponent : Component
 {
     /// <summary>
-    /// Stack type treated as regular metal (converted to brass using <see cref="MetalToBrassRatio"/>).
+    /// Тип стопки обычного металла, превращаемого в латунь по <see cref="MetalToBrassRatio"/>.
     /// </summary>
     [DataField]
     public ProtoId<StackPrototype> MetalStackType = "Steel";
 
     /// <summary>
-    /// Amount of steel required per 1 produced brass sheet (matches Paradise <c>CLOCK_METAL_TO_BRASS</c>).
+    /// Число единиц стали на лист латуни (Paradise <c>CLOCK_METAL_TO_BRASS</c>).
     /// </summary>
     [DataField]
     public int MetalToBrassRatio = 5;
 
     /// <summary>
-    /// Stack type treated as plasteel (converted to brass at a 1:1 ratio).
+    /// Тип стопки пластали, превращаемой в латунь в отношении 1:1.
     /// </summary>
     [DataField]
     public ProtoId<StackPrototype> PlasteelStackType = "Plasteel";
 
     /// <summary>
-    /// Stack type treated as brass (opens radial choice between a clockwork slab and an integration cog).
+    /// Тип стопки латуни, открывающей радиальный выбор плиты или шестерни интеграции.
     /// </summary>
     [DataField]
     public ProtoId<StackPrototype> BrassStackType = "Brass";
 
     /// <summary>
-    /// Prototype spawned when transmuting steel or plasteel into brass sheets.
+    /// Прототип латуни при превращении стали или пластали.
     /// </summary>
     [DataField]
     public EntProtoId SheetBrassPrototype = "SheetBrass1";
 
     /// <summary>
-    /// Prototype spawned when transmuting brass into a clockwork slab.
+    /// Прототип плиты при превращении латуни.
     /// </summary>
     [DataField]
     public EntProtoId ClockSlabPrototype = "SunriseClockworkSlab";
 
     /// <summary>
-    /// Prototype spawned when transmuting brass into an integration cog.
+    /// Прототип шестерни интеграции при превращении латуни.
     /// </summary>
     [DataField]
     public EntProtoId IntegrationCogPrototype = "SunriseIntegrationCog";
 
     /// <summary>
-    /// Faction identifier used when querying or consuming cult power.
-    /// </summary>
-    [DataField]
-    public ProtoId<SunriseFactionPrototype> Faction = "Clockwork";
-
-    /// <summary>
-    /// Sound played when Midas Touch successfully transmutes or converts a target.
+    /// Звук успешного преобразования или обращения касанием Мидаса.
     /// </summary>
     [DataField]
     public SoundSpecifier? CastSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/cult_spell.ogg");
 
     /// <summary>
-    /// Phrase whispered by the caster upon successfully applying Midas Touch (matches <c>clock_magic.dm</c>).
+    /// Фраза шёпота при успешном касании Мидаса (как в <c>clock_magic.dm</c>).
     /// </summary>
     [DataField]
     public LocId CastWhisperPhrase = "clockwork-midas-whisper";
 
     /// <summary>
-    /// Marauder shell prototype spawned when transmuting an empty or dead station AI core.
+    /// Прототип оболочки марадёра при превращении пустого или мёртвого ядра ИИ.
     /// </summary>
     [DataField]
     public EntProtoId MarauderShellPrototype = "SunriseMarauderShell";
 
     /// <summary>
-    /// Sparks effect prototype spawned when channeling Midas Touch on a silicon.
+    /// Прототип искр при подготовке касания Мидаса на силиконе.
     /// </summary>
     [DataField]
     public EntProtoId SparksPrototype = "EffectSparks";
 
     /// <summary>
-    /// Sound played when starting Midas Touch channeling on a silicon.
+    /// Звук начала подготовки касания Мидаса на силиконе.
     /// </summary>
     [DataField]
     public SoundSpecifier SiliconStartSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/airlockforced.ogg");
 
     /// <summary>
-    /// DoAfter duration when converting a living cyborg or station AI.
+    /// Длительность DoAfter обращения живого борга или станционного ИИ.
     /// </summary>
     [DataField]
     public TimeSpan SiliconConvertDelay = TimeSpan.FromSeconds(9);
 
     /// <summary>
-    /// Stun/paralyze duration applied to a cyborg after Midas Touch conversion.
+    /// Длительность оглушения борга после обращения касанием Мидаса.
     /// </summary>
     [DataField]
     public TimeSpan BorgStunDuration = TimeSpan.FromSeconds(6);
 
     /// <summary>
-    /// Brass stack awaiting selection in the radial menu; consumed only after a confirmed choice.
+    /// Стопка латуни, ожидающая выбора в меню; расходуется только после подтверждения.
     /// </summary>
     [ViewVariables]
     public EntityUid? PendingBrassTarget;
 
     /// <summary>
-    /// Prepared action entity that spawned this aura; removed when the spell is actually consumed.
+    /// Действие, создавшее ауру; удаляется при фактическом расходовании заклинания.
     /// </summary>
     [ViewVariables]
     public EntityUid? SourceAction;
 }
 
 /// <summary>
-/// Raised when Midas Touch is successfully applied so server-side systems can emit the incantation whisper.
+/// Событие успешного касания Мидаса для серверного шёпота заклинания.
 /// </summary>
 [ByRefEvent]
 public readonly record struct ClockworkMidasAppliedEvent(EntityUid User, string Phrase);

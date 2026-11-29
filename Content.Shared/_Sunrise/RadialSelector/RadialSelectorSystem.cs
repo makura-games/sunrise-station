@@ -7,7 +7,7 @@ using Robust.Shared.Player;
 namespace Content.Shared._Sunrise.RadialSelector;
 
 /// <summary>
-/// Universal system managing radial selection menus for tools, rituals, and abilities.
+/// Универсальная система радиальных меню инструментов, ритуалов и способностей.
 /// </summary>
 public sealed partial class RadialSelectorSystem : EntitySystem
 {

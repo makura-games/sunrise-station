@@ -18,8 +18,8 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.ClockworkCult.Items;
 
 /// <summary>
-/// Server system managing brassmaking melters: collecting unanchored steel items
-/// and refining them into sheets of celestial brass.
+/// Управляет плавильщиками: собирает незакреплённые стальные предметы
+/// и переплавляет их в листы небесной латуни.
 /// </summary>
 public sealed partial class ClockworkBrassmakerSystem : EntitySystem
 {
@@ -239,7 +239,6 @@ public sealed partial class ClockworkBrassmakerSystem : EntitySystem
 
         var sheetsToProduce = brassmaker.Comp.StoredSteel / brassmaker.Comp.SteelPerBrass;
         brassmaker.Comp.StoredSteel %= brassmaker.Comp.SteelPerBrass;
-        Dirty(brassmaker);
 
         if (sheetsToProduce > 0)
         {

@@ -7,85 +7,85 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.FactionEquipment.Components;
 
 /// <summary>
-/// Restricts equipment usage to a whitelist and penalizes unauthorized users.
+/// Ограничивает использование экипировки списком допуска и наказывает чужаков.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class RestrictedFactionEquipmentComponent : Component
 {
     /// <summary>
-    /// Whitelist of entities allowed to use this equipment.
+    /// Список допуска к использованию экипировки.
     /// </summary>
     [DataField(required: true)]
     public EntityWhitelist AllowedUsers = new();
 
     /// <summary>
-    /// Hostile users (e.g. opposing cults) that receive increased penalties.
+    /// Враждебные пользователи, например другой культ, с усиленными штрафами.
     /// </summary>
     [DataField]
     public EntityWhitelist? HostileUsers;
 
     /// <summary>
-    /// Hostile faction IDs that receive severe punishment upon violating access restrictions.
+    /// Враждебные фракции с усиленным наказанием при нарушении доступа.
     /// </summary>
     [DataField]
     public List<ProtoId<NpcFactionPrototype>> HostileFactions = new();
 
     /// <summary>
-    /// Damage applied to unauthorized users on interaction attempt.
+    /// Урон чужакам при попытке взаимодействия.
     /// </summary>
     [DataField]
     public DamageSpecifier? PenaltyDamage;
 
     /// <summary>
-    /// Custom damage specifier applied to hostile users.
+    /// Особый урон враждебным пользователям.
     /// </summary>
     [DataField]
     public DamageSpecifier? HostileDamage;
 
     /// <summary>
-    /// Damage multiplier for hostile users if HostileDamage is not set.
+    /// Множитель урона врагам при отсутствии HostileDamage.
     /// </summary>
     [DataField]
     public float HostileDamageMultiplier = 2.0f;
 
     /// <summary>
-    /// Fire stacks applied to ignite hostile users.
+    /// Стаки огня для поджигания врагов.
     /// </summary>
     [DataField]
     public float HostileFireStacks;
 
     /// <summary>
-    /// Whether hostile users should be ignited.
+    /// Поджигать ли врагов.
     /// </summary>
     [DataField]
     public bool IgniteHostile;
 
     /// <summary>
-    /// Knockdown duration applied on violation.
+    /// Длительность сбивания с ног при нарушении.
     /// </summary>
     [DataField]
     public TimeSpan KnockdownDuration = TimeSpan.Zero;
 
     /// <summary>
-    /// Stutter duration applied on violation.
+    /// Длительность заикания при нарушении.
     /// </summary>
     [DataField]
     public TimeSpan StutterDuration = TimeSpan.Zero;
 
     /// <summary>
-    /// Whether to force drop the item from hands on violation.
+    /// Выбрасывать ли предмет из рук при нарушении.
     /// </summary>
     [DataField]
     public bool DropOnFail = true;
 
     /// <summary>
-    /// Whether to damage the attacker when attempting to attack or shoot with this item.
+    /// Наносить ли урон атакующему при попытке атаки или выстрела этим предметом.
     /// </summary>
     [DataField]
     public bool SelfHitOnAttack = false;
 
     /// <summary>
-    /// Message shown when access is denied.
+    /// Сообщение об отказе в доступе.
     /// </summary>
     [DataField]
     public LocId PenaltyPopup = "sunrise-faction-equipment-rejected";
@@ -97,31 +97,31 @@ public sealed partial class RestrictedFactionEquipmentComponent : Component
     public LocId? SelfHitPopup;
 
     /// <summary>
-    /// Specific message shown to hostile users when access is rejected.
+    /// Сообщение врагам об отказе в доступе.
     /// </summary>
     [DataField]
     public LocId? HostilePopupMessage;
 
     /// <summary>
-    /// Whether non-members vomit when failing interaction.
+    /// Вызывать ли рвоту у чужаков при отказе во взаимодействии.
     /// </summary>
     [DataField]
     public bool VomitNonMember;
 
     /// <summary>
-    /// Whether non-members are flashed when failing interaction.
+    /// Ослеплять ли чужаков при отказе во взаимодействии.
     /// </summary>
     [DataField]
     public bool FlashNonMember;
 
     /// <summary>
-    /// Cooldown between applying penalty damage and stun to the same unauthorized user.
+    /// Задержка между штрафным уроном и оглушением одного чужака.
     /// </summary>
     [DataField]
     public TimeSpan PenaltyCooldown = TimeSpan.FromSeconds(2.5);
 
     /// <summary>
-    /// Server-side timestamp cache preventing spam penalties against the same user.
+    /// Серверный кеш времени, исключающий частые штрафы одному пользователю.
     /// </summary>
     [ViewVariables]
     public Dictionary<EntityUid, TimeSpan> UserPenaltyCooldowns = new();

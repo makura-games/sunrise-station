@@ -8,21 +8,21 @@ namespace Content.Shared._Sunrise.ClockworkCult;
 public sealed partial class CogscarabHideActionEvent : InstantActionEvent;
 
 /// <summary>
-/// Action to inspect the current state and progress of Ratvar's Veil.
+/// Действие просмотра состояния и прогресса Завесы Ратвара.
 /// </summary>
 public sealed partial class ClockworkStudyVeilActionEvent : InstantActionEvent
 {
 }
 
 /// <summary>
-/// Action to open the Ratvar magic preparation and enchantment menu.
+/// Действие открытия меню подготовки магии Ратвара и зачарования.
 /// </summary>
 public sealed partial class ClockworkPrepareMagicActionEvent : InstantActionEvent
 {
 }
 
 /// <summary>
-/// Prepared action that toggles the Midas Touch aura in an empty hand until consumed.
+/// Подготовленное действие, переключающее ауру касания Мидаса в пустой руке до расходования.
 /// </summary>
 public sealed partial class ClockworkMidasTouchActionEvent : InstantActionEvent
 {

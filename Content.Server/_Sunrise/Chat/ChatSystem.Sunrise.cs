@@ -91,7 +91,7 @@ public sealed partial class ChatSystem
             admins,
             collectiveMind.Color);
 
-        // Raise event for TTS and collective mind side effects
+        // Вызываем событие для TTS и побочных эффектов коллективного разума.
         RaiseLocalEvent(new CollectiveMindSpokeEvent(source, message, receivers, collectiveMind.ID));
     }
 

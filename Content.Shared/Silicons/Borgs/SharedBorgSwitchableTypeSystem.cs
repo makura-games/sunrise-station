@@ -148,8 +148,10 @@ public abstract partial class SharedBorgSwitchableTypeSystem : EntitySystem
     }
 }
 
+// Sunrise added start - отменяемое событие выбора типа борга
 /// <summary>
-/// Raised on a borg before selecting a switchable borg type, allowing systems to cancel the selection.
+/// Событие перед выбором типа борга, позволяющее отменить выбор.
 /// </summary>
 [ByRefEvent]
-public record struct BeforeBorgSelectTypeEvent(ProtoId<BorgTypePrototype> Prototype, bool Cancelled = false); // Sunrise-Edit - отменяемое событие перед выбором типа борга
+public record struct BeforeBorgSelectTypeEvent(ProtoId<BorgTypePrototype> Prototype, bool Cancelled = false);
+// Sunrise added end

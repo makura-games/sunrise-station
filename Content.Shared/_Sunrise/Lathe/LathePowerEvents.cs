@@ -3,31 +3,31 @@ using Content.Shared.Research.Prototypes;
 namespace Content.Shared._Sunrise.Lathe;
 
 /// <summary>
-/// Raised on a lathe in <see cref="Content.Shared.Lathe.SharedLatheSystem.CanProduce"/> to check additional custom currencies or operating conditions.
+/// Событие станка в <see cref="Content.Shared.Lathe.SharedLatheSystem.CanProduce"/> для проверки дополнительных валют и условий работы.
 /// </summary>
 [ByRefEvent]
 public record struct LatheCanProduceEvent(EntityUid Lathe, LatheRecipePrototype Recipe, int Quantity, bool Cancelled = false);
 
 /// <summary>
-/// Raised on a lathe in <c>LatheSystem.TryStartProducing</c> before starting fabrication.
+/// Событие станка в <c>LatheSystem.TryStartProducing</c> перед началом производства.
 /// </summary>
 [ByRefEvent]
 public record struct LatheCanStartProducingEvent(EntityUid Lathe, bool Cancelled = false);
 
 /// <summary>
-/// Raised on a lathe when queueing a recipe to deduct custom currencies (such as faction power).
+/// Событие постановки рецепта в очередь станка для списания дополнительных валют, например энергии фракции.
 /// </summary>
 [ByRefEvent]
 public record struct LatheConsumeCurrencyEvent(EntityUid Lathe, LatheRecipePrototype Recipe, int Quantity, bool Cancelled = false);
 
 /// <summary>
-/// Raised on a lathe when a queued or active recipe is cancelled, aborted, or rolled back to refund custom currencies.
+/// Событие отмены или отката рецепта станка для возврата дополнительных валют.
 /// </summary>
 [ByRefEvent]
 public record struct LatheRefundCurrencyEvent(EntityUid Lathe, LatheRecipePrototype Recipe, int Quantity);
 
 /// <summary>
-/// Raised on a lathe when building <see cref="Content.Shared.Lathe.LatheUpdateState"/> to query optional secondary power currency for the UI.
+/// Событие построения <see cref="Content.Shared.Lathe.LatheUpdateState"/> для запроса дополнительной валюты интерфейса.
 /// </summary>
 [ByRefEvent]
 public record struct LatheGetAvailablePowerEvent(EntityUid Lathe, int? AvailablePower = null);

@@ -18,7 +18,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Sunrise.ClockworkCult.Mobs;
 
 /// <summary>
-/// Server system for clockwork golems: brass sheet self-repair and remains spawning on death.
+/// Управляет ремонтом заводных големов латунью и созданием останков при смерти.
 /// </summary>
 public sealed partial class ClockworkGolemSystem : EntitySystem
 {

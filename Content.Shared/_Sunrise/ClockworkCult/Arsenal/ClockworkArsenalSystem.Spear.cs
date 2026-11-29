@@ -97,8 +97,6 @@ public sealed partial class ClockworkArsenalSystem
             return;
         }
 
-        spear.Comp.LastThrower = user;
-        Dirty(spear);
     }
 
     private void OnSpearMeleeHit(Entity<ClockworkSpearComponent> spear, ref MeleeHitEvent args)

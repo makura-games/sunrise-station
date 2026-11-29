@@ -141,7 +141,6 @@ public sealed class ClockworkItemEnchantTest
             AssertSoundExists(slabComp.TeleportSound, protoMan, resMan);
             AssertSoundExists(slabComp.KnockSound, protoMan, resMan);
             AssertSoundExists(slabComp.ReformSound, protoMan, resMan);
-            AssertSoundExists(slabComp.PlushieSound, protoMan, resMan);
 
             // Проверка Disguisable на Табличке.
             Assert.That(entMan.TryGetComponent<DisguisableComponent>(slab, out var slabDisguise), Is.True);
@@ -251,7 +250,7 @@ public sealed class ClockworkItemEnchantTest
 
         await server.WaitAssertion(() =>
         {
-            FillPlatingFloor(mapSys, tileDefMan, map.Grid, radius: 5);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, map.GridCoords, radius: 5);
 
             cultist = entMan.SpawnEntity("MobHuman", coords);
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
@@ -566,7 +565,7 @@ public sealed class ClockworkItemEnchantTest
 
         await server.WaitAssertion(() =>
         {
-            FillPlatingFloor(mapSys, tileDefMan, map.Grid, radius: 5);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, map.GridCoords, radius: 5);
 
             nonCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(1f, 0f)));
             cultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(-1f, 0f)));
@@ -772,7 +771,7 @@ public sealed class ClockworkItemEnchantTest
 
         await server.WaitPost(() =>
         {
-            FillPlatingFloor(mapSys, tileDefMan, map.Grid, radius: 5);
+            ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, map.GridCoords, radius: 5);
 
             cultist = entMan.SpawnEntity("MobHuman", coords);
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
@@ -822,9 +821,12 @@ public sealed class ClockworkItemEnchantTest
             var mouseCount = 0;
             var clikCount = 0;
             var gearEffectCount = 0;
-            var query = entMan.EntityQueryEnumerator<MetaDataComponent>();
-            while (query.MoveNext(out _, out var meta))
+            var query = entMan.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var meta, out var xform))
             {
+                if (xform.MapID != map.MapId)
+                    continue;
+
                 switch (meta.EntityPrototype?.ID)
                 {
                     case "SunriseMobClockworkMouse":
@@ -855,7 +857,7 @@ public sealed class ClockworkItemEnchantTest
     }
 
     [Test]
-    public async Task Slice3AFixRegressionTest()
+    public async Task EquipmentDisguiseMagicSelectionAndRevivalTest()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var server = pair.Server;
@@ -882,130 +884,175 @@ public sealed class ClockworkItemEnchantTest
         EntityUid altar = default;
         EntityUid slab = default;
 
-        await server.WaitAssertion(() =>
+        var originalAttachedEntity = await ClockworkTestSetup.Post(server, () => pair.Player!.AttachedEntity);
+        try
         {
-            FillPlatingFloor(mapSys, tileDefMan, map.Grid, radius: 5);
-
-            cultist = entMan.SpawnEntity("MobHuman", coords);
-            server.PlayerMan.SetAttachedEntity(pair.Player!, cultist);
-            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
-
-            nonCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(1f, 0f)));
-            slab = entMan.SpawnEntity(SlabProtoId, coords.Offset(new Vector2(1f, 0f)));
-
-            // 1. Защита фракционного снаряжения (кулдаун 2.5с от спама кликами).
-            Assert.That(handsSys.TryPickupAnyHand(nonCultist, slab), Is.False);
-            var dmgAfterFirst = damageSys.GetAllDamage(nonCultist).GetTotal().Float();
-            Assert.That(dmgAfterFirst, Is.GreaterThan(0f));
-
-            var spamAttempt = new GettingPickedUpAttemptEvent(nonCultist, slab, true);
-            entMan.EventBus.RaiseLocalEvent(slab, spamAttempt);
-            Assert.That(spamAttempt.Cancelled, Is.True);
-            Assert.That(damageSys.GetAllDamage(nonCultist).GetTotal().Float(), Is.EqualTo(dmgAfterFirst).Within(0.01f));
-
-            // 2. Язык Ратвара: транслитерация как латиницы, так и кириллицы.
-            Assert.That(ratvarLangSys.Accentuate("Hello ratvar"), Is.Not.EqualTo("Hello ratvar"));
-            var ruAccented = ratvarLangSys.Accentuate("Привет ратвар");
-            Assert.That(ruAccented, Is.Not.EqualTo("Привет ратвар"));
-
-            // 3. ActionPrepareClockworkMagic: прямой выбор для предмета в активной руке, KeepOpenOnSelect при пустой руке и запрет чар с пола.
-            Assert.That(enchantSys.CanEnchant(slab, "ClockworkEnchantSlabStun", cultist, quiet: true), Is.False);
-
-            var cultistComp = entMan.GetComponent<ClockworkCultistComponent>(cultist);
-            var actionUid = cultistComp.PrepareMagicAction!.Value;
-            Assert.That(enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
-            Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(actionUid, RadialSelectorUiKey.Key, out var topMenuState), Is.True);
-            Assert.That(topMenuState!.PersonalEntries[entMan.GetNetEntity(cultist)].Any(e => e.Id == "midas_touch"), Is.True);
-
-            Assert.That(handsSys.TryPickupAnyHand(cultist, slab), Is.True);
-            Assert.That(enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
-            Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(slab, RadialSelectorUiKey.Key, out var slabMenuState), Is.True);
-            Assert.That(slabMenuState!.PersonalEntries[entMan.GetNetEntity(cultist)].All(e => e.Id.StartsWith("enchant|")), Is.True);
-
-            // Переключаем активную руку на пустую -> в топе появляется плита с KeepOpenOnSelect = true.
-            var handNames = handsSys.EnumerateHands(cultist).ToList();
-            if (handNames.Count > 1)
+            await server.WaitPost(() =>
             {
-                var otherHand = handNames.First(h => !handsSys.IsHolding(cultist, slab, out var holdingHand) || holdingHand != h);
-                handsSys.TrySetActiveHand(cultist, otherHand);
-                Assert.That(enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
-                Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(actionUid, RadialSelectorUiKey.Key, out var offhandState), Is.True);
-                var slabNetId = $"item|{entMan.GetNetEntity(slab)}";
-                Assert.That(offhandState!.PersonalEntries[entMan.GetNetEntity(cultist)].Any(e => e.Id == slabNetId && e.KeepOpenOnSelect), Is.True);
+                ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, map.GridCoords, radius: 5);
+                cultist = entMan.SpawnEntity("MobHuman", coords);
+                server.PlayerMan.SetAttachedEntity(pair.Player!, cultist);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
+            await server.WaitPost(() =>
+            {
+                nonCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(1f, 0f)));
+                slab = entMan.SpawnEntity(SlabProtoId, coords.Offset(new Vector2(1f, 0f)));
+            });
+            // 1. Защита фракционного снаряжения (кулдаун 2.5с от спама кликами).
+            await ClockworkTestSetup.AssertPost(server, () => handsSys.TryPickupAnyHand(nonCultist, slab), Is.False);
+            var dmgAfterFirst = await ClockworkTestSetup.Post(server, () => damageSys.GetAllDamage(nonCultist).GetTotal().Float());
+            await ClockworkTestSetup.AssertPost(server, () => dmgAfterFirst, Is.GreaterThan(0f));
+            var spamAttempt = await ClockworkTestSetup.Post(server, () => new GettingPickedUpAttemptEvent(nonCultist, slab, true));
+            await server.WaitPost(() =>
+            {
+                entMan.EventBus.RaiseLocalEvent(slab, spamAttempt);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => spamAttempt.Cancelled, Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => damageSys.GetAllDamage(nonCultist).GetTotal().Float(), Is.EqualTo(dmgAfterFirst).Within(0.01f));
+            // 2. Язык Ратвара: транслитерация как латиницы, так и кириллицы.
+            await ClockworkTestSetup.AssertPost(server, () => ratvarLangSys.Accentuate("Hello ratvar"), Is.Not.EqualTo("Hello ratvar"));
+            var ruAccented = await ClockworkTestSetup.Post(server, () => ratvarLangSys.Accentuate("Привет ратвар"));
+            await ClockworkTestSetup.AssertPost(server, () => ruAccented, Is.Not.EqualTo("Привет ратвар"));
+            // 3. ActionPrepareClockworkMagic: прямой выбор для предмета в активной руке, KeepOpenOnSelect при пустой руке и запрет чар с пола.
+            await ClockworkTestSetup.AssertPost(server, () => enchantSys.CanEnchant(slab, "ClockworkEnchantSlabStun", cultist, quiet: true), Is.False);
+            var cultistComp = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<ClockworkCultistComponent>(cultist));
+            var actionUid = await ClockworkTestSetup.Post(server, () => cultistComp.PrepareMagicAction!.Value);
+            await ClockworkTestSetup.AssertPost(server, () => enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
+            var topMenuState = await ClockworkTestSetup.Post(server, () =>
+            {
+                uiSys.TryGetUiState<RadialSelectorBuiState>(actionUid, RadialSelectorUiKey.Key, out var result);
+                return result;
+            });
+            await server.WaitAssertion(() => Assert.That(topMenuState, Is.Not.Null));
+            await ClockworkTestSetup.AssertPost(server, () => topMenuState!.PersonalEntries[entMan.GetNetEntity(cultist)].Any(e => e.Id == "midas_touch"), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => handsSys.TryPickupAnyHand(cultist, slab), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
+            var slabMenuState = await ClockworkTestSetup.Post(server, () =>
+            {
+                uiSys.TryGetUiState<RadialSelectorBuiState>(slab, RadialSelectorUiKey.Key, out var result);
+                return result;
+            });
+            await server.WaitAssertion(() => Assert.That(slabMenuState, Is.Not.Null));
+            await ClockworkTestSetup.AssertPost(server, () => slabMenuState!.PersonalEntries[entMan.GetNetEntity(cultist)].All(e => e.Id.StartsWith("enchant|")), Is.True);
+            // Переключаем активную руку на пустую -> в топе появляется плита с KeepOpenOnSelect = true.
+            var handNames = await ClockworkTestSetup.Post(server, () => handsSys.EnumerateHands(cultist).ToList());
+            if (await ClockworkTestSetup.Post(server, () => handNames.Count > 1))
+            {
+                var otherHand = await ClockworkTestSetup.Post(server, () => handNames.First(h => !handsSys.IsHolding(cultist, slab, out var holdingHand) || holdingHand != h));
+                await server.WaitPost(() =>
+                {
+                    handsSys.TrySetActiveHand(cultist, otherHand);
+                });
+                await ClockworkTestSetup.AssertPost(server, () => enchantSys.TryPrepareMagic(cultist, actionUid), Is.True);
+                var offhandState = await ClockworkTestSetup.Post(server, () =>
+                {
+                    uiSys.TryGetUiState<RadialSelectorBuiState>(actionUid, RadialSelectorUiKey.Key, out var result);
+                    return result;
+                });
+                await server.WaitAssertion(() => Assert.That(offhandState, Is.Not.Null));
+                var slabNetId = await ClockworkTestSetup.Post(server, () => $"item|{entMan.GetNetEntity(slab)}");
+                await ClockworkTestSetup.AssertPost(server, () => offhandState!.PersonalEntries[entMan.GetNetEntity(cultist)].Any(e => e.Id == slabNetId && e.KeepOpenOnSelect), Is.True);
             }
-
             // 4. Маскировка TableWood (IconSmooth) + блок пристёгивания + локализация раскрытия + плюшка-плитка без раскрытия не-культистом.
-            altar = entMan.SpawnEntity(AltarProtoId, coords.Offset(new Vector2(-1f, 0f)));
-            Assert.That(disguiseSys.TryDisguise(altar, "TableWood"), Is.True);
-            Assert.That(buckleSys.TryBuckle(cultist, cultist, altar, popup: false), Is.False);
-            Assert.That(Loc.GetString("disguise-revealed", ("entity", altar)), Is.Not.EqualTo("disguise-revealed"));
-
-            Assert.That(disguiseSys.TryDisguise(slab, "PlushieLizard"), Is.True);
-            var nonCultistUsePlushie = new UseInHandEvent(nonCultist);
-            entMan.EventBus.RaiseLocalEvent(slab, nonCultistUsePlushie);
-            Assert.That(nonCultistUsePlushie.Handled, Is.True);
-            Assert.That(disguiseSys.IsDisguised(slab), Is.True);
-            Assert.That(disguiseSys.TryRevealDisguise(slab, user: cultist), Is.True);
-            Assert.That(disguiseSys.IsDisguised(slab), Is.False);
-
+            await server.WaitPost(() =>
+            {
+                altar = entMan.SpawnEntity(AltarProtoId, coords.Offset(new Vector2(-1f, 0f)));
+            });
+            await ClockworkTestSetup.AssertPost(server, () => disguiseSys.TryDisguise(altar, "TableWood"), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => buckleSys.TryBuckle(cultist, cultist, altar, popup: false), Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => Loc.GetString("disguise-revealed", ("entity", altar)), Is.Not.EqualTo("disguise-revealed"));
+            await ClockworkTestSetup.AssertPost(server, () => disguiseSys.TryDisguise(slab, "PlushieLizard"), Is.True);
+            var nonCultistUsePlushie = await ClockworkTestSetup.Post(server, () => new UseInHandEvent(nonCultist));
+            await server.WaitPost(() =>
+            {
+                entMan.EventBus.RaiseLocalEvent(slab, nonCultistUsePlushie);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => nonCultistUsePlushie.Handled, Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => disguiseSys.IsDisguised(slab), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => disguiseSys.TryRevealDisguise(slab, user: cultist), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => disguiseSys.IsDisguised(slab), Is.False);
             // 5. Голем получает урон (Silicon/Metallic) и лечится SlabHeal; Осколок (Slicing + Melee 5) воскрешает мёртвого культиста через InteractUsingEvent.
-            var golem = entMan.SpawnEntity("SunriseMobClockworkGolem", coords.Offset(new Vector2(0f, -1f)));
-            Assert.That(entMan.HasComponent<DamageableComponent>(golem), Is.True);
-            var golemHit = new DamageSpecifier { DamageDict = { ["Blunt"] = 60 } };
-            damageSys.TryChangeDamage(golem, golemHit, origin: nonCultist);
-            var golemDamaged = damageSys.GetAllDamage(golem).GetTotal().Float();
-            Assert.That(golemDamaged, Is.GreaterThan(0f));
-
-            Assert.That(enchantSys.TryApplyEnchant(slab, "ClockworkEnchantSlabHeal", cultist), Is.True);
-            var healGolem = new AfterInteractEvent(cultist, slab, golem, entMan.GetComponent<TransformComponent>(golem).Coordinates, true);
-            entMan.EventBus.RaiseLocalEvent(slab, healGolem);
-            Assert.That(healGolem.Handled, Is.True);
-            Assert.That(damageSys.GetAllDamage(golem).GetTotal().Float(), Is.LessThan(golemDamaged));
-
-            var shard = entMan.SpawnEntity(ShardProtoId, coords.Offset(new Vector2(0f, 1f)));
-            Assert.That(toolSys.HasQuality(shard, SlicingQuality), Is.True);
-            Assert.That(entMan.TryGetComponent<MeleeWeaponComponent>(shard, out var shardMelee), Is.True);
-            Assert.That(shardMelee!.Damage.DamageDict["Slash"].Float(), Is.EqualTo(5f).Within(0.01f));
-
-            var deadCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 1f)));
-            Assert.That(cultistSys.TryConvertCultist(deadCultist, giveConversionItem: false), Is.True);
-            var heldCrowbar = entMan.SpawnEntity("Crowbar", coords.Offset(new Vector2(0f, 1f)));
-            Assert.That(handsSys.TryPickupAnyHand(deadCultist, heldCrowbar), Is.True);
-            mobStateSys.ChangeMobState(deadCultist, MobState.Dead);
-
+            var golem = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("SunriseMobClockworkGolem", coords.Offset(new Vector2(0f, -1f))));
+            await ClockworkTestSetup.AssertPost(server, () => entMan.HasComponent<DamageableComponent>(golem), Is.True);
+            var golemHit = await ClockworkTestSetup.Post(server, () => new DamageSpecifier { DamageDict = { ["Blunt"] = 60 } });
+            await server.WaitPost(() =>
+            {
+                damageSys.TryChangeDamage(golem, golemHit, origin: nonCultist);
+            });
+            var golemDamaged = await ClockworkTestSetup.Post(server, () => damageSys.GetAllDamage(golem).GetTotal().Float());
+            await ClockworkTestSetup.AssertPost(server, () => golemDamaged, Is.GreaterThan(0f));
+            await ClockworkTestSetup.AssertPost(server, () => enchantSys.TryApplyEnchant(slab, "ClockworkEnchantSlabHeal", cultist), Is.True);
+            var healGolem = await ClockworkTestSetup.Post(server, () => new AfterInteractEvent(cultist, slab, golem, entMan.GetComponent<TransformComponent>(golem).Coordinates, true));
+            await server.WaitPost(() =>
+            {
+                entMan.EventBus.RaiseLocalEvent(slab, healGolem);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => healGolem.Handled, Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => damageSys.GetAllDamage(golem).GetTotal().Float(), Is.LessThan(golemDamaged));
+            var shard = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity(ShardProtoId, coords.Offset(new Vector2(0f, 1f))));
+            await ClockworkTestSetup.AssertPost(server, () => toolSys.HasQuality(shard, SlicingQuality), Is.True);
+            var shardMelee = await ClockworkTestSetup.Post(server, () =>
+            {
+                entMan.TryGetComponent<MeleeWeaponComponent>(shard, out var result);
+                return result;
+            });
+            await server.WaitAssertion(() => Assert.That(shardMelee, Is.Not.Null));
+            await ClockworkTestSetup.AssertPost(server, () => shardMelee!.Damage.DamageDict["Slash"].Float(), Is.EqualTo(5f).Within(0.01f));
+            var deadCultist = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 1f))));
+            await ClockworkTestSetup.AssertPost(server, () => cultistSys.TryConvertCultist(deadCultist, giveConversionItem: false), Is.True);
+            var heldCrowbar = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("Crowbar", coords.Offset(new Vector2(0f, 1f))));
+            await ClockworkTestSetup.AssertPost(server, () => handsSys.TryPickupAnyHand(deadCultist, heldCrowbar), Is.True);
+            await server.WaitPost(() =>
+            {
+                mobStateSys.ChangeMobState(deadCultist, MobState.Dead);
+            });
             // Труп без Mind не должен воскрешаться в безмозглого Голема и тратить осколок.
-            var noMindReviveEv = new InteractUsingEvent(cultist, shard, deadCultist, entMan.GetComponent<TransformComponent>(deadCultist).Coordinates);
-            entMan.EventBus.RaiseLocalEvent(deadCultist, noMindReviveEv);
-            Assert.That(noMindReviveEv.Handled, Is.False);
-            Assert.That(entMan.IsQueuedForDeletion(shard), Is.False);
-            Assert.That(entMan.IsQueuedForDeletion(deadCultist), Is.False);
-
+            var noMindReviveEv = await ClockworkTestSetup.Post(server, () => new InteractUsingEvent(cultist, shard, deadCultist, entMan.GetComponent<TransformComponent>(deadCultist).Coordinates));
+            await server.WaitPost(() =>
+            {
+                entMan.EventBus.RaiseLocalEvent(deadCultist, noMindReviveEv);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => noMindReviveEv.Handled, Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => entMan.IsQueuedForDeletion(shard), Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => entMan.IsQueuedForDeletion(deadCultist), Is.False);
             // Добавляем Mind трупу культиста: воскрешение проходит, а предмет из рук трупа сбрасывается на пол и не удаляется вместе с телом.
-            var mindSys = server.System<SharedMindSystem>();
-            var deadMind = mindSys.CreateMind(null, "DeadCultist");
-            mindSys.TransferTo(deadMind, deadCultist);
+            var mindSys = await ClockworkTestSetup.Post(server, () => server.System<SharedMindSystem>());
+            var deadMind = await ClockworkTestSetup.Post(server, () => mindSys.CreateMind(null, "DeadCultist"));
+            await server.WaitPost(() =>
+            {
+                mindSys.TransferTo(deadMind, deadCultist);
+            });
+            var reviveEv = await ClockworkTestSetup.Post(server, () => new InteractUsingEvent(cultist, shard, deadCultist, entMan.GetComponent<TransformComponent>(deadCultist).Coordinates));
+            await server.WaitPost(() =>
+            {
+                entMan.EventBus.RaiseLocalEvent(deadCultist, reviveEv);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => reviveEv.Handled, Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => entMan.IsQueuedForDeletion(shard), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => entMan.IsQueuedForDeletion(deadCultist), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => enchantSys.TryReviveCultistAsGolem((shard, entMan.GetComponent<ClockworkShardComponent>(shard)), deadCultist, cultist), Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => entMan.Deleted(heldCrowbar) || entMan.IsQueuedForDeletion(heldCrowbar), Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => entMan.GetComponent<TransformComponent>(heldCrowbar).ParentUid, Is.Not.EqualTo(deadCultist));
 
-            var reviveEv = new InteractUsingEvent(cultist, shard, deadCultist, entMan.GetComponent<TransformComponent>(deadCultist).Coordinates);
-            entMan.EventBus.RaiseLocalEvent(deadCultist, reviveEv);
-            Assert.That(reviveEv.Handled, Is.True);
-            Assert.That(entMan.IsQueuedForDeletion(shard), Is.True);
-            Assert.That(entMan.IsQueuedForDeletion(deadCultist), Is.True);
-            Assert.That(enchantSys.TryReviveCultistAsGolem((shard, entMan.GetComponent<ClockworkShardComponent>(shard)), deadCultist, cultist), Is.False);
-            Assert.That(entMan.Deleted(heldCrowbar) || entMan.IsQueuedForDeletion(heldCrowbar), Is.False);
-            Assert.That(entMan.GetComponent<TransformComponent>(heldCrowbar).ParentUid, Is.Not.EqualTo(deadCultist));
-        });
+            await pair.RunTicksSync(5);
 
-        await pair.RunTicksSync(5);
+            // На клиенте TableWood-маскировка Алтаря должна отображать видимый слой маскировки.
+            await client.WaitAssertion(() =>
+            {
+                var cAltar = client.EntMan.GetEntity(entMan.GetNetEntity(altar));
+                Assert.That(client.EntMan.TryGetComponent<SpriteComponent>(cAltar, out var cSprite), Is.True);
+                var spriteSys = client.System<SpriteSystem>();
+                Assert.That(spriteSys.LayerMapTryGet((cAltar, cSprite!), DisguiseVisualLayers.Disguise, out var disguiseIdx, false), Is.True);
+                Assert.That(cSprite![disguiseIdx].Visible, Is.True);
+            });
 
-        // На клиенте TableWood-маскировка Алтаря должна отображать видимый слой маскировки.
-        await client.WaitAssertion(() =>
+        }
+        finally
         {
-            var cAltar = client.EntMan.GetEntity(entMan.GetNetEntity(altar));
-            Assert.That(client.EntMan.TryGetComponent<SpriteComponent>(cAltar, out var cSprite), Is.True);
-            var spriteSys = client.System<SpriteSystem>();
-            Assert.That(spriteSys.LayerMapTryGet((cAltar, cSprite!), DisguiseVisualLayers.Disguise, out var disguiseIdx, false), Is.True);
-            Assert.That(cSprite![disguiseIdx].Visible, Is.True);
-        });
+            await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!,
+                originalAttachedEntity is { } original && entMan.EntityExists(original) ? original : null));
+        }
 
         await pair.CleanReturnAsync();
     }
@@ -1030,19 +1077,4 @@ public sealed class ClockworkItemEnchantTest
         }
     }
 
-    private static void FillPlatingFloor(
-        SharedMapSystem mapSys,
-        ITileDefinitionManager tileDefMan,
-        Entity<MapGridComponent> grid,
-        int radius = 5)
-    {
-        var plating = (ContentTileDefinition)tileDefMan["Plating"];
-        for (var x = -radius; x <= radius; x++)
-        {
-            for (var y = -radius; y <= radius; y++)
-            {
-                mapSys.SetTile(grid.Owner, grid.Comp, new Vector2i(x, y), new Tile(plating.TileId));
-            }
-        }
-    }
 }

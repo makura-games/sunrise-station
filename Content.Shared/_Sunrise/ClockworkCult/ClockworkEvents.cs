@@ -1,5 +1,4 @@
 using Content.Shared.DoAfter;
-using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.ClockworkCult;
@@ -57,12 +56,6 @@ public sealed partial class SoulVesselExorcismDoAfterEvent : SimpleDoAfterEvent;
 /// </summary>
 [Serializable, NetSerializable]
 public sealed partial class ClockworkGolemHealDoAfterEvent : SimpleDoAfterEvent;
-
-/// <summary>
-/// Локальное событие, вызываемое при успешном пробуждении Ратвара на станции.
-/// </summary>
-[ByRefEvent]
-public readonly record struct ClockworkRatvarSummonedEvent(EntityCoordinates Coordinates);
 
 /// <summary>
 /// Локальное событие запроса, пробудился ли Ратвар и активна ли финальная стадия.

@@ -11,44 +11,44 @@ public sealed partial class RadialStructureRecipePrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     /// <summary>
-    /// Recipe category (e.g. "ClockworkCult" or "BloodCult").
+    /// Категория рецепта, например «ClockworkCult» или «BloodCult».
     /// </summary>
     [DataField(required: true)]
     public string Category = string.Empty;
 
     /// <summary>
-    /// Optional subcategory / variant (e.g. "Narsie", "Narbee", "Reaper").
+    /// Необязательная подкатегория или вариант, например «Narsie», «Narbee», «Reaper».
     /// </summary>
     [DataField]
     public string? Subcategory;
 
     /// <summary>
-    /// Localized structure name.
+    /// Локализованное название конструкции.
     /// </summary>
     [DataField(required: true)]
     public LocId Name = string.Empty;
 
     /// <summary>
-    /// Radial menu icon.
+    /// Иконка радиального меню.
     /// </summary>
     [DataField(required: true)]
     public SpriteSpecifier Icon = default!;
 
     /// <summary>
-    /// Construction prototype ID of the structure to place.
+    /// Прототип строительства размещаемой конструкции.
     /// </summary>
     [DataField(required: true)]
     public ProtoId<ConstructionPrototype> ResultConstruction = default!;
 
     /// <summary>
-    /// Optional direct prototype ID of the entity produced by this construction.
-    /// Used for map entity limits and filtering.
+    /// Необязательный прототип сущности, создаваемой строительством.
+    /// Используется для лимитов сущностей карты и фильтрации.
     /// </summary>
     [DataField]
     public EntProtoId? ResultPrototype;
 
     /// <summary>
-    /// Maximum allowed count of instances of this structure per map.
+    /// Предельное число экземпляров конструкции на карте.
     /// </summary>
     [DataField]
     public int? MaxCountPerMap;

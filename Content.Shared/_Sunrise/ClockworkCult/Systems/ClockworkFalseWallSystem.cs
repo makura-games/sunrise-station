@@ -11,8 +11,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
 /// <summary>
-/// Restricts <see cref="ClockworkFalseWallComponent"/> doors so only cultists and constructs can toggle them,
-/// hides false-wall examine hints from non-cultists, and allows closing over cult structures.
+/// Ограничивает управление дверями <see cref="ClockworkFalseWallComponent"/> культистами и конструктами,
+/// скрывает подсказки при осмотре от неправедников и разрешает закрытие поверх культовых конструкций.
 /// </summary>
 public sealed partial class ClockworkFalseWallSystem : EntitySystem
 {
@@ -103,7 +103,7 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns whether <paramref name="user"/> belongs to the Clockwork Cult and can operate false brass walls.
+    /// Проверяет принадлежность <paramref name="user"/> к Заводному культу и право управления ложной стеной.
     /// </summary>
     public bool IsClockworkMember(EntityUid user)
     {

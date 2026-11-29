@@ -3,7 +3,7 @@ using Content.Shared._Sunrise.ClockworkCult.Systems;
 namespace Content.Client._Sunrise.ClockworkCult;
 
 /// <summary>
-/// Client-side concrete registration of <see cref="SharedPinionDoorSystem"/> so predicted door opening
-/// is cancelled for non-cultists before any opening animation starts.
+/// Клиентская регистрация <see cref="SharedPinionDoorSystem"/>: предсказанное открытие
+/// отменяется для неправедников до начала анимации.
 /// </summary>
 public sealed class ClientPinionDoorSystem : SharedPinionDoorSystem;

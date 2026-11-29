@@ -146,7 +146,7 @@ public sealed partial class HeartOfRatvarSystem
             HealCultistsInRange(xform.Coordinates, pulseRange, BasicPulseHealDamage);
         }
 
-        Dirty(uid, heart);
+        DirtyField(uid, heart, nameof(HeartOfRatvarComponent.Overheated));
     }
 
     private void OnHeartInteractHand(Entity<HeartOfRatvarComponent> ent, ref InteractHandEvent args)

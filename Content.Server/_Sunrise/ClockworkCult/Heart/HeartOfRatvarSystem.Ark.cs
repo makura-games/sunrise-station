@@ -84,7 +84,6 @@ public sealed partial class HeartOfRatvarSystem
         QueueDel(shard);
         _ruleSystem.AdjustClockworkPower(-heart.Comp.SummonArkPowerCost, rule);
         heart.Comp.Summoning = true;
-        Dirty(heart.Owner, heart.Comp);
 
         if (_xformQuery.TryGetComponent(heart.Owner, out var heartXform))
             TransformHeartToArk((heart.Owner, heart.Comp, heartXform));
@@ -462,9 +461,6 @@ public sealed partial class HeartOfRatvarSystem
         _worldConversion.ConvertArea(coords, ark.AwakeningConversionRadius, "ClockworkWorldConversion");
         var ratvarUid = Spawn(ark.RatvarPrototype, coords);
         QueueDel(uid);
-
-        var ev = new ClockworkRatvarSummonedEvent(coords);
-        RaiseLocalEvent(ref ev);
 
         if (rule != null)
         {

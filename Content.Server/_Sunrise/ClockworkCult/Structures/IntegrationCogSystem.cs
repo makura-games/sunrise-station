@@ -20,9 +20,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Handles integration cogs on APCs per Paradise DM (<c>apc.dm</c> + <c>clockwork_items.dm</c>):
-/// 2-stage installation (slice cover open -> install cog and close cover), examine visibility,
-/// silent crowbar rejection on closed panels, destructive crowbar removal, and battery draining to ~25%.
+/// Управляет шестернями интеграции в APC по Paradise DM (<c>apc.dm</c> и <c>clockwork_items.dm</c>):
+/// двухэтапной установкой со вскрытием крышки, видимостью при осмотре,
+/// отказом лома при закрытой панели, уничтожением при извлечении и разрядкой батареи примерно до 25%.
 /// </summary>
 public sealed partial class IntegrationCogSystem : EntitySystem
 {

@@ -5,7 +5,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._Sunrise.ItemEnchant;
 
 /// <summary>
-/// Renders visual enchantment overlays on enchanted item sprites.
+/// Отображает слои чар на спрайтах зачарованных предметов.
 /// </summary>
 public sealed partial class ItemEnchantVisualizerSystem : EntitySystem
 {

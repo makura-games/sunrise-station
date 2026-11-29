@@ -10,7 +10,7 @@ using Robust.Client.GameObjects;
 namespace Content.Client._Sunrise.ClockworkCult;
 
 /// <summary>
-/// Renders visual effects for revealed clockwork cultists: glowing arms on Power Reveal and halos on Crew Reveal.
+/// Отображает свечение рук при раскрытии энергии и нимбы при раскрытии экипажу.
 /// </summary>
 public sealed partial class ClockworkRevealVisualizerSystem : EntitySystem
 {

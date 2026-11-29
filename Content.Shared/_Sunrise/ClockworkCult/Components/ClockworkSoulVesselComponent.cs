@@ -1,80 +1,79 @@
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Tag;
 using Robust.Shared.Audio;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Soul vessel item capable of capturing dead/critical minds or brains, hosting a cultist soul, and being exorcised.
+/// Вместилище душ для захвата разума мёртвых и критических мобов или мозга, хранения души культиста и изгнания.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent]
 public sealed partial class ClockworkSoulVesselComponent : Component
 {
     /// <summary>
-    /// Duration in seconds to capture a soul from a dead or critical mob.
+    /// Длительность захвата души мёртвого или критического моба в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float CaptureBodyTime = 9f;
 
     /// <summary>
-    /// Duration in seconds to capture a soul from a brain, positronic brain, or MMI.
+    /// Длительность захвата души мозга, позитронного мозга или MMI в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float CaptureBrainTime = 4f;
 
     /// <summary>
-    /// Duration in seconds to exorcise a soul vessel using a Bible.
+    /// Длительность изгнания души Библией в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float ExorcismTime = 4f;
 
     /// <summary>
-    /// Ash prototype spawned when a mob's body is consumed during soul capture.
+    /// Прототип пепла после поглощения тела при захвате души.
     /// </summary>
     [DataField]
     public EntProtoId AshPrototype = "Ash";
 
     /// <summary>
-    /// Positronic brain prototype spawned when a soul vessel is exorcised.
+    /// Прототип позитронного мозга после изгнания души.
     /// </summary>
     [DataField]
     public EntProtoId PositronicBrainPrototype = "PositronicBrain";
 
     /// <summary>
-    /// Sound played when a soul vessel is exorcised with a Bible.
+    /// Звук изгнания души Библией.
     /// </summary>
     [DataField]
     public SoundSpecifier? ExorcismSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/veryfar_noise.ogg");
 
     /// <summary>
-    /// Confusion duration applied when a non-cultist attempts to insert a soul vessel into a borg chassis.
+    /// Длительность замешательства неправедника при попытке вставить вместилище души в борга.
     /// </summary>
     [DataField]
     public TimeSpan NonCultistConfusionDuration = TimeSpan.FromSeconds(20);
 
     /// <summary>
-    /// Jitter duration applied when a non-cultist attempts to insert a soul vessel into a borg chassis.
+    /// Длительность дрожи неправедника при попытке вставить вместилище души в борга.
     /// </summary>
     [DataField]
     public TimeSpan NonCultistJitterDuration = TimeSpan.FromSeconds(12);
 
     /// <summary>
-    /// Status effect prototype for non-cultist confusion penalty.
+    /// Прототип штрафного замешательства неправедника.
     /// </summary>
     [DataField]
     public EntProtoId ConfusionStatusEffect = "StatusEffectSeeingRainbow";
 
     /// <summary>
-    /// Lawset installed when assembling a clocked borg with a soul vessel.
+    /// Набор законов заводного борга, собранного с вместилищем души.
     /// </summary>
     [DataField]
     public ProtoId<SiliconLawsetPrototype> BorgLawsetId = "RatvarLawset";
 
     /// <summary>
-    /// Modules installed when assembling a clocked borg with a soul vessel.
+    /// Модули заводного борга, собранного с вместилищем души.
     /// </summary>
     [DataField]
     public List<EntProtoId> BorgModules = new()
@@ -86,13 +85,13 @@ public sealed partial class ClockworkSoulVesselComponent : Component
     };
 
     /// <summary>
-    /// Whitelist tag assigned to a clocked borg assembled with a soul vessel.
+    /// Тег разрешённых модулей заводного борга, собранного с вместилищем души.
     /// </summary>
     [DataField]
     public ProtoId<TagPrototype> BorgModuleTag = "SunriseBorgModuleClockwork";
 
     /// <summary>
-    /// Sprite RSI path for a clocked borg assembled with a soul vessel.
+    /// Путь RSI заводного борга, собранного с вместилищем души.
     /// </summary>
     [DataField]
     public ResPath BorgSpriteRsiPath = new("/Textures/_Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi");
@@ -111,7 +110,7 @@ public sealed partial class ClockworkSoulVesselComponent : Component
         return new ClockworkBorgPreset
         {
             LawsetId = BorgLawsetId,
-            Modules = BorgModules,
+            Modules = new List<EntProtoId>(BorgModules),
             ModuleTag = BorgModuleTag,
             SpriteRsiPath = BorgSpriteRsiPath,
             BodyState = BorgBodyState,

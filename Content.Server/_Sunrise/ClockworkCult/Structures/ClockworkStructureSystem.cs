@@ -9,7 +9,7 @@ using Robust.Shared.Audio;
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Clockwork Slab.
+/// Заводная плита.
 /// </summary>
 public sealed partial class ClockworkStructureSystem : EntitySystem
 {

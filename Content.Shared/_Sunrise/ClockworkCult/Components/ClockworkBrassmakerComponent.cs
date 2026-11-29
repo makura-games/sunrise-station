@@ -1,80 +1,79 @@
 using Content.Shared.Materials;
 using Content.Shared.Tag;
 using Robust.Shared.Audio;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Brassmaking melter item that collects unanchored steel items and refines them into celestial brass sheets.
+/// Плавильщик, собирающий незакреплённые стальные предметы и переплавляющий их в небесную латунь.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true), AutoGenerateComponentPause]
+[RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class ClockworkBrassmakerComponent : Component
 {
     /// <summary>
-    /// Accumulated steel material units waiting to be refined into brass sheets.
+    /// Накопленные единицы стали для переплавки в латунные листы.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int StoredSteel;
 
     /// <summary>
-    /// Steel material units required to produce one sheet of brass.
+    /// Число единиц стали на один лист латуни.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int SteelPerBrass = 400;
 
     /// <summary>
-    /// Maximum number of unmelted items that can be stored in the brassmaker at once.
+    /// Предельное число непереплавленных предметов внутри плавильщика.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int MaxCollectedItems = 30;
 
     /// <summary>
-    /// Maximum brass sheet stack size produced in one melt or topped up in hand.
+    /// Предельный размер стопки латуни за одну переплавку или при пополнении в руке.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int MaxBrassStack = 30;
 
     /// <summary>
-    /// Material prototype ID consumed during melting.
+    /// Идентификатор материала, расходуемого при переплавке.
     /// </summary>
     [DataField]
     public ProtoId<MaterialPrototype> SteelMaterialId = "Steel";
 
     /// <summary>
-    /// Tag prototype identifying brass sheets that should not be collected back into the melter.
+    /// Тег латунных листов, которые нельзя собрать обратно в плавильщик.
     /// </summary>
     [DataField]
     public ProtoId<TagPrototype> BrassSheetTag = "SunriseClockworkBrassSheet";
 
     /// <summary>
-    /// Container ID used to hold collected steel items before melting.
+    /// Идентификатор контейнера собранных стальных предметов до переплавки.
     /// </summary>
     [DataField]
     public string StorageContainerId = "brassmaker_storage";
 
     /// <summary>
-    /// Brass sheet prototype spawned when refining steel.
+    /// Прототип латунного листа, создаваемого из стали.
     /// </summary>
     [DataField]
     public EntProtoId BrassPrototype = "SheetBrass1";
 
     /// <summary>
-    /// Cooldown in seconds between melts.
+    /// Задержка между переплавками в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float Cooldown = 1f;
 
     /// <summary>
-    /// Timestamp when the brassmaker can next melt collected items.
+    /// Время следующей доступной переплавки.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextUse;
 
     /// <summary>
-    /// Sound played when melting steel into brass.
+    /// Звук переплавки стали в латунь.
     /// </summary>
     [DataField]
     public SoundSpecifier? ProduceSound = new SoundPathSpecifier("/Audio/Machines/blender.ogg");

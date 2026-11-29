@@ -1,19 +1,16 @@
-using Content.Shared._Sunrise.CollectiveMind;
-using Content.Shared.NPC.Prototypes;
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Tag;
 using Robust.Shared.Audio;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent]
 public sealed partial class ClockworkBorgUpgradeComponent : Component
 {
     /// <summary>
-    /// Identifier of the borg lawset installed upon upgrade.
+    /// Идентификатор набора законов борга после улучшения.
     /// </summary>
     [DataField]
     public ProtoId<SiliconLawsetPrototype> LawsetId = "RatvarLawset";
@@ -51,21 +48,12 @@ public sealed partial class ClockworkBorgUpgradeComponent : Component
     [DataField]
     public EntProtoId MindRolePrototype = "MindRoleClockworkCultist";
 
-    [DataField]
-    public ProtoId<NpcFactionPrototype> ClockworkFactionId = "ClockworkCult";
-
-    [DataField]
-    public ProtoId<NpcFactionPrototype> NanoTrasenFactionId = "NanoTrasen";
-
-    [DataField]
-    public ProtoId<CollectiveMindPrototype> CollectiveMindId = "ClockworkCult";
-
     public ClockworkBorgPreset ToPreset()
     {
         return new ClockworkBorgPreset
         {
             LawsetId = LawsetId,
-            Modules = Modules,
+            Modules = new List<EntProtoId>(Modules),
             ModuleTag = ModuleTag,
             SpriteRsiPath = SpriteRsiPath,
             BodyState = BodyState,

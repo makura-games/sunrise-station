@@ -48,6 +48,29 @@ public sealed class ClockworkSiliconsAndMidasTest
     private static readonly EntProtoId RainbowEffectId = "StatusEffectSeeingRainbow";
 
     [Test]
+    public void BorgPresetsHaveIndependentModuleLists()
+    {
+        var first = ClockworkBorgPreset.Default;
+        var second = ClockworkBorgPreset.Default;
+        var expectedModules = second.Modules.ToArray();
+        first.Modules.Clear();
+        Assert.That(second.Modules, Is.EqualTo(expectedModules));
+        Assert.That(ClockworkBorgPreset.Default.Modules, Is.EqualTo(expectedModules));
+
+        var upgrade = new ClockworkBorgUpgradeComponent();
+        var upgradePreset = upgrade.ToPreset();
+        upgradePreset.Modules.Clear();
+        Assert.That(upgrade.Modules, Is.EqualTo(expectedModules));
+        Assert.That(upgrade.ToPreset().Modules, Is.EqualTo(expectedModules));
+
+        var vessel = new ClockworkSoulVesselComponent();
+        var vesselPreset = vessel.ToBorgPreset();
+        vesselPreset.Modules.Clear();
+        Assert.That(vessel.BorgModules, Is.EqualTo(expectedModules));
+        Assert.That(vessel.ToBorgPreset().Modules, Is.EqualTo(expectedModules));
+    }
+
+    [Test]
     public async Task RatvarLawsEmagProtectionAndSlabPanelToggleTest()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });

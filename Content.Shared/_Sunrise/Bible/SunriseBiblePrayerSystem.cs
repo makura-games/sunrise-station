@@ -13,14 +13,14 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.Bible;
 
 /// <summary>
-/// DoAfter event raised when a chaplain completes a prayer over a target using a Bible.
+/// Событие DoAfter при завершении молитвы священника над целью с Библией.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed partial class SunriseBiblePrayerDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
-/// Universal server-side event raised on the prayer target when a chaplain completes a Bible prayer.
-/// Cult modes (ClockworkCult, BloodCult, etc.) subscribe to this event to handle deconversion without exposing hidden cultists.
+/// Общее серверное событие на цели после завершения молитвы с Библией.
+/// Культовые режимы подписываются на него для деконвертации без раскрытия скрытых культистов.
 /// </summary>
 [ByRefEvent]
 public record struct SunriseBiblePrayerCompletedEvent(
@@ -30,8 +30,8 @@ public record struct SunriseBiblePrayerCompletedEvent(
     bool Handled = false);
 
 /// <summary>
-/// Provides a universal Bible prayer AlternativeVerb available on any living humanoid so chaplains can
-/// perform deconversion prayers without being able to probe hidden cultists on click.
+/// Предоставляет AlternativeVerb молитвы с Библией для любого живого гуманоида, чтобы священники
+/// могли проводить деконвертацию без выявления скрытых культистов простым кликом.
 /// </summary>
 public sealed partial class SunriseBiblePrayerSystem : EntitySystem
 {

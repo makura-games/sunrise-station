@@ -239,7 +239,6 @@ public sealed partial class CogscarabSystem : EntitySystem
 
         ent.Comp.WindUpSeconds = ent.Comp.MaxWindUpSeconds;
         ent.Comp.LowWindUpWarned = false;
-        DirtyField(ent.Owner, ent.Comp, nameof(CogscarabComponent.WindUpSeconds));
         UpdateWindUpAlert(ent.Owner, ent.Comp);
 
         if (ent.Comp.RatchetSound != null)
@@ -312,7 +311,6 @@ public sealed partial class CogscarabSystem : EntitySystem
 
             if (MathF.Abs(scarab.WindUpSeconds - prevWindUp) > 0.001f)
             {
-                DirtyField(uid, scarab, nameof(CogscarabComponent.WindUpSeconds));
             }
 
             UpdateWindUpAlert(uid, scarab);

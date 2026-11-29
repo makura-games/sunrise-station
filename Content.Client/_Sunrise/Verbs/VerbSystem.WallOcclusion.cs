@@ -7,8 +7,8 @@ using Robust.Shared.Utility;
 namespace Content.Client.Verbs;
 
 /// <summary>
-/// Sunrise partial of <see cref="VerbSystem"/>: hides entities occupying the same tile as a closed wall
-/// from the right-click context menu when normal field-of-view occlusion applies.
+/// Часть <see cref="VerbSystem"/>: скрывает сущности на тайле закрытой стены
+/// из контекстного меню при обычном ограничении видимости.
 /// </summary>
 public sealed partial class VerbSystem
 {

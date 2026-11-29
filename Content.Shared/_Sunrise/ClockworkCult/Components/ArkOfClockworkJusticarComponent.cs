@@ -14,13 +14,13 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// <summary>
     /// Время завершения основного обратного отсчёта и начала прорыва Ратвара.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan CountdownEnd;
 
     /// <summary>
     /// Общая длительность ритуала призыва (по умолчанию 180 секунд).
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public TimeSpan CountdownDuration = TimeSpan.FromSeconds(180);
 
     /// <summary>
@@ -168,7 +168,7 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// <summary>
     /// Завершён ли призыв и пробудился ли Ратвар.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public bool SummonComplete;
 
     /// <summary>

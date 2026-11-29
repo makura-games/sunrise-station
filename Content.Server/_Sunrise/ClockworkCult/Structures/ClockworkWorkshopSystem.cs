@@ -24,9 +24,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Server logic for <see cref="ClockworkWorkshopComponent"/> built on top of vanilla <see cref="LatheSystem"/>:
-/// ClockworkPower currency integration, cultist/anchor/disguise gating, metal-to-brass conversion,
-/// material drop on destruction, live UI power refresh, and visual state updates.
+/// Серверная логика <see cref="ClockworkWorkshopComponent"/> поверх <see cref="LatheSystem"/>:
+/// расход ClockworkPower, проверки доступа, закрепления и маскировки, превращение металла в латунь,
+/// возврат материалов при разрушении, обновление энергии в интерфейсе и визуального состояния.
 /// </summary>
 public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSystem
 {
@@ -194,7 +194,7 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
     }
 
     /// <summary>
-    /// Checks whether a user can currently open or feed materials into the workshop.
+    /// Проверяет, может ли пользователь открыть мастерскую или загрузить материалы.
     /// </summary>
     public bool CanOperate(Entity<ClockworkWorkshopComponent> ent, EntityUid user, bool quiet = false)
     {
@@ -223,7 +223,7 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
     }
 
     /// <summary>
-    /// Attempts to convert a compatible material stack into the workshop's stored brass.
+    /// Пытается превратить совместимую стопку материала в запас латуни мастерской.
     /// </summary>
     public bool TryConvertStack(Entity<ClockworkWorkshopComponent> ent, Entity<StackComponent> stack, EntityUid user)
     {
@@ -235,7 +235,7 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
     }
 
     /// <summary>
-    /// Validates whether the provided stack can be converted into stored brass without mutating state.
+    /// Проверяет возможность превращения стопки в запас латуни без изменения состояния.
     /// </summary>
     public bool CanConvertStack(
         Entity<ClockworkWorkshopComponent> ent,

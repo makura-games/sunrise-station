@@ -18,7 +18,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Handles Clockwork cult altar logic: ritual progression, conversion, and soul extraction.
+/// Управляет прогрессом ритуала, обращением и извлечением душ на заводном алтаре.
 /// </summary>
 public sealed partial class ClockworkAltarSystem : EntitySystem
 {

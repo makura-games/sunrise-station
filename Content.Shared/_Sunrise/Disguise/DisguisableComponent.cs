@@ -8,25 +8,25 @@ namespace Content.Shared._Sunrise.Disguise;
 public sealed partial class DisguisableComponent : Component
 {
     /// <summary>
-    /// Prototypes available for disguising as.
+    /// Прототипы, доступные для маскировки.
     /// </summary>
     [DataField(required: true)]
     public List<EntProtoId> DisguisePrototypes = new();
 
     /// <summary>
-    /// Current active disguise prototype.
+    /// Прототип активной маскировки.
     /// </summary>
     [DataField, AutoNetworkedField]
     public EntProtoId? ActiveDisguise;
 
     /// <summary>
-    /// Original entity name before disguise.
+    /// Исходное имя сущности до маскировки.
     /// </summary>
     [DataField]
     public string? OriginalName;
 
     /// <summary>
-    /// Original entity description before disguise.
+    /// Исходное описание сущности до маскировки.
     /// </summary>
     [DataField]
     public string? OriginalDescription;
@@ -38,19 +38,19 @@ public sealed partial class DisguisableComponent : Component
     public bool? OriginalStrapEnabled;
 
     /// <summary>
-    /// Whether taking damage reveals the disguise.
+    /// Раскрывать ли маскировку при получении урона.
     /// </summary>
     [DataField]
     public bool RevealOnDamage = true;
 
     /// <summary>
-    /// Whether unanchoring reveals the disguise.
+    /// Раскрывать ли маскировку при откреплении.
     /// </summary>
     [DataField]
     public bool RevealOnUnanchor = true;
 
     /// <summary>
-    /// Whether interacting with another item reveals the disguise.
+    /// Раскрывать ли маскировку при взаимодействии другим предметом.
     /// </summary>
     [DataField]
     public bool RevealOnInteractUsing = true;

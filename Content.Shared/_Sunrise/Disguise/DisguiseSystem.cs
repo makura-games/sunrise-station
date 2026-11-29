@@ -12,8 +12,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Disguise;
 
 /// <summary>
-/// Manages entity disguise states, appearance/metadata swapping, strap blocking while disguised,
-/// and reveal triggers.
+/// Управляет маскировкой, заменой внешности и метаданных, запретом пристёгивания
+/// и условиями раскрытия.
 /// </summary>
 public sealed partial class DisguiseSystem : EntitySystem
 {
@@ -85,12 +85,12 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns whether the entity currently has an active disguise.
+    /// Проверяет наличие активной маскировки сущности.
     /// </summary>
     public bool IsDisguised(Entity<DisguisableComponent> ent) => ent.Comp.ActiveDisguise != null;
 
     /// <summary>
-    /// Returns whether the entity currently has an active disguise.
+    /// Проверяет наличие активной маскировки сущности.
     /// </summary>
     public bool IsDisguised(EntityUid uid, DisguisableComponent? comp = null)
     {
@@ -101,7 +101,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Outputs the currently active disguise prototype ID if the entity is disguised.
+    /// Возвращает прототип активной маскировки, если сущность замаскирована.
     /// </summary>
     public bool TryGetActiveDisguise(EntityUid uid, [NotNullWhen(true)] out EntProtoId? disguiseProto, DisguisableComponent? comp = null)
     {
@@ -116,7 +116,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Checks whether <paramref name="ent"/> may disguise as <paramref name="disguiseProto"/>.
+    /// Проверяет возможность маскировки <paramref name="ent"/> под <paramref name="disguiseProto"/>.
     /// </summary>
     public bool CanDisguise(Entity<DisguisableComponent> ent, EntProtoId disguiseProto)
     {
@@ -124,7 +124,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Checks whether <paramref name="uid"/> may disguise as <paramref name="disguiseProto"/>.
+    /// Проверяет возможность маскировки <paramref name="uid"/> под <paramref name="disguiseProto"/>.
     /// </summary>
     public bool CanDisguise(EntityUid uid, EntProtoId disguiseProto, DisguisableComponent? comp = null)
     {
@@ -138,7 +138,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Disguises <paramref name="ent"/> as <paramref name="disguiseProto"/> if permitted.
+    /// Маскирует <paramref name="ent"/> под <paramref name="disguiseProto"/>, если разрешено.
     /// </summary>
     public bool TryDisguise(Entity<DisguisableComponent> ent, EntProtoId disguiseProto)
     {
@@ -146,7 +146,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Disguises <paramref name="uid"/> as <paramref name="disguiseProto"/> if permitted.
+    /// Маскирует <paramref name="uid"/> под <paramref name="disguiseProto"/>, если разрешено.
     /// </summary>
     public bool TryDisguise(EntityUid uid, EntProtoId disguiseProto, DisguisableComponent? comp = null)
     {
@@ -192,7 +192,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns whether <paramref name="ent"/> can currently have its disguise revealed.
+    /// Проверяет возможность раскрытия маскировки <paramref name="ent"/>.
     /// </summary>
     public bool CanRevealDisguise(Entity<DisguisableComponent> ent)
     {
@@ -200,7 +200,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Reveals an active disguise on <paramref name="ent"/>.
+    /// Раскрывает активную маскировку <paramref name="ent"/>.
     /// </summary>
     public bool TryRevealDisguise(Entity<DisguisableComponent> ent, EntityUid? user = null)
     {
@@ -212,7 +212,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Reveals an active disguise on <paramref name="uid"/>.
+    /// Раскрывает активную маскировку <paramref name="uid"/>.
     /// </summary>
     public bool TryRevealDisguise(EntityUid uid, DisguisableComponent? comp = null, EntityUid? user = null)
     {
@@ -261,7 +261,7 @@ public sealed partial class DisguiseSystem : EntitySystem
     }
 
     /// <summary>
-    /// Toggles the specified disguise prototype on <paramref name="ent"/>.
+    /// Переключает указанную маскировку <paramref name="ent"/>.
     /// </summary>
     public bool TryToggleDisguise(Entity<DisguisableComponent> ent, EntProtoId disguiseProto)
     {
@@ -273,7 +273,7 @@ public sealed partial class DisguiseSystem : EntitySystem
 }
 
 /// <summary>
-/// Raised on an entity when its disguise state changes.
+/// Событие изменения маскировки сущности.
 /// </summary>
 [ByRefEvent]
 public readonly record struct DisguiseStateChangedEvent(bool Disguised);

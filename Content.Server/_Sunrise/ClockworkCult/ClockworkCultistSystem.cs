@@ -32,7 +32,7 @@ using Robust.Shared.Player;
 namespace Content.Server._Sunrise.ClockworkCult;
 
 /// <summary>
-/// Handles Clockwork cultist lifecycle: conversion, deconversion, actions, and faction alignment.
+/// Управляет обращением, деконвертацией, действиями и фракциями заводного культиста.
 /// </summary>
 public sealed partial class ClockworkCultistSystem : EntitySystem
 {

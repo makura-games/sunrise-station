@@ -1,12 +1,7 @@
 using Content.Shared._Sunrise.FactionWorkshop;
-using Content.Shared.DoAfter;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.ItemEnchant;
-
-[Serializable, NetSerializable]
-public sealed partial class ItemEnchantDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
 /// Отправляется на предмет после наложения чар.

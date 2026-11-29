@@ -5,7 +5,7 @@ using Content.Shared.Chat;
 namespace Content.Server._Sunrise.ClockworkCult.Items;
 
 /// <summary>
-/// Server-side handler for Midas Touch incantation whispers.
+/// Серверный обработчик шёпота заклинаний касания Мидаса.
 /// </summary>
 public sealed partial class ClockworkMidasServerSystem : EntitySystem
 {

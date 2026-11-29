@@ -4,31 +4,31 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Applied to entities within a temporal stasis field, freezing their movement completely.
+/// Полностью останавливает передвижение сущностей в поле временного стазиса.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkTimeSlowedComponent : Component
 {
     /// <summary>
-    /// Timestamp when the stasis freeze expires if not refreshed by a dome pulse.
+    /// Время окончания заморозки, если импульс купола её не продлит.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField]
     public TimeSpan ExpiresAt = TimeSpan.Zero;
 
     /// <summary>
-    /// Walk and sprint speed multiplier applied while the stasis effect is active.
+    /// Множитель скорости ходьбы и бега во время стазиса.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float SpeedModifier = 0.15f;
 
     /// <summary>
-    /// Melee attack rate multiplier applied while the stasis effect is active.
+    /// Множитель частоты ближних атак во время стазиса.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float AttackRateModifier = 0.33f;
 
     /// <summary>
-    /// Tracks whether the client has already refreshed movement state locally upon expiration.
+    /// Обновил ли клиент локальное состояние движения после истечения срока.
     /// </summary>
     [ViewVariables]
     public bool ClientExpired;

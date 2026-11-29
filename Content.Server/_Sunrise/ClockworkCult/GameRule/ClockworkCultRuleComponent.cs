@@ -149,12 +149,6 @@ public sealed partial class ClockworkCultRuleComponent : Component
     public SoundSpecifier GreetingSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg");
 
     /// <summary>
-    /// Звук пробуждения Ратвара.
-    /// </summary>
-    [DataField]
-    public SoundSpecifier RiseSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_rises.ogg");
-
-    /// <summary>
     /// Звук срабатывания Power Reveal для культистов.
     /// </summary>
     [DataField]
@@ -261,12 +255,6 @@ public sealed partial class ClockworkCultRuleComponent : Component
     /// </summary>
     [DataField]
     public float HighpopCrewRevealRatio = 0.25f;
-
-    public int ClockerGoal
-    {
-        get => CultistsGoal;
-        set => CultistsGoal = value;
-    }
 
     public bool IsRevealed => PowerRevealed || CrewRevealed;
 

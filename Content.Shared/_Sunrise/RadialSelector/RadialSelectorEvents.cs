@@ -5,7 +5,7 @@ using Robust.Shared.Utility;
 namespace Content.Shared._Sunrise.RadialSelector;
 
 /// <summary>
-/// Universal entry model for radial selection menus.
+/// Универсальная модель пункта радиального меню.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed record RadialSelectorEntry(
@@ -18,7 +18,7 @@ public sealed record RadialSelectorEntry(
     bool KeepOpenOnSelect = false);
 
 /// <summary>
-/// Universal BoundUserInterfaceState for radial selectors.
+/// Универсальное состояние BoundUserInterfaceState радиального меню.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class RadialSelectorBuiState : BoundUserInterfaceState
@@ -41,7 +41,7 @@ public sealed class RadialSelectorBuiState : BoundUserInterfaceState
 }
 
 /// <summary>
-/// Universal client-to-server message carrying the selected entry id in a radial menu.
+/// Универсальное сообщение клиента серверу с идентификатором выбранного пункта радиального меню.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class RadialSelectorSelectedMessage : BoundUserInterfaceMessage

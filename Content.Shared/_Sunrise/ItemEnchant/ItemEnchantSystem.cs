@@ -1,15 +1,12 @@
 using Content.Shared._Sunrise.FactionWorkshop;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
-using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
-using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -28,9 +25,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     [Dependency] private ISerializationManager _seriMan = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private ClothingSystem _clothing = default!;
@@ -42,8 +37,6 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ItemEnchanterComponent, InteractUsingEvent>(OnInteractUsing);
-        SubscribeLocalEvent<ItemEnchanterComponent, ItemEnchantDoAfterEvent>(OnDoAfter);
         SubscribeLocalEvent<ActiveItemEnchantComponent, ExaminedEvent>(OnActiveEnchantExamined);
         SubscribeLocalEvent<ActiveItemEnchantComponent, GetVerbsEvent<ActivationVerb>>(OnActiveEnchantGetVerbs);
     }
@@ -76,32 +69,6 @@ public sealed partial class ItemEnchantSystem : EntitySystem
             },
             Priority = -1,
         });
-    }
-
-    private void OnInteractUsing(Entity<ItemEnchanterComponent> enchanter, ref InteractUsingEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.Handled = TryStartEnchanting(enchanter.AsNullable(), args.Used, args.User);
-    }
-
-    private void OnDoAfter(Entity<ItemEnchanterComponent> enchanter, ref ItemEnchantDoAfterEvent args)
-    {
-        if (args.Cancelled || args.Handled || args.Target == null)
-            return;
-
-        if (!_enchantableQuery.TryGetComponent(args.Target.Value, out var enchantable))
-            return;
-
-        if (CanStartEnchanting(enchanter, (args.Target.Value, enchantable), args.User)
-            && TryApplyEnchant((args.Target.Value, enchantable), enchanter.Comp.Enchant, args.User))
-        {
-            if (enchanter.Comp.ConsumeOnUse && _net.IsServer)
-                QueueDel(enchanter.Owner);
-        }
-
-        args.Handled = true;
     }
 
     /// <summary>
@@ -349,7 +316,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
             return false;
 
         comp.RemainingCharges -= count;
-        Dirty(item.Owner, comp);
+        DirtyField(item.Owner, comp, nameof(ActiveItemEnchantComponent.RemainingCharges));
 
         if (comp.RemainingCharges <= 0)
         {
@@ -358,62 +325,6 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         }
 
         return true;
-    }
-
-    /// <summary>
-    /// Проверяет, может ли устаревший зачарователь начать зачарование предмета <paramref name="item"/> для <paramref name="user"/>.
-    /// </summary>
-    public bool CanStartEnchanting(
-        Entity<ItemEnchanterComponent> enchanter,
-        Entity<EnchantableItemComponent> item,
-        EntityUid user,
-        bool quiet = false)
-    {
-        if (TerminatingOrDeleted(enchanter.Owner) || EntityManager.IsQueuedForDeletion(enchanter.Owner))
-            return false;
-
-        if (enchanter.Comp.Whitelist != null && !_whitelist.IsValid(enchanter.Comp.Whitelist, user))
-        {
-            if (!quiet && _net.IsServer)
-                _popup.PopupEntity(Loc.GetString("item-enchant-whitelist-fail"), enchanter.Owner, user);
-            return false;
-        }
-
-        return CanEnchant(item, enchanter.Comp.Enchant, user, quiet);
-    }
-
-    /// <summary>
-    /// Запускает DoAfter устаревшего зачарователя для наложения чар на предмет <paramref name="item"/>.
-    /// </summary>
-    public bool TryStartEnchanting(
-        Entity<ItemEnchanterComponent?> enchanter,
-        EntityUid item,
-        EntityUid user)
-    {
-        if (!Resolve(enchanter, ref enchanter.Comp, false)
-            || !_enchantableQuery.TryGetComponent(item, out var enchantable)
-            || !CanStartEnchanting((enchanter.Owner, enchanter.Comp), (item, enchantable), user))
-            return false;
-
-        return TryStartEnchanting((enchanter.Owner, enchanter.Comp), (item, enchantable), user);
-    }
-
-    public bool TryStartEnchanting(
-        Entity<ItemEnchanterComponent> enchanter,
-        Entity<EnchantableItemComponent> item,
-        EntityUid user)
-    {
-        if (!CanStartEnchanting(enchanter, item, user))
-            return false;
-
-        var doAfterArgs = new DoAfterArgs(EntityManager, user, enchanter.Comp.DoAfterDelay, new ItemEnchantDoAfterEvent(), enchanter.Owner, target: item.Owner, used: enchanter.Owner)
-        {
-            BreakOnMove = true,
-            BreakOnDamage = true,
-            NeedHand = true,
-        };
-
-        return _doAfter.TryStartDoAfter(doAfterArgs);
     }
 
     private bool IsItemAccessibleForEnchant(EntityUid item, EntityUid user)

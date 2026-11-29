@@ -1,58 +1,57 @@
 using Robust.Shared.Audio;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class ClockworkAltarComponent : Component
 {
     /// <summary>
-    /// Power granted upon converting a living humanoid.
+    /// Энергия за обращение живого гуманоида.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int ConvertPower = 200;
 
     /// <summary>
-    /// Power granted upon extracting the soul of a corpse or mindshielded victim.
+    /// Энергия за извлечение души трупа или жертвы с имплантом защиты разума.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int SoulExtractPower = 600;
 
     /// <summary>
-    /// Ritual seconds required to complete conversion.
+    /// Длительность ритуала обращения в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int ConvertThresholdSeconds = 9;
 
     /// <summary>
-    /// Ritual seconds required to extract soul and incinerate body.
+    /// Длительность ритуала извлечения души и сожжения тела в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int SoulExtractThresholdSeconds = 17;
 
     /// <summary>
-    /// Soul vessel prototype to spawn upon extraction.
+    /// Прототип вместилища души, создаваемого при извлечении.
     /// </summary>
     [DataField]
     public EntProtoId SoulVesselPrototype = "SunriseSoulVessel";
 
     /// <summary>
-    /// Ash prototype to spawn upon incineration.
+    /// Прототип пепла, создаваемого при сожжении.
     /// </summary>
     [DataField]
     public EntProtoId AshPrototype = "Ash";
 
     /// <summary>
-    /// Sound played when a conversion is successfully completed.
+    /// Звук успешного обращения.
     /// </summary>
     [DataField]
     public SoundSpecifier? ConvertSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg");
 
     /// <summary>
-    /// Sound played when a soul is extracted and body is incinerated.
+    /// Звук извлечения души и сожжения тела.
     /// </summary>
     [DataField]
     public SoundSpecifier? SoulExtractSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/reconstruct.ogg");
@@ -67,7 +66,7 @@ public sealed partial class ClockworkAltarComponent : Component
     public TimeSpan NextSecond = TimeSpan.Zero;
 
     /// <summary>
-    /// Interval between ritual progress ticks.
+    /// Интервал между шагами ритуала.
     /// </summary>
     [DataField]
     public TimeSpan TickInterval = TimeSpan.FromSeconds(1);

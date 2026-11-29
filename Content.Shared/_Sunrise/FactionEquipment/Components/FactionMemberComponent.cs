@@ -6,25 +6,25 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._Sunrise.FactionEquipment.Components;
 
 /// <summary>
-/// Faction member component for universal friendly fire prevention and access checks.
+/// Членство во фракциях для защиты от дружественного огня и проверок доступа.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class FactionMemberComponent : Component
 {
     /// <summary>
-    /// Faction IDs this entity belongs to.
+    /// Идентификаторы фракций сущности.
     /// </summary>
     [DataField, AutoNetworkedField]
     public HashSet<ProtoId<NpcFactionPrototype>> Factions = new();
 
     /// <summary>
-    /// Whether to prevent attacks and damage against allies sharing at least one faction.
+    /// Запрещать ли атаки и урон союзникам с хотя бы одной общей фракцией.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool PreventFriendlyFire = true;
 
     /// <summary>
-    /// Localization key shown when attempting to attack an ally.
+    /// Ключ локализации при попытке атаковать союзника.
     /// </summary>
     [DataField]
     public LocId FriendlyFirePopup = "sunrise-faction-friendly-fire";

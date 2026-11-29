@@ -11,43 +11,43 @@ public sealed partial class ItemEnchantPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     /// <summary>
-    /// Localized name of the enchantment.
+    /// Локализованное имя чар.
     /// </summary>
     [DataField(required: true)]
     public LocId Name = string.Empty;
 
     /// <summary>
-    /// Localized description of the enchantment effect.
+    /// Локализованное описание эффекта чар.
     /// </summary>
     [DataField]
     public LocId Description = string.Empty;
 
     /// <summary>
-    /// Icon representing this enchantment.
+    /// Иконка чар.
     /// </summary>
     [DataField]
     public SpriteSpecifier? Icon;
 
     /// <summary>
-    /// Sound played when this enchantment is applied.
+    /// Звук наложения чар.
     /// </summary>
     [DataField]
     public SoundSpecifier? ApplySound;
 
     /// <summary>
-    /// Sound played when this enchantment is removed.
+    /// Звук снятия чар.
     /// </summary>
     [DataField]
     public SoundSpecifier? RemoveSound;
 
     /// <summary>
-    /// Cult power cost required to apply this enchantment.
+    /// Стоимость наложения чар в энергии настроенной фракции.
     /// </summary>
     [DataField]
     public int PowerCost = 0;
 
     /// <summary>
-    /// Channel duration required to apply this enchantment.
+    /// Длительность подготовки наложения чар.
     /// </summary>
     [DataField]
     public TimeSpan CastDelay = TimeSpan.FromSeconds(3);
@@ -65,16 +65,10 @@ public sealed partial class ItemEnchantPrototype : IPrototype
     public string? OverlayState;
 
     /// <summary>
-    /// In-hand and equipped sprite state prefix while enchanted.
+    /// Префикс спрайта в руке и на теле при активных чарах.
     /// </summary>
     [DataField]
     public string? InhandPrefix;
-
-    /// <summary>
-    /// Whether this enchantment grants an action to the holder.
-    /// </summary>
-    [DataField]
-    public bool GrantSelfAction;
 
     /// <summary>
     /// Начальное число зарядов чар; должно быть положительным.
@@ -83,7 +77,7 @@ public sealed partial class ItemEnchantPrototype : IPrototype
     public int Charges = 1;
 
     /// <summary>
-    /// Components dynamically added to the item while enchanted.
+    /// Компоненты, добавляемые предмету на время действия чар.
     /// </summary>
     [DataField]
     public ComponentRegistry Components = new();

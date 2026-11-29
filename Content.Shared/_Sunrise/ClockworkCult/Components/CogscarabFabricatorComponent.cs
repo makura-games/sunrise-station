@@ -7,13 +7,13 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Fabricator structure that automatically manufactures cogscarab shells for the cult.
+/// Фабрикатор, автоматически создающий оболочки когскарабов для культа.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentPause]
 public sealed partial class CogscarabFabricatorComponent : Component
 {
     /// <summary>
-    /// Time interval between drone fabrication cycles in seconds.
+    /// Интервал производства дронов в секундах.
     /// </summary>
     [DataField]
     public float ProductionInterval = 120f;
@@ -22,7 +22,7 @@ public sealed partial class CogscarabFabricatorComponent : Component
     public TimeSpan NextProduction;
 
     /// <summary>
-    /// Maximum number of active cogscarabs produced by this fabricator.
+    /// Предельное число активных когскарабов этого фабрикатора.
     /// </summary>
     [DataField]
     public int MaxActiveDrones = 2;
@@ -34,7 +34,7 @@ public sealed partial class CogscarabFabricatorComponent : Component
     public EntProtoId ShellPrototype = "SunriseCogscarabShell";
 
     /// <summary>
-    /// Optional sound played when producing a cogscarab shell (null by default, matching Paradise DM).
+    /// Необязательный звук производства оболочки (по умолчанию null, как в Paradise DM).
     /// </summary>
     [DataField]
     public SoundSpecifier? ProduceSound;

@@ -24,9 +24,4 @@ public sealed partial class EnchantableItemComponent : Component
     [DataField, AutoNetworkedField]
     public HashSet<ProtoId<ItemEnchantPrototype>>? AllowedEnchants;
 
-    /// <summary>
-    /// Устаревшее поле; добавленные компоненты учитываются в ActiveItemEnchantComponent.
-    /// </summary>
-    [DataField]
-    public HashSet<string> AddedComponents = new();
 }

@@ -131,7 +131,6 @@ public sealed partial class CogscarabShellSystem : EntitySystem
         if (_scarabQuery.TryGetComponent(scarab, out var scarabComp))
         {
             scarabComp.Fabricator = fabUid;
-            Dirty(scarab, scarabComp);
         }
 
         if (fabUid != null)

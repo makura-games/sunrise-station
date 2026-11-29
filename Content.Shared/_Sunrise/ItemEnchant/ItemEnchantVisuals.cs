@@ -6,7 +6,6 @@ namespace Content.Shared._Sunrise.ItemEnchant;
 public enum ItemEnchantVisuals : byte
 {
     OverlayState,
-    InhandPrefix,
     OverlayRsi,
 }
 

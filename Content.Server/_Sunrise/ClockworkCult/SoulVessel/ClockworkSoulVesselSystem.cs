@@ -34,8 +34,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Sunrise.ClockworkCult.SoulVessel;
 
 /// <summary>
-/// Server system managing soul vessels: ghost role activation, soul capture from dead/critical mobs or brains,
-/// Bible exorcism, verb filtering, and silicon conversion on borg insertion.
+/// Управляет вместилищами душ: гостролями, захватом душ из мозга, мёртвых и критических мобов,
+/// изгнанием Библией, фильтрацией глаголов и обращением борга при установке.
 /// </summary>
 public sealed partial class ClockworkSoulVesselSystem : EntitySystem
 {

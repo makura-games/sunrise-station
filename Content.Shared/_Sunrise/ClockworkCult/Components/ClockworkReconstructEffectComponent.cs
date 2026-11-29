@@ -8,92 +8,92 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Tracks an expanding/contracting Ratvarian reconstruction wave visual and executes its delayed
-/// world conversion, healing, and silicon conversion once expansion completes.
+/// Хранит визуальное состояние расширения и сжатия волны реконструкции Ратвара и запускает отложенные
+/// конверсию мира, лечение и обращение силиконов после расширения.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkReconstructEffectComponent : Component
 {
     /// <summary>
-    /// Initial and final sprite scale multiplier (matches DM 0.1x start/end transform).
+    /// Начальный и конечный масштаб спрайта (0.1x, как в DM).
     /// </summary>
     [DataField, AutoNetworkedField]
     public float MinScale = 0.1f;
 
     /// <summary>
-    /// Peak sprite scale multiplier after expansion completes.
+    /// Пиковый масштаб спрайта после расширения.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float MaxScale = 3.0f;
 
     /// <summary>
-    /// Duration of the expansion phase before triggering the wave effect.
+    /// Длительность расширения до срабатывания эффекта волны.
     /// </summary>
     [DataField, AutoNetworkedField]
     public TimeSpan ExpandDuration = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// Duration of the contraction phase after the wave triggers.
+    /// Длительность сжатия после срабатывания волны.
     /// </summary>
     [DataField, AutoNetworkedField]
     public TimeSpan ContractDuration = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// Server timestamp when the wave spawned.
+    /// Серверное время создания волны.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan SpawnTime = TimeSpan.Zero;
 
     /// <summary>
-    /// Server timestamp when the reconstruction effect executes.
+    /// Серверное время срабатывания реконструкции.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan TriggerTime = TimeSpan.Zero;
 
     /// <summary>
-    /// Whether the wave effect has already executed (defaults to true for purely visual spawns).
+    /// Сработал ли эффект волны (по умолчанию true для чисто визуальных сущностей).
     /// </summary>
     [DataField]
     public bool Triggered = true;
 
     /// <summary>
-    /// Optional cultist who triggered the wave.
+    /// Культист, вызвавший волну, если известен.
     /// </summary>
     [ViewVariables]
     public EntityUid? User;
 
     /// <summary>
-    /// Conversion and healing radius of the wave.
+    /// Радиус конверсии и лечения волны.
     /// </summary>
     [DataField]
     public float Radius = 4f;
 
     /// <summary>
-    /// World conversion mapping applied when the wave triggers.
+    /// Карта конверсии мира при срабатывании волны.
     /// </summary>
     [DataField]
     public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
 
     /// <summary>
-    /// Brute damage healed on living cultists in range.
+    /// Лечение механического урона живых культистов в радиусе.
     /// </summary>
     [DataField]
     public float BruteHeal = 40f;
 
     /// <summary>
-    /// Burn damage healed on living cultists in range.
+    /// Лечение ожогового урона живых культистов в радиусе.
     /// </summary>
     [DataField]
     public float BurnHeal = 40f;
 
     /// <summary>
-    /// Stimulant reagent injected into living cultists in range.
+    /// Реагент стимулятора, вводимый живым культистам в радиусе.
     /// </summary>
     [DataField]
     public ProtoId<ReagentPrototype> EpinephrineReagent = "Epinephrine";
 
     /// <summary>
-    /// Amount of <see cref="EpinephrineReagent"/> injected into living cultists in range.
+    /// Количество <see cref="EpinephrineReagent"/>, вводимое живым культистам в радиусе.
     /// </summary>
     [DataField]
     public FixedPoint2 EpinephrineAmount = FixedPoint2.New(5);

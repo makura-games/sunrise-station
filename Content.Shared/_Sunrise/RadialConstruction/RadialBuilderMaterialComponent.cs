@@ -8,13 +8,13 @@ namespace Content.Shared._Sunrise.RadialConstruction;
 public sealed partial class RadialBuilderMaterialComponent : Component
 {
     /// <summary>
-    /// Recipe category available from this material.
+    /// Категория рецептов, доступных для материала.
     /// </summary>
     [DataField(required: true), AutoNetworkedField]
     public string Category = string.Empty;
 
     /// <summary>
-    /// Whitelist of users allowed to construct using this material.
+    /// Список допуска к строительству из материала.
     /// </summary>
     [DataField, AutoNetworkedField]
     public EntityWhitelist? Whitelist;

@@ -385,7 +385,7 @@ public sealed partial class HeartOfRatvarSystem
                 break;
         }
 
-        Dirty(heart.Owner, heart.Comp);
+        DirtyFields(heart.Owner, heart.Comp, null, nameof(HeartOfRatvarComponent.CurseDial), nameof(HeartOfRatvarComponent.CurseUpper), nameof(HeartOfRatvarComponent.CurseLower));
         QueueDel(part.Owner);
 
         _audio.PlayPvs(heart.Comp.PartInstallSound, heart.Owner);
@@ -504,7 +504,6 @@ public sealed partial class HeartOfRatvarSystem
 
             ent.Comp.TargetMode = candidateMode;
             ent.Comp.ModeInitialized = true;
-            Dirty(ent.Owner, ent.Comp);
 
             _pinpointer.SetActive((ent.Owner, pinpointer), true);
             if (pinpointer.Target == target)
@@ -516,7 +515,6 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         ent.Comp.ModeInitialized = false;
-        Dirty(ent.Owner, ent.Comp);
         _pinpointer.SetTarget((ent.Owner, pinpointer), null);
         _pinpointer.SetActive((ent.Owner, pinpointer), false);
         SyncPinpointerAppearance(ent.Owner, pinpointer);
@@ -576,7 +574,6 @@ public sealed partial class HeartOfRatvarSystem
                     if (target != null)
                     {
                         clockPin.TargetMode = mode;
-                        Dirty(uid, clockPin);
                         break;
                     }
                 }
@@ -585,7 +582,6 @@ public sealed partial class HeartOfRatvarSystem
             if (target == null)
             {
                 clockPin.ModeInitialized = false;
-                Dirty(uid, clockPin);
                 _pinpointer.SetActive((uid, pinpointer), false);
             }
 

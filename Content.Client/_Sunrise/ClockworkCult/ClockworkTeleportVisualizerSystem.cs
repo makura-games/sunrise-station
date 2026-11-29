@@ -8,8 +8,8 @@ using Robust.Shared.Timing;
 namespace Content.Client._Sunrise.ClockworkCult;
 
 /// <summary>
-/// Smoothly tints and fades a cultist sprite while channeling a clockwork slab teleportation,
-/// coordinating with <see cref="ColorFlashEffectComponent"/> so damage flashes do not overwrite the base color.
+/// Плавно меняет цвет и прозрачность культиста во время подготовки телепортации плитой,
+/// согласуя базовый цвет с <see cref="ColorFlashEffectComponent"/> при вспышках урона.
 /// </summary>
 public sealed partial class ClockworkTeleportVisualizerSystem : EntitySystem
 {

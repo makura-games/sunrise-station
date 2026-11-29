@@ -3,20 +3,19 @@ using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.Maps;
 using Robust.Shared.Audio;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class HeraldsBeaconComponent : Component
 {
     /// <summary>
     /// Количество энергии культа, генерируемое за каждый импульс маяка.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int PowerPerPulse = 10;
 
     /// <summary>
@@ -28,7 +27,7 @@ public sealed partial class HeraldsBeaconComponent : Component
     /// <summary>
     /// Радиус ауры исцеления маяка.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float Range = 5.0f;
 
     /// <summary>

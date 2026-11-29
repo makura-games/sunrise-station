@@ -1,7 +1,7 @@
 namespace Content.Shared._Sunrise.FactionEquipment;
 
 /// <summary>
-/// Event raised to ignite a hostile user violating faction equipment access.
+/// Событие поджигания врага, нарушившего доступ к фракционной экипировке.
 /// </summary>
 public sealed class IgniteFactionEquipmentHostileEvent : EntityEventArgs
 {

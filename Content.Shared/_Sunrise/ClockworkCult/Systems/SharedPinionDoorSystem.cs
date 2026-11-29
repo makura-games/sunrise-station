@@ -7,8 +7,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
 /// <summary>
-/// Shared base system for clockwork pinion airlocks that blocks door opening/closing for non-cultists
-/// on both client (preventing predicted open animations) and server.
+/// Общая система зубчатых шлюзов, запрещающая открытие и закрытие неправедникам
+/// на клиенте (до предсказанной анимации) и сервере.
 /// </summary>
 public abstract partial class SharedPinionDoorSystem : EntitySystem
 {
@@ -44,7 +44,7 @@ public abstract partial class SharedPinionDoorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns whether the user belongs to the clockwork cult (cultist, cogscarab, or faction member).
+    /// Проверяет принадлежность к Заводному культу: культист, когскараб или член фракции.
     /// </summary>
     public bool IsClockworkMember(EntityUid user)
     {

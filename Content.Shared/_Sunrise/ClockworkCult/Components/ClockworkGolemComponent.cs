@@ -1,41 +1,40 @@
 using Content.Shared.Tag;
-using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Clockwork golem construct capable of repairing itself with brass sheets and leaving remains on destruction.
+/// Заводной голем, ремонтирующий себя латунью и оставляющий останки при разрушении.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent]
 public sealed partial class ClockworkGolemComponent : Component
 {
     /// <summary>
-    /// Duration in seconds of the brass self-repair DoAfter.
+    /// Длительность DoAfter ремонта латунью в секундах.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float HealTime = 1f;
 
     /// <summary>
-    /// Number of brass sheets consumed per repair.
+    /// Число листов латуни на один ремонт.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int HealBrassCost = 2;
 
     /// <summary>
-    /// Total damage repaired per brass repair action.
+    /// Общий урон, восстанавливаемый за один ремонт латунью.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float HealAmount = 40f;
 
     /// <summary>
-    /// Remains prototype spawned when the golem is destroyed.
+    /// Прототип останков разрушенного голема.
     /// </summary>
     [DataField]
     public EntProtoId RemainsPrototype = "SunriseClockworkGolemRemains";
 
     /// <summary>
-    /// Tag prototype identifying brass sheets used for self-repair.
+    /// Тег латунных листов для ремонта.
     /// </summary>
     [DataField]
     public ProtoId<TagPrototype> BrassSheetTag = "SunriseClockworkBrassSheet";

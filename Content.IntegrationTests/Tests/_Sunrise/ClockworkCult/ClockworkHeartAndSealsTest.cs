@@ -567,9 +567,9 @@ public sealed class ClockworkHeartAndSealsTest
     /// 3) Призывающий культист и не-культист выталкиваются из 3×3 зоны Сердца при его появлении.
     /// </summary>
     [Test]
-    public async Task Slice5ReviewFixesVerificationTest()
+    public async Task HeartConfirmationRechecksConditionsAndPartsReturnToStationTest()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.EntMan;
         var ticker = server.System<GameTicker>();
@@ -586,116 +586,167 @@ public sealed class ClockworkHeartAndSealsTest
         var map = await pair.CreateTestMap();
         var coords = map.GridCoords;
 
-        await server.WaitAssertion(() =>
+        var originalAttachedEntity = await ClockworkTestSetup.Post(server, () => pair.Player!.AttachedEntity);
+        try
         {
-            EnsureFloor3x3(mapSys, map.Grid, coords);
-            var ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
-            ticker.StartGameRule(ruleEnt);
-            var rule = entMan.GetComponent<ClockworkCultRuleComponent>(ruleEnt);
-            rule.Stage = ClockworkCultStage.NeedHeart;
-            rule.RitualZones.Clear();
-
-            var cultist = entMan.SpawnEntity("MobHuman", coords);
-            var nonCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0)));
-            var otherBody = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(4, 0)));
-            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
-
+            await server.WaitPost(() =>
+            {
+                EnsureFloor3x3(mapSys, map.Grid, coords);
+            });
+            var ruleEnt = await ClockworkTestSetup.Post(server, () => ticker.AddGameRule(ClockworkGameRuleProtoId));
+            await server.WaitPost(() =>
+            {
+                ticker.StartGameRule(ruleEnt);
+            });
+            var rule = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<ClockworkCultRuleComponent>(ruleEnt));
+            await server.WaitPost(() =>
+            {
+                rule.Stage = ClockworkCultStage.NeedHeart;
+                rule.RitualZones.Clear();
+            });
+            var cultist = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("MobHuman", coords));
+            var nonCultist = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0))));
+            var otherBody = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(4, 0))));
+            await ClockworkTestSetup.AssertPost(server, () => cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
             // 1. Dial после возврата из космоса остаётся Dynamic, незакреплённым, с нулевой скоростью и тянется PullingSystem.
-            var tempHeart = entMan.SpawnEntity(HeartProtoId, coords.Offset(new Vector2(0, 1)));
-            var tempWarp = entMan.SpawnEntity("WarpPoint", coords.Offset(new Vector2(0, -1)));
-            entMan.GetComponent<Content.Shared.Warps.WarpPointComponent>(tempWarp).Location = "TestReturn";
-            var dialUid = entMan.SpawnEntity("SunriseClockworkSealDial", coords.Offset(new Vector2(3, 0)));
-            var dialPhys = entMan.GetComponent<PhysicsComponent>(dialUid);
-            physSys.SetLinearVelocity(dialUid, new Vector2(5f, -3f), body: dialPhys);
-            physSys.SetAngularVelocity(dialUid, 4f, body: dialPhys);
-            xformSys.SetMapCoordinates(dialUid, new MapCoordinates(new Vector2(500, 500), map.MapId));
-            heartSys.CheckPartsStationBounds();
-
-            var dialXform = entMan.GetComponent<TransformComponent>(dialUid);
-            Assert.That(dialXform.GridUid, Is.EqualTo(map.Grid.Owner));
-            Assert.That(dialXform.Anchored, Is.False);
-            Assert.That(dialPhys.BodyType, Is.EqualTo(BodyType.Dynamic));
-            Assert.That(dialPhys.LinearVelocity, Is.EqualTo(Vector2.Zero));
-            Assert.That(dialPhys.AngularVelocity, Is.EqualTo(0f));
-            xformSys.SetCoordinates(cultist, dialXform.Coordinates);
-            Assert.That(pullingSys.TryStartPull(cultist, dialUid), Is.True);
-            pullingSys.TryStopPull(dialUid, entMan.GetComponent<Content.Shared.Movement.Pulling.Components.PullableComponent>(dialUid), cultist);
-            entMan.DeleteEntity(dialUid);
-            entMan.DeleteEntity(tempHeart);
-            entMan.DeleteEntity(tempWarp);
-            xformSys.SetCoordinates(cultist, coords);
-
+            var tempHeart = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity(HeartProtoId, coords.Offset(new Vector2(0, 1))));
+            var tempWarp = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("WarpPoint", coords.Offset(new Vector2(0, -1))));
+            await server.WaitPost(() =>
+            {
+                entMan.GetComponent<Content.Shared.Warps.WarpPointComponent>(tempWarp).Location = "TestReturn";
+            });
+            var dialUid = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("SunriseClockworkSealDial", coords.Offset(new Vector2(3, 0))));
+            var dialPhys = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<PhysicsComponent>(dialUid));
+            await server.WaitPost(() =>
+            {
+                physSys.SetLinearVelocity(dialUid, new Vector2(5f, -3f), body: dialPhys);
+                physSys.SetAngularVelocity(dialUid, 4f, body: dialPhys);
+                xformSys.SetMapCoordinates(dialUid, new MapCoordinates(new Vector2(500, 500), map.MapId));
+                heartSys.CheckPartsStationBounds();
+            });
+            var dialXform = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<TransformComponent>(dialUid));
+            await ClockworkTestSetup.AssertPost(server, () => dialXform.GridUid, Is.EqualTo(map.Grid.Owner));
+            await ClockworkTestSetup.AssertPost(server, () => dialXform.Anchored, Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => dialPhys.BodyType, Is.EqualTo(BodyType.Dynamic));
+            await ClockworkTestSetup.AssertPost(server, () => dialPhys.LinearVelocity, Is.EqualTo(Vector2.Zero));
+            await ClockworkTestSetup.AssertPost(server, () => dialPhys.AngularVelocity, Is.EqualTo(0f));
+            await server.WaitPost(() =>
+            {
+                xformSys.SetCoordinates(cultist, dialXform.Coordinates);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => pullingSys.TryStartPull(cultist, dialUid), Is.True);
+            await server.WaitPost(() =>
+            {
+                pullingSys.TryStopPull(dialUid, entMan.GetComponent<Content.Shared.Movement.Pulling.Components.PullableComponent>(dialUid), cultist);
+                entMan.DeleteEntity(dialUid);
+                entMan.DeleteEntity(tempHeart);
+                entMan.DeleteEntity(tempWarp);
+                xformSys.SetCoordinates(cultist, coords);
+            });
             // 2. Безопасность ConfirmSummonHeartEui и CanSummonHeartOnAltar.
-            var altarUid = entMan.SpawnEntity(AltarProtoId, coords);
-            var altarComp = entMan.GetComponent<ClockworkAltarComponent>(altarUid);
-            var altarXform = entMan.GetComponent<TransformComponent>(altarUid);
-            if (!altarXform.Anchored)
-                xformSys.AnchorEntity((altarUid, altarXform));
-
-            var shardUid = entMan.SpawnEntity(ShardProtoId, coords);
-            Assert.That(handsSys.TryPickupAnyHand(cultist, shardUid), Is.True);
-
-            var session = pair.Player!;
-            Assert.That(session, Is.Not.Null);
-            Assert.That(playerMan.SetAttachedEntity(session, cultist), Is.True);
-
+            var altarUid = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity(AltarProtoId, coords));
+            var altarComp = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<ClockworkAltarComponent>(altarUid));
+            var altarXform = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<TransformComponent>(altarUid));
+            if (await ClockworkTestSetup.Post(server, () => !altarXform.Anchored))
+            {
+                await server.WaitPost(() =>
+                {
+                    xformSys.AnchorEntity((altarUid, altarXform));
+                });
+            }
+            var shardUid = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity(ShardProtoId, coords));
+            await ClockworkTestSetup.AssertPost(server, () => handsSys.TryPickupAnyHand(cultist, shardUid), Is.True);
+            var session = await ClockworkTestSetup.Post(server, () => pair.Player!);
+            await ClockworkTestSetup.AssertPost(server, () => session, Is.Not.Null);
+            await ClockworkTestSetup.AssertPost(server, () => playerMan.SetAttachedEntity(session, cultist), Is.True);
             // (a) Игрок отошёл дальше 2.5 тайлов -> EUI отклоняет подтверждение и освобождает Алтарь.
-            Assert.That(heartSys.TryRequestSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist), Is.True);
-            Assert.That(heartSys.HasOpenConfirmDialog(altarUid), Is.True);
-            var euiMoved = heartSys.GetOpenConfirmDialog(altarUid)!;
-            xformSys.SetCoordinates(cultist, coords.Offset(new Vector2(4, 0)));
-            euiMoved.HandleMessage(new Content.Shared._Sunrise.ClockworkCult.UI.ConfirmSummonHeartChoiceMessage(
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.TryRequestSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.HasOpenConfirmDialog(altarUid), Is.True);
+            var euiMoved = await ClockworkTestSetup.Post(server, () => heartSys.GetOpenConfirmDialog(altarUid)!);
+            await server.WaitPost(() =>
+            {
+                xformSys.SetCoordinates(cultist, coords.Offset(new Vector2(4, 0)));
+                euiMoved.HandleMessage(new Content.Shared._Sunrise.ClockworkCult.UI.ConfirmSummonHeartChoiceMessage(
                 Content.Shared._Sunrise.ClockworkCult.UI.ConfirmSummonHeartUiButton.Confirm));
-            Assert.That(heartSys.HasOpenConfirmDialog(altarUid), Is.False);
-            Assert.That(rule.ActiveHeart, Is.Null);
-            xformSys.SetCoordinates(cultist, coords);
-
+            });
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.HasOpenConfirmDialog(altarUid), Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => rule.ActiveHeart, Is.Null);
+            await server.WaitPost(() =>
+            {
+                xformSys.SetCoordinates(cultist, coords);
+            });
             // (b) Осколок не в руке (выброшен) -> отказ.
-            handsSys.TryDrop(cultist, shardUid);
-            Assert.That(heartSys.CanSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist, quiet: true), Is.False);
-            Assert.That(handsSys.TryPickupAnyHand(cultist, shardUid), Is.True);
-
+            await server.WaitPost(() =>
+            {
+                handsSys.TryDrop(cultist, shardUid);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.CanSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist, quiet: true), Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => handsSys.TryPickupAnyHand(cultist, shardUid), Is.True);
             // (c) Игрок мёртв -> отказ.
-            mobStateSys.ChangeMobState(cultist, MobState.Dead);
-            Assert.That(heartSys.CanSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist, quiet: true), Is.False);
-            mobStateSys.ChangeMobState(cultist, MobState.Alive);
-            if (!handsSys.IsHolding(cultist, shardUid))
-                Assert.That(handsSys.TryPickupAnyHand(cultist, shardUid), Is.True);
-
+            await server.WaitPost(() =>
+            {
+                mobStateSys.ChangeMobState(cultist, MobState.Dead);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.CanSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist, quiet: true), Is.False);
+            await server.WaitPost(() =>
+            {
+                mobStateSys.ChangeMobState(cultist, MobState.Alive);
+            });
+            if (await ClockworkTestSetup.Post(server, () => !handsSys.IsHolding(cultist, shardUid)))
+            {
+                await ClockworkTestSetup.AssertPost(server, () => handsSys.TryPickupAnyHand(cultist, shardUid), Is.True);
+            }
             // (d) Игрок вышел из тела (AttachedEntity != _userUid) -> EUI отклоняет подтверждение.
-            Assert.That(heartSys.TryRequestSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist), Is.True);
-            var euiDetached = heartSys.GetOpenConfirmDialog(altarUid)!;
-            Assert.That(playerMan.SetAttachedEntity(session, otherBody), Is.True);
-            euiDetached.HandleMessage(new Content.Shared._Sunrise.ClockworkCult.UI.ConfirmSummonHeartChoiceMessage(
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.TryRequestSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist), Is.True);
+            var euiDetached = await ClockworkTestSetup.Post(server, () => heartSys.GetOpenConfirmDialog(altarUid)!);
+            await ClockworkTestSetup.AssertPost(server, () => playerMan.SetAttachedEntity(session, otherBody), Is.True);
+            await server.WaitPost(() =>
+            {
+                euiDetached.HandleMessage(new Content.Shared._Sunrise.ClockworkCult.UI.ConfirmSummonHeartChoiceMessage(
                 Content.Shared._Sunrise.ClockworkCult.UI.ConfirmSummonHeartUiButton.Confirm));
-            Assert.That(heartSys.HasOpenConfirmDialog(altarUid), Is.False);
-            Assert.That(rule.ActiveHeart, Is.Null);
-            Assert.That(playerMan.SetAttachedEntity(session, cultist), Is.True);
-
+            });
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.HasOpenConfirmDialog(altarUid), Is.False);
+            await ClockworkTestSetup.AssertPost(server, () => rule.ActiveHeart, Is.Null);
+            await ClockworkTestSetup.AssertPost(server, () => playerMan.SetAttachedEntity(session, cultist), Is.True);
             // (e) Открепление Алтаря принудительно закрывает активный диалог.
-            Assert.That(heartSys.TryRequestSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist), Is.True);
-            Assert.That(heartSys.HasOpenConfirmDialog(altarUid), Is.True);
-            xformSys.Unanchor(altarUid, altarXform);
-            Assert.That(heartSys.HasOpenConfirmDialog(altarUid), Is.False);
-            xformSys.AnchorEntity((altarUid, altarXform));
-
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.TryRequestSummonHeartOnAltar((altarUid, altarComp), shardUid, cultist), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.HasOpenConfirmDialog(altarUid), Is.True);
+            await server.WaitPost(() =>
+            {
+                xformSys.Unanchor(altarUid, altarXform);
+            });
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.HasOpenConfirmDialog(altarUid), Is.False);
+            await server.WaitPost(() =>
+            {
+                xformSys.AnchorEntity((altarUid, altarXform));
+            });
             // 3. При спавне Сердца культист и не-культист выталкиваются из 3×3 коллайдера; не-культист получает knockdown.
-            xformSys.SetCoordinates(cultist, coords);
-            xformSys.SetCoordinates(nonCultist, coords.Offset(new Vector2(0.5f, 0)));
-            Assert.That(heartSys.TryCompleteSummonHeartWithShard(altarUid, shardUid, cultist), Is.True);
-            Assert.That(rule.ActiveHeart, Is.Not.Null);
+            await server.WaitPost(() =>
+            {
+                xformSys.SetCoordinates(cultist, coords);
+                xformSys.SetCoordinates(nonCultist, coords.Offset(new Vector2(0.5f, 0)));
+            });
+            await ClockworkTestSetup.AssertPost(server, () => heartSys.TryCompleteSummonHeartWithShard(altarUid, shardUid, cultist), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => rule.ActiveHeart, Is.Not.Null);
+            var cultistDelta = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<TransformComponent>(cultist).Coordinates.Position - coords.Position);
+            var nonCultistDelta = await ClockworkTestSetup.Post(server, () => entMan.GetComponent<TransformComponent>(nonCultist).Coordinates.Position - coords.Position);
+            await ClockworkTestSetup.AssertPost(server, () => MathF.Max(MathF.Abs(cultistDelta.X), MathF.Abs(cultistDelta.Y)), Is.GreaterThanOrEqualTo(1.5f));
+            await ClockworkTestSetup.AssertPost(server, () => MathF.Max(MathF.Abs(nonCultistDelta.X), MathF.Abs(nonCultistDelta.Y)), Is.GreaterThanOrEqualTo(1.5f));
+            var standingSys = await ClockworkTestSetup.Post(server, () => server.System<Content.Shared.Standing.StandingStateSystem>());
+            await ClockworkTestSetup.AssertPost(server, () => standingSys.IsDown(nonCultist), Is.True);
+            await ClockworkTestSetup.AssertPost(server, () => standingSys.IsDown(cultist), Is.False);
+            await server.WaitPost(() =>
+            {
+                playerMan.SetAttachedEntity(session, null);
+                entMan.DeleteEntity(ruleEnt);
+            });
 
-            var cultistDelta = entMan.GetComponent<TransformComponent>(cultist).Coordinates.Position - coords.Position;
-            var nonCultistDelta = entMan.GetComponent<TransformComponent>(nonCultist).Coordinates.Position - coords.Position;
-            Assert.That(MathF.Max(MathF.Abs(cultistDelta.X), MathF.Abs(cultistDelta.Y)), Is.GreaterThanOrEqualTo(1.5f));
-            Assert.That(MathF.Max(MathF.Abs(nonCultistDelta.X), MathF.Abs(nonCultistDelta.Y)), Is.GreaterThanOrEqualTo(1.5f));
-            var standingSys = server.System<Content.Shared.Standing.StandingStateSystem>();
-            Assert.That(standingSys.IsDown(nonCultist), Is.True);
-            Assert.That(standingSys.IsDown(cultist), Is.False);
-
-            playerMan.SetAttachedEntity(session, null);
-            entMan.DeleteEntity(ruleEnt);
-        });
+        }
+        finally
+        {
+            await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!,
+                originalAttachedEntity is { } original && entMan.EntityExists(original) ? original : null));
+        }
 
         await pair.CleanReturnAsync();
     }
