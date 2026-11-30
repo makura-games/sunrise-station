@@ -52,7 +52,7 @@ public sealed partial class WaypointerSystem : SharedWaypointerSystem
         while (query.MoveNext(out var player, out var waypointerComp, out var playerXform))
         {
             if (!waypointerComp.Active || waypointerComp.NextUpdate > Timing.CurTime)
-                return;
+                continue; // Sunrise edit - пропускаем только текущий указатель
             waypointerComp.NextUpdate = Timing.CurTime + waypointerComp.UpdateInterval;
             Dirty(player, waypointerComp);
 

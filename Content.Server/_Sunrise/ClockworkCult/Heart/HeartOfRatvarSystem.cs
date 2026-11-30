@@ -301,6 +301,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         {
             _nextPartBoundsCheck = curTime + PartBoundsCheckInterval;
             CheckPartsStationBounds();
+            UpdateAllPinpointers();
         }
 
         UpdateHearts(curTime);

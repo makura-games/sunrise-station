@@ -463,7 +463,7 @@ public sealed partial class HeartOfRatvarSystem
     }
 
     /// <summary>
-    /// Переключает режим заводного указателя на следующую доступную небесную деталь.
+    /// Переключает компас на следующую ритуальную зону или оставшуюся небесную печать.
     /// </summary>
     public bool TryCyclePinpointerMode(Entity<ClockworkPinpointerComponent> ent, EntityUid user)
     {
@@ -490,6 +490,23 @@ public sealed partial class HeartOfRatvarSystem
         if (!_pinpointerQuery.TryGetComponent(ent.Owner, out var pinpointer))
             return;
 
+        var rule = _ruleSystem.GetRule();
+        if (rule?.Stage == ClockworkCultStage.NeedHeart)
+        {
+            DoCycleRitualZone(ent, pinpointer, user, rule);
+            return;
+        }
+
+        ent.Comp.RitualZoneIndex = -1;
+        ent.Comp.RitualTarget = null;
+        _pinpointer.SetTargetName((ent.Owner, pinpointer), null);
+        if (rule?.Stage != ClockworkCultStage.BreakSeals)
+        {
+            ClearPinpointer(ent, pinpointer);
+            _popup.PopupEntity(Loc.GetString("clockwork-pinpointer-no-current-targets"), ent.Owner, user);
+            return;
+        }
+
         // Первое нажатие начинает с Dial (индекс 0), последующие циклически переключают Dial -> Upper -> Lower.
         var startIndex = ent.Comp.ModeInitialized
             ? (Array.IndexOf(PinpointerModes, ent.Comp.TargetMode) + 1) % PinpointerModes.Length
@@ -510,7 +527,14 @@ public sealed partial class HeartOfRatvarSystem
                 _pinpointer.SetTarget((ent.Owner, pinpointer), null);
             _pinpointer.SetTarget((ent.Owner, pinpointer), target);
             SyncPinpointerAppearance(ent.Owner, pinpointer);
-            _popup.PopupEntity(Loc.GetString(GetPinpointerModeLocKey(candidateMode)), ent.Owner, user);
+            var source = _transform.GetMapCoordinates(user);
+            var destination = _transform.GetMapCoordinates(target.Value);
+            var message = source.MapId == destination.MapId
+                ? Loc.GetString("clockwork-pinpointer-target-distance",
+                    ("part", Name(target.Value)),
+                    ("distance", (int) MathF.Round(Vector2.Distance(source.Position, destination.Position))))
+                : Loc.GetString(GetPinpointerModeLocKey(candidateMode));
+            _popup.PopupEntity(message, ent.Owner, user);
             return;
         }
 
@@ -519,6 +543,51 @@ public sealed partial class HeartOfRatvarSystem
         _pinpointer.SetActive((ent.Owner, pinpointer), false);
         SyncPinpointerAppearance(ent.Owner, pinpointer);
         _popup.PopupEntity(Loc.GetString("clockwork-pinpointer-no-targets"), ent.Owner, user);
+    }
+
+    private void DoCycleRitualZone(Entity<ClockworkPinpointerComponent> ent, PinpointerComponent pinpointer,
+        EntityUid user, ClockworkCultRuleComponent rule)
+    {
+        _ruleSystem.RefreshRitualZones(rule);
+        ent.Comp.ModeInitialized = false;
+        var source = _transform.GetMapCoordinates(user);
+        var count = rule.RitualZones.Count;
+        for (var step = 1; step <= count; step++)
+        {
+            var index = (ent.Comp.RitualZoneIndex + step) % count;
+            var zone = rule.RitualZones[index];
+            if (!_ruleSystem.IsRitualZoneAvailable(zone.Coords, rule))
+                continue;
+            var target = _transform.ToMapCoordinates(zone.Coords);
+            if (target.MapId != source.MapId)
+                continue;
+
+            ent.Comp.RitualZoneIndex = index;
+            ent.Comp.RitualTarget = zone.Coords;
+            _pinpointer.SetTarget((ent.Owner, pinpointer), null);
+            _pinpointer.SetTargetName((ent.Owner, pinpointer), zone.Name);
+            _pinpointer.SetActive((ent.Owner, pinpointer), true);
+            SyncPinpointerAppearance(ent.Owner, pinpointer);
+            var inside = _ruleSystem.IsInRitualZone(zone.Coords, Transform(user).Coordinates, rule);
+            _popup.PopupEntity(Loc.GetString(inside ? "clockwork-pinpointer-zone-inside" : "clockwork-pinpointer-zone",
+                ("zone", zone.Name), ("distance", (int) MathF.Round(Vector2.Distance(source.Position, target.Position)))),
+                ent.Owner, user);
+            return;
+        }
+
+        ClearPinpointer(ent, pinpointer);
+        _popup.PopupEntity(Loc.GetString("clockwork-pinpointer-no-ritual-zones"), ent.Owner, user);
+    }
+
+    private void ClearPinpointer(Entity<ClockworkPinpointerComponent> ent, PinpointerComponent pinpointer)
+    {
+        ent.Comp.ModeInitialized = false;
+        ent.Comp.RitualZoneIndex = -1;
+        ent.Comp.RitualTarget = null;
+        _pinpointer.SetTargetName((ent.Owner, pinpointer), null);
+        _pinpointer.SetTarget((ent.Owner, pinpointer), null);
+        _pinpointer.SetActive((ent.Owner, pinpointer), false);
+        SyncPinpointerAppearance(ent.Owner, pinpointer);
     }
 
     /// <summary>
@@ -559,11 +628,44 @@ public sealed partial class HeartOfRatvarSystem
 
     private void UpdateAllPinpointers()
     {
+        var rule = _ruleSystem.GetRule();
         var pinpointerQuery = EntityQueryEnumerator<ClockworkPinpointerComponent, PinpointerComponent>();
         while (pinpointerQuery.MoveNext(out var uid, out var clockPin, out var pinpointer))
         {
             if (!pinpointer.IsActive)
                 continue;
+
+            if (rule?.Stage is not (ClockworkCultStage.NeedHeart or ClockworkCultStage.BreakSeals))
+            {
+                ClearPinpointer((uid, clockPin), pinpointer);
+                continue;
+            }
+
+            if (rule.Stage == ClockworkCultStage.NeedHeart)
+            {
+                _ruleSystem.RefreshRitualZones(rule);
+                if (clockPin.RitualTarget != null && clockPin.RitualZoneIndex >= 0 &&
+                    clockPin.RitualZoneIndex < rule.RitualZones.Count)
+                {
+                    var zone = rule.RitualZones[clockPin.RitualZoneIndex];
+                    if (_ruleSystem.IsRitualZoneAvailable(zone.Coords, rule) &&
+                        _transform.ToMapCoordinates(zone.Coords).MapId == Transform(uid).MapID)
+                    {
+                        clockPin.RitualTarget = zone.Coords;
+                        _pinpointer.SetTargetName((uid, pinpointer), zone.Name);
+                        continue;
+                    }
+                }
+                ClearPinpointer((uid, clockPin), pinpointer);
+                continue;
+            }
+
+            if (clockPin.RitualTarget != null)
+            {
+                clockPin.RitualTarget = null;
+                clockPin.RitualZoneIndex = -1;
+                _pinpointer.SetTargetName((uid, pinpointer), null);
+            }
 
             var target = FindPartByType(uid, clockPin.TargetMode);
             if (target == null)

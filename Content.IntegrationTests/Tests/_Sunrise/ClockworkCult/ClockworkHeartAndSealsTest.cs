@@ -601,6 +601,7 @@ public sealed class ClockworkHeartAndSealsTest
             Assert.That(testHeartComp.PulseAudioStream, Is.Null);
 
             // 5. Заводной компас синхронизирует PinpointerVisuals.IsActive в AppearanceComponent.
+            rule.Stage = ClockworkCultStage.BreakSeals;
             var pinUid = entMan.SpawnEntity("SunriseClockworkPinpointer", coords);
             var clockPin = entMan.GetComponent<ClockworkPinpointerComponent>(pinUid);
             Assert.That(heartSys.TryCyclePinpointerMode((pinUid, clockPin), cultist), Is.True);

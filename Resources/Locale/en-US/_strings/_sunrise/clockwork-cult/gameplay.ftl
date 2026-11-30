@@ -53,7 +53,12 @@ clockwork-location-unknown = unknown location
 # Heart & seals
 clockwork-heart-verb-enchant = Enchant the Heart
 clockwork-heart-destroyed-announcement = The brass device has been destroyed. The Clockwork Cult threat has diminished.
-clockwork-pinpointer-no-targets = No celestial seals remain.
+clockwork-pinpointer-no-targets = The compass receives no signal from celestial seals on this map.
+clockwork-pinpointer-target-distance = Compass locked onto: { $part }. Distance: { $distance } m.
+clockwork-pinpointer-no-current-targets = There are no targets to seek right now. The compass finds ritual zones before the Heart is summoned and celestial seals afterwards.
+clockwork-pinpointer-no-ritual-zones = There are no available ritual zones on this map.
+clockwork-pinpointer-zone = Ritual zone: { $zone }. Distance: { $distance } m. Follow the compass arrow.
+clockwork-pinpointer-zone-inside = You are inside the ritual zone "{ $zone }".
 
 # Ark
 clockwork-ark-stage-2-announcement = The bluespace rift is expanding rapidly! Destroy the Ark immediately!
@@ -145,7 +150,7 @@ clockwork-borg-upgrade-dead = Upgrade error: the clockwork module will not funct
 stack-sunrise-brass-tile = brass floor tile
 clockwork-midas-whisper = Rqu-en qy'qby!
 
-# Slice 5 - Heart of Ratvar, parts & pinpointer
+# Срез 5 - Сердце Ратвара, детали и компас
 clockwork-altar-heart-already-exists = The Heart of Ratvar has already been summoned!
 clockwork-altar-area-blocked = A clear 3x3 area around the altar is required to summon the Heart!
 clockwork-heart-dial-required = The brass dial must be installed first!
@@ -166,6 +171,6 @@ clockwork-heart-examine-lower-crew = [color=#e23636]The Heart's lower section is
 clockwork-heart-examine-overheated = [color=#ffb700]The Heart is overheated after an enchanted pulse and must cool down.[/color]
 clockwork-heart-examine-ready = [color=#ffb700]All seals are broken! Apply a Strange Brass Shard ({$cost} power) to awaken the Ark.[/color]
 clockwork-heart-push-back = An unknown force pushes you back!
-clockwork-pinpointer-mode-dial = Pinpointer mode: Brass Dial.
-clockwork-pinpointer-mode-upper = Pinpointer mode: Upper Mechanism.
-clockwork-pinpointer-mode-lower = Pinpointer mode: Lower Mechanism.
+clockwork-pinpointer-mode-dial = Compass locked onto: Brass Dial. Signal unavailable on this map.
+clockwork-pinpointer-mode-upper = Compass locked onto: Upper Mechanism. Signal unavailable on this map.
+clockwork-pinpointer-mode-lower = Compass locked onto: Lower Mechanism. Signal unavailable on this map.

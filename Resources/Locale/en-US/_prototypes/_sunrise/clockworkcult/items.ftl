@@ -10,8 +10,8 @@ ent-SunriseSoulVessel = soul vessel
 ent-SunriseStrangeShard = strange brass shard
     .desc = A shard of refined resonant brass, pulsating with the warmth of the Great Armorer.
 
-ent-SunriseClockworkPinpointer = clockwork pinpointer
-    .desc = A directional indicator tuned to track lost parts of the celestial machinery across space.
+ent-SunriseClockworkPinpointer = clockwork compass
+    .desc = A mechanical compass tuned to locate ritual zones and lost celestial seals.
 
 ent-SunriseBrassmaker = brassmaker
     .desc = A spinning and whirring mechanism that refines raw matter into sheets of celestial brass.

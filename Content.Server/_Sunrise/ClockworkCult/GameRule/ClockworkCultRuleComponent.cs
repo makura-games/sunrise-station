@@ -143,6 +143,9 @@ public sealed partial class ClockworkCultRuleComponent : Component
 
     public List<(string Name, EntityCoordinates Coords)> RitualZones = new();
 
+    /// <summary>Секторные кандидаты, которые можно заменить именованными отсеками.</summary>
+    public HashSet<(string Name, EntityCoordinates Coords)> RitualSectorCandidates = new();
+
     /// <summary>
     /// Текущая стадия развития Заводного культа.
     /// </summary>

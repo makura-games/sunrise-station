@@ -27,6 +27,82 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 public sealed class ClockworkSoftlockTest
 {
     [Test]
+    public async Task EmptyAreaSnapshotRetriesAfterWarpPointsAppear()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var policy = server.System<ClockworkConstructionPolicySystem>();
+        await server.WaitAssertion(() => Assert.That(policy.GetAreaSnapshot(map.Grid), Is.Empty));
+        EntityUid marker = default;
+        await server.WaitPost(() => marker = em.SpawnEntity("WarpPoint", map.GridCoords));
+        await server.WaitAssertion(() => Assert.That(policy.GetAreaSnapshot(map.Grid), Is.Empty));
+        await server.WaitPost(() => em.GetComponent<WarpPointComponent>(marker).Location = "location-beacon");
+        await server.WaitAssertion(() =>
+            Assert.That(policy.GetAreaSnapshot(map.Grid).Select(a => a.Name),
+                Is.EquivalentTo(new[] { "location-beacon" })));
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task LateNamedAreasReplaceAvailableSectorZones(bool otherGrid)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var replacement = await pair.CreateTestMap();
+        var namedMap = otherGrid ? replacement : map;
+        EntityUid ruleUid = default;
+        EntityUid station = default;
+        ClockworkCultRuleComponent rule = default!;
+        await server.WaitPost(() =>
+        {
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 6);
+            station = em.SpawnEntity(null, map.MapCoords);
+            em.AddComponent<StationDataComponent>(station);
+            server.System<StationSystem>().AddGridToStation(station, map.Grid);
+            var ticker = server.System<GameTicker>();
+            ruleUid = ticker.AddGameRule((EntProtoId) "ClockworkCult");
+            ticker.StartGameRule(ruleUid);
+            rule = em.GetComponent<ClockworkCultRuleComponent>(ruleUid);
+            rule.Stage = ClockworkCultStage.NeedHeart;
+        });
+        await server.WaitAssertion(() => Assert.That(rule.RitualZones, Is.Not.Empty));
+        await server.WaitPost(() =>
+        {
+            if (otherGrid)
+            {
+                ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                    server.ResolveDependency<ITileDefinitionManager>(), namedMap.Grid, namedMap.GridCoords, 6);
+                server.System<StationSystem>().AddGridToStation(station, namedMap.Grid);
+            }
+            for (var i = -1; i <= 1; i++)
+            {
+                var marker = em.SpawnEntity("WarpPoint", namedMap.GridCoords.Offset(new Vector2(i * 3, 0)));
+                em.GetComponent<WarpPointComponent>(marker).Location = $"Отсек {i}";
+            }
+            server.System<ClockworkCultRuleSystem>().RefreshRitualZones(rule);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(rule.RitualZones, Has.Count.EqualTo(3));
+            Assert.That(rule.RitualZones.Select(z => z.Name),
+                Is.EquivalentTo(new[] { "Отсек -1", "Отсек 0", "Отсек 1" }));
+        });
+        await server.WaitPost(() =>
+        {
+            server.System<GameTicker>().EndGameRule(ruleUid);
+            em.DeleteEntity(ruleUid);
+            em.DeleteEntity(replacement.MapUid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task InitialRitualZonesPreferLargestStationGrid()
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -246,6 +322,13 @@ public sealed class ClockworkSoftlockTest
             server.System<SharedHandsSystem>().TryPickupAnyHand(user, shard);
             if (deleteGrid)
                 em.DeleteEntity(lost.Grid);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<ClockworkCultRuleSystem>().GetRule(), Is.SameAs(rule));
+            Assert.That(rule.Stage, Is.EqualTo(ClockworkCultStage.NeedHeart));
+            Assert.That(server.System<SharedHandsSystem>().IsHolding(user, shard), Is.True);
+            Assert.That(em.GetComponent<TransformComponent>(altar).Anchored, Is.True);
         });
         await ClockworkTestSetup.AssertPost(server,
             () => server.System<HeartOfRatvarSystem>().TryCompleteSummonHeartWithShard(altar, shard, user), Is.True);

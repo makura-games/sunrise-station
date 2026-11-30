@@ -109,7 +109,7 @@ public sealed partial class CogscarabSystem
     private void UpdateRechargeTarget(Entity<CogscarabComponent> ent, CogscarabRechargeGuidanceComponent guidance)
     {
         var mapId = Transform(ent.Owner).MapID;
-        guidance.State = ClockworkRitualGuidanceState.Unavailable;
+        guidance.State = CogscarabGuidanceState.Unavailable;
 
         guidance.Beacon = null;
         var position = _transform.GetWorldPosition(ent.Owner);
@@ -130,7 +130,7 @@ public sealed partial class CogscarabSystem
             return;
         guidance.Target = _transform.GetMapCoordinates(target);
         guidance.State = IsNearRechargeBeacon(ent)
-            ? ClockworkRitualGuidanceState.InsideZone
-            : ClockworkRitualGuidanceState.Tracking;
+            ? CogscarabGuidanceState.InsideZone
+            : CogscarabGuidanceState.Tracking;
     }
 }

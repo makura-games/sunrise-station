@@ -72,7 +72,6 @@ public enum ClockworkMagicUiKey : byte
     Teleport,
     Disguise,
     MidasChoice,
-    RitualGuidance,
 }
 
 /// <summary>

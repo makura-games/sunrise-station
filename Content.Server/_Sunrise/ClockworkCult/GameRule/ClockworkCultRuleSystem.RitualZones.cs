@@ -56,7 +56,8 @@ public sealed partial class ClockworkCultRuleSystem
     }
 
     /// <summary>
-    /// Заменяет только утраченные зоны. Если подходящих мест пока нет, сохраняет запись для повторной попытки.
+    /// Заменяет утраченные зоны и временные сектора при появлении именованных отсеков.
+    /// Если подходящих мест пока нет, сохраняет запись для повторной попытки.
     /// </summary>
     public void RefreshRitualZones(ClockworkCultRuleComponent rule)
     {
@@ -64,26 +65,36 @@ public sealed partial class ClockworkCultRuleSystem
             return;
 
         List<(string Name, EntityCoordinates Coords)>? candidates = null;
+        List<(string Name, EntityCoordinates Coords)>? namedCandidates = null;
         for (var i = 0; i < rule.RitualZones.Count; i++)
         {
             var oldZone = rule.RitualZones[i];
-            if (IsRitualZoneAvailable(oldZone.Coords, rule))
+            var available = IsRitualZoneAvailable(oldZone.Coords, rule);
+            var sector = rule.RitualSectorCandidates.Contains(oldZone);
+            if (sector)
+                namedCandidates ??= GetRitualZoneCandidates(rule, namedOnly: true);
+            var upgradeSector = sector && namedCandidates is { Count: > 0 };
+            if (!upgradeSector && available)
                 continue;
 
-            candidates ??= GetRitualZoneCandidates(rule);
-            foreach (var candidate in candidates)
+            var replacements = upgradeSector
+                ? namedCandidates!
+                : candidates ??= GetRitualZoneCandidates(rule);
+            foreach (var candidate in replacements)
             {
                 if (rule.RitualZones.Any(z => z.Name == candidate.Name && IsRitualZoneAvailable(z.Coords, rule)))
                     continue;
 
                 rule.RitualZones[i] = candidate;
-                NotifyCultists(Loc.GetString("clockwork-ritual-zone-replaced", ("old", oldZone.Name), ("new", candidate.Name)));
+                NotifyCultists(Loc.GetString(upgradeSector ? "clockwork-ritual-zone-refined" : "clockwork-ritual-zone-replaced",
+                    ("old", oldZone.Name), ("new", candidate.Name)));
                 break;
             }
         }
     }
 
-    private List<(string Name, EntityCoordinates Coords)> GetRitualZoneCandidates(ClockworkCultRuleComponent rule)
+    private List<(string Name, EntityCoordinates Coords)> GetRitualZoneCandidates(
+        ClockworkCultRuleComponent rule, bool namedOnly = false)
     {
         var grids = new HashSet<EntityUid>();
         var mainGrids = new HashSet<EntityUid>();
@@ -119,7 +130,7 @@ public sealed partial class ClockworkCultRuleSystem
 
             // После распила точки снимка могут остаться за пределами тайлов старого грида.
             // Если разметка не дала мест, ищем по одному пригодному месту в пространственных секторах.
-            if (candidates.Count != previousCount)
+            if (namedOnly || candidates.Count != previousCount)
                 continue;
             var sectors = new HashSet<Vector2i>();
             var tiles = _maps.GetAllTiles(uid, grid);
@@ -129,9 +140,12 @@ public sealed partial class ClockworkCultRuleSystem
                 var sector = new Vector2i((int) MathF.Floor(coords.X / MathF.Max(rule.ZoneSectorSize, 0.01f)), (int) MathF.Floor(coords.Y / MathF.Max(rule.ZoneSectorSize, 0.01f)));
                 if (sectors.Contains(sector))
                     continue;
-                var name = Loc.GetString("clockwork-ritual-sector", ("grid", uid.Id), ("x", sector.X), ("y", sector.Y));
+                var name = Loc.GetString("clockwork-ritual-sector", ("x", sector.X), ("y", sector.Y));
                 if (AddCandidate(name, coords))
+                {
                     sectors.Add(sector);
+                    rule.RitualSectorCandidates.Add((name, coords));
+                }
             }
         }
 

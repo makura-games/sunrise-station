@@ -1,8 +1,8 @@
-
+using Robust.Shared.Map;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Компонент заводного указателя, переключающегося между 3 деталями Сердца Ратвара (Dial → Upper → Lower).
+/// Заводной компас для поиска ритуальных зон и трёх деталей Сердца Ратвара.
 /// </summary>
 [RegisterComponent]
 public sealed partial class ClockworkPinpointerComponent : Component
@@ -18,4 +18,12 @@ public sealed partial class ClockworkPinpointerComponent : Component
     /// </summary>
     [DataField]
     public bool ModeInitialized;
+
+    /// <summary>Позиция последней выбранной ритуальной зоны; -1 до первого переключения.</summary>
+    [DataField]
+    public int RitualZoneIndex = -1;
+
+    /// <summary>Координаты зоны на гриде, не зависящие от существования исходного маяка.</summary>
+    [DataField]
+    public EntityCoordinates? RitualTarget;
 }

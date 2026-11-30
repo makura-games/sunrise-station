@@ -32,7 +32,7 @@ public sealed partial class ClockworkConstructionPolicySystem
     }
 
     /// <summary>
-    /// Сохраняет разметку при первом обращении: удаление физических точек больше не меняет границы.
+    /// Сохраняет непустую разметку после инициализации карты: удаление физических точек больше не меняет границы.
     /// Координаты и идентификаторы привязаны к гриду, а не к существованию исходного маяка.
     /// </summary>
     public IReadOnlyList<ClockworkArea> GetAreaSnapshot(EntityUid grid)
@@ -41,7 +41,8 @@ public sealed partial class ClockworkConstructionPolicySystem
             return snapshot;
 
         snapshot = new List<ClockworkArea>();
-        var points = EntityQueryEnumerator<WarpPointComponent, TransformComponent>();
+        // При старте раунда карта ещё приостановлена, но её разметка уже доступна.
+        var points = AllEntityQuery<WarpPointComponent, TransformComponent>();
         while (points.MoveNext(out var uid, out var point, out var xform))
         {
             if (point.Follow || point.Location == null || xform.GridUid != grid ||
@@ -51,7 +52,9 @@ public sealed partial class ClockworkConstructionPolicySystem
             var local = _transform.WithEntityId(xform.Coordinates, grid).Position;
             snapshot.Add(new ClockworkArea($"{grid.Id}:area:{point.Location}", point.Location, local));
         }
-        _areas.Add(grid, snapshot);
+        // До MapInit часть Location ещё не задана; раннее обращение не должно сохранять неполный снимок.
+        if (snapshot.Count > 0 && _map.IsInitialized(Transform(grid).MapUid))
+            _areas.Add(grid, snapshot);
         return snapshot;
     }
 

@@ -16,6 +16,7 @@
   id: SunriseClockworkWorkshopStatic
   recipes:
   - SunriseClockworkRecipeSlab
+  - SunriseClockworkRecipePinpointer
   - SunriseClockworkRecipeSpear
   - SunriseClockworkRecipeHammer
   - SunriseClockworkRecipeSword
@@ -32,6 +33,22 @@
   - SunriseClockworkRecipeBorgUpgrade
   - SunriseClockworkRecipeMarauder
   - SunriseClockworkRecipeShard
+
+# Компас доступен до призыва Сердца.
+- type: latheRecipe
+  id: SunriseClockworkRecipePinpointer
+  name: clockwork-recipe-pinpointer
+  description: clockwork-recipe-pinpointer-desc
+  categories:
+  - SunriseClockworkConsumables
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_pointer
+  result: SunriseClockworkPinpointer
+  completetime: 2
+  materials:
+    Brass: 15
+  powerCost: 100
 
 # Weapon
 - type: latheRecipe

@@ -1,5 +1,6 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
+using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
@@ -16,11 +17,20 @@ public sealed partial class CogscarabRechargeGuidanceComponent : Component
     public MapCoordinates Target;
 
     [DataField, AutoNetworkedField]
-    public ClockworkRitualGuidanceState State;
+    public CogscarabGuidanceState State;
 
     [DataField]
     public EntityUid? Beacon;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextUpdate;
+}
+
+[Serializable, NetSerializable]
+public enum CogscarabGuidanceState : byte
+{
+    Unavailable,
+    OtherMap,
+    Tracking,
+    InsideZone,
 }

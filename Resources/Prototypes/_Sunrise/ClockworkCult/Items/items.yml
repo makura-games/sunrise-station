@@ -19,7 +19,6 @@
     - ClockworkEnchantSlabTeleport
     - ClockworkEnchantSlabHeal
     - ClockworkEnchantSlabHide
-    - SunriseClockworkEnchantSlabRitualGuidance
   - type: ClockworkSlab
   - type: Disguisable
     revealOnDamage: false
@@ -41,9 +40,6 @@
         type: RadialSelectorBoundUserInterface
         interactionRange: 2.0
       enum.ClockworkMagicUiKey.Teleport:
-        type: RadialSelectorBoundUserInterface
-        interactionRange: 2.0
-      enum.ClockworkMagicUiKey.RitualGuidance:
         type: RadialSelectorBoundUserInterface
         interactionRange: 2.0
       enum.ClockworkMagicUiKey.Disguise:
@@ -279,8 +275,8 @@
 - type: entity
   parent: PinpointerBase
   id: SunriseClockworkPinpointer
-  name: clockwork pinpointer
-  description: A directional indicator tuned to track lost parts of the celestial machinery across space.
+  name: clockwork compass
+  description: A mechanical compass tuned to locate ritual zones and lost celestial seals.
   components:
   - type: Sprite
     noRot: true

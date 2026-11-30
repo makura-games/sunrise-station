@@ -48,7 +48,7 @@ public sealed class CogscarabRechargeGuidanceTest
                 Is.EqualTo(SearchAction.Id));
             var guidance = em.GetComponent<CogscarabRechargeGuidanceComponent>(scene.Scarab);
             Assert.That(guidance.Beacon, Is.EqualTo(scene.First));
-            Assert.That(guidance.State, Is.EqualTo(ClockworkRitualGuidanceState.Tracking));
+            Assert.That(guidance.State, Is.EqualTo(CogscarabGuidanceState.Tracking));
             Assert.That(em.GetComponent<ActionComponent>(scarab.RechargeGuidanceAction.Value).Toggled, Is.True);
         });
         await pair.RunSeconds(31);
@@ -151,7 +151,7 @@ public sealed class CogscarabRechargeGuidanceTest
         await server.WaitAssertion(() =>
         {
             Assert.That(em.GetComponent<CogscarabRechargeGuidanceComponent>(scene.Scarab).State,
-                Is.EqualTo(ClockworkRitualGuidanceState.InsideZone));
+                Is.EqualTo(CogscarabGuidanceState.InsideZone));
             Assert.That(em.GetComponent<CogscarabComponent>(scene.Scarab).WindUpSeconds, Is.GreaterThan(100));
         });
         await pair.CleanReturnAsync();
@@ -178,7 +178,7 @@ public sealed class CogscarabRechargeGuidanceTest
         {
             Assert.That(em.GetComponent<CogscarabRechargeGuidanceComponent>(scene.Scarab).Beacon, Is.Null);
             Assert.That(em.GetComponent<CogscarabRechargeGuidanceComponent>(scene.Scarab).State,
-                Is.EqualTo(ClockworkRitualGuidanceState.Unavailable));
+                Is.EqualTo(CogscarabGuidanceState.Unavailable));
         });
         await server.WaitPost(() => server.System<SharedTransformSystem>().AnchorEntity(
             (scene.Second, em.GetComponent<TransformComponent>(scene.Second))));
@@ -217,7 +217,7 @@ public sealed class CogscarabRechargeGuidanceTest
         {
             var clientEm = pair.Client.EntMan;
             Assert.That(clientEm.GetComponent<CogscarabRechargeGuidanceComponent>(clientEm.GetEntity(owner)).State,
-                Is.EqualTo(ClockworkRitualGuidanceState.Tracking));
+                Is.EqualTo(CogscarabGuidanceState.Tracking));
             Assert.That(clientEm.HasComponent<CogscarabRechargeGuidanceComponent>(clientEm.GetEntity(witness)), Is.False);
         });
         await pair.CleanReturnAsync();
@@ -245,7 +245,7 @@ public sealed class CogscarabRechargeGuidanceTest
             Assert.That(em.GetComponent<CogscarabComponent>(scene.Scarab).LowWindUpWarned, Is.True);
             var guidance = em.GetComponent<CogscarabRechargeGuidanceComponent>(scene.Scarab);
             Assert.That(guidance.Beacon, Is.Null);
-            Assert.That(guidance.State, Is.EqualTo(ClockworkRitualGuidanceState.Unavailable));
+            Assert.That(guidance.State, Is.EqualTo(CogscarabGuidanceState.Unavailable));
         });
         await pair.CleanReturnAsync();
     }
@@ -269,7 +269,7 @@ public sealed class CogscarabRechargeGuidanceTest
         {
             var guidance = em.GetComponent<CogscarabRechargeGuidanceComponent>(scene.Scarab);
             Assert.That(guidance.Beacon, Is.EqualTo(scene.Second));
-            Assert.That(guidance.State, Is.EqualTo(ClockworkRitualGuidanceState.Tracking));
+            Assert.That(guidance.State, Is.EqualTo(CogscarabGuidanceState.Tracking));
         });
         await server.WaitPost(() => em.GetComponent<CogscarabComponent>(scene.Scarab).BeaconRange = 20);
         await pair.RunSeconds(0.3f);
@@ -277,7 +277,7 @@ public sealed class CogscarabRechargeGuidanceTest
         {
             var guidance = em.GetComponent<CogscarabRechargeGuidanceComponent>(scene.Scarab);
             Assert.That(guidance.Beacon, Is.EqualTo(scene.Second));
-            Assert.That(guidance.State, Is.EqualTo(ClockworkRitualGuidanceState.InsideZone));
+            Assert.That(guidance.State, Is.EqualTo(CogscarabGuidanceState.InsideZone));
         });
         await pair.CleanReturnAsync();
     }

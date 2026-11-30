@@ -548,8 +548,12 @@ public sealed class ClockworkWave4AMechanicsTest
             foreach (var resistant in new[] { chaplain, shielded })
             {
                 Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(resistant), Is.False);
-                var damage = server.System<DamageableSystem>().GetPositiveDamage((resistant, em.GetComponent<DamageableComponent>(resistant))).GetTotal();
-                Assert.That(damage.Float(), Is.InRange(5f, 9f));
+                var damageable = server.System<DamageableSystem>();
+                var damage = damageable.GetPositiveDamage((resistant, em.GetComponent<DamageableComponent>(resistant))).GetTotal();
+                // Урон снимка равен 7, но применяется настроенный разброс с округлением FixedPoint2.
+                Assert.That(damage.Float(), Is.InRange(
+                    7f * (1f - damageable.NegativeVariance) - 0.01f,
+                    7f * (1f + damageable.PositiveVariance) + 0.01f));
                 Advance();
                 Assert.That(server.System<DamageableSystem>().GetPositiveDamage((resistant, em.GetComponent<DamageableComponent>(resistant))).GetTotal(), Is.EqualTo(damage));
             }

@@ -33,17 +33,8 @@ public sealed class ClockworkEnchantMenuBoundaryTest
     [TestPrototypes]
     private const string PolicyPrototypes = """
 - type: itemEnchant
-  id: SunriseTestAlternateGuidance
-  name: clockwork-enchant-slab-ritual-guidance
-  description: clockwork-enchant-slab-ritual-guidance-desc
-  powerCost: 0
-  charges: 1
-  components:
-  - type: ClockworkSlabRitualGuidanceEnchant
-
-- type: itemEnchant
   id: SunriseTestRangeEnchant
-  name: clockwork-enchant-slab-ritual-guidance
+  name: clockwork-enchant-slab-stun
   powerCost: 0
   charges: 1
 
@@ -200,58 +191,6 @@ public sealed class ClockworkEnchantMenuBoundaryTest
         }
     }
 
-    [TestCase(ClockworkCultStage.DemandsPower, false)]
-    [TestCase(ClockworkCultStage.NeedHeart, true)]
-    [TestCase(ClockworkCultStage.BreakSeals, false)]
-    public async Task AlternateEnchantIdUsesMarkerPolicy(ClockworkCultStage stage, bool available)
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var em = server.EntMan;
-        var map = await pair.CreateTestMap();
-        EntityUid user = default, slab = default, ruleUid = default;
-        var enchant = server.System<ClockworkItemEnchantSystem>();
-        await server.WaitPost(() =>
-        {
-            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
-                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 3);
-            var ticker = server.System<GameTicker>();
-            ruleUid = ticker.AddGameRule((EntProtoId) "ClockworkCult");
-            ticker.StartGameRule(ruleUid);
-            var rule = em.GetComponent<ClockworkCultRuleComponent>(ruleUid);
-            rule.Stage = stage;
-            rule.RitualZones.Clear();
-            rule.RitualZones.Add(("Тест", map.GridCoords));
-            user = em.SpawnEntity("MobHuman", map.GridCoords);
-            server.System<ClockworkCultistSystem>().TryConvertCultist(user, giveConversionItem: false, rule: rule);
-            slab = em.SpawnEntity("SunriseClockworkSlab", map.GridCoords);
-            em.GetComponent<EnchantableItemComponent>(slab).AllowedEnchants =
-                new HashSet<ProtoId<ItemEnchantPrototype>> { "SunriseTestAlternateGuidance" };
-            server.System<SharedHandsSystem>().TryPickupAnyHand(user, slab);
-            enchant.OpenEnchantSelectionMenu(slab, (slab, em.GetComponent<EnchantableItemComponent>(slab)), user);
-        });
-        await server.WaitAssertion(() =>
-        {
-            var ui = server.System<ServerUserInterfaceSystem>();
-            Assert.That(ui.TryGetUiState<RadialSelectorBuiState>(slab, RadialSelectorUiKey.Key, out var state), Is.True);
-            var ids = state!.PersonalEntries[em.GetNetEntity(user)].Select(entry => entry.Id);
-            Assert.That(ids.Contains($"enchant|{em.GetNetEntity(slab)}|SunriseTestAlternateGuidance"), Is.EqualTo(available));
-        });
-        await ClockworkTestSetup.AssertPost(server, () => enchant.TryApplyEnchant(
-            (slab, em.GetComponent<EnchantableItemComponent>(slab)), "SunriseTestAlternateGuidance", user), Is.EqualTo(available));
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(em.HasComponent<ClockworkSlabRitualGuidanceEnchantComponent>(slab), Is.EqualTo(available));
-            Assert.That(em.HasComponent<ActiveItemEnchantComponent>(slab), Is.EqualTo(available));
-        });
-        await server.WaitPost(() =>
-        {
-            server.System<GameTicker>().EndGameRule(ruleUid);
-            em.DeleteEntity(ruleUid);
-        });
-        await pair.CleanReturnAsync();
-    }
-
     [Test]
     public async Task AlternateRecipeIdsUseConstructionPolicy()
     {
@@ -346,7 +285,6 @@ public sealed class ClockworkEnchantMenuBoundaryTest
             var firstEntries = state!.PersonalEntries[entMan.GetNetEntity(firstActor)];
             var secondEntries = state.PersonalEntries[entMan.GetNetEntity(secondActor)];
             var expectedSlabEntries = entMan.GetComponent<EnchantableItemComponent>(slab).AllowedEnchants!
-                .Where(id => id.Id != "SunriseClockworkEnchantSlabRitualGuidance")
                 .Select(id => $"enchant|{entMan.GetNetEntity(slab)}|{id.Id}");
             var expectedShardEntries = entMan.GetComponent<EnchantableItemComponent>(shard).AllowedEnchants!
                 .Select(id => $"enchant|{entMan.GetNetEntity(shard)}|{id.Id}");

@@ -53,7 +53,12 @@ clockwork-location-unknown = неизвестная локация
 # Сердце и печати
 clockwork-heart-verb-enchant = Зачаровать Сердце
 clockwork-heart-destroyed-announcement = Латунное устройство уничтожено. Угроза культа Ратвара снижена.
-clockwork-pinpointer-no-targets = Не осталось небесных печатей.
+clockwork-pinpointer-no-targets = Компас не принимает сигнал небесных печатей на этой карте.
+clockwork-pinpointer-target-distance = Компас настроен на: { $part }. Расстояние: { $distance } м.
+clockwork-pinpointer-no-current-targets = Сейчас нет целей для поиска. Компас ищет ритуальные зоны при призыве Сердца и небесные печати после его появления.
+clockwork-pinpointer-no-ritual-zones = На этой карте нет доступных ритуальных зон.
+clockwork-pinpointer-zone = Ритуальная зона: { $zone }. Расстояние: { $distance } м. Следуйте за стрелкой компаса.
+clockwork-pinpointer-zone-inside = Вы внутри ритуальной зоны «{ $zone }».
 
 # Ковчег
 clockwork-ark-stage-2-announcement = Блюспейс-разлом стремительно расширяется! Немедленно уничтожьте Ковчег!
@@ -145,7 +150,7 @@ clockwork-borg-upgrade-dead = Ошибка установки: латунный 
 stack-sunrise-brass-tile = латунная плитка
 clockwork-midas-whisper = Rqu-en qy'qby!
 
-# Срез 5 - Сердце Ратвара, детали и указатель
+# Срез 5 - Сердце Ратвара, детали и компас
 clockwork-altar-heart-already-exists = Сердце Ратвара уже призвано!
 clockwork-altar-area-blocked = Вокруг алтаря нужна свободная площадка 3×3 без стен и препятствий!
 clockwork-heart-dial-required = Сначала установите латунный циферблат!
@@ -166,6 +171,6 @@ clockwork-heart-examine-lower-crew = [color=#e23636]Нижняя часть Се
 clockwork-heart-examine-overheated = [color=#ffb700]Сердце перегрето после зачарованного пульса и остывает.[/color]
 clockwork-heart-examine-ready = [color=#ffb700]Все печати сняты! Примените Странный осколок ({$cost} энергии), чтобы пробудить Ковчег.[/color]
 clockwork-heart-push-back = Неведомая сила отталкивает вас!
-clockwork-pinpointer-mode-dial = Указатель настроен на: Циферблат.
-clockwork-pinpointer-mode-upper = Указатель настроен на: Верхний механизм.
-clockwork-pinpointer-mode-lower = Указатель настроен на: Нижний механизм.
+clockwork-pinpointer-mode-dial = Компас настроен на: Циферблат. Сигнал недоступен на этой карте.
+clockwork-pinpointer-mode-upper = Компас настроен на: Верхний механизм. Сигнал недоступен на этой карте.
+clockwork-pinpointer-mode-lower = Компас настроен на: Нижний механизм. Сигнал недоступен на этой карте.

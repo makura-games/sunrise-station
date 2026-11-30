@@ -144,6 +144,11 @@ public sealed partial class PinpointerSystem : SharedPinpointerSystem
         if (!pinpointer.IsActive)
             return;
 
+        // Sunrise added start - заводной компас умеет указывать на координаты ритуальной зоны
+        if (TryUpdateClockworkRitualTarget((ent.Owner, pinpointer)))
+            return;
+        // Sunrise added end
+
         var target = pinpointer.Target;
         if (target == null || !Exists(target.Value))
         {
