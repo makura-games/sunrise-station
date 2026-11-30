@@ -141,7 +141,7 @@
   parent: CrateAmmunitionSmall
   id: CrateAmmunitionSmallSKM24
   name: old small ammunition crate
-  suffix: Filled, SKM-24
+  suffix: Filled, SKM24
   components:
   - type: EntityTableContainerFill
     containers:
@@ -150,6 +150,20 @@
         - id: WeaponRifleSKM24
         - id: MagazineLightRifleFMJ
         - id: MagazineLightRifleAP
+
+- type: entity
+  parent: CrateAmmunitionSmall
+  id: CrateAmmunitionSmallSKM28
+  name: old small ammunition crate
+  suffix: Filled, SKM28
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: WeaponRifleSKM28
+        - id: MagazineDragunovExtended
+        - id: MagazineDragunovExtended
 
 - type: entity
   parent: [ BaseStructureDynamic, BasePaperLabelable ]

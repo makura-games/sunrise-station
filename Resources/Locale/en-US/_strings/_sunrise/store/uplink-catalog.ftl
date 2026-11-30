@@ -1,4 +1,4 @@
-﻿uplink-core-extraction-toolbox-name = Core Extraction Toolbox
+uplink-core-extraction-toolbox-name = Core Extraction Toolbox
 uplink-core-extraction-toolbox-desc = A toolbox containing everything you need to remove a nuclear bomb's plutonium core. Instructions not included.
 uplink-exploding-syndicate-empbomb-desc = A big, anchored EMP bomb that cripples electronics if not defused in time. Adjustable timer with a minimum setting of 180 seconds; perfect for knocking out infrastructure.
 
@@ -130,8 +130,6 @@ uplink-syndie-maid-raid-desc = Syndicate developed this specifically for female 
 
 uplink-clothing-backpack-syndie-aj100-name = AJ-100 SMG Kit
 uplink-clothing-backpack-syndie-aj100-desc = Includes an AJ-100 submachine gun and two magazines.
-uplink-type88-amr-name = Type 88 AMR Case
-uplink-type88-amr-desc = A secure case containing a Type 88 anti-materiel rifle and two 15mm magazines.
 uplink-clothing-backpack-syndie-siar52-name = SIAR-52 Kit
 uplink-clothing-backpack-syndie-siar52-desc = Includes a SIAR-52 machine gun and two magazines.
 uplink-deagle-name = Desert Eagle Pistol
@@ -146,8 +144,8 @@ uplink-cornivoregloves-name = Cornivore Crimson Harvest Gloves
 uplink-cornivoregloves-desc = We can't say if you thirst for blood... but these gloves certainly do. Each claw is a surgical tool for bloodletting, filling its target with our signature chemical cocktail. Your victim will bleed and bleed and bleed... while you contemplate the next incision. Remember: red is the new black. And it's always in fashion.
 uplink-l6-sawmax-bundle-name = L6 MAX bundle
 uplink-l6-sawmax-bundle-desc = More dakka: The reinforced L6 MAX machine gun, bundled with four 100-round .308 ammunition boxes: three SP and one FMJ. Its reinforced barrel and powerful cartridge can suppress enemies and tear their cover to splinters, at the cost of bulk and mobility.
-uplink-sunrise-grenade-launcher-gl70-name = GL-70 bundle
-uplink-sunrise-grenade-launcher-gl70-desc = An automatic GL-70 grenade launcher, two pouches with 12 fragmentation grenades, five additional assorted grenades, and a packaged grenade belt.
+uplink-sunrise-grenade-launcher-gl70-name = GL70 Basilisk bundle
+uplink-sunrise-grenade-launcher-gl70-desc = An automatic GL70 Basilisk grenade launcher, two pouches with 12 fragmentation grenades, five additional assorted grenades, and a packaged grenade belt.
 uplink-pizza-bomb-name = Nefarious Pizza bomb
 uplink-pizza-bomb-desc = Originally developed covertly by DONK Co to dissuade the heretics who prefer their pizza not in pocket form. This pizza box is wired, and explodes within moments of being opened.
 

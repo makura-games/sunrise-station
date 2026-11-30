@@ -268,16 +268,31 @@
     proto: CartridgeRifleSP
     capacity: 200
   - type: Item
+    inhandVisuals:
+      left: !Clear
+      - !Index:0
+        state: inhand-left
+      - !Index:1
+        state: inhand-left-stripe
+        color: "#575EF5"
+      right: !Clear
+      - !Index:0
+        state: inhand-right
+      - !Index:1
+        state: inhand-right-stripe
+        color: "#575EF5"
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Magazine/LightRifle/light_rifle_box.rsi
     layers: !Clear
     - !Index:0
-      state: uranium
-      color: "#575EF5"
+      state: base
       map: ["enum.GunVisualLayers.Base"]
-    - !Index:0
+    - !Index:1
       state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
+    - !Index:2
+      state: stripe
+      color: "#575EF5"
   - type: MagazineVisuals
     magState: mag
     steps: 7

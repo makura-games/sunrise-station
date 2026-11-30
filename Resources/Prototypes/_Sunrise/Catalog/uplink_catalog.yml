@@ -1198,46 +1198,6 @@
       - AssaultOpsUplink
 
 - type: listing
-  id: UplinkSKM28
-  name: uplink-skm28-name
-  productEntity: BriefcaseWeaponSKM28Filled
-  description: uplink-skm28-desc
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm28/Base/big.rsi, state: icon }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 16
-  cost:
-    Telecrystal: 18
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - AssaultOpsUplink
-
-- type: listing
-  id: UplinkWeaponType88AMRAssaultOps
-  name: uplink-type88-amr-name
-  description: uplink-type88-amr-desc
-  productEntity: BriefcaseWeaponType88AMRFilled
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi, state: base }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 14
-  cost:
-    Telecrystal: 18
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-      - AssaultOpsUplink
-
-- type: listing
   id: UplinkAJ100
   name: uplink-aj100-name
   productEntity: BriefcaseWeaponAJ100Filled
@@ -1288,7 +1248,7 @@
   discountDownTo:
     Telecrystal: 24
   cost:
-    Telecrystal: 30
+    Telecrystal: 28
   categories:
   - UplinkWeaponry
   conditions:
@@ -1338,20 +1298,6 @@
       - NukeOpsUplink
       - LoneOpsUplink
       - AssaultOpsUplink
-
-- type: listing
-  id: UplinkWeaponDragunov
-  name: uplink-weapon-ussp-dmr-name
-  description: uplink-weapon-ussp-dmr-desc
-  productEntity: BriefcaseWeaponDragunovFilled
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Snipers/dragunov/big.rsi, state: icon }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 10
-  cost:
-    Telecrystal: 12
-  categories:
-  - UplinkWeaponry
 
 - type: listing
   id: UplinkWeaponBauer127
@@ -1669,34 +1615,11 @@
   productEntity: HomerunBat
   discountCategory: veryRareDiscounts
   discountDownTo:
-    Telecrystal: 2
-  cost:
-    Telecrystal: 4
-  categories:
-  - UplinkWeaponry
-
-- type: listing # Starlight
-  id: UplinkWeaponPistolStechkinBundle
-  name: uplink-stechkin-bundle-name
-  description: uplink-stechkin-bundle-desc
-  icon:
-    {
-      sprite: /Textures/_Starlight/Objects/Weapons/Guns/Pistols/aps.rsi,
-      state: icon,
-    }
-  productEntity: BigBoxSyndicateBundle
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 3
+    Telecrystal: 5
   cost:
     Telecrystal: 6
   categories:
-    - UplinkWeaponry
-  conditions:
-    - !type:StoreWhitelistCondition
-      blacklist:
-        tags:
-          - AssaultOpsUplink
+  - UplinkWeaponry
 
 - type: listing
   id: UplinkPolytrinicAcidChemistryBottle
@@ -1807,6 +1730,24 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
+
+- type: listing # Starlight
+  id: UplinkWeaponPistolStechkinBundle
+  name: uplink-stechkin-bundle-name
+  description: uplink-stechkin-bundle-desc
+  icon:
+    {
+      sprite: /Textures/_Starlight/Objects/Weapons/Guns/Pistols/aps.rsi,
+      state: icon,
+    }
+  productEntity: BigBoxSyndicateBundle
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 2
+  cost:
+    Telecrystal: 5
+  categories:
+    - UplinkWeaponry
 # region Mechs
 
 - type: listing
@@ -2738,7 +2679,7 @@
   discountDownTo:
     Telecrystal: 3
   cost:
-    Telecrystal: 5
+    Telecrystal: 6
   categories:
   - UplinkWeaponry
   conditions:
@@ -2866,7 +2807,7 @@
   discountDownTo:
     Telecrystal: 20
   cost:
-    Telecrystal: 30
+    Telecrystal: 28
   categories:
   - UplinkWeaponry
   conditions:

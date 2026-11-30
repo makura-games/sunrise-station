@@ -44,19 +44,6 @@
         id: WeaponAJ100
 
 - type: entity
-  id: BriefcaseWeaponDragunovFilled
-  parent: BriefcaseWeapon
-  name: secure dragunov case
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponSniperDragunov
-        - id: DragunovAmmoKit
-          amount: 3
-
-- type: entity
   id: BriefcaseWeaponDMRFilled
   parent: BriefcaseWeapon
   name: secure estoc case
@@ -68,21 +55,6 @@
         - id: WeaponRifleEstoc
         - id: MagazineRifle
         - id: MagazineRifleAP
-
-- type: entity
-  id: BriefcaseWeaponType88AMRFilled
-  parent: BriefcaseWeapon
-  name: secure Type 88 case
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponRifleType88AMR
-        - id: MagazineBauer127Penetrator
-        - id: MagazineBauer127
-        - id: MagazineBoxAntiMateriel
-          amount: 2
 
 - type: entity
   id: BriefcaseWeaponM79Filled
@@ -112,19 +84,6 @@
           amount: 2
         - id: MagazineLightRifleFMJ
           amount: 2
-
-- type: entity
-  id: BriefcaseWeaponSKM28Filled
-  parent: BriefcaseWeapon
-  name: secure SKM-28 case
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponRifleSKM28
-        - id: MagazineRifleHeavySP
-          amount: 4
 
 - type: entity
   id: BriefcaseWeaponMinotaurFilled

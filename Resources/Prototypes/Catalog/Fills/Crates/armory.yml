@@ -40,7 +40,7 @@
         children:
         - id: WeaponSniperMosin
           amount: 3
-        - id: SpeedLoaderLightRifle
+        - id: SpeedLoaderHeavyRifleRFMJ # Sunrise-Edit # Mosin use that
           amount: 12
 
 - type: entity
