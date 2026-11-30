@@ -1,4 +1,6 @@
-﻿using Content.Shared.Inventory;
+using Content.Shared.Inventory;
+using Robust.Shared.Prototypes;
+using Content.Shared.Tag;
 
 namespace Content.Shared._Sunrise.Clothing.Components;
 
@@ -9,10 +11,13 @@ namespace Content.Shared._Sunrise.Clothing.Components;
 public sealed partial class UniformOuterClothingVisualsComponent : Component
 {
     /// <summary>
-    /// Слоты, при занятии которых одежда считается накрытой.
+    /// Условия, при выполнении которых одежда считается накрытой.
     /// </summary>
     [DataField]
-    public SlotFlags CoverSlots = SlotFlags.OUTERCLOTHING;
+    public List<ClothingCoverRule> CoverRules = new()
+    {
+        new() { Slots = SlotFlags.OUTERCLOTHING },
+    };
 
     /// <summary>
     /// State, используемый когда поверх что-то надето.
@@ -25,4 +30,14 @@ public sealed partial class UniformOuterClothingVisualsComponent : Component
     /// </summary>
     [DataField]
     public string UncoveredState = "equipped-INNERCLOTHING";
+}
+
+[DataDefinition]
+public sealed partial record ClothingCoverRule
+{
+    [DataField(required: true)]
+    public SlotFlags Slots = SlotFlags.NONE;
+
+    [DataField]
+    public ProtoId<TagPrototype>? RequiredTag;
 }

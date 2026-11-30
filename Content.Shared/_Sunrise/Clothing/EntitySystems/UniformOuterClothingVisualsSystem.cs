@@ -2,6 +2,7 @@ using Content.Shared._Sunrise.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
+using Content.Shared.Tag;
 
 namespace Content.Shared._Sunrise.Clothing.EntitySystems;
 
@@ -9,6 +10,7 @@ public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private ClothingSystem _clothing = default!;
+    [Dependency] private TagSystem _tag = default!;
 
     [SubscribeLocalEvent]
     private void OnDidEquip(Entity<InventoryComponent> wearer, ref DidEquipEvent args)
@@ -40,16 +42,14 @@ public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
 
     private bool IsCovered(EntityUid wearer, UniformOuterClothingVisualsComponent comp)
     {
-        if (!_inventory.TryGetSlots(wearer, out var slots))
-            return false;
-
-        foreach (var slot in slots)
+        foreach (var rule in comp.CoverRules)
         {
-            if ((slot.SlotFlags & comp.CoverSlots) == 0)
-                continue;
-
-            if (_inventory.TryGetSlotEntity(wearer, slot.Name, out _))
-                return true;
+            var slots = _inventory.GetSlotEnumerator((wearer, null), rule.Slots);
+            while (slots.NextItem(out var item))
+            {
+                if (rule.RequiredTag == null || _tag.HasTag(item, rule.RequiredTag.Value))
+                    return true;
+            }
         }
 
         return false;

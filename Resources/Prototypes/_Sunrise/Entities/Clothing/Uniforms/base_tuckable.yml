@@ -3,6 +3,9 @@
   id: ClothingTuckableBase
   components:
   - type: UniformOuterClothingVisuals
-    coverSlots: OUTERCLOTHING
+    coverRules:
+    - slots: OUTERCLOTHING
+    - slots: NECK
+      requiredTag: CoversUniform
     coveredState: tucked-equipped-INNERCLOTHING
     uncoveredState: equipped-INNERCLOTHING
