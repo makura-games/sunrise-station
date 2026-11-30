@@ -51,8 +51,7 @@ public sealed partial class ClockworkTimeStopDomeSystem : EntitySystem
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<MetaDataComponent> _metaQuery = default!;
 
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = "ClockworkCult";
-    private static readonly EntProtoId FrozenHitscanVisualPrototype = "EffectSparks";
+    private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = ClockworkCultistComponent.DefaultClockworkFactionId;
 
     public override void Initialize()
     {
@@ -194,7 +193,7 @@ public sealed partial class ClockworkTimeStopDomeSystem : EntitySystem
                 args.Target,
                 MathF.Max(0f, args.MaxDistance - bestT)));
 
-            var visual = Spawn(FrozenHitscanVisualPrototype, entryCoords);
+            var visual = Spawn(bestDome.FrozenHitscanVisualPrototype, entryCoords);
             bestDome.FrozenVisuals.Add(visual);
         }
 

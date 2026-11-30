@@ -49,6 +49,153 @@ public sealed class ClockworkArkAndAscensionTest
     private static readonly EntProtoId HeartProtoId = "SunriseHeartOfRatvar";
     private static readonly EntProtoId ShardProtoId = "SunriseStrangeShard";
 
+    [TestPrototypes]
+    private const string AlternatePrototypes = """
+- type: worldConversionMap
+  id: SunriseTestArkConversion
+  defaultFloorTile: FloorWood
+
+- type: entity
+  id: SunriseTestArkMarkedWall
+  parent: WallSolid
+  components:
+  - type: ClockworkCultWall
+
+- type: entity
+  id: SunriseTestArkProtectedWall
+  parent: WallPlastitaniumIndestructible
+""";
+
+    [Test]
+    public async Task ArkUsesConfiguredConversionMapAndPreservesMarkedWalls()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var maps = server.System<SharedMapSystem>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        EntityUid ark = default;
+        EntityUid marked = default;
+        EntityUid protectedWall = default;
+        EntityUid ordinary = default;
+        EntityUid rule = default;
+
+        await server.WaitPost(() =>
+        {
+            ClockworkTestSetup.EnsureFloor(maps, tiles, map.Grid, map.GridCoords, 4, floorId: "FloorSteel");
+            var ticker = server.System<GameTicker>();
+            rule = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(rule);
+            var cultRule = em.GetComponent<ClockworkCultRuleComponent>(rule);
+            cultRule.Stage = ClockworkCultStage.NeedsSummoning;
+            marked = em.SpawnEntity("SunriseTestArkMarkedWall", map.GridCoords.Offset(new Vector2(1, 0)));
+            protectedWall = em.SpawnEntity("SunriseTestArkProtectedWall", map.GridCoords.Offset(new Vector2(-1, 0)));
+            ordinary = em.SpawnEntity("WallSolid", map.GridCoords.Offset(new Vector2(0, 1)));
+            var heart = em.SpawnEntity(HeartProtoId, map.GridCoords);
+            server.System<HeartOfRatvarSystem>().TransformHeartToArk(
+                (heart, em.GetComponent<HeartOfRatvarComponent>(heart), em.GetComponent<TransformComponent>(heart)));
+            ark = cultRule.ActiveArk!.Value;
+            var component = em.GetComponent<ArkOfClockworkJusticarComponent>(ark);
+            component.ConversionMap = "SunriseTestArkConversion";
+            component.PulseRange = 3f;
+            component.NextPulse = timing.CurTime;
+        });
+        await pair.RunSeconds(1.2f);
+        await WaitForConversion(pair, server.System<WorldConversionSystem>());
+        await server.WaitAssertion(() =>
+        {
+            var tile = maps.GetTileRef(map.Grid, maps.CoordinatesToTile(map.Grid, map.Grid.Comp, map.GridCoords));
+            Assert.That(((ContentTileDefinition) tiles[tile.Tile.TypeId]).ID, Is.EqualTo("FloorWood"));
+            Assert.That(em.EntityExists(ordinary), Is.False);
+            Assert.That(em.EntityExists(marked) && em.HasComponent<ClockworkCultWallComponent>(marked), Is.True);
+            Assert.That(em.EntityExists(protectedWall) && em.HasComponent<WallComponent>(protectedWall), Is.True);
+        });
+        await server.WaitPost(() =>
+        {
+            em.DeleteEntity(ark);
+            em.DeleteEntity(rule);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ArkDisruptionQueuesConfiguredExplosion()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitPost(() =>
+        {
+            var ark = em.SpawnEntity("SunriseArkOfClockworkJusticar", map.GridCoords);
+            var component = em.GetComponent<ArkOfClockworkJusticarComponent>(ark);
+            component.Disrupting = true;
+            component.DisruptionExplosionTime = server.ResolveDependency<IGameTiming>().CurTime;
+            component.DisruptionExplosionIntensity = 100f;
+            component.DisruptionExplosionSlope = 2f;
+            component.DisruptionExplosionMaxTileIntensity = 7f;
+            server.System<HeartOfRatvarSystem>().Update(0f);
+
+            // Очередь проверяется до тика взрывов: это фактический запрос потребителю, а не копия полей Ковчега.
+            var explosions = server.System<Content.Server.Explosion.EntitySystems.ExplosionSystem>();
+            var queue = (System.Collections.Generic.Queue<Content.Server.Explosion.EntitySystems.QueuedExplosion>)
+                typeof(Content.Server.Explosion.EntitySystems.ExplosionSystem)
+                    .GetField("_explosionQueue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                    .GetValue(explosions)!;
+            Assert.That(queue.Count, Is.EqualTo(1));
+            var explosion = queue.Peek();
+            Assert.That(explosion.Cause, Is.EqualTo(ark));
+            Assert.That(explosion.TotalIntensity, Is.EqualTo(100f));
+            Assert.That(explosion.Slope, Is.EqualTo(2f));
+            Assert.That(explosion.MaxTileIntensity, Is.EqualTo(7f));
+            Assert.That(explosion.Proto.ID, Is.EqualTo("Default"));
+        });
+        await pair.RunTicksSync(10);
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AvertedApocalypseUsesConfiguredRoundEndDelay()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { DummyTicker = false, Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var roundEnd = server.System<RoundEndSystem>();
+        ClockworkCultRuleComponent rule = default!;
+        await server.WaitPost(() =>
+        {
+            var uid = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(uid);
+            rule = em.GetComponent<ClockworkCultRuleComponent>(uid);
+            rule.PostAwakeningRoundEndDelay = TimeSpan.FromSeconds(5);
+            rule.Stage = ClockworkCultStage.HasRisen;
+            rule.ApocalypseActive = true;
+            rule.ApocalypseStage = ClockworkApocalypseStage.Delta;
+            rule.ApocalypseClimaxDelay = 0;
+            rule.ApocalypseStartTime = timing.CurTime;
+            rule.ActiveRatvar = null;
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(rule.ApocalypseOutcome, Is.EqualTo(ClockworkApocalypseOutcome.Averted));
+            Assert.That(roundEnd.IsRoundEndRequested(), Is.True);
+            Assert.That(roundEnd.ExpectedCountdownEnd - roundEnd.LastCountdownStart, Is.EqualTo(TimeSpan.FromSeconds(5)));
+            Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+        });
+        await pair.RunSeconds(4);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(timing.CurTime, Is.LessThan(roundEnd.ExpectedCountdownEnd));
+            Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     private static async Task WaitForConversion(TestPair pair, WorldConversionSystem conversion)
     {
         for (var i = 0; i < 200; i++)

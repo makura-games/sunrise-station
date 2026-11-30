@@ -7,6 +7,9 @@ namespace Content.Server._Sunrise.ClockworkCult.Heart;
 
 public sealed partial class HeartOfRatvarSystem
 {
+    // Длительная фаза присутствия после завершения финала.
+    private const float CompletedPresenceDurationSeconds = 3600f;
+
     private void OnPlayerAttachedForShader(PlayerAttachedEvent args)
     {
         var ev = BuildCurrentShaderPhaseEvent();
@@ -23,7 +26,7 @@ public sealed partial class HeartOfRatvarSystem
         if (rule != null && rule.Stage == ClockworkCultStage.HasRisen && rule.ApocalypseOutcome != ClockworkApocalypseOutcome.None)
         {
             return rule.ApocalypseOutcome == ClockworkApocalypseOutcome.Completed
-                ? new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.Presence, 0f, 3600f, rule.ApocalypseClimaxFlashOffset)
+                ? new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.Presence, 0f, CompletedPresenceDurationSeconds, rule.ApocalypseClimaxFlashOffset)
                 : new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None);
         }
 

@@ -1,6 +1,75 @@
 - type: worldConversionMap
   id: ClockworkWorldConversion
+  parentConversionPriority: [AirlockGlass]
+  # Разрушаемые ветви используют базовую геометрию неразрушаемых родителей.
+  protectionExceptions: [Airlock, AirlockGlass, WallPlastitanium]
   protectedPrototypes:
+  - AsteroidRock
+  - AsteroidRockArtifactFragment
+  - AsteroidRockBananium
+  - AsteroidRockBananiumCrab
+  - AsteroidRockCoal
+  - AsteroidRockCoalCrab
+  - AsteroidRockDiamond
+  - AsteroidRockDiamondCrab
+  - AsteroidRockGibtonite
+  - AsteroidRockGold
+  - AsteroidRockGoldCrab
+  - AsteroidRockMining
+  - AsteroidRockPlasma
+  - AsteroidRockPlasmaCrab
+  - AsteroidRockQuartz
+  - AsteroidRockQuartzCrab
+  - AsteroidRockSalt
+  - AsteroidRockSaltCrab
+  - AsteroidRockSilver
+  - AsteroidRockSilverCrab
+  - AsteroidRockTin
+  - AsteroidRockTinCrab
+  - AsteroidRockUranium
+  - AsteroidRockUraniumCrab
+  - BaseAirlockIndestructible
+  - BaseSignIndestructible
+  - BaseStructureComputerIndestructible
+  - BaseTargetIndestructible
+  - BaseWeaponBallisticTurretIndestructible
+  - BaseWeaponEnergyTurretIndestructible
+  - BaseWeaponTurretIndestructible
+  - GasPipeSansLayersIndestructible
+  - IronRock
+  - IronRockArtifactFragment
+  - IronRockBananium
+  - IronRockBananiumCrab
+  - IronRockCoal
+  - IronRockCoalCrab
+  - IronRockDiamond
+  - IronRockDiamondCrab
+  - IronRockGibtonite
+  - IronRockGold
+  - IronRockGoldCrab
+  - IronRockIron
+  - IronRockIronCrab
+  - IronRockMining
+  - IronRockPlasma
+  - IronRockPlasmaCrab
+  - IronRockQuartz
+  - IronRockQuartzCrab
+  - IronRockSalt
+  - IronRockSaltCrab
+  - IronRockSilver
+  - IronRockSilverCrab
+  - IronRockUranium
+  - IronRockUraniumCrab
+  - PlastitaniumWindowDiagonalIndestructible
+  - PlastitaniumWindowIndestructible
+  - StationAnchorIndestructible
+  - StorageTankIndestructible
+  - WallCultIndestructible
+  - WallMalignIndestructible
+  - WallMalignIndestructibleNoOcclusion
+  - WallMarbleIndestructible
+  - WallPlastitaniumDiagonalIndestructible
+  - WallPlastitaniumIndestructible
   - WallBrass
   - WallClock
   - WallClockReinforced

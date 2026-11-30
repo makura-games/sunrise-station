@@ -44,12 +44,6 @@ public sealed partial class IntegrationCogSystem : EntitySystem
     [Dependency] private EntityQuery<WiresPanelComponent> _panelQuery = default!;
     [Dependency] private EntityQuery<IntegrationCogItemComponent> _cogItemQuery = default!;
 
-    private static readonly ProtoId<ToolQualityPrototype> PryingQuality = "Prying";
-    private static readonly SoundSpecifier SliceCoverSound = new SoundPathSpecifier("/Audio/Items/crowbar.ogg");
-    private static readonly SoundSpecifier ClickSound = new SoundPathSpecifier("/Audio/Machines/button.ogg");
-    private static readonly TimeSpan SliceCoverDuration = TimeSpan.FromSeconds(4);
-    private static readonly TimeSpan InstallCogDuration = TimeSpan.FromSeconds(7);
-    private const float PryCogDurationSeconds = 8f;
 
     public override void Initialize()
     {
@@ -100,7 +94,7 @@ public sealed partial class IntegrationCogSystem : EntitySystem
             }
         }
 
-        if (HasComp<IntegrationCogApcComponent>(ent.Owner) && _tool.HasQuality(used, PryingQuality))
+        if (TryComp<IntegrationCogApcComponent>(ent.Owner, out var installedCog) && _tool.HasQuality(used, installedCog.PryingQuality))
         {
             if (TryStartPryCog(ent, used, user))
             {
@@ -130,30 +124,33 @@ public sealed partial class IntegrationCogSystem : EntitySystem
         if (!CanInstallCog(ent, user))
             return false;
 
+        if (!_cogItemQuery.TryGetComponent(used, out var item))
+            return false;
+
         // Этап 1 (apc.dm:753-767): если крышка ЛКП закрыта — сначала взламываем/открываем крышку за 4с.
         if (_panelQuery.TryGetComponent(ent.Owner, out var panel) && !panel.Open)
         {
-            var openArgs = new DoAfterArgs(EntityManager, user, SliceCoverDuration, new OpenApcCoverCogDoAfterEvent(), ent.Owner, target: ent.Owner, used: used)
+            var openArgs = new DoAfterArgs(EntityManager, user, item.SliceCoverDuration, new OpenApcCoverCogDoAfterEvent(), ent.Owner, target: ent.Owner, used: used)
             {
                 BreakOnMove = true,
                 BreakOnDamage = true,
                 NeedHand = true,
             };
 
-            _audio.PlayPvs(SliceCoverSound, ent.Owner);
+            _audio.PlayPvs(item.SliceCoverSound, ent.Owner);
             _popup.PopupEntity(Loc.GetString("clockwork-integration-cog-slicing-cover"), ent.Owner, user);
             return _doAfter.TryStartDoAfter(openArgs);
         }
 
         // Этап 2 (apc.dm:768-787): при открытой крышке вставляем шестерню внутрь за 7с.
-        var installArgs = new DoAfterArgs(EntityManager, user, InstallCogDuration, new InstallIntegrationCogDoAfterEvent(), ent.Owner, target: ent.Owner, used: used)
+        var installArgs = new DoAfterArgs(EntityManager, user, item.InstallCogDuration, new InstallIntegrationCogDoAfterEvent(), ent.Owner, target: ent.Owner, used: used)
         {
             BreakOnMove = true,
             BreakOnDamage = true,
             NeedHand = true,
         };
 
-        _audio.PlayPvs(ClickSound, ent.Owner);
+        _audio.PlayPvs(item.ClickSound, ent.Owner);
         _popup.PopupEntity(Loc.GetString("clockwork-integration-cog-installing"), ent.Owner, user);
         return _doAfter.TryStartDoAfter(installArgs);
     }
@@ -228,8 +225,8 @@ public sealed partial class IntegrationCogSystem : EntitySystem
             tool,
             user,
             ent.Owner,
-            PryCogDurationSeconds,
-            new[] { PryingQuality },
+            Comp<IntegrationCogApcComponent>(ent.Owner).PryCogDurationSeconds,
+            new[] { Comp<IntegrationCogApcComponent>(ent.Owner).PryingQuality },
             new PryIntegrationCogDoAfterEvent());
     }
 
@@ -241,7 +238,7 @@ public sealed partial class IntegrationCogSystem : EntitySystem
         args.Handled = true;
 
         if (!CanPryCog(ent, args.User, quiet: true) || args.Used == null ||
-            !_tool.HasQuality(args.Used.Value, PryingQuality))
+            !_tool.HasQuality(args.Used.Value, Comp<IntegrationCogApcComponent>(ent.Owner).PryingQuality))
             return;
 
         if (!TryComp<IntegrationCogApcComponent>(ent.Owner, out var cog))
@@ -284,8 +281,8 @@ public sealed partial class IntegrationCogSystem : EntitySystem
             if (!_batteryQuery.TryGetComponent(apcUid, out var battery) || battery.MaxCharge <= 0)
                 continue;
 
-            var currentCharge = _battery.GetCharge((apcUid, battery));
-            var chargeRatio = currentCharge / battery.MaxCharge;
+            var (currentCharge, maxCharge) = _battery.GetCharge(apcUid);
+            var chargeRatio = maxCharge > 0 ? currentCharge / maxCharge : 0;
 
             if (chargeRatio > cog.SiphonThreshold)
             {
@@ -299,7 +296,7 @@ public sealed partial class IntegrationCogSystem : EntitySystem
                 _battery.UseCharge((apcUid, battery), cog.EnergyDrain);
 
                 if (cog.NextWhoosh == TimeSpan.Zero)
-                    cog.NextWhoosh = curTime + TimeSpan.FromSeconds(_random.Next(60, 121));
+                    cog.NextWhoosh = ScheduleWhoosh(curTime, cog);
 
                 if (curTime >= cog.NextWhoosh)
                 {
@@ -307,7 +304,7 @@ public sealed partial class IntegrationCogSystem : EntitySystem
                         _audio.PlayPvs(cog.WhooshSound, apcUid);
 
                     Spawn(cog.SteamEffectPrototype, apcXform.Coordinates);
-                    cog.NextWhoosh = curTime + TimeSpan.FromSeconds(_random.Next(60, 121));
+                    cog.NextWhoosh = ScheduleWhoosh(curTime, cog);
                 }
             }
             else if (hasNetBattery)
@@ -317,4 +314,12 @@ public sealed partial class IntegrationCogSystem : EntitySystem
             }
         }
     }
+
+    private TimeSpan ScheduleWhoosh(TimeSpan now, IntegrationCogApcComponent cog)
+    {
+        var minimum = Math.Max(0, (int) cog.WhooshMinInterval.TotalSeconds);
+        var maximum = Math.Max(minimum, (int) cog.WhooshMaxInterval.TotalSeconds);
+        return now + TimeSpan.FromSeconds(_random.Next(minimum, maximum + 1));
+    }
+
 }

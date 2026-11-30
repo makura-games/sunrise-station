@@ -9,6 +9,18 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent]
 public sealed partial class ClockworkMarauderComponent : Component
 {
+    /// <summary>Минимальный шанс отражения пули.</summary>
+    [DataField]
+    public float BallisticMinReflectChance = 0.10f;
+
+    /// <summary>Масштаб штрафа шанса за урон пули.</summary>
+    [DataField]
+    public float BallisticDamageChanceDivisor = 100f;
+
+    /// <summary>Разброс отражения в градусах.</summary>
+    [DataField]
+    public float ReflectScatter = 35f;
+
     /// <summary>
     /// Базовая вероятность фронтального отражения энергетических атак и hitscan (0..1).
     /// </summary>

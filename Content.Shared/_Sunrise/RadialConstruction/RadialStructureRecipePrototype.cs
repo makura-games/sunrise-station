@@ -7,6 +7,14 @@ namespace Content.Shared._Sunrise.RadialConstruction;
 [Prototype]
 public sealed partial class RadialStructureRecipePrototype : IPrototype
 {
+    /// <summary>Требуется свободная культовая область.</summary>
+    [DataField]
+    public bool RequiresFreeClockworkArea = false;
+
+    /// <summary>Запрещает строительство когскарабеем.</summary>
+    [DataField]
+    public bool BlockCogscarabBuilder = false;
+
     [IdDataField]
     public string ID { get; private set; } = default!;
 

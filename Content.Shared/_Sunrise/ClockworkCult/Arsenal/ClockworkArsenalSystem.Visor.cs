@@ -70,7 +70,7 @@ public sealed partial class ClockworkArsenalSystem
             _clothing.SetEquippedPrefix(ent.Owner, "on");
             _appearance.SetData(ent.Owner, ToggleableVisuals.Enabled, true);
 
-            _audio.PlayPredicted(VisorOnSound, ent.Owner, user);
+            _audio.PlayPredicted(ent.Comp.VisorOnSound, ent.Owner, user);
             _popup.PopupClient(Loc.GetString("clockwork-visor-toggled-on"), user, user);
         }
         else
@@ -80,7 +80,7 @@ public sealed partial class ClockworkArsenalSystem
             _clothing.SetEquippedPrefix(ent.Owner, null);
             _appearance.SetData(ent.Owner, ToggleableVisuals.Enabled, false);
 
-            _audio.PlayPredicted(VisorOffSound, ent.Owner, user);
+            _audio.PlayPredicted(ent.Comp.VisorOffSound, ent.Owner, user);
             _popup.PopupClient(Loc.GetString("clockwork-visor-toggled-off"), user, user);
         }
     }

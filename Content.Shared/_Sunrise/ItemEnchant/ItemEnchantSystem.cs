@@ -9,6 +9,7 @@ using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
@@ -20,6 +21,7 @@ namespace Content.Shared._Sunrise.ItemEnchant;
 /// </summary>
 public sealed partial class ItemEnchantSystem : EntitySystem
 {
+    [Dependency] private ILocalizationManager _loc = default!;
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private ISerializationManager _seriMan = default!;
@@ -45,7 +47,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     {
         var enchantName = ent.Comp.EnchantId.Id;
         if (_proto.TryIndex<ItemEnchantPrototype>(ent.Comp.EnchantId, out var enchantProto))
-            enchantName = Loc.TryGetString(enchantProto.Name, out var locName) ? locName : enchantProto.Name;
+            enchantName = _loc.TryGetString(enchantProto.Name, out var locName) ? locName : enchantProto.Name;
 
         args.PushMarkup(Loc.GetString("item-enchant-examined",
             ("enchant", enchantName),

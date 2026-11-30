@@ -12,6 +12,22 @@ namespace Content.Shared._Sunrise.FactionEquipment.Components;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class RestrictedFactionEquipmentComponent : Component
 {
+    /// <summary>Эмоция при наказании.</summary>
+    [DataField]
+    public string PenaltyEmote = "Scream";
+
+    /// <summary>Количество огня при включённом поджигании без отдельного значения.</summary>
+    [DataField]
+    public float DefaultHostileFireStacks = 3f;
+
+    /// <summary>Длительность ослепления.</summary>
+    [DataField]
+    public TimeSpan FlashDuration = TimeSpan.FromSeconds(4);
+
+    /// <summary>Сила ослепления.</summary>
+    [DataField]
+    public float FlashStrength = 0.8f;
+
     /// <summary>
     /// Список допуска к использованию экипировки.
     /// </summary>

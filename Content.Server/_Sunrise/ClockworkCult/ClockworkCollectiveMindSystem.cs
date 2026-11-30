@@ -10,6 +10,9 @@ public sealed partial class ClockworkCollectiveMindSystem : EntitySystem
 {
     [Dependency] private RatvarianLanguageSystem _language = default!;
 
+    // Ключ обработчика акцента в CollectiveMindWhisperEffect.
+    private const string RatvarianAccent = "Ratvarian";
+
     public override void Initialize()
     {
         base.Initialize();
@@ -18,7 +21,7 @@ public sealed partial class ClockworkCollectiveMindSystem : EntitySystem
 
     private void OnTransformWhisper(ref CollectiveMindTransformWhisperEvent args)
     {
-        if (args.Accent == "Ratvarian")
+        if (args.Accent == RatvarianAccent)
             args.Message = _language.Accentuate(args.Message);
     }
 }

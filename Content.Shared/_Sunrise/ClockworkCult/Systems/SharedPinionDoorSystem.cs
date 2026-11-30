@@ -17,7 +17,7 @@ public abstract partial class SharedPinionDoorSystem : EntitySystem
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
 
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = "ClockworkCult";
+    private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = ClockworkCultistComponent.DefaultClockworkFactionId;
 
     public override void Initialize()
     {

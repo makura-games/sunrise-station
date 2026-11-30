@@ -30,11 +30,11 @@ public sealed partial class HeartOfRatvarSystem
 
             if (curTime >= comp.NextDirectionChange || comp.CurrentDirection.LengthSquared() < 0.01f)
             {
-                comp.NextDirectionChange = curTime + TimeSpan.FromSeconds(comp.DirectionChangeInterval.TotalSeconds * _random.NextFloat(0.85f, 1.3f));
-                comp.DesiredDirection = ChooseRatvarDirection(uid, xform, comp.CurrentDirection);
+                comp.NextDirectionChange = curTime + TimeSpan.FromSeconds(comp.DirectionChangeInterval.TotalSeconds * _random.NextFloat(comp.DirectionIntervalMinMultiplier, comp.DirectionIntervalMaxMultiplier));
+                comp.DesiredDirection = ChooseRatvarDirection(uid, xform, comp.CurrentDirection, comp);
             }
 
-            var blend = Math.Clamp(frameTime * 0.9f, 0f, 1f);
+            var blend = Math.Clamp(frameTime * comp.DirectionBlendRate, 0f, 1f);
             var smoothedDir = Vector2.Lerp(comp.CurrentDirection, comp.DesiredDirection, blend);
             if (smoothedDir.LengthSquared() < 0.0001f)
                 smoothedDir = comp.DesiredDirection;
@@ -63,7 +63,7 @@ public sealed partial class HeartOfRatvarSystem
             comp.NextConversion = curTime + comp.ConversionInterval;
             _worldConversion.ConvertArea(xform.Coordinates, comp.ConversionRadius, comp.ConversionMap);
 
-            HealCultistsInRange(xform.Coordinates, comp.ConversionRadius, BasicPulseHealDamage, healAnimals: true);
+            HealCultistsInRange(xform.Coordinates, comp.ConversionRadius, comp.BasicPulseHealDamage, healAnimals: true);
         }
     }
 
@@ -144,7 +144,7 @@ public sealed partial class HeartOfRatvarSystem
             if (_clockworkAnimalQuery.HasComponent(target))
             {
                 if (_mobStateQuery.TryGetComponent(target, out var animalState) && !_mobState.IsDead(target, animalState))
-                    _damageable.TryChangeDamage(target, RatvarAnimalFullHealDamage, true);
+                    _damageable.TryChangeDamage(target, comp.AnimalHealing, true);
 
                 continue;
             }
@@ -201,14 +201,14 @@ public sealed partial class HeartOfRatvarSystem
                         newBody = Spawn(comp.MarauderPrototype, targetCoords);
                         _mind.TransferTo(mindId, newBody, mind: mindComp);
                         if (!_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
-                            _roles.MindAddRole(mindId, "MindRoleClockworkCultist");
+                            AssignRatvarCultistRole(mindId, comp);
                         EnsureComp<ClockworkCultistComponent>(newBody);
                         break;
                     case 1:
                         newBody = Spawn(comp.CogscarabPrototype, targetCoords);
                         _mind.TransferTo(mindId, newBody, mind: mindComp);
                         if (!_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
-                            _roles.MindAddRole(mindId, "MindRoleClockworkCultist");
+                            AssignRatvarCultistRole(mindId, comp);
                         EnsureComp<ClockworkCultistComponent>(newBody);
                         break;
                     default:
@@ -231,10 +231,17 @@ public sealed partial class HeartOfRatvarSystem
         }
     }
 
-    private Vector2 ChooseRatvarDirection(EntityUid ratvarUid, TransformComponent ratvarXform, Vector2 currentDir)
+    private void AssignRatvarCultistRole(EntityUid mind, RatvarJusticiarComponent comp)
+    {
+        _roles.MindAddRole(mind, comp.MindRoleCultistPrototype);
+    }
+
+    private const float MinimumTargetDistance = 0.5f;
+
+    private Vector2 ChooseRatvarDirection(EntityUid ratvarUid, TransformComponent ratvarXform, Vector2 currentDir, RatvarJusticiarComponent comp)
     {
         var ratvarMap = _transform.ToMapCoordinates(ratvarXform.Coordinates);
-        var bestDistSq = 45f * 45f;
+        var bestDistSq = comp.TargetSearchRange * comp.TargetSearchRange;
         Vector2? targetDir = null;
 
         var targets = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent, TransformComponent>();
@@ -248,7 +255,7 @@ public sealed partial class HeartOfRatvarSystem
 
             var delta = _transform.ToMapCoordinates(targetXform.Coordinates).Position - ratvarMap.Position;
             var distSq = delta.LengthSquared();
-            if (distSq > 0.25f && distSq < bestDistSq)
+            if (distSq > MinimumTargetDistance * MinimumTargetDistance && distSq < bestDistSq)
             {
                 bestDistSq = distSq;
                 targetDir = Vector2.Normalize(delta);
@@ -270,7 +277,7 @@ public sealed partial class HeartOfRatvarSystem
 
                 var delta = _transform.ToMapCoordinates(gridXform.Coordinates).Position - ratvarMap.Position;
                 var distSq = delta.LengthSquared();
-                if (distSq > 0.25f && distSq < nearestGridDistSq)
+                if (distSq > MinimumTargetDistance * MinimumTargetDistance && distSq < nearestGridDistSq)
                 {
                     nearestGridDistSq = distSq;
                     gridDir = Vector2.Normalize(delta);
@@ -285,7 +292,7 @@ public sealed partial class HeartOfRatvarSystem
             return _random.NextAngle().ToVec();
 
         var baseAngle = MathF.Atan2(currentDir.Y, currentDir.X);
-        var turn = _random.NextFloat(-1.13f, 1.13f);
+        var turn = _random.NextFloat(-comp.MaxRandomTurn, comp.MaxRandomTurn);
         var nextAngle = baseAngle + turn;
         return new Vector2(MathF.Cos(nextAngle), MathF.Sin(nextAngle));
     }

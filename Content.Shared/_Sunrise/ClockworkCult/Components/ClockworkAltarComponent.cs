@@ -1,3 +1,4 @@
+using Content.Shared.Damage;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -8,6 +9,54 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class ClockworkAltarComponent : Component
 {
+    /// <summary>Радиус поиска сущностей при расчистке.</summary>
+    [DataField]
+    public float HeartClearanceSearchRange = 2.2f;
+
+    /// <summary>Полуразмер освобождаемого квадрата.</summary>
+    [DataField]
+    public float HeartClearanceHalfExtent = 1.85f;
+
+    /// <summary>Граница перемещения наружу.</summary>
+    [DataField]
+    public float HeartClearanceTargetExtent = 2.05f;
+
+    /// <summary>Дальность отбрасывания.</summary>
+    [DataField]
+    public float HeartClearanceThrowDistance = 1.5f;
+
+    /// <summary>Скорость отбрасывания.</summary>
+    [DataField]
+    public float HeartClearanceThrowSpeed = 5f;
+
+    /// <summary>Длительность сбивания при призыве.</summary>
+    [DataField]
+    public TimeSpan HeartClearanceKnockdownDuration = TimeSpan.FromSeconds(6);
+
+    /// <summary>Дальность взаимодействия для призыва Сердца.</summary>
+    [DataField]
+    public float SummonInteractionRange = 2.5f;
+
+    /// <summary>Положительное лечение каждого типа при обращении.</summary>
+    [DataField]
+    public DamageSpecifier ConversionHealing = new() { DamageDict = { ["Blunt"] = 50, ["Heat"] = 50 } };
+
+    /// <summary>Урон шага извлечения души.</summary>
+    [DataField]
+    public DamageSpecifier SoulExtractionDamage = new() { DamageDict = { ["Blunt"] = 5, ["Heat"] = 5 } };
+
+    /// <summary>Длительность паралича при обращении.</summary>
+    [DataField]
+    public TimeSpan ConversionParalyzeDuration = TimeSpan.FromSeconds(10);
+
+    /// <summary>Длительность паралича при извлечении.</summary>
+    [DataField]
+    public TimeSpan SoulExtractionParalyzeDuration = TimeSpan.FromSeconds(20);
+
+    /// <summary>Дальность участника ритуала.</summary>
+    [DataField]
+    public float RitualParticipantRange = 1.5f;
+
     /// <summary>
     /// Энергия за обращение живого гуманоида.
     /// </summary>

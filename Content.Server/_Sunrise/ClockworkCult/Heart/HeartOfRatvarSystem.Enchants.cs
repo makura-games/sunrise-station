@@ -36,7 +36,7 @@ public sealed partial class HeartOfRatvarSystem
             {
                 heart.NextTick = curTime + heart.TickInterval;
                 if (!IsAudioStreamActive(heart.TickAudioStream))
-                    heart.TickAudioStream = _audio.PlayPvs(heart.TickSound, uid, AudioParams.Default.WithMaxDistance(7f).WithRolloffFactor(2.5f))?.Entity;
+                    heart.TickAudioStream = _audio.PlayPvs(heart.TickSound, uid)?.Entity;
             }
 
             if (curTime < heart.NextPulse)
@@ -62,7 +62,7 @@ public sealed partial class HeartOfRatvarSystem
             heart.CaptureRange = MathF.Min(heart.MaxCaptureRange, heart.CaptureRange + heart.CaptureRangeStep);
 
         if (!IsAudioStreamActive(heart.PulseAudioStream))
-            heart.PulseAudioStream = _audio.PlayPvs(heart.HeartBeatSound, uid, AudioParams.Default.WithMaxDistance(7f + pulseRange))?.Entity;
+            heart.PulseAudioStream = _audio.PlayPvs(heart.HeartBeatSound, uid, heart.HeartBeatSound.Params.WithMaxDistance(heart.HeartBeatSound.Params.MaxDistance + pulseRange))?.Entity;
         Spawn(heart.PulseEffectPrototype, xform.Coordinates);
 
         if (_activeEnchantQuery.TryGetComponent(uid, out var activeEnchant))
@@ -81,7 +81,7 @@ public sealed partial class HeartOfRatvarSystem
                     if (!_mobStateQuery.TryGetComponent(entity, out var mobState) || !_mobState.IsAlive(entity, mobState))
                         continue;
 
-                    ApplyEmpToMobAndEquipment(entity, 50000f, TimeSpan.FromSeconds(15), uid);
+                    ApplyEmpToMobAndEquipment(entity, heart.EmpEnergy, heart.EmpDuration, uid);
                 }
 
                 Spawn(SharedEmpSystem.EmpPulseEffectPrototype, mapCoords);
@@ -98,13 +98,13 @@ public sealed partial class HeartOfRatvarSystem
                     if (!_aura.IsLivingCultist(cultistUid))
                         continue;
 
-                    _damageable.TryChangeDamage(cultistUid, EnchantPulseHealDamage, true);
+                    _damageable.TryChangeDamage(cultistUid, heart.EnchantPulseHealDamage, true);
 
                     if (_bloodstreamQuery.TryGetComponent(cultistUid, out var bloodstream))
                     {
                         _bloodstream.TryModifyBleedAmount((cultistUid, bloodstream), -bloodstream.BleedAmount);
                         var solution = new Solution();
-                        solution.AddReagent(EpinephrineReagent, 5);
+                        solution.AddReagent(heart.EpinephrineReagent, heart.EpinephrineAmount);
                         _bloodstream.TryAddToBloodstream(cultistUid, solution);
                     }
                 }
@@ -124,13 +124,13 @@ public sealed partial class HeartOfRatvarSystem
 
                     if (_borgQuery.HasComponent(entity))
                     {
-                        _emp.TryEmpEffects(entity, 50000f, TimeSpan.FromSeconds(15), uid);
+                        _emp.TryEmpEffects(entity, heart.BorgStunEmpEnergy, heart.BorgStunEmpDuration, uid);
                         continue;
                     }
 
-                    _stun.TryAddParalyzeDuration(entity, TimeSpan.FromSeconds(8));
-                    _statusEffects.TryAddStatusEffectDuration(entity, heart.MutedStatusEffect, TimeSpan.FromSeconds(10));
-                    _statusEffects.TryAddStatusEffectDuration(entity, heart.RatvarianLanguageStatusEffect, TimeSpan.FromSeconds(20));
+                    _stun.TryAddParalyzeDuration(entity, heart.ParalyzeDuration);
+                    _statusEffects.TryAddStatusEffectDuration(entity, heart.MutedStatusEffect, heart.MuteDuration);
+                    _statusEffects.TryAddStatusEffectDuration(entity, heart.RatvarianLanguageStatusEffect, heart.RatvarianDuration);
                 }
             }
 
@@ -141,9 +141,9 @@ public sealed partial class HeartOfRatvarSystem
             heart.Overheated = false;
 
             _worldConversion.ConvertArea(xform.Coordinates, pulseRange, heart.ConversionMap);
-            RaiseLocalEvent(new Content.Shared._Sunrise.ClockworkCult.ClockworkReconstructionEvent(xform.Coordinates, pulseRange, uid));
+            RaiseLocalEvent(new Content.Shared._Sunrise.ClockworkCult.ClockworkReconstructionEvent(xform.Coordinates, pulseRange, uid, heart.HumanoidEmpEnergy, heart.HumanoidEmpDuration, heart.HumanoidParalyzeDuration));
 
-            HealCultistsInRange(xform.Coordinates, pulseRange, BasicPulseHealDamage);
+            HealCultistsInRange(xform.Coordinates, pulseRange, heart.BasicPulseHealDamage);
         }
 
         DirtyField(uid, heart, nameof(HeartOfRatvarComponent.Overheated));
@@ -277,40 +277,6 @@ public sealed partial class HeartOfRatvarSystem
     /// </summary>
     private void ApplyEmpToMobAndEquipment(EntityUid mobUid, float energyConsumption, TimeSpan duration, EntityUid sourceUid)
     {
-        _emp.TryEmpEffects(mobUid, energyConsumption, duration, sourceUid);
-
-        _empContainerQueue.Clear();
-        _empContainerQueue.Enqueue(mobUid);
-
-        var visited = 0;
-        while (_empContainerQueue.Count > 0 && visited < 128)
-        {
-            visited++;
-            var current = _empContainerQueue.Dequeue();
-            if (!_containerManagerQuery.TryGetComponent(current, out var containerManager))
-                continue;
-
-            foreach (var container in containerManager.Containers.Values)
-            {
-                if (container.ContainedEntities.Count == 0)
-                    continue;
-
-                _empItemBuffer.Clear();
-                _empItemBuffer.AddRange(container.ContainedEntities);
-                foreach (var contained in _empItemBuffer)
-                {
-                    if (TerminatingOrDeleted(contained) || EntityManager.IsQueuedForDeletion(contained))
-                        continue;
-
-                    if (IsProtectedFromHeartEnchant(contained))
-                        continue;
-
-                    _emp.TryEmpEffects(contained, energyConsumption, duration, sourceUid);
-
-                    if (_containerManagerQuery.HasComponent(contained))
-                        _empContainerQueue.Enqueue(contained);
-                }
-            }
-        }
+        _aura.ApplyEmpToMobAndEquipment(mobUid, energyConsumption, duration, sourceUid);
     }
 }

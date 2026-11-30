@@ -1,4 +1,5 @@
-﻿using System.Threading;
+using Content.Shared._Sunrise.Effects;
+using System.Threading;
 using Content.Shared.FixedPoint;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Audio;
@@ -13,6 +14,38 @@ namespace Content.Shared._Sunrise.BloodCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class BloodCultistComponent : Component
 {
+    /// <summary>Радиус внешнего ЭМИ ритуала.</summary>
+    [DataField]
+    public float OuterEmpRange = 5f;
+
+    /// <summary>Энергия внешнего ЭМИ ритуала.</summary>
+    [DataField]
+    public float OuterEmpEnergy = 10000f;
+
+    /// <summary>Длительность внешнего ЭМИ.</summary>
+    [DataField]
+    public TimeSpan OuterEmpDuration = TimeSpan.FromSeconds(5);
+
+    /// <summary>Радиус внутреннего ЭМИ ритуала.</summary>
+    [DataField]
+    public float InnerEmpRange = 2f;
+
+    /// <summary>Энергия внутреннего ЭМИ ритуала.</summary>
+    [DataField]
+    public float InnerEmpEnergy = 100000f;
+
+    /// <summary>Длительность внутреннего ЭМИ.</summary>
+    [DataField]
+    public TimeSpan InnerEmpDuration = TimeSpan.FromSeconds(10);
+
+    /// <summary>Вид внешнего импульса.</summary>
+    [DataField]
+    public SunriseEmpVisualProfile OuterEmpVisual = new() { TrailWidth = 1.6f, Speed = 20f, Opacity = 0.78f };
+
+    /// <summary>Вид внутреннего импульса.</summary>
+    [DataField]
+    public SunriseEmpVisualProfile InnerEmpVisual = new() { TrailWidth = 1.2f, Speed = 15f, Opacity = 0.90f };
+
     public static string SummonCultDaggerAction = "InstantActionSummonCultDagger";
 
     //public static string BloodRitesAction = "InstantActionBloodRites";

@@ -93,7 +93,7 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         }
         else
         {
-            chance = MathF.Max(0.10f, ent.Comp.EnergyReflectChance - damageTotal / 100f);
+            chance = MathF.Max(ent.Comp.BallisticMinReflectChance, ent.Comp.EnergyReflectChance - damageTotal / ent.Comp.BallisticDamageChanceDivisor);
         }
 
         if (chance < 1f && !_random.Prob(chance))
@@ -102,7 +102,7 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         args.Cancelled = true;
 
         // Отражаем без автонаведения на стрелка с небольшим случайным разбросом
-        var scatter = Angle.FromDegrees(_random.NextFloat(-35f, 35f));
+        var scatter = Angle.FromDegrees(_random.NextFloat(-ent.Comp.ReflectScatter, ent.Comp.ReflectScatter));
         var reflectedVelocity = scatter.RotateVec(-physics.LinearVelocity);
         _physics.SetLinearVelocity(args.ProjUid, reflectedVelocity, body: physics);
 
@@ -128,7 +128,7 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         if (!_random.Prob(ent.Comp.EnergyReflectChance))
             return;
 
-        var scatter = Angle.FromDegrees(_random.NextFloat(-35f, 35f));
+        var scatter = Angle.FromDegrees(_random.NextFloat(-ent.Comp.ReflectScatter, ent.Comp.ReflectScatter));
         args.Direction = scatter.RotateVec(-args.Direction);
         args.Reflected = true;
         args.Reflector = ent.Owner;

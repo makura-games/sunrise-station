@@ -13,6 +13,7 @@ using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Bible.Components;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Buckle;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
@@ -60,6 +61,16 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkItemEnchantTest
 {
+    [TestPrototypes]
+    private const string HighBleedingPrototype = """
+        - type: entity
+          id: SunriseClockworkHighBleedingTestHuman
+          parent: MobHuman
+          components:
+          - type: Bloodstream
+            maxBleedAmount: 200
+        """;
+
     private static readonly EntProtoId SlabProtoId = "SunriseClockworkSlab";
     private static readonly EntProtoId ShardProtoId = "SunriseStrangeShard";
     private static readonly EntProtoId AltarProtoId = "SunriseAltarCredence";
@@ -323,7 +334,7 @@ public sealed class ClockworkItemEnchantTest
             Assert.That(entMan.HasComponent<ActiveItemEnchantComponent>(slab), Is.False);
 
             // 3. SlabHeal: 30 Brute + 30 Burn на культисте, отказ боргу и мёртвому культисту.
-            var woundedCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 1f)));
+            var woundedCultist = entMan.SpawnEntity("SunriseClockworkHighBleedingTestHuman", coords.Offset(new Vector2(0f, 1f)));
             Assert.That(cultistSys.TryConvertCultist(woundedCultist, giveConversionItem: false), Is.True);
             var wound = new DamageSpecifier();
             wound.DamageDict["Blunt"] = 50;
@@ -331,10 +342,14 @@ public sealed class ClockworkItemEnchantTest
             damageSys.TryChangeDamage(woundedCultist, wound, ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true);
             Assert.That(damageSys.GetAllDamage(woundedCultist).GetTotal().Float(), Is.EqualTo(100f).Within(0.01f));
 
+            var woundedBlood = entMan.GetComponent<BloodstreamComponent>(woundedCultist);
+            Assert.That(server.System<BloodstreamSystem>().TryModifyBleedAmount((woundedCultist, woundedBlood), 150f - woundedBlood.BleedAmount), Is.True);
+            Assert.That(woundedBlood.BleedAmount, Is.EqualTo(150f));
             Assert.That(enchantSys.TryApplyEnchant(slab, "ClockworkEnchantSlabHeal", cultist), Is.True);
             var healUse = new AfterInteractEvent(cultist, slab, woundedCultist, entMan.GetComponent<TransformComponent>(woundedCultist).Coordinates, true);
             entMan.EventBus.RaiseLocalEvent(slab, healUse);
             Assert.That(healUse.Handled, Is.True);
+            Assert.That(woundedBlood.BleedAmount, Is.Zero);
             Assert.That(damageSys.GetAllDamage(woundedCultist).GetTotal().Float(), Is.EqualTo(40f).Within(0.01f));
             Assert.That(entMan.HasComponent<ActiveItemEnchantComponent>(slab), Is.False);
 
@@ -568,7 +583,7 @@ public sealed class ClockworkItemEnchantTest
             ClockworkTestSetup.EnsureFloor(mapSys, tileDefMan, map.Grid, map.GridCoords, radius: 5);
 
             nonCultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(1f, 0f)));
-            cultist = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(-1f, 0f)));
+            cultist = entMan.SpawnEntity("SunriseClockworkHighBleedingTestHuman", coords.Offset(new Vector2(-1f, 0f)));
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
 
             wall = entMan.SpawnEntity("WallSolid", coords.Offset(new Vector2(0f, 1f)));
@@ -672,6 +687,10 @@ public sealed class ClockworkItemEnchantTest
             Assert.That(enchantSys.TryReviveCultistAsGolem((shard, entMan.GetComponent<ClockworkShardComponent>(shard)), otherDeadCultist, cultist), Is.False);
             Assert.That(entMan.IsQueuedForDeletion(otherDeadCultist), Is.False);
 
+            var reconstructBlood = entMan.GetComponent<BloodstreamComponent>(cultist);
+            Assert.That(server.System<BloodstreamSystem>().TryModifyBleedAmount((cultist, reconstructBlood), 150f - reconstructBlood.BleedAmount), Is.True);
+            Assert.That(reconstructBlood.BleedAmount, Is.EqualTo(150f));
+
             // Сразу после раздавливания эффект ещё не сработал: задержка волны составляет 2 секунды.
             var dmgImmediate = damageSys.GetAllDamage(cultist).DamageDict;
             Assert.That(dmgImmediate["Blunt"].Float(), Is.EqualTo(bruteBefore).Within(0.01f));
@@ -698,6 +717,7 @@ public sealed class ClockworkItemEnchantTest
             Assert.That(dmgAfter["Blunt"].Float(), Is.LessThan(bruteBefore - 30f));
 
             var blood = entMan.GetComponent<BloodstreamComponent>(cultist);
+            Assert.That(blood.BleedAmount, Is.Zero);
             Assert.That(solutionSys.TryGetSolution(cultist, blood.BloodSolutionName, out _, out var bloodSolution), Is.True);
             Assert.That(bloodSolution!.GetTotalPrototypeQuantity("Epinephrine").Float(), Is.GreaterThan(0f));
 

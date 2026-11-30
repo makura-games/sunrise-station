@@ -24,6 +24,139 @@ public sealed class ClockworkSharedEnginesTest
 {
     private static readonly EntProtoId ClockworkRule = "ClockworkCult";
 
+    [TestPrototypes]
+    private const string ConfiguredShellPrototypes = """
+- type: entity
+  id: SunriseTestConfiguredClockworkRole
+  parent: MindRoleClockworkCultist
+
+- type: entity
+  id: SunriseTestConfiguredMarauder
+  parent: SunriseMobClockworkMarauder
+  components:
+  - type: ClockworkCultist
+    mindRoleCultistPrototypeId: SunriseTestConfiguredClockworkRole
+""";
+
+    [Test]
+    public async Task ShellUsesConfiguredPenalty()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid user = default;
+        EntityUid shell = default;
+        EntityUid vessel = default;
+
+        await server.WaitPost(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            shell = em.SpawnEntity("SunriseMarauderShell", map.GridCoords);
+            vessel = em.SpawnEntity("SunriseSoulVessel", map.GridCoords);
+            em.GetComponent<MarauderShellComponent>(shell).NonCultistPenaltyDuration = TimeSpan.FromSeconds(3);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var system = server.System<Content.Server._Sunrise.ClockworkCult.Mobs.MarauderShellSystem>();
+            var component = em.GetComponent<MarauderShellComponent>(shell);
+            Assert.That(system.CanInsertVessel((shell, component), user, vessel, quiet: true), Is.False);
+            Assert.That(em.HasComponent<Content.Shared.Jittering.JitteringComponent>(user), Is.False);
+            Assert.That(server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>().HasStatusEffect(user, Content.Shared.Speech.EntitySystems.StutteringSystem.StutterEffect), Is.False);
+        });
+
+        await server.WaitPost(() =>
+        {
+            var system = server.System<Content.Server._Sunrise.ClockworkCult.Mobs.MarauderShellSystem>();
+            Assert.That(system.TryInsertVessel((shell, em.GetComponent<MarauderShellComponent>(shell)), user, vessel), Is.False);
+        });
+        await pair.RunSeconds(2.5f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<Content.Shared.Jittering.JitteringComponent>(user), Is.True);
+            Assert.That(server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>().HasStatusEffect(user, Content.Shared.Speech.EntitySystems.StutteringSystem.StutterEffect), Is.True);
+            Assert.That(em.EntityExists(shell) && em.EntityExists(vessel), Is.True);
+        });
+        await pair.RunSeconds(0.75f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<Content.Shared.Jittering.JitteringComponent>(user), Is.False);
+            Assert.That(server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>().HasStatusEffect(user, Content.Shared.Speech.EntitySystems.StutteringSystem.StutterEffect), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task ShellSpawnsMobAndTransfersMind(bool scarab)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid shell = default;
+        EntityUid mind = default;
+        EntityUid vessel = default;
+
+        await server.WaitPost(() =>
+        {
+            var minds = server.System<Content.Shared.Mind.SharedMindSystem>();
+            shell = em.SpawnEntity(scarab ? "SunriseCogscarabShell" : "SunriseMarauderShell", map.GridCoords);
+            var expectedSound = scarab ? "/Audio/_Sunrise/ClockworkCult/constructform.ogg" : "/Audio/Machines/twobeep.ogg";
+            if (scarab)
+                em.GetComponent<CogscarabShellComponent>(shell).BootSound = new Robust.Shared.Audio.SoundPathSpecifier(expectedSound);
+            else
+                em.GetComponent<MarauderShellComponent>(shell).FormSound = new Robust.Shared.Audio.SoundPathSpecifier(expectedSound);
+            var (mindUid, _) = minds.CreateMind(null, "Проверка оболочки");
+            mind = mindUid;
+            if (scarab)
+            {
+                minds.TransferTo(mind, shell);
+            }
+            else
+            {
+                var cultist = em.SpawnEntity("MobHuman", map.GridCoords);
+                em.AddComponent<ClockworkCultistComponent>(cultist);
+                vessel = em.SpawnEntity("SunriseSoulVessel", map.GridCoords);
+                em.GetComponent<MarauderShellComponent>(shell).MarauderPrototype = "SunriseTestConfiguredMarauder";
+                minds.TransferTo(mind, vessel);
+                // Проверяем ветку назначения роли оболочкой для души без уже существующей культовой роли.
+                server.System<Content.Shared.Roles.SharedRoleSystem>().MindRemoveRole<ClockworkCultistRoleComponent>(mind);
+                Assert.That(server.System<Content.Server._Sunrise.ClockworkCult.Mobs.MarauderShellSystem>()
+                    .TryInsertVessel((shell, em.GetComponent<MarauderShellComponent>(shell)), cultist, vessel), Is.True);
+            }
+
+            var soundFound = false;
+            var sounds = em.EntityQueryEnumerator<Robust.Shared.Audio.Components.AudioComponent>();
+            while (sounds.MoveNext(out var audio))
+            {
+                if (audio.FileName == expectedSound)
+                    soundFound = true;
+            }
+            Assert.That(soundFound, Is.True, "Оболочка должна передать настроенный звук в AudioSystem.");
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            var body = em.GetComponent<Content.Shared.Mind.MindComponent>(mind).OwnedEntity;
+            Assert.That(body, Is.Not.Null);
+            Assert.That(em.GetComponent<MetaDataComponent>(body!.Value).EntityPrototype?.ID,
+                Is.EqualTo(scarab ? "SunriseMobCogscarab" : "SunriseTestConfiguredMarauder"));
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(body.Value), Is.True);
+            if (!scarab)
+            {
+                var roles = em.GetComponent<Content.Shared.Mind.MindComponent>(mind).MindRoleContainer.ContainedEntities;
+                Assert.That(System.Linq.Enumerable.Any(roles, role =>
+                    em.GetComponent<MetaDataComponent>(role).EntityPrototype?.ID == "SunriseTestConfiguredClockworkRole"), Is.True);
+            }
+            Assert.That(em.EntityExists(shell), Is.False);
+            if (!scarab)
+                Assert.That(em.EntityExists(vessel), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task SharedEngineChecksDoNotMutateStateTest()
     {

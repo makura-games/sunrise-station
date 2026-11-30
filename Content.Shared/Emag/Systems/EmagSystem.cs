@@ -77,7 +77,7 @@ public sealed partial class EmagSystem : EntitySystem
             return false;
         // Sunrise added end
 
-        var emaggedEvent = new GotEmaggedEvent(user, typeToUse, EmagUid: ent.Owner); // Sunrise-Edit - передача сущности ЕМАГа
+        var emaggedEvent = new GotEmaggedEvent(user, typeToUse, EmagUid: ent.Owner); // Sunrise edit - передача сущности ЕМАГа
         RaiseLocalEvent(target, ref emaggedEvent);
 
         if (!emaggedEvent.Handled)

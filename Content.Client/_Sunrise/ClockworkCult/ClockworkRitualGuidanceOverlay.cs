@@ -17,6 +17,10 @@ namespace Content.Client._Sunrise.ClockworkCult;
 /// </summary>
 public sealed partial class ClockworkRitualGuidanceOverlay : Overlay
 {
+    private const float InnerArrivalRadius = 0.85f;
+    private const float OuterArrivalRadius = 0.9f;
+    private const float ArrivalMarkerLength = 1.02f;
+
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -73,13 +77,13 @@ public sealed partial class ClockworkRitualGuidanceOverlay : Overlay
 
         if (state == ClockworkRitualGuidanceState.InsideZone && target.MapId == args.MapId)
         {
-            handle.DrawCircle(center, 0.85f, Gold, false);
-            handle.DrawCircle(center, 0.9f, Gold, false);
+            handle.DrawCircle(center, InnerArrivalRadius, Gold, false);
+            handle.DrawCircle(center, OuterArrivalRadius, Gold, false);
             for (var i = 0; i < 4; i++)
             {
                 var angle = i * MathF.PI / 2f;
                 var direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-                handle.DrawLine(center + direction * 0.85f, center + direction * 1.02f, Gold);
+                handle.DrawLine(center + direction * InnerArrivalRadius, center + direction * ArrivalMarkerLength, Gold);
             }
             return;
         }
@@ -90,8 +94,8 @@ public sealed partial class ClockworkRitualGuidanceOverlay : Overlay
         {
             var angle = i * MathF.PI / 2f + segment * MathF.PI / 36f;
             var next = angle + MathF.PI / 36f;
-            handle.DrawLine(center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * 0.85f,
-                center + new Vector2(MathF.Cos(next), MathF.Sin(next)) * 0.85f, Gold.WithAlpha(0.5f));
+            handle.DrawLine(center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * InnerArrivalRadius,
+                center + new Vector2(MathF.Cos(next), MathF.Sin(next)) * InnerArrivalRadius, Gold.WithAlpha(0.5f));
         }
     }
 }

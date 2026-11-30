@@ -36,6 +36,7 @@ namespace Content.Server._Sunrise.ClockworkCult;
 /// </summary>
 public sealed partial class ClockworkCultistSystem : EntitySystem
 {
+    [Dependency] private SharedCollectiveMindSystem _collectiveMind = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -199,16 +200,9 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             }
         }
 
-        if (TryComp<CollectiveMindComponent>(target, out var collective))
-        {
-            if (collective.Minds.Remove(collectiveMindId))
-            {
-                if (collective.Minds.Count == 0)
-                    RemComp<CollectiveMindComponent>(target);
-                else
-                    Dirty(target, collective);
-            }
-        }
+        if (_collectiveMind.RemoveMind(target, collectiveMindId) &&
+            TryComp<CollectiveMindComponent>(target, out var collective) && collective.Minds.Count == 0)
+            RemComp<CollectiveMindComponent>(target);
 
         _faction.RemoveFaction(target, clockworkFactionId);
         _faction.AddFaction(target, nanoTrasenFactionId);
@@ -264,12 +258,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         if (factionMember.Factions.Add(cultistComp.ClockworkFactionId))
             Dirty(target, factionMember);
 
-        var collective = EnsureComp<CollectiveMindComponent>(target);
-        if (!collective.Minds.Contains(cultistComp.CollectiveMindId))
-        {
-            collective.Minds.Add(cultistComp.CollectiveMindId);
-            Dirty(target, collective);
-        }
+        _collectiveMind.AddMind(target, cultistComp.CollectiveMindId);
 
         _faction.AddFaction(target, cultistComp.ClockworkFactionId);
         _faction.RemoveFaction(target, cultistComp.NanoTrasenFactionId);
@@ -335,9 +324,9 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         {
             foreach (var (_, solution) in _solutions.EnumerateSolutions(owner))
             {
-                var quantity = solution.Comp.Solution.GetTotalPrototypeQuantity("Holywater");
+                var quantity = solution.Comp.Solution.GetTotalPrototypeQuantity(ent.Comp.HolyWaterReagent);
                 if (quantity > 0)
-                    _solutions.RemoveReagent(solution, "Holywater", quantity);
+                    _solutions.RemoveReagent(solution, ent.Comp.HolyWaterReagent, quantity);
             }
         }
 
@@ -347,7 +336,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             {
                 if (TryComp<RestrictedFactionEquipmentComponent>(item, out var restricted) &&
                     restricted.AllowedUsers.Components is { } components &&
-                    Array.IndexOf(components, "ClockworkCultist") >= 0)
+                    Array.IndexOf(components, EntityManager.ComponentFactory.GetComponentName<ClockworkCultistComponent>()) >= 0)
                     _inventorySystem.TryUnequip(ent.Owner, ent.Owner, slot.Name, silent: true, force: true);
             }
         }

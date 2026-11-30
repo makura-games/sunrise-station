@@ -21,12 +21,12 @@ public sealed partial class ClockworkBorgUpgradeSystem
         if (_mobState.IsDead(aiBrain) || _cultistQuery.HasComp(aiBrain))
             return false;
 
-        ApplyClockworkSiliconConversion(aiBrain, lawsetId, DefaultMindRoleCultistId);
+        ApplyClockworkSiliconConversion(aiBrain, lawsetId, EnsureComp<ClockworkCultistComponent>(aiBrain).MindRoleCultistPrototypeId);
 
         var overlay = EnsureComp<ClockworkConvertedAiCoreComponent>(core.Owner);
         Dirty(core.Owner, overlay);
 
-        var convertedBorgs = CascadeConvertStationBorgs(core.Owner, lawsetId);
+        var convertedBorgs = CascadeConvertStationBorgs(core.Owner, lawsetId, Comp<ClockworkCultistComponent>(aiBrain).NanoTrasenFactionId);
 
         if (_actorQuery.TryGetComponent(aiBrain, out var aiActor))
         {
@@ -44,7 +44,7 @@ public sealed partial class ClockworkBorgUpgradeSystem
         return true;
     }
 
-    private int CascadeConvertStationBorgs(EntityUid aiCore, ProtoId<SiliconLawsetPrototype> lawsetId)
+    private int CascadeConvertStationBorgs(EntityUid aiCore, ProtoId<SiliconLawsetPrototype> lawsetId, ProtoId<Content.Shared.NPC.Prototypes.NpcFactionPrototype> crewFaction)
     {
         var aiStation = _station.GetOwningStation(aiCore);
         var aiXform = _xformQuery.GetComponent(aiCore);
@@ -59,7 +59,7 @@ public sealed partial class ClockworkBorgUpgradeSystem
             // Обращаем строго станционных киборгов NT (с транспондером, без BlockLawChange и во фракции NanoTrasen).
             if (!_transponderQuery.HasComp(borgUid)
                 || _blockLawChangeQuery.HasComp(borgUid)
-                || !_faction.IsMember(borgUid, DefaultNanoTrasenFactionId))
+                || !_faction.IsMember(borgUid, crewFaction))
             {
                 continue;
             }

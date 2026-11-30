@@ -9,6 +9,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class ClockworkRevealedComponent : Component
 {
+    /// <summary>Множитель цены чар после раскрытия.</summary>
+    [DataField, AutoNetworkedField]
+    public float EnchantCostMultiplier = 0.75f;
+
     /// <summary>
     /// Светятся ли руки культиста после раскрытия энергии.
     /// </summary>

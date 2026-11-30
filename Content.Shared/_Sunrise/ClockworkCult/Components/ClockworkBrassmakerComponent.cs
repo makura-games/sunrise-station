@@ -12,6 +12,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class ClockworkBrassmakerComponent : Component
 {
+    /// <summary>Радиус сбора незакреплённых предметов.</summary>
+    [DataField]
+    public float CollectRange = 0.5f;
+
     /// <summary>
     /// Накопленные единицы стали для переплавки в латунные листы.
     /// </summary>

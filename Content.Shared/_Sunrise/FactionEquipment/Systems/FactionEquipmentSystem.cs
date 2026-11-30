@@ -226,7 +226,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
                 _hands.TryDrop(user, ent);
             if (ent.Comp.KnockdownDuration > TimeSpan.Zero)
                 _stun.TryKnockdown(user, ent.Comp.KnockdownDuration, force: true);
-            _chat.TryEmoteWithChat(user, "Scream");
+            _chat.TryEmoteWithChat(user, ent.Comp.PenaltyEmote);
             if (ent.Comp.SelfHitPopup is { } popup)
                 _popup.PopupEntity(Loc.GetString(popup, ("item", ent.Owner)), user, user);
             return;
@@ -239,7 +239,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
             var hostileMsg = ent.Comp.HostilePopupMessage ?? ent.Comp.PenaltyPopup;
             _popup.PopupEntity(Loc.GetString(hostileMsg, ("item", ent.Owner)), user, user);
 
-            _chat.TryEmoteWithChat(user, "Scream");
+            _chat.TryEmoteWithChat(user, ent.Comp.PenaltyEmote);
 
             var damage = ent.Comp.HostileDamage ??
                 (ent.Comp.PenaltyDamage != null ? ent.Comp.PenaltyDamage * ent.Comp.HostileDamageMultiplier : null);
@@ -249,7 +249,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
             if (ent.Comp.HostileFireStacks > 0 || ent.Comp.IgniteHostile)
             {
-                var stacks = ent.Comp.HostileFireStacks > 0 ? ent.Comp.HostileFireStacks : 3f;
+                var stacks = ent.Comp.HostileFireStacks > 0 ? ent.Comp.HostileFireStacks : ent.Comp.DefaultHostileFireStacks;
                 RaiseLocalEvent(new IgniteFactionEquipmentHostileEvent(user, stacks, ent.Owner));
             }
 
@@ -273,7 +273,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
             _vomit.Vomit(user);
 
         if (ent.Comp.FlashNonMember)
-            _flash.Flash(user, ent.Owner, ent.Owner, TimeSpan.FromSeconds(4), 0.8f);
+            _flash.Flash(user, ent.Owner, ent.Owner, ent.Comp.FlashDuration, ent.Comp.FlashStrength);
 
         if (ent.Comp.DropOnFail)
             _hands.TryDrop(user, ent.Owner);

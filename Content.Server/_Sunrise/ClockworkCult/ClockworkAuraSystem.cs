@@ -2,6 +2,10 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
+using Robust.Shared.Prototypes;
+using Content.Shared.FixedPoint;
+using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
@@ -25,6 +29,8 @@ public sealed partial class ClockworkAuraSystem : EntitySystem
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
+
+    private const int MaximumEmpVisitedEntities = 128;
 
     private readonly List<EntityUid> _invalidTargets = new();
 
@@ -63,7 +69,7 @@ public sealed partial class ClockworkAuraSystem : EntitySystem
         var items = new List<EntityUid>();
         queue.Enqueue(target);
         var visited = 0;
-        while (queue.TryDequeue(out var uid) && visited++ < 128)
+        while (queue.TryDequeue(out var uid) && visited++ < MaximumEmpVisitedEntities)
         {
             if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) ||
                 _cultistQuery.HasComponent(uid) || HasComp<BibleUserComponent>(uid))
@@ -77,6 +83,23 @@ public sealed partial class ClockworkAuraSystem : EntitySystem
             foreach (var item in items)
                 queue.Enqueue(item);
         }
+    }
+
+    /// <summary>Лечит только заданные типы урона, ограничивая каждый текущим положительным уроном.</summary>
+    public void HealDamage(EntityUid target, DamageSpecifier amount)
+    {
+        if (!TryComp<DamageableComponent>(target, out var damageable))
+            return;
+        var damage = _damage.GetPositiveDamage((target, damageable));
+        var healing = new DamageSpecifier();
+        foreach (var (type, requested) in amount.DamageDict)
+        {
+            var take = FixedPoint2.Min(requested, damage.DamageDict.GetValueOrDefault(type));
+            if (take > FixedPoint2.Zero)
+                healing.DamageDict[type] = -take;
+        }
+        if (!healing.Empty)
+            _damage.TryChangeDamage(target, healing, ignoreResistances: true, interruptsDoAfters: false, ignoreVariance: true);
     }
 
     /// <summary>
@@ -101,11 +124,11 @@ public sealed partial class ClockworkAuraSystem : EntitySystem
             _damage.TryChangeDamage(target, healing, ignoreResistances: true, interruptsDoAfters: false, ignoreVariance: true);
             return;
         }
-        HealGroup(new[] { "Blunt", "Slash", "Piercing" }, brute);
-        HealGroup(new[] { "Heat", "Cold", "Shock", "Caustic" }, burn);
+        HealGroup(ClockworkDamageTypes.Brute, brute);
+        HealGroup(ClockworkDamageTypes.AuraBurn, burn);
         _damage.TryChangeDamage(target, healing, ignoreResistances: true, interruptsDoAfters: false, ignoreVariance: true);
 
-        void HealGroup(string[] types, float budget)
+        void HealGroup(IReadOnlyList<ProtoId<DamageTypePrototype>> types, float budget)
         {
             foreach (var type in types)
             {

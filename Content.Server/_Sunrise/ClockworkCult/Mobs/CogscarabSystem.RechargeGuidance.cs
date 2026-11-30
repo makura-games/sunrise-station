@@ -100,7 +100,7 @@ public sealed partial class CogscarabSystem
             }
             if (_timing.CurTime < guidance.NextUpdate)
                 continue;
-            guidance.NextUpdate = _timing.CurTime + TimeSpan.FromSeconds(0.25);
+            guidance.NextUpdate = _timing.CurTime + Content.Shared._Sunrise.ClockworkCult.ClockworkGuidance.UpdateInterval;
             UpdateRechargeTarget((uid, scarab), guidance);
             Dirty(uid, guidance);
         }

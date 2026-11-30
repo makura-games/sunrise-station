@@ -102,11 +102,8 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
         {
             if (_cultistSystem.TryConvertCultist(victim, giveConversionItem: true, rule: rule))
             {
-                var heal = new DamageSpecifier();
-                heal.DamageDict["Blunt"] = -50;
-                heal.DamageDict["Heat"] = -50;
-                _damageable.TryChangeDamage(victim, heal, true);
-                _stun.TryAddParalyzeDuration(victim, TimeSpan.FromSeconds(10));
+                _damageable.TryChangeDamage(victim, -altar.ConversionHealing, true);
+                _stun.TryAddParalyzeDuration(victim, altar.ConversionParalyzeDuration);
                 _buckle.TryUnbuckle(victim, victim);
 
                 _ruleSystem.AdjustClockworkPower(altar.ConvertPower, rule);
@@ -127,15 +124,12 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
             {
                 _popup.PopupEntity(Loc.GetString("clockwork-altar-corrupting-target", ("victim", victim)), altarUid);
                 _popup.PopupEntity(Loc.GetString("clockwork-altar-corrupting-self"), victim, victim, PopupType.LargeCaution);
-                _stun.TryAddParalyzeDuration(victim, TimeSpan.FromSeconds(20));
+                _stun.TryAddParalyzeDuration(victim, altar.SoulExtractionParalyzeDuration);
             }
 
             if (altar.RitualSeconds < altar.SoulExtractThresholdSeconds)
             {
-                var dmg = new DamageSpecifier();
-                dmg.DamageDict["Blunt"] = 5;
-                dmg.DamageDict["Heat"] = 5;
-                _damageable.TryChangeDamage(victim, dmg, origin: altarUid);
+                _damageable.TryChangeDamage(victim, altar.SoulExtractionDamage, origin: altarUid);
             }
             else
             {
@@ -205,7 +199,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                         continue;
 
                     if (_mobState.IsAlive(cultistUid, mobState) &&
-                        _transform.InRange(cultistXform.Coordinates, altarXform.Coordinates, 1.5f))
+                        _transform.InRange(cultistXform.Coordinates, altarXform.Coordinates, altar.RitualParticipantRange))
                     {
                         hasNearCultist = true;
                         break;

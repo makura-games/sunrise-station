@@ -86,14 +86,14 @@ public sealed partial class ClockworkStructureSystem : EntitySystem
         if (xform.Anchored)
         {
             _transform.Unanchor(ent.Owner, xform);
-            _audio.PlayPvs(new SoundPathSpecifier("/Audio/Items/deconstruct.ogg"), ent.Owner);
+            _audio.PlayPvs(ent.Comp.DeconstructSound, ent.Owner);
             _popup.PopupEntity(Loc.GetString("clockwork-structure-unanchored", ("structure", ent.Owner)), ent.Owner, user);
         }
         else
         {
             if (_transform.AnchorEntity((ent.Owner, xform)))
             {
-                _audio.PlayPvs(new SoundPathSpecifier("/Audio/Items/deconstruct.ogg"), ent.Owner);
+                _audio.PlayPvs(ent.Comp.DeconstructSound, ent.Owner);
                 _popup.PopupEntity(Loc.GetString("clockwork-structure-anchored", ("structure", ent.Owner)), ent.Owner, user);
             }
             else

@@ -1,3 +1,5 @@
+using Content.Shared.Stealth.Components;
+using Content.Shared.Stealth;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Collections.Generic;
 using System.Linq;
@@ -192,8 +194,9 @@ public sealed class ClockworkArsenalTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task ArsenalWeaponsAndEnchantsTest()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ArsenalWeaponsAndEnchantsTest(bool alternateSettings)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var server = pair.Server;
@@ -236,9 +239,12 @@ public sealed class ClockworkArsenalTest
             Assert.That(entMan.HasComponent<ActiveItemEnchantComponent>(spear), Is.False);
 
             Assert.That(enchantSys.TryApplyEnchant(spear, "ClockworkEnchantSpearConfuse", cultist), Is.True);
+            var rainbowDuration = TimeSpan.FromSeconds(alternateSettings ? 7 : 30);
+            entMan.GetComponent<ClockworkSpearConfuseEnchantComponent>(spear).RainbowDuration = rainbowDuration;
             var confuseVictimHit = new MeleeHitEvent(new List<EntityUid> { victim }, cultist, spear, new(), null);
             entMan.EventBus.RaiseLocalEvent(spear, confuseVictimHit);
-            Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectSeeingRainbow", out _), Is.True);
+            Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectSeeingRainbow", out var rainbow), Is.True);
+            Assert.That(entMan.GetComponent<Content.Shared.StatusEffectNew.Components.StatusEffectComponent>(rainbow!.Value).EndEffectTime - server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(rainbowDuration));
 
             // Перехват брошенного копья союзным культистом без урона и втыкания.
             Assert.That(wieldSys.TryUnwield(spear, cultist), Is.True);
@@ -273,10 +279,12 @@ public sealed class ClockworkArsenalTest
             Assert.That(wieldSys.TryWield(hammer, cultist), Is.True);
             Assert.That(enchantSys.TryApplyEnchant(hammer, "ClockworkEnchantHammerCrush", cultist), Is.True);
 
-            var victimDmgBeforeCrush = damageSys.GetTotalDamage(victim);
+            var crushDamage = alternateSettings ? 31f : 15f;
+            entMan.GetComponent<ClockworkHammerCrushEnchantComponent>(hammer).BonusDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = crushDamage } };
+            var victimDmgBeforeCrush = damageSys.GetPositiveDamage((victim, entMan.GetComponent<DamageableComponent>(victim))).GetTotal();
             var crushHit = new MeleeHitEvent(new List<EntityUid> { victim }, cultist, hammer, new(), null);
             entMan.EventBus.RaiseLocalEvent(hammer, crushHit);
-            Assert.That(damageSys.GetTotalDamage(victim), Is.GreaterThan(victimDmgBeforeCrush));
+            Assert.That((damageSys.GetPositiveDamage((victim, entMan.GetComponent<DamageableComponent>(victim))).GetTotal() - victimDmgBeforeCrush).Float(), Is.EqualTo(crushDamage).Within(crushDamage * MathF.Max(damageSys.PositiveVariance, damageSys.NegativeVariance) + 0.01f));
             Assert.That(entMan.HasComponent<KnockedDownComponent>(victim), Is.True);
             Assert.That(entMan.HasComponent<ActiveItemEnchantComponent>(hammer), Is.False);
             handsSys.TryDrop(cultist, hammer);
@@ -293,16 +301,21 @@ public sealed class ClockworkArsenalTest
             Assert.That(actionsSys.GetActions(cultist).Any(a => a.Owner == swordActionId), Is.True);
             Assert.That(entMan.GetComponent<MetaDataComponent>(swordActionId).EntityPrototype?.ID, Is.EqualTo("ActionClockworkEnchantSwordSwordsman"));
 
+            var swordsmanSettings = entMan.GetComponent<ClockworkSwordSwordsmanEnchantComponent>(sword);
+            swordsmanSettings.AttackRateMultiplier = alternateSettings ? 3f : 2f;
+            swordsmanSettings.Damage = alternateSettings ? 11f : 15f;
+            swordsmanSettings.Duration = TimeSpan.FromSeconds(alternateSettings ? 4 : 9);
             var swordUse = new UseInHandEvent(cultist);
             entMan.EventBus.RaiseLocalEvent(sword, swordUse);
             Assert.That(swordUse.Handled, Is.True);
             Assert.That(entMan.TryGetComponent<ClockworkSwordsmanBuffComponent>(sword, out var swordsmanBuff), Is.True);
             Assert.That(entMan.HasComponent<UnremoveableComponent>(sword), Is.True);
-            Assert.That(entMan.GetComponent<MeleeWeaponComponent>(sword).AttackRate, Is.EqualTo(2.5f).Within(0.01f));
+            Assert.That(entMan.GetComponent<MeleeWeaponComponent>(sword).AttackRate, Is.EqualTo(1.25f * swordsmanSettings.AttackRateMultiplier).Within(0.01f));
 
             var getDmg = new GetMeleeDamageEvent(sword, new DamageSpecifier { DamageDict = { ["Slash"] = 25 } }, new(), cultist);
             entMan.EventBus.RaiseLocalEvent(sword, ref getDmg);
-            Assert.That(getDmg.Damage.DamageDict["Slash"].Float(), Is.EqualTo(15f));
+            Assert.That(getDmg.Damage.DamageDict["Slash"].Float(), Is.EqualTo(swordsmanSettings.Damage));
+            Assert.That(swordsmanBuff!.EndTime - server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(swordsmanSettings.Duration));
 
             arsenalSys.EndSwordsmanBuff((sword, swordsmanBuff!), deductCharge: true, notify: false);
             Assert.That(entMan.HasComponent<ClockworkSwordsmanBuffComponent>(sword), Is.False);
@@ -332,9 +345,12 @@ public sealed class ClockworkArsenalTest
             Assert.That(handsSys.TryPickupAnyHand(cultist, buckler), Is.True);
             Assert.That(enchantSys.TryApplyEnchant(buckler, "ClockworkEnchantBucklerFlash", cultist), Is.True);
 
+            var lightDuration = TimeSpan.FromSeconds(alternateSettings ? 0.7 : 0.2);
+            entMan.GetComponent<ClockworkBucklerFlashEnchantComponent>(buckler).LightDuration = lightDuration;
             var flashUse = new UseInHandEvent(cultist);
             entMan.EventBus.RaiseLocalEvent(buckler, flashUse);
             Assert.That(flashUse.Handled, Is.True);
+            Assert.That(entMan.GetComponent<ClockworkBucklerComponent>(buckler).LightOffTime - server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(lightDuration));
             Assert.That(statusSys.TryGetStatusEffect(humanBystander, "StatusEffectSeeingRainbow", out _), Is.True);
             Assert.That(statusSys.TryGetStatusEffect(allyCultist, "StatusEffectSeeingRainbow", out _), Is.False);
             Assert.That(statusSys.TryGetStatusEffect(borg, "StatusEffectSeeingRainbow", out _), Is.False);
@@ -456,6 +472,11 @@ public sealed class ClockworkArsenalTest
             Assert.That(actionsSys.GetActions(cultist).Any(a => a.Owner == robeInvisActionId), Is.True);
             Assert.That(entMan.GetComponent<MetaDataComponent>(robeInvisActionId).EntityPrototype?.ID, Is.EqualTo("ActionClockworkEnchantRobeInvis"));
 
+            var existingStealth = entMan.EnsureComponent<StealthComponent>(cultist);
+            var stealthSystem = server.System<SharedStealthSystem>();
+            stealthSystem.SetEnabled(cultist, false, existingStealth);
+            stealthSystem.SetVisibility(cultist, 0.25f, existingStealth);
+            entMan.EnsureComponent<UnremoveableComponent>(robe);
             var invisActivateEv = new ClockworkActivateEnchantActionEvent { Performer = cultist };
             entMan.EventBus.RaiseLocalEvent(robe, invisActivateEv);
             Assert.That(invisActivateEv.Handled, Is.True);
@@ -466,6 +487,12 @@ public sealed class ClockworkArsenalTest
             entMan.EventBus.RaiseLocalEvent(cultist, ref armedAttack);
             Assert.That(entMan.HasComponent<ClockworkRobeInvisBuffComponent>(robe), Is.False);
             Assert.That(actionsSys.GetActions(cultist).Any(a => a.Owner == robeInvisActionId), Is.False);
+            Assert.That(entMan.HasComponent<UnremoveableComponent>(robe), Is.True);
+            Assert.That(entMan.GetComponent<StealthComponent>(cultist).Enabled, Is.False);
+            stealthSystem.SetEnabled(cultist, true, existingStealth);
+            Assert.That(stealthSystem.GetVisibility(cultist, existingStealth), Is.EqualTo(0.25f).Within(0.001f));
+            entMan.RemoveComponent<StealthComponent>(cultist);
+            entMan.RemoveComponent<UnremoveableComponent>(robe);
             entMan.DeleteEntity(armedWeapon);
 
             // Камуфляж робы также прерывается реальным выстрелом (SelfBeforeGunShotEvent),
@@ -569,9 +596,21 @@ public sealed class ClockworkArsenalTest
             damageSys.TryChangeDamage(cultist, new DamageSpecifier { DamageDict = { ["Blunt"] = -5 } }, origin: null);
             Assert.That(entMan.HasComponent<ClockworkArmorAbsorbEnchantComponent>(cuirass), Is.True);
 
-            var hpBeforeCombat = damageSys.GetTotalDamage(cultist);
+            entMan.GetComponent<ClockworkArmorAbsorbEnchantComponent>(cuirass).CombatDamageTypes = ["Slash"];
+            var hpBeforeInternal = damageSys.GetPositiveDamage((cultist, entMan.GetComponent<DamageableComponent>(cultist))).GetTotal();
+            damageSys.TryChangeDamage(cultist, new DamageSpecifier { DamageDict = { ["Blunt"] = 5 } }, origin: null, ignoreVariance: true);
+            Assert.That(damageSys.GetPositiveDamage((cultist, entMan.GetComponent<DamageableComponent>(cultist))).GetTotal(), Is.GreaterThan(hpBeforeInternal));
+            Assert.That(entMan.HasComponent<ClockworkArmorAbsorbEnchantComponent>(cuirass), Is.True);
+            var hpBeforeSlash = damageSys.GetPositiveDamage((cultist, entMan.GetComponent<DamageableComponent>(cultist))).GetTotal();
+            damageSys.TryChangeDamage(cultist, new DamageSpecifier { DamageDict = { ["Slash"] = 5 } }, origin: null, ignoreVariance: true);
+            Assert.That(damageSys.GetPositiveDamage((cultist, entMan.GetComponent<DamageableComponent>(cultist))).GetTotal(), Is.EqualTo(hpBeforeSlash));
+            Assert.That(entMan.HasComponent<ClockworkArmorAbsorbEnchantComponent>(cuirass), Is.False);
+
+            Assert.That(enchantSys.TryApplyEnchant(cuirass, "ClockworkEnchantArmorAbsorb", cultist), Is.True);
+            entMan.GetComponent<ClockworkArmorAbsorbEnchantComponent>(cuirass).CombatDamageTypes = ["Slash"];
+            var hpBeforeCombat = damageSys.GetPositiveDamage((cultist, entMan.GetComponent<DamageableComponent>(cultist))).GetTotal();
             damageSys.TryChangeDamage(cultist, new DamageSpecifier { DamageDict = { ["Blunt"] = 25 } }, origin: shooter);
-            Assert.That(damageSys.GetTotalDamage(cultist), Is.EqualTo(hpBeforeCombat));
+            Assert.That(damageSys.GetPositiveDamage((cultist, entMan.GetComponent<DamageableComponent>(cultist))).GetTotal(), Is.EqualTo(hpBeforeCombat));
             Assert.That(entMan.HasComponent<ClockworkArmorAbsorbEnchantComponent>(cuirass), Is.False);
             entMan.DeleteEntity(shooter);
 
@@ -682,6 +721,146 @@ public sealed class ClockworkArsenalTest
             Assert.That(layer.RsiState.Name, Is.EqualTo("judicial_visor_0"));
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("RobeSpeed", false)]
+    [TestCase("RobeSpeed", true)]
+    [TestCase("RobeInvis", false)]
+    [TestCase("RobeInvis", true)]
+    [TestCase("ArmorHarden", false)]
+    [TestCase("ArmorHarden", true)]
+    [TestCase("GlovesFastpunch", false)]
+    [TestCase("GlovesFastpunch", true)]
+    [TestCase("GlovesFire", false)]
+    [TestCase("GlovesFire", true)]
+    public async Task AlternateWearableSettingsExpireAndDisenchant(string effect, bool disenchant)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var inventory = server.System<InventorySystem>();
+        var enchant = server.System<ClockworkItemEnchantSystem>();
+        var stealthSystem = server.System<SharedStealthSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var map = await pair.CreateTestMap();
+        var duration = TimeSpan.FromSeconds(1);
+        EntityUid wearer = default;
+        EntityUid item = default;
+        StealthComponent originalStealth = default!;
+        DamageModifierSet originalArmor = null;
+        float originalSpeed = 0;
+
+        bool HasBuff()
+        {
+            return effect switch
+            {
+                "RobeSpeed" => entMan.HasComponent<ClockworkRobeSpeedBuffComponent>(item),
+                "RobeInvis" => entMan.HasComponent<ClockworkRobeInvisBuffComponent>(item),
+                "ArmorHarden" => entMan.HasComponent<ClockworkCuirassHardenBuffComponent>(item),
+                "GlovesFastpunch" => entMan.HasComponent<ClockworkGlovesFastpunchBuffComponent>(item),
+                "GlovesFire" => entMan.HasComponent<ClockworkGlovesFireBuffComponent>(item),
+                _ => throw new ArgumentOutOfRangeException(nameof(effect)),
+            };
+        }
+
+        await server.WaitPost(() =>
+        {
+            wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            entMan.RemoveComponent<Content.Server._Sunrise.Mood.MoodComponent>(wearer);
+            server.System<Content.Shared.Movement.Systems.MovementSpeedModifierSystem>().RefreshMovementSpeedModifiers(wearer);
+            Assert.That(server.System<ClockworkCultistSystem>().TryConvertCultist(wearer, giveConversionItem: false), Is.True);
+            var prototype = effect.StartsWith("Robe") ? RobeProtoId : effect == "ArmorHarden" ? CuirassProtoId : GauntletsProtoId;
+            item = entMan.SpawnEntity(prototype, map.GridCoords);
+            var slot = effect.StartsWith("Gloves") ? "gloves" : "outerClothing";
+            Assert.That(inventory.TryEquip(wearer, item, slot, force: true), Is.True);
+            originalSpeed = entMan.GetComponent<MovementSpeedModifierComponent>(wearer).CurrentSprintSpeed;
+            originalStealth = entMan.EnsureComponent<StealthComponent>(wearer);
+            stealthSystem.SetEnabled(wearer, false, originalStealth);
+            stealthSystem.SetVisibility(wearer, 0.25f, originalStealth);
+            entMan.EnsureComponent<UnremoveableComponent>(item);
+            Assert.That(enchant.TryApplyEnchant(item, "ClockworkEnchant" + effect, wearer), Is.True);
+
+            switch (effect)
+            {
+                case "RobeSpeed":
+                    var speed = entMan.GetComponent<ClockworkRobeSpeedEnchantComponent>(item);
+                    speed.Duration = duration;
+                    speed.SpeedModifier = 1.8f;
+                    break;
+                case "RobeInvis":
+                    entMan.GetComponent<ClockworkRobeInvisEnchantComponent>(item).Duration = duration;
+                    break;
+                case "ArmorHarden":
+                    entMan.GetComponent<ClockworkArmorHardenEnchantComponent>(item).Duration = duration;
+                    originalArmor = entMan.GetComponent<ArmorComponent>(item).Modifiers;
+                    break;
+                case "GlovesFastpunch":
+                    var punch = entMan.GetComponent<ClockworkGlovesFastpunchEnchantComponent>(item);
+                    punch.Duration = duration;
+                    punch.AttackRateMultiplier = 4.5f;
+                    break;
+                case "GlovesFire":
+                    entMan.GetComponent<ClockworkGlovesFireEnchantComponent>(item).Duration = duration;
+                    break;
+            }
+
+            var activate = new ClockworkActivateEnchantActionEvent { Performer = wearer };
+            entMan.EventBus.RaiseLocalEvent(item, activate);
+            Assert.That(activate.Handled, Is.True);
+            var end = effect switch
+            {
+                "RobeSpeed" => entMan.GetComponent<ClockworkRobeSpeedBuffComponent>(item).EndTime,
+                "RobeInvis" => entMan.GetComponent<ClockworkRobeInvisBuffComponent>(item).EndTime,
+                "ArmorHarden" => entMan.GetComponent<ClockworkCuirassHardenBuffComponent>(item).EndTime,
+                "GlovesFastpunch" => entMan.GetComponent<ClockworkGlovesFastpunchBuffComponent>(item).EndTime,
+                _ => entMan.GetComponent<ClockworkGlovesFireBuffComponent>(item).EndTime,
+            };
+            Assert.That(end - timing.CurTime, Is.EqualTo(duration));
+            if (effect == "RobeSpeed")
+                Assert.That(entMan.GetComponent<MovementSpeedModifierComponent>(wearer).CurrentSprintSpeed, Is.EqualTo(originalSpeed * 1.8f).Within(0.01f));
+            if (effect == "GlovesFastpunch")
+            {
+                var rate = new GetMeleeAttackRateEvent(wearer, 1f, 1f, wearer);
+                entMan.EventBus.RaiseLocalEvent(wearer, ref rate);
+                Assert.That(rate.Multipliers, Is.EqualTo(4.5f));
+            }
+        });
+
+        await pair.RunSeconds(0.5f);
+        await server.WaitAssertion(() => Assert.That(HasBuff(), Is.True));
+        if (disenchant)
+        {
+            await server.WaitPost(() => Assert.That(server.System<ItemEnchantSystem>().TryDisenchant(
+                (item, entMan.GetComponent<ActiveItemEnchantComponent>(item)), wearer), Is.True));
+            await pair.RunTicksSync(2);
+        }
+        else
+        {
+            await pair.RunSeconds(0.8f);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(HasBuff(), Is.False);
+            Assert.That(entMan.HasComponent<UnremoveableComponent>(item), Is.True);
+            Assert.That(entMan.GetComponent<StealthComponent>(wearer), Is.SameAs(originalStealth));
+            Assert.That(originalStealth.Enabled, Is.False);
+            stealthSystem.SetEnabled(wearer, true, originalStealth);
+            Assert.That(stealthSystem.GetVisibility(wearer, originalStealth), Is.EqualTo(0.25f).Within(0.001f));
+            Assert.That(entMan.GetComponent<MovementSpeedModifierComponent>(wearer).CurrentSprintSpeed, Is.EqualTo(originalSpeed).Within(0.01f));
+            var slot = effect.StartsWith("Gloves") ? "gloves" : "outerClothing";
+            Assert.That(inventory.TryGetSlotEntity(wearer, slot, out var equipped), Is.True);
+            Assert.That(equipped, Is.EqualTo(item));
+            if (effect == "ArmorHarden")
+                Assert.That(entMan.GetComponent<ArmorComponent>(item).Modifiers, Is.SameAs(originalArmor));
+            if (effect == "GlovesFastpunch")
+            {
+                var rate = new GetMeleeAttackRateEvent(wearer, 1f, 1f, wearer);
+                entMan.EventBus.RaiseLocalEvent(wearer, ref rate);
+                Assert.That(rate.Multipliers, Is.EqualTo(1f));
+            }
+        });
         await pair.CleanReturnAsync();
     }
 

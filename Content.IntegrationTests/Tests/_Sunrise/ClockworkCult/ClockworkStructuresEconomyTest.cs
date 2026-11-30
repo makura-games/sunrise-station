@@ -30,6 +30,240 @@ public sealed class ClockworkStructuresEconomyTest
 {
     private static readonly EntProtoId ClockworkGameRuleProtoId = "ClockworkCult";
 
+    [TestPrototypes]
+    private const string ConfigurationPrototypes = """
+- type: entity
+  id: SunriseTestConfiguredBeacon
+  parent: SunriseHeraldsBeacon
+  components:
+  - type: HeraldsBeacon
+    healAmount:
+      types:
+        Slash: 7
+    animalHeal: 3
+    borgBruteHeal: 2
+    borgBurnHeal: 4
+    bloodRestoreAmount: 6
+    holyWaterReagent: Water
+    tileConversionChance: 0
+- type: entity
+  id: SunriseTestConfiguredAltar
+  parent: SunriseAltarCredence
+  components:
+  - type: ClockworkAltar
+    conversionHealing:
+      types:
+        Slash: 7
+    soulExtractionDamage:
+      types:
+        Heat: 3
+    conversionParalyzeDuration: 2
+    soulExtractionParalyzeDuration: 4
+    convertThresholdSeconds: 1
+    soulExtractThresholdSeconds: 3
+""";
+
+    [Test]
+    public async Task BeaconUsesConfiguredHealingAndBloodRestore()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var damage = server.System<DamageableSystem>();
+        var blood = server.System<Content.Shared.Body.Systems.BloodstreamSystem>();
+        EntityUid human = default, animal = default, borg = default, beacon = default, ruleUid = default;
+        float bloodBefore = 0;
+        float BloodVolume()
+        {
+            var bloodstream = em.GetComponent<BloodstreamComponent>(human);
+            if (!server.System<SharedSolutionContainerSystem>().TryGetSolution(human, bloodstream.BloodSolutionName, out _, out var solution))
+                throw new InvalidOperationException("Test human has no blood solution.");
+            return solution.GetTotalPrototypeQuantity("Blood").Float();
+        }
+        await server.WaitPost(() =>
+        {
+            var ticker = server.System<GameTicker>();
+            ruleUid = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleUid);
+            ClockworkWave4AMechanicsTest.AddStationArea(em, map.Grid);
+            human = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<ClockworkCultistComponent>(human);
+            animal = em.SpawnEntity("MobMouse", map.GridCoords);
+            em.EnsureComponent<ClockworkAnimalComponent>(animal);
+            borg = em.SpawnEntity("BorgChassisSelectable", map.GridCoords);
+            em.EnsureComponent<ClockworkCultistComponent>(borg);
+            beacon = em.SpawnEntity("SunriseTestConfiguredBeacon", map.GridCoords);
+            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.MaxValue;
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitPost(() =>
+        {
+            damage.TryChangeDamage(human, new DamageSpecifier { DamageDict = { ["Slash"] = 20, ["Blunt"] = 10 } }, ignoreResistances: true, ignoreVariance: true);
+            damage.TryChangeDamage(animal, new DamageSpecifier { DamageDict = { ["Blunt"] = 10 } }, ignoreResistances: true, ignoreVariance: true);
+            damage.TryChangeDamage(borg, new DamageSpecifier { DamageDict = { ["Blunt"] = 10, ["Heat"] = 10 } }, ignoreResistances: true, ignoreVariance: true);
+            var bloodstream = em.GetComponent<BloodstreamComponent>(human);
+            var solutions = server.System<SharedSolutionContainerSystem>();
+            if (!solutions.TryGetSolution(human, bloodstream.BloodSolutionName, out var bloodSolution, out _))
+                throw new InvalidOperationException("Test human has no blood solution.");
+            solutions.TryAddReagent(bloodSolution!.Value, "Water", 7);
+            solutions.TryAddReagent(bloodSolution.Value, "Holywater", 5);
+            blood.TryModifyBloodLevel(human, -20);
+            bloodBefore = BloodVolume();
+            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.Zero;
+            server.System<HeraldsBeaconSystem>().Update(0);
+            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.MaxValue;
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Slash"].Float(), Is.EqualTo(13));
+                Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Blunt"].Float(), Is.EqualTo(10));
+                Assert.That(damage.GetPositiveDamage((animal, em.GetComponent<DamageableComponent>(animal))).DamageDict["Blunt"].Float(), Is.EqualTo(7));
+                Assert.That(damage.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).DamageDict["Blunt"].Float(), Is.EqualTo(8));
+                Assert.That(damage.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).DamageDict["Heat"].Float(), Is.EqualTo(6));
+                Assert.That(BloodVolume() - bloodBefore, Is.EqualTo(6).Within(0.001f));
+                var bloodstream = em.GetComponent<BloodstreamComponent>(human);
+                server.System<SharedSolutionContainerSystem>().TryGetSolution(human, bloodstream.BloodSolutionName, out _, out var solution);
+                Assert.That(solution!.GetTotalPrototypeQuantity("Water").Float(), Is.Zero);
+                Assert.That(solution.GetTotalPrototypeQuantity("Holywater").Float(), Is.EqualTo(5));
+            });
+        });
+        await server.WaitPost(() =>
+        {
+            em.GetComponent<HeraldsBeaconComponent>(beacon).HealAmount = new DamageSpecifier();
+            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.Zero;
+            server.System<HeraldsBeaconSystem>().Update(0);
+            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.MaxValue;
+        });
+        await server.WaitAssertion(() => Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Slash"].Float(), Is.EqualTo(13)));
+        await server.WaitPost(() =>
+        {
+            server.System<GameTicker>().EndGameRule(ruleUid);
+            em.DeleteEntity(ruleUid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AltarUsesConfiguredRitualEffects(bool extraction)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var damage = server.System<DamageableSystem>();
+        var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+        var statuses = server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>();
+        EntityUid victim = default, altar = default, ruleUid = default;
+        var config = server.ResolveDependency<Robust.Shared.Configuration.IConfigurationManager>();
+        var originalPositiveVariance = config.GetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamagePositiveVariance);
+        var originalNegativeVariance = config.GetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamageNegativeVariance);
+        bool buckled = false;
+        await server.WaitPost(() =>
+        {
+            var ticker = server.System<GameTicker>();
+            ruleUid = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleUid);
+            config.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamagePositiveVariance, 0f);
+            config.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamageNegativeVariance, 0f);
+            var cultist = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<ClockworkCultistComponent>(cultist);
+            victim = em.SpawnEntity("MobHuman", map.GridCoords);
+            if (extraction)
+                em.EnsureComponent<MindShieldComponent>(victim);
+            else
+                damage.TryChangeDamage(victim, new DamageSpecifier { DamageDict = { ["Slash"] = 20, ["Blunt"] = 10 } },
+                    ignoreResistances: true, ignoreVariance: true);
+            altar = em.SpawnEntity("SunriseTestConfiguredAltar", map.GridCoords);
+            em.GetComponent<ClockworkAltarComponent>(altar).NextSecond = TimeSpan.MaxValue;
+            buckled = server.System<SharedBuckleSystem>().TryBuckle(victim, cultist, altar);
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() => Assert.That(buckled, Is.True));
+        await server.WaitPost(() =>
+        {
+            em.GetComponent<ClockworkAltarComponent>(altar).NextSecond = TimeSpan.Zero;
+            server.System<ClockworkAltarSystem>().Update(0);
+            em.GetComponent<ClockworkAltarComponent>(altar).NextSecond = TimeSpan.MaxValue;
+        });
+        await server.WaitAssertion(() =>
+        {
+            var actual = damage.GetPositiveDamage((victim, em.GetComponent<DamageableComponent>(victim)));
+            if (extraction)
+            {
+                Assert.That(actual.DamageDict["Heat"].Float(), Is.EqualTo(3));
+                Assert.That(em.HasComponent<ClockworkCultistComponent>(victim), Is.False);
+            }
+            else
+            {
+                Assert.That(actual.DamageDict["Slash"].Float(), Is.EqualTo(13));
+                Assert.That(actual.DamageDict["Blunt"].Float(), Is.EqualTo(10));
+                Assert.That(em.HasComponent<ClockworkCultistComponent>(victim), Is.True);
+            }
+            Assert.That(statuses.TryGetTime(victim, Content.Shared.Stunnable.SharedStunSystem.StunId, out var time), Is.True);
+            Assert.That((time.EndEffectTime - timing.CurTime)!.Value.TotalSeconds, Is.EqualTo(extraction ? 4 : 2).Within(0.01));
+        });
+        await pair.RunSeconds(extraction ? 4.2f : 2.2f);
+        await server.WaitAssertion(() => Assert.That(em.HasComponent<Content.Shared.Stunnable.StunnedComponent>(victim), Is.False));
+        await server.WaitPost(() =>
+        {
+            config.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamagePositiveVariance, originalPositiveVariance);
+            config.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamageNegativeVariance, originalNegativeVariance);
+            server.System<GameTicker>().EndGameRule(ruleUid);
+            em.DeleteEntity(ruleUid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(0f)]
+    [TestCase(1f)]
+    public async Task CogSiphonHandlesBatteryAndConfiguredWhoosh(float chargeFraction)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var batteries = server.System<SharedBatterySystem>();
+        var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+        EntityUid apc = default;
+        float chargeBefore = 0;
+        TimeSpan firstWhoosh = default, secondWhoosh = default;
+        await server.WaitPost(() =>
+        {
+            apc = em.SpawnEntity("APCBasic", map.GridCoords);
+            var battery = em.GetComponent<BatteryComponent>(apc);
+            em.GetComponent<ApcComponent>(apc).MainBreakerEnabled = true;
+            batteries.SetCharge((apc, battery), battery.MaxCharge * chargeFraction);
+            chargeBefore = batteries.GetCharge(apc).Charge;
+            var cog = em.EnsureComponent<IntegrationCogApcComponent>(apc);
+            cog.EnergyDrain = 17;
+            cog.WhooshMinInterval = cog.WhooshMaxInterval = TimeSpan.FromSeconds(2);
+            server.System<IntegrationCogSystem>().Update(0);
+            firstWhoosh = cog.NextWhoosh - timing.CurTime;
+            if (chargeFraction > 0)
+            {
+                cog.NextWhoosh = timing.CurTime;
+                cog.NextPulse = TimeSpan.Zero;
+                server.System<IntegrationCogSystem>().Update(0);
+                secondWhoosh = cog.NextWhoosh - timing.CurTime;
+            }
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(batteries.GetCharge(apc).Charge, Is.EqualTo(chargeBefore - (chargeFraction > 0 ? 34 : 0)).Within(0.001));
+            Assert.That(em.GetComponent<PowerNetworkBatteryComponent>(apc).CanCharge, Is.EqualTo(chargeFraction == 0));
+            if (chargeFraction > 0)
+            {
+                Assert.That(firstWhoosh, Is.EqualTo(TimeSpan.FromSeconds(2)));
+                Assert.That(secondWhoosh, Is.EqualTo(TimeSpan.FromSeconds(2)));
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task BeaconAltarAndIntegrationCogTest()
     {

@@ -44,6 +44,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     [Dependency] private ClockworkConstructionPolicySystem _beaconPolicy = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
     [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ITileDefinitionManager _tileDefMan = default!;
     [Dependency] private AtmosphereSystem _atmosphere = default!;
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
@@ -115,14 +116,14 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         var crewRevealRatio = isLowpop ? rule.LowpopCrewRevealRatio : rule.HighpopCrewRevealRatio;
 
         rule.PowerGoal = rule.BasePowerGoal + crewCount * powerPerCrew;
-        rule.BeaconGoal = Math.Max(rule.MinBeaconGoal, crewCount / 10);
-        rule.CultistsGoal = Math.Max(rule.MinCultistsGoal, crewCount / 10);
+        rule.BeaconGoal = Math.Max(rule.MinBeaconGoal, crewCount / Math.Max(1, rule.CrewPerBeaconGoal));
+        rule.CultistsGoal = Math.Max(rule.MinCultistsGoal, crewCount / Math.Max(1, rule.CrewPerCultistGoal));
         rule.RevealPowerThreshold = (int)Math.Round(rule.PowerGoal * rule.PowerRevealRatio);
         rule.RevealCrewThreshold = Math.Max(rule.MinRevealCrewThreshold, (int)Math.Round(crewCount * crewRevealRatio));
 
         if (rule.RitualZones.Count < rule.RitualZonesCount)
         {
-            foreach (var candidate in GetRitualZoneCandidates())
+            foreach (var candidate in GetRitualZoneCandidates(rule))
             {
                 if (rule.RitualZones.Count >= rule.RitualZonesCount)
                     break;
@@ -223,7 +224,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
                     continue;
 
                 var mixture = _atmosphere.GetTileMixture(gridUid, xform.MapUid, checkTile);
-                if (mixture != null && mixture.Pressure >= 20f)
+                if (mixture != null && mixture.Pressure >= (GetRule()?.MinimumRitualPressure ?? ClockworkCultRuleComponent.DefaultMinimumRitualPressure))
                 {
                     hasSafeAtmosphere = true;
                     break;
@@ -424,9 +425,10 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
             return;
 
         var cultistQuery = EntityQueryEnumerator<ClockworkCultistComponent, ActorComponent>();
-        while (cultistQuery.MoveNext(out var uid, out _, out var actor))
+        while (cultistQuery.MoveNext(out _, out _, out var actor))
         {
-            _audio.PlayEntity(sound, Filter.SinglePlayer(actor.PlayerSession), uid, false);
+            // Сигнал адресован игроку; стереозапись нельзя привязывать к позиции носителя.
+            _audio.PlayGlobal(sound, Filter.SinglePlayer(actor.PlayerSession), false);
         }
     }
 

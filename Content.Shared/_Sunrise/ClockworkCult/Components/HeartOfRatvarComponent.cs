@@ -1,3 +1,5 @@
+using Content.Shared.Chemistry.Reagent;
+using Content.Shared.FixedPoint;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Damage;
@@ -15,6 +17,91 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true), AutoGenerateComponentPause]
 public sealed partial class HeartOfRatvarComponent : Component
 {
+    /// <summary>Энергия ЭМИ базовой реконструкции.</summary>
+    [DataField]
+    public float HumanoidEmpEnergy = 50000f;
+
+    /// <summary>Длительность ЭМИ реконструкции.</summary>
+    [DataField]
+    public TimeSpan HumanoidEmpDuration = TimeSpan.FromSeconds(5);
+
+    /// <summary>Длительность паралича реконструкции.</summary>
+    [DataField]
+    public TimeSpan HumanoidParalyzeDuration = TimeSpan.FromSeconds(5);
+
+    /// <summary>Дальность доступа к Сердцу для зачарования.</summary>
+    [DataField, AutoNetworkedField]
+    public float EnchantInteractionRange = 2.5f;
+
+    /// <summary>Предпочитаемая дистанция появления деталей.</summary>
+    [DataField, AutoNetworkedField]
+    public float PartSpawnDistance = 15f;
+
+    /// <summary>Лечение по типам; отрицательные значения уменьшают урон.</summary>
+    [DataField]
+    public DamageSpecifier EnchantPulseHealDamage = new()
+    {
+        DamageDict =
+        {
+            ["Blunt"] = -30,
+            ["Slash"] = -25,
+            ["Piercing"] = -25,
+            ["Heat"] = -40,
+            ["Shock"] = -20,
+            ["Cold"] = -20,
+        }
+    };
+
+    /// <summary>Лечение по типам; отрицательные значения уменьшают урон.</summary>
+    [DataField]
+    public DamageSpecifier BasicPulseHealDamage = new()
+    {
+        DamageDict =
+        {
+            ["Blunt"] = -10,
+            ["Slash"] = -10,
+            ["Piercing"] = -10,
+            ["Heat"] = -15,
+            ["Shock"] = -15,
+        }
+    };
+
+    /// <summary>Энергия ЭМИ зачарованного пульса.</summary>
+    [DataField]
+    public float EmpEnergy = 50000f;
+
+    /// <summary>Длительность ЭМИ пульса.</summary>
+    [DataField]
+    public TimeSpan EmpDuration = TimeSpan.FromSeconds(15);
+
+    /// <summary>Энергия ЭМИ оглушения боргов.</summary>
+    [DataField]
+    public float BorgStunEmpEnergy = 50000f;
+
+    /// <summary>Длительность ЭМИ оглушения боргов.</summary>
+    [DataField]
+    public TimeSpan BorgStunEmpDuration = TimeSpan.FromSeconds(15);
+
+    /// <summary>Длительность паралича.</summary>
+    [DataField]
+    public TimeSpan ParalyzeDuration = TimeSpan.FromSeconds(8);
+
+    /// <summary>Длительность немоты.</summary>
+    [DataField]
+    public TimeSpan MuteDuration = TimeSpan.FromSeconds(10);
+
+    /// <summary>Длительность языка Ратвара.</summary>
+    [DataField]
+    public TimeSpan RatvarianDuration = TimeSpan.FromSeconds(20);
+
+    /// <summary>Количество эпинефрина при лечении.</summary>
+    [DataField]
+    public FixedPoint2 EpinephrineAmount = FixedPoint2.New(5);
+
+    /// <summary>Реагент лечебного пульса.</summary>
+    [DataField]
+    public ProtoId<ReagentPrototype> EpinephrineReagent = "Epinephrine";
+
     /// <summary>
     /// Активна ли печать циферблата (пока активна — Сердце не пульсирует и не зачаровывается).
     /// </summary>
@@ -198,13 +285,13 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// Звук сердцебиения при пульсе.
     /// </summary>
     [DataField]
-    public SoundSpecifier HeartBeatSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_beat.ogg");
+    public SoundSpecifier HeartBeatSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_beat.ogg", AudioParams.Default.WithMaxDistance(7f));
 
     /// <summary>
     /// Звук тиканья активного Сердца.
     /// </summary>
     [DataField]
-    public SoundSpecifier TickSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg");
+    public SoundSpecifier TickSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg", AudioParams.Default.WithMaxDistance(7f).WithRolloffFactor(2.5f));
 
     /// <summary>
     /// Звук разрушения Сердца.

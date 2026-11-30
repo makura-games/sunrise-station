@@ -28,10 +28,6 @@ public sealed partial class ClockworkItemEnchantSystem
     [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
 
-    private static readonly EntProtoId MidasSpellPrototype = "SunriseTouchSpellMidas";
-    private static readonly EntProtoId MidasActionPrototype = "ActionClockworkMidasTouch";
-    private static readonly ProtoId<SunriseFactionPrototype> DefaultMidasFaction = "Clockwork";
-    private static readonly SoundSpecifier MidasCastSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg");
 
     private void InitializeMidas()
     {
@@ -125,7 +121,7 @@ public sealed partial class ClockworkItemEnchantSystem
 
         var spawned = Spawn(selectedProto.Value, targetCoords);
         _hands.TryPickupAnyHand(args.Actor, spawned);
-        _audio.PlayPvs(ent.Comp.CastSound ?? MidasCastSound, targetCoords);
+        _audio.PlayPvs(ent.Comp.CastSound ?? Comp<ClockworkCultistComponent>(args.Actor).MidasCastSound, targetCoords);
         _popup.PopupEntity(Loc.GetString("clockwork-midas-brass-crafted", ("item", spawned)), args.Actor, args.Actor);
 
         CompleteMidasCast(ent, args.Actor);
@@ -153,15 +149,15 @@ public sealed partial class ClockworkItemEnchantSystem
         var cost = CalculateCost(0, uid);
         if (cost > 0)
         {
-            var consumeEv = new TryConsumeFactionWorkshopPowerEvent(DefaultMidasFaction, cost);
+            var consumeEv = new TryConsumeFactionWorkshopPowerEvent(comp.MidasFaction, cost);
             RaiseLocalEvent(ref consumeEv);
             if (!consumeEv.Success)
                 return;
         }
 
         // Выдаём подготовленный одноразовый экшен (как в clock_magic.dm:194-200).
-        _actions.AddAction(uid, MidasActionPrototype);
-        _audio.PlayPvs(MidasCastSound, uid);
+        _actions.AddAction(uid, comp.MidasActionPrototype);
+        _audio.PlayPvs(comp.MidasCastSound, uid);
         _popup.PopupEntity(Loc.GetString("clockwork-midas-prepared"), uid, uid);
 
         args.Handled = true;
@@ -250,7 +246,7 @@ public sealed partial class ClockworkItemEnchantSystem
         var cost = CalculateCost(0, user);
         if (cost > 0)
         {
-            var powerEv = new GetFactionWorkshopPowerEvent(DefaultMidasFaction);
+            var powerEv = new GetFactionWorkshopPowerEvent(Comp<ClockworkCultistComponent>(user).MidasFaction);
             RaiseLocalEvent(ref powerEv);
             if (powerEv.UsesPower && powerEv.AvailablePower < cost)
             {
@@ -262,7 +258,7 @@ public sealed partial class ClockworkItemEnchantSystem
             }
         }
 
-        var delay = GetCastDelay(TimeSpan.FromSeconds(3), user);
+        var delay = GetCastDelay(Comp<ClockworkCultistComponent>(user).MidasCastDelay, user);
 
         var ev = new ClockworkMidasDoAfterEvent();
         var doAfterArgs = new DoAfterArgs(EntityManager, user, delay, ev, user)
@@ -400,7 +396,7 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!_net.IsServer)
             return;
 
-        var spellItem = Spawn(MidasSpellPrototype, _transform.GetMoverCoordinates(ent.Owner));
+        var spellItem = Spawn(ent.Comp.MidasSpellPrototype, _transform.GetMoverCoordinates(ent.Owner));
         if (TryComp<SunriseTouchSpellMidasComponent>(spellItem, out var midasComp))
             midasComp.SourceAction = sourceAction;
 
@@ -426,7 +422,7 @@ public sealed partial class ClockworkItemEnchantSystem
                 // Пустое ядро или мёртвый ИИ мгновенно трансмутируются в скорлупу мародёра.
                 var aiCoords = _transform.GetMoverCoordinates(target);
                 Spawn(comp.MarauderShellPrototype, aiCoords);
-                _audio.PlayPvs(comp.CastSound ?? MidasCastSound, aiCoords);
+                _audio.PlayPvs(comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound, aiCoords);
                 _popup.PopupEntity(Loc.GetString("clockwork-midas-ai-marauder"), user, user, PopupType.Medium);
                 QueueDel(target);
                 CompleteMidasCast(midasAura, user);
@@ -460,7 +456,7 @@ public sealed partial class ClockworkItemEnchantSystem
                 _stack.SetCount((spawned, brassStack), brassCount);
 
             _hands.TryPickupAnyHand(user, spawned);
-            _audio.PlayPvs(comp.CastSound ?? MidasCastSound, targetCoords);
+            _audio.PlayPvs(comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound, targetCoords);
             _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-metal"), targetCoords, PopupType.Medium);
             CompleteMidasCast(midasAura, user);
             return true;
@@ -478,7 +474,7 @@ public sealed partial class ClockworkItemEnchantSystem
                 _stack.SetCount((spawned, brassStack), available);
 
             _hands.TryPickupAnyHand(user, spawned);
-            _audio.PlayPvs(comp.CastSound ?? MidasCastSound, targetCoords);
+            _audio.PlayPvs(comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound, targetCoords);
             _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-plasteel"), targetCoords, PopupType.Medium);
             CompleteMidasCast(midasAura, user);
             return true;
@@ -522,7 +518,7 @@ public sealed partial class ClockworkItemEnchantSystem
     {
         foreach (var (actionId, _) in _actions.GetActions(user))
         {
-            if (Prototype(actionId)?.ID == MidasActionPrototype.Id)
+            if (TryComp<ClockworkCultistComponent>(user, out var cultist) && Prototype(actionId)?.ID == cultist.MidasActionPrototype.Id)
                 return true;
         }
 
@@ -595,7 +591,7 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!convertEv.Success)
             return;
 
-        _audio.PlayPvs(midasAura.Comp.CastSound ?? MidasCastSound, target);
+        _audio.PlayPvs(midasAura.Comp.CastSound ?? Comp<ClockworkCultistComponent>(args.User).MidasCastSound, target);
         _popup.PopupCoordinates(Loc.GetString("clockwork-midas-silicon-converted", ("target", target)), _transform.GetMoverCoordinates(target), PopupType.Medium);
         CompleteMidasCast(midasAura, args.User);
         args.Handled = true;

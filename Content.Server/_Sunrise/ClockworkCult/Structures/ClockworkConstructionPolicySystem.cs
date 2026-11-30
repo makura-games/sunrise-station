@@ -30,10 +30,10 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (args.ConstructionId == "SunriseCogscarabFabricator" && HasComp<CogscarabComponent>(args.User))
+        if (args.Recipe?.BlockCogscarabBuilder == true && HasComp<CogscarabComponent>(args.User))
             args.Cancelled = true;
 
-        if (args.ConstructionId != "SunriseHeraldsBeacon")
+        if (args.Recipe?.RequiresFreeClockworkArea != true)
             return;
 
         if (!TryGetArea(args.Location, out var station, out var area) || !IsAreaFree(args.Location))

@@ -17,6 +17,19 @@ namespace Content.Client._Sunrise.ClockworkCult;
 /// </summary>
 public sealed partial class ClockworkApocalypseOverlay : Overlay
 {
+    private const float ImpulseMirageStrength = 0.30f;
+    private const float ImpulseBlurStrength = 0.32f;
+    private const float ImpulseEngravingStrength = 0.36f;
+
+    private readonly record struct PhaseProfile(Vector2 Mirage, Vector2 Blur, Vector2 Engraving, Vector2 Vignette, float BreathFrequency);
+    private static readonly PhaseProfile ImpendingProfile = new(new(0.30f, 0.46f), new(0.30f, 0.46f), new(0.36f, 0.54f), new(0.30f, 0.42f), 0.85f);
+    private static readonly PhaseProfile BreachProfile = new(new(0.52f, 0.92f), new(0.52f, 0.92f), new(0.54f, 0.88f), new(0.42f, 0.66f), 0f);
+    private static readonly PhaseProfile PresenceProfile = new(new(0.38f, 0.52f), new(0.38f, 0.52f), new(0.40f, 0.56f), new(0.32f, 0.42f), 0.45f);
+    private static readonly PhaseProfile ClimaxProfile = new(new(0.52f, 0.85f), new(0.52f, 0.85f), new(0.48f, 0.76f), new(0.38f, 0.56f), 0f);
+    private const float PhaseSmoothingRate = 3f;
+    private const float ImpulseSmoothingRate = 8f;
+    private const float FadeOutRate = 1.4f;
+
     private static readonly ProtoId<ShaderPrototype> ApocalypseShader = "SunriseClockworkApocalypse";
 
     [Dependency] private IStateManager _stateManager = default!;
@@ -181,14 +194,14 @@ public sealed partial class ClockworkApocalypseOverlay : Overlay
 
         if (_fadingOut || _phase == ClockworkWorldShaderPhase.None)
         {
-            var fadeStep = dt * 1.4f;
+            var fadeStep = dt * FadeOutRate;
 
             if (impulseSwell > 0.001f)
             {
-                var smoothImpulse = Math.Clamp(dt * 8.0f, 0f, 1f);
-                _mirageStrength = MathHelper.Lerp(_mirageStrength, impulseSwell * 0.30f, smoothImpulse);
-                _blurStrength = MathHelper.Lerp(_blurStrength, impulseSwell * 0.32f, smoothImpulse);
-                _engravingStrength = MathHelper.Lerp(_engravingStrength, impulseSwell * 0.36f, smoothImpulse);
+                var smoothImpulse = Math.Clamp(dt * ImpulseSmoothingRate, 0f, 1f);
+                _mirageStrength = MathHelper.Lerp(_mirageStrength, impulseSwell * ImpulseMirageStrength, smoothImpulse);
+                _blurStrength = MathHelper.Lerp(_blurStrength, impulseSwell * ImpulseBlurStrength, smoothImpulse);
+                _engravingStrength = MathHelper.Lerp(_engravingStrength, impulseSwell * ImpulseEngravingStrength, smoothImpulse);
                 _vignetteStrength = Math.Max(0f, _vignetteStrength - fadeStep);
                 return;
             }
@@ -232,30 +245,30 @@ public sealed partial class ClockworkApocalypseOverlay : Overlay
                 {
                     // Стадия 3 Ковчега (~60 с): плавное нарастание пульсирующего миража и золотого тиснения.
                     var entry = MathF.Sqrt(progress);
-                    var breath = 0.5f + 0.5f * MathF.Sin(_phaseClock * 0.85f);
-                    targetMirage = entry * MathHelper.Lerp(0.30f, 0.46f, breath);
-                    targetBlur = entry * MathHelper.Lerp(0.30f, 0.46f, breath);
-                    targetEngraving = entry * MathHelper.Lerp(0.36f, 0.54f, breath);
-                    targetVignette = entry * MathHelper.Lerp(0.30f, 0.42f, breath);
+                    var breath = 0.5f + 0.5f * MathF.Sin(_phaseClock * ImpendingProfile.BreathFrequency);
+                    targetMirage = entry * MathHelper.Lerp(ImpendingProfile.Mirage.X, ImpendingProfile.Mirage.Y, breath);
+                    targetBlur = entry * MathHelper.Lerp(ImpendingProfile.Blur.X, ImpendingProfile.Blur.Y, breath);
+                    targetEngraving = entry * MathHelper.Lerp(ImpendingProfile.Engraving.X, ImpendingProfile.Engraving.Y, breath);
+                    targetVignette = entry * MathHelper.Lerp(ImpendingProfile.Vignette.X, ImpendingProfile.Vignette.Y, breath);
                 }
                 else
                 {
                     // Прорыв (12.5 с): выход на пик миража перед пробуждением Ратвара.
-                    targetMirage = MathHelper.Lerp(0.52f, 0.92f, progress);
-                    targetBlur = MathHelper.Lerp(0.52f, 0.92f, progress);
-                    targetEngraving = MathHelper.Lerp(0.54f, 0.88f, progress);
-                    targetVignette = MathHelper.Lerp(0.42f, 0.66f, progress);
+                    targetMirage = MathHelper.Lerp(BreachProfile.Mirage.X, BreachProfile.Mirage.Y, progress);
+                    targetBlur = MathHelper.Lerp(BreachProfile.Blur.X, BreachProfile.Blur.Y, progress);
+                    targetEngraving = MathHelper.Lerp(BreachProfile.Engraving.X, BreachProfile.Engraving.Y, progress);
+                    targetVignette = MathHelper.Lerp(BreachProfile.Vignette.X, BreachProfile.Vignette.Y, progress);
                 }
                 break;
             }
             case ClockworkWorldShaderPhase.Presence:
             {
                 // Присутствие Ратвара (включая PostRound): удерживаем атмосферу до Reset() / None.
-                var slowBreath = 0.5f + 0.5f * MathF.Sin(_phaseClock * 0.45f);
-                targetMirage = MathHelper.Lerp(0.38f, 0.52f, slowBreath);
-                targetBlur = MathHelper.Lerp(0.38f, 0.52f, slowBreath);
-                targetEngraving = MathHelper.Lerp(0.40f, 0.56f, slowBreath);
-                targetVignette = MathHelper.Lerp(0.32f, 0.42f, slowBreath);
+                var slowBreath = 0.5f + 0.5f * MathF.Sin(_phaseClock * PresenceProfile.BreathFrequency);
+                targetMirage = MathHelper.Lerp(PresenceProfile.Mirage.X, PresenceProfile.Mirage.Y, slowBreath);
+                targetBlur = MathHelper.Lerp(PresenceProfile.Blur.X, PresenceProfile.Blur.Y, slowBreath);
+                targetEngraving = MathHelper.Lerp(PresenceProfile.Engraving.X, PresenceProfile.Engraving.Y, slowBreath);
+                targetVignette = MathHelper.Lerp(PresenceProfile.Vignette.X, PresenceProfile.Vignette.Y, slowBreath);
                 break;
             }
             case ClockworkWorldShaderPhase.Climax:
@@ -267,22 +280,22 @@ public sealed partial class ClockworkApocalypseOverlay : Overlay
                     ? 0f
                     : SmoothStep(fadeStart, _duration, _elapsed);
 
-                targetMirage = MathHelper.Lerp(MathHelper.Lerp(0.52f, 0.85f, rampIn), 0.45f, settleToPresence);
-                targetBlur = MathHelper.Lerp(MathHelper.Lerp(0.52f, 0.85f, rampIn), 0.45f, settleToPresence);
-                targetEngraving = MathHelper.Lerp(MathHelper.Lerp(0.48f, 0.76f, rampIn), 0.48f, settleToPresence);
-                targetVignette = MathHelper.Lerp(MathHelper.Lerp(0.38f, 0.56f, rampIn), 0.38f, settleToPresence);
+                targetMirage = MathHelper.Lerp(MathHelper.Lerp(ClimaxProfile.Mirage.X, ClimaxProfile.Mirage.Y, rampIn), 0.45f, settleToPresence);
+                targetBlur = MathHelper.Lerp(MathHelper.Lerp(ClimaxProfile.Blur.X, ClimaxProfile.Blur.Y, rampIn), 0.45f, settleToPresence);
+                targetEngraving = MathHelper.Lerp(MathHelper.Lerp(ClimaxProfile.Engraving.X, ClimaxProfile.Engraving.Y, rampIn), 0.48f, settleToPresence);
+                targetVignette = MathHelper.Lerp(MathHelper.Lerp(ClimaxProfile.Vignette.X, ClimaxProfile.Vignette.Y, rampIn), 0.38f, settleToPresence);
                 break;
             }
         }
 
         if (impulseSwell > 0.001f)
         {
-            targetMirage = Math.Clamp(targetMirage + impulseSwell * 0.30f, 0f, 1.0f);
-            targetBlur = Math.Clamp(targetBlur + impulseSwell * 0.32f, 0f, 1.0f);
-            targetEngraving = Math.Clamp(targetEngraving + impulseSwell * 0.36f, 0f, 1.0f);
+            targetMirage = Math.Clamp(targetMirage + impulseSwell * ImpulseMirageStrength, 0f, 1.0f);
+            targetBlur = Math.Clamp(targetBlur + impulseSwell * ImpulseBlurStrength, 0f, 1.0f);
+            targetEngraving = Math.Clamp(targetEngraving + impulseSwell * ImpulseEngravingStrength, 0f, 1.0f);
         }
 
-        var smooth = Math.Clamp(dt * 3.0f, 0f, 1f);
+        var smooth = Math.Clamp(dt * PhaseSmoothingRate, 0f, 1f);
         _mirageStrength = MathHelper.Lerp(_mirageStrength, targetMirage, smooth);
         _blurStrength = MathHelper.Lerp(_blurStrength, targetBlur, smooth);
         _engravingStrength = MathHelper.Lerp(_engravingStrength, targetEngraving, smooth);

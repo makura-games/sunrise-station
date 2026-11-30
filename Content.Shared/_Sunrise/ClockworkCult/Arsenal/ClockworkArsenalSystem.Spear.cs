@@ -60,7 +60,7 @@ public sealed partial class ClockworkArsenalSystem
 
             if (_net.IsServer)
             {
-                _audio.PlayPvs(CatchSound, args.Target);
+                _audio.PlayPvs(weapon.Comp.CatchSound, args.Target);
                 _popup.PopupEntity(Loc.GetString("clockwork-spear-caught", ("item", weapon.Owner)), args.Target, args.Target);
             }
 
@@ -69,7 +69,7 @@ public sealed partial class ClockworkArsenalSystem
 
         if (_net.IsServer)
         {
-            _audio.PlayPvs(ClashSound, args.Target);
+            _audio.PlayPvs(weapon.Comp.ClashSound, args.Target);
             _popup.PopupEntity(Loc.GetString("clockwork-thrown-bounced", ("item", weapon.Owner)), args.Target, args.Target);
         }
     }
@@ -89,10 +89,10 @@ public sealed partial class ClockworkArsenalSystem
 
             _transform.SetCoordinates(spear.Owner, _transform.GetMoverCoordinates(user));
 
-            var damage = new DamageSpecifier { DamageDict = { ["Piercing"] = 25 } };
+            var damage = spear.Comp.NonCultistDamage;
             _damageable.TryChangeDamage(user, damage, origin: spear.Owner);
 
-            _audio.PlayPvs(SparksSound, user);
+            _audio.PlayPvs(spear.Comp.SparksSound, user);
             _popup.PopupEntity(Loc.GetString("clockwork-spear-rejected"), user, user, PopupType.LargeCaution);
             return;
         }
@@ -125,9 +125,9 @@ public sealed partial class ClockworkArsenalSystem
                 }
                 else
                 {
-                    _statusEffects.TryAddStatusEffectDuration(target, confuse.RainbowStatusEffect, TimeSpan.FromSeconds(30));
-                    _stutter.DoStutter(target, TimeSpan.FromSeconds(25), refresh: true);
-                    _jitter.DoJitter(target, TimeSpan.FromSeconds(12), refresh: true);
+                    _statusEffects.TryAddStatusEffectDuration(target, confuse.RainbowStatusEffect, confuse.RainbowDuration);
+                    _stutter.DoStutter(target, confuse.StutterDuration, refresh: true);
+                    _jitter.DoJitter(target, confuse.JitterDuration, refresh: true);
                     _popup.PopupEntity(Loc.GetString("clockwork-spear-confused"), target, args.User);
                 }
 
@@ -138,7 +138,7 @@ public sealed partial class ClockworkArsenalSystem
             }
         }
 
-        if (HasComp<ClockworkSpearDisableEnchantComponent>(spear.Owner))
+        if (TryComp<ClockworkSpearDisableEnchantComponent>(spear.Owner, out var disable))
         {
             foreach (var target in args.HitEntities)
             {
@@ -148,17 +148,17 @@ public sealed partial class ClockworkArsenalSystem
                 var targetCoords = _transform.GetMapCoordinates(target);
                 if (_borgQuery.HasComponent(target))
                 {
-                    _emp.EmpPulse(targetCoords, 1.5f, 1500f, TimeSpan.FromSeconds(10), args.User);
-                    _expandingWave.SpawnEmpWave(targetCoords, 1.5f);
+                    _emp.EmpPulse(targetCoords, disable.BorgEmpRange, disable.BorgEmpEnergy, disable.EmpDuration, args.User);
+                    _expandingWave.SpawnEmpWave(targetCoords, disable.BorgEmpRange);
                 }
                 else
                 {
-                    _emp.EmpPulse(targetCoords, 1.2f, 5000f, TimeSpan.FromSeconds(10), args.User);
-                    _expandingWave.SpawnEmpWave(targetCoords, 1.2f);
-                    _stamina.TakeStaminaDamage(target, 65f, source: args.User, with: spear.Owner);
+                    _emp.EmpPulse(targetCoords, disable.HumanoidEmpRange, disable.HumanoidEmpEnergy, disable.EmpDuration, args.User);
+                    _expandingWave.SpawnEmpWave(targetCoords, disable.HumanoidEmpRange);
+                    _stamina.TakeStaminaDamage(target, disable.StaminaDamage, source: args.User, with: spear.Owner);
                 }
 
-                _audio.PlayPvs(SparksSound, target);
+                _audio.PlayPvs(disable.SparksSound, target);
                 _popup.PopupEntity(Loc.GetString("clockwork-spear-disabled"), target, args.User);
 
                 if (_activeEnchantQuery.TryGetComponent(spear.Owner, out var active))

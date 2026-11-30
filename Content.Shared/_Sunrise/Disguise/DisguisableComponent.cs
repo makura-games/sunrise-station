@@ -1,3 +1,5 @@
+using Robust.Shared.Audio;
+using Robust.Shared.Utility;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -7,6 +9,14 @@ namespace Content.Shared._Sunrise.Disguise;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class DisguisableComponent : Component
 {
+    /// <summary>Звук раскрытия маскировки.</summary>
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier SparkSound = new SoundCollectionSpecifier("sparks");
+
+    /// <summary>Явные иконки исключений для прототипов маскировки.</summary>
+    [DataField, AutoNetworkedField]
+    public Dictionary<EntProtoId, SpriteSpecifier> DisguiseIcons = new();
+
     /// <summary>
     /// Прототипы, доступные для маскировки.
     /// </summary>

@@ -12,6 +12,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class ClockworkTimeStopDomeComponent : Component
 {
+    /// <summary>Эффект остановленного луча.</summary>
+    [DataField]
+    public EntProtoId FrozenHitscanVisualPrototype = "EffectSparks";
+
     /// <summary>
     /// Радиус заморозки сущностей и снарядов вокруг купола (область 5x5, радиус 2.5 тайла).
     /// </summary>

@@ -96,7 +96,7 @@ public sealed partial class ChatSystem
     }
 
     /// <summary>
-    /// Sends a local whisper from an entity without running radio, collective mind, or abductor routing.
+    /// Отправляет локальный шёпот сущности без маршрутизации через радио, коллективный разум или похитителей.
     /// </summary>
     public void SendCollectiveMindWhisper(
         EntityUid source,

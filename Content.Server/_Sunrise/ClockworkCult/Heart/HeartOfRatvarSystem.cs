@@ -95,7 +95,6 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private AnnouncementSpeakerSystem _announcementSpeaker = default!;
-    [Dependency] private TTSSystem _tts = default!;
     [Dependency] private EuiManager _euiManager = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
@@ -145,70 +144,18 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     [Dependency] private EntityQuery<RatvarJusticiarComponent> _ratvarQuery = default!;
     [Dependency] private EntityQuery<ActorComponent> _actorQuery = default!;
     [Dependency] private EntityQuery<BodyComponent> _bodyQuery = default!;
-    [Dependency] private EntityQuery<ContainerManagerComponent> _containerManagerQuery = default!;
 
-    private static readonly ProtoId<ReagentPrototype> EpinephrineReagent = "Epinephrine";
 
-    private static readonly SoundSpecifier DisruptedSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult_gateway_disrupted.ogg", AudioParams.Default.WithVolume(-2f));
-    private static readonly SoundSpecifier RatvarRisesSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_rises.ogg");
-    private static readonly SoundSpecifier RatvarRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_reveal.ogg");
-    private static readonly SoundSpecifier RatvarAwakeningThemeSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg", AudioParams.Default.WithVolume(-5f));
-    private static readonly SoundSpecifier RatvarApocalypseLoopSound = new SoundPathSpecifier("/Audio/Ambience/ambireebe3.ogg", AudioParams.Default.WithLoop(true).WithVolume(-4f));
-    private static readonly SoundSpecifier RatvarApocalypseReturnLoopSound = new SoundPathSpecifier("/Audio/Ambience/ambireebe3.ogg", AudioParams.Default.WithLoop(true).WithVolume(-26f));
-    private static readonly SoundSpecifier ApocalypseChargeSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_rises.ogg", AudioParams.Default);
-    private static readonly SoundSpecifier ApocalypseWaveBlastSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg", AudioParams.Default.WithVolume(1f));
-    private static readonly SoundSpecifier ApocalypsePowerOffSound = new SoundPathSpecifier("/Audio/Effects/gateway_off.ogg");
-    private static readonly SoundSpecifier HeartBeatSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_beat.ogg");
-    private static readonly SoundSpecifier ArkInvokeSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg", AudioParams.Default.WithVolume(-6f));
-    private static readonly SoundSpecifier ArkStage1LoopSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult_gateway_charging.ogg", AudioParams.Default.WithLoop(true).WithVolume(-10f));
-    private static readonly SoundSpecifier ArkStage2LoopSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult_gateway_active.ogg", AudioParams.Default.WithLoop(true).WithVolume(-6f));
-    private static readonly SoundSpecifier ArkStage3LoopSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult_gateway_closing.ogg", AudioParams.Default.WithLoop(true).WithVolume(-3f));
 
-    private static readonly DamageSpecifier BasicPulseHealDamage = new()
-    {
-        DamageDict =
-        {
-            ["Blunt"] = -10,
-            ["Slash"] = -10,
-            ["Piercing"] = -10,
-            ["Heat"] = -15,
-            ["Shock"] = -15,
-        }
-    };
 
-    private static readonly DamageSpecifier EnchantPulseHealDamage = new()
-    {
-        DamageDict =
-        {
-            ["Blunt"] = -30,
-            ["Slash"] = -25,
-            ["Piercing"] = -25,
-            ["Heat"] = -40,
-            ["Shock"] = -20,
-            ["Cold"] = -20,
-        }
-    };
 
-    private static readonly DamageSpecifier RatvarAnimalFullHealDamage = new()
-    {
-        DamageDict =
-        {
-            ["Blunt"] = -200,
-            ["Slash"] = -200,
-            ["Piercing"] = -200,
-            ["Heat"] = -200,
-            ["Shock"] = -200,
-            ["Cold"] = -200,
-        }
-    };
 
-    private static readonly ClockworkPartType[] PinpointerModes =
-    {
-        ClockworkPartType.Dial,
-        ClockworkPartType.Upper,
-        ClockworkPartType.Lower,
-    };
 
+
+
+    private static readonly ClockworkPartType[] PinpointerModes = [.. ClockworkParts.Types];
+
+    private static readonly TimeSpan AltarConfirmationCheckInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan PartBoundsCheckInterval = TimeSpan.FromSeconds(2.5);
 
     private readonly HashSet<EntityUid> _lookupBuffer = new();
@@ -216,8 +163,6 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     private readonly HashSet<EntityUid> _stationGridsBuffer = new();
     private readonly List<EntityCoordinates> _warpPointsBuffer = new();
     private readonly List<EntityUid> _wallDismantleBuffer = new();
-    private readonly Queue<EntityUid> _empContainerQueue = new();
-    private readonly List<EntityUid> _empItemBuffer = new();
     private readonly Dictionary<EntityUid, ConfirmSummonHeartEui> _activeAltarConfirmDialogs = new();
     private readonly List<EntityUid> _staleAltarDialogsBuffer = new();
     private readonly HashSet<EntityUid> _stoppedRituals = new();
@@ -292,7 +237,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         var wasHeart = rule.ActiveHeart == uid;
         rule.ActiveHeart = null;
         rule.ActiveArk = null;
-        rule.RemainingSeals = 3;
+        rule.RemainingSeals = PinpointerModes.Length;
         rule.Stage = ClockworkCultStage.NeedHeart;
         var parts = EntityQueryEnumerator<ClockworkPartComponent>();
         while (parts.MoveNext(out var part, out _))
@@ -324,8 +269,6 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         _stationGridsBuffer.Clear();
         _warpPointsBuffer.Clear();
         _wallDismantleBuffer.Clear();
-        _empContainerQueue.Clear();
-        _empItemBuffer.Clear();
     }
 
     private void StopApocalypseAmbient(ClockworkCultRuleComponent rule)
@@ -350,7 +293,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
 
         if (_activeAltarConfirmDialogs.Count > 0 && curTime >= _nextAltarConfirmCheck)
         {
-            _nextAltarConfirmCheck = curTime + TimeSpan.FromSeconds(1);
+            _nextAltarConfirmCheck = curTime + AltarConfirmationCheckInterval;
             ValidateOpenAltarConfirmDialogs();
         }
 

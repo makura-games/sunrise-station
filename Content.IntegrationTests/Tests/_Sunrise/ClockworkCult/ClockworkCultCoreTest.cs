@@ -39,6 +39,105 @@ public sealed class ClockworkCultCoreTest
     private static readonly ProtoId<SunriseFactionPrototype> ClockworkWorkshopFaction = "Clockwork";
     private static readonly ProtoId<CollectiveMindPrototype> ClockworkCollectiveMind = "ClockworkCult";
 
+    [TestCase(59, false, false)]
+    [TestCase(60, true, false)]
+    [TestCase(149, true, false)]
+    [TestCase(150, true, true)]
+    public async Task HolyWaterHonorsExposureBoundaries(float exposure, bool symptoms, bool deconverted)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        EntityUid uid = default;
+        ClockworkCultistComponent comp = default!;
+        await server.WaitPost(() =>
+        {
+            uid = server.EntMan.SpawnEntity("MobHuman", Robust.Shared.Map.MapCoordinates.Nullspace);
+            comp = server.EntMan.EnsureComponent<ClockworkCultistComponent>(uid);
+            comp.HolyWaterExposureSeconds = exposure - 1;
+            comp.LastHolyWaterExposure = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime - TimeSpan.FromSeconds(1);
+            server.System<Content.Shared.EntityEffects.SharedEntityEffectsSystem>()
+                .ApplyEffects(uid, [new ClockworkHolyWater { DeconvertChance = 1 }]);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.EntMan.HasComponent<ClockworkCultistComponent>(uid), Is.EqualTo(!deconverted));
+            if (!deconverted)
+                Assert.That(comp.HolyWaterSymptoms, Is.EqualTo(symptoms));
+        });
+        await server.WaitPost(() => server.EntMan.DeleteEntity(uid));
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(3f, false)]
+    [TestCase(3.01f, true)]
+    public async Task HolyWaterResetUsesStrictDelay(float elapsed, bool reset)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        ClockworkCultistComponent comp = default!;
+        EntityUid target = default;
+        await server.WaitPost(() =>
+        {
+            var uid = server.EntMan.SpawnEntity("MobHuman", Robust.Shared.Map.MapCoordinates.Nullspace);
+            target = uid;
+            comp = server.EntMan.EnsureComponent<ClockworkCultistComponent>(uid);
+            comp.HolyWaterExposureSeconds = 50;
+            comp.HolyWaterSymptoms = true;
+            comp.LastHolyWaterExposure = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime - TimeSpan.FromSeconds(elapsed);
+            server.System<ClockworkDeconvertCultistEntityEffectSystem>().Update(0);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.HolyWaterExposureSeconds, Is.EqualTo(reset ? 0 : 50));
+            Assert.That(comp.HolyWaterSymptoms, Is.EqualTo(!reset));
+            Assert.That(comp.LastHolyWaterExposure is null, Is.EqualTo(reset));
+        });
+        await server.WaitPost(() => server.EntMan.DeleteEntity(target));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CultRevealUsesNonSpatialAudioForStereoSound()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid ruleUid = default;
+        await server.WaitPost(() =>
+        {
+            var ticker = server.System<GameTicker>();
+            ruleUid = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleUid);
+            var rule = em.GetComponent<ClockworkCultRuleComponent>(ruleUid);
+            rule.PowerGoal = 300;
+            rule.RevealPowerThreshold = 201;
+            var cultist = em.SpawnEntity("MobHuman", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, cultist);
+            server.System<ClockworkCultistSystem>().TryConvertCultist(cultist, giveConversionItem: false, rule: rule);
+            server.System<ClockworkCultRuleSystem>().AdjustClockworkPower(210, rule);
+        });
+        await server.WaitAssertion(() =>
+        {
+            var found = false;
+            var sounds = em.EntityQueryEnumerator<Robust.Shared.Audio.Components.AudioComponent>();
+            while (sounds.MoveNext(out _, out var audio))
+            {
+                if (audio.FileName != "/Audio/_Sunrise/ClockworkCult/ratvar_reveal.ogg")
+                    continue;
+                found = true;
+                Assert.That(audio.Global, Is.True, "Стереосигнал раскрытия не должен позиционироваться на носителе.");
+            }
+            Assert.That(found, Is.True);
+        });
+        await server.WaitPost(() =>
+        {
+            server.System<GameTicker>().EndGameRule(ruleUid);
+            em.DeleteEntity(ruleUid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ClockworkCultStartingGearInBackpackTest()
     {

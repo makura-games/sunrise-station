@@ -1,3 +1,5 @@
+using Content.Shared._Sunrise.FactionWorkshop;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.StatusIcon;
@@ -10,6 +12,37 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ClockworkCultistComponent : Component
 {
+    public static readonly ProtoId<SunriseFactionPrototype> DefaultWorkshopFaction = "Clockwork";
+    public static readonly ProtoId<NpcFactionPrototype> DefaultClockworkFactionId = "ClockworkCult";
+
+    /// <summary>Прототип подготовленной ауры Мидаса.</summary>
+    [DataField, AutoNetworkedField]
+    public EntProtoId MidasSpellPrototype = "SunriseTouchSpellMidas";
+
+    /// <summary>Действие подготовленного касания Мидаса.</summary>
+    [DataField, AutoNetworkedField]
+    public EntProtoId MidasActionPrototype = "ActionClockworkMidasTouch";
+
+    /// <summary>Фракция, оплачивающая подготовку Мидаса.</summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<SunriseFactionPrototype> MidasFaction = DefaultWorkshopFaction;
+
+    /// <summary>Звук подготовки и резервный звук касания.</summary>
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier MidasCastSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg");
+
+    /// <summary>Базовая задержка подготовки касания.</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan MidasCastDelay = TimeSpan.FromSeconds(3);
+
+    /// <summary>Реагент, удаляемый при обращении.</summary>
+    [DataField]
+    public ProtoId<ReagentPrototype> HolyWaterReagent = "Holywater";
+
+    /// <summary>Перерыв, сбрасывающий накопление святой воды.</summary>
+    [DataField]
+    public TimeSpan ExposureResetDelay = TimeSpan.FromSeconds(3);
+
     /// <summary>
     /// Серверный прогресс непрерывного воздействия святой воды и начало симптомов.
     /// </summary>
@@ -24,7 +57,7 @@ public sealed partial class ClockworkCultistComponent : Component
     /// Фракция NPC и защиты от дружественного огня заводных культистов.
     /// </summary>
     [DataField]
-    public ProtoId<NpcFactionPrototype> ClockworkFactionId = "ClockworkCult";
+    public ProtoId<NpcFactionPrototype> ClockworkFactionId = DefaultClockworkFactionId;
 
     /// <summary>
     /// Фракция экипажа, удаляемая при обращении и восстанавливаемая при деконвертации.

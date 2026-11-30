@@ -26,7 +26,7 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
 
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = "ClockworkCult";
+    private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = ClockworkCultistComponent.DefaultClockworkFactionId;
 
     private readonly HashSet<Entity<MobStateComponent>> _mobLookupBuffer = new();
 

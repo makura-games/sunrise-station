@@ -1,3 +1,4 @@
+using Robust.Shared.Utility;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.Item;
 using Robust.Shared.Audio;
@@ -12,6 +13,14 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ClockworkSlabComponent : Component
 {
+    /// <summary>Длительность указателя ритуальной зоны.</summary>
+    [DataField]
+    public TimeSpan GuidanceDuration = TimeSpan.FromSeconds(30);
+
+    /// <summary>Ресурс значка ритуальной зоны.</summary>
+    [DataField]
+    public SpriteSpecifier GuidanceIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Markers/Waypointers/waypointer.rsi"), "marker1");
+
     /// <summary>
     /// Идентификатор чар оглушения.
     /// </summary>

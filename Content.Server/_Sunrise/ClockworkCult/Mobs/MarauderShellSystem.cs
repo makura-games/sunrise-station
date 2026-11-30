@@ -25,7 +25,6 @@ public sealed partial class MarauderShellSystem : EntitySystem
     [Dependency] private EntityQuery<ClockworkSoulVesselComponent> _vesselQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
 
-    private static readonly EntProtoId MindRoleCultistPrototypeId = "MindRoleClockworkCultist";
 
     public override void Initialize()
     {
@@ -50,8 +49,8 @@ public sealed partial class MarauderShellSystem : EntitySystem
             // Наказание не-культиста при попытке вставить вместилище души
             if (_vesselQuery.HasComp(used) && !_cultistQuery.HasComp(user))
             {
-                _jittering.DoJitter(user, TimeSpan.FromSeconds(10), true);
-                _stuttering.DoStutter(user, TimeSpan.FromSeconds(10), true);
+                _jittering.DoJitter(user, shell.Comp.NonCultistPenaltyDuration, true);
+                _stuttering.DoStutter(user, shell.Comp.NonCultistPenaltyDuration, true);
             }
             return false;
         }
@@ -97,13 +96,12 @@ public sealed partial class MarauderShellSystem : EntitySystem
         {
             _mind.TransferTo(mindId, marauder, ghostCheckOverride: true);
             if (!_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
-                _roles.MindAddRole(mindId, MindRoleCultistPrototypeId);
+                _roles.MindAddRole(mindId, EnsureComp<ClockworkCultistComponent>(marauder).MindRoleCultistPrototypeId);
         }
 
         EnsureComp<ClockworkCultistComponent>(marauder);
 
-        if (shell.Comp.FormSound != null)
-            _audio.PlayPvs(shell.Comp.FormSound, coords);
+        _audio.PlayPvs(shell.Comp.FormSound, coords);
 
         _popup.PopupCoordinates(Loc.GetString("clockwork-marauder-spawned"), coords, PopupType.Large);
     }

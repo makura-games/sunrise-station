@@ -15,6 +15,8 @@ namespace Content.Shared._Sunrise.ClockworkCult.Arsenal;
 
 public sealed partial class ClockworkArsenalSystem
 {
+    private static readonly TimeSpan ImpactTrackerLifetime = TimeSpan.FromSeconds(2.5);
+
     private void InitializeWeapons()
     {
         SubscribeLocalEvent<ClockworkHammerCrushEnchantComponent, MeleeHitEvent>(OnHammerCrushHit);
@@ -59,13 +61,13 @@ public sealed partial class ClockworkArsenalSystem
             }
             else
             {
-                _stun.TryKnockdown(target, TimeSpan.FromSeconds(3), refresh: true, force: true);
+                _stun.TryKnockdown(target, ent.Comp.KnockdownDuration, refresh: true, force: true);
 
-                var bonusDmg = new DamageSpecifier { DamageDict = { ["Blunt"] = 15 } };
+                var bonusDmg = ent.Comp.BonusDamage;
                 _damageable.TryChangeDamage(target, bonusDmg, origin: args.User);
-                _emp.EmpPulse(_transform.GetMapCoordinates(target), 0.75f, 50f, TimeSpan.FromSeconds(10), args.User);
+                _emp.EmpPulse(_transform.GetMapCoordinates(target), ent.Comp.EmpRange, ent.Comp.EmpEnergy, ent.Comp.EmpDuration, args.User);
 
-                _audio.PlayPvs(SparksSound, target);
+                _audio.PlayPvs(ent.Comp.SparksSound, target);
                 _popup.PopupEntity(Loc.GetString("clockwork-hammer-crushed"), target, args.User);
             }
 
@@ -99,8 +101,8 @@ public sealed partial class ClockworkArsenalSystem
             if (dir.LengthSquared() < 0.001f)
                 dir = new Vector2(0, 1);
 
-            ApplyKnockbackThrow(target, dir.Normalized() * 6f, 16f, args.User, bluntDamage: 10f, TimeSpan.FromSeconds(2));
-            _audio.PlayPvs(SparksSound, target);
+            ApplyKnockbackThrow(target, dir.Normalized() * ent.Comp.ThrowDistance, ent.Comp.ThrowSpeed, args.User, ent.Comp.ImpactDamage, ent.Comp.ImpactKnockdownDuration);
+            _audio.PlayPvs(ent.Comp.SparksSound, target);
             _popup.PopupEntity(Loc.GetString("clockwork-hammer-knocked-off"), target, args.User);
 
             if (_activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
@@ -122,7 +124,7 @@ public sealed partial class ClockworkArsenalSystem
         impact.Origin = origin;
         impact.BluntDamage = bluntDamage;
         impact.KnockdownDuration = knockdown;
-        impact.ExpireTime = _timing.CurTime + TimeSpan.FromSeconds(2.5);
+        impact.ExpireTime = _timing.CurTime + ImpactTrackerLifetime;
         Dirty(target, impact);
 
         if (!_throwing.TryThrow(target, direction, speed, origin))
@@ -147,7 +149,7 @@ public sealed partial class ClockworkArsenalSystem
         var dmg = new DamageSpecifier { DamageDict = { ["Blunt"] = ent.Comp.BluntDamage } };
         _damageable.TryChangeDamage(ent.Owner, dmg, origin: ent.Comp.Origin);
         _stun.TryKnockdown(ent.Owner, ent.Comp.KnockdownDuration, refresh: true, force: true);
-        _audio.PlayPvs(SmashSound, ent.Owner);
+        _audio.PlayPvs(ent.Comp.SmashSound, ent.Owner);
 
         if (_thrownItemQuery.TryGetComponent(ent.Owner, out var thrownItem))
             _thrown.StopThrow(ent.Owner, thrownItem);
@@ -226,10 +228,10 @@ public sealed partial class ClockworkArsenalSystem
                 || !_bloodstreamQuery.HasComponent(target))
                 continue;
 
-            _bloodstream.TryModifyBleedAmount(target, 12f);
+            _bloodstream.TryModifyBleedAmount(target, ent.Comp.BleedAmount);
             _bloodstream.TryBleedOut(target, FixedPoint2.New(100));
             _chat.TryEmoteWithChat(target, "Scream");
-            _audio.PlayPvs(PierceSound, target);
+            _audio.PlayPvs(ent.Comp.PierceSound, target);
             _popup.PopupEntity(Loc.GetString("clockwork-sword-bloodshed"), target, args.User);
 
             if (_activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
@@ -279,7 +281,7 @@ public sealed partial class ClockworkArsenalSystem
             return false;
         }
 
-        if (_swordsmanBuffQuery.HasComponent(sword.Owner))
+        if (!_meleeQuery.HasComponent(sword.Owner) || _swordsmanBuffQuery.HasComponent(sword.Owner))
             return false;
 
         return true;
@@ -299,23 +301,20 @@ public sealed partial class ClockworkArsenalSystem
         var addedUnremoveable = !HasComp<UnremoveableComponent>(sword.Owner);
         EnsureComp<UnremoveableComponent>(sword.Owner);
 
-        var originalRate = 1.25f;
-        if (_meleeQuery.TryGetComponent(sword.Owner, out var melee))
-        {
-            originalRate = melee.AttackRate;
-            melee.AttackRate = originalRate * 2f;
-            Dirty(sword.Owner, melee);
-        }
+        var melee = _meleeQuery.GetComponent(sword.Owner);
+        var originalRate = melee.AttackRate;
+        melee.AttackRate = originalRate * sword.Comp.AttackRateMultiplier;
+        Dirty(sword.Owner, melee);
 
         var buff = EnsureComp<ClockworkSwordsmanBuffComponent>(sword.Owner);
         buff.AddedUnremoveable = addedUnremoveable;
-        buff.EndTime = _timing.CurTime + TimeSpan.FromSeconds(9);
+        buff.EndTime = _timing.CurTime + sword.Comp.Duration;
         buff.OriginalAttackRate = originalRate;
-        buff.BuffedDamage = 15f;
+        buff.BuffedDamage = sword.Comp.Damage;
         buff.Holder = user;
         Dirty(sword.Owner, buff);
 
-        _audio.PlayPredicted(SparksSound, sword.Owner, user);
+        _audio.PlayPredicted(sword.Comp.SparksSound, sword.Owner, user);
         _popup.PopupClient(Loc.GetString("clockwork-sword-swordsman-active"), user, user);
     }
 
@@ -338,17 +337,17 @@ public sealed partial class ClockworkArsenalSystem
             if (_cultistQuery.HasComponent(target) || !_mobStateQuery.HasComponent(target))
                 continue;
 
-            _stun.TryKnockdown(target, TimeSpan.FromSeconds(2), refresh: true, force: true);
+            _stun.TryKnockdown(target, buckler.Comp.KnockdownDuration, refresh: true, force: true);
             if (!_borgQuery.HasComponent(target))
-                _statusEffects.TryAddStatusEffectDuration(target, buckler.Comp.RainbowStatusEffect, TimeSpan.FromSeconds(10));
+                _statusEffects.TryAddStatusEffectDuration(target, buckler.Comp.RainbowStatusEffect, buckler.Comp.RainbowDuration);
 
             var targetPos = _transform.GetWorldPosition(target);
             var dir = targetPos - userPos;
             if (dir.LengthSquared() < 0.001f)
                 dir = new Vector2(0, 1);
 
-            ApplyKnockbackThrow(target, dir.Normalized() * 3f, 8f, args.User, bluntDamage: 10f, TimeSpan.FromSeconds(2));
-            _audio.PlayPvs(SparksSound, target);
+            ApplyKnockbackThrow(target, dir.Normalized() * buckler.Comp.ThrowDistance, buckler.Comp.ThrowSpeed, args.User, buckler.Comp.ImpactDamage, buckler.Comp.ImpactKnockdownDuration);
+            _audio.PlayPvs(buckler.Comp.SparksSound, target);
             _popup.PopupEntity(Loc.GetString("clockwork-buckler-pushoff"), target, args.User);
 
             if (_activeEnchantQuery.TryGetComponent(buckler.Owner, out var active))
@@ -384,25 +383,25 @@ public sealed partial class ClockworkArsenalSystem
 
     private void ActivateBucklerFlash(Entity<ClockworkBucklerFlashEnchantComponent> buckler, EntityUid user)
     {
-        _audio.PlayPredicted(FlashSound, buckler.Owner, user);
+        _audio.PlayPredicted(buckler.Comp.FlashSound, buckler.Owner, user);
         _popup.PopupClient(Loc.GetString("clockwork-buckler-flashed"), user, user);
 
         if (_net.IsServer)
         {
             _pointLight.SetEnabled(buckler.Owner, true);
             _pointLight.SetColor(buckler.Owner, Color.White);
-            _pointLight.SetRadius(buckler.Owner, 2.0f);
-            _pointLight.SetEnergy(buckler.Owner, 1.5f);
+            _pointLight.SetRadius(buckler.Owner, buckler.Comp.LightRadius);
+            _pointLight.SetEnergy(buckler.Owner, buckler.Comp.LightEnergy);
 
             if (TryComp<ClockworkBucklerComponent>(buckler.Owner, out var bucklerComp))
             {
                 bucklerComp.LightFlashActive = true;
-                bucklerComp.LightOffTime = _timing.CurTime + TimeSpan.FromSeconds(0.2);
+                bucklerComp.LightOffTime = _timing.CurTime + buckler.Comp.LightDuration;
                 Dirty(buckler.Owner, bucklerComp);
             }
 
             var userCoords = _transform.GetMapCoordinates(user);
-            foreach (var target in _lookup.GetEntitiesInRange(userCoords, 3f))
+            foreach (var target in _lookup.GetEntitiesInRange(userCoords, buckler.Comp.TargetRange))
             {
                 if (target == user
                     || _cultistQuery.HasComponent(target)
@@ -410,11 +409,11 @@ public sealed partial class ClockworkArsenalSystem
                     || _borgQuery.HasComponent(target))
                     continue;
 
-                if (!_examine.InRangeUnOccluded(user, target, 3.2f))
+                if (!_examine.InRangeUnOccluded(user, target, buckler.Comp.VisibilityRange))
                     continue;
 
-                _flash.Flash(target, user, buckler.Owner, TimeSpan.FromSeconds(4), 0.8f);
-                _statusEffects.TryAddStatusEffectDuration(target, buckler.Comp.RainbowStatusEffect, TimeSpan.FromSeconds(10));
+                _flash.Flash(target, user, buckler.Owner, buckler.Comp.FlashDuration, buckler.Comp.FlashStrength);
+                _statusEffects.TryAddStatusEffectDuration(target, buckler.Comp.RainbowStatusEffect, buckler.Comp.RainbowDuration);
             }
 
             if (_activeEnchantQuery.TryGetComponent(buckler.Owner, out var active))

@@ -253,7 +253,10 @@ public sealed partial class CogscarabSystem : EntitySystem
     private void UpdateWindUpAlert(EntityUid uid, CogscarabComponent scarab)
     {
         // По DM windup_display-1 = полный завод (150 с), windup_display-6 = разряжен (0 с)
-        var severity = (short) Math.Clamp(6 - (int) MathF.Round(scarab.WindUpSeconds / 30f), 1, 6);
+        const short fullSeverity = 1;
+        const short emptySeverity = 6;
+        var fraction = scarab.MaxWindUpSeconds > 0 ? Math.Clamp(scarab.WindUpSeconds / scarab.MaxWindUpSeconds, 0f, 1f) : 0f;
+        var severity = (short) Math.Clamp(emptySeverity - (int) MathF.Round(fraction * (emptySeverity - fullSeverity)), fullSeverity, emptySeverity);
         if (scarab.LastAlertSeverity == severity)
             return;
 
@@ -274,25 +277,24 @@ public sealed partial class CogscarabSystem : EntitySystem
             if (Paused(uid) || curTime < scarab.NextTick)
                 continue;
 
-            scarab.NextTick = curTime + TimeSpan.FromSeconds(1);
+            scarab.NextTick = curTime + scarab.WindUpTickInterval;
 
             if (_mobStateQuery.TryGetComponent(uid, out var mobState) && _mobState.IsDead(uid, mobState))
                 continue;
 
-            var prevWindUp = scarab.WindUpSeconds;
             var nearActiveBeacon = IsNearRechargeBeacon((uid, scarab));
 
             if (nearActiveBeacon)
             {
-                scarab.WindUpSeconds = MathF.Min(scarab.MaxWindUpSeconds, scarab.WindUpSeconds + scarab.BeaconWindUpRate);
-                if (scarab.WindUpSeconds > scarab.MaxWindUpSeconds * 0.5f)
+                scarab.WindUpSeconds = MathF.Min(scarab.MaxWindUpSeconds, scarab.WindUpSeconds + scarab.BeaconWindUpRate * (float) scarab.WindUpTickInterval.TotalSeconds);
+                if (scarab.WindUpSeconds > scarab.MaxWindUpSeconds * scarab.LowWindUpThreshold)
                     scarab.LowWindUpWarned = false;
             }
             else
             {
-                scarab.WindUpSeconds = MathF.Max(0f, scarab.WindUpSeconds - 1f);
+                scarab.WindUpSeconds = MathF.Max(0f, scarab.WindUpSeconds - (float) scarab.WindUpTickInterval.TotalSeconds);
 
-                if (scarab.WindUpSeconds <= scarab.MaxWindUpSeconds * 0.5f && !scarab.LowWindUpWarned)
+                if (scarab.WindUpSeconds <= scarab.MaxWindUpSeconds * scarab.LowWindUpThreshold && !scarab.LowWindUpWarned)
                 {
                     scarab.LowWindUpWarned = true;
                     TryStartRechargeGuidance((uid, scarab), automatic: true);
@@ -300,12 +302,8 @@ public sealed partial class CogscarabSystem : EntitySystem
 
                 if (scarab.WindUpSeconds <= 0f)
                 {
-                    _damageable.TryChangeDamage(uid, scarab.ZeroWindUpDamage, ignoreResistances: true);
+                    _damageable.TryChangeDamage(uid, scarab.ZeroWindUpDamage * (float) scarab.WindUpTickInterval.TotalSeconds, ignoreResistances: true);
                 }
-            }
-
-            if (MathF.Abs(scarab.WindUpSeconds - prevWindUp) > 0.001f)
-            {
             }
 
             UpdateWindUpAlert(uid, scarab);

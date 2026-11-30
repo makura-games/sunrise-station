@@ -1,5 +1,8 @@
+using System.Collections.Generic;
+using Content.Shared._Sunrise.CollectiveMind;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Shared._Sunrise.ClockworkCult;
+using Content.Shared._Sunrise.WorldConversion;
 using Robust.Shared.Prototypes;
 using System.Numerics;
 using System.Linq;
@@ -51,7 +54,409 @@ public sealed class ClockworkP0RegressionTest
   icon:
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
     state: fabricator
+- type: entity
+  id: SunriseTestProtectedConversionChild
+  parent: WallPlastitaniumIndestructible
+  components:
+  - type: Damageable
+- type: entity
+  id: SunriseTestIndestructibleLookalike
+  parent: WallSolid
+- type: worldConversionMap
+  id: SunriseTestConversionPolicy
+  protectedPrototypes: [WallPlastitaniumIndestructible]
+  wallConversionChance: 1
+  wallConversions:
+    BaseWall: WallClock
+
 """;
+    [Test]
+    public async Task CollectiveChannelsAreOrderedUniqueAndReplaceable()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.EntMan;
+        var system = pair.Server.System<SharedCollectiveMindSystem>();
+        EntityUid uid = default;
+        bool missingRemoved = true, createdByRemove = true;
+        bool firstAdded = false, duplicateAdded = true, replaced = false, unchanged = true;
+        await pair.Server.WaitPost(() =>
+        {
+            uid = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            missingRemoved = system.RemoveMind(uid, "BloodCult");
+            createdByRemove = em.HasComponent<CollectiveMindComponent>(uid);
+            firstAdded = system.AddMind(uid, "BloodCult");
+            duplicateAdded = system.AddMind(uid, "BloodCult");
+            system.AddMind(uid, "FleshCult");
+            system.RemoveMind(uid, "BloodCult");
+            replaced = system.SetMinds(uid, ["Zombie", "Zombie"]);
+            unchanged = system.SetMinds(uid, ["Zombie"]);
+        });
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(missingRemoved, Is.False);
+                Assert.That(createdByRemove, Is.False);
+                Assert.That(firstAdded, Is.True);
+                Assert.That(duplicateAdded, Is.False);
+                Assert.That(replaced, Is.True);
+                Assert.That(unchanged, Is.False);
+                Assert.That(em.GetComponent<CollectiveMindComponent>(uid).Minds.Select(id => id.Id), Is.EqualTo(new[] { "Zombie" }));
+            });
+        });
+        await pair.Server.WaitPost(() => em.DeleteEntity(uid));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CollectiveChannelsSyncToClient()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var system = server.System<SharedCollectiveMindSystem>();
+        EntityUid uid = default;
+        await server.WaitPost(() =>
+        {
+            uid = em.SpawnEntity("MobHuman", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, uid);
+            system.AddMind(uid, "BloodCult");
+            system.AddMind(uid, "FleshCult");
+        });
+        await Check(["BloodCult", "FleshCult"]);
+        await server.WaitPost(() => system.RemoveMind(uid, "BloodCult"));
+        await Check(["FleshCult"]);
+        await server.WaitPost(() => system.SetMinds(uid, ["Zombie", "Zombie"]));
+        await Check(["Zombie"]);
+        await server.WaitPost(() => system.SetMinds(uid, []));
+        await Check([]);
+
+        async Task Check(string[] expected)
+        {
+            await pair.RunTicksSync(5);
+            await pair.SyncTicks(targetDelta: 1);
+            await server.WaitAssertion(() =>
+                Assert.That(em.GetComponent<CollectiveMindComponent>(uid).Minds.Select(id => id.Id), Is.EqualTo(expected)));
+            await pair.Client.WaitAssertion(() =>
+            {
+                var clientUid = pair.Client.EntMan.GetEntity(em.GetNetEntity(uid));
+                Assert.That(pair.Client.EntMan.GetComponent<CollectiveMindComponent>(clientUid).Minds.Select(id => id.Id),
+                    Is.EqualTo(expected));
+            });
+        }
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CultDeconversionPreservesOtherChannelAndZombieReplacesChannels()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var minds = server.System<SharedCollectiveMindSystem>();
+        var cult = server.System<Content.Server._Sunrise.ClockworkCult.ClockworkCultistSystem>();
+        EntityUid cultist = default, zombie = default, empty = default;
+        bool converted = false, deconverted = false, emptyChanged = true, missingRemoved = true;
+        await server.WaitPost(() =>
+        {
+            empty = em.SpawnEntity(null, map.GridCoords);
+            emptyChanged = minds.SetMinds(empty, []);
+            missingRemoved = minds.RemoveMind(empty, "BloodCult");
+            cultist = em.SpawnEntity("MobHuman", map.GridCoords);
+            converted = cult.TryConvertCultist(cultist, giveConversionItem: false);
+            minds.AddMind(cultist, "FleshCult");
+            deconverted = cult.TryDeconvertCultist(cultist, silent: true);
+            zombie = em.SpawnEntity("MobHuman", map.GridCoords);
+            minds.SetMinds(zombie, ["BloodCult", "FleshCult"]);
+            server.System<Content.Server.Zombies.ZombieSystem>().ZombifyEntity(zombie);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(converted && deconverted, Is.True);
+                Assert.That(em.GetComponent<CollectiveMindComponent>(cultist).Minds.Select(id => id.Id), Is.EqualTo(new[] { "FleshCult" }));
+                Assert.That(em.GetComponent<CollectiveMindComponent>(zombie).Minds.Select(id => id.Id), Is.EqualTo(new[] { "Zombie" }));
+                Assert.That(emptyChanged || missingRemoved, Is.False);
+                Assert.That(em.HasComponent<CollectiveMindComponent>(empty), Is.False);
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(127, false)]
+    [TestCase(128, false)]
+    [TestCase(129, false)]
+    [TestCase(127, true)]
+    [TestCase(128, true)]
+    [TestCase(129, true)]
+    public async Task AuraContainerTraversalStopsAtVisitedEntityLimit(int count, bool wide)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var batteries = server.System<Content.Shared.Power.EntitySystems.SharedBatterySystem>();
+        var containers = server.System<SharedContainerSystem>();
+        var nodes = new List<EntityUid>();
+        await server.WaitPost(() =>
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var uid = em.SpawnEntity(null, MapCoordinates.Nullspace);
+                var battery = em.EnsureComponent<Content.Shared.Power.Components.BatteryComponent>(uid);
+                batteries.SetMaxCharge((uid, battery), 100);
+                batteries.SetCharge((uid, battery), 100);
+                if (i > 0)
+                {
+                    var parent = wide ? nodes[0] : nodes[i - 1];
+                    var container = containers.EnsureContainer<Container>(parent, "test-emp-contents");
+                    if (!containers.Insert(uid, container))
+                        throw new InvalidOperationException("Unable to construct test container tree.");
+                }
+                nodes.Add(uid);
+            }
+            server.System<Content.Server._Sunrise.ClockworkCult.ClockworkAuraSystem>()
+                .ApplyEmpToMobAndEquipment(nodes[0], 10, TimeSpan.FromSeconds(2), nodes[0]);
+        });
+        await server.WaitAssertion(() =>
+        {
+            for (var i = 0; i < count; i++)
+                Assert.That(batteries.GetCharge(nodes[i]).Charge, Is.EqualTo(i < 128 ? 90 : 100), $"EMP target {i}");
+        });
+        await server.WaitPost(() =>
+        {
+            foreach (var uid in nodes)
+            {
+                if (em.EntityExists(uid))
+                    em.DeleteEntity(uid);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(0f)]
+    [TestCase(0.05f)]
+    public async Task WavesRejectZeroAndMinimumRadiusOnBothSides(float radius)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        await server.WaitPost(() =>
+        {
+            var observer = server.EntMan.SpawnEntity("MobObserver", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, observer);
+        });
+        var ids = new uint[4];
+        await server.WaitPost(() =>
+        {
+            var waves = server.System<Content.Shared._Sunrise.ClockworkCult.Effects.ClockworkWaveSystem>();
+            var coords = new MapCoordinates(Vector2.Zero, map.MapId);
+            ids[0] = waves.SpawnHeartHealWave(coords, radius);
+            ids[1] = waves.SpawnHeartStunWave(coords, radius);
+            ids[2] = waves.SpawnConversionWave(map.MapId, Vector2.Zero, 0, radius, 0);
+            ids[3] = server.System<Content.Shared._Sunrise.Effects.SharedSunriseExpandingWaveSystem>().SpawnEmpWave(coords, radius);
+        });
+        await server.WaitAssertion(() => Assert.That(ids, Is.All.Zero));
+        await pair.Client.WaitPost(() =>
+        {
+            var waves = pair.Client.System<Content.Shared._Sunrise.ClockworkCult.Effects.ClockworkWaveSystem>();
+            var coords = new MapCoordinates(Vector2.Zero, map.MapId);
+            ids[0] = waves.SpawnHeartHealWave(coords, radius);
+            ids[1] = waves.SpawnHeartStunWave(coords, radius);
+            ids[2] = waves.SpawnConversionWave(map.MapId, Vector2.Zero, 0, radius, 0);
+            ids[3] = pair.Client.System<Content.Shared._Sunrise.Effects.SharedSunriseExpandingWaveSystem>().SpawnEmpWave(coords, radius);
+        });
+        await pair.Client.WaitAssertion(() => Assert.That(ids, Is.All.Zero));
+        await pair.RunTicksSync(5);
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("initial")]
+    [TestCase("stopped")]
+    [TestCase("rejected")]
+    [TestCase("cleanup")]
+    public async Task UnacceptedConversionWaveCannotApplyCultEffects(string scenario)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var network = pair.Client.ResolveDependency<IEntityNetworkManager>();
+        var impulses = 0;
+        void OnMessage(object sender, object message)
+        {
+            if (message is ClockworkShaderImpulseEvent or ClockworkCameraShakeEvent)
+                impulses++;
+        }
+        EntityUid ruleUid = default, victim = default;
+        await pair.Client.WaitPost(() => network.ReceivedSystemMessage += OnMessage);
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                var ticker = server.System<GameTicker>();
+                ruleUid = ticker.AddGameRule(RulePrototype);
+                ticker.StartGameRule(ruleUid);
+                var rule = em.GetComponent<ClockworkCultRuleComponent>(ruleUid);
+                var center = server.System<SharedTransformSystem>().ToMapCoordinates(map.GridCoords).Position;
+                if (scenario != "initial")
+                    em.EventBus.RaiseEvent(EventSource.Local, new WorldConversionWaveStartedEvent(
+                        "ClockworkWorldConversion", map.MapId, center, 0, 4, 1, false));
+                if (scenario == "stopped")
+                    em.EventBus.RaiseEvent(EventSource.Local, new WorldConversionWaveStoppedEvent());
+                if (scenario == "cleanup")
+                    em.EventBus.RaiseEvent(EventSource.Local, new Content.Shared.GameTicking.RoundRestartCleanupEvent());
+                rule.ConversionMap = "SunriseTestConversionPolicy";
+                if (scenario is "initial" or "rejected")
+                    em.EventBus.RaiseEvent(EventSource.Local, new WorldConversionWaveStartedEvent(
+                        "ClockworkWorldConversion", map.MapId, center, 0, 4, 1, false));
+                // После сброса индекса создаём настоящую цель; иначе пустой индекс скрыл бы дефект.
+                victim = em.SpawnEntity("MobHuman", map.GridCoords);
+                em.EventBus.RaiseEvent(EventSource.Local, new WorldConversionWaveAdvancedEvent(
+                    "ClockworkWorldConversion", map.MapId, center, 16, true, new WorldConversionWorkBudget(100000, 100000)));
+                em.EventBus.RaiseEvent(EventSource.Local, new WorldConversionWavePlayerReachedEvent("ClockworkWorldConversion", pair.Player!));
+            });
+            await pair.RunTicksSync(5);
+            await server.WaitAssertion(() => Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(victim), Is.False));
+            await pair.Client.WaitAssertion(() => Assert.That(impulses, Is.Zero));
+        }
+        finally
+        {
+            await pair.Client.WaitPost(() => network.ReceivedSystemMessage -= OnMessage);
+            await server.WaitPost(() =>
+            {
+                em.EventBus.RaiseEvent(EventSource.Local, new WorldConversionWaveStoppedEvent());
+                if (em.EntityExists(ruleUid))
+                {
+                    server.System<GameTicker>().EndGameRule(ruleUid);
+                    em.DeleteEntity(ruleUid);
+                }
+            });
+        }
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ExactHealingDoesNotRedistributeDamageTypes()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        EntityUid uid = default;
+        await server.WaitPost(() =>
+        {
+            uid = em.SpawnEntity("MobHuman", MapCoordinates.Nullspace);
+            server.System<DamageableSystem>().TryChangeDamage(uid,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = 10, ["Slash"] = 7 } },
+                ignoreResistances: true, ignoreVariance: true);
+            server.System<Content.Server._Sunrise.ClockworkCult.ClockworkAuraSystem>().HealDamage(uid,
+                new DamageSpecifier { DamageDict = { ["Slash"] = 20, ["Heat"] = 5 } });
+        });
+        await server.WaitAssertion(() =>
+        {
+            var damage = server.System<DamageableSystem>().GetPositiveDamage((uid, em.GetComponent<Content.Shared.Damage.Components.DamageableComponent>(uid)));
+            Assert.That(damage.DamageDict.GetValueOrDefault("Slash").Float(), Is.Zero);
+            Assert.That(damage.DamageDict["Blunt"].Float(), Is.EqualTo(10));
+        });
+        await server.WaitPost(() =>
+            server.System<Content.Server._Sunrise.ClockworkCult.ClockworkAuraSystem>().HealDamage(uid, new DamageSpecifier()));
+        await server.WaitAssertion(() => Assert.That(server.System<DamageableSystem>()
+            .GetPositiveDamage((uid, em.GetComponent<Content.Shared.Damage.Components.DamageableComponent>(uid)))
+            .DamageDict["Blunt"].Float(), Is.EqualTo(10)));
+        await server.WaitPost(() =>
+        {
+            var aura = server.System<Content.Server._Sunrise.ClockworkCult.ClockworkAuraSystem>();
+            var healing = new DamageSpecifier { DamageDict = { ["Blunt"] = 20, ["Slash"] = 7, ["Heat"] = 5 } };
+            aura.HealDamage(uid, healing);
+            aura.HealDamage(uid, healing);
+        });
+        await server.WaitAssertion(() => Assert.That(server.System<DamageableSystem>()
+            .GetPositiveDamage((uid, em.GetComponent<Content.Shared.Damage.Components.DamageableComponent>(uid)))
+            .GetTotal().Float(), Is.Zero));
+        await server.WaitPost(() => em.DeleteEntity(uid));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ConversionUsesInheritedPolicyInsteadOfPrototypeSpelling()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid protectedWall = default, ordinaryWall = default;
+        await server.WaitPost(() =>
+        {
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(), server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 4);
+            protectedWall = em.SpawnEntity("SunriseTestProtectedConversionChild", map.GridCoords);
+            ordinaryWall = em.SpawnEntity("SunriseTestIndestructibleLookalike", map.GridCoords.Offset(Vector2.UnitX));
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitPost(() => server.System<WorldConversionSystem>().ConvertArea(map.GridCoords, 3f, "SunriseTestConversionPolicy"));
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(protectedWall), Is.True);
+            Assert.That(em.EntityExists(ordinaryWall), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(76f, true)]
+    [TestCase(78f, false)]
+    public async Task ScarabUsesConfiguredWarningThresholdAndTick(float initial, bool warned)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        CogscarabComponent comp = default!;
+        EntityUid scarab = default;
+        await server.WaitPost(() =>
+        {
+            var uid = server.EntMan.SpawnEntity("SunriseMobCogscarab", MapCoordinates.Nullspace);
+            scarab = uid;
+            comp = server.EntMan.GetComponent<CogscarabComponent>(uid);
+            comp.MaxWindUpSeconds = 300;
+            comp.LowWindUpThreshold = 0.25f;
+            comp.WindUpTickInterval = TimeSpan.FromSeconds(2);
+            comp.WindUpSeconds = initial;
+            comp.LowWindUpWarned = false;
+            comp.NextTick = TimeSpan.Zero;
+            server.System<CogscarabSystem>().Update(0);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.WindUpSeconds, Is.EqualTo(initial - 2));
+            Assert.That(comp.LowWindUpWarned, Is.EqualTo(warned));
+        });
+        await server.WaitPost(() => server.EntMan.DeleteEntity(scarab));
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(0f, 6, 300f)]
+    [TestCase(0f, 6, 0f)]
+    [TestCase(150f, 4, 300f)]
+    [TestCase(300f, 1, 300f)]
+    public async Task ScarabAlertUsesConfiguredMaximum(float windUp, short severity, float maximum)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        EntityUid uid = default;
+        await server.WaitPost(() =>
+        {
+            uid = server.EntMan.SpawnEntity("SunriseMobCogscarab", MapCoordinates.Nullspace);
+            var comp = server.EntMan.GetComponent<CogscarabComponent>(uid);
+            comp.MaxWindUpSeconds = maximum;
+            comp.WindUpSeconds = windUp;
+            comp.NextTick = TimeSpan.Zero;
+            server.System<CogscarabSystem>().Update(0);
+        });
+        await server.WaitAssertion(() => Assert.That(server.EntMan.GetComponent<CogscarabComponent>(uid).LastAlertSeverity, Is.EqualTo(severity)));
+        await server.WaitPost(() => server.EntMan.DeleteEntity(uid));
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase(false, false)]
     [TestCase(true, false)]
     [TestCase(false, true)]

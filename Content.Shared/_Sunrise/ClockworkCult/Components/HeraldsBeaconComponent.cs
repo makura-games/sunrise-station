@@ -12,6 +12,22 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class HeraldsBeaconComponent : Component
 {
+    /// <summary>Общий бюджет лечения животных за импульс.</summary>
+    [DataField]
+    public float AnimalHeal = 8f;
+
+    /// <summary>Бюджет физического лечения боргов.</summary>
+    [DataField]
+    public float BorgBruteHeal = 5f;
+
+    /// <summary>Бюджет термического лечения боргов.</summary>
+    [DataField]
+    public float BorgBurnHeal = 5f;
+
+    /// <summary>Объём восстановления крови за импульс.</summary>
+    [DataField]
+    public float BloodRestoreAmount = 10f;
+
     /// <summary>
     /// Количество энергии культа, генерируемое за каждый импульс маяка.
     /// </summary>

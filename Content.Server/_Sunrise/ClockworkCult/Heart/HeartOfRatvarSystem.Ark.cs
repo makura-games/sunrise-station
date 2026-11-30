@@ -5,6 +5,7 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
 using Content.Shared.Examine;
+using Content.Shared.Explosion.EntitySystems;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
 using Robust.Shared.Map.Components;
@@ -124,8 +125,8 @@ public sealed partial class HeartOfRatvarSystem
         var arkAnnouncement = Loc.GetString("clockwork-ark-summoning-started-announcement", ("location", location));
         DispatchCentCommAnnouncement(arkAnnouncement, Color.Orange, playDefaultJingle: false);
 
-        _audio.PlayGlobal(ArkInvokeSound, Filter.Broadcast(), false);
-        StartArkStageLoopSound((ark, arkComp), ArkStage1LoopSound);
+        _audio.PlayGlobal(arkComp.ArkInvokeSound, Filter.Broadcast(), false);
+        StartArkStageLoopSound((ark, arkComp), arkComp.ArkStage1LoopSound);
         _ruleSystem.NotifyCultists(Loc.GetString("clockwork-summoning-ritual-begun"));
     }
 
@@ -150,7 +151,7 @@ public sealed partial class HeartOfRatvarSystem
                 {
                     ark.SpawnEffectSpawned = true;
                     Spawn(ark.RatvarSpawnEffectPrototype, arkXform.Coordinates);
-                    RaiseNetworkEvent(new ClockworkCameraShakeEvent(0.44f, 2.4f));
+                    DispatchArkImpulse(ark.DisruptionImpulse);
                 }
 
                 if (curTime >= ark.BreachEndTime)
@@ -169,11 +170,11 @@ public sealed partial class HeartOfRatvarSystem
             {
                 ark.NextPulse = curTime + ark.PulseInterval;
 
-                HealCultistsInRange(arkXform.Coordinates, ark.PulseRange, BasicPulseHealDamage);
+                HealCultistsInRange(arkXform.Coordinates, ark.PulseRange, ark.BasicPulseHealDamage);
 
-                _worldConversion.ConvertArea(arkXform.Coordinates, ark.PulseRange, "ClockworkWorldConversion");
+                _worldConversion.ConvertArea(arkXform.Coordinates, ark.PulseRange, ark.ConversionMap);
                 if (!IsAudioStreamActive(ark.PulseAudioStream))
-                    ark.PulseAudioStream = _audio.PlayPvs(HeartBeatSound, arkUid, AudioParams.Default.WithMaxDistance(7f + ark.PulseRange))?.Entity;
+                    ark.PulseAudioStream = _audio.PlayPvs(ark.HeartBeatSound, arkUid, ark.HeartBeatSound.Params.WithMaxDistance(ark.HeartBeatSound.Params.MaxDistance + ark.PulseRange))?.Entity;
             }
 
             var remaining = ark.CountdownEnd - curTime;
@@ -206,10 +207,10 @@ public sealed partial class HeartOfRatvarSystem
         var stage2Msg = Loc.GetString("clockwork-ark-stage-2-announcement");
         DispatchCentCommAnnouncement(stage2Msg, Color.Orange, playDefaultJingle: false);
 
-        StartArkStageLoopSound((arkUid, ark), ArkStage2LoopSound);
+        StartArkStageLoopSound((arkUid, ark), ark.ArkStage2LoopSound);
 
-        _pointLight.SetRadius(arkUid, 10f);
-        _pointLight.SetEnergy(arkUid, 4.5f);
+        _pointLight.SetRadius(arkUid, ark.ChargingLightRadius);
+        _pointLight.SetEnergy(arkUid, ark.ChargingLightEnergy);
     }
 
     private void EnterArkStage3(Entity<ArkOfClockworkJusticarComponent> ent)
@@ -222,10 +223,10 @@ public sealed partial class HeartOfRatvarSystem
         var stage3Msg = Loc.GetString("clockwork-ark-stage-3-announcement");
         DispatchCentCommAnnouncement(stage3Msg, Color.Red, playDefaultJingle: false);
 
-        StartArkStageLoopSound((arkUid, ark), ArkStage3LoopSound);
+        StartArkStageLoopSound((arkUid, ark), ark.ArkStage3LoopSound);
 
-        _pointLight.SetRadius(arkUid, 14f);
-        _pointLight.SetEnergy(arkUid, 6.0f);
+        _pointLight.SetRadius(arkUid, ark.OpeningLightRadius);
+        _pointLight.SetEnergy(arkUid, ark.OpeningLightEnergy);
 
         RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
     }
@@ -274,8 +275,7 @@ public sealed partial class HeartOfRatvarSystem
                         continue;
                     }
 
-                    var protoId = MetaData(anchoredUid).EntityPrototype?.ID;
-                    if (protoId is "WallClock" or "WallClockReinforced" or "WallBrass" or "WallClockFalse")
+                    if (HasComp<ClockworkCultWallComponent>(anchoredUid))
                         continue;
 
                     _wallDismantleBuffer.Add(anchoredUid);
@@ -289,7 +289,7 @@ public sealed partial class HeartOfRatvarSystem
                 continue;
 
             if (_xformQuery.TryGetComponent(wall, out var wallXform))
-                Spawn("SunriseEffectClockworkSteam", wallXform.Coordinates);
+                Spawn(ark.WallDismantleEffect, wallXform.Coordinates);
 
             QueueDel(wall);
         }
@@ -371,11 +371,11 @@ public sealed partial class HeartOfRatvarSystem
         Dirty(uid, ark);
 
         StopArkSounds(ark);
-        _audio.PlayGlobal(DisruptedSound, Filter.Broadcast(), false);
+        _audio.PlayGlobal(ark.DisruptedSound, Filter.Broadcast(), false);
         _popup.PopupEntity(Loc.GetString("clockwork-ark-disrupting-warning"), uid, PopupType.LargeCaution);
 
-        _pointLight.SetRadius(uid, 12f);
-        _pointLight.SetEnergy(uid, 7.0f);
+        _pointLight.SetRadius(uid, ark.DisruptedLightRadius);
+        _pointLight.SetEnergy(uid, ark.DisruptedLightEnergy);
         _pointLight.SetColor(uid, Color.OrangeRed);
 
         RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
@@ -389,10 +389,10 @@ public sealed partial class HeartOfRatvarSystem
 
         _explosion.QueueExplosion(
             _transform.ToMapCoordinates(xform.Coordinates),
-            ExplosionSystem.DefaultExplosionPrototypeId,
-            totalIntensity: 200,
-            slope: 3,
-            maxTileIntensity: 10,
+            ark.DisruptionExplosionPrototype,
+            totalIntensity: ark.DisruptionExplosionIntensity,
+            slope: ark.DisruptionExplosionSlope,
+            maxTileIntensity: ark.DisruptionExplosionMaxTileIntensity,
             cause: uid);
 
         var disruptedMsg = Loc.GetString("clockwork-ark-disrupted-announcement");
@@ -414,13 +414,13 @@ public sealed partial class HeartOfRatvarSystem
         Dirty(uid, ark);
 
         StopArkSounds(ark);
-        ark.BreachAudioStream = _audio.PlayGlobal(RatvarRisesSound, Filter.Broadcast(), false)?.Entity;
+        ark.BreachAudioStream = _audio.PlayGlobal(ark.RatvarRisesSound, Filter.Broadcast(), false)?.Entity;
 
-        _pointLight.SetRadius(uid, 18f);
-        _pointLight.SetEnergy(uid, 8.5f);
+        _pointLight.SetRadius(uid, ark.BreachLightRadius);
+        _pointLight.SetEnergy(uid, ark.BreachLightEnergy);
         _pointLight.SetColor(uid, Color.Gold);
 
-        RaiseNetworkEvent(new ClockworkCameraShakeEvent(0.28f, 1.8f));
+        DispatchArkImpulse(ark.BreachImpulse);
         RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
     }
 
@@ -444,21 +444,21 @@ public sealed partial class HeartOfRatvarSystem
 
         var rule = _ruleSystem.GetRule();
         var risenMsg = Loc.GetString("clockwork-ratvar-has-risen-announcement");
-        _audio.PlayGlobal(RatvarRevealSound, Filter.Broadcast(), false);
-        _audio.PlayGlobal(RatvarAwakeningThemeSound, Filter.Broadcast(), false);
-        RaiseNetworkEvent(new ClockworkCameraShakeEvent(0.65f, 2.4f));
-        RaiseNetworkEvent(new ClockworkShaderImpulseEvent(1.0f, 0.85f));
+        _audio.PlayGlobal(ark.RatvarRevealSound, Filter.Broadcast(), false);
+        _audio.PlayGlobal(ark.RatvarAwakeningThemeSound, Filter.Broadcast(), false);
+        DispatchArkImpulse(ark.AwakeningImpulse);
         _chat.DispatchGlobalAnnouncement(
             risenMsg,
             sender: Loc.GetString("clockwork-ratvar-has-risen-sender"),
             playDefault: false,
-            playTts: false,
+            announceVoice: rule?.RatvarAnnounceVoice ?? Content.Server._Sunrise.ClockworkCult.GameRule.ClockworkCultRuleComponent.DefaultRatvarAnnounceVoice,
+            globalTts: true,
+            ttsVolumeModifier: rule?.TtsVolumeModifier ?? 1.2f,
             colorOverride: Color.Gold);
-        _tts.PlayGlobalTts(risenMsg, rule?.RatvarAnnounceVoice ?? "Sentrybot", volumeModifier: 1.2f);
 
-        SwitchMapParallaxToRatvar(xform.MapID, rule?.ApocalypseParallax ?? "ClockworkRatvar");
+        SwitchMapParallaxToRatvar(xform.MapID, rule?.ApocalypseParallax ?? Content.Server._Sunrise.ClockworkCult.GameRule.ClockworkCultRuleComponent.DefaultApocalypseParallax);
 
-        _worldConversion.ConvertArea(coords, ark.AwakeningConversionRadius, "ClockworkWorldConversion");
+        _worldConversion.ConvertArea(coords, ark.AwakeningConversionRadius, ark.ConversionMap);
         var ratvarUid = Spawn(ark.RatvarPrototype, coords);
         QueueDel(uid);
 
@@ -501,6 +501,13 @@ public sealed partial class HeartOfRatvarSystem
             playTts: false,
             colorOverride: color);
         _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound: null);
+    }
+
+    private void DispatchArkImpulse(Content.Shared._Sunrise.ClockworkCult.Effects.ClockworkRitualImpulseProfile profile)
+    {
+        RaiseNetworkEvent(new ClockworkCameraShakeEvent(profile.CameraAmplitude, profile.CameraDurationSeconds));
+        if (profile.ShaderIntensity > 0f)
+            RaiseNetworkEvent(new ClockworkShaderImpulseEvent(profile.ShaderIntensity, profile.ShaderDurationSeconds));
     }
 
     private void StartArkStageLoopSound(Entity<ArkOfClockworkJusticarComponent> ark, SoundSpecifier sound)

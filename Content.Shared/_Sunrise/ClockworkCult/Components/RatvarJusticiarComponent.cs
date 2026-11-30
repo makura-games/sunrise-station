@@ -1,3 +1,4 @@
+using Content.Shared.Damage;
 using System.Numerics;
 using Content.Shared._Sunrise.WorldConversion;
 using Robust.Shared.Audio;
@@ -13,6 +14,59 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class RatvarJusticiarComponent : Component
 {
+    /// <summary>Роль превращённого существа.</summary>
+    [DataField]
+    public EntProtoId MindRoleCultistPrototype = "MindRoleClockworkCultist";
+
+    /// <summary>Лечение по типам; отрицательные значения уменьшают урон.</summary>
+    [DataField]
+    public DamageSpecifier AnimalHealing = new()
+    {
+        DamageDict =
+        {
+            ["Blunt"] = -200,
+            ["Slash"] = -200,
+            ["Piercing"] = -200,
+            ["Heat"] = -200,
+            ["Shock"] = -200,
+            ["Cold"] = -200,
+        }
+    };
+
+    /// <summary>Лечение по типам; отрицательные значения уменьшают урон.</summary>
+    [DataField]
+    public DamageSpecifier BasicPulseHealDamage = new()
+    {
+        DamageDict =
+        {
+            ["Blunt"] = -10,
+            ["Slash"] = -10,
+            ["Piercing"] = -10,
+            ["Heat"] = -15,
+            ["Shock"] = -15,
+        }
+    };
+
+    /// <summary>Дальность поиска целей.</summary>
+    [DataField]
+    public float TargetSearchRange = 45f;
+
+    /// <summary>Нижняя граница множителя интервала поворота.</summary>
+    [DataField]
+    public float DirectionIntervalMinMultiplier = 0.85f;
+
+    /// <summary>Верхняя граница множителя интервала поворота.</summary>
+    [DataField]
+    public float DirectionIntervalMaxMultiplier = 1.3f;
+
+    /// <summary>Скорость сглаживания направления.</summary>
+    [DataField]
+    public float DirectionBlendRate = 0.9f;
+
+    /// <summary>Максимальный случайный поворот в радианах.</summary>
+    [DataField]
+    public float MaxRandomTurn = 1.13f;
+
     /// <summary>
     /// Интервал между импульсами преобразования окружения.
     /// </summary>

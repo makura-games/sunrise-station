@@ -7,11 +7,16 @@ uniform highp float engravingStrength;
 uniform highp float vignetteStrength;
 uniform highp float reducedMotion;
 
+// Пороги профиля миража и безопасная область чтения экрана.
+const highp float ScreenInset = 0.001;
+const highp float SmearThreshold = 0.005;
+const highp float BlurFloorThreshold = 0.55;
+
 void fragment()
 {
     // Читаем фреймбуфер строго по стабильным экранным координатам FRAGCOORD,
     // без синусоидальной UV-качки стен (геометрия мира остаётся ровной).
-    highp vec2 screenUv = clamp(FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy, vec2(0.001), vec2(0.999));
+    highp vec2 screenUv = clamp(FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy, vec2(ScreenInset), vec2(1.0 - ScreenInset));
     highp vec2 center = screenUv - vec2(0.5);
     highp float centerDist = length(center);
 
@@ -23,7 +28,7 @@ void fragment()
     highp float pulse1 = pow(0.5 + 0.5 * sin(TIME * 1.15), 4.0);
     highp float pulse2 = pow(0.5 + 0.5 * sin(TIME * 0.72 + 1.9), 5.0);
     highp float mirageWave = clamp(pulse1 * 0.85 + pulse2 * 0.55, 0.0, 1.0);
-    highp float baseFloor = max(0.0, blurStrength - 0.55) * 0.35;
+    highp float baseFloor = max(0.0, blurStrength - BlurFloorThreshold) * 0.35;
 
     highp float activeSmear = clamp(blurStrength * (baseFloor + mirageWave * (1.0 - baseFloor)), 0.0, 1.0) * effectiveMotion;
     highp float activeEcho = clamp(mirageStrength * (baseFloor * 0.5 + mirageWave * (1.0 - baseFloor * 0.5)), 0.0, 1.0) * effectiveMotion;
@@ -36,18 +41,18 @@ void fragment()
     highp vec3 color = baseColor;
 
     // 2. Направленный 9-tap motion-blur (smear) объектов на пиках накатов миража.
-    if (activeSmear > 0.005)
+    if (activeSmear > SmearThreshold)
     {
         highp vec2 stepPx = smearDir * (activeSmear * 2.2) * SCREEN_PIXEL_SIZE.xy;
         highp vec3 accum = baseColor * 0.24;
-        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx, vec2(0.001), vec2(0.999))).rgb * 0.15;
-        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx, vec2(0.001), vec2(0.999))).rgb * 0.15;
-        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 2.0, vec2(0.001), vec2(0.999))).rgb * 0.11;
-        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 2.0, vec2(0.001), vec2(0.999))).rgb * 0.11;
-        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 3.0, vec2(0.001), vec2(0.999))).rgb * 0.075;
-        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 3.0, vec2(0.001), vec2(0.999))).rgb * 0.075;
-        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 4.0, vec2(0.001), vec2(0.999))).rgb * 0.045;
-        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 4.0, vec2(0.001), vec2(0.999))).rgb * 0.045;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.15;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.15;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 2.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.11;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 2.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.11;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 3.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.075;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 3.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.075;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 4.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.045;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 4.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.045;
         color = accum;
     }
 
@@ -55,8 +60,8 @@ void fragment()
     if (activeEcho > 0.005)
     {
         highp vec2 echoOffset = (smearDir * 0.85 + orthoDir * 0.52) * (activeEcho * 6.5) * SCREEN_PIXEL_SIZE.xy;
-        highp vec3 echoPos = zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + echoOffset, vec2(0.001), vec2(0.999))).rgb;
-        highp vec3 echoNeg = zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - echoOffset, vec2(0.001), vec2(0.999))).rgb;
+        highp vec3 echoPos = zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + echoOffset, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb;
+        highp vec3 echoNeg = zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - echoOffset, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb;
         highp vec3 echoColor = (echoPos * 0.55 + echoNeg * 0.45) * vec3(1.06, 0.98, 0.86);
         color = mix(color, echoColor, clamp(activeEcho * 0.32, 0.0, 0.38));
     }
@@ -77,10 +82,10 @@ void fragment()
         highp vec2 px = SCREEN_PIXEL_SIZE.xy * 2.25;
         highp vec3 lumWeights = vec3(0.299, 0.587, 0.114);
 
-        highp float lUp = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(0.0, px.y), vec2(0.001), vec2(0.999))).rgb, lumWeights);
-        highp float lDn = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - vec2(0.0, px.y), vec2(0.001), vec2(0.999))).rgb, lumWeights);
-        highp float lLt = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - vec2(px.x, 0.0), vec2(0.001), vec2(0.999))).rgb, lumWeights);
-        highp float lRt = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(px.x, 0.0), vec2(0.001), vec2(0.999))).rgb, lumWeights);
+        highp float lUp = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(0.0, px.y), vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb, lumWeights);
+        highp float lDn = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - vec2(0.0, px.y), vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb, lumWeights);
+        highp float lLt = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - vec2(px.x, 0.0), vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb, lumWeights);
+        highp float lRt = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(px.x, 0.0), vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb, lumWeights);
 
         highp float edge = abs(lRt - lLt) + abs(lUp - lDn);
         highp float edgeMask = smoothstep(0.04, 0.22, edge);

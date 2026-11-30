@@ -32,7 +32,6 @@ public sealed partial class CogscarabShellSystem : EntitySystem
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
     [Dependency] private EntityQuery<ToggleableGhostRoleComponent> _toggleableQuery = default!;
 
-    private static readonly EntProtoId MindRoleCultistPrototypeId = "MindRoleClockworkCultist";
 
     public override void Initialize()
     {
@@ -123,7 +122,7 @@ public sealed partial class CogscarabShellSystem : EntitySystem
         {
             _mind.TransferTo(mindId, scarab);
             if (!_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
-                _roles.MindAddRole(mindId, MindRoleCultistPrototypeId);
+                _roles.MindAddRole(mindId, EnsureComp<ClockworkCultistComponent>(scarab).MindRoleCultistPrototypeId);
         }
 
         EnsureComp<ClockworkCultistComponent>(scarab);
@@ -136,8 +135,7 @@ public sealed partial class CogscarabShellSystem : EntitySystem
         if (fabUid != null)
             _fabricator.ReplaceShell(fabUid.Value, ent.Owner, scarab);
 
-        if (ent.Comp.BootSound != null)
-            _audio.PlayPvs(ent.Comp.BootSound, coords);
+        _audio.PlayPvs(ent.Comp.BootSound, coords);
 
         _popup.PopupCoordinates(Loc.GetString("clockwork-cogscarab-activated"), coords, PopupType.Medium);
     }

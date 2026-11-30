@@ -45,6 +45,7 @@ namespace Content.Server._Sunrise.BloodCult.GameRule;
 
 public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleComponent>
 {
+    [Dependency] private SharedCollectiveMindSystem _collectiveMind = default!;
     [Dependency] private AntagSelectionSystem _antagSelection = default!;
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
@@ -383,8 +384,7 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
     {
         if (TryComp<CollectiveMindComponent>(uid, out var collectiveMind))
         {
-            if (collectiveMind.Minds.Remove("BloodCult"))
-                Dirty(uid, collectiveMind);
+            _collectiveMind.RemoveMind((uid, collectiveMind), "BloodCult");
 
             if (collectiveMind.Minds.Count == 0)
                 RemComp<CollectiveMindComponent>(uid);
@@ -518,12 +518,7 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
 
         EnsureComp<CultMemberComponent>(cultist);
 
-        var collectiveMind = EnsureComp<CollectiveMindComponent>(cultist);
-        if (!collectiveMind.Minds.Contains("BloodCult"))
-        {
-            collectiveMind.Minds.Add("BloodCult");
-            Dirty(cultist, collectiveMind);
-        }
+        _collectiveMind.AddMind(cultist, "BloodCult");
 
         _tagSystem.AddTag(cultist, CultistTag);
 

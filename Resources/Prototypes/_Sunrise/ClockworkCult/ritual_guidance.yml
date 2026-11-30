@@ -7,6 +7,8 @@
     state: marker1
   powerCost: 0
   castDelay: 3
+  components:
+  - type: ClockworkSlabRitualGuidanceEnchant
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
   overlayState: clock_slab_overlay_4

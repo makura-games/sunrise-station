@@ -113,18 +113,6 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     [Dependency] private EntityQuery<ClockworkGlovesFastpunchBuffComponent> _fastpunchBuffQuery = default!;
     [Dependency] private EntityQuery<ClockworkGlovesFireBuffComponent> _fireBuffQuery = default!;
 
-    private static readonly SoundSpecifier SparksSound = new SoundCollectionSpecifier("sparks");
-    private static readonly SoundSpecifier FlashSound = new SoundPathSpecifier("/Audio/Weapons/flash.ogg");
-    private static readonly SoundSpecifier SmokeSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/smoke.ogg");
-    private static readonly SoundSpecifier EGlovesSound = new SoundPathSpecifier("/Audio/Weapons/egloves.ogg");
-    private static readonly SoundSpecifier PierceSound = new SoundPathSpecifier("/Audio/Weapons/pierce.ogg");
-    private static readonly SoundSpecifier CatchSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/throwtap.ogg");
-    private static readonly SoundSpecifier ClashSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clash.ogg");
-    private static readonly SoundSpecifier SmashSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/smash.ogg");
-    private static readonly SoundSpecifier SwooshSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/thudswoosh.ogg");
-    private static readonly SoundSpecifier SearSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/searwall.ogg");
-    private static readonly SoundSpecifier VisorOnSound = new SoundPathSpecifier("/Audio/_Sunrise/Items/Goggles/activate.ogg");
-    private static readonly SoundSpecifier VisorOffSound = new SoundPathSpecifier("/Audio/_Sunrise/Items/Goggles/deactivate.ogg");
 
     // Только сервер хранит отложенное восстановление втыкания после столкновения.
     private readonly Dictionary<EntityUid, uint> _pendingThrowRestores = new();

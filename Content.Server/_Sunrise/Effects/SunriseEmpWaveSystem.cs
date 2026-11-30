@@ -51,7 +51,7 @@ public sealed partial class SunriseEmpWaveSystem : EntitySystem
         if (target is not { } uid || TerminatingOrDeleted(uid))
             return;
 
-        if (empTrigger.Range <= 0.05f)
+        if (empTrigger.Range <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
             return;
 
         var mapCoords = _transform.GetMapCoordinates(uid);

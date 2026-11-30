@@ -28,6 +28,196 @@ public sealed class ClockworkRitualGuidanceTest
 {
     private static readonly ProtoId<WaypointerPrototype> RiftWaypointer = "DragonRiftWaypointer";
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ExplicitRitualRuleKeepsItsOwnRadius(bool refreshZones)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var replacementMap = await pair.CreateTestMap();
+        EntityUid firstRule = default, secondRule = default, user = default;
+        EntityCoordinates zone = default;
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            var tiles = server.ResolveDependency<ITileDefinitionManager>();
+            ClockworkTestSetup.EnsureFloor(maps, tiles, replacementMap.Grid, replacementMap.GridCoords, 3);
+            var station = em.SpawnEntity(null, replacementMap.GridCoords);
+            var data = em.EnsureComponent<Content.Shared.Station.Components.StationDataComponent>(station);
+            server.System<Content.Server.Station.Systems.StationSystem>()
+                .AddGridToStation(station, replacementMap.Grid, replacementMap.Grid.Comp, data);
+
+            var gridUid = em.SpawnEntity("SunriseTestRitualGridOne",
+                new EntityCoordinates(replacementMap.MapUid, new Vector2(100, 100)));
+            var grid = em.GetComponent<MapGridComponent>(gridUid);
+            maps.SetTile(gridUid, grid, new Vector2i(5, 0), new Tile(tiles["Plating"].TileId));
+            zone = maps.GridTileToLocal(gridUid, grid, Vector2i.Zero);
+            var userCoords = maps.GridTileToLocal(gridUid, grid, new Vector2i(5, 0));
+
+            var ticker = server.System<GameTicker>();
+            firstRule = ticker.AddGameRule((EntProtoId) "ClockworkCult");
+            ticker.StartGameRule(firstRule);
+            var first = em.GetComponent<ClockworkCultRuleComponent>(firstRule);
+            first.RitualZoneRadius = 1;
+            first.NextUpdateTime = TimeSpan.MaxValue;
+            secondRule = ticker.AddGameRule((EntProtoId) "ClockworkCult");
+            ticker.StartGameRule(secondRule);
+            var second = em.GetComponent<ClockworkCultRuleComponent>(secondRule);
+            second.Stage = ClockworkCultStage.NeedHeart;
+            second.RitualZoneRadius = 6;
+            second.NextUpdateTime = TimeSpan.MaxValue;
+            second.RitualZones.Clear();
+            second.RitualZones.Add(("Собственная зона", zone));
+            user = em.SpawnEntity("MobHuman", userCoords);
+            server.System<ClockworkCultistSystem>().TryConvertCultist(user, giveConversionItem: false, rule: second);
+            var guidance = em.AddComponent<ClockworkRitualGuidanceComponent>(user);
+            guidance.Rule = secondRule;
+            guidance.ZoneIndex = 0;
+            guidance.ExpiresAt = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromSeconds(30);
+        });
+        await server.WaitAssertion(() =>
+        {
+            var rules = server.System<ClockworkCultRuleSystem>();
+            Assert.That(rules.GetRule(), Is.SameAs(em.GetComponent<ClockworkCultRuleComponent>(firstRule)));
+            Assert.That(rules.IsRitualZoneAvailable(zone, em.GetComponent<ClockworkCultRuleComponent>(firstRule)), Is.False);
+            Assert.That(rules.IsRitualZoneAvailable(zone, em.GetComponent<ClockworkCultRuleComponent>(secondRule)), Is.True);
+        });
+        await server.WaitPost(() =>
+        {
+            if (refreshZones)
+                server.System<ClockworkCultRuleSystem>().RefreshRitualZones(em.GetComponent<ClockworkCultRuleComponent>(secondRule));
+            server.System<ClockworkRitualGuidanceSystem>().Update(0);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<ClockworkCultRuleComponent>(secondRule).RitualZones[0].Coords, Is.EqualTo(zone));
+            Assert.That(em.GetComponent<ClockworkRitualGuidanceComponent>(user).State,
+                Is.EqualTo(ClockworkRitualGuidanceState.InsideZone));
+        });
+        await server.WaitPost(() =>
+        {
+            EndRule(em, secondRule);
+            EndRule(em, firstRule);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestPrototypes]
+    private const string BoundaryPrototypes = """
+- type: entity
+  id: SunriseTestRitualGridOne
+  components:
+  - type: MapGrid
+    tileSize: 1
+  - type: Physics
+  - type: Fixtures
+
+- type: entity
+  id: SunriseTestRitualGridTwo
+  components:
+  - type: MapGrid
+    tileSize: 2
+  - type: Physics
+  - type: Fixtures
+""";
+
+    [TestCase("SunriseTestRitualGridOne", 5.99f, true)]
+    [TestCase("SunriseTestRitualGridOne", 6f, true)]
+    [TestCase("SunriseTestRitualGridOne", 6.01f, false)]
+    [TestCase("SunriseTestRitualGridTwo", 5.99f, true)]
+    [TestCase("SunriseTestRitualGridTwo", 6f, true)]
+    [TestCase("SunriseTestRitualGridTwo", 6.01f, false)]
+    public async Task RitualRadiusAgreesAcrossTileSizes(string gridPrototype, float distance, bool inside)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var scene = await ClockworkTestSetup.Post(server, () =>
+        {
+            var gridUid = em.SpawnEntity(gridPrototype, new EntityCoordinates(map.MapUid, Vector2.Zero));
+            var grid = new Entity<MapGridComponent>(gridUid, em.GetComponent<MapGridComponent>(gridUid));
+            var coords = new EntityCoordinates(gridUid, Vector2.Zero);
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), grid, coords, 35);
+            return Prepare(em, coords);
+        });
+        EntityUid altar = default, shard = default;
+        string token = "";
+        await server.WaitPost(() =>
+        {
+            var transform = server.System<SharedTransformSystem>();
+            var rule = em.GetComponent<ClockworkCultRuleComponent>(scene.Rule);
+            rule.RitualZoneRadius = 6;
+            altar = em.SpawnEntity("SunriseAltarCredence", scene.Zone);
+            if (!em.GetComponent<TransformComponent>(altar).Anchored)
+                transform.AnchorEntity(altar);
+            var altarCoords = em.GetComponent<TransformComponent>(altar).Coordinates;
+            transform.SetCoordinates(scene.User, altarCoords);
+            shard = em.SpawnEntity("SunriseStrangeShard", altarCoords);
+            server.System<SharedHandsSystem>().TryPickupAnyHand(scene.User, shard);
+            rule.RitualZones[0] = ("Граница", altarCoords.Offset(new Vector2(-distance, 0)));
+            server.System<ClockworkRitualGuidanceSystem>().TryOpenMenu((scene.Slab, null), scene.User);
+            server.System<SharedUserInterfaceSystem>().TryGetUiState<RadialSelectorBuiState>(
+                scene.Slab, ClockworkMagicUiKey.RitualGuidance, out var state);
+            token = state!.PersonalEntries[em.GetNetEntity(scene.User)].Single().Id;
+        });
+        await ClockworkTestSetup.AssertPost(server, () =>
+            server.System<ClockworkRitualGuidanceSystem>().TrySelectZone((scene.Slab, null), scene.User, token), Is.True);
+        await pair.RunSeconds(0.3f);
+        await server.WaitAssertion(() =>
+        {
+            var rule = em.GetComponent<ClockworkCultRuleComponent>(scene.Rule);
+            Assert.That(server.System<ClockworkCultRuleSystem>().IsRitualZoneAvailable(rule.RitualZones[0].Coords), Is.True);
+            Assert.That(em.GetComponent<ClockworkRitualGuidanceComponent>(scene.User).State,
+                Is.EqualTo(inside ? ClockworkRitualGuidanceState.InsideZone : ClockworkRitualGuidanceState.Tracking));
+            Assert.That(server.System<HeartOfRatvarSystem>().CanSummonHeartOnAltar(
+                (altar, em.GetComponent<ClockworkAltarComponent>(altar)), shard, scene.User, quiet: true), Is.EqualTo(inside));
+        });
+        await ClockworkTestSetup.AssertPost(server, () =>
+            server.System<HeartOfRatvarSystem>().TryCompleteSummonHeartWithShard(altar, shard, scene.User), Is.EqualTo(inside));
+        await server.WaitAssertion(() => Assert.That(
+            em.GetComponent<ClockworkCultRuleComponent>(scene.Rule).ActiveHeart.HasValue, Is.EqualTo(inside)));
+        await server.WaitPost(() => EndRule(em, scene.Rule));
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("SunriseTestRitualGridOne", 5.99f, true)]
+    [TestCase("SunriseTestRitualGridOne", 6f, true)]
+    [TestCase("SunriseTestRitualGridOne", 6.01f, false)]
+    [TestCase("SunriseTestRitualGridTwo", 5.99f, true)]
+    [TestCase("SunriseTestRitualGridTwo", 6f, true)]
+    [TestCase("SunriseTestRitualGridTwo", 6.01f, false)]
+    public async Task RitualZoneAvailabilityUsesWorldDistance(string gridPrototype, float distance, bool available)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid ruleUid = default;
+        EntityCoordinates zone = default;
+        await server.WaitPost(() =>
+        {
+            var gridUid = em.SpawnEntity(gridPrototype, new EntityCoordinates(map.MapUid, new Vector2(100, 100)));
+            var grid = em.GetComponent<MapGridComponent>(gridUid);
+            var maps = server.System<SharedMapSystem>();
+            maps.SetTile(gridUid, grid, Vector2i.Zero,
+                new Tile(server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId));
+            zone = maps.GridTileToLocal(gridUid, grid, Vector2i.Zero).Offset(new Vector2(-distance, 0));
+            ruleUid = server.System<GameTicker>().AddGameRule((EntProtoId) "ClockworkCult");
+            server.System<GameTicker>().StartGameRule(ruleUid);
+            em.GetComponent<ClockworkCultRuleComponent>(ruleUid).RitualZoneRadius = 6;
+        });
+        await server.WaitAssertion(() => Assert.That(
+            server.System<ClockworkCultRuleSystem>().IsRitualZoneAvailable(zone,
+                em.GetComponent<ClockworkCultRuleComponent>(ruleUid)), Is.EqualTo(available)));
+        await server.WaitPost(() => EndRule(em, ruleUid));
+        await pair.CleanReturnAsync();
+    }
+
+
+
     [Test]
     public async Task UpstreamWaypointerPrototypesLoadOnBothSides()
     {
@@ -45,25 +235,27 @@ public sealed class ClockworkRitualGuidanceTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task SelectedZoneConsumesChargeAndExpiresAfterThirtySeconds()
+    [TestCase(30)]
+    [TestCase(5)]
+    public async Task SelectedZoneConsumesChargeAndExpiresAfterConfiguredDuration(int duration)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var scene = await ClockworkTestSetup.Post(server, () => Prepare(server.EntMan, map.GridCoords));
         var system = server.System<ClockworkRitualGuidanceSystem>();
+        await server.WaitPost(() => server.EntMan.GetComponent<ClockworkSlabComponent>(scene.Slab).GuidanceDuration = TimeSpan.FromSeconds(duration));
         await ClockworkTestSetup.AssertPost(server, () => system.TrySelectZone((scene.Slab, null), scene.User, scene.Token), Is.True);
         TimeSpan expires = default;
         await server.WaitAssertion(() =>
         {
             var comp = server.EntMan.GetComponent<ClockworkRitualGuidanceComponent>(scene.User);
             expires = comp.ExpiresAt;
-            Assert.That(expires - server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(TimeSpan.FromSeconds(30)));
+            Assert.That(expires - server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(TimeSpan.FromSeconds(duration)));
             Assert.That(comp.State, Is.EqualTo(ClockworkRitualGuidanceState.Tracking));
             Assert.That(server.EntMan.HasComponent<ActiveItemEnchantComponent>(scene.Slab), Is.False);
         });
-        await pair.RunSeconds(29);
+        await pair.RunSeconds(duration - 1);
         await server.WaitAssertion(() => Assert.That(server.EntMan.HasComponent<ClockworkRitualGuidanceComponent>(scene.User), Is.True));
         await pair.RunSeconds(1.1f);
         await server.WaitAssertion(() => Assert.That(server.EntMan.HasComponent<ClockworkRitualGuidanceComponent>(scene.User), Is.False));
@@ -135,9 +327,9 @@ public sealed class ClockworkRitualGuidanceTest
             server.System<SharedTransformSystem>().SetCoordinates(scene.User, scene.Zone.Offset(new Vector2(10, 0)));
         });
         await pair.RunSeconds(0.3f);
-        // Алтарь использует InRange: ровно 10 м ещё снаружи, меньше 10 м — внутри.
+        // Призыв и указатель включают точную границу настроенного радиуса.
         await server.WaitAssertion(() => Assert.That(em.GetComponent<ClockworkRitualGuidanceComponent>(scene.User).State,
-            Is.EqualTo(ClockworkRitualGuidanceState.Tracking)));
+            Is.EqualTo(ClockworkRitualGuidanceState.InsideZone)));
         await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(scene.User, scene.Zone.Offset(new Vector2(9.9f, 0))));
         await pair.RunSeconds(0.3f);
         await server.WaitAssertion(() => Assert.That(em.GetComponent<ClockworkRitualGuidanceComponent>(scene.User).State,

@@ -181,19 +181,19 @@ public sealed partial class ClockworkArsenalSystem
             return false;
         }
 
-        if (HasComp<ClockworkRobeInvisEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkRobeInvisEnchantComponent>(ent.Owner, out var invisSettings))
             return !_robeInvisBuffQuery.HasComponent(ent.Owner);
 
-        if (HasComp<ClockworkRobeSpeedEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkRobeSpeedEnchantComponent>(ent.Owner, out var speedSettings))
             return !_robeSpeedBuffQuery.HasComponent(ent.Owner);
 
-        if (HasComp<ClockworkArmorHardenEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkArmorHardenEnchantComponent>(ent.Owner, out var hardenSettings))
             return !_hardenBuffQuery.HasComponent(ent.Owner);
 
-        if (HasComp<ClockworkGlovesFastpunchEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkGlovesFastpunchEnchantComponent>(ent.Owner, out var punchSettings))
             return !_fastpunchBuffQuery.HasComponent(ent.Owner);
 
-        if (HasComp<ClockworkGlovesFireEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkGlovesFireEnchantComponent>(ent.Owner, out var fireSettings))
             return !_fireBuffQuery.HasComponent(ent.Owner);
 
         return false;
@@ -221,85 +221,100 @@ public sealed partial class ClockworkArsenalSystem
             return true;
         }
 
-        if (HasComp<ClockworkRobeInvisEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkRobeInvisEnchantComponent>(ent.Owner, out var invisSettings))
         {
+            var addedUnremoveable = !HasComp<UnremoveableComponent>(ent.Owner);
             EnsureComp<UnremoveableComponent>(ent.Owner);
             var hadStealth = _stealthQuery.HasComponent(user);
             var stealth = EnsureComp<StealthComponent>(user);
+            var originalStealthEnabled = stealth.Enabled;
             _stealth.SetEnabled(user, true, stealth);
+            var originalStealthVisibility = _stealth.GetVisibility(user, stealth);
             _stealth.SetVisibility(user, -1f, stealth);
 
             var buff = EnsureComp<ClockworkRobeInvisBuffComponent>(ent.Owner);
-            buff.EndTime = _timing.CurTime + TimeSpan.FromSeconds(10);
+            buff.AddedUnremoveable = addedUnremoveable;
+            buff.EndTime = _timing.CurTime + invisSettings.Duration;
             buff.Wearer = user;
             buff.AddedStealth = !hadStealth;
+            buff.OriginalStealthEnabled = originalStealthEnabled;
+            buff.OriginalStealthVisibility = originalStealthVisibility;
             Dirty(ent.Owner, buff);
 
-            _audio.PlayPredicted(SmokeSound, ent.Owner, user);
+            _audio.PlayPredicted(invisSettings.SmokeSound, ent.Owner, user);
             _popup.PopupClient(Loc.GetString("clockwork-robe-invis-active"), user, user);
             return true;
         }
 
-        if (HasComp<ClockworkRobeSpeedEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkRobeSpeedEnchantComponent>(ent.Owner, out var speedSettings))
         {
+            var addedUnremoveable = !HasComp<UnremoveableComponent>(ent.Owner);
             EnsureComp<UnremoveableComponent>(ent.Owner);
 
             var buff = EnsureComp<ClockworkRobeSpeedBuffComponent>(ent.Owner);
-            buff.EndTime = _timing.CurTime + TimeSpan.FromSeconds(8);
+            buff.AddedUnremoveable = addedUnremoveable;
+            buff.EndTime = _timing.CurTime + speedSettings.Duration;
             buff.Wearer = user;
-            buff.SpeedModifier = 1.35f;
+            buff.SpeedModifier = speedSettings.SpeedModifier;
             Dirty(ent.Owner, buff);
 
             _movementSpeed.RefreshMovementSpeedModifiers(user);
-            _audio.PlayPredicted(SwooshSound, ent.Owner, user);
+            _audio.PlayPredicted(speedSettings.SwooshSound, ent.Owner, user);
             _popup.PopupClient(Loc.GetString("clockwork-robe-speed-active"), user, user);
             return true;
         }
 
-        if (HasComp<ClockworkArmorHardenEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkArmorHardenEnchantComponent>(ent.Owner, out var hardenSettings))
         {
+            var addedUnremoveable = !HasComp<UnremoveableComponent>(ent.Owner);
             EnsureComp<UnremoveableComponent>(ent.Owner);
             _pointLight.SetEnabled(ent.Owner, true);
             _pointLight.SetColor(ent.Owner, Color.Red);
-            _pointLight.SetRadius(ent.Owner, 1.5f);
-            _pointLight.SetEnergy(ent.Owner, 1.5f);
+            _pointLight.SetRadius(ent.Owner, hardenSettings.LightRadius);
+            _pointLight.SetEnergy(ent.Owner, hardenSettings.LightEnergy);
 
             var buff = EnsureComp<ClockworkCuirassHardenBuffComponent>(ent.Owner);
-            buff.EndTime = _timing.CurTime + TimeSpan.FromSeconds(12);
+            buff.AddedUnremoveable = addedUnremoveable;
+            buff.EndTime = _timing.CurTime + hardenSettings.Duration;
             buff.Wearer = user;
             Dirty(ent.Owner, buff);
 
-            _audio.PlayPredicted(ClashSound, ent.Owner, user);
+            _audio.PlayPredicted(hardenSettings.ClashSound, ent.Owner, user);
             _popup.PopupClient(Loc.GetString("clockwork-cuirass-hardened"), user, user);
             return true;
         }
 
-        if (HasComp<ClockworkGlovesFastpunchEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkGlovesFastpunchEnchantComponent>(ent.Owner, out var punchSettings))
         {
+            var addedUnremoveable = !HasComp<UnremoveableComponent>(ent.Owner);
             EnsureComp<UnremoveableComponent>(ent.Owner);
 
             var buff = EnsureComp<ClockworkGlovesFastpunchBuffComponent>(ent.Owner);
-            buff.EndTime = _timing.CurTime + TimeSpan.FromSeconds(6);
+            buff.AddedUnremoveable = addedUnremoveable;
+            buff.EndTime = _timing.CurTime + punchSettings.Duration;
             buff.Wearer = user;
-            buff.AttackRateMultiplier = 3f;
+            buff.AttackRateMultiplier = punchSettings.AttackRateMultiplier;
             Dirty(ent.Owner, buff);
 
-            _audio.PlayPredicted(SmashSound, ent.Owner, user);
+            _audio.PlayPredicted(punchSettings.SmashSound, ent.Owner, user);
             _popup.PopupClient(Loc.GetString("clockwork-gloves-fastpunch-active"), user, user);
             return true;
         }
 
-        if (HasComp<ClockworkGlovesFireEnchantComponent>(ent.Owner))
+        if (TryComp<ClockworkGlovesFireEnchantComponent>(ent.Owner, out var fireSettings))
         {
+            var addedUnremoveable = !HasComp<UnremoveableComponent>(ent.Owner);
             EnsureComp<UnremoveableComponent>(ent.Owner);
 
             var buff = EnsureComp<ClockworkGlovesFireBuffComponent>(ent.Owner);
-            buff.EndTime = _timing.CurTime + TimeSpan.FromSeconds(5);
+            buff.AddedUnremoveable = addedUnremoveable;
+            buff.EndTime = _timing.CurTime + fireSettings.Duration;
             buff.Wearer = user;
-            buff.FireStacks = 1.5f;
+            buff.FireStacks = fireSettings.FireStacks;
+            buff.SearSound = fireSettings.SearSound;
             Dirty(ent.Owner, buff);
 
-            _audio.PlayPredicted(SearSound, ent.Owner, user);
+            _audio.PlayPredicted(fireSettings.SearSound, ent.Owner, user);
             _popup.PopupClient(Loc.GetString("clockwork-gloves-fire-active"), user, user);
             return true;
         }
@@ -334,7 +349,8 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnRobeInvisShutdown(Entity<ClockworkRobeInvisBuffComponent> ent, ref ComponentShutdown args)
     {
-        RemComp<UnremoveableComponent>(ent.Owner);
+        if (ent.Comp.AddedUnremoveable)
+            RemComp<UnremoveableComponent>(ent.Owner);
 
         if (_timing.ApplyingState)
             return;
@@ -343,6 +359,11 @@ public sealed partial class ClockworkArsenalSystem
         {
             if (ent.Comp.AddedStealth)
                 RemComp<StealthComponent>(wearer);
+            else if (_stealthQuery.TryGetComponent(wearer, out var stealth))
+            {
+                _stealth.SetVisibility(wearer, ent.Comp.OriginalStealthVisibility, stealth);
+                _stealth.SetEnabled(wearer, ent.Comp.OriginalStealthEnabled, stealth);
+            }
         }
     }
 
@@ -366,7 +387,8 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnRobeSpeedShutdown(Entity<ClockworkRobeSpeedBuffComponent> ent, ref ComponentShutdown args)
     {
-        RemComp<UnremoveableComponent>(ent.Owner);
+        if (ent.Comp.AddedUnremoveable)
+            RemComp<UnremoveableComponent>(ent.Owner);
 
         if (ent.Comp.Wearer is { } wearer && Exists(wearer))
             _movementSpeed.RefreshMovementSpeedModifiers(wearer);
@@ -428,7 +450,7 @@ public sealed partial class ClockworkArsenalSystem
         var wearer = Transform(cuirass).ParentUid;
         var popupTarget = Exists(wearer) ? wearer : cuirass;
 
-        _audio.PlayPvs(SparksSound, popupTarget);
+        _audio.PlayPvs(Comp<ClockworkArmorReflectEnchantComponent>(cuirass).SparksSound, popupTarget);
         _popup.PopupEntity(Loc.GetString("clockwork-cuirass-reflected"), popupTarget, popupTarget);
 
         if (_activeEnchantQuery.TryGetComponent(cuirass, out var active))
@@ -461,7 +483,8 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnHardenShutdown(Entity<ClockworkCuirassHardenBuffComponent> ent, ref ComponentShutdown args)
     {
-        RemComp<UnremoveableComponent>(ent.Owner);
+        if (ent.Comp.AddedUnremoveable)
+            RemComp<UnremoveableComponent>(ent.Owner);
         _pointLight.SetEnabled(ent.Owner, false);
 
         if (ent.Comp.OriginalModifiers != null && _armorQuery.TryGetComponent(ent.Owner, out var armor))
@@ -515,12 +538,15 @@ public sealed partial class ClockworkArsenalSystem
 
         // Поглощаем только реальный внешний удар/выстрел или боевой урон,
         // чтобы заряд Absorb не сгорал от лечения, удушья, яда или внутреннего кровотечения.
-        var hasCombatDamage =
-            (dmg.DamageDict.TryGetValue("Blunt", out var blunt) && blunt > FixedPoint2.Zero) ||
-            (dmg.DamageDict.TryGetValue("Slash", out var slash) && slash > FixedPoint2.Zero) ||
-            (dmg.DamageDict.TryGetValue("Piercing", out var piercing) && piercing > FixedPoint2.Zero) ||
-            (dmg.DamageDict.TryGetValue("Heat", out var heat) && heat > FixedPoint2.Zero) ||
-            (dmg.DamageDict.TryGetValue("Shock", out var shock) && shock > FixedPoint2.Zero);
+        var hasCombatDamage = false;
+        foreach (var type in ent.Comp.CombatDamageTypes)
+        {
+            if (dmg.DamageDict.TryGetValue(type, out var damage) && damage > FixedPoint2.Zero)
+            {
+                hasCombatDamage = true;
+                break;
+            }
+        }
 
         var isExternalOrigin = args.Args.Origin != null && args.Args.Origin != wearer;
         if (!isExternalOrigin && !hasCombatDamage)
@@ -531,7 +557,7 @@ public sealed partial class ClockworkArsenalSystem
         if (!_net.IsServer)
             return;
 
-        _audio.PlayPvs(SparksSound, wearer);
+        _audio.PlayPvs(ent.Comp.SparksSound, wearer);
         _popup.PopupEntity(Loc.GetString("clockwork-cuirass-absorbed"), wearer, wearer);
 
         if (_activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
@@ -544,7 +570,8 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnFastpunchShutdown(Entity<ClockworkGlovesFastpunchBuffComponent> ent, ref ComponentShutdown args)
     {
-        RemComp<UnremoveableComponent>(ent.Owner);
+        if (ent.Comp.AddedUnremoveable)
+            RemComp<UnremoveableComponent>(ent.Owner);
     }
 
     private void OnFastpunchUnequipped(Entity<ClockworkGlovesFastpunchBuffComponent> ent, ref GotUnequippedEvent args)
@@ -559,7 +586,8 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnGlovesFireShutdown(Entity<ClockworkGlovesFireBuffComponent> ent, ref ComponentShutdown args)
     {
-        RemComp<UnremoveableComponent>(ent.Owner);
+        if (ent.Comp.AddedUnremoveable)
+            RemComp<UnremoveableComponent>(ent.Owner);
     }
 
     private void OnGlovesFireUnequipped(Entity<ClockworkGlovesFireBuffComponent> ent, ref GotUnequippedEvent args)
@@ -618,7 +646,7 @@ public sealed partial class ClockworkArsenalSystem
         if (!_net.IsServer)
             return;
 
-        if (HasComp<ClockworkGlovesStunhandEnchantComponent>(gloves.Value))
+        if (TryComp<ClockworkGlovesStunhandEnchantComponent>(gloves.Value, out var stunSettings))
         {
             foreach (var target in args.HitEntities)
             {
@@ -631,11 +659,11 @@ public sealed partial class ClockworkArsenalSystem
                 }
                 else
                 {
-                    _stun.TryAddParalyzeDuration(target, TimeSpan.FromSeconds(5), visualized: true);
-                    _stun.TryKnockdown(target, TimeSpan.FromSeconds(5), refresh: true, force: true);
-                    _stutter.DoStutter(target, TimeSpan.FromSeconds(5), refresh: true);
+                    _stun.TryAddParalyzeDuration(target, stunSettings.ParalyzeDuration, visualized: true);
+                    _stun.TryKnockdown(target, stunSettings.KnockdownDuration, refresh: true, force: true);
+                    _stutter.DoStutter(target, stunSettings.StutterDuration, refresh: true);
 
-                    _audio.PlayPvs(EGlovesSound, target);
+                    _audio.PlayPvs(stunSettings.EGlovesSound, target);
                     _popup.PopupEntity(Loc.GetString("clockwork-gloves-stunned"), target, args.User);
                 }
 
@@ -654,7 +682,7 @@ public sealed partial class ClockworkArsenalSystem
                     continue;
 
                 RaiseLocalEvent(new IgniteFactionEquipmentHostileEvent(target, fireBuff.FireStacks, args.User));
-                _audio.PlayPvs(SearSound, target);
+                _audio.PlayPvs(fireBuff.SearSound, target);
                 _popup.PopupEntity(Loc.GetString("clockwork-gloves-burned"), target, args.User);
             }
         }

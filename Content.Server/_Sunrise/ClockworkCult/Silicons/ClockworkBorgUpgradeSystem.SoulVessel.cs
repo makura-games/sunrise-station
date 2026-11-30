@@ -79,7 +79,7 @@ public sealed partial class ClockworkBorgUpgradeSystem
             _mind.TransferTo(mindId, borg.Owner, ghostCheckOverride: true, mind: mindComp);
 
         if (mindId != default && !_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
-            _roles.MindAddRole(mindId, DefaultMindRoleCultistId);
+            _roles.MindAddRole(mindId, EnsureComp<ClockworkCultistComponent>(borg.Owner).MindRoleCultistPrototypeId);
         return true;
     }
 
@@ -174,13 +174,13 @@ public sealed partial class ClockworkBorgUpgradeSystem
             if (_mind.TryGetMind(borgUid, out var mindId, out _) &&
                 !_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
             {
-                _roles.MindAddRole(mindId, DefaultMindRoleCultistId);
+                _roles.MindAddRole(mindId, EnsureComp<ClockworkCultistComponent>(borgUid).MindRoleCultistPrototypeId);
             }
 
             return;
         }
 
-        ApplyClockworkSiliconConversion(borgUid, DefaultRatvarLawsetId, DefaultMindRoleCultistId);
+        ApplyClockworkSiliconConversion(borgUid, ClockworkBorgPreset.Default.LawsetId, EnsureComp<ClockworkCultistComponent>(borgUid).MindRoleCultistPrototypeId);
     }
 
     private void StripCultFromBrain(EntityUid brain, EntityUid? chassis = null)

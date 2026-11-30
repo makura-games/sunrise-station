@@ -18,9 +18,11 @@ public sealed partial class ChatSystem
         string? sender = null,
         bool playDefault = true,
         SoundSpecifier? announcementSound = null,
-        bool playTts = true, // Sunrise-Edit
-        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise-Edit
-        Color? colorOverride = null
+        bool playTts = true, // Sunrise edit - поддержка механик Sunrise
+        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
+        Color? colorOverride = null,
+        bool globalTts = false, // Sunrise added - глобальный маршрут озвучки
+        float ttsVolumeModifier = 1.2f // Sunrise added - громкость глобальной озвучки
         )
     {
         sender ??= Loc.GetString("chat-manager-sender-announcement");
@@ -34,7 +36,8 @@ public sealed partial class ChatSystem
         // Sunrise edit end
 
         // Sunrise edit start - воспроизведение объявлений через сеть динамиков
-        if (playTts && (playDefault || announcementSound != null))
+        if (!TryDispatchGlobalTtsAnnouncement(message, playTts, globalTts, announceVoice, ttsVolumeModifier) &&
+            playTts && (playDefault || announcementSound != null))
         {
             if (playDefault && announcementSound == null)
                 announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
@@ -53,8 +56,8 @@ public sealed partial class ChatSystem
         EntityUid? source = null,
         string? sender = null,
         bool playDefault = true,
-        bool playTts = true, // Sunrise-Edit
-        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise-Edit
+        bool playTts = true, // Sunrise edit - поддержка механик Sunrise
+        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
         SoundSpecifier? announcementSound = null,
         Color? colorOverride = null)
     {
@@ -89,9 +92,9 @@ public sealed partial class ChatSystem
         EntityUid source,
         string message,
         string? sender = null,
-        bool playDefault = true, // Sunrise-Edit
-        bool playTts = true, // Sunrise-Edit
-        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise-Edit
+        bool playDefault = true, // Sunrise edit - поддержка механик Sunrise
+        bool playTts = true, // Sunrise edit - поддержка механик Sunrise
+        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
         bool playDefaultSound = true,
         SoundSpecifier? announcementSound = null,
         Color? colorOverride = null)

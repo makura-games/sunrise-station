@@ -293,8 +293,8 @@ public sealed partial class ClockworkItemEnchantSystem
             // Запускаем внешний лёгкий и внутренний сильный ЭМИ-импульс.
             _emp.EmpPulse(userCoords, shard.Comp.EmpLightRange, shard.Comp.EmpLightEnergy, shard.Comp.EmpLightDisableDuration, user);
             _emp.EmpPulse(userCoords, shard.Comp.EmpRange, shard.Comp.EmpEnergy, shard.Comp.EmpDisableDuration, user);
-            _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpRange, trailWidth: 1.8f, speed: 17f, opacity: 0.90f);
-            _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpLightRange, trailWidth: 1.3f, speed: 22f, opacity: 0.72f);
+            _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpRange, shard.Comp.StrongEmpVisual);
+            _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpLightRange, shard.Comp.LightEmpVisual);
         }
         else if (activeEnchant.EnchantId == shard.Comp.TimeEnchant)
         {
@@ -324,6 +324,9 @@ public sealed partial class ClockworkItemEnchantSystem
         wave.User = user;
         wave.Radius = shard.Comp.ReconstructRadius;
         wave.ConversionMap = shard.Comp.ConversionMap;
+        wave.HumanoidEmpEnergy = shard.Comp.HumanoidEmpEnergy;
+        wave.HumanoidEmpDuration = shard.Comp.HumanoidEmpDuration;
+        wave.HumanoidParalyzeDuration = shard.Comp.HumanoidParalyzeDuration;
         wave.BruteHeal = shard.Comp.ReconstructBruteHeal;
         wave.BurnHeal = shard.Comp.ReconstructBurnHeal;
         wave.EpinephrineReagent = shard.Comp.EpinephrineReagent;
@@ -356,7 +359,7 @@ public sealed partial class ClockworkItemEnchantSystem
         var mapCoords = _transform.GetMapCoordinates(waveUid, xform);
 
         RaiseLocalEvent(new WorldConversionRequestedEvent(coords, wave.Radius, wave.ConversionMap));
-        RaiseLocalEvent(new ClockworkReconstructionEvent(coords, wave.Radius, wave.User ?? waveUid));
+        RaiseLocalEvent(new ClockworkReconstructionEvent(coords, wave.Radius, wave.User ?? waveUid, wave.HumanoidEmpEnergy, wave.HumanoidEmpDuration, wave.HumanoidParalyzeDuration));
 
         foreach (var ent in _lookup.GetEntitiesInRange(mapCoords, wave.Radius))
         {
@@ -372,7 +375,8 @@ public sealed partial class ClockworkItemEnchantSystem
 
             HealUpTo(ent, wave.BruteHeal, wave.User, BruteDamageTypes);
             HealUpTo(ent, wave.BurnHeal, wave.User, BurnDamageTypes);
-            _bloodstream.TryModifyBleedAmount(ent, -100f);
+            if (_bloodstreamQuery.TryGetComponent(ent, out var bloodstream))
+                _bloodstream.TryModifyBleedAmount((ent, bloodstream), -bloodstream.BleedAmount);
 
             if (_bloodstreamQuery.TryGetComponent(ent, out var blood)
                 && blood.BloodSolution != null)

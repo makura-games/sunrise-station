@@ -11,6 +11,28 @@ namespace Content.Server._Sunrise.ClockworkCult.GameRule;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class ClockworkCultRuleComponent : Component
 {
+    public const float DefaultMinimumRitualPressure = 20f;
+
+    /// <summary>Единый радиус зоны призыва в метрах.</summary>
+    [DataField]
+    public float RitualZoneRadius = 10f;
+
+    /// <summary>Размер сектора поиска зоны в метрах.</summary>
+    [DataField]
+    public float ZoneSectorSize = 20f;
+
+    /// <summary>Минимальное безопасное давление зоны.</summary>
+    [DataField]
+    public float MinimumRitualPressure = DefaultMinimumRitualPressure;
+
+    /// <summary>Число членов экипажа на один требуемый маяк.</summary>
+    [DataField]
+    public int CrewPerBeaconGoal = 10;
+
+    /// <summary>Число членов экипажа на одного требуемого культиста.</summary>
+    [DataField]
+    public int CrewPerCultistGoal = 10;
+
     /// <summary>
     /// Текущая накопленная энергия Заводного культа.
     /// </summary>
@@ -131,7 +153,7 @@ public sealed partial class ClockworkCultRuleComponent : Component
     /// Количество оставшихся небесных печатей на Сердце Ратвара.
     /// </summary>
     [DataField]
-    public int RemainingSeals = 3;
+    public int RemainingSeals = Content.Shared._Sunrise.ClockworkCult.Components.ClockworkParts.Types.Count;
 
     public EntityUid? ActiveHeart;
 

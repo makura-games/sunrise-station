@@ -13,6 +13,10 @@ uniform highp float opacity;
 uniform highp float shimmerStrength;
 uniform highp float reducedMotion;
 
+// Минимальные ширины гауссовых гребня и ядра волны.
+const highp float MinimumCrestSigma = 0.08;
+const highp float MinimumCoreSigma = 0.05;
+
 void fragment()
 {
     highp float progress = clamp(waveRadius / max(0.01, maxRadius), 0.0, 1.0);
@@ -42,13 +46,13 @@ void fragment()
     highp float forwardGlow = 0.0;
     if (signedDist >= 0.0)
     {
-        highp float fwdSigma = max(0.08, effOuter * 0.43);
+        highp float fwdSigma = max(MinimumCrestSigma, effOuter * 0.43);
         forwardGlow = exp(-(signedDist * signedDist) / (fwdSigma * fwdSigma)) * (1.0 - smoothstep(0.0, effOuter, signedDist));
     }
 
     // 2. Яркий гребень и горячее ядро фронта (с истончением к границе)
-    highp float crestSigma = max(0.08, 0.52 * thicknessScale);
-    highp float coreSigma = max(0.05, 0.24 * thicknessScale);
+    highp float crestSigma = max(MinimumCrestSigma, 0.52 * thicknessScale);
+    highp float coreSigma = max(MinimumCoreSigma, 0.24 * thicknessScale);
     highp float crestOffset = 0.10 * thicknessScale;
     highp float coreOffset = 0.05 * thicknessScale;
 

@@ -7,6 +7,22 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class IntegrationCogApcComponent : Component
 {
+    /// <summary>Минимальная задержка сброса пара.</summary>
+    [DataField]
+    public TimeSpan WhooshMinInterval = TimeSpan.FromSeconds(60);
+
+    /// <summary>Максимальная задержка сброса пара, включительно.</summary>
+    [DataField]
+    public TimeSpan WhooshMaxInterval = TimeSpan.FromSeconds(120);
+
+    /// <summary>Время извлечения шестерни в секундах.</summary>
+    [DataField]
+    public float PryCogDurationSeconds = 8f;
+
+    /// <summary>Качество инструмента для извлечения.</summary>
+    [DataField]
+    public ProtoId<Content.Shared.Tools.ToolQualityPrototype> PryingQuality = "Prying";
+
     /// <summary>
     /// Энергия культа за один импульс откачки.
     /// </summary>
@@ -62,4 +78,20 @@ public sealed partial class IntegrationCogApcComponent : Component
 [RegisterComponent]
 public sealed partial class IntegrationCogItemComponent : Component
 {
+    /// <summary>Длительность вскрытия крышки до установки.</summary>
+    [DataField]
+    public TimeSpan SliceCoverDuration = TimeSpan.FromSeconds(4);
+
+    /// <summary>Длительность установки шестерни.</summary>
+    [DataField]
+    public TimeSpan InstallCogDuration = TimeSpan.FromSeconds(7);
+
+    /// <summary>Звук вскрытия крышки.</summary>
+    [DataField]
+    public SoundSpecifier SliceCoverSound = new SoundPathSpecifier("/Audio/Items/crowbar.ogg");
+
+    /// <summary>Звук начала установки.</summary>
+    [DataField]
+    public SoundSpecifier ClickSound = new SoundPathSpecifier("/Audio/Machines/button.ogg");
+
 }

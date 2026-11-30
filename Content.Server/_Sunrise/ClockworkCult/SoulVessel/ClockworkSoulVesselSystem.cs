@@ -67,9 +67,6 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
     [Dependency] private EntityQuery<ToggleableGhostRoleComponent> _toggleableQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFactionId = "ClockworkCult";
-    private static readonly ProtoId<NpcFactionPrototype> NanoTrasenFactionId = "NanoTrasen";
-    private static readonly EntProtoId MindRoleCultistPrototypeId = "MindRoleClockworkCultist";
 
     public override void Initialize()
     {
@@ -439,7 +436,7 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
 
         if (_mind.TryGetMind(vessel, out var mindId, out _) && !_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
         {
-            _roles.MindAddRole(mindId, MindRoleCultistPrototypeId);
+            _roles.MindAddRole(mindId, EnsureComp<ClockworkCultistComponent>(vessel).MindRoleCultistPrototypeId);
         }
 
         _appearance.SetData(vessel, ToggleableGhostRoleVisuals.Status, ToggleableGhostRoleStatus.On);

@@ -559,7 +559,7 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
-        if (activeEnchant.EnchantId == slab.Comp.RitualGuidanceEnchant)
+        if (HasComp<ClockworkSlabRitualGuidanceEnchantComponent>(slab.Owner))
         {
             var ev = new ClockworkRitualGuidanceRequestEvent(user);
             RaiseLocalEvent(slab.Owner, ref ev);
@@ -1084,7 +1084,8 @@ public sealed partial class ClockworkItemEnchantSystem
             HealUpTo(target, slab.Comp.ConstructHeal, user);
         }
 
-        _bloodstream.TryModifyBleedAmount(target, -100f);
+        if (_bloodstreamQuery.TryGetComponent(target, out var bloodstream))
+            _bloodstream.TryModifyBleedAmount((target, bloodstream), -bloodstream.BleedAmount);
 
         _audio.PlayPvs(slab.Comp.ReformSound, target);
         _popup.PopupEntity(Loc.GetString("clockwork-slab-heal-success", ("target", target)), target, user);
@@ -1330,8 +1331,8 @@ public sealed partial class ClockworkItemEnchantSystem
         }
     }
 
-    private static readonly ProtoId<DamageTypePrototype>[] BruteDamageTypes = ["Blunt", "Slash", "Piercing"];
-    private static readonly ProtoId<DamageTypePrototype>[] BurnDamageTypes = ["Heat", "Shock", "Cold", "Caustic"];
+    private static readonly IReadOnlyList<ProtoId<DamageTypePrototype>> BruteDamageTypes = ClockworkDamageTypes.Brute;
+    private static readonly IReadOnlyList<ProtoId<DamageTypePrototype>> BurnDamageTypes = ClockworkDamageTypes.SlabBurn;
 
     private void HealUpTo(
         EntityUid target,

@@ -14,6 +14,18 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkReconstructEffectComponent : Component
 {
+    /// <summary>Снимок энергии ЭМИ источника.</summary>
+    [DataField]
+    public float HumanoidEmpEnergy = 50000f;
+
+    /// <summary>Снимок длительности ЭМИ источника.</summary>
+    [DataField]
+    public TimeSpan HumanoidEmpDuration = TimeSpan.FromSeconds(5);
+
+    /// <summary>Снимок паралича источника.</summary>
+    [DataField]
+    public TimeSpan HumanoidParalyzeDuration = TimeSpan.FromSeconds(5);
+
     /// <summary>
     /// Начальный и конечный масштаб спрайта (0.1x, как в DM).
     /// </summary>

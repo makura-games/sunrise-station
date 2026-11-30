@@ -30,7 +30,7 @@ public sealed partial class SunriseExpandingWaveSystem : SharedSunriseExpandingW
         float fadeStartRatio = 0.70f,
         bool trackWaveId = false)
     {
-        if (mapId == MapId.Nullspace || maxRadius <= 0.05f)
+        if (mapId == MapId.Nullspace || maxRadius <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
             return 0;
 
         uint waveId = 0;
@@ -47,15 +47,15 @@ public sealed partial class SunriseExpandingWaveSystem : SharedSunriseExpandingW
             epicenter,
             Math.Max(0f, startRadius),
             maxRadius,
-            Math.Max(0.1f, speed),
-            Math.Max(0.1f, trailWidth),
-            Math.Max(0.05f, outerGlow),
+            Math.Max(Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumSpeed, speed),
+            Math.Max(Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumTrailWidth, trailWidth),
+            Math.Max(Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumOuterGlow, outerGlow),
             coreColor,
             crestColor,
             trailColor,
             Math.Clamp(opacity, 0f, 1f),
             Math.Clamp(shimmerStrength, 0f, 1f),
-            Math.Clamp(fadeStartRatio, 0f, 0.99f));
+            Math.Clamp(fadeStartRatio, 0f, Content.Shared._Sunrise.Effects.SunriseWaveLimits.MaximumFadeStartRatio));
 
         var filter = maxRadius <= LocalPvsMaxRadius
             ? Filter.Pvs(new MapCoordinates(epicenter, mapId))

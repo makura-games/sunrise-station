@@ -1,3 +1,5 @@
+using Robust.Shared.Serialization.Markdown.Sequence;
+using Robust.Shared.Serialization.Markdown.Value;
 using System.Numerics;
 using Content.Server._Sunrise.Doors.Components;
 using Content.Server.Atmos.Components;
@@ -33,6 +35,12 @@ namespace Content.Server._Sunrise.WorldConversion;
 
 public sealed partial class WorldConversionSystem : EntitySystem
 {
+    private const float DefaultWaveStepIntervalSeconds = 0.16f;
+    private const float FastWaveStepIntervalSeconds = 0.01f;
+    private const float FastWaveDurationThresholdSeconds = 0.5f;
+    private const float ForcedWaveDurationSeconds = 0.35f;
+    private const float MinimumWaveExtent = 1.5f;
+
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -113,7 +121,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private Vector2 _waveEpicenter;
     private ProtoId<WorldConversionMapPrototype>? _waveMapProtoId;
     private float _waveTargetDuration = DefaultWaveTargetDuration;
-    private float _waveStepInterval = 0.16f;
+    private float _waveStepInterval = DefaultWaveStepIntervalSeconds;
     private float _waveStepTimer;
     private int _waveCurrentRing;
     private int _waveRingCount;
@@ -617,7 +625,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _waveMapProtoId = mapIdProto;
         _activeBulkMapId = mapIdProto;
         _waveTargetDuration = targetDurationSeconds;
-        _waveFastMode = targetDurationSeconds < 0.5f;
+        _waveFastMode = targetDurationSeconds < FastWaveDurationThresholdSeconds;
         _waveApplyEntityEffects = applyEntityEffects;
         _wavePreparing = true;
         _prepGridIndex = 0;
@@ -762,7 +770,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _waveCurrentRing = 0;
         _wavePreferTilesThisTick = true;
 
-        var minInterval = _waveFastMode ? 0.01f : MinWaveStepInterval;
+        var minInterval = _waveFastMode ? FastWaveStepIntervalSeconds : MinWaveStepInterval;
         _waveStepInterval = Math.Clamp(_waveTargetDuration / Math.Max(1, _waveRingCount), minInterval, MaxWaveStepInterval);
         _waveStepTimer = _waveStepInterval; // Запускаем 0-е кольцо на первом же тике после подготовки.
 
@@ -929,7 +937,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
             }
         }
 
-        StartStationConversionWave(mapId, epicenter, mapIdProto, targetDurationSeconds: 0.35f);
+        StartStationConversionWave(mapId, epicenter, mapIdProto, targetDurationSeconds: ForcedWaveDurationSeconds);
     }
 
     private bool TryConvertEntityForced(EntityUid ent, WorldConversionMapPrototype mapProto, bool playEffect = false)
@@ -945,7 +953,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         if (_wallQuery.HasComponent(ent) && _airtightQuery.HasComponent(ent))
         {
             if (!_proto.TryIndex<EntityPrototype>(targetEntityProto, out var targetProto) ||
-                !targetProto.TryGetComponent<AirtightComponent>(out _, EntityManager.ComponentFactory))
+                !targetProto.TryComp<AirtightComponent>(out _, EntityManager.ComponentFactory))
             {
                 return false;
             }
@@ -1104,6 +1112,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
         if (!_proto.TryIndex(mapId, out var mapProto))
             return;
 
+        EnsureCacheForMap(mapProto);
+
         var mapCoords = _transform.ToMapCoordinates(center);
         var spawnedEffects = 0;
 
@@ -1188,7 +1198,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 if (_wallQuery.HasComponent(ent) && _airtightQuery.HasComponent(ent))
                 {
                     if (!_proto.TryIndex<EntityPrototype>(targetEntityProto.Value, out var targetProto) ||
-                        !targetProto.TryGetComponent<AirtightComponent>(out _, EntityManager.ComponentFactory))
+                        !targetProto.TryComp<AirtightComponent>(out _, EntityManager.ComponentFactory))
                     {
                         continue;
                     }
@@ -1293,7 +1303,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
             var alongX = combinedBounds.Width >= combinedBounds.Height;
             var extent = alongX ? combinedBounds.Width : combinedBounds.Height;
-            if (extent <= 1.5f)
+            if (extent <= MinimumWaveExtent)
                 return false;
 
             var tileCount = Math.Clamp((int)MathF.Round(extent), 2, 3);
@@ -1357,19 +1367,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
             _mapConvertedTargetsCache.Add(target.Id);
     }
 
-    private static bool IsProtectedPrototypeId(string protoId)
-    {
-        return protoId.StartsWith("AsteroidRock", StringComparison.Ordinal) ||
-               protoId.StartsWith("IronRock", StringComparison.Ordinal) ||
-               protoId.Contains("Indestructible", StringComparison.Ordinal);
-    }
-
-    private bool IsProtectedEntity(EntityUid ent, string protoId)
+    private bool IsProtectedEntity(EntityUid ent, string protoId, WorldConversionMapPrototype mapProto)
     {
         if (_tag.HasTag(ent, DiagonalTag))
             return true;
 
-        if (IsProtectedPrototypeId(protoId))
+        if (IsAlreadyConverted(protoId, mapProto))
             return true;
 
         if (_wallQuery.HasComponent(ent) && !_damageableQuery.HasComponent(ent))
@@ -1392,7 +1395,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
         if (!_protoInfoCache.TryGetValue(protoId, out var info))
         {
-            var isProtectedById = IsProtectedPrototypeId(protoId);
+            var isProtectedById = IsAlreadyConverted(protoId, mapProto);
             var isAlreadyConverted = !isProtectedById && IsAlreadyConverted(protoId, mapProto);
             EntProtoId? targetProto = null;
             var isWall = false;
@@ -1442,15 +1445,45 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
     private bool IsAlreadyConverted(string protoId, WorldConversionMapPrototype mapProto)
     {
-        if (mapProto.ProtectedPrototypes.Contains(protoId) || _mapConvertedTargetsCache.Contains(protoId))
+        if (_mapConvertedTargetsCache.Contains(protoId))
             return true;
 
-        foreach (var parent in _proto.EnumerateParents<EntityPrototype>(protoId))
+        // Ближайшая явная политика побеждает: разрушаемая ветвь может снять защиту базы,
+        // но более близкий защищённый потомок вновь защищает собственную ветвь.
+        var level = new List<string> { protoId };
+        var visited = new HashSet<string>();
+        while (level.Count > 0)
         {
-            if (mapProto.ProtectedPrototypes.Contains(parent.ID))
-                return true;
+            var next = new List<string>();
+            var exception = false;
+            foreach (var id in level)
+            {
+                if (!visited.Add(id))
+                    continue;
+                if (mapProto.ProtectedPrototypes.Contains(id))
+                    return true;
+                exception |= mapProto.ProtectionExceptions.Contains(id);
+                if (_proto.TryIndex<EntityPrototype>(id, out var prototype) && prototype.Parents != null)
+                    next.AddRange(prototype.Parents);
+                else if (_proto.TryGetMapping<EntityPrototype>(id, out var mapping))
+                {
+                    // Абстрактные родители не имеют экземпляра EntityPrototype, но сохраняют исходную связь наследования.
+                    if (mapping.TryGet<ValueDataNode>("parent", out var single))
+                        next.Add(single.Value);
+                    else if (mapping.TryGet<SequenceDataNode>("parent", out var parents))
+                    {
+                        foreach (var parent in parents)
+                        {
+                            if (parent is ValueDataNode value)
+                                next.Add(value.Value);
+                        }
+                    }
+                }
+            }
+            if (exception)
+                return false;
+            level = next;
         }
-
         return false;
     }
 
@@ -1468,26 +1501,38 @@ public sealed partial class WorldConversionSystem : EntitySystem
             return wallTarget;
         }
 
+        foreach (var priority in mapProto.ParentConversionPriority)
+        {
+            foreach (var (parentId, _) in _proto.EnumerateAllParents<EntityPrototype>(protoId))
+            {
+                if (parentId != priority.Id)
+                    continue;
+                if (mapProto.EntityConversions.TryGetValue(priority, out var priorityTarget))
+                {
+                    isWall = false;
+                    return priorityTarget;
+                }
+                if (mapProto.WallConversions.TryGetValue(priority, out priorityTarget))
+                {
+                    isWall = true;
+                    return priorityTarget;
+                }
+            }
+        }
+
         EntProtoId? fallbackParentTarget = null;
         var fallbackIsWall = false;
-        foreach (var parent in _proto.EnumerateParents<EntityPrototype>(protoId))
+        foreach (var (parentId, _) in _proto.EnumerateAllParents<EntityPrototype>(protoId))
         {
-            // При множественном наследовании стеклянные шлюзы имеют приоритет над базовым Airlock.
-            if (parent.ID == "AirlockGlass" && mapProto.EntityConversions.TryGetValue("AirlockGlass", out var glassTarget))
-            {
-                isWall = false;
-                return glassTarget;
-            }
-
             if (fallbackParentTarget != null)
                 continue;
 
-            if (mapProto.EntityConversions.TryGetValue(parent.ID, out var parentEntityTarget))
+            if (mapProto.EntityConversions.TryGetValue(parentId, out var parentEntityTarget))
             {
                 fallbackParentTarget = parentEntityTarget;
                 fallbackIsWall = false;
             }
-            else if (mapProto.WallConversions.TryGetValue(parent.ID, out var parentWallTarget))
+            else if (mapProto.WallConversions.TryGetValue(parentId, out var parentWallTarget))
             {
                 fallbackParentTarget = parentWallTarget;
                 fallbackIsWall = true;
@@ -1506,7 +1551,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
     private EntProtoId? ResolveTargetPrototype(EntityUid ent, string protoId, WorldConversionMapPrototype mapProto, out bool isWall)
     {
-        if (IsProtectedEntity(ent, protoId))
+        if (IsProtectedEntity(ent, protoId, mapProto))
         {
             isWall = false;
             return null;

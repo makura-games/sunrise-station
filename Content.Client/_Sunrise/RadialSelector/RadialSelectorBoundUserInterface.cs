@@ -43,7 +43,7 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
             var entries = new List<RadialSelectorEntry>(selector.Prototypes.Count);
             foreach (var protoId in selector.Prototypes)
             {
-                var text = Loc.TryGetString($"ent-{protoId}", out var loc) ? loc : protoId.Id;
+                var text = _prototypeManager.TryIndex(protoId, out var prototype) ? prototype.Name : protoId.Id;
                 entries.Add(new RadialSelectorEntry(
                     protoId.Id,
                     text,

@@ -13,7 +13,8 @@ public record struct RadialConstructionAttemptEvent(
     string ConstructionId,
     EntityCoordinates Location,
     RadialConstructionSystem.ConstructionReservation? Reservation = null,
-    bool Cancelled = false);
+    bool Cancelled = false,
+    RadialStructureRecipePrototype? Recipe = null);
 
 /// <summary>
 /// Событие на пользователе для фильтрации и изменения рецептов радиального меню строительства.

@@ -1,3 +1,5 @@
+using Content.Shared._Sunrise.ItemEnchant;
+using Robust.Shared.Prototypes;
 using Content.Shared.DoAfter;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
@@ -10,10 +12,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 [Serializable, NetSerializable]
 public sealed partial class ClockworkEnchantDoAfterEvent : SimpleDoAfterEvent
 {
-    public readonly string EnchantId;
+    public readonly ProtoId<ItemEnchantPrototype> EnchantId;
     public readonly NetEntity TargetItem;
 
-    public ClockworkEnchantDoAfterEvent(string enchantId, NetEntity targetItem)
+    public ClockworkEnchantDoAfterEvent(ProtoId<ItemEnchantPrototype> enchantId, NetEntity targetItem)
     {
         EnchantId = enchantId;
         TargetItem = targetItem;

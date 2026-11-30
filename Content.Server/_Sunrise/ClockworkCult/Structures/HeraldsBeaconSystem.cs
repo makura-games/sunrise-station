@@ -1,7 +1,6 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.WorldConversion;
 using Content.Shared._Sunrise.ClockworkCult.Components;
-using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Humanoid;
@@ -10,7 +9,6 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
-using Content.Shared.Damage.Systems;
 using Content.Shared.Maps;
 using Robust.Server.Audio;
 using Robust.Shared.Map;
@@ -33,10 +31,8 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AudioSystem _audio = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
     [Dependency] private WorldConversionSystem _worldConversion = default!;
 
@@ -105,7 +101,6 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
     private void HealAndPurgeNearbyCultists(EntityCoordinates center, HeraldsBeaconComponent beacon)
     {
-        var healDamage = beacon.HealAmount.GetTotal() > 0 ? -beacon.HealAmount : null;
 
         _aura.CollectTargets(center, beacon.Range, _auraTargets);
         foreach (var cultistUid in _auraTargets)
@@ -116,15 +111,14 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
             PurgeHolyWater(cultistUid, beacon.HolyWaterReagent);
 
             if (HasComp<ClockworkAnimalComponent>(cultistUid))
-                _aura.HealDamage(cultistUid, 8, 0, allTypes: true);
+                _aura.HealDamage(cultistUid, beacon.AnimalHeal, 0, allTypes: true);
             else if (HasComp<BorgChassisComponent>(cultistUid))
-                _aura.HealDamage(cultistUid, 5, 5);
-            else if (healDamage != null)
-                _aura.HealDamage(cultistUid, beacon.HealAmount.DamageDict.GetValueOrDefault("Blunt").Float(),
-                    beacon.HealAmount.DamageDict.GetValueOrDefault("Heat").Float());
+                _aura.HealDamage(cultistUid, beacon.BorgBruteHeal, beacon.BorgBurnHeal);
+            else
+                _aura.HealDamage(cultistUid, beacon.HealAmount);
 
             if (HasComp<HumanoidProfileComponent>(cultistUid))
-                _bloodstream.TryModifyBloodLevel(cultistUid, 10);
+                _bloodstream.TryModifyBloodLevel(cultistUid, beacon.BloodRestoreAmount);
         }
     }
 
@@ -159,11 +153,11 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
     /// <summary>
     /// Конвертирует тайл под маяком (0, 0), если он ещё не целевой, либо случайный тайл в пределах радиуса через <see cref="WorldConversionSystem"/>.
     /// </summary>
-    public bool TryConvertNeighborFloor(EntityCoordinates center, ProtoId<ContentTileDefinition> targetTileId, int radius = 5)
+    public bool TryConvertNeighborFloor(EntityCoordinates center, ProtoId<ContentTileDefinition> targetTileId, int radius = 5, ProtoId<Content.Shared._Sunrise.WorldConversion.WorldConversionMapPrototype>? conversionMap = null)
     {
         return _worldConversion.TryConvertNeighborFloor(
             center,
-            "ClockworkWorldConversion",
+            conversionMap ?? Content.Shared._Sunrise.ClockworkCult.Effects.ClockworkConversionProfile.DefaultConversionMap,
             radius,
             playEffect: true,
             targetTileOverride: targetTileId);

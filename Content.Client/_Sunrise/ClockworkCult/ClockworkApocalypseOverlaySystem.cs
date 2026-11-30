@@ -21,6 +21,12 @@ namespace Content.Client._Sunrise.ClockworkCult;
 /// </summary>
 public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
 {
+    private const float ShakeAttackDurationSeconds = 0.08f;
+    private static readonly Vector2 ShakePrimaryFrequency = new(29f, 33f);
+    private static readonly Vector2 ShakeSecondaryFrequency = new(47f, 53f);
+    private const float ShakePrimaryWeight = 0.65f;
+    private const float ShakeSecondaryWeight = 0.35f;
+
     [Dependency] private IOverlayManager _overlayManager = default!;
     [Dependency] private IStateManager _stateManager = default!;
     [Dependency] private IClientNetManager _netManager = default!;
@@ -156,13 +162,13 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
         _shakePhase += frameTime;
 
         var elapsed = _shakeDuration - _shakeTimeRemaining;
-        var attack = Math.Clamp(elapsed / 0.08f, 0f, 1f);
+        var attack = Math.Clamp(elapsed / ShakeAttackDurationSeconds, 0f, 1f);
         var u = Math.Clamp(_shakeTimeRemaining / _shakeDuration, 0f, 1f);
         var decay = attack * u * u;
         var scale = _shakeAmplitude * decay * _screenShakeIntensity;
 
-        var offsetX = (MathF.Sin(_shakePhase * 29.0f) * 0.65f + MathF.Sin(_shakePhase * 47.0f + 1.1f) * 0.35f) * scale;
-        var offsetY = (MathF.Cos(_shakePhase * 33.0f + 0.7f) * 0.65f + MathF.Sin(_shakePhase * 53.0f + 2.3f) * 0.35f) * scale;
+        var offsetX = (MathF.Sin(_shakePhase * ShakePrimaryFrequency.X) * ShakePrimaryWeight + MathF.Sin(_shakePhase * ShakeSecondaryFrequency.X + 1.1f) * ShakeSecondaryWeight) * scale;
+        var offsetY = (MathF.Cos(_shakePhase * ShakePrimaryFrequency.Y + 0.7f) * ShakePrimaryWeight + MathF.Sin(_shakePhase * ShakeSecondaryFrequency.Y + 2.3f) * ShakeSecondaryWeight) * scale;
         _currentShakeOffset = new Vector2(offsetX, offsetY);
 
         if (_playerManager.LocalEntity is { } activePlayer && _eyeQuery.TryGetComponent(activePlayer, out var activeEye))

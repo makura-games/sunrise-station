@@ -41,13 +41,13 @@ namespace Content.Shared.Research.Prototypes
         /// </summary>
         [DataField]
         public EntProtoId? Result;
-        // Sunrise-Start
+        // Sunrise edit start - интеграция механик Sunrise
         [DataField]
         public bool PrintTicket = false;
 
         [DataField]
         public EntProtoId TicketProtoId = "SalvageTicket";
-        // Sunrise-End
+        // Sunrise edit end
 
         [DataField]
         public Dictionary<ProtoId<ReagentPrototype>, FixedPoint2>? ResultReagents;
@@ -71,7 +71,7 @@ namespace Content.Shared.Research.Prototypes
         [DataField]
         public bool ApplyMaterialDiscount = true;
 
-        // Sunrise-Edit - стоимость рецепта в дополнительной энергии (например, энергии культа Ратвара)
+        // Sunrise edit - стоимость рецепта в дополнительной энергии (например, энергии культа Ратвара)
         [DataField]
         public int PowerCost;
 

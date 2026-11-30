@@ -207,7 +207,7 @@ public sealed class ClockworkWave4AMechanicsTest
     }
 
     [Test]
-    public async Task BeaconHealsDamageGroupsBloodAndDifferentBodies()
+    public async Task BeaconHealsConfiguredTypesBloodAndDifferentBodies()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -236,7 +236,7 @@ public sealed class ClockworkWave4AMechanicsTest
             var beacon = em.SpawnEntity("SunriseHeraldsBeacon", map.GridCoords);
             em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.Zero;
             server.System<HeraldsBeaconSystem>().Update(0);
-            Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Slash"].Float(), Is.EqualTo(10));
+            Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Slash"].Float(), Is.EqualTo(20));
             Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Heat"].Float(), Is.EqualTo(10));
             Assert.That(damage.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).DamageDict["Slash"].Float(), Is.EqualTo(15));
             Assert.That(damage.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).DamageDict["Heat"].Float(), Is.EqualTo(15));
@@ -429,6 +429,133 @@ public sealed class ClockworkWave4AMechanicsTest
         });
         await pair.RunSeconds(0.2f);
         await server.WaitAssertion(() => Assert.That(em.HasComponent<ClockworkCultistComponent>(pulseBorg), Is.True));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShardReconstructionSnapshotsEmpSettingsAndEjectsForeignPilot()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid cell = default;
+        EntityUid protectedCell = default;
+        EntityUid headset = default;
+        EntityUid protectedHeadset = default;
+        EntityUid mech = default;
+        EntityUid pilot = default;
+        float before = 0;
+        await server.WaitPost(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(server.System<ClockworkCultistSystem>().TryConvertCultist(user, giveConversionItem: false), Is.True);
+            var enemy = em.SpawnEntity("MobHuman", map.GridCoords);
+            var chaplain = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<BibleUserComponent>(chaplain);
+            headset = em.SpawnEntity("ClothingHeadsetService", map.GridCoords);
+            protectedHeadset = em.SpawnEntity("ClothingHeadsetService", map.GridCoords);
+            var inventory = server.System<InventorySystem>();
+            Assert.That(inventory.TryEquip(enemy, headset, "ears", force: true), Is.True);
+            Assert.That(inventory.TryEquip(chaplain, protectedHeadset, "ears", force: true), Is.True);
+            cell = em.SpawnEntity("PowerCellHigh", map.GridCoords);
+            protectedCell = em.SpawnEntity("PowerCellHigh", map.GridCoords);
+            var hands = server.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(enemy, cell), Is.True);
+            Assert.That(hands.TryPickupAnyHand(chaplain, protectedCell), Is.True);
+            before = server.System<Content.Server.Power.EntitySystems.BatterySystem>().GetCharge(cell).Charge;
+            mech = em.SpawnEntity("MechRipley", map.GridCoords);
+            pilot = em.SpawnEntity("MobHuman", map.GridCoords);
+            var vehicle = server.System<Content.Shared.Vehicle.Systems.VehicleSystem>();
+            Assert.That(vehicle.TryEnter(mech, pilot), Is.True);
+            Assert.That(vehicle.TryGetOperator(mech, out var entered), Is.True);
+            Assert.That(entered!.Value.Owner, Is.EqualTo(pilot));
+            var shard = em.SpawnEntity("SunriseStrangeShard", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(user, shard), Is.True);
+            var enchant = server.System<Content.Shared._Sunrise.ClockworkCult.ItemEnchant.ClockworkItemEnchantSystem>();
+            Assert.That(enchant.TryApplyEnchant(shard, "ClockworkEnchantShardReconstruct", user), Is.True);
+            var settings = em.GetComponent<ClockworkShardComponent>(shard);
+            settings.HumanoidEmpEnergy = 1000;
+            settings.HumanoidEmpDuration = TimeSpan.FromSeconds(2);
+            settings.HumanoidParalyzeDuration = TimeSpan.FromSeconds(2);
+            var use = new Content.Shared.Interaction.Events.UseInHandEvent(user);
+            em.EventBus.RaiseLocalEvent(shard, use);
+            Assert.That(use.Handled, Is.True);
+            var waves = em.EntityQueryEnumerator<ClockworkReconstructEffectComponent>();
+            Assert.That(waves.MoveNext(out _, out var snapshot), Is.True);
+            Assert.That(snapshot.HumanoidEmpEnergy, Is.EqualTo(1000));
+            Assert.That(snapshot.HumanoidEmpDuration, Is.EqualTo(TimeSpan.FromSeconds(2)));
+            Assert.That(snapshot.HumanoidParalyzeDuration, Is.EqualTo(TimeSpan.FromSeconds(2)));
+            settings.HumanoidEmpEnergy = 1;
+            settings.HumanoidEmpDuration = TimeSpan.FromSeconds(20);
+        });
+        await pair.RunSeconds(2.3f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<Content.Server.Power.EntitySystems.BatterySystem>().GetCharge(cell).Charge, Is.EqualTo(before - 1000).Within(0.01f));
+            Assert.That(em.HasComponent<EmpDisabledComponent>(headset), Is.True);
+            Assert.That(em.GetComponent<EmpDisabledComponent>(headset).DisabledUntil - server.ResolveDependency<IGameTiming>().CurTime,
+                Is.InRange(TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(2)));
+            Assert.That(em.HasComponent<EmpDisabledComponent>(protectedHeadset), Is.False);
+            Assert.That(em.HasComponent<ClockworkMechComponent>(mech), Is.True);
+            Assert.That(server.System<Content.Shared.Vehicle.Systems.VehicleSystem>().TryGetOperator(mech, out _), Is.False);
+            Assert.That(server.System<SharedContainerSystem>().IsEntityInContainer(pilot), Is.False);
+        });
+        await pair.RunSeconds(2.1f);
+        await server.WaitAssertion(() => Assert.That(em.HasComponent<EmpDisabledComponent>(headset), Is.False));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FinalWaveSnapshotsDurationsAndDamagesResistantTargetsOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitPost(() =>
+        {
+            var ticker = server.System<GameTicker>();
+            var ruleUid = ticker.AddGameRule(RulePrototype);
+            ticker.StartGameRule(ruleUid);
+            var profile = em.GetComponent<ClockworkCultRuleComponent>(ruleUid).ConversionProfile;
+            profile.PetrifyMuteDuration = profile.PetrifyStunDuration = TimeSpan.FromSeconds(2);
+            profile.ResistKnockdownDuration = TimeSpan.FromSeconds(2);
+            profile.WaveResistDamage = new DamageSpecifier { DamageDict = { ["Heat"] = 7 } };
+            var normal = em.SpawnEntity("MobHuman", map.GridCoords);
+            var chaplain = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<BibleUserComponent>(chaplain);
+            var shielded = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<Content.Shared.Mindshield.Components.MindShieldComponent>(shielded);
+            var center = server.System<SharedTransformSystem>().GetWorldPosition(map.Grid);
+            em.EventBus.RaiseEvent(EventSource.Local, new Content.Shared._Sunrise.WorldConversion.WorldConversionWaveStartedEvent(
+                "ClockworkWorldConversion", map.MapId, center, 0, 4, 1, false));
+            // Изменение правила после запуска не меняет выбранный профиль волны.
+            profile.PetrifyMuteDuration = profile.PetrifyStunDuration = TimeSpan.FromSeconds(20);
+            profile.WaveResistDamage.DamageDict["Heat"] = 70;
+            void Advance()
+            {
+                em.EventBus.RaiseEvent(EventSource.Local, new Content.Shared._Sunrise.WorldConversion.WorldConversionWaveAdvancedEvent(
+                    "ClockworkWorldConversion", map.MapId, center, 16, true,
+                    new Content.Shared._Sunrise.WorldConversion.WorldConversionWorkBudget(100000, 100000)));
+            }
+            Advance();
+            Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(normal), Is.True);
+            var statuses = server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>();
+            Assert.That(statuses.TryGetStatusEffect(normal, "StatusEffectMuted", out var mute), Is.True);
+            Assert.That(em.GetComponent<Content.Shared.StatusEffectNew.Components.StatusEffectComponent>(mute!.Value).EndEffectTime
+                - server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(TimeSpan.FromSeconds(2)));
+            foreach (var resistant in new[] { chaplain, shielded })
+            {
+                Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(resistant), Is.False);
+                var damage = server.System<DamageableSystem>().GetPositiveDamage((resistant, em.GetComponent<DamageableComponent>(resistant))).GetTotal();
+                Assert.That(damage.Float(), Is.InRange(5f, 9f));
+                Advance();
+                Assert.That(server.System<DamageableSystem>().GetPositiveDamage((resistant, em.GetComponent<DamageableComponent>(resistant))).GetTotal(), Is.EqualTo(damage));
+            }
+            em.EventBus.RaiseEvent(EventSource.Local, new Content.Shared._Sunrise.WorldConversion.WorldConversionWaveStoppedEvent());
+            em.DeleteEntity(ruleUid);
+        });
         await pair.CleanReturnAsync();
     }
 

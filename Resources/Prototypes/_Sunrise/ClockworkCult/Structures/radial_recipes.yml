@@ -12,6 +12,7 @@
   id: ClockworkRecipeHeraldsBeacon
   category: ClockworkCult
   name: clockwork-structure-heralds-beacon
+  requiresFreeClockworkArea: true
   resultConstruction: SunriseHeraldsBeacon
   resultPrototype: SunriseHeraldsBeacon
   icon:
@@ -32,6 +33,7 @@
   id: ClockworkRecipeCogscarabFabricator
   category: ClockworkCult
   name: clockwork-structure-cogscarab-fabricator
+  blockCogscarabBuilder: true
   resultConstruction: SunriseCogscarabFabricator
   resultPrototype: SunriseCogscarabFabricator
   maxCountPerMap: 2

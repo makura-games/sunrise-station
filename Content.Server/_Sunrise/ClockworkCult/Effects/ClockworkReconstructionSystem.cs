@@ -69,8 +69,8 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
             if (!HasComp<HumanoidProfileComponent>(uid) || HasComp<BibleUserComponent>(uid))
                 continue;
 
-            _aura.ApplyEmpToMobAndEquipment(uid, 50000f, TimeSpan.FromSeconds(5), args.Source);
-            _stun.TryAddParalyzeDuration(uid, TimeSpan.FromSeconds(5));
+            _aura.ApplyEmpToMobAndEquipment(uid, args.HumanoidEmpEnergy, args.HumanoidEmpDuration, args.Source);
+            _stun.TryAddParalyzeDuration(uid, args.HumanoidParalyzeDuration);
         }
     }
 
@@ -103,13 +103,7 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
     {
         var reduced = new DamageSpecifier();
         foreach (var (type, amount) in args.Damage.DamageDict)
-            reduced.DamageDict[type] = amount > 0 ? Math.Max(0, amount.Float() - 10) : amount;
+            reduced.DamageDict[type] = amount > 0 ? Content.Shared.FixedPoint.FixedPoint2.Max(Content.Shared.FixedPoint.FixedPoint2.Zero, amount - ent.Comp.DamageReductionPerType) : amount;
         args.Damage = reduced;
     }
 }
-
-/// <summary>
-/// Мех Ратвара: дополнительная броня и допуск только праведников.
-/// </summary>
-[RegisterComponent]
-public sealed partial class ClockworkMechComponent : Component;

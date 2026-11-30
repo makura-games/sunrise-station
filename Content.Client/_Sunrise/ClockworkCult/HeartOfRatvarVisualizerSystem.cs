@@ -10,6 +10,12 @@ namespace Content.Client._Sunrise.ClockworkCult;
 /// </summary>
 public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
 {
+    private const float GatewayGrowthFraction = 0.96f;
+    private const float GatewayGrowthScale = 4.2f;
+    private const float GatewayFinalScale = 4.6f;
+    private const float GatewayFinalAlpha = 0.15f;
+    private const float DisruptedGatewayScale = 1.35f;
+
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
@@ -68,18 +74,18 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
             var duration = Math.Max(0.01, ark.BreachDuration.TotalSeconds);
             var progress = (float)Math.Clamp((curTime - ark.BreachStartTime).TotalSeconds / duration, 0.0, 1.0);
 
-            if (progress < 0.96f)
+            if (progress < GatewayGrowthFraction)
             {
-                var t = progress / 0.96f;
-                var scale = MathHelper.Lerp(1.0f, 4.2f, t);
+                var t = progress / GatewayGrowthFraction;
+                var scale = MathHelper.Lerp(1.0f, GatewayGrowthScale, t);
                 _sprite.LayerSetScale((uid, sprite), gatewayIdx, new Vector2(scale, scale));
                 _sprite.LayerSetColor((uid, sprite), gatewayIdx, Color.White);
             }
             else
             {
-                var t = (progress - 0.96f) / 0.04f;
-                var scale = MathHelper.Lerp(4.2f, 4.6f, t);
-                var alpha = MathHelper.Lerp(1.0f, 0.15f, t);
+                var t = (progress - GatewayGrowthFraction) / (1f - GatewayGrowthFraction);
+                var scale = MathHelper.Lerp(GatewayGrowthScale, GatewayFinalScale, t);
+                var alpha = MathHelper.Lerp(1.0f, GatewayFinalAlpha, t);
                 _sprite.LayerSetScale((uid, sprite), gatewayIdx, new Vector2(scale, scale));
                 _sprite.LayerSetColor((uid, sprite), gatewayIdx, Color.White.WithAlpha(alpha));
             }
@@ -107,7 +113,10 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
             return;
 
         var stage = Math.Clamp((int) ent.Comp.ActivationStage, 1, 3);
-        var stateName = $"summoning_stage_{stage}";
+        var states = ent.Comp.StageSpriteStates;
+        if (states.Length == 0)
+            return;
+        var stateName = states[Math.Clamp(stage - 1, 0, states.Length - 1)];
 
         if (_sprite.LayerMapTryGet((ent.Owner, sprite), BaseLayer, out var baseIdx, false))
         {
@@ -127,14 +136,14 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
             if (ent.Comp.Disrupting)
             {
                 _sprite.LayerSetVisible((ent.Owner, sprite), gatewayIdx, true);
-                _sprite.LayerSetRsiState((ent.Owner, sprite), gatewayIdx, "clockwork_gateway_disrupted");
-                _sprite.LayerSetScale((ent.Owner, sprite), gatewayIdx, new Vector2(1.35f, 1.35f));
+                _sprite.LayerSetRsiState((ent.Owner, sprite), gatewayIdx, ent.Comp.DisruptedGatewayState);
+                _sprite.LayerSetScale((ent.Owner, sprite), gatewayIdx, new Vector2(DisruptedGatewayScale));
                 _sprite.LayerSetColor((ent.Owner, sprite), gatewayIdx, Color.White);
             }
             else if (ent.Comp.Breaching)
             {
                 _sprite.LayerSetVisible((ent.Owner, sprite), gatewayIdx, true);
-                _sprite.LayerSetRsiState((ent.Owner, sprite), gatewayIdx, "clockwork_gateway_active");
+                _sprite.LayerSetRsiState((ent.Owner, sprite), gatewayIdx, ent.Comp.ActiveGatewayState);
                 _sprite.LayerSetColor((ent.Owner, sprite), gatewayIdx, Color.White);
             }
             else

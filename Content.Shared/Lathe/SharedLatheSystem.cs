@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using Content.Shared._Sunrise.Lathe; // Sunrise-Edit - хук проверки дополнительной валюты и условий работы протолата
+using Content.Shared._Sunrise.Lathe; // Sunrise edit - хук проверки дополнительной валюты и условий работы протолата
 using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Lathe.Prototypes;

@@ -115,7 +115,7 @@ public sealed partial class ClockworkBrassmakerSystem : EntitySystem
         else
         {
             _collectLookupBuffer.Clear();
-            _lookup.GetEntitiesInRange(clickLocation, 0.5f, _collectLookupBuffer, LookupFlags.Dynamic | LookupFlags.Sundries);
+            _lookup.GetEntitiesInRange(clickLocation, brassmaker.Comp.CollectRange, _collectLookupBuffer, LookupFlags.Dynamic | LookupFlags.Sundries);
             foreach (var candidate in _collectLookupBuffer)
             {
                 if (container.ContainedEntities.Count >= brassmaker.Comp.MaxCollectedItems)

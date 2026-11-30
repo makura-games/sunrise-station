@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Chemistry.Reagent;
@@ -14,6 +15,26 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ClockworkShardComponent : Component
 {
+    /// <summary>Вид сильной ЭМИ-волны.</summary>
+    [DataField]
+    public SunriseEmpVisualProfile StrongEmpVisual = new() { TrailWidth = 1.8f, Speed = 17f, Opacity = 0.90f };
+
+    /// <summary>Вид слабой ЭМИ-волны.</summary>
+    [DataField]
+    public SunriseEmpVisualProfile LightEmpVisual = new() { TrailWidth = 1.3f, Speed = 22f, Opacity = 0.72f };
+
+    /// <summary>Энергия ЭМИ базовой реконструкции.</summary>
+    [DataField]
+    public float HumanoidEmpEnergy = 50000f;
+
+    /// <summary>Длительность ЭМИ реконструкции.</summary>
+    [DataField]
+    public TimeSpan HumanoidEmpDuration = TimeSpan.FromSeconds(5);
+
+    /// <summary>Длительность паралича реконструкции.</summary>
+    [DataField]
+    public TimeSpan HumanoidParalyzeDuration = TimeSpan.FromSeconds(5);
+
     /// <summary>
     /// Идентификатор чар ЭМИ при раздавливании осколка.
     /// </summary>

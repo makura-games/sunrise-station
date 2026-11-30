@@ -99,7 +99,7 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
     /// </summary>
     public void AddWave(SunriseExpandingWaveEvent ev)
     {
-        if (ev.MapId == MapId.Nullspace || ev.MaxRadius <= 0.05f)
+        if (ev.MapId == MapId.Nullspace || ev.MaxRadius <= SunriseWaveLimits.MinimumRadius)
             return;
 
         if (ev.WaveId != 0)
@@ -132,16 +132,16 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
             MapId = ev.MapId,
             Epicenter = ev.Epicenter,
             Radius = Math.Max(0f, ev.StartRadius),
-            MaxRadius = Math.Max(0.1f, ev.MaxRadius),
-            Speed = Math.Max(0.1f, ev.Speed),
-            TrailWidth = Math.Max(0.1f, ev.TrailWidth),
-            OuterGlow = MathF.Max(0.10f, ev.OuterGlow),
+            MaxRadius = Math.Max(SunriseWaveLimits.MinimumRenderedRadius, ev.MaxRadius),
+            Speed = Math.Max(SunriseWaveLimits.MinimumSpeed, ev.Speed),
+            TrailWidth = Math.Max(SunriseWaveLimits.MinimumTrailWidth, ev.TrailWidth),
+            OuterGlow = MathF.Max(SunriseWaveLimits.MinimumRenderedOuterGlow, ev.OuterGlow),
             CoreColor = new Vector3(ev.CoreColor.R, ev.CoreColor.G, ev.CoreColor.B),
             CrestColor = new Vector3(ev.CrestColor.R, ev.CrestColor.G, ev.CrestColor.B),
             TrailColor = new Vector3(ev.TrailColor.R, ev.TrailColor.G, ev.TrailColor.B),
             Opacity = Math.Clamp(ev.Opacity, 0f, 1f),
             ShimmerStrength = Math.Clamp(ev.ShimmerStrength, 0f, 1f),
-            FadeStartRatio = Math.Clamp(ev.FadeStartRatio, 0f, 0.99f),
+            FadeStartRatio = Math.Clamp(ev.FadeStartRatio, 0f, SunriseWaveLimits.MaximumFadeStartRatio),
         });
     }
 

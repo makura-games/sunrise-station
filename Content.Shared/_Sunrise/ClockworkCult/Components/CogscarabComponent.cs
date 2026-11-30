@@ -14,6 +14,14 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true), AutoGenerateComponentPause]
 public sealed partial class CogscarabComponent : Component
 {
+    /// <summary>Доля завода для предупреждения.</summary>
+    [DataField]
+    public float LowWindUpThreshold = 0.5f;
+
+    /// <summary>Интервал изменения завода.</summary>
+    [DataField]
+    public TimeSpan WindUpTickInterval = TimeSpan.FromSeconds(1);
+
     /// <summary>
     /// Укрытие под мебелью; состояние определяет глубину отрисовки на клиенте.
     /// </summary>

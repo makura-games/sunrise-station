@@ -155,7 +155,7 @@ public sealed partial class HeartOfRatvarSystem
             return false;
 
         if (!_xformQuery.TryGetComponent(user, out var userXform) ||
-            !_transform.InRange(altarXform.Coordinates, userXform.Coordinates, 2.5f))
+            !_transform.InRange(altarXform.Coordinates, userXform.Coordinates, altar.Comp!.SummonInteractionRange))
         {
             return false;
         }
@@ -171,14 +171,14 @@ public sealed partial class HeartOfRatvarSystem
             return false;
 
         if (!_xformQuery.TryGetComponent(shard, out var shardXform) ||
-            !_transform.InRange(altarXform.Coordinates, shardXform.Coordinates, 2.5f))
+            !_transform.InRange(altarXform.Coordinates, shardXform.Coordinates, altar.Comp!.SummonInteractionRange))
         {
             return false;
         }
 
         var inZone = rule.RitualZones.Count == 0 ||
-                     rule.RitualZones.Any(z => _ruleSystem.IsRitualZoneAvailable(z.Coords) &&
-                         _transform.InRange(z.Coords, altarXform.Coordinates, 10f));
+                     rule.RitualZones.Any(z => _ruleSystem.IsRitualZoneAvailable(z.Coords, rule) &&
+                         _ruleSystem.IsInRitualZone(z.Coords, altarXform.Coordinates, rule));
 
         if (!inZone)
         {
@@ -284,13 +284,13 @@ public sealed partial class HeartOfRatvarSystem
         if (altar.Comp.SummonHeartSound != null)
             _audio.PlayPvs(altar.Comp.SummonHeartSound, coords, AudioParams.Default.WithMaxDistance(7f));
 
-        PushEntitiesOutOfHeartZone(coords, altar.Owner, shardUid);
+        PushEntitiesOutOfHeartZone(coords, altar.Owner, shardUid, altar.Comp);
 
         QueueDel(altar.Owner);
 
         var heartUid = Spawn(heartProto, coords);
         rule.ActiveHeart = heartUid;
-        rule.RemainingSeals = 3;
+        rule.RemainingSeals = PinpointerModes.Length;
         rule.Stage = ClockworkCultStage.BreakSeals;
 
         if (_heartQuery.TryGetComponent(heartUid, out var heartComp))
@@ -318,7 +318,7 @@ public sealed partial class HeartOfRatvarSystem
     /// Выталкивает неприкреплённые сущности из 3×3 зоны коллайдера Сердца при его появлении,
     /// чтобы никто не застрял в <see cref="BodyType.Static"/>, а живые не-культисты были сбиты с ног.
     /// </summary>
-    private void PushEntitiesOutOfHeartZone(EntityCoordinates heartCoords, EntityUid altarUid, EntityUid shardUid)
+    private void PushEntitiesOutOfHeartZone(EntityCoordinates heartCoords, EntityUid altarUid, EntityUid shardUid, ClockworkAltarComponent settings)
     {
         if (!_xformQuery.TryGetComponent(altarUid, out var altarXform))
             return;
@@ -332,7 +332,7 @@ public sealed partial class HeartOfRatvarSystem
             _gridQuery.TryGetComponent(gridUid.Value, out grid);
 
         _lookupBuffer.Clear();
-        _lookup.GetEntitiesInRange(heartCoords, 2.2f, _lookupBuffer, LookupFlags.Dynamic | LookupFlags.Sundries);
+        _lookup.GetEntitiesInRange(heartCoords, settings.HeartClearanceSearchRange, _lookupBuffer, LookupFlags.Dynamic | LookupFlags.Sundries);
 
         foreach (var ent in _lookupBuffer)
         {
@@ -346,7 +346,7 @@ public sealed partial class HeartOfRatvarSystem
                 continue;
 
             var delta = _transform.GetWorldPosition(entXform) - heartWorldPos;
-            if (MathF.Abs(delta.X) >= 1.85f || MathF.Abs(delta.Y) >= 1.85f)
+            if (MathF.Abs(delta.X) >= settings.HeartClearanceHalfExtent || MathF.Abs(delta.Y) >= settings.HeartClearanceHalfExtent)
                 continue;
 
             var baseDir = delta.LengthSquared() > 0.001f
@@ -354,7 +354,7 @@ public sealed partial class HeartOfRatvarSystem
                 : new Vector2(0f, -1f);
 
             var chosenDir = baseDir;
-            var chosenOffset = ScaleToOutsideHeartBox(baseDir);
+            var chosenOffset = ScaleToOutsideHeartBox(baseDir, settings.HeartClearanceTargetExtent);
 
             if (gridUid != null && grid != null)
             {
@@ -373,7 +373,7 @@ public sealed partial class HeartOfRatvarSystem
                     };
 
                     var candidateDir = new Angle(angleOffset).RotateVec(baseDir);
-                    var candidateOffset = ScaleToOutsideHeartBox(candidateDir);
+                    var candidateOffset = ScaleToOutsideHeartBox(candidateDir, settings.HeartClearanceTargetExtent);
                     var candidateTile = _maps.CoordinatesToTile(gridUid.Value, grid, heartCoords.Offset(candidateOffset));
                     var tileRef = _maps.GetTileRef(gridUid.Value, grid, candidateTile);
                     if (tileRef.Tile.IsEmpty)
@@ -408,19 +408,19 @@ public sealed partial class HeartOfRatvarSystem
                 _mobState.IsAlive(ent, mobState) &&
                 !_cultistQuery.HasComponent(ent))
             {
-                _throwing.TryThrow(ent, chosenDir * 1.5f, baseThrowSpeed: 5f, playSound: false, doSpin: false);
-                _stun.TryKnockdown(ent, TimeSpan.FromSeconds(6), force: true);
+                _throwing.TryThrow(ent, chosenDir * settings.HeartClearanceThrowDistance, baseThrowSpeed: settings.HeartClearanceThrowSpeed, playSound: false, doSpin: false);
+                _stun.TryKnockdown(ent, settings.HeartClearanceKnockdownDuration, force: true);
                 _popup.PopupEntity(Loc.GetString("clockwork-heart-push-back"), ent, ent, PopupType.LargeCaution);
             }
         }
     }
 
-    private static Vector2 ScaleToOutsideHeartBox(Vector2 dir)
+    private static Vector2 ScaleToOutsideHeartBox(Vector2 dir, float extent)
     {
         var maxAxis = MathF.Max(MathF.Abs(dir.X), MathF.Abs(dir.Y));
         return maxAxis > 0.001f
-            ? dir * (2.05f / maxAxis)
-            : new Vector2(0f, -2.05f);
+            ? dir * (extent / maxAxis)
+            : new Vector2(0f, -extent);
     }
 
     private bool HasActiveHeart(ClockworkCultRuleComponent rule)

@@ -47,6 +47,9 @@ public abstract partial class SharedSunriseExpandingWaveSystem : EntitySystem
     /// <summary>
     /// Запускает ЭМИ-волну с автоматическим подбором ширины и скорости под указанный радиус.
     /// </summary>
+    public uint SpawnEmpWave(MapCoordinates coordinates, float radius, SunriseEmpVisualProfile profile)
+        => SpawnEmpWave(coordinates, radius, profile.TrailWidth, profile.Speed, profile.Opacity);
+
     public uint SpawnEmpWave(
         MapCoordinates mapCoords,
         float maxRadius,
@@ -54,7 +57,7 @@ public abstract partial class SharedSunriseExpandingWaveSystem : EntitySystem
         float? speed = null,
         float opacity = 0.88f)
     {
-        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= 0.05f)
+        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
             return 0;
 
         var resolvedTrail = trailWidth ?? (maxRadius >= 15f ? 4.0f : Math.Clamp(maxRadius * 0.35f, 0.9f, 2.2f));

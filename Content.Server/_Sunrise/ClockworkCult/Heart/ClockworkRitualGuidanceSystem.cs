@@ -120,12 +120,11 @@ public sealed partial class ClockworkRitualGuidanceSystem : EntitySystem
         for (var i = 0; i < rule.RitualZones.Count; i++)
         {
             var zone = rule.RitualZones[i];
-            if (!_rules.IsRitualZoneAvailable(zone.Coords))
+            if (!_rules.IsRitualZoneAvailable(zone.Coords, rule))
                 continue;
             var token = Guid.NewGuid().ToString("N");
             choices.Add(token, new ZoneChoice(i, zone.Name, zone.Coords));
-            entries.Add(new RadialSelectorEntry(token, zone.Name, TexturePath:
-                "/Textures/Markers/Waypointers/waypointer.rsi/marker1.png"));
+            entries.Add(new RadialSelectorEntry(token, zone.Name, Icon: Comp<ClockworkSlabComponent>(slab.Owner).GuidanceIcon));
         }
         if (choices.Count == 0)
             return false;
@@ -147,7 +146,7 @@ public sealed partial class ClockworkRitualGuidanceSystem : EntitySystem
 
         var current = menu.Rule.RitualZones[choice.Index];
         return current.Name == choice.Name && current.Coords == choice.Coords &&
-            _rules.IsRitualZoneAvailable(current.Coords);
+            _rules.IsRitualZoneAvailable(current.Coords, menu.Rule);
     }
 
     public bool TrySelectZone(Entity<ClockworkSlabComponent?> slab, EntityUid user, string token)
@@ -176,7 +175,7 @@ public sealed partial class ClockworkRitualGuidanceSystem : EntitySystem
         var guidance = EnsureComp<ClockworkRitualGuidanceComponent>(user);
         guidance.Rule = ruleUid.Value;
         guidance.ZoneIndex = choice.Index;
-        guidance.ExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(30);
+        guidance.ExpiresAt = _timing.CurTime + Comp<ClockworkSlabComponent>(slab.Owner).GuidanceDuration;
         UpdateTarget(user, guidance, rule);
         Dirty(user, guidance);
         _menus.Remove((slab.Owner, user));
@@ -202,7 +201,7 @@ public sealed partial class ClockworkRitualGuidanceSystem : EntitySystem
             }
             if (_timing.CurTime < guidance.NextUpdate)
                 continue;
-            guidance.NextUpdate = _timing.CurTime + TimeSpan.FromSeconds(0.25);
+            guidance.NextUpdate = _timing.CurTime + Content.Shared._Sunrise.ClockworkCult.ClockworkGuidance.UpdateInterval;
             UpdateTarget(uid, guidance, rule);
             Dirty(uid, guidance);
         }
@@ -214,7 +213,7 @@ public sealed partial class ClockworkRitualGuidanceSystem : EntitySystem
         if (guidance.ZoneIndex < 0 || guidance.ZoneIndex >= rule.RitualZones.Count)
             return;
         var zone = rule.RitualZones[guidance.ZoneIndex];
-        if (!_rules.IsRitualZoneAvailable(zone.Coords))
+        if (!_rules.IsRitualZoneAvailable(zone.Coords, rule))
             return;
         guidance.Target = _transform.ToMapCoordinates(zone.Coords);
         if (Transform(user).MapID != guidance.Target.MapId)
@@ -222,7 +221,7 @@ public sealed partial class ClockworkRitualGuidanceSystem : EntitySystem
             guidance.State = ClockworkRitualGuidanceState.OtherMap;
             return;
         }
-        guidance.State = _transform.InRange(zone.Coords, Transform(user).Coordinates, 10f)
+        guidance.State = _rules.IsInRitualZone(zone.Coords, Transform(user).Coordinates, rule)
             ? ClockworkRitualGuidanceState.InsideZone
             : ClockworkRitualGuidanceState.Tracking;
     }

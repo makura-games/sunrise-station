@@ -63,7 +63,7 @@ public sealed partial class HeartOfRatvarSystem
                 continue;
 
             var dist = (warpXform.Coordinates.Position - heartCoords.Position).Length();
-            if (dist > 15f)
+            if (dist > heart.PartSpawnDistance)
             {
                 if (hasSafeAtmos)
                     pressurizedFar.Add(warpXform.Coordinates);
@@ -93,9 +93,9 @@ public sealed partial class HeartOfRatvarSystem
         if (warpPoints.Count < 3)
             warpPoints.AddRange(fallbackNear);
 
-        var pos1 = warpPoints.Count > 0 ? warpPoints[0] : heartCoords.Offset(new Vector2(-15, 0));
-        var pos2 = warpPoints.Count > 1 ? warpPoints[1] : heartCoords.Offset(new Vector2(15, 0));
-        var pos3 = warpPoints.Count > 2 ? warpPoints[2] : heartCoords.Offset(new Vector2(0, 15));
+        var pos1 = warpPoints.Count > 0 ? warpPoints[0] : heartCoords.Offset(new Vector2(-heart.PartSpawnDistance, 0));
+        var pos2 = warpPoints.Count > 1 ? warpPoints[1] : heartCoords.Offset(new Vector2(heart.PartSpawnDistance, 0));
+        var pos3 = warpPoints.Count > 2 ? warpPoints[2] : heartCoords.Offset(new Vector2(0, heart.PartSpawnDistance));
 
         Spawn(heart.SealDialPrototype, pos1);
         Spawn(heart.SealUpperPrototype, pos2);
@@ -331,7 +331,7 @@ public sealed partial class HeartOfRatvarSystem
             BreakOnMove = true,
             BreakOnDamage = true,
             NeedHand = part.Comp.PartType != ClockworkPartType.Dial,
-            DistanceThreshold = part.Comp.PartType == ClockworkPartType.Dial ? 3.5f : null,
+            DistanceThreshold = part.Comp.PartType == ClockworkPartType.Dial ? heart.Comp.DialInstallRange : null,
             DuplicateCondition = DuplicateConditions.None,
         };
 

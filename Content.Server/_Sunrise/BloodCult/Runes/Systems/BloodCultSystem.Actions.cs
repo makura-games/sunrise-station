@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Server._Sunrise.BloodCult.UI;
 using Content.Server.Body.Components;
 using Content.Server.Destructible;
@@ -325,10 +325,10 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
             CultEmpPulseTargetActionEvent args)
         {
             var casterCoords = _transformSystem.GetMapCoordinates(uid);
-            _empSystem.EmpPulse(casterCoords, 5, 10000, TimeSpan.FromSeconds(5));
-            _empSystem.EmpPulse(casterCoords, 2, 100000, TimeSpan.FromSeconds(10));
-            _expandingWave.SpawnEmpWave(casterCoords, 5f, trailWidth: 1.6f, speed: 20f, opacity: 0.78f);
-            _expandingWave.SpawnEmpWave(casterCoords, 2f, trailWidth: 1.2f, speed: 15f, opacity: 0.90f);
+            _empSystem.EmpPulse(casterCoords, component.OuterEmpRange, component.OuterEmpEnergy, component.OuterEmpDuration);
+            _empSystem.EmpPulse(casterCoords, component.InnerEmpRange, component.InnerEmpEnergy, component.InnerEmpDuration);
+            _expandingWave.SpawnEmpWave(casterCoords, component.OuterEmpRange, component.OuterEmpVisual);
+            _expandingWave.SpawnEmpWave(casterCoords, component.InnerEmpRange, component.InnerEmpVisual);
 
             args.Handled = true;
         }

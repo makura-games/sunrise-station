@@ -46,6 +46,59 @@ public sealed class ClockworkHeartAndSealsTest
     private static readonly EntProtoId HeartProtoId = "SunriseHeartOfRatvar";
     private static readonly EntProtoId ShardProtoId = "SunriseStrangeShard";
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task HeartPulseUsesConfiguredEmpEnergyAndDuration(bool enchanted)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid cell = default;
+        EntityUid headset = default;
+        await server.WaitPost(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(server.System<ClockworkCultistSystem>().TryConvertCultist(user, giveConversionItem: false), Is.True);
+            var enemy = em.SpawnEntity("MobHuman", map.GridCoords);
+            var chaplain = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<BibleUserComponent>(chaplain);
+            headset = em.SpawnEntity("ClothingHeadsetService", map.GridCoords);
+            var protectedHeadset = em.SpawnEntity("ClothingHeadsetService", map.GridCoords);
+            var inventory = server.System<Content.Shared.Inventory.InventorySystem>();
+            Assert.That(inventory.TryEquip(enemy, headset, "ears", force: true), Is.True);
+            Assert.That(inventory.TryEquip(chaplain, protectedHeadset, "ears", force: true), Is.True);
+            cell = em.SpawnEntity("PowerCellHigh", map.GridCoords);
+            var protectedCell = em.SpawnEntity("PowerCellHigh", map.GridCoords);
+            var hands = server.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(enemy, cell), Is.True);
+            Assert.That(hands.TryPickupAnyHand(chaplain, protectedCell), Is.True);
+            var battery = server.System<Content.Server.Power.EntitySystems.BatterySystem>();
+            var before = battery.GetCharge(cell).Charge;
+            var protectedBefore = battery.GetCharge(protectedCell).Charge;
+            Assert.That(before, Is.GreaterThan(1000));
+            var heartUid = em.SpawnEntity(HeartProtoId, map.GridCoords);
+            var heart = em.GetComponent<HeartOfRatvarComponent>(heartUid);
+            heart.CurseDial = false;
+            heart.PulseInterval = TimeSpan.FromMinutes(1);
+            heart.NextPulse = TimeSpan.Zero;
+            heart.EmpEnergy = heart.HumanoidEmpEnergy = 1000f;
+            heart.EmpDuration = heart.HumanoidEmpDuration = TimeSpan.FromSeconds(2);
+            heart.HumanoidParalyzeDuration = TimeSpan.FromSeconds(2);
+            if (enchanted)
+                Assert.That(server.System<ClockworkItemEnchantSystem>().TryApplyEnchant(heartUid, heart.EmpEnchantId, user), Is.True);
+            server.System<HeartOfRatvarSystem>().Update(0);
+            Assert.That(battery.GetCharge(cell).Charge, Is.EqualTo(before - 1000).Within(0.01f));
+            Assert.That(battery.GetCharge(protectedCell).Charge, Is.EqualTo(protectedBefore));
+            var until = em.GetComponent<Content.Shared.Emp.EmpDisabledComponent>(headset).DisabledUntil;
+            Assert.That(until - server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime, Is.EqualTo(TimeSpan.FromSeconds(2)));
+            Assert.That(em.HasComponent<Content.Shared.Emp.EmpDisabledComponent>(protectedHeadset), Is.False);
+        });
+        await pair.RunSeconds(2.3f);
+        await server.WaitAssertion(() => Assert.That(em.HasComponent<Content.Shared.Emp.EmpDisabledComponent>(headset), Is.False));
+        await pair.CleanReturnAsync();
+    }
+
     private static void EnsureFloor3x3(SharedMapSystem mapSys, Entity<MapGridComponent> grid, EntityCoordinates center)
     {
         var centerTile = mapSys.CoordinatesToTile(grid.Owner, grid.Comp, center);

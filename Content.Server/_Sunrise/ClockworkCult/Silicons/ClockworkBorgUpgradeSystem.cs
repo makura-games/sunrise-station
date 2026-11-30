@@ -89,9 +89,6 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     [Dependency] private EntityQuery<BlockLawChangeComponent> _blockLawChangeQuery = default!;
     [Dependency] private EntityQuery<ActorComponent> _actorQuery = default!;
 
-    private static readonly ProtoId<NpcFactionPrototype> DefaultNanoTrasenFactionId = "NanoTrasen";
-    private static readonly EntProtoId DefaultMindRoleCultistId = "MindRoleClockworkCultist";
-    private static readonly ProtoId<SiliconLawsetPrototype> DefaultRatvarLawsetId = "RatvarLawset";
 
     private readonly List<EntityUid> _moduleBuffer = new();
     private readonly List<EntityUid> _storedItemBuffer = new();
@@ -144,13 +141,13 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
 
         if (_aiCoreQuery.TryGetComponent(ev.Target, out var aiCore))
         {
-            ev.Success = ConvertStationAi((ev.Target, aiCore), DefaultRatvarLawsetId);
+            ev.Success = ConvertStationAi((ev.Target, aiCore), ClockworkBorgPreset.Default.LawsetId);
             return;
         }
 
         if (_borgQuery.TryGetComponent(ev.Target, out var borg) && !_scarabQuery.HasComp(ev.Target))
         {
-            ev.Success = ConvertBorgWeak((ev.Target, borg), DefaultRatvarLawsetId, ev.StunBorg, ev.StunDuration);
+            ev.Success = ConvertBorgWeak((ev.Target, borg), ClockworkBorgPreset.Default.LawsetId, ev.StunBorg, ev.StunDuration);
         }
     }
 
@@ -194,7 +191,7 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     /// </summary>
     public bool TryConvertStationAiToClockwork(Entity<StationAiCoreComponent> core)
     {
-        return ConvertStationAi(core, DefaultRatvarLawsetId);
+        return ConvertStationAi(core, ClockworkBorgPreset.Default.LawsetId);
     }
 
     private void ApplyClockworkSiliconConversion(
@@ -230,7 +227,7 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
 
         _ui.CloseUi(borg.Owner, BorgSwitchableTypeUiKey.SelectBorgType);
 
-        ApplyClockworkSiliconConversion(borg.Owner, lawsetId, DefaultMindRoleCultistId);
+        ApplyClockworkSiliconConversion(borg.Owner, lawsetId, EnsureComp<ClockworkCultistComponent>(borg.Owner).MindRoleCultistPrototypeId);
 
         // Отвязываем киборга от не-культового ИИ / консоли робототехники.
         if (!HasCultistAiOnStation(borg.Owner) && _transponderQuery.HasComp(borg.Owner))

@@ -33,7 +33,109 @@ public sealed class ClockworkWorldConversionBoundaryTest
   id: SunriseTestWaveEffectCandidate
   components:
   - type: MobState
+
+- type: worldConversionMap
+  id: SunriseTestMultipleConversionPolicy
+  parentConversionPriority: [AirlockGlass, Airlock]
+  protectedPrototypes: [SunriseTestPolicyProtected, SunriseTestPolicyNearProtection]
+  protectionExceptions: [SunriseTestPolicyException]
+  entityConversions:
+    SunriseTestPolicyBase: SunriseTestPolicyResult
+    Airlock: SunriseTestPolicyResult
+    AirlockGlass: SunriseTestPolicyGlassResult
+    SunriseTestPolicyDirect: SunriseTestPolicyDirectResult
+
+- type: entity
+  id: SunriseTestPolicyResult
+
+- type: entity
+  id: SunriseTestPolicyGlassResult
+
+- type: entity
+  id: SunriseTestPolicyDirectResult
+
+- type: entity
+  id: SunriseTestPolicyBase
+  abstract: true
+
+- type: entity
+  id: SunriseTestPolicyProtected
+  abstract: true
+  parent: SunriseTestPolicyBase
+
+- type: entity
+  id: SunriseTestPolicyException
+  abstract: true
+  parent: SunriseTestPolicyProtected
+
+- type: entity
+  id: SunriseTestPolicyNearException
+  parent: SunriseTestPolicyException
+
+- type: entity
+  id: SunriseTestPolicyNearProtection
+  parent: SunriseTestPolicyException
+
+- type: entity
+  id: SunriseTestPolicyTieAB
+  parent: [SunriseTestPolicyException, SunriseTestPolicyProtected]
+
+- type: entity
+  id: SunriseTestPolicyTieBA
+  parent: [SunriseTestPolicyProtected, SunriseTestPolicyException]
+
+- type: entity
+  id: SunriseTestPolicyPriorityAB
+  parent: [Airlock, AirlockGlass]
+
+- type: entity
+  id: SunriseTestPolicyPriorityBA
+  parent: [AirlockGlass, Airlock]
+
+- type: entity
+  id: SunriseTestPolicyDirect
+  parent: [Airlock, AirlockGlass]
 """;
+
+
+    [TestCase("SunriseTestPolicyDirect", "SunriseTestPolicyDirectResult", true)]
+    [TestCase("SunriseTestPolicyPriorityAB", "SunriseTestPolicyGlassResult", true)]
+    [TestCase("SunriseTestPolicyPriorityBA", "SunriseTestPolicyGlassResult", true)]
+    [TestCase("SunriseTestPolicyNearException", "SunriseTestPolicyResult", true)]
+    [TestCase("SunriseTestPolicyNearProtection", "SunriseTestPolicyNearProtection", false)]
+    [TestCase("SunriseTestPolicyTieAB", "SunriseTestPolicyTieAB", false)]
+    [TestCase("SunriseTestPolicyTieBA", "SunriseTestPolicyTieBA", false)]
+    public async Task MultipleInheritanceHonorsConversionPolicy(string sourceId, string expectedId, bool converted)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid source = default;
+        await server.WaitPost(() =>
+        {
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 3);
+            source = em.SpawnEntity(sourceId, map.GridCoords);
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitPost(() => server.System<WorldConversionSystem>().ConvertArea(
+            map.GridCoords, 2f, "SunriseTestMultipleConversionPolicy", playEffect: false, ignoreChance: true));
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(source), Is.EqualTo(!converted));
+            var matches = em.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            var count = 0;
+            while (matches.MoveNext(out _, out var metadata, out var transform))
+            {
+                if (transform.GridUid == map.Grid.Owner && metadata.EntityPrototype?.ID == expectedId)
+                    count++;
+            }
+            Assert.That(count, Is.EqualTo(1), "Должен сохраниться источник либо появиться ровно один результат выбранной политики.");
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public void WorkBudgetHasDeterministicStepLimit()
@@ -57,6 +159,8 @@ public sealed class ClockworkWorldConversionBoundaryTest
         {
             for (var i = 0; i < 600; i++)
                 em.SpawnEntity("SunriseTestWaveEffectCandidate", map.GridCoords);
+            em.EventBus.RaiseEvent(EventSource.Local, new WorldConversionWaveStartedEvent("ClockworkWorldConversion",
+                map.MapId, System.Numerics.Vector2.Zero, 0f, 10f, 1f, false));
             var pending = true;
             var passes = 0;
             while (pending && passes < 100)

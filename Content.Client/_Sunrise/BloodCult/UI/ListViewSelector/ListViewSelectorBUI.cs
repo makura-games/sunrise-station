@@ -8,6 +8,8 @@ namespace Content.Client._Sunrise.BloodCult.UI.ListViewSelector;
 
 public sealed partial class ListViewSelectorBUI : BoundUserInterface
 {
+    private static readonly Color RuneButtonColor = Color.FromHex("#F80000");
+
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
@@ -42,7 +44,7 @@ public sealed partial class ListViewSelectorBUI : BoundUserInterface
 
             var texture = sprite.GetPrototypeIcon(runeProto).Default;
             var button = _menu.AddButton(Loc.GetString($"ent-{item}"), texture);
-            button.BackgroundTexture.Modulate = Color.FromHex("#F80000");
+            button.BackgroundTexture.Modulate = RuneButtonColor;
 
             button.Controller.OnPressed += _ =>
             {

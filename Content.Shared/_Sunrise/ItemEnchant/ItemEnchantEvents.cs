@@ -7,7 +7,7 @@ namespace Content.Shared._Sunrise.ItemEnchant;
 /// Отправляется на предмет после наложения чар.
 /// </summary>
 [ByRefEvent]
-public readonly record struct ItemEnchantedEvent(EntityUid User, string EnchantId);
+public readonly record struct ItemEnchantedEvent(EntityUid User, ProtoId<ItemEnchantPrototype> EnchantId);
 
 /// <summary>
 /// Отправляется на предмет после снятия или истечения чар.

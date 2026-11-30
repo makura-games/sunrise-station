@@ -23,28 +23,33 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
     public static readonly Color HeartHealCrestColor = Color.FromHex("#74E88B");
     public static readonly Color HeartHealTrailColor = Color.FromHex("#28965A");
 
+    private readonly record struct WaveVisualProfile(float StartRadius, float Speed, float TrailWidth, float OuterGlow, float Opacity, float Shimmer, float FadeStart);
+    private static readonly WaveVisualProfile StunProfile = new(0.5f, 14f, 2.2f, 1f, 0.85f, 1f, 0.70f);
+    private static readonly WaveVisualProfile HealProfile = new(0.5f, 11f, 2f, 1f, 0.80f, 0.85f, 0.70f);
+    private static readonly WaveVisualProfile ClimaxProfile = new(0f, 0f, 6f, 1.5f, 0.92f, 1f, 0.80f);
+
     /// <summary>
     /// Запускает волну оглушения Сердца Ратвара.
     /// </summary>
     public uint SpawnHeartStunWave(MapCoordinates mapCoords, float maxRadius)
     {
-        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= 0.05f)
+        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
             return 0;
 
         return _waves.SpawnWave(
             mapCoords.MapId,
             mapCoords.Position,
-            startRadius: 0.5f,
+            startRadius: StunProfile.StartRadius,
             maxRadius: maxRadius,
-            speed: 14f,
-            trailWidth: 2.2f,
-            outerGlow: 1.0f,
+            speed: StunProfile.Speed,
+            trailWidth: StunProfile.TrailWidth,
+            outerGlow: StunProfile.OuterGlow,
             coreColor: HeartStunCoreColor,
             crestColor: HeartStunCrestColor,
             trailColor: HeartStunTrailColor,
-            opacity: 0.85f,
-            shimmerStrength: 1.0f,
-            fadeStartRatio: 0.70f);
+            opacity: StunProfile.Opacity,
+            shimmerStrength: StunProfile.Shimmer,
+            fadeStartRatio: StunProfile.FadeStart);
     }
 
     /// <summary>
@@ -52,23 +57,23 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
     /// </summary>
     public uint SpawnHeartHealWave(MapCoordinates mapCoords, float maxRadius)
     {
-        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= 0.05f)
+        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
             return 0;
 
         return _waves.SpawnWave(
             mapCoords.MapId,
             mapCoords.Position,
-            startRadius: 0.5f,
+            startRadius: HealProfile.StartRadius,
             maxRadius: maxRadius,
-            speed: 11f,
-            trailWidth: 2.0f,
-            outerGlow: 1.0f,
+            speed: HealProfile.Speed,
+            trailWidth: HealProfile.TrailWidth,
+            outerGlow: HealProfile.OuterGlow,
             coreColor: HeartHealCoreColor,
             crestColor: HeartHealCrestColor,
             trailColor: HeartHealTrailColor,
-            opacity: 0.80f,
-            shimmerStrength: 0.85f,
-            fadeStartRatio: 0.70f);
+            opacity: HealProfile.Opacity,
+            shimmerStrength: HealProfile.Shimmer,
+            fadeStartRatio: HealProfile.FadeStart);
     }
 
     /// <summary>
@@ -81,7 +86,7 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
         float maxRadius,
         float speed)
     {
-        if (mapId == MapId.Nullspace || maxRadius <= 0.05f)
+        if (mapId == MapId.Nullspace || maxRadius <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
             return 0;
 
         return _waves.SpawnWave(
@@ -90,14 +95,14 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
             startRadius: startRadius,
             maxRadius: maxRadius,
             speed: speed,
-            trailWidth: 6.0f,
-            outerGlow: 1.5f,
+            trailWidth: ClimaxProfile.TrailWidth,
+            outerGlow: ClimaxProfile.OuterGlow,
             coreColor: ConversionCoreColor,
             crestColor: ConversionCrestColor,
             trailColor: ConversionTrailColor,
-            opacity: 0.92f,
-            shimmerStrength: 1.0f,
-            fadeStartRatio: 0.80f,
+            opacity: ClimaxProfile.Opacity,
+            shimmerStrength: ClimaxProfile.Shimmer,
+            fadeStartRatio: ClimaxProfile.FadeStart,
             trackWaveId: true);
     }
 }

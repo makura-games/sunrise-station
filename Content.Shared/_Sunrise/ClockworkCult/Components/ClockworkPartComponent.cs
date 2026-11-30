@@ -5,6 +5,12 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
+/// <summary>Фиксированный набор печатей определяет их число во всех стадиях ритуала.</summary>
+public static class ClockworkParts
+{
+    public static readonly IReadOnlyList<ClockworkPartType> Types = Enum.GetValues<ClockworkPartType>();
+}
+
 /// <summary>
 /// Тип небесной детали, снимающей соответствующую печать с Сердца Ратвара.
 /// </summary>

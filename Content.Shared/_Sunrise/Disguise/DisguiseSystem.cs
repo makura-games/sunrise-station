@@ -28,7 +28,6 @@ public sealed partial class DisguiseSystem : EntitySystem
     [Dependency] private EntityQuery<DisguisableComponent> _disguisableQuery = default!;
     [Dependency] private EntityQuery<StrapComponent> _strapQuery = default!;
 
-    private static readonly SoundSpecifier SparkSound = new SoundCollectionSpecifier("sparks");
 
     public override void Initialize()
     {
@@ -246,7 +245,7 @@ public sealed partial class DisguiseSystem : EntitySystem
 
         _appearance.SetData(ent.Owner, DisguiseVisuals.Disguised, false);
 
-        _audio.PlayPvs(SparkSound, ent.Owner);
+        _audio.PlayPvs(ent.Comp.SparkSound, ent.Owner);
 
         if (user != null)
         {

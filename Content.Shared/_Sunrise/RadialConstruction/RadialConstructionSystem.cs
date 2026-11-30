@@ -121,7 +121,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
 
     private bool CanConstructOnMap(EntityUid user, RadialStructureRecipePrototype recipe, EntityCoordinates location, bool quiet, ConstructionReservation? ownReservation = null)
     {
-        var attempt = new RadialConstructionAttemptEvent(user, recipe.ResultConstruction.Id, location, ownReservation);
+        var attempt = new RadialConstructionAttemptEvent(user, recipe.ResultConstruction.Id, location, ownReservation, Recipe: recipe);
         RaiseLocalEvent(ref attempt);
         if (attempt.Cancelled)
             return false;

@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Silicons;
 using Content.Server._Sunrise.WorldConversion;
 using Content.Shared._Sunrise.ClockworkCult;
@@ -62,20 +63,10 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
     private readonly WorldConversionEntityIndex _effectCandidates = new();
     private int _effectCursor;
     private int? _effectLimit;
-    private static readonly ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
-
-    private static readonly EntProtoId PetrifyEffectProto = "SunriseClockworkGearConvertEffect";
-    private static readonly EntProtoId MutedStatusEffectProto = "StatusEffectMuted";
-    private static readonly SoundSpecifier WavePassSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/cult_spell.ogg", AudioParams.Default.WithVolume(-1f));
-    private static readonly DamageSpecifier WaveResistDamage = new()
-    {
-        DamageDict =
-        {
-            ["Heat"] = 25,
-            ["Shock"] = 20,
-        }
-    };
-
+    [Dependency] private ClockworkCultRuleSystem _rules = default!;
+    [Dependency] private Robust.Shared.Serialization.Manager.ISerializationManager _serialization = default!;
+    private ClockworkConversionProfile _profile = new();
+    private ProtoId<WorldConversionMapPrototype>? _activeConversionMap;
 
     public override void Initialize()
     {
@@ -114,6 +105,12 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
         _effectCandidates.Clear();
+        ResetWave();
+    }
+
+    private void ResetWave()
+    {
+        _activeConversionMap = null;
         _waveAffectedMobs.Clear();
         _effectCursor = 0;
         _effectLimit = null;
@@ -121,37 +118,38 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
 
     private void OnWaveStarted(WorldConversionWaveStartedEvent ev)
     {
-        if (ev.ConversionMap != ConversionMap)
+        // Неподходящий запуск также отменяет политику предыдущей волны.
+        ResetWave();
+        var rule = _rules.GetRule();
+        var selectedMap = rule?.ConversionMap ?? ClockworkConversionProfile.DefaultConversionMap;
+        if (ev.ConversionMap != selectedMap)
             return;
+        _activeConversionMap = selectedMap;
+        _profile = rule == null ? new ClockworkConversionProfile() : _serialization.CreateCopy(rule.ConversionProfile, notNullableOverride: true);
 
-        _waveAffectedMobs.Clear();
-        _effectCursor = 0;
-        _effectLimit = null;
         if (ev.ShowVisual)
             ev.VisualWaveId = _waves.SpawnConversionWave(ev.MapId, ev.Epicenter, ev.StartRadius, ev.MaxRadius, ev.Speed);
     }
 
     private void OnWaveAdvanced(WorldConversionWaveAdvancedEvent ev)
     {
-        if (ev.ConversionMap == ConversionMap && ev.ApplyEntityEffects)
+        if (ev.ConversionMap == _activeConversionMap && ev.ApplyEntityEffects)
             ApplyWaveEffectToNonCultists(ev);
     }
 
     private void OnPlayerReached(WorldConversionWavePlayerReachedEvent ev)
     {
-        if (ev.ConversionMap != ConversionMap)
+        if (ev.ConversionMap != _activeConversionMap)
             return;
 
-        _audio.PlayGlobal(WavePassSound, Filter.SinglePlayer(ev.Session), false);
+        _audio.PlayGlobal(_profile.WavePassSound, Filter.SinglePlayer(ev.Session), false);
         RaiseNetworkEvent(new ClockworkShaderImpulseEvent(1.0f, 0.30f), ev.Session);
         RaiseNetworkEvent(new ClockworkCameraShakeEvent(0.42f, 0.9f), ev.Session);
     }
 
     private void OnWaveStopped(WorldConversionWaveStoppedEvent ev)
     {
-        _waveAffectedMobs.Clear();
-        _effectCursor = 0;
-        _effectLimit = null;
+        ResetWave();
     }
 
     private void OnMindTransferred(WorldConversionMindTransferredEvent ev)
@@ -217,10 +215,10 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
             }
             else
             {
-                _emp.TryEmpEffects(mobUid, 50000f, TimeSpan.FromSeconds(15));
+                _emp.TryEmpEffects(mobUid, _profile.BorgEmpEnergy, _profile.BorgEmpDuration);
                 var borgPetrified = EnsureComp<ClockworkBrassPetrifiedComponent>(mobUid);
                 Dirty(mobUid, borgPetrified);
-                Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
+                Spawn(_profile.PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
             }
 
             return;
@@ -234,17 +232,17 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
 
         if (resisted)
         {
-            _stun.TryKnockdown(mobUid, TimeSpan.FromSeconds(4), force: true);
-            _damageable.TryChangeDamage(mobUid, WaveResistDamage, true);
+            _stun.TryKnockdown(mobUid, _profile.ResistKnockdownDuration, force: true);
+            _damageable.TryChangeDamage(mobUid, _profile.WaveResistDamage, true);
             _popup.PopupEntity(Loc.GetString("clockwork-wave-petrify-resisted"), mobUid, mobUid, PopupType.LargeCaution);
         }
         else
         {
             var petrified = EnsureComp<ClockworkBrassPetrifiedComponent>(mobUid);
             Dirty(mobUid, petrified);
-            Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
-            _stun.TryAddStunDuration(mobUid, TimeSpan.FromSeconds(30));
-            _statusEffects.TryAddStatusEffectDuration(mobUid, MutedStatusEffectProto, TimeSpan.FromSeconds(30));
+            Spawn(_profile.PetrifyEffectProto, _transform.GetMapCoordinates(mobUid, mobXform));
+            _stun.TryAddStunDuration(mobUid, _profile.PetrifyStunDuration);
+            _statusEffects.TryAddStatusEffectDuration(mobUid, _profile.MutedStatusEffectProto, _profile.PetrifyMuteDuration);
             _popup.PopupEntity(Loc.GetString("clockwork-wave-petrified-popup"), mobUid, mobUid, PopupType.LargeCaution);
         }
     }
@@ -268,6 +266,6 @@ public sealed partial class ClockworkWorldConversionSystem : EntitySystem
 
         _waveAffectedMobs.Add(aiCoreUid);
         if (_borgUpgrade.TryConvertStationAiToClockwork((aiCoreUid, aiCore)))
-            Spawn(PetrifyEffectProto, _transform.GetMapCoordinates(aiCoreUid, aiXform));
+            Spawn(_profile.PetrifyEffectProto, _transform.GetMapCoordinates(aiCoreUid, aiXform));
     }
 }

@@ -109,7 +109,7 @@ public sealed partial class HeartOfRatvarSystem
         rule.PowerGoalReached = true;
         rule.BeaconGoalReached = true;
         rule.CultistGoalReached = true;
-        rule.RemainingSeals = 3;
+        rule.RemainingSeals = PinpointerModes.Length;
         rule.Stage = ClockworkCultStage.NeedHeart;
 
         var zoneName = Loc.GetString("clockwork-location-unknown");
@@ -416,13 +416,15 @@ public sealed partial class HeartOfRatvarSystem
         }
     }
 
+    private static readonly Robust.Shared.Prototypes.ProtoId<ContentTileDefinition> DebugFloorTile = "FloorSteel";
+
     private void EnsureInteriorFloorTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices)
     {
         var tileRef = _maps.GetTileRef(gridUid, grid, indices);
         if (!tileRef.Tile.IsEmpty && !((ContentTileDefinition)_tileDefMan[tileRef.Tile.TypeId]).MapAtmosphere)
             return;
 
-        var floorDef = (ContentTileDefinition)_tileDefMan["FloorSteel"];
+        var floorDef = (ContentTileDefinition)_tileDefMan[DebugFloorTile];
         _maps.SetTile(gridUid, grid, indices, new Tile(floorDef.TileId));
     }
 }

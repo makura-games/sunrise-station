@@ -10,7 +10,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.UserInterface.Controls
 {
-    public abstract partial class SlotControl : Control, IEntityControl // Sunrise-Edit - partial для [Dependency]
+    public abstract partial class SlotControl : Control, IEntityControl // Sunrise edit - partial для [Dependency]
     {
         public static int DefaultButtonSize = 64;
 
@@ -23,14 +23,14 @@ namespace Content.Client.UserInterface.Controls
         public CooldownGraphic CooldownDisplay { get; }
 
         private SpriteView SpriteView { get; }
-        private SlotPrototypeView ProtoView { get; } // Sunrise-Edit - событийный колбэк после спавна превью при входе в дерево
+        private SlotPrototypeView ProtoView { get; } // Sunrise edit - событийный колбэк после спавна превью при входе в дерево
 
         public EntityUid? Entity => SpriteView.Entity;
 
-        [Dependency] private IEntitySystemManager _entitySystems = default!; // Sunrise-Edit - кэширование SpriteSystem
-        private SpriteSystem? _spriteSystem; // Sunrise-Edit - кэшированный SpriteSystem
+        [Dependency] private IEntitySystemManager _entitySystems = default!; // Sunrise edit - кэширование SpriteSystem
+        private SpriteSystem? _spriteSystem; // Sunrise edit - кэшированный SpriteSystem
         private bool _slotNameSet;
-        private bool _fadePrototype; // Sunrise-Edit - запоминаем флаг затемнения для превью ProtoView
+        private bool _fadePrototype; // Sunrise edit - запоминаем флаг затемнения для превью ProtoView
 
         private string _slotName = "";
         public string SlotName
@@ -155,7 +155,7 @@ namespace Content.Client.UserInterface.Controls
                 SetSize = new Vector2(DefaultButtonSize, DefaultButtonSize),
                 OverrideDirection = Direction.South
             });
-            ProtoView.PrototypeUpdated += ApplyPrototypeFade; // Sunrise-Edit - применяем затемнение при спавне превью в EnteredTree
+            ProtoView.PrototypeUpdated += ApplyPrototypeFade; // Sunrise edit - применяем затемнение при спавне превью в EnteredTree
 
             AddChild(HoverSpriteView = new SpriteView
             {
@@ -252,7 +252,7 @@ namespace Content.Client.UserInterface.Controls
         /// </summary>
         public void SetPrototype(EntProtoId? proto, bool fade)
         {
-            _fadePrototype = fade; // Sunrise-Edit - сохраняем флаг затемнения до создания ProtoView.Entity
+            _fadePrototype = fade; // Sunrise edit - сохраняем флаг затемнения до создания ProtoView.Entity
             ProtoView.SetPrototype(proto);
             SpriteView.Visible = false;
             ProtoView.Visible = true;

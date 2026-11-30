@@ -23,6 +23,7 @@ using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
@@ -380,8 +381,8 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
         var cost = baseCost;
 
-        if (user != null && HasComp<ClockworkRevealedComponent>(user.Value))
-            cost = (int)(cost * 0.75f);
+        if (user != null && TryComp<ClockworkRevealedComponent>(user.Value, out var revealed))
+            cost = (int)(cost * revealed.EnchantCostMultiplier);
 
         return Math.Max(1, cost);
     }
@@ -453,7 +454,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         }
 
         var userCoords = _transform.GetMapCoordinates(user);
-        foreach (var ent in _lookup.GetEntitiesInRange<HeartOfRatvarComponent>(userCoords, 2.5f))
+        foreach (var ent in GetHeartsInEnchantRange(userCoords))
         {
             if (ent.Comp.CurseDial || ent.Comp.Overheated)
                 continue;
@@ -530,8 +531,9 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
             && !heart.Overheated
             && _xformQuery.TryGetComponent(user, out var userXform)
             && _xformQuery.TryGetComponent(item, out var itemXform)
-            && _transform.InRange(userXform.Coordinates, itemXform.Coordinates, 2.5f)
-            && _interaction.InRangeUnobstructed(user, item, range: 2.5f))
+            && IsInHeartEnchantRange(_transform.GetMapCoordinates(user, userXform),
+                _transform.GetMapCoordinates(item, itemXform), heart.EnchantInteractionRange)
+            && _interaction.InRangeUnobstructed(user, item, range: heart.EnchantInteractionRange))
         {
             return true;
         }
@@ -539,10 +541,32 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         return false;
     }
 
+    /// <summary>
+    /// Согласует радиус меню и применения чар: граница включена, карты должны совпадать.
+    /// </summary>
+    private static bool IsInHeartEnchantRange(MapCoordinates origin, MapCoordinates target, float range)
+    {
+        return range >= 0 && origin.MapId == target.MapId &&
+               (target.Position - origin.Position).LengthSquared() <= range * range;
+    }
+
+    private IEnumerable<Entity<HeartOfRatvarComponent>> GetHeartsInEnchantRange(MapCoordinates center)
+    {
+        var query = EntityQueryEnumerator<HeartOfRatvarComponent, TransformComponent>();
+        var result = new List<Entity<HeartOfRatvarComponent>>();
+        while (query.MoveNext(out var uid, out var heart, out var xform))
+        {
+            var coords = _transform.GetMapCoordinates(uid, xform);
+            if (IsInHeartEnchantRange(center, coords, heart.EnchantInteractionRange))
+                result.Add((uid, heart));
+        }
+        return result;
+    }
+
     private bool IsHeartNear(EntityUid user)
     {
         var userCoords = _transform.GetMapCoordinates(user);
-        foreach (var ent in _lookup.GetEntitiesInRange<HeartOfRatvarComponent>(userCoords, 2.5f))
+        foreach (var ent in GetHeartsInEnchantRange(userCoords))
         {
             if (!ent.Comp.CurseDial && !ent.Comp.Overheated && _enchantableQuery.HasComponent(ent.Owner))
                 return true;
@@ -555,12 +579,18 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     /// <summary>
     /// Передаёт применение чар общему механизму.
     /// </summary>
+    private bool IsRitualGuidanceEnchant(ProtoId<ItemEnchantPrototype> id)
+    {
+        return _proto.TryIndex(id, out var prototype) &&
+            prototype.Components.ContainsKey(EntityManager.ComponentFactory.GetComponentName<ClockworkSlabRitualGuidanceEnchantComponent>());
+    }
+
     public bool TryApplyEnchant(Entity<EnchantableItemComponent> item, ProtoId<ItemEnchantPrototype> id, EntityUid? user = null)
-        => (id != "SunriseClockworkEnchantSlabRitualGuidance" || CanPrepareRitualGuidance()) &&
+        => (!IsRitualGuidanceEnchant(id) || CanPrepareRitualGuidance()) &&
             _enchant.TryApplyEnchant(item, id, user);
 
     public bool CanEnchant(Entity<EnchantableItemComponent> item, ProtoId<ItemEnchantPrototype> id, EntityUid? user = null, bool quiet = false)
-        => (id != "SunriseClockworkEnchantSlabRitualGuidance" || CanPrepareRitualGuidance()) &&
+        => (!IsRitualGuidanceEnchant(id) || CanPrepareRitualGuidance()) &&
             _enchant.CanEnchant(item, id, user, quiet);
 
     public bool DeductCharge(Entity<ActiveItemEnchantComponent> item, int count = 1, EntityUid? user = null)
@@ -571,7 +601,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private void OnEnchantAccess(ref ItemEnchantAccessEvent args)
     {
-        if (args.Item.Comp.Faction?.Id != "Clockwork")
+        if (args.Item.Comp.Faction != ClockworkCultistComponent.DefaultWorkshopFaction)
             return;
         if (args.User is { } user)
         {
@@ -583,7 +613,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private void OnEnchantCost(ref ItemEnchantCostEvent args)
     {
-        if (args.Faction?.Id == "Clockwork")
+        if (args.Faction == ClockworkCultistComponent.DefaultWorkshopFaction)
             args.Cost = CalculateCost(args.Cost, args.User);
     }
 
