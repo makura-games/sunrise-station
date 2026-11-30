@@ -53,3 +53,51 @@
       color: "#B87333"
   - type: CartridgeAmmo
     proto: PelletShotgunBirdshotHeavySpread
+
+- type: entity
+  id: ShellShotgunDisablerHeavy
+  parent: ShellShotgunHeavy
+  name: heavy shotgun shell (disabler)
+  components:
+  - type: Sprite
+    layers: !Clear
+    - !Index:0
+      state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - !Index:0
+      state: disabler
+      map: ["enum.AmmoVisualLayers.Tip"]
+  - type: CartridgeAmmo
+    proto: BulletDisablerSmgSpread
+
+- type: entity
+  id: ShellShotgunLaserHeavy
+  parent: ShellShotgunHeavy
+  name: heavy shotgun shell (laser)
+  components:
+  - type: Sprite
+    layers: !Clear
+    - !Index:0
+      state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - !Index:0
+      state: laser
+      map: ["enum.AmmoVisualLayers.Tip"]
+  - type: CartridgeAmmo
+    proto: BulletLaserSpreadNarrow
+
+- type: entity
+  id: ShellShotgunIonHeavy
+  parent: ShellShotgunHeavy
+  name: heavy shotgun shell (ion)
+  components:
+  - type: Sprite
+    layers: !Clear
+    - !Index:0
+      state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - !Index:0
+      state: ion
+      map: ["enum.AmmoVisualLayers.Tip"]
+  - type: CartridgeAmmo
+    proto: SunriseBulletEMPShotgunSpread

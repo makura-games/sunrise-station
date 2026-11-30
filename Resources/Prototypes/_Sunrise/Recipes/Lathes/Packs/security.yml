@@ -190,6 +190,9 @@
     - BoxShotgunHeavy
     - BoxShotgunBirdshotHeavy
     - BoxShotgunFlechetteHeavy
+    - BoxShotgunDisablerHeavy
+    - BoxShotgunLaserHeavy
+    - BoxShotgunIonHeavy
 # Sunrise-TODO: Нужен ребаланс с учетом типов боеприпасов
 #    - BaseMagazinePistolCaselessRifleExtended
 #    - MagazinePPSH41Extended

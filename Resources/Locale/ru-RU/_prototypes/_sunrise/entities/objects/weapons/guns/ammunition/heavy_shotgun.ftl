@@ -1,3 +1,12 @@
 ent-ShellShotgunHeavy = картечь 6-го калибра
 ent-ShellShotgunFlechetteHeavy = флешетта 6-го калибра
 ent-ShellShotgunBirdshotHeavy = дробь 6-го калибра
+ent-ShellShotgunDisablerHeavy = станнер 6-го калибра
+ent-ShellShotgunLaserHeavy = лазерный патрон 6-го калибра
+ent-ShellShotgunIonHeavy = ионный патрон 6-го калибра
+ent-BoxShotgunDisablerHeavy = коробка станнер патронов 6 калибра
+    .desc = Коробка патронов со станнером 6-го калибра.
+ent-BoxShotgunLaserHeavy = коробка лазерных патронов 6 калибра
+    .desc = Коробка лазерных патронов 6-го калибра.
+ent-BoxShotgunIonHeavy = коробка ионных патронов 6 калибра
+    .desc = Коробка ионных патронов 6-го калибра.

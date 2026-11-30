@@ -21,6 +21,15 @@
                    },
                    {
                        "name":  "practice"
+                   },
+                   {
+                       "name":  "disabler"
+                   },
+                   {
+                       "name":  "laser"
+                   },
+                   {
+                       "name":  "ion"
                    }
                ]
 }

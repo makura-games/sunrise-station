@@ -1,6 +1,6 @@
-ent-BoxShotgunHeavy = коробка патронов 6-го калибра (картечь)
+ent-BoxShotgunHeavy = коробка картечи 6 калибра
     .desc = Коробка с патронами 6-го калибра, заряженными картечью.
-ent-BoxShotgunBirdshotHeavy = коробка патронов 6-го калибра (дробь)
+ent-BoxShotgunBirdshotHeavy = коробка дроби 6 калибра
     .desc = Коробка с патронами 6-го калибра, заряженными дробью.
-ent-BoxShotgunFlechetteHeavy = коробка патронов 6-го калибра (флешетта)
+ent-BoxShotgunFlechetteHeavy = коробка флешетт 6 калибра
     .desc = Коробка с патронами 6-го калибра, заряженными флешеттами.

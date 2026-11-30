@@ -39,6 +39,17 @@
     spread: 20
 
 - type: entity
+  parent: BulletEMP
+  id: SunriseBulletEMPShotgunSpread
+  name: ion barrage
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    proto: BulletEMP
+    count: 3
+    spread: 15
+
+- type: entity
   id: BulletLightRifleAuto
   parent: [ BulletStoppingPowerSmall, BulletTrace ]
   categories: [ HideSpawnMenu ]
