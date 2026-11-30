@@ -717,10 +717,6 @@ public sealed class ClockworkP0RegressionTest
             var user = em.SpawnEntity("MobHuman", map.MapCoords);
             em.EnsureComponent<ClockworkCultistComponent>(user);
             em.RemoveComponent<HandsComponent>(user);
-            var scarab = em.SpawnEntity("SunriseMobCogscarab", map.MapCoords);
-            var scarabComp = em.GetComponent<CogscarabComponent>(scarab);
-            scarabComp.WindUpSeconds = 0;
-            Assert.That(server.System<CogscarabSystem>().TryStartWindUp((scarab, scarabComp), user, null), Is.False);
 
             var golem = em.SpawnEntity("SunriseMobClockworkGolem", map.MapCoords);
             server.System<DamageableSystem>().TryChangeDamage(golem,

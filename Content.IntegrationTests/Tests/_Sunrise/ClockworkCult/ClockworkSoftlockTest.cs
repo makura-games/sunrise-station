@@ -97,7 +97,7 @@ public sealed class ClockworkSoftlockTest
         {
             server.System<GameTicker>().EndGameRule(ruleUid);
             em.DeleteEntity(ruleUid);
-            em.DeleteEntity(replacement.MapUid);
+            em.DeleteEntity(map.MapUid);
         });
         await pair.CleanReturnAsync();
     }

@@ -48,6 +48,9 @@ public sealed partial class ClockworkBorgUpgradeComponent : Component
     [DataField]
     public EntProtoId MindRolePrototype = "MindRoleClockworkCultist";
 
+    [DataField]
+    public EntProtoId SoulVesselPrototype = "SunriseSoulVessel";
+
     public ClockworkBorgPreset ToPreset()
     {
         return new ClockworkBorgPreset
@@ -62,6 +65,7 @@ public sealed partial class ClockworkBorgUpgradeComponent : Component
             WalkSpeedBonus = WalkSpeedBonus,
             SprintSpeedBonus = SprintSpeedBonus,
             MindRolePrototype = MindRolePrototype,
+            SoulVesselPrototype = SoulVesselPrototype,
         };
     }
 }

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.Weapons.Melee.Events;
 using Content.Shared.Actions.Events;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
@@ -48,7 +49,7 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
 
         SubscribeLocalEvent<ClockworkMarauderComponent, ProjectileReflectAttemptEvent>(OnProjectileReflectAttempt);
         SubscribeLocalEvent<ClockworkMarauderComponent, HitScanReflectAttemptEvent>(OnHitscanReflectAttempt);
-        SubscribeLocalEvent<ClockworkMarauderComponent, BeforeDamageChangedEvent>(OnBeforeDamageChanged);
+        SubscribeLocalEvent<ClockworkMarauderComponent, SunriseMeleeDamageEvent>(OnMeleeDamage);
         SubscribeLocalEvent<MobStateComponent, DisarmAttemptEvent>(OnDisarmAttempt);
         SubscribeLocalEvent<ClockworkMarauderComponent, MobStateChangedEvent>(OnMobStateChanged);
     }
@@ -137,7 +138,7 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
             _audio.PlayPvs(ent.Comp.EnergyReflectSound, ent.Owner);
     }
 
-    private void OnBeforeDamageChanged(Entity<ClockworkMarauderComponent> ent, ref BeforeDamageChangedEvent args)
+    private void OnMeleeDamage(Entity<ClockworkMarauderComponent> ent, ref SunriseMeleeDamageEvent args)
     {
         if (args.Cancelled)
             return;

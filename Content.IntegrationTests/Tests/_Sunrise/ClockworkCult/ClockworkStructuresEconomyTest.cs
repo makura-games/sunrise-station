@@ -99,9 +99,9 @@ public sealed class ClockworkStructuresEconomyTest
         await pair.RunTicksSync(2);
         await server.WaitPost(() =>
         {
-            damage.TryChangeDamage(human, new DamageSpecifier { DamageDict = { ["Slash"] = 20, ["Blunt"] = 10 } }, ignoreResistances: true, ignoreVariance: true);
-            damage.TryChangeDamage(animal, new DamageSpecifier { DamageDict = { ["Blunt"] = 10 } }, ignoreResistances: true, ignoreVariance: true);
-            damage.TryChangeDamage(borg, new DamageSpecifier { DamageDict = { ["Blunt"] = 10, ["Heat"] = 10 } }, ignoreResistances: true, ignoreVariance: true);
+            damage.SetDamage(human, new DamageSpecifier { DamageDict = { ["Slash"] = 20, ["Blunt"] = 10 } });
+            damage.SetDamage(animal, new DamageSpecifier { DamageDict = { ["Blunt"] = 10 } });
+            damage.SetDamage(borg, new DamageSpecifier { DamageDict = { ["Blunt"] = 10, ["Heat"] = 10 } });
             var bloodstream = em.GetComponent<BloodstreamComponent>(human);
             var solutions = server.System<SharedSolutionContainerSystem>();
             if (!solutions.TryGetSolution(human, bloodstream.BloodSolutionName, out var bloodSolution, out _))
@@ -113,9 +113,7 @@ public sealed class ClockworkStructuresEconomyTest
             em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.Zero;
             server.System<HeraldsBeaconSystem>().Update(0);
             em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.MaxValue;
-        });
-        await server.WaitAssertion(() =>
-        {
+            // Проверяем один импульс до следующего физического тика и случайных столкновений мобов.
             Assert.Multiple(() =>
             {
                 Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Slash"].Float(), Is.EqualTo(13));
@@ -124,8 +122,8 @@ public sealed class ClockworkStructuresEconomyTest
                 Assert.That(damage.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).DamageDict["Blunt"].Float(), Is.EqualTo(8));
                 Assert.That(damage.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).DamageDict["Heat"].Float(), Is.EqualTo(6));
                 Assert.That(BloodVolume() - bloodBefore, Is.EqualTo(6).Within(0.001f));
-                var bloodstream = em.GetComponent<BloodstreamComponent>(human);
-                server.System<SharedSolutionContainerSystem>().TryGetSolution(human, bloodstream.BloodSolutionName, out _, out var solution);
+                var healedBloodstream = em.GetComponent<BloodstreamComponent>(human);
+                server.System<SharedSolutionContainerSystem>().TryGetSolution(human, healedBloodstream.BloodSolutionName, out _, out var solution);
                 Assert.That(solution!.GetTotalPrototypeQuantity("Water").Float(), Is.Zero);
                 Assert.That(solution.GetTotalPrototypeQuantity("Holywater").Float(), Is.EqualTo(5));
             });

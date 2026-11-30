@@ -285,7 +285,7 @@ public record struct BeforeDamageChangedEvent(DamageSpecifier Damage, EntityUid?
 ///
 ///     For example, armor.
 /// </summary>
-public sealed class DamageModifyEvent(DamageSpecifier damage, EntityUid? origin = null, float armorPenetration = 0f, bool canHeal = false) // 🌟Starlight🌟
+public sealed class DamageModifyEvent(DamageSpecifier damage, EntityUid? origin = null, float armorPenetration = 0f, bool canHeal = false, DamageSpecifier? unmodifiedDamage = null) // Sunrise edit - сохраняем урон до базовых сопротивлений
     : EntityEventArgs, IInventoryRelayEvent
 {
     /// <inheritdoc/>
@@ -298,6 +298,11 @@ public sealed class DamageModifyEvent(DamageSpecifier damage, EntityUid? origin 
     ///     Contains the original damage, prior to any modifers.
     /// </summary>
     public readonly DamageSpecifier OriginalDamage = damage;
+
+    // Sunrise added start - добавочное сопротивление считается от исходного урона
+    /// <summary>Урон до применения базового набора сопротивлений, но после случайного разброса.</summary>
+    public readonly DamageSpecifier UnmodifiedDamage = unmodifiedDamage ?? damage;
+    // Sunrise added end
 
     /// <summary>
     ///     Contains the damage after modifiers have been applied.

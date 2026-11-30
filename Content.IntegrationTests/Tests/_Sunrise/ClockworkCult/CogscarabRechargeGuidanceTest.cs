@@ -1,10 +1,13 @@
 using System;
 using System.Numerics;
+using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.ClockworkCult.Mobs;
 using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Actions.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Warps;
 using Robust.Shared.GameObjects;
@@ -247,6 +250,33 @@ public sealed class CogscarabRechargeGuidanceTest
             Assert.That(guidance.Beacon, Is.Null);
             Assert.That(guidance.State, Is.EqualTo(CogscarabGuidanceState.Unavailable));
         });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task WrenchCannotRechargeCogscarabWithoutBeacon()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var coords = (await pair.CreateTestMap()).GridCoords;
+        var scarab = await ClockworkTestSetup.Post(server, () => em.SpawnEntity("SunriseMobCogscarab", coords));
+        const float initialCharge = 100f;
+
+        await server.WaitAssertion(() =>
+        {
+            var cultist = em.SpawnEntity("MobHuman", coords);
+            Assert.That(server.System<ClockworkCultistSystem>().TryConvertCultist(cultist, giveConversionItem: false), Is.True);
+            var wrench = em.SpawnEntity("Wrench", coords);
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(cultist, wrench), Is.True);
+
+            em.GetComponent<CogscarabComponent>(scarab).WindUpSeconds = initialCharge;
+            server.System<SharedInteractionSystem>().InteractUsing(cultist, wrench, scarab, coords, checkCanInteract: false);
+        });
+
+        await pair.RunSeconds(4);
+        await server.WaitAssertion(() =>
+            Assert.That(em.GetComponent<CogscarabComponent>(scarab).WindUpSeconds, Is.LessThan(initialCharge)));
         await pair.CleanReturnAsync();
     }
 

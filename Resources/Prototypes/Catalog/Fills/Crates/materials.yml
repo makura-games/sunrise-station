@@ -62,13 +62,13 @@
   parent: CrateGenericSteel
   id: CrateMaterialBrass
   name: brass crate
-  description: 90 sheets of brass.
+  description: 30 sheets of brass. # Sunrise edit - одна стопка вместо трёх
   components:
   - type: EntityTableContainerFill
     containers:
       entity_storage:
         id: SheetBrass
-        amount: 3
+        amount: 1 # Sunrise edit - одна стопка латуни в поставке
 
 - type: entity
   parent: CrateGenericSteel

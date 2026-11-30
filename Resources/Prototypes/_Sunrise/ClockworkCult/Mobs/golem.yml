@@ -1,0 +1,249 @@
+- type: species
+  id: SunriseClockworkGolem
+  name: clockwork-golem-ghost-role-name
+  roundStart: false
+  prototype: SunriseMobClockworkGolem
+  dollPrototype: SunriseClockworkGolemAppearance
+  bodyTypes: [SunriseClockworkGolem]
+  skinColoration: TintedHues
+
+- type: bodyType
+  id: SunriseClockworkGolem
+  name: body-normal
+  visualKey: body-normal
+  layers:
+    Chest:
+      sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+      state: golem
+
+- type: damageContainer
+  id: SunriseClockworkGolem
+  supportedGroups:
+  - Brute
+  - Burn
+
+- type: damageModifierSet
+  id: SunriseClockworkGolem
+  coefficients:
+    Blunt: 0.45
+    Slash: 0.45
+    Piercing: 0.45
+    Heat: 0.45
+    Cold: 0.45
+    Caustic: 0.45
+    Shock: 0
+    Radiation: 0
+    Asphyxiation: 0
+    Bloodloss: 0
+    Poison: 0
+
+- type: inventoryTemplate
+  id: SunriseClockworkGolem
+  slots:
+    - name: ears
+      slotTexture: ears
+      slotFlags: EARS
+      stripTime: 3
+      uiWindowPos: 2,2
+      strippingWindowPos: 2,-1
+      displayName: Ears
+    - name: pocket1
+      slotTexture: pocket
+      fullTextureName: template_small
+      slotFlags: POCKET
+      slotGroup: MainHotbar
+      stripTime: 3
+      uiWindowPos: 0,3
+      strippingWindowPos: 0,4
+      displayName: Pocket 1
+      stripHidden: true
+    - name: pocket2
+      slotTexture: pocket
+      fullTextureName: template_small
+      slotFlags: POCKET
+      slotGroup: MainHotbar
+      stripTime: 3
+      uiWindowPos: 2,3
+      strippingWindowPos: 1,4
+      displayName: Pocket 2
+      stripHidden: true
+    - name: id
+      slotTexture: id
+      fullTextureName: template_small
+      slotFlags: IDCARD
+      slotGroup: SecondHotbar
+      stripTime: 6
+      uiWindowPos: 2,1
+      strippingWindowPos: 2,4
+      displayName: ID
+    - name: belt
+      slotTexture: belt
+      fullTextureName: template_small
+      slotFlags: BELT
+      slotGroup: SecondHotbar
+      stripTime: 6
+      uiWindowPos: 3,1
+      strippingWindowPos: 1,5
+      displayName: Belt
+    - name: back
+      slotTexture: back
+      fullTextureName: template_small
+      slotFlags: BACK
+      slotGroup: SecondHotbar
+      stripTime: 6
+      uiWindowPos: 3,0
+      strippingWindowPos: 0,5
+      displayName: Back
+      blacklist:
+        tags:
+        - PetOnly
+
+- type: entity
+  id: SunriseClockworkGolemTorso
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: Torso
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.Chest
+    data:
+      sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+      state: golem
+
+- type: entity
+  id: SunriseClockworkGolemHead
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: Head
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+
+- type: entity
+  id: SunriseClockworkGolemArmLeft
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: ArmLeft
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+
+- type: entity
+  id: SunriseClockworkGolemArmRight
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: ArmRight
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+
+- type: entity
+  id: SunriseClockworkGolemHandLeft
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: HandLeft
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+  - type: HandOrgan
+    handID: left
+    data:
+      location: Left
+
+- type: entity
+  id: SunriseClockworkGolemHandRight
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: HandRight
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+  - type: HandOrgan
+    handID: right
+    data:
+      location: Right
+
+- type: entity
+  id: SunriseClockworkGolemLegLeft
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: LegLeft
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+
+- type: entity
+  id: SunriseClockworkGolemLegRight
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: LegRight
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+
+- type: entity
+  id: SunriseClockworkGolemFootLeft
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: FootLeft
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+
+- type: entity
+  id: SunriseClockworkGolemFootRight
+  parent: [OrganBase, OrganBaseParent, OrganBaseChildExternal]
+  categories: [HideSpawnMenu]
+  components:
+  - type: Organ
+    category: FootRight
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    state: golem
+
+
+- type: entity
+  id: SunriseClockworkGolemAppearance
+  parent: BaseSpeciesAppearance
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    noRot: true
+  - type: Inventory
+    templateId: SunriseClockworkGolem
+  - type: HumanoidProfile
+    species: SunriseClockworkGolem
+  - type: InitialBody
+    organs:
+      Torso: SunriseClockworkGolemTorso
+      Head: SunriseClockworkGolemHead
+      ArmLeft: SunriseClockworkGolemArmLeft
+      ArmRight: SunriseClockworkGolemArmRight
+      HandLeft: SunriseClockworkGolemHandLeft
+      HandRight: SunriseClockworkGolemHandRight
+      LegLeft: SunriseClockworkGolemLegLeft
+      LegRight: SunriseClockworkGolemLegRight
+      FootLeft: SunriseClockworkGolemFootLeft
+      FootRight: SunriseClockworkGolemFootRight

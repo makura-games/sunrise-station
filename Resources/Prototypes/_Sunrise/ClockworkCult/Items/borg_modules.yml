@@ -241,11 +241,24 @@
     wideAnimationRotation: -135
     angle: 0
     animation: WeaponArcThrust
+    armorPenetration: 0.3
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
     damage:
       types:
         Piercing: 25
+  - type: ClockworkSpearMeleeEnchant
+    requiresWielding: false
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantSpearConfuse
+    - ClockworkEnchantSpearDisable
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
   - type: Blocking
     passiveBlockFraction: 0.25
     activeBlockFraction: 0.5
@@ -266,7 +279,7 @@
   id: SunriseBorgModuleClockworkCombat
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: clockwork combat module
-  description: An integrated brass module containing a clockwork slab and an unenchantable Ratvarian spear.
+  description: An integrated brass module containing a clockwork slab and a Ratvarian spear.
   components:
   - type: Tag
     tags:

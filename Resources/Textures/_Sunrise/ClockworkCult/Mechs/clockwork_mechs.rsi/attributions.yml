@@ -1,0 +1,22 @@
+- files:
+  - clarke_ratvar.png
+  - clarke_ratvar-open.png
+  - durand_ratvar.png
+  - durand_ratvar-open.png
+  - gygax_ratvar.png
+  - gygax_ratvar-open.png
+  - phazon_ratvar.png
+  - phazon_ratvar-open.png
+  - phazon_ratvar_phaze.png
+  - ripley_ratvar.png
+  - ripley_ratvar-open.png
+  license: "CC-BY-SA-3.0"
+  copyright: "Extracted from ss220-space/Paradise, icons/obj/mecha/mecha.dmi."
+  source: "https://github.com/ss220-space/Paradise/blob/master/icons/obj/mecha/mecha.dmi"
+
+- files:
+  - lockermech_ratvar.png
+  - lockermech_ratvar-open.png
+  license: "CC-BY-SA-3.0"
+  copyright: "Extracted from ss220-space/Paradise, icons/obj/mecha/lockermech.dmi."
+  source: "https://github.com/ss220-space/Paradise/blob/master/icons/obj/mecha/lockermech.dmi"

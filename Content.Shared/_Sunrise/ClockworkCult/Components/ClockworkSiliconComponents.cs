@@ -49,6 +49,9 @@ public sealed partial class ClockworkBorgPreset
     [DataField]
     public EntProtoId MindRolePrototype = "MindRoleClockworkCultist";
 
+    [DataField]
+    public EntProtoId SoulVesselPrototype = "SunriseSoulVessel";
+
     public static ClockworkBorgPreset Default => new();
 }
 

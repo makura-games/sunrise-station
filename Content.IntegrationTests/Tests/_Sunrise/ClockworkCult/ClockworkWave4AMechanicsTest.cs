@@ -203,6 +203,7 @@ public sealed class ClockworkWave4AMechanicsTest
             em.RemoveComponent<StationMemberComponent>(other.Grid);
             Assert.That(policy.IsActiveBeacon(secondStation), Is.False);
         });
+        await server.WaitPost(() => em.DeleteEntity(map.MapUid));
         await pair.CleanReturnAsync();
     }
 
@@ -413,12 +414,9 @@ public sealed class ClockworkWave4AMechanicsTest
             Assert.That(em.HasComponent<EmpDisabledComponent>(enemyHeadset), Is.True);
             Assert.That(em.HasComponent<EmpDisabledComponent>(chaplainHeadset), Is.False);
             Assert.That(em.HasComponent<ClockworkCultistComponent>(borg), Is.True);
-            Assert.That(em.HasComponent<ClockworkMechComponent>(mech), Is.True);
+            Assert.That(em.HasComponent<ClockworkMechComponent>(mech), Is.False);
             var mechComp = em.GetComponent<MechComponent>(mech);
-            Assert.That(mechComp.Integrity, Is.EqualTo(mechComp.MaxIntegrity));
-            server.System<SharedMechSystem>().SetIntegrity(mech, 75);
-            em.EventBus.RaiseEvent(EventSource.Local, new ClockworkReconstructionEvent(map.GridCoords, 4, user));
-            Assert.That(mechComp.Integrity, Is.EqualTo(mechComp.MaxIntegrity));
+            Assert.That(mechComp.Integrity.Float(), Is.EqualTo(100f));
 
             pulseBorg = em.SpawnEntity("BorgChassisGeneric", map.GridCoords);
             var heartUid = em.SpawnEntity("SunriseHeartOfRatvar", map.GridCoords);
@@ -433,7 +431,167 @@ public sealed class ClockworkWave4AMechanicsTest
     }
 
     [Test]
-    public async Task ShardReconstructionSnapshotsEmpSettingsAndEjectsForeignPilot()
+    public async Task BasicHeartPulseConvertsMechsWithoutHealingThenRepairsHalfAndHonkerResists()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid mech = default;
+        EntityUid pilot = default;
+        EntityUid honker = default;
+        EntityUid heartUid = default;
+        float initialDamage = 0;
+        float maxIntegrity = 0;
+        await server.WaitPost(() =>
+        {
+            mech = em.SpawnEntity("MechRipley", map.GridCoords);
+            honker = em.SpawnEntity("MechHonker", map.GridCoords);
+            pilot = em.SpawnEntity("MobHuman", map.GridCoords);
+            var vehicle = server.System<Content.Shared.Vehicle.Systems.VehicleSystem>();
+            Assert.That(vehicle.TryEnter(mech, pilot), Is.True);
+            var mechComp = em.GetComponent<MechComponent>(mech);
+            maxIntegrity = mechComp.MaxIntegrity.Float();
+            initialDamage = maxIntegrity * 0.75f;
+            server.System<DamageableSystem>().SetDamage(mech,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = initialDamage } });
+            heartUid = em.SpawnEntity("SunriseHeartOfRatvar", map.GridCoords);
+            var heart = em.GetComponent<HeartOfRatvarComponent>(heartUid);
+            heart.CurseDial = false;
+            heart.NextPulse = TimeSpan.Zero;
+            heart.PulseInterval = TimeSpan.FromSeconds(10);
+        });
+        await pair.RunSeconds(0.2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<ClockworkMechComponent>(mech), Is.True);
+            Assert.That(em.HasComponent<ClockworkMechComponent>(honker), Is.False);
+            Assert.That(server.System<DamageableSystem>().GetTotalDamage(mech).Float(), Is.EqualTo(initialDamage).Within(0.01f));
+            Assert.That(server.System<Content.Shared.Vehicle.Systems.VehicleSystem>().TryGetOperator(mech, out _), Is.False);
+            Assert.That(server.System<SharedContainerSystem>().IsEntityInContainer(pilot), Is.False);
+        });
+        await server.WaitPost(() => em.GetComponent<HeartOfRatvarComponent>(heartUid).NextPulse = TimeSpan.Zero);
+        await pair.RunSeconds(0.2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<DamageableSystem>().GetTotalDamage(mech).Float(), Is.EqualTo(initialDamage - maxIntegrity * 0.5f).Within(0.01f));
+            Assert.That(em.GetComponent<MechComponent>(mech).Integrity.Float(), Is.EqualTo(maxIntegrity * 0.75f).Within(0.01f));
+        });
+        await server.WaitPost(() => em.GetComponent<HeartOfRatvarComponent>(heartUid).NextPulse = TimeSpan.Zero);
+        await pair.RunSeconds(0.2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<DamageableSystem>().GetTotalDamage(mech).Float(), Is.Zero);
+            Assert.That(em.GetComponent<MechComponent>(mech).Integrity.Float(), Is.EqualTo(maxIntegrity));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task HeartMechRepairSynchronizesBrokenAndDirectlySetIntegrity(bool integrityOnly)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitPost(() =>
+        {
+            var mech = em.SpawnEntity("MechRipley", map.GridCoords);
+            var component = em.GetComponent<MechComponent>(mech);
+            em.AddComponent<ClockworkMechComponent>(mech);
+            var damage = server.System<DamageableSystem>();
+            if (integrityOnly)
+                server.System<SharedMechSystem>().SetIntegrity(mech, component.MaxIntegrity * 0.25f);
+            else
+                damage.SetDamage(mech, new DamageSpecifier { DamageDict = { ["Blunt"] = component.MaxIntegrity * 1.4f } });
+            var oldIntegrity = component.Integrity;
+            Assert.That(em.IsQueuedForDeletion(mech), Is.False);
+            em.EventBus.RaiseEvent(EventSource.Local, new ClockworkReconstructionEvent(map.GridCoords, 4, mech, convertMechs: true));
+            var expected = oldIntegrity + component.MaxIntegrity * 0.5f;
+            Assert.That(component.Integrity.Float(), Is.EqualTo(expected.Float()).Within(0.01f));
+            Assert.That(damage.GetPositiveDamage((mech, em.GetComponent<DamageableComponent>(mech))).GetTotal().Float(), Is.EqualTo((component.MaxIntegrity - expected).Float()).Within(0.01f));
+            Assert.That(component.Broken, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    [TestCase("ClockworkEnchantHeartEmp")]
+    [TestCase("ClockworkEnchantHeartHeal")]
+    [TestCase("ClockworkEnchantHeartStun")]
+    public async Task EnchantedHeartPulseDoesNotConvertMechs(string enchantId)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid mech = default;
+        await server.WaitPost(() =>
+        {
+            var cultist = em.SpawnEntity("MobHuman", map.GridCoords);
+            server.System<ClockworkCultistSystem>().TryConvertCultist(cultist, giveConversionItem: false);
+            mech = em.SpawnEntity("MechRipley", map.GridCoords);
+            var heartUid = em.SpawnEntity("SunriseHeartOfRatvar", map.GridCoords);
+            var heart = em.GetComponent<HeartOfRatvarComponent>(heartUid);
+            heart.CurseDial = false;
+            heart.NextPulse = TimeSpan.Zero;
+            Assert.That(server.System<Content.Shared._Sunrise.ClockworkCult.ItemEnchant.ClockworkItemEnchantSystem>()
+                .TryApplyEnchant(heartUid, enchantId, cultist), Is.True);
+        });
+        await pair.RunSeconds(0.2f);
+        await server.WaitAssertion(() => Assert.That(em.HasComponent<ClockworkMechComponent>(mech), Is.False));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ClockworkMechArmorAddsResistanceAndPreservesHealing()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitPost(() =>
+        {
+            // Отдельная сущность изолирует модификатор от штатной брони модели меха.
+            var mech = em.SpawnEntity(null, map.GridCoords);
+            var clockwork = em.AddComponent<ClockworkMechComponent>(mech);
+            var damage = new DamageSpecifier { DamageDict = { ["Blunt"] = 5, ["Piercing"] = 100, ["Heat"] = -5 } };
+            var attempt = new DamageModifyEvent(damage);
+            em.EventBus.RaiseLocalEvent(mech, attempt);
+            Assert.That(attempt.Damage.DamageDict["Blunt"].Float(), Is.EqualTo(4.5f));
+            Assert.That(attempt.Damage.DamageDict["Piercing"].Float(), Is.EqualTo(90f));
+            Assert.That(attempt.Damage.DamageDict["Heat"].Float(), Is.EqualTo(-5f));
+            clockwork.ResistanceBonus = 0.2f;
+            var configured = new DamageModifyEvent(damage);
+            em.EventBus.RaiseLocalEvent(mech, configured);
+            Assert.That(configured.Damage.DamageDict["Piercing"].Float(), Is.EqualTo(80f));
+            var penetrating = new DamageModifyEvent(damage, armorPenetration: 0.5f);
+            em.EventBus.RaiseLocalEvent(mech, penetrating);
+            Assert.That(penetrating.Damage.DamageDict["Piercing"].Float(), Is.EqualTo(90f));
+
+            // Проверяем реальные сопротивления прототипа: десять пунктов добавляются к SteelMod, а не умножаются на него.
+            var normalMech = em.SpawnEntity("MechRipley", map.GridCoords);
+            var convertedMech = em.SpawnEntity("MechRipley", map.GridCoords);
+            em.AddComponent<ClockworkMechComponent>(convertedMech);
+            var damageSystem = server.System<DamageableSystem>();
+            var hit = new DamageSpecifier { DamageDict = { ["Piercing"] = 100 } };
+            var normalHit = damageSystem.ChangeDamage(normalMech, hit, ignoreVariance: true, ignoreGlobalModifiers: true);
+            var convertedHit = damageSystem.ChangeDamage(convertedMech, hit, ignoreVariance: true, ignoreGlobalModifiers: true);
+            // Последующие штатные модификаторы определяем по контрольному меху, сохраняя их действие.
+            var nativeArmor = damageSystem.GetDamageModifierSet(normalMech);
+            Assert.That(nativeArmor, Is.Not.Null);
+            var nativeHit = DamageSpecifier.ApplyModifierSet(hit, nativeArmor).DamageDict["Piercing"].Float();
+            var subsequentMultiplier = normalHit.DamageDict["Piercing"].Float() / nativeHit;
+            Assert.That(normalHit.DamageDict["Piercing"].Float() - convertedHit.DamageDict["Piercing"].Float(),
+                Is.EqualTo(10f * subsequentMultiplier).Within(0.01f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShardReconstructionSnapshotsEmpSettingsAndLeavesMechAndPilotUnchanged()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -497,9 +655,10 @@ public sealed class ClockworkWave4AMechanicsTest
             Assert.That(em.GetComponent<EmpDisabledComponent>(headset).DisabledUntil - server.ResolveDependency<IGameTiming>().CurTime,
                 Is.InRange(TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(2)));
             Assert.That(em.HasComponent<EmpDisabledComponent>(protectedHeadset), Is.False);
-            Assert.That(em.HasComponent<ClockworkMechComponent>(mech), Is.True);
-            Assert.That(server.System<Content.Shared.Vehicle.Systems.VehicleSystem>().TryGetOperator(mech, out _), Is.False);
-            Assert.That(server.System<SharedContainerSystem>().IsEntityInContainer(pilot), Is.False);
+            Assert.That(em.HasComponent<ClockworkMechComponent>(mech), Is.False);
+            Assert.That(server.System<Content.Shared.Vehicle.Systems.VehicleSystem>().TryGetOperator(mech, out var currentPilot), Is.True);
+            Assert.That(currentPilot!.Value.Owner, Is.EqualTo(pilot));
+            Assert.That(server.System<SharedContainerSystem>().IsEntityInContainer(pilot), Is.True);
         });
         await pair.RunSeconds(2.1f);
         await server.WaitAssertion(() => Assert.That(em.HasComponent<EmpDisabledComponent>(headset), Is.False));

@@ -3,33 +3,24 @@
   name: brass golem
   description: A massive automaton hammered from tempered brass and empowered by the Great Armorer, animated by a fallen cultist's mind.
   parent:
-  - BaseMob
-  - MobCombat
+  - SunriseClockworkGolemAppearance
+  - BaseSpeciesMob
   components:
-  - type: Sprite
-    drawdepth: Mobs
-    sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
-    state: golem
-    noRot: true
   - type: Damageable
-    damageModifierSet: Metallic
+    damageModifierSet: SunriseClockworkGolem
   - type: Injurable
-    damageContainer: Silicon
+    damageContainer: SunriseClockworkGolem
   - type: MobThresholds
     thresholds:
       0: Alive
-      350: Dead
+      100: Critical
+      200: Dead
   - type: MobState
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.2
-    baseSprintSpeed: 3.5
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 4.5
   - type: Hands
     showInHands: true
-    startingHands:
-      hand_right:
-        location: Right
-      hand_left:
-        location: Left
   - type: ComplexInteraction
   - type: MeleeWeapon
     soundHit:
@@ -51,6 +42,8 @@
   - type: NpcFactionMember
     factions:
     - ClockworkCult
+  - type: DamageExaminable
+  - type: Insulated
 
 - type: entity
   name: clockwork marauder
@@ -143,6 +136,7 @@
     noMovementLayers:
       movement:
         state: drone
+  - type: Item
   - type: Fixtures
     fixtures:
       fix1:
@@ -195,6 +189,7 @@
   - type: ComplexInteraction
   - type: VentCrawler
   - type: FlashImmunity
+  - type: EmpImmune
   - type: Alerts
   - type: Speech
     speechVerb: Robotic

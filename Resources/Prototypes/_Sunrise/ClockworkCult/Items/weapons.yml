@@ -25,6 +25,7 @@
     - back
   - type: ClockworkThrownWeapon
   - type: ClockworkSpear
+  - type: ClockworkSpearMeleeEnchant
   - type: MeleeWeapon
     wideAnimationRotation: -135
     angle: 0

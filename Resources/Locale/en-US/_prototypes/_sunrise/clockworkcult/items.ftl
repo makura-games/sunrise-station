@@ -77,7 +77,7 @@ ent-SunriseClockworkBorgSpear = ratvarian borg spear
     .desc = A brass spear integrated directly into a clocked cyborg chassis.
 
 ent-SunriseBorgModuleClockworkCombat = clockwork combat module
-    .desc = An integrated brass module containing a clockwork slab and an unenchantable Ratvarian spear.
+    .desc = An integrated brass module containing a clockwork slab and a Ratvarian spear.
 
 ent-SunriseFloorTileItemBrass = brass floor tile
     .desc = Tightly-pressed brass tiles. They emit a minute vibration in your hand.

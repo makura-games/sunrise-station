@@ -34,7 +34,7 @@
     sprite: Objects/Materials/Sheets/metal.rsi
     state: brass_3
   product: CrateMaterialBrass
-  cost: 3000
+  cost: 3500 # Sunrise edit - аварийный источник латуни дороже переработки стали
   category: cargoproduct-category-name-materials
   group: market
 

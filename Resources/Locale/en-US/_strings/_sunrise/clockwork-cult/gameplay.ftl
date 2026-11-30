@@ -127,7 +127,7 @@ clockwork-golem-heal-need-brass = You need at least {$count} sheets of brass to 
 clockwork-golem-heal-full = The brass golem is already undamaged.
 clockwork-golem-healed = You weld brass plating onto the golem, repairing its frame.
 alerts-cogscarab-windup-name = Mainspring Wind-Up
-alerts-cogscarab-windup-desc = Remaining wind-up charge. Recharge near a Herald's Beacon or be wound by a cultist.
+alerts-cogscarab-windup-desc = Remaining wind-up charge. Recharge near an active Herald's Beacon.
 clockwork-false-wall-examined = [color=gold]The gears inside this wall are loose — you can push it aside to pass through.[/color]
 clockwork-borg-slot-brass-empty = Brass
 clockwork-borg-slot-gripper-empty = Ancient gripper

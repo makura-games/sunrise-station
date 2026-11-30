@@ -127,7 +127,7 @@ clockwork-golem-heal-need-brass = Для ремонта голема нужно 
 clockwork-golem-heal-full = Латунный голем не повреждён.
 clockwork-golem-healed = Вы завариваете повреждения голема листами латуни.
 alerts-cogscarab-windup-name = Завод пружины
-alerts-cogscarab-windup-desc = Оставшийся заряд завода. Подзаряжайтесь у Маяка Вестника или с помощью культиста.
+alerts-cogscarab-windup-desc = Оставшийся заряд завода. Подзаряжайтесь у действующего Маяка Вестника.
 clockwork-false-wall-examined = [color=gold]Механизм этой стены подвижен — её можно толкнуть и пройти сквозь неё.[/color]
 clockwork-borg-slot-brass-empty = Латунь
 clockwork-borg-slot-gripper-empty = Древний захват

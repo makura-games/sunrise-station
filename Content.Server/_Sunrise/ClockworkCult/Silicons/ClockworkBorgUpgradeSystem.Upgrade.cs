@@ -13,8 +13,7 @@ public sealed partial class ClockworkBorgUpgradeSystem
         if (!CanUpgradeBorg(borg, user, used))
             return false;
 
-        DoUpgradeBorg(borg, user, used);
-        return true;
+        return DoUpgradeBorg(borg, user, used);
     }
 
     public bool CanUpgradeBorg(Entity<BorgChassisComponent> borg, EntityUid user, EntityUid used, bool quiet = false)
@@ -56,12 +55,15 @@ public sealed partial class ClockworkBorgUpgradeSystem
         return true;
     }
 
-    private void DoUpgradeBorg(Entity<BorgChassisComponent> borg, EntityUid user, EntityUid used)
+    private bool DoUpgradeBorg(Entity<BorgChassisComponent> borg, EntityUid user, EntityUid used)
     {
         if (!_upgradeQuery.TryGetComponent(used, out var upgradeComp))
-            return;
+            return false;
 
         var preset = upgradeComp.ToPreset();
+        if (!ConvertBorgFull(borg, preset))
+            return false;
+
         QueueDel(used);
 
         var borgUid = borg.Owner;
@@ -73,10 +75,9 @@ public sealed partial class ClockworkBorgUpgradeSystem
         if (_lockQuery.TryGetComponent(borgUid, out var lockComp) && !lockComp.Locked)
             _lock.Lock(borgUid, null, lockComp);
 
-        ConvertBorgFull(borg, preset);
-
         _audio.PlayPvs(preset.UpgradeSound, borgUid);
         _popup.PopupEntity(Loc.GetString("clockwork-borg-upgraded"), borgUid, PopupType.Large);
+        return true;
     }
 
     #endregion

@@ -7,6 +7,7 @@ using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.ClockworkCult.Silicons;
 
@@ -83,15 +84,40 @@ public sealed partial class ClockworkBorgUpgradeSystem
         return true;
     }
 
+    private bool TryReplaceBorgBrain(Entity<BorgChassisComponent> borg, EntProtoId vesselPrototype)
+    {
+        if (borg.Comp.BrainEntity is not { } brain || _vesselQuery.HasComp(brain))
+            return true;
+
+        // В норме разум находится в шасси. Мозг может получить свой разум напрямую.
+        var hasBrainMind = _mind.TryGetMind(brain, out var brainMindId, out var brainMind);
+        if (hasBrainMind && _mind.TryGetMind(borg.Owner, out _, out _))
+            return false;
+
+        var vessel = Spawn(vesselPrototype);
+        if (!_borg.TryReplaceBrain(borg, vessel))
+        {
+            QueueDel(vessel);
+            return false;
+        }
+
+        if (hasBrainMind)
+            _mind.TransferTo(brainMindId, borg.Owner, mind: brainMind);
+
+        QueueDel(brain);
+        return true;
+    }
+
     /// <summary>
     /// Converts a borg chassis into a full Clockwork Servant after a filled soul vessel has been inserted.
     /// </summary>
     public void ConvertBorgFromVessel(Entity<BorgChassisComponent> borg, ClockworkSoulVesselComponent vesselComp)
     {
-        if (_scarabQuery.HasComp(borg.Owner))
+        if (_scarabQuery.HasComp(borg.Owner) || _borg.IsReplacingBrain(borg.Owner))
             return;
 
-        ConvertBorgFull(borg, vesselComp.ToBorgPreset());
+        if (!ConvertBorgFull(borg, vesselComp.ToBorgPreset()))
+            return;
 
         _audio.PlayPvs(vesselComp.BorgConvertSound, borg.Owner);
         _popup.PopupEntity(Loc.GetString("clockwork-borg-converted"), borg.Owner, PopupType.Large);
@@ -100,7 +126,8 @@ public sealed partial class ClockworkBorgUpgradeSystem
     private void OnBorgBrainRemoved(Entity<ClockworkCultistComponent> ent, ref EntRemovedFromContainerMessage args)
     {
         if (!_borgQuery.TryGetComponent(ent.Owner, out var chassis) ||
-            args.Container.ID != chassis.BrainContainerId)
+            args.Container.ID != chassis.BrainContainerId ||
+            _borg.IsReplacingBrain(ent.Owner))
         {
             return;
         }

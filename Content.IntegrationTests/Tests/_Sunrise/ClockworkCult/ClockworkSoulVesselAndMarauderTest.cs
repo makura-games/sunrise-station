@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
+using Content.Shared._Sunrise.Weapons.Melee.Events;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
@@ -237,6 +238,38 @@ public sealed class ClockworkSoulVesselAndMarauderTest
     }
 
     [Test]
+    public async Task MarauderThresholdOnlyBlocksMeleeAndCannotAttackCultists()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitPost(() =>
+        {
+            var marauder = em.SpawnEntity("SunriseMobClockworkMarauder", map.GridCoords);
+            var ally = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0f)));
+            var enemy = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(-0.5f, 0f)));
+            server.System<ClockworkCultistSystem>().TryConvertCultist(ally, giveConversionItem: false);
+            var damage = server.System<DamageableSystem>();
+            var weak = new SunriseMeleeDamageEvent(enemy, enemy, new DamageSpecifier { DamageDict = { ["Blunt"] = 7 } });
+            em.EventBus.RaiseLocalEvent(marauder, ref weak);
+            Assert.That(weak.Cancelled, Is.True);
+            var strong = new SunriseMeleeDamageEvent(enemy, enemy, new DamageSpecifier { DamageDict = { ["Blunt"] = 8 } });
+            em.EventBus.RaiseLocalEvent(marauder, ref strong);
+            Assert.That(strong.Cancelled, Is.False);
+            damage.TryChangeDamage(marauder, new DamageSpecifier { DamageDict = { ["Heat"] = 5 } }, ignoreResistances: true, ignoreVariance: true);
+            Assert.That(damage.GetTotalDamage(marauder).Float(), Is.GreaterThan(0f));
+            var weapon = em.GetComponent<MeleeWeaponComponent>(marauder);
+            server.System<SharedCombatModeSystem>().SetInCombatMode(marauder, true);
+            Assert.That(server.System<SharedMeleeWeaponSystem>().AttemptLightAttack(marauder, marauder, weapon, ally), Is.False);
+            Assert.That(damage.GetTotalDamage(ally).Float(), Is.Zero);
+            Assert.That(server.System<SharedMeleeWeaponSystem>().AttemptLightAttack(marauder, marauder, weapon, enemy), Is.True);
+            Assert.That(damage.GetTotalDamage(enemy).Float(), Is.GreaterThan(0f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task MarauderShellShieldDisarmAndDeathTest()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false });
@@ -306,9 +339,10 @@ public sealed class ClockworkSoulVesselAndMarauderTest
             Assert.That(cultComp.PrepareMagicAction, Is.Null);
 
             var marauderDmg = entMan.GetComponent<DamageableComponent>(marauder);
-            // Порог урона: < 8 блокируется, >= 8 проходит
-            damageSys.TryChangeDamage(marauder, new DamageSpecifier { DamageDict = { ["Blunt"] = 5 } }, origin: nonCultist);
-            Assert.That(damageSys.GetPositiveDamage((marauder, marauderDmg)).GetTotal().Float(), Is.EqualTo(0f));
+            // Неконтактный урон ниже порога проходит: порог защищает только от ближнего боя.
+            damageSys.TryChangeDamage(marauder, new DamageSpecifier { DamageDict = { ["Piercing"] = 5 } }, origin: nonCultist);
+            Assert.That(damageSys.GetPositiveDamage((marauder, marauderDmg)).GetTotal().Float(), Is.GreaterThan(0f));
+            damageSys.SetAllDamage(marauder, 0);
 
             // CanSlabHeal отказывает при полном здоровье
             Assert.That(enchantSys.CanSlabHeal(slab, marauder, marauder, quiet: true), Is.False);

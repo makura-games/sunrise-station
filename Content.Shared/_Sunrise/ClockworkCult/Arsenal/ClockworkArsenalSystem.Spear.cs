@@ -18,7 +18,7 @@ public sealed partial class ClockworkArsenalSystem
         SubscribeLocalEvent<ClockworkThrownWeaponComponent, ThrowDoHitEvent>(OnThrownWeaponDoHit);
 
         SubscribeLocalEvent<ClockworkSpearComponent, ThrownEvent>(OnSpearThrown);
-        SubscribeLocalEvent<ClockworkSpearComponent, MeleeHitEvent>(OnSpearMeleeHit);
+        SubscribeLocalEvent<ClockworkSpearMeleeEnchantComponent, MeleeHitEvent>(OnSpearMeleeHit);
     }
 
     private void OnThrownWeaponThrown(Entity<ClockworkThrownWeaponComponent> weapon, ref ThrownEvent args)
@@ -99,15 +99,12 @@ public sealed partial class ClockworkArsenalSystem
 
     }
 
-    private void OnSpearMeleeHit(Entity<ClockworkSpearComponent> spear, ref MeleeHitEvent args)
+    private void OnSpearMeleeHit(Entity<ClockworkSpearMeleeEnchantComponent> spear, ref MeleeHitEvent args)
     {
-        if (!args.IsHit || args.HitEntities.Count == 0)
+        if (!_net.IsServer || !args.IsHit || args.HitEntities.Count == 0)
             return;
 
-        if (!_wieldableQuery.TryGetComponent(spear.Owner, out var wieldable) || !wieldable.Wielded)
-            return;
-
-        if (!_net.IsServer)
+        if (spear.Comp.RequiresWielding && (!_wieldableQuery.TryGetComponent(spear.Owner, out var wieldable) || !wieldable.Wielded))
             return;
 
         if (TryComp<ClockworkSpearConfuseEnchantComponent>(spear.Owner, out var confuse))

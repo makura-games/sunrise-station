@@ -8,8 +8,9 @@ ent-CrateMaterialPlastic = ящик пластика
     .desc = 90 единиц пластика.
 ent-CrateMaterialWood = ящик дерева
     .desc = Куча деревянных досок.
+# Sunrise edit - одна стопка в поставке
 ent-CrateMaterialBrass = ящик латуни
-    .desc = 90 единиц латуни.
+    .desc = 30 единиц латуни.
 ent-CrateMaterialPlasteel = ящик пластали
     .desc = 90 единиц пластали.
 ent-CrateMaterialPlasma = ящик твёрдой плазмы

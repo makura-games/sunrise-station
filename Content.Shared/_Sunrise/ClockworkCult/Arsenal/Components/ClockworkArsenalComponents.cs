@@ -24,6 +24,16 @@ public sealed partial class ClockworkSpearComponent : Component
 }
 
 /// <summary>
+/// Настраивает срабатывание чар ратварского копья при попадании в ближнем бою.
+/// </summary>
+[RegisterComponent]
+public sealed partial class ClockworkSpearMeleeEnchantComponent : Component
+{
+    [DataField]
+    public bool RequiresWielding = true;
+}
+
+/// <summary>
 /// Помечает оружие Арсенала Ратвара, которое культисты безопасно перехватывают.
 /// Временное подавление втыкания хранится только в серверном состоянии системы.
 /// </summary>

@@ -1,4 +1,5 @@
 using Content.Shared.Tag;
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
@@ -6,7 +7,7 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 /// <summary>
 /// Заводной голем, ремонтирующий себя латунью и оставляющий останки при разрушении.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class ClockworkGolemComponent : Component
 {
     /// <summary>
@@ -22,10 +23,14 @@ public sealed partial class ClockworkGolemComponent : Component
     public int HealBrassCost = 2;
 
     /// <summary>
-    /// Общий урон, восстанавливаемый за один ремонт латунью.
+    /// Бюджет восстановления физического урона за один ремонт.
     /// </summary>
     [DataField]
-    public float HealAmount = 40f;
+    public float BruteHealAmount = 40f;
+
+    /// <summary>Бюджет восстановления ожогового урона за один ремонт.</summary>
+    [DataField]
+    public float BurnHealAmount = 40f;
 
     /// <summary>
     /// Прототип останков разрушенного голема.

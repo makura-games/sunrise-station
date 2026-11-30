@@ -1,7 +1,5 @@
 using Content.Shared.Alert;
 using Content.Shared.Damage;
-using Content.Shared.Tools;
-using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -72,24 +70,6 @@ public sealed partial class CogscarabComponent : Component
     /// </summary>
     [DataField]
     public DamageSpecifier ZeroWindUpDamage = new() { DamageDict = { ["Blunt"] = 2f } };
-
-    /// <summary>
-    /// Длительность DoAfter ручного завода в секундах.
-    /// </summary>
-    [DataField]
-    public float WindUpDuration = 3f;
-
-    /// <summary>
-    /// Качество инструмента для завода когскараба вместо голых рук.
-    /// </summary>
-    [DataField]
-    public ProtoId<ToolQualityPrototype> AnchoringQuality = "Anchoring";
-
-    /// <summary>
-    /// Звук завода когскараба.
-    /// </summary>
-    [DataField]
-    public SoundSpecifier? RatchetSound = new SoundPathSpecifier("/Audio/Items/ratchet.ogg");
 
     /// <summary>
     /// Прототип индикатора уровня завода когскараба.

@@ -5,6 +5,7 @@ using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.FactionEquipment.Components;
+using Content.Shared._Sunrise.FactionEquipment.Systems;
 using Content.Shared.Actions;
 using Content.Shared.Bible.Components;
 using Content.Shared.Body;
@@ -44,6 +45,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private MindShieldSystem _mindShield = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
+    [Dependency] private FactionMemberSystem _factionMember = default!;
     [Dependency] private IChatManager _chatMan = default!;
     [Dependency] private InventorySystem _inventorySystem = default!;
     [Dependency] private SharedStorageSystem _storageSystem = default!;
@@ -189,16 +191,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         RemComp<ClockworkCultistComponent>(target);
         RemComp<ClockworkRevealedComponent>(target);
 
-        if (TryComp<FactionMemberComponent>(target, out var factionMember))
-        {
-            if (factionMember.Factions.Remove(clockworkFactionId))
-            {
-                if (factionMember.Factions.Count == 0)
-                    RemComp<FactionMemberComponent>(target);
-                else
-                    Dirty(target, factionMember);
-            }
-        }
+        _factionMember.RemoveFaction(target, clockworkFactionId);
 
         if (_collectiveMind.RemoveMind(target, collectiveMindId) &&
             TryComp<CollectiveMindComponent>(target, out var collective) && collective.Minds.Count == 0)
@@ -254,9 +247,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         if (!HasComp<StatusIconComponent>(target))
             EnsureComp<StatusIconComponent>(target);
 
-        var factionMember = EnsureComp<FactionMemberComponent>(target);
-        if (factionMember.Factions.Add(cultistComp.ClockworkFactionId))
-            Dirty(target, factionMember);
+        _factionMember.AddFaction(target, cultistComp.ClockworkFactionId);
 
         _collectiveMind.AddMind(target, cultistComp.CollectiveMindId);
 

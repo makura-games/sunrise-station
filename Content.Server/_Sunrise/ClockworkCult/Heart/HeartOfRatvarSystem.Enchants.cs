@@ -141,7 +141,7 @@ public sealed partial class HeartOfRatvarSystem
             heart.Overheated = false;
 
             _worldConversion.ConvertArea(xform.Coordinates, pulseRange, heart.ConversionMap);
-            RaiseLocalEvent(new Content.Shared._Sunrise.ClockworkCult.ClockworkReconstructionEvent(xform.Coordinates, pulseRange, uid, heart.HumanoidEmpEnergy, heart.HumanoidEmpDuration, heart.HumanoidParalyzeDuration));
+            RaiseLocalEvent(new Content.Shared._Sunrise.ClockworkCult.ClockworkReconstructionEvent(xform.Coordinates, pulseRange, uid, heart.HumanoidEmpEnergy, heart.HumanoidEmpDuration, heart.HumanoidParalyzeDuration, convertMechs: true));
 
             HealCultistsInRange(xform.Coordinates, pulseRange, heart.BasicPulseHealDamage);
         }

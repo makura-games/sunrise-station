@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Sunrise.Weapons.Melee.Events; // Sunrise added - обработка урона ближнего боя до его применения
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Components;
@@ -563,7 +564,17 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-        if (Damageable.TryChangeDamage(target.Value, modifiedDamage, out var damageResult, origin:user, ignoreResistances:resistanceBypass))
+        // Sunrise edit start - обработка урона ближнего боя и применение пробития брони
+        var meleeDamage = new SunriseMeleeDamageEvent(user, meleeUid, modifiedDamage);
+        RaiseLocalEvent(target.Value, ref meleeDamage);
+        if (meleeDamage.Cancelled)
+            return;
+
+        modifiedDamage = meleeDamage.Damage;
+        var damageResult = Damageable.ChangeDamage(target.Value, modifiedDamage, origin: user, ignoreResistances: resistanceBypass,
+            armorPenetration: component.ArmorPenetration);
+        if (!damageResult.Empty)
+        // Sunrise edit end
         {
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
             if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
@@ -692,8 +703,22 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 continue;
             //Sunrise-end
 
+            // Sunrise added - запрещённые цели исключаются до событий попадания и контактных эффектов
+            if (!Blocker.CanAttack(user, entity, (meleeUid, component)))
+                continue;
+
             targets.Add(entity);
         }
+
+        // Sunrise added start - удар только по запрещённым целям считается промахом
+        if (targets.Count == 0)
+        {
+            var missEvent = new MeleeHitEvent(targets, user, meleeUid, damage, direction);
+            RaiseLocalEvent(meleeUid, missEvent);
+            _meleeSound.PlaySwingSound(user, meleeUid, component);
+            return true;
+        }
+        // Sunrise added end
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
 
@@ -723,21 +748,24 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         for (var i = targets.Count - 1; i >= 0; i--)
         {
             var entity = targets[i];
-            // We raise an attack attempt here as well,
-            // primarily because this was an untargeted wideswing: if a subscriber to that event cared about
-            // the potential target (such as for pacifism), they need to be made aware of the target here.
-            // In that case, just continue.
-            if (!Blocker.CanAttack(user, entity, (weapon, component)))
-            {
-                targets.RemoveAt(i);
-                continue;
-            }
+            // Sunrise edit - проверка разрешения атаки выполнена до MeleeHitEvent
 
             var attackedEvent = new AttackedEvent(meleeUid, user, GetCoordinates(ev.Coordinates));
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-            var damageResult = Damageable.ChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: resistanceBypass);
+            // Sunrise edit start - обработка урона ближнего боя и применение пробития брони
+            var meleeDamage = new SunriseMeleeDamageEvent(user, meleeUid, modifiedDamage);
+            RaiseLocalEvent(entity, ref meleeDamage);
+            if (meleeDamage.Cancelled)
+            {
+                targets.RemoveAt(i);
+                continue;
+            }
+
+            var damageResult = Damageable.ChangeDamage(entity, meleeDamage.Damage, origin: user, ignoreResistances: resistanceBypass,
+                armorPenetration: component.ArmorPenetration);
+            // Sunrise edit end
 
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {
@@ -767,9 +795,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 targets.RemoveAt(i);
         }
 
-        if (entities.Count != 0)
+        if (targets.Count != 0) // Sunrise edit - звук только для разрешённых целей
         {
-            var target = entities.First();
+            var target = targets[0]; // Sunrise edit - не используем исключённую цель
             _meleeSound.PlayHitSound(target, user, GetHighestDamageSound(appliedDamage, ProtoMan), hitEvent.HitSoundOverride, component);
         }
 

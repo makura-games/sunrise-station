@@ -176,15 +176,8 @@ clockwork-cogscarab-shell-stop-search-verb = Остановить поиск
 clockwork-cogscarab-shell-stopped-search = Поиск остановлен.
 clockwork-cogscarab-role-name = Дрон-Когскарабей Ратвара
 clockwork-cogscarab-role-description = Станьте маленьким юрким слугой-дроном Ратвара: ремонтируйте базу, выплавляйте латунь и поддерживайте механизмы!
-clockwork-cogscarab-role-rules = Вы — слуга Ратвара. Помогайте культу, не забывайте заводить пружину у маяков или соратников.
+clockwork-cogscarab-role-rules = Вы — слуга Ратвара. Помогайте культу и подзаряжайтесь у действующих Маяков Вестника.
 clockwork-cogscarab-activated = Шестерни оболочки раскручиваются, и когскарабей оживает!
-clockwork-cogscarab-windup-warning-60 = Вы чувствуете, как ваши внутренние шестерни замедляются! Найдите маяк или соратника для завода пружины!
-clockwork-cogscarab-windup-warning-30 = ВНИМАНИЕ: Шестерни почти остановились! Срочно заведите механизм!
-clockwork-cogscarab-shut-down = Заводная пружина когскарабея окончательно остановилась, дрон застывает и отключается в оболочку!
-clockwork-cogscarab-windup-not-cultist = Вы не знаете, как завести эту инопланетную заводную конструкцию.
-clockwork-cogscarab-already-wound = Пружина этого когскарабея уже заведена до предела!
-clockwork-cogscarab-winding-start = {$user} начинает заводить пружину {$target}...
-clockwork-cogscarab-wound-up = {$user} заводит пружину {$target} до максимума!
 
 # Брассмейкер
 clockwork-brassmaker-not-cultist = Механизм брассмейкера не реагирует на ваши прикосновения.

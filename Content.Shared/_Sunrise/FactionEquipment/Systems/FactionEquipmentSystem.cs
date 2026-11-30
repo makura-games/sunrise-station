@@ -5,7 +5,6 @@ using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Flash;
-using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory.Events;
@@ -44,9 +43,6 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
     {
         base.Initialize();
 
-        // Защита от дружественного огня между членами одной фракции
-        SubscribeLocalEvent<FactionMemberComponent, AttackAttemptEvent>(OnAttackAttempt);
-
         // Ограничения на использование экипировки
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, GettingPickedUpAttemptEvent>(OnPickupAttempt);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, BeingEquippedAttemptEvent>(OnEquippedAttempt);
@@ -54,37 +50,6 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, AttemptMeleeEvent>(OnMeleeAttempt);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, AttemptShootEvent>(OnShootAttempt);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, EntityUnpausedEvent>(OnUnpaused);
-    }
-
-    private void OnAttackAttempt(Entity<FactionMemberComponent> ent, ref AttackAttemptEvent args)
-    {
-        if (args.Target is not { } target)
-            return;
-
-        if (args.Weapon != null && args.Weapon.Value.Comp.Damage.GetTotal() == FixedPoint2.Zero)
-            return;
-
-        if (!TryComp<FactionMemberComponent>(target, out var targetMember))
-            return;
-
-        if (!ent.Comp.PreventFriendlyFire || !targetMember.PreventFriendlyFire)
-            return;
-
-        // Проверяем пересечение фракций
-        if (!ent.Comp.Factions.Overlaps(targetMember.Factions))
-            return;
-
-        args.Cancel();
-
-        if (target == ent.Comp.LastAttackedEntity && !(_timing.CurTime > ent.Comp.NextPopupTime))
-            return;
-
-        if (_net.IsClient)
-            return;
-
-        _popup.PopupEntity(Loc.GetString(ent.Comp.FriendlyFirePopup, ("entity", target)), ent, ent);
-        ent.Comp.NextPopupTime = _timing.CurTime + ent.Comp.PopupCooldown;
-        ent.Comp.LastAttackedEntity = target;
     }
 
     private void OnPickupAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref GettingPickedUpAttemptEvent args)

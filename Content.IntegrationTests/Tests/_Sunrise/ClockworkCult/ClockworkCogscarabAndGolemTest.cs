@@ -6,12 +6,15 @@ using Content.Server._Sunrise.WorldConversion;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.Emp;
 using Content.Shared._Sunrise.VentCraw;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Alert;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Decals;
+using Content.Shared.Emp;
 using Content.Shared.Examine;
 using Content.Shared.Flash.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -20,6 +23,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Maps;
 using Content.Shared.Mind;
+using Content.Shared.Power.Components;
 using Content.Shared.PowerCell.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws.Components;
@@ -42,6 +46,240 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 public sealed class ClockworkCogscarabAndGolemTest
 {
     private static readonly ProtoId<AlertPrototype> WindUpAlertId = "SunriseCogscarabWindUp";
+
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public async Task ReconstructionReturnsConnectedOwnerOrOpensGhostRole(bool ghost, bool disconnect)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var coords = (await pair.CreateTestMap()).GridCoords;
+        var minds = server.System<SharedMindSystem>();
+        var player = pair.Player!;
+        EntityUid corpse = default;
+        EntityUid createdGolem = default;
+        EntityUid mind = default;
+        EntityUid shard = default;
+        EntityUid held = default;
+        EntityUid backpack = default;
+        await server.WaitAssertion(() =>
+        {
+            corpse = em.SpawnEntity("MobHuman", coords);
+            Assert.That(server.System<ClockworkCultistSystem>().TryConvertCultist(corpse, giveConversionItem: false), Is.True);
+            (mind, _) = minds.CreateMind(player.UserId, "Golem owner");
+            minds.TransferTo(mind, corpse, ghostCheckOverride: true);
+            held = em.SpawnEntity("Crowbar", coords);
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(corpse, held), Is.True);
+            backpack = em.SpawnEntity("ClothingBackpack", coords);
+            Assert.That(server.System<InventorySystem>().TryEquip(corpse, backpack, "back"), Is.True);
+            server.System<Content.Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(corpse, Content.Shared.Mobs.MobState.Dead);
+            if (ghost)
+                minds.Visit(mind, em.SpawnEntity("MobObserver", coords));
+            shard = em.SpawnEntity("SunriseStrangeShard", coords);
+            em.EnsureComponent<Content.Shared._Sunrise.ItemEnchant.ActiveItemEnchantComponent>(shard).EnchantId = "ClockworkEnchantShardReconstruct";
+        });
+        if (disconnect)
+        {
+            await pair.Client.WaitPost(() => pair.Client.ResolveDependency<Robust.Shared.Network.IClientNetManager>()
+                .ClientDisconnect("Golem reconstruction test"));
+            await pair.RunTicksSync(5);
+            await server.WaitAssertion(() => Assert.That(server.ResolveDependency<IPlayerManager>()
+                .TryGetSessionById(player.UserId, out _), Is.False));
+        }
+        await server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", coords);
+            em.EnsureComponent<ClockworkCultistComponent>(user);
+            var enchant = server.System<Content.Shared._Sunrise.ClockworkCult.ItemEnchant.ClockworkItemEnchantSystem>();
+            var noMind = em.SpawnEntity("MobHuman", coords);
+            em.EnsureComponent<ClockworkCultistComponent>(noMind);
+            server.System<Content.Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(noMind, Content.Shared.Mobs.MobState.Dead);
+            Assert.That(enchant.TryReviveCultistAsGolem((shard, em.GetComponent<ClockworkShardComponent>(shard)), noMind, user), Is.False);
+            Assert.That(enchant.TryReviveCultistAsGolem((shard, em.GetComponent<ClockworkShardComponent>(shard)), corpse, user), Is.True);
+            var golem = server.System<EntityLookupSystem>().GetEntitiesInRange(coords, 2f)
+                .Single(entity => em.HasComponent<ClockworkGolemComponent>(entity));
+            createdGolem = golem;
+            if (disconnect)
+            {
+                Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(golem), Is.True);
+                Assert.That(em.GetComponent<GhostRoleComponent>(golem).Taken, Is.False);
+                Assert.That(minds.TryGetMind(golem, out _, out _), Is.False);
+            }
+            else
+            {
+                Assert.That(player.AttachedEntity, Is.EqualTo(golem));
+                Assert.That(em.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(golem));
+                Assert.That(em.HasComponent<GhostRoleComponent>(golem), Is.False);
+            }
+            foreach (var item in new[] { held, backpack })
+                Assert.That(em.GetComponent<TransformComponent>(item).ParentUid, Is.Not.EqualTo(corpse));
+            Assert.That(em.IsQueuedForDeletion(corpse), Is.True);
+            Assert.That(em.IsQueuedForDeletion(shard), Is.True);
+        });
+        if (disconnect)
+        {
+            var replacement = await server.AddDummySession("golem_replacement");
+            await server.WaitAssertion(() =>
+            {
+                var role = em.GetComponent<GhostRoleComponent>(createdGolem);
+                Assert.That(server.System<GhostRoleSystem>().Takeover(replacement, role.Identifier), Is.True);
+                Assert.That(replacement.AttachedEntity, Is.EqualTo(createdGolem));
+                Assert.That(minds.TryGetMind(createdGolem, out var replacementMind, out _), Is.True);
+                Assert.That(server.System<Content.Shared.Roles.SharedRoleSystem>()
+                    .MindHasRole<ClockworkCultistRoleComponent>(replacementMind), Is.True);
+                Assert.That(role.Taken, Is.True);
+            });
+        }
+        await pair.RunTicksSync(5);
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task GolemHumanoidDamageAndEquipmentContract()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var coords = (await pair.CreateTestMap()).GridCoords;
+        await server.WaitAssertion(() =>
+        {
+            var golem = em.SpawnEntity("SunriseMobClockworkGolem", coords);
+            Assert.That(em.HasComponent<Content.Shared.Body.BodyComponent>(golem), Is.True);
+            Assert.That(em.HasComponent<Content.Shared.Damage.Components.DamageExaminableComponent>(golem), Is.True);
+            var inventory = em.GetComponent<InventoryComponent>(golem);
+            Assert.That(inventory.Slots.Select(slot => slot.Name), Is.EquivalentTo(new[] { "pocket1", "pocket2", "belt", "back", "ears", "id" }));
+            var gun = em.SpawnEntity("WeaponPistolMk58", coords);
+            var shot = new Content.Shared.Weapons.Ranged.Events.ShotAttemptedEvent
+            {
+                User = golem,
+                Used = (gun, em.GetComponent<Content.Shared.Weapons.Ranged.Components.GunComponent>(gun))
+            };
+            em.EventBus.RaiseLocalEvent(golem, ref shot);
+            Assert.That(shot.Cancelled, Is.True);
+            var damage = server.System<DamageableSystem>();
+            damage.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 20, ["Heat"] = 20, ["Shock"] = 20 } }, ignoreVariance: true, ignoreGlobalModifiers: true);
+            var taken = damage.GetPositiveDamage((golem, em.GetComponent<DamageableComponent>(golem))).DamageDict;
+            Assert.That(taken["Blunt"].Float(), Is.EqualTo(9f).Within(0.01f));
+            Assert.That(taken["Heat"].Float(), Is.EqualTo(9f).Within(0.01f));
+            var health = em.GetComponent<Content.Shared.HealthExaminable.HealthExaminableComponent>(golem);
+            Assert.That(server.System<Content.Shared.HealthExaminable.HealthExaminableSystem>()
+                .CreateMarkup(golem, health, em.GetComponent<DamageableComponent>(golem)).IsEmpty, Is.False);
+            var outsider = em.SpawnEntity("MobHuman", coords);
+            var brass = em.SpawnEntity("SheetBrass", coords);
+            Assert.That(server.System<Content.Server._Sunrise.ClockworkCult.Mobs.ClockworkGolemSystem>()
+                .CanHeal((golem, em.GetComponent<ClockworkGolemComponent>(golem)), outsider, brass, quiet: true), Is.False);
+            var inventorySystem = server.System<InventorySystem>();
+            foreach (var (item, slot) in new[] {
+                ("ClothingOuterArmorBasic", "outerClothing"), ("ClothingUniformJumpsuitColorGrey", "jumpsuit"),
+                ("ClothingHeadHelmetBasic", "head"), ("ClothingMaskGas", "mask"),
+                ("ClothingEyesGlasses", "eyes"), ("ClothingHandsGlovesColorBlack", "gloves"),
+                ("ClothingShoesColorBlack", "shoes") })
+            {
+                var clothing = em.SpawnEntity(item, coords);
+                Assert.That(inventorySystem.TryEquip(golem, clothing, slot), Is.False, slot);
+            }
+            foreach (var (item, slot) in new[] { ("ClothingBeltUtility", "belt"), ("ClothingBackpack", "back"),
+                ("ClothingHeadsetGrey", "ears"), ("Crowbar", "pocket1"), ("Screwdriver", "pocket2") })
+            {
+                var equipment = em.SpawnEntity(item, coords);
+                Assert.That(inventorySystem.TryEquip(golem, equipment, slot), Is.True, slot);
+            }
+            Assert.That((taken.TryGetValue("Shock", out var shock) ? shock.Float() : 0f), Is.Zero);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CogscarabPickupRequiresCultistAndPreservesPilotAndModules()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var hands = server.System<SharedHandsSystem>();
+        var interaction = server.System<SharedInteractionSystem>();
+        var minds = server.System<SharedMindSystem>();
+        var coords = (await pair.CreateTestMap()).GridCoords;
+        var player = pair.Player!;
+
+        EntityUid scarab = default;
+        EntityUid cultist = default;
+        EntityUid mind = default;
+        EntityUid[] modules = [];
+        await server.WaitAssertion(() =>
+        {
+            scarab = entMan.SpawnEntity("SunriseMobCogscarab", coords);
+            var nonCultist = entMan.SpawnEntity("MobHuman", coords);
+            cultist = entMan.SpawnEntity("MobHuman", coords);
+            Assert.That(server.System<ClockworkCultistSystem>().TryConvertCultist(cultist, giveConversionItem: false), Is.True);
+            (mind, var mindComp) = minds.CreateMind(player.UserId, "Scarab pilot");
+            minds.TransferTo(mind, scarab, ghostCheckOverride: true, mind: mindComp);
+            modules = entMan.GetComponent<BorgChassisComponent>(scarab).ModuleContainer.ContainedEntities.ToArray();
+            entMan.GetComponent<CogscarabComponent>(scarab).WindUpSeconds = 100f;
+
+            Assert.That(server.System<ActionBlockerSystem>().CanPickup(nonCultist, scarab), Is.False);
+            interaction.InteractHand(nonCultist, scarab);
+            Assert.That(hands.IsHolding(nonCultist, scarab), Is.False);
+            Assert.That(hands.TryPickupAnyHand(nonCultist, scarab, checkActionBlocker: false), Is.False);
+
+            interaction.InteractHand(cultist, scarab);
+            Assert.That(hands.IsHolding(cultist, scarab), Is.True);
+        });
+
+        await pair.RunTicksSync(10);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(player.AttachedEntity, Is.EqualTo(scarab));
+            Assert.That(minds.TryGetMind(scarab, out var carriedMind, out _), Is.True);
+            Assert.That(carriedMind, Is.EqualTo(mind));
+            var chassis = entMan.GetComponent<BorgChassisComponent>(scarab);
+            Assert.That(chassis.Active, Is.True);
+            Assert.That(chassis.ModuleContainer.ContainedEntities, Is.EqualTo(modules));
+            foreach (var module in modules)
+                Assert.That(entMan.GetComponent<BorgModuleComponent>(module).Installed, Is.True);
+            Assert.That(hands.TryDrop(cultist, scarab), Is.True);
+        });
+
+        await pair.RunTicksSync(10);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hands.IsHolding(cultist, scarab), Is.False);
+            Assert.That(player.AttachedEntity, Is.EqualTo(scarab));
+            Assert.That(minds.TryGetMind(scarab, out var droppedMind, out _), Is.True);
+            Assert.That(droppedMind, Is.EqualTo(mind));
+            var chassis = entMan.GetComponent<BorgChassisComponent>(scarab);
+            Assert.That(chassis.Active, Is.True);
+            Assert.That(chassis.ModuleContainer.ContainedEntities, Is.EqualTo(modules));
+            foreach (var module in modules)
+                Assert.That(entMan.GetComponent<BorgModuleComponent>(module).Installed, Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CogscarabRejectsEmpEffects()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var coords = (await pair.CreateTestMap()).GridCoords;
+
+        await server.WaitAssertion(() =>
+        {
+            var scarab = entMan.SpawnEntity("SunriseMobCogscarab", coords);
+            // Батарея гарантирует наблюдаемый эффект, если ЭМИ проходит проверку иммунитета.
+            entMan.AddComponent<BatteryComponent>(scarab);
+            var emp = server.System<SharedEmpSystem>();
+            var duration = TimeSpan.FromSeconds(3);
+            Assert.That(emp.TryEmpEffects(scarab, 50f, duration), Is.False);
+            entMan.RemoveComponent<EmpImmuneComponent>(scarab);
+            Assert.That(emp.TryEmpEffects(scarab, 50f, duration), Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task CogscarabOptionAModulesWindUpAndFabricatorSlotTest()
@@ -197,7 +435,8 @@ public sealed class ClockworkCogscarabAndGolemTest
         EntityUid golem = default;
         EntityUid brass = default;
         EntityUid golemMind = default;
-        var golemDamageBeforeHeal = 0f;
+        EntityUid backpack = default;
+        EntityUid pocketItem = default;
 
         await server.WaitAssertion(() =>
         {
@@ -245,9 +484,12 @@ public sealed class ClockworkCogscarabAndGolemTest
             var melee = entMan.GetComponent<MeleeWeaponComponent>(golem);
             Assert.That(melee.Damage.DamageDict["Blunt"].Float(), Is.EqualTo(14f).Within(0.01f));
 
-            damageSys.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 60 } }, ignoreResistances: true, ignoreVariance: true);
-            golemDamageBeforeHeal = damageSys.GetPositiveDamage((golem, entMan.GetComponent<DamageableComponent>(golem))).GetTotal().Float();
-            Assert.That(golemDamageBeforeHeal, Is.GreaterThan(40f));
+            damageSys.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 45, ["Heat"] = 45 } }, ignoreResistances: true, ignoreVariance: true, ignoreGlobalModifiers: true);
+            backpack = entMan.SpawnEntity("ClothingBackpack", coords);
+            pocketItem = entMan.SpawnEntity("Crowbar", coords);
+            var inventory = server.System<InventorySystem>();
+            Assert.That(inventory.TryEquip(golem, backpack, "back"), Is.True);
+            Assert.That(inventory.TryEquip(golem, pocketItem, "pocket1"), Is.True);
 
             brass = entMan.SpawnEntity("SheetBrass1", coords);
             stackSys.SetCount((brass, null), 5);
@@ -262,11 +504,9 @@ public sealed class ClockworkCogscarabAndGolemTest
         {
             var brassStack = entMan.GetComponent<StackComponent>(brass);
             Assert.That(brassStack.Count, Is.EqualTo(3));
-            // HealEvenly применяет настроенный разброс лечения; проверяем гарантированную нижнюю границу.
-            var minimumHeal = entMan.GetComponent<ClockworkGolemComponent>(golem).HealAmount *
-                (1f - damageSys.NegativeVariance) * damageSys.UniversalAllHealModifier * damageSys.HealModifier;
-            Assert.That(damageSys.GetPositiveDamage((golem, entMan.GetComponent<DamageableComponent>(golem))).GetTotal().Float(),
-                Is.LessThanOrEqualTo(golemDamageBeforeHeal - minimumHeal + 0.01f));
+            var repaired = damageSys.GetPositiveDamage((golem, entMan.GetComponent<DamageableComponent>(golem))).DamageDict;
+            Assert.That(repaired["Blunt"].Float(), Is.EqualTo(5f).Within(0.01f));
+            Assert.That(repaired["Heat"].Float(), Is.EqualTo(5f).Within(0.01f));
 
             // Смерть сбрасывает латунь на пол, спавнит SunriseClockworkGolemRemains и сохраняет Mind
             damageSys.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 400 } }, ignoreResistances: true, ignoreVariance: true);
@@ -279,6 +519,11 @@ public sealed class ClockworkCogscarabAndGolemTest
             Assert.That(entMan.Deleted(golem), Is.True);
             Assert.That(entMan.Deleted(golemMind), Is.False);
             Assert.That(entMan.Deleted(brass), Is.False);
+            foreach (var item in new[] { brass, backpack, pocketItem })
+            {
+                Assert.That(entMan.Deleted(item), Is.False);
+                Assert.That(entMan.GetComponent<TransformComponent>(item).ParentUid, Is.Not.EqualTo(golem));
+            }
 
             var foundRemains = false;
             foreach (var ent in lookupSys.GetEntitiesInRange(coords, 1.5f))

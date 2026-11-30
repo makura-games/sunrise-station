@@ -28,12 +28,6 @@ public sealed partial class InstallIntegrationCogDoAfterEvent : SimpleDoAfterEve
 public sealed partial class PryIntegrationCogDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
-/// Событие DoAfter при заводе и активации неактивного когскараба.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class WindUpCogscarabDoAfterEvent : SimpleDoAfterEvent;
-
-/// <summary>
 /// Событие DoAfter при установке небесной детали в Сердце Ратвара.
 /// </summary>
 [Serializable, NetSerializable]

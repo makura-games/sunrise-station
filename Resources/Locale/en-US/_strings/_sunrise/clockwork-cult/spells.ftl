@@ -177,15 +177,8 @@ clockwork-cogscarab-shell-stop-search-verb = Stop search
 clockwork-cogscarab-shell-stopped-search = Search stopped.
 clockwork-cogscarab-role-name = Clockwork Cogscarab
 clockwork-cogscarab-role-description = Become a nimble worker drone of Ratvar: repair structures, smelt brass, and aid the cult!
-clockwork-cogscarab-role-rules = You are a servant of Ratvar. Assist the faithful and keep your mainspring wound at beacons or allies.
+clockwork-cogscarab-role-rules = You are a servant of Ratvar. Assist the faithful and recharge near active Herald's Beacons.
 clockwork-cogscarab-activated = The internal clockwork winds up and the cogscarab comes alive!
-clockwork-cogscarab-windup-warning-60 = You feel your internal gears slowing down! Find a beacon or an ally to wind your spring!
-clockwork-cogscarab-windup-warning-30 = WARNING: Gears are almost at a standstill! Wind your clockwork immediately!
-clockwork-cogscarab-shut-down = The mainspring winds down completely; the drone shuts down into its dormant shell!
-clockwork-cogscarab-windup-not-cultist = You don't know how to wind this alien clockwork contraption.
-clockwork-cogscarab-already-wound = This cogscarab is already fully wound!
-clockwork-cogscarab-winding-start = {$user} begins winding {$target}'s mainspring...
-clockwork-cogscarab-wound-up = {$user} winds {$target} to maximum tension!
 
 # Brassmaker
 clockwork-brassmaker-not-cultist = The brassmaker's mechanism does not respond to your touch.

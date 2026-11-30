@@ -2,21 +2,28 @@ using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
+using Content.Server._Sunrise.ClockworkCult.Silicons;
 using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Server.Roles;
 using Content.Server.Silicons.Laws;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.Access.Components;
 using Content.Shared.Charges.Components;
 using Content.Shared.Charges.Systems;
+using Content.Shared.CombatMode;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emag.Components;
 using Content.Shared.Emag.Systems;
+using Content.Shared.Emp;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Inventory;
 using Content.Shared.Jittering;
 using Content.Shared.Lock;
 using Content.Shared.Mind;
@@ -30,9 +37,14 @@ using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.StatusEffectNew;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Stunnable;
+using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Wires;
 using Robust.Client.GameObjects;
+using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -68,6 +80,49 @@ public sealed class ClockworkSiliconsAndMidasTest
         vesselPreset.Modules.Clear();
         Assert.That(vessel.BorgModules, Is.EqualTo(expectedModules));
         Assert.That(vessel.ToBorgPreset().Modules, Is.EqualTo(expectedModules));
+    }
+
+    [Test]
+    public async Task ClockworkBorgSpearPenetratesThirtyPercentOfArmor()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var config = server.ResolveDependency<IConfigurationManager>();
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+
+        await server.WaitAssertion(() =>
+        {
+            var positiveVariance = config.GetCVar(SunriseCCVars.DamagePositiveVariance);
+            var negativeVariance = config.GetCVar(SunriseCCVars.DamageNegativeVariance);
+            try
+            {
+                config.SetCVar(SunriseCCVars.DamagePositiveVariance, 0f);
+                config.SetCVar(SunriseCCVars.DamageNegativeVariance, 0f);
+                var attacker = entMan.SpawnEntity("MobHuman", coords);
+                var target = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0.75f, 0f)));
+                var armor = entMan.SpawnEntity("ClothingOuterArmorBasic", coords);
+                var spear = entMan.SpawnEntity("SunriseClockworkBorgSpear", coords);
+                var meleeWeapon = entMan.GetComponent<MeleeWeaponComponent>(spear);
+
+                Assert.That(server.System<InventorySystem>().TryEquip(target, armor, "outerClothing", force: true), Is.True);
+                server.System<SharedCombatModeSystem>().SetInCombatMode(attacker, true);
+                Assert.That(server.System<SharedMeleeWeaponSystem>().AttemptLightAttack(attacker, spear, meleeWeapon, target), Is.True);
+
+                // Бронежилет поглощает 30 % урона, копьё пробивает 30 % этого поглощения.
+                var damageable = entMan.GetComponent<DamageableComponent>(target);
+                var damage = server.System<DamageableSystem>().GetPositiveDamage((target, damageable));
+                Assert.That(damage.DamageDict["Piercing"].Float(), Is.EqualTo(19.75f).Within(0.02f));
+            }
+            finally
+            {
+                config.SetCVar(SunriseCCVars.DamagePositiveVariance, positiveVariance);
+                config.SetCVar(SunriseCCVars.DamageNegativeVariance, negativeVariance);
+            }
+        });
+
+        await pair.CleanReturnAsync();
     }
 
     [Test]
@@ -166,7 +221,7 @@ public sealed class ClockworkSiliconsAndMidasTest
             Assert.That(borgLaws.Laws.Count, Is.EqualTo(4));
             Assert.That(borgLaws.Laws[0].LawString, Is.EqualTo("ratvar-law-0"));
 
-            // Проверка 4 модулей Латунника, включая SunriseBorgModuleClockworkCombat с плитой и незачаровываемым копьём
+            // Проверка четырёх модулей Латунника, включая боевой модуль с плитой и копьём
             var chassis = entMan.GetComponent<BorgChassisComponent>(borg);
             Assert.That(chassis.ModuleContainer.ContainedEntities.Count, Is.EqualTo(4));
             var moduleProtoIds = chassis.ModuleContainer.ContainedEntities
@@ -184,7 +239,13 @@ public sealed class ClockworkSiliconsAndMidasTest
             Assert.That(itemModule.Hands.Any(h => h.Item?.Id == "SunriseClockworkBorgSpear"), Is.True);
 
             var testSpear = entMan.SpawnEntity("SunriseClockworkBorgSpear", coords);
-            Assert.That(entMan.HasComponent<EnchantableItemComponent>(testSpear), Is.False);
+            Assert.That(entMan.HasComponent<EnchantableItemComponent>(testSpear), Is.True);
+            var enchantableSpear = entMan.GetComponent<EnchantableItemComponent>(testSpear);
+            Assert.That(enchantableSpear.AllowedEnchants?.Select(enchant => enchant.Id), Is.EquivalentTo(new[]
+            {
+                "ClockworkEnchantSpearConfuse",
+                "ClockworkEnchantSpearDisable",
+            }));
 
             // 3. Защита от Emag (сохранение зарядов, AccessLists, LawsetEmag и защита от IonStormLawsEvent)
             var emag = entMan.SpawnEntity("Emag", coords);
@@ -278,6 +339,48 @@ public sealed class ClockworkSiliconsAndMidasTest
         await pair.CleanReturnAsync();
     }
 
+    [TestCase("ClockworkEnchantSpearConfuse")]
+    [TestCase("ClockworkEnchantSpearDisable")]
+    public async Task IntegratedSpearConsumesEnchantOnHit(string enchant)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var borgSys = server.System<SharedBorgSystem>();
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+
+        await server.WaitAssertion(() =>
+        {
+            var borg = entMan.SpawnEntity("BorgChassisGeneric", coords);
+            var targetCoords = coords.Offset(new Vector2(0.75f, 0f));
+            var target = entMan.SpawnEntity("MobHuman", targetCoords);
+            var headset = entMan.SpawnEntity("ClothingHeadsetGrey", targetCoords);
+            var chassis = entMan.GetComponent<BorgChassisComponent>(borg);
+            Assert.That(server.System<ClockworkBorgUpgradeSystem>().TryConvertBorgFull((borg, chassis)), Is.True);
+            borgSys.SetActive((borg, chassis), true);
+
+            var combatModule = chassis.ModuleContainer.ContainedEntities
+                .Single(module => entMan.GetComponent<MetaDataComponent>(module).EntityPrototype?.ID == "SunriseBorgModuleClockworkCombat");
+            borgSys.SelectModule((borg, chassis), combatModule);
+            var hands = server.System<SharedHandsSystem>();
+            Assert.That(hands.TryGetHeldItem(borg, $"{entMan.GetNetEntity(combatModule)}-hand-1", out var integratedSpear), Is.True);
+            var spear = integratedSpear!.Value;
+            var enchantable = entMan.GetComponent<EnchantableItemComponent>(spear);
+            Assert.That(server.System<ClockworkItemEnchantSystem>().TryApplyEnchant((spear, enchantable), enchant, borg), Is.True);
+
+            server.System<SharedCombatModeSystem>().SetInCombatMode(borg, true);
+            Assert.That(server.System<SharedMeleeWeaponSystem>().AttemptLightAttack(borg, spear, entMan.GetComponent<MeleeWeaponComponent>(spear), target), Is.True);
+
+            Assert.That(server.System<StatusEffectsSystem>().HasStatusEffect(target, RainbowEffectId),
+                Is.EqualTo(enchant == "ClockworkEnchantSpearConfuse"));
+            Assert.That(entMan.HasComponent<EmpDisabledComponent>(headset), Is.EqualTo(enchant == "ClockworkEnchantSpearDisable"));
+            Assert.That(entMan.HasComponent<ActiveItemEnchantComponent>(spear), Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task SoulVesselBorgAssemblyAndDisassemblyCleanupTest()
     {
@@ -354,33 +457,115 @@ public sealed class ClockworkSiliconsAndMidasTest
             Assert.That(entMan.HasComponent<ClockworkCultistComponent>(borg), Is.True);
             Assert.That(rolesSys.MindHasRole<ClockworkCultistRoleComponent>(newBrainMind), Is.True);
 
-            // При извлечении/гибели борга с обычным мозгом культ и роль снимаются с мозга и с погибшего шасси
+            // Полный апгрейд меняет MMI на сосуд, сохраняя разум в шасси до извлечения
             var regularBorg = entMan.SpawnEntity("BorgChassisGeneric", coords);
             var regChassis = entMan.GetComponent<BorgChassisComponent>(regularBorg);
             lockSys.Unlock(regularBorg, cultist);
             wiresSys.TogglePanel(regularBorg, entMan.GetComponent<WiresPanelComponent>(regularBorg), true, cultist);
 
-            var posibrain = entMan.SpawnEntity("PositronicBrain", coords);
+            var mmi = entMan.SpawnEntity("MMI", coords);
             var (regMind, _) = mindSys.CreateMind(null, "Regular Brain");
-            mindSys.TransferTo(regMind, posibrain, ghostCheckOverride: true);
-            containerSys.Insert(posibrain, regChassis.BrainContainer);
+            mindSys.TransferTo(regMind, mmi, ghostCheckOverride: true);
+            Assert.That(containerSys.Insert(mmi, regChassis.BrainContainer), Is.True);
 
             var regUpgrade = entMan.SpawnEntity("SunriseBorgUpgradeClockwork", coords);
             interactSys.InteractUsing(cultist, regUpgrade, regularBorg, coords);
             Assert.That(entMan.HasComponent<ClockworkCultistComponent>(regularBorg), Is.True);
             Assert.That(rolesSys.MindHasRole<ClockworkCultistRoleComponent>(regMind), Is.True);
+            Assert.That(regChassis.BrainEntity, Is.Not.Null.And.Not.EqualTo(mmi));
+            var replacementVessel = regChassis.BrainEntity!.Value;
+            Assert.That(entMan.GetComponent<MetaDataComponent>(replacementVessel).EntityPrototype?.ID, Is.EqualTo("SunriseSoulVessel"));
+            Assert.That(entMan.IsQueuedForDeletion(mmi), Is.True);
+            Assert.That(mindSys.TryGetMind(regularBorg, out var chassisMind, out _), Is.True);
+            Assert.That(chassisMind, Is.EqualTo(regMind));
 
-            containerSys.Remove(posibrain, regChassis.BrainContainer, force: true);
-            Assert.That(entMan.HasComponent<ClockworkCultistComponent>(posibrain), Is.False);
-            Assert.That(rolesSys.MindHasRole<ClockworkCultistRoleComponent>(regMind), Is.False);
+            Assert.That(containerSys.Remove(replacementVessel, regChassis.BrainContainer, force: true), Is.True);
+            Assert.That(mindSys.TryGetMind(replacementVessel, out var extractedMind, out _), Is.True);
+            Assert.That(extractedMind, Is.EqualTo(regMind));
+            Assert.That(entMan.HasComponent<ClockworkCultistComponent>(replacementVessel), Is.True);
+            Assert.That(rolesSys.MindHasRole<ClockworkCultistRoleComponent>(regMind), Is.True);
 
             // Гибель обращённого борга с обычным мозгом внутри также снимает культ и роль
+            var posibrain = entMan.SpawnEntity("PositronicBrain", coords);
+            mindSys.TransferTo(regMind, posibrain, ghostCheckOverride: true);
             containerSys.Insert(posibrain, regChassis.BrainContainer);
             Assert.That(rolesSys.MindHasRole<ClockworkCultistRoleComponent>(regMind), Is.True);
             damageSys.TryChangeDamage(regularBorg, new DamageSpecifier { DamageDict = { ["Blunt"] = 400 } }, ignoreResistances: true, ignoreVariance: true);
             Assert.That(entMan.HasComponent<ClockworkCultistComponent>(regularBorg), Is.False);
             Assert.That(entMan.HasComponent<ClockworkCultistComponent>(posibrain), Is.False);
             Assert.That(rolesSys.MindHasRole<ClockworkCultistRoleComponent>(regMind), Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FullConversionSpillsCarriedModuleItems()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings());
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var borgSys = server.System<SharedBorgSystem>();
+        var upgradeSys = server.System<ClockworkBorgUpgradeSystem>();
+        var handsSys = server.System<SharedHandsSystem>();
+        var containerSys = server.System<SharedContainerSystem>();
+        var slotsSys = server.System<ItemSlotsSystem>();
+        var storageSys = server.System<SharedStorageSystem>();
+        var gunSys = server.System<SharedGunSystem>();
+        var transformSys = server.System<SharedTransformSystem>();
+        var mapData = await pair.CreateTestMap();
+        var coords = mapData.GridCoords;
+
+        await server.WaitAssertion(() =>
+        {
+            var borg = entMan.SpawnEntity("BorgChassisGeneric", coords);
+            var chassis = entMan.GetComponent<BorgChassisComponent>(borg);
+            var storedModule = entMan.SpawnEntity("BorgModuleConstruction", coords);
+            var heldModule = entMan.SpawnEntity("BorgModuleCable", coords);
+            var miningModule = entMan.SpawnEntity("BorgModuleMining", coords);
+            var combatModule = entMan.SpawnEntity("BorgModuleAdvancedCombat", coords);
+            var sheet = entMan.SpawnEntity("SheetSteel1", coords);
+            var ore = entMan.SpawnEntity("SteelOre1", coords);
+            var cartridge = entMan.SpawnEntity("CartridgeRifleAP", coords);
+
+            borgSys.SetActive((borg, chassis), true);
+            borgSys.InsertModule((borg, chassis), storedModule);
+            borgSys.InsertModule((borg, chassis), heldModule);
+            borgSys.InsertModule((borg, chassis), miningModule);
+            borgSys.InsertModule((borg, chassis), combatModule);
+            borgSys.SelectModule((borg, chassis), storedModule);
+            Assert.That(handsSys.TryPickup(borg, sheet, $"{entMan.GetNetEntity(storedModule)}-hand-0", animate: false), Is.True);
+            borgSys.SelectModule((borg, chassis), miningModule);
+            Assert.That(handsSys.TryGetHeldItem(borg, $"{entMan.GetNetEntity(miningModule)}-hand-3", out var oreBag), Is.True);
+            Assert.That(storageSys.Insert(oreBag!.Value, ore, out _), Is.True);
+            borgSys.SelectModule((borg, chassis), combatModule);
+            Assert.That(handsSys.TryGetHeldItem(borg, $"{entMan.GetNetEntity(combatModule)}-hand-1", out var rifle), Is.True);
+            var ammoProvider = entMan.GetComponent<BallisticAmmoProviderComponent>(rifle!.Value);
+            gunSys.SetBallisticUnspawned((rifle.Value, ammoProvider), ammoProvider.Capacity - 1);
+            Assert.That(gunSys.TryBallisticInsert((rifle.Value, ammoProvider), cartridge, borg), Is.True);
+            Assert.That(handsSys.TryGetHeldItem(borg, $"{entMan.GetNetEntity(combatModule)}-hand-3", out var projector), Is.True);
+            var integratedCell = slotsSys.GetItemOrNull(projector!.Value, "cell_slot");
+            Assert.That(integratedCell, Is.Not.Null);
+            borgSys.SelectModule((borg, chassis), heldModule);
+            Assert.That(containerSys.TryGetContainingContainer(sheet, out var sheetContainer), Is.True);
+            Assert.That(sheetContainer?.Owner, Is.EqualTo(storedModule));
+            Assert.That(handsSys.TryGetActiveItem(borg, out var heldCable), Is.True);
+
+            Assert.That(upgradeSys.TryConvertBorgFull((borg, chassis)), Is.True);
+
+            Assert.That(entMan.IsQueuedForDeletion(storedModule), Is.True);
+            Assert.That(entMan.IsQueuedForDeletion(heldModule), Is.True);
+            Assert.That(entMan.IsQueuedForDeletion(miningModule), Is.True);
+            Assert.That(entMan.IsQueuedForDeletion(combatModule), Is.True);
+            Assert.That(containerSys.TryGetContainingContainer(oreBag.Value, out var bagContainer), Is.True);
+            Assert.That(bagContainer?.Owner, Is.EqualTo(miningModule));
+            Assert.That(slotsSys.GetItemOrNull(projector.Value, "cell_slot"), Is.EqualTo(integratedCell));
+            foreach (var item in new[] { sheet, heldCable!.Value, ore, cartridge })
+            {
+                Assert.That(entMan.IsQueuedForDeletion(item), Is.False);
+                Assert.That(containerSys.TryGetContainingContainer(item, out _), Is.False);
+                Assert.That(transformSys.GetMapCoordinates(item), Is.EqualTo(transformSys.GetMapCoordinates(borg)));
+            }
         });
 
         await pair.CleanReturnAsync();
@@ -447,11 +632,21 @@ public sealed class ClockworkSiliconsAndMidasTest
             Assert.That(lawSys.GetLaws(midasBorg).Laws.Count, Is.EqualTo(4));
             Assert.That(entMan.HasComponent<StunnedComponent>(midasBorg) || entMan.HasComponent<KnockedDownComponent>(midasBorg), Is.True);
 
-            containerSys.Remove(weakBrain, entMan.GetComponent<BorgChassisComponent>(midasBorg).BrainContainer, force: true);
+            var weakChassis = entMan.GetComponent<BorgChassisComponent>(midasBorg);
+            Assert.That(weakChassis.BrainEntity, Is.EqualTo(weakBrain));
+            Assert.That(mindSys.TryGetMind(midasBorg, out var weakMind, out _), Is.True);
+            containerSys.Remove(weakBrain, weakChassis.BrainContainer, force: true);
             Assert.That(entMan.HasComponent<ClockworkCultistComponent>(midasBorg), Is.False);
             Assert.That(entMan.HasComponent<BlockLawChangeComponent>(midasBorg), Is.False);
+            Assert.That(entMan.HasComponent<ClockworkCultistComponent>(weakBrain), Is.False);
+            Assert.That(mindSys.TryGetMind(weakBrain, out var weakExtractedMind, out _), Is.True);
+            Assert.That(weakExtractedMind, Is.EqualTo(weakMind));
+            Assert.That(server.System<SharedRoleSystem>().MindHasRole<ClockworkCultistRoleComponent>(weakExtractedMind), Is.False);
 
             var unspecBorg = entMan.SpawnEntity("BorgChassisSelectable", coords);
+            var unspecChassis = entMan.GetComponent<BorgChassisComponent>(unspecBorg);
+            var posibrain = entMan.SpawnEntity("PositronicBrain", coords);
+            Assert.That(containerSys.Insert(posibrain, unspecChassis.BrainContainer), Is.True);
             entMan.EventBus.RaiseEvent(EventSource.Local, new ConvertSiliconToClockworkEvent(unspecBorg, cultist));
             Assert.That(entMan.HasComponent<ClockworkCultistComponent>(unspecBorg), Is.True);
             Assert.That(entMan.GetComponent<BorgSwitchableTypeComponent>(unspecBorg).SelectedBorgType, Is.Null);
@@ -467,7 +662,10 @@ public sealed class ClockworkSiliconsAndMidasTest
             entMan.EventBus.RaiseLocalEvent(unspecBorg, new BorgToggleSelectTypeEvent { Performer = unspecBorg });
             Assert.That(entMan.HasComponent<ClockworkBorgComponent>(unspecBorg), Is.True);
             Assert.That(entMan.HasComponent<BorgSwitchableTypeComponent>(unspecBorg), Is.False);
-            Assert.That(entMan.GetComponent<BorgChassisComponent>(unspecBorg).ModuleContainer.ContainedEntities.Count, Is.EqualTo(4));
+            Assert.That(unspecChassis.ModuleContainer.ContainedEntities.Count, Is.EqualTo(4));
+            Assert.That(unspecChassis.BrainEntity, Is.Not.Null.And.Not.EqualTo(posibrain));
+            Assert.That(entMan.HasComponent<ClockworkSoulVesselComponent>(unspecChassis.BrainEntity!.Value), Is.True);
+            Assert.That(entMan.IsQueuedForDeletion(posibrain), Is.True);
         });
 
         await pair.CleanReturnAsync();

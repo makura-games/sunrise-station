@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Server.Chat.Managers;
@@ -9,6 +10,7 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.Systems;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Interaction;
 using Content.Shared.Jittering;
 using Content.Shared.Lock;
@@ -28,12 +30,15 @@ using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.StatusEffectNew;
+using Content.Shared.Storage;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Whitelist;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Wires;
 using Robust.Server.Audio;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -54,6 +59,7 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _movementSpeedModifier = default!;
     [Dependency] private SharedBorgSystem _borg = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private LockSystem _lock = default!;
     [Dependency] private SharedWiresSystem _wires = default!;
     [Dependency] private SharedStationAiSystem _stationAi = default!;
@@ -85,6 +91,9 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     [Dependency] private EntityQuery<WiresPanelComponent> _wiresPanelQuery = default!;
     [Dependency] private EntityQuery<ItemBorgModuleComponent> _itemModuleQuery = default!;
     [Dependency] private EntityQuery<BorgModuleComponent> _borgModuleQuery = default!;
+    [Dependency] private EntityQuery<StorageComponent> _storageQuery = default!;
+    [Dependency] private EntityQuery<ItemSlotsComponent> _itemSlotsQuery = default!;
+    [Dependency] private EntityQuery<BallisticAmmoProviderComponent> _ballisticAmmoQuery = default!;
     [Dependency] private EntityQuery<BorgTransponderComponent> _transponderQuery = default!;
     [Dependency] private EntityQuery<BlockLawChangeComponent> _blockLawChangeQuery = default!;
     [Dependency] private EntityQuery<ActorComponent> _actorQuery = default!;
@@ -163,10 +172,9 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
             return;
         }
 
-        _ui.CloseUi(ev.Borg, BorgSwitchableTypeUiKey.SelectBorgType);
-
         var preset = ClockworkBorgPreset.Default;
-        ConvertBorgFull((ev.Borg, borg), preset);
+        if (!ConvertBorgFull((ev.Borg, borg), preset))
+            return;
 
         _audio.PlayPvs(preset.UpgradeSound, ev.Borg);
         _popup.PopupEntity(Loc.GetString("clockwork-borg-upgraded"), ev.Borg, PopupType.Large);
@@ -182,8 +190,7 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         if (_scarabQuery.HasComp(borg.Owner) || _clockBorgQuery.HasComp(borg.Owner))
             return false;
 
-        ConvertBorgFull(borg, ClockworkBorgPreset.Default);
-        return true;
+        return ConvertBorgFull(borg, ClockworkBorgPreset.Default);
     }
 
     /// <summary>
@@ -242,10 +249,13 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         return true;
     }
 
-    private void ConvertBorgFull(Entity<BorgChassisComponent> borg, ClockworkBorgPreset preset)
+    private bool ConvertBorgFull(Entity<BorgChassisComponent> borg, ClockworkBorgPreset preset)
     {
         var borgUid = borg.Owner;
         var alreadyClocked = _clockBorgQuery.HasComp(borgUid);
+
+        if (!TryReplaceBorgBrain(borg, preset.SoulVesselPrototype))
+            return false;
 
         ApplyClockworkSiliconConversion(borgUid, preset.LawsetId, preset.MindRolePrototype);
 
@@ -277,6 +287,8 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
                     speed);
             }
         }
+
+        return true;
     }
 
     private void ReplaceBorgModules(
@@ -286,20 +298,24 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     {
         _borg.UnselectModule(borg.AsNullable());
 
-        // Удаляем старые модули и их предметы напрямую без выброса на пол.
+        var destination = _transform.TryGetMapOrGridCoordinates(borg.Owner, out var coordinates) ? coordinates : (EntityCoordinates?) null;
+
         _moduleBuffer.Clear();
         _moduleBuffer.AddRange(borg.Comp.ModuleContainer.ContainedEntities);
         foreach (var oldMod in _moduleBuffer)
         {
             _borg.UninstallModule(borg.AsNullable(), oldMod);
 
-            if (_itemModuleQuery.TryGetComponent(oldMod, out var itemMod))
-                ClearItemModuleStoredItems((oldMod, itemMod));
-
             if (_borgModuleQuery.TryGetComponent(oldMod, out var modComp))
                 _borg.SetBorgModuleDefault((oldMod, modComp), true);
 
-            _container.Remove(oldMod, borg.Comp.ModuleContainer, force: true);
+            // При снятии модуль выгружает переносимые предметы из своих рук.
+            if (borg.Comp.ModuleContainer.ContainedEntities.Contains(oldMod))
+                _container.Remove(oldMod, borg.Comp.ModuleContainer, force: true);
+
+            if (_itemModuleQuery.TryGetComponent(oldMod, out var itemMod))
+                SpillIntegratedToolContents((oldMod, itemMod), destination);
+
             QueueDel(oldMod);
         }
 
@@ -316,18 +332,37 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         }
     }
 
-    private void ClearItemModuleStoredItems(Entity<ItemBorgModuleComponent> module)
+    private void SpillIntegratedToolContents(Entity<ItemBorgModuleComponent> module, EntityCoordinates? destination)
     {
-        foreach (var stored in module.Comp.StoredItems.Values)
-            QueueDel(stored);
+        if (!_container.TryGetContainer(module.Owner, module.Comp.HoldingContainer, out var holding))
+            return;
 
-        if (_container.TryGetContainer(module.Owner, module.Comp.HoldingContainer, out var holding))
+        foreach (var tool in holding.ContainedEntities)
         {
-            _storedItemBuffer.Clear();
-            _storedItemBuffer.AddRange(holding.ContainedEntities);
-            foreach (var contained in _storedItemBuffer)
-                QueueDel(contained);
+            if (_storageQuery.TryGetComponent(tool, out var storage))
+                SpillContainerContents(storage.Container, destination);
+
+            if (_ballisticAmmoQuery.TryGetComponent(tool, out var ammo))
+                SpillContainerContents(ammo.Container, destination);
+
+            if (!_itemSlotsQuery.TryGetComponent(tool, out var slots))
+                continue;
+
+            // Заблокированные слоты содержат встроенные детали, например ячейки питания инструментов.
+            foreach (var slot in slots.Slots.Values)
+            {
+                if (!slot.Locked && slot.ContainerSlot is { } container)
+                    SpillContainerContents(container, destination);
+            }
         }
+    }
+
+    private void SpillContainerContents(BaseContainer container, EntityCoordinates? destination)
+    {
+        _storedItemBuffer.Clear();
+        _storedItemBuffer.AddRange(container.ContainedEntities);
+        foreach (var contained in _storedItemBuffer)
+            _container.Remove(contained, container, force: true, destination: destination);
     }
 
     #endregion

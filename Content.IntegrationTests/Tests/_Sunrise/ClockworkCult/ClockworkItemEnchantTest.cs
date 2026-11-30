@@ -1020,6 +1020,7 @@ public sealed class ClockworkItemEnchantTest
             await server.WaitAssertion(() => Assert.That(shardMelee, Is.Not.Null));
             await ClockworkTestSetup.AssertPost(server, () => shardMelee!.Damage.DamageDict["Slash"].Float(), Is.EqualTo(5f).Within(0.01f));
             var deadCultist = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 1f))));
+            await server.WaitPost(() => entMan.EnsureComponent<ActiveItemEnchantComponent>(shard).EnchantId = "ClockworkEnchantShardReconstruct");
             await ClockworkTestSetup.AssertPost(server, () => cultistSys.TryConvertCultist(deadCultist, giveConversionItem: false), Is.True);
             var heldCrowbar = await ClockworkTestSetup.Post(server, () => entMan.SpawnEntity("Crowbar", coords.Offset(new Vector2(0f, 1f))));
             await ClockworkTestSetup.AssertPost(server, () => handsSys.TryPickupAnyHand(deadCultist, heldCrowbar), Is.True);

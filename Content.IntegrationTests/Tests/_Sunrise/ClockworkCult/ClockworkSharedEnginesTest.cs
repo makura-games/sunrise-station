@@ -226,12 +226,14 @@ public sealed class ClockworkSharedEnginesTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
+        var ticker = server.System<GameTicker>();
+        EntityUid rule = default;
         EntityUid target = default;
 
         await server.WaitAssertion(() =>
         {
-            var ticker = server.System<GameTicker>();
-            ticker.StartGameRule(ticker.AddGameRule(ClockworkRule));
+            rule = ticker.AddGameRule(ClockworkRule);
+            ticker.StartGameRule(rule);
             var chaplain = entMan.SpawnEntity("MobHuman", map.GridCoords);
             entMan.AddComponent<BibleUserComponent>(chaplain);
             var bible = entMan.SpawnEntity("Bible", map.GridCoords);
@@ -245,6 +247,11 @@ public sealed class ClockworkSharedEnginesTest
 
         await pair.RunSeconds(1);
         await server.WaitAssertion(() => Assert.That(entMan.HasComponent<ClockworkCultistComponent>(target), Is.True));
+        await server.WaitPost(() =>
+        {
+            ticker.EndGameRule(rule);
+            entMan.DeleteEntity(rule);
+        });
         await pair.CleanReturnAsync();
     }
 

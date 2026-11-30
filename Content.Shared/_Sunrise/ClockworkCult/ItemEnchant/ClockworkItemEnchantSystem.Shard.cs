@@ -5,7 +5,6 @@ using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Sound;
 using Robust.Shared.Map;
@@ -18,7 +17,6 @@ namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 /// </summary>
 public sealed partial class ClockworkItemEnchantSystem
 {
-    [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
 
     [Dependency] private EntityQuery<ClockworkShardComponent> _shardQuery = default!;
@@ -171,7 +169,9 @@ public sealed partial class ClockworkItemEnchantSystem
         if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target))
             return false;
 
-        if (!_mobState.IsDead(target) || !_cultistQuery.HasComponent(target))
+        if (!_activeEnchantQuery.TryGetComponent(shard.Owner, out var enchant) ||
+            enchant.EnchantId != shard.Comp.ReconstructEnchant ||
+            !_mobState.IsDead(target) || !_cultistQuery.HasComponent(target))
             return false;
 
         // На клиенте MindContainerComponent другого игрока может не иметь синхронизированного Mind — детальную проверку делает сервер.
@@ -233,9 +233,9 @@ public sealed partial class ClockworkItemEnchantSystem
 
         var golem = Spawn(shard.Comp.GolemPrototype, targetCoords);
 
-        _mind.TransferTo(mindComp.Mind.Value, golem);
-
         EnsureComp<ClockworkCultistComponent>(golem);
+
+        RaiseLocalEvent(new ClockworkGolemCreatedEvent(golem, mindComp.Mind.Value));
 
         _audio.PlayPvs(shard.Comp.ReviveSound, golem);
         _popup.PopupEntity(Loc.GetString("clockwork-shard-revive-success"), golem, user);
