@@ -172,7 +172,6 @@
 - type: entity
   parent: BaseRailingYellow
   id: RailingYellow
-  suffix: Yellow
   components:
   - type: Sprite
     sprite: _Starlight/Structures/Walls/railing.rsi
@@ -224,7 +223,7 @@
 - type: entity
   parent: BaseRailingYellow
   id: RailingYellowEnd
-  suffix: Yellow, End
+  suffix: End
   components:
   - type: Sprite
     sprite: _Starlight/Structures/Walls/railing.rsi
@@ -276,7 +275,7 @@
 - type: entity
   parent: BaseRailingYellow
   id: RailingYellowEndAlt
-  suffix: Yellow, End Alt
+  suffix: End Alt
   components:
   - type: Sprite
     sprite: _Starlight/Structures/Walls/railing.rsi
@@ -328,7 +327,7 @@
 - type: entity
   parent: BaseRailingYellow
   id: RailingCornerYellow
-  suffix: Yellow, Corner
+  suffix: Corner
   components:
   - type: Sprite
     sprite: _Starlight/Structures/Walls/railing.rsi
@@ -389,7 +388,7 @@
 - type: entity
   parent: BaseRailingYellow
   id: RailingCornerSmallYellow
-  suffix: Yellow, Corner Small
+  suffix: Corner Small
   components:
   - type: Sprite
     sprite: _Starlight/Structures/Walls/railing.rsi
@@ -441,7 +440,7 @@
 - type: entity
   parent: BaseRailingYellow
   id: RailingRoundYellow
-  suffix: Yellow, Round
+  suffix: Round
   components:
   - type: Sprite
     sprite: _Starlight/Structures/Walls/railing.rsi
