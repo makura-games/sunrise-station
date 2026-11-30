@@ -1,307 +1,307 @@
 - type: tile
-  id: LatticeHalfV
+  id: SunriseLatticeHalfV
   parent: TrainLattice
-  name: V-half-lattice
+  name: v-half-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/half_v.png
   vertices: ['0.25, 0', '0.75, 0', '0.75, 1', '0.25, 1']
 
 - type: tile
-  id: LatticeHalfH
+  id: SunriseLatticeHalfH
   parent: TrainLattice
-  name: H-half-lattice
+  name: h-half-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/half_h.png
   vertices: ['0, 0.25', '0, 0.75', '1, 0.75', '1, 0.25']
 
 - type: tile
-  id: LatticeWedgeN
+  id: SunriseLatticeWedgeN
   parent: TrainLattice
   name: north-wedge-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/wedge_n.png
   vertices: ['0, 1', '1, 1', '0.5, 0.5']
 
 - type: tile
-  id: LatticeWedgeE
+  id: SunriseLatticeWedgeE
   parent: TrainLattice
   name: east-wedge-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/wedge_e.png
   vertices: ['1, 1', '1, 0', '0.5, 0.5']
 
 - type: tile
-  id: LatticeWedgeS
+  id: SunriseLatticeWedgeS
   parent: TrainLattice
   name: south-wedge-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/wedge_s.png
   vertices: ['1, 0', '0, 0', '0.5, 0.5']
 
 - type: tile
-  id: LatticeWedgeW
+  id: SunriseLatticeWedgeW
   parent: TrainLattice
   name: west-wedge-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/wedge_w.png
   vertices: ['0, 0', '0, 1', '0.5, 0.5']
 
 - type: tile
-  id: LatticeHalfTiltNESLower
+  id: SunriseLatticeHalfTiltNESLower
   parent: TrainLattice
-  name: NE-S-lower-half-tilt-lattice
+  name: ne-s-lower-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_ne_s_l.png
   vertices: ['0, 1', '1, 1', '1, 0', '0.5, 0']
 
 - type: tile
-  id: LatticeHalfTiltSEWLower
+  id: SunriseLatticeHalfTiltSEWLower
   parent: TrainLattice
-  name: SE-W-lower-half-tilt-lattice
+  name: se-w-lower-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_se_w_l.png
   vertices: ['1, 1', '1, 0', '0, 0', '0, 0.5']
 
 - type: tile
-  id: LatticeHalfTiltSWNLower
+  id: SunriseLatticeHalfTiltSWNLower
   parent: TrainLattice
-  name: SW-N-lower-half-tilt-lattice
+  name: sw-n-lower-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_sw_n_l.png
   vertices: ['1, 0', '0, 0', '0, 1', '0.5, 1']
 
 - type: tile
-  id: LatticeHalfTiltNWELower
+  id: SunriseLatticeHalfTiltNWELower
   parent: TrainLattice
-  name: NW-E-lower-half-tilt-lattice
+  name: nw-e-lower-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_nw_e_l.png
   vertices: ['0, 0', '0, 1', '1, 1', '1, 0.5']
 
 - type: tile
-  id: LatticeHalfTiltNESUpper
+  id: SunriseLatticeHalfTiltNESUpper
   parent: TrainLattice
-  name: NE-S-upper-half-tilt-lattice
+  name: ne-s-upper-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_ne_s_u.png
   vertices: ['0.5, 1', '1, 1', '1, 0']
 
 - type: tile
-  id: LatticeHalfTiltSEWUpper
+  id: SunriseLatticeHalfTiltSEWUpper
   parent: TrainLattice
-  name: SE-W-upper-half-tilt-lattice
+  name: se-w-upper-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_se_w_u.png
   vertices: ['1, 0.5', '1, 0', '0, 0']
 
 - type: tile
-  id: LatticeHalfTiltSWNUpper
+  id: SunriseLatticeHalfTiltSWNUpper
   parent: TrainLattice
-  name: SW-N-upper-half-tilt-lattice
+  name: sw-n-upper-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_sw_n_u.png
   vertices: ['0.5, 0', '0, 0', '0, 1']
 
 - type: tile
-  id: LatticeHalfTiltNWEUpper
+  id: SunriseLatticeHalfTiltNWEUpper
   parent: TrainLattice
-  name: NW-E-upper-half-tilt-lattice
+  name: nw-e-upper-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_nw_e_u.png
   vertices: ['0, 0.5', '0, 1', '1, 1']
 
 - type: tile
-  id: LatticeHalfTiltNEWLower
+  id: SunriseLatticeHalfTiltNEWLower
   parent: TrainLattice
-  name: NE-W-lower-half-tilt-lattice
+  name: ne-w-lower-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_ne_w_l.png
   vertices: ['0, 1', '1, 1', '1, 0', '0, 0.5']
 
 - type: tile
-  id: LatticeHalfTiltSENLower
+  id: SunriseLatticeHalfTiltSENLower
   parent: TrainLattice
-  name: SE-N-lower-half-tilt-lattice
+  name: se-n-lower-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_se_n_l.png
   vertices: ['1, 1', '1, 0', '0, 0', '0.5, 1']
 
 - type: tile
-  id: LatticeHalfTiltSWELower
+  id: SunriseLatticeHalfTiltSWELower
   parent: TrainLattice
-  name: SW-E-lower-half-tilt-lattice
+  name: sw-e-lower-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_sw_e_l.png
   vertices: ['1, 0', '0, 0', '0, 1', '1, 0.5']
 
 - type: tile
-  id: LatticeHalfTiltNWSLower
+  id: SunriseLatticeHalfTiltNWSLower
   parent: TrainLattice
-  name: NW-S-lower-half-tilt-lattice
+  name: nw-s-lower-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_nw_s_l.png
   vertices: ['0, 0', '0, 1', '1, 1', '0.5, 0']
 
 - type: tile
-  id: LatticeHalfTiltNEWUpper
+  id: SunriseLatticeHalfTiltNEWUpper
   parent: TrainLattice
-  name: NE-W-upper-half-tilt-lattice
+  name: ne-w-upper-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_ne_w_u.png
   vertices: ['0, 1', '1, 1', '1, 0.5']
 
 - type: tile
-  id: LatticeHalfTiltSENUpper
+  id: SunriseLatticeHalfTiltSENUpper
   parent: TrainLattice
-  name: SE-N-upper-half-tilt-lattice
+  name: se-n-upper-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_se_n_u.png
   vertices: ['1, 1', '1, 0', '0.5, 0']
 
 - type: tile
-  id: LatticeHalfTiltSWEUpper
+  id: SunriseLatticeHalfTiltSWEUpper
   parent: TrainLattice
-  name: SW-E-upper-half-tilt-lattice
+  name: sw-e-upper-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_sw_e_u.png
   vertices: ['1, 0', '0, 0', '0, 0.5']
 
 - type: tile
-  id: LatticeHalfTiltNWSUpper
+  id: SunriseLatticeHalfTiltNWSUpper
   parent: TrainLattice
-  name: NW-S-upper-half-tilt-lattice
+  name: nw-s-upper-half-tilt-lattice
   sprite: /Textures/_Sunrise/Tiles/lattice/halftilt_nw_s_u.png
   vertices: ['0, 0', '0, 1', '0.5, 1']
 
 - type: tile
-  id: PlatingHalfV
+  id: SunrisePlatingHalfV
   parent: Plating
-  name: V-half-plating
+  name: v-half-plating
   sprite: /Textures/_Sunrise/Tiles/plating/half_v.png
   vertices: ['0.25, 0', '0.75, 0', '0.75, 1', '0.25, 1']
 
 - type: tile
-  id: PlatingHalfH
+  id: SunrisePlatingHalfH
   parent: Plating
-  name: H-half-plating
+  name: h-half-plating
   sprite: /Textures/_Sunrise/Tiles/plating/half_h.png
   vertices: ['0, 0.25', '0, 0.75', '1, 0.75', '1, 0.25']
 
 - type: tile
-  id: PlatingWedgeN
+  id: SunrisePlatingWedgeN
   parent: Plating
   name: north-wedge-plating
   sprite: /Textures/_Sunrise/Tiles/plating/wedge_n.png
   vertices: ['0, 1', '1, 1', '0.5, 0.5']
 
 - type: tile
-  id: PlatingWedgeE
+  id: SunrisePlatingWedgeE
   parent: Plating
   name: east-wedge-plating
   sprite: /Textures/_Sunrise/Tiles/plating/wedge_e.png
   vertices: ['1, 1', '1, 0', '0.5, 0.5']
 
 - type: tile
-  id: PlatingWedgeS
+  id: SunrisePlatingWedgeS
   parent: Plating
   name: south-wedge-plating
   sprite: /Textures/_Sunrise/Tiles/plating/wedge_s.png
   vertices: ['1, 0', '0, 0', '0.5, 0.5']
 
 - type: tile
-  id: PlatingWedgeW
+  id: SunrisePlatingWedgeW
   parent: Plating
   name: west-wedge-plating
   sprite: /Textures/_Sunrise/Tiles/plating/wedge_w.png
   vertices: ['0, 0', '0, 1', '0.5, 0.5']
 
 - type: tile
-  id: PlatingHalfTiltNESLower
+  id: SunrisePlatingHalfTiltNESLower
   parent: Plating
-  name: NE-S-lower-half-tilt-plating
+  name: ne-s-lower-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_ne_s_l.png
   vertices: ['0, 1', '1, 1', '1, 0', '0.5, 0']
 
 - type: tile
-  id: PlatingHalfTiltSEWLower
+  id: SunrisePlatingHalfTiltSEWLower
   parent: Plating
-  name: SE-W-lower-half-tilt-plating
+  name: se-w-lower-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_se_w_l.png
   vertices: ['1, 1', '1, 0', '0, 0', '0, 0.5']
 
 - type: tile
-  id: PlatingHalfTiltSWNLower
+  id: SunrisePlatingHalfTiltSWNLower
   parent: Plating
-  name: SW-N-lower-half-tilt-plating
+  name: sw-n-lower-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_sw_n_l.png
   vertices: ['1, 0', '0, 0', '0, 1', '0.5, 1']
 
 - type: tile
-  id: PlatingHalfTiltNWELower
+  id: SunrisePlatingHalfTiltNWELower
   parent: Plating
-  name: NW-E-lower-half-tilt-plating
+  name: nw-e-lower-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_nw_e_l.png
   vertices: ['0, 0', '0, 1', '1, 1', '1, 0.5']
 
 - type: tile
-  id: PlatingHalfTiltNESUpper
+  id: SunrisePlatingHalfTiltNESUpper
   parent: Plating
-  name: NE-S-upper-half-tilt-plating
+  name: ne-s-upper-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_ne_s_u.png
   vertices: ['0.5, 1', '1, 1', '1, 0']
 
 - type: tile
-  id: PlatingHalfTiltSEWUpper
+  id: SunrisePlatingHalfTiltSEWUpper
   parent: Plating
-  name: SE-W-upper-half-tilt-plating
+  name: se-w-upper-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_se_w_u.png
   vertices: ['1, 0.5', '1, 0', '0, 0']
 
 - type: tile
-  id: PlatingHalfTiltSWNUpper
+  id: SunrisePlatingHalfTiltSWNUpper
   parent: Plating
-  name: SW-N-upper-half-tilt-plating
+  name: sw-n-upper-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_sw_n_u.png
   vertices: ['0.5, 0', '0, 0', '0, 1']
 
 - type: tile
-  id: PlatingHalfTiltNWEUpper
+  id: SunrisePlatingHalfTiltNWEUpper
   parent: Plating
-  name: NW-E-upper-half-tilt-plating
+  name: nw-e-upper-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_nw_e_u.png
   vertices: ['0, 0.5', '0, 1', '1, 1']
 
 - type: tile
-  id: PlatingHalfTiltNEWLower
+  id: SunrisePlatingHalfTiltNEWLower
   parent: Plating
-  name: NE-W-lower-half-tilt-plating
+  name: ne-w-lower-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_ne_w_l.png
   vertices: ['0, 1', '1, 1', '1, 0', '0, 0.5']
 
 - type: tile
-  id: PlatingHalfTiltSENLower
+  id: SunrisePlatingHalfTiltSENLower
   parent: Plating
-  name: SE-N-lower-half-tilt-plating
+  name: se-n-lower-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_se_n_l.png
   vertices: ['1, 1', '1, 0', '0, 0', '0.5, 1']
 
 - type: tile
-  id: PlatingHalfTiltSWELower
+  id: SunrisePlatingHalfTiltSWELower
   parent: Plating
-  name: SW-E-lower-half-tilt-plating
+  name: sw-e-lower-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_sw_e_l.png
   vertices: ['1, 0', '0, 0', '0, 1', '1, 0.5']
 
 - type: tile
-  id: PlatingHalfTiltNWSLower
+  id: SunrisePlatingHalfTiltNWSLower
   parent: Plating
-  name: NW-S-lower-half-tilt-plating
+  name: nw-s-lower-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_nw_s_l.png
   vertices: ['0, 0', '0, 1', '1, 1', '0.5, 0']
 
 - type: tile
-  id: PlatingHalfTiltNEWUpper
+  id: SunrisePlatingHalfTiltNEWUpper
   parent: Plating
-  name: NE-W-upper-half-tilt-plating
+  name: ne-w-upper-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_ne_w_u.png
   vertices: ['0, 1', '1, 1', '1, 0.5']
 
 - type: tile
-  id: PlatingHalfTiltSENUpper
+  id: SunrisePlatingHalfTiltSENUpper
   parent: Plating
-  name: SE-N-upper-half-tilt-plating
+  name: se-n-upper-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_se_n_u.png
   vertices: ['1, 1', '1, 0', '0.5, 0']
 
 - type: tile
-  id: PlatingHalfTiltSWEUpper
+  id: SunrisePlatingHalfTiltSWEUpper
   parent: Plating
-  name: SW-E-upper-half-tilt-plating
+  name: sw-e-upper-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_sw_e_u.png
   vertices: ['1, 0', '0, 0', '0, 0.5']
 
 - type: tile
-  id: PlatingHalfTiltNWSUpper
+  id: SunrisePlatingHalfTiltNWSUpper
   parent: Plating
-  name: NW-S-upper-half-tilt-plating
+  name: nw-s-upper-half-tilt-plating
   sprite: /Textures/_Sunrise/Tiles/plating/halftilt_nw_s_u.png
   vertices: ['0, 0', '0, 1', '0.5, 1']

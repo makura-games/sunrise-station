@@ -1,4 +1,3 @@
-using System.Numerics; // Sunrise-Edit
 using Content.Shared.Atmos;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Shuttles.Systems;
@@ -56,14 +55,6 @@ public sealed partial class ContentTileDefinition : IPrototype, IInheritingProto
     /// </summary>
     [DataField]
     public float Mass = SharedShuttleSystem.TileDensityMultiplier;
-
-    // Sunrise added start - вершины многоугольника для отрисовки диагональных тайлов на карте шаттлов
-    /// <summary>
-    ///     Вершины тайла в пространстве тайла. Форма должна быть выпуклой.
-    /// </summary>
-    [DataField]
-    public List<Vector2> Vertices = new() { Vector2.Zero, new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
-    // Sunrise added end
 
     /// <remarks>
     /// Legacy AF but nice to have.

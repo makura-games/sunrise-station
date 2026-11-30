@@ -16,7 +16,7 @@
   id: LatticeDiagonalSL
   name: tiles-lattice-diagonal
   sprite: /Textures/_Sunrise/Tiles/lattice_s_l.png
-  vertices: ["1, 0", "1, 1", "0, 1"] # Sunrise-Edit - многоугольник для отрисовки на карте шаттлов
+  vertices: ["1, 0", "1, 1", "0, 1"] # Sunrise edit - многоугольник для отрисовки на карте шаттлов
   baseTurf: Space
   isSubfloor: true
   deconstructTools: [ Cutting ]
@@ -33,7 +33,7 @@
   id: LatticeDiagonalSR
   name: tiles-lattice-diagonal
   sprite: /Textures/_Sunrise/Tiles/lattice_s_r.png
-  vertices: ["0, 0", "1, 1", "0, 1"] # Sunrise-Edit - многоугольник для отрисовки на карте шаттлов
+  vertices: ["0, 0", "1, 1", "0, 1"] # Sunrise edit - многоугольник для отрисовки на карте шаттлов
   baseTurf: Space
   isSubfloor: true
   deconstructTools: [ Cutting ]
@@ -50,7 +50,7 @@
   id: LatticeDiagonalNL
   name: tiles-lattice-diagonal
   sprite: /Textures/_Sunrise/Tiles/lattice_n_l.png
-  vertices: ["0, 0", "1, 0", "1, 1"] # Sunrise-Edit - многоугольник для отрисовки на карте шаттлов
+  vertices: ["0, 0", "1, 0", "1, 1"] # Sunrise edit - многоугольник для отрисовки на карте шаттлов
   baseTurf: Space
   isSubfloor: true
   deconstructTools: [ Cutting ]
@@ -67,7 +67,7 @@
   id: LatticeDiagonalNR
   name: tiles-lattice-diagonal
   sprite: /Textures/_Sunrise/Tiles/lattice_n_r.png
-  vertices: ["0, 0", "1, 0", "0, 1"] # Sunrise-Edit - многоугольник для отрисовки на карте шаттлов
+  vertices: ["0, 0", "1, 0", "0, 1"] # Sunrise edit - многоугольник для отрисовки на карте шаттлов
   baseTurf: Space
   isSubfloor: true
   deconstructTools: [ Cutting ]
@@ -84,7 +84,7 @@
   id: PlatingDiagonalSL
   name: tiles-plating
   sprite: /Textures/_Sunrise/Tiles/plating_s_l.png
-  vertices: ["1, 0", "1, 1", "0, 1"] # Sunrise-Edit - многоугольник для отрисовки на карте шаттлов
+  vertices: ["1, 0", "1, 1", "0, 1"] # Sunrise edit - многоугольник для отрисовки на карте шаттлов
   baseTurf: Lattice
   isSubfloor: true
   footstepSounds:
@@ -96,7 +96,7 @@
   id: PlatingDiagonalSR
   name: tiles-plating
   sprite: /Textures/_Sunrise/Tiles/plating_s_r.png
-  vertices: ["0, 0", "1, 1", "0, 1"] # Sunrise-Edit - многоугольник для отрисовки на карте шаттлов
+  vertices: ["0, 0", "1, 1", "0, 1"] # Sunrise edit - многоугольник для отрисовки на карте шаттлов
   baseTurf: Lattice
   isSubfloor: true
   footstepSounds:
@@ -108,7 +108,7 @@
   id: PlatingDiagonalNL
   name: tiles-plating
   sprite: /Textures/_Sunrise/Tiles/plating_n_l.png
-  vertices: ["0, 0", "1, 0", "1, 1"] # Sunrise-Edit - многоугольник для отрисовки на карте шаттлов
+  vertices: ["0, 0", "1, 0", "1, 1"] # Sunrise edit - многоугольник для отрисовки на карте шаттлов
   baseTurf: Lattice
   isSubfloor: true
   footstepSounds:
@@ -120,7 +120,7 @@
   id: PlatingDiagonalNR
   name: tiles-plating
   sprite: /Textures/_Sunrise/Tiles/plating_n_r.png
-  vertices: ["0, 0", "1, 0", "0, 1"] # Sunrise-Edit - многоугольник для отрисовки на карте шаттлов
+  vertices: ["0, 0", "1, 0", "0, 1"] # Sunrise edit - многоугольник для отрисовки на карте шаттлов
   baseTurf: Lattice
   isSubfloor: true
   footstepSounds:
