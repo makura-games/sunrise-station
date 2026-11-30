@@ -309,6 +309,7 @@
   - ShuttleGunTeslaOrionCircuitboard
   - ShuttleGunBeamstormMachineGunCircuitboard
   - MagazineBauer127
+  #- MagazineBauer127Penetrator # To much
   - MagazineBauer127Frag
   - MagazineBauer127Emp
   - MagazineBoxBelt127Empty

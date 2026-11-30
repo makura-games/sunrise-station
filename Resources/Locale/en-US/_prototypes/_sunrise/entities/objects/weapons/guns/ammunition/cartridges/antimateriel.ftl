@@ -1,6 +1,5 @@
 ent-CartridgeAntiMaterielPenetrator = cartridge (15mm armor-pierce)
     .desc = { ent-BaseCartridge.desc }
-    .desc = { ent-BaseCartridge.desc }
 ent-CartridgeAntiMaterielFrag = cartridge (15mm frag)
     .desc = { ent-BaseCartridge.desc }
 ent-CartridgeAntiMaterielEmp = cartridge (15mm emp)

@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: [BoxCardboard, BaseSyndicateContraband]
   id: ExpCollarsKit
   name: explosive collars kit
@@ -161,8 +161,6 @@
         - id: MagazineBauer127
           amount: 2
         - id: MagazineBauer127Penetrator
-          amount: 2
-        - id: MagazineBauer127Frag
           amount: 2
         - id: MagazineBauer127Frag
           amount: 2

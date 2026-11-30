@@ -383,7 +383,6 @@
     - MagazineBauer127
     - MagazineBauer127Penetrator
     - MagazineBauer127Frag
-    - MagazineBauer127Frag
     - MagazineBauer127Emp
     # .60/15mm auto-cannon
     - MagazineBoxBelt127Empty
@@ -411,7 +410,6 @@
   recipes:
     # Shuttle stuff
   - ShellBlastArtillery
-  - MagazineBoxBelt127Frag
   - MagazineBoxBelt127Frag
   - MagazineBoxBelt127Emp
   - ShuttleGunQuadlingCircuitboard
