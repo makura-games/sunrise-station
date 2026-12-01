@@ -1,6 +1,7 @@
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.EntityEffects;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
@@ -55,7 +56,10 @@ public sealed partial class SlimeExtractSystem : EntitySystem
 
     private void OnSolutionChanged(Entity<SlimeExtractComponent> entity, ref SolutionChangedEvent args)
     {
-        if (TerminatingOrDeleted(entity.Owner)) return;
+        if (TerminatingOrDeleted(entity.Owner) ||
+            entity.Comp.RemainingUses <= 0 ||
+            args.Solution.Comp.Id != entity.Comp.ContainerName)
+            return;
         _entityManager.EnsureComponent<SlimeExtractActiveReactionComponent>(entity.Owner,
             out var activeReactionComponent);
         foreach (var extractReactionProto in entity.Comp.ExtractReactions)
@@ -78,6 +82,7 @@ public sealed partial class SlimeExtractSystem : EntitySystem
     public void RefreshReactions(EntityUid uid)
     {
         if (!TryComp<SlimeExtractComponent>(uid, out var extract) ||
+            extract.RemainingUses <= 0 ||
             !_solutionContainerSystem.TryGetSolution(uid, extract.ContainerName, out _, out var solution))
             return;
 
@@ -115,6 +120,7 @@ public sealed partial class SlimeExtractSystem : EntitySystem
             bool wasActivated = false;
             bool shouldDelete = false;
             Entity<SolutionComponent>? changedSolution = null;
+            Entity<SolutionComponent>? changedOutputSolution = null;
             foreach (var reactionPair in activeReactionComponent.ActiveReactions.ToArray())
             {
                 if (reactionPair.Value <= _gameTiming.CurTime)
@@ -124,13 +130,40 @@ public sealed partial class SlimeExtractSystem : EntitySystem
                     if (IsSolutionRequirementFulfilled(reaction.Requirements, currentSolution))
                     {
                         var minimumScalingFactor = FindMinimumScalingFactor(reaction.Requirements, currentSolution);
-                        foreach (var requirement in reaction.Requirements)
+                        var outputContainerName = slimeExtractComponent.OutputContainerName ?? slimeExtractComponent.ContainerName;
+                        if (!_solutionContainerSystem.TryGetSolution(uid, outputContainerName, out var outputSolutionEntity, out var outputSolution))
+                            continue;
+
+                        var outputVolume = FixedPoint2.Zero;
+                        foreach (var output in reaction.Outputs)
+                            outputVolume += output.Value * minimumScalingFactor;
+
+                        if (outputVolume > outputSolution.AvailableVolume)
+                            continue;
+
+                        if (reaction.Outputs.Count > 0 && outputContainerName != slimeExtractComponent.ContainerName)
                         {
-                            var reagentToRemove = new ReagentQuantity(new ReagentId(requirement.Key, null),
-                                minimumScalingFactor * requirement.Value);
-                            currentSolution.RemoveReagent(reagentToRemove, false, true);
+                            currentSolution.RemoveAllSolution();
                         }
+                        else
+                        {
+                            foreach (var requirement in reaction.Requirements)
+                            {
+                                var reagentToRemove = new ReagentQuantity(new ReagentId(requirement.Key, null),
+                                    minimumScalingFactor * requirement.Value);
+                                currentSolution.RemoveReagent(reagentToRemove, false, true);
+                            }
+                        }
+
+                        foreach (var output in reaction.Outputs)
+                        {
+                            var reagentToAdd = new ReagentQuantity(new ReagentId(output.Key, null), output.Value * minimumScalingFactor);
+                            _solutionContainerSystem.TryAddReagent(outputSolutionEntity.Value, reagentToAdd, out _);
+                        }
+
                         changedSolution = solutionComponent;
+                        if (outputSolutionEntity.Value != solutionComponent)
+                            changedOutputSolution = outputSolutionEntity;
 
                         foreach (var effect in reaction.Effects)
                         {
@@ -146,11 +179,25 @@ public sealed partial class SlimeExtractSystem : EntitySystem
 
             if (changedSolution is { } solution)
                 _solutionContainerSystem.UpdateChemicals(solution);
+            if (changedOutputSolution is { } changedOutput)
+                _solutionContainerSystem.UpdateChemicals(changedOutput);
 
             if (wasActivated)
             {
                 slimeExtractComponent.RemainingUses -= 1;
                 Dirty(uid, slimeExtractComponent);
+
+                if (slimeExtractComponent.OutputContainerName is not null)
+                {
+                    RemComp<RefillableSolutionComponent>(uid);
+                    RemComp<InjectableSolutionComponent>(uid);
+
+                    if (TryComp<SolutionTransferComponent>(uid, out var transfer))
+                    {
+                        transfer.CanReceive = false;
+                        Dirty(uid, transfer);
+                    }
+                }
             }
             if (shouldDelete && slimeExtractComponent.RemainingUses <= 0)
             {

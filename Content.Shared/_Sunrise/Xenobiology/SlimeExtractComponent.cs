@@ -22,6 +22,13 @@ public sealed partial class SlimeExtractComponent : Component
     public string ContainerName = string.Empty;
 
     /// <summary>
+    /// Имя отдельного контейнера, в который помещаются реагенты-результаты.
+    /// Если не задано, результаты остаются в исходном растворе.
+    /// </summary>
+    [DataField("outputContainerName"), AutoNetworkedField]
+    public string? OutputContainerName;
+
+    /// <summary>
     /// How many times this extract can be used before being deleted or exhausted.
     /// </summary>
     [ViewVariables, AutoNetworkedField]

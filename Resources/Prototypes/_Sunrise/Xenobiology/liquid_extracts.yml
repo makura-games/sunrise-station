@@ -1,0 +1,319 @@
+- type: entity
+  id: SunriseSlimeExtractInputSolution
+  parent: SolutionToolVeryTiny
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    id: slimeExtractInput
+    solution:
+      maxVol: 15
+
+- type: entity
+  id: SunriseSlimeExtractOutputSolution1
+  parent: Solution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    id: slimeExtractOutput
+    solution:
+      maxVol: 1
+      canReact: false
+
+- type: entity
+  id: SunriseSlimeExtractOutputSolution10
+  parent: Solution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    id: slimeExtractOutput
+    solution:
+      maxVol: 10
+      canReact: false
+
+- type: entity
+  id: SunriseSlimeExtractOutputSolution100
+  parent: Solution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    id: slimeExtractOutput
+    solution:
+      maxVol: 100
+      canReact: false
+
+- type: entity
+  id: SunriseSlimeLiquidExtractBase
+  abstract: true
+  name: slime liquid extract
+  description: A sealed extract that releases a measured chemical dose after activation.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/bottle.rsi
+    layers:
+    - state: bottle-1
+    - state: bottle-1-1
+      map: [ "enum.SolutionContainerLayers.Fill" ]
+      visible: false
+  - type: Appearance
+  - type: Item
+    size: Normal
+    sprite: Objects/Specific/Chemistry/beaker.rsi
+  - type: SolutionContainerVisuals
+    maxFillLevels: 6
+    fillBaseName: bottle-1-
+    solutionName: slimeExtractOutput
+  - type: SolutionTransfer
+    transferAmount: 120
+    minTransferAmount: 1
+    maxTransferAmount: 120
+    canChangeTransferAmount: true
+  - type: RefillableSolution
+    solution: slimeExtractInput
+    maxRefill: 15
+  - type: InjectableSolution
+    solution: slimeExtractInput
+  - type: DrainableSolution
+    solution: slimeExtractOutput
+  - type: DrawableSolution
+    solution: slimeExtractOutput
+  - type: ExaminableSolution
+    solution: slimeExtractOutput
+    exactVolume: true
+  - type: SolutionItemStatus
+    solution: slimeExtractOutput
+  - type: Spillable
+    solution: slimeExtractOutput
+  - type: UserInterface
+    interfaces:
+      enum.TransferAmountUiKey.Key:
+        type: TransferAmountBoundUserInterface
+
+- type: entity
+  id: SunriseSlimeExtractEpinephrine
+  parent: SunriseSlimeLiquidExtractBase
+  name: epinephrine extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionEpinephrine ]
+
+- type: entity
+  id: SunriseSlimeExtractCapsaicinOil
+  parent: SunriseSlimeLiquidExtractBase
+  name: capsaicin oil extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionCapsaicinOil ]
+
+- type: entity
+  id: SunriseSlimeExtractOmnizine
+  parent: SunriseSlimeLiquidExtractBase
+  name: omnizine extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionOmnizine ]
+
+- type: entity
+  id: SunriseSlimeExtractSpaceLube
+  parent: SunriseSlimeLiquidExtractBase
+  name: space lube extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionSpaceLube ]
+
+- type: entity
+  id: SunriseSlimeExtractSteroid
+  parent: SunriseSlimeLiquidExtractBase
+  name: slime steroid extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution1
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionSteroid ]
+
+- type: entity
+  id: SunriseSlimeExtractStabilizer
+  parent: SunriseSlimeLiquidExtractBase
+  name: slime stabilizer extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution1
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionStabilizer ]
+
+- type: entity
+  id: SunriseSlimeExtractFrostOil
+  parent: SunriseSlimeLiquidExtractBase
+  name: frost oil extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionFrostOil ]
+
+- type: entity
+  id: SunriseSlimeExtractLeporazine
+  parent: SunriseSlimeLiquidExtractBase
+  name: leporazine extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionLeporazine ]
+
+- type: entity
+  id: SunriseSlimeExtractCognizine
+  parent: SunriseSlimeLiquidExtractBase
+  name: cognizine extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution10
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionCognizine ]
+
+- type: entity
+  id: SunriseSlimeExtractPax
+  parent: SunriseSlimeLiquidExtractBase
+  name: pax extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionPax ]
+
+- type: extractReaction
+  id: SlimeLiquidReactionEpinephrine
+  requirements:
+    Blood: 15
+  outputs:
+    Epinephrine: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionCapsaicinOil
+  requirements:
+    Blood: 15
+  outputs:
+    CapsaicinOil: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionOmnizine
+  requirements:
+    Blood: 15
+  outputs:
+    Omnizine: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionSpaceLube
+  requirements:
+    Water: 15
+  outputs:
+    SpaceLube: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionSteroid
+  requirements:
+    Plasma: 15
+  outputs:
+    SunriseSlimeSteroid: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionStabilizer
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeStabilizer: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionFrostOil
+  requirements:
+    Plasma: 15
+  outputs:
+    FrostOil: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionLeporazine
+  requirements:
+    Blood: 15
+  outputs:
+    Leporazine: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionCognizine
+  requirements:
+    Plasma: 15
+  outputs:
+    Cognizine: 10
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionPax
+  requirements:
+    Plasma: 15
+  outputs:
+    Pax: 100
+  effects: [ ]
+  shouldDelete: false

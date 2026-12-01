@@ -22,6 +22,12 @@ public sealed partial class ExtractReactionPrototype : IPrototype
     public Dictionary<ProtoId<ReagentPrototype>, FixedPoint2> Requirements = default!;
 
     /// <summary>
+    /// Реагенты, создаваемые в контейнере результата после выполнения реакции.
+    /// </summary>
+    [DataField("outputs")]
+    public Dictionary<ProtoId<ReagentPrototype>, FixedPoint2> Outputs = new();
+
+    /// <summary>
     /// The effects caused when there is enough of the required reagents.
     /// </summary>
     [DataField("effects", required: true)]
