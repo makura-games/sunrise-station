@@ -139,7 +139,14 @@ public sealed partial class SlimeExtractSystem : EntitySystem
                         foreach (var output in reaction.Outputs)
                             outputVolume += output.Value * minimumScalingFactor;
 
-                        if (outputVolume > outputSolution.AvailableVolume)
+                        var freedOutputVolume = FixedPoint2.Zero;
+                        if (outputSolutionEntity.Value == solutionComponent)
+                        {
+                            foreach (var requirement in reaction.Requirements)
+                                freedOutputVolume += requirement.Value * minimumScalingFactor;
+                        }
+
+                        if (outputVolume > outputSolution.AvailableVolume + freedOutputVolume)
                             continue;
 
                         if (reaction.Outputs.Count > 0 && outputContainerName != slimeExtractComponent.ContainerName)
