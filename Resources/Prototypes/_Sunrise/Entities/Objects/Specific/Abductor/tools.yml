@@ -2,11 +2,20 @@
   id: AbductorMessageDevice
   parent: BaseItem
   name: abductor communicator
-  description: Sends a hidden message to a subject with an implanted gland.
+  description: Sends hidden messages and commands subjects with implanted glands. Use in hand to switch modes.
   components:
   - type: Sprite
     sprite: _Sunrise/Abductor/Objects/Misc/gizmo.rsi
-    state: mind_device
+    layers:
+    - state: mind_device
+      map: [ "communicator" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.AbductorMessageDeviceVisuals.ControlMode:
+        communicator:
+          True: { state: mind_device_controlmode }
+          False: { state: mind_device }
   - type: Item
     sprite: _Sunrise/Abductor/Objects/Misc/gizmo.rsi
   - type: RestrictByUserTag

@@ -45,6 +45,19 @@
       ]
     },
     {
+      "name": "mind_device_controlmode",
+      "directions": 1,
+      "delays": [
+        [
+          0.2,
+          0.1,
+          0.2,
+          0.1,
+          1.3
+        ]
+      ]
+    },
+    {
       "name": "inhand-left",
       "directions": 4
     },

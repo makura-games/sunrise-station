@@ -57,3 +57,15 @@
   name: abductors-ui-shop-deflector-projector
   cost: 2
   productEntity: AbductorHoloprojectorField
+
+- type: abductorListing
+  id: VendingMachineRestockAbductorDispenser
+  name: abductors-ui-shop-VendingMachineRestockAbductorDispenser
+  cost: 1
+  productEntity: VendingMachineRestockAbductorDispenser
+
+- type: abductorListing
+  id: BoxAbductorHandcuffs
+  name: abductors-ui-shop-handcuffs-box
+  cost: 1
+  productEntity: BoxAbductorHandcuffs

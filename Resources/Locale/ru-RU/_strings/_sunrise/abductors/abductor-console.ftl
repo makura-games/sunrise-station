@@ -35,3 +35,4 @@ abductors-ui-shop-AbductorExtractor = Экстрактор сердца
 abductors-ui-shop-MedkitUniversal = Универсальная аптечка
 abductors-ui-shop-Teleporter = Одноразовый телепорт
 abductors-ui-shop-VendingMachineRestockAbductorDispenser = Пополнение диспенсера
+abductors-ui-shop-handcuffs-box = Коробка инопланетных наручников

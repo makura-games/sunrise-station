@@ -32,6 +32,13 @@ public sealed partial class CharacterInfoSystem : EntitySystem
 
         var entity = args.SenderSession.AttachedEntity.Value;
 
+        // Sunrise edit start - обновляем меню после изменения приказа
+        SendCharacterInfo(entity, args.SenderSession);
+    }
+
+    public void SendCharacterInfo(EntityUid entity, Robust.Shared.Player.ICommonSession session)
+    {
+        // Sunrise edit end
         var objectives = new Dictionary<string, List<ObjectiveInfo>>();
         string? briefing = null;
         ProtoId<JobPrototype>? job = null;
@@ -64,6 +71,8 @@ public sealed partial class CharacterInfoSystem : EntitySystem
             briefing = _roles.MindGetBriefing(mindId);
         }
 
-        RaiseNetworkEvent(new CharacterInfoEvent(GetNetEntity(entity), objectives, briefing, job), args.SenderSession);
+        var extra = new Content.Server._Sunrise.Antags.Abductor.AbductorCharacterInfoEvent(objectives); // Sunrise added - добавляем приказ абдукторов
+        RaiseLocalEvent(entity, ref extra); // Sunrise added
+        RaiseNetworkEvent(new CharacterInfoEvent(GetNetEntity(entity), objectives, briefing, job), session);
     }
 }

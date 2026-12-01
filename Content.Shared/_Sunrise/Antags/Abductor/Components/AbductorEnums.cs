@@ -9,6 +9,12 @@ public enum AbductorGizmoVisuals : byte
 }
 
 [Serializable, NetSerializable]
+public enum AbductorMessageDeviceVisuals : byte
+{
+    ControlMode,
+}
+
+[Serializable, NetSerializable]
 public enum AbductorGizmoUiKey : byte
 {
     Disguises,

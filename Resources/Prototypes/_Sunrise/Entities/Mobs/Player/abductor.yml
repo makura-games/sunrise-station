@@ -79,7 +79,6 @@
     gloves: ClothingHandsGlovesRobohands
     shoes: ClothingShoesBootsAbductor
     pocket1: AbductorGizmo
-    pocket2: AbductorMessageDevice
     id: AbductorIDCard
 
 - type: startingGear
