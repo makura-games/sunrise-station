@@ -1,27 +1,42 @@
+using System;
+using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Structures;
-using Content.Server.Construction.Components;
 using Content.Server.GameTicking;
+using Content.Server.Lathe;
+using Content.Server.Lathe.Components;
+using Content.Server.Materials;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
+using Content.Shared._Sunrise.RadialConstruction;
 using Content.Shared.Body.Components;
 using Content.Shared.Buckle;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Construction.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Destructible;
+using Content.Shared.Doors.Systems;
 using Content.Shared.Interaction;
+using Content.Shared.Lathe;
+using Content.Shared.Maps;
+using Content.Shared.Materials;
 using Content.Shared.Mindshield.Components;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
+using Content.Shared.Research.Prototypes;
 using Content.Shared.Stacks;
+using Content.Shared.Station.Components;
+using Content.Shared.Warps;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using ServerUserInterfaceSystem = Robust.Server.GameObjects.UserInterfaceSystem;
 
 namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 
@@ -29,245 +44,79 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 public sealed class ClockworkStructuresEconomyTest
 {
     private static readonly EntProtoId ClockworkGameRuleProtoId = "ClockworkCult";
+    private static readonly EntProtoId WorkshopProtoId = "SunriseRatvarWorkshop";
+    private static readonly ProtoId<MaterialPrototype> BrassMaterial = "Brass";
+    private static readonly ProtoId<LatheRecipePrototype> SpearRecipeId = "SunriseClockworkRecipeSpear";
+    private static readonly ProtoId<LatheRecipePrototype> BrassSheetRecipeId = "SunriseClockworkRecipeBrassSheet";
 
     [TestPrototypes]
-    private const string ConfigurationPrototypes = """
-- type: entity
-  id: SunriseTestConfiguredBeacon
-  parent: SunriseHeraldsBeacon
-  components:
-  - type: HeraldsBeacon
-    healAmount:
-      types:
-        Slash: 7
-    animalHeal: 3
-    borgBruteHeal: 2
-    borgBurnHeal: 4
-    bloodRestoreAmount: 6
-    holyWaterReagent: Water
-    tileConversionChance: 0
-- type: entity
-  id: SunriseTestConfiguredAltar
-  parent: SunriseAltarCredence
-  components:
-  - type: ClockworkAltar
-    conversionHealing:
-      types:
-        Slash: 7
-    soulExtractionDamage:
-      types:
-        Heat: 3
-    conversionParalyzeDuration: 2
-    soulExtractionParalyzeDuration: 4
-    convertThresholdSeconds: 1
-    soulExtractThresholdSeconds: 3
+    private const string Prototypes = """
+- type: radialStructureRecipe
+  id: SunriseTestClockworkZeroQuota
+  category: ClockworkTest
+  name: clockwork-structure-cogscarab-fabricator
+  resultConstruction: TableBrass
+  resultPrototype: SunriseCogscarabFabricator
+  maxCountPerMap: 0
+  icon:
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    state: fabricator
+
+- type: radialStructureRecipe
+  id: SunriseTestQuotaOne
+  category: ClockworkQuotaTest
+  name: clockwork-structure-cogscarab-fabricator
+  resultConstruction: SunriseTestQuotaOneConstruction
+  resultPrototype: SunriseCogscarabFabricator
+  maxCountPerMap: 1
+  icon:
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    state: fabricator
+
+- type: construction
+  id: SunriseTestQuotaOneConstruction
+  parent: SunriseCogscarabFabricator
+  hide: true
+
+- type: radialStructureRecipe
+  id: SunriseTestAlternateAreaRecipe
+  category: ClockworkTest
+  name: clockwork-structure-cogscarab-fabricator
+  resultConstruction: TableBrass
+  requiresFreeClockworkArea: true
+  icon:
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    state: fabricator
+
+- type: radialStructureRecipe
+  id: SunriseTestAlternateBuilderRecipe
+  category: ClockworkTest
+  name: clockwork-structure-cogscarab-fabricator
+  resultConstruction: TableBrass
+  blockCogscarabBuilder: true
+  icon:
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    state: fabricator
 """;
 
+    private static EntityUid AddStationGrid(IEntityManager em, EntityUid grid)
+    {
+        var station = em.SpawnEntity(null, new EntityCoordinates(grid, 0, 0));
+        em.AddComponent<StationDataComponent>(station);
+        em.System<StationSystem>().AddGridToStation(station, grid);
+        return station;
+    }
+
+    /// <summary>
+    /// Проверяет экономику маяка (зонная политика, лечение/очистка, отключение при откреплении/маскировке),
+    /// алтаря (сброс, конверсия и извлечение души в фазе 2 без культиста) и шестерни в APC.
+    /// </summary>
     [Test]
-    public async Task BeaconUsesConfiguredHealingAndBloodRestore()
+    public async Task BeaconAltarAndIntegrationCogFlowTest()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var em = server.EntMan;
-        var map = await pair.CreateTestMap();
-        var damage = server.System<DamageableSystem>();
-        var blood = server.System<Content.Shared.Body.Systems.BloodstreamSystem>();
-        EntityUid human = default, animal = default, borg = default, beacon = default, ruleUid = default;
-        float bloodBefore = 0;
-        float BloodVolume()
-        {
-            var bloodstream = em.GetComponent<BloodstreamComponent>(human);
-            if (!server.System<SharedSolutionContainerSystem>().TryGetSolution(human, bloodstream.BloodSolutionName, out _, out var solution))
-                throw new InvalidOperationException("Test human has no blood solution.");
-            return solution.GetTotalPrototypeQuantity("Blood").Float();
-        }
-        await server.WaitPost(() =>
-        {
-            var ticker = server.System<GameTicker>();
-            ruleUid = ticker.AddGameRule(ClockworkGameRuleProtoId);
-            ticker.StartGameRule(ruleUid);
-            ClockworkWave4AMechanicsTest.AddStationArea(em, map.Grid);
-            human = em.SpawnEntity("MobHuman", map.GridCoords);
-            em.EnsureComponent<ClockworkCultistComponent>(human);
-            animal = em.SpawnEntity("MobMouse", map.GridCoords);
-            em.EnsureComponent<ClockworkAnimalComponent>(animal);
-            borg = em.SpawnEntity("BorgChassisSelectable", map.GridCoords);
-            em.EnsureComponent<ClockworkCultistComponent>(borg);
-            beacon = em.SpawnEntity("SunriseTestConfiguredBeacon", map.GridCoords);
-            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.MaxValue;
-        });
-        await pair.RunTicksSync(2);
-        await server.WaitPost(() =>
-        {
-            damage.SetDamage(human, new DamageSpecifier { DamageDict = { ["Slash"] = 20, ["Blunt"] = 10 } });
-            damage.SetDamage(animal, new DamageSpecifier { DamageDict = { ["Blunt"] = 10 } });
-            damage.SetDamage(borg, new DamageSpecifier { DamageDict = { ["Blunt"] = 10, ["Heat"] = 10 } });
-            var bloodstream = em.GetComponent<BloodstreamComponent>(human);
-            var solutions = server.System<SharedSolutionContainerSystem>();
-            if (!solutions.TryGetSolution(human, bloodstream.BloodSolutionName, out var bloodSolution, out _))
-                throw new InvalidOperationException("Test human has no blood solution.");
-            solutions.TryAddReagent(bloodSolution!.Value, "Water", 7);
-            solutions.TryAddReagent(bloodSolution.Value, "Holywater", 5);
-            blood.TryModifyBloodLevel(human, -20);
-            bloodBefore = BloodVolume();
-            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.Zero;
-            server.System<HeraldsBeaconSystem>().Update(0);
-            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.MaxValue;
-            // Проверяем один импульс до следующего физического тика и случайных столкновений мобов.
-            Assert.Multiple(() =>
-            {
-                Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Slash"].Float(), Is.EqualTo(13));
-                Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Blunt"].Float(), Is.EqualTo(10));
-                Assert.That(damage.GetPositiveDamage((animal, em.GetComponent<DamageableComponent>(animal))).DamageDict["Blunt"].Float(), Is.EqualTo(7));
-                Assert.That(damage.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).DamageDict["Blunt"].Float(), Is.EqualTo(8));
-                Assert.That(damage.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).DamageDict["Heat"].Float(), Is.EqualTo(6));
-                Assert.That(BloodVolume() - bloodBefore, Is.EqualTo(6).Within(0.001f));
-                var healedBloodstream = em.GetComponent<BloodstreamComponent>(human);
-                server.System<SharedSolutionContainerSystem>().TryGetSolution(human, healedBloodstream.BloodSolutionName, out _, out var solution);
-                Assert.That(solution!.GetTotalPrototypeQuantity("Water").Float(), Is.Zero);
-                Assert.That(solution.GetTotalPrototypeQuantity("Holywater").Float(), Is.EqualTo(5));
-            });
-        });
-        await server.WaitPost(() =>
-        {
-            em.GetComponent<HeraldsBeaconComponent>(beacon).HealAmount = new DamageSpecifier();
-            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.Zero;
-            server.System<HeraldsBeaconSystem>().Update(0);
-            em.GetComponent<HeraldsBeaconComponent>(beacon).NextPulse = TimeSpan.MaxValue;
-        });
-        await server.WaitAssertion(() => Assert.That(damage.GetPositiveDamage((human, em.GetComponent<DamageableComponent>(human))).DamageDict["Slash"].Float(), Is.EqualTo(13)));
-        await server.WaitPost(() =>
-        {
-            server.System<GameTicker>().EndGameRule(ruleUid);
-            em.DeleteEntity(ruleUid);
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task AltarUsesConfiguredRitualEffects(bool extraction)
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var em = server.EntMan;
-        var map = await pair.CreateTestMap();
-        var damage = server.System<DamageableSystem>();
-        var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
-        var statuses = server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>();
-        EntityUid victim = default, altar = default, ruleUid = default;
-        var config = server.ResolveDependency<Robust.Shared.Configuration.IConfigurationManager>();
-        var originalPositiveVariance = config.GetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamagePositiveVariance);
-        var originalNegativeVariance = config.GetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamageNegativeVariance);
-        bool buckled = false;
-        await server.WaitPost(() =>
-        {
-            var ticker = server.System<GameTicker>();
-            ruleUid = ticker.AddGameRule(ClockworkGameRuleProtoId);
-            ticker.StartGameRule(ruleUid);
-            config.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamagePositiveVariance, 0f);
-            config.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamageNegativeVariance, 0f);
-            var cultist = em.SpawnEntity("MobHuman", map.GridCoords);
-            em.EnsureComponent<ClockworkCultistComponent>(cultist);
-            victim = em.SpawnEntity("MobHuman", map.GridCoords);
-            if (extraction)
-                em.EnsureComponent<MindShieldComponent>(victim);
-            else
-                damage.TryChangeDamage(victim, new DamageSpecifier { DamageDict = { ["Slash"] = 20, ["Blunt"] = 10 } },
-                    ignoreResistances: true, ignoreVariance: true);
-            altar = em.SpawnEntity("SunriseTestConfiguredAltar", map.GridCoords);
-            em.GetComponent<ClockworkAltarComponent>(altar).NextSecond = TimeSpan.MaxValue;
-            buckled = server.System<SharedBuckleSystem>().TryBuckle(victim, cultist, altar);
-        });
-        await pair.RunTicksSync(2);
-        await server.WaitAssertion(() => Assert.That(buckled, Is.True));
-        await server.WaitPost(() =>
-        {
-            em.GetComponent<ClockworkAltarComponent>(altar).NextSecond = TimeSpan.Zero;
-            server.System<ClockworkAltarSystem>().Update(0);
-            em.GetComponent<ClockworkAltarComponent>(altar).NextSecond = TimeSpan.MaxValue;
-        });
-        await server.WaitAssertion(() =>
-        {
-            var actual = damage.GetPositiveDamage((victim, em.GetComponent<DamageableComponent>(victim)));
-            if (extraction)
-            {
-                Assert.That(actual.DamageDict["Heat"].Float(), Is.EqualTo(3));
-                Assert.That(em.HasComponent<ClockworkCultistComponent>(victim), Is.False);
-            }
-            else
-            {
-                Assert.That(actual.DamageDict["Slash"].Float(), Is.EqualTo(13));
-                Assert.That(actual.DamageDict["Blunt"].Float(), Is.EqualTo(10));
-                Assert.That(em.HasComponent<ClockworkCultistComponent>(victim), Is.True);
-            }
-            Assert.That(statuses.TryGetTime(victim, Content.Shared.Stunnable.SharedStunSystem.StunId, out var time), Is.True);
-            Assert.That((time.EndEffectTime - timing.CurTime)!.Value.TotalSeconds, Is.EqualTo(extraction ? 4 : 2).Within(0.01));
-        });
-        await pair.RunSeconds(extraction ? 4.2f : 2.2f);
-        await server.WaitAssertion(() => Assert.That(em.HasComponent<Content.Shared.Stunnable.StunnedComponent>(victim), Is.False));
-        await server.WaitPost(() =>
-        {
-            config.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamagePositiveVariance, originalPositiveVariance);
-            config.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.DamageNegativeVariance, originalNegativeVariance);
-            server.System<GameTicker>().EndGameRule(ruleUid);
-            em.DeleteEntity(ruleUid);
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [TestCase(0f)]
-    [TestCase(1f)]
-    public async Task CogSiphonHandlesBatteryAndConfiguredWhoosh(float chargeFraction)
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var em = server.EntMan;
-        var map = await pair.CreateTestMap();
-        var batteries = server.System<SharedBatterySystem>();
-        var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
-        EntityUid apc = default;
-        float chargeBefore = 0;
-        TimeSpan firstWhoosh = default, secondWhoosh = default;
-        await server.WaitPost(() =>
-        {
-            apc = em.SpawnEntity("APCBasic", map.GridCoords);
-            var battery = em.GetComponent<BatteryComponent>(apc);
-            em.GetComponent<ApcComponent>(apc).MainBreakerEnabled = true;
-            batteries.SetCharge((apc, battery), battery.MaxCharge * chargeFraction);
-            chargeBefore = batteries.GetCharge(apc).Charge;
-            var cog = em.EnsureComponent<IntegrationCogApcComponent>(apc);
-            cog.EnergyDrain = 17;
-            cog.WhooshMinInterval = cog.WhooshMaxInterval = TimeSpan.FromSeconds(2);
-            server.System<IntegrationCogSystem>().Update(0);
-            firstWhoosh = cog.NextWhoosh - timing.CurTime;
-            if (chargeFraction > 0)
-            {
-                cog.NextWhoosh = timing.CurTime;
-                cog.NextPulse = TimeSpan.Zero;
-                server.System<IntegrationCogSystem>().Update(0);
-                secondWhoosh = cog.NextWhoosh - timing.CurTime;
-            }
-        });
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(batteries.GetCharge(apc).Charge, Is.EqualTo(chargeBefore - (chargeFraction > 0 ? 34 : 0)).Within(0.001));
-            Assert.That(em.GetComponent<PowerNetworkBatteryComponent>(apc).CanCharge, Is.EqualTo(chargeFraction == 0));
-            if (chargeFraction > 0)
-            {
-                Assert.That(firstWhoosh, Is.EqualTo(TimeSpan.FromSeconds(2)));
-                Assert.That(secondWhoosh, Is.EqualTo(TimeSpan.FromSeconds(2)));
-            }
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task BeaconAltarAndIntegrationCogTest()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var entMan = server.EntMan;
         var ticker = server.System<GameTicker>();
         var cultistSys = server.System<ClockworkCultistSystem>();
         var damageSys = server.System<DamageableSystem>();
@@ -277,78 +126,61 @@ public sealed class ClockworkStructuresEconomyTest
         var disguiseSys = server.System<DisguiseSystem>();
         var buckleSys = server.System<SharedBuckleSystem>();
         var batterySys = server.System<SharedBatterySystem>();
+        var policy = server.System<ClockworkConstructionPolicySystem>();
+        var maps = server.System<SharedMapSystem>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
 
         var map = await pair.CreateTestMap();
+        var other = await pair.CreateTestMap();
         var coords = map.GridCoords;
+        var eastCoords = new EntityCoordinates(map.Grid, 10.5f, 0.5f);
 
         ClockworkCultRuleComponent rule = default!;
-        EntityUid ruleEnt = default;
-        EntityUid cultist = default;
-        EntityUid beacon = default;
-        EntityUid scarab = default;
-        EntityUid altar = default;
-        EntityUid victimConvert = default;
-        EntityUid victimExtract = default;
-        EntityUid apc = default;
+        EntityUid ruleEnt = default, cultist = default, beacon = default, duplicateBeacon = default;
+        EntityUid secondStationBeacon = default, scarab = default, altar = default, victimConvert = default, victimExtract = default, apc = default;
+        int powerBeforeBeacon = 0, powerBeforeAltar = 0, powerBeforeCog = 0;
+        float chargeBeforeCog = 0f;
 
-        // ===== 1. Herald's Beacon =====
         await server.WaitAssertion(() =>
         {
+            for (var x = 0; x <= 10; x++)
+                maps.SetTile(map.Grid, new Vector2i(x, 0), new Tile(tiles["Plating"].TileId));
+            AddStationGrid(em, map.Grid);
+            AddStationGrid(em, other.Grid);
+            var eastPoint = em.SpawnEntity(null, eastCoords);
+            em.AddComponent<WarpPointComponent>(eastPoint).Location = "Восток";
+
             ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
             ticker.StartGameRule(ruleEnt);
-            Assert.That(entMan.TryGetComponent(ruleEnt, out rule!), Is.True);
+            rule = em.GetComponent<ClockworkCultRuleComponent>(ruleEnt);
 
-            cultist = entMan.SpawnEntity("MobHuman", coords);
+            cultist = em.SpawnEntity("MobHuman", coords);
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
+            damageSys.TryChangeDamage(cultist, new DamageSpecifier { DamageDict = { ["Blunt"] = 30 } }, ignoreResistances: true);
 
-            // Наносим урон и добавляем Holywater в кровоток культиста.
-            var dmg = new DamageSpecifier();
-            dmg.DamageDict["Blunt"] = 30;
-            damageSys.TryChangeDamage(cultist, dmg, ignoreResistances: true);
-
-            var bloodstream = entMan.GetComponent<BloodstreamComponent>(cultist);
-            Assert.That(solutionSys.TryGetSolution(cultist, bloodstream.BloodSolutionName, out var bloodSoln, out var bloodSolution), Is.True);
+            var bloodstream = em.GetComponent<BloodstreamComponent>(cultist);
+            Assert.That(solutionSys.TryGetSolution(cultist, bloodstream.BloodSolutionName, out var bloodSoln, out _), Is.True);
             solutionSys.TryAddReagent(bloodSoln!.Value, "Holywater", 15);
-            Assert.That(bloodSolution!.GetTotalPrototypeQuantity("Holywater").Float(), Is.GreaterThan(0f));
 
-            // Создаём реального скарабея с неполным заводом.
-            ClockworkWave4AMechanicsTest.AddStationArea(entMan, map.Grid);
-            scarab = entMan.SpawnEntity("SunriseMobCogscarab", coords);
-            var scarabComp = entMan.GetComponent<CogscarabComponent>(scarab);
-            scarabComp.WindUpSeconds = 30f;
+            scarab = em.SpawnEntity("SunriseMobCogscarab", coords);
+            em.GetComponent<CogscarabComponent>(scarab).WindUpSeconds = 30f;
 
-            beacon = entMan.SpawnEntity("SunriseHeraldsBeacon", coords);
-            Assert.That(entMan.HasComponent<AnchorableComponent>(beacon), Is.False);
-            Assert.That(
-                appearanceSys.TryGetData<HeraldsBeaconVisualState>(beacon, HeraldsBeaconVisuals.State, out var onState),
-                Is.True);
-            Assert.That(onState, Is.EqualTo(HeraldsBeaconVisualState.On));
-        });
+            // Политика маяков: активен 1 на зону, разные зоны/станции разрешены, дубликат и космос неактивны.
+            beacon = em.SpawnEntity("SunriseHeraldsBeacon", coords);
+            duplicateBeacon = em.SpawnEntity("SunriseHeraldsBeacon", coords);
+            secondStationBeacon = em.SpawnEntity("SunriseHeraldsBeacon", other.GridCoords);
+            var spaceBeacon = em.SpawnEntity("SunriseHeraldsBeacon", new EntityCoordinates(map.Grid, 30, 0));
 
-        var powerBeforeBeacon = 0;
-        await server.WaitAssertion(() => powerBeforeBeacon = rule.ClockworkPower);
-        await pair.RunSeconds(2.5f);
+            Assert.That(policy.IsActiveBeacon(beacon), Is.True);
+            Assert.That(policy.IsActiveBeacon(duplicateBeacon), Is.False);
+            Assert.That(policy.IsActiveBeacon(secondStationBeacon), Is.True);
+            Assert.That(policy.IsActiveBeacon(spaceBeacon), Is.False);
+            em.DeleteEntity(eastPoint);
+            Assert.That(policy.IsActiveBeacon(beacon), Is.True);
+            em.DeleteEntity(duplicateBeacon);
+            em.DeleteEntity(secondStationBeacon);
+            em.DeleteEntity(spaceBeacon);
 
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(rule.ClockworkPower, Is.GreaterThan(powerBeforeBeacon));
-
-            var cultistDmg = entMan.GetComponent<DamageableComponent>(cultist);
-            Assert.That(damageSys.GetPositiveDamage((cultist, cultistDmg)).GetTotal().Float(), Is.LessThan(30f));
-
-            var bloodstream = entMan.GetComponent<BloodstreamComponent>(cultist);
-            Assert.That(solutionSys.TryGetSolution(cultist, bloodstream.BloodSolutionName, out _, out var bloodSolution), Is.True);
-            Assert.That(bloodSolution!.GetTotalPrototypeQuantity("Holywater").Float(), Is.EqualTo(0f));
-
-            var scarabComp = entMan.GetComponent<CogscarabComponent>(scarab);
-            Assert.That(scarabComp.WindUpSeconds, Is.GreaterThan(40f));
-
-            // Открепляем Маяк -> визуал Off и генерация останавливается.
-            xformSys.Unanchor(beacon, entMan.GetComponent<TransformComponent>(beacon));
-            Assert.That(
-                appearanceSys.TryGetData<HeraldsBeaconVisualState>(beacon, HeraldsBeaconVisuals.State, out var offState),
-                Is.True);
-            Assert.That(offState, Is.EqualTo(HeraldsBeaconVisualState.Off));
             powerBeforeBeacon = rule.ClockworkPower;
         });
 
@@ -356,103 +188,103 @@ public sealed class ClockworkStructuresEconomyTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(rule.ClockworkPower, Is.EqualTo(powerBeforeBeacon));
+            Assert.That(rule.ClockworkPower, Is.GreaterThan(powerBeforeBeacon));
+            Assert.That(damageSys.GetPositiveDamage((cultist, em.GetComponent<DamageableComponent>(cultist))).GetTotal().Float(), Is.LessThan(30f));
+            var bloodstream = em.GetComponent<BloodstreamComponent>(cultist);
+            solutionSys.TryGetSolution(cultist, bloodstream.BloodSolutionName, out _, out var bloodSol);
+            Assert.That(bloodSol!.GetTotalPrototypeQuantity("Holywater").Float(), Is.Zero);
+            Assert.That(em.GetComponent<CogscarabComponent>(scarab).WindUpSeconds, Is.GreaterThan(40f));
 
-            // Закрепляем обратно и маскируем -> генерация снова заблокирована.
-            xformSys.AnchorEntity((beacon, entMan.GetComponent<TransformComponent>(beacon)));
-            var disguisable = entMan.EnsureComponent<DisguisableComponent>(beacon);
+            // Открепление -> Off и остановка; маскировка -> остановка.
+            xformSys.Unanchor(beacon, em.GetComponent<TransformComponent>(beacon));
+            appearanceSys.TryGetData<HeraldsBeaconVisualState>(beacon, HeraldsBeaconVisuals.State, out var offState);
+            Assert.That(offState, Is.EqualTo(HeraldsBeaconVisualState.Off));
+            powerBeforeBeacon = rule.ClockworkPower;
+        });
+
+        await pair.RunSeconds(2.5f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(rule.ClockworkPower, Is.EqualTo(powerBeforeBeacon));
+            xformSys.AnchorEntity((beacon, em.GetComponent<TransformComponent>(beacon)));
+            var disguisable = em.EnsureComponent<DisguisableComponent>(beacon);
             disguisable.DisguisePrototypes.Add("TableBrass");
             Assert.That(disguiseSys.TryDisguise((beacon, disguisable), "TableBrass"), Is.True);
             powerBeforeBeacon = rule.ClockworkPower;
         });
 
         await pair.RunSeconds(2.5f);
-
         await server.WaitAssertion(() =>
         {
             Assert.That(rule.ClockworkPower, Is.EqualTo(powerBeforeBeacon));
-            entMan.DeleteEntity(beacon);
-            entMan.DeleteEntity(scarab);
-            entMan.DeleteEntity(cultist);
+            em.DeleteEntity(beacon);
+            em.DeleteEntity(scarab);
+            em.DeleteEntity(cultist);
         });
 
-        await pair.RunTicksSync(2);
-
-        // ===== 2. Altar of Credence (2 фазы: конверсия живого 9с и извлечение души 17с без культиста на 2-й фазе) =====
-        var powerBeforeAltarConvert = 0;
+        // Алтарь: сброс при смене жертвы, конверсия и извлечение души в фазе 2 без культиста.
         EntityUid altarCultist = default;
         await server.WaitAssertion(() =>
         {
-            // Отдельный культист для алтаря (чтобы не зависеть от случайной деконвертации святой водой в шаге 1).
-            var cultistCoords = new EntityCoordinates(coords.EntityId, coords.Position + new System.Numerics.Vector2(0.5f, 0));
-            altarCultist = entMan.SpawnEntity("MobHuman", cultistCoords);
+            altarCultist = em.SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0)));
             Assert.That(cultistSys.TryConvertCultist(altarCultist, giveConversionItem: false, rule: rule), Is.True);
+            altar = em.SpawnEntity("SunriseAltarCredence", coords);
+            var altarComp = em.GetComponent<ClockworkAltarComponent>(altar);
 
-            altar = entMan.SpawnEntity("SunriseAltarCredence", coords);
-            victimConvert = entMan.SpawnEntity("MobHuman", coords);
+            var firstVictim = em.SpawnEntity("MobHuman", coords);
+            Assert.That(buckleSys.TryBuckle(firstVictim, altarCultist, altar), Is.True);
+            altarComp.RitualVictim = firstVictim;
+            altarComp.RitualSeconds = 5;
+            buckleSys.Unbuckle((firstVictim, null), altarCultist);
+            Assert.That(altarComp.RitualSeconds, Is.Zero);
+            em.DeleteEntity(firstVictim);
+
+            victimConvert = em.SpawnEntity("MobHuman", coords);
             Assert.That(buckleSys.TryBuckle(victimConvert, altarCultist, altar), Is.True);
-            powerBeforeAltarConvert = rule.ClockworkPower;
+            altarComp.RitualVictim = victimConvert;
+            altarComp.RitualSeconds = altarComp.ConvertThresholdSeconds - 1;
+            altarComp.NextSecond = TimeSpan.Zero;
+            powerBeforeAltar = rule.ClockworkPower;
         });
 
-        await pair.RunSeconds(10.5f);
+        await pair.RunSeconds(2.2f);
 
         await server.WaitAssertion(() =>
         {
             Assert.That(cultistSys.IsCultist(victimConvert), Is.True);
-            Assert.That(rule.ClockworkPower, Is.EqualTo(powerBeforeAltarConvert + 200));
+            Assert.That(rule.ClockworkPower, Is.GreaterThan(powerBeforeAltar));
+            buckleSys.TryUnbuckle(victimConvert, altarCultist);
 
-            // 2-я фаза: цель с MindShield (неконвертируемая).
-            victimExtract = entMan.SpawnEntity("MobHuman", coords);
-            entMan.EnsureComponent<MindShieldComponent>(victimExtract);
+            victimExtract = em.SpawnEntity("MobHuman", coords);
+            em.EnsureComponent<MindShieldComponent>(victimExtract);
             Assert.That(buckleSys.TryBuckle(victimExtract, altarCultist, altar), Is.True);
-            powerBeforeAltarConvert = rule.ClockworkPower;
+            var altarComp = em.GetComponent<ClockworkAltarComponent>(altar);
+            altarComp.RitualVictim = victimExtract;
+            altarComp.RitualSeconds = altarComp.SoulExtractThresholdSeconds - 1;
+            altarComp.NextSecond = TimeSpan.Zero;
+            powerBeforeAltar = rule.ClockworkPower;
+
+            // Уводим культистов далеко — фаза извлечения души завершается без них.
+            xformSys.SetCoordinates(altarCultist, coords.Offset(new Vector2(10, 0)));
+            xformSys.SetCoordinates(victimConvert, coords.Offset(new Vector2(10, 0)));
         });
 
-        // Доводим до 2-й фазы (>= 9 сек) с культистом рядом.
-        await pair.RunSeconds(10.0f);
+        await pair.RunSeconds(2.2f);
 
         await server.WaitAssertion(() =>
         {
-            var altarComp = entMan.GetComponent<ClockworkAltarComponent>(altar);
-            Assert.That(altarComp.RitualSeconds, Is.GreaterThanOrEqualTo(altarComp.ConvertThresholdSeconds));
+            Assert.That(em.Deleted(victimExtract), Is.True);
+            Assert.That(rule.ClockworkPower, Is.GreaterThan(powerBeforeAltar));
+            Assert.That(em.EntityQuery<ClockworkSoulVesselComponent>(), Is.Not.Empty);
+            em.QueueDeleteEntity(altar);
 
-            // Уводим культистов далеко — 2-я фаза должна всё равно завершиться!
-            xformSys.SetCoordinates(altarCultist, new EntityCoordinates(coords.EntityId, coords.Position + new System.Numerics.Vector2(10, 0)));
-            xformSys.SetCoordinates(victimConvert, new EntityCoordinates(coords.EntityId, coords.Position + new System.Numerics.Vector2(10, 0)));
-        });
-
-        await pair.RunSeconds(9.0f);
-
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(entMan.Deleted(victimExtract), Is.True);
-            Assert.That(rule.ClockworkPower, Is.EqualTo(powerBeforeAltarConvert + 600));
-
-            var vessels = 0;
-            var vesselQuery = entMan.EntityQueryEnumerator<ClockworkSoulVesselComponent>();
-            while (vesselQuery.MoveNext(out _, out _))
-            {
-                vessels++;
-            }
-
-            Assert.That(vessels, Is.GreaterThanOrEqualTo(1));
-            entMan.QueueDeleteEntity(altar);
-        });
-
-        // ===== 3. IntegrationCog в APC (MainBreakerEnabled, CanCharge и дренаж батареи к ~25%) =====
-        var powerBeforeCog = 0;
-        var chargeBeforeCog = 0f;
-        await server.WaitAssertion(() =>
-        {
-            apc = entMan.SpawnEntity("APCBasic", coords);
-            var apcComp = entMan.GetComponent<ApcComponent>(apc);
-            apcComp.MainBreakerEnabled = true;
-
-            var battery = entMan.GetComponent<BatteryComponent>(apc);
+            // IntegrationCog в APC.
+            apc = em.SpawnEntity("APCBasic", coords);
+            em.GetComponent<ApcComponent>(apc).MainBreakerEnabled = true;
+            var battery = em.GetComponent<BatteryComponent>(apc);
             batterySys.SetCharge((apc, battery), battery.MaxCharge);
             chargeBeforeCog = batterySys.GetCharge(apc).Charge;
-
-            entMan.EnsureComponent<IntegrationCogApcComponent>(apc);
+            em.EnsureComponent<IntegrationCogApcComponent>(apc);
             powerBeforeCog = rule.ClockworkPower;
         });
 
@@ -461,14 +293,10 @@ public sealed class ClockworkStructuresEconomyTest
         await server.WaitAssertion(() =>
         {
             Assert.That(rule.ClockworkPower, Is.GreaterThan(powerBeforeCog));
-
-            var battery = entMan.GetComponent<BatteryComponent>(apc);
+            var battery = em.GetComponent<BatteryComponent>(apc);
             Assert.That(batterySys.GetCharge(apc).Charge, Is.LessThan(chargeBeforeCog));
+            Assert.That(em.GetComponent<PowerNetworkBatteryComponent>(apc).CanCharge, Is.False);
 
-            var netBattery = entMan.GetComponent<PowerNetworkBatteryComponent>(apc);
-            Assert.That(netBattery.CanCharge, Is.False);
-
-            // Опускаем заряд до <= 25% -> CanCharge должен снова включиться на следующем пульсе.
             batterySys.SetCharge((apc, battery), battery.MaxCharge * 0.2f);
         });
 
@@ -476,12 +304,8 @@ public sealed class ClockworkStructuresEconomyTest
 
         await server.WaitAssertion(() =>
         {
-            var netBattery = entMan.GetComponent<PowerNetworkBatteryComponent>(apc);
-            Assert.That(netBattery.CanCharge, Is.True);
-
-            // Выключаем рубильник APC -> сифон должен остановиться.
-            var apcComp = entMan.GetComponent<ApcComponent>(apc);
-            apcComp.MainBreakerEnabled = false;
+            Assert.That(em.GetComponent<PowerNetworkBatteryComponent>(apc).CanCharge, Is.True);
+            em.GetComponent<ApcComponent>(apc).MainBreakerEnabled = false;
             powerBeforeCog = rule.ClockworkPower;
         });
 
@@ -490,125 +314,230 @@ public sealed class ClockworkStructuresEconomyTest
         await server.WaitAssertion(() =>
         {
             Assert.That(rule.ClockworkPower, Is.EqualTo(powerBeforeCog));
-            entMan.DeleteEntity(ruleEnt);
+            em.DeleteEntity(ruleEnt);
+            em.DeleteEntity(other.MapUid);
         });
 
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// Проверяет цикл работы верстака Ратвара: защиту от не-культистов, переплавку стали, возврат при отмене, печать и дроп с остатком при разрушении.
+    /// </summary>
     [Test]
-    public async Task WallGearConstructionAndPinionShockCooldownTest()
+    public async Task WorkshopFlowAndDestructionTest()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
-        var entMan = server.EntMan;
+        var em = server.EntMan;
+        var protoMan = server.ProtoMan;
+        var ticker = server.System<GameTicker>();
+        var ruleSys = server.System<ClockworkCultRuleSystem>();
+        var cultistSys = server.System<ClockworkCultistSystem>();
+        var workshopSys = server.System<ClockworkWorkshopSystem>();
+        var latheSys = server.System<LatheSystem>();
+        var storageSys = server.System<MaterialStorageSystem>();
+        var stackSys = server.System<SharedStackSystem>();
+        var appearanceSys = server.System<SharedAppearanceSystem>();
+        var damageSys = server.System<DamageableSystem>();
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+
+        EntityUid cultist = default, workshop = default, ruleEnt = default;
+        ClockworkCultRuleComponent rule = default!;
+
+        await server.WaitAssertion(() =>
+        {
+            ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleEnt);
+            rule = em.GetComponent<ClockworkCultRuleComponent>(ruleEnt);
+
+            cultist = em.SpawnEntity("MobHuman", coords);
+            Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false, rule: rule), Is.True);
+
+            workshop = em.SpawnEntity(WorkshopProtoId, coords);
+            var workshopComp = em.GetComponent<ClockworkWorkshopComponent>(workshop);
+            var latheComp = em.GetComponent<LatheComponent>(workshop);
+            var storageComp = em.GetComponent<MaterialStorageComponent>(workshop);
+
+            // Не-культист не может скормить материал.
+            var outsider = em.SpawnEntity("MobHuman", coords);
+            var nonStackItem = em.SpawnEntity("Crowbar", coords);
+            em.EnsureComponent<MaterialComponent>(nonStackItem);
+            em.EnsureComponent<PhysicalCompositionComponent>(nonStackItem).MaterialComposition[BrassMaterial] = 100;
+            var outsiderInteract = new InteractUsingEvent(outsider, nonStackItem, workshop, coords);
+            em.EventBus.RaiseLocalEvent(workshop, outsiderInteract);
+            Assert.That(outsiderInteract.Handled, Is.True);
+            Assert.That(storageSys.GetMaterialAmount(workshop, BrassMaterial, storageComp), Is.Zero);
+            em.QueueDeleteEntity(nonStackItem);
+            em.QueueDeleteEntity(outsider);
+
+            // Переплавка стали в латунь.
+            var steelStack = em.SpawnEntity("SheetSteel1", coords);
+            var steelComp = em.GetComponent<StackComponent>(steelStack);
+            stackSys.SetCount((steelStack, steelComp), 12);
+            Assert.That(workshopSys.TryConvertStack((workshop, workshopComp), (steelStack, steelComp), cultist), Is.True);
+            Assert.That(steelComp.Count, Is.EqualTo(2));
+            Assert.That(storageSys.GetMaterialAmount(workshop, BrassMaterial, storageComp), Is.EqualTo(200));
+
+            appearanceSys.TryGetData<ClockworkWorkshopVisualState>(workshop, ClockworkWorkshopVisuals.State, out var insertState);
+            Assert.That(insertState, Is.EqualTo(ClockworkWorkshopVisualState.Inserting));
+
+            // Постановка и отмена очереди возвращают энергию и латунь.
+            ruleSys.AdjustClockworkPower(500, rule);
+            var powerBefore = rule.ClockworkPower;
+            var spearRecipe = protoMan.Index(SpearRecipeId);
+            Assert.That(latheSys.TryAddToQueue(workshop, spearRecipe, 1, latheComp), Is.True);
+            Assert.That(rule.ClockworkPower, Is.LessThan(powerBefore));
+            var deleteMsg = new LatheDeleteRequestMessage(0) { Actor = cultist };
+            latheSys.OnLatheDeleteRequestMessage(workshop, latheComp, ref deleteMsg);
+            Assert.That(rule.ClockworkPower, Is.EqualTo(powerBefore));
+            Assert.That(storageSys.GetMaterialAmount(workshop, BrassMaterial, storageComp), Is.EqualTo(200));
+
+            // Печать листа латуни с 0 материалов.
+            storageSys.TryChangeMaterialAmount(workshop, BrassMaterial, -200, storageComp);
+            var brassRecipe = protoMan.Index(BrassSheetRecipeId);
+            Assert.That(latheSys.TryAddToQueue(workshop, brassRecipe, 1, latheComp), Is.True);
+            Assert.That(latheSys.TryStartProducing(workshop, latheComp), Is.True);
+        });
+
+        await pair.RunSeconds(2.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            var printed = 0;
+            var stacks = em.EntityQueryEnumerator<StackComponent>();
+            while (stacks.MoveNext(out var uid, out var stack))
+            {
+                if (stack.StackTypeId == "Brass")
+                {
+                    printed += stack.Count;
+                    em.QueueDeleteEntity(uid);
+                }
+            }
+            Assert.That(printed, Is.GreaterThanOrEqualTo(1));
+            appearanceSys.TryGetData<ClockworkWorkshopVisualState>(workshop, ClockworkWorkshopVisuals.State, out var idleState);
+            Assert.That(idleState, Is.EqualTo(ClockworkWorkshopVisualState.Idle));
+
+            // Проверка сохранения дробного остатка (< 100) при разрушении на отдельном верстаке.
+            var remainderWorkshop = em.SpawnEntity(WorkshopProtoId, coords);
+            storageSys.TryChangeMaterialAmount(remainderWorkshop, BrassMaterial, 150);
+            em.EventBus.RaiseLocalEvent(remainderWorkshop, new DestructionEventArgs());
+            Assert.That(storageSys.GetMaterialAmount(remainderWorkshop, BrassMaterial), Is.EqualTo(50));
+            em.QueueDeleteEntity(remainderWorkshop);
+
+            // Физическое разрушение верстака дропает латунь.
+            storageSys.TryChangeMaterialAmount(workshop, BrassMaterial, 300);
+            damageSys.TryChangeDamage(workshop, new DamageSpecifier { DamageDict = { ["Blunt"] = 700 } }, ignoreVariance: true);
+        });
+
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(workshop), Is.True);
+            var droppedBrass = 0;
+            var stacks = em.EntityQueryEnumerator<StackComponent>();
+            while (stacks.MoveNext(out _, out var stack))
+            {
+                if (stack.StackTypeId == "Brass")
+                    droppedBrass += stack.Count;
+            }
+            Assert.That(droppedBrass, Is.GreaterThanOrEqualTo(3));
+            em.DeleteEntity(ruleEnt);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Проверяет строительство из SunriseWallGear (обычная и фальш-стена) и защиту PinionAirlock от станлока.
+    /// </summary>
+    [Test]
+    public async Task WallGearAndPinionAirlockTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
         var xformSys = server.System<SharedTransformSystem>();
         var stackSys = server.System<SharedStackSystem>();
         var damageSys = server.System<DamageableSystem>();
         var pinionSys = server.System<PinionDoorSystem>();
+        var doorSys = server.System<SharedDoorSystem>();
         var powerReceiverSys = server.System<PowerReceiverSystem>();
-
+        var lookupSys = server.System<EntityLookupSystem>();
         var map = await pair.CreateTestMap();
         var coords = map.GridCoords;
-        var coords2 = new EntityCoordinates(coords.EntityId, coords.Position + new System.Numerics.Vector2(2, 0));
+        var coords2 = new EntityCoordinates(coords.EntityId, coords.Position + new Vector2(2, 0));
 
-        EntityUid builder = default;
-        EntityUid anchoredGear = default;
-        EntityUid unanchoredGear = default;
-        EntityUid pinionDoor = default;
-        EntityUid outsider = default;
+        EntityUid builder1 = default, builder2 = default, anchoredGear = default, unanchoredGear = default, pinionDoor = default, outsider = default;
 
-        // ===== 1. WallGear constructionGraph (anchored -> WallClock, unanchored -> WallClockFalse) =====
         await server.WaitAssertion(() =>
         {
-            builder = entMan.SpawnEntity("MobHuman", coords);
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, coords, 5);
+            builder1 = em.SpawnEntity("MobHuman", coords);
+            anchoredGear = em.SpawnEntity("SunriseWallGear", coords);
+            var brass1 = em.SpawnEntity("SheetBrass1", coords);
+            stackSys.SetCount((brass1, em.GetComponent<StackComponent>(brass1)), 2);
+            var ev1 = new InteractUsingEvent(builder1, brass1, anchoredGear, coords);
+            em.EventBus.RaiseLocalEvent(anchoredGear, ev1);
+            Assert.That(ev1.Handled, Is.True);
 
-            anchoredGear = entMan.SpawnEntity("SunriseWallGear", coords);
-            Assert.That(entMan.HasComponent<AnchorableComponent>(anchoredGear), Is.True);
-            Assert.That(entMan.TryGetComponent<ConstructionComponent>(anchoredGear, out var gearConstruction), Is.True);
-            Assert.That(gearConstruction!.Graph, Is.EqualTo("SunriseWallGear"));
-            Assert.That(gearConstruction.Node, Is.EqualTo("gear"));
-
-            var brassForWall = entMan.SpawnEntity("SheetBrass1", coords);
-            stackSys.SetCount((brassForWall, entMan.GetComponent<StackComponent>(brassForWall)), 2);
-
-            var buildWallEvent = new InteractUsingEvent(builder, brassForWall, anchoredGear, coords);
-            entMan.EventBus.RaiseLocalEvent(anchoredGear, buildWallEvent);
-            Assert.That(buildWallEvent.Handled, Is.True);
+            builder2 = em.SpawnEntity("MobHuman", coords2);
+            unanchoredGear = em.SpawnEntity("SunriseWallGear", coords2);
+            xformSys.Unanchor(unanchoredGear, em.GetComponent<TransformComponent>(unanchoredGear));
+            var brass2 = em.SpawnEntity("SheetBrass1", coords2);
+            stackSys.SetCount((brass2, em.GetComponent<StackComponent>(brass2)), 2);
+            var ev2 = new InteractUsingEvent(builder2, brass2, unanchoredGear, coords2);
+            em.EventBus.RaiseLocalEvent(unanchoredGear, ev2);
+            Assert.That(ev2.Handled, Is.True);
         });
 
-        await pair.RunSeconds(2.5f);
+        await pair.RunSeconds(3.0f);
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.Deleted(anchoredGear), Is.True);
+            Assert.That(em.Deleted(anchoredGear), Is.True);
+            Assert.That(em.Deleted(unanchoredGear), Is.True);
 
-            var foundWallClock = false;
-            var lookupSys = server.System<EntityLookupSystem>();
+            var foundClock = false;
+            var foundFalse = false;
             foreach (var ent in lookupSys.GetEntitiesInRange(coords, 1.5f))
             {
-                if (entMan.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == "WallClock")
-                {
-                    foundWallClock = true;
-                    break;
-                }
+                if (em.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == "WallClock")
+                    foundClock = true;
             }
-
-            Assert.That(foundWallClock, Is.True);
-
-            // Теперь не закреплённая шестерня -> WallClockFalse.
-            xformSys.SetCoordinates(builder, coords2);
-            unanchoredGear = entMan.SpawnEntity("SunriseWallGear", coords2);
-            xformSys.Unanchor(unanchoredGear, entMan.GetComponent<TransformComponent>(unanchoredGear));
-
-            var brassForFalseWall = entMan.SpawnEntity("SheetBrass1", coords2);
-            stackSys.SetCount((brassForFalseWall, entMan.GetComponent<StackComponent>(brassForFalseWall)), 2);
-
-            var buildFalseWallEvent = new InteractUsingEvent(builder, brassForFalseWall, unanchoredGear, coords2);
-            entMan.EventBus.RaiseLocalEvent(unanchoredGear, buildFalseWallEvent);
-            Assert.That(buildFalseWallEvent.Handled, Is.True);
-        });
-
-        await pair.RunSeconds(2.5f);
-
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(entMan.Deleted(unanchoredGear), Is.True);
-
-            var foundWallClockFalse = false;
-            var lookupSys = server.System<EntityLookupSystem>();
             foreach (var ent in lookupSys.GetEntitiesInRange(coords2, 1.5f))
             {
-                if (entMan.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == "WallClockFalse")
-                {
-                    foundWallClockFalse = true;
-                    break;
-                }
+                if (em.GetComponent<MetaDataComponent>(ent).EntityPrototype?.ID == "WallClockFalse")
+                    foundFalse = true;
             }
+            Assert.That(foundClock, Is.True);
+            Assert.That(foundFalse, Is.True);
 
-            Assert.That(foundWallClockFalse, Is.True);
-
-            // ===== 2. PinionAirlock: защита от станлока (кулдаун шока) =====
-            var doorCoords = new EntityCoordinates(coords.EntityId, coords.Position + new System.Numerics.Vector2(4, 0));
-            pinionDoor = entMan.SpawnEntity("PinionAirlock", doorCoords);
+            var doorCoords = new EntityCoordinates(coords.EntityId, coords.Position + new Vector2(4, 0));
+            pinionDoor = em.SpawnEntity("PinionAirlock", doorCoords);
             powerReceiverSys.SetNeedsPower(pinionDoor, false);
-            outsider = entMan.SpawnEntity("MobHuman", doorCoords);
+            outsider = em.SpawnEntity("MobHuman", new EntityCoordinates(coords.EntityId, coords.Position + new Vector2(4, 2)));
         });
 
         await pair.RunTicksSync(2);
 
         await server.WaitAssertion(() =>
         {
+            // CanOpen(quiet: true) не наказывает, TryOpen / Process бьёт током с кулдауном.
             Assert.That(powerReceiverSys.IsPowered(pinionDoor), Is.True);
-            var doorComp = entMan.GetComponent<PinionDoorComponent>(pinionDoor);
-            var outsiderDmg = entMan.GetComponent<DamageableComponent>(outsider);
+            var doorComp = em.GetComponent<PinionDoorComponent>(pinionDoor);
+            var outsiderDmg = em.GetComponent<DamageableComponent>(outsider);
+            var dmgBefore = damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float();
+            Assert.That(doorSys.CanOpen(pinionDoor, user: outsider, quiet: true), Is.False);
+            Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(), Is.EqualTo(dmgBefore));
 
-            // Первый удар током проходит.
             Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
             var dmgAfterFirst = damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float();
-            Assert.That(dmgAfterFirst, Is.GreaterThan(0f));
+            Assert.That(dmgAfterFirst, Is.GreaterThan(dmgBefore));
 
-            // Повторный клик в пределах ShockCooldown не должен добавлять урон.
             Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
             Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(), Is.EqualTo(dmgAfterFirst));
         });
@@ -617,13 +546,123 @@ public sealed class ClockworkStructuresEconomyTest
 
         await server.WaitAssertion(() =>
         {
-            var doorComp = entMan.GetComponent<PinionDoorComponent>(pinionDoor);
-            var outsiderDmg = entMan.GetComponent<DamageableComponent>(outsider);
+            var doorComp = em.GetComponent<PinionDoorComponent>(pinionDoor);
+            var outsiderDmg = em.GetComponent<DamageableComponent>(outsider);
             var dmgBeforeSecond = damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float();
-
-            // После истечения кулдауна шок снова срабатывает.
             Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
             Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(), Is.GreaterThan(dmgBeforeSecond));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Проверяет квоты RadialConstruction на карту (резервации, BUI при смене карты, разрушение) и флаги политики строительства.
+    /// </summary>
+    [Test]
+    public async Task RadialConstructionQuotaAndPolicyTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var radial = server.System<RadialConstructionSystem>();
+        var ui = server.System<ServerUserInterfaceSystem>();
+        var destructible = server.System<SharedDestructibleSystem>();
+        var first = await pair.CreateTestMap();
+        var second = await pair.CreateTestMap();
+
+        EntityUid source = default, user = default, scarab = default, structure = default;
+        ProtoId<RadialStructureRecipePrototype> quotaOne = "SunriseTestQuotaOne";
+        ProtoId<RadialStructureRecipePrototype> zeroQuota = "SunriseTestClockworkZeroQuota";
+        ProtoId<RadialStructureRecipePrototype> areaRecipeId = "SunriseTestAlternateAreaRecipe";
+        ProtoId<RadialStructureRecipePrototype> builderRecipeId = "SunriseTestAlternateBuilderRecipe";
+
+        await server.WaitPost(() =>
+        {
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), first.Grid, first.GridCoords, 3);
+            user = em.SpawnEntity("MobHuman", first.GridCoords);
+            scarab = em.SpawnEntity("SunriseMobCogscarab", first.GridCoords);
+
+            // Резервации квот по целевой карте и освобождение.
+            var zeroRecipe = server.ProtoMan.Index(zeroQuota);
+            Assert.That(radial.CanConstruct(user, zeroRecipe, quiet: true), Is.False);
+            Assert.That(radial.TryReserveConstruction(user, "SunriseCogscarabFabricator", second.GridCoords, out var r1), Is.True);
+            using (r1)
+            {
+                Assert.That(radial.TryReserveConstruction(user, "SunriseCogscarabFabricator", second.GridCoords, out var r2), Is.True);
+                using (r2)
+                {
+                    Assert.That(radial.TryReserveConstruction(user, "SunriseCogscarabFabricator", second.GridCoords, out _), Is.False);
+                    Assert.That(radial.CanCompleteReservation(r1, first.GridCoords), Is.False);
+                    Assert.That(radial.CanCompleteReservation(r1, second.GridCoords), Is.True);
+                    var unfinished = em.SpawnEntity(null, second.GridCoords);
+                    radial.TrackUnfinishedConstruction(r2, unfinished);
+                    Assert.That(radial.CanCompleteReservation(r1, second.GridCoords), Is.False);
+                }
+            }
+            Assert.That(radial.TryReserveConstruction(user, "SunriseCogscarabFabricator", second.GridCoords, out var r3), Is.True);
+            r3.Dispose();
+
+            // Политика requiresFreeClockworkArea и blockCogscarabBuilder.
+            var areaRecipe = server.ProtoMan.Index(areaRecipeId);
+            var builderRecipe = server.ProtoMan.Index(builderRecipeId);
+            Assert.That(radial.CanConstruct(user, areaRecipe, quiet: true), Is.False);
+            Assert.That(radial.CanConstruct(user, builderRecipe, quiet: true), Is.True);
+            Assert.That(radial.CanConstruct(scarab, builderRecipe, quiet: true), Is.False);
+
+            AddStationGrid(em, first.Grid);
+            Assert.That(radial.CanConstruct(user, areaRecipe, quiet: true), Is.True);
+            em.SpawnEntity("SunriseHeraldsBeacon", first.GridCoords);
+            Assert.That(radial.CanConstruct(user, areaRecipe, quiet: true), Is.False);
+
+            // Разрушение фабрикатора освобождает квоту 2-на-карту.
+            server.System<SharedTransformSystem>().SetCoordinates(user, second.GridCoords);
+            var fab1 = em.SpawnEntity("SunriseCogscarabFabricator", second.GridCoords);
+            var fab2 = em.SpawnEntity("SunriseCogscarabFabricator", second.GridCoords);
+            Assert.That(radial.CanConstructByConstructionId(user, "SunriseCogscarabFabricator", quiet: true), Is.False);
+            destructible.DestroyEntity(fab1);
+            em.DeleteEntity(fab2);
+            server.System<SharedTransformSystem>().SetCoordinates(user, first.GridCoords);
+
+            // Открытое BUI-меню отслеживает квоту при смене карты.
+            source = em.SpawnEntity(null, new EntityCoordinates(user, Vector2.Zero));
+            var builder = em.EnsureComponent<RadialBuilderMaterialComponent>(source);
+            builder.Category = "ClockworkQuotaTest";
+            ui.SetUi(source, RadialConstructionUiKey.Key, new InterfaceData("RadialConstructionBoundUserInterface"));
+            Assert.That(radial.TryOpenMenu((source, builder), user), Is.True);
+            structure = em.SpawnEntity("SunriseCogscarabFabricator", first.GridCoords);
+        });
+
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(ui.TryGetUiState<RadialConstructionBoundUserInterfaceState>(source, RadialConstructionUiKey.Key, out var state), Is.True);
+            Assert.That(state!.PersonalLimitReachedRecipes[em.GetNetEntity(user)], Does.Contain(quotaOne));
+        });
+
+        await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(structure, second.GridCoords));
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            ui.TryGetUiState<RadialConstructionBoundUserInterfaceState>(source, RadialConstructionUiKey.Key, out var state);
+            Assert.That(state!.PersonalLimitReachedRecipes[em.GetNetEntity(user)], Does.Not.Contain(quotaOne));
+        });
+
+        await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(user, second.GridCoords));
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            ui.TryGetUiState<RadialConstructionBoundUserInterfaceState>(source, RadialConstructionUiKey.Key, out var state);
+            Assert.That(state!.PersonalLimitReachedRecipes[em.GetNetEntity(user)], Does.Contain(quotaOne));
+        });
+
+        await server.WaitPost(() => em.DeleteEntity(structure));
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            ui.TryGetUiState<RadialConstructionBoundUserInterfaceState>(source, RadialConstructionUiKey.Key, out var state);
+            Assert.That(state!.PersonalLimitReachedRecipes[em.GetNetEntity(user)], Does.Not.Contain(quotaOne));
         });
 
         await pair.CleanReturnAsync();

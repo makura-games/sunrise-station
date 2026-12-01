@@ -4,6 +4,7 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.Systems;
 using Content.Shared._Sunrise.Doors;
 using Content.Shared.Doors.Components;
+using Content.Shared.Electrocution;
 using Content.Shared.Popups;
 
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
@@ -19,6 +20,7 @@ public sealed partial class PinionDoorSystem : SharedPinionDoorSystem
     [Dependency] private SharedPopupSystem _popup = default!;
 
     [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!;
+    [Dependency] private EntityQuery<ElectrifiedComponent> _electrifiedQuery = default!;
 
     public override void Initialize()
     {
@@ -42,6 +44,11 @@ public sealed partial class PinionDoorSystem : SharedPinionDoorSystem
 
         if (_doorQuery.TryGetComponent(ent.Owner, out var door) && door.State == DoorState.Welded)
             return false;
+
+        // PowerWireAction сбрасывает Electrified.Enabled при любом PowerChangedEvent с целыми проводами.
+        // У зубчатого шлюза все прочие триггеры шока отключены, поэтому безопасно восстанавливаем флаг перед проверкой питания и кулдауна.
+        if (_electrifiedQuery.TryGetComponent(ent.Owner, out var electrified) && !electrified.Enabled)
+            _electrocution.SetElectrified((ent.Owner, electrified), true);
 
         if (!_electrocution.TryDoElectrifiedAct(ent.Owner, user))
             return false;
