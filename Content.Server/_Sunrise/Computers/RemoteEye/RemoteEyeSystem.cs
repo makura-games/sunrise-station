@@ -123,6 +123,7 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
 
         RemComp<StationAiOverlayComponent>(actor);
 
+        exitedRemoteEyeActor.RemoteEntity = null;
         _eye.SetTarget(actor, null);
         _eye.RefreshVisibilityMask(actor);
         _eye.SetDrawFov(actor, true);

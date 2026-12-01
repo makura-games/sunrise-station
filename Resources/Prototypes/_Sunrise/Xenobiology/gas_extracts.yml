@@ -16,6 +16,7 @@
   components:
   - type: SlimeExtract
     containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
     extractReactions: [ SlimeGasReactionTearGas ]
 
 - type: entity
