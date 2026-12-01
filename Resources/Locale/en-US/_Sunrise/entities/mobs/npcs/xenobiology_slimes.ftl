@@ -128,14 +128,14 @@ slime-scanner-report = Name:	[Bold]{ $name }[/Bold]
     Mutation chance:	[Bold]{ NUMBER($mutation-chance, maximumFractionDigits: 1) }%[/Bold]
 slime-mutation-potion-applied = { $name } now has a { NUMBER($chance, maximumFractionDigits: 1) }% mutation chance.
 slime-stabilizer-potion-applied = { $name } now has a { NUMBER($chance, maximumFractionDigits: 1) }% mutation chance.
-slime-steroid-potion-applied = Processing { $name } will produce { $count } extra extract{ $count ->
-    [one]
-   *[other]s
-}.
-slime-extract-enhancer-potion-applied = { $name } now has { $count } remaining use{ $count ->
-    [one]
-   *[other]s
-}.
+slime-steroid-potion-applied = { $count ->
+    [one] Processing { $name } will produce one extra extract.
+   *[other] Processing { $name } will produce { $count } extra extracts.
+}
+slime-extract-enhancer-potion-applied = { $count ->
+    [one] { $name } now has one use remaining.
+   *[other] { $name } now has { $count } uses remaining.
+}
 slime-speed-potion-applied = { $name } speed modifiers are now walk { NUMBER($walk, maximumFractionDigits: 2) }, sprint { NUMBER($sprint, maximumFractionDigits: 2) }.
 comp-gender-change-potion-neuter = neuter
 comp-gender-change-potion-epicene = epicene
