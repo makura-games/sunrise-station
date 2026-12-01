@@ -45,6 +45,97 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkCogscarabAndGolemTest
 {
+    [Test]
+    public async Task OrdinarySmoothingDoesNotReceiveSecretDoorVisibility()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        await client.WaitPost(() =>
+        {
+            var em = client.EntMan;
+            var uid = em.SpawnEntity("WallSolid", MapCoordinates.Nullspace);
+            var sprites = client.System<Robust.Client.GameObjects.SpriteSystem>();
+            var sprite = em.GetComponent<Robust.Client.GameObjects.SpriteComponent>(uid);
+            var corners = sprite.AllLayers.Where(layer => layer.Visible).ToArray();
+            Assert.That(corners, Is.Not.Empty);
+            var doorLayer = sprites.LayerMapReserve((uid, sprite), Content.Shared.Doors.Components.DoorVisualLayers.Base);
+            sprites.LayerSetSprite((uid, sprite), doorLayer,
+                new Robust.Shared.Utility.SpriteSpecifier.Rsi(new Robust.Shared.Utility.ResPath("_Sunrise/Structures/Doors/secret_door.rsi"), "closed"));
+            em.AddComponent<Content.Shared.Doors.Components.DoorComponent>(uid);
+            em.EnsureComponent<AppearanceComponent>(uid);
+            var appearance = client.System<Robust.Client.GameObjects.AppearanceSystem>();
+            appearance.SetData(uid, Content.Shared.Doors.Components.DoorVisuals.State, Content.Shared.Doors.Components.DoorState.Open);
+            appearance.OnChangeData(uid, sprite);
+            Assert.That(corners.All(layer => layer.Visible), Is.True);
+            em.DeleteEntity(uid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("SolidSecretDoor", true)]
+    [TestCase("SolidSecretDoor", false)]
+    [TestCase("WallClockFalse", true)]
+    [TestCase("WallClockFalse", false)]
+    public async Task SecretDoorUsesSmoothedCornersAndGridOrientation(string prototype, bool vertical)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        EntityUid door = default;
+        await server.WaitPost(() =>
+        {
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(), server.ResolveDependency<ITileDefinitionManager>(),
+                map.Grid, map.GridCoords, 2);
+            door = server.EntMan.SpawnEntity(prototype, map.GridCoords);
+            var offset = vertical ? Vector2.UnitY : Vector2.UnitX;
+            server.EntMan.SpawnEntity("WallSolid", map.GridCoords.Offset(offset));
+            server.EntMan.SpawnEntity("WallSolid", map.GridCoords.Offset(-offset));
+            server.EntMan.SpawnEntity("WallSolid", map.GridCoords.Offset(Vector2.One));
+            server.System<SharedTransformSystem>().SetLocalRotation(map.Grid, Angle.FromDegrees(45));
+        });
+        await pair.RunTicksSync(10);
+        var uid = client.EntMan.GetEntity(server.EntMan.GetNetEntity(door));
+        await client.WaitPost(() =>
+        {
+            var em = client.EntMan;
+            var sprite = em.GetComponent<Robust.Client.GameObjects.SpriteComponent>(uid);
+            var sprites = client.System<Robust.Client.GameObjects.SpriteSystem>();
+            client.System<Content.Client.IconSmoothing.IconSmoothSystem>().FrameUpdate(0);
+            var appearance = client.System<Robust.Client.GameObjects.AppearanceSystem>();
+            Assert.That(sprites.LayerMapTryGet((uid, sprite), Content.Shared.Doors.Components.DoorVisualLayers.Base,
+                out var baseLayer, false), Is.True);
+            appearance.SetData(uid, Content.Shared.Doors.Components.DoorVisuals.State, Content.Shared.Doors.Components.DoorState.Closed);
+            appearance.OnChangeData(uid, sprite);
+            var corners = sprite.AllLayers.Where(layer => layer.Visible).ToArray();
+            Assert.That(corners.Length, Is.EqualTo(4));
+            Assert.That(sprite[baseLayer].Visible, Is.False);
+            appearance.SetData(uid, Content.Shared.Doors.Components.DoorVisuals.State, Content.Shared.Doors.Components.DoorState.Open);
+            appearance.OnChangeData(uid, sprite);
+            Assert.That(sprite[baseLayer].Visible, Is.True);
+            Assert.That(corners.All(layer => !layer.Visible), Is.True);
+            Assert.That(sprite[baseLayer].DirOffset, Is.EqualTo(vertical
+                ? Robust.Client.GameObjects.SpriteComponent.DirectionOffset.Clockwise
+                : Robust.Client.GameObjects.SpriteComponent.DirectionOffset.None));
+            appearance.SetData(uid, Content.Shared.Doors.Components.DoorVisuals.State, Content.Shared.Doors.Components.DoorState.Closed);
+            appearance.OnChangeData(uid, sprite);
+            Assert.That(corners.All(layer => layer.Visible), Is.True);
+            Assert.That(sprite[baseLayer].Visible, Is.False);
+            var freshDoor = em.SpawnEntity(prototype, em.GetComponent<TransformComponent>(uid).Coordinates);
+            var freshSprite = em.GetComponent<Robust.Client.GameObjects.SpriteComponent>(freshDoor);
+            Assert.That(sprites.LayerMapTryGet((freshDoor, freshSprite), Content.Shared.Doors.Components.DoorVisualLayers.Base,
+                out var freshBase, false), Is.True);
+            appearance.SetData(freshDoor, Content.Shared.Doors.Components.DoorVisuals.State, Content.Shared.Doors.Components.DoorState.Open);
+            appearance.OnChangeData(freshDoor, freshSprite);
+            client.System<Content.Client.IconSmoothing.IconSmoothSystem>().FrameUpdate(0);
+            Assert.That(freshSprite[freshBase].DirOffset, Is.EqualTo(vertical
+                ? Robust.Client.GameObjects.SpriteComponent.DirectionOffset.Clockwise
+                : Robust.Client.GameObjects.SpriteComponent.DirectionOffset.None), "smoothing after appearance refreshes orientation");
+            em.DeleteEntity(freshDoor);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     private static readonly ProtoId<AlertPrototype> WindUpAlertId = "SunriseCogscarabWindUp";
 
     [TestCase(false, false)]
@@ -52,7 +143,7 @@ public sealed class ClockworkCogscarabAndGolemTest
     [TestCase(false, true)]
     public async Task ReconstructionReturnsConnectedOwnerOrOpensGhostRole(bool ghost, bool disconnect)
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Destructive = disconnect });
         var server = pair.Server;
         var em = server.EntMan;
         var coords = (await pair.CreateTestMap()).GridCoords;

@@ -8,3 +8,12 @@
     - ConstructionMaterial
     - NoPaint
     - SunriseClockworkBrassSheet
+  - type: RadialBuilderMaterial
+    category: ClockworkCult
+    whitelist:
+      components:
+      - ClockworkCultist
+  - type: UserInterface
+    interfaces:
+      enum.RadialConstructionUiKey.Key:
+        type: RadialConstructionBoundUserInterface

@@ -27,6 +27,30 @@ public sealed class ClockworkWorkshopTest
     private static readonly ProtoId<LatheRecipePrototype> SpearRecipeId = "SunriseClockworkRecipeSpear";
     private static readonly ProtoId<LatheRecipePrototype> BrassSheetRecipeId = "SunriseClockworkRecipeBrassSheet";
 
+    [TestCase("SunriseClockworkRecipeRobe", "SunriseClothingOuterSuitClockRobe", "SunriseClockworkRobe")]
+    [TestCase("SunriseClockworkRecipeCuirass", "SunriseClothingOuterArmorClockworkCuirass", "SunriseClockworkCuirass")]
+    [TestCase("SunriseClockworkRecipeHelmet", "SunriseClothingHeadHelmetClockwork", "SunriseClockworkHelmet")]
+    [TestCase("SunriseClockworkRecipeTreads", "SunriseClothingShoesBootsClockworkTreads", "SunriseClockworkTreads")]
+    [TestCase("SunriseClockworkRecipeGauntlets", "SunriseClothingHandsGlovesClockworkGauntlets", "SunriseClockworkGauntlets")]
+    [TestCase("SunriseClockworkRecipeVisor", "SunriseClothingEyesGlassesJudicialVisor", "SunriseJudicialVisor")]
+    [TestCase("SunriseClockworkRecipeSword", "SunriseRustlessSword", "SunriseClockSword")]
+    public async Task WorkshopResultAndMapMigrationUseCanonicalArsenal(string recipeId, string oldId, string canonicalId)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var migration = new Robust.Shared.Map.Events.BeforeEntityReadEvent();
+        await server.WaitPost(() => server.EntMan.EventBus.RaiseEvent(EventSource.Local, migration));
+        await server.WaitAssertion(() =>
+        {
+            var recipe = server.ProtoMan.Index<LatheRecipePrototype>(recipeId);
+            Assert.That(recipe.Result?.Id, Is.EqualTo(canonicalId));
+            Assert.That(migration.RenamedPrototypes.TryGetValue(oldId, out var migratedId) ? migratedId : null, Is.EqualTo(canonicalId));
+            Assert.That(server.ProtoMan.HasIndex<EntityPrototype>(oldId), Is.False);
+            Assert.That(server.ProtoMan.HasIndex<EntityPrototype>(canonicalId), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ProductionLifecycleUpdatesWorkshopAppearanceWithoutPolling()
     {

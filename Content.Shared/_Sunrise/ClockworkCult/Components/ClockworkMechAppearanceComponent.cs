@@ -18,7 +18,4 @@ public sealed partial class ClockworkMechAppearanceComponent : Component
     [DataField]
     public Color FallbackTint = Color.FromHex("#D9B34C");
 
-    /// <summary>Облик фазирования для моделей с соответствующей анимацией SS13.</summary>
-    [DataField]
-    public SpriteSpecifier.Rsi? PhaseState;
 }

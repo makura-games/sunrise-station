@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Shared._Sunrise.Disguise;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Shared.Utility;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Disguise;
@@ -89,6 +91,10 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
 
         if (TryComp<DisguisableComponent>(uid, out var disguise) && disguise.DisguiseIcons.TryGetValue(protoId, out var icon))
             SpriteSystem.LayerSetSprite((uid, sprite), disguiseLayerIndex, icon);
+        else if (targetProto.TryComp(out IconComponent? targetIcon, EntityManager.ComponentFactory))
+            SpriteSystem.LayerSetSprite((uid, sprite), disguiseLayerIndex, targetIcon.Icon);
+        else if (SpriteSystem.GetPrototypeIcon(targetProto) is RSI.State state)
+            SpriteSystem.LayerSetSprite((uid, sprite), disguiseLayerIndex, new SpriteSpecifier.Rsi(state.RSI.Path, state.StateId.ToString()!));
         else
             SpriteSystem.LayerSetTexture((uid, sprite), disguiseLayerIndex, SpriteSystem.GetPrototypeIcon(targetProto).Default);
 

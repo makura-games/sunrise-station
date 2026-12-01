@@ -4,9 +4,7 @@ using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using System.Numerics;
-using Content.Client.Shuttles.Systems;
 using Content.Shared.CombatMode;
-using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Content.Client.Station; // Sunrise edit - совместимость с локальным расположением StationSystem
 using Content.Shared.Waypointer;
@@ -35,7 +33,6 @@ public sealed partial class WaypointerOverlay : Overlay
     private readonly SpriteSystem _sprite;
     private readonly StationSystem _station;
     private readonly TransformSystem _transform;
-    private readonly ShuttleSystem _shuttle;
     private readonly EntityWhitelistSystem _whitelist;
 
     private readonly ShaderInstance _unshadedShader;
@@ -61,7 +58,6 @@ public sealed partial class WaypointerOverlay : Overlay
         _station = _entity.System<StationSystem>();
         _transform = _entity.System<TransformSystem>();
         _unshadedShader = _prototype.Index(UnshadedShader).Instance();
-        _shuttle = _entity.System<ShuttleSystem>();
         _whitelist = _entity.System<EntityWhitelistSystem>();
     }
 
@@ -105,10 +101,7 @@ public sealed partial class WaypointerOverlay : Overlay
             {
                 // Check if the target fails/passes the whitelist/blacklist.
                 if (!_whitelist.CheckBoth(target, blacklist: prototype.Blacklist, whitelist: prototype.Whitelist)
-                    // Check if the target has a hidden IFF.
-                    || _shuttle.HasIFFFlag(target, IFFFlags.Hide)
-                    // The station grid cannot be tracked directly due to being in nullspace
-                    || CheckForStation(ref target, prototype)
+                    || ShouldSkipTarget(ref target, prototype) // Sunrise edit - разрешение цели и чтение IFF без мутаций
                     || !_entity.TryGetComponent<TransformComponent>(target, out var targetXform)
                     // Check if the target is even on the same map.
                     || targetXform.MapID != args.MapId)

@@ -20,6 +20,96 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkPinpointerTest
 {
+    [TestPrototypes]
+    private const string PreviewPrototype = """
+- type: entity
+  id: SunriseTestTintedSlotPreview
+  parent: Crowbar
+  components:
+  - type: Sprite
+    color: "#00FFFF"
+
+- type: entity
+  id: SunriseTestRitualPinpointer
+  parent: SunriseClockworkPinpointer
+  components:
+  - type: Pinpointer
+    reachedDistance: 2
+    closeDistance: 4
+""";
+
+    [Test]
+    public async Task SlotPreviewRestoresBaseColorForSameIdAndRecreatedPreview()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        await client.WaitPost(() =>
+        {
+            var slot = new Content.Client.UserInterface.Controls.SlotButton();
+            slot.SetPrototype("SunriseTestTintedSlotPreview", true);
+            slot.SetPrototype("SunriseTestTintedSlotPreview", false);
+            var root = client.ResolveDependency<Robust.Client.UserInterface.IUserInterfaceManager>().StateRoot;
+            root.AddChild(slot);
+            try
+            {
+                var preview = slot.Children.OfType<Robust.Client.UserInterface.Controls.EntityPrototypeView>().Single();
+                Assert.That(preview.Entity, Is.Not.Null);
+                var first = preview.Entity!.Value.Owner;
+                Assert.That(preview.Entity.Value.Comp1.Color, Is.EqualTo(Color.Cyan));
+                slot.SetPrototype("SunriseTestTintedSlotPreview", true);
+                Assert.That(preview.Entity.Value.Comp1.Color, Is.EqualTo(Color.DarkGray.WithAlpha(0.65f)));
+                slot.SetPrototype("SunriseTestTintedSlotPreview", false);
+                Assert.That(preview.Entity.Value.Comp1.Color, Is.EqualTo(Color.Cyan));
+                slot.SetPrototype("SunriseTestTintedSlotPreview", true);
+                Assert.That(preview.Entity.Value.Comp1.Color, Is.EqualTo(Color.DarkGray.WithAlpha(0.65f)));
+                root.RemoveChild(slot);
+                root.AddChild(slot);
+                Assert.That(preview.Entity!.Value.Owner, Is.Not.EqualTo(first));
+                Assert.That(preview.Entity.Value.Comp1.Color, Is.EqualTo(Color.DarkGray.WithAlpha(0.65f)));
+                slot.SetPrototype("SunriseTestTintedSlotPreview", false);
+                Assert.That(preview.Entity.Value.Comp1.Color, Is.EqualTo(Color.Cyan));
+            }
+            finally
+            {
+                root.RemoveChild(slot);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(1.99f, Distance.Reached)]
+    [TestCase(2f, Distance.Reached)]
+    [TestCase(2.01f, Distance.Close)]
+    public async Task RitualPointerUsesConfiguredReachedDistance(float distance, Distance expected)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var other = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var uid = server.EntMan.SpawnEntity("SunriseTestRitualPinpointer", map.GridCoords);
+            var pin = server.EntMan.GetComponent<PinpointerComponent>(uid);
+            var clock = server.EntMan.GetComponent<ClockworkPinpointerComponent>(uid);
+            clock.RitualTarget = map.GridCoords.Offset(new Vector2(distance, 0));
+            server.System<SharedTransformSystem>().SetLocalRotation(map.Grid, Angle.FromDegrees(45));
+            var system = server.System<Content.Server.Pinpointer.PinpointerSystem>();
+            system.SetActive(uid, true);
+            system.Update(0);
+            Assert.That(pin.DistanceToTarget, Is.EqualTo(expected));
+            var angle = pin.ArrowAngle;
+            Assert.That(angle.EqualsApprox(Angle.FromDegrees(135)), Is.True);
+            clock.RitualTarget = other.GridCoords;
+            system.Update(0);
+            Assert.That(pin.DistanceToTarget, Is.EqualTo(Distance.Unknown));
+            clock.RitualTarget = new EntityCoordinates(EntityUid.Invalid, Vector2.Zero);
+            system.Update(0);
+            Assert.That(pin.DistanceToTarget, Is.EqualTo(Distance.Unknown));
+            server.EntMan.DeleteEntity(other.MapUid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task SealPopupIncludesRoundedDistanceAndOmitsItWithoutSignal()
     {

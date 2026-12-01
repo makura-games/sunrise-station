@@ -60,10 +60,6 @@
         interactionRange: 2.0
 
 - type: entity
-  parent: SunriseClockworkRobe
-  id: SunriseClothingOuterSuitClockRobe
-
-- type: entity
   parent: ClothingOuterBase
   id: SunriseClockworkCuirass
   name: clockwork cuirass
@@ -122,10 +118,6 @@
         interactionRange: 2.0
 
 - type: entity
-  parent: SunriseClockworkCuirass
-  id: SunriseClothingOuterArmorClockworkCuirass
-
-- type: entity
   parent: ClothingHeadBase
   id: SunriseClockworkHelmet
   name: clockwork helmet
@@ -166,10 +158,6 @@
     vomitNonMember: true
     knockdownDuration: 5
     dropOnFail: true
-
-- type: entity
-  parent: SunriseClockworkHelmet
-  id: SunriseClothingHeadHelmetClockwork
 
 - type: entity
   parent: ClothingShoesBase
@@ -215,10 +203,6 @@
     vomitNonMember: true
     knockdownDuration: 5
     dropOnFail: true
-
-- type: entity
-  parent: SunriseClockworkTreads
-  id: SunriseClothingShoesBootsClockworkTreads
 
 - type: entity
   parent: ClothingHandsBase
@@ -274,10 +258,6 @@
       enum.RadialSelectorUiKey.Key:
         type: RadialSelectorBoundUserInterface
         interactionRange: 2.0
-
-- type: entity
-  parent: SunriseClockworkGauntlets
-  id: SunriseClothingHandsGlovesClockworkGauntlets
 
 - type: entity
   parent: ClothingHeadBase
@@ -364,7 +344,3 @@
     flashNonMember: true
     knockdownDuration: 2
     dropOnFail: true
-
-- type: entity
-  parent: SunriseJudicialVisor
-  id: SunriseClothingEyesGlassesJudicialVisor

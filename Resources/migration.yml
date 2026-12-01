@@ -1625,3 +1625,13 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
+
+# Sunrise added start - миграция предметов культа
+SunriseClothingOuterSuitClockRobe: SunriseClockworkRobe
+SunriseClothingOuterArmorClockworkCuirass: SunriseClockworkCuirass
+SunriseClothingHeadHelmetClockwork: SunriseClockworkHelmet
+SunriseClothingShoesBootsClockworkTreads: SunriseClockworkTreads
+SunriseClothingHandsGlovesClockworkGauntlets: SunriseClockworkGauntlets
+SunriseClothingEyesGlassesJudicialVisor: SunriseJudicialVisor
+SunriseRustlessSword: SunriseClockSword
+# Sunrise added end

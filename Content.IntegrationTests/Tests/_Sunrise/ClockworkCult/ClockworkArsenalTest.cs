@@ -58,7 +58,6 @@ public sealed class ClockworkArsenalTest
     private static readonly EntProtoId SpearProtoId = "SunriseRatvarianSpear";
     private static readonly EntProtoId HammerProtoId = "SunriseClockHammer";
     private static readonly EntProtoId SwordProtoId = "SunriseClockSword";
-    private static readonly EntProtoId RustlessSwordProtoId = "SunriseRustlessSword";
     private static readonly EntProtoId BucklerProtoId = "SunriseBrassBuckler";
     private static readonly EntProtoId RobeProtoId = "SunriseClockworkRobe";
     private static readonly EntProtoId CuirassProtoId = "SunriseClockworkCuirass";
@@ -74,7 +73,6 @@ public sealed class ClockworkArsenalTest
         SpearProtoId,
         HammerProtoId,
         SwordProtoId,
-        RustlessSwordProtoId,
         BucklerProtoId,
         RobeProtoId,
         CuirassProtoId,
@@ -290,7 +288,7 @@ public sealed class ClockworkArsenalTest
             handsSys.TryDrop(cultist, hammer);
 
             // 3. Нержавеющий меч: Swordsman (снижение урона до 15 Slash, ускорение, Unremoveable, выдача/снятие действия чары), Bloodshed.
-            var sword = entMan.SpawnEntity(RustlessSwordProtoId, coords);
+            var sword = entMan.SpawnEntity(SwordProtoId, coords);
             Assert.That(handsSys.TryPickupAnyHand(cultist, sword), Is.True);
             Assert.That(enchantSys.TryApplyEnchant(sword, "ClockworkEnchantSwordSwordsman", cultist), Is.True);
 

@@ -25,27 +25,6 @@
       sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
       state: ripley_ratvar-open
 
-- type: !PartialOnly entity
-  id: MechRipley2Death
-  components:
-  - type: ClockworkMechAppearance
-    baseState:
-      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
-      state: ripley_ratvar
-    openState:
-      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
-      state: ripley_ratvar-open
-
-- type: !PartialOnly entity
-  id: MechHauler
-  components:
-  - type: ClockworkMechAppearance
-    baseState:
-      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
-      state: ripley_ratvar
-    openState:
-      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
-      state: ripley_ratvar-open
 
 - type: !PartialOnly entity
   id: MechClarke
@@ -178,9 +157,6 @@
     openState:
       sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
       state: phazon_ratvar-open
-    phaseState:
-      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
-      state: phazon_ratvar_phaze
 
 - type: !PartialOnly entity
   id: MechHonker

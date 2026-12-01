@@ -206,7 +206,7 @@
   components:
   - type: ClockworkHammerKnockoffEnchant
 
-# Чары Часового Меча (SunriseClockSword / SunriseRustlessSword)
+# Чары Часового Меча (SunriseClockSword / SunriseClockSword)
 - type: itemEnchant
   id: ClockworkEnchantSwordBloodshed
   name: clockwork-enchant-sword-bloodshed
@@ -280,7 +280,7 @@
   - type: ClockworkEnchantActivatable
     action: ActionClockworkEnchantBucklerFlash
 
-# Чары Робы Праведника (SunriseClothingOuterSuitClockRobe)
+# Чары Робы Праведника (SunriseClockworkRobe)
 - type: itemEnchant
   id: ClockworkEnchantRobeInvis
   name: clockwork-enchant-robe-invis
@@ -319,7 +319,7 @@
   - type: ClockworkEnchantActivatable
     action: ActionClockworkEnchantRobeSpeed
 
-# Чары Часовой Кирасы (SunriseClothingOuterArmorClockworkCuirass)
+# Чары Часовой Кирасы (SunriseClockworkCuirass)
 - type: itemEnchant
   id: ClockworkEnchantArmorReflect
   name: clockwork-enchant-armor-reflect
@@ -379,7 +379,7 @@
   - type: ClockworkEnchantActivatable
     action: ActionClockworkEnchantArmorHarden
 
-# Чары Часовых Перчаток (SunriseClothingHandsGlovesClockworkGauntlets)
+# Чары Часовых Перчаток (SunriseClockworkGauntlets)
 - type: itemEnchant
   id: ClockworkEnchantGlovesFastpunch
   name: clockwork-enchant-gloves-fastpunch

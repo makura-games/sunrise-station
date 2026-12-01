@@ -35,7 +35,7 @@ public sealed partial class PinpointerSystem
             {
                 var direction = destination.Position - source.Position;
                 TrySetArrowAngle(ent.AsNullable(), direction.ToWorldAngle());
-                distance = direction.Length() <= 10f ? Distance.Reached : CalculateDistance(direction, ent.Comp);
+                distance = CalculateDistance(direction, ent.Comp);
             }
         }
         SetDistance(ent.AsNullable(), distance);

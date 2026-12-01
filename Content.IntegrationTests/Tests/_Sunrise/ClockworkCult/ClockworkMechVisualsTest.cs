@@ -10,6 +10,28 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkMechVisualsTest
 {
+    [TestCase("PinionAirlock")]
+    [TestCase("PinionAirlockGlass")]
+    public async Task PinionInheritedLayersHaveValidRsiStates(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        await client.WaitPost(() =>
+        {
+            var uid = client.EntMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+            var sprite = client.EntMan.GetComponent<SpriteComponent>(uid);
+            Assert.That(sprite.AllLayers.Count(), Is.EqualTo(9));
+            foreach (var layer in sprite.AllLayers)
+            {
+                var rsi = layer.Rsi ?? sprite.BaseRSI;
+                Assert.That(rsi, Is.Not.Null);
+                Assert.That(rsi!.TryGetState(layer.RsiState, out _), Is.True, layer.RsiState.ToString());
+            }
+            client.EntMan.DeleteEntity(uid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase("MechPaddy")]
     [TestCase("MechVim")]
     [TestCase("MechHamtr")]
@@ -66,8 +88,9 @@ public sealed class ClockworkMechVisualsTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task MappedMechUsesCultSpritesAndLocalBrokenSprite()
+    [TestCase("MechRipley", "ripley_ratvar")]
+    [TestCase("MechPhazon", "phazon_ratvar")]
+    public async Task MappedMechUsesCultSpritesAndLocalBrokenSprite(string prototype, string state)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var client = pair.Client;
@@ -76,7 +99,7 @@ public sealed class ClockworkMechVisualsTest
             var em = client.EntMan;
             var sprites = client.System<SpriteSystem>();
             var appearance = client.System<AppearanceSystem>();
-            var uid = em.SpawnEntity("MechRipley", MapCoordinates.Nullspace);
+            var uid = em.SpawnEntity(prototype, MapCoordinates.Nullspace);
             var sprite = em.GetComponent<SpriteComponent>(uid);
             Assert.That(sprites.LayerMapTryGet((uid, sprite), MechVisualLayers.Base, out var baseIndex, false),
                 Is.True);
@@ -86,11 +109,11 @@ public sealed class ClockworkMechVisualsTest
             appearance.SetData(uid, MechVisuals.Broken, false);
             appearance.OnChangeData(uid, sprite);
             Assert.That(sprite.AllLayers.Single(layer => layer.Visible).RsiState.ToString(),
-                Is.EqualTo("ripley_ratvar"));
+                Is.EqualTo(state));
             appearance.SetData(uid, MechVisuals.Open, true);
             appearance.OnChangeData(uid, sprite);
             Assert.That(sprite.AllLayers.Single(layer => layer.Visible).RsiState.ToString(),
-                Is.EqualTo("ripley_ratvar-open"));
+                Is.EqualTo(state + "-open"));
 
             appearance.SetData(uid, MechVisuals.Broken, true);
             appearance.OnChangeData(uid, sprite);
@@ -104,7 +127,7 @@ public sealed class ClockworkMechVisualsTest
             appearance.OnChangeData(uid, sprite);
             Assert.That(sprite[baseIndex].Visible, Is.False);
             Assert.That(sprite.AllLayers.Single(layer => layer.Visible).RsiState.ToString(),
-                Is.EqualTo("ripley_ratvar-open"));
+                Is.EqualTo(state + "-open"));
             em.RemoveComponent<ClockworkMechComponent>(uid);
             Assert.That(sprite[baseIndex].Visible, Is.True);
             em.DeleteEntity(uid);

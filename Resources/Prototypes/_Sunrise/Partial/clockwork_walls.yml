@@ -1,14 +1,4 @@
 - type: !PartialOnly entity
-  id: WallClock
-  components:
-  - type: ClockworkCultWall
-
-- type: !PartialOnly entity
-  id: WallClockReinforced
-  components:
-  - type: ClockworkCultWall
-
-- type: !PartialOnly entity
   id: WallBrass
   components:
   - type: ClockworkCultWall
@@ -16,5 +6,6 @@
 - type: !PartialOnly entity
   id: WallClockFalse
   components:
+  - type: SmoothSecretDoor
   - type: ClockworkCultWall
 

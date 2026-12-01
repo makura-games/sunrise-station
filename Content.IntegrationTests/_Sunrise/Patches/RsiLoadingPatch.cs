@@ -22,6 +22,10 @@ public static class RsiLoadingPatch
     private static readonly HashSet<string> RealImageRsiPaths = new(StringComparer.Ordinal)
     {
         "Effects/clicktest.rsi",
+        "Structures/Furniture/Tables/brass.rsi",
+        "Structures/Furniture/Tables/wood.rsi",
+        "Structures/Furniture/furniture.rsi",
+        "_Sunrise/Structures/Walls/solid.rsi",
     };
 
     private static Hook _hook;

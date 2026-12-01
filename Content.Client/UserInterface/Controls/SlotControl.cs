@@ -27,10 +27,7 @@ namespace Content.Client.UserInterface.Controls
 
         public EntityUid? Entity => SpriteView.Entity;
 
-        [Dependency] private IEntitySystemManager _entitySystems = default!; // Sunrise edit - кэширование SpriteSystem
-        private SpriteSystem? _spriteSystem; // Sunrise edit - кэшированный SpriteSystem
         private bool _slotNameSet;
-        private bool _fadePrototype; // Sunrise edit - запоминаем флаг затемнения для превью ProtoView
 
         private string _slotName = "";
         public string SlotName
@@ -262,27 +259,7 @@ namespace Content.Client.UserInterface.Controls
             ApplyPrototypeFade();
         }
 
-        // Sunrise added start - событийное затемнение превью-сущности ProtoView без покадрового поллинга
-        private void ApplyPrototypeFade()
-        {
-            if (!_fadePrototype || ProtoView.Entity is not { } ent)
-                return;
 
-            _spriteSystem ??= _entitySystems.GetEntitySystem<SpriteSystem>();
-            _spriteSystem.SetColor((ent.Owner, ent.Comp1), Color.DarkGray.WithAlpha(0.65f));
-        }
-
-        private sealed class SlotPrototypeView : EntityPrototypeView
-        {
-            public event Action? PrototypeUpdated;
-
-            protected override void EnteredTree()
-            {
-                base.EnteredTree();
-                PrototypeUpdated?.Invoke();
-            }
-        }
-        // Sunrise added end
 
         private void UpdateButtonTexture()
         {

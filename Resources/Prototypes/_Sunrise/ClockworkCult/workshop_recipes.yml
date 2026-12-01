@@ -105,7 +105,7 @@
   icon:
     sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
     state: clock_sword
-  result: SunriseRustlessSword
+  result: SunriseClockSword
   completetime: 2
   materials:
     Brass: 50
@@ -136,7 +136,7 @@
   icon:
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_robe
-  result: SunriseClothingOuterSuitClockRobe
+  result: SunriseClockworkRobe
   completetime: 2
   materials:
     Brass: 20
@@ -151,7 +151,7 @@
   icon:
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_cuirass
-  result: SunriseClothingOuterArmorClockworkCuirass
+  result: SunriseClockworkCuirass
   completetime: 10
   materials:
     Brass: 200
@@ -166,7 +166,7 @@
   icon:
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_gauntlets
-  result: SunriseClothingHandsGlovesClockworkGauntlets
+  result: SunriseClockworkGauntlets
   completetime: 3
   materials:
     Brass: 40
@@ -181,7 +181,7 @@
   icon:
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_treads
-  result: SunriseClothingShoesBootsClockworkTreads
+  result: SunriseClockworkTreads
   completetime: 3
   materials:
     Brass: 15
@@ -196,7 +196,7 @@
   icon:
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_helmet
-  result: SunriseClothingHeadHelmetClockwork
+  result: SunriseClockworkHelmet
   completetime: 3
   materials:
     Brass: 15
@@ -211,7 +211,7 @@
   icon:
     sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
     state: judicial_visor_0
-  result: SunriseClothingEyesGlassesJudicialVisor
+  result: SunriseJudicialVisor
   completetime: 3
   materials:
     Brass: 20
