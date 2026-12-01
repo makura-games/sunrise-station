@@ -4,6 +4,8 @@ using Content.Shared.Mind.Components;
 using Content.Shared.NameModifier.Components;
 using Content.Shared.NameModifier.EntitySystems;
 using Content.Shared.Popups;
+using Content.Shared.CCVar;
+using Robust.Shared.Configuration;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Xenobiology.Potions;
@@ -13,6 +15,7 @@ public sealed partial class SlimeNameChangePotionSystem : EntitySystem
     [Dependency] private EntityManager _entityManager = default!;
     [Dependency] private MetaDataSystem _metaDataSystem = default!;
     [Dependency] private SharedPopupSystem _sharedPopupSystem = default!;
+    [Dependency] private IConfigurationManager _cfgManager = default!;
     
     public override void Initialize()
     {
@@ -31,7 +34,7 @@ public sealed partial class SlimeNameChangePotionSystem : EntitySystem
 
     private bool TryDo(Entity<SlimeNameChangePotionComponent> potion, EntityUid target, EntityUid user)
     {
-        if (!CanDo(target))
+        if (string.IsNullOrWhiteSpace(potion.Comp.AssignedName) || !CanDo(target))
             return false;
 
         var oldName = MetaData(target).EntityName;
@@ -50,7 +53,10 @@ public sealed partial class SlimeNameChangePotionSystem : EntitySystem
 
     private void OnSlimePotionNameChanged(EntityUid uid, SlimeNameChangePotionComponent slimeSentiencePotionComponent, SlimeNameChangePotionNewNameChangedMessage args)
     {
-        slimeSentiencePotionComponent.AssignedName = args.NewName;
+        var maxNameLength = Math.Max(0, _cfgManager.GetCVar(CCVars.MaxNameLength));
+        slimeSentiencePotionComponent.AssignedName = args.NewName.Length > maxNameLength
+            ? args.NewName[..maxNameLength].Trim()
+            : args.NewName.Trim();
         Dirty(uid, slimeSentiencePotionComponent);
     }
 }

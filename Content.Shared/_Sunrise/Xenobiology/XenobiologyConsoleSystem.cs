@@ -77,6 +77,12 @@ public sealed partial class XenobiologyConsoleSystem : EntitySystem
 
     private void OnMachineDeconstruction(Entity<XenobiologyConsoleComponent> entity, ref MachineDeconstructedEvent args)
     {
+        if (entity.Comp.SlimeContainer is { } slimeContainer)
+        {
+            while (slimeContainer.ContainedEntities.Count > 0)
+                _container.Remove(slimeContainer.ContainedEntities[0], slimeContainer, destination: Transform(entity).Coordinates);
+        }
+
         for (var i = 0; i < entity.Comp.MonkeyCubes.Int(); i++)
             SpawnNextToOrDrop(_monkeyCubeName, entity.Owner);
         for (var i = 0; i < entity.Comp.MutationPotions; i++)

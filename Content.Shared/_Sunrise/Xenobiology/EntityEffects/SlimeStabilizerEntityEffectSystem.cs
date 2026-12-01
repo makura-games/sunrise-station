@@ -12,6 +12,7 @@ public sealed partial class SlimeStabilizerEntityEffectSystem : EntityEffectSyst
 {
     protected override void Effect(Entity<SlimeComponent> entity, ref EntityEffectEvent<SlimeStabilizer> args)
     {
+        // Учитываем суммарно не более одной единицы стабилизатора за всё время.
         var oldDose = entity.Comp.SlimeStabilizerDose;
         var totalDose = FixedPoint2.Min(FixedPoint2.New(1), oldDose + FixedPoint2.New(Math.Clamp(args.Scale, 0f, 1f)));
         var dose = totalDose - oldDose;

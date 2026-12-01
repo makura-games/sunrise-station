@@ -75,6 +75,31 @@ public sealed partial class SlimeExtractSystem : EntitySystem
             _entityManager.RemoveComponent(entity.Owner, activeReactionComponent);
     }
 
+    public void RefreshReactions(EntityUid uid)
+    {
+        if (!TryComp<SlimeExtractComponent>(uid, out var extract) ||
+            !_solutionContainerSystem.TryGetSolution(uid, extract.ContainerName, out _, out var solution))
+            return;
+
+        var active = EnsureComp<SlimeExtractActiveReactionComponent>(uid);
+        foreach (var reactionId in extract.ExtractReactions)
+        {
+            var reaction = _prototypeManager.Index<ExtractReactionPrototype>(reactionId);
+            if (IsSolutionRequirementFulfilled(reaction.Requirements, solution))
+            {
+                if (!active.ActiveReactions.ContainsKey(reactionId))
+                    active.ActiveReactions[reactionId] = _gameTiming.CurTime + reaction.Delay;
+            }
+            else
+            {
+                active.ActiveReactions.Remove(reactionId);
+            }
+        }
+
+        if (active.ActiveReactions.Count == 0)
+            RemComp<SlimeExtractActiveReactionComponent>(uid);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);

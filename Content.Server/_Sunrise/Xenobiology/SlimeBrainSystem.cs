@@ -39,8 +39,6 @@ public sealed partial class SlimeBrainSystem : EntitySystem
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private PathfindingSystem _pathfinding = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    
     /// <summary>
     /// The set of food targets slimes can safely eat.
     /// </summary>
@@ -132,29 +130,6 @@ public sealed partial class SlimeBrainSystem : EntitySystem
         if (!_entManager.TryGetComponent<TransformComponent>(entity, out var transform))
             return;
 
-        var currentCoordinates = transform.Coordinates;
-        var currentMapCoordinates = currentCoordinates.ToMap(_entManager, _transform);
-        var staleLocations = new List<EntityCoordinates>();
-
-        foreach (var location in KnownFoodLocations)
-        {
-            if (location == currentCoordinates)
-            {
-                staleLocations.Add(location);
-                continue;
-            }
-
-            var mapCoordinates = location.ToMap(_entManager, _transform);
-            if (mapCoordinates.MapId != currentMapCoordinates.MapId)
-                continue;
-
-            if ((mapCoordinates.Position - currentMapCoordinates.Position).Length() <= FoodSearchRange)
-                staleLocations.Add(location);
-        }
-
-        foreach (var location in staleLocations)
-        {
-            KnownFoodLocations.Remove(location);
-        }
+        KnownFoodLocations.Remove(transform.Coordinates);
     }
 }

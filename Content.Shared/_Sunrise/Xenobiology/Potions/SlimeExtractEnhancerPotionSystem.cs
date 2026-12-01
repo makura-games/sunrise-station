@@ -1,5 +1,6 @@
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
+using Content.Shared._Sunrise.Xenobiology;
 
 namespace Content.Shared._Sunrise.Xenobiology.Potions;
 
@@ -37,6 +38,7 @@ public sealed partial class SlimeExtractEnhancerPotionSystem : EntitySystem
     {
         extract.RemainingUses++;
         Dirty(target, extract);
+        _entityManager.EntitySysManager.GetEntitySystem<SlimeExtractSystem>().RefreshReactions(target);
         _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-extract-enhancer-potion-applied", ("name", MetaData(target).EntityName), ("count", extract.RemainingUses)), user, user);
     }
 }

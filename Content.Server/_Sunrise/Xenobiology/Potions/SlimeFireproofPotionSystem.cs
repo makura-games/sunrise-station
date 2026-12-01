@@ -26,8 +26,7 @@ public sealed partial class SlimeFireproofPotionSystem : EntitySystem
     {
         if (!args.Target.HasValue || !args.CanReach) return;
         args.Handled = true;
-        if (TryDo(ent, args.Target.Value, args.User, args.Used))
-            return;
+        TryDo(ent, args.Target.Value, args.User, args.Used);
     }
 
     private bool TryDo(Entity<SlimeFireproofPotionComponent> potion, EntityUid target, EntityUid user, EntityUid used)
