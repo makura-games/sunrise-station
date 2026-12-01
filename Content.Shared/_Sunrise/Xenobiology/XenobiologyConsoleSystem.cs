@@ -24,8 +24,8 @@ public sealed partial class XenobiologyConsoleSystem : EntitySystem
     [Dependency] private EntityLookupSystem _entityLookupSystem = default!;
 
     private static readonly EntProtoId _monkeyCubeName = "MonkeyCube";
-    private static readonly EntProtoId _mutationPotionName = "SlimeMutationPotion";
-    private static readonly EntProtoId _stabilizerPotionName = "SlimeStabilizerPotion";
+    private static readonly EntProtoId _mutationPotionName = "SunriseSlimeMutationPotion";
+    private static readonly EntProtoId _stabilizerPotionName = "SunriseSlimeStabilizerPotion";
 
     public override void Initialize()
     {
