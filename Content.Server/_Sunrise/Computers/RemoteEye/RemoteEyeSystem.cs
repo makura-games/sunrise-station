@@ -35,17 +35,75 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
     [Dependency] private SharedVirtualItemSystem _virtualItem = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
-    public override void Initialize()
+    private void OnActivatableUIOpenAttemptEvent(Entity<RemoteEyeConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
-        SubscribeLocalEvent<RemoteEyeConsoleComponent, ActivatableUIOpenAttemptEvent>(OnActivatableUIOpenAttemptEvent);
-        SubscribeLocalEvent<RemoteEyeConsoleComponent, BeforeActivatableUIOpenEvent>(OnBeforeActivatableUIOpen);
-        SubscribeLocalEvent<RemoteEyeActorComponent, PlayerAttachedEvent>(OnPlayerAttached);
-        SubscribeLocalEvent<RemoteEyeActorComponent, GetVisMaskEvent>(OnGetVisMask);
-        SubscribeLocalEvent<ExitConsoleEvent>(OnExit);
-    
-        Subs.BuiEvents<RemoteEyeConsoleComponent>(RemoteEyeUIKey.Key, subs => subs.Event<BeaconChosenBuiMsg>(OnBeaconChosenBuiMsg));
-        SubscribeLocalEvent<RemoteEyeConsoleComponent, ActivateInWorldEvent>(OnActivateInWorld);
-        base.Initialize();
+        if (!CanUseConsole(ent.Comp, args.User))
+            args.Cancel();
+    }
+
+    private void OnBeforeActivatableUIOpen(Entity<RemoteEyeConsoleComponent> ent, ref BeforeActivatableUIOpenEvent args)
+    {
+        var stations = _stationSystem.GetStations();
+        var result = new Dictionary<int, StationBeacons>();
+
+        foreach (var station in stations)
+        {
+            var stationEnt = (station, Comp<StationDataComponent>(station));
+
+            if (_stationSystem.GetLargestGrid(stationEnt) is not { } grid
+                || !TryComp(station, out MetaDataComponent? stationMetaData)
+                || !_entityManager.TryGetComponent<NavMapComponent>(grid, out var navMap))
+                continue;
+
+            result.Add(station.Id, new StationBeacons
+            {
+                Name = stationMetaData.EntityName,
+                StationId = station.Id,
+                Beacons = [.. navMap.Beacons.Values],
+            });
+        }
+
+        _uiSystem.SetUiState(ent.Owner, RemoteEyeUIKey.Key, new RemoteEyeConsoleBuiState() { Stations = result, Color = ent.Comp.Color });
+    }
+
+    private void OnBeaconChosenBuiMsg(Entity<RemoteEyeConsoleComponent> ent, ref BeaconChosenBuiMsg args)
+    {
+        TryStartRemoteView(ent, args.Actor, args.Beacon.NetEnt);
+    }
+
+    private void OnActivateInWorld(Entity<RemoteEyeConsoleComponent> ent, ref ActivateInWorldEvent args)
+    {
+        if (ent.Comp.ViewOnConsolePosition && TryStartRemoteView(ent, args.User))
+            args.Handled = true;
+    }
+
+    private void OnPlayerAttached(Entity<RemoteEyeActorComponent> ent, ref PlayerAttachedEvent args)
+        => _eye.RefreshVisibilityMask((ent.Owner, null));
+
+    private void OnGetVisMask(Entity<RemoteEyeActorComponent> ent, ref GetVisMaskEvent args)
+    {
+        if (ent.Comp.RemoteEntity is not { Valid: true } eye
+            || !TryComp<VisibilityComponent>(eye, out var visibility))
+            return;
+
+        args.VisibilityMask |= visibility.Layer;
+    }
+
+    private void OnExit(ExitConsoleEvent ev) => CameraExit(ev.Performer);
+
+    /// <summary>
+    /// Проверяет доступ и цель наблюдения до переключения текущего сеанса, затем запускает удалённый обзор.
+    /// </summary>
+    public bool TryStartRemoteView(Entity<RemoteEyeConsoleComponent> ent, EntityUid viewer, NetEntity? beacon = null)
+    {
+        if (!CanStartRemoteView(ent, viewer, beacon, out var viewTarget))
+            return false;
+
+        CameraExit(viewer);
+        var eye = SpawnAtPosition(ent.Comp.RemoteEntityProto, Transform(viewTarget).Coordinates);
+        ent.Comp.RemoteEntity = eye;
+        SetupRemoteView(ent, viewer, eye);
+        return true;
     }
 
     public void CameraExit(EntityUid actor)
@@ -72,10 +130,35 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
         QueueDel(relay);
     }
 
-    private void OnActivatableUIOpenAttemptEvent(Entity<RemoteEyeConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
+    public override void Initialize()
     {
-        if (!CanUseConsole(ent.Comp, args.User))
-            args.Cancel();
+        SubscribeLocalEvent<RemoteEyeConsoleComponent, ActivatableUIOpenAttemptEvent>(OnActivatableUIOpenAttemptEvent);
+        SubscribeLocalEvent<RemoteEyeConsoleComponent, BeforeActivatableUIOpenEvent>(OnBeforeActivatableUIOpen);
+        SubscribeLocalEvent<RemoteEyeActorComponent, PlayerAttachedEvent>(OnPlayerAttached);
+        SubscribeLocalEvent<RemoteEyeActorComponent, GetVisMaskEvent>(OnGetVisMask);
+        SubscribeLocalEvent<ExitConsoleEvent>(OnExit);
+        Subs.BuiEvents<RemoteEyeConsoleComponent>(RemoteEyeUIKey.Key, subs => subs.Event<BeaconChosenBuiMsg>(OnBeaconChosenBuiMsg));
+        SubscribeLocalEvent<RemoteEyeConsoleComponent, ActivateInWorldEvent>(OnActivateInWorld);
+        base.Initialize();
+    }
+
+    private bool CanStartRemoteView(Entity<RemoteEyeConsoleComponent> ent, EntityUid viewer, NetEntity? beacon, out EntityUid viewTarget)
+    {
+        viewTarget = EntityUid.Invalid;
+        if (!CanUseConsole(ent.Comp, viewer) || !CanExitCurrentRemoteView(viewer))
+            return false;
+
+        if (beacon is { } netBeacon)
+        {
+            if (!TryGetAvailableBeacon(netBeacon, out viewTarget))
+                return false;
+        }
+        else
+        {
+            viewTarget = ent.Owner;
+        }
+
+        return true;
     }
 
     private bool CanUseConsole(RemoteEyeConsoleComponent console, EntityUid user)
@@ -121,49 +204,6 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
 
         beaconEntity = resolvedBeacon.Value;
         return true;
-    }
-
-    private void OnBeforeActivatableUIOpen(Entity<RemoteEyeConsoleComponent> ent, ref BeforeActivatableUIOpenEvent args)
-    {
-        var stations = _stationSystem.GetStations();
-        var result = new Dictionary<int, StationBeacons>();
-
-        foreach (var station in stations)
-        {
-            var stationEnt = (station, Comp<StationDataComponent>(station));
-
-            if (_stationSystem.GetLargestGrid(stationEnt) is not { } grid
-                || !TryComp(station, out MetaDataComponent? stationMetaData)
-                || !_entityManager.TryGetComponent<NavMapComponent>(grid, out var navMap))
-                continue;
-
-            result.Add(station.Id, new StationBeacons
-            {
-                Name = stationMetaData.EntityName,
-                StationId = station.Id,
-                Beacons = [.. navMap.Beacons.Values],
-            });
-        }
-
-        _uiSystem.SetUiState(ent.Owner, RemoteEyeUIKey.Key, new RemoteEyeConsoleBuiState() { Stations = result, Color = ent.Comp.Color });
-    }
-
-    private void OnBeaconChosenBuiMsg(Entity<RemoteEyeConsoleComponent> ent, ref BeaconChosenBuiMsg args)
-    {
-        var viewer = args.Actor;
-        if (!CanUseConsole(ent.Comp, viewer) ||
-            !CanExitCurrentRemoteView(viewer) ||
-            !TryGetAvailableBeacon(args.Beacon.NetEnt, out var beacon))
-        {
-            return;
-        }
-
-        CameraExit(viewer);
-
-        var eye = SpawnAtPosition(ent.Comp.RemoteEntityProto, Transform(beacon).Coordinates);
-        ent.Comp.RemoteEntity = eye;
-
-        SetupRemoteView(ent, viewer, eye);
     }
 
     private void SetupRemoteView(Entity<RemoteEyeConsoleComponent> ent, EntityUid viewer, EntityUid eye)
@@ -225,38 +265,6 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
             Dirty(viewer, mover);
         }
     }
-
-    private void OnActivateInWorld(Entity<RemoteEyeConsoleComponent> ent, ref ActivateInWorldEvent args)
-    {
-        if (ent.Comp.ViewOnConsolePosition)
-        {
-            if (!CanUseConsole(ent.Comp, args.User) || !CanExitCurrentRemoteView(args.User))
-                return;
-
-            args.Handled = true;
-            var viewer = args.User;
-            CameraExit(viewer);
-            
-            var eye = SpawnAtPosition(ent.Comp.RemoteEntityProto, Transform(ent).Coordinates);
-            ent.Comp.RemoteEntity = eye;
-
-            SetupRemoteView(ent, viewer, eye);
-        }
-    }
-    
-    private void OnPlayerAttached(Entity<RemoteEyeActorComponent> ent, ref PlayerAttachedEvent args) 
-        => _eye.RefreshVisibilityMask((ent.Owner, null));
-
-    private void OnGetVisMask(Entity<RemoteEyeActorComponent> ent, ref GetVisMaskEvent args)
-    {
-        if (ent.Comp.RemoteEntity is not { Valid: true } eye
-            || !TryComp<VisibilityComponent>(eye, out var visibility))
-            return;
-
-        args.VisibilityMask |= visibility.Layer;
-    }
-
-    private void OnExit(ExitConsoleEvent ev) => CameraExit(ev.Performer);
 
     private void AddActions(Entity<RemoteEyeConsoleComponent> ent, Entity<RemoteEyeActorComponent> performer)
     {

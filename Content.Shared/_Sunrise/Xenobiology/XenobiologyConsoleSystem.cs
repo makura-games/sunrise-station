@@ -30,6 +30,7 @@ public sealed partial class XenobiologyConsoleSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<XenobiologyConsoleComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<XenobiologyConsoleComponent, AfterInteractUsingEvent>(OnAfterInteractUsing);
         SubscribeLocalEvent<XenobiologyConsoleComponent, MachineDeconstructedEvent>(OnMachineDeconstruction);
         
@@ -44,6 +45,9 @@ public sealed partial class XenobiologyConsoleSystem : EntitySystem
 
     private void OnAfterInteractUsing(Entity<XenobiologyConsoleComponent> entity, ref AfterInteractUsingEvent args)
     {
+        if (!args.CanReach)
+            return;
+
         if (_tagSystem.HasTag(args.Used, entity.Comp.MonkeyCubeTag))
         {
             entity.Comp.MonkeyCubes += 1;
@@ -75,13 +79,17 @@ public sealed partial class XenobiologyConsoleSystem : EntitySystem
         }
     }
 
+    private void OnComponentInit(Entity<XenobiologyConsoleComponent> entity, ref ComponentInit args)
+    {
+        entity.Comp.SlimeContainer = _container.EnsureContainer<ContainerSlot>(entity.Owner, XenobiologyConsoleComponent.SlimeContainerName);
+    }
+
     private void OnMachineDeconstruction(Entity<XenobiologyConsoleComponent> entity, ref MachineDeconstructedEvent args)
     {
-        if (entity.Comp.SlimeContainer is { } slimeContainer)
-        {
-            while (slimeContainer.ContainedEntities.Count > 0)
-                _container.Remove(slimeContainer.ContainedEntities[0], slimeContainer, destination: Transform(entity).Coordinates);
-        }
+        var slimeContainer = _container.EnsureContainer<ContainerSlot>(entity.Owner, XenobiologyConsoleComponent.SlimeContainerName);
+        entity.Comp.SlimeContainer = slimeContainer;
+        while (slimeContainer.ContainedEntities.Count > 0)
+            _container.Remove(slimeContainer.ContainedEntities[0], slimeContainer, destination: Transform(entity).Coordinates);
 
         for (var i = 0; i < entity.Comp.MonkeyCubes.Int(); i++)
             SpawnNextToOrDrop(_monkeyCubeName, entity.Owner);
@@ -141,8 +149,8 @@ public sealed partial class XenobiologyConsoleSystem : EntitySystem
             return;
         }
         var slime = xenobiologyConsoleComponent.SlimeContainer.ContainedEntities[0];
-        _container.Remove(slime, xenobiologyConsoleComponent.SlimeContainer, destination: Transform(remoteEntity.Value).Coordinates);
-        RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-slime-placed-down", ("name", MetaData(slime).EntityName)))));
+        if (_container.Remove(slime, xenobiologyConsoleComponent.SlimeContainer, destination: Transform(remoteEntity.Value).Coordinates))
+            RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-slime-placed-down", ("name", MetaData(slime).EntityName)))));
         args.Handled = true;
     }
 

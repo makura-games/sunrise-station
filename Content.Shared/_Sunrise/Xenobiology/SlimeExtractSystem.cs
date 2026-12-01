@@ -67,7 +67,8 @@ public sealed partial class SlimeExtractSystem : EntitySystem
             var reaction = _prototypeManager.Index<ExtractReactionPrototype>(extractReactionProto);
             if (IsSolutionRequirementFulfilled(reaction.Requirements, args.Solution.Comp.Solution))
             {
-                activeReactionComponent.ActiveReactions[extractReactionProto] = _gameTiming.CurTime + reaction.Delay;
+                if (!activeReactionComponent.ActiveReactions.ContainsKey(extractReactionProto))
+                    activeReactionComponent.ActiveReactions[extractReactionProto] = _gameTiming.CurTime + reaction.Delay;
             }
             else
             {

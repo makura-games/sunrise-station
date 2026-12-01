@@ -80,7 +80,7 @@ public sealed partial class SlimeGenderChangePotionSystem : EntitySystem
         if (!args.CanInteract || !args.CanAccess)
             return;
 
-        var setGenderCategory = new VerbCategory(Loc.GetString("comp-gender-change-potion-category"), null, false);
+        var setGenderCategory = new VerbCategory("comp-gender-change-potion-category", null, false);
 
         var setNeuterVerb = new InteractionVerb();
         setNeuterVerb.Text = Loc.GetString("comp-gender-change-potion-neuter");

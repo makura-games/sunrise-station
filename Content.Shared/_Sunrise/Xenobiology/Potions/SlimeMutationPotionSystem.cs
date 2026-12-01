@@ -42,7 +42,7 @@ public sealed partial class SlimeMutationPotionSystem : EntitySystem
     {
         slime.MutationChance = FixedPoint2.Min(1, slime.MutationChance + SlimeMutationPotionComponent.MutationChangeAmount);
         Dirty(target, slime);
-        _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-mutation-potion-applied", ("name", MetaData(target).EntityName), ("chance", slime.MutationChance * 100)), user, user);
+        _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-mutation-potion-applied", ("name", MetaData(target).EntityName), ("chance", slime.MutationChance.Float() * 100F)), user, user);
     }
 }
 
