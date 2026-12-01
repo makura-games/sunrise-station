@@ -38,15 +38,16 @@ public sealed partial class SharedClockworkSiliconSystem : EntitySystem
 
         SubscribeLocalEvent<ClockworkCultistComponent, BeforeGotEmaggedEvent>(OnCultSiliconBeforeGotEmagged);
         SubscribeLocalEvent<ClockworkConvertedAiCoreComponent, BeforeGotEmaggedEvent>(OnConvertedAiCoreBeforeGotEmagged);
-        SubscribeLocalEvent<ClockworkCultistComponent, BeforeBorgSelectTypeEvent>(OnCultBorgBeforeSelectType);
+        SubscribeLocalEvent<BorgSwitchableTypeComponent, BoundUserInterfaceMessageAttempt>(OnBorgBuiAttempt);
         SubscribeLocalEvent<ClockworkCultistComponent, BorgToggleSelectTypeEvent>(
             OnCultBorgSelectTypeAction,
             before: [typeof(SharedBorgSwitchableTypeSystem)]);
     }
 
-    private void OnCultBorgBeforeSelectType(Entity<ClockworkCultistComponent> ent, ref BeforeBorgSelectTypeEvent args)
+    private void OnBorgBuiAttempt(Entity<BorgSwitchableTypeComponent> ent, ref BoundUserInterfaceMessageAttempt args)
     {
-        args.Cancelled = true;
+        if (args.UiKey.Equals(BorgSwitchableTypeUiKey.SelectBorgType) && HasComp<ClockworkCultistComponent>(ent))
+            args.Cancel();
     }
 
     private void OnCultBorgSelectTypeAction(Entity<ClockworkCultistComponent> ent, ref BorgToggleSelectTypeEvent args)

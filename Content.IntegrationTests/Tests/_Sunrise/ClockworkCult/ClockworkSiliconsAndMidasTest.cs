@@ -55,6 +55,59 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkSiliconsAndMidasTest
 {
+    [TestCase(true, true, false)]
+    [TestCase(true, true, true)]
+    [TestCase(false, true, false)]
+    public async Task ChassisSelectionRejectsWrongUiKeyOrActor(bool converted, bool wrongKey, bool wrongActor)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var borg = em.SpawnEntity("BorgChassisSelectable", map.GridCoords);
+            var actor = wrongActor ? em.SpawnEntity("MobHuman", map.GridCoords) : borg;
+            System.Enum key = wrongKey ? SiliconLawsUiKey.Key : BorgSwitchableTypeUiKey.SelectBorgType;
+            var ui = server.System<SharedUserInterfaceSystem>();
+            Assert.That(ui.TryOpenUi(borg, key, actor), Is.True);
+            if (converted)
+                em.EnsureComponent<ClockworkCultistComponent>(borg);
+            ui.RaiseUiMessage(borg, key, new BorgSelectTypeMessage("engineering") { Actor = actor });
+            Assert.That(em.GetComponent<BorgSwitchableTypeComponent>(borg).SelectedBorgType, Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public async Task ChassisSelectionUsesBuiValidation(bool converted, bool closed)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var borg = em.SpawnEntity("BorgChassisSelectable", map.GridCoords);
+            var ui = server.System<SharedUserInterfaceSystem>();
+            Assert.That(ui.TryOpenUi(borg, BorgSwitchableTypeUiKey.SelectBorgType, borg), Is.True);
+            if (converted)
+                em.EnsureComponent<ClockworkCultistComponent>(borg);
+            var message = new BorgSelectTypeMessage("engineering") { Actor = borg };
+            var attempt = new BoundUserInterfaceMessageAttempt(borg, borg, BorgSwitchableTypeUiKey.SelectBorgType, message);
+            em.EventBus.RaiseLocalEvent(borg, attempt);
+            Assert.That(attempt.Cancelled, Is.EqualTo(converted));
+            if (closed)
+                ui.CloseUi(borg, BorgSwitchableTypeUiKey.SelectBorgType);
+            ui.RaiseUiMessage(borg, BorgSwitchableTypeUiKey.SelectBorgType, message);
+            Assert.That(em.GetComponent<BorgSwitchableTypeComponent>(borg).SelectedBorgType?.Id,
+                Is.EqualTo(converted || closed ? null : "engineering"));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     private static readonly ProtoId<SiliconLawsetPrototype> RatvarLawsetId = "RatvarLawset";
     private static readonly ProtoId<CollectiveMindPrototype> ClockworkMindId = "ClockworkCult";
     private static readonly EntProtoId RainbowEffectId = "StatusEffectSeeingRainbow";
@@ -647,6 +700,8 @@ public sealed class ClockworkSiliconsAndMidasTest
             var unspecChassis = entMan.GetComponent<BorgChassisComponent>(unspecBorg);
             var posibrain = entMan.SpawnEntity("PositronicBrain", coords);
             Assert.That(containerSys.Insert(posibrain, unspecChassis.BrainContainer), Is.True);
+            var chassisUi = server.System<SharedUserInterfaceSystem>();
+            Assert.That(chassisUi.TryOpenUi(unspecBorg, BorgSwitchableTypeUiKey.SelectBorgType, unspecBorg), Is.True);
             entMan.EventBus.RaiseEvent(EventSource.Local, new ConvertSiliconToClockworkEvent(unspecBorg, cultist));
             Assert.That(entMan.HasComponent<ClockworkCultistComponent>(unspecBorg), Is.True);
             Assert.That(entMan.GetComponent<BorgSwitchableTypeComponent>(unspecBorg).SelectedBorgType, Is.Null);
@@ -654,8 +709,9 @@ public sealed class ClockworkSiliconsAndMidasTest
             var selectMsg = new BorgSelectTypeMessage("engineering")
             {
                 Entity = entMan.GetNetEntity(unspecBorg),
+                Actor = unspecBorg,
             };
-            entMan.EventBus.RaiseLocalEvent(unspecBorg, selectMsg);
+            chassisUi.RaiseUiMessage(unspecBorg, BorgSwitchableTypeUiKey.SelectBorgType, selectMsg);
             Assert.That(entMan.GetComponent<BorgSwitchableTypeComponent>(unspecBorg).SelectedBorgType, Is.Null);
             Assert.That(entMan.HasComponent<ClockworkBorgComponent>(unspecBorg), Is.False);
 

@@ -17,3 +17,30 @@
     interfaces:
       enum.RadialConstructionUiKey.Key:
         type: RadialConstructionBoundUserInterface
+  - type: Healing
+    delay: 1
+    selfHealPenaltyMultiplier: 1
+    stackCost: 2
+    worksOnTheDead: false
+    insufficientStackPopup: clockwork-golem-heal-need-brass
+    userWhitelist:
+      components:
+      - ClockworkCultist
+    targetWhitelist:
+      components:
+      - ClockworkGolem
+    damageContainers:
+    - SunriseClockworkGolem
+    damage:
+      types:
+        Blunt: -15
+        Slash: -15
+        Piercing: -15
+        Heat: -15
+        Cold: -15
+        Shock: -15
+        Caustic: -15
+    healingBeginSound:
+      path: /Audio/Items/welder.ogg
+    healingEndSound:
+      path: /Audio/Items/welder.ogg

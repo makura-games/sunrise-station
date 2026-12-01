@@ -65,7 +65,6 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheConsumeCurrencyEvent>(OnConsumeCurrency);
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheRefundCurrencyEvent>(OnRefundCurrency);
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheGetAvailablePowerEvent>(OnGetAvailablePower);
-        SubscribeLocalEvent<ClockworkWorkshopComponent, LatheProductionStateChangedEvent>(OnProductionStateChanged);
         SubscribeLocalEvent<ClockworkWorkshopComponent, MaterialEntityInsertedEvent>(OnMaterialInserted);
 
         SubscribeLocalEvent<ClockworkWorkshopComponent, DestructionEventArgs>(OnDestruction);
@@ -131,10 +130,10 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         UpdateVisualState(ent);
     }
 
-    private void OnProductionStateChanged(Entity<ClockworkWorkshopComponent> ent, ref LatheProductionStateChangedEvent args)
+    public void UpdateProductionVisuals(EntityUid uid, bool producing)
     {
-        if (!TerminatingOrDeleted(ent))
-            UpdateVisualState(ent, producingOverride: args.Producing);
+        if (TryComp<ClockworkWorkshopComponent>(uid, out var workshop) && !TerminatingOrDeleted(uid))
+            UpdateVisualState((uid, workshop), producingOverride: producing);
     }
 
     private void OnMaterialInserted(Entity<ClockworkWorkshopComponent> ent, ref MaterialEntityInsertedEvent args)
@@ -359,19 +358,9 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         if (!_storageQuery.TryGetComponent(ent.Owner, out var storage))
             return;
 
-        var coords = XformQuery.GetComponent(ent.Owner).Coordinates;
-        var snapshot = new List<(ProtoId<MaterialPrototype> Material, int Amount)>(storage.Storage.Count);
-        foreach (var (material, amount) in storage.Storage)
-        {
-            if (amount > 0)
-                snapshot.Add((material, amount));
-        }
-
-        foreach (var (material, amount) in snapshot)
-        {
-            _materialStorage.TryChangeMaterialAmount(ent.Owner, material, -amount, storage);
-            _materialStorage.SpawnMultipleFromMaterial(amount, material, coords);
-        }
+        _ui.CloseUi(ent.Owner, LatheUiKey.Key);
+        _lathe.ClearQueueAndAbortProduction(ent);
+        _materialStorage.EjectAllMaterial(ent, component: storage);
     }
 
     private void StopWorkshop(EntityUid uid)

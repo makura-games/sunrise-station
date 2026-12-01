@@ -46,12 +46,6 @@ public sealed partial class SoulVesselCaptureDoAfterEvent : SimpleDoAfterEvent;
 public sealed partial class SoulVesselExorcismDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
-/// Событие DoAfter при ремонте заводного голема листами латуни.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class ClockworkGolemHealDoAfterEvent : SimpleDoAfterEvent;
-
-/// <summary>
 /// Локальное событие запроса, пробудился ли Ратвар и активна ли финальная стадия.
 /// </summary>
 [ByRefEvent]

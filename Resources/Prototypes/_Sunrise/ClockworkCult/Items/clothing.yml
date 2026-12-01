@@ -320,7 +320,22 @@
           False: { state: judicial_visor_0 }
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
+    quickEquip: false
   - type: ClockworkJudicialVisor
+  - type: ItemToggle
+    onUse: true
+    canActivateInhand: true
+    soundActivate:
+      path: /Audio/_Sunrise/Items/Goggles/activate.ogg
+    soundDeactivate:
+      path: /Audio/_Sunrise/Items/Goggles/deactivate.ogg
+    popupActivate: clockwork-visor-toggled-on
+    popupDeactivate: clockwork-visor-toggled-off
+  - type: ToggleClothing
+    action: ActionToggleJudicialVisor
+    mustEquip: false
+  - type: ToggleClothingPrefix
+    prefixOn: on
   - type: FlashImmunity
   - type: NightVision
     enabled: false

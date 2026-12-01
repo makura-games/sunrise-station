@@ -737,32 +737,5 @@ public sealed partial class ClockworkEnchantActivatableComponent : Component
 /// <summary>
 /// Позволяет культистам переключать судебный визор между защитой от вспышек и ночным зрением.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class ClockworkJudicialVisorComponent : Component
-{
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier VisorOnSound = new SoundPathSpecifier("/Audio/_Sunrise/Items/Goggles/activate.ogg");
-
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier VisorOffSound = new SoundPathSpecifier("/Audio/_Sunrise/Items/Goggles/deactivate.ogg");
-
-    /// <summary>
-    /// Активно ли ночное зрение визора.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public bool IsActive;
-
-    /// <summary>
-    /// Прототип действия переключения режима судебного визора.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public EntProtoId ToggleAction = "ActionToggleJudicialVisor";
-
-    /// <summary>
-    /// Созданная сущность действия переключения.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public EntityUid? ToggleActionEntity;
-}
+[RegisterComponent, NetworkedComponent]
+public sealed partial class ClockworkJudicialVisorComponent : Component;

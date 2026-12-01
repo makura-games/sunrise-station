@@ -23,6 +23,8 @@ public sealed partial class ClockworkItemEnchantSystem
     [Dependency] private EntityQuery<MindContainerComponent> _mindContainerQuery = default!;
     [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
 
+    private readonly HashSet<EntityUid> _reconstructing = new();
+
     private void InitializeShard()
     {
         SubscribeLocalEvent<ClockworkCultistComponent, InteractUsingEvent>(OnCultistInteractUsingShard);
@@ -113,6 +115,7 @@ public sealed partial class ClockworkItemEnchantSystem
     public bool CanUseShardInHand(Entity<ClockworkShardComponent?> shard, EntityUid user, bool quiet = false)
     {
         if (TerminatingOrDeleted(shard.Owner) || EntityManager.IsQueuedForDeletion(shard.Owner) ||
+            _reconstructing.Contains(shard.Owner) ||
             !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 
@@ -166,7 +169,8 @@ public sealed partial class ClockworkItemEnchantSystem
             !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 
-        if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target))
+        if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) ||
+            _reconstructing.Contains(target) || _reconstructing.Contains(shard.Owner))
             return false;
 
         if (!_activeEnchantQuery.TryGetComponent(shard.Owner, out var enchant) ||
@@ -200,45 +204,64 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!CanReviveCultistAsGolem((shard.Owner, shard.Comp), target, user))
             return false;
 
-        DoReviveCultistAsGolem((shard.Owner, shard.Comp), target, user);
-        return true;
+        return DoReviveCultistAsGolem((shard.Owner, shard.Comp), target, user);
     }
 
-    private void DoReviveCultistAsGolem(Entity<ClockworkShardComponent> shard, EntityUid target, EntityUid user)
+    private bool DoReviveCultistAsGolem(Entity<ClockworkShardComponent> shard, EntityUid target, EntityUid user)
     {
         if (!_net.IsServer)
-            return;
+            return true;
 
-        if (!_mindContainerQuery.TryGetComponent(target, out var mindComp) || mindComp.Mind == null)
-            return;
+        if (!_mindContainerQuery.TryGetComponent(target, out var mindComp) || mindComp.Mind is not { } mind ||
+            !ProtoMan.HasIndex(shard.Comp.GolemPrototype))
+            return false;
 
-        // Помечаем оба одноразовых ресурса до побочных эффектов.
-        QueueDel(shard.Owner);
-        QueueDel(target);
-        var targetCoords = _transform.GetMoverCoordinates(target);
-
-        // Сбрасываем предметы из рук и весь инвентарь трупа на пол перед удалением тела.
-        foreach (var held in _hands.EnumerateHeld(target))
+        _reconstructing.Add(shard.Owner);
+        _reconstructing.Add(target);
+        EntityUid? candidate = null;
+        var committed = false;
+        try
         {
-            _hands.TryDrop(target, held, checkActionBlocker: false);
-        }
+            var golem = Spawn(shard.Comp.GolemPrototype, _transform.GetMoverCoordinates(target));
+            candidate = golem;
+            EnsureComp<ClockworkCultistComponent>(golem);
+            var created = new ClockworkGolemCreatedEvent(golem, mind);
+            RaiseLocalEvent(created);
+            if (!created.Success)
+                return false;
 
-        if (_inventory.TryGetContainerSlotEnumerator(target, out var slotEnumerator))
-        {
-            while (slotEnumerator.MoveNext(out var containerSlot))
+            // Исходники и экипировка сохраняются до подтверждения владения новым телом.
+            var heldItems = new List<EntityUid>();
+            foreach (var held in _hands.EnumerateHeld(target))
+                heldItems.Add(held);
+            foreach (var held in heldItems)
             {
-                _inventory.TryUnequip(target, target, containerSlot.ID, silent: true, force: true, reparent: true, checkDoafter: false);
+                if (_hands.TryDrop(target, held, checkActionBlocker: false))
+                    continue;
+                if (_hands.IsHolding(target, held, out var handId) &&
+                    _containers.TryGetContainer(target, handId, out var handContainer))
+                    _containers.Remove(held, handContainer, force: true);
             }
+            if (_inventory.TryGetContainerSlotEnumerator(target, out var slots))
+            {
+                while (slots.MoveNext(out var slot))
+                    _inventory.TryUnequip(target, target, slot.ID, silent: true, force: true, reparent: true, checkDoafter: false);
+            }
+
+            committed = true;
+            QueueDel(target);
+            QueueDel(shard.Owner);
+            _audio.PlayPvs(shard.Comp.ReviveSound, golem);
+            _popup.PopupEntity(Loc.GetString("clockwork-shard-revive-success"), golem, user);
+            return true;
         }
-
-        var golem = Spawn(shard.Comp.GolemPrototype, targetCoords);
-
-        EnsureComp<ClockworkCultistComponent>(golem);
-
-        RaiseLocalEvent(new ClockworkGolemCreatedEvent(golem, mindComp.Mind.Value));
-
-        _audio.PlayPvs(shard.Comp.ReviveSound, golem);
-        _popup.PopupEntity(Loc.GetString("clockwork-shard-revive-success"), golem, user);
+        finally
+        {
+            _reconstructing.Remove(target);
+            _reconstructing.Remove(shard.Owner);
+            if (!committed && candidate is { } failed && !TerminatingOrDeleted(failed))
+                QueueDel(failed);
+        }
     }
 
     /// <summary>
@@ -251,6 +274,7 @@ public sealed partial class ClockworkItemEnchantSystem
         bool quiet = false)
     {
         if (TerminatingOrDeleted(shard.Owner) || EntityManager.IsQueuedForDeletion(shard.Owner) ||
+            _reconstructing.Contains(shard.Owner) ||
             !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 

@@ -1,3 +1,4 @@
+using Content.Shared.Trigger.Systems;
 using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
@@ -48,7 +49,8 @@ public sealed partial class CogscarabSystem : EntitySystem
         SubscribeLocalEvent<CogscarabComponent, MapInitEvent>(OnScarabMapInit);
         SubscribeLocalEvent<CogscarabComponent, MindAddedMessage>(OnScarabMindAdded);
         SubscribeLocalEvent<CogscarabComponent, ExaminedEvent>(OnExamined);
-        SubscribeLocalEvent<CogscarabComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<CogscarabComponent, MobStateChangedEvent>(OnMobStateChanged,
+            before: [typeof(TriggerOnMobstateChangeSystem)]);
         SubscribeLocalEvent<CogscarabComponent, EntityTerminatingEvent>(OnTerminating);
         SubscribeLocalEvent<CogscarabComponent, CogscarabHideActionEvent>(OnHideAction);
         SubscribeLocalEvent<CogscarabComponent, ComponentShutdown>(OnScarabShutdown);
@@ -124,9 +126,7 @@ public sealed partial class CogscarabSystem : EntitySystem
         if (args.NewMobState != MobState.Dead)
             return;
 
-        ReleaseFabricatorSlot(ent.Owner, ent.Comp);
         _cultist.TryDeconvertCultist(ent.Owner, silent: true);
-        QueueDel(ent.Owner);
     }
 
     private void OnTerminating(Entity<CogscarabComponent> ent, ref EntityTerminatingEvent args)

@@ -79,6 +79,23 @@ public sealed class ClockworkWorkshopTest
     }
 
     [Test]
+    public async Task DestructionPreservesSubSheetRemainder()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var workshop = server.EntMan.SpawnEntity(WorkshopProtoId, map.GridCoords);
+            var storage = server.System<MaterialStorageSystem>();
+            storage.TryChangeMaterialAmount(workshop, BrassMaterial, 150);
+            server.EntMan.EventBus.RaiseLocalEvent(workshop, new Content.Shared.Destructible.DestructionEventArgs());
+            Assert.That(storage.GetMaterialAmount(workshop, BrassMaterial), Is.EqualTo(50));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task ClockworkWorkshopLatheFlowTest()
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -204,6 +221,12 @@ public sealed class ClockworkWorkshopTest
             var storageComp = entMan.GetComponent<MaterialStorageComponent>(workshop);
             storageSys.TryChangeMaterialAmount(workshop, BrassMaterial, 300, storageComp);
             Assert.That(storageSys.GetMaterialAmount(workshop, BrassMaterial, storageComp), Is.EqualTo(300));
+
+            ruleSys.AdjustClockworkPower(500, rule);
+            var lathe = entMan.GetComponent<LatheComponent>(workshop);
+            Assert.That(latheSys.TryAddToQueue(workshop, protoMan.Index(SpearRecipeId), 2, lathe), Is.True);
+            Assert.That(latheSys.TryStartProducing(workshop, lathe), Is.True);
+            Assert.That(storageSys.GetMaterialAmount(workshop, BrassMaterial, storageComp), Is.EqualTo(100));
 
             var destroyDmg = new DamageSpecifier();
             destroyDmg.DamageDict["Blunt"] = 700;

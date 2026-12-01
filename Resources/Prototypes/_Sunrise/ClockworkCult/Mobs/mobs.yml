@@ -36,6 +36,17 @@
   - type: Actions
   - type: ClockworkCultist
   - type: ClockworkGolem
+  - type: TriggerOnMobstateChange
+    mobState: [Dead]
+    keyOut: clockwork-death
+  - type: EmptyContainersOnTrigger
+    keysIn: [clockwork-death]
+    container: [ears, pocket1, pocket2, id, belt, back, left, right]
+  - type: SpawnOnTrigger
+    keysIn: [clockwork-death]
+    proto: SunriseClockworkGolemRemains
+  - type: DeleteOnTrigger
+    keysIn: [clockwork-death]
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -102,6 +113,14 @@
     - ClockworkCult
   - type: ClockworkCultist
   - type: ClockworkMarauder
+  - type: TriggerOnMobstateChange
+    mobState: [Dead]
+    keyOut: clockwork-death
+  - type: SpawnOnTrigger
+    keysIn: [clockwork-death]
+    proto: SunriseFallenArmor
+  - type: DeleteOnTrigger
+    keysIn: [clockwork-death]
   - type: CollectiveMind
     minds:
     - ClockworkCult
@@ -206,6 +225,11 @@
     factions:
     - ClockworkCult
   - type: ClockworkCultist
+  - type: TriggerOnMobstateChange
+    mobState: [Dead]
+    keyOut: clockwork-death
+  - type: DeleteOnTrigger
+    keysIn: [clockwork-death]
   - type: Cogscarab
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.0

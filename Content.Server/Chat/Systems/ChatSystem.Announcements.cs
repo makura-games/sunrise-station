@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Sunrise.TTS; // Sunrise added - глобальная озвучка объявлений
 using Content.Shared._Sunrise.TTS;
 using Content.Shared.Chat;
 using Content.Shared.Database;
@@ -12,6 +13,8 @@ namespace Content.Server.Chat.Systems;
 
 public sealed partial class ChatSystem
 {
+    [Dependency] private TTSSystem _tts = default!; // Sunrise added - глобальная озвучка объявлений
+
     /// <inheritdoc />
     public override void DispatchGlobalAnnouncement(
         string message,
@@ -22,22 +25,31 @@ public sealed partial class ChatSystem
         ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
         Color? colorOverride = null,
         bool globalTts = false, // Sunrise added - глобальный маршрут озвучки
-        float ttsVolumeModifier = 1.2f // Sunrise added - громкость глобальной озвучки
-        )
+        float ttsVolumeModifier = 1.2f) // Sunrise added - громкость глобальной озвучки
     {
         sender ??= Loc.GetString("chat-manager-sender-announcement");
 
         var wrappedMessage = Loc.GetString("chat-manager-sender-announcement-wrap-message", ("sender", sender), ("message", FormattedMessage.EscapeText(message)));
 
-        // Sunrise edit start - объявления получают игроки рядом с рабочими динамиками
-        var filteredPlayers = GetPlayersWithWorkingSpeakers();
+        // Sunrise edit start - глобальные объявления рассылаются всем, обычные — игрокам рядом с рабочими динамиками
+        var filteredPlayers = globalTts ? Filter.Broadcast() : GetPlayersWithWorkingSpeakers();
         if (filteredPlayers.Recipients.Any())
             _chatManager.ChatMessageToManyFiltered(filteredPlayers, ChatChannel.Radio, message, wrappedMessage, default, false, true, colorOverride);
         // Sunrise edit end
 
-        // Sunrise edit start - воспроизведение объявлений через сеть динамиков
-        if (!TryDispatchGlobalTtsAnnouncement(message, playTts, globalTts, announceVoice, ttsVolumeModifier) &&
-            playTts && (playDefault || announcementSound != null))
+        // Sunrise edit start - глобальная озвучка или воспроизведение объявлений через сеть динамиков
+        if (globalTts)
+        {
+            if (playDefault && announcementSound == null)
+                announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
+
+            if (announcementSound != null)
+                _audio.PlayGlobal(announcementSound, Filter.Broadcast(), true);
+
+            if (playTts)
+                _tts.PlayGlobalTts(message, announceVoice, ttsVolumeModifier);
+        }
+        else if (playTts)
         {
             if (playDefault && announcementSound == null)
                 announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);

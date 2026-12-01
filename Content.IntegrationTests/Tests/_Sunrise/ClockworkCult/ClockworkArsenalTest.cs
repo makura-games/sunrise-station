@@ -55,6 +55,51 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkArsenalTest
 {
+    [Test]
+    public async Task JudicialVisorUsesItemToggleInHandAndWhenEquipped()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var coords = (await pair.CreateTestMap()).GridCoords;
+        await server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", coords);
+            em.EnsureComponent<ClockworkCultistComponent>(user);
+            var outsider = em.SpawnEntity("MobHuman", coords);
+            var visor = em.SpawnEntity("SunriseJudicialVisor", coords);
+            Assert.That(em.TryGetComponent<Content.Shared.Item.ItemToggle.Components.ItemToggleComponent>(visor, out var state), Is.True);
+            var toggle = server.System<Content.Shared.Item.ItemToggle.ItemToggleSystem>();
+            Assert.That(state!.Activated, Is.False);
+            Assert.That(em.HasComponent<FlashImmunityComponent>(visor), Is.True);
+            Assert.That(toggle.Toggle(visor, outsider), Is.False);
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(user, visor), Is.True);
+            var inHand = new UseInHandEvent(user);
+            em.EventBus.RaiseLocalEvent(visor, inHand);
+            Assert.That(state.Activated, Is.True);
+            Assert.That(em.GetComponent<NightVisionComponent>(visor).Enabled, Is.True);
+            Assert.That(em.HasComponent<FlashImmunityComponent>(visor), Is.False);
+            var off = new Content.Shared.Toggleable.ToggleActionEvent { Performer = user };
+            em.EventBus.RaiseLocalEvent(visor, off);
+            Assert.That(off.Handled, Is.True);
+            Assert.That(state.Activated, Is.False);
+            Assert.That(em.HasComponent<FlashImmunityComponent>(visor), Is.True);
+            var inventory = server.System<InventorySystem>();
+            Assert.That(inventory.TryEquip(user, visor, "eyes", force: true), Is.True);
+            var on = new Content.Shared.Toggleable.ToggleActionEvent { Performer = user };
+            em.EventBus.RaiseLocalEvent(visor, on);
+            Assert.That(on.Handled, Is.True);
+            Assert.That(state.Activated, Is.True);
+            Assert.That(em.GetComponent<ClothingComponent>(visor).EquippedPrefix, Is.EqualTo("on"));
+            Assert.That(inventory.TryUnequip(user, "eyes", force: true), Is.True);
+            Assert.That(state.Activated, Is.True);
+            Assert.That(toggle.Toggle(visor, user), Is.True);
+            Assert.That(em.GetComponent<NightVisionComponent>(visor).Enabled, Is.False);
+            Assert.That(em.HasComponent<FlashImmunityComponent>(visor), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     private static readonly EntProtoId SpearProtoId = "SunriseRatvarianSpear";
     private static readonly EntProtoId HammerProtoId = "SunriseClockHammer";
     private static readonly EntProtoId SwordProtoId = "SunriseClockSword";
@@ -681,7 +726,7 @@ public sealed class ClockworkArsenalTest
             Assert.That(entMan.HasComponent<FlashImmunityComponent>(visor), Is.True);
             Assert.That(entMan.GetComponent<NightVisionComponent>(visor).Enabled, Is.False);
 
-            var visorOn = new ClockworkToggleVisorActionEvent { Performer = cultist };
+            var visorOn = new Content.Shared.Toggleable.ToggleActionEvent { Performer = cultist };
             entMan.EventBus.RaiseLocalEvent(visor, visorOn);
             Assert.That(visorOn.Handled, Is.True);
             Assert.That(entMan.HasComponent<FlashImmunityComponent>(visor), Is.False);
@@ -701,7 +746,7 @@ public sealed class ClockworkArsenalTest
 
         await server.WaitAssertion(() =>
         {
-            var visorOff = new ClockworkToggleVisorActionEvent { Performer = cultist };
+            var visorOff = new Content.Shared.Toggleable.ToggleActionEvent { Performer = cultist };
             entMan.EventBus.RaiseLocalEvent(visor, visorOff);
             Assert.That(visorOff.Handled, Is.True);
             Assert.That(entMan.HasComponent<FlashImmunityComponent>(visor), Is.True);

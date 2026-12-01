@@ -1,5 +1,4 @@
 using Robust.Shared.Audio;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
@@ -38,12 +37,6 @@ public sealed partial class ClockworkMarauderComponent : Component
     /// </summary>
     [DataField]
     public float DisarmStaminaDamage = 25f;
-
-    /// <summary>
-    /// Сущность добычи при разрушении марадёра.
-    /// </summary>
-    [DataField]
-    public EntProtoId FallenArmorPrototype = "SunriseFallenArmor";
 
     /// <summary>
     /// Звук отражения энергетического снаряда или снаряда с уроном выносливости.

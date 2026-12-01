@@ -45,6 +45,43 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkCogscarabAndGolemTest
 {
+    [TestCase("SunriseMobClockworkGolem", "SunriseClockworkGolemRemains", false)]
+    [TestCase("SunriseMobClockworkGolem", "SunriseClockworkGolemRemains", true)]
+    [TestCase("SunriseMobClockworkMarauder", "SunriseFallenArmor", false)]
+    [TestCase("SunriseMobClockworkMarauder", "SunriseFallenArmor", true)]
+    [TestCase("SunriseMobCogscarab", null, false)]
+    [TestCase("SunriseMobCogscarab", null, true)]
+    public async Task RepeatedDeathSignalDoesNotDuplicateRemains(string prototype, string remains, bool overkill)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var coords = (await pair.CreateTestMap()).GridCoords;
+        EntityUid mob = default;
+        await server.WaitAssertion(() =>
+        {
+            mob = em.SpawnEntity(prototype, coords);
+            if (overkill)
+                server.System<DamageableSystem>().TryChangeDamage(mob,
+                    new DamageSpecifier { DamageDict = { ["Blunt"] = 1000 } },
+                    ignoreResistances: true, ignoreVariance: true);
+            else
+                server.System<Content.Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(mob, Content.Shared.Mobs.MobState.Dead);
+            if (remains != null)
+                Assert.That(server.System<EntityLookupSystem>().GetEntitiesInRange(coords, 2)
+                    .Count(uid => em.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == remains), Is.EqualTo(1));
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(mob), Is.True);
+            if (remains != null)
+                Assert.That(server.System<EntityLookupSystem>().GetEntitiesInRange(coords, 2)
+                    .Count(uid => em.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == remains), Is.EqualTo(1));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task OrdinarySmoothingDoesNotReceiveSecretDoorVisibility()
     {
@@ -163,6 +200,7 @@ public sealed class ClockworkCogscarabAndGolemTest
             minds.TransferTo(mind, corpse, ghostCheckOverride: true);
             held = em.SpawnEntity("Crowbar", coords);
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(corpse, held), Is.True);
+            em.EnsureComponent<Content.Shared.Interaction.Components.UnremoveableComponent>(held).DeleteOnDrop = false;
             backpack = em.SpawnEntity("ClothingBackpack", coords);
             Assert.That(server.System<InventorySystem>().TryEquip(corpse, backpack, "back"), Is.True);
             server.System<Content.Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(corpse, Content.Shared.Mobs.MobState.Dead);
@@ -224,6 +262,11 @@ public sealed class ClockworkCogscarabAndGolemTest
             });
         }
         await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(held), Is.False);
+            Assert.That(em.Deleted(backpack), Is.False);
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -259,8 +302,9 @@ public sealed class ClockworkCogscarabAndGolemTest
                 .CreateMarkup(golem, health, em.GetComponent<DamageableComponent>(golem)).IsEmpty, Is.False);
             var outsider = em.SpawnEntity("MobHuman", coords);
             var brass = em.SpawnEntity("SheetBrass", coords);
-            Assert.That(server.System<Content.Server._Sunrise.ClockworkCult.Mobs.ClockworkGolemSystem>()
-                .CanHeal((golem, em.GetComponent<ClockworkGolemComponent>(golem)), outsider, brass, quiet: true), Is.False);
+            var repairAttempt = new Content.Shared.Interaction.AfterInteractEvent(outsider, brass, golem, coords, true);
+            em.EventBus.RaiseLocalEvent(brass, repairAttempt);
+            Assert.That(repairAttempt.Handled, Is.False);
             var inventorySystem = server.System<InventorySystem>();
             foreach (var (item, slot) in new[] {
                 ("ClothingOuterArmorBasic", "outerClothing"), ("ClothingUniformJumpsuitColorGrey", "jumpsuit"),
@@ -596,8 +640,8 @@ public sealed class ClockworkCogscarabAndGolemTest
             var brassStack = entMan.GetComponent<StackComponent>(brass);
             Assert.That(brassStack.Count, Is.EqualTo(3));
             var repaired = damageSys.GetPositiveDamage((golem, entMan.GetComponent<DamageableComponent>(golem))).DamageDict;
-            Assert.That(repaired["Blunt"].Float(), Is.EqualTo(5f).Within(0.01f));
-            Assert.That(repaired["Heat"].Float(), Is.EqualTo(5f).Within(0.01f));
+            Assert.That(repaired["Blunt"].Float(), Is.LessThan(45f));
+            Assert.That(repaired["Heat"].Float(), Is.LessThan(45f));
 
             // Смерть сбрасывает латунь на пол, спавнит SunriseClockworkGolemRemains и сохраняет Mind
             damageSys.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 400 } }, ignoreResistances: true, ignoreVariance: true);

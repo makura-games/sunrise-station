@@ -718,13 +718,6 @@ public sealed class ClockworkP0RegressionTest
             em.EnsureComponent<ClockworkCultistComponent>(user);
             em.RemoveComponent<HandsComponent>(user);
 
-            var golem = em.SpawnEntity("SunriseMobClockworkGolem", map.MapCoords);
-            server.System<DamageableSystem>().TryChangeDamage(golem,
-                new DamageSpecifier { DamageDict = { ["Blunt"] = 10 } }, ignoreResistances: true);
-            var brass = em.SpawnEntity("SheetBrass", map.MapCoords);
-            Assert.That(server.System<ClockworkGolemSystem>().TryStartHeal(
-                (golem, em.GetComponent<ClockworkGolemComponent>(golem)), user, brass), Is.False);
-
             var vessel = em.SpawnEntity("SunriseSoulVessel", map.MapCoords);
             var brain = em.SpawnEntity("PositronicBrain", map.MapCoords);
             var mind = server.System<SharedMindSystem>().CreateMind(null, "Capture target");

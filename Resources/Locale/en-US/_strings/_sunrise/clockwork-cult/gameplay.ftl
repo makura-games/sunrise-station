@@ -124,8 +124,6 @@ clockwork-brassmaker-empty = There is not enough steel in the brassmaker to melt
 clockwork-brassmaker-produced-count = Refined {$count} sheet(s) of celestial brass.
 clockwork-brassmaker-melted-partial = Melted down steel ({$steel}/{$needed} towards next brass sheet).
 clockwork-golem-heal-need-brass = You need at least {$count} sheets of brass to repair the golem.
-clockwork-golem-heal-full = The brass golem is already undamaged.
-clockwork-golem-healed = You weld brass plating onto the golem, repairing its frame.
 alerts-cogscarab-windup-name = Mainspring Wind-Up
 alerts-cogscarab-windup-desc = Remaining wind-up charge. Recharge near an active Herald's Beacon.
 clockwork-false-wall-examined = [color=gold]The gears inside this wall are loose — you can push it aside to pass through.[/color]

@@ -1,3 +1,5 @@
+using Content.Server.GameTicking;
+using Content.Shared.GameTicking;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
@@ -28,16 +30,19 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
         AudioParams? AnnouncementSoundParams, string? AnnounceVoice, byte[]? TtsData)
     {
         public TimeSpan QueuedAt { get; init; }
+        public (int, TimeSpan, GameRunLevel, int) Round { get; init; }
     }
 
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private TTSSystem _ttsSystem = default!;
+    [Dependency] private GameTicker _ticker = default!;
 
     private static readonly ProtoId<TTSVoicePrototype> FallbackVoice = "FatherGrigori";
 
     private bool _isEnabled;
+    private int _roundGeneration;
     private string _defaultAnnounceVoice = "Hanson";
     private string _announceEffect = string.Empty;
 
@@ -52,6 +57,15 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
         base.Initialize();
         _cfg.OnValueChanged(SunriseCCVars.TTSEnabled, v => _isEnabled = v, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSAnnounceEffect, OnAnnounceEffectChanged, true);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundCleanup);
+    }
+
+    private void OnRoundCleanup(RoundRestartCleanupEvent args)
+    {
+        _roundGeneration++;
+        _announcementQueue.Clear();
+        _isPlayingAnnouncement = false;
+        _currentAnnouncementEndTime = default;
     }
 
     public override void Update(float frameTime)
@@ -87,6 +101,9 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     /// </summary>
     private void PlayAnnouncementNow(QueuedAnnouncement announcement)
     {
+        if (!_isEnabled || announcement.Round != RoundStamp() || GetStationSpeakers(announcement.Station).Count == 0)
+            return;
+
         var duration = TimeSpan.FromSeconds(AnnouncementDurationEstimate);
         if (announcement.TtsData != null)
             duration = GetAudioDurationFromBytes(announcement.TtsData);
@@ -112,7 +129,7 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     {
         var speakers = new List<EntityUid>();
 
-        if (!TryComp<StationDataComponent>(station, out var stationData))
+        if (TerminatingOrDeleted(station) || !TryComp<StationDataComponent>(station, out var stationData))
             return speakers;
 
         foreach (var grid in stationData.Grids)
@@ -120,7 +137,7 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
             var query = EntityQueryEnumerator<AnnouncementSpeakerComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out var speakerComp, out var xform))
             {
-                if (xform.GridUid == grid)
+                if (xform.GridUid == grid && IsWorkingSpeaker(uid, speakerComp))
                 {
                     speakers.Add(uid);
                 }
@@ -133,79 +150,63 @@ public sealed partial class AnnouncementSpeakerSystem : EntitySystem
     /// <summary>
     /// Отправляет объявление на все громкоговорители указанной станции с использованием очереди.
     /// </summary>
-    public async void DispatchAnnouncementToSpeakers(EntityUid station, string message, SoundSpecifier? announcementSound = null, string? announceVoice = null)
+    public void DispatchAnnouncementToSpeakers(EntityUid station, string message, SoundSpecifier? announcementSound = null, string? announceVoice = null)
     {
-        var resolvedSound = announcementSound != null ? _audioSystem.ResolveSound(announcementSound) : null;
-        var soundParams = announcementSound?.Params;
-        if (!_isEnabled)
-            return;
-        if (!GetVoicePrototype(announceVoice ?? _defaultAnnounceVoice, out var protoVoice))
-            return;
-        var generatedTts = await GenerateTtsForAnnouncement(message, protoVoice);
-
-        var queuedAnnouncement = new QueuedAnnouncement(station, message, resolvedSound, soundParams, announceVoice, generatedTts)
-        {
-            QueuedAt = _timing.CurTime
-        };
-
-        if (!_isPlayingAnnouncement)
-        {
-            PlayAnnouncementNow(queuedAnnouncement);
-        }
-        else
-        {
-            _announcementQueue.Enqueue(queuedAnnouncement);
-        }
+        DispatchAnnouncementToStations([station], message, announcementSound, announceVoice);
     }
 
     /// <summary>
-    /// Отправляет объявление на громкоговорители всех станций с использованием очереди.
+    /// Синтезирует один поток для всех станций с работающими динамиками.
     /// </summary>
-    public async void DispatchAnnouncementToAllStations(string message, SoundSpecifier? announcementSound = null, string? announceVoice = null)
+    public void DispatchAnnouncementToAllStations(string message, SoundSpecifier? announcementSound = null, string? announceVoice = null)
     {
-        var resolvedSound = announcementSound != null ? _audioSystem.ResolveSound(announcementSound) : null;
-        var soundParams = announcementSound?.Params;
-        if (!_isEnabled)
-            return;
-        if (!GetVoicePrototype(announceVoice ?? _defaultAnnounceVoice, out var protoVoice))
-            return;
-        var generatedTts = await GenerateTtsForAnnouncement(message, protoVoice);
+        var stations = new List<EntityUid>();
+        var query = EntityQueryEnumerator<StationDataComponent>();
+        while (query.MoveNext(out var uid, out _))
+            stations.Add(uid);
+        DispatchAnnouncementToStations(stations, message, announcementSound, announceVoice);
+    }
 
-        var stationQuery = EntityQueryEnumerator<StationDataComponent>();
-        while (stationQuery.MoveNext(out var stationUid, out var stationData))
+    private async void DispatchAnnouncementToStations(List<EntityUid> stations, string message,
+        SoundSpecifier? announcementSound, string? announceVoice)
+    {
+        stations.RemoveAll(station => GetStationSpeakers(station).Count == 0);
+        if (!_isEnabled || stations.Count == 0 || !GetVoicePrototype(announceVoice ?? _defaultAnnounceVoice, out var voice))
+            return;
+
+        var round = RoundStamp();
+        var resolvedSound = announcementSound != null ? _audioSystem.ResolveSound(announcementSound) : null;
+        var generatedTts = await GenerateTtsForAnnouncement(message, voice);
+        if (!_isEnabled || round != RoundStamp())
+            return;
+
+        foreach (var station in stations)
         {
-            if (!HasStationSpeakers(stationData))
+            if (GetStationSpeakers(station).Count == 0)
                 continue;
 
-            var queuedAnnouncement = new QueuedAnnouncement(stationUid, message, resolvedSound, soundParams, announceVoice, generatedTts)
+            var announcement = new QueuedAnnouncement(station, message, resolvedSound,
+                announcementSound?.Params, announceVoice, generatedTts)
             {
-                QueuedAt = _timing.CurTime
+                QueuedAt = _timing.CurTime,
+                Round = round,
             };
-
             if (!_isPlayingAnnouncement)
-            {
-                PlayAnnouncementNow(queuedAnnouncement);
-            }
+                PlayAnnouncementNow(announcement);
             else
-            {
-                _announcementQueue.Enqueue(queuedAnnouncement);
-            }
+                _announcementQueue.Enqueue(announcement);
         }
     }
 
-    private bool HasStationSpeakers(StationDataComponent stationData)
+    private (int, TimeSpan, GameRunLevel, int) RoundStamp()
     {
-        foreach (var grid in stationData.Grids)
-        {
-            var query = EntityQueryEnumerator<AnnouncementSpeakerComponent, TransformComponent>();
-            while (query.MoveNext(out _, out _, out var xform))
-            {
-                if (xform.GridUid == grid)
-                    return true;
-            }
-        }
+        return (_ticker.RoundId, _ticker.RoundStartTimeSpan, _ticker.RunLevel, _roundGeneration);
+    }
 
-        return false;
+    private bool IsWorkingSpeaker(EntityUid uid, AnnouncementSpeakerComponent speaker)
+    {
+        return !TerminatingOrDeleted(uid) && speaker.Enabled && speaker.VolumeModifier > 0f &&
+               (!speaker.RequiresPower || TryComp<ApcPowerReceiverComponent>(uid, out var power) && power.Powered);
     }
 
     /// <summary>

@@ -135,7 +135,7 @@
     layers:
     - state: judicial_visor_0
   - type: InstantAction
-    event: !type:ClockworkToggleVisorActionEvent
+    event: !type:ToggleActionEvent
 
 - type: entity
   parent: BaseAction

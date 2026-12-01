@@ -1,5 +1,4 @@
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
-using Content.Server._Sunrise.AnnouncementSpeaker;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Silicons;
 using Content.Server._Sunrise.TTS;
@@ -94,7 +93,6 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     [Dependency] private SharedPointLightSystem _pointLight = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private AnnouncementSpeakerSystem _announcementSpeaker = default!;
     [Dependency] private EuiManager _euiManager = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;

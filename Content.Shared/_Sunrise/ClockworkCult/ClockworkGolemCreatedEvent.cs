@@ -5,4 +5,5 @@ public sealed class ClockworkGolemCreatedEvent(EntityUid golem, EntityUid mind) 
 {
     public readonly EntityUid Golem = golem;
     public readonly EntityUid Mind = mind;
+    public bool Success;
 }

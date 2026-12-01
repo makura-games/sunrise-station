@@ -1,3 +1,4 @@
+using Content.Shared.Trigger.Systems;
 using System.Numerics;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Weapons.Melee.Events;
@@ -41,7 +42,6 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
     [Dependency] private EntityQuery<ReflectiveComponent> _reflectiveQuery = default!;
-    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
     public override void Initialize()
     {
@@ -51,7 +51,8 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         SubscribeLocalEvent<ClockworkMarauderComponent, HitScanReflectAttemptEvent>(OnHitscanReflectAttempt);
         SubscribeLocalEvent<ClockworkMarauderComponent, SunriseMeleeDamageEvent>(OnMeleeDamage);
         SubscribeLocalEvent<MobStateComponent, DisarmAttemptEvent>(OnDisarmAttempt);
-        SubscribeLocalEvent<ClockworkMarauderComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<ClockworkMarauderComponent, MobStateChangedEvent>(OnMobStateChanged,
+            before: [typeof(TriggerOnMobstateChangeSystem)]);
     }
 
     private bool IsFrontalAttack(EntityUid defender, Vector2 incomingDirection)
@@ -170,7 +171,6 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         if (!_mobState.IsAlive(target.Owner, target.Comp))
             return;
 
-        // Мародёр не толкает союзных культистов
         if (_cultistQuery.HasComp(target.Owner))
         {
             args.Cancelled = true;
@@ -194,9 +194,6 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         if (args.NewMobState != MobState.Dead)
             return;
 
-        var coords = _xformQuery.GetComponent(ent.Owner).Coordinates;
-        Spawn(ent.Comp.FallenArmorPrototype, coords);
         _cultist.TryDeconvertCultist(ent.Owner, silent: true);
-        QueueDel(ent.Owner);
     }
 }

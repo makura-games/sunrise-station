@@ -124,8 +124,6 @@ clockwork-brassmaker-empty = В латуноплавителе недостат�
 clockwork-brassmaker-produced-count = Выплавлено листов небесной латуни: {$count}.
 clockwork-brassmaker-melted-partial = Сталь переплавлена ({$steel}/{$needed} до следующего листа латуни).
 clockwork-golem-heal-need-brass = Для ремонта голема нужно минимум {$count} листа латуни.
-clockwork-golem-heal-full = Латунный голем не повреждён.
-clockwork-golem-healed = Вы завариваете повреждения голема листами латуни.
 alerts-cogscarab-windup-name = Завод пружины
 alerts-cogscarab-windup-desc = Оставшийся заряд завода. Подзаряжайтесь у действующего Маяка Вестника.
 clockwork-false-wall-examined = [color=gold]Механизм этой стены подвижен — её можно толкнуть и пройти сквозь неё.[/color]

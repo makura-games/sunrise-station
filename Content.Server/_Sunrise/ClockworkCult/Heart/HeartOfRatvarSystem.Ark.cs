@@ -483,24 +483,12 @@ public sealed partial class HeartOfRatvarSystem
     private void DispatchCentCommAnnouncement(string message, Color color, bool playDefaultJingle)
     {
         var sender = Loc.GetString("clockwork-centcomm-paranormal-announcer");
-        if (playDefaultJingle)
-        {
-            _chat.DispatchGlobalAnnouncement(
-                message,
-                sender: sender,
-                playDefault: true,
-                playTts: true,
-                colorOverride: color);
-            return;
-        }
-
         _chat.DispatchGlobalAnnouncement(
             message,
             sender: sender,
-            playDefault: false,
-            playTts: false,
+            playDefault: playDefaultJingle,
+            playTts: true,
             colorOverride: color);
-        _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound: null);
     }
 
     private void DispatchArkImpulse(Content.Shared._Sunrise.ClockworkCult.Effects.ClockworkRitualImpulseProfile profile)

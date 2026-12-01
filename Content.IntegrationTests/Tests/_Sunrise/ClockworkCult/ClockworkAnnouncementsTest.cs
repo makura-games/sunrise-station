@@ -20,6 +20,85 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkAnnouncementsTest
 {
+    [TestCase(false, "enabled")]
+    [TestCase(true, "enabled")]
+    [TestCase(false, "disabled")]
+    [TestCase(true, "disabled")]
+    [TestCase(false, "removed")]
+    [TestCase(true, "roundChanged")]
+    public async Task SpeakersRevalidateAfterSynthesis(bool allStations, string scenario)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+            DummyTicker = scenario != "roundChanged",
+            InLobby = scenario == "roundChanged",
+        });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var config = server.ResolveDependency<IConfigurationManager>();
+        var manager = server.ResolveDependency<TTSManager>();
+        var field = typeof(TTSManager).GetField("_httpClient", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var originalClient = (HttpClient) field.GetValue(manager)!;
+        var originalUrl = config.GetCVar(SunriseCCVars.TTSApiUrl);
+        var originalEnabled = config.GetCVar(SunriseCCVars.TTSEnabled);
+        using var handler = new DeferredSynthesisHandler();
+        using var transport = new HttpClient(handler);
+        EntityUid station = default, speaker = default;
+        var system = server.System<Content.Server._Sunrise.AnnouncementSpeaker.AnnouncementSpeakerSystem>();
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                field.SetValue(manager, transport);
+                config.SetCVar(SunriseCCVars.TTSApiUrl, "https://tts.invalid/");
+                config.SetCVar(SunriseCCVars.TTSEnabled, true);
+                station = em.SpawnEntity(null, map.GridCoords);
+                var data = em.EnsureComponent<Content.Shared.Station.Components.StationDataComponent>(station);
+                server.System<Content.Server.Station.Systems.StationSystem>().AddGridToStation(station,
+                    em.GetComponent<TransformComponent>(station).GridUid!.Value);
+                speaker = em.SpawnEntity(null, map.GridCoords);
+                em.EnsureComponent<Content.Shared._Sunrise.AnnouncementSpeaker.Components.AnnouncementSpeakerComponent>(speaker).RequiresPower = false;
+                if (allStations)
+                    system.DispatchAnnouncementToAllStations("pending speakers", announceVoice: "Sentrybot");
+                else
+                    system.DispatchAnnouncementToSpeakers(station, "pending speaker", announceVoice: "Sentrybot");
+            });
+            await server.WaitAssertion(() => Assert.That(handler.Requests, Is.EqualTo(1)));
+            await server.WaitPost(() =>
+            {
+                if (scenario == "disabled")
+                    em.GetComponent<Content.Shared._Sunrise.AnnouncementSpeaker.Components.AnnouncementSpeakerComponent>(speaker).Enabled = false;
+                if (scenario == "removed")
+                    em.DeleteEntity(station);
+                if (scenario == "roundChanged")
+                    server.System<GameTicker>().RestartRound();
+                using var stream = server.ResolveDependency<IResourceManager>().ContentFileRead("/Audio/Effects/beep1.ogg");
+                using var bytes = new MemoryStream();
+                stream.CopyTo(bytes);
+                handler.Complete(bytes.ToArray());
+            });
+            await pair.RunTicksSync(2);
+            await server.WaitAssertion(() =>
+            {
+                var playing = (bool) system.GetType().GetField("_isPlayingAnnouncement", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(system)!;
+                Assert.That(playing, Is.EqualTo(scenario == "enabled"));
+            });
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+            {
+                handler.Complete([]);
+                field.SetValue(manager, originalClient);
+                config.SetCVar(SunriseCCVars.TTSApiUrl, originalUrl);
+                config.SetCVar(SunriseCCVars.TTSEnabled, originalEnabled);
+            });
+        }
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase(1.2f)]
     [TestCase(0.6f)]
     public async Task GlobalTtsBypassesSpeakersAndRespectsBothSwitches(float volume)
@@ -48,13 +127,13 @@ public sealed class ClockworkAnnouncementsTest
                 counts[0] = handler.Requests;
                 chat.DispatchGlobalAnnouncement("muted", playDefault: false, playTts: false, globalTts: true, announceVoice: "Sentrybot");
                 counts[1] = handler.Requests;
-                chat.DispatchGlobalAnnouncement("speakers", globalTts: false, announceVoice: "Sentrybot");
+                chat.DispatchGlobalAnnouncement("speakers", announceVoice: "Sentrybot");
                 counts[2] = handler.Requests;
                 config.SetCVar(SunriseCCVars.TTSEnabled, false);
                 chat.DispatchGlobalAnnouncement("disabled", playDefault: false, globalTts: true, announceVoice: "Sentrybot");
                 counts[3] = handler.Requests;
             });
-            await server.WaitAssertion(() => Assert.That(counts, Is.EqualTo(new[] { 1, 1, 2, 2 })));
+            await server.WaitAssertion(() => Assert.That(counts, Is.EqualTo(new[] { 1, 1, 1, 1 })));
         }
         finally
         {
@@ -79,6 +158,7 @@ public sealed class ClockworkAnnouncementsTest
         {
             Connected = true,
             DummyTicker = false,
+            InLobby = true,
             Dirty = true,
         });
         var server = pair.Server;

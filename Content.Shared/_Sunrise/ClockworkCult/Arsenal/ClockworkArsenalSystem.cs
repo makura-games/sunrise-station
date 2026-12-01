@@ -26,7 +26,6 @@ using Content.Shared.Inventory.Events;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Systems;
-using Content.Shared.NightVision;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Silicons.Borgs.Components;
@@ -82,7 +81,6 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedFlashSystem _flash = default!;
     [Dependency] private SharedArmorSystem _armor = default!;
-    [Dependency] private SharedNightVisionSystem _nightVision = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedChatSystem _chat = default!;
     [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
