@@ -74,7 +74,9 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
         foreach (var (vessel, vesselPrototype, vesselName) in vessels)
         {
-            var vesselDescription = Loc.GetString(vesselPrototype.Description);
+            var vesselDescription = vesselPrototype.Description is { } description
+                ? Loc.GetString(description)
+                : null;
             var row = new BoxContainer
             {
                 Orientation = BoxContainer.LayoutOrientation.Horizontal,

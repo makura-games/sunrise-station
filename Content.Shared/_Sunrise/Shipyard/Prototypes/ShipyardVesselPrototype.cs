@@ -34,7 +34,7 @@ public sealed partial class ShipyardVesselPrototype : IPrototype, IInheritingPro
     /// Localization key for the vessel description displayed by shipyard consoles.
     /// </summary>
     [DataField]
-    public LocId Description { get; private set; } = default!;
+    public LocId? Description { get; private set; }
 
     /// <summary>
     /// Number of credits charged when the vessel is purchased.
