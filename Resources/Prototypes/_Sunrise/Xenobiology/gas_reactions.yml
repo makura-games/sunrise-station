@@ -1,0 +1,38 @@
+- type: extractReaction
+  id: SlimeGasReactionTearGas
+  requirements:
+    Water: 15
+  outputs:
+    TearGas: 55
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.034
+      prototypeId: TearGasSmokeWhite
+      sound:
+        path: /Audio/Effects/smoke.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeGasReactionFrezon
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:CreateGas { gas: Frezon, moles: 55 }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeGasReactionHealium
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:CreateGas { gas: Healium, moles: 55 }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeGasReactionOxygen
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:CreateGas { gas: Oxygen, moles: 55 }
+  shouldDelete: false

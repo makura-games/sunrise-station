@@ -3,6 +3,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.EntityEffects;
+using Content.Shared.EntityEffects.Effects.Solution;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
@@ -173,10 +174,28 @@ public sealed partial class SlimeExtractSystem : EntitySystem
                         if (outputSolutionEntity.Value != solutionComponent)
                             changedOutputSolution = outputSolutionEntity;
 
+                        var outputsConsumedByAreaReaction = false;
                         foreach (var effect in reaction.Effects)
                         {
                             var factor = (minimumScalingFactor * effect.ScalingFactor) + effect.ScalingOffset;
-                            _entityEffectsSystem.TryApplyEffect(uid, effect.Effect, factor.Float());
+                            var effectTarget = uid;
+                            if (effect.Effect is AreaReactionEffect)
+                            {
+                                effectTarget = outputSolutionEntity.Value.Owner;
+                                outputsConsumedByAreaReaction = true;
+                            }
+
+                            _entityEffectsSystem.TryApplyEffect(effectTarget, effect.Effect, factor.Float());
+                        }
+
+                        if (outputsConsumedByAreaReaction)
+                        {
+                            foreach (var output in reaction.Outputs)
+                            {
+                                var reagentToRemove = new ReagentQuantity(new ReagentId(output.Key, null),
+                                    minimumScalingFactor * output.Value);
+                                outputSolution.RemoveReagent(reagentToRemove, false, true);
+                            }
                         }
 
                         wasActivated = true;
