@@ -1,5 +1,5 @@
 - type: reagent
-  id: SlimeSteroid
+  id: SunriseSlimeSteroid
   name: reagent-name-slime-steroid
   group: Biological
   desc: reagent-desc-slime-steroid
@@ -12,7 +12,7 @@
       - !type:SlimeSteroid
 
 - type: reagent
-  id: SlimeStabilizer
+  id: SunriseSlimeStabilizer
   name: reagent-name-slime-stabilizer
   group: Biological
   desc: reagent-desc-slime-stabilizer

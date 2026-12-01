@@ -6,14 +6,17 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Xenobiology.EntityEffects;
 
 /// <summary>
-/// Снижает шанс митоза слайма пропорционально усвоенной дозе стабилизатора.
+/// Снижает вероятность мутации слайма при делении пропорционально усвоенной дозе стабилизатора.
 /// </summary>
 public sealed partial class SlimeStabilizerEntityEffectSystem : EntityEffectSystem<SlimeComponent, SlimeStabilizer>
 {
     protected override void Effect(Entity<SlimeComponent> entity, ref EntityEffectEvent<SlimeStabilizer> args)
     {
-        var reduction = Math.Clamp(args.Scale, 0f, 1f);
-        entity.Comp.MutationChance = FixedPoint2.New(entity.Comp.MutationChance.Float() * (1f - reduction));
+        var oldDose = entity.Comp.SlimeStabilizerDose;
+        var totalDose = FixedPoint2.Min(FixedPoint2.New(1), oldDose + FixedPoint2.New(Math.Clamp(args.Scale, 0f, 1f)));
+        var dose = totalDose - oldDose;
+        entity.Comp.SlimeStabilizerDose = totalDose;
+        entity.Comp.MutationChance = FixedPoint2.Max(FixedPoint2.Zero, entity.Comp.MutationChance - dose);
         Dirty(entity);
     }
 }
