@@ -41,7 +41,7 @@
 3. Правки: `replace_text_in_file`, `rename_refactoring`, `reformat_file`.
 4. Запрещено: `execute_terminal_command`, `execute_run_configuration`, `get_run_configurations`, `get_project_modules`, `get_project_dependencies`.
 
-### `ss14-mcp` (командный read-only MCP в `Tools/_sunrise/ss14-mcp`)
+### `ss14-sunrise_ss14` (командный read-only MCP в `Tools/_sunrise/ss14-mcp`)
 При доступности используй для анализа YAML-прототипов, `[DataField]` и пред-PR проверок:
 1. Прототипы и наследование: `ss14_resolve_prototype` (цепочка `parent` + `_Sunrise/Partial` + предупреждения о затирании списков родителя), `ss14_query_prototypes`, `ss14_get_inheritance_tree`.
 2. C#-компоненты: `ss14_inspect_component` (`[DataField]`, типы, дефолты, сетевые атрибуты).
