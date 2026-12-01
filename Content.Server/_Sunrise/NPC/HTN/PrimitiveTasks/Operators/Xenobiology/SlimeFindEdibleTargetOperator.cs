@@ -49,9 +49,8 @@ public sealed partial class SlimeFindEdibleTargetOperator : HTNOperator
 
         foreach (var entity in _lookup.GetEntitiesInRange(owner, _slimeBrainSystem.FoodSearchRange))
         {
-            if (_tagSystem.HasTag(entity, TargetFoodTag))
+            if (_tagSystem.HasTag(entity, TargetFoodTag) && _slimeBrainSystem.TryAddTargetFood(entity))
             {
-                _slimeBrainSystem.TryAddTargetFood(entity);
                 return (true, null);
             }
         }

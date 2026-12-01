@@ -15,13 +15,13 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.Xenobiology;
 
-public sealed class XenobiologyConsoleSystem : EntitySystem
+public sealed partial class XenobiologyConsoleSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
-    [Dependency] private readonly TagSystem _tagSystem = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookupSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private DamageableSystem _damageableSystem = default!;
+    [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private EntityLookupSystem _entityLookupSystem = default!;
 
     private static readonly EntProtoId _monkeyCubeName = "MonkeyCube";
     private static readonly EntProtoId _mutationPotionName = "SlimeMutationPotion";
@@ -47,6 +47,7 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
         if (_tagSystem.HasTag(args.Used, entity.Comp.MonkeyCubeTag))
         {
             entity.Comp.MonkeyCubes += 1;
+            Dirty(entity);
             PredictedQueueDel(args.Used);
             RaiseLocalEvent(new ConsolePopupEvent(entity.Owner, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-monkey-cube-inserted", ("cubes", entity.Comp.MonkeyCubes)))));
             args.Handled = true;
@@ -56,6 +57,7 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
         if (_entityManager.HasComponent<SlimeMutationPotionComponent>(args.Used))
         {
             entity.Comp.MutationPotions += 1;
+            Dirty(entity);
             PredictedQueueDel(args.Used);
             RaiseLocalEvent(new ConsolePopupEvent(entity.Owner, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-mutation-potion-inserted", ("potions", entity.Comp.MutationPotions)))));
             args.Handled = true;
@@ -65,6 +67,7 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
         if (_entityManager.HasComponent<SlimeStabilizerPotionComponent>(args.Used))
         {
             entity.Comp.StabilizerPotions += 1;
+            Dirty(entity);
             PredictedQueueDel(args.Used);
             RaiseLocalEvent(new ConsolePopupEvent(entity.Owner, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-stabilizer-potion-inserted", ("potions", entity.Comp.StabilizerPotions)))));
             args.Handled = true;
@@ -74,7 +77,7 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
 
     private void OnMachineDeconstruction(Entity<XenobiologyConsoleComponent> entity, ref MachineDeconstructedEvent args)
     {
-        for (var i = 0; i < entity.Comp.MonkeyCubes; i++)
+        for (var i = 0; i < entity.Comp.MonkeyCubes.Int(); i++)
             SpawnNextToOrDrop(_monkeyCubeName, entity.Owner);
         for (var i = 0; i < entity.Comp.MutationPotions; i++)
             SpawnNextToOrDrop(_mutationPotionName, entity.Owner);
@@ -105,7 +108,7 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
     private void OnConsoleGrabSlime(ConsoleGrabSlimeEvent args)
     {
         if (!VerifyComponents(args, out var remoteEyeActorComponent, out var xenobiologyConsoleComponent, out var remoteEntity)) return;
-        xenobiologyConsoleComponent.SlimeContainer = _container.EnsureContainer<ContainerSlot>(remoteEntity.Value, XenobiologyConsoleComponent.SlimeContainerName);
+        xenobiologyConsoleComponent.SlimeContainer = _container.EnsureContainer<ContainerSlot>(remoteEyeActorComponent.VirtualItem!.Value, XenobiologyConsoleComponent.SlimeContainerName);
         var slimeFound = false;
         foreach (var slime in _entityLookupSystem.GetEntitiesInRange<SlimeComponent>(Transform(remoteEntity.Value).Coordinates, 0.5F))
         {
@@ -124,7 +127,7 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
     private void OnConsolePlaceSlime(ConsolePlaceSlimeEvent args)
     {
         if (!VerifyComponents(args, out var remoteEyeActorComponent, out var xenobiologyConsoleComponent, out var remoteEntity)) return;
-        xenobiologyConsoleComponent.SlimeContainer = _container.EnsureContainer<ContainerSlot>(remoteEntity.Value, XenobiologyConsoleComponent.SlimeContainerName);
+        xenobiologyConsoleComponent.SlimeContainer = _container.EnsureContainer<ContainerSlot>(remoteEyeActorComponent.VirtualItem!.Value, XenobiologyConsoleComponent.SlimeContainerName);
         if (xenobiologyConsoleComponent.SlimeContainer.ContainedEntities.Count <= 0)
         {
             RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-slime-placed-down-fail-none-stored"))));
@@ -148,6 +151,7 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
         }
         _entityManager.PredictedSpawnAtPosition(xenobiologyConsoleComponent.MonkeyProtoId, Transform(remoteEntity.Value).Coordinates);
         xenobiologyConsoleComponent.MonkeyCubes -= 1;
+        Dirty(remoteEyeActorComponent.VirtualItem!.Value, xenobiologyConsoleComponent);
         RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-monkey-placed", ("cubes", xenobiologyConsoleComponent.MonkeyCubes)))));
         args.Handled = true;
     }
@@ -175,6 +179,9 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
             : new ConsolePopupEvent(remoteEntity.Value,
                 FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-monkey-recycled-failed-none"))));
 
+        if (monkeysFound > 0)
+            Dirty(remoteEyeActorComponent.VirtualItem!.Value, xenobiologyConsoleComponent);
+
         args.Handled = true;
     }
 
@@ -190,7 +197,9 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
         foreach (var slime in _entityLookupSystem.GetEntitiesInRange<SlimeComponent>(Transform(remoteEntity.Value).Coordinates, 0.5F))
         {
             slime.Comp.MutationChance += SlimeMutationPotionComponent.MutationChangeAmount;
+            Dirty(slime);
             xenobiologyConsoleComponent.MutationPotions -= 1;
+            Dirty(remoteEyeActorComponent.VirtualItem!.Value, xenobiologyConsoleComponent);
             RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-mutation-potion-applied", ("name", MetaData(slime).EntityName), ("chance", slime.Comp.MutationChance)))));
             break;
         }
@@ -209,7 +218,9 @@ public sealed class XenobiologyConsoleSystem : EntitySystem
         foreach (var slime in _entityLookupSystem.GetEntitiesInRange<SlimeComponent>(Transform(remoteEntity.Value).Coordinates, 0.5F))
         {
             slime.Comp.MutationChance += SlimeStabilizerPotionComponent.MutationChangeAmount;
+            Dirty(slime);
             xenobiologyConsoleComponent.StabilizerPotions -= 1;
+            Dirty(remoteEyeActorComponent.VirtualItem!.Value, xenobiologyConsoleComponent);
             RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-stabilizer-potion-applied", ("name", MetaData(slime).EntityName), ("chance", slime.Comp.MutationChance)))));
             break;
         }

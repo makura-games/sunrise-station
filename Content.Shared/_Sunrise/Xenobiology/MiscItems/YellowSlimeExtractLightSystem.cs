@@ -1,12 +1,11 @@
-﻿using Content.Shared.Item.ItemToggle.Components;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Light.Components;
 
 namespace Content.Shared._Sunrise.Xenobiology.MiscItems;
 
-public sealed class YellowSlimeExtractLightSystem : EntitySystem
+public sealed partial class YellowSlimeExtractLightSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly SharedPointLightSystem _sharedPointLightSystem = default!;
+    [Dependency] private SharedPointLightSystem _sharedPointLightSystem = default!;
 
     public override void Initialize()
     {

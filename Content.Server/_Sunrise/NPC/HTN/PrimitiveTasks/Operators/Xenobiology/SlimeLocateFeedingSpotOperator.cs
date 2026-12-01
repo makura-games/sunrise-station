@@ -56,7 +56,7 @@ public sealed partial class SlimeLocateFeedingSpotOperator : HTNOperator
 
             return (true, new Dictionary<string, object>()
             {
-                {TargetMoveKey, slimeTransform.Coordinates},
+                {TargetMoveKey, spot},
                 {NPCBlackboard.PathfindKey, path},
             });
         }

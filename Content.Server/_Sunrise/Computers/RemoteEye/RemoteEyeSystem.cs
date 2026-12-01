@@ -50,15 +50,18 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
 
     public void CameraExit(EntityUid actor)
     {
-        if (!TryComp<RelayInputMoverComponent>(actor, out var comp)) 
+        if (!TryComp<RemoteEyeActorComponent>(actor, out var remoteEyeActor) ||
+            remoteEyeActor.RemoteEntity is not { } remoteEntity ||
+            !TryComp<RelayInputMoverComponent>(actor, out var comp) ||
+            comp.RelayEntity != remoteEntity)
             return;
 
         var relay = comp.RelayEntity;
         RemComp(actor, comp);
 
-        RemoveActions(actor, out var remoteEyeActor);
-        if (remoteEyeActor.VirtualItem.HasValue)
-            _virtualItem.DeleteInHandsMatching(actor, remoteEyeActor.VirtualItem.Value);
+        RemoveActions(actor, out var exitedRemoteEyeActor);
+        if (exitedRemoteEyeActor.VirtualItem.HasValue)
+            _virtualItem.DeleteInHandsMatching(actor, exitedRemoteEyeActor.VirtualItem.Value);
 
         RemComp<StationAiOverlayComponent>(actor);
 
@@ -71,8 +74,53 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
 
     private void OnActivatableUIOpenAttemptEvent(Entity<RemoteEyeConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
-        if (ent.Comp.Whitelist != null && _whitelistSystem.IsWhitelistFail(ent.Comp.Whitelist, args.User))
+        if (!CanUseConsole(ent.Comp, args.User))
             args.Cancel();
+    }
+
+    private bool CanUseConsole(RemoteEyeConsoleComponent console, EntityUid user)
+    {
+        return console.Whitelist == null || !_whitelistSystem.IsWhitelistFail(console.Whitelist, user);
+    }
+
+    private bool CanExitCurrentRemoteView(EntityUid actor)
+    {
+        if (!TryComp<RelayInputMoverComponent>(actor, out var relay))
+            return true;
+
+        return TryComp<RemoteEyeActorComponent>(actor, out var remoteEyeActor) &&
+               remoteEyeActor.RemoteEntity == relay.RelayEntity;
+    }
+
+    private bool TryGetAvailableBeacon(NetEntity netEntity, out EntityUid beaconEntity)
+    {
+        beaconEntity = EntityUid.Invalid;
+        var available = false;
+
+        foreach (var station in _stationSystem.GetStations())
+        {
+            var stationEnt = (station, Comp<StationDataComponent>(station));
+            if (_stationSystem.GetLargestGrid(stationEnt) is not { } grid ||
+                !_entityManager.TryGetComponent<NavMapComponent>(grid, out var navMap) ||
+                !navMap.Beacons.ContainsKey(netEntity))
+            {
+                continue;
+            }
+
+            available = true;
+            break;
+        }
+
+        if (!available ||
+            !_entityManager.TryGetEntity(netEntity, out var resolvedBeacon) ||
+            TerminatingOrDeleted(resolvedBeacon) ||
+            !HasComp<TransformComponent>(resolvedBeacon))
+        {
+            return false;
+        }
+
+        beaconEntity = resolvedBeacon.Value;
+        return true;
     }
 
     private void OnBeforeActivatableUIOpen(Entity<RemoteEyeConsoleComponent> ent, ref BeforeActivatableUIOpenEvent args)
@@ -103,9 +151,15 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
     private void OnBeaconChosenBuiMsg(Entity<RemoteEyeConsoleComponent> ent, ref BeaconChosenBuiMsg args)
     {
         var viewer = args.Actor;
+        if (!CanUseConsole(ent.Comp, viewer) ||
+            !CanExitCurrentRemoteView(viewer) ||
+            !TryGetAvailableBeacon(args.Beacon.NetEnt, out var beacon))
+        {
+            return;
+        }
+
         CameraExit(viewer);
 
-        var beacon = _entityManager.GetEntity(args.Beacon.NetEnt);
         var eye = SpawnAtPosition(ent.Comp.RemoteEntityProto, Transform(beacon).Coordinates);
         ent.Comp.RemoteEntity = eye;
 
@@ -146,6 +200,7 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
                 AddComp(viewer, new StationAiOverlayComponent
                 {
                     AllowCrossGrid = eyeOverlay.AllowCrossGrid,
+                    RequiredTags = new HashSet<string>(eyeOverlay.RequiredTags),
                 });
 
             if (!TryComp(eye, out RemoteEyeSourceContainerComponent? remoteEyeSourceContainerComponent))
@@ -175,6 +230,9 @@ public sealed partial class RemoteEyeSystem : SharedRemoteEyeSystem
     {
         if (ent.Comp.ViewOnConsolePosition)
         {
+            if (!CanUseConsole(ent.Comp, args.User) || !CanExitCurrentRemoteView(args.User))
+                return;
+
             args.Handled = true;
             var viewer = args.User;
             CameraExit(viewer);

@@ -6,11 +6,11 @@ using Robust.Shared.Enums;
 
 namespace Content.Shared._Sunrise.Xenobiology.Potions;
 
-public sealed class SlimeGenderChangePotionSystem : EntitySystem
+public sealed partial class SlimeGenderChangePotionSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly HumanoidProfileSystem _humanoidProfileSystem = default!;
-    [Dependency] private readonly SharedPopupSystem _sharedPopupSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private HumanoidProfileSystem _humanoidProfileSystem = default!;
+    [Dependency] private SharedPopupSystem _sharedPopupSystem = default!;
     
     public override void Initialize()
     {
@@ -27,17 +27,17 @@ public sealed class SlimeGenderChangePotionSystem : EntitySystem
                 out var humanoidAppearanceComponent)) return;
         if (!ent.Comp.Gender.HasValue)
         {
-            _sharedPopupSystem.PopupPredicted("Please select a gender first.", args.User, args.User);
+            _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-gender-potion-select-first"), args.User, args.User);
             return;
         }
 
         if (ent.Comp.Gender.Value == humanoidAppearanceComponent.Gender)
         {
-            _sharedPopupSystem.PopupPredicted($"Target's gender is already {ent.Comp.Gender.Value}.", args.User, args.User);
+            _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-gender-potion-already-set", ("gender", Loc.GetString($"comp-gender-change-potion-{ent.Comp.Gender.Value.ToString().ToLowerInvariant()}"))), args.User, args.User);
             return;
         }
         _humanoidProfileSystem.SetGender((args.Target.Value, humanoidAppearanceComponent), ent.Comp.Gender.Value);
-        _sharedPopupSystem.PopupPredicted($"Target's gender set to {ent.Comp.Gender.Value}.", args.User, args.User);
+        _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-gender-potion-set", ("gender", Loc.GetString($"comp-gender-change-potion-{ent.Comp.Gender.Value.ToString().ToLowerInvariant()}"))), args.User, args.User);
         PredictedQueueDel(args.Used);
     }
 
@@ -50,7 +50,7 @@ public sealed class SlimeGenderChangePotionSystem : EntitySystem
 
         var setNeuterVerb = new InteractionVerb();
         setNeuterVerb.Text = Loc.GetString("comp-gender-change-potion-neuter");
-        setNeuterVerb.Act = () => entity.Comp.Gender = Gender.Neuter;
+        setNeuterVerb.Act = () => SetGender(entity, Gender.Neuter);
         setNeuterVerb.Disabled = entity.Comp.Gender == Gender.Neuter;
         setNeuterVerb.Message = setNeuterVerb.Disabled
             ? Loc.GetString("comp-gender-change-potion-neuter-set")
@@ -59,7 +59,7 @@ public sealed class SlimeGenderChangePotionSystem : EntitySystem
         
         var setEpiceneVerb = new InteractionVerb();
         setEpiceneVerb.Text = Loc.GetString("comp-gender-change-potion-epicene");
-        setEpiceneVerb.Act = () => entity.Comp.Gender = Gender.Epicene;
+        setEpiceneVerb.Act = () => SetGender(entity, Gender.Epicene);
         setEpiceneVerb.Disabled = entity.Comp.Gender == Gender.Epicene;
         setEpiceneVerb.Message = setEpiceneVerb.Disabled
             ? Loc.GetString("comp-gender-change-potion-epicene-set")
@@ -68,7 +68,7 @@ public sealed class SlimeGenderChangePotionSystem : EntitySystem
         
         var setFemaleVerb = new InteractionVerb();
         setFemaleVerb.Text = Loc.GetString("comp-gender-change-potion-female");
-        setFemaleVerb.Act = () => entity.Comp.Gender = Gender.Female;
+        setFemaleVerb.Act = () => SetGender(entity, Gender.Female);
         setFemaleVerb.Disabled = entity.Comp.Gender == Gender.Female;
         setFemaleVerb.Message = setFemaleVerb.Disabled
             ? Loc.GetString("comp-gender-change-potion-female-set")
@@ -77,7 +77,7 @@ public sealed class SlimeGenderChangePotionSystem : EntitySystem
         
         var setMaleVerb = new InteractionVerb();
         setMaleVerb.Text = Loc.GetString("comp-gender-change-potion-male");
-        setMaleVerb.Act = () => entity.Comp.Gender = Gender.Male;
+        setMaleVerb.Act = () => SetGender(entity, Gender.Male);
         setMaleVerb.Disabled = entity.Comp.Gender == Gender.Male;
         setMaleVerb.Message = setMaleVerb.Disabled
             ? Loc.GetString("comp-gender-change-potion-male-set")
@@ -88,5 +88,11 @@ public sealed class SlimeGenderChangePotionSystem : EntitySystem
         args.Verbs.Add(setEpiceneVerb);
         args.Verbs.Add(setFemaleVerb);
         args.Verbs.Add(setMaleVerb);
+    }
+
+    private void SetGender(Entity<SlimeGenderChangePotionComponent> entity, Gender gender)
+    {
+        entity.Comp.Gender = gender;
+        Dirty(entity);
     }
 }

@@ -120,6 +120,7 @@ public sealed partial class StationAiVisionSystem : EntitySystem
         _singleTiles.Clear();
         _job.Grid = (grid.Owner, grid.Comp2);
         _job.VisibleTiles = _singleTiles;
+        _job.VisibleTileTags = null;
         _parallel.ProcessNow(_job, _job.Data.Count);
 
         return _job.VisibleTiles.Contains(tile);
@@ -331,7 +332,7 @@ public sealed partial class StationAiVisionSystem : EntitySystem
             lock (VisibleTiles)
             {
                 VisibleTiles.Add(tile);
-                if (VisibleTileTags == null)
+                if (VisibleTileTags == null || seed.Comp.Tags.Count == 0)
                     return;
 
                 if (!VisibleTileTags.TryGetValue(tile, out var tags))

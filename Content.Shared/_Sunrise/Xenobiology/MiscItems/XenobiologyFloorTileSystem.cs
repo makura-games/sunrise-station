@@ -1,4 +1,4 @@
-﻿using Content.Shared.Coordinates;
+using Content.Shared.Coordinates;
 using Content.Shared.Interaction;
 using Content.Shared.Stacks;
 using Robust.Shared.Map;
@@ -6,9 +6,9 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Shared._Sunrise.Xenobiology.MiscItems;
 
-public sealed class XenobiologyFloorTileSystem : EntitySystem
+public sealed partial class XenobiologyFloorTileSystem : EntitySystem
 {
-    [Dependency] private readonly SharedStackSystem _stackSystem = default!;
+    [Dependency] private SharedStackSystem _stackSystem = default!;
     
     public override void Initialize()
     {
@@ -18,8 +18,23 @@ public sealed class XenobiologyFloorTileSystem : EntitySystem
 
     private void OnAfterInteract(Entity<XenobiologyFloorTileComponent> entity, ref AfterInteractEvent args)
     {
-        if (!_stackSystem.TryUse(entity.Owner, 1)) return;
-        var location = args.ClickLocation.AlignWithClosestGridTile();
-        PredictedSpawnAtPosition(entity.Comp.Entity.Id, location);
+        if (!args.CanReach)
+            return;
+
+        args.Handled = TryUse(entity, args.ClickLocation);
     }
+
+    private bool TryUse(Entity<XenobiologyFloorTileComponent> tile, EntityCoordinates coordinates)
+    {
+        if (!CanUse())
+            return false;
+
+        if (!_stackSystem.TryUse(tile.Owner, 1))
+            return false;
+
+        PredictedSpawnAtPosition(tile.Comp.Entity.Id, coordinates.AlignWithClosestGridTile());
+        return true;
+    }
+
+    private bool CanUse() => true;
 }

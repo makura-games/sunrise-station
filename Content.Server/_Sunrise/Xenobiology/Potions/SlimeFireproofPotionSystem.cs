@@ -8,12 +8,12 @@ using Content.Shared.Interaction;
 
 namespace Content.Server._Sunrise.Xenobiology.Potions;
 
-public sealed class SlimeFireproofPotionSystem : EntitySystem
+public sealed partial class SlimeFireproofPotionSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly TemperatureSystem _temperatureSystem = default!;
-    [Dependency] private readonly FireProtectionSystem _fireProtectionSystem = default!;
-    [Dependency] private readonly PopupSystem _popupSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private TemperatureSystem _temperatureSystem = default!;
+    [Dependency] private FireProtectionSystem _fireProtectionSystem = default!;
+    [Dependency] private PopupSystem _popupSystem = default!;
     
     
     public override void Initialize()
@@ -26,32 +26,34 @@ public sealed class SlimeFireproofPotionSystem : EntitySystem
     {
         if (!args.Target.HasValue || !args.CanReach) return;
         args.Handled = true;
-        var successfulChange = false;
-        var temperatureProtectionComponent = _entityManager.EnsureComponent<TemperatureProtectionComponent>(args.Target.Value);
-        if (temperatureProtectionComponent.Coefficient > 0.0F)
+        if (TryDo(ent, args.Target.Value, args.User, args.Used))
+            return;
+    }
+
+    private bool TryDo(Entity<SlimeFireproofPotionComponent> potion, EntityUid target, EntityUid user, EntityUid used)
+    {
+        if (!CanDo(target))
         {
-            _temperatureSystem.SetHeatProtection(temperatureProtectionComponent, 0.0F);
-            successfulChange = true;
-        }
-        var fireProtectionComponent = _entityManager.EnsureComponent<FireProtectionComponent>(args.Target.Value);
-        if (fireProtectionComponent.Reduction < 1.0F)
-        {
-            _fireProtectionSystem.SetFireProtection(fireProtectionComponent, 1.0F);
-            successfulChange = true;
+            _popupSystem.PopupEntity(Loc.GetString("slime-fireproof-potion-already-max"), user, user);
+            return false;
         }
 
-        if (!successfulChange)
-        {
-            _popupSystem.PopupEntity("Fire and heat protection already at maximum. Item unaffected.", args.User, args.User);
-            return;
-        }
-        ent.Comp.RemainingUses -= 1;
-        // Yes I am avoiding localization, last time I tried it I couldn't get the plurals to work.
-        // And I'm only complaining here because that seems like the best way to get help:
-        // To do something wrong in the hope someone in-the-know feels the need to correct you or to do it right.
-        var plural = ent.Comp.RemainingUses == 1 ? "" : "s";
-        _popupSystem.PopupEntity($"Successfully applied fireproof potion! {ent.Comp.RemainingUses} use{plural} remaining.", args.User, args.User);
-        if (ent.Comp.RemainingUses <= 0)
-            PredictedQueueDel(args.Used);
+        var temperatureProtectionComponent = _entityManager.EnsureComponent<TemperatureProtectionComponent>(target);
+        if (temperatureProtectionComponent.Coefficient > 0.0F)
+            _temperatureSystem.SetHeatProtection(temperatureProtectionComponent, 0.0F);
+
+        var fireProtectionComponent = _entityManager.EnsureComponent<FireProtectionComponent>(target);
+        if (fireProtectionComponent.Reduction < 1.0F)
+            _fireProtectionSystem.SetFireProtection(fireProtectionComponent, 1.0F);
+        potion.Comp.RemainingUses--;
+        Dirty(potion);
+        _popupSystem.PopupEntity(Loc.GetString("slime-fireproof-potion-applied", ("uses", potion.Comp.RemainingUses)), user, user);
+        if (potion.Comp.RemainingUses <= 0)
+            PredictedQueueDel(used);
+        return true;
     }
+
+    private bool CanDo(EntityUid target) =>
+        (!TryComp<TemperatureProtectionComponent>(target, out var temperature) || temperature.Coefficient > 0.0F) ||
+        (!TryComp<FireProtectionComponent>(target, out var fire) || fire.Reduction < 1.0F);
 }

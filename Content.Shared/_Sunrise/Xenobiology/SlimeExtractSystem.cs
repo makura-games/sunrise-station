@@ -6,19 +6,20 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using System.Linq;
 
 namespace Content.Shared._Sunrise.Xenobiology;
 
 /// <summary>
 /// Handles the general behavior of slime extracts
 /// </summary>
-public sealed class SlimeExtractSystem : EntitySystem
+public sealed partial class SlimeExtractSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly SharedEntityEffectsSystem _entityEffectsSystem = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private SharedEntityEffectsSystem _entityEffectsSystem = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -80,13 +81,20 @@ public sealed class SlimeExtractSystem : EntitySystem
         var query = EntityQueryEnumerator<SlimeExtractComponent, SlimeExtractActiveReactionComponent>();
         while (query.MoveNext(out var uid, out var slimeExtractComponent, out var activeReactionComponent))
         {
+            if (slimeExtractComponent.RemainingUses <= 0)
+            {
+                RemCompDeferred<SlimeExtractActiveReactionComponent>(uid);
+                continue;
+            }
+
             bool wasActivated = false;
             bool shouldDelete = false;
-            foreach (var reactionPair in activeReactionComponent.ActiveReactions)
+            Entity<SolutionComponent>? changedSolution = null;
+            foreach (var reactionPair in activeReactionComponent.ActiveReactions.ToArray())
             {
                 if (reactionPair.Value <= _gameTiming.CurTime)
                 {
-                    if (!_solutionContainerSystem.TryGetSolution(uid, slimeExtractComponent.ContainerName, out var solutionComponent, out var currentSolution)) return;
+                    if (!_solutionContainerSystem.TryGetSolution(uid, slimeExtractComponent.ContainerName, out var solutionComponent, out var currentSolution)) continue;
                     var reaction = _prototypeManager.Index<ExtractReactionPrototype>(reactionPair.Key);
                     if (IsSolutionRequirementFulfilled(reaction.Requirements, currentSolution))
                     {
@@ -97,6 +105,8 @@ public sealed class SlimeExtractSystem : EntitySystem
                                 minimumScalingFactor * requirement.Value);
                             currentSolution.RemoveReagent(reagentToRemove, false, true);
                         }
+                        changedSolution = solutionComponent;
+
                         foreach (var effect in reaction.Effects)
                         {
                             var factor = (minimumScalingFactor * effect.ScalingFactor) + effect.ScalingOffset;
@@ -109,7 +119,14 @@ public sealed class SlimeExtractSystem : EntitySystem
                 }
             }
 
-            if (wasActivated) slimeExtractComponent.RemainingUses -= 1;
+            if (changedSolution is { } solution)
+                _solutionContainerSystem.UpdateChemicals(solution);
+
+            if (wasActivated)
+            {
+                slimeExtractComponent.RemainingUses -= 1;
+                Dirty(uid, slimeExtractComponent);
+            }
             if (shouldDelete && slimeExtractComponent.RemainingUses <= 0)
             {
                 PredictedQueueDel(uid);

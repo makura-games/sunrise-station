@@ -42,7 +42,7 @@ public sealed class RemoteEyeConsoleBui(EntityUid owner, Enum uiKey) : BoundUser
         if (_window != null) return;
         _window = new RemoteEyeConsoleWindow();
         _window.OnClose += Close;
-        _window.Title = "Intercepted cameras.";
+        _window.Title = Loc.GetString("remote-eye-console-window-title");
 
         _window.StationsButton.OnPressed += _ =>
         {
@@ -57,6 +57,7 @@ public sealed class RemoteEyeConsoleBui(EntityUid owner, Enum uiKey) : BoundUser
             return;
 
         _station = station;
+        _window.Beacons.DisposeAllChildren();
 
         foreach (var beacon in beacons)
         {
@@ -115,8 +116,8 @@ public sealed class RemoteEyeConsoleBui(EntityUid owner, Enum uiKey) : BoundUser
         _window.Title = State is not RemoteEyeConsoleBuiState state
             || _station == null
             || !state.Stations.TryGetValue(_station.Value, out var station)
-            ? "Stations"
-            : $"Station - {station.Name}";
+            ? Loc.GetString("remote-eye-console-stations-title")
+            : Loc.GetString("remote-eye-console-station-title", ("station", station.Name));
     }
 
     private enum ViewType

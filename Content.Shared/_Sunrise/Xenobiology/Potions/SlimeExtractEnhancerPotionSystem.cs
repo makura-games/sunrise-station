@@ -1,12 +1,12 @@
-﻿using Content.Shared.Interaction;
+using Content.Shared.Interaction;
 using Content.Shared.Popups;
 
 namespace Content.Shared._Sunrise.Xenobiology.Potions;
 
-public sealed class SlimeExtractEnhancerPotionSystem : EntitySystem
+public sealed partial class SlimeExtractEnhancerPotionSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly SharedPopupSystem _sharedPopupSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private SharedPopupSystem _sharedPopupSystem = default!;
     
     public override void Initialize()
     {
@@ -18,11 +18,25 @@ public sealed class SlimeExtractEnhancerPotionSystem : EntitySystem
     {
         if (!args.Target.HasValue || !args.CanReach) return;
         args.Handled = true;
-        if (!_entityManager.TryGetComponent<SlimeExtractComponent>(args.Target.Value,
-                out var slimeExtractComponent)) return;
-        slimeExtractComponent.RemainingUses += 1;
-        var plural = slimeExtractComponent.RemainingUses == 1 ? "s" : "";
-        _sharedPopupSystem.PopupPredicted($"{MetaData(args.Target.Value).EntityName} now has {slimeExtractComponent.RemainingUses} use{plural} remaining.", args.User, args.User);
-        PredictedQueueDel(args.Used);
+        if (TryDo(args.Target.Value, args.User))
+            PredictedQueueDel(args.Used);
+    }
+
+    private bool TryDo(EntityUid target, EntityUid user)
+    {
+        if (!CanDo(target, out var extract))
+            return false;
+        Do(target, extract, user);
+        return true;
+    }
+
+    private bool CanDo(EntityUid target, out SlimeExtractComponent extract) =>
+        _entityManager.TryGetComponent(target, out extract!);
+
+    private void Do(EntityUid target, SlimeExtractComponent extract, EntityUid user)
+    {
+        extract.RemainingUses++;
+        Dirty(target, extract);
+        _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-extract-enhancer-potion-applied", ("name", MetaData(target).EntityName), ("count", extract.RemainingUses)), user, user);
     }
 }

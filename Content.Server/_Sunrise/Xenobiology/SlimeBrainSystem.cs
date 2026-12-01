@@ -7,6 +7,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Tag;
 using Robust.Shared.Map;
+using Robust.Shared.GameObjects;
 
 namespace Content.Server._Sunrise.Xenobiology;
 
@@ -32,12 +33,13 @@ public enum SlimeMood
     Desperate,
 }
 
-public sealed class SlimeBrainSystem : EntitySystem
+public sealed partial class SlimeBrainSystem : EntitySystem
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly PathfindingSystem _pathfinding = default!;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private DamageableSystem _damageableSystem = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private PathfindingSystem _pathfinding = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     
     /// <summary>
     /// The set of food targets slimes can safely eat.
@@ -117,7 +119,8 @@ public sealed class SlimeBrainSystem : EntitySystem
     /// <param name="entity">The slime entity.</param>
     public void SlimeSuccessfulEat(EntityUid entity)
     {
-        KnownFoodLocations.Add(_entManager.GetComponent<TransformComponent>(entity).Coordinates);
+        if (_entManager.TryGetComponent<TransformComponent>(entity, out var transform))
+            KnownFoodLocations.Add(transform.Coordinates);
     }
 
     /// <summary>
@@ -126,6 +129,32 @@ public sealed class SlimeBrainSystem : EntitySystem
     /// <param name="entity">The slime entity.</param>
     public void SlimeUnsuccessfulFoodFind(EntityUid entity)
     {
-        KnownFoodLocations.Remove(_entManager.GetComponent<TransformComponent>(entity).Coordinates);
+        if (!_entManager.TryGetComponent<TransformComponent>(entity, out var transform))
+            return;
+
+        var currentCoordinates = transform.Coordinates;
+        var currentMapCoordinates = currentCoordinates.ToMap(_entManager, _transform);
+        var staleLocations = new List<EntityCoordinates>();
+
+        foreach (var location in KnownFoodLocations)
+        {
+            if (location == currentCoordinates)
+            {
+                staleLocations.Add(location);
+                continue;
+            }
+
+            var mapCoordinates = location.ToMap(_entManager, _transform);
+            if (mapCoordinates.MapId != currentMapCoordinates.MapId)
+                continue;
+
+            if ((mapCoordinates.Position - currentMapCoordinates.Position).Length() <= FoodSearchRange)
+                staleLocations.Add(location);
+        }
+
+        foreach (var location in staleLocations)
+        {
+            KnownFoodLocations.Remove(location);
+        }
     }
 }

@@ -2,14 +2,13 @@ using Content.Shared.Speech;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Radio.Components;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Xenobiology.Potions;
 
-public sealed class SlimeBluespaceRadioPotionSystem : EntitySystem
+public sealed partial class SlimeBluespaceRadioPotionSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly SharedPopupSystem _sharedPopupSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private SharedPopupSystem _sharedPopupSystem = default!;
     
     public override void Initialize()
     {
@@ -19,19 +18,35 @@ public sealed class SlimeBluespaceRadioPotionSystem : EntitySystem
 
     private void OnAfterInteract(Entity<SlimeBluespaceRadioPotionComponent> ent, ref AfterInteractEvent args)
     {
-        if (!args.Target.HasValue || !args.CanReach) return;
-        if (!_entityManager.HasComponent<SpeechComponent>(args.Target.Value)) return;
-        var activeRadioComponent = _entityManager.EnsureComponent<ActiveRadioComponent>(args.Target.Value);
-        var intrinsicRadioTransmitterComponent = _entityManager.EnsureComponent<IntrinsicRadioTransmitterComponent>(args.Target.Value);
-        foreach (var channel in ent.Comp.Channels)
+        if (!args.Target.HasValue || !args.CanReach)
+            return;
+
+        args.Handled = true;
+        if (TryDo(ent, args.Target.Value))
+            PredictedQueueDel(args.Used);
+    }
+
+    private bool TryDo(Entity<SlimeBluespaceRadioPotionComponent> potion, EntityUid target)
+    {
+        if (!CanDo(target))
+            return false;
+
+        Do(potion, target);
+        return true;
+    }
+
+    private bool CanDo(EntityUid target) => _entityManager.HasComponent<SpeechComponent>(target);
+
+    private void Do(Entity<SlimeBluespaceRadioPotionComponent> potion, EntityUid target)
+    {
+        var activeRadioComponent = _entityManager.EnsureComponent<ActiveRadioComponent>(target);
+        var intrinsicRadioTransmitterComponent = _entityManager.EnsureComponent<IntrinsicRadioTransmitterComponent>(target);
+        foreach (var channel in potion.Comp.Channels)
         {
             activeRadioComponent.Channels.Add(channel);
             intrinsicRadioTransmitterComponent.Channels.Add(channel);
         }
-        intrinsicRadioTransmitterComponent.Channels = ent.Comp.Channels;
-        _entityManager.AddComponent<IntrinsicRadioReceiverComponent>(args.Target.Value);
-        _sharedPopupSystem.PopupPredicted($"{MetaData(args.Target.Value).EntityName} can now always use the radio.", args.Target.Value, args.Target.Value);
-        PredictedQueueDel(args.Used);
-        args.Handled = true;
+        _entityManager.EnsureComponent<IntrinsicRadioReceiverComponent>(target);
+        _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-bluespace-radio-potion-applied", ("name", MetaData(target).EntityName)), target, target);
     }
 }

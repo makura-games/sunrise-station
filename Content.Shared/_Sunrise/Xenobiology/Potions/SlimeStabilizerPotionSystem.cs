@@ -1,13 +1,13 @@
-﻿using Content.Shared.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 
 namespace Content.Shared._Sunrise.Xenobiology.Potions;
 
-public sealed class SlimeStabilizerPotionSystem : EntitySystem
+public sealed partial class SlimeStabilizerPotionSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly SharedPopupSystem _sharedPopupSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private SharedPopupSystem _sharedPopupSystem = default!;
     
     public override void Initialize()
     {
@@ -19,15 +19,29 @@ public sealed class SlimeStabilizerPotionSystem : EntitySystem
     {
         if (!args.Target.HasValue || !args.CanReach) return;
         args.Handled = true;
-        if (!_entityManager.TryGetComponent<SlimeComponent>(args.Target.Value,
-                out var slimeComponent)) return;
-        if (slimeComponent.MutationChance <= 0)
+        if (TryDo(args.Target.Value, args.User))
+            PredictedQueueDel(args.Used);
+    }
+
+    private bool TryDo(EntityUid target, EntityUid user)
+    {
+        if (!CanDo(target, out var slime))
         {
-            _sharedPopupSystem.PopupPredicted($"{MetaData(args.Target.Value).EntityName} is already at 0% mutation chance. Cannot lower further.", args.User, args.User);
-            return;
+            if (_entityManager.TryGetComponent<SlimeComponent>(target, out _))
+                _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-stabilizer-potion-min-chance", ("name", MetaData(target).EntityName)), user, user);
+            return false;
         }
-        slimeComponent.MutationChance = FixedPoint2.Max(0, slimeComponent.MutationChance + SlimeStabilizerPotionComponent.MutationChangeAmount);
-        _sharedPopupSystem.PopupPredicted($"{MetaData(args.Target.Value).EntityName} now has a {slimeComponent.MutationChance * 100}% chance of mutating.", args.User, args.User);
-        PredictedQueueDel(args.Used);
+        Do(target, slime, user);
+        return true;
+    }
+
+    private bool CanDo(EntityUid target, out SlimeComponent slime) =>
+        _entityManager.TryGetComponent(target, out slime!) && slime.MutationChance > 0;
+
+    private void Do(EntityUid target, SlimeComponent slime, EntityUid user)
+    {
+        slime.MutationChance = FixedPoint2.Max(0, slime.MutationChance + SlimeStabilizerPotionComponent.MutationChangeAmount);
+        Dirty(target, slime);
+        _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-stabilizer-potion-applied", ("name", MetaData(target).EntityName), ("chance", slime.MutationChance * 100)), user, user);
     }
 }

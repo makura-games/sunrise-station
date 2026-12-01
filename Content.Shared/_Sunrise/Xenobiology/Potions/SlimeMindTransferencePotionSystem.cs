@@ -4,10 +4,10 @@ using Content.Shared.Mind.Components;
 
 namespace Content.Shared._Sunrise.Xenobiology.Potions;
 
-public sealed class SlimeMindTransferencePotionSystem : EntitySystem
+public sealed partial class SlimeMindTransferencePotionSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly SharedMindSystem _sharedMindSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private SharedMindSystem _sharedMindSystem = default!;
     
     public override void Initialize()
     {
@@ -19,14 +19,34 @@ public sealed class SlimeMindTransferencePotionSystem : EntitySystem
     {
         if (!args.Target.HasValue || !args.CanReach) return;
         args.Handled = true;
-        // The target entity must NOT have a mind, but still able to possess a mind.
-        if (!_entityManager.TryGetComponent<MindContainerComponent>(args.User,
-                out var userMindContainerComponent)) return;
-        if (!_entityManager.TryGetComponent<MindContainerComponent>(args.Target,
-                out var targetMindContainerComponent)) return;
-        if (userMindContainerComponent.Mind is not { } mind) return;
-        if (targetMindContainerComponent.HasMind) return;
-        _sharedMindSystem.TransferTo(mind, args.Target.Value);
-        PredictedQueueDel(args.Used);
+        if (TryTransfer(args.User, args.Target.Value))
+            PredictedQueueDel(args.Used);
     }
+
+    public bool TryTransfer(EntityUid user, EntityUid target)
+    {
+        if (!CanTransfer(user, target, out var mind))
+            return false;
+
+        DoTransfer(mind, target);
+        return true;
+    }
+
+    private bool CanTransfer(EntityUid user, EntityUid target, out EntityUid mind)
+    {
+        mind = EntityUid.Invalid;
+        if (!_entityManager.TryGetComponent<MindContainerComponent>(user, out var userContainer) ||
+            !_entityManager.TryGetComponent<MindContainerComponent>(target, out var targetContainer) ||
+            userContainer.Mind is not { } userMind ||
+            targetContainer.HasMind)
+        {
+            return false;
+        }
+
+        mind = userMind;
+        return true;
+    }
+
+    private void DoTransfer(EntityUid mind, EntityUid target) =>
+        _sharedMindSystem.TransferTo(mind, target);
 }

@@ -5,11 +5,11 @@ using Content.Shared.Verbs;
 
 namespace Content.Shared._Sunrise.Xenobiology.Potions;
 
-public sealed class SlimeSpeedPotionSystem : EntitySystem
+public sealed partial class SlimeSpeedPotionSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly ClothingSpeedModifierSystem _clothingSpeedModifierSystem = default!;
-    [Dependency] private readonly SharedPopupSystem _sharedPopupSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private ClothingSpeedModifierSystem _clothingSpeedModifierSystem = default!;
+    [Dependency] private SharedPopupSystem _sharedPopupSystem = default!;
     
     public override void Initialize()
     {
@@ -22,19 +22,28 @@ public sealed class SlimeSpeedPotionSystem : EntitySystem
     {
         if (!args.Target.HasValue || !args.CanReach) return;
         args.Handled = true;
-        if (!TryModifyWalkSpeed(args.Target.Value, args.User)) return;
-        PredictedQueueDel(args.Used);
+        if (TryDo(args.Target.Value, args.User))
+            PredictedQueueDel(args.Used);
     }
 
-    private bool TryModifyWalkSpeed(EntityUid target, EntityUid user)
+    private bool TryDo(EntityUid target, EntityUid user)
     {
-        if (!_entityManager.TryGetComponent<ClothingSpeedModifierComponent>(target,
-                out var clothingSpeedModifierComponent)) return false;
+        if (!CanDo(target, out var clothingSpeedModifierComponent))
+            return false;
+
+        Do(target, clothingSpeedModifierComponent, user);
+        return true;
+    }
+
+    private bool CanDo(EntityUid target, out ClothingSpeedModifierComponent component) =>
+        _entityManager.TryGetComponent(target, out component!);
+
+    private void Do(EntityUid target, ClothingSpeedModifierComponent clothingSpeedModifierComponent, EntityUid user)
+    {
         var walk = (clothingSpeedModifierComponent.WalkModifier + 1.0F) / 2.0F;
         var sprint = (clothingSpeedModifierComponent.SprintModifier + 1.0F) / 2.0F;
         _clothingSpeedModifierSystem.SetModifiers((target, clothingSpeedModifierComponent), walk, sprint);
-        _sharedPopupSystem.PopupPredicted($"{MetaData(target).EntityName} walk/sprint speed reduction is now {clothingSpeedModifierComponent.WalkModifier}/{clothingSpeedModifierComponent.SprintModifier}.", user, user);
-        return true;
+        _sharedPopupSystem.PopupPredicted(Loc.GetString("slime-speed-potion-applied", ("name", MetaData(target).EntityName), ("walk", clothingSpeedModifierComponent.WalkModifier), ("sprint", clothingSpeedModifierComponent.SprintModifier)), user, user);
     }
 
     private void OnUtilityVerb(EntityUid uid, SlimeSpeedPotionComponent slimeSpeedPotionComponent, GetVerbsEvent<UtilityVerb> args)
@@ -46,7 +55,7 @@ public sealed class SlimeSpeedPotionSystem : EntitySystem
         {
             Act = () =>
             {
-                if (TryModifyWalkSpeed(target, args.User))
+                if (TryDo(target, args.User))
                     PredictedQueueDel(uid);
             },
             Text = Loc.GetString("speed-potion-apply-text")

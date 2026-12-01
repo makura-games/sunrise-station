@@ -45,20 +45,27 @@ public sealed partial class SlimeTargetKnownEdibleTargetOperator : HTNOperator
         if (!_entManager.TryGetComponent<SlimeComponent>(owner, out var slime))
             return (false, null);
 
+        var knownFood = _slimeBrainSystem.AcquireTargetFoods();
         foreach (var entity in _lookup.GetEntitiesInRange(owner, _slimeBrainSystem.FoodSearchRange))
         {
-            if (!_slimeBrainSystem.AcquireTargetFoods().Contains(entity)) continue;
+            if (!knownFood.Contains(entity)) continue;
 
-            var pathRange = SharedInteractionSystem.InteractionRange - 1f;
+            var pathRange = SlimeSystem.EatRange;
             var path = await _pathfinding.GetPath(owner, entity, pathRange, cancelToken);
 
             if (path.Result == PathResult.NoPath)
                 continue;
 
+            if (!_entManager.TryGetComponent<TransformComponent>(entity, out var targetTransform) ||
+                !_slimeBrainSystem.IsEdibleBySlimeTest(entity))
+            {
+                continue;
+            }
+
             return (true, new Dictionary<string, object>()
             {
                 {TargetKey, entity},
-                {TargetMoveKey, _entManager.GetComponent<TransformComponent>(entity).Coordinates},
+                {TargetMoveKey, targetTransform.Coordinates},
                 {NPCBlackboard.PathfindKey, path},
             });
         }

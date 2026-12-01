@@ -34,9 +34,9 @@ ent-SunriseSlimeCoal = угольный слайм
 ent-SunriseSlimeExtractCoal = экстракт угольного слайма
 ent-SunriseSlimeExtractSpentCoal = использованный угольный экстракт
 
-ent-SunriseSlimeGoldOre = золотнорудный слайм
+ent-SunriseSlimeGoldOre = слайм золотой руды
 ent-SunriseSlimeExtractGoldOre = экстракт золотой руды
-ent-SunriseSlimeExtractSpentGoldOre = использованный золотой экстракт
+ent-SunriseSlimeExtractSpentGoldOre = использованный экстракт золотой руды
 
 ent-SunriseSlimeQuartz = кварцевый слайм
 ent-SunriseSlimeExtractQuartz = экстракт кварцевого слайма
@@ -54,9 +54,9 @@ ent-SunriseSlimeSalt = соляной слайм
 ent-SunriseSlimeExtractSalt = экстракт соляного слайма
 ent-SunriseSlimeExtractSpentSalt = использованный соляной экстракт
 
-ent-SunriseSlimeSilverOre = серебрянно-рудный слайм
-ent-SunriseSlimeExtractSilverOre = экстракт серебрянной руды
-ent-SunriseSlimeExtractSpentSilverOre = использованный серебрянно-рудный экстракт
+ent-SunriseSlimeSilverOre = слайм серебряной руды
+ent-SunriseSlimeExtractSilverOre = экстракт серебряной руды
+ent-SunriseSlimeExtractSpentSilverOre = использованный экстракт серебряной руды
 
 ent-SunriseSlimeIronOre = железнорудный слайм
 ent-SunriseSlimeExtractIronOre = экстракт железной руды
@@ -122,3 +122,40 @@ ent-SunriseSlimeMeat = мясной слайм
 ent-SunriseSlimeExtractMeat = экстракт мясного слайма
 ent-SunriseSlimeExtractSpentMeat = использованный мясной экстракт
 
+slime-bluespace-radio-potion-applied = { $name } теперь может пользоваться радиосвязью.
+slime-scanner-report = Имя:	[Bold]{ $name }[/Bold]
+    Питание:	[Bold]{ $nutrition }[/Bold]
+    Шанс мутации:	[Bold]{ NUMBER($mutation-chance, maximumFractionDigits: 1) }%[/Bold]
+
+slime-mutation-potion-applied = { $name }: шанс мутации теперь { NUMBER($chance, maximumFractionDigits: 1) }%.
+slime-stabilizer-potion-applied = { $name }: шанс мутации теперь { NUMBER($chance, maximumFractionDigits: 1) }%.
+slime-steroid-potion-applied = После обработки { $name } будет давать { $count } { $count ->
+    [one] дополнительный экстракт
+    [few] дополнительных экстракта
+   *[other] дополнительных экстрактов
+}.
+slime-extract-enhancer-potion-applied = У { $name } теперь { $count } { $count ->
+    [one] применение
+    [few] применения
+   *[other] применений
+}.
+slime-speed-potion-applied = Модификаторы скорости { $name }: ходьба — { NUMBER($walk, maximumFractionDigits: 2) }, бег — { NUMBER($sprint, maximumFractionDigits: 2) }.
+comp-gender-change-potion-neuter = средний
+comp-gender-change-potion-epicene = смешанный
+comp-gender-change-potion-female = женский
+comp-gender-change-potion-male = мужской
+slime-gender-potion-select-first = Сначала выберите пол.
+slime-gender-potion-already-set = У цели уже установлен пол: { $gender }.
+slime-gender-potion-set = Пол цели изменён на: { $gender }.
+slime-name-potion-renamed-other = { $old-name } теперь зовётся { $new-name }.
+slime-name-potion-renamed-self = Теперь вас зовут { $name }.
+slime-fireproof-potion-already-max = Защита от огня и жара уже максимальна.
+slime-fireproof-potion-applied = Зелье огнестойкости применено. Осталось { $uses } { $uses ->
+    [one] применение
+    [few] применения
+   *[other] применений
+}.
+slime-camera-tagger-connected = Камера подключена к ксенобиологической сети.
+
+slime-mutation-potion-max-chance = У { $name } уже максимальный шанс мутации.
+slime-stabilizer-potion-min-chance = У { $name } уже нулевой шанс мутации.

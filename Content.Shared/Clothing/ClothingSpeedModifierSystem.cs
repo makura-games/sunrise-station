@@ -36,6 +36,8 @@ public sealed partial class ClothingSpeedModifierSystem : EntitySystem
         entity.Comp.WalkModifier = walk;
         entity.Comp.SprintModifier = sprint;
         Dirty(entity);
+        if (_container.TryGetContainingContainer((entity.Owner, null, null), out var container))
+            _movementSpeed.RefreshMovementSpeedModifiers(container.Owner);
     }
     // Sunrise-Edit end
 

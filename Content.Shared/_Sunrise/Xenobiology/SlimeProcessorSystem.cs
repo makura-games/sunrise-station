@@ -5,6 +5,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Jittering;
 using Content.Shared.Power;
+using Content.Shared.Power.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -15,13 +16,12 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._Sunrise.Xenobiology;
 
-public sealed class SlimeProcessorSystem : EntitySystem
+public sealed partial class SlimeProcessorSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitteringSystem = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private SharedJitteringSystem _jitteringSystem = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private SharedAudioSystem _audioSystem = default!;
 
     public override void Initialize()
     {
@@ -33,8 +33,7 @@ public sealed class SlimeProcessorSystem : EntitySystem
 
     private void OnAfterActivate(Entity<SlimeProcessorComponent> ent, ref ActivateInWorldEvent args)
     {
-        if (CanActivate(ent))
-            EnableProcessingWrapper(ent);
+        TryEnableProcessing(ent);
     }
 
     private void OnGetVerb(Entity<SlimeProcessorComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
@@ -53,18 +52,33 @@ public sealed class SlimeProcessorSystem : EntitySystem
             itemVerb.Disabled = true;
             itemVerb.Message = Loc.GetString("comp-slime-processor-verb-activate-message-no-slimes");
         }
-        itemVerb.Act = () => EnableProcessingWrapper(ent);
+        itemVerb.Act = () => TryEnableProcessing(ent);
         args.Verbs.Add(itemVerb);
     }
 
-    private void EnableProcessingWrapper(Entity<SlimeProcessorComponent> ent)
+    public bool TryEnableProcessing(Entity<SlimeProcessorComponent> ent)
+    {
+        if (!CanActivate(ent))
+            return false;
+
+        DoEnableProcessing(ent);
+        return true;
+    }
+
+    private void DoEnableProcessing(Entity<SlimeProcessorComponent> ent)
     {
         EnableProcessing(ent, _entityManager, _gameTiming);
         _jitteringSystem.AddJitter(ent.Owner, -10, 100);
         _audioSystem.PlayPredicted(new SoundPathSpecifier("/Audio/Machines/blender.ogg"), ent.Owner, null);
     }
 
-    private static bool CanActivate(Entity<SlimeProcessorComponent> ent) => ent.Comp.SlimeContainer.ContainedEntities.Count > 0;
+    private bool CanActivate(Entity<SlimeProcessorComponent> ent)
+    {
+        if (ent.Comp.SlimeContainer.ContainedEntities.Count == 0)
+            return false;
+
+        return TryComp<SharedApcPowerReceiverComponent>(ent, out var powerReceiver) && powerReceiver.Powered;
+    }
 
     private void OnPowerChanged(Entity<SlimeProcessorComponent> ent, ref PowerChangedEvent args)
     {
@@ -106,12 +120,11 @@ public sealed class SlimeProcessorSystem : EntitySystem
     }
 }
 
-public sealed class ActiveSlimeProcessorSystem : EntitySystem
+public sealed partial class ActiveSlimeProcessorSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly IRobustRandom _robustRandom = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private IRobustRandom _robustRandom = default!;
     
     public override void Update(float frameTime)
     {
@@ -120,6 +133,12 @@ public sealed class ActiveSlimeProcessorSystem : EntitySystem
         var query = EntityQueryEnumerator<ActiveSlimeProcessorComponent>();
         while (query.MoveNext(out var uid, out var activeSlimeProcessorComponent))
         {
+            if (!TryComp<SharedApcPowerReceiverComponent>(uid, out var powerReceiver) || !powerReceiver.Powered)
+            {
+                RemCompDeferred<ActiveSlimeProcessorComponent>(uid);
+                continue;
+            }
+
             if (!_entityManager.TryGetComponent(uid, out SlimeProcessorComponent? slimeProcessorComponent)) continue;
             if (!activeSlimeProcessorComponent.ProcessingFinishedMoment.HasValue)
             {
@@ -148,13 +167,13 @@ public sealed class ActiveSlimeProcessorSystem : EntitySystem
     }
 }
 
-public sealed class CollectingSlimeProcessorSystem : EntitySystem
+public sealed partial class CollectingSlimeProcessorSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookupSystem = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private DamageableSystem _damageableSystem = default!;
+    [Dependency] private EntityLookupSystem _entityLookupSystem = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     
     public override void Update(float frameTime)
     {
