@@ -1,0 +1,31 @@
+- type: latheRecipe
+  id: FiringPinTestRange
+  result: FiringPinTestRange
+  categories:
+  - Weapons
+  completetime: 3
+  materials:
+    Steel: 300
+    Glass: 200
+
+- type: latheRecipe
+  id: BoxFiringPinTestRange
+  result: BoxFiringPinTestRange
+  categories:
+  - Weapons
+  completetime: 10
+  materials:
+    Steel: 1400
+    Glass: 800
+    Plastic: 50
+
+- type: latheRecipe
+  id: FiringPinMindShield
+  result: FiringPinMindShield
+  categories:
+  - Weapons
+  completetime: 5
+  materials:
+    Steel: 500
+    Glass: 300
+    Gold: 200

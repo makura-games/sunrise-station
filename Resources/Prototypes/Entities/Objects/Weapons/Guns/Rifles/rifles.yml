@@ -58,7 +58,6 @@
     containers:
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
-      firing_pin: !type:Container # Starlight
   - type: StaticPrice
     price: 500
   # Sunrise start
@@ -82,14 +81,6 @@
     maxOffset: 1
     pvsIncrease: 0.1
   # Sunrise end
-  # Starlight
-  - type: ContainerFill
-    containers:
-      firing_pin:
-      - FiringPin
-  - type: FiringPinHolder
-    supportedPins: [ Rifle, GunUpgrade ]
-  # Starlight
 
 - type: entity
   name: AKMS
@@ -180,7 +171,6 @@
     containers:
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
-      firing_pin: !type:Container # Sunrise added - контейнер ударника
   - type: MagazineVisuals
     magState: mag
     steps: 5
@@ -274,7 +264,6 @@
     containers:
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
-      firing_pin: !type:Container # Sunrise added - контейнер ударника
   - type: MagazineVisuals
     magState: mag
     steps: 1

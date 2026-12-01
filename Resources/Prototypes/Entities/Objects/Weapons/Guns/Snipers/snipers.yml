@@ -36,7 +36,6 @@
     containers:
       ballistic-ammo: !type:Container
         ents: []
-      firing_pin: !type:Container # starlight
   - type: StaticPrice
     price: 500
   # Sunrise start
@@ -62,14 +61,6 @@
         knockback: 2
         staminaMultiplier: 15
   # Sunrise end
-    # starlight start
-  - type: ContainerFill
-    containers:
-      firing_pin:
-      - FiringPin
-  - type: FiringPinHolder
-    supportedPins: [ Rifle, GunUpgrade ]
-  # starlight end
 
 - type: entity
   name: Kardashev-Mosin

@@ -164,6 +164,7 @@
 - type: latheRecipePack
   id: SecurityDynamicSunrise
   recipes:
+    - FiringPinMindShield
     # FMJ ammunition
     - MagazineBoxLightRifleFMJ
     - MagazineBoxMagnumFMJ
@@ -300,10 +301,9 @@
     - SpeedLoaderShotgunFlechette
   # Grenade
     - MagazineGrenadeEmpty
-  # Starlight-start
+  # Рецепты ударников.
   # Firing pins
     - FiringPinLaser
-  # Starlight-end
 ####################################################
 
 - type: latheRecipePack

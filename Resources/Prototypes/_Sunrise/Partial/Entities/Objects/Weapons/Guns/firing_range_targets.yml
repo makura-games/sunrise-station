@@ -1,0 +1,14 @@
+- type: !PartialOnly entity
+  id: TargetHuman
+  components:
+  - type: FiringRange
+
+- type: !PartialOnly entity
+  id: TargetSyndicate
+  components:
+  - type: FiringRange
+
+- type: !PartialOnly entity
+  id: TargetClown
+  components:
+  - type: FiringRange

@@ -1,0 +1,25 @@
+- type: entity
+  parent: FiringPin
+  id: FiringPinGamma
+  name: gamma firing pin
+  description: Allows a mindshielded user to fire on a station during gamma, delta or epsilon alert.
+  components:
+  - type: FiringPin
+    pinType: Gamma
+  - type: GammaFiringPin
+  - type: FiringPinShotCounter
+
+- type: entity
+  parent: WeaponLightMachineGunM492
+  id: WeaponLightMachineGunM492Gamma
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinGamma
+  - type: FiringPinHolder
+    supportedPins: [ Gamma ]
+    pinLocked: true
