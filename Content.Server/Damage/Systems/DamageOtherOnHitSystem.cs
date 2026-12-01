@@ -34,9 +34,7 @@ public sealed partial class DamageOtherOnHitSystem : SharedDamageOtherOnHitSyste
             return;
 
         // Sunrise added start - разрешаем отменять урон только конкретного столкновения броска
-        var attempt = new Content.Shared._Sunrise.Throwing.ThrownDamageAttemptEvent(args.Target, args.Component.Thrower);
-        RaiseLocalEvent(uid, ref attempt);
-        if (attempt.Cancelled)
+        if (args.DamageCancelled)
             return;
         // Sunrise added end
 

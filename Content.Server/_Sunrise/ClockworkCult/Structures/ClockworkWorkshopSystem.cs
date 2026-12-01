@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.FactionWorkshop;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Structures.Components;
 using Content.Server.Lathe;
@@ -322,15 +323,12 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         if (args.Cancelled || args.Recipe.PowerCost <= 0)
             return;
 
-        var totalCost = args.Recipe.PowerCost * args.Quantity;
-        var rule = _ruleSystem.GetRule();
-        if (rule == null || rule.ClockworkPower < totalCost)
-        {
-            args.Cancelled = true;
-            return;
-        }
-
-        _ruleSystem.AdjustClockworkPower(-totalCost, rule);
+        var consume = new TryConsumeFactionWorkshopPowerEvent(ClockworkCultistComponent.DefaultWorkshopFaction,
+            checked(args.Recipe.PowerCost * args.Quantity));
+        RaiseLocalEvent(ref consume);
+        args.Cancelled = !consume.Success;
+        if (consume.Success)
+            args.ReservedPower = consume.Cost;
     }
 
     private void OnRefundCurrency(Entity<ClockworkWorkshopComponent> ent, ref LatheRefundCurrencyEvent args)
@@ -338,12 +336,11 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         if (args.Recipe.PowerCost <= 0 || args.Quantity <= 0)
             return;
 
-        var rule = _ruleSystem.GetRule();
-        if (rule == null)
+        var amount = args.ReservedPower ?? checked(args.Recipe.PowerCost * args.Quantity);
+        if (amount <= 0)
             return;
-
-        var refund = args.Recipe.PowerCost * args.Quantity;
-        _ruleSystem.AdjustClockworkPower(refund, rule);
+        var refund = new RefundFactionWorkshopPowerEvent(ClockworkCultistComponent.DefaultWorkshopFaction, amount);
+        RaiseLocalEvent(ref refund);
     }
 
     private void OnGetAvailablePower(Entity<ClockworkWorkshopComponent> ent, ref LatheGetAvailablePowerEvent args)
@@ -371,7 +368,9 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
 
     private int GetAvailablePower()
     {
-        return _ruleSystem.GetRule()?.ClockworkPower ?? 0;
+        var power = new GetFactionWorkshopPowerEvent(ClockworkCultistComponent.DefaultWorkshopFaction);
+        RaiseLocalEvent(ref power);
+        return power.AvailablePower;
     }
 
     private void SyncCachedPower(Entity<ClockworkWorkshopComponent> ent, int power)

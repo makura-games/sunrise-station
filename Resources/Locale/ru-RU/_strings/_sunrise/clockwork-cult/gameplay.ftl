@@ -1,3 +1,8 @@
+# Маяк Вестника
+clockwork-beacon-destroyed = Вы чувствуете, что Маяк Вестника в области «{ $area }» разрушен!
+clockwork-beacon-holy-water-purged = Вы чувствуете, как ужасная жидкость исчезает из вашего тела.
+clockwork-beacon-sector = сектор ({ $x }, { $y })
+
 # Алтарь Доверия
 clockwork-altar-verb-pledge = Принести клятву Ратвару
 clockwork-altar-verb-convert = Обратить в веру Ратвара

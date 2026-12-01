@@ -31,6 +31,7 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
     [Dependency] private SharedCameraRecoilSystem _sharedCameraRecoil = default!;
     [Dependency] private SharedColorFlashEffectSystem _color = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private Robust.Shared.Containers.SharedContainerSystem _containers = default!;
     [Dependency] private ThrownItemSystem _thrown = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -40,7 +41,8 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SunriseThrownItemDamageComponent, ThrowDoHitEvent>(OnDoHit);
+        SubscribeLocalEvent<SunriseThrownItemDamageComponent, ThrowDoHitEvent>(OnDoHit,
+            after: [typeof(SharedProjectileSystem), typeof(Content.Shared._Sunrise.ClockworkCult.Arsenal.ClockworkArsenalSystem), typeof(CatchableSystem)]);
         SubscribeLocalEvent<SunriseThrownItemDamageComponent, ThrownEvent>(OnThrown);
         SubscribeLocalEvent<SunriseThrownItemDamageComponent, StopThrowEvent>(OnStopThrow);
     }
@@ -88,11 +90,6 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
         if (args.Target == args.Component.Thrower)
             return;
 
-        var attempt = new Content.Shared._Sunrise.Throwing.ThrownDamageAttemptEvent(args.Target, args.Component.Thrower);
-        RaiseLocalEvent(uid, ref attempt);
-        if (attempt.Cancelled)
-            return;
-
         // Try to get item/physics info
         TryComp<PhysicsComponent>(uid, out var physics);
         ItemSizePrototype? sizeProto = null;
@@ -126,9 +123,12 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
         var isStructure = TryComp<InjurableComponent>(args.Target, out var injurable) &&
             injurable.DamageContainer?.Id.Contains("Structural") == true;
 
-        var willEmbed = _embedQuery.TryGetComponent(uid, out var embed) && embed.EmbedOnThrow;
+        var embedded = _embedQuery.TryGetComponent(uid, out var embed) && embed.EmbeddedIntoUid != null;
 
-        if (!willEmbed && (HasComp<MobStateComponent>(args.Target) || isStructure))
+        if (component.UsePhysicsBounce && !_containers.IsEntityInContainer(uid) && HasComp<ThrownItemComponent>(uid))
+            _thrown.StopThrow(uid, args.Component);
+
+        if (!component.UsePhysicsBounce && !embedded && !_containers.IsEntityInContainer(uid) && (HasComp<MobStateComponent>(args.Target) || isStructure))
         {
             var canImpact = weight >= 4;
 
@@ -192,6 +192,9 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
                 _thrown.StopThrow(uid, args.Component);
             }
         }
+
+        if (args.DamageCancelled)
+            return;
 
         if (forceKnockdown || weight >= component.KnockdownWeightThreshold)
         {

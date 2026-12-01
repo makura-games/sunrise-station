@@ -49,7 +49,7 @@ public sealed partial class RadialStructureRecipePrototype : IPrototype
     public ProtoId<ConstructionPrototype> ResultConstruction = default!;
 
     /// <summary>
-    /// Необязательный прототип сущности, создаваемой строительством.
+    /// Прототип сущности, создаваемой строительством; обязателен при MaxCountPerMap.
     /// Используется для лимитов сущностей карты и фильтрации.
     /// </summary>
     [DataField]

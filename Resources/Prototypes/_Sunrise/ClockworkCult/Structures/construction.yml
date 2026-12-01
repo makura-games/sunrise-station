@@ -41,7 +41,7 @@
       steps:
       - material: Brass
         amount: 6
-        doAfter: 6
+        doAfter: 8
   - node: completed
     entity: SunriseHeraldsBeacon
 

@@ -517,15 +517,12 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private bool IsItemAccessibleForEnchant(EntityUid item, EntityUid user)
     {
-        if (_hands.IsHolding(user, item))
-            return true;
+        return _cultistQuery.HasComponent(user) &&
+               (_enchant.IsItemAccessibleForEnchant(item, user) || IsHeartAccessibleForEnchant(item, user));
+    }
 
-        foreach (var entity in _inventory.GetHandOrInventoryEntities(user))
-        {
-            if (entity == item)
-                return true;
-        }
-
+    private bool IsHeartAccessibleForEnchant(EntityUid item, EntityUid user)
+    {
         if (_heartQuery.TryGetComponent(item, out var heart)
             && !heart.CurseDial
             && !heart.Overheated
@@ -599,7 +596,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         {
             if (!_cultistQuery.HasComponent(user))
                 args.Cancelled = true;
-            args.Accessible = IsItemAccessibleForEnchant(args.Item.Owner, user);
+            args.Accessible |= IsHeartAccessibleForEnchant(args.Item.Owner, user);
         }
     }
 

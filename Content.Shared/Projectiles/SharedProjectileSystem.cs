@@ -85,8 +85,10 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
     private void OnEmbedThrowDoHit(Entity<EmbeddableProjectileComponent> embeddable, ref ThrowDoHitEvent args)
     {
-        if (!embeddable.Comp.EmbedOnThrow)
+        // Sunrise edit start - столкновение может разрешать урон и отскок без встраивания
+        if (!embeddable.Comp.EmbedOnThrow || args.PreventEmbedding)
             return;
+        // Sunrise edit end
 
         EmbedAttach(embeddable, args.Target, null, embeddable.Comp);
     }

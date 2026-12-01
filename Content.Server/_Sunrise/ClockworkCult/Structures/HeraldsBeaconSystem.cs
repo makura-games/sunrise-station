@@ -1,44 +1,44 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
-using Content.Server._Sunrise.WorldConversion;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
-using Content.Shared.Humanoid;
-using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Damage;
-using Content.Shared.Maps;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Destructible;
+using Content.Shared.Humanoid;
+using Content.Shared.Popups;
+using Content.Shared.Silicons.Borgs.Components;
 using Robust.Server.Audio;
 using Robust.Shared.Map;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Управляет логикой Маяка Вестника: генерацией энергии культа, аурой исцеления культистов,
-/// очищением от святой воды, обращением полов и визуальным состоянием.
+/// Управляет генерацией энергии, лечением и очищением культистов, визуальным состоянием
+/// и уведомлениями о разрушении Маяка Вестника.
 /// </summary>
 public sealed partial class HeraldsBeaconSystem : EntitySystem
 {
     [Dependency] private ClockworkAuraSystem _aura = default!;
     [Dependency] private ClockworkConstructionPolicySystem _policy = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private ClockworkPowerPulseSystem _powerPulse = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
-    [Dependency] private WorldConversionSystem _worldConversion = default!;
 
-    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
     [Dependency] private EntityQuery<SolutionManagerComponent> _solutionManagerQuery = default!;
+    [Dependency] private EntityQuery<DamageableComponent> _damageableQuery = default!;
 
     private readonly HashSet<EntityUid> _auraTargets = new();
 
@@ -48,16 +48,29 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
         SubscribeLocalEvent<HeraldsBeaconComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<HeraldsBeaconComponent, AnchorStateChangedEvent>(OnAnchorChanged);
+        SubscribeLocalEvent<HeraldsBeaconComponent, DisguiseStateChangedEvent>(OnDisguiseChanged);
+        SubscribeLocalEvent<HeraldsBeaconComponent, DestructionEventArgs>(OnDestruction);
     }
 
     private void OnStartup(Entity<HeraldsBeaconComponent> ent, ref ComponentStartup args)
     {
-        UpdateVisualState(ent.Owner);
+        UpdateVisualState(ent.Owner, _policy.IsActiveBeacon(ent.Owner));
     }
 
     private void OnAnchorChanged(Entity<HeraldsBeaconComponent> ent, ref AnchorStateChangedEvent args)
     {
-        UpdateVisualState(ent.Owner, args.Anchored);
+        UpdateVisualState(ent.Owner, _policy.IsActiveBeacon(ent.Owner));
+    }
+
+    private void OnDisguiseChanged(Entity<HeraldsBeaconComponent> ent, ref DisguiseStateChangedEvent args)
+    {
+        UpdateVisualState(ent.Owner, _policy.IsActiveBeacon(ent.Owner));
+    }
+
+    private void OnDestruction(Entity<HeraldsBeaconComponent> ent, ref DestructionEventArgs args)
+    {
+        _ruleSystem.NotifyCultists(Loc.GetString("clockwork-beacon-destroyed",
+            ("area", _policy.GetAreaName(Transform(ent.Owner).Coordinates))));
     }
 
     public override void Update(float frameTime)
@@ -65,43 +78,34 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
         base.Update(frameTime);
 
         var rule = _ruleSystem.GetRule();
-        if (rule == null)
-            return;
-
         var curTime = _timing.CurTime;
         var beaconQuery = EntityQueryEnumerator<HeraldsBeaconComponent, TransformComponent>();
         while (beaconQuery.MoveNext(out var uid, out var beacon, out var xform))
         {
-            if (Paused(uid) || !_policy.IsActiveBeacon(uid))
+            var active = _policy.IsActiveBeacon(uid);
+            UpdateVisualState(uid, active);
+            if (rule == null || Paused(uid) || !active)
                 continue;
 
-            if (curTime < beacon.NextPulse)
+            if (curTime >= beacon.NextPulse)
+            {
+                beacon.NextPulse = curTime + beacon.PulseInterval;
+                _powerPulse.QueuePower(beacon.PowerPerPulse);
+            }
+
+            if (curTime < beacon.NextHealPulse)
                 continue;
 
-            beacon.NextPulse = curTime + beacon.PulseInterval;
-
-            _powerPulse.QueuePower(beacon.PowerPerPulse);
-
+            beacon.NextHealPulse = curTime + beacon.HealInterval;
             if (beacon.PulseSound != null)
                 _audio.PlayPvs(beacon.PulseSound, uid);
 
             HealAndPurgeNearbyCultists(xform.Coordinates, beacon);
-
-            if (_random.Prob(beacon.TileConversionChance))
-            {
-                _worldConversion.TryConvertNeighborFloor(
-                    xform.Coordinates,
-                    beacon.ConversionMap,
-                    beacon.TileConversionRadius,
-                    playEffect: true,
-                    targetTileOverride: beacon.TargetTileId);
-            }
         }
     }
 
     private void HealAndPurgeNearbyCultists(EntityCoordinates center, HeraldsBeaconComponent beacon)
     {
-
         _aura.CollectTargets(center, beacon.Range, _auraTargets);
         foreach (var cultistUid in _auraTargets)
         {
@@ -110,65 +114,62 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
 
             PurgeHolyWater(cultistUid, beacon.HolyWaterReagent);
 
+            if (HasComp<HumanoidProfileComponent>(cultistUid) &&
+                _damageableQuery.TryGetComponent(cultistUid, out var damageable) &&
+                _damage.GetPositiveDamage((cultistUid, damageable)).GetTotal() > 0 &&
+                _bloodstreamQuery.TryGetComponent(cultistUid, out var bloodstream) &&
+                _bloodstream.GetBloodLevel((cultistUid, bloodstream)) < 1f)
+            {
+                _bloodstream.TryRegulateBloodLevel((cultistUid, bloodstream), beacon.BloodRestoreAmount);
+            }
+
             if (HasComp<ClockworkAnimalComponent>(cultistUid))
                 _aura.HealDamage(cultistUid, beacon.AnimalHeal, 0, allTypes: true);
             else if (HasComp<BorgChassisComponent>(cultistUid))
                 _aura.HealDamage(cultistUid, beacon.BorgBruteHeal, beacon.BorgBurnHeal);
             else
-                _aura.HealDamage(cultistUid, beacon.HealAmount);
-
-            if (HasComp<HumanoidProfileComponent>(cultistUid))
-                _bloodstream.TryModifyBloodLevel(cultistUid, beacon.BloodRestoreAmount);
+                _aura.HealDamage(cultistUid, beacon.HumanBruteHeal, beacon.HumanBurnHeal);
         }
     }
 
     private void PurgeHolyWater(EntityUid target, string reagentId)
     {
+        var removed = false;
         if (_bloodstreamQuery.TryGetComponent(target, out var bloodstream))
         {
-            TryRemoveReagent(bloodstream.BloodSolution, reagentId);
-            TryRemoveReagent(bloodstream.TemporarySolution, reagentId);
-            TryRemoveReagent(bloodstream.MetabolitesSolution, reagentId);
+            removed |= TryRemoveReagent(bloodstream.BloodSolution, reagentId);
+            removed |= TryRemoveReagent(bloodstream.TemporarySolution, reagentId);
+            removed |= TryRemoveReagent(bloodstream.MetabolitesSolution, reagentId);
         }
 
         if (_solutionManagerQuery.TryGetComponent(target, out var manager))
         {
             foreach (var (_, soln) in _solutionContainer.EnumerateSolutions((target, manager)))
-            {
-                TryRemoveReagent(soln, reagentId);
-            }
+                removed |= TryRemoveReagent(soln, reagentId);
         }
+
+        if (removed)
+            _popup.PopupEntity(Loc.GetString("clockwork-beacon-holy-water-purged"), target, target);
     }
 
-    private void TryRemoveReagent(Entity<SolutionComponent>? soln, string reagentId)
+    private bool TryRemoveReagent(Entity<SolutionComponent>? soln, string reagentId)
     {
         if (soln == null)
-            return;
+            return false;
 
         var qty = soln.Value.Comp.Solution.GetTotalPrototypeQuantity(reagentId);
-        if (qty > 0)
-            _solutionContainer.RemoveReagent(soln.Value, reagentId, qty);
+        if (qty <= 0)
+            return false;
+
+        _solutionContainer.RemoveReagent(soln.Value, reagentId, qty);
+        return true;
     }
 
-    /// <summary>
-    /// Конвертирует тайл под маяком (0, 0), если он ещё не целевой, либо случайный тайл в пределах радиуса через <see cref="WorldConversionSystem"/>.
-    /// </summary>
-    public bool TryConvertNeighborFloor(EntityCoordinates center, ProtoId<ContentTileDefinition> targetTileId, int radius = 5, ProtoId<Content.Shared._Sunrise.WorldConversion.WorldConversionMapPrototype>? conversionMap = null)
+    private void UpdateVisualState(EntityUid uid, bool active)
     {
-        return _worldConversion.TryConvertNeighborFloor(
-            center,
-            conversionMap ?? Content.Shared._Sunrise.ClockworkCult.Effects.ClockworkConversionProfile.DefaultConversionMap,
-            radius,
-            playEffect: true,
-            targetTileOverride: targetTileId);
-    }
-
-    private void UpdateVisualState(EntityUid uid, bool? anchoredOverride = null)
-    {
-        var isAnchored = anchoredOverride ?? (_xformQuery.TryGetComponent(uid, out var xform) && xform.Anchored);
         _appearance.SetData(
             uid,
             HeraldsBeaconVisuals.State,
-            isAnchored ? HeraldsBeaconVisualState.On : HeraldsBeaconVisualState.Off);
+            active ? HeraldsBeaconVisualState.On : HeraldsBeaconVisualState.Off);
     }
 }

@@ -2,7 +2,6 @@ using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.ItemEnchant;
-using Content.Shared.GameTicking;
 using Content.Shared.Actions;
 using Content.Shared.Armor;
 using Content.Shared.Bible.Components;
@@ -112,10 +111,6 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     [Dependency] private EntityQuery<ClockworkGlovesFireBuffComponent> _fireBuffQuery = default!;
 
 
-    // Только сервер хранит отложенное восстановление втыкания после столкновения.
-    private readonly Dictionary<EntityUid, uint> _pendingThrowRestores = new();
-    private readonly List<EntityUid> _expiredThrowRestores = new();
-
     public override void Initialize()
     {
         base.Initialize();
@@ -124,58 +119,13 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
         InitializeWeapons();
         InitializeArmor();
         InitializeVisor();
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ClearThrowBuffers());
-    }
-
-    public override void Shutdown()
-    {
-        base.Shutdown();
-
-        ClearThrowBuffers();
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        RestoreThrownWeapons();
         UpdateBuffs();
-    }
-
-    private void ClearThrowBuffers()
-    {
-        _pendingThrowRestores.Clear();
-        _expiredThrowRestores.Clear();
-    }
-
-    private void RestoreThrownWeapons()
-    {
-        if (!_net.IsServer || _pendingThrowRestores.Count == 0)
-            return;
-
-        var curTick = _timing.CurTick.Value;
-        _expiredThrowRestores.Clear();
-        foreach (var (weapon, tick) in _pendingThrowRestores)
-        {
-            if (curTick > tick || TerminatingOrDeleted(weapon))
-                _expiredThrowRestores.Add(weapon);
-        }
-
-        foreach (var weapon in _expiredThrowRestores)
-            RestoreThrownWeaponState(weapon);
-        _expiredThrowRestores.Clear();
-    }
-
-    private void RestoreThrownWeaponState(EntityUid weapon)
-    {
-        if (!_pendingThrowRestores.Remove(weapon) || TerminatingOrDeleted(weapon))
-            return;
-
-        if (_embedQuery.TryGetComponent(weapon, out var embed))
-        {
-            embed.EmbedOnThrow = true;
-            Dirty(weapon, embed);
-        }
     }
 
     private void UpdateBuffs()

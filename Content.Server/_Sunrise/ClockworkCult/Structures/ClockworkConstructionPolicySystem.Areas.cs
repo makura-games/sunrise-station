@@ -61,6 +61,23 @@ public sealed partial class ClockworkConstructionPolicySystem
     private string GetAreaId(EntityUid grid, EntityCoordinates location)
     {
         var position = _transform.WithEntityId(location, grid).Position;
+        return GetNearestArea(grid, position)?.Id ?? $"{grid.Id}:sector:{MathF.Floor(position.X / SectorSize)}:{MathF.Floor(position.Y / SectorSize)}";
+    }
+
+    /// <summary>Возвращает имя той же области, которая используется политикой размещения маяков.</summary>
+    public string GetAreaName(EntityCoordinates location)
+    {
+        if (!TryGetArea(location, out _, out _) || _transform.GetGrid(location) is not { } grid)
+            return Loc.GetString("clockwork-location-unknown");
+
+        var position = _transform.WithEntityId(location, grid).Position;
+        return GetNearestArea(grid, position)?.Name ?? Loc.GetString("clockwork-beacon-sector",
+            ("x", (int) MathF.Floor(position.X / SectorSize)),
+            ("y", (int) MathF.Floor(position.Y / SectorSize)));
+    }
+
+    private ClockworkArea? GetNearestArea(EntityUid grid, Vector2 position)
+    {
         var snapshot = GetAreaSnapshot(grid);
         ClockworkArea? nearest = null;
         var distance = float.PositiveInfinity;
@@ -73,7 +90,7 @@ public sealed partial class ClockworkConstructionPolicySystem
             nearest = point;
         }
 
-        return nearest?.Id ?? $"{grid.Id}:sector:{MathF.Floor(position.X / SectorSize)}:{MathF.Floor(position.Y / SectorSize)}";
+        return nearest;
     }
 
     /// <summary>

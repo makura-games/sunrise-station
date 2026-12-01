@@ -129,6 +129,11 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
             var keepOpen = entry.KeepOpenOnSelect;
             button.Controller.OnPressed += _ =>
             {
+                if (keepOpen)
+                {
+                    SendMessage(new RadialSelectorSelectedMessage(selectedId));
+                    return;
+                }
                 _selected = true;
                 SendMessage(new RadialSelectorSelectedMessage(selectedId));
                 if (_menu != null)

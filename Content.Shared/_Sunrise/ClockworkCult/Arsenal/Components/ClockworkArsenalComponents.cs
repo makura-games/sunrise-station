@@ -13,6 +13,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ClockworkSpearComponent : Component
 {
+    /// <summary>Вероятность встраивания в гуманоидного противника при броске, как у копья SS13.</summary>
+    [DataField, AutoNetworkedField]
+    public float EmbedChance = 0.6f;
+
     /// <summary>Звук механики предмета.</summary>
     [DataField, AutoNetworkedField]
     public SoundSpecifier SparksSound = new SoundCollectionSpecifier("sparks");
@@ -35,7 +39,7 @@ public sealed partial class ClockworkSpearMeleeEnchantComponent : Component
 
 /// <summary>
 /// Помечает оружие Арсенала Ратвара, которое культисты безопасно перехватывают.
-/// Временное подавление втыкания хранится только в серверном состоянии системы.
+/// Запрет встраивания относится к отдельному попаданию и не изменяет настройку предмета.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ClockworkThrownWeaponComponent : Component

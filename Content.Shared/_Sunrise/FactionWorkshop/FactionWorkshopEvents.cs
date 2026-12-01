@@ -13,3 +13,7 @@ public record struct GetFactionWorkshopPowerEvent(ProtoId<SunriseFactionPrototyp
 /// </summary>
 [ByRefEvent]
 public record struct TryConsumeFactionWorkshopPowerEvent(ProtoId<SunriseFactionPrototype>? Faction, int Cost, bool Success = false);
+
+/// <summary>Возвращает ранее списанную энергию при отмене операции.</summary>
+[ByRefEvent]
+public record struct RefundFactionWorkshopPowerEvent(ProtoId<SunriseFactionPrototype>? Faction, int Amount);

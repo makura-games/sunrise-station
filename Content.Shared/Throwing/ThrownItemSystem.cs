@@ -140,10 +140,14 @@ namespace Content.Shared.Throwing
                 _adminLogger.Add(LogType.ThrowHit, LogImpact.Low,
                     $"{ToPrettyString(thrown):thrown} thrown by {ToPrettyString(component.Thrower.Value):thrower} hit {ToPrettyString(target):target}.");
 
+            // Sunrise edit start - один опрос политики урона на фактическое столкновение
             var hitByEv = new ThrowHitByEvent(thrown, target, component);
-            var doHitEv = new ThrowDoHitEvent(thrown, target, component);
             RaiseLocalEvent(target, ref hitByEv, true);
+            var attempt = new Content.Shared._Sunrise.Throwing.ThrownDamageAttemptEvent(target, component.Thrower);
+            RaiseLocalEvent(thrown, ref attempt);
+            var doHitEv = new ThrowDoHitEvent(thrown, target, component, attempt.Cancelled);
             RaiseLocalEvent(thrown, ref doHitEv, true);
+            // Sunrise edit end
         }
 
         public override void Update(float frameTime)

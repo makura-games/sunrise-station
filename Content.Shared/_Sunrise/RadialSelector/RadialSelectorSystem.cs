@@ -20,6 +20,16 @@ public sealed partial class RadialSelectorSystem : EntitySystem
 
         SubscribeLocalEvent<RadialSelectorComponent, UseInHandEvent>(OnUseInHand);
         SubscribeLocalEvent<RadialSelectorComponent, GetVerbsEvent<ActivationVerb>>(OnGetVerbs);
+        SubscribeLocalEvent<BoundUIClosedEvent>(OnUiClosed);
+    }
+
+    private void OnUiClosed(BoundUIClosedEvent args)
+    {
+        if (!_ui.TryGetUiState<RadialSelectorBuiState>(args.Entity, args.UiKey, out var state))
+            return;
+        var entries = new Dictionary<NetEntity, List<RadialSelectorEntry>>(state.PersonalEntries);
+        if (entries.Remove(GetNetEntity(args.Actor)))
+            _ui.SetUiState(args.Entity, args.UiKey, new RadialSelectorBuiState(state.Entries, entries));
     }
 
     private void OnUseInHand(Entity<RadialSelectorComponent> ent, ref UseInHandEvent args)

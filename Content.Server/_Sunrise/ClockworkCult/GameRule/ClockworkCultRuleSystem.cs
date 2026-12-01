@@ -56,6 +56,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         SubscribeLocalEvent<ClockworkCultRuleComponent, AfterAntagEntitySelectedEvent>(AfterEntitySelected);
         SubscribeLocalEvent<GetFactionWorkshopPowerEvent>(OnGetWorkshopPower);
         SubscribeLocalEvent<TryConsumeFactionWorkshopPowerEvent>(OnTryConsumeWorkshopPower);
+        SubscribeLocalEvent<RefundFactionWorkshopPowerEvent>(OnRefundWorkshopPower);
         SubscribeLocalEvent<IsRatvarRisenEvent>(OnIsRatvarRisen);
         SubscribeLocalEvent<ClockworkCultistComponent, ClockworkStudyVeilActionEvent>(OnStudyVeilAction);
     }
@@ -466,6 +467,13 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
 
         ev.UsesPower = true;
         ev.AvailablePower = rule.ClockworkPower;
+    }
+
+    private void OnRefundWorkshopPower(ref RefundFactionWorkshopPowerEvent ev)
+    {
+        var rule = GetRule();
+        if (rule != null && ev.Faction == rule.WorkshopFactionId && ev.Amount > 0)
+            AdjustClockworkPower(ev.Amount, rule);
     }
 
     private void OnTryConsumeWorkshopPower(ref TryConsumeFactionWorkshopPowerEvent ev)

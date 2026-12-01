@@ -99,8 +99,6 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     [Dependency] private EntityQuery<ActorComponent> _actorQuery = default!;
 
 
-    private readonly List<EntityUid> _moduleBuffer = new();
-    private readonly List<EntityUid> _storedItemBuffer = new();
 
     public override void Initialize()
     {
@@ -254,7 +252,9 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         var borgUid = borg.Owner;
         var alreadyClocked = _clockBorgQuery.HasComp(borgUid);
 
-        if (!TryReplaceBorgBrain(borg, preset.SoulVesselPrototype))
+        if (alreadyClocked
+            ? !TryReplaceBorgBrain(borg, preset.SoulVesselPrototype)
+            : !ReplaceBorgModules(borg, preset))
             return false;
 
         ApplyClockworkSiliconConversion(borgUid, preset.LawsetId, preset.MindRolePrototype);
@@ -275,8 +275,6 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
 
         if (!alreadyClocked)
         {
-            ReplaceBorgModules(borg, preset.Modules, preset.ModuleTag);
-
             if ((preset.WalkSpeedBonus != 0f || preset.SprintSpeedBonus != 0f) && _speedQuery.TryGetComponent(borgUid, out var speed))
             {
                 _movementSpeedModifier.ChangeBaseSpeed(
@@ -291,78 +289,141 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         return true;
     }
 
-    private void ReplaceBorgModules(
-        Entity<BorgChassisComponent> borg,
-        IReadOnlyList<EntProtoId> modules,
-        ProtoId<TagPrototype> moduleTag)
+    private bool ReplaceBorgModules(Entity<BorgChassisComponent> borg, ClockworkBorgPreset preset)
     {
-        _borg.UnselectModule(borg.AsNullable());
-
+        var oldModules = borg.Comp.ModuleContainer.ContainedEntities.ToArray();
+        var newModules = new List<EntityUid>();
+        var originals = new Dictionary<EntityUid, bool>();
+        var storedItems = new Dictionary<EntityUid, Dictionary<string, EntityUid>>();
+        var contents = new Dictionary<BaseContainer, EntityUid[]>();
+        var selectedModule = borg.Comp.SelectedModule;
+        var oldMax = borg.Comp.MaxModules;
+        var oldWhitelist = borg.Comp.ModuleWhitelist;
         var destination = _transform.TryGetMapOrGridCoordinates(borg.Owner, out var coordinates) ? coordinates : (EntityCoordinates?) null;
-
-        _moduleBuffer.Clear();
-        _moduleBuffer.AddRange(borg.Comp.ModuleContainer.ContainedEntities);
-        foreach (var oldMod in _moduleBuffer)
+        var committed = false;
+        try
         {
-            _borg.UninstallModule(borg.AsNullable(), oldMod);
-
-            if (_borgModuleQuery.TryGetComponent(oldMod, out var modComp))
-                _borg.SetBorgModuleDefault((oldMod, modComp), true);
-
-            // При снятии модуль выгружает переносимые предметы из своих рук.
-            if (borg.Comp.ModuleContainer.ContainedEntities.Contains(oldMod))
-                _container.Remove(oldMod, borg.Comp.ModuleContainer, force: true);
-
-            if (_itemModuleQuery.TryGetComponent(oldMod, out var itemMod))
-                SpillIntegratedToolContents((oldMod, itemMod), destination);
-
-            QueueDel(oldMod);
-        }
-
-        _borg.SetMaxModules(borg, modules.Count);
-        _borg.SetModuleWhitelist(borg, new EntityWhitelist { Tags = [moduleTag] });
-
-        foreach (var modProto in modules)
-        {
-            var modEnt = Spawn(modProto);
-            if (_borgModuleQuery.TryGetComponent(modEnt, out var borgModule))
-                _borg.SetBorgModuleDefault((modEnt, borgModule), true);
-
-            _borg.InsertModule(borg, modEnt);
-        }
-    }
-
-    private void SpillIntegratedToolContents(Entity<ItemBorgModuleComponent> module, EntityCoordinates? destination)
-    {
-        if (!_container.TryGetContainer(module.Owner, module.Comp.HoldingContainer, out var holding))
-            return;
-
-        foreach (var tool in holding.ContainedEntities)
-        {
-            if (_storageQuery.TryGetComponent(tool, out var storage))
-                SpillContainerContents(storage.Container, destination);
-
-            if (_ballisticAmmoQuery.TryGetComponent(tool, out var ammo))
-                SpillContainerContents(ammo.Container, destination);
-
-            if (!_itemSlotsQuery.TryGetComponent(tool, out var slots))
-                continue;
-
-            // Заблокированные слоты содержат встроенные детали, например ячейки питания инструментов.
-            foreach (var slot in slots.Slots.Values)
+            foreach (var prototype in preset.Modules)
             {
-                if (!slot.Locked && slot.ContainerSlot is { } container)
-                    SpillContainerContents(container, destination);
+                var module = Spawn(prototype);
+                newModules.Add(module);
+                if (!_borgModuleQuery.HasComp(module) || !_container.CanInsert(module, borg.Comp.ModuleContainer, assumeEmpty: true))
+                    return false;
+            }
+
+            _borg.UnselectModule(borg.AsNullable());
+            foreach (var module in oldModules)
+            {
+                if (_borgModuleQuery.TryComp(module, out var comp))
+                    originals[module] = comp.DefaultModule;
+                if (!_itemModuleQuery.TryComp(module, out var itemModule) ||
+                    !_container.TryGetContainer(module, itemModule.HoldingContainer, out var holding))
+                    continue;
+                storedItems[module] = new Dictionary<string, EntityUid>(itemModule.StoredItems);
+                contents.TryAdd(holding, holding.ContainedEntities.ToArray());
+                foreach (var tool in holding.ContainedEntities)
+                {
+                    if (_storageQuery.TryComp(tool, out var storage))
+                        contents.TryAdd(storage.Container, storage.Container.ContainedEntities.ToArray());
+                    if (_ballisticAmmoQuery.TryComp(tool, out var ammo))
+                        contents.TryAdd(ammo.Container, ammo.Container.ContainedEntities.ToArray());
+                    if (_itemSlotsQuery.TryComp(tool, out var slots))
+                    {
+                        foreach (var slot in slots.Slots.Values)
+                        {
+                            if (!slot.Locked && slot.ContainerSlot is { } container)
+                                contents.TryAdd(container, container.ContainedEntities.ToArray());
+                        }
+                    }
+                }
+            }
+
+            foreach (var module in oldModules)
+            {
+                if (_borgModuleQuery.TryComp(module, out var comp))
+                    _borg.SetBorgModuleDefault((module, comp), false);
+                _borg.UninstallModule(borg.AsNullable(), module);
+                if (!_container.Remove(module, borg.Comp.ModuleContainer, force: true))
+                    return false;
+            }
+            _borg.SetMaxModules(borg, preset.Modules.Count);
+            _borg.SetModuleWhitelist(borg, new EntityWhitelist { Tags = [preset.ModuleTag] });
+            foreach (var module in newModules)
+            {
+                _borg.InsertModule(borg, module);
+                if (!borg.Comp.ModuleContainer.ContainedEntities.Contains(module) || TerminatingOrDeleted(module) ||
+                    EntityManager.IsQueuedForDeletion(module) ||
+                    (borg.Comp.Active && Comp<BorgModuleComponent>(module).InstalledEntity != borg.Owner))
+                    return false;
+            }
+
+            foreach (var container in contents.Keys)
+            {
+                // Контейнер встроенных инструментов сохраняем до удаления старого модуля.
+                if (oldModules.Contains(container.Owner))
+                    continue;
+                _container.EmptyContainer(container, force: true, destination: destination);
+                if (container.ContainedEntities.Count != 0)
+                    return false;
+            }
+            if (!TryReplaceBorgBrain(borg, preset.SoulVesselPrototype))
+                return false;
+
+            committed = true;
+            foreach (var module in newModules)
+                _borg.SetBorgModuleDefault((module, Comp<BorgModuleComponent>(module)), true);
+            foreach (var module in oldModules)
+                QueueDel(module);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Failed to replace modules on {ToPrettyString(borg.Owner)}: {e}");
+            return false;
+        }
+        finally
+        {
+            if (!committed)
+            {
+                foreach (var module in newModules)
+                {
+                    if (_borgModuleQuery.TryComp(module, out var comp))
+                        _borg.SetBorgModuleDefault((module, comp), false);
+                    if (borg.Comp.ModuleContainer.ContainedEntities.Contains(module))
+                        _container.Remove(module, borg.Comp.ModuleContainer, force: true);
+                    QueueDel(module);
+                }
+                _borg.SetMaxModules(borg, oldMax);
+                _borg.SetModuleWhitelist(borg, oldWhitelist);
+                foreach (var module in oldModules)
+                {
+                    if (!borg.Comp.ModuleContainer.ContainedEntities.Contains(module) &&
+                        !_container.Insert(module, borg.Comp.ModuleContainer, force: true))
+                        _borg.SetActive(borg, false);
+                    if (_borgModuleQuery.TryComp(module, out var comp) && originals.TryGetValue(module, out var original))
+                    {
+                        _borg.SetBorgModuleDefault((module, comp), original);
+                        if (borg.Comp.Active)
+                            _borg.InstallModule(borg.AsNullable(), (module, comp));
+                    }
+                }
+                foreach (var (container, items) in contents)
+                {
+                    foreach (var item in items)
+                    {
+                        if (!container.ContainedEntities.Contains(item) && !_container.Insert(item, container, force: true))
+                            _borg.SetActive(borg, false);
+                    }
+                }
+                foreach (var (module, items) in storedItems)
+                {
+                    if (_itemModuleQuery.TryComp(module, out var itemModule))
+                        _borg.RestoreModuleItems((module, itemModule), items);
+                }
+                if (selectedModule is { } selected && borg.Comp.Active)
+                    _borg.SelectModule(borg.AsNullable(), selected);
             }
         }
-    }
-
-    private void SpillContainerContents(BaseContainer container, EntityCoordinates? destination)
-    {
-        _storedItemBuffer.Clear();
-        _storedItemBuffer.AddRange(container.ContainedEntities);
-        foreach (var contained in _storedItemBuffer)
-            _container.Remove(contained, container, force: true, destination: destination);
     }
 
     #endregion

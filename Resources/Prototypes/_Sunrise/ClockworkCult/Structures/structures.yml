@@ -133,12 +133,10 @@
     castTimeModifier: 0.5
     bonusRadius: 2.0
   - type: HeraldsBeacon
-    powerPerPulse: 10
+    powerPerPulse: 5
     range: 5.0
-    healAmount:
-      types:
-        Blunt: 10
-        Heat: 10
+    humanBruteHeal: 10
+    humanBurnHeal: 10
   - type: Construction
     graph: SunriseHeraldsBeacon
     node: completed

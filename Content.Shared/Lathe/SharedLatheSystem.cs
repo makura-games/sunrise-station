@@ -89,6 +89,9 @@ public abstract partial class SharedLatheSystem : EntitySystem
             return false;
         if (amount <= 0)
             return false;
+        // Sunrise added start - проверка стоимости использует тот же предел, что и постановка в очередь
+        amount = Math.Min(amount, MaxItemsPerRequest);
+        // Sunrise added end
 
         foreach (var (material, needed) in recipe.Materials)
         {

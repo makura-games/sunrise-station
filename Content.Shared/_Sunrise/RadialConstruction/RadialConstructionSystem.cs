@@ -141,7 +141,9 @@ public sealed partial class RadialConstructionSystem : EntitySystem
             return LimitReached();
 
         var targetProtoId = ResolveResultPrototype(user, recipe);
-        EnsureQuotaIndex(user);
+        if (targetProtoId == null)
+            return false;
+        EnsureQuotaIndex();
 
         if (_quotaByMap.TryGetValue(mapId, out var entities))
         {

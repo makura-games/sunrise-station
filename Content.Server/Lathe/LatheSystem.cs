@@ -186,7 +186,11 @@ namespace Content.Server.Lathe
             var consumeEv = new LatheConsumeCurrencyEvent(uid, recipe, quantity);
             RaiseLocalEvent(uid, ref consumeEv);
             if (consumeEv.Cancelled)
+            {
+                var rollbackEv = new LatheRefundCurrencyEvent(uid, recipe, quantity, consumeEv.ReservedPower);
+                RaiseLocalEvent(uid, ref rollbackEv);
                 return false;
+            }
 
             List<(ProtoId<MaterialPrototype> Mat, int Total)>? deductedMaterials = null;
             foreach (var (mat, amount) in GetAdjustedAmount(component, recipe))
@@ -203,7 +207,7 @@ namespace Content.Server.Lathe
                             _materialStorage.TryChangeMaterialAmount(uid, rolledBackMat, rolledBackAmount);
                     }
 
-                    var rollbackEv = new LatheRefundCurrencyEvent(uid, recipe, quantity);
+                    var rollbackEv = new LatheRefundCurrencyEvent(uid, recipe, quantity, consumeEv.ReservedPower);
                     RaiseLocalEvent(uid, ref rollbackEv);
                     return false;
                 }
@@ -213,10 +217,20 @@ namespace Content.Server.Lathe
             }
             // Sunrise edit end
 
-            if (component.Queue.Last is { } node && node.ValueRef.Recipe == recipe.ID)
+            // Sunrise edit start - храним фактический резерв отдельно от изменяемого прототипа рецепта
+            var unitPowerCost = consumeEv.ReservedPower / quantity;
+            if (component.Queue.Last is { } node && node.ValueRef.Recipe == recipe.ID && node.ValueRef.UnitPowerCost == unitPowerCost)
+            {
                 node.ValueRef.ItemsRequested += quantity;
+                node.ValueRef.ReservedPower += consumeEv.ReservedPower;
+            }
             else
-                component.Queue.AddLast(new LatheRecipeBatch(recipe.ID, 0, quantity));
+                component.Queue.AddLast(new LatheRecipeBatch(recipe.ID, 0, quantity)
+                {
+                    ReservedPower = consumeEv.ReservedPower,
+                    UnitPowerCost = unitPowerCost,
+                });
+            // Sunrise edit end
 
             return true;
         }
@@ -236,6 +250,10 @@ namespace Content.Server.Lathe
             // Sunrise added end
 
             var batch = component.Queue.First();
+            // Sunrise added start - перенос резерва одной единицы из очереди в текущую печать
+            component.CurrentReservedPower = Math.Min(batch.UnitPowerCost, batch.ReservedPower);
+            batch.ReservedPower -= component.CurrentReservedPower;
+            // Sunrise added end
             batch.ItemsPrinted++;
             if (batch.ItemsPrinted >= batch.ItemsRequested || batch.ItemsPrinted < 0) // Rollover sanity check
                 component.Queue.RemoveFirst();
@@ -305,6 +323,9 @@ namespace Content.Server.Lathe
                 }
             }
 
+            // Sunrise added start - готовая продукция больше не имеет возвратного резерва
+            comp.CurrentReservedPower = 0;
+            // Sunrise added end
             comp.CurrentRecipe = null;
             prodComp.StartTime = _timing.CurTime;
 
@@ -494,13 +515,19 @@ namespace Content.Server.Lathe
         /// </summary>
         private void RefundCurrentRecipe(EntityUid uid, LatheComponent lathe)
         {
-            ProtoMan.Resolve(lathe.CurrentRecipe, out var recipe);
+            // Sunrise edit start - снимаем текущий заказ до возврата, защищаясь от повторной отмены
+            if (!ProtoMan.Resolve(lathe.CurrentRecipe, out var recipe))
+                return;
+            lathe.CurrentRecipe = null;
+            var reservedPower = lathe.CurrentReservedPower;
+            lathe.CurrentReservedPower = 0;
+            // Sunrise edit end
 
             foreach (var (mat, amount) in GetAdjustedAmount(lathe, recipe!))
                 _materialStorage.TryChangeMaterialAmount(uid, mat, amount);
 
             // Sunrise added start - возврат дополнительной валюты при прерывании печати
-            var refundEv = new LatheRefundCurrencyEvent(uid, recipe!, 1);
+            var refundEv = new LatheRefundCurrencyEvent(uid, recipe!, 1, reservedPower);
             RaiseLocalEvent(uid, ref refundEv);
             // Sunrise added end
         }
@@ -512,6 +539,13 @@ namespace Content.Server.Lathe
         private void RefundBatch(EntityUid uid, LatheComponent lathe, LatheRecipeBatch batch)
         {
             var delta = batch.ItemsRequested - batch.ItemsPrinted;
+            // Sunrise added start - возвращаем только ещё не обработанную часть партии
+            if (delta <= 0)
+                return;
+            batch.ItemsPrinted = batch.ItemsRequested;
+            var reservedPower = batch.ReservedPower;
+            batch.ReservedPower = 0;
+            // Sunrise added end
 
             ProtoMan.Resolve(batch.Recipe, out var recipe);
 
@@ -521,7 +555,7 @@ namespace Content.Server.Lathe
             // Sunrise added start - возврат дополнительной валюты при удалении партии из очереди
             if (delta > 0)
             {
-                var refundEv = new LatheRefundCurrencyEvent(uid, recipe!, delta);
+                var refundEv = new LatheRefundCurrencyEvent(uid, recipe!, delta, reservedPower);
                 RaiseLocalEvent(uid, ref refundEv);
             }
             // Sunrise added end
@@ -534,23 +568,10 @@ namespace Content.Server.Lathe
 
             if (component.CurrentRecipe != null)
             {
-                if (component.Queue.Count > 0)
-                {
-                    // Batch abandoned while printing last item, need to create a one-item batch
-                    var batch = component.Queue.First();
-                    if (batch.Recipe != component.CurrentRecipe)
-                    {
-                        var newBatch = new LatheRecipeBatch(component.CurrentRecipe.Value, 0, 1);
-                        component.Queue.AddFirst(newBatch);
-                    }
-                    else if (batch.ItemsPrinted > 0)
-                    {
-                        batch.ItemsPrinted--;
-                    }
-                }
-
+                // Sunrise edit start - отменённый и оплаченный возвратом заказ не возвращается в очередь
                 RefundCurrentRecipe(uid, component);
                 component.CurrentRecipe = null;
+                // Sunrise edit end
             }
             RemCompDeferred<LatheProducingComponent>(uid);
             UpdateUserInterfaceState(uid, component);

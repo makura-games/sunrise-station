@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
@@ -5,6 +6,7 @@ using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Bible.Components;
 using Content.Shared.Damage;
+using Robust.Shared.Prototypes;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Examine;
@@ -31,6 +33,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Effects;
 /// </summary>
 public sealed partial class ClockworkReconstructionSystem : EntitySystem
 {
+    [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private ClockworkAuraSystem _aura = default!;
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -115,26 +118,17 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
         if (!TryComp<DamageableComponent>(ent, out var damageable))
             return;
 
-        var damage = _damage.GetPositiveDamage((ent.Owner, damageable));
-        var targetIntegrity = FixedPoint2.Clamp(ent.Comp.Integrity + ent.Comp.MaxIntegrity * Math.Clamp(clockwork.RepairFraction, 0f, 1f),
-            FixedPoint2.Zero, ent.Comp.MaxIntegrity);
-        var targetDamage = ent.Comp.MaxIntegrity - targetIntegrity;
-        var totalDamage = damage.GetTotal();
-        var remainingRepair = FixedPoint2.Max(FixedPoint2.Zero, totalDamage - targetDamage);
-        var repaired = new DamageSpecifier(damage);
-        foreach (var (type, amount) in damage.DamageDict)
+        var repaired = _damage.GetPositiveDamage((ent.Owner, damageable));
+        var remainingRepair = ent.Comp.MaxIntegrity * Math.Clamp(clockwork.RepairFraction, 0f, 1f);
+        foreach (var type in repaired.DamageDict.Keys.OrderBy(type => type.Id, StringComparer.Ordinal).ToArray())
         {
-            var healed = FixedPoint2.Min(amount, remainingRepair);
+            var healed = FixedPoint2.Min(FixedPoint2.Max(repaired.DamageDict[type], FixedPoint2.Zero), remainingRepair);
             repaired.DamageDict[type] -= healed;
             remainingRepair -= healed;
         }
 
-        if (totalDamage < targetDamage)
-            repaired.DamageDict[clockwork.IntegrityDamageType] = repaired.DamageDict.GetValueOrDefault(clockwork.IntegrityDamageType) + targetDamage - totalDamage;
-
-        // Прямое обновление урона даёт точный ремонт без разброса и общих множителей лечения.
         _damage.SetDamage((ent.Owner, damageable), repaired);
-        _mech.SetIntegrity(ent.Owner, targetIntegrity, ent.Comp);
+        _mech.SetIntegrity(ent.Owner, ent.Comp.MaxIntegrity - _damage.GetPositiveDamage((ent.Owner, damageable)).GetTotal(), ent.Comp);
     }
 
     private void OnMechExamined(Entity<ClockworkMechComponent> ent, ref ExaminedEvent args)
@@ -151,15 +145,7 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
 
     private void OnMechDamage(Entity<ClockworkMechComponent> ent, ref DamageModifyEvent args)
     {
-        var reduced = new DamageSpecifier();
-        var bonus = Math.Clamp(ent.Comp.ResistanceBonus, 0f, 1f) * (1f - Math.Clamp(args.ArmorPenetration, 0f, 1f));
-        foreach (var (type, amount) in args.Damage.DamageDict)
-        {
-            // Прибавляем пункты сопротивления, сохраняя уже применённую броню и отрицательное лечение.
-            reduced.DamageDict[type] = amount > 0
-                ? FixedPoint2.Max(FixedPoint2.Zero, amount - args.UnmodifiedDamage.DamageDict.GetValueOrDefault(type) * bonus)
-                : amount;
-        }
-        args.Damage = reduced;
+        if (_proto.TryIndex(ent.Comp.DamageModifierSet, out var modifiers))
+            args.Damage = DamageSpecifier.ApplyModifierSet(args.Damage, modifiers, args.ArmorPenetration, args.CanHeal);
     }
 }

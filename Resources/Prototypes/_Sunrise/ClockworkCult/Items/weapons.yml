@@ -25,6 +25,7 @@
     - back
   - type: ClockworkThrownWeapon
   - type: ClockworkSpear
+    embedChance: 0.6
   - type: ClockworkSpearMeleeEnchant
   - type: MeleeWeapon
     wideAnimationRotation: -135
@@ -40,7 +41,11 @@
       types:
         Piercing: 30
   - type: EmbeddableProjectile
+    embedOnThrow: true
+    minimumSpeed: 0
     offset: -0.15, 0.0
+  - type: SunriseThrownItemDamage
+    usePhysicsBounce: true
   - type: ThrowingAngle
     angle: 225
   - type: LandAtCursor

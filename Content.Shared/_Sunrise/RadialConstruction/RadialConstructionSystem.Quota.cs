@@ -52,29 +52,40 @@ public sealed partial class RadialConstructionSystem
 
     private void ClearQuotaIndex()
     {
+        var flagged = new HashSet<EntityUid>(_quotaEntries.Keys);
+        foreach (var (_, actor) in _quotaMenus)
+            flagged.Add(actor);
         _quotaEntries.Clear();
         _quotaByMap.Clear();
         _quotaPrototypes.Clear();
         _quotaConstructionIds.Clear();
         _quotaMenus.Clear();
+        foreach (var uid in flagged)
+        {
+            if (!TerminatingOrDeleted(uid))
+                _metadata.RemoveFlag(uid, MetaDataFlags.ExtraTransformEvents);
+        }
         _quotaIndexInitialized = false;
         _quotaMenusDirty = false;
     }
 
     private string? ResolveResultPrototype(EntityUid user, RadialStructureRecipePrototype recipe)
     {
-        if (recipe.ResultPrototype is { } result)
-            return result.Id;
+        if (recipe.MaxCountPerMap != null && recipe.ResultPrototype == null)
+            return null;
 
         if (_proto.TryIndex(recipe.ResultConstruction, out var construction) &&
             _proto.TryIndex(construction.Graph, out var graph) &&
             graph.Nodes.TryGetValue(construction.TargetNode, out var node) && node.Entity != null)
-            return node.Entity.GetId(null, user, new GraphNodeEntityArgs(EntityManager));
+        {
+            var actual = node.Entity.GetId(null, user, new GraphNodeEntityArgs(EntityManager));
+            return recipe.ResultPrototype == null || actual == recipe.ResultPrototype.Value.Id ? actual : null;
+        }
 
         return null;
     }
 
-    private void EnsureQuotaIndex(EntityUid user)
+    private void EnsureQuotaIndex()
     {
         if (_quotaIndexInitialized || !_net.IsServer)
             return;
@@ -85,8 +96,8 @@ public sealed partial class RadialConstructionSystem
             if (recipe.MaxCountPerMap == null)
                 continue;
             _quotaConstructionIds.Add(recipe.ResultConstruction.Id);
-            if (ResolveResultPrototype(user, recipe) is { } prototype)
-                _quotaPrototypes.Add(prototype);
+            if (recipe.ResultPrototype is { } prototype)
+                _quotaPrototypes.Add(prototype.Id);
         }
 
         // Единственный начальный обход: последующие изменения обслуживаются событиями жизненного цикла.
@@ -97,11 +108,17 @@ public sealed partial class RadialConstructionSystem
 
     private void OnQuotaPrototypesReloaded(Robust.Shared.Prototypes.PrototypesReloadedEventArgs args)
     {
+        var flagged = new List<EntityUid>(_quotaEntries.Keys);
         _quotaEntries.Clear();
         _quotaByMap.Clear();
         _quotaPrototypes.Clear();
         _quotaConstructionIds.Clear();
         _quotaIndexInitialized = false;
+        foreach (var uid in flagged)
+        {
+            if (!TerminatingOrDeleted(uid))
+                _metadata.RemoveFlag(uid, MetaDataFlags.ExtraTransformEvents);
+        }
         _quotaMenusDirty = true;
     }
 
@@ -185,6 +202,8 @@ public sealed partial class RadialConstructionSystem
                 _quotaByMap.Remove(entry.Map);
         }
         _quotaMenusDirty = true;
+        if (!TerminatingOrDeleted(uid))
+            _metadata.RemoveFlag(uid, MetaDataFlags.ExtraTransformEvents);
     }
 
     private void OnQuotaMenuOpened(Entity<RadialBuilderMaterialComponent> ent, ref BoundUIOpenedEvent args)
@@ -200,7 +219,16 @@ public sealed partial class RadialConstructionSystem
     private void OnQuotaMenuClosed(Entity<RadialBuilderMaterialComponent> ent, ref BoundUIClosedEvent args)
     {
         if (Equals(args.UiKey, RadialConstructionUiKey.Key))
+        {
             _quotaMenus.Remove((ent.Owner, args.Actor));
+            if (_ui.TryGetUiState<RadialConstructionBoundUserInterfaceState>(ent.Owner, args.UiKey, out var state))
+            {
+                var personal = new Dictionary<NetEntity, HashSet<Robust.Shared.Prototypes.ProtoId<RadialStructureRecipePrototype>>>(state.PersonalLimitReachedRecipes);
+                if (personal.Remove(GetNetEntity(args.Actor)))
+                    _ui.SetUiState(ent.Owner, args.UiKey, new RadialConstructionBoundUserInterfaceState(state.LimitReachedRecipes, personal));
+            }
+            _metadata.RemoveFlag(args.Actor, MetaDataFlags.ExtraTransformEvents);
+        }
     }
 
     private readonly record struct QuotaEntry(MapId Map, string? Prototype, string? ConstructionId);

@@ -1,6 +1,8 @@
 using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Value;
 using System.Numerics;
+using System.Linq;
+using Content.Server.Decals;
 using Content.Server._Sunrise.Doors.Components;
 using Content.Server.Atmos.Components;
 using Content.Shared._Sunrise.Effects;
@@ -42,6 +44,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private const float MinimumWaveExtent = 1.5f;
 
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private DecalSystem _decals = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private ITileDefinitionManager _tileDef = default!;
@@ -107,7 +110,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private readonly HashSet<Vector2i> _changedDecalTiles = new();
     private readonly HashSet<Vector2i> _touchedDecalChunks = new();
     private readonly List<ushort> _decalsToRemove = new();
-    private readonly HashSet<ushort> _freeDecalIdSet = new();
     private readonly List<Vector2i> _neighborTileOffsetBuffer = new();
     private ProtoId<WorldConversionMapPrototype>? _protoResolveCacheMapId;
     private ProtoId<WorldConversionMapPrototype>? _activeBulkMapId;
@@ -246,33 +248,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 continue;
 
             foreach (var id in _decalsToRemove)
-                decalChunk.Decals.Remove(id);
-
-            if (decalChunk.Decals.Count == 0)
-            {
-                RemComp(chunkEnt.Value.Owner, decalChunk);
-                _chunkEntities.TryRemoveChunk((chunkEnt.Value.Owner, chunkEnt.Value.Comp, MetaData(chunkEnt.Value.Owner)));
-                continue;
-            }
-
-            _freeDecalIdSet.Clear();
-            foreach (var freeId in decalChunk.FreeDecalIds)
-                _freeDecalIdSet.Add(freeId);
-
-            var addedFreeId = false;
-            foreach (var id in _decalsToRemove)
-            {
-                if (id <= DecalChunkComponent.MaxServerDecalId && _freeDecalIdSet.Add(id))
-                {
-                    decalChunk.FreeDecalIds.Add(id);
-                    addedFreeId = true;
-                }
-            }
-
-            if (addedFreeId)
-                decalChunk.FreeDecalIds.Sort((a, b) => b.CompareTo(a));
-
-            DirtyField(chunkEnt.Value.Owner, decalChunk, nameof(DecalChunkComponent.Decals));
+                _decals.RemoveDecal(args.Entity, chunkIdx, id);
         }
     }
 
@@ -967,8 +943,9 @@ public sealed partial class WorldConversionSystem : EntitySystem
         var effectProto = playEffect ? ResolveConvertEffect(ent, isWall, mapProto) : null;
         var spawnedEffects = 0;
 
-        if (_doorQuery.HasComponent(ent) && TryConvertMultiTileAirlock(ent, xform, targetEntityProto, effectProto, ref spawnedEffects, 1))
-            return true;
+        if (_doorQuery.HasComponent(ent) &&
+            TryConvertMultiTileAirlock(ent, xform, targetEntityProto, effectProto, ref spawnedEffects, 1) is { } converted)
+            return converted;
 
         if (!TrySpawnConvertedEntity(ent, targetEntityProto, coords, rot, out _))
             return false;
@@ -1022,73 +999,150 @@ public sealed partial class WorldConversionSystem : EntitySystem
         EntityCoordinates coords,
         Angle rot,
         out EntityUid newEnt)
+        => TryReplaceEntities(oldEnt, targetProto, [coords], rot, Transform(oldEnt).Anchored, out newEnt);
+
+    /// <summary>Готовит все замены до удаления оригинала и откатывает содержимое при отказе.</summary>
+    private bool TryReplaceEntities(
+        EntityUid oldEnt,
+        EntProtoId targetProto,
+        IReadOnlyList<EntityCoordinates> locations,
+        Angle rotation,
+        bool anchor,
+        out EntityUid newEnt)
     {
-        if (_container.IsEntityInContainer(oldEnt))
+        newEnt = default;
+        if (_container.IsEntityInContainer(oldEnt) || !_proto.HasIndex(targetProto) ||
+            TerminatingOrDeleted(oldEnt) || EntityManager.IsQueuedForDeletion(oldEnt))
+            return false;
+
+        var prepared = new List<EntityUid>();
+        var contents = new Dictionary<BaseContainer, EntityUid[]>();
+        var inventorySlots = new List<string>();
+        var committed = false;
+        EntityUid? transferredMind = null;
+        EntityUid SpawnPrepared(EntityCoordinates location)
         {
-            newEnt = default;
+            var uid = EntityManager.CreateEntityUninitialized(targetProto.Id, location, rotation: rotation);
+            prepared.Add(uid);
+            EntityManager.InitializeAndStartEntity(uid, _transform.ToMapCoordinates(location).MapId);
+            return uid;
+        }
+        try
+        {
+            // Сначала создаём и проверяем весь комплект, включая остатки стаков.
+            foreach (var location in locations)
+            {
+                var replacement = SpawnPrepared(location);
+                if (anchor && !Transform(replacement).Anchored)
+                    _transform.AnchorEntity(replacement, Transform(replacement));
+                if (TerminatingOrDeleted(replacement) || EntityManager.IsQueuedForDeletion(replacement) ||
+                    (anchor && !Transform(replacement).Anchored))
+                    return false;
+            }
+            var first = prepared[0];
+            if (TryComp<StackComponent>(oldEnt, out var oldStack))
+            {
+                if (!TryComp<StackComponent>(first, out var newStack))
+                    return false;
+                var maxCount = _stack.GetMaxCount(newStack);
+                if (maxCount <= 0 || oldStack.Count <= 0)
+                    return false;
+                var remaining = oldStack.Count;
+                _stack.SetCount((first, newStack), Math.Min(remaining, maxCount));
+                remaining -= newStack.Count;
+                while (remaining > 0)
+                {
+                    var remainder = SpawnPrepared(locations[0]);
+                    var count = Math.Min(remaining, maxCount);
+                    _stack.SetCount((remainder, Comp<StackComponent>(remainder)), count);
+                    if (TerminatingOrDeleted(remainder) || EntityManager.IsQueuedForDeletion(remainder))
+                        return false;
+                    remaining -= count;
+                }
+            }
+
+            _inventoryQuery.TryComp(oldEnt, out var inventory);
+            if (inventory != null && _inventory.TryGetContainerSlotEnumerator(oldEnt, out var slots))
+            {
+                while (slots.NextItem(out _, out var slot))
+                {
+                    inventorySlots.Add(slot.Name);
+                    if (_container.TryGetContainer(oldEnt, slot.Name, out var container))
+                        contents.TryAdd(container, container.ContainedEntities.ToArray());
+                }
+            }
+            // Органы моба остаются в исходном теле; у машин сохраняем все контейнеры.
+            if (!_mobStateQuery.HasComp(oldEnt) && TryComp<ContainerManagerComponent>(oldEnt, out var manager))
+            {
+                foreach (var container in _container.GetAllContainers(oldEnt, manager))
+                    contents.TryAdd(container, container.ContainedEntities.ToArray());
+            }
+            foreach (var (container, items) in contents)
+            {
+                foreach (var item in items)
+                {
+                    if (!_container.CanRemove(item, container))
+                        return false;
+                }
+            }
+
+            foreach (var slot in inventorySlots)
+            {
+                if (!_inventory.TryUnequip(oldEnt, oldEnt, slot, silent: true, force: true, inventory: inventory))
+                    return false;
+            }
+            foreach (var container in contents.Keys)
+            {
+                _container.EmptyContainer(container, force: true, destination: locations[0]);
+                if (container.ContainedEntities.Count != 0)
+                    return false;
+            }
+
+            if (_mobStateQuery.TryComp(oldEnt, out var mobState) && _mobState.IsAlive(oldEnt, mobState) &&
+                _mind.TryGetMind(oldEnt, out var mindId, out var mind) && mind.VisitingEntity == null)
+            {
+                transferredMind = mindId;
+                _mind.TransferTo(mindId, first, mind: mind);
+                if (mind.OwnedEntity != first)
+                    return false;
+                RaiseLocalEvent(new WorldConversionMindTransferredEvent(first));
+            }
+            if (prepared.Any(uid => TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid)))
+                return false;
+
+            newEnt = first;
+            QueueDel(oldEnt);
+            committed = true;
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Failed to convert {ToPrettyString(oldEnt)} to {targetProto}: {e}");
             return false;
         }
-
-        newEnt = Spawn(targetProto, coords);
-        _transform.SetLocalRotation(newEnt, rot);
-
-        if (TryComp<StackComponent>(oldEnt, out var oldStack) && TryComp<StackComponent>(newEnt, out var newStack))
+        finally
         {
-            var maxCount = _stack.GetMaxCount(newStack);
-            if (maxCount <= 0)
+            if (!committed)
             {
-                QueueDel(newEnt);
-                return false;
-            }
-            var remaining = oldStack.Count;
-            _stack.SetCount((newEnt, newStack), Math.Min(remaining, maxCount));
-            remaining -= newStack.Count;
-            // Размеры стопок разных материалов могут отличаться; остаток не теряется.
-            while (remaining > 0)
-            {
-                var remainder = Spawn(targetProto, coords);
-                var count = Math.Min(remaining, maxCount);
-                _stack.SetCount(remainder, count);
-                remaining -= count;
-            }
-        }
-
-        if (_inventoryQuery.TryGetComponent(oldEnt, out var inventory) &&
-            _inventory.TryGetContainerSlotEnumerator(oldEnt, out var slotEnum))
-        {
-            while (slotEnum.NextItem(out _, out var slot))
-            {
-                _inventory.TryUnequip(oldEnt, oldEnt, slot.Name, silent: true, force: true, inventory: inventory);
+                newEnt = default;
+                if (transferredMind is { } mind)
+                    _mind.TransferTo(mind, oldEnt);
+                foreach (var (container, items) in contents)
+                {
+                    foreach (var item in items)
+                    {
+                        if (!container.ContainedEntities.Contains(item) &&
+                            !_container.Insert(item, container, force: true))
+                            Log.Error($"Failed to restore {ToPrettyString(item)} into {container.ID} on {ToPrettyString(oldEnt)}");
+                    }
+                }
+                foreach (var replacement in prepared)
+                {
+                    if (!TerminatingOrDeleted(replacement))
+                        Del(replacement);
+                }
             }
         }
-
-        if (_mobStateQuery.TryGetComponent(oldEnt, out var mobState) &&
-            _mobState.IsAlive(oldEnt, mobState) &&
-            _mind.TryGetMind(oldEnt, out var mindId, out var mindComp) &&
-            mindId != default &&
-            mindComp.VisitingEntity == null)
-        {
-            _mind.TransferTo(mindId, newEnt, mind: mindComp);
-            RaiseLocalEvent(new WorldConversionMindTransferredEvent(newEnt));
-        }
-
-        // У машин сохраняем всё содержимое, включая пациента, батареи и плату.
-        // Контейнеры тела мобов обслуживаются переносом разума и инвентарём выше.
-        if (!_mobStateQuery.HasComponent(oldEnt) && TryComp<ContainerManagerComponent>(oldEnt, out var manager))
-        {
-            foreach (var container in _container.GetAllContainers(oldEnt, manager))
-            {
-                _container.EmptyContainer(container, force: true, destination: coords);
-                if (container.ContainedEntities.Count == 0)
-                    continue;
-
-                QueueDel(newEnt);
-                return false;
-            }
-        }
-
-        QueueDel(oldEnt);
-        return true;
     }
 
     private void OnWorldConversionRequested(WorldConversionRequestedEvent ev)
@@ -1221,7 +1275,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
                 // Тройные шлюзы (3x1) заменяются тремя отдельными 1x1 латунными шлюзами по занимаемым тайлам.
                 if (_doorQuery.HasComponent(ent) &&
-                    TryConvertMultiTileAirlock(ent, xform, targetEntityProto.Value, effectProto, ref spawnedEffects, MaxEffectsPerAreaConversion))
+                    TryConvertMultiTileAirlock(ent, xform, targetEntityProto.Value, effectProto, ref spawnedEffects, MaxEffectsPerAreaConversion) != null)
                 {
                     continue;
                 }
@@ -1255,7 +1309,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         return mapProto.EntityConvertEffect;
     }
 
-    private bool TryConvertMultiTileAirlock(
+    private bool? TryConvertMultiTileAirlock(
         EntityUid ent,
         TransformComponent xform,
         EntProtoId targetProto,
@@ -1264,7 +1318,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         int maxEffects)
     {
         if (xform.GridUid is not { } gridUid || !_gridQuery.TryGetComponent(gridUid, out var grid))
-            return false;
+            return null;
 
         _multiTileBuffer.Clear();
         var centerTile = _maps.CoordinatesToTile(gridUid, grid, xform.Coordinates);
@@ -1277,7 +1331,9 @@ public sealed partial class WorldConversionSystem : EntitySystem
             {
                 var rotated = rot.RotateVec(offset);
                 var tileOffset = new Vector2i((int)MathF.Round(rotated.X), (int)MathF.Round(rotated.Y));
-                _multiTileBuffer.Add(_maps.GridTileToLocal(gridUid, grid, centerTile + tileOffset));
+                var location = _maps.GridTileToLocal(gridUid, grid, centerTile + tileOffset);
+                if (!_multiTileBuffer.Contains(location))
+                    _multiTileBuffer.Add(location);
             }
         }
         else if (_fixturesQuery.TryGetComponent(ent, out var fixtures))
@@ -1299,12 +1355,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
             }
 
             if (!hasBounds)
-                return false;
+                return null;
 
             var alongX = combinedBounds.Width >= combinedBounds.Height;
             var extent = alongX ? combinedBounds.Width : combinedBounds.Height;
             if (extent <= MinimumWaveExtent)
-                return false;
+                return null;
 
             var tileCount = Math.Clamp((int)MathF.Round(extent), 2, 3);
             var localAxis = alongX ? new Vector2(1f, 0f) : new Vector2(0f, 1f);
@@ -1328,24 +1384,21 @@ public sealed partial class WorldConversionSystem : EntitySystem
         }
         else
         {
-            return false;
+            return null;
         }
 
-        QueueDel(ent);
-        foreach (var tileCoords in _multiTileBuffer)
+        // Буфер копируем: события спавна могут запустить вложенную конверсию.
+        var locations = _multiTileBuffer.ToArray();
+        if (!TryReplaceEntities(ent, targetProto, locations, rot, true, out _))
+            return false;
+        foreach (var tileCoords in locations)
         {
-            var spawned = Spawn(targetProto, tileCoords);
-            _transform.SetLocalRotation(spawned, rot);
-            if (_xformQuery.TryGetComponent(spawned, out var spawnedXform) && !spawnedXform.Anchored)
-                _transform.AnchorEntity((spawned, spawnedXform));
-
             if (effectProto != null && spawnedEffects < maxEffects)
             {
                 Spawn(effectProto.Value, tileCoords);
                 spawnedEffects++;
             }
         }
-
         return true;
     }
 

@@ -27,7 +27,9 @@ public sealed partial class ClockworkItemEnchantSystem
 
     private void InitializeShard()
     {
-        SubscribeLocalEvent<ClockworkCultistComponent, InteractUsingEvent>(OnCultistInteractUsingShard);
+        SubscribeLocalEvent<ClockworkCultistComponent, InteractUsingEvent>(OnCultistInteractUsingShard,
+            before: [typeof(Content.Shared.Construction.SharedConstructionSystem),
+                typeof(Content.Shared.Construction.EntitySystems.AnchorableSystem)]);
         SubscribeLocalEvent<ClockworkShardComponent, AfterInteractEvent>(OnShardAfterInteract);
         SubscribeLocalEvent<ClockworkShardComponent, UseInHandEvent>(OnShardUseInHand, before: new[] { typeof(SharedEmitSoundSystem) });
         SubscribeLocalEvent<ClockworkReconstructEffectComponent, MapInitEvent>(OnReconstructEffectMapInit);

@@ -100,6 +100,11 @@ public sealed partial class ItemEnchantSystem : EntitySystem
 
         if (!_proto.TryIndex(enchantId, out var prototype) || prototype.Charges <= 0)
             return false;
+        foreach (var data in prototype.Components.Values)
+        {
+            if (data.Component is ActiveItemEnchantComponent or EnchantableItemComponent or TransformComponent or MetaDataComponent)
+                return false;
+        }
 
         if (TerminatingOrDeleted(item.Owner) || EntityManager.IsQueuedForDeletion(item.Owner))
             return false;
@@ -166,60 +171,143 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         if (!_net.IsServer)
             return true;
 
-        var cost = GetEnchantCost(enchantId, user, comp.Faction);
-        if (cost > 0 && comp.Faction is { } faction)
+        var prepared = new Dictionary<string, Component>();
+        var previous = new Dictionary<string, Component>();
+        _activeEnchantQuery.TryGetComponent(item.Owner, out var oldActive);
+        var oldHeld = CompOrNull<ItemComponent>(item.Owner)?.HeldPrefix;
+        var oldEquipped = CompOrNull<ClothingComponent>(item.Owner)?.EquippedPrefix;
+        var oldEnchant = comp.AppliedEnchant;
+        var hadAppearance = TryComp<AppearanceComponent>(item.Owner, out var oldAppearance);
+        ResPath oldRsi = default;
+        string? oldState = null;
+        var hadRsi = hadAppearance && _appearance.TryGetData(item.Owner, ItemEnchantVisuals.OverlayRsi, out oldRsi, oldAppearance);
+        var hadState = hadAppearance && _appearance.TryGetData(item.Owner, ItemEnchantVisuals.OverlayState, out oldState, oldAppearance);
+
+        Component CopyComponent(string name, IComponent source)
         {
-            var powerEv = new GetFactionWorkshopPowerEvent(faction);
-            RaiseLocalEvent(ref powerEv);
-            if (!powerEv.UsesPower)
-                return false;
-            {
-                var consumeEv = new TryConsumeFactionWorkshopPowerEvent(faction, cost);
-                RaiseLocalEvent(ref consumeEv);
-                if (!consumeEv.Success)
-                    return false;
-            }
+            var copy = (object) _factory.GetComponent(name);
+            _seriMan.CopyTo(source, ref copy);
+            return (Component) copy!;
         }
 
-        if (_activeEnchantQuery.TryGetComponent(item.Owner, out var oldActive))
-            TryDisenchant((item.Owner, oldActive), null);
+        try
+        {
+            foreach (var (name, data) in enchantProto.Components)
+            {
+                if (!HasComp(item.Owner, data.Component.GetType()) || oldActive?.AddedComponents.Contains(name) == true)
+                    prepared.Add(name, CopyComponent(name, data.Component));
+            }
+            if (oldActive != null)
+            {
+                foreach (var name in oldActive.AddedComponents)
+                {
+                    var type = _factory.GetRegistration(name).Type;
+                    if (TryComp(item.Owner, type, out var existing))
+                        previous.Add(name, CopyComponent(name, existing));
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Failed to prepare enchant {enchantId} on {ToPrettyString(item.Owner)}: {e}");
+            return false;
+        }
 
-        var activeComp = EnsureComp<ActiveItemEnchantComponent>(item.Owner);
+        var paymentFaction = comp.Faction;
+        var cost = GetEnchantCost(enchantId, user, paymentFaction);
+        var paid = false;
+        if (cost > 0 && paymentFaction is { } faction)
+        {
+            var consumeEv = new TryConsumeFactionWorkshopPowerEvent(faction, cost);
+            RaiseLocalEvent(ref consumeEv);
+            if (!consumeEv.Success)
+                return false;
+            paid = true;
+        }
+
+        var installed = new HashSet<string>();
+        ActiveItemEnchantComponent activeComp;
+        try
+        {
+            if (TerminatingOrDeleted(item.Owner) || EntityManager.IsQueuedForDeletion(item.Owner))
+                throw new InvalidOperationException("Enchant target is being deleted");
+            foreach (var name in previous.Keys)
+                RemComp(item.Owner, _factory.GetRegistration(name).Type);
+            foreach (var (name, added) in prepared)
+            {
+                installed.Add(name);
+                AddComp(item.Owner, added);
+                if (!TryComp(item.Owner, added.GetType(), out var actual) || actual != added ||
+                    TerminatingOrDeleted(item.Owner) || EntityManager.IsQueuedForDeletion(item.Owner))
+                    throw new InvalidOperationException("Enchant component did not survive initialization");
+            }
+
+            activeComp = EnsureComp<ActiveItemEnchantComponent>(item.Owner);
+            activeComp.OriginalHeldPrefix = oldActive != null ? oldActive.OriginalHeldPrefix : oldHeld;
+            activeComp.OriginalEquippedPrefix = oldActive != null ? oldActive.OriginalEquippedPrefix : oldEquipped;
+            if (HasComp<ItemComponent>(item.Owner))
+                _item.SetHeldPrefix(item.Owner, enchantProto.InhandPrefix ?? activeComp.OriginalHeldPrefix);
+            if (HasComp<ClothingComponent>(item.Owner))
+                _clothing.SetEquippedPrefix(item.Owner, enchantProto.InhandPrefix ?? activeComp.OriginalEquippedPrefix);
+
+            EnsureComp<AppearanceComponent>(item.Owner);
+            _appearance.SetData(item.Owner, ItemEnchantVisuals.OverlayState, enchantProto.OverlayState ?? string.Empty);
+            if (enchantProto.OverlayRsi is { } overlayRsi)
+                _appearance.SetData(item.Owner, ItemEnchantVisuals.OverlayRsi, overlayRsi);
+            else
+                _appearance.RemoveData(item.Owner, ItemEnchantVisuals.OverlayRsi);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Failed to apply enchant {enchantId} on {ToPrettyString(item.Owner)}: {e}");
+            if (paid)
+            {
+                var refund = new RefundFactionWorkshopPowerEvent(paymentFaction, cost);
+                RaiseLocalEvent(ref refund);
+            }
+            if (!TerminatingOrDeleted(item.Owner))
+            {
+                foreach (var name in installed)
+                {
+                    var type = _factory.GetRegistration(name).Type;
+                    if (TryComp(item.Owner, type, out var current) && current == prepared[name])
+                        RemComp(item.Owner, type);
+                }
+                foreach (var restored in previous.Values)
+                    AddComp(item.Owner, restored, overwrite: true);
+                if (oldActive == null)
+                    RemComp<ActiveItemEnchantComponent>(item.Owner);
+                if (HasComp<ItemComponent>(item.Owner))
+                    _item.SetHeldPrefix(item.Owner, oldHeld);
+                if (HasComp<ClothingComponent>(item.Owner))
+                    _clothing.SetEquippedPrefix(item.Owner, oldEquipped);
+                if (hadAppearance)
+                {
+                    if (hadState && oldState != null)
+                        _appearance.SetData(item.Owner, ItemEnchantVisuals.OverlayState, oldState);
+                    else
+                        _appearance.RemoveData(item.Owner, ItemEnchantVisuals.OverlayState);
+                    if (hadRsi)
+                        _appearance.SetData(item.Owner, ItemEnchantVisuals.OverlayRsi, oldRsi);
+                    else
+                        _appearance.RemoveData(item.Owner, ItemEnchantVisuals.OverlayRsi);
+                }
+                else
+                    RemComp<AppearanceComponent>(item.Owner);
+                comp.AppliedEnchant = oldEnchant;
+            }
+            return false;
+        }
+
+        if (oldActive != null)
+        {
+            var removed = new ItemDisenchantedEvent(user ?? item.Owner);
+            RaiseLocalEvent(item.Owner, ref removed);
+        }
         activeComp.EnchantId = enchantId;
         activeComp.RemainingCharges = enchantProto.Charges;
         activeComp.MaxCharges = enchantProto.Charges;
-
-        if (TryComp<ItemComponent>(item.Owner, out var itemComp))
-            activeComp.OriginalHeldPrefix = itemComp.HeldPrefix;
-        if (TryComp<ClothingComponent>(item.Owner, out var clothingComp))
-            activeComp.OriginalEquippedPrefix = clothingComp.EquippedPrefix;
-
-        if (!string.IsNullOrEmpty(enchantProto.InhandPrefix))
-        {
-            _item.SetHeldPrefix(item.Owner, enchantProto.InhandPrefix);
-            if (clothingComp != null)
-                _clothing.SetEquippedPrefix(item.Owner, enchantProto.InhandPrefix);
-        }
-
-        foreach (var (name, data) in enchantProto.Components)
-        {
-            if (HasComp(item.Owner, data.Component.GetType()))
-                continue;
-
-            var addedComp = (Component)_factory.GetComponent(name);
-            var temp = (object)addedComp;
-            _seriMan.CopyTo(data.Component, ref temp);
-            AddComp(item.Owner, (Component)temp!, overwrite: true);
-            activeComp.AddedComponents.Add(name);
-        }
-
-        if (enchantProto.OverlayRsi is { } overlayRsi && !string.IsNullOrEmpty(enchantProto.OverlayState))
-        {
-            EnsureComp<AppearanceComponent>(item.Owner);
-            _appearance.SetData(item.Owner, ItemEnchantVisuals.OverlayRsi, overlayRsi);
-            _appearance.SetData(item.Owner, ItemEnchantVisuals.OverlayState, enchantProto.OverlayState);
-        }
-
+        activeComp.AddedComponents = installed;
         comp.AppliedEnchant = enchantId;
         Dirty(item.Owner, comp);
         Dirty(item.Owner, activeComp);
@@ -329,7 +417,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         return true;
     }
 
-    private bool IsItemAccessibleForEnchant(EntityUid item, EntityUid user)
+    public bool IsItemAccessibleForEnchant(EntityUid item, EntityUid user)
     {
         if (_hands.IsHolding(user, item))
             return true;

@@ -172,3 +172,8 @@ clockwork-heart-push-back = An unknown force pushes you back!
 clockwork-pinpointer-mode-dial = Compass locked onto: Brass Dial. Signal unavailable on this map.
 clockwork-pinpointer-mode-upper = Compass locked onto: Upper Mechanism. Signal unavailable on this map.
 clockwork-pinpointer-mode-lower = Compass locked onto: Lower Mechanism. Signal unavailable on this map.
+
+# Маяк Вестника
+clockwork-beacon-destroyed = You feel that one of the herald's beacons has been destroyed! The sensation comes from { $area }.
+clockwork-beacon-holy-water-purged = You feel a terrible liquid disappearing from your body.
+clockwork-beacon-sector = sector ({ $x }, { $y })

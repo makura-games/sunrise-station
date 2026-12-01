@@ -45,6 +45,7 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
     protected override void Open()
     {
         base.Open();
+        _selected = false;
         _menu = new RadialContainer();
         _menu.Closed += () =>
         {
@@ -109,7 +110,12 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
         if (!disposing)
             return;
 
-        _menu?.Close();
+        if (_menu != null)
+        {
+            _menu.Closed = null;
+            _menu.Close();
+            _menu = null;
+        }
     }
 
     private void CreateBlueprint(string id)

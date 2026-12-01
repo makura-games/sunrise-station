@@ -115,6 +115,9 @@ public sealed partial class ClockworkItemEnchantSystem
             _wallReplacementMarkerType = wallMarkerReg.Type;
 
         SubscribeLocalEvent<ClockworkSlabComponent, AfterInteractEvent>(OnSlabAfterInteract);
+        SubscribeLocalEvent<ClockworkStructureComponent, InteractUsingEvent>(OnSlabStructureInteract,
+            before: [typeof(Content.Shared.Construction.SharedConstructionSystem),
+                typeof(Content.Shared.Construction.EntitySystems.AnchorableSystem)]);
 
         SubscribeLocalEvent<ClockworkSlabComponent, UseInHandEvent>(OnSlabUseInHand, before: new[] { typeof(SharedEmitSoundSystem) });
         SubscribeLocalEvent<ClockworkSlabComponent, DisguiseStateChangedEvent>(OnSlabDisguiseStateChanged);
@@ -129,6 +132,31 @@ public sealed partial class ClockworkItemEnchantSystem
     }
 
     #region Event Handlers
+
+    private void OnSlabStructureInteract(Entity<ClockworkStructureComponent> structure, ref InteractUsingEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = TrySlabStructureInteract(structure.AsNullable(), args.Used, args.User, args.ClickLocation);
+    }
+
+    /// <summary>Применяет чары к структуре до штатного обработчика закрепления.</summary>
+    public bool TrySlabStructureInteract(Entity<ClockworkStructureComponent?> structure, EntityUid used, EntityUid user, EntityCoordinates location)
+    {
+        if (!CanSlabStructureInteract(structure, used, user, location))
+            return false;
+
+        return DoSlabAfterInteract((used, _slabQuery.Comp(used)), user, structure.Owner, location);
+    }
+
+    /// <summary>Проверяет доступность чар без изменения структуры или плиты.</summary>
+    public bool CanSlabStructureInteract(Entity<ClockworkStructureComponent?> structure, EntityUid used, EntityUid user, EntityCoordinates location, bool quiet = false)
+    {
+        return _clockworkStructureQuery.Resolve(structure, ref structure.Comp, false) &&
+            _slabQuery.TryComp(used, out var slab) &&
+            CanSlabAfterInteract((used, slab), user, structure.Owner, location, canReach: true, quiet: quiet);
+    }
 
     private void OnClockworkStructureExamined(Entity<ClockworkStructureComponent> ent, ref ExaminedEvent args)
     {

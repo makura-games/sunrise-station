@@ -18,13 +18,13 @@ public record struct LatheCanStartProducingEvent(EntityUid Lathe, bool Cancelled
 /// Событие постановки рецепта в очередь станка для списания дополнительных валют, например энергии фракции.
 /// </summary>
 [ByRefEvent]
-public record struct LatheConsumeCurrencyEvent(EntityUid Lathe, LatheRecipePrototype Recipe, int Quantity, bool Cancelled = false);
+public record struct LatheConsumeCurrencyEvent(EntityUid Lathe, LatheRecipePrototype Recipe, int Quantity, bool Cancelled = false, int ReservedPower = 0);
 
 /// <summary>
 /// Событие отмены или отката рецепта станка для возврата дополнительных валют.
 /// </summary>
 [ByRefEvent]
-public record struct LatheRefundCurrencyEvent(EntityUid Lathe, LatheRecipePrototype Recipe, int Quantity);
+public record struct LatheRefundCurrencyEvent(EntityUid Lathe, LatheRecipePrototype Recipe, int Quantity, int? ReservedPower = null);
 
 /// <summary>
 /// Событие построения <see cref="Content.Shared.Lathe.LatheUpdateState"/> для запроса дополнительной валюты интерфейса.

@@ -163,7 +163,6 @@ public sealed partial class DamageableSystem
         // Apply resistances
         if (!ignoreResistances)
         {
-            var unmodifiedDamage = new DamageSpecifier(damage); // Sunrise added - база для дополнительных пунктов сопротивления
             if (GetDamageModifierSet(ent) is { } modifierSet)
             {
                 // Sunrise edit start - учёт бронепробития и запрета лечения в базовом наборе модификаторов
@@ -173,7 +172,7 @@ public sealed partial class DamageableSystem
 
             // TODO DAMAGE
             // byref struct event.
-            var ev = new DamageModifyEvent(damage, origin, armorPenetration, canHeal, unmodifiedDamage); // Sunrise edit - передаём урон до базовых сопротивлений
+            var ev = new DamageModifyEvent(damage, origin, armorPenetration, canHeal); //starlight, added armor pen and heal flag
             RaiseLocalEvent(ent, ev);
             damage = ev.Damage;
 

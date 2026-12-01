@@ -1,7 +1,4 @@
-using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Chemistry.Reagent;
-using Content.Shared.Damage;
-using Content.Shared.Maps;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -26,19 +23,23 @@ public sealed partial class HeraldsBeaconComponent : Component
 
     /// <summary>Объём восстановления крови за импульс.</summary>
     [DataField]
-    public float BloodRestoreAmount = 10f;
+    public float BloodRestoreAmount = 1f;
 
     /// <summary>
     /// Количество энергии культа, генерируемое за каждый импульс маяка.
     /// </summary>
     [DataField]
-    public int PowerPerPulse = 10;
+    public int PowerPerPulse = 5;
 
     /// <summary>
-    /// Количество лечения, применяемое к союзным культистам в радиусе за импульс.
+    /// Общий бюджет физического лечения людей за импульс.
     /// </summary>
     [DataField]
-    public DamageSpecifier HealAmount = new();
+    public float HumanBruteHeal = 10f;
+
+    /// <summary>Общий бюджет термического лечения людей за импульс.</summary>
+    [DataField]
+    public float HumanBurnHeal = 10f;
 
     /// <summary>
     /// Радиус ауры исцеления маяка.
@@ -47,40 +48,28 @@ public sealed partial class HeraldsBeaconComponent : Component
     public float Range = 5.0f;
 
     /// <summary>
-    /// Время следующего импульса маяка.
+    /// Время следующего импульса генерации энергии.
     /// </summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextPulse = TimeSpan.Zero;
 
     /// <summary>
-    /// Интервал между импульсами маяка.
+    /// Интервал между импульсами генерации энергии.
     /// </summary>
     [DataField]
     public TimeSpan PulseInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// Вероятность обращения соседнего тайла пола в латунь за импульс.
+    /// Время следующего импульса лечения и очищения.
     /// </summary>
-    [DataField]
-    public float TileConversionChance = 0.2f;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextHealPulse = TimeSpan.Zero;
 
     /// <summary>
-    /// Радиус конвертации полов вокруг маяка (в тайлах).
+    /// Интервал между импульсами лечения и очищения.
     /// </summary>
     [DataField]
-    public int TileConversionRadius = 5;
-
-    /// <summary>
-    /// Идентификатор целевого тайла для обращения пола.
-    /// </summary>
-    [DataField]
-    public ProtoId<ContentTileDefinition> TargetTileId = "FloorBrass";
-
-    /// <summary>
-    /// Карта конверсии мира, используемая маяком для обращения соседних полов и спавна эффекта.
-    /// </summary>
-    [DataField]
-    public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
+    public TimeSpan HealInterval = TimeSpan.FromSeconds(6);
 
     /// <summary>
     /// Идентификатор реагента святой воды, выводимой из культистов поблизости.
