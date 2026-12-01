@@ -1,0 +1,25 @@
+- type: reagent
+  id: SlimeSteroid
+  name: reagent-name-slime-steroid
+  group: Biological
+  desc: reagent-desc-slime-steroid
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#70D8A0"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SlimeSteroid
+
+- type: reagent
+  id: SlimeStabilizer
+  name: reagent-name-slime-stabilizer
+  group: Biological
+  desc: reagent-desc-slime-stabilizer
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#65B9D2"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SlimeStabilizer

@@ -61,6 +61,12 @@ public sealed partial class SlimeComponent : Component
     [ViewVariables, AutoNetworkedField]
     public int SlimeSteroidAmount = 0;
 
+    /// <summary>
+    /// Доля дозы стероида, накопленная до следующей целой единицы выхода экстракта.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public FixedPoint2 SlimeSteroidDoseRemainder = FixedPoint2.Zero;
+
     [DataField, AutoNetworkedField]
     public float CurrentNutrition = 100f;
 
