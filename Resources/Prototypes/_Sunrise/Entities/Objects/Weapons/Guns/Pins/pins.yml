@@ -59,7 +59,7 @@
   - type: StaticPrice
     price: 50
   - type: Damageable
-  - type: Injurable # Sunrise edit - актуальная модель повреждений
+  - type: Injurable
     damageContainer: Inorganic
   - type: DamageOnLand
     damage:
@@ -165,4 +165,122 @@
   - type: FiringPin
     pinType: GunUpgrade
   - type: FiringPinExpedition
-  - type: FiringPinShotCounter # Sunrise added - счётчик выстрелов экспедиционного ударника
+  - type: FiringPinShotCounter
+
+- type: entity
+  parent: FiringPin
+  id: FiringPinGamma
+  name: gamma firing pin
+  description: Allows a mindshielded user to fire on a station during gamma, delta or epsilon alert.
+  components:
+  - type: FiringPin
+    pinType: Gamma
+  - type: GammaFiringPin
+  - type: FiringPinShotCounter
+
+- type: entity
+  parent: WeaponLightMachineGunM492
+  id: WeaponLightMachineGunM492Gamma
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinGamma
+  - type: FiringPinHolder
+    supportedPins: [ Gamma ]
+    pinLocked: true
+
+- type: entity
+  parent: BaseItem
+  id: FiringPinTestRange
+  name: test range firing pin
+  description: Allows firing near a test range beacon or target. It can be emagged to work anywhere.
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
+    state: exped
+  - type: Appearance
+  - type: FiringPin
+    pinType: GunUpgrade
+    universal: true
+  - type: TestRangeFiringPin
+  - type: FiringPinShotCounter
+
+- type: entity
+  parent: FiringPin
+  id: FiringPinMindShield
+  name: mindshield firing pin
+  description: Allows firing only with an active mindshield implant.
+  components:
+  - type: FiringPin
+    pinType: GunUpgrade
+    universal: true
+  - type: MindShieldFiringPin
+
+- type: entity
+  parent: BoxCardboard
+  id: BoxFiringPinTestRange
+  name: test range firing pin box
+  description: Four test range firing pins and a screwdriver.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: FiringPinTestRange
+          amount: 4
+        - id: Screwdriver
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: StationBeaconFiringRange
+  name: firing range beacon
+  suffix: Firing range
+  components:
+  - type: FiringRange
+    radius: 15
+    requireAnchored: true
+
+- type: entity
+  parent: [BaseSyndicateContraband, FiringPin]
+  id: FiringPinSyndicate
+  name: syndicate firing pin
+  description: A firing pin that only responds to Syndicate operatives.
+  components:
+  - type: FiringPin
+    pinType: Syndicate
+  - type: SyndicateFiringPin
+
+- type: entity
+  id: BaseSyndicateFiringPin
+  abstract: true
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: entity
+  id: BaseWeaponExpeditionFiringPin
+  abstract: true
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinExpedition
+  - type: FiringPinHolder
+    supportedPins: [ Rifle, GunUpgrade ]

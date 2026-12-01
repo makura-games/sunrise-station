@@ -343,3 +343,7 @@
     containers:
       firing_pin: !type:Container
 
+- type: !PartialOnly entity
+  id: WeaponProtoKineticAcceleratorBase
+  parent: [BaseWeaponExpeditionFiringPin, BaseItem]
+

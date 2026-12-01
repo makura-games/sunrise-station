@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.FiringPins;
@@ -27,6 +28,59 @@ public sealed class FiringPinTests : InteractionTest
   id: TestGammaFiringPinStation
   parent: [BaseStation, BaseStationAlertLevels]
 ";
+
+    [Test]
+    public async Task ProtoKineticWeaponsHaveExpeditionPins()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            var prototypes = new[]
+            {
+                "WeaponProtoKineticAccelerator",
+                "WeaponProtoKineticShotgun",
+                "WeaponProtoKineticRepeater",
+                "WeaponProtoKineticHeavy",
+                "WeaponProtoKineticAcceleratorBorg",
+            };
+            var guns = new List<(EntityUid Gun, EntityUid Pin)>();
+            var containers = SEntMan.System<SharedContainerSystem>();
+            foreach (var prototype in prototypes)
+            {
+                var gun = SEntMan.SpawnEntity(prototype, coordinates);
+                var holder = SEntMan.GetComponent<FiringPinHolderComponent>(gun);
+                var pins = SEntMan.System<FiringPinSystem>().FiringPins((gun, holder));
+                Assert.That(pins, Has.Length.EqualTo(1), prototype);
+                Assert.That(SEntMan.HasComponent<FiringPinExpeditionComponent>(pins[0]), Is.True, prototype);
+                Assert.That(SEntMan.HasComponent<FiringPinShotCounterComponent>(pins[0]), Is.True, prototype);
+                if (prototype != "WeaponProtoKineticAcceleratorBorg")
+                    Assert.That(containers.TryGetContainer(gun, "upgrades", out _), Is.True, prototype);
+
+                var attempt = new FiringPinFireAttemptEvent(SPlayer, gun);
+                SEntMan.EventBus.RaiseLocalEvent(pins[0], ref attempt);
+                Assert.That(attempt.Cancelled, Is.False, prototype);
+                guns.Add((gun, pins[0]));
+            }
+
+            var station = SEntMan.SpawnEntity("TestGammaFiringPinStation", MapCoordinates.Nullspace);
+            var stations = SEntMan.System<StationSystem>();
+            stations.AddGridToStation(station, MapData.Grid);
+            try
+            {
+                foreach (var (gun, pin) in guns)
+                {
+                    var attempt = new FiringPinFireAttemptEvent(SPlayer, gun);
+                    SEntMan.EventBus.RaiseLocalEvent(pin, ref attempt);
+                    Assert.That(attempt.Cancelled, Is.True);
+                }
+            }
+            finally
+            {
+                stations.RemoveGridFromStation(station, MapData.Grid);
+                SEntMan.DeleteEntity(station);
+            }
+        });
+    }
 
     [Test]
     public async Task GammaPinCannotBeRemovedWithScrewdriver()
