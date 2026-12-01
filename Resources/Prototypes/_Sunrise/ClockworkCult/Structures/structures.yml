@@ -633,7 +633,11 @@
   description: A directional reinforced window framed with celestial brass.
   components:
   - type: Sprite
-    color: "#E6B84C"
+    sprite: _Sunrise/Structures/Windows/directional.rsi
+    state: clock_window
+  - type: Icon
+    sprite: _Sunrise/Structures/Windows/directional.rsi
+    state: clock_window
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -646,7 +650,11 @@
   description: A corner directional reinforced window framed with celestial brass.
   components:
   - type: Sprite
-    color: "#E6B84C"
+    sprite: Structures/Windows/directional.rsi
+    state: clock_window_corner
+  - type: Icon
+    sprite: Structures/Windows/directional.rsi
+    state: clock_window_corner
   - type: FactionMember
     factions:
     - ClockworkCult
