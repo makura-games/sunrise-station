@@ -1,0 +1,23 @@
+﻿{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "made by furacilin.tsem (discord)",
+    "size": {
+        "x": 64,
+        "y": 64
+    },
+    "states": [
+        {
+            "name": "snowfox_right"
+        },
+        {
+            "name": "snowfox_left"
+        },
+        {
+            "name": "snowkitty_right"
+        },
+        {
+            "name": "snowkitty_left"
+        }
+    ]
+}

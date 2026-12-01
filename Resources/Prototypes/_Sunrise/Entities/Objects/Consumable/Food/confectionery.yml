@@ -1,0 +1,13 @@
+﻿- type: entity
+  name: Chocolate cookies
+  parent: FoodBase
+  id: SunriseFoodCookiesChocolate
+  description: A cookies
+  components:
+  - type: FlavorProfile
+    flavors:
+    - sweet
+    - chocolate
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/confectionery.rsi
+    state: cookies

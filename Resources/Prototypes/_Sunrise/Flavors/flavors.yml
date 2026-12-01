@@ -37,3 +37,28 @@
   id: dionaroots
   flavorType: Complex
   description: flavor-complex-diona-roots
+
+- type: flavor
+  id: cinnamon
+  flavorType: Complex
+  description: flavor-complex-cinnamon
+
+- type: flavor
+  id: caviar
+  flavorType: Complex
+  description: flavor-complex-caviar
+
+- type: flavor
+  id: festively
+  flavorType: Complex
+  description: flavor-complex-festively
+
+- type: flavor
+  id: jam
+  flavorType: Complex
+  description: flavor-complex-jam
+
+- type: flavor
+  id: pinecone
+  flavorType: Complex
+  description: flavor-complex-pinecone
