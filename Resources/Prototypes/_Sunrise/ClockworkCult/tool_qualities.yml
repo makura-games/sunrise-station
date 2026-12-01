@@ -1,0 +1,6 @@
+- type: tool
+  id: SunriseClockworkAnchoring
+  name: tool-quality-clockwork-anchoring-name
+  toolName: tool-quality-clockwork-anchoring-tool-name
+  spawn: SunriseClockworkSlab
+  icon: { sprite: _Sunrise/ClockworkCult/Objects/items.rsi, state: clock_slab }

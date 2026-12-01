@@ -2,11 +2,8 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Doors;
 using Content.Shared.Examine;
 using Content.Shared.Mobs.Components;
-using Content.Shared.NPC.Prototypes;
-using Content.Shared.NPC.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
@@ -16,17 +13,13 @@ namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 /// </summary>
 public sealed partial class ClockworkFalseWallSystem : EntitySystem
 {
-    [Dependency] private NpcFactionSystem _faction = default!;
+    [Dependency] private SharedPinionDoorSystem _pinionDoor = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
 
-    [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
-    [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
-
-    private static readonly ProtoId<NpcFactionPrototype> ClockworkFaction = ClockworkCultistComponent.DefaultClockworkFactionId;
 
     private readonly HashSet<Entity<MobStateComponent>> _mobLookupBuffer = new();
 
@@ -107,8 +100,6 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
     /// </summary>
     public bool IsClockworkMember(EntityUid user)
     {
-        return _cultistQuery.HasComponent(user)
-            || _scarabQuery.HasComponent(user)
-            || _faction.IsMember(user, ClockworkFaction);
+        return _pinionDoor.IsClockworkMember(user);
     }
 }

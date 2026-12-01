@@ -18,7 +18,8 @@ public sealed partial class FactionMemberComponent : Component
     public HashSet<ProtoId<NpcFactionPrototype>> Factions = new();
 
     /// <summary>
-    /// Запрещать ли атаки и урон союзникам с хотя бы одной общей фракцией.
+    /// Запрещать ли атаки ближнего боя (<c>AttackAttemptEvent</c>) по союзникам с хотя бы одной общей фракцией.
+    /// Не распространяется на стрельбу, взрывы, броски и периодический урон.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool PreventFriendlyFire = true;

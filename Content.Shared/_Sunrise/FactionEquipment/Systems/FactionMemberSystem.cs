@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.FactionEquipment.Components;
+using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction.Events;
 using Content.Shared.NPC.Prototypes;
@@ -11,13 +12,16 @@ using Robust.Shared.Timing;
 namespace Content.Shared._Sunrise.FactionEquipment.Systems;
 
 /// <summary>
-/// Управляет членством во фракциях и запретом атак союзников на сервере и клиенте.
+/// Управляет членством во фракциях и запретом атак ближнего боя по союзникам на сервере и клиенте.
 /// </summary>
 public sealed partial class FactionMemberSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedMeleeWeaponSystem _melee = default!;
+
+    [Dependency] private EntityQuery<FactionMemberComponent> _factionMemberQuery = default!;
 
     public override void Initialize()
     {
@@ -39,7 +43,7 @@ public sealed partial class FactionMemberSystem : EntitySystem
         if (!CanBlockFriendlyAttack(ent, args.Target, args.Weapon, quiet: true))
             return false;
 
-        if (!Resolve(ent, ref ent.Comp, false))
+        if (!_factionMemberQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
         args.Cancel();
@@ -52,25 +56,37 @@ public sealed partial class FactionMemberSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Проверяет защиту общей фракции, не меняя состояние компонентов.</summary>
+    /// <summary>Проверяет защиту общей фракции в ближнем бою, не меняя состояние компонентов.</summary>
     public bool CanBlockFriendlyAttack(Entity<FactionMemberComponent?> ent,
         EntityUid? target,
         Entity<MeleeWeaponComponent>? weapon = null,
         bool quiet = false)
     {
-        if (!Resolve(ent, ref ent.Comp, false)
+        if (!_factionMemberQuery.Resolve(ent, ref ent.Comp, false)
             || target is not { } targetUid
-            || weapon is { } melee && melee.Comp.Damage.GetTotal() == FixedPoint2.Zero
             || !ent.Comp.PreventFriendlyFire
-            || !TryComp<FactionMemberComponent>(targetUid, out var targetMember)
+            || !_factionMemberQuery.TryGetComponent(targetUid, out var targetMember)
             || !targetMember.PreventFriendlyFire
             || !ent.Comp.Factions.Overlaps(targetMember.Factions))
             return false;
+
+        if (weapon is { } melee)
+        {
+            var effectiveDamage = _melee.GetDamage(melee.Owner, ent.Owner, melee.Comp);
+            if (!HasPositiveDamage(effectiveDamage))
+                return false;
+        }
 
         if (!quiet && ShouldShowPopup((ent.Owner, ent.Comp), target))
             ShowPopup((ent.Owner, ent.Comp), targetUid);
 
         return true;
+    }
+
+    /// <summary>Проверяет, состоит ли сущность в указанной фракции.</summary>
+    public bool IsMember(EntityUid uid, ProtoId<NpcFactionPrototype> faction)
+    {
+        return _factionMemberQuery.TryGetComponent(uid, out var member) && member.Factions.Contains(faction);
     }
 
     /// <summary>Добавляет фракцию и синхронизирует изменившееся членство с клиентами.</summary>
@@ -87,7 +103,7 @@ public sealed partial class FactionMemberSystem : EntitySystem
     /// <summary>Удаляет фракцию, сохраняя остальные; пустой компонент удаляется целиком.</summary>
     public bool RemoveFaction(Entity<FactionMemberComponent?> ent, ProtoId<NpcFactionPrototype> faction)
     {
-        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.Factions.Remove(faction))
+        if (!_factionMemberQuery.Resolve(ent, ref ent.Comp, false) || !ent.Comp.Factions.Remove(faction))
             return false;
 
         if (ent.Comp.Factions.Count == 0)
@@ -96,6 +112,17 @@ public sealed partial class FactionMemberSystem : EntitySystem
             Dirty(ent);
 
         return true;
+    }
+
+    private static bool HasPositiveDamage(DamageSpecifier damage)
+    {
+        foreach (var value in damage.DamageDict.Values)
+        {
+            if (value > FixedPoint2.Zero)
+                return true;
+        }
+
+        return false;
     }
 
     private bool ShouldShowPopup(Entity<FactionMemberComponent> ent, EntityUid? target)

@@ -20,6 +20,11 @@
     - ClockworkEnchantSlabHeal
     - ClockworkEnchantSlabHide
   - type: ClockworkSlab
+  - type: Tool
+    qualities:
+    - SunriseClockworkAnchoring
+    useSound:
+      path: /Audio/Items/deconstruct.ogg
   - type: Disguisable
     revealOnDamage: false
     revealOnUnanchor: false
@@ -445,6 +450,8 @@
   - type: Item
     size: Small
   - type: ClockworkBrassmaker
+  - type: UseDelay
+    delay: 1.0
   - type: RestrictedFactionEquipment
     hostileFactions: [BloodCult]
     igniteHostile: true

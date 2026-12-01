@@ -35,18 +35,22 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     private void OnHitscanFired(Entity<HitscanBasicRaycastComponent> ent, ref HitscanTraceEvent args)
     {
         var shooter = args.Shooter ?? args.Gun;
-        // Sunrise edit start - исключаем мех стрелка и учитываем исчерпанную дальность
-        var ignored = shooter;
-        if (TryComp<VehicleOperatorComponent>(ignored, out var vehicleOperator) &&
-            vehicleOperator.Vehicle is { } vehicle)
-        {
-            ignored = vehicle;
-        }
-        var mapCords = _transform.ToMapCoordinates(args.FromCoordinates);
-        var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
+        // Sunrise edit start - исключаем стрелка и его мех через статический предикат и учитываем исчерпанную дальность
         if (ent.Comp.MaxDistance <= 0f)
             return;
-        var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, ignored, false);
+
+        EntityUid? vehicle = TryComp<VehicleOperatorComponent>(shooter, out var vehicleOperator)
+            ? vehicleOperator.Vehicle
+            : null;
+        var mapCords = _transform.ToMapCoordinates(args.FromCoordinates);
+        var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
+        var rayCastResults = _physics.IntersectRayWithPredicate(
+            mapCords.MapId,
+            ray,
+            (shooter, vehicle),
+            static (EntityUid uid, (EntityUid Shooter, EntityUid? Vehicle) ignored) => uid == ignored.Shooter || uid == ignored.Vehicle,
+            ent.Comp.MaxDistance,
+            false);
         // Sunrise edit end
 
         var target = args.Target;

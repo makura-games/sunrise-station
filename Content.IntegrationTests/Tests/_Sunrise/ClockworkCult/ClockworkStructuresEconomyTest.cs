@@ -318,8 +318,7 @@ public sealed class ClockworkStructuresEconomyTest
             scarabComp.WindUpSeconds = 30f;
 
             beacon = entMan.SpawnEntity("SunriseHeraldsBeacon", coords);
-            var beaconStructure = entMan.GetComponent<ClockworkStructureComponent>(beacon);
-            Assert.That(beaconStructure.CanAnchorWithSlab, Is.False);
+            Assert.That(entMan.HasComponent<AnchorableComponent>(beacon), Is.False);
             Assert.That(
                 appearanceSys.TryGetData<HeraldsBeaconVisualState>(beacon, HeraldsBeaconVisuals.State, out var onState),
                 Is.True);

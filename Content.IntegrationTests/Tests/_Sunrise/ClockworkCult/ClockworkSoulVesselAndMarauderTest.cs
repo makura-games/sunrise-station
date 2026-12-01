@@ -1,5 +1,4 @@
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
-using Content.Shared._Sunrise.Weapons.Melee.Events;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
@@ -251,12 +250,10 @@ public sealed class ClockworkSoulVesselAndMarauderTest
             var enemy = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(-0.5f, 0f)));
             server.System<ClockworkCultistSystem>().TryConvertCultist(ally, giveConversionItem: false);
             var damage = server.System<DamageableSystem>();
-            var weak = new SunriseMeleeDamageEvent(enemy, enemy, new DamageSpecifier { DamageDict = { ["Blunt"] = 7 } });
-            em.EventBus.RaiseLocalEvent(marauder, ref weak);
-            Assert.That(weak.Cancelled, Is.True);
-            var strong = new SunriseMeleeDamageEvent(enemy, enemy, new DamageSpecifier { DamageDict = { ["Blunt"] = 8 } });
-            em.EventBus.RaiseLocalEvent(marauder, ref strong);
-            Assert.That(strong.Cancelled, Is.False);
+            var meleeSys = server.System<SharedMeleeWeaponSystem>();
+            Assert.That(meleeSys.IsBlockedByMeleeForceThreshold(marauder, enemy, new DamageSpecifier { DamageDict = { ["Blunt"] = 7 } }), Is.True);
+            Assert.That(meleeSys.IsBlockedByMeleeForceThreshold(marauder, enemy, new DamageSpecifier { DamageDict = { ["Blunt"] = 8 } }), Is.True);
+            Assert.That(meleeSys.IsBlockedByMeleeForceThreshold(marauder, enemy, new DamageSpecifier { DamageDict = { ["Blunt"] = 9 } }), Is.False);
             damage.TryChangeDamage(marauder, new DamageSpecifier { DamageDict = { ["Heat"] = 5 } }, ignoreResistances: true, ignoreVariance: true);
             Assert.That(damage.GetTotalDamage(marauder).Float(), Is.GreaterThan(0f));
             var weapon = em.GetComponent<MeleeWeaponComponent>(marauder);

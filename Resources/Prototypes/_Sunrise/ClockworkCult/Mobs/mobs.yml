@@ -91,6 +91,7 @@
         - FlyingMobLayer
   - type: Damageable
     damageModifierSet: Metallic
+    meleeForceThreshold: 8
   - type: Injurable
     damageContainer: Silicon
   - type: MobThresholds

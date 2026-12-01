@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared.Chat;
@@ -38,6 +37,12 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
     [Dependency] private VomitSystem _vomit = default!;
     [Dependency] private SharedFlashSystem _flash = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
+    [Dependency] private FactionMemberSystem _factionMember = default!;
+
+    [Dependency] private EntityQuery<RestrictedFactionEquipmentComponent> _restrictedQuery = default!;
+    [Dependency] private EntityQuery<MeleeWeaponComponent> _meleeQuery = default!;
+
+    private readonly List<EntityUid> _unpauseBuffer = new();
 
     public override void Initialize()
     {
@@ -54,20 +59,14 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
     private void OnPickupAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref GettingPickedUpAttemptEvent args)
     {
-        if (!CanUseEquipment(ent.AsNullable(), args.User, quiet: true))
-        {
+        if (TryRejectUse(ent, args.User))
             args.Cancel();
-            ApplyPenalty(ent, args.User);
-        }
     }
 
     private void OnEquippedAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref BeingEquippedAttemptEvent args)
     {
-        if (!CanUseEquipment(ent.AsNullable(), args.EquipTarget, quiet: true))
-        {
+        if (TryRejectUse(ent, args.EquipTarget))
             args.Cancel();
-            ApplyPenalty(ent, args.EquipTarget);
-        }
     }
 
     private void OnUseInHand(Entity<RestrictedFactionEquipmentComponent> ent, ref UseInHandEvent args)
@@ -75,11 +74,8 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!CanUseEquipment(ent.AsNullable(), args.User, quiet: true))
-        {
+        if (TryRejectUse(ent, args.User))
             args.Handled = true;
-            ApplyPenalty(ent, args.User);
-        }
     }
 
     private void OnMeleeAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref AttemptMeleeEvent args)
@@ -87,12 +83,8 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (!CanUseEquipment(ent.AsNullable(), args.User, quiet: true))
-        {
+        if (TryRejectUse(ent, args.User, selfHit: ent.Comp.SelfHitOnAttack))
             args.Cancelled = true;
-
-            ApplyPenalty(ent, args.User, selfHit: ent.Comp.SelfHitOnAttack);
-        }
     }
 
     private void OnShootAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref AttemptShootEvent args)
@@ -100,16 +92,22 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (!CanUseEquipment(ent.AsNullable(), args.User, quiet: true))
-        {
+        if (TryRejectUse(ent, args.User))
             args.Cancelled = true;
-            ApplyPenalty(ent, args.User);
-        }
+    }
+
+    private bool TryRejectUse(Entity<RestrictedFactionEquipmentComponent> ent, EntityUid user, bool selfHit = false)
+    {
+        if (CanUseEquipment(ent.AsNullable(), user, quiet: true))
+            return false;
+
+        ApplyPenalty(ent, user, selfHit: selfHit);
+        return true;
     }
 
     public bool CanUseEquipment(Entity<RestrictedFactionEquipmentComponent?> ent, EntityUid user, bool quiet = false)
     {
-        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent) || Paused(ent))
+        if (!_restrictedQuery.Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent) || Paused(ent))
             return false;
 
         // Скрытые компоненты пользователей и whitelist доступны только серверу.
@@ -135,10 +133,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
         foreach (var hostileFaction in ent.Comp.HostileFactions)
         {
-            if (_npcFaction.IsMember(user, hostileFaction))
-                return true;
-
-            if (TryComp<FactionMemberComponent>(user, out var member) && member.Factions.Contains(hostileFaction))
+            if (_npcFaction.IsMember(user, hostileFaction) || _factionMember.IsMember(user, hostileFaction))
                 return true;
         }
 
@@ -147,8 +142,12 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
     private void OnUnpaused(Entity<RestrictedFactionEquipmentComponent> ent, ref EntityUnpausedEvent args)
     {
-        foreach (var (user, expiry) in ent.Comp.UserPenaltyCooldowns.ToArray())
-            ent.Comp.UserPenaltyCooldowns[user] = expiry + args.PausedTime;
+        _unpauseBuffer.Clear();
+        foreach (var user in ent.Comp.UserPenaltyCooldowns.Keys)
+            _unpauseBuffer.Add(user);
+
+        foreach (var user in _unpauseBuffer)
+            ent.Comp.UserPenaltyCooldowns[user] += args.PausedTime;
     }
 
     public void ApplyPenalty(Entity<RestrictedFactionEquipmentComponent> ent, EntityUid user, bool selfHit = false)
@@ -182,7 +181,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
         if (selfHit)
         {
-            if (TryComp<MeleeWeaponComponent>(ent, out var melee))
+            if (_meleeQuery.TryGetComponent(ent, out var melee))
                 _damageable.TryChangeDamage(user, melee.Damage, origin: ent);
             else if (ent.Comp.PenaltyDamage != null)
                 _damageable.TryChangeDamage(user, ent.Comp.PenaltyDamage, origin: ent);

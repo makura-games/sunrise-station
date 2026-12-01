@@ -1,7 +1,6 @@
 using Content.Shared.Trigger.Systems;
 using System.Numerics;
 using Content.Shared._Sunrise.ClockworkCult.Components;
-using Content.Shared._Sunrise.Weapons.Melee.Events;
 using Content.Shared.Actions.Events;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
@@ -36,6 +35,7 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ClockworkCultistSystem _cultist = default!;
+    [Dependency] private ReflectSystem _reflect = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<ClockworkMarauderComponent> _marauderQuery = default!;
@@ -49,7 +49,6 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
 
         SubscribeLocalEvent<ClockworkMarauderComponent, ProjectileReflectAttemptEvent>(OnProjectileReflectAttempt);
         SubscribeLocalEvent<ClockworkMarauderComponent, HitScanReflectAttemptEvent>(OnHitscanReflectAttempt);
-        SubscribeLocalEvent<ClockworkMarauderComponent, SunriseMeleeDamageEvent>(OnMeleeDamage);
         SubscribeLocalEvent<MobStateComponent, DisarmAttemptEvent>(OnDisarmAttempt);
         SubscribeLocalEvent<ClockworkMarauderComponent, MobStateChangedEvent>(OnMobStateChanged,
             before: [typeof(TriggerOnMobstateChangeSystem)]);
@@ -73,47 +72,53 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         if (!_mobStateQuery.TryGetComponent(ent.Owner, out var mobState) || !_mobState.IsAlive(ent.Owner, mobState))
             return;
 
-        if (!_physicsQuery.TryGetComponent(args.ProjUid, out var physics) ||
-            !IsFrontalAttack(ent.Owner, physics.LinearVelocity))
+        if (!_physicsQuery.TryGetComponent(args.ProjUid, out var physics))
+            return;
+
+        var relativeVelocity = _physics.GetMapLinearVelocity(args.ProjUid, component: physics) - _physics.GetMapLinearVelocity(ent.Owner);
+        if (!IsFrontalAttack(ent.Owner, relativeVelocity))
             return;
 
         var damageTotal = (float) args.Component.Damage.GetTotal();
         var isStaminaOnly = damageTotal <= 0f;
 
         float chance;
+        ReflectType reflectType;
         var isEnergy = false;
         if (isStaminaOnly)
         {
             chance = 1f;
             isEnergy = true;
+            reflectType = ReflectType.Energy;
         }
         else if (_reflectiveQuery.TryGetComponent(args.ProjUid, out var reflective) &&
                  (reflective.Reflective & ReflectType.Energy) != 0)
         {
             chance = ent.Comp.EnergyReflectChance;
             isEnergy = true;
+            reflectType = reflective.Reflective;
         }
         else
         {
             chance = MathF.Max(ent.Comp.BallisticMinReflectChance, ent.Comp.EnergyReflectChance - damageTotal / ent.Comp.BallisticDamageChanceDivisor);
+            reflectType = _reflectiveQuery.TryGetComponent(args.ProjUid, out var ballisticReflective)
+                ? ballisticReflective.Reflective
+                : ReflectType.NonEnergy;
         }
 
         if (chance < 1f && !_random.Prob(chance))
             return;
 
-        args.Cancelled = true;
-
-        // Отражаем без автонаведения на стрелка с небольшим случайным разбросом
-        var scatter = Angle.FromDegrees(_random.NextFloat(-ent.Comp.ReflectScatter, ent.Comp.ReflectScatter));
-        var reflectedVelocity = scatter.RotateVec(-physics.LinearVelocity);
-        _physics.SetLinearVelocity(args.ProjUid, reflectedVelocity, body: physics);
-
-        if (reflectedVelocity.LengthSquared() > 0.0001f)
-            _transform.SetWorldRotation(args.ProjUid, reflectedVelocity.ToWorldAngle() + args.Component.Angle);
-
         var sound = isEnergy ? ent.Comp.EnergyReflectSound : ent.Comp.BallisticReflectSound;
-        if (sound != null)
-            _audio.PlayPvs(sound, ent.Owner);
+        args.Cancelled = _reflect.ApplyProjectileReflection(
+            ent.Owner,
+            ent.Owner,
+            (args.ProjUid, args.Component),
+            physics,
+            Angle.FromDegrees(ent.Comp.ReflectScatter * 2f),
+            reflectType,
+            sound: sound,
+            showPopup: false);
     }
 
     private void OnHitscanReflectAttempt(Entity<ClockworkMarauderComponent> ent, ref HitScanReflectAttemptEvent args)
@@ -130,30 +135,17 @@ public sealed partial class ClockworkMarauderSystem : EntitySystem
         if (!_random.Prob(ent.Comp.EnergyReflectChance))
             return;
 
-        var scatter = Angle.FromDegrees(_random.NextFloat(-ent.Comp.ReflectScatter, ent.Comp.ReflectScatter));
-        args.Direction = scatter.RotateVec(-args.Direction);
+        args.Direction = _reflect.ApplyHitscanReflection(
+            ent.Owner,
+            ent.Owner,
+            args.Shooter,
+            args.SourceItem,
+            args.Direction,
+            Angle.FromDegrees(ent.Comp.ReflectScatter * 2f),
+            sound: ent.Comp.EnergyReflectSound,
+            showPopup: false);
         args.Reflected = true;
         args.Reflector = ent.Owner;
-
-        if (ent.Comp.EnergyReflectSound != null)
-            _audio.PlayPvs(ent.Comp.EnergyReflectSound, ent.Owner);
-    }
-
-    private void OnMeleeDamage(Entity<ClockworkMarauderComponent> ent, ref SunriseMeleeDamageEvent args)
-    {
-        if (args.Cancelled)
-            return;
-
-        var positiveTotal = 0f;
-        foreach (var val in args.Damage.DamageDict.Values)
-        {
-            if (val > 0)
-                positiveTotal += (float) val;
-        }
-
-        // Игнорируем слабые удары ниже порога силы, но пропускаем лечение (отрицательный урон)
-        if (positiveTotal > 0f && positiveTotal < ent.Comp.ForceThreshold)
-            args.Cancelled = true;
     }
 
     private void OnDisarmAttempt(Entity<MobStateComponent> target, ref DisarmAttemptEvent args)

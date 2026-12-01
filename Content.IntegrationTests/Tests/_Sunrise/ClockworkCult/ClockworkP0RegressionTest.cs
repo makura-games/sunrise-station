@@ -728,8 +728,8 @@ public sealed class ClockworkP0RegressionTest
             var altar = em.SpawnEntity("SunriseAltarCredence", map.MapCoords.Offset(new Vector2(1000, 1000)));
             server.System<SharedTransformSystem>().Unanchor(altar, em.GetComponent<TransformComponent>(altar));
             var slab = em.SpawnEntity("SunriseClockworkSlab", map.MapCoords);
-            Assert.That(server.System<ClockworkStructureSystem>().TryAnchorWithSlab(
-                (altar, em.GetComponent<ClockworkStructureComponent>(altar)), slab, user), Is.False);
+            em.EventBus.RaiseLocalEvent(altar, new Content.Shared.Interaction.InteractUsingEvent(user, slab, altar, em.GetComponent<TransformComponent>(altar).Coordinates));
+            Assert.That(em.GetComponent<TransformComponent>(altar).Anchored, Is.False);
         });
         await pair.CleanReturnAsync();
     }

@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
-using Content.Shared._Sunrise.Weapons.Melee.Events; // Sunrise added - обработка урона ближнего боя до его применения
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Components;
@@ -507,11 +506,14 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
 
         // For consistency with wide attacks stuff needs damageable.
+        // Sunrise edit start - проверка порога силы ближнего боя до MeleeHitEvent
         if (Deleted(target) ||
             !HasComp<DamageableComponent>(target) ||
             !TryComp(target, out TransformComponent? targetXform) ||
             // Not in LOS.
-            !InRange(user, target.Value, component.Range, session))
+            !InRange(user, target.Value, component.Range, session) ||
+            IsBlockedByMeleeForceThreshold(target.Value, meleeUid, damage))
+        // Sunrise edit end
         {
             // Leave IsHit set to true, because the only time it's set to false
             // is when a melee weapon is examined. Misses are inferred from an
@@ -564,13 +566,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-        // Sunrise edit start - обработка урона ближнего боя и применение пробития брони
-        var meleeDamage = new SunriseMeleeDamageEvent(user, meleeUid, modifiedDamage);
-        RaiseLocalEvent(target.Value, ref meleeDamage);
-        if (meleeDamage.Cancelled)
-            return;
-
-        modifiedDamage = meleeDamage.Damage;
+        // Sunrise edit start - применение пробития брони при ударе ближнего боя
         var damageResult = Damageable.ChangeDamage(target.Value, modifiedDamage, origin: user, ignoreResistances: resistanceBypass,
             armorPenetration: component.ArmorPenetration);
         if (!damageResult.Empty)
@@ -707,6 +703,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             if (!Blocker.CanAttack(user, entity, (meleeUid, component)))
                 continue;
 
+            // Sunrise added start - проверка порога силы ближнего боя до MeleeHitEvent
+            if (IsBlockedByMeleeForceThreshold(entity, meleeUid, damage))
+                continue;
+            // Sunrise added end
+
             targets.Add(entity);
         }
 
@@ -754,16 +755,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-            // Sunrise edit start - обработка урона ближнего боя и применение пробития брони
-            var meleeDamage = new SunriseMeleeDamageEvent(user, meleeUid, modifiedDamage);
-            RaiseLocalEvent(entity, ref meleeDamage);
-            if (meleeDamage.Cancelled)
-            {
-                targets.RemoveAt(i);
-                continue;
-            }
-
-            var damageResult = Damageable.ChangeDamage(entity, meleeDamage.Damage, origin: user, ignoreResistances: resistanceBypass,
+            // Sunrise edit start - применение пробития брони при широком ударе ближнего боя
+            var damageResult = Damageable.ChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: resistanceBypass,
                 armorPenetration: component.ArmorPenetration);
             // Sunrise edit end
 

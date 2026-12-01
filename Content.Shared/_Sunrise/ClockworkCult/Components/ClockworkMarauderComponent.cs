@@ -27,12 +27,6 @@ public sealed partial class ClockworkMarauderComponent : Component
     public float EnergyReflectChance = 0.30f;
 
     /// <summary>
-    /// Минимальный положительный урон для повреждения марадёра; меньшие попадания игнорируются.
-    /// </summary>
-    [DataField]
-    public float ForceThreshold = 8f;
-
-    /// <summary>
     /// Урон выносливости живым неправедникам при разоружении марадёром.
     /// </summary>
     [DataField]

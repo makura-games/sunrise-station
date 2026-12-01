@@ -324,7 +324,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
         if (!CanOpen(uid, door, user, quiet))
         {
             // Sunrise added start - отделяем фактический отказ от чистой проверки двери
-            if (user is { } actor && !Paused(uid))
+            if (user is { } actor && !Paused(uid) && door.State != DoorState.Welded)
             {
                 var ev = new Content.Shared._Sunrise.Doors.DoorOperationDeniedEvent(actor);
                 RaiseLocalEvent(uid, ref ev);
@@ -438,7 +438,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
         if (!CanClose(uid, door, user))
         {
             // Sunrise added start - отделяем фактический отказ от чистой проверки двери
-            if (user is { } actor && !Paused(uid))
+            if (user is { } actor && !Paused(uid) && door.State is not (DoorState.Welded or DoorState.Closed))
             {
                 var ev = new Content.Shared._Sunrise.Doors.DoorOperationDeniedEvent(actor);
                 RaiseLocalEvent(uid, ref ev);

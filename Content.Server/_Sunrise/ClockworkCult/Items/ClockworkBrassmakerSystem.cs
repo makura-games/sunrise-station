@@ -1,3 +1,4 @@
+using Content.Server.Materials;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -10,9 +11,11 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
+using Content.Shared.Timing.Systems;
 using Robust.Server.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.ClockworkCult.Items;
@@ -32,6 +35,9 @@ public sealed partial class ClockworkBrassmakerSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!;
+    [Dependency] private MaterialStorageSystem _materialStorage = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<ItemComponent> _itemQuery = default!;
@@ -191,13 +197,14 @@ public sealed partial class ClockworkBrassmakerSystem : EntitySystem
             return false;
         }
 
-        var curTime = _timing.CurTime;
-        if (curTime < brassmaker.Comp.NextUse)
+        if (_useDelay.IsDelayed(brassmaker.Owner))
         {
             if (!quiet)
             {
-                var remaining = (int) Math.Ceiling((brassmaker.Comp.NextUse - curTime).TotalSeconds);
-                _popup.PopupEntity(Loc.GetString("clockwork-brassmaker-cooldown", ("seconds", remaining)), brassmaker.Owner, user, PopupType.Medium);
+                var remainingSeconds = _useDelay.TryGetDelayInfo(brassmaker.Owner, out var delayInfo)
+                    ? Math.Max(1, (int) Math.Ceiling((delayInfo.EndTime - _timing.CurTime).TotalSeconds))
+                    : 1;
+                _popup.PopupEntity(Loc.GetString("clockwork-brassmaker-cooldown", ("seconds", remainingSeconds)), brassmaker.Owner, user, PopupType.Medium);
             }
             return false;
         }
@@ -216,8 +223,6 @@ public sealed partial class ClockworkBrassmakerSystem : EntitySystem
 
     private void DoProduceBrass(Entity<ClockworkBrassmakerComponent> brassmaker, EntityUid user)
     {
-        brassmaker.Comp.NextUse = _timing.CurTime + TimeSpan.FromSeconds(brassmaker.Comp.Cooldown);
-
         if (_container.TryGetContainer(brassmaker.Owner, brassmaker.Comp.StorageContainerId, out var container))
         {
             _meltBuffer.Clear();
@@ -262,16 +267,23 @@ public sealed partial class ClockworkBrassmakerSystem : EntitySystem
                 remaining -= add;
             }
 
-            var coords = _transform.GetMoverCoordinates(user);
-            while (remaining > 0)
+            if (remaining > 0)
             {
-                var count = Math.Min(remaining, brassmaker.Comp.MaxBrassStack);
-                var brass = Spawn(brassmaker.Comp.BrassPrototype, coords);
-                if (_stackQuery.TryGetComponent(brass, out var newStack))
-                    _stack.SetCount((brass, newStack), count);
+                var coords = _transform.GetMoverCoordinates(user);
+                var unitsPerSheet = GetMaterialUnitsPerSheet(brassmaker.Comp.BrassMaterialId);
+                var spawnedStacks = _materialStorage.SpawnMultipleFromMaterial(
+                    remaining * unitsPerSheet,
+                    brassmaker.Comp.BrassMaterialId,
+                    coords,
+                    out var overflowMaterial);
 
-                _hands.TryPickupAnyHand(user, brass);
-                remaining -= count;
+                if (overflowMaterial > 0 && unitsPerSheet > 0)
+                    brassmaker.Comp.StoredSteel += overflowMaterial * brassmaker.Comp.SteelPerBrass / unitsPerSheet;
+
+                foreach (var stackUid in spawnedStacks)
+                {
+                    _hands.TryPickupAnyHand(user, stackUid);
+                }
             }
 
             _popup.PopupEntity(Loc.GetString("clockwork-brassmaker-produced-count", ("count", sheetsToProduce)), user, user);
@@ -281,7 +293,24 @@ public sealed partial class ClockworkBrassmakerSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("clockwork-brassmaker-melted-partial", ("steel", brassmaker.Comp.StoredSteel), ("needed", brassmaker.Comp.SteelPerBrass)), user, user);
         }
 
+        _useDelay.TryResetDelay(brassmaker.Owner);
+
         if (brassmaker.Comp.ProduceSound != null)
             _audio.PlayPvs(brassmaker.Comp.ProduceSound, user);
+    }
+
+    private int GetMaterialUnitsPerSheet(ProtoId<MaterialPrototype> materialId)
+    {
+        if (_proto.TryIndex(materialId, out var materialProto) &&
+            materialProto.StackEntity is { } stackEntityId &&
+            _proto.TryIndex(stackEntityId, out var stackProto) &&
+            stackProto.TryComp<PhysicalCompositionComponent>(out var composition, EntityManager.ComponentFactory) &&
+            composition.MaterialComposition.TryGetValue(materialId, out var units) &&
+            units > 0)
+        {
+            return units;
+        }
+
+        return 100;
     }
 }

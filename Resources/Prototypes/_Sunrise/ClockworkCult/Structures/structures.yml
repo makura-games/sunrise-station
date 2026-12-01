@@ -41,6 +41,9 @@
             max: 4
   - type: Transform
     anchored: true
+  - type: Anchorable
+    tool: SunriseClockworkAnchoring
+    delay: 0
   - type: InteractionOutline
   - type: ClockworkStructure
     castTimeModifier: 0.5
@@ -129,7 +132,6 @@
   - type: ClockworkStructure
     castTimeModifier: 0.5
     bonusRadius: 2.0
-    canAnchorWithSlab: false
   - type: HeraldsBeacon
     powerPerPulse: 10
     range: 5.0
@@ -201,6 +203,9 @@
             max: 6
   - type: Transform
     anchored: true
+  - type: Anchorable
+    tool: SunriseClockworkAnchoring
+    delay: 0
   - type: InteractionOutline
   - type: ClockworkStructure
     castTimeModifier: 0.5
@@ -292,7 +297,6 @@
   - type: ClockworkStructure
     castTimeModifier: 0.25
     bonusRadius: 5.0
-    canAnchorWithSlab: false
   - type: HeartOfRatvar
     pulseInterval: 30
     tickInterval: 4
@@ -380,7 +384,6 @@
   - type: ClockworkStructure
     castTimeModifier: 0.2
     bonusRadius: 8.0
-    canAnchorWithSlab: false
   - type: ArkOfClockworkJusticar
     countdownDuration: 180
     pulseInterval: 5
@@ -541,6 +544,9 @@
             max: 5
   - type: Transform
     anchored: true
+  - type: Anchorable
+    tool: SunriseClockworkAnchoring
+    delay: 0
   - type: InteractionOutline
   - type: ClockworkStructure
     castTimeModifier: 0.5
@@ -602,6 +608,8 @@
   - type: Transform
     anchored: true
   - type: Anchorable
+    tool: SunriseClockworkAnchoring
+    delay: 0
   - type: InteractionOutline
   - type: ClockworkStructure
     castTimeModifier: 0.8

@@ -2,14 +2,13 @@ using Content.Shared.Materials;
 using Content.Shared.Tag;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
 /// Плавильщик, собирающий незакреплённые стальные предметы и переплавляющий их в небесную латунь.
 /// </summary>
-[RegisterComponent, AutoGenerateComponentPause]
+[RegisterComponent]
 public sealed partial class ClockworkBrassmakerComponent : Component
 {
     /// <summary>Радиус сбора незакреплённых предметов.</summary>
@@ -35,7 +34,7 @@ public sealed partial class ClockworkBrassmakerComponent : Component
     public int MaxCollectedItems = 30;
 
     /// <summary>
-    /// Предельный размер стопки латуни за одну переплавку или при пополнении в руке.
+    /// Предельный размер стопки латуни при пополнении в руке.
     /// </summary>
     [DataField]
     public int MaxBrassStack = 30;
@@ -59,22 +58,10 @@ public sealed partial class ClockworkBrassmakerComponent : Component
     public string StorageContainerId = "brassmaker_storage";
 
     /// <summary>
-    /// Прототип латунного листа, создаваемого из стали.
+    /// Идентификатор материала латуни для выпуска стопок через <c>MaterialStorageSystem</c>.
     /// </summary>
     [DataField]
-    public EntProtoId BrassPrototype = "SheetBrass1";
-
-    /// <summary>
-    /// Задержка между переплавками в секундах.
-    /// </summary>
-    [DataField]
-    public float Cooldown = 1f;
-
-    /// <summary>
-    /// Время следующей доступной переплавки.
-    /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
-    public TimeSpan NextUse;
+    public ProtoId<MaterialPrototype> BrassMaterialId = "Brass";
 
     /// <summary>
     /// Звук переплавки стали в латунь.

@@ -1,29 +1,24 @@
 using Content.Server.Doors.Systems;
-using Content.Server.Power.EntitySystems;
+using Content.Server.Electrocution;
 using Content.Shared._Sunrise.ClockworkCult.Components;
-using Content.Shared._Sunrise.Doors;
 using Content.Shared._Sunrise.ClockworkCult.Systems;
-using Content.Shared.Damage.Systems;
+using Content.Shared._Sunrise.Doors;
+using Content.Shared.Doors.Components;
 using Content.Shared.Popups;
-using Content.Shared.Stunnable;
-using Robust.Server.Audio;
-using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
 /// Серверная логика зубчатых шлюзов: пропускает культистов
-/// и бьёт чужаков током с задержкой между ударами.
+/// и вызывает штатный удар током у чужаков при фактическом отказе в доступе.
 /// </summary>
 public sealed partial class PinionDoorSystem : SharedPinionDoorSystem
 {
-    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DoorSystem _doorSystem = default!;
-    [Dependency] private PowerReceiverSystem _powerReceiver = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private SharedStunSystem _stun = default!;
-    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private ElectrocutionSystem _electrocution = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+
+    [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!;
 
     public override void Initialize()
     {
@@ -37,30 +32,21 @@ public sealed partial class PinionDoorSystem : SharedPinionDoorSystem
     }
 
     /// <summary>
-    /// Проверяет доступ к зубчатому шлюзу; при отказе бьёт неправедника током, если есть питание и истёк кулдаун.
+    /// Проверяет доступ к зубчатому шлюзу; при отказе бьёт неправедника током через <see cref="ElectrocutionSystem"/>,
+    /// если дверь не заварена, запитана и истёк кулдаун шока.
     /// </summary>
     public bool Process(Entity<PinionDoorComponent> ent, EntityUid user)
     {
         if (IsClockworkMember(user))
             return true;
 
-        if (!_powerReceiver.IsPowered(ent.Owner))
+        if (_doorQuery.TryGetComponent(ent.Owner, out var door) && door.State == DoorState.Welded)
             return false;
 
-        var curTime = _timing.CurTime;
-        if (curTime < ent.Comp.NextShockTime)
+        if (!_electrocution.TryDoElectrifiedAct(ent.Owner, user))
             return false;
-
-        ent.Comp.NextShockTime = curTime + ent.Comp.ShockCooldown;
 
         _doorSystem.Deny(ent.Owner);
-
-        _damageable.TryChangeDamage(user, ent.Comp.ShockDamage, origin: ent.Owner);
-        _stun.TryAddParalyzeDuration(user, TimeSpan.FromSeconds(ent.Comp.ParalyzeTime));
-
-        if (ent.Comp.ShockSound != null)
-            _audio.PlayPvs(ent.Comp.ShockSound, ent.Owner);
-
         _popup.PopupEntity(Loc.GetString("clockwork-pinion-door-shocked"), ent.Owner, user, PopupType.MediumCaution);
 
         return false;

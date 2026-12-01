@@ -13,6 +13,19 @@
     factions:
     - ClockworkCult
   - type: StationAiRemoteAccessBlocked
+  - type: Electrified
+    enabled: true
+    usesApcPower: true
+    onBump: false
+    onAttacked: false
+    onHandInteract: false
+    onInteractUsing: false
+    onActivateInWorld: false
+    shockDamage: 10
+    shockTime: 2.0
+    shockDelay: 2.5
+    shockNoises:
+      path: /Audio/Items/Defib/defib_zap.ogg
   - type: PinionDoor
 
 - type: entity
@@ -30,4 +43,17 @@
     factions:
     - ClockworkCult
   - type: StationAiRemoteAccessBlocked
+  - type: Electrified
+    enabled: true
+    usesApcPower: true
+    onBump: false
+    onAttacked: false
+    onHandInteract: false
+    onInteractUsing: false
+    onActivateInWorld: false
+    shockDamage: 10
+    shockTime: 2.0
+    shockDelay: 2.5
+    shockNoises:
+      path: /Audio/Items/Defib/defib_zap.ogg
   - type: PinionDoor

@@ -18,6 +18,7 @@ using Content.Shared.Inventory.Events;
 using Content.Shared.Mind;
 using Content.Shared.Mindshield;
 using Content.Shared.Mindshield.Components;
+using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Revolutionary.Components;
@@ -29,6 +30,7 @@ using Content.Shared.Storage.EntitySystems;
 using Robust.Server.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.ClockworkCult;
 
@@ -191,14 +193,11 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         RemComp<ClockworkCultistComponent>(target);
         RemComp<ClockworkRevealedComponent>(target);
 
-        _factionMember.RemoveFaction(target, clockworkFactionId);
+        SetCultistFactionMembership(target, clockworkFactionId, nanoTrasenFactionId, isCultist: false);
 
         if (_collectiveMind.RemoveMind(target, collectiveMindId) &&
             TryComp<CollectiveMindComponent>(target, out var collective) && collective.Minds.Count == 0)
             RemComp<CollectiveMindComponent>(target);
-
-        _faction.RemoveFaction(target, clockworkFactionId);
-        _faction.AddFaction(target, nanoTrasenFactionId);
 
         if (_mind.TryGetMind(target, out var mindId, out var mind))
         {
@@ -247,12 +246,9 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         if (!HasComp<StatusIconComponent>(target))
             EnsureComp<StatusIconComponent>(target);
 
-        _factionMember.AddFaction(target, cultistComp.ClockworkFactionId);
+        SetCultistFactionMembership(target, cultistComp.ClockworkFactionId, cultistComp.NanoTrasenFactionId, isCultist: true);
 
         _collectiveMind.AddMind(target, cultistComp.CollectiveMindId);
-
-        _faction.AddFaction(target, cultistComp.ClockworkFactionId);
-        _faction.RemoveFaction(target, cultistComp.NanoTrasenFactionId);
 
         if (!HasComp<ClockworkSoulVesselComponent>(target))
             GrantClockworkActions(target, cultistComp);
@@ -260,6 +256,26 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         var rule = _ruleSystem.GetRule();
         if (rule != null)
             SyncRevealState(target, rule);
+    }
+
+    private void SetCultistFactionMembership(
+        EntityUid target,
+        ProtoId<NpcFactionPrototype> clockworkFactionId,
+        ProtoId<NpcFactionPrototype> nanoTrasenFactionId,
+        bool isCultist)
+    {
+        if (isCultist)
+        {
+            _factionMember.AddFaction(target, clockworkFactionId);
+            _faction.AddFaction(target, clockworkFactionId);
+            _faction.RemoveFaction(target, nanoTrasenFactionId);
+        }
+        else
+        {
+            _factionMember.RemoveFaction(target, clockworkFactionId);
+            _faction.RemoveFaction(target, clockworkFactionId);
+            _faction.AddFaction(target, nanoTrasenFactionId);
+        }
     }
 
     private void OnCultistShutdown(Entity<ClockworkCultistComponent> ent, ref ComponentShutdown args)
