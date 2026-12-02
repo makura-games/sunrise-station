@@ -3,7 +3,7 @@ reagent-desc-slime-steroid = Increases a slime's extract production.
 reagent-name-slime-stabilizer = slime stabilizer
 reagent-desc-slime-stabilizer = Reduces the chance of mutation when a slime splits.
 reagent-name-slime-deslimolizer = slime deslimolizer
-reagent-desc-slime-deslimolizer = Increases the chance of slime mitosis.
+reagent-desc-slime-deslimolizer = Increases a slime's mutation chance when it splits.
 reagent-name-slime-boost = slime boost
 reagent-desc-slime-boost = Increases the number of offspring a slime produces when splitting.
 

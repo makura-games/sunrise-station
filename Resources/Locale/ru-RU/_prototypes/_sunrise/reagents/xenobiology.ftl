@@ -3,7 +3,7 @@ reagent-desc-slime-steroid = Усиливает выработку экстра�
 reagent-name-slime-stabilizer = слайм-стабилизатор
 reagent-desc-slime-stabilizer = Снижает вероятность мутации слайма при делении.
 reagent-name-slime-deslimolizer = деслаймолизатор
-reagent-desc-slime-deslimolizer = Повышает вероятность митоза слайма.
+reagent-desc-slime-deslimolizer = Повышает вероятность мутации слайма при делении.
 reagent-name-slime-boost = слаймобуст
 reagent-desc-slime-boost = Увеличивает количество потомков слайма при делении.
 
