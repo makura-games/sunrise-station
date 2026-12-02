@@ -12,6 +12,7 @@ public sealed partial class SyndicateFiringPinSystem : EntitySystem
 {
     [Dependency] private BiocodeSystem _biocode = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private FiringPinSystem _firingPins = default!;
 
     private readonly HashSet<ProtoId<NpcFactionPrototype>> _factions = ["Syndicate"];
 
@@ -46,6 +47,7 @@ public sealed partial class SyndicateFiringPinSystem : EntitySystem
 
     private void OnInserted(Entity<FiringPinHolderComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
+        _firingPins.OnPinInserted(ent, ref args);
         if (!_net.IsServer || args.Container.ID != FiringPinHolderComponent.PinContainerName ||
             !TryComp<SyndicateFiringPinComponent>(args.Entity, out var component))
             return;

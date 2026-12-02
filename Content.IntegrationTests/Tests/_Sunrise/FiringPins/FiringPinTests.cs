@@ -32,6 +32,95 @@ public sealed class FiringPinTests : InteractionTest
 ";
 
     [Test]
+    public async Task RemovalCompletesWhenPinDoesNotChange()
+    {
+        EntityUid gun = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            gun = SEntMan.SpawnEntity("WeaponSubMachineGunC20r", coordinates);
+            var holder = SEntMan.GetComponent<FiringPinHolderComponent>(gun);
+            holder.PinExtractionDelay = 0.2f;
+            var screwdriver = SEntMan.SpawnEntity("Screwdriver", coordinates);
+            Assert.That(HandSys.TryPickupAnyHand(SPlayer, screwdriver), Is.True);
+            Assert.That(SEntMan.System<FiringPinSystem>().TryRemovePin((gun, holder), screwdriver, SPlayer), Is.True);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var holder = SEntMan.GetComponent<FiringPinHolderComponent>(gun);
+            Assert.That(holder.PinContainer.ContainedEntities, Is.Empty);
+            Assert.That(holder.ActivePinRemovals, Is.Empty);
+        });
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task RemovalDoesNotRemoveChangedPin(bool reinsertOriginal)
+    {
+        EntityUid gun = default;
+        EntityUid replacement = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            gun = SEntMan.SpawnEntity("WeaponSubMachineGunC20r", coordinates);
+            var holder = SEntMan.GetComponent<FiringPinHolderComponent>(gun);
+            holder.PinExtractionDelay = 0.2f;
+            var system = SEntMan.System<FiringPinSystem>();
+            var containers = SEntMan.System<SharedContainerSystem>();
+            var original = system.FiringPins((gun, holder))[0];
+            var screwdriver = SEntMan.SpawnEntity("Screwdriver", coordinates);
+            Assert.That(HandSys.TryPickupAnyHand(SPlayer, screwdriver), Is.True);
+            Assert.That(system.TryRemovePin((gun, holder), screwdriver, SPlayer), Is.True);
+            var secondUser = SEntMan.SpawnEntity("InteractionTestMob", coordinates);
+            var secondScrewdriver = SEntMan.SpawnEntity("Screwdriver", coordinates);
+            Assert.That(HandSys.TryPickupAnyHand(secondUser, secondScrewdriver), Is.True);
+            Assert.That(system.TryRemovePin((gun, holder), secondScrewdriver, secondUser), Is.True);
+            Assert.That(holder.ActivePinRemovals, Has.Count.EqualTo(2));
+            var firstRemoval = holder.ActivePinRemovals[0];
+            var secondRemoval = holder.ActivePinRemovals[1];
+            Assert.That(containers.Remove(original, holder.PinContainer), Is.True);
+            Assert.That(holder.ActivePinRemovals, Is.Empty);
+            Assert.That(DoAfterSys.IsRunning(firstRemoval), Is.False);
+            Assert.That(DoAfterSys.IsRunning(secondRemoval), Is.False);
+            replacement = reinsertOriginal ? original : SEntMan.SpawnEntity("FiringPinPistol", coordinates);
+            Assert.That(containers.Insert(replacement, holder.PinContainer), Is.True);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+        {
+            var holder = SEntMan.GetComponent<FiringPinHolderComponent>(gun);
+            Assert.That(holder.PinContainer.ContainedEntities, Does.Contain(replacement));
+        });
+    }
+
+    [Test]
+    public async Task PinInsertionRejectsLockedOccupiedAndIncompatibleHolders()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            var gun = SEntMan.SpawnEntity("WeaponSubMachineGunC20r", coordinates);
+            var holder = SEntMan.GetComponent<FiringPinHolderComponent>(gun);
+            var system = SEntMan.System<FiringPinSystem>();
+            var pin = SEntMan.SpawnEntity("FiringPinPistol", coordinates);
+            Assert.That(system.TryInsertPin((gun, holder), pin, SPlayer), Is.False);
+            var oldPin = system.FiringPins((gun, holder))[0];
+            Assert.That(SEntMan.System<SharedContainerSystem>().Remove(oldPin, holder.PinContainer), Is.True);
+            holder.PinLocked = true;
+            Assert.That(system.TryInsertPin((gun, holder), pin, SPlayer), Is.False);
+            holder.PinLocked = false;
+            var incompatible = SEntMan.SpawnEntity("FiringPinLaser", coordinates);
+            Assert.That(system.TryInsertPin((gun, holder), incompatible, SPlayer), Is.False);
+            Assert.That(system.TryInsertPin((gun, holder), pin, SPlayer), Is.True);
+        });
+    }
+
+    [Test]
     public async Task FiringPinStealObjectivesUseCorrectTargets()
     {
         await Server.WaitAssertion(() =>

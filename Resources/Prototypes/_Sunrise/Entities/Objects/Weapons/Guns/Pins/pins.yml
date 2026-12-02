@@ -161,7 +161,7 @@
   parent: FiringPin
   id: FiringPinExpedition
   name: expedition firing pin
-  description: This universal pin prevents the gun from firing when on station, useful for managing weaponry used on offstation exploration.
+  description: A compact firing pin with a small electronic module. you see small gps antenna on the side.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
@@ -175,7 +175,7 @@
   parent: FiringPin
   id: FiringPinGamma
   name: gamma firing pin
-  description: Allows a mindshielded user to fire on a station during gamma, delta or epsilon alert.
+  description: A compact hi-tech firing pin fitted with an electronic module.
   components:
   - type: FiringPin
     pinType: Gamma
@@ -201,7 +201,7 @@
   parent: BaseItem
   id: FiringPinTestRange
   name: test range firing pin
-  description: Allows firing near a test range beacon or target. It can be emagged to work anywhere.
+  description: Allows firing near a test range beacon or target.
   components:
   - type: Item
     size: Small
@@ -219,7 +219,7 @@
   parent: FiringPin
   id: FiringPinMindShield
   name: mindshield firing pin
-  description: Allows firing only with an active mindshield implant.
+  description: A firing pin with a small electronic sensor.
   components:
   - type: FiringPin
     pinType: GunUpgrade
@@ -230,14 +230,14 @@
   parent: BoxCardboard
   id: BoxFiringPinTestRange
   name: test range firing pin box
-  description: Four test range firing pins and a screwdriver.
+  description: A cardboard box marked for use at the firing range.
   components:
   - type: EntityTableContainerFill
     containers:
       storagebase: !type:AllSelector
         children:
         - id: FiringPinTestRange
-          amount: 4
+          amount: 3
         - id: Screwdriver
 
 - type: entity
@@ -254,7 +254,7 @@
   parent: [BaseSyndicateContraband, FiringPin]
   id: FiringPinSyndicate
   name: syndicate firing pin
-  description: A firing pin that only responds to Syndicate operatives.
+  description: A compact firing pin with an electronic module. you can see a smal blood-red letter "S" engraved on the side.
   components:
   - type: FiringPin
     pinType: Syndicate

@@ -1,4 +1,5 @@
 using Content.Shared.Tools;
+using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
@@ -6,7 +7,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.FiringPins;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class FiringPinHolderComponent : Component
 {
     /// <summary>
@@ -41,5 +42,11 @@ public sealed partial class FiringPinHolderComponent : Component
 
     [ViewVariables]
     public Container PinContainer = default!;
+
+    [AutoNetworkedField]
+    public uint PinRevision;
+
+    [ViewVariables]
+    public readonly List<DoAfterId> ActivePinRemovals = new();
     public const string PinContainerName = "firing_pin";
 }
