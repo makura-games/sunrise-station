@@ -73,12 +73,13 @@ public sealed partial class SlimeSystem : EntitySystem
         return true;
     }
 
-    public bool TrySplitSlime(Entity<SlimeComponent?> slime, int split_amount)
+    public bool TrySplitSlime(Entity<SlimeComponent?> slime, int splitAmount)
     {
         if (!Resolve(slime, ref slime.Comp, false)) return false;
-        var newNutrition = slime.Comp.CurrentNutrition / split_amount;
+        splitAmount = GetSplitAmount(splitAmount, slime.Comp.SplitAmountOverride);
+        var newNutrition = slime.Comp.CurrentNutrition / splitAmount;
         var random = _robustRandom.GetRandom();
-        for (int i = 0; i < split_amount; i++)
+        for (int i = 0; i < splitAmount; i++)
         {
             string protoName;
             if (slime.Comp.MutationChance >= 1.0f && slime.Comp.MutationOnMaxSplit != null)
@@ -107,6 +108,9 @@ public sealed partial class SlimeSystem : EntitySystem
         _entityManager.PredictedQueueDeleteEntity(slime.Owner);
         return true;
     }
+
+    public static int GetSplitAmount(int baseSplitAmount, int? splitAmountOverride) =>
+        splitAmountOverride ?? baseSplitAmount;
 
     public bool QueueSlimeSplit(Entity<SlimeComponent?> slime, int splitAmount)
     {

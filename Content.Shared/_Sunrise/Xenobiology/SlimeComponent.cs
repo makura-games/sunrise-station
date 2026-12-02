@@ -40,6 +40,12 @@ public sealed partial class SlimeComponent : Component
     /// </summary>
     [DataField("mutationChance", required: true), AutoNetworkedField]
     public FixedPoint2 MutationChance;
+
+    /// <summary>
+    /// Переопределённое количество потомков при делении слайма.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public int? SplitAmountOverride;
     
     /// <summary>
     /// If mutating, the list of possible slimes to become.

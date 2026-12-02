@@ -38,3 +38,17 @@
       - !type:SlimeDeslimolizer
         mutationChanceIncreasePerUnit: 0.25
         maxMutationChanceIncrease: 0.25
+
+- type: reagent
+  id: SunriseSlimeBoost
+  name: reagent-name-slime-boost
+  group: Biological
+  desc: reagent-desc-slime-boost
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#E6A3D7"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SlimeBoost
+        offspringAmount: 5
