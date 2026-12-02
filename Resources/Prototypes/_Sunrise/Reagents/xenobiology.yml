@@ -22,7 +22,8 @@
     Bloodstream:
       metabolismRate: 1
       effects:
-      - !type:SlimeStabilizer
+      - !type:SlimeMutationChance
+        mutationChanceChangePerUnit: -0.25
 
 - type: reagent
   id: SunriseSlimeDeslimolizer
@@ -35,9 +36,8 @@
     Bloodstream:
       metabolismRate: 1
       effects:
-      - !type:SlimeDeslimolizer
-        mutationChanceIncreasePerUnit: 0.25
-        maxMutationChanceIncrease: 0.25
+      - !type:SlimeMutationChance
+        mutationChanceChangePerUnit: 0.25
 
 - type: reagent
   id: SunriseSlimeBoost

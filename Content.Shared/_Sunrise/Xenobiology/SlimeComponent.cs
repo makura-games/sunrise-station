@@ -74,16 +74,10 @@ public sealed partial class SlimeComponent : Component
     public FixedPoint2 SlimeSteroidDoseRemainder = FixedPoint2.Zero;
 
     /// <summary>
-    /// Доля дозы стабилизатора, усвоенная слаймом.
+    /// Суммарное изменение шанса мутации от стабилизатора и дестабилизатора.
     /// </summary>
     [ViewVariables, AutoNetworkedField]
-    public FixedPoint2 SlimeStabilizerDose = FixedPoint2.Zero;
-
-    /// <summary>
-    /// Суммарная прибавка к шансу мутации, полученная от деслаймолизатора.
-    /// </summary>
-    [ViewVariables, AutoNetworkedField]
-    public FixedPoint2 SlimeDeslimolizerMutationBonus = FixedPoint2.Zero;
+    public FixedPoint2 SlimeMutationChanceModifier = FixedPoint2.Zero;
 
     [DataField, AutoNetworkedField]
     public float CurrentNutrition = 100f;
