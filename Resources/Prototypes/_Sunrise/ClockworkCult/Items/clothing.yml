@@ -83,7 +83,7 @@
         Blunt: 0.55
         Slash: 0.55
         Piercing: 0.65
-        Heat: 0.55
+        Heat: 0.6
         Shock: 0.7
         Caustic: 0.0
   - type: RestrictedFactionEquipment
@@ -134,11 +134,10 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.6
-        Slash: 0.6
-        Piercing: 0.4
-        Heat: 0.5
-        Caustic: 0.0
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
   - type: RestrictedFactionEquipment
     igniteHostile: true
     allowedUsers:
@@ -174,15 +173,6 @@
     unequipDelay: 6
     stripDelay: 6
   - type: NoSlip
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.65
-        Slash: 0.65
-        Piercing: 0.55
-        Heat: 0.5
-        Shock: 0.7
-        Caustic: 0.0
   - type: RestrictedFactionEquipment
     igniteHostile: true
     allowedUsers:
@@ -218,15 +208,6 @@
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_gauntlets
   - type: Insulated
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.6
-        Slash: 0.6
-        Piercing: 0.5
-        Heat: 0.5
-        Shock: 0.1
-        Caustic: 0.0
   - type: RestrictedFactionEquipment
     igniteHostile: true
     allowedUsers:

@@ -4,11 +4,16 @@
   name: pinion airlock
   description: A reinforced brass airlock adorned with clockwork gears and sacred iconography.
   components:
+  - type: ContainerFill
+    containers:
+      board: []
   - type: Sprite
     sprite: _Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
   - type: Construction
     graph: SunrisePinionAirlock
     node: completed
+    containers:
+    - board
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -34,11 +39,16 @@
   name: glass pinion airlock
   description: A reinforced glass airlock framed with rotating celestial gears and brass filigree.
   components:
+  - type: ContainerFill
+    containers:
+      board: []
   - type: Sprite
     sprite: _Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
   - type: Construction
     graph: SunrisePinionAirlockGlass
     node: completed
+    containers:
+    - board
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -57,3 +67,31 @@
     shockNoises:
       path: /Audio/Items/Defib/defib_zap.ogg
   - type: PinionDoor
+
+- type: entity
+  parent: AirlockAssembly
+  id: SunrisePinionAirlockAssembly
+  name: pinion airlock assembly
+  description: The integrated brass mechanisms of a pinion airlock.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
+    state: assembly
+  - type: Construction
+    graph: SunrisePinionAirlock
+    node: assembly
+    containers:
+    - board
+
+- type: entity
+  parent: SunrisePinionAirlockAssembly
+  id: SunrisePinionAirlockGlassAssembly
+  name: glass pinion airlock assembly
+  description: The integrated brass mechanisms of a glass pinion airlock.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
+    state: assembly
+  - type: Construction
+    graph: SunrisePinionAirlockGlass
+    node: assembly

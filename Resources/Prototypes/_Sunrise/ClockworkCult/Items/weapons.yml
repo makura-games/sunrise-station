@@ -143,6 +143,7 @@
     - back
   - type: ClockworkThrownWeapon
   - type: MeleeWeapon
+    wideAnimationRotation: -135
     damage:
       types:
         Blunt: 10
@@ -220,6 +221,7 @@
   - type: ClockworkThrownWeapon
   - type: ClockworkSword
   - type: MeleeWeapon
+    wideAnimationRotation: -135
     attackRate: 1.25
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg

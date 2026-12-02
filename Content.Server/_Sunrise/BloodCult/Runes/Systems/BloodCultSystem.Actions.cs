@@ -42,7 +42,6 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
             SubscribeLocalEvent<BloodCultistComponent, ShadowShacklesDoAfterEvent>(OnShadowShacklesDoAfter);
             SubscribeLocalEvent<BloodCultistComponent, TeleportSpellUsedEvent>(OnTeleportSpellUser);
             SubscribeLocalEvent<BloodCultistComponent, TwistedConstructSpellUsedEvent>(OnTwistedConstructSpellUser);
-            SubscribeLocalEvent<BloodCultistComponent, CultBloodRitualInstantActionEvent>(OnCultBloodRitual);
             SubscribeLocalEvent<BloodCultistComponent, CultBloodMagicInstantActionEvent>(OnCultBloodMagic);
             SubscribeLocalEvent<BloodCultistComponent, CultMagicBloodCallEvent>(OnCultMagicBlood);
             SubscribeLocalEvent<BloodCultistComponent, CultConvertAirlockEvent>(OnCultConvertAirlock);
@@ -167,35 +166,6 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
             _ui.TryToggleUi(uid, CultSpellProviderUiKey.Key, actor.PlayerSession);
         }
 
-        private void OnCultBloodRitual(EntityUid uid,
-            BloodCultistComponent component,
-            CultBloodRitualInstantActionEvent args)
-        {
-            foreach (var hand in _handsSystem.EnumerateHands(uid))
-            {
-                var containedEntity = _handsSystem.GetHeldItem(uid, hand);
-                if (!TryComp(containedEntity, out MetaDataComponent? metaData))
-                    continue;
-                if (metaData.EntityPrototype == null)
-                    continue;
-                if (metaData.EntityPrototype.ID == CultBloodSpeelPrototypeId)
-                {
-                    QueueDel(containedEntity);
-                    return;
-                }
-
-                _handsSystem.TryDrop(uid, checkActionBlocker: false);
-            }
-
-            var spell = Spawn(CultBloodSpeelPrototypeId, Transform(uid).Coordinates);
-            var isPickup = _handsSystem.TryPickup(uid,
-                spell,
-                checkActionBlocker: false,
-                animateUser: false,
-                animate: false);
-            if (!isPickup)
-                QueueDel(spell);
-        }
 
         private void OnTeleportSpellUser(EntityUid uid, BloodCultistComponent component, TeleportSpellUsedEvent args)
         {

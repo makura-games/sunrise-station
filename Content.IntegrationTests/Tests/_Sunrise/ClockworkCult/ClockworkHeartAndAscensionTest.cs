@@ -405,6 +405,7 @@ public sealed class ClockworkHeartAndAscensionTest
             Assert.That(pin.IsActive, Is.False);
 
             em.DeleteEntity(ruleEnt);
+            em.DeleteEntity(map.MapUid);
             em.DeleteEntity(other.MapUid);
         });
 

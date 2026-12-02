@@ -2,9 +2,9 @@ using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.FactionWorkshop;
+using Content.Shared._Sunrise.Hands;
 using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.DoAfter;
-using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
@@ -26,6 +26,7 @@ namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 public sealed partial class ClockworkItemEnchantSystem
 {
     [Dependency] private SharedStationAiSystem _stationAi = default!;
+    [Dependency] private HandSpellSystem _handSpell = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
 
 
@@ -33,7 +34,7 @@ public sealed partial class ClockworkItemEnchantSystem
     {
         SubscribeLocalEvent<ClockworkCultistComponent, ClockworkMidasTouchActionEvent>(OnMidasAction);
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, AfterInteractEvent>(OnMidasAfterInteract);
-        SubscribeLocalEvent<SunriseTouchSpellMidasComponent, DroppedEvent>(OnMidasDropped);
+        SubscribeLocalEvent<SunriseTouchSpellMidasComponent, ComponentShutdown>(OnMidasShutdown);
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, UseInHandEvent>(OnMidasUseInHand, before: new[] { typeof(SharedEmitSoundSystem) });
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, RadialSelectorSelectedMessage>(OnMidasRadialSelected);
         SubscribeLocalEvent<SunriseTouchSpellMidasComponent, ClockworkMidasSiliconDoAfterEvent>(OnMidasSiliconDoAfter);
@@ -62,6 +63,7 @@ public sealed partial class ClockworkItemEnchantSystem
     public bool CanDispelMidasAura(Entity<SunriseTouchSpellMidasComponent?> ent, EntityUid user, bool quiet = false)
     {
         return Resolve(ent, ref ent.Comp, false)
+            && _handSpell.IsActive(ent.Owner)
             && !TerminatingOrDeleted(ent.Owner)
             && !EntityManager.IsQueuedForDeletion(ent.Owner)
             && _hands.IsHolding(user, ent.Owner);
@@ -77,7 +79,7 @@ public sealed partial class ClockworkItemEnchantSystem
 
         if (_net.IsServer)
         {
-            QueueDel(ent.Owner);
+            _handSpell.TryDispel(ent.Owner);
             _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), user, user);
         }
 
@@ -163,10 +165,12 @@ public sealed partial class ClockworkItemEnchantSystem
         args.Handled = true;
     }
 
-    private void OnMidasDropped(EntityUid uid, SunriseTouchSpellMidasComponent comp, DroppedEvent args)
+    private void OnMidasShutdown(Entity<SunriseTouchSpellMidasComponent> ent, ref ComponentShutdown args)
     {
-        if (_net.IsServer)
-            QueueDel(uid);
+        ent.Comp.PendingBrassTarget = null;
+        if (_net.IsServer && TryComp<HandSpellComponent>(ent.Owner, out var spell) &&
+            spell.InitialHolder is { } holder)
+            _ui.CloseUi(ent.Owner, ClockworkMagicUiKey.MidasChoice, holder);
     }
 
     private void OnMidasAfterInteract(EntityUid uid, SunriseTouchSpellMidasComponent comp, AfterInteractEvent args)
@@ -198,17 +202,8 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!CanUseMidasTouch(ent.Owner))
             return false;
 
-        if (TryGetHeldMidasAura(ent.Owner, out _))
-            return true;
-
-        if (!_hands.TryGetEmptyHand(ent.Owner, out _))
-        {
-            if (!quiet && _net.IsServer)
-                _popup.PopupEntity(Loc.GetString("clockwork-midas-no-empty-hand"), ent.Owner, ent.Owner);
-            return false;
-        }
-
-        return true;
+        return _handSpell.CanToggleHandSpell(ent.Owner, ent.Comp.MidasSpellPrototype,
+            noFreeHandPopup: "clockwork-midas-no-empty-hand", quiet: quiet);
     }
 
     /// <summary>
@@ -222,8 +217,7 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!CanToggleMidasAura((ent.Owner, ent.Comp)))
             return false;
 
-        ToggleMidasAura((ent.Owner, ent.Comp), sourceAction);
-        return true;
+        return ToggleMidasAura((ent.Owner, ent.Comp), sourceAction);
     }
 
     /// <summary>
@@ -282,6 +276,7 @@ public sealed partial class ClockworkItemEnchantSystem
         bool quiet = false)
     {
         if (!Resolve(midasAura, ref midasAura.Comp, false)
+            || !_handSpell.IsActive(midasAura.Owner)
             || Deleted(midasAura.Owner)
             || !_cultistQuery.HasComponent(user)
             || !CanUseMidasTouch(user))
@@ -379,35 +374,23 @@ public sealed partial class ClockworkItemEnchantSystem
         return ApplyMidasTouch((midasAura.Owner, midasAura.Comp), target, user);
     }
 
-    private void ToggleMidasAura(Entity<ClockworkCultistComponent> ent, EntityUid? sourceAction)
+    private bool ToggleMidasAura(Entity<ClockworkCultistComponent> ent, EntityUid? sourceAction)
     {
-        // Повторный клик по подготовленному экшену убирает ауру из руки, сохраняя сам экшен до применения.
-        if (TryGetHeldMidasAura(ent.Owner, out var held))
-        {
-            if (_net.IsServer)
-            {
-                QueueDel(held);
-                _popup.PopupEntity(Loc.GetString("clockwork-midas-dispelled"), ent.Owner, ent.Owner);
-            }
-
-            return;
-        }
+        var wasHeld = TryGetHeldMidasAura(ent.Owner, out _);
+        if (!_handSpell.TryToggleHandSpell(ent.Owner, ent.Comp.MidasSpellPrototype,
+                noFreeHandPopup: "clockwork-midas-no-empty-hand"))
+            return false;
 
         if (!_net.IsServer)
-            return;
+            return true;
 
-        var spellItem = Spawn(ent.Comp.MidasSpellPrototype, _transform.GetMoverCoordinates(ent.Owner));
-        if (TryComp<SunriseTouchSpellMidasComponent>(spellItem, out var midasComp))
+        if (!wasHeld && TryGetHeldMidasAura(ent.Owner, out var spellItem) &&
+            TryComp<SunriseTouchSpellMidasComponent>(spellItem, out var midasComp))
             midasComp.SourceAction = sourceAction;
 
-        if (!_hands.TryPickupAnyHand(ent.Owner, spellItem))
-        {
-            QueueDel(spellItem);
-            _popup.PopupEntity(Loc.GetString("clockwork-midas-no-empty-hand"), ent.Owner, ent.Owner);
-            return;
-        }
-
-        _popup.PopupEntity(Loc.GetString("clockwork-midas-invoked"), ent.Owner, ent.Owner);
+        _popup.PopupEntity(Loc.GetString(wasHeld ? "clockwork-midas-dispelled" : "clockwork-midas-invoked"),
+            ent.Owner, ent.Owner);
+        return true;
     }
 
     private bool ApplyMidasTouch(Entity<SunriseTouchSpellMidasComponent> midasAura, EntityUid target, EntityUid user)

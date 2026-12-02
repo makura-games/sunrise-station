@@ -1,6 +1,4 @@
 using Content.Client.UserInterface.Systems.Sandbox;
-using Content.Shared.Atmos.Components;
-using Content.Shared.DrawDepth;
 using Content.Shared.GameTicking;
 using Content.Shared.SubFloor;
 using Robust.Client.GameObjects;
@@ -16,7 +14,6 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
     [Dependency] private IUserInterfaceManager _ui = default!;
 
     private bool _showAll;
-    private bool _showVentPipe; // Sunrise-edit
 
     [ViewVariables(VVAccess.ReadWrite)]
     public bool ShowAll
@@ -36,21 +33,6 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
         }
     }
 
-    // Sunrise-start
-    [ViewVariables(VVAccess.ReadWrite)]
-    public bool ShowVentPipe
-    {
-        get => _showVentPipe;
-        set
-        {
-            if (_showVentPipe == value) return;
-            _showVentPipe = value;
-
-            UpdateAll();
-        }
-    }
-    // Sunrise-end
-
     public override void Initialize()
     {
         base.Initialize();
@@ -64,7 +46,7 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
     {
         // Vismask resets so need to reset this.
         ShowAll = false;
-        _showVentPipe = false;
+        ShowVentPipe = false; // Sunrise edit - обновляем подпольный визуал при смене тела
     }
 
     private void OnRequestReceived(ShowSubfloorRequestEvent ev)
@@ -83,15 +65,10 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
 
         scannerRevealed &= !ShowAll; // no transparency for show-subfloor mode.
 
-        // Sunrise-start
-        var showVentPipe = false;
-        if (HasComp<PipeAppearanceComponent>(uid))
-        {
-            showVentPipe = ShowVentPipe;
-        }
-
+        // Sunrise edit start - режим вентиляции раскрывает только трубы
+        var showVentPipe = IsVentPipeRevealed(uid);
         var revealed = !covered || ShowAll || scannerRevealed || showVentPipe;
-        // Sunrise-end
+        // Sunrise edit end
 
         // set visibility & color of each layer
         foreach (var layer in args.Sprite.AllLayers)
@@ -115,27 +92,7 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
 
         _sprite.SetVisible((uid, args.Sprite), hasVisibleLayer || revealed);
 
-        if (ShowAll)
-        {
-            // Allows sandbox mode to make wires visible over other stuff.
-            component.OriginalDrawDepth ??= args.Sprite.DrawDepth;
-            var drawDepthDifference = Shared.DrawDepth.DrawDepth.ThickPipe - (Shared.DrawDepth.DrawDepth.Overdoors + 1);
-            _sprite.SetDrawDepth((uid, args.Sprite), args.Sprite.DrawDepth - drawDepthDifference);
-        }
-        else if (scannerRevealed)
-        {
-            // Allows a t-ray to show wires/pipes above carpets/puddles.
-            if (component.OriginalDrawDepth is not null)
-                return;
-            component.OriginalDrawDepth = args.Sprite.DrawDepth;
-            var drawDepthDifference = Shared.DrawDepth.DrawDepth.ThickPipe - (Shared.DrawDepth.DrawDepth.Puddles + 1);
-            _sprite.SetDrawDepth((uid, args.Sprite), args.Sprite.DrawDepth - drawDepthDifference);
-        }
-        else if (component.OriginalDrawDepth.HasValue)
-        {
-            _sprite.SetDrawDepth((uid, args.Sprite), component.OriginalDrawDepth.Value);
-            component.OriginalDrawDepth = null;
-        }
+        UpdateRevealedDrawDepth((uid, component), args.Sprite, showVentPipe, scannerRevealed); // Sunrise edit - сохраняем глубину при повторных обновлениях и показе труб
     }
 
     private void UpdateAll()

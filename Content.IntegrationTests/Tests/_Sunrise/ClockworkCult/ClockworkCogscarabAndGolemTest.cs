@@ -412,7 +412,11 @@ public sealed class ClockworkCogscarabAndGolemTest
         await server.WaitAssertion(() =>
             Assert.That(em.HasComponent<CogscarabRechargeGuidanceComponent>(scarab), Is.True));
 
-        await server.WaitPost(() => em.DeleteEntity(otherMap.MapUid));
+        await server.WaitPost(() =>
+        {
+            em.DeleteEntity(map.MapUid);
+            em.DeleteEntity(otherMap.MapUid);
+        });
         await pair.CleanReturnAsync();
     }
 

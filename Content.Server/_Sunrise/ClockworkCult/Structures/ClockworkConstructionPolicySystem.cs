@@ -4,6 +4,8 @@ using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.RadialConstruction;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Localization;
+using Content.Shared.Popups;
 
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
@@ -18,6 +20,7 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private RadialConstructionSystem _construction = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -36,20 +39,46 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
         if (args.Recipe?.RequiresFreeClockworkArea != true)
             return;
 
-        if (!TryGetArea(args.Location, out var station, out var area) || !IsAreaFree(args.Location))
+        if (!CanPlaceBeacon(args.Location, args.User, out var failure, true, args.Reservation))
         {
             args.Cancelled = true;
-            return;
+            args.Failure = failure;
         }
+    }
 
-        foreach (var pending in _construction.Reservations)
+    /// <summary>
+    /// Проверяет фактическое место маяка, не резервируя область и не расходуя материалы.
+    /// </summary>
+    public bool CanPlaceBeacon(EntityCoordinates location, EntityUid user, out LocId? failure, bool quiet = false)
+    {
+        return CanPlaceBeacon(location, user, out failure, quiet, null);
+    }
+
+    private bool CanPlaceBeacon(EntityCoordinates location, EntityUid user, out LocId? failure,
+        bool quiet, RadialConstructionSystem.ConstructionReservation? ownReservation)
+    {
+        failure = null;
+        if (!TryGetArea(location, out var station, out var area))
+            failure = "clockwork-beacon-invalid-area";
+        else if (!IsAreaFree(location))
+            failure = "clockwork-beacon-area-occupied";
+        else
         {
-            if (pending == args.Reservation || pending.ConstructionId != args.ConstructionId)
-                continue;
-            if (TryGetArea(pending.Location, out var otherStation, out var otherArea) &&
-                station == otherStation && area == otherArea)
-                args.Cancelled = true;
+            foreach (var pending in _construction.Reservations)
+            {
+                if (pending == ownReservation || pending.ConstructionId != "SunriseHeraldsBeacon")
+                    continue;
+                if (TryGetArea(pending.Location, out var otherStation, out var otherArea) &&
+                    station == otherStation && area == otherArea)
+                {
+                    failure = "clockwork-beacon-area-reserved";
+                    break;
+                }
+            }
         }
+        if (!quiet && failure is { } reason)
+            _popup.PopupEntity(Loc.GetString(reason), user, user);
+        return failure == null;
     }
 
     public bool TryGetArea(EntityCoordinates location, out EntityUid station, out string area)

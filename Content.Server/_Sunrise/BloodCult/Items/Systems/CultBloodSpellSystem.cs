@@ -4,6 +4,7 @@ using Content.Server.Hands.Systems;
 using Content.Server.Popups;
 using Content.Shared._Sunrise.BloodCult.Components;
 using Content.Shared._Sunrise.BloodCult.Items;
+using Content.Shared._Sunrise.Hands;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
@@ -50,8 +51,7 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<CultBloodSpellComponent, GotUnequippedHandEvent>(OnGotUnequippedHand);
-        SubscribeLocalEvent<BloodBoltBarrageComponent, GotUnequippedHandEvent>(OnGotUnequippedHand);
+        SubscribeLocalEvent<BloodBoltBarrageComponent, HandSpellDispelledEvent>(OnBarrageDispelled);
         SubscribeLocalEvent<BloodBoltBarrageComponent, ShotAttemptedEvent>(BarrageShotAttempt);
         SubscribeLocalEvent<BloodBoltBarrageComponent, GunShotEvent>(BarrageShot);
         SubscribeLocalEvent<CultBloodSpellComponent, AfterInteractEvent>(OnInteractEvent);
@@ -419,28 +419,13 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
         return true;
     }
 
-    private void OnGotUnequippedHand(EntityUid uid, CultBloodSpellComponent component, GotUnequippedHandEvent args)
+    private void OnBarrageDispelled(Entity<BloodBoltBarrageComponent> ent, ref HandSpellDispelledEvent args)
     {
-        var xform = Transform(uid);
-        if (xform.ParentUid == args.User)
-            return;
-
-        QueueDel(uid);
-    }
-
-    private void OnGotUnequippedHand(EntityUid uid, BloodBoltBarrageComponent component, GotUnequippedHandEvent args)
-    {
-        var xform = Transform(uid);
-        if (xform.ParentUid == args.User)
-            return;
-
-        if (TryComp<BloodCultistComponent>(args.User, out var cultistComponent) &&
-            TryComp<BasicEntityAmmoProviderComponent>(uid, out var ammoProviderComponent) &&
+        if (TryComp<BloodCultistComponent>(args.Holder, out var cultistComponent) &&
+            TryComp<BasicEntityAmmoProviderComponent>(ent.Owner, out var ammoProviderComponent) &&
             ammoProviderComponent.Count != null)
         {
-            cultistComponent.BloodCharges += (FixedPoint2) ammoProviderComponent.Count * component.ShotCost;
+            cultistComponent.BloodCharges += (FixedPoint2) ammoProviderComponent.Count * ent.Comp.ShotCost;
         }
-
-        QueueDel(uid);
     }
 }

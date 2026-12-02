@@ -458,6 +458,7 @@ public sealed class ClockworkCultRuleTest
         {
             server.System<GameTicker>().EndGameRule(ruleUid);
             em.DeleteEntity(ruleUid);
+            em.DeleteEntity(main.MapUid);
             em.DeleteEntity(outpost.MapUid);
         });
 

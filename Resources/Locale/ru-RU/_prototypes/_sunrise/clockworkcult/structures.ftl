@@ -70,3 +70,7 @@ ent-SunriseClockworkWindowConvertEffect = сияние Ратвара
 
 ent-SunriseClockworkGearConvertEffect = сияние Ратвара
     .desc = Тёплая золотая вспышка, скручивающая металл в небесные шестерни.
+ent-SunrisePinionAirlockAssembly = рама шестерёнчатого шлюза
+    .desc = Встроенные латунные механизмы шестерёнчатого шлюза.
+ent-SunrisePinionAirlockGlassAssembly = рама стеклянного шестерёнчатого шлюза
+    .desc = Встроенные латунные механизмы стеклянного шестерёнчатого шлюза.

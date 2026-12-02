@@ -177,3 +177,6 @@ clockwork-heart-push-back = Неведомая сила отталкивает �
 clockwork-pinpointer-mode-dial = Компас настроен на: Циферблат. Сигнал недоступен на этой карте.
 clockwork-pinpointer-mode-upper = Компас настроен на: Верхний механизм. Сигнал недоступен на этой карте.
 clockwork-pinpointer-mode-lower = Компас настроен на: Нижний механизм. Сигнал недоступен на этой карте.
+clockwork-beacon-area-occupied = В этом отделе уже установлен Маяк Вестника.
+clockwork-beacon-area-reserved = В этом отделе уже строят Маяк Вестника.
+clockwork-beacon-invalid-area = Маяк можно построить только на полу станционного отдела.

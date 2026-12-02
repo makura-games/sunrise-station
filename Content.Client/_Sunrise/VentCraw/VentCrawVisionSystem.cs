@@ -21,9 +21,7 @@ public sealed partial class VentCrawSystem : EntitySystem
 
         var player = _player.LocalPlayer?.ControlledEntity;
 
-        if (!_ventCrawlerQuery.TryGetComponent(player, out var playerVentCrawlerComponent))
-            return;
-
-        _subFloorHideSystem.ShowVentPipe = playerVentCrawlerComponent.InTube;
+        _subFloorHideSystem.ShowVentPipe = _ventCrawlerQuery.TryGetComponent(player, out var crawler)
+            && crawler.InTube;
     }
 }

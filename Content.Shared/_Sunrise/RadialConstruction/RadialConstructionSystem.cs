@@ -124,7 +124,11 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         var attempt = new RadialConstructionAttemptEvent(user, recipe.ResultConstruction.Id, location, ownReservation, Recipe: recipe);
         RaiseLocalEvent(ref attempt);
         if (attempt.Cancelled)
+        {
+            if (!quiet && attempt.Failure is { } failure)
+                _popup.PopupEntity(Loc.GetString(failure), user, user);
             return false;
+        }
 
         if (recipe.MaxCountPerMap == null)
             return true;

@@ -106,7 +106,6 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
         private static EntProtoId ApocalypseRunePrototypeId = "ApocalypseRune";
         private static EntProtoId RunicMetalPrototypeId = "CultRunicMetal";
         private static EntProtoId CultBarrierPrototypeId = "CultBarrier";
-        private static EntProtoId CultBloodSpeelPrototypeId = "CultBloodSpell";
         private static EntProtoId TeleportInEffect = "CultTeleportInEffect";
         private static EntProtoId TeleportOutEffect = "CultTeleportOutEffect";
         private static EntProtoId HelmetPrototypeId = "ClothingHeadHelmetCult";

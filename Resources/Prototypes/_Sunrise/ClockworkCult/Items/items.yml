@@ -221,7 +221,7 @@
     energy: 1.5
     color: "#FFDF00"
   - type: Item
-    size: Huge
+    size: Colossal
     inhandVisuals:
       left:
       - sprite: _Sunrise/ClockworkCult/Objects/midas_hand.rsi
@@ -234,6 +234,7 @@
         color: "#FFDF00"
         shader: unshaded
   - type: SunriseTouchSpellMidas
+  - type: HandSpell
   - type: UserInterface
     interfaces:
       enum.ClockworkMagicUiKey.MidasChoice:

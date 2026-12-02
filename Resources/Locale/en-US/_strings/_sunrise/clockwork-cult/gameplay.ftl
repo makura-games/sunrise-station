@@ -177,3 +177,6 @@ clockwork-pinpointer-mode-lower = Compass locked onto: Lower Mechanism. Signal u
 clockwork-beacon-destroyed = You feel that one of the herald's beacons has been destroyed! The sensation comes from { $area }.
 clockwork-beacon-holy-water-purged = You feel a terrible liquid disappearing from your body.
 clockwork-beacon-sector = sector ({ $x }, { $y })
+clockwork-beacon-area-occupied = A Herald's Beacon is already installed in this area.
+clockwork-beacon-area-reserved = A Herald's Beacon is already being built in this area.
+clockwork-beacon-invalid-area = The beacon must be built on a station area's floor.

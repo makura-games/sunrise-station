@@ -315,6 +315,7 @@ public sealed class ClockworkStructuresEconomyTest
         {
             Assert.That(rule.ClockworkPower, Is.EqualTo(powerBeforeCog));
             em.DeleteEntity(ruleEnt);
+            em.DeleteEntity(map.MapUid);
             em.DeleteEntity(other.MapUid);
         });
 
@@ -665,6 +666,8 @@ public sealed class ClockworkStructuresEconomyTest
             Assert.That(state!.PersonalLimitReachedRecipes[em.GetNetEntity(user)], Does.Not.Contain(quotaOne));
         });
 
+        // Пул автоматически удаляет только последнюю карту; первая содержит активный маяк.
+        await server.WaitPost(() => em.DeleteEntity(first.MapUid));
         await pair.CleanReturnAsync();
     }
 }

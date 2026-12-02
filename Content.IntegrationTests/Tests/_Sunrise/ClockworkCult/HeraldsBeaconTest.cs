@@ -6,6 +6,8 @@ using Content.Server.GameTicking;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
+using Content.Shared._Sunrise.RadialConstruction;
+using Content.Shared.Maps;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
@@ -16,6 +18,7 @@ using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 
@@ -23,6 +26,75 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 public sealed class HeraldsBeaconTest
 {
     private static readonly EntProtoId GameRuleProtoId = "ClockworkCult";
+    private static readonly ProtoId<RadialStructureRecipePrototype> BeaconRecipe = "ClockworkRecipeHeraldsBeacon";
+
+    [Test]
+    public async Task MovedGhostCannotBuildInOccupiedArea()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var station = em.SpawnEntity(null, map.GridCoords);
+            em.AddComponent<StationDataComponent>(station);
+            server.System<StationSystem>().AddGridToStation(station, map.Grid);
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 25);
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var occupied = new EntityCoordinates(map.Grid, 21, 0);
+            var beacon = em.SpawnEntity("SunriseHeraldsBeacon", occupied);
+            var radial = server.System<RadialConstructionSystem>();
+            Assert.That(radial.TryReserveConstruction(user, "SunriseHeraldsBeacon", map.GridCoords, out var reservation), Is.True);
+            using (reservation)
+            {
+                Assert.That(radial.CanCompleteReservation(reservation, occupied), Is.False);
+                var ev = new RadialConstructionAttemptEvent(user, "SunriseHeraldsBeacon", occupied,
+                    Recipe: server.ProtoMan.Index(BeaconRecipe));
+                em.EventBus.RaiseEvent(EventSource.Local, ref ev);
+                Assert.That(ev.Cancelled, Is.True);
+                Assert.That(ev.Failure, Is.EqualTo((LocId?) "clockwork-beacon-area-occupied"));
+                Assert.That(radial.CanCompleteReservation(reservation, map.GridCoords), Is.True);
+                server.System<SharedTransformSystem>().Unanchor(beacon);
+                Assert.That(radial.CanCompleteReservation(reservation, occupied), Is.True);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TwoBuildersCannotReserveSameArea()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var station = em.SpawnEntity(null, map.GridCoords);
+            em.AddComponent<StationDataComponent>(station);
+            server.System<StationSystem>().AddGridToStation(station, map.Grid);
+            var first = em.SpawnEntity("MobHuman", map.GridCoords);
+            var second = em.SpawnEntity("MobHuman", map.GridCoords);
+            var radial = server.System<RadialConstructionSystem>();
+            Assert.That(radial.TryReserveConstruction(first, "SunriseHeraldsBeacon", map.GridCoords, out var reservation), Is.True);
+            using (reservation)
+            {
+                Assert.That(radial.TryReserveConstruction(second, "SunriseHeraldsBeacon", map.GridCoords, out _), Is.False);
+                var policy = server.System<ClockworkConstructionPolicySystem>();
+                Assert.That(policy.CanPlaceBeacon(map.GridCoords, second, out var failure, quiet: true), Is.False);
+                Assert.That(failure, Is.EqualTo((LocId?) "clockwork-beacon-area-reserved"));
+            }
+            Assert.That(radial.TryReserveConstruction(second, "SunriseHeraldsBeacon", map.GridCoords, out var next), Is.True);
+            next.Dispose();
+            var policyAfterRelease = server.System<ClockworkConstructionPolicySystem>();
+            Assert.That(policyAfterRelease.CanPlaceBeacon(new EntityCoordinates(map.Grid, 30, 0), second,
+                out var invalidFailure, quiet: true), Is.False);
+            Assert.That(invalidFailure, Is.EqualTo((LocId?) "clockwork-beacon-invalid-area"));
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task PowerPulsesEveryTwoSecondsWhileHealingWaitsSixSeconds()
@@ -74,9 +146,11 @@ public sealed class HeraldsBeaconTest
 
         void AssertPulse(int power, int slash)
         {
-            Assert.That(rule.ClockworkPower - initialPower, Is.EqualTo(power));
-            var damage = damageSystem.GetPositiveDamage((cultist, em.GetComponent<DamageableComponent>(cultist)));
             var component = em.GetComponent<HeraldsBeaconComponent>(beacon);
+            Assert.That(rule.ClockworkPower - initialPower, Is.EqualTo(power),
+                $"time={server.Timing.CurTime}; next power={component.NextPulse}; next heal={component.NextHealPulse}; " +
+                $"active={server.System<ClockworkConstructionPolicySystem>().IsActiveBeacon(beacon)}");
+            var damage = damageSystem.GetPositiveDamage((cultist, em.GetComponent<DamageableComponent>(cultist)));
             Assert.That(damage.DamageDict.GetValueOrDefault("Slash").Float(), Is.EqualTo(slash),
                 $"next heal={component.NextHealPulse}; cultist={em.HasComponent<ClockworkCultistComponent>(cultist)}; " +
                 $"cultist coordinates={em.GetComponent<TransformComponent>(cultist).Coordinates}");
@@ -112,6 +186,9 @@ public sealed class HeraldsBeaconTest
                 damageSystem.TryChangeDamage(uid,
                     new DamageSpecifier { DamageDict = { ["Slash"] = 6, ["Piercing"] = 9, ["Cold"] = 6, ["Shock"] = 9 } },
                     ignoreResistances: true, ignoreVariance: true);
+                // Критическое кровотечение от подготовительного урона не должно менять исходный объём крови.
+                var bloodstream = em.GetComponent<BloodstreamComponent>(uid);
+                server.System<BloodstreamSystem>().TryRegulateBloodLevel(uid, bloodstream.BloodReferenceSolution.Volume);
             }
             foreach (var uid in new[] { wounded, healthy })
             {

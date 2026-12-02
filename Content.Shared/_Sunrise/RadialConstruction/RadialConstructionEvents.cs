@@ -1,6 +1,7 @@
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Map;
+using Robust.Shared.Localization;
 
 namespace Content.Shared._Sunrise.RadialConstruction;
 
@@ -14,7 +15,8 @@ public record struct RadialConstructionAttemptEvent(
     EntityCoordinates Location,
     RadialConstructionSystem.ConstructionReservation? Reservation = null,
     bool Cancelled = false,
-    RadialStructureRecipePrototype? Recipe = null);
+    RadialStructureRecipePrototype? Recipe = null,
+    LocId? Failure = null);
 
 /// <summary>
 /// Событие на пользователе для фильтрации и изменения рецептов радиального меню строительства.

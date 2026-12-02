@@ -70,3 +70,7 @@ ent-SunriseClockworkWindowConvertEffect = ratvar's light
 
 ent-SunriseClockworkGearConvertEffect = ratvar's light
     .desc = A warm golden flash twisting metal into celestial brasswork.
+ent-SunrisePinionAirlockAssembly = pinion airlock assembly
+    .desc = The integrated brass mechanisms of a pinion airlock.
+ent-SunrisePinionAirlockGlassAssembly = glass pinion airlock assembly
+    .desc = The integrated brass mechanisms of a glass pinion airlock.

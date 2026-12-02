@@ -19,6 +19,7 @@ namespace Content.Server._Sunrise.VentCraw
         [Dependency] private PopupSystem _popup = default!;
         [Dependency] private SharedMoverController _mover = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
+        [Dependency] private VentCrawVisibilitySystem _visibility = default!;
         [Dependency] private EntityQuery<VentCrawHolderComponent> _holderQuery = default!;
 
         public override void Initialize()
@@ -216,8 +217,7 @@ namespace Content.Server._Sunrise.VentCraw
                 return false;
 
             _mover.SetRelay(entity, holder);
-            ventCrawlerComponent.InTube = true;
-            Dirty(entity, ventCrawlerComponent);
+            _visibility.SetInTube((entity, ventCrawlerComponent), true);
 
             return true;
         }
