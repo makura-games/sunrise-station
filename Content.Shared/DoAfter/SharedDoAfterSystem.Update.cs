@@ -208,14 +208,18 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         if (args.BreakOnMove && !(!args.BreakOnWeightlessMove && _gravity.IsWeightless(args.User)))
         {
             var movementEntity = doAfter.MovementEntity;
-            var movementXform = Transform(movementEntity);
+            // Sunrise edit start - сетевой движущийся объект может отсутствовать после предсказанной замены цели
+            if (!TryComp<TransformComponent>(movementEntity, out var movementXform) &&
+                !TryComp(args.User, out movementXform))
+                return true;
+            // Sunrise edit end
 
             // Whether the effective movement entity has moved too much from its original position.
             if (!_transform.InRange(movementXform.Coordinates, doAfter.UserPosition, args.MovementThreshold))
                 return true;
 
             // Whether the distance between the effective movement entity and the target(if any) has changed too much.
-            if (args.Target is { } target && Transform(target).Coordinates.TryDistance(EntityManager, movementXform.Coordinates, out var distance))
+            if (args.Target is { } target && TryComp<TransformComponent>(target, out var targetXform) && targetXform.Coordinates.TryDistance(EntityManager, movementXform.Coordinates, out var distance)) // Sunrise edit - цель могла быть удалена
             {
                 if (Math.Abs(distance - doAfter.TargetDistance) > args.MovementThreshold)
                     return true;

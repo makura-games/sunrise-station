@@ -1,0 +1,7 @@
+structure-flip-verb-flip = Перевернуть
+structure-flip-verb-unflip = Поставить на место
+structure-flip-topple-victim = { CAPITALIZE($structure) } падает на вас!
+structure-flip-topple-others = { CAPITALIZE($structure) } падает на { $victim }!
+structure-flip-storage-tipped = { CAPITALIZE($structure) } лежит на боку. Сначала поставьте его на место.
+structure-flip-pull-start = Вы схватились за { $structure }. Потяните, чтобы опрокинуть стол.
+structure-flip-pull-release = Вы отпустили { $structure }.

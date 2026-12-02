@@ -31,6 +31,9 @@ public sealed partial class RepairableSystem : EntitySystem
         if (!TryComp(ent.Owner, out DamageableComponent? damageable))
             return;
 
+        if (!CanRepair(_damageableSystem.GetAllDamage(ent.Owner), ent.Comp)) // Sunrise added - не добавляем износ без устранимых повреждений
+            return;
+
         var totalDamage = _damageableSystem.GetTotalDamage((ent.Owner, damageable));
         if (totalDamage == 0)
             return;
@@ -44,7 +47,7 @@ public sealed partial class RepairableSystem : EntitySystem
 
         totalDamage = _damageableSystem.GetTotalDamage((ent.Owner, damageable));
 
-        args.Repeat = ent.Comp.AutoDoAfter && totalDamage > 0;
+        args.Repeat = ent.Comp.AutoDoAfter && totalDamage > 0 && CanRepair(_damageableSystem.GetAllDamage(ent.Owner), ent.Comp); // Sunrise edit - не повторяем ремонт при одном неустранимом повреждении
         args.Args.Event.Repeat = args.Repeat;
         args.Handled = true;
 
@@ -80,7 +83,10 @@ public sealed partial class RepairableSystem : EntitySystem
     /// <param name="user">who is doing the repair</param>
     private void RepairSomeDamage(Entity<DamageableComponent?> ent, Damage.DamageSpecifier damageAmount, EntityUid user)
     {
-        var damageChanged = _damageableSystem.ChangeDamage(ent.Owner, damageAmount, true, false, origin: user);
+        // Sunrise edit start - износ от ремонта должен применяться с заданным значением
+        var fixedWear = damageAmount.DamageDict.TryGetValue(ManglenessDamageType, out var wear) && wear > 0;
+        var damageChanged = _damageableSystem.ChangeDamage(ent.Owner, damageAmount, true, false, origin: user, ignoreGlobalModifiers: fixedWear, ignoreVariance: fixedWear);
+        // Sunrise edit end
         _adminLogger.Add(LogType.Healed, $"{ToPrettyString(user):user} repaired {ToPrettyString(ent.Owner):target} by {damageChanged.GetTotal()}");
     }
 
