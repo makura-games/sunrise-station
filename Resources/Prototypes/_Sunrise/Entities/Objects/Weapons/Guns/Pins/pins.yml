@@ -19,6 +19,8 @@
     price: 500
   - type: FiringPin
     pinType: Rifle
+  - type: StealTarget
+    stealGroup: FiringPin
 
 - type: entity
   parent: FiringPin
@@ -116,6 +118,8 @@
     state: adv-laser
   - type: FiringPin
     pinType: AdvancedLaser
+  - type: StealTarget
+    stealGroup: FiringPinAdvancedLaser
   - type: Destructible
     thresholds:
     - trigger:

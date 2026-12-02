@@ -113,6 +113,10 @@
     BibleStealObjective: 1
     ClothingNeckGoldmedalStealObjective: 1              #other
     ClothingNeckClownmedalStealObjective: 0.5
+    # Sunrise-Start
+    FiringPinStealObjective: 0.5
+    FiringPinAdvancedLaserStealObjective: 0.5
+    # Sunrise-End
 
 - type: weightedRandom
   id: ThiefObjectiveGroupStructure

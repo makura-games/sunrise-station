@@ -9,6 +9,8 @@ using Content.Shared.Mindshield.Components;
 using Content.Shared.Mindshield;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
+using Content.Shared.Objectives.Components;
+using Content.Shared.Random;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Containers;
@@ -28,6 +30,29 @@ public sealed class FiringPinTests : InteractionTest
   id: TestGammaFiringPinStation
   parent: [BaseStation, BaseStationAlertLevels]
 ";
+
+    [Test]
+    public async Task FiringPinStealObjectivesUseCorrectTargets()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var prototypes = Server.ResolveDependency<IPrototypeManager>();
+            var group = prototypes.Index<WeightedRandomPrototype>("ThiefObjectiveGroupItem");
+            Assert.That(group.Weights, Does.ContainKey("FiringPinStealObjective"));
+            Assert.That(group.Weights, Does.ContainKey("FiringPinAdvancedLaserStealObjective"));
+            Assert.That(group.Weights, Does.ContainKey("CaptainSwordStealObjective"));
+
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            foreach (var id in new[] { "FiringPin", "FiringPinPistol", "FiringPinLaser", "FiringPinExpedition" })
+            {
+                var pin = SEntMan.SpawnEntity(id, coordinates);
+                Assert.That(SEntMan.GetComponent<StealTargetComponent>(pin).StealGroup.Id, Is.EqualTo("FiringPin"), id);
+            }
+
+            var advanced = SEntMan.SpawnEntity("FiringPinAdvancedLaser", coordinates);
+            Assert.That(SEntMan.GetComponent<StealTargetComponent>(advanced).StealGroup.Id, Is.EqualTo("FiringPinAdvancedLaser"));
+        });
+    }
 
     [Test]
     public async Task ProtoKineticWeaponsHaveExpeditionPins()
