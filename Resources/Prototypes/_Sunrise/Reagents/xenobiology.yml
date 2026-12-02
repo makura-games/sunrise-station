@@ -23,3 +23,18 @@
       metabolismRate: 1
       effects:
       - !type:SlimeStabilizer
+
+- type: reagent
+  id: SunriseSlimeDeslimolizer
+  name: reagent-name-slime-deslimolizer
+  group: Biological
+  desc: reagent-desc-slime-deslimolizer
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#A48BE0"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SlimeDeslimolizer
+        mutationChanceIncreasePerUnit: 0.25
+        maxMutationChanceIncrease: 0.25
