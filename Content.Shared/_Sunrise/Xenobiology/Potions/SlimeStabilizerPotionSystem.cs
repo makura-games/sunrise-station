@@ -36,7 +36,7 @@ public sealed partial class SlimeStabilizerPotionSystem : EntitySystem
     }
 
     private bool CanDo(EntityUid target, out SlimeComponent slime) =>
-        _entityManager.TryGetComponent(target, out slime!) && slime.MutationChance > 0;
+        _entityManager.TryGetComponent(target, out slime!) && slime.ActualMutationChance > 0;
 
     private void Do(EntityUid target, SlimeComponent slime, EntityUid user)
     {

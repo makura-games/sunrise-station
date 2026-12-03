@@ -851,6 +851,8 @@
   name: Smile
   description: This masterpiece has gone through thousands of experiments. But it is the sweetest creature in the world. Smile Slime!
   components:
+  - type: Slime
+    canSplit: false
   - type: Sprite
     sprite: Mobs/Aliens/slimes.rsi # Sunrise edit - сохраняем штатные спрайты питомца-слайма
     layers:

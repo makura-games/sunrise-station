@@ -19,7 +19,7 @@
         removeKeyOnFinish: false
         targetKey: TargetCoordinates
         pathfindKey: TargetPathfind
-        rangeKey: MeleeRange
+        rangeKey: MovementRangeClose
     - !type:HTNPrimitiveTask
       operator: !type:SlimeEatOperator
         targetKey: SlimeFoodTarget

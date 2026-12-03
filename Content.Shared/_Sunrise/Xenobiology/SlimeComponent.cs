@@ -28,6 +28,9 @@ public sealed partial class SlimeComponent : Component
     /// </summary>
     [DataField("splitInto", required: true), AutoNetworkedField]
     public EntProtoId SplitInto;
+
+    [DataField("canSplit"), AutoNetworkedField]
+    public bool CanSplit = true;
     
     /// <summary>
     /// The extract this slime provides when processed in the Slime Processor.
@@ -88,7 +91,7 @@ public sealed partial class SlimeComponent : Component
     public FixedPoint2 SlimeMutationChanceModifier = FixedPoint2.Zero;
 
     [DataField, AutoNetworkedField]
-    public float CurrentNutrition = 100f;
+    public float CurrentNutrition;
 
     [DataField]
     public float MaxNutrition = 100f;
