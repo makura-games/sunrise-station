@@ -14,6 +14,9 @@
       - state: inhand-right
   - type: Sprite
     state: icon
+  - type: Tag
+    tags:
+    - Underwear
 
 - type: entity
   abstract: true
