@@ -1,8 +1,20 @@
 ﻿using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Xenobiology;
+
+[Serializable, NetSerializable]
+public enum SlimeProcessorVisuals : byte
+{
+    Processing
+}
+
+public enum SlimeProcessorVisualLayers : byte
+{
+    Screen
+}
 
 /// <summary>
 /// The base component all slime processor possess.

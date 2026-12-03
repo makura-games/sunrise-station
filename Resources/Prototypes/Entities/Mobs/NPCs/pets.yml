@@ -852,6 +852,7 @@
   description: This masterpiece has gone through thousands of experiments. But it is the sweetest creature in the world. Smile Slime!
   components:
   - type: Sprite
+    sprite: Mobs/Aliens/slimes.rsi # Sunrise edit - сохраняем штатные спрайты питомца-слайма
     layers:
     - map: [ "enum.DamageStateVisualLayers.Base" ]
       state: rainbow_baby_slime
