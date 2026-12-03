@@ -1,4 +1,5 @@
 using Content.Client._Sunrise.BloodCult;
+using Content.Client.Body;
 using Content.Shared._Sunrise.Abilities.Milira;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared._Sunrise.Mood;
@@ -19,27 +20,33 @@ public sealed partial class ClientMoodVisualizerSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnStartup(Entity<MoodVisualsComponent> ent, ref ComponentStartup args)
     {
-        QueueUpdate((ent.Owner, ent.Comp));
+        QueueUpdate(ent.Owner);
     }
 
     [SubscribeLocalEvent]
     private void OnAfterAutoHandleState(Entity<MoodVisualsComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        QueueUpdate((ent.Owner, ent.Comp));
+        QueueUpdate(ent.Owner);
     }
 
     [SubscribeLocalEvent]
     private void OnLayerVisibilityChanged(Entity<MoodVisualsComponent> ent, ref HumanoidLayerVisibilityChangedEvent args)
     {
-        QueueUpdate((ent.Owner, ent.Comp));
+        QueueUpdate(ent.Owner);
     }
 
-    public void QueueUpdate(Entity<MoodVisualsComponent?> ent)
+    [SubscribeLocalEvent]
+    private void OnMarkingsUpdated(Entity<MoodVisualsComponent> ent, ref MarkingsUpdatedEvent args)
     {
-        if (!Resolve(ent, ref ent.Comp, false) || !TryComp<AppearanceComponent>(ent, out var appearance))
+        QueueUpdate(ent.Owner);
+    }
+
+    private void QueueUpdate(EntityUid uid)
+    {
+        if (!TryComp<AppearanceComponent>(uid, out var appearance))
             return;
 
-        _appearance.QueueUpdate(ent, appearance);
+        _appearance.QueueUpdate(uid, appearance);
     }
 
     [SubscribeLocalEvent]
