@@ -510,15 +510,19 @@ public sealed class CoverAndFlipTests : InteractionTest
             var flip = SEntMan.System<SharedStructureFlipSystem>();
             var receiver = SEntMan.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(machine);
             var powerWasDisabled = receiver.PowerDisabled;
+            var fixture = SEntMan.GetComponent<Robust.Shared.Physics.FixturesComponent>(machine).Fixtures["fix1"];
+            var uprightLayer = fixture.CollisionLayer;
 
             var flippable = SEntMan.GetComponent<FlippableStructureComponent>(machine);
             Assert.That(flip.TryFlip((machine, flippable), SPlayer), Is.True);
             Assert.That(receiver.PowerDisabled, Is.True);
             Assert.That(SEntMan.HasComponent<ProjectileCoverComponent>(machine), Is.True);
             Assert.That(SEntMan.HasComponent<Content.Shared.Climbing.Components.ClimbableComponent>(machine), Is.True);
+            Assert.That(fixture.CollisionLayer & (int) Content.Shared.Physics.CollisionGroup.LowImpassable, Is.Not.Zero);
             var flipped = SEntMan.GetComponent<FlippedStructureComponent>(machine);
             Assert.That(flip.TryUnflip((machine, flipped), SPlayer), Is.True);
             Assert.That(receiver.PowerDisabled, Is.EqualTo(powerWasDisabled));
+            Assert.That(fixture.CollisionLayer, Is.EqualTo(uprightLayer));
             Assert.That(SEntMan.HasComponent<ProjectileCoverComponent>(machine), Is.False);
             Assert.That(SEntMan.HasComponent<Content.Shared.Climbing.Components.ClimbableComponent>(machine), Is.False);
         });

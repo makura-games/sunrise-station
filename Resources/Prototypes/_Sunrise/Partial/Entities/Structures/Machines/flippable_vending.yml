@@ -5,6 +5,10 @@
     delay: 3
     unflipDelay: 6
     coverChance: 0.6
+    flippedLayer:
+    - TableLayer
+    - LowImpassable
+    - BulletImpassable
     flippedBounds: "-0.45,-0.32,0.45,0.32"
     crushSound:
       collection: TrayHit
