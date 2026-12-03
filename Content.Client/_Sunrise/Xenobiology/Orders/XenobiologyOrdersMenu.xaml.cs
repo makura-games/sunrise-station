@@ -24,6 +24,7 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
 
     public Action<string>? OnAccept;
     public Action<string>? OnSkip;
+    public Action? OnCancel;
 
     public XenobiologyOrdersMenu()
     {
@@ -38,6 +39,7 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
             _showHistory = true;
             RefreshEntries();
         };
+        CancelOrderButton.OnPressed += _ => OnCancel?.Invoke();
     }
 
     public void UpdateState(SlimeOrderConsoleBuiState state)
@@ -52,6 +54,7 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
         StatusLabel.SetMarkup($"[color={(state.IsBusy ? "#ffb000" : "#37ff8b") }]{status}[/color]");
 
         ActivePanel.Visible = state.ActiveOrder != null;
+        CancelOrderButton.Visible = state.ActiveOrder != null;
         if (state.ActiveOrder != null)
         {
             ActiveOrderLabel.SetMarkup(FormatOrder(state.ActiveOrder));
@@ -84,7 +87,6 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
             }
         }
 
-        _showHistory = false;
         if (_category == null && state.Offers.Count > 0)
             _category = state.Offers[0].PayoutType;
         RefreshEntries();
@@ -191,7 +193,7 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
     private string GetExtractName(string prototypeId)
     {
         return _prototypes.TryIndex<EntityPrototype>(prototypeId, out var prototype)
-            ? Loc.GetString(prototype.Name)
+            ? prototype.Name
             : prototypeId;
     }
 

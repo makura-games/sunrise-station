@@ -7,6 +7,7 @@ using Content.Shared._Sunrise.Xenobiology;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Interaction;
+using Content.Shared.Popups;
 using Content.Shared.Research.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
@@ -27,6 +28,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private ResearchSystem _research = default!;
     [Dependency] private SharedCargoSystem _cargo = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     private List<SlimeOrderTierPrototype> _tiers = new();
 
@@ -43,6 +45,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         SubscribeLocalEvent<SlimeOrderConsoleComponent, BoundUIOpenedEvent>(OnUiOpened);
         SubscribeLocalEvent<SlimeOrderConsoleComponent, SlimeOrderAcceptMessage>(OnAccept);
         SubscribeLocalEvent<SlimeOrderConsoleComponent, SlimeOrderSkipMessage>(OnSkip);
+        SubscribeLocalEvent<SlimeOrderConsoleComponent, SlimeOrderCancelMessage>(OnCancel);
         SubscribeLocalEvent<SlimeOrderConsoleComponent, InteractUsingEvent>(OnInsertSample);
     }
 
@@ -65,8 +68,8 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             return false;
 
         var offer = station.Offers.FirstOrDefault(order => order.OrderId == orderId);
-        if (offer == null || !station.TryAcceptOrder(offer, consoleUid,
-                offer.PayoutType == SlimeOrderPayoutType.Credits || HasResearchServer(consoleUid)))
+        if (offer == null || !CanPayOrder(stationUid, consoleUid, offer) ||
+            !SlimeOrderStationSystem.TryAcceptOrder(station, offer, consoleUid, canPay: true))
             return false;
 
         UpdateStationUis(stationUid, station);
@@ -75,7 +78,8 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
 
     public bool TrySkipOrder(EntityUid stationUid, string orderId)
     {
-        if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) || !station.TrySkipOrder(orderId))
+        if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
+            !SlimeOrderStationSystem.TrySkipOrder(station, orderId))
             return false;
 
         UpdateStationUis(stationUid, station);
@@ -97,7 +101,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
                 offers.Add(CreateOffer(offers, payout, _tiers[tierIndex]));
         }
 
-        station.RefreshCycle(offers, _timing.CurTime + SlimeOrderStationComponent.RefreshDelay);
+        SlimeOrderStationSystem.RefreshCycle(station, offers, _timing.CurTime + SlimeOrderStationComponent.RefreshDelay);
         UpdateStationUis(stationUid, station);
     }
 
@@ -119,9 +123,9 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         }
 
         PayOrder(stationUid, consoleUid, completed);
-        station.AddHistory(new SlimeOrderHistoryEntry(completed.OrderId, completed.PayoutType,
+        SlimeOrderStationSystem.AddHistory(station, new SlimeOrderHistoryEntry(completed.OrderId, completed.PayoutType,
             completed.ResearchPoints, completed.Credits, completed.Manifest.ToList()));
-        station.CompleteActiveOrder();
+        SlimeOrderStationSystem.CompleteActiveOrder(station);
         UpdateStationUis(stationUid, station);
         return true;
     }
@@ -144,8 +148,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             return;
 
         ReturnSamples(ent.Owner);
-        station.ActiveOrder = null;
-        station.ActiveConsole = null;
+        SlimeOrderStationSystem.CancelActiveOrder(station, ent.Owner);
         UpdateStationUis(stationUid.Value, station);
     }
 
@@ -153,6 +156,9 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
     {
         if (_station.GetOwningStation(ent.Owner) is not { } stationUid || !TryComp<SlimeOrderStationComponent>(stationUid, out var station))
             return;
+
+        if (station.ActiveConsole == ent.Owner)
+            TryCompleteOrder(stationUid, ent.Owner);
 
         UpdateConsoleUi(ent.Owner, stationUid, station);
     }
@@ -169,6 +175,26 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             TrySkipOrder(stationUid, args.OrderId);
     }
 
+    private void OnCancel(Entity<SlimeOrderConsoleComponent> ent, ref SlimeOrderCancelMessage args)
+    {
+        if (_station.GetOwningStation(ent.Owner) is { } stationUid)
+            TryCancelOrder(stationUid, ent.Owner);
+    }
+
+    public bool TryCancelOrder(EntityUid stationUid, EntityUid consoleUid)
+    {
+        if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
+            station.ActiveConsole != consoleUid || station.ActiveOrder == null)
+            return false;
+
+        ReturnSamples(consoleUid);
+        if (!SlimeOrderStationSystem.CancelActiveOrder(station, consoleUid))
+            return false;
+
+        UpdateStationUis(stationUid, station);
+        return true;
+    }
+
     private void OnInsertSample(Entity<SlimeOrderConsoleComponent> ent, ref InteractUsingEvent args)
     {
         if (_station.GetOwningStation(ent.Owner) is not { } stationUid ||
@@ -176,10 +202,14 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             station.ActiveConsole != ent.Owner || station.ActiveOrder == null)
             return;
 
+        if (TryCompleteOrder(stationUid, ent.Owner))
+            return;
+
         var prototypeId = MetaData(args.Used).EntityPrototype?.ID;
         if (!HasComp<SlimeExtractComponent>(args.Used) || prototypeId == null ||
             !CanAcceptSample(ent.Owner, station.ActiveOrder.Manifest, prototypeId))
         {
+            _popup.PopupEntity(Loc.GetString("slime-orders-sample-unrequested"), ent.Owner, args.User);
             args.Handled = true;
             return;
         }
@@ -193,6 +223,8 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             args.Handled = true;
             if (_container.Insert(args.Used, container))
                 TryCompleteOrder(stationUid, ent.Owner);
+            else
+                _popup.PopupEntity(Loc.GetString("slime-orders-sample-insert-failed"), ent.Owner, args.User);
             UpdateStationUis(stationUid, station);
             return;
         }

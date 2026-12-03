@@ -10,7 +10,7 @@
     - state: console
   - type: ResearchClient
   - type: Computer
-    board: ResearchComputerCircuitboard
+    board: SunriseXenobiologyOrdersConsoleCircuitboard
   - type: SlimeOrderConsole
   - type: ActivatableUI
     key: enum.SlimeOrderConsoleUiKey.Key

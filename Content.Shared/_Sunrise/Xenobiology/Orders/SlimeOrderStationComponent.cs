@@ -123,74 +123,19 @@ public sealed partial class SlimeOrderStationComponent : Component
     public const int HistoryLimit = 20;
     public static readonly TimeSpan RefreshDelay = TimeSpan.FromMinutes(8);
 
-    [DataField]
     public int RemainingOrders = CompletedOrdersPerCycle;
 
-    [DataField]
     public TimeSpan NextRefreshTime;
 
-    [DataField]
     public List<SlimeOrderOfferData> Offers = new();
 
-    [DataField]
     public List<string> SkippedOrderIds = new();
 
-    [DataField]
     public SlimeOrderOfferData? ActiveOrder;
 
-    [DataField]
     public EntityUid? ActiveConsole;
 
-    [DataField]
     public List<SlimeOrderHistoryEntry> History = new();
-
-    public bool TryAcceptOrder(SlimeOrderOfferData offer, EntityUid consoleUid, bool hasResearchServer)
-    {
-        if (RemainingOrders <= 0 || ActiveOrder != null || SkippedOrderIds.Contains(offer.OrderId) ||
-            Offers.All(candidate => candidate.OrderId != offer.OrderId) ||
-            (offer.PayoutType != SlimeOrderPayoutType.Credits && !hasResearchServer))
-            return false;
-
-        ActiveOrder = offer;
-        ActiveConsole = consoleUid;
-        return true;
-    }
-
-    public bool TrySkipOrder(string orderId)
-    {
-        if (ActiveOrder?.OrderId == orderId || SkippedOrderIds.Contains(orderId) ||
-            Offers.All(candidate => candidate.OrderId != orderId))
-            return false;
-
-        SkippedOrderIds.Add(orderId);
-        return true;
-    }
-
-    public void RefreshCycle(List<SlimeOrderOfferData> offers, TimeSpan nextRefreshTime)
-    {
-        RemainingOrders = CompletedOrdersPerCycle;
-        SkippedOrderIds.Clear();
-        Offers = offers;
-        NextRefreshTime = nextRefreshTime;
-    }
-
-    public bool CompleteActiveOrder()
-    {
-        if (RemainingOrders <= 0 || ActiveOrder == null)
-            return false;
-
-        RemainingOrders--;
-        ActiveOrder = null;
-        ActiveConsole = null;
-        return true;
-    }
-
-    public void AddHistory(SlimeOrderHistoryEntry entry)
-    {
-        History.Add(entry);
-        if (History.Count > HistoryLimit)
-            History.RemoveRange(0, History.Count - HistoryLimit);
-    }
 }
 
 [RegisterComponent]
@@ -253,4 +198,9 @@ public sealed class SlimeOrderSkipMessage : BoundUserInterfaceMessage
     {
         OrderId = orderId;
     }
+}
+
+[Serializable, NetSerializable]
+public sealed class SlimeOrderCancelMessage : BoundUserInterfaceMessage
+{
 }

@@ -27,6 +27,7 @@
                 <Label Name="SamplesLabel" />
                 <BoxContainer Name="SampleSlots" Orientation="Horizontal" SeparationOverride="4" />
                 <Label Text="{Loc 'slime-orders-insert-hint'}" />
+                <Button Name="CancelOrderButton" Text="{Loc 'slime-orders-cancel'}" HorizontalAlignment="Right" />
             </BoxContainer>
         </PanelContainer>
         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">

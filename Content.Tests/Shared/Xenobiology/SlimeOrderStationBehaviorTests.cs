@@ -29,14 +29,14 @@ public sealed class SlimeOrderStationBehaviorTests
         var offer = MakeOffer("XB10001", SlimeOrderPayoutType.Credits);
         station.Offers.Add(offer);
 
-        Assert.That(station.TrySkipOrder(offer.OrderId), Is.True);
+        Assert.That(SlimeOrderStationSystem.TrySkipOrder(station, offer.OrderId), Is.True);
         Assert.That(station.RemainingOrders, Is.EqualTo(10));
-        Assert.That(station.TryAcceptOrder(offer, new EntityUid(1), true), Is.False);
+        Assert.That(SlimeOrderStationSystem.TryAcceptOrder(station, offer, new EntityUid(1), true), Is.False);
 
         var activeOffer = MakeOffer("XB10002", SlimeOrderPayoutType.Credits);
         station.Offers.Add(activeOffer);
-        Assert.That(station.TryAcceptOrder(activeOffer, new EntityUid(2), true), Is.True);
-        Assert.That(station.TrySkipOrder(activeOffer.OrderId), Is.False);
+        Assert.That(SlimeOrderStationSystem.TryAcceptOrder(station, activeOffer, new EntityUid(2), true), Is.True);
+        Assert.That(SlimeOrderStationSystem.TrySkipOrder(station, activeOffer.OrderId), Is.False);
     }
 
     [Test]
@@ -47,7 +47,7 @@ public sealed class SlimeOrderStationBehaviorTests
         station.ActiveOrder = active;
         station.ActiveConsole = new EntityUid(3);
 
-        station.RefreshCycle(new List<SlimeOrderOfferData>(), TimeSpan.FromMinutes(8));
+        SlimeOrderStationSystem.RefreshCycle(station, new List<SlimeOrderOfferData>(), TimeSpan.FromMinutes(8));
 
         Assert.That(station.RemainingOrders, Is.EqualTo(10));
         Assert.That(station.ActiveOrder, Is.SameAs(active));
