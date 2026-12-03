@@ -7,6 +7,7 @@ using Content.Shared.Standing;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Physics.Events;
 
 namespace Content.Shared._Starlight.Weapons.Cover.Systems;
@@ -29,6 +30,16 @@ public sealed partial class SharedProjectileCoverSystem : EntitySystem
 
         SubscribeLocalEvent<ProjectileCoverComponent, PreventCollideEvent>(OnPreventCollide);
         SubscribeLocalEvent<TargetedProjectileComponent, PreventCollideEvent>(OnTargetedPreventCollide);
+    }
+
+    public void ResetProjectileOrigin(EntityUid shot)
+    {
+        var origin = EnsureComp<ProjectileOriginComponent>(shot);
+        var transform = Transform(shot);
+        origin.Position = transform.MapUid is { } map
+            ? new EntityCoordinates(map, _transform.GetMapCoordinates(shot).Position)
+            : transform.Coordinates;
+        Dirty(shot, origin);
     }
 
     private void OnPreventCollide(Entity<ProjectileCoverComponent> cover, ref PreventCollideEvent args)
@@ -65,14 +76,49 @@ public sealed partial class SharedProjectileCoverSystem : EntitySystem
         if (args.Cancelled || args.OtherEntity != shot.Comp.Target)
             return;
 
-        if (!HasComp<ProjectileComponent>(shot)
+        if (!TryComp<ProjectileComponent>(shot, out var projectile)
             || (args.OurFixture.CollisionMask & (int)CollisionGroup.BulletImpassable) == 0)
         {
             return;
         }
 
-        if (Direction(args.OurBody.LinearVelocity) is { } direction && TryGetShelter(args.OtherEntity, direction, out _))
+        if (Direction(args.OurBody.LinearVelocity) is not { } direction)
+            return;
+
+        if (IsTargetProtected(shot, args.OtherEntity, projectile.Shooter, direction))
             args.Cancelled = true;
+    }
+
+    public bool IsTargetProtected(EntityUid shot, EntityUid target, EntityUid? shooter, Vector2 direction)
+    {
+        foreach (var shelter in GetShelters(target, direction))
+        {
+            if (!IsOnShotSegment(shot, shelter, target, direction))
+                continue;
+
+            if (!IsShotStopped(shelter, shot, shooter, aimedAt: target, shotDirection: direction))
+                continue;
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool IsOnShotSegment(EntityUid shot, EntityUid shelter, EntityUid target, Vector2 direction)
+    {
+        if (!TryComp<ProjectileOriginComponent>(shot, out var origin) || !Exists(origin.Position.EntityId))
+            return true;
+
+        var start = _transform.ToMapCoordinates(origin.Position);
+        var cover = _transform.GetMapCoordinates(shelter);
+        var end = _transform.GetMapCoordinates(target);
+        if (start.MapId != cover.MapId || start.MapId != end.MapId)
+            return false;
+
+        var coverDistance = Vector2.Dot(cover.Position - start.Position, direction);
+        var targetDistance = Vector2.Dot(end.Position - start.Position, direction);
+        return coverDistance >= 0f && coverDistance <= targetDistance;
     }
 
     public void SetBlockChance(Entity<ProjectileCoverComponent> cover, float chance)
@@ -110,6 +156,14 @@ public sealed partial class SharedProjectileCoverSystem : EntitySystem
 
         if (comp.ProneOnly && (aimedAt is not { } target1 || !_standing.IsDown(target1) || !isSheltering))
             return false;
+
+        if (distance == null && TryComp<ProjectileOriginComponent>(shot, out var origin) && Exists(origin.Position.EntityId))
+        {
+            var start = _transform.ToMapCoordinates(origin.Position);
+            var coverPos = _transform.GetMapCoordinates(cover);
+            if (start.MapId == coverPos.MapId)
+                distance = (coverPos.Position - start.Position).Length();
+        }
 
         if (IsPointBlank(cover, shooter, distance))
             return false;
@@ -171,7 +225,7 @@ public sealed partial class SharedProjectileCoverSystem : EntitySystem
     }
 
     private static bool CanShelter(ProjectileCoverComponent comp)
-        => (comp.ProneOnly && comp.ProneAlwaysBlock) || comp.BlockChance > 0f;
+        => comp.ProneAlwaysBlock || comp.BlockChance > 0f;
 
     private bool IsSheltering(Entity<ProjectileCoverComponent> cover, EntityUid target, Vector2 shotDirection)
     {

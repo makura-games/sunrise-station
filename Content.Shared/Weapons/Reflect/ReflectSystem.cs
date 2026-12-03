@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._Sunrise.Events;
+using Content.Shared._Starlight.Weapons.Cover.Systems; // Sunrise added - обновляем начало траектории после отражения
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Hands;
@@ -26,6 +27,7 @@ namespace Content.Shared.Weapons.Reflect;
 /// </summary>
 public sealed partial class ReflectSystem : EntitySystem
 {
+    [Dependency] private SharedProjectileCoverSystem _projectileCover = default!; // Sunrise added - обновляем начало траектории после отражения
     [Dependency] private INetManager _netManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
@@ -152,6 +154,7 @@ public sealed partial class ReflectSystem : EntitySystem
             projectile.Comp.Shooter = user;
             projectile.Comp.Weapon = user;
             Dirty(projectile, projectile.Comp);
+            _projectileCover.ResetProjectileOrigin(projectile); // Sunrise added - учитываем отражённую траекторию
 
             var reflectedEv = new ReflectedEvent(projectile.Comp.Shooter, projectile.Comp.Weapon.Value, projectile.Comp.Damage, reflective.Reflective);
             RaiseLocalEvent(reflector, reflectedEv);

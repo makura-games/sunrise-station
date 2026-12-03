@@ -28,16 +28,20 @@ public sealed partial class HitscanBasicRaycastSystem
         }
 
         var coverRay = new CollisionRay(from.Position, direction, (int) CollisionGroup.BulletImpassable);
+        var targetWasHit = target is { } intended && original is { } initial && initial.HitEntity == intended;
         foreach (var cover in _physics.IntersectRay(from.MapId, coverRay, distance, ignored, false))
         {
             if (cover.Distance <= 0 || cover.Distance >= distance)
                 continue;
 
             if (_cover.IsShotStopped(cover.HitEntity, shot, shooter, cover.Distance, target, direction))
-                return cover;
+            {
+                original = cover;
+                distance = cover.Distance;
+            }
         }
 
-        if (target is not { } aimed || original is not { } targetHit || targetHit.HitEntity != aimed ||
+        if (target is not { } aimed || !targetWasHit ||
             direction.LengthSquared() <= 0f)
             return original;
 

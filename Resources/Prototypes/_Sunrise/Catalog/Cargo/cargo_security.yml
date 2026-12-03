@@ -42,13 +42,14 @@
   id: CrateSecuritySandbags
   parent: CrateGenericSteel
   name: sandbag crate
-  description: A crate containing sacks filled with sand.
+  description: A crate containing 24 sacks filled with sand.
   components:
   - type: EntityTableContainerFill
     containers:
       entity_storage: !type:AllSelector
         children:
-        - id: MaterialSandbag
+        - id: MaterialSandbag12
+        - id: MaterialSandbag12
 
 - type: cargoProduct
   id: SecuritySandbags

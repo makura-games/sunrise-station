@@ -209,7 +209,7 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         {
             var movementEntity = doAfter.MovementEntity;
             // Sunrise edit start - сетевой движущийся объект может отсутствовать после предсказанной замены цели
-            if (!TryComp<TransformComponent>(movementEntity, out var movementXform) &&
+            if (!TryComp(movementEntity, out TransformComponent? movementXform) &&
                 !TryComp(args.User, out movementXform))
                 return true;
             // Sunrise edit end
@@ -219,7 +219,7 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
                 return true;
 
             // Whether the distance between the effective movement entity and the target(if any) has changed too much.
-            if (args.Target is { } target && TryComp<TransformComponent>(target, out var targetXform) && targetXform.Coordinates.TryDistance(EntityManager, movementXform.Coordinates, out var distance)) // Sunrise edit - цель могла быть удалена
+            if (args.Target is { } target && TryComp(target, out TransformComponent? targetXform) && targetXform.Coordinates.TryDistance(EntityManager, movementXform.Coordinates, out var distance)) // Sunrise edit - цель могла быть удалена
             {
                 if (Math.Abs(distance - doAfter.TargetDistance) > args.MovementThreshold)
                     return true;

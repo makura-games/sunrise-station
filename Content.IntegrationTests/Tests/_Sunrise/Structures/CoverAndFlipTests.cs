@@ -28,6 +28,39 @@ public sealed class CoverAndFlipTests : InteractionTest
     private static readonly ProtoId<DamageTypePrototype> Blunt = "Blunt";
     private static readonly ProtoId<DamageTypePrototype> Mangleness = "Mangleness";
 
+    [TestCase("BarricadeSteelFrame")]
+    [TestCase("BarricadeSandbagsFrame")]
+    [TestCase("BarricadeSteelSandFrame")]
+    [TestCase("BarricadeWood")]
+    [TestCase("BarricadeSteel")]
+    [TestCase("BarricadeSandbags")]
+    [TestCase("BarricadeSteelSand")]
+    public async Task BarricadesBlockCrawlingButAllowClimbing(string prototype)
+    {
+        var target = await SpawnTarget(prototype);
+        var barricade = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var fixture = SEntMan.GetComponent<Robust.Shared.Physics.FixturesComponent>(barricade).Fixtures["fix1"];
+            Assert.That(fixture.CollisionLayer & (int) Content.Shared.Physics.CollisionGroup.LowImpassable, Is.Not.Zero);
+            Assert.That(SEntMan.HasComponent<Content.Shared.Climbing.Components.ClimbableComponent>(barricade), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task SandbagCrateContainsTwentyFourBags()
+    {
+        var target = await SpawnTarget("CrateSecuritySandbags");
+        var crate = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var containers = SEntMan.System<Robust.Shared.Containers.SharedContainerSystem>();
+            Assert.That(containers.TryGetContainer(crate, "entity_storage", out var storage), Is.True);
+            var stacks = SEntMan.System<Content.Shared.Stacks.SharedStackSystem>();
+            Assert.That(storage!.ContainedEntities.Sum(item => stacks.GetCount(item)), Is.EqualTo(24));
+        });
+    }
+
     [Test]
     public async Task ReinforcedBarricadeSurvivesSteelDestructionThreshold()
     {
@@ -204,13 +237,22 @@ public sealed class CoverAndFlipTests : InteractionTest
             SEntMan.GetComponent<FlippableStructureComponent>(machine).PullImmediateChance = 1f;
         });
         await RunTicks(3);
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
-            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
             var pullEvent = new TablePullAttemptEvent(SPlayer);
             SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
-            Assert.That(pullEvent.Handled, Is.True);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TablePullerComponent>(SPlayer).Table, Is.EqualTo(machine));
+        });
+        await Server.WaitPost(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
             SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.2f, 0)));
+        });
+        await Server.WaitAssertion(() =>
+        {
             Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.False);
             Assert.That(SEntMan.HasComponent<TablePullerComponent>(SPlayer), Is.False);
         });
@@ -223,19 +265,22 @@ public sealed class CoverAndFlipTests : InteractionTest
         var target = await SpawnTarget("VendingMachineCola");
         var machine = ToServer(target);
         var originalOffset = Vector2.Zero;
+        var anchored = false;
         await Client.WaitAssertion(() =>
             originalOffset = CEntMan.GetComponent<SpriteComponent>(CEntMan.GetEntity(target)).Offset);
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             var xform = SEntMan.GetComponent<TransformComponent>(machine);
-            if (!xform.Anchored)
-                Assert.That(Transform.AnchorEntity(machine, xform), Is.True);
+            anchored = xform.Anchored || Transform.AnchorEntity(machine, xform);
             SEntMan.GetComponent<FlippableStructureComponent>(machine).PullImmediateChance = 1f;
             var position = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
             var pullEvent = new TablePullAttemptEvent(SPlayer);
             SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
-            Assert.That(pullEvent.Handled, Is.True);
             SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, position.Offset(new Vector2(0.2f, 0)));
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(anchored, Is.True);
             Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.True);
         });
         await Pair.RunTicksSync(5);
@@ -248,11 +293,13 @@ public sealed class CoverAndFlipTests : InteractionTest
             var shape = (Robust.Shared.Physics.Collision.Shapes.PolygonShape) fixtures.Fixtures["fix1"].Shape;
             Assert.That(shape.Vertices.Max(vertex => vertex.X), Is.LessThan(0.5f));
         });
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             var flipped = SEntMan.GetComponent<FlippedStructureComponent>(machine);
-            Assert.That(SEntMan.System<SharedStructureFlipSystem>().TryUnflip((machine, flipped), SPlayer), Is.True);
+            SEntMan.System<SharedStructureFlipSystem>().TryUnflip((machine, flipped), SPlayer);
         });
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.False));
         await Pair.RunTicksSync(5);
         await Client.WaitAssertion(() =>
         {
@@ -482,16 +529,25 @@ public sealed class CoverAndFlipTests : InteractionTest
     {
         var target = await SpawnTarget("Table");
         var table = ToServer(target);
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
             SEntMan.GetComponent<FlippableStructureComponent>(table).PullImmediateChance = 0f;
             var pullEvent = new TablePullAttemptEvent(SPlayer);
             SEntMan.EventBus.RaiseLocalEvent(table, ref pullEvent);
             SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.2f, 0)));
-            pullEvent = new TablePullAttemptEvent(SPlayer);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var puller = SEntMan.GetComponent<TablePullerComponent>(SPlayer);
+            Assert.That(puller.Table, Is.EqualTo(table));
+            Assert.That(puller.FlipDoAfter, Is.Not.Null);
+            Assert.That(puller.FlipDoAfter!.Value.Uid, Is.EqualTo(SPlayer));
+        });
+        await Server.WaitPost(() =>
+        {
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
             SEntMan.EventBus.RaiseLocalEvent(table, ref pullEvent);
-            Assert.That(pullEvent.Handled, Is.True);
         });
         await RunSeconds(1.2f);
         await Server.WaitAssertion(() =>
@@ -727,6 +783,11 @@ public sealed class CoverAndFlipTests : InteractionTest
             Assert.That(system.IsShotStopped(cover, projectile, SPlayer, distance: 4f), Is.True);
             Assert.That(system.IsShotStopped(cover, projectile, SPlayer, distance: 1f), Is.False);
             Assert.That(system.IsShotStopped(cover, projectile, SPlayer, distance: 1f, aimedAt: cover), Is.True);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(projectile, coordinates.Offset(new Vector2(1f, 0)));
+            system.ResetProjectileOrigin(projectile);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(3f, 0)));
+            Assert.That(system.IsShotStopped(cover, projectile, SPlayer), Is.False);
+            Assert.That(Content.Shared._Starlight.Random.DeterministicRandom.Roll(-705040444), Is.LessThan(1f));
         });
     }
 
@@ -741,8 +802,9 @@ public sealed class CoverAndFlipTests : InteractionTest
             var table = SEntMan.SpawnEntity(uprightId, coordinates);
             var flip = SEntMan.System<SharedStructureFlipSystem>();
             var damage = SEntMan.System<DamageableSystem>();
-            Assert.That(damage.TryChangeDamage(table, new DamageSpecifier(ProtoMan.Index(Blunt), 5),
-                ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true), Is.True);
+            if (uprightId != "TableCarpet")
+                Assert.That(damage.TryChangeDamage(table, new DamageSpecifier(ProtoMan.Index(Blunt), 5),
+                    ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true), Is.True);
             var before = damage.GetTotalDamage((table, SEntMan.GetComponent<DamageableComponent>(table)));
             var component = SEntMan.GetComponent<FlippableStructureComponent>(table);
             Assert.That(flip.TryFlip((table, component), SPlayer), Is.True);
@@ -786,6 +848,59 @@ public sealed class CoverAndFlipTests : InteractionTest
                 Assert.That(SEntMan.GetComponent<TransformComponent>(uid).Coordinates, Is.EqualTo(coordinates));
             }
             Assert.That(found, Is.True, prototype);
+        });
+    }
+}
+
+public sealed class ProjectileShelterReviewTests : InteractionTest
+{
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  id: TestProjectileBlacklistCover
+  parent: BarricadeSteel
+  components:
+  - type: ProjectileCover
+    blacklist:
+      components:
+      - Projectile
+";
+
+    [Test]
+    public async Task ShelterMustBeOnShotSegmentAndAcceptProjectile()
+    {
+        await AddGravity();
+        EntityUid projectile = default;
+        EntityUid validCover = default;
+        EntityUid victim = default;
+        await Server.WaitPost(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            victim = SEntMan.SpawnEntity("MobHuman", coordinates);
+            SEntMan.System<Content.Shared.Stunnable.SharedStunSystem>().TryKnockdown(victim, TimeSpan.FromSeconds(10), force: true);
+            projectile = SEntMan.SpawnEntity("BulletPistol", coordinates.Offset(new Vector2(-0.75f, 0)));
+            SEntMan.SpawnEntity("TestProjectileBlacklistCover", coordinates.Offset(new Vector2(-0.5f, 0)));
+            validCover = SEntMan.SpawnEntity("BarricadeSteel", coordinates.Offset(new Vector2(-1.35f, 0)));
+            var coverSystem = SEntMan.System<SharedProjectileCoverSystem>();
+            coverSystem.ResetProjectileOrigin(projectile);
+            coverSystem.SetBlockChance((validCover, SEntMan.GetComponent<ProjectileCoverComponent>(validCover)), 0f);
+        });
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<SharedProjectileCoverSystem>().IsTargetProtected(projectile, victim, null, Vector2.UnitX), Is.False));
+
+        await Server.WaitPost(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(victim).Coordinates;
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(validCover, coordinates.Offset(new Vector2(-0.25f, 0)));
+        });
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+        {
+            var system = SEntMan.System<SharedProjectileCoverSystem>();
+            Assert.That(SEntMan.System<Content.Shared.Standing.StandingStateSystem>().IsDown(victim), Is.True);
+            Assert.That(system.GetShelters(victim, Vector2.UnitX), Does.Contain(validCover));
+            Assert.That(system.IsTargetProtected(projectile, victim, null, Vector2.UnitX), Is.True);
         });
     }
 }

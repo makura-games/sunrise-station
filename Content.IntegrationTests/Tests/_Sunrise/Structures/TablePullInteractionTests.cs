@@ -15,6 +15,7 @@ public sealed class TablePullInteractionTests : MovementTest
     {
         var target = await SpawnTarget("Table");
         var serverTable = ToServer(target);
+        await Server.WaitPost(() => SEntMan.GetComponent<FlippableStructureComponent>(serverTable).PullImmediateChance = 0f);
         await PressKey(ContentKeyFunctions.TryPullObject);
         await RunTicks(5);
 
@@ -33,7 +34,7 @@ public sealed class TablePullInteractionTests : MovementTest
         });
 
         await Move(DirectionFlag.West, 0.25f);
-        await RunTicks(5);
+        await RunSeconds(1.2f);
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.Deleted(serverTable), Is.True);

@@ -32,6 +32,7 @@
         - TableMask
         layer:
         - TableLayer
+        - LowImpassable
         - BulletImpassable
   - type: Damageable
   - type: Injurable
@@ -226,6 +227,7 @@
           steelFrame: { state: craft_0 }
           steelReady: { state: craft_0_1 }
   - type: InteractionOutline
+  - type: Climbable
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -239,6 +241,7 @@
         - TableMask
         layer:
         - TableLayer
+        - LowImpassable
   - type: Construction
     graph: BarricadeCover
     node: steelFrame
@@ -383,6 +386,7 @@
         - TableMask
         layer:
         - TableLayer
+        - LowImpassable
         - BulletImpassable
   - type: Damageable
   - type: Injurable

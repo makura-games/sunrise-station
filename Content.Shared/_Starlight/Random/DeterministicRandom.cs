@@ -15,7 +15,7 @@ namespace Content.Shared._Starlight.Random;
 public static class DeterministicRandom
 {
     /// <summary>
-    /// Returns a value between 0 (included) and 1 (included) derived from <paramref name="seed"/>.
+    /// Returns a value between 0 (included) and 1 (excluded) derived from <paramref name="seed"/>.
     /// </summary>
     public static float Roll(int seed)
     {
@@ -26,7 +26,7 @@ public static class DeterministicRandom
         hash *= 0x846ca68b;
         hash ^= hash >> 16;
 
-        return hash / (float)uint.MaxValue;
+        return (hash >> 8) * (1f / 16777216f);
     }
 
     /// <remarks>
@@ -38,7 +38,7 @@ public static class DeterministicRandom
         => Roll(SharedRandomExtensions.HashCodeCombine(seeds));
 
     /// <summary>
-    /// Returns a value between 0 (included) and 1 (included) for a pair of entities.
+    /// Returns a value between 0 (included) and 1 (excluded) for a pair of entities.
     /// Order matters: (a, b) and (b, a) give different results.
     /// </summary>
     public static float Roll(NetEntity a, NetEntity b)
