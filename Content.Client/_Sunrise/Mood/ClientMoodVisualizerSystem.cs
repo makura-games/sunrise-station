@@ -1,6 +1,8 @@
 using Content.Client._Sunrise.BloodCult;
 using Content.Shared._Sunrise.Abilities.Milira;
+using Content.Shared._Sunrise.Humanoid;
 using Content.Shared._Sunrise.Mood;
+using Content.Shared.Humanoid;
 using Robust.Client.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -9,12 +11,39 @@ namespace Content.Client._Sunrise.Mood;
 
 public sealed partial class ClientMoodVisualizerSystem : EntitySystem
 {
+    [Dependency] private AppearanceSystem _appearance = default!;
+    [Dependency] private SunriseHumanoidBodySystem _body = default!;
     [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private MoodVisualsSystem _moodVisuals = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
     [SubscribeLocalEvent]
-    public void OnAppearanceChange(Entity<MoodVisualsComponent> ent, ref AppearanceChangeEvent args)
+    private void OnStartup(Entity<MoodVisualsComponent> ent, ref ComponentStartup args)
+    {
+        QueueUpdate((ent.Owner, ent.Comp));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnAfterAutoHandleState(Entity<MoodVisualsComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        QueueUpdate((ent.Owner, ent.Comp));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnLayerVisibilityChanged(Entity<MoodVisualsComponent> ent, ref HumanoidLayerVisibilityChangedEvent args)
+    {
+        QueueUpdate((ent.Owner, ent.Comp));
+    }
+
+    public void QueueUpdate(Entity<MoodVisualsComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || !TryComp<AppearanceComponent>(ent, out var appearance))
+            return;
+
+        _appearance.QueueUpdate(ent, appearance);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnAppearanceChange(Entity<MoodVisualsComponent> ent, ref AppearanceChangeEvent args)
     {
         var sprite = args.Sprite;
         if (sprite is null)
@@ -36,9 +65,26 @@ public sealed partial class ClientMoodVisualizerSystem : EntitySystem
                 continue;
 
             sprite.LayerSetShader(layer, "unshaded");
-            var visible = _moodVisuals.TryGetMoodState(ent, args.Component, prototype.BodyPart, rsi.RsiState, out var state);
+            var visible = TryGetMoodState(ent, args.Component, prototype.BodyPart, rsi.RsiState, out var state);
             _sprite.LayerSetVisible(spriteEnt, layer, visible && !hiddenByPentagram);
             _sprite.LayerSetRsiState(spriteEnt, layer, state ?? rsi.RsiState);
         }
+    }
+
+    private bool TryGetMoodState(
+        Entity<MoodVisualsComponent> ent,
+        AppearanceComponent appearance,
+        HumanoidVisualLayers layer,
+        string defaultState,
+        out string? state)
+    {
+        state = null;
+        if (!_body.IsLayerVisible(ent, layer))
+            return false;
+
+        state = defaultState;
+        return _appearance.TryGetData<MoodThreshold>(ent, MoodVisuals.CurrentMoodThreshold, out var threshold, appearance)
+            ? ent.Comp.MoodStates.TryGetValue(threshold, out state)
+            : ent.Comp.VisibleWithoutMood;
     }
 }
