@@ -7,6 +7,7 @@ using Content.Shared.Construction;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
+using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Tag;
 using Robust.Shared.Containers;
@@ -210,11 +211,14 @@ public sealed partial class XenobiologyConsoleSystem : EntitySystem
         }
         foreach (var slime in _entityLookupSystem.GetEntitiesInRange<SlimeComponent>(Transform(remoteEntity.Value).Coordinates, 0.5F))
         {
-            slime.Comp.MutationChance += SlimeMutationPotionComponent.MutationChangeAmount;
+            slime.Comp.MutationChance = FixedPoint2.Clamp(
+                slime.Comp.MutationChance + FixedPoint2.New((float) SlimeMutationPotionComponent.MutationChangeAmount),
+                FixedPoint2.Zero,
+                FixedPoint2.New(1));
             Dirty(slime);
             xenobiologyConsoleComponent.MutationPotions -= 1;
             Dirty(remoteEyeActorComponent.VirtualItem!.Value, xenobiologyConsoleComponent);
-            RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-mutation-potion-applied", ("name", MetaData(slime).EntityName), ("chance", slime.Comp.MutationChance)))));
+            RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-mutation-potion-applied", ("name", MetaData(slime).EntityName), ("chance", slime.Comp.ActualMutationChance)))));
             break;
         }
         args.Handled = true;
@@ -231,11 +235,14 @@ public sealed partial class XenobiologyConsoleSystem : EntitySystem
         }
         foreach (var slime in _entityLookupSystem.GetEntitiesInRange<SlimeComponent>(Transform(remoteEntity.Value).Coordinates, 0.5F))
         {
-            slime.Comp.MutationChance += SlimeStabilizerPotionComponent.MutationChangeAmount;
+            slime.Comp.MutationChance = FixedPoint2.Clamp(
+                slime.Comp.MutationChance + FixedPoint2.New((float) SlimeStabilizerPotionComponent.MutationChangeAmount),
+                FixedPoint2.Zero,
+                FixedPoint2.New(1));
             Dirty(slime);
             xenobiologyConsoleComponent.StabilizerPotions -= 1;
             Dirty(remoteEyeActorComponent.VirtualItem!.Value, xenobiologyConsoleComponent);
-            RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-stabilizer-potion-applied", ("name", MetaData(slime).EntityName), ("chance", slime.Comp.MutationChance)))));
+            RaiseLocalEvent(new ConsolePopupEvent(remoteEntity.Value, FormattedMessage.FromMarkupPermissive(Loc.GetString("xenobiology-console-stabilizer-potion-applied", ("name", MetaData(slime).EntityName), ("chance", slime.Comp.ActualMutationChance)))));
             break;
         }
         args.Handled = true;

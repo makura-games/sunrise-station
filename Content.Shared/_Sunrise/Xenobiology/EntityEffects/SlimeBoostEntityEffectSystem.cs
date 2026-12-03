@@ -29,5 +29,5 @@ public sealed partial class SlimeBoost : EntityEffectBase<SlimeBoost>
     public int OffspringAmount = 5;
 
     public override string? EntityEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys) =>
-        Loc.GetString("entity-effect-guidebook-slime-boost");
+        Loc.GetString("entity-effect-guidebook-slime-boost", ("offspringAmount", OffspringAmount));
 }

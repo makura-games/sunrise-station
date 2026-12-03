@@ -36,10 +36,18 @@ public sealed partial class SlimeComponent : Component
     public EntProtoId Extract;
 
     /// <summary>
-    /// The chance of mutating upon splitting.
+    /// Базовый шанс мутации до применения стабилизатора или дестабилизатора.
     /// </summary>
     [DataField("mutationChance", required: true), AutoNetworkedField]
     public FixedPoint2 MutationChance;
+
+    /// <summary>
+    /// Итоговый шанс мутации с учётом модификатора реагентов.
+    /// </summary>
+    public FixedPoint2 ActualMutationChance => FixedPoint2.Clamp(
+        MutationChance + SlimeMutationChanceModifier,
+        FixedPoint2.Zero,
+        FixedPoint2.New(1));
 
     /// <summary>
     /// Переопределённое количество потомков при делении слайма.

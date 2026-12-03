@@ -74,7 +74,7 @@ public sealed partial class SlimeScannerSystem : EntitySystem
         var message = Loc.GetString("slime-scanner-report",
             ("name", name),
             ("nutrition", nutrition),
-            ("mutation-chance", slime.MutationChance.Float() * 100F));
+            ("mutation-chance", slime.ActualMutationChance.Float() * 100F));
         _chatManager.ChatMessageToOne(ChatChannel.Local, message, message, EntityUid.Invalid, false, channel);
     }
 }

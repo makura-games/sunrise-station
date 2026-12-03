@@ -82,11 +82,11 @@ public sealed partial class SlimeSystem : EntitySystem
         for (int i = 0; i < splitAmount; i++)
         {
             string protoName;
-            if (slime.Comp.MutationChance >= 1.0f && slime.Comp.MutationOnMaxSplit != null)
+            if (slime.Comp.ActualMutationChance >= 1.0f && slime.Comp.MutationOnMaxSplit != null)
             {
                 protoName = slime.Comp.MutationOnMaxSplit;
             }
-            else if (random.NextFloat() < slime.Comp.MutationChance && slime.Comp.SplitIntoMutation.Count > 0)
+            else if (random.NextFloat() < slime.Comp.ActualMutationChance && slime.Comp.SplitIntoMutation.Count > 0)
             {
                 var randomIndex = random.Next(slime.Comp.SplitIntoMutation.Count);
                 protoName = slime.Comp.SplitIntoMutation[randomIndex];
@@ -101,7 +101,7 @@ public sealed partial class SlimeSystem : EntitySystem
             {
                 comp.CurrentNutrition = newNutrition;
                 Dirty(split, comp);
-                comp.MutationChance = slime.Comp.MutationChance;
+                comp.MutationChance = slime.Comp.ActualMutationChance;
             }
             else return false;
         }

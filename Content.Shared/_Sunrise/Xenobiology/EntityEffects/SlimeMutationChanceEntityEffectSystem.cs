@@ -31,16 +31,15 @@ public sealed partial class SlimeMutationChanceEntityEffectSystem : EntityEffect
             if (!TryComp<SlimeComponent>(uid, out var slime))
                 continue;
 
-            var (modifier, chance) = SlimeMutationChance.CalculateAdjustment(
-                slime.SlimeMutationChanceModifier,
+            var (modifier, _) = SlimeMutationChance.CalculateAdjustment(
                 slime.MutationChance,
+                slime.SlimeMutationChanceModifier,
                 pendingChange);
 
-            if (modifier == slime.SlimeMutationChanceModifier && chance == slime.MutationChance)
+            if (modifier == slime.SlimeMutationChanceModifier)
                 continue;
 
             slime.SlimeMutationChanceModifier = modifier;
-            slime.MutationChance = chance;
             Dirty(uid, slime);
         }
 
@@ -58,14 +57,13 @@ public sealed partial class SlimeMutationChance : EntityEffectBase<SlimeMutation
     public FixedPoint2 MutationChanceChangePerUnit = FixedPoint2.New(0.25f);
 
     public static (FixedPoint2 Modifier, FixedPoint2 Chance) CalculateAdjustment(
+        FixedPoint2 baseChance,
         FixedPoint2 currentModifier,
-        FixedPoint2 currentChance,
         FixedPoint2 pendingChange)
     {
         var maximumModifier = FixedPoint2.New(0.25f);
         var modifier = FixedPoint2.Clamp(currentModifier + pendingChange, -maximumModifier, maximumModifier);
-        var change = modifier - currentModifier;
-        var chance = FixedPoint2.Clamp(currentChance + change, FixedPoint2.Zero, FixedPoint2.New(1));
+        var chance = FixedPoint2.Clamp(baseChance + modifier, FixedPoint2.Zero, FixedPoint2.New(1));
         return (modifier, chance);
     }
 
