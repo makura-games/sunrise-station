@@ -20,6 +20,11 @@
     processingTime: 5
     yieldMultiplier: 1
     slimeAcquireCooldown: 2
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container {}
+      machine_parts: !type:Container {}
+      slimes: !type:ContainerSlot {}
   - type: Appearance
   - type: GenericVisualizer
     visuals:
