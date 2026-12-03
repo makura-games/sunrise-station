@@ -1,0 +1,728 @@
+- type: entity
+  id: SunriseSlimeXenobiology
+  abstract: true
+  components:
+  - type: Slime
+    damageOnEat:
+      types:
+        Blunt: 6
+        Caustic: 4
+    nutritionOnHit: 10
+    splitInto: MobAdultSlimesBlue
+    extract: SunriseSlimeExtractEpinephrine
+    mutationChance: 0.45
+    splitIntoMutation: [ MobAdultSlimesGreen, MobAdultSlimesYellow ]
+
+- type: entity
+  id: SunriseSlimeBase
+  parent: MobAdultSlimes
+  abstract: true
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Sunrise/Mobs/Xenobiology/slimes.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_gray
+      Dead:
+        Base: slime_gray_dead
+
+- type: entity
+  id: SunriseSlimeGray
+  parent: SunriseSlimeBase
+  name: gray slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_gray
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_gray
+      Dead:
+        Base: slime_gray_dead
+  - type: Slime
+    splitInto: SunriseSlimeGray
+    extract: SunriseSlimeExtractGray
+    mutationChance: 0.45
+    splitIntoMutation: [ SunriseSlimeOrange, SunriseSlimePurple, MobAdultSlimesBlue, SunriseSlimeIron ]
+
+- type: entity
+  id: SunriseSlimeOrange
+  parent: SunriseSlimeBase
+  name: orange slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_orange
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_orange
+      Dead:
+        Base: slime_orange_dead
+  - type: Slime
+    splitInto: SunriseSlimeOrange
+    extract: SunriseSlimeExtractOrange
+    mutationChance: 0.41
+    splitIntoMutation: [ SunriseSlimeGray, MobAdultSlimesYellow, SunriseSlimeDarkPink, SunriseSlimeRed ]
+
+- type: entity
+  id: SunriseSlimePurple
+  parent: SunriseSlimeBase
+  name: purple slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_purple
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_purple
+      Dead:
+        Base: slime_purple_dead
+  - type: Slime
+    splitInto: SunriseSlimePurple
+    extract: SunriseSlimeExtractPurple
+    mutationChance: 0.41
+    splitIntoMutation: [ SunriseSlimeGray, SunriseSlimeDarkPink, SunriseSlimeDarkBlue, MobAdultSlimesGreen ]
+
+- type: entity
+  id: SunriseSlimeIron
+  parent: SunriseSlimeBase
+  name: iron slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_iron
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_iron
+      Dead:
+        Base: slime_iron_dead
+  - type: Slime
+    splitInto: SunriseSlimeIron
+    extract: SunriseSlimeExtractIron
+    mutationChance: 0.41
+    splitIntoMutation: [ SunriseSlimeGray, SunriseSlimeSilver, MobAdultSlimesYellow, SunriseSlimeGold, SunriseSlimeQuartz ]
+
+- type: entity
+  id: SunriseSlimeDarkPink
+  parent: SunriseSlimeBase
+  name: dark pink slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_darkpink
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_darkpink
+      Dead:
+        Base: slime_darkpink_dead
+  - type: Slime
+    splitInto: SunriseSlimeDarkPink
+    extract: SunriseSlimeExtractDarkPink
+    mutationChance: 0.38
+    splitIntoMutation: [ SunriseSlimePurple, SunriseSlimeOrange, SunriseSlimeSepia ]
+
+- type: entity
+  id: SunriseSlimeDarkBlue
+  parent: SunriseSlimeBase
+  name: dark blue slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_darkblue
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_darkblue
+      Dead:
+        Base: slime_darkblue_dead
+  - type: Slime
+    splitInto: SunriseSlimeDarkBlue
+    extract: SunriseSlimeExtractDarkBlue
+    mutationChance: 0.38
+    splitIntoMutation: [ MobAdultSlimesBlue, SunriseSlimePurple, SunriseSlimeAzure ]
+
+- type: entity
+  id: SunriseSlimeSilver
+  parent: SunriseSlimeBase
+  name: silver slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_silver
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_silver
+      Dead:
+        Base: slime_silver_dead
+  - type: Slime
+    splitInto: SunriseSlimeSilver
+    extract: SunriseSlimeExtractSilver
+    mutationChance: 0.38
+    splitIntoMutation: [ MobAdultSlimesBlue, SunriseSlimeIron, SunriseSlimePyrite, SunriseSlimeQuartz ]
+
+- type: entity
+  id: SunriseSlimeBluespace
+  parent: SunriseSlimeBase
+  name: bluespace slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_bluespace
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_bluespace
+      Dead:
+        Base: slime_bluespace_dead
+  - type: Slime
+    splitInto: SunriseSlimeBluespace
+    extract: SunriseSlimeExtractBluespace
+    mutationChance: 0.38
+    splitIntoMutation: [ SunriseSlimeBluespace ]
+
+- type: entity
+  id: SunriseSlimeSepia
+  parent: SunriseSlimeBase
+  name: sepia slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_sepia
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_sepia
+      Dead:
+        Base: slime_sepia_dead
+  - type: Slime
+    splitInto: SunriseSlimeSepia
+    extract: SunriseSlimeExtractSepia
+    mutationChance: 0.38
+    splitIntoMutation: [ SunriseSlimeSepia ]
+
+- type: entity
+  id: SunriseSlimeAzure
+  parent: SunriseSlimeBase
+  name: azure slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_azure
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_azure
+      Dead:
+        Base: slime_azure_dead
+  - type: Slime
+    splitInto: SunriseSlimeAzure
+    extract: SunriseSlimeExtractAzure
+    mutationChance: 0.38
+    splitIntoMutation: [ MobAdultSlimesBlue, SunriseSlimeDarkBlue, SunriseSlimeBluespace ]
+
+- type: entity
+  id: SunriseSlimePyrite
+  parent: SunriseSlimeBase
+  name: pyrite slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_pyrite
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_pyrite
+      Dead:
+        Base: slime_pyrite_dead
+  - type: Slime
+    splitInto: SunriseSlimePyrite
+    extract: SunriseSlimeExtractPyrite
+    mutationChance: 0.38
+    splitIntoMutation: [ SunriseSlimeIron, SunriseSlimeSilver, SunriseSlimeQuartz ]
+
+- type: entity
+  id: SunriseSlimeQuartz
+  parent: SunriseSlimeBase
+  name: quartz slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_quartz
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_quartz
+      Dead:
+        Base: slime_quartz_dead
+  - type: Slime
+    splitInto: SunriseSlimeQuartz
+    extract: SunriseSlimeExtractQuartz
+    mutationChance: 0.38
+    splitIntoMutation: [ SunriseSlimeSilver, SunriseSlimePyrite, SunriseSlimeSalt ]
+
+- type: entity
+  id: SunriseSlimeSalt
+  parent: SunriseSlimeBase
+  name: salt slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_salt
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_salt
+      Dead:
+        Base: slime_salt_dead
+  - type: Slime
+    splitInto: SunriseSlimeSalt
+    extract: SunriseSlimeExtractSalt
+    mutationChance: 0.38
+    splitIntoMutation: [ MobAdultSlimesYellow, SunriseSlimeQuartz ]
+
+- type: entity
+  id: SunriseSlimeCoal
+  parent: SunriseSlimeBase
+  name: coal slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_coal
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_coal
+      Dead:
+        Base: slime_coal_dead
+  - type: Slime
+    splitInto: SunriseSlimeCoal
+    extract: SunriseSlimeExtractCoal
+    mutationChance: 0.38
+    splitIntoMutation: [ SunriseSlimeIron, SunriseSlimeBlack ]
+
+- type: entity
+  id: SunriseSlimeRed
+  parent: SunriseSlimeBase
+  name: red slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_red
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_red
+      Dead:
+        Base: slime_red_dead
+  - type: Slime
+    splitInto: SunriseSlimeRed
+    extract: SunriseSlimeExtractRed
+    mutationChance: 0.34
+    splitIntoMutation: [ SunriseSlimeRed, SunriseSlimeOil, SunriseSlimeMeat ]
+
+- type: entity
+  id: SunriseSlimePink
+  parent: SunriseSlimeBase
+  name: pink slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_pink
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_pink
+      Dead:
+        Base: slime_pink_dead
+  - type: Slime
+    splitInto: SunriseSlimePink
+    extract: SunriseSlimeExtractPink
+    mutationChance: 0.34
+    splitIntoMutation: [ SunriseSlimePink, SunriseSlimeLightPink ]
+
+- type: entity
+  id: SunriseSlimeGold
+  parent: SunriseSlimeBase
+  name: gold slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_gold
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_gold
+      Dead:
+        Base: slime_gold_dead
+  - type: Slime
+    splitInto: SunriseSlimeGold
+    extract: SunriseSlimeExtractGold
+    mutationChance: 0.34
+    splitIntoMutation: [ SunriseSlimeGold, SunriseSlimeBananium ]
+
+- type: entity
+  id: SunriseSlimeMeat
+  parent: SunriseSlimeBase
+  name: meat slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_meat
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_meat
+      Dead:
+        Base: slime_meat_dead
+  - type: Slime
+    splitInto: SunriseSlimeMeat
+    extract: SunriseSlimeExtractMeat
+    mutationChance: 0.34
+    splitIntoMutation: [ MobAdultSlimesGreen, SunriseSlimeRed ]
+
+- type: entity
+  id: SunriseSlimeOil
+  parent: SunriseSlimeBase
+  name: oil slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_oil
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_oil
+      Dead:
+        Base: slime_oil_dead
+  - type: Slime
+    splitInto: SunriseSlimeOil
+    extract: SunriseSlimeExtractOil
+    mutationChance: 0.3
+    splitIntoMutation: [ SunriseSlimeOil ]
+
+- type: entity
+  id: SunriseSlimeLightPink
+  parent: SunriseSlimeBase
+  name: light pink slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_lightpink
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_lightpink
+      Dead:
+        Base: slime_lightpink_dead
+  - type: Slime
+    splitInto: SunriseSlimeLightPink
+    extract: SunriseSlimeExtractLightPink
+    mutationChance: 0.3
+    splitIntoMutation: [ SunriseSlimeLightPink ]
+
+- type: entity
+  id: SunriseSlimeBlack
+  parent: SunriseSlimeBase
+  name: black slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_black
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_black
+      Dead:
+        Base: slime_black_dead
+  - type: Slime
+    splitInto: SunriseSlimeBlack
+    extract: SunriseSlimeExtractBlack
+    mutationChance: 0.3
+    splitIntoMutation: [ SunriseSlimeBlack ]
+
+- type: entity
+  id: SunriseSlimeBananium
+  parent: SunriseSlimeBase
+  name: bananium slime
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slime_bananium
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slime_bananium
+      Dead:
+        Base: slime_bananium_dead
+  - type: Slime
+    splitInto: SunriseSlimeBananium
+    extract: SunriseSlimeExtractBananium
+    mutationChance: 0.3
+    splitIntoMutation: [ SunriseSlimeBananium ]
+
+- type: entity
+  id: SunriseSlimeExtractBase
+  parent: BaseItem
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Mobs/Xenobiology/slimes.rsi
+    layers:
+    - state: slime_gray_extract
+
+- type: entity
+  id: SunriseSlimeExtractGray
+  parent: SunriseSlimeExtractBase
+  name: gray slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_gray_extract
+
+- type: entity
+  id: SunriseSlimeExtractOrange
+  parent: SunriseSlimeExtractBase
+  name: orange slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_orange_extract
+
+- type: entity
+  id: SunriseSlimeExtractPurple
+  parent: SunriseSlimeExtractBase
+  name: purple slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_purple_extract
+
+- type: entity
+  id: SunriseSlimeExtractBlue
+  parent: SunriseSlimeExtractBase
+  name: blue slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_blue_extract
+
+- type: entity
+  id: SunriseSlimeExtractIron
+  parent: SunriseSlimeExtractBase
+  name: iron slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_iron_extract
+
+- type: entity
+  id: SunriseSlimeExtractYellow
+  parent: SunriseSlimeExtractBase
+  name: yellow slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_yellow_extract
+
+- type: entity
+  id: SunriseSlimeExtractDarkPink
+  parent: SunriseSlimeExtractBase
+  name: dark pink slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_darkpink_extract
+
+- type: entity
+  id: SunriseSlimeExtractDarkBlue
+  parent: SunriseSlimeExtractBase
+  name: dark blue slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_darkblue_extract
+
+- type: entity
+  id: SunriseSlimeExtractSilver
+  parent: SunriseSlimeExtractBase
+  name: silver slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_silver_extract
+
+- type: entity
+  id: SunriseSlimeExtractBluespace
+  parent: SunriseSlimeExtractBase
+  name: bluespace slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_bluespace_extract
+
+- type: entity
+  id: SunriseSlimeExtractSepia
+  parent: SunriseSlimeExtractBase
+  name: sepia slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_sepia_extract
+
+- type: entity
+  id: SunriseSlimeExtractAzure
+  parent: SunriseSlimeExtractBase
+  name: azure slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_azure_extract
+
+- type: entity
+  id: SunriseSlimeExtractPyrite
+  parent: SunriseSlimeExtractBase
+  name: pyrite slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_pyrite_extract
+
+- type: entity
+  id: SunriseSlimeExtractQuartz
+  parent: SunriseSlimeExtractBase
+  name: quartz slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_quartz_extract
+
+- type: entity
+  id: SunriseSlimeExtractSalt
+  parent: SunriseSlimeExtractBase
+  name: salt slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_salt_extract
+
+- type: entity
+  id: SunriseSlimeExtractCoal
+  parent: SunriseSlimeExtractBase
+  name: coal slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_coal_extract
+
+- type: entity
+  id: SunriseSlimeExtractRed
+  parent: SunriseSlimeExtractBase
+  name: red slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_red_extract
+
+- type: entity
+  id: SunriseSlimeExtractGreen
+  parent: SunriseSlimeExtractBase
+  name: green slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_green_extract
+
+- type: entity
+  id: SunriseSlimeExtractPink
+  parent: SunriseSlimeExtractBase
+  name: pink slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_pink_extract
+
+- type: entity
+  id: SunriseSlimeExtractGold
+  parent: SunriseSlimeExtractBase
+  name: gold slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_gold_extract
+
+- type: entity
+  id: SunriseSlimeExtractMeat
+  parent: SunriseSlimeExtractBase
+  name: meat slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_meat_extract
+
+- type: entity
+  id: SunriseSlimeExtractOil
+  parent: SunriseSlimeExtractBase
+  name: oil slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_oil_extract
+
+- type: entity
+  id: SunriseSlimeExtractLightPink
+  parent: SunriseSlimeExtractBase
+  name: light pink slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_lightpink_extract
+
+- type: entity
+  id: SunriseSlimeExtractBlack
+  parent: SunriseSlimeExtractBase
+  name: black slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_black_extract
+
+- type: entity
+  id: SunriseSlimeExtractBananium
+  parent: SunriseSlimeExtractBase
+  name: bananium slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_bananium_extract

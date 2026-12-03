@@ -1,17 +1,17 @@
 ﻿- type: entity
   name: basic slime
   id: BaseMobAdultSlimes
-  parent: [ SunriseWildSlimeDarviniumBody, BaseMobSlimes, SimpleMobBase, MobCombat, BaseSlicingRefinable, MobNightVision, BaseMobDestructible ] # Sunrise-Edit - подключаем метаболизатор Darvinium
+  parent: [ SunriseSlimeXenobiology, SunriseWildSlimeDarviniumBody, BaseMobSlimes, SimpleMobBase, MobCombat, BaseSlicingRefinable, MobNightVision, BaseMobDestructible ] # Sunrise edit - подключаем ксенобиологические параметры слаймов
   abstract: true
   description: It looks so much like jelly. I wonder what it tastes like?
   components:
   - type: VentCrawler # Sunrise-edit
   - type: Sprite
     drawdepth: Mobs
-    sprite: Mobs/Aliens/slimes.rsi
+    sprite: _Sunrise/Mobs/Xenobiology/slimes.rsi # Sunrise edit - используем спрайты слаймов Sunrise
     layers:
     - map: [ "enum.DamageStateVisualLayers.Base" ]
-      state: blue_adult_slime
+      state: slime_blue
   - type: Fixtures
     fixtures:
       fix1:
@@ -148,11 +148,16 @@
   - type: DamageStateVisuals
     states:
       Alive:
-        Base: blue_adult_slime
+        Base: slime_blue
       Dead:
-        Base: blue_adult_slime_dead
+        Base: slime_blue_dead
   # Sunrise-start
   - type: CanEscapeInventory
+  - type: Slime # Sunrise added - настраиваем потомство синего слайма
+    splitInto: MobAdultSlimesBlue
+    extract: SunriseSlimeExtractBlue
+    mutationChance: 0.41
+    splitIntoMutation: [ SunriseSlimeGray, SunriseSlimeDarkBlue, SunriseSlimeSilver, SunriseSlimePink, SunriseSlimeAzure ]
   # Sunrise-end
 
 - type: entity
@@ -185,15 +190,16 @@
   id: MobAdultSlimesGreen
   components:
     - type: Sprite
+      sprite: _Sunrise/Mobs/Xenobiology/slimes.rsi # Sunrise edit - используем спрайт зелёного слайма Sunrise
       layers:
       - map: [ "enum.DamageStateVisualLayers.Base" ]
-        state: green_adult_slime
+        state: slime_green
     - type: DamageStateVisuals
       states:
         Alive:
-          Base: green_adult_slime
+          Base: slime_green
         Dead:
-          Base: green_adult_slime_dead
+          Base: slime_green_dead
     - type: MeleeWeapon
       damage:
         types:
@@ -202,6 +208,11 @@
           Poison: 4
 # Sunrise-start
     - type: CanEscapeInventory
+    - type: Slime # Sunrise added - настраиваем потомство зелёного слайма
+      splitInto: MobAdultSlimesGreen
+      extract: SunriseSlimeExtractGreen
+      mutationChance: 0.34
+      splitIntoMutation: [ MobAdultSlimesGreen, SunriseSlimeBlack, SunriseSlimeMeat ]
 # Sunrise-end
 
 - type: entity
@@ -234,15 +245,16 @@
   id: MobAdultSlimesYellow
   components:
     - type: Sprite
+      sprite: _Sunrise/Mobs/Xenobiology/slimes.rsi # Sunrise edit - используем спрайт жёлтого слайма Sunrise
       layers:
       - map: [ "enum.DamageStateVisualLayers.Base" ]
-        state: yellow_adult_slime
+        state: slime_yellow
     - type: DamageStateVisuals
       states:
         Alive:
-          Base: yellow_adult_slime
+          Base: slime_yellow
         Dead:
-          Base: yellow_adult_slime_dead
+          Base: slime_yellow_dead
     - type: MeleeWeapon
       damage:
         types:
@@ -250,6 +262,11 @@
           Caustic: 4
 # Sunrise-start
     - type: CanEscapeInventory
+    - type: Slime # Sunrise added - настраиваем потомство жёлтого слайма
+      splitInto: MobAdultSlimesYellow
+      extract: SunriseSlimeExtractYellow
+      mutationChance: 0.38
+      splitIntoMutation: [ SunriseSlimeOrange, SunriseSlimeIron, SunriseSlimeBluespace, SunriseSlimeSalt ]
 # Sunrise-end
 
 - type: entity
