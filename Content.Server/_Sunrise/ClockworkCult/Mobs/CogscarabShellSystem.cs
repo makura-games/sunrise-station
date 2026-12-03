@@ -3,6 +3,7 @@ using Content.Server.Administration.Managers;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Roles;
+using Content.Server._Sunrise.Soul;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Ghost.Roles.Components;
 using Content.Shared.Interaction.Events;
@@ -19,6 +20,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Mobs;
 public sealed partial class CogscarabShellSystem : EntitySystem
 {
     [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private SoulConstructSystem _construct = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private AudioSystem _audio = default!;
@@ -110,17 +112,12 @@ public sealed partial class CogscarabShellSystem : EntitySystem
     private void OnMindAdded(Entity<CogscarabShellComponent> ent, ref MindAddedMessage args)
     {
         var coords = _transform.GetMoverCoordinates(ent.Owner);
-        _mind.TryGetMind(ent.Owner, out var mindId, out _);
-
         var fabUid = ent.Comp.Fabricator;
+        if (!_construct.TryCreateBody((ent.Owner, null), ent.Owner, out var scarab))
+            return;
 
-        QueueDel(ent.Owner);
-
-        var scarab = Spawn(ent.Comp.ScarabMobPrototype, coords);
-
-        if (mindId != default)
+        if (_mind.TryGetMind(scarab, out var mindId, out _))
         {
-            _mind.TransferTo(mindId, scarab);
             if (!_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
                 _roles.MindAddRole(mindId, EnsureComp<ClockworkCultistComponent>(scarab).MindRoleCultistPrototypeId);
         }

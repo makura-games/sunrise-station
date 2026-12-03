@@ -8,24 +8,24 @@ clockwork-altar-blocked = You cannot pledge yourself to Ratvar!
 
 # Heart of Ratvar & Seals
 clockwork-seal-already-broken = This seal on the Heart of Ratvar has already been broken!
-clockwork-all-seals-broken = All three seals on the Heart of Ratvar have been shattered! The holy engine beats unhindered!
-clockwork-seals-remaining = A seal has been broken! Remaining seals on the Heart: { $count }.
-clockwork-cannot-summon-seals-active = The Heart cannot channel the gateway while its seals remain intact!
+clockwork-all-seals-broken = You and the other acolytes have prepared the station for the final ritual!
+clockwork-seals-remaining = A seal has been broken! Seals remaining on the Heart: { $count }.
+clockwork-cannot-summon-seals-active = Break the seals on the Heart first!
 
 # Ark of the Clockwork Justiciar & Summoning
 clockwork-centcomm-paranormal-announcer = CentComm Higher Dimensions
 clockwork-reveal-announcement = Extradimensional activity linked to the Clockwork Cult of Ratvar has been detected aboard your station. Data indicates that roughly { $percent } percent of the crew has been converted to the cult. Security is authorized to freely use lethal force against cultists.
-clockwork-altar-summon-heart-announcement = An anomalously high energy surge has been detected in "{ $location }" — a bluespace artifact belonging to the extradimensional deity Ratvar is likely manifesting. Security is authorized to freely use lethal force to destroy the threat.
-clockwork-ark-summoning-started-announcement = An attempt to summon the god Ratvar has been detected in "{ $location }". Disrupt the ritual at all costs! Space Law is suspended — eliminate cultists on sight.
-clockwork-summoning-ritual-begun = The Ark of the Clockwork Justiciar has been activated! Defend it until Ratvar steps through!
+clockwork-altar-summon-heart-announcement = An anomalously high energy surge has been detected in "{ $location }". An unknown bluespace artifact is likely manifesting. Scans indicate that the artifact belongs to an extradimensional deity known as Ratvar. Security is authorized to freely use lethal force to destroy the threat. Other personnel should be prepared to defend themselves and their workplaces against cultist attacks, including using lethal force as a last resort in self-defense, but must not track down or hunt cultists. Deceased crew members must be revived and deconverted as soon as the situation is under control.
+clockwork-ark-summoning-started-announcement = An anomalously high concentration of energy has been detected in "{ $location }". The energy source indicates an attempt to summon an extradimensional god named Ratvar. Disrupt the ritual at all costs before the station is destroyed! Space Law and standard operating procedures are suspended. All crew must eliminate cultists on sight.
+clockwork-summoning-ritual-begun = The Heart of Ratvar shudders and roars to life, its parts beginning to whirr and screech!
 clockwork-ratvar-has-risen-sender = ???
 clockwork-ratvar-has-risen-announcement = ONCE AGAIN MY LIGHT SHINES AMONG THESE PATHETIC STARS!
 clockwork-ark-disrupted-announcement = The celestial gateway has suffered catastrophic structural collapse! The ritual was disrupted!
 clockwork-ratvar-mesmerize-popup = The mere sight of Ratvar shatters your consciousness!
 clockwork-ratvar-reforged-popup = Ratvar's radiance reduces your flesh to dust and reforges your soul in eternal brass!
 clockwork-brass-petrified-examine = [color=gold]Frozen as a motionless golden brass statue.[/color]
-clockwork-wave-petrified-popup = The wave of divine brass petrifies your body into a motionless statue!
-clockwork-wave-petrify-resisted = Your will resists full brass petrification, but the wave knocks you down and sears your flesh!
+clockwork-wave-petrified-popup = You resist conversion and become encased in brass!
+clockwork-wave-petrify-resisted = Your protection from conversion turns you into a brass statue!
 clockwork-wave-borg-converted = Ratvar's wave rewrites your circuits to serve the Clockwork Justiciar!
 clockwork-animal-converted-popup = Ratvar's radiance reforges your body into eternal brass!
 clockwork-petting-success-mouse = You pet {THE($target)} on {POSS-ADJ($target)} cool brass head.
@@ -47,15 +47,15 @@ clockwork-altar-confirm-body = By doing this, you will awaken the Heart of Ratva
 clockwork-altar-confirm-accept = Let Ratvar shine!
 clockwork-altar-confirm-cancel = No
 clockwork-altar-confirm-cancelled = You decide to prepare further before activating the shard.
-clockwork-heart-summoned-cult-notice = [color=#ffb700]The Heart of Ratvar has been summoned! Find and break the three celestial seals.[/color]
+clockwork-heart-summoned-cult-notice = [color=#ffb700]The Heart has been summoned; now we must break the seals. Let Ratvar shine![/color]
 clockwork-location-unknown = unknown location
 
 # Heart & seals
 clockwork-heart-verb-enchant = Enchant the Heart
 clockwork-heart-destroyed-announcement = The brass device has been destroyed. The Clockwork Cult threat has diminished.
-clockwork-pinpointer-no-targets = The compass receives no signal from celestial seals on this map.
+clockwork-pinpointer-no-targets = The compass receives no signal from celestial parts on this map.
 clockwork-pinpointer-target-distance = Compass locked onto: { $part }. Distance: { $distance } m.
-clockwork-pinpointer-no-current-targets = There are no targets to seek right now. The compass finds ritual zones before the Heart is summoned and celestial seals afterwards.
+clockwork-pinpointer-no-current-targets = There are no targets to seek right now. The compass finds ritual zones before the Heart is summoned and celestial parts afterwards.
 clockwork-pinpointer-no-ritual-zones = There are no available ritual zones on this map.
 clockwork-pinpointer-zone = Ritual zone: { $zone }. Distance: { $distance } m. Follow the compass arrow.
 clockwork-pinpointer-zone-inside = You are inside the ritual zone "{ $zone }".
@@ -154,20 +154,20 @@ clockwork-altar-area-blocked = A clear 3x3 area around the altar is required to 
 clockwork-heart-dial-required = The brass dial must be installed first!
 clockwork-heart-overheated = The Heart is overheated! Wait for a regular pulse before enchanting it again.
 clockwork-heart-install-part-doafter = You begin installing the celestial part into the Heart of Ratvar...
-clockwork-heart-part-installed = The part locks into the Heart of Ratvar!
+clockwork-heart-part-installed = The part has been installed in the Heart of Ratvar!
 clockwork-heart-verb-install-dial = Install brass dial
 clockwork-heart-summon-too-early = The Heart is not ready to open the Ark yet...
 clockwork-heart-summon-no-power = Not enough cult power to awaken the Ark ({$cost} required)!
 clockwork-heart-destroyed-rollback = The Heart of Ratvar has been destroyed! Apply a Strange Shard to an Altar of Credence in a ritual zone to summon a new Heart.
 clockwork-part-non-cultist-burn = Searing celestial brass scorches your hand!
-clockwork-heart-examine-dial-cult = [color=#e23636]The Heart's dial is bound by a seal! Bring the big brass dial here.[/color]
-clockwork-heart-examine-upper-cult = [color=#e23636]The Heart's upper mechanism is bound by a seal! Bring the upper part here.[/color]
-clockwork-heart-examine-lower-cult = [color=#e23636]The Heart's lower mechanism is bound by a seal! Bring the lower part here.[/color]
+clockwork-heart-examine-dial-cult = [color=#e23636]The Heart's dial is covered by a seal of the blood god! Find the large brass dial and install it in the Heart to break the seal.[/color]
+clockwork-heart-examine-upper-cult = [color=#e23636]The Heart's upper section is covered by a seal of the blood god! Find the upper mechanism and install it in the Heart to break the seal.[/color]
+clockwork-heart-examine-lower-cult = [color=#e23636]The Heart's lower section is covered by a seal of the blood god! Find the lower mechanism and install it in the Heart to break the seal.[/color]
 clockwork-heart-examine-dial-crew = [color=#e23636]The Heart's dial is covered in a strange barrier![/color]
 clockwork-heart-examine-upper-crew = [color=#e23636]The Heart's upper section is covered in a strange barrier![/color]
 clockwork-heart-examine-lower-crew = [color=#e23636]The Heart's lower section is covered in a strange barrier![/color]
 clockwork-heart-examine-overheated = [color=#ffb700]The Heart is overheated after an enchanted pulse and must cool down.[/color]
-clockwork-heart-examine-ready = [color=#ffb700]All seals are broken! Apply a Strange Brass Shard ({$cost} power) to awaken the Ark.[/color]
+clockwork-heart-examine-ready = [color=#ffb700]The seals are broken! Pierce the Heart with a Strange Shard ({$cost} power) to return it to Ratvar, so that He may break through the Veil![/color]
 clockwork-heart-push-back = An unknown force pushes you back!
 clockwork-pinpointer-mode-dial = Compass locked onto: Brass Dial. Signal unavailable on this map.
 clockwork-pinpointer-mode-upper = Compass locked onto: Upper Mechanism. Signal unavailable on this map.
@@ -180,3 +180,4 @@ clockwork-beacon-sector = sector ({ $x }, { $y })
 clockwork-beacon-area-occupied = A Herald's Beacon is already installed in this area.
 clockwork-beacon-area-reserved = A Herald's Beacon is already being built in this area.
 clockwork-beacon-invalid-area = The beacon must be built on a station area's floor.
+clockwork-wave-humanoid-converted = The will of Ratvar converts you to the Clockwork Cult!

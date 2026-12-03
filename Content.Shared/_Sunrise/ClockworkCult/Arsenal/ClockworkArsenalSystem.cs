@@ -14,9 +14,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
 using Content.Shared.Examine;
 using Content.Shared.Flash;
-using Content.Shared.Flash.Components;
 using Content.Shared.Hands;
-using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
@@ -36,11 +34,9 @@ using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Reflect;
-using Content.Shared.Wieldable.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
-using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -57,52 +53,39 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private ThrownItemSystem _thrown = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private StutteringSystem _stutter = default!;
-    [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
-    [Dependency] private SharedStaminaSystem _stamina = default!;
-    [Dependency] private SharedEmpSystem _emp = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private Content.Shared._Sunrise.ClockworkCult.ItemEnchant.ClockworkItemEnchantSystem _enchant = default!;
+
+    [Dependency]
+    private Content.Shared._Sunrise.ClockworkCult.ItemEnchant.ClockworkItemEnchantSystem _enchant = default!;
+
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private ActionContainerSystem _actionContainer = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
     [Dependency] private ClothingSystem _clothing = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedFlashSystem _flash = default!;
     [Dependency] private SharedArmorSystem _armor = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
-    [Dependency] private SharedChatSystem _chat = default!;
-    [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
 
-    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
-    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<BibleUserComponent> _bibleUserQuery = default!;
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
-    [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
     [Dependency] private EntityQuery<BorgChassisComponent> _borgQuery = default!;
     [Dependency] private EntityQuery<ActiveItemEnchantComponent> _activeEnchantQuery = default!;
     [Dependency] private EntityQuery<EnchantableItemComponent> _enchantableQuery = default!;
     [Dependency] private EntityQuery<MeleeWeaponComponent> _meleeQuery = default!;
-    [Dependency] private EntityQuery<WieldableComponent> _wieldableQuery = default!;
-    [Dependency] private EntityQuery<HandsComponent> _handsQuery = default!;
     [Dependency] private EntityQuery<ThrownItemComponent> _thrownItemQuery = default!;
     [Dependency] private EntityQuery<EmbeddableProjectileComponent> _embedQuery = default!;
     [Dependency] private EntityQuery<StealthComponent> _stealthQuery = default!;
     [Dependency] private EntityQuery<ArmorComponent> _armorQuery = default!;
     [Dependency] private EntityQuery<ReflectComponent> _reflectQuery = default!;
-    [Dependency] private EntityQuery<FlashImmunityComponent> _flashImmunityQuery = default!;
-    [Dependency] private EntityQuery<ClockworkKnockbackImpactComponent> _knockbackQuery = default!;
     [Dependency] private EntityQuery<ClockworkSwordsmanBuffComponent> _swordsmanBuffQuery = default!;
     [Dependency] private EntityQuery<ClockworkRobeInvisBuffComponent> _robeInvisBuffQuery = default!;
     [Dependency] private EntityQuery<ClockworkRobeSpeedBuffComponent> _robeSpeedBuffQuery = default!;
@@ -146,15 +129,6 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
             _pointLight.SetEnabled(uid, false);
             buckler.LightFlashActive = false;
             Dirty(uid, buckler);
-        }
-
-        var knockbackQuery = EntityQueryEnumerator<ClockworkKnockbackImpactComponent>();
-        while (knockbackQuery.MoveNext(out var uid, out var knockback))
-        {
-            if (Paused(uid) || curTime < knockback.ExpireTime)
-                continue;
-
-            RemComp<ClockworkKnockbackImpactComponent>(uid);
         }
 
         var swordsmanQuery = EntityQueryEnumerator<ClockworkSwordsmanBuffComponent>();
@@ -203,7 +177,9 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     /// <summary>
     /// Завершает активное усиление мечника на мече и очищает связанные эффекты.
     /// </summary>
-    public void EndSwordsmanBuff(Entity<ClockworkSwordsmanBuffComponent> ent, bool deductCharge = true, bool notify = true)
+    public void EndSwordsmanBuff(Entity<ClockworkSwordsmanBuffComponent> ent,
+        bool deductCharge = true,
+        bool notify = true)
     {
         var holder = ent.Comp.Holder;
         if (!RemComp<ClockworkSwordsmanBuffComponent>(ent.Owner))
@@ -222,7 +198,9 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     /// <summary>
     /// Завершает активное усиление маскировки мантии и раскрывает владельца.
     /// </summary>
-    public void EndRobeInvisBuff(Entity<ClockworkRobeInvisBuffComponent> ent, bool deductCharge = true, bool notify = true)
+    public void EndRobeInvisBuff(Entity<ClockworkRobeInvisBuffComponent> ent,
+        bool deductCharge = true,
+        bool notify = true)
     {
         var wearer = ent.Comp.Wearer;
         if (!RemComp<ClockworkRobeInvisBuffComponent>(ent.Owner))
@@ -241,7 +219,9 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     /// <summary>
     /// Завершает активное усиление ускорения мантии и обновляет скорость передвижения владельца.
     /// </summary>
-    public void EndRobeSpeedBuff(Entity<ClockworkRobeSpeedBuffComponent> ent, bool deductCharge = true, bool notify = true)
+    public void EndRobeSpeedBuff(Entity<ClockworkRobeSpeedBuffComponent> ent,
+        bool deductCharge = true,
+        bool notify = true)
     {
         var wearer = ent.Comp.Wearer;
         if (!RemComp<ClockworkRobeSpeedBuffComponent>(ent.Owner))
@@ -260,7 +240,9 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     /// <summary>
     /// Завершает активное усиление закалки кирасы и восстанавливает модификаторы брони.
     /// </summary>
-    public void EndCuirassHardenBuff(Entity<ClockworkCuirassHardenBuffComponent> ent, bool deductCharge = true, bool notify = true)
+    public void EndCuirassHardenBuff(Entity<ClockworkCuirassHardenBuffComponent> ent,
+        bool deductCharge = true,
+        bool notify = true)
     {
         var wearer = ent.Comp.Wearer;
         if (!RemComp<ClockworkCuirassHardenBuffComponent>(ent.Owner))
@@ -279,7 +261,9 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     /// <summary>
     /// Завершает активное усиление быстрых ударов на перчатках.
     /// </summary>
-    public void EndGlovesFastpunchBuff(Entity<ClockworkGlovesFastpunchBuffComponent> ent, bool deductCharge = true, bool notify = true)
+    public void EndGlovesFastpunchBuff(Entity<ClockworkGlovesFastpunchBuffComponent> ent,
+        bool deductCharge = true,
+        bool notify = true)
     {
         var wearer = ent.Comp.Wearer;
         if (!RemComp<ClockworkGlovesFastpunchBuffComponent>(ent.Owner))
@@ -298,7 +282,9 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     /// <summary>
     /// Завершает активное огненное усиление на перчатках.
     /// </summary>
-    public void EndGlovesFireBuff(Entity<ClockworkGlovesFireBuffComponent> ent, bool deductCharge = true, bool notify = true)
+    public void EndGlovesFireBuff(Entity<ClockworkGlovesFireBuffComponent> ent,
+        bool deductCharge = true,
+        bool notify = true)
     {
         var wearer = ent.Comp.Wearer;
         if (!RemComp<ClockworkGlovesFireBuffComponent>(ent.Owner))

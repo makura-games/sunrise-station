@@ -16,42 +16,15 @@ public sealed partial class ClockworkSpearComponent : Component
     /// <summary>Вероятность встраивания в гуманоидного противника при броске, как у копья SS13.</summary>
     [DataField, AutoNetworkedField]
     public float EmbedChance = 0.6f;
-
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier SparksSound = new SoundCollectionSpecifier("sparks");
-
-    /// <summary>Урон чужаку при броске.</summary>
-    [DataField, AutoNetworkedField]
-    public DamageSpecifier NonCultistDamage = new() { DamageDict = { ["Piercing"] = 25 } };
-
 }
 
 /// <summary>
-/// Настраивает срабатывание чар ратварского копья при попадании в ближнем бою.
+/// Задаёт оружию Арсенала особые правила встраивания и физического отскока.
+/// Перехват союзниками настраивается отдельно через AllyThrownCatch.
 /// </summary>
-[RegisterComponent]
-public sealed partial class ClockworkSpearMeleeEnchantComponent : Component
-{
-    [DataField]
-    public bool RequiresWielding = true;
-}
-
-/// <summary>
-/// Помечает оружие Арсенала Ратвара, которое культисты безопасно перехватывают.
-/// Запрет встраивания относится к отдельному попаданию и не изменяет настройку предмета.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class ClockworkThrownWeaponComponent : Component
 {
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier CatchSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/throwtap.ogg");
-
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier ClashSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clash.ogg");
-
 }
 
 /// <summary>
@@ -90,178 +63,6 @@ public sealed partial class ClockworkHideGlowingArmsComponent : Component
 }
 
 /// <summary>
-/// Наносит тупой урон и сбивает с ног при столкновении отброшенной цели с твёрдым неподвижным препятствием.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-public sealed partial class ClockworkKnockbackImpactComponent : Component
-{
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier SmashSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/smash.ogg");
-
-    /// <summary>
-    /// Атакующий, вызвавший отбрасывание.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public EntityUid? Origin;
-
-    /// <summary>
-    /// Тупой урон при столкновении с неподвижной твёрдой стеной или конструкцией.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BluntDamage = 10f;
-
-    /// <summary>
-    /// Длительность сбивания с ног при столкновении со стеной.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan KnockdownDuration = TimeSpan.FromSeconds(2);
-
-    /// <summary>
-    /// Срок удаления временного трекера даже без события приземления.
-    /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
-    public TimeSpan ExpireTime;
-}
-
-/// <summary>
-/// Чары копья, вызывающие замешательство у поражённых целей.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class ClockworkSpearConfuseEnchantComponent : Component
-{
-    /// <summary>Длительность дезориентации.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan RainbowDuration = TimeSpan.FromSeconds(30);
-
-    /// <summary>Длительность заикания.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan StutterDuration = TimeSpan.FromSeconds(25);
-
-    /// <summary>Длительность дрожи.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan JitterDuration = TimeSpan.FromSeconds(12);
-
-    /// <summary>
-    /// Прототип эффекта дезориентации цели.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public EntProtoId RainbowStatusEffect = "StatusEffectSeeingRainbow";
-}
-
-/// <summary>
-/// Чары копья с контактным ЭМИ и уроном выносливости.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class ClockworkSpearDisableEnchantComponent : Component
-{
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier SparksSound = new SoundCollectionSpecifier("sparks");
-
-    /// <summary>Радиус ЭМИ для борга.</summary>
-    [DataField, AutoNetworkedField]
-    public float BorgEmpRange = 1.5f;
-
-    /// <summary>Энергия ЭМИ для борга.</summary>
-    [DataField, AutoNetworkedField]
-    public float BorgEmpEnergy = 1500f;
-
-    /// <summary>Радиус ЭМИ для гуманоида.</summary>
-    [DataField, AutoNetworkedField]
-    public float HumanoidEmpRange = 1.2f;
-
-    /// <summary>Энергия ЭМИ для гуманоида.</summary>
-    [DataField, AutoNetworkedField]
-    public float HumanoidEmpEnergy = 5000f;
-
-    /// <summary>Длительность ЭМИ.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan EmpDuration = TimeSpan.FromSeconds(10);
-
-    /// <summary>Урон выносливости.</summary>
-    [DataField, AutoNetworkedField]
-    public float StaminaDamage = 65f;
-
-}
-
-/// <summary>
-/// Чары молота с сильным дробящим уроном и точечным ЭМИ.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class ClockworkHammerCrushEnchantComponent : Component
-{
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier SparksSound = new SoundCollectionSpecifier("sparks");
-
-    /// <summary>Длительность сбивания.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan KnockdownDuration = TimeSpan.FromSeconds(3);
-
-    /// <summary>Дополнительный урон.</summary>
-    [DataField, AutoNetworkedField]
-    public DamageSpecifier BonusDamage = new() { DamageDict = { ["Blunt"] = 15 } };
-
-    /// <summary>Радиус ЭМИ.</summary>
-    [DataField, AutoNetworkedField]
-    public float EmpRange = 0.75f;
-
-    /// <summary>Энергия ЭМИ.</summary>
-    [DataField, AutoNetworkedField]
-    public float EmpEnergy = 50f;
-
-    /// <summary>Длительность ЭМИ.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan EmpDuration = TimeSpan.FromSeconds(10);
-
-}
-
-/// <summary>
-/// Чары молота, сильно отбрасывающие цели.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class ClockworkHammerKnockoffEnchantComponent : Component
-{
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier SparksSound = new SoundCollectionSpecifier("sparks");
-
-    /// <summary>Дальность броска.</summary>
-    [DataField, AutoNetworkedField]
-    public float ThrowDistance = 6f;
-
-    /// <summary>Скорость броска.</summary>
-    [DataField, AutoNetworkedField]
-    public float ThrowSpeed = 16f;
-
-    /// <summary>Тупой урон столкновения.</summary>
-    [DataField, AutoNetworkedField]
-    public float ImpactDamage = 10f;
-
-    /// <summary>Сбивание при столкновении.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan ImpactKnockdownDuration = TimeSpan.FromSeconds(2);
-
-}
-
-/// <summary>
-/// Чары меча, вызывающие рваные раны и кровопотерю при ударе.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class ClockworkSwordBloodshedEnchantComponent : Component
-{
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier PierceSound = new SoundPathSpecifier("/Audio/Weapons/pierce.ogg");
-
-    /// <summary>Прирост кровотечения.</summary>
-    [DataField, AutoNetworkedField]
-    public float BleedAmount = 12f;
-
-}
-
-/// <summary>
 /// Чары меча с временным ускорением атак.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
@@ -282,7 +83,6 @@ public sealed partial class ClockworkSwordSwordsmanEnchantComponent : Component
     /// <summary>Режущий урон в стойке.</summary>
     [DataField, AutoNetworkedField]
     public float Damage = 15f;
-
 }
 
 /// <summary>
@@ -372,47 +172,6 @@ public sealed partial class ClockworkBucklerFlashEnchantComponent : Component
 }
 
 /// <summary>
-/// Чары баклера, сбивающие с ног и отталкивающие атакующих.
-/// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class ClockworkBucklerPushoffEnchantComponent : Component
-{
-    /// <summary>Звук механики предмета.</summary>
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier SparksSound = new SoundCollectionSpecifier("sparks");
-
-    /// <summary>Длительность сбивания.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan KnockdownDuration = TimeSpan.FromSeconds(2);
-
-    /// <summary>Длительность дезориентации.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan RainbowDuration = TimeSpan.FromSeconds(10);
-
-    /// <summary>Дальность броска.</summary>
-    [DataField, AutoNetworkedField]
-    public float ThrowDistance = 3f;
-
-    /// <summary>Скорость броска.</summary>
-    [DataField, AutoNetworkedField]
-    public float ThrowSpeed = 8f;
-
-    /// <summary>Тупой урон столкновения.</summary>
-    [DataField, AutoNetworkedField]
-    public float ImpactDamage = 10f;
-
-    /// <summary>Сбивание при столкновении.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan ImpactKnockdownDuration = TimeSpan.FromSeconds(2);
-
-    /// <summary>
-    /// Прототип эффекта при отталкивании цели.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public EntProtoId RainbowStatusEffect = "StatusEffectSeeingRainbow";
-}
-
-/// <summary>
 /// Чары мантии с кратковременной маскировкой при активации.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
@@ -425,7 +184,6 @@ public sealed partial class ClockworkRobeInvisEnchantComponent : Component
     /// <summary>Длительность действия чар.</summary>
     [DataField, AutoNetworkedField]
     public TimeSpan Duration = TimeSpan.FromSeconds(10);
-
 }
 
 /// <summary>
@@ -445,7 +203,6 @@ public sealed partial class ClockworkRobeSpeedEnchantComponent : Component
     /// <summary>Множитель скорости.</summary>
     [DataField, AutoNetworkedField]
     public float SpeedModifier = 1.35f;
-
 }
 
 /// <summary>
@@ -457,6 +214,7 @@ public sealed partial class ClockworkRobeInvisBuffComponent : Component
     /// <summary>Исходное включение чужой маскировки.</summary>
     [AutoNetworkedField]
     public bool OriginalStealthEnabled;
+
     /// <summary>Исходная видимость чужой маскировки.</summary>
     [AutoNetworkedField]
     public float OriginalStealthVisibility;
@@ -522,7 +280,6 @@ public sealed partial class ClockworkArmorReflectEnchantComponent : Component
     /// <summary>Звук механики предмета.</summary>
     [DataField, AutoNetworkedField]
     public SoundSpecifier SparksSound = new SoundCollectionSpecifier("sparks");
-
 }
 
 /// <summary>
@@ -538,7 +295,6 @@ public sealed partial class ClockworkArmorAbsorbEnchantComponent : Component
     /// <summary>Типы боевого урона, расходующие поглощение при отсутствии внешнего источника.</summary>
     [DataField, AutoNetworkedField]
     public HashSet<ProtoId<DamageTypePrototype>> CombatDamageTypes = ["Blunt", "Slash", "Piercing", "Heat", "Shock"];
-
 }
 
 /// <summary>
@@ -562,7 +318,6 @@ public sealed partial class ClockworkArmorHardenEnchantComponent : Component
     /// <summary>Энергия света.</summary>
     [DataField, AutoNetworkedField]
     public float LightEnergy = 1.5f;
-
 }
 
 /// <summary>
@@ -610,7 +365,6 @@ public sealed partial class ClockworkGlovesFastpunchEnchantComponent : Component
     /// <summary>Множитель скорости ударов.</summary>
     [DataField, AutoNetworkedField]
     public float AttackRateMultiplier = 3f;
-
 }
 
 /// <summary>
@@ -634,7 +388,6 @@ public sealed partial class ClockworkGlovesStunhandEnchantComponent : Component
     /// <summary>Длительность заикания.</summary>
     [DataField, AutoNetworkedField]
     public TimeSpan StutterDuration = TimeSpan.FromSeconds(5);
-
 }
 
 /// <summary>
@@ -654,7 +407,6 @@ public sealed partial class ClockworkGlovesFireEnchantComponent : Component
     /// <summary>Количество огня.</summary>
     [DataField, AutoNetworkedField]
     public float FireStacks = 1.5f;
-
 }
 
 /// <summary>

@@ -8,7 +8,6 @@ clockwork-weapon-self-hit = {$item} turns against you and strikes you!
 clockwork-buckler-hostile-rejected = Ratvar's shield repels the heretic!
 
 # Arsenal messages
-clockwork-spear-rejected = The Ratvarian spear rejects an unholy hand and strikes you!
 clockwork-spear-disabled = A holy discharge of shocking touch disables the target!
 clockwork-spear-caught = You catch {$item} out of the air!
 clockwork-spear-confused = Holy confusion fogs the heretic's mind!

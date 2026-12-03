@@ -139,6 +139,7 @@
 # Чары Ратварианского Копья (SunriseRatvarianSpear)
 - type: itemEnchant
   id: ClockworkEnchantSpearConfuse
+  consumeOnMeleeEffect: true
   name: clockwork-enchant-spear-confuse
   description: clockwork-enchant-spear-confuse-desc
   icon:
@@ -152,10 +153,22 @@
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
-  - type: ClockworkSpearConfuseEnchant
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkSpearConfuse
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: false
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist, BorgChassis]
 
 - type: itemEnchant
   id: ClockworkEnchantSpearDisable
+  consumeOnMeleeEffect: true
   name: clockwork-enchant-spear-disable
   description: clockwork-enchant-spear-disable-desc
   icon:
@@ -169,11 +182,23 @@
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
-  - type: ClockworkSpearDisableEnchant
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkSpearDisable
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: false
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
 
 # Чары Часового Молота (SunriseClockHammer)
 - type: itemEnchant
   id: ClockworkEnchantHammerCrush
+  consumeOnMeleeEffect: true
   name: clockwork-enchant-hammer-crush
   description: clockwork-enchant-hammer-crush-desc
   icon:
@@ -187,10 +212,22 @@
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
   components:
-  - type: ClockworkHammerCrushEnchant
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkHammerCrush
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: true
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
 
 - type: itemEnchant
   id: ClockworkEnchantHammerKnockoff
+  consumeOnMeleeEffect: true
   name: clockwork-enchant-hammer-knockoff
   description: clockwork-enchant-hammer-knockoff-desc
   icon:
@@ -204,11 +241,23 @@
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
   components:
-  - type: ClockworkHammerKnockoffEnchant
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkHammerKnockoff
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: true
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
 
 # Чары Часового Меча (SunriseClockSword / SunriseClockSword)
 - type: itemEnchant
   id: ClockworkEnchantSwordBloodshed
+  consumeOnMeleeEffect: true
   name: clockwork-enchant-sword-bloodshed
   description: clockwork-enchant-sword-bloodshed-desc
   icon:
@@ -222,7 +271,18 @@
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
-  - type: ClockworkSwordBloodshedEnchant
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkSwordBloodshed
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: false
+    targetWhitelist:
+      components: [MobState, Bloodstream]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
 
 - type: itemEnchant
   id: ClockworkEnchantSwordSwordsman
@@ -246,6 +306,7 @@
 # Чары Латунного Баклера (SunriseBrassBuckler)
 - type: itemEnchant
   id: ClockworkEnchantBucklerPushoff
+  consumeOnMeleeEffect: true
   name: clockwork-enchant-buckler-pushoff
   description: clockwork-enchant-buckler-pushoff-desc
   icon:
@@ -259,7 +320,18 @@
   applySound:
     path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
-  - type: ClockworkBucklerPushoffEnchant
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBucklerPushoff
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: false
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
 
 - type: itemEnchant
   id: ClockworkEnchantBucklerFlash

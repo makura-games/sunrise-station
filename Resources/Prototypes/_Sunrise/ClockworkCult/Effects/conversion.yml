@@ -1,0 +1,81 @@
+- type: mechConversion
+  id: SunriseClockworkMechConversion
+  operatorWhitelist:
+    components: [ClockworkCultist]
+  blacklist:
+    components: [ClockworkMechProtection]
+  protectionPopup: clockwork-mech-honkmother-protection
+  damageModifierSet: SunriseClockworkMechArmor
+  repairFraction: 0.5
+  examineText: clockwork-mech-examine
+  components:
+  - type: ClockworkMech
+  - type: ClockworkMechAppearance
+
+- type: entityEffect
+  id: SunriseRatvarWaveTargets
+  conditions:
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [Godmode, Ghost, RatvarJusticiar, Cogscarab, ClockworkAnimal]
+  effects:
+  - !type:SunriseConvertMech
+    conversion: SunriseClockworkMechConversion
+  - !type:ClockworkConvertAi
+    conditions:
+    - !type:SunriseWhitelistCondition
+      blacklist:
+        components: [ClockworkConvertedAiCore]
+    successEffects:
+    - !type:SpawnEntity
+      entity: SunriseClockworkGearConvertEffect
+  - !type:ClockworkConvertBorg
+    conditions:
+    - !type:MobStateCondition
+      mobstate: Alive
+    - !type:SunriseWhitelistCondition
+      blacklist:
+        components: [ClockworkBorg]
+    successEffects:
+    - !type:PopupMessage
+      type: Local
+      visualType: LargeCaution
+      messages: [clockwork-wave-borg-converted]
+    failureEffects:
+    - !type:SunriseEmpTarget
+      energy: 50000
+      duration: 15
+    - !type:SunriseAddComponents
+      components:
+      - type: ClockworkBrassPetrified
+    - !type:SpawnEntity
+      entity: SunriseClockworkGearConvertEffect
+  - !type:ClockworkConvertHumanoid
+    conditions:
+    - !type:MobStateCondition
+      mobstate: Alive
+    - !type:SunriseWhitelistCondition
+      blacklist:
+        components: [ClockworkCultist, BorgChassis]
+    successEffects:
+    - !type:PopupMessage
+      type: Local
+      visualType: LargeCaution
+      messages: [clockwork-wave-humanoid-converted]
+    failureEffects:
+    - !type:SunriseAddComponents
+      components:
+      - type: ClockworkBrassPetrified
+    - !type:SpawnEntity
+      entity: SunriseClockworkGearConvertEffect
+    - !type:SunriseModifyStun
+      time: 30
+      type: Add
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectMuted
+      time: 30
+      type: Add
+    - !type:PopupMessage
+      type: Local
+      visualType: LargeCaution
+      messages: [clockwork-wave-petrified-popup]

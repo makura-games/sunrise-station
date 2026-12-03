@@ -8,11 +8,6 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
 {
     [Dependency] private SharedSunriseExpandingWaveSystem _waves = default!;
 
-    // Финальная волна конвертации (золото и янтарная бронза)
-    public static readonly Color ConversionCoreColor = Color.FromHex("#FFF7D1");
-    public static readonly Color ConversionCrestColor = Color.FromHex("#FFC73D");
-    public static readonly Color ConversionTrailColor = Color.FromHex("#DB851A");
-
     // Волна оглушения Сердца Ратвара (раскалённая медь и багрец)
     public static readonly Color HeartStunCoreColor = Color.FromHex("#FFF2CC");
     public static readonly Color HeartStunCrestColor = Color.FromHex("#FF7A1A");
@@ -26,7 +21,6 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
     private readonly record struct WaveVisualProfile(float StartRadius, float Speed, float TrailWidth, float OuterGlow, float Opacity, float Shimmer, float FadeStart);
     private static readonly WaveVisualProfile StunProfile = new(0.5f, 14f, 2.2f, 1f, 0.85f, 1f, 0.70f);
     private static readonly WaveVisualProfile HealProfile = new(0.5f, 11f, 2f, 1f, 0.80f, 0.85f, 0.70f);
-    private static readonly WaveVisualProfile ClimaxProfile = new(0f, 0f, 6f, 1.5f, 0.92f, 1f, 0.80f);
 
     /// <summary>
     /// Запускает волну оглушения Сердца Ратвара.
@@ -76,33 +70,4 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
             fadeStartRatio: HealProfile.FadeStart);
     }
 
-    /// <summary>
-    /// Запускает управляемую финальную волну конвертации станции.
-    /// </summary>
-    public uint SpawnConversionWave(
-        MapId mapId,
-        Vector2 epicenter,
-        float startRadius,
-        float maxRadius,
-        float speed)
-    {
-        if (mapId == MapId.Nullspace || maxRadius <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
-            return 0;
-
-        return _waves.SpawnWave(
-            mapId,
-            epicenter,
-            startRadius: startRadius,
-            maxRadius: maxRadius,
-            speed: speed,
-            trailWidth: ClimaxProfile.TrailWidth,
-            outerGlow: ClimaxProfile.OuterGlow,
-            coreColor: ConversionCoreColor,
-            crestColor: ConversionCrestColor,
-            trailColor: ConversionTrailColor,
-            opacity: ClimaxProfile.Opacity,
-            shimmerStrength: ClimaxProfile.Shimmer,
-            fadeStartRatio: ClimaxProfile.FadeStart,
-            trackWaveId: true);
-    }
 }

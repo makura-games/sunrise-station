@@ -34,18 +34,6 @@ public sealed partial class PryIntegrationCogDoAfterEvent : SimpleDoAfterEvent;
 public sealed partial class InstallHeartPartDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>
-/// Событие DoAfter при захвате души во вместилище души.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class SoulVesselCaptureDoAfterEvent : SimpleDoAfterEvent;
-
-/// <summary>
-/// Событие DoAfter при изгнании души из вместилища с помощью Библии.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class SoulVesselExorcismDoAfterEvent : SimpleDoAfterEvent;
-
-/// <summary>
 /// Локальное событие запроса, пробудился ли Ратвар и активна ли финальная стадия.
 /// </summary>
 [ByRefEvent]
@@ -102,22 +90,6 @@ public sealed class ClockworkShaderImpulseEvent : EntityEventArgs
     public ClockworkShaderImpulseEvent(float intensity, float duration)
     {
         Intensity = intensity;
-        Duration = duration;
-    }
-}
-
-/// <summary>
-/// Сетевое событие плавной затухающей дрожи камеры через GetEyeOffsetEvent (отключается при ReducedMotion).
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class ClockworkCameraShakeEvent : EntityEventArgs
-{
-    public float Amplitude { get; }
-    public float Duration { get; }
-
-    public ClockworkCameraShakeEvent(float amplitude, float duration)
-    {
-        Amplitude = amplitude;
         Duration = duration;
     }
 }

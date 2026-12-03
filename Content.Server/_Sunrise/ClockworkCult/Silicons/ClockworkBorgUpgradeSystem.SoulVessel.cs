@@ -109,18 +109,33 @@ public sealed partial class ClockworkBorgUpgradeSystem
     }
 
     /// <summary>
-    /// Converts a borg chassis into a full Clockwork Servant after a filled soul vessel has been inserted.
+    /// Полностью обращает шасси киборга в заводного служителя после установки заполненного сосуда души.
     /// </summary>
     public void ConvertBorgFromVessel(Entity<BorgChassisComponent> borg, ClockworkSoulVesselComponent vesselComp)
     {
         if (_scarabQuery.HasComp(borg.Owner) || _borg.IsReplacingBrain(borg.Owner))
             return;
 
-        if (!ConvertBorgFull(borg, vesselComp.ToBorgPreset()))
+        if (!ConvertBorgFull(borg, CreateVesselPreset(vesselComp)))
             return;
 
         _audio.PlayPvs(vesselComp.BorgConvertSound, borg.Owner);
         _popup.PopupEntity(Loc.GetString("clockwork-borg-converted"), borg.Owner, PopupType.Large);
+    }
+
+    /// <summary>Создаёт настройки обращения борга с независимым списком модулей.</summary>
+    public static ClockworkBorgPreset CreateVesselPreset(ClockworkSoulVesselComponent vesselComp)
+    {
+        return new ClockworkBorgPreset
+        {
+            LawsetId = vesselComp.BorgLawsetId,
+            Modules = new List<EntProtoId>(vesselComp.BorgModules),
+            ModuleTag = vesselComp.BorgModuleTag,
+            SpriteRsiPath = vesselComp.BorgSpriteRsiPath,
+            BodyState = vesselComp.BorgBodyState,
+            MovementState = vesselComp.BorgMovementState,
+            UpgradeSound = vesselComp.BorgConvertSound,
+        };
     }
 
     private void OnBorgBrainRemoved(Entity<ClockworkCultistComponent> ent, ref EntRemovedFromContainerMessage args)
@@ -166,19 +181,13 @@ public sealed partial class ClockworkBorgUpgradeSystem
             StripCultFromBrain(regularBrain);
     }
 
-    private void OnConvertedAiCoreBrainRemoved(Entity<ClockworkConvertedAiCoreComponent> ent, ref EntRemovedFromContainerMessage args)
-    {
-        if (args.Container.ID == StationAiCoreComponent.Container)
-            RemComp<ClockworkConvertedAiCoreComponent>(ent.Owner);
-    }
-
     private void OnCultistGotInsertedIntoContainer(Entity<ClockworkCultistComponent> ent, ref EntGotInsertedIntoContainerMessage args)
     {
-        if (args.Container.ID != StationAiCoreComponent.Container || !_aiCoreQuery.HasComp(args.Container.Owner))
+        if (args.Container.ID != StationAiCoreComponent.Container ||
+            !_aiCoreQuery.TryComp(args.Container.Owner, out var core))
             return;
 
-        var overlay = EnsureComp<ClockworkConvertedAiCoreComponent>(args.Container.Owner);
-        Dirty(args.Container.Owner, overlay);
+        ConvertStationAi((args.Container.Owner, core), ClockworkBorgPreset.Default.LawsetId);
     }
 
     private void OnClockworkBorgBrainInserted(Entity<ClockworkBorgComponent> ent, ref EntInsertedIntoContainerMessage args)

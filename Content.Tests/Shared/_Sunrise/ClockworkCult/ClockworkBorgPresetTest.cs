@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Sunrise.ClockworkCult.Silicons;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using NUnit.Framework;
 
@@ -27,9 +28,9 @@ public sealed class ClockworkBorgPresetTest
         Assert.That(upgrade.ToPreset().Modules, Is.EqualTo(expectedModules));
 
         var vessel = new ClockworkSoulVesselComponent();
-        var vesselPreset = vessel.ToBorgPreset();
+        var vesselPreset = ClockworkBorgUpgradeSystem.CreateVesselPreset(vessel);
         vesselPreset.Modules.Clear();
         Assert.That(vessel.BorgModules, Is.EqualTo(expectedModules));
-        Assert.That(vessel.ToBorgPreset().Modules, Is.EqualTo(expectedModules));
+        Assert.That(ClockworkBorgUpgradeSystem.CreateVesselPreset(vessel).Modules, Is.EqualTo(expectedModules));
     }
 }

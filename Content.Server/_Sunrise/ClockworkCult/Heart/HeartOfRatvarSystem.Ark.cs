@@ -21,7 +21,6 @@ public sealed partial class HeartOfRatvarSystem
         SubscribeLocalEvent<ArkOfClockworkJusticarComponent, BeforeDamageChangedEvent>(OnArkBeforeDamageChanged);
         SubscribeLocalEvent<ArkOfClockworkJusticarComponent, DestructionAttemptEvent>(OnArkDestructionAttempt);
         SubscribeLocalEvent<ArkOfClockworkJusticarComponent, ComponentShutdown>(OnArkShutdown);
-        SubscribeLocalEvent<RatvarJusticiarComponent, MapInitEvent>(OnRatvarMapInit);
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttachedForShader);
     }
 
@@ -112,6 +111,7 @@ public sealed partial class HeartOfRatvarSystem
         arkComp.NextEffectTick = curTime + arkComp.EffectTickInterval;
         arkComp.ActivationStage = ClockworkArkStage.Invocation;
         Dirty(ark, arkComp);
+        _effects.TryApplyEffects(ark, arkComp.ClearanceEffects, user: ark);
 
         var rule = _ruleSystem.GetRule();
         if (rule != null)
@@ -163,16 +163,16 @@ public sealed partial class HeartOfRatvarSystem
             {
                 ark.NextEffectTick = curTime + ark.EffectTickInterval;
                 _powerPulse.QueuePower(ark.PowerPerTick);
-                DismantleWallsAroundArk((arkUid, ark, arkXform));
+                _effects.TryApplyEffects(arkUid, ark.ClearanceEffects, user: arkUid);
             }
 
             if (curTime >= ark.NextPulse)
             {
                 ark.NextPulse = curTime + ark.PulseInterval;
 
-                HealCultistsInRange(arkXform.Coordinates, ark.PulseRange, ark.BasicPulseHealDamage);
+                _areaEffects.TryPulse((arkUid, null), ark.PulseRange);
 
-                _worldConversion.ConvertArea(arkXform.Coordinates, ark.PulseRange, ark.ConversionMap);
+                _conversionPulse.TryPulse((arkUid, null), ark.PulseRange, ark.ConversionMap);
                 if (!IsAudioStreamActive(ark.PulseAudioStream))
                     ark.PulseAudioStream = _audio.PlayPvs(ark.HeartBeatSound, arkUid, ark.HeartBeatSound.Params.WithMaxDistance(ark.HeartBeatSound.Params.MaxDistance + ark.PulseRange))?.Entity;
             }
@@ -229,94 +229,6 @@ public sealed partial class HeartOfRatvarSystem
         _pointLight.SetEnergy(arkUid, ark.OpeningLightEnergy);
 
         RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
-    }
-
-    /// <summary>
-    /// Разбирает обычные разрушаемые стены в радиусе <see cref="ArkOfClockworkJusticarComponent.WallDismantleRadius"/>,
-    /// не затрагивая неразрушимые стены (без Damageable/Destructible или в Godmode).
-    /// </summary>
-    private void DismantleWallsAroundArk(Entity<ArkOfClockworkJusticarComponent, TransformComponent> ent)
-    {
-        var (arkUid, ark, arkXform) = ent;
-        if (arkXform.GridUid is not { } gridUid || !_gridQuery.TryGetComponent(gridUid, out var grid))
-            return;
-
-        _wallDismantleBuffer.Clear();
-        var centerTile = _maps.CoordinatesToTile(gridUid, grid, arkXform.Coordinates);
-        var radius = Math.Max(0, ark.WallDismantleRadius);
-
-        for (var dx = -radius; dx <= radius; dx++)
-        {
-            for (var dy = -radius; dy <= radius; dy++)
-            {
-                var indices = centerTile + new Vector2i(dx, dy);
-                var tileRef = _maps.GetTileRef(gridUid, grid, indices);
-                if (tileRef.Tile.IsEmpty)
-                    continue;
-
-                // Не разбираем внешние стены обшивки на границе с космосом, чтобы не вызывать разгерметизацию.
-                if (IsExteriorWallTile(gridUid, grid, indices))
-                    continue;
-
-                var anchored = _maps.GetAnchoredEntities(gridUid, grid, indices);
-                while (anchored.MoveNext(out var anchoredNullable))
-                {
-                    if (anchoredNullable is not { } anchoredUid)
-                        continue;
-
-                    if (anchoredUid == arkUid || TerminatingOrDeleted(anchoredUid) || EntityManager.IsQueuedForDeletion(anchoredUid))
-                        continue;
-
-                    if (!_wallQuery.HasComponent(anchoredUid) ||
-                        !_destructibleQuery.HasComponent(anchoredUid) ||
-                        !_damageableQuery.HasComponent(anchoredUid) ||
-                        _godmodeQuery.HasComponent(anchoredUid))
-                    {
-                        continue;
-                    }
-
-                    if (HasComp<ClockworkCultWallComponent>(anchoredUid))
-                        continue;
-
-                    _wallDismantleBuffer.Add(anchoredUid);
-                }
-            }
-        }
-
-        foreach (var wall in _wallDismantleBuffer)
-        {
-            if (TerminatingOrDeleted(wall) || EntityManager.IsQueuedForDeletion(wall))
-                continue;
-
-            if (_xformQuery.TryGetComponent(wall, out var wallXform))
-                Spawn(ark.WallDismantleEffect, wallXform.Coordinates);
-
-            QueueDel(wall);
-        }
-    }
-
-    private bool IsExteriorWallTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices)
-    {
-        ReadOnlySpan<Vector2i> dirs =
-        [
-            new Vector2i(-1, 0),
-            new Vector2i(1, 0),
-            new Vector2i(0, -1),
-            new Vector2i(0, 1),
-        ];
-
-        foreach (var dir in dirs)
-        {
-            var neighbor = _maps.GetTileRef(gridUid, grid, indices + dir);
-            if (neighbor.Tile.IsEmpty)
-                return true;
-
-            var tileDef = (Content.Shared.Maps.ContentTileDefinition)_tileDefMan[neighbor.Tile.TypeId];
-            if (tileDef.MapAtmosphere)
-                return true;
-        }
-
-        return false;
     }
 
     private void OnArkExamined(Entity<ArkOfClockworkJusticarComponent> ent, ref ExaminedEvent args)
@@ -493,7 +405,7 @@ public sealed partial class HeartOfRatvarSystem
 
     private void DispatchArkImpulse(Content.Shared._Sunrise.ClockworkCult.Effects.ClockworkRitualImpulseProfile profile)
     {
-        RaiseNetworkEvent(new ClockworkCameraShakeEvent(profile.CameraAmplitude, profile.CameraDurationSeconds));
+        RaiseNetworkEvent(new Content.Shared._Sunrise.Effects.SunriseCameraShakeEvent(profile.CameraAmplitude, profile.CameraDurationSeconds));
         if (profile.ShaderIntensity > 0f)
             RaiseNetworkEvent(new ClockworkShaderImpulseEvent(profile.ShaderIntensity, profile.ShaderDurationSeconds));
     }

@@ -316,7 +316,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
     #endregion
 
     #region Opening
-    public bool TryOpen(EntityUid uid, DoorComponent? door = null, EntityUid? user = null, bool predicted = false, bool quiet = false)
+    public bool TryOpen(EntityUid uid, DoorComponent? door = null, EntityUid? user = null, bool predicted = false, bool quiet = false, bool isBump = false) // Sunrise edit - передаём источник отказа для интервала столкновений
     {
         if (!Resolve(uid, ref door))
             return false;
@@ -326,7 +326,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
             // Sunrise added start - отделяем фактический отказ от чистой проверки двери
             if (user is { } actor && !Paused(uid) && door.State != DoorState.Welded)
             {
-                var ev = new Content.Shared._Sunrise.Doors.DoorOperationDeniedEvent(actor);
+                var ev = new Content.Shared._Sunrise.Doors.DoorOperationDeniedEvent(actor, isBump);
                 RaiseLocalEvent(uid, ref ev);
             }
             // Sunrise added end
@@ -693,7 +693,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
         var otherUid = args.OtherEntity;
 
         if (Tags.HasTag(otherUid, DoorBumpTag))
-            TryOpen(uid, door, otherUid, quiet: door.State == DoorState.Denying, predicted: true);
+            TryOpen(uid, door, otherUid, quiet: door.State == DoorState.Denying, predicted: true, isBump: true); // Sunrise edit - отличаем столкновение от клика для культовых дверей
     }
     #endregion
 
@@ -797,7 +797,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
         {
             foreach (var other in PhysicsSystem.GetContactingEntities(uid, physics))
             {
-                if (Tags.HasTag(other, DoorBumpTag) && TryOpen(uid, door, other, quiet: true))
+                if (Tags.HasTag(other, DoorBumpTag) && TryOpen(uid, door, other, quiet: true, isBump: true)) // Sunrise edit - сохраняем задержку реакции на столкновение
                     break;
             }
         }

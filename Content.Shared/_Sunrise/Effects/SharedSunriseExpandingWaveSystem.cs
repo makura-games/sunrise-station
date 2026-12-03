@@ -32,14 +32,29 @@ public abstract partial class SharedSunriseExpandingWaveSystem : EntitySystem
         float opacity = 0.88f,
         float shimmerStrength = 1.0f,
         float fadeStartRatio = 0.70f,
-        bool trackWaveId = false)
+        bool trackWaveId = false,
+        bool controlled = false)
     {
         return 0;
     }
 
+    /// <summary>Запускает кольцо с заданным оформлением и независимо заданной геометрией фронта.</summary>
+    public uint SpawnWave(MapId mapId, Vector2 epicenter, float startRadius, float maxRadius, float speed,
+        SunriseWaveVisualProfile visual, bool trackWaveId = false, bool controlled = false)
+    {
+        return SpawnWave(mapId, epicenter, startRadius, maxRadius, speed,
+            visual.TrailWidth, visual.OuterGlow, visual.CoreColor, visual.CrestColor, visual.TrailColor,
+            visual.Opacity, visual.ShimmerStrength, visual.FadeStartRatio, trackWaveId, controlled);
+    }
+
     /// <summary>
-    /// Останавливает ранее запущенную управляемую волну по её идентификатору.
+    /// Подтверждает фактически завершённый радиус управляемой волны.
     /// </summary>
+    public virtual void UpdateProgress(uint waveId, MapId mapId, float completedRadius, float nextRadius)
+    {
+    }
+
+    /// <summary>Останавливает ранее запущенную управляемую волну по её идентификатору.</summary>
     public virtual void StopWave(uint waveId)
     {
     }

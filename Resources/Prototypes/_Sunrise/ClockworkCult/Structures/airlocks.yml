@@ -7,6 +7,9 @@
   - type: ContainerFill
     containers:
       board: []
+  # Доступ проверяет CultDoor; пустой контейнер платы не должен запрещать проход культистам.
+  - type: AccessReader
+    enabled: false
   - type: Sprite
     sprite: _Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
   - type: Construction
@@ -18,20 +21,27 @@
     factions:
     - ClockworkCult
   - type: StationAiRemoteAccessBlocked
-  - type: Electrified
-    enabled: true
-    usesApcPower: true
-    onBump: false
-    onAttacked: false
-    onHandInteract: false
-    onInteractUsing: false
-    onActivateInWorld: false
-    shockDamage: 10
-    shockTime: 2.0
-    shockDelay: 2.5
-    shockNoises:
-      path: /Audio/Items/Defib/defib_zap.ogg
-  - type: PinionDoor
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    electrocute: false
+    allowWhenOpen: true
+    paralyzeTime: 4
+    refreshParalyze: true
+    # SS13: throw_at(..., 5, 1) — пять тайлов, один тайл за децисекунду.
+    throwRange: 5
+    throwSpeed: 10
+    pushbackRatio: 0
+    skipAirborneThrow: true
+    cooldown: 0
+    bumpCooldown: 1
+    privateDenySound: true
+    denySound:
+      collection: SunriseCultDoorDenied
 
 - type: entity
   parent: AirlockGlass
@@ -42,6 +52,9 @@
   - type: ContainerFill
     containers:
       board: []
+  # Доступ проверяет CultDoor; пустой контейнер платы не должен запрещать проход культистам.
+  - type: AccessReader
+    enabled: false
   - type: Sprite
     sprite: _Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
   - type: Construction
@@ -53,20 +66,27 @@
     factions:
     - ClockworkCult
   - type: StationAiRemoteAccessBlocked
-  - type: Electrified
-    enabled: true
-    usesApcPower: true
-    onBump: false
-    onAttacked: false
-    onHandInteract: false
-    onInteractUsing: false
-    onActivateInWorld: false
-    shockDamage: 10
-    shockTime: 2.0
-    shockDelay: 2.5
-    shockNoises:
-      path: /Audio/Items/Defib/defib_zap.ogg
-  - type: PinionDoor
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    electrocute: false
+    allowWhenOpen: true
+    paralyzeTime: 4
+    refreshParalyze: true
+    # SS13: throw_at(..., 5, 1) — пять тайлов, один тайл за децисекунду.
+    throwRange: 5
+    throwSpeed: 10
+    pushbackRatio: 0
+    skipAirborneThrow: true
+    cooldown: 0
+    bumpCooldown: 1
+    privateDenySound: true
+    denySound:
+      collection: SunriseCultDoorDenied
 
 - type: entity
   parent: AirlockAssembly

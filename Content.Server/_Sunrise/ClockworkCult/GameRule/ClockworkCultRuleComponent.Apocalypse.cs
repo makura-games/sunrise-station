@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.ClockworkCult.Effects;
 using Robust.Shared.Audio;
 using Content.Shared._Sunrise.WorldConversion;
 using Robust.Shared.Prototypes;
@@ -14,17 +13,13 @@ public sealed partial class ClockworkCultRuleComponent
     public const string DefaultApocalypseParallax = "ClockworkRatvar";
     public static readonly ProtoId<TTSVoicePrototype> DefaultRatvarAnnounceVoice = "Sentrybot";
 
-    /// <summary>Игровые последствия финальной волны.</summary>
+    /// <summary>Оформление и последствия финальной волны.</summary>
     [DataField]
-    public ClockworkConversionProfile ConversionProfile = new();
+    public ProtoId<WorldConversionWavePrototype> ConversionWave = "SunriseRatvarWave";
 
     /// <summary>Звук соответствующей стадии ритуала.</summary>
     [DataField]
     public SoundSpecifier ApocalypsePowerOffSound = new SoundPathSpecifier("/Audio/Effects/gateway_off.ogg");
-
-    /// <summary>Звук соответствующей стадии ритуала.</summary>
-    [DataField]
-    public SoundSpecifier ApocalypseWaveBlastSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg", AudioParams.Default.WithVolume(1f));
 
     /// <summary>Звук соответствующей стадии ритуала.</summary>
     [DataField]
@@ -37,10 +32,6 @@ public sealed partial class ClockworkCultRuleComponent
     /// <summary>Звук соответствующей стадии ритуала.</summary>
     [DataField]
     public SoundSpecifier RatvarApocalypseLoopSound = new SoundPathSpecifier("/Audio/Ambience/ambireebe3.ogg", AudioParams.Default.WithLoop(true).WithVolume(-4f));
-
-    /// <summary>Карта обращения финальной волны.</summary>
-    [DataField]
-    public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
 
     /// <summary>Задержка конца раунда после пробуждения.</summary>
     [DataField]

@@ -1,4 +1,5 @@
 using Content.Shared.Damage;
+using Content.Shared._Sunrise.Soul;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -87,11 +88,9 @@ public sealed partial class ClockworkAltarComponent : Component
     [DataField]
     public EntProtoId SoulVesselPrototype = "SunriseSoulVessel";
 
-    /// <summary>
-    /// Прототип пепла, создаваемого при сожжении.
-    /// </summary>
+    /// <summary>Правила поглощения жертвы после завершения ритуала.</summary>
     [DataField]
-    public EntProtoId AshPrototype = "Ash";
+    public SoulConsumptionSettings SoulConsumption = new();
 
     /// <summary>
     /// Звук успешного обращения.

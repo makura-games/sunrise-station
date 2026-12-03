@@ -1,0 +1,254 @@
+- type: entityEffect
+  id: SunriseClockworkBasicHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [ClockworkCultist]
+  - !type:MobStateCondition
+    mobstate: Dead
+    inverted: true
+  - !type:MobStateCondition
+    mobstate: Critical
+    inverted: true
+  effects:
+  - !type:HealthChange
+    damage:
+      types: { Blunt: -10, Slash: -10, Piercing: -10, Heat: -15, Shock: -15 }
+
+- type: entityEffect
+  id: SunriseClockworkAnimalPulseHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [ClockworkAnimal]
+  - !type:MobStateCondition
+    mobstate: Dead
+    inverted: true
+  effects:
+  - !type:HealthChange
+    damage:
+      types: { Blunt: -10, Slash: -10, Piercing: -10, Heat: -15, Shock: -15 }
+
+- type: entityEffect
+  id: SunriseClockworkHeartHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [ClockworkCultist]
+  - !type:MobStateCondition
+    mobstate: Dead
+    inverted: true
+  - !type:MobStateCondition
+    mobstate: Critical
+    inverted: true
+  effects:
+  - !type:HealthChange
+    damage:
+      types: { Blunt: -30, Slash: -25, Piercing: -25, Heat: -40, Shock: -20, Cold: -20 }
+  - !type:SunriseRegulateBlood
+    stopBleeding: true
+  - !type:AddReagentToBloodstream
+    reagent: Epinephrine
+    quantity: 5
+
+- type: entityEffect
+  id: SunriseClockworkBeaconHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [ClockworkCultist, ClockworkAnimal]
+  effects:
+  - !type:SunrisePurgeReagent
+    reagent: Holywater
+    popup: clockwork-beacon-holy-water-purged
+  - !type:SunriseRegulateBlood
+    restoreAmount: 1
+    conditions:
+    - !type:SunriseWhitelistCondition
+      whitelist:
+        components: [HumanoidProfile]
+    - !type:SunriseDamageCondition
+      minimum: 0.01
+  - !type:NestedEffect
+    proto: SunriseClockworkBeaconAnimalHealing
+  - !type:NestedEffect
+    proto: SunriseClockworkBeaconBorgHealing
+  - !type:NestedEffect
+    proto: SunriseClockworkBeaconOrganicHealing
+
+- type: entityEffect
+  id: SunriseClockworkBeaconAnimalHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [ClockworkAnimal]
+  effects:
+  - !type:SunrisePriorityHealing
+    amount: 8
+
+- type: entityEffect
+  id: SunriseClockworkBeaconBorgHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [BorgChassis]
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [ClockworkAnimal]
+  effects:
+  - !type:SunrisePriorityHealing
+    amount: 5
+    types: [Blunt, Slash, Piercing]
+  - !type:SunrisePriorityHealing
+    amount: 5
+    types: [Heat, Cold, Shock, Caustic]
+
+- type: entityEffect
+  id: SunriseClockworkBeaconOrganicHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [ClockworkAnimal, BorgChassis]
+  effects:
+  - !type:SunrisePriorityHealing
+    amount: 10
+    types: [Blunt, Slash, Piercing]
+  - !type:SunrisePriorityHealing
+    amount: 10
+    types: [Heat, Cold, Shock, Caustic]
+
+- type: entityEffect
+  id: SunriseClockworkHeartEmp
+  conditions:
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [ClockworkCultist, BibleUser]
+  - !type:MobStateCondition
+    mobstate: Alive
+  effects:
+  - !type:SunriseContentsEffect
+    blacklist:
+      components: [ClockworkCultist, BibleUser]
+    effects:
+    - !type:SunriseEmpTarget
+      energy: 50000
+      duration: 15
+
+- type: entityEffect
+  id: SunriseClockworkHeartStun
+  conditions:
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [ClockworkCultist, BibleUser]
+  - !type:MobStateCondition
+    mobstate: Alive
+  effects:
+  - !type:SunriseEmpTarget
+    energy: 50000
+    duration: 15
+    conditions:
+    - !type:SunriseWhitelistCondition
+      whitelist:
+        components: [BorgChassis]
+  - !type:NestedEffect
+    proto: SunriseClockworkHeartOrganicStun
+
+- type: entityEffect
+  id: SunriseClockworkHeartOrganicStun
+  conditions:
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [BorgChassis]
+  effects:
+  - !type:ModifyParalysis
+    type: Add
+    time: 8
+  - !type:ModifyStatusEffect
+    effectProto: StatusEffectMuted
+    type: Add
+    time: 10
+  - !type:ModifyStatusEffect
+    effectProto: StatusEffectRatvarianLanguage
+    type: Add
+    time: 20
+
+- type: entityEffect
+  id: SunriseClockworkSlabHealing
+  effects:
+  - !type:NestedEffect
+    proto: SunriseClockworkSlabHumanoidHealing
+  - !type:SunrisePriorityHealing
+    amount: 50
+    preserveDamageOrder: true
+    ignoreGlobalModifiers: true
+    conditions:
+    - !type:SunriseWhitelistCondition
+      blacklist:
+        components: [HumanoidProfile]
+  - !type:SunriseRegulateBlood
+    stopBleeding: true
+
+- type: entityEffect
+  id: SunriseClockworkSlabHumanoidHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [HumanoidProfile]
+  effects:
+  - !type:SunrisePriorityHealing
+    amount: 30
+    types: [Blunt, Slash, Piercing]
+    preserveDamageOrder: true
+    ignoreGlobalModifiers: true
+  - !type:SunrisePriorityHealing
+    amount: 30
+    types: [Heat, Shock, Cold, Caustic]
+    preserveDamageOrder: true
+    ignoreGlobalModifiers: true
+
+- type: entityEffect
+  id: SunriseClockworkShardReconstruction
+  conditions:
+  - !type:MobStateCondition
+    mobstate: Dead
+    inverted: true
+  effects:
+  - !type:NestedEffect
+    proto: SunriseClockworkShardHealing
+    conditions:
+    - !type:SunriseWhitelistCondition
+      whitelist:
+        components: [ClockworkAnimal]
+  - !type:NestedEffect
+    proto: SunriseClockworkShardCultistHealing
+
+- type: entityEffect
+  id: SunriseClockworkShardHealing
+  effects:
+  - !type:SunrisePriorityHealing
+    amount: 40
+    types: [Blunt, Slash, Piercing]
+    preserveDamageOrder: true
+    ignoreGlobalModifiers: true
+  - !type:SunrisePriorityHealing
+    amount: 40
+    types: [Heat, Shock, Cold, Caustic]
+    preserveDamageOrder: true
+    ignoreGlobalModifiers: true
+
+- type: entityEffect
+  id: SunriseClockworkShardCultistHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [ClockworkCultist]
+    blacklist:
+      components: [ClockworkAnimal]
+  effects:
+  - !type:NestedEffect
+    proto: SunriseClockworkShardHealing
+  - !type:SunriseRegulateBlood
+    stopBleeding: true
+  - !type:AddReagentToBloodstream
+    reagent: Epinephrine
+    quantity: 5

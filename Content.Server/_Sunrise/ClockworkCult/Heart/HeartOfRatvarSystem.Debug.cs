@@ -416,6 +416,30 @@ public sealed partial class HeartOfRatvarSystem
         }
     }
 
+    private bool IsExteriorWallTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices)
+    {
+        ReadOnlySpan<Vector2i> dirs =
+        [
+            new Vector2i(-1, 0),
+            new Vector2i(1, 0),
+            new Vector2i(0, -1),
+            new Vector2i(0, 1),
+        ];
+
+        foreach (var dir in dirs)
+        {
+            var neighbor = _maps.GetTileRef(gridUid, grid, indices + dir);
+            if (neighbor.Tile.IsEmpty)
+                return true;
+
+            var tileDef = (Content.Shared.Maps.ContentTileDefinition)_tileDefMan[neighbor.Tile.TypeId];
+            if (tileDef.MapAtmosphere)
+                return true;
+        }
+
+        return false;
+    }
+
     private static readonly Robust.Shared.Prototypes.ProtoId<ContentTileDefinition> DebugFloorTile = "FloorSteel";
 
     private void EnsureInteriorFloorTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices)

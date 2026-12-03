@@ -3,6 +3,8 @@ using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared.GameTicking;
+using Content.Shared.EntityEffects;
+using Content.Shared.EntityEffects.Effects;
 using Content.Shared._Sunrise.FactionWorkshop;
 using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.Actions;
@@ -37,6 +39,7 @@ namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 /// </summary>
 public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 {
+    [Dependency] private SharedEntityEffectsSystem _effects = default!;
     [Dependency] private ItemEnchantSystem _enchant = default!;
     [Dependency] private RadialSelectorSystem _selector = default!;
     [Dependency] private IComponentFactory _factory = default!;
@@ -50,7 +53,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedStackSystem _stack = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
@@ -62,7 +64,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     [Dependency] private EntityQuery<ActiveItemEnchantComponent> _activeEnchantQuery = default!;
     [Dependency] private EntityQuery<ClockworkStructureComponent> _clockworkStructureQuery = default!;
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
-    [Dependency] private EntityQuery<ClockworkAnimalComponent> _clockworkAnimalQuery = default!;
     [Dependency] private EntityQuery<HeartOfRatvarComponent> _heartQuery = default!;
     [Dependency] private EntityQuery<MetaDataComponent> _metaQuery = default!;
 
@@ -480,36 +481,33 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     {
         var list = new List<RadialSelectorEntry>();
 
+        _activeEnchantQuery.TryGetComponent(item.Owner, out var activeEnchant);
+        var isHeart = _heartQuery.HasComponent(item.Owner);
+
+        var netItem = GetNetEntity(item.Owner);
+        var allowed = item.Comp.AllowedEnchants ?? new HashSet<ProtoId<ItemEnchantPrototype>>();
+        if (item.Comp.AllowedEnchants == null)
         {
+            foreach (var prototype in _proto.EnumeratePrototypes<ItemEnchantPrototype>())
+                allowed.Add(prototype.ID);
+        }
+        foreach (var enchantId in allowed)
+        {
+            if (isHeart && activeEnchant != null && enchantId == activeEnchant.EnchantId)
+                continue;
 
-            _activeEnchantQuery.TryGetComponent(item.Owner, out var activeEnchant);
-            var isHeart = _heartQuery.HasComponent(item.Owner);
+            if (!CanEnchant(item, enchantId, user, quiet: true) || !_proto.TryIndex(enchantId, out var proto))
+                continue;
 
-            var netItem = GetNetEntity(item.Owner);
-            var allowed = item.Comp.AllowedEnchants ?? new HashSet<ProtoId<ItemEnchantPrototype>>();
-            if (item.Comp.AllowedEnchants == null)
-            {
-                foreach (var prototype in _proto.EnumeratePrototypes<ItemEnchantPrototype>())
-                    allowed.Add(prototype.ID);
-            }
-            foreach (var enchantId in allowed)
-            {
-                if (isHeart && activeEnchant != null && enchantId == activeEnchant.EnchantId)
-                    continue;
+            var cost = GetEnchantCost(enchantId, user);
+            var label = cost > 0
+                ? $"{Loc.GetString(proto.Name)} ({cost})"
+                : Loc.GetString(proto.Name);
 
-                if (!CanEnchant(item, enchantId, user, quiet: true) || !_proto.TryIndex(enchantId, out var proto))
-                    continue;
-
-                var cost = GetEnchantCost(enchantId, user);
-                var label = cost > 0
-                    ? $"{Loc.GetString(proto.Name)} ({cost})"
-                    : Loc.GetString(proto.Name);
-
-                list.Add(new RadialSelectorEntry(
-                    Id: $"enchant|{netItem}|{proto.ID}",
-                    Text: label,
-                    Icon: proto.Icon));
-            }
+            list.Add(new RadialSelectorEntry(
+                Id: $"enchant|{netItem}|{proto.ID}",
+                Text: label,
+                Icon: proto.Icon));
         }
 
         return list;

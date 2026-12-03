@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.Doors;
 using Content.Shared.Doors;
 using Content.Shared.Examine;
 using Content.Shared.Mobs.Components;
@@ -13,7 +14,7 @@ namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 /// </summary>
 public sealed partial class ClockworkFalseWallSystem : EntitySystem
 {
-    [Dependency] private SharedPinionDoorSystem _pinionDoor = default!;
+    [Dependency] private SharedCultDoorSystem _cultDoor = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -29,7 +30,6 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
 
         SubscribeLocalEvent<ClockworkFalseWallComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<ClockworkFalseWallComponent, ExaminedEvent>(OnExamined);
-        SubscribeLocalEvent<ClockworkFalseWallComponent, BeforeDoorOpenedEvent>(OnBeforeDoorOpened);
         SubscribeLocalEvent<ClockworkFalseWallComponent, BeforeDoorClosedEvent>(OnBeforeDoorClosed);
     }
 
@@ -42,27 +42,14 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
 
     private void OnExamined(Entity<ClockworkFalseWallComponent> ent, ref ExaminedEvent args)
     {
-        if (!args.IsInDetailsRange || !IsClockworkMember(args.Examiner))
+        if (!args.IsInDetailsRange || !_cultDoor.IsAllowed((ent.Owner, null), args.Examiner))
             return;
 
         args.PushMarkup(Loc.GetString("clockwork-false-wall-examined"));
     }
 
-    private void OnBeforeDoorOpened(Entity<ClockworkFalseWallComponent> ent, ref BeforeDoorOpenedEvent args)
-    {
-        if (args.User is not { } user || !IsClockworkMember(user))
-            args.Cancel();
-    }
-
     private void OnBeforeDoorClosed(Entity<ClockworkFalseWallComponent> ent, ref BeforeDoorClosedEvent args)
     {
-        // На этапе частичного закрытия OnPartialClose вызывает CanClose без пользователя — не отменяем такое завершение.
-        if (!args.Partial && (args.User is not { } user || !IsClockworkMember(user)))
-        {
-            args.Cancel();
-            return;
-        }
-
         // Запрещаем закрывать потайную стену, если на её тайле стоит или лежит моб.
         if (HasMobOnWallTile(ent.Owner))
         {
@@ -95,11 +82,4 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
         return _mobLookupBuffer.Count > 0;
     }
 
-    /// <summary>
-    /// Проверяет принадлежность <paramref name="user"/> к Заводному культу и право управления ложной стеной.
-    /// </summary>
-    public bool IsClockworkMember(EntityUid user)
-    {
-        return _pinionDoor.IsClockworkMember(user);
-    }
 }

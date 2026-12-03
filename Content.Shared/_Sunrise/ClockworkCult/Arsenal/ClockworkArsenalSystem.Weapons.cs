@@ -15,159 +15,16 @@ namespace Content.Shared._Sunrise.ClockworkCult.Arsenal;
 
 public sealed partial class ClockworkArsenalSystem
 {
-    private static readonly TimeSpan ImpactTrackerLifetime = TimeSpan.FromSeconds(2.5);
-
     private void InitializeWeapons()
     {
-        SubscribeLocalEvent<ClockworkHammerCrushEnchantComponent, MeleeHitEvent>(OnHammerCrushHit);
-        SubscribeLocalEvent<ClockworkHammerKnockoffEnchantComponent, MeleeHitEvent>(OnHammerKnockoffHit);
-
         SubscribeLocalEvent<ClockworkSwordComponent, UseInHandEvent>(OnSwordMenuUseInHand);
-        SubscribeLocalEvent<ClockworkSwordBloodshedEnchantComponent, MeleeHitEvent>(OnSwordBloodshedHit);
         SubscribeLocalEvent<ClockworkSwordsmanBuffComponent, GetMeleeDamageEvent>(OnSwordGetMeleeDamage);
         SubscribeLocalEvent<ClockworkSwordsmanBuffComponent, ComponentShutdown>(OnSwordsmanBuffShutdown);
         SubscribeLocalEvent<ClockworkSwordsmanBuffComponent, GotUnequippedHandEvent>(OnSwordsmanHandUnequipped);
         SubscribeLocalEvent<ClockworkSwordsmanBuffComponent, DroppedEvent>(OnSwordsmanDropped);
 
         SubscribeLocalEvent<ClockworkBucklerComponent, UseInHandEvent>(OnBucklerMenuUseInHand);
-        SubscribeLocalEvent<ClockworkBucklerPushoffEnchantComponent, MeleeHitEvent>(OnBucklerPushoffHit);
-
-        SubscribeLocalEvent<ClockworkKnockbackImpactComponent, StartCollideEvent>(OnKnockbackStartCollide);
-        SubscribeLocalEvent<ClockworkKnockbackImpactComponent, StopThrowEvent>(OnKnockbackStopThrow);
-        SubscribeLocalEvent<ClockworkKnockbackImpactComponent, LandEvent>(OnKnockbackLand);
     }
-
-    #region Часовой Молот и Отбрасывание
-
-    private void OnHammerCrushHit(Entity<ClockworkHammerCrushEnchantComponent> ent, ref MeleeHitEvent args)
-    {
-        if (!args.IsHit || args.HitEntities.Count == 0)
-            return;
-
-        if (!_wieldableQuery.TryGetComponent(ent.Owner, out var wieldable) || !wieldable.Wielded)
-            return;
-
-        if (!_net.IsServer)
-            return;
-
-        foreach (var target in args.HitEntities)
-        {
-            if (_cultistQuery.HasComponent(target) || !_mobStateQuery.HasComponent(target))
-                continue;
-
-            if (_bibleUserQuery.HasComponent(target))
-            {
-                _popup.PopupEntity(Loc.GetString("clockwork-holy-resisted"), target, args.User);
-            }
-            else
-            {
-                _stun.TryKnockdown(target, ent.Comp.KnockdownDuration, refresh: true, force: true);
-
-                var bonusDmg = ent.Comp.BonusDamage;
-                _damageable.TryChangeDamage(target, bonusDmg, origin: args.User);
-                _emp.EmpPulse(_transform.GetMapCoordinates(target), ent.Comp.EmpRange, ent.Comp.EmpEnergy, ent.Comp.EmpDuration, args.User);
-
-                _audio.PlayPvs(ent.Comp.SparksSound, target);
-                _popup.PopupEntity(Loc.GetString("clockwork-hammer-crushed"), target, args.User);
-            }
-
-            if (_activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-                _enchant.DeductCharge((ent.Owner, active), user: args.User);
-
-            break;
-        }
-    }
-
-    private void OnHammerKnockoffHit(Entity<ClockworkHammerKnockoffEnchantComponent> ent, ref MeleeHitEvent args)
-    {
-        if (!args.IsHit || args.HitEntities.Count == 0)
-            return;
-
-        if (!_wieldableQuery.TryGetComponent(ent.Owner, out var wieldable) || !wieldable.Wielded)
-            return;
-
-        if (!_net.IsServer)
-            return;
-
-        var userPos = _transform.GetWorldPosition(args.User);
-
-        foreach (var target in args.HitEntities)
-        {
-            if (_cultistQuery.HasComponent(target) || !_mobStateQuery.HasComponent(target))
-                continue;
-
-            var targetPos = _transform.GetWorldPosition(target);
-            var dir = targetPos - userPos;
-            if (dir.LengthSquared() < 0.001f)
-                dir = new Vector2(0, 1);
-
-            ApplyKnockbackThrow(target, dir.Normalized() * ent.Comp.ThrowDistance, ent.Comp.ThrowSpeed, args.User, ent.Comp.ImpactDamage, ent.Comp.ImpactKnockdownDuration);
-            _audio.PlayPvs(ent.Comp.SparksSound, target);
-            _popup.PopupEntity(Loc.GetString("clockwork-hammer-knocked-off"), target, args.User);
-
-            if (_activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-                _enchant.DeductCharge((ent.Owner, active), user: args.User);
-
-            break;
-        }
-    }
-
-    private void ApplyKnockbackThrow(
-        EntityUid target,
-        Vector2 direction,
-        float speed,
-        EntityUid origin,
-        float bluntDamage,
-        TimeSpan knockdown)
-    {
-        var impact = EnsureComp<ClockworkKnockbackImpactComponent>(target);
-        impact.Origin = origin;
-        impact.BluntDamage = bluntDamage;
-        impact.KnockdownDuration = knockdown;
-        impact.ExpireTime = _timing.CurTime + ImpactTrackerLifetime;
-        Dirty(target, impact);
-
-        if (!_throwing.TryThrow(target, direction, speed, origin))
-            RemComp<ClockworkKnockbackImpactComponent>(target);
-    }
-
-    private void OnKnockbackStartCollide(Entity<ClockworkKnockbackImpactComponent> ent, ref StartCollideEvent args)
-    {
-        if (ent.Comp.LifeStage >= ComponentLifeStage.Stopping)
-            return;
-
-        if (!_net.IsServer)
-            return;
-
-        if (args.OtherEntity == ent.Comp.Origin || !args.OtherFixture.Hard)
-            return;
-
-        if (!_physicsQuery.TryGetComponent(args.OtherEntity, out var otherPhysics) ||
-            otherPhysics.BodyType != BodyType.Static)
-            return;
-
-        var dmg = new DamageSpecifier { DamageDict = { ["Blunt"] = ent.Comp.BluntDamage } };
-        _damageable.TryChangeDamage(ent.Owner, dmg, origin: ent.Comp.Origin);
-        _stun.TryKnockdown(ent.Owner, ent.Comp.KnockdownDuration, refresh: true, force: true);
-        _audio.PlayPvs(ent.Comp.SmashSound, ent.Owner);
-
-        if (_thrownItemQuery.TryGetComponent(ent.Owner, out var thrownItem))
-            _thrown.StopThrow(ent.Owner, thrownItem);
-
-        RemComp<ClockworkKnockbackImpactComponent>(ent.Owner);
-    }
-
-    private void OnKnockbackStopThrow(Entity<ClockworkKnockbackImpactComponent> ent, ref StopThrowEvent args)
-    {
-        RemComp<ClockworkKnockbackImpactComponent>(ent.Owner);
-    }
-
-    private void OnKnockbackLand(Entity<ClockworkKnockbackImpactComponent> ent, ref LandEvent args)
-    {
-        RemComp<ClockworkKnockbackImpactComponent>(ent.Owner);
-    }
-
-    #endregion
 
     #region Общее радиальное меню чар и Часовой Меч
 
@@ -213,34 +70,6 @@ public sealed partial class ClockworkArsenalSystem
         return true;
     }
 
-    private void OnSwordBloodshedHit(Entity<ClockworkSwordBloodshedEnchantComponent> ent, ref MeleeHitEvent args)
-    {
-        if (!args.IsHit || args.HitEntities.Count == 0)
-            return;
-
-        if (!_net.IsServer)
-            return;
-
-        foreach (var target in args.HitEntities)
-        {
-            if (_cultistQuery.HasComponent(target)
-                || !_mobStateQuery.HasComponent(target)
-                || !_bloodstreamQuery.HasComponent(target))
-                continue;
-
-            _bloodstream.TryModifyBleedAmount(target, ent.Comp.BleedAmount);
-            _bloodstream.TryBleedOut(target, FixedPoint2.New(100));
-            _chat.TryEmoteWithChat(target, "Scream");
-            _audio.PlayPvs(ent.Comp.PierceSound, target);
-            _popup.PopupEntity(Loc.GetString("clockwork-sword-bloodshed"), target, args.User);
-
-            if (_activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-                _enchant.DeductCharge((ent.Owner, active), user: args.User);
-
-            break;
-        }
-    }
-
     private void OnSwordGetMeleeDamage(Entity<ClockworkSwordsmanBuffComponent> ent, ref GetMeleeDamageEvent args)
     {
         // По DM во время Swordsman урон снижается до 15 Slash при двукратном ускорении ударов.
@@ -269,7 +98,9 @@ public sealed partial class ClockworkArsenalSystem
         EndSwordsmanBuff(ent, deductCharge: true, notify: false);
     }
 
-    public bool CanActivateSwordsman(Entity<ClockworkSwordSwordsmanEnchantComponent> sword, EntityUid user, bool quiet = false)
+    public bool CanActivateSwordsman(Entity<ClockworkSwordSwordsmanEnchantComponent> sword,
+        EntityUid user,
+        bool quiet = false)
     {
         if (!_cultistQuery.HasComponent(user))
             return false;
@@ -322,42 +153,9 @@ public sealed partial class ClockworkArsenalSystem
 
     #region Латунный Баклер
 
-    private void OnBucklerPushoffHit(Entity<ClockworkBucklerPushoffEnchantComponent> buckler, ref MeleeHitEvent args)
-    {
-        if (!args.IsHit || args.HitEntities.Count == 0)
-            return;
-
-        if (!_net.IsServer)
-            return;
-
-        var userPos = _transform.GetWorldPosition(args.User);
-
-        foreach (var target in args.HitEntities)
-        {
-            if (_cultistQuery.HasComponent(target) || !_mobStateQuery.HasComponent(target))
-                continue;
-
-            _stun.TryKnockdown(target, buckler.Comp.KnockdownDuration, refresh: true, force: true);
-            if (!_borgQuery.HasComponent(target))
-                _statusEffects.TryAddStatusEffectDuration(target, buckler.Comp.RainbowStatusEffect, buckler.Comp.RainbowDuration);
-
-            var targetPos = _transform.GetWorldPosition(target);
-            var dir = targetPos - userPos;
-            if (dir.LengthSquared() < 0.001f)
-                dir = new Vector2(0, 1);
-
-            ApplyKnockbackThrow(target, dir.Normalized() * buckler.Comp.ThrowDistance, buckler.Comp.ThrowSpeed, args.User, buckler.Comp.ImpactDamage, buckler.Comp.ImpactKnockdownDuration);
-            _audio.PlayPvs(buckler.Comp.SparksSound, target);
-            _popup.PopupEntity(Loc.GetString("clockwork-buckler-pushoff"), target, args.User);
-
-            if (_activeEnchantQuery.TryGetComponent(buckler.Owner, out var active))
-                _enchant.DeductCharge((buckler.Owner, active), user: args.User);
-
-            break;
-        }
-    }
-
-    public bool CanActivateBucklerFlash(Entity<ClockworkBucklerFlashEnchantComponent> buckler, EntityUid user, bool quiet = false)
+    public bool CanActivateBucklerFlash(Entity<ClockworkBucklerFlashEnchantComponent> buckler,
+        EntityUid user,
+        bool quiet = false)
     {
         if (!_cultistQuery.HasComponent(user))
             return false;
@@ -413,7 +211,9 @@ public sealed partial class ClockworkArsenalSystem
                     continue;
 
                 _flash.Flash(target, user, buckler.Owner, buckler.Comp.FlashDuration, buckler.Comp.FlashStrength);
-                _statusEffects.TryAddStatusEffectDuration(target, buckler.Comp.RainbowStatusEffect, buckler.Comp.RainbowDuration);
+                _statusEffects.TryAddStatusEffectDuration(target,
+                    buckler.Comp.RainbowStatusEffect,
+                    buckler.Comp.RainbowDuration);
             }
 
             if (_activeEnchantQuery.TryGetComponent(buckler.Owner, out var active))

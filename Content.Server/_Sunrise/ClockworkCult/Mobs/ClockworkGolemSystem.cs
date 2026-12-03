@@ -13,7 +13,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Mobs;
 /// </summary>
 public sealed partial class ClockworkGolemSystem : EntitySystem
 {
-    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IPlayerManager _player = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private GhostRoleSystem _ghostRole = default!;
 
@@ -31,7 +31,7 @@ public sealed partial class ClockworkGolemSystem : EntitySystem
             _mind.TryGetMind(args.Golem, out _, out _) || HasComp<ActorComponent>(args.Golem))
             return;
 
-        if (mind.UserId is { } userId && _players.TryGetSessionById(userId, out _))
+        if (mind.UserId is { } userId && _player.TryGetSessionById(userId, out _))
         {
             _mind.TransferTo(args.Mind, args.Golem, ghostCheckOverride: true);
             args.Success = mind.OwnedEntity == args.Golem &&

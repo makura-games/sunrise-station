@@ -4,7 +4,6 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.Bible.Components;
-using Content.Shared.Body.Systems;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
@@ -18,7 +17,6 @@ using Content.Shared.Emp;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Flash;
-using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
@@ -65,7 +63,6 @@ public sealed partial class ClockworkItemEnchantSystem
     [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
     [Dependency] private SharedCuffableSystem _cuffable = default!;
     [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedStaminaSystem _stamina = default!;
@@ -85,7 +82,6 @@ public sealed partial class ClockworkItemEnchantSystem
     [Dependency] private EntityQuery<CuffableComponent> _cuffableQuery = default!;
     [Dependency] private EntityQuery<DisguisableComponent> _disguisableQuery = default!;
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
-    [Dependency] private EntityQuery<HumanoidProfileComponent> _humanoidQuery = default!;
     [Dependency] private EntityQuery<BorgChassisComponent> _borgQuery = default!;
     [Dependency] private EntityQuery<StationAiCoreComponent> _aiCoreQuery = default!;
     [Dependency] private EntityQuery<ClockworkAltarComponent> _altarQuery = default!;
@@ -1092,18 +1088,7 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!_net.IsServer)
             return;
 
-        if (_humanoidQuery.HasComponent(target))
-        {
-            HealUpTo(target, slab.Comp.HumanoidBruteHeal, user, BruteDamageTypes);
-            HealUpTo(target, slab.Comp.HumanoidBurnHeal, user, BurnDamageTypes);
-        }
-        else
-        {
-            HealUpTo(target, slab.Comp.ConstructHeal, user);
-        }
-
-        if (_bloodstreamQuery.TryGetComponent(target, out var bloodstream))
-            _bloodstream.TryModifyBleedAmount((target, bloodstream), -bloodstream.BleedAmount);
+        _effects.TryApplyEffect(target, slab.Comp.HealingEffect, user: user);
 
         _audio.PlayPvs(slab.Comp.ReformSound, target);
         _popup.PopupEntity(Loc.GetString("clockwork-slab-heal-success", ("target", target)), target, user);
@@ -1347,62 +1332,6 @@ public sealed partial class ClockworkItemEnchantSystem
             _popup.PopupEntity(Loc.GetString("clockwork-slab-hide-success", ("target", target)), target, actor);
             DeductCharge((slab.Owner, activeEnchant), 1, actor);
         }
-    }
-
-    private static readonly IReadOnlyList<ProtoId<DamageTypePrototype>> BruteDamageTypes = ClockworkDamageTypes.Brute;
-    private static readonly IReadOnlyList<ProtoId<DamageTypePrototype>> BurnDamageTypes = ClockworkDamageTypes.SlabBurn;
-
-    private void HealUpTo(
-        EntityUid target,
-        float amount,
-        EntityUid? user,
-        IReadOnlyList<ProtoId<DamageTypePrototype>>? damageTypes = null)
-    {
-        if (!_damageableQuery.TryGetComponent(target, out var damageable))
-            return;
-
-        var positive = _damageable.GetPositiveDamage((target, damageable));
-
-        var remaining = FixedPoint2.New(amount);
-        if (remaining <= FixedPoint2.Zero || positive.Empty)
-            return;
-
-        var healSpec = new DamageSpecifier();
-        foreach (var (type, current) in positive.DamageDict)
-        {
-            if (remaining <= FixedPoint2.Zero)
-                break;
-
-            if (damageTypes != null && !ContainsDamageType(damageTypes, type))
-                continue;
-
-            var take = FixedPoint2.Min(current, remaining);
-            healSpec.DamageDict[type] = -take;
-            remaining -= take;
-        }
-
-        if (!healSpec.Empty)
-        {
-            _damageable.TryChangeDamage(
-                target,
-                healSpec,
-                ignoreResistances: true,
-                interruptsDoAfters: false,
-                origin: user,
-                ignoreGlobalModifiers: true,
-                ignoreVariance: true);
-        }
-    }
-
-    private static bool ContainsDamageType(IReadOnlyList<ProtoId<DamageTypePrototype>> types, string targetType)
-    {
-        for (var i = 0; i < types.Count; i++)
-        {
-            if (types[i].Id == targetType)
-                return true;
-        }
-
-        return false;
     }
 
     #endregion

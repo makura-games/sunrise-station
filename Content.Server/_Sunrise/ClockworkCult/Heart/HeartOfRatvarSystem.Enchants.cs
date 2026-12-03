@@ -1,5 +1,4 @@
 using Content.Shared._Sunrise.ClockworkCult.Components;
-using Content.Shared.Chemistry.Components;
 using Content.Shared.Database;
 using Content.Shared.Emp;
 using Content.Shared.Examine;
@@ -72,17 +71,7 @@ public sealed partial class HeartOfRatvarSystem
             if (activeEnchant.EnchantId == heart.EmpEnchantId)
             {
                 var mapCoords = _transform.ToMapCoordinates(xform.Coordinates);
-                _aura.CollectTargets(xform.Coordinates, pulseRange, _lookupBuffer);
-                foreach (var entity in _lookupBuffer)
-                {
-                    if (IsProtectedFromHeartEnchant(entity))
-                        continue;
-
-                    if (!_mobStateQuery.TryGetComponent(entity, out var mobState) || !_mobState.IsAlive(entity, mobState))
-                        continue;
-
-                    ApplyEmpToMobAndEquipment(entity, heart.EmpEnergy, heart.EmpDuration, uid);
-                }
+                _areaEffects.TryPulse((uid, null), pulseRange, heart.EmpEffect);
 
                 Spawn(SharedEmpSystem.EmpPulseEffectPrototype, mapCoords);
                 _audio.PlayPvs(SharedEmpSystem.EmpSound, uid);
@@ -92,46 +81,14 @@ public sealed partial class HeartOfRatvarSystem
             {
                 _clockworkWave.SpawnHeartHealWave(_transform.ToMapCoordinates(xform.Coordinates), pulseRange);
 
-                _aura.CollectTargets(xform.Coordinates, pulseRange, _lookupBuffer);
-                foreach (var cultistUid in _lookupBuffer)
-                {
-                    if (!_aura.IsLivingCultist(cultistUid))
-                        continue;
+                _areaEffects.TryPulse((uid, null), pulseRange, heart.HealingEffect);
 
-                    _damageable.TryChangeDamage(cultistUid, heart.EnchantPulseHealDamage, true);
-
-                    if (_bloodstreamQuery.TryGetComponent(cultistUid, out var bloodstream))
-                    {
-                        _bloodstream.TryModifyBleedAmount((cultistUid, bloodstream), -bloodstream.BleedAmount);
-                        var solution = new Solution();
-                        solution.AddReagent(heart.EpinephrineReagent, heart.EpinephrineAmount);
-                        _bloodstream.TryAddToBloodstream(cultistUid, solution);
-                    }
-                }
             }
             else if (activeEnchant.EnchantId == heart.StunEnchantId)
             {
                 _clockworkWave.SpawnHeartStunWave(_transform.ToMapCoordinates(xform.Coordinates), pulseRange);
 
-                _aura.CollectTargets(xform.Coordinates, pulseRange, _lookupBuffer);
-                foreach (var entity in _lookupBuffer)
-                {
-                    if (IsProtectedFromHeartEnchant(entity))
-                        continue;
-
-                    if (!_mobStateQuery.TryGetComponent(entity, out var mobState) || !_mobState.IsAlive(entity, mobState))
-                        continue;
-
-                    if (_borgQuery.HasComponent(entity))
-                    {
-                        _emp.TryEmpEffects(entity, heart.BorgStunEmpEnergy, heart.BorgStunEmpDuration, uid);
-                        continue;
-                    }
-
-                    _stun.TryAddParalyzeDuration(entity, heart.ParalyzeDuration);
-                    _statusEffects.TryAddStatusEffectDuration(entity, heart.MutedStatusEffect, heart.MuteDuration);
-                    _statusEffects.TryAddStatusEffectDuration(entity, heart.RatvarianLanguageStatusEffect, heart.RatvarianDuration);
-                }
+                _areaEffects.TryPulse((uid, null), pulseRange, heart.StunEffect);
             }
 
             _itemEnchant.TryDisenchant((uid, activeEnchant));
@@ -140,10 +97,10 @@ public sealed partial class HeartOfRatvarSystem
         {
             heart.Overheated = false;
 
-            _worldConversion.ConvertArea(xform.Coordinates, pulseRange, heart.ConversionMap);
+            _conversionPulse.TryPulse((uid, null), pulseRange, heart.ConversionMap);
             RaiseLocalEvent(new Content.Shared._Sunrise.ClockworkCult.ClockworkReconstructionEvent(xform.Coordinates, pulseRange, uid, heart.HumanoidEmpEnergy, heart.HumanoidEmpDuration, heart.HumanoidParalyzeDuration, convertMechs: true));
 
-            HealCultistsInRange(xform.Coordinates, pulseRange, heart.BasicPulseHealDamage);
+            _areaEffects.TryPulse((uid, null), pulseRange);
         }
 
         DirtyField(uid, heart, nameof(HeartOfRatvarComponent.Overheated));
@@ -271,12 +228,5 @@ public sealed partial class HeartOfRatvarSystem
             args.PushMarkup(Loc.GetString("clockwork-heart-examine-overheated"));
     }
 
-    /// <summary>
-    /// Применяет ЭМИ к живому не-культисту и предметам в его контейнерах (руки, инвентарь, рюкзаки, батарея борга),
-    /// не затрагивая стационарную электронику и освещение комнаты.
-    /// </summary>
-    private void ApplyEmpToMobAndEquipment(EntityUid mobUid, float energyConsumption, TimeSpan duration, EntityUid sourceUid)
-    {
-        _aura.ApplyEmpToMobAndEquipment(mobUid, energyConsumption, duration, sourceUid);
-    }
+
 }

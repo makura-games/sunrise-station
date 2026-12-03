@@ -120,10 +120,23 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     [SubscribeLocalEvent]
     private void EntityEffectMeleeHit(Entity<EntityEffectMeleeComponent> ent, ref MeleeHitEvent args)
     {
-        foreach (var entity in args.HitEntities)
+        // Sunrise added start - выбор целей эффектов и уведомление о срабатывании
+        var targets = new Content.Shared._Sunrise.EntityEffects.MeleeEffectTargetsEvent(args.HitEntities, args.User, args.IsHit);
+        RaiseLocalEvent(ent.Owner, ref targets);
+        if (targets.Cancelled)
+            return;
+        // Sunrise added end
+        foreach (var entity in targets.Targets) // Sunrise edit - выборка целей эффектов
         {
             _effects.ApplyEffects(entity, ent.Comp.Effects, 1f, args.User);
         }
+        // Sunrise added start - уведомление для расхода зарядов после применения эффектов
+        if (targets.Targets.Count > 0)
+        {
+            var applied = new Content.Shared._Sunrise.EntityEffects.MeleeEffectsAppliedEvent(args.User, targets.Targets.Count);
+            RaiseLocalEvent(ent.Owner, ref applied);
+        }
+        // Sunrise added end
     }
 
     private void OnMeleeShotAttempted(EntityUid uid, MeleeWeaponComponent comp, ref ShotAttemptedEvent args)

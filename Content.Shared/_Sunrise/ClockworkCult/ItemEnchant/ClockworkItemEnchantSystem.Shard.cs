@@ -1,8 +1,7 @@
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared.EntityEffects.Effects;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.WorldConversion;
-using Content.Shared.Body.Components;
-using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mind.Components;
@@ -17,11 +16,9 @@ namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 /// </summary>
 public sealed partial class ClockworkItemEnchantSystem
 {
-    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
 
     [Dependency] private EntityQuery<ClockworkShardComponent> _shardQuery = default!;
     [Dependency] private EntityQuery<MindContainerComponent> _mindContainerQuery = default!;
-    [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
 
     private readonly HashSet<EntityUid> _reconstructing = new();
 
@@ -353,10 +350,7 @@ public sealed partial class ClockworkItemEnchantSystem
         wave.HumanoidEmpEnergy = shard.Comp.HumanoidEmpEnergy;
         wave.HumanoidEmpDuration = shard.Comp.HumanoidEmpDuration;
         wave.HumanoidParalyzeDuration = shard.Comp.HumanoidParalyzeDuration;
-        wave.BruteHeal = shard.Comp.ReconstructBruteHeal;
-        wave.BurnHeal = shard.Comp.ReconstructBurnHeal;
-        wave.EpinephrineReagent = shard.Comp.EpinephrineReagent;
-        wave.EpinephrineAmount = shard.Comp.EpinephrineAmount;
+        wave.ReconstructionEffect = shard.Comp.ReconstructionEffect;
         Dirty(waveUid, wave);
     }
 
@@ -382,34 +376,15 @@ public sealed partial class ClockworkItemEnchantSystem
     private void ExecuteReconstructWave(EntityUid waveUid, ClockworkReconstructEffectComponent wave, TransformComponent xform)
     {
         var coords = xform.Coordinates;
-        var mapCoords = _transform.GetMapCoordinates(waveUid, xform);
 
         RaiseLocalEvent(new WorldConversionRequestedEvent(coords, wave.Radius, wave.ConversionMap));
         RaiseLocalEvent(new ClockworkReconstructionEvent(coords, wave.Radius, wave.User ?? waveUid, wave.HumanoidEmpEnergy, wave.HumanoidEmpDuration, wave.HumanoidParalyzeDuration));
 
-        foreach (var ent in _lookup.GetEntitiesInRange(mapCoords, wave.Radius))
+        _effects.TryApplyEffect(waveUid, new Content.Shared._Sunrise.EntityEffects.Effects.SunriseAreaEffect
         {
-            if (_clockworkAnimalQuery.HasComponent(ent) && !_mobState.IsDead(ent))
-            {
-                HealUpTo(ent, wave.BruteHeal, wave.User, BruteDamageTypes);
-                HealUpTo(ent, wave.BurnHeal, wave.User, BurnDamageTypes);
-                continue;
-            }
-
-            if (!_cultistQuery.HasComponent(ent) || _mobState.IsDead(ent))
-                continue;
-
-            HealUpTo(ent, wave.BruteHeal, wave.User, BruteDamageTypes);
-            HealUpTo(ent, wave.BurnHeal, wave.User, BurnDamageTypes);
-            if (_bloodstreamQuery.TryGetComponent(ent, out var bloodstream))
-                _bloodstream.TryModifyBleedAmount((ent, bloodstream), -bloodstream.BleedAmount);
-
-            if (_bloodstreamQuery.TryGetComponent(ent, out var blood)
-                && blood.BloodSolution != null)
-            {
-                _solutionContainer.TryAddReagent(blood.BloodSolution.Value, wave.EpinephrineReagent, wave.EpinephrineAmount);
-            }
-        }
+            Targets = new() { Radius = wave.Radius },
+            Effects = [new NestedEffect { Proto = wave.ReconstructionEffect }],
+        }, user: wave.User);
     }
 
     #endregion

@@ -1,8 +1,7 @@
-using Content.Shared.Chemistry.Reagent;
-using Content.Shared.FixedPoint;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Damage;
+using Content.Shared.EntityEffects;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -17,6 +16,15 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true), AutoGenerateComponentPause]
 public sealed partial class HeartOfRatvarComponent : Component
 {
+    [DataField]
+    public ProtoId<EntityEffectPrototype> HealingEffect = "SunriseClockworkHeartHealing";
+
+    [DataField]
+    public ProtoId<EntityEffectPrototype> EmpEffect = "SunriseClockworkHeartEmp";
+
+    [DataField]
+    public ProtoId<EntityEffectPrototype> StunEffect = "SunriseClockworkHeartStun";
+
     /// <summary>Энергия ЭМИ базовой реконструкции.</summary>
     [DataField]
     public float HumanoidEmpEnergy = 50000f;
@@ -36,71 +44,6 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// <summary>Предпочитаемая дистанция появления деталей.</summary>
     [DataField, AutoNetworkedField]
     public float PartSpawnDistance = 15f;
-
-    /// <summary>Лечение по типам; отрицательные значения уменьшают урон.</summary>
-    [DataField]
-    public DamageSpecifier EnchantPulseHealDamage = new()
-    {
-        DamageDict =
-        {
-            ["Blunt"] = -30,
-            ["Slash"] = -25,
-            ["Piercing"] = -25,
-            ["Heat"] = -40,
-            ["Shock"] = -20,
-            ["Cold"] = -20,
-        }
-    };
-
-    /// <summary>Лечение по типам; отрицательные значения уменьшают урон.</summary>
-    [DataField]
-    public DamageSpecifier BasicPulseHealDamage = new()
-    {
-        DamageDict =
-        {
-            ["Blunt"] = -10,
-            ["Slash"] = -10,
-            ["Piercing"] = -10,
-            ["Heat"] = -15,
-            ["Shock"] = -15,
-        }
-    };
-
-    /// <summary>Энергия ЭМИ зачарованного пульса.</summary>
-    [DataField]
-    public float EmpEnergy = 50000f;
-
-    /// <summary>Длительность ЭМИ пульса.</summary>
-    [DataField]
-    public TimeSpan EmpDuration = TimeSpan.FromSeconds(15);
-
-    /// <summary>Энергия ЭМИ оглушения боргов.</summary>
-    [DataField]
-    public float BorgStunEmpEnergy = 50000f;
-
-    /// <summary>Длительность ЭМИ оглушения боргов.</summary>
-    [DataField]
-    public TimeSpan BorgStunEmpDuration = TimeSpan.FromSeconds(15);
-
-    /// <summary>Длительность паралича.</summary>
-    [DataField]
-    public TimeSpan ParalyzeDuration = TimeSpan.FromSeconds(8);
-
-    /// <summary>Длительность немоты.</summary>
-    [DataField]
-    public TimeSpan MuteDuration = TimeSpan.FromSeconds(10);
-
-    /// <summary>Длительность языка Ратвара.</summary>
-    [DataField]
-    public TimeSpan RatvarianDuration = TimeSpan.FromSeconds(20);
-
-    /// <summary>Количество эпинефрина при лечении.</summary>
-    [DataField]
-    public FixedPoint2 EpinephrineAmount = FixedPoint2.New(5);
-
-    /// <summary>Реагент лечебного пульса.</summary>
-    [DataField]
-    public ProtoId<ReagentPrototype> EpinephrineReagent = "Epinephrine";
 
     /// <summary>
     /// Активна ли печать циферблата (пока активна — Сердце не пульсирует и не зачаровывается).
@@ -269,17 +212,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     [DataField]
     public EntProtoId SealLowerPrototype = "SunriseClockworkSealLower";
 
-    /// <summary>
-    /// Статус-эффект немоты (StatusEffectNew) от оглушающего пульса.
-    /// </summary>
-    [DataField]
-    public EntProtoId MutedStatusEffect = "StatusEffectMuted";
 
-    /// <summary>
-    /// Статус-эффект искажения речи языком Ратвара (StatusEffectNew) от оглушающего пульса.
-    /// </summary>
-    [DataField]
-    public EntProtoId RatvarianLanguageStatusEffect = "StatusEffectRatvarianLanguage";
 
     /// <summary>
     /// Звук сердцебиения при пульсе.

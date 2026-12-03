@@ -8,7 +8,6 @@ clockwork-weapon-self-hit = {$item} обращается против вас и 
 clockwork-buckler-hostile-rejected = Щит Ратвара отталкивает еретика!
 
 # Сообщения арсенала Ратвара
-clockwork-spear-rejected = Ратварианское копьё отвергает нечестивую руку и ранит вас!
 clockwork-spear-disabled = Священный разряд электрического касания поражает цель!
 clockwork-spear-caught = Вы перехватываете {$item} в воздухе!
 clockwork-spear-confused = Священное смятение затуманивает разум еретика!

@@ -24,9 +24,19 @@
     slots:
     - back
   - type: ClockworkThrownWeapon
+  - type: AllyThrownCatch
+    whitelist:
+      components: [ClockworkCultist]
+    catchSound:
+      path: /Audio/_Sunrise/ClockworkCult/throwtap.ogg
+    failedCatchSound:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    catchPopup: clockwork-spear-caught
+    failedCatchPopup: clockwork-thrown-bounced
+    stopBeforeCatch: true
   - type: ClockworkSpear
     embedChance: 0.6
-  - type: ClockworkSpearMeleeEnchant
+  - type: MeleeEffectWielding
   - type: MeleeWeapon
     wideAnimationRotation: -135
     angle: 0
@@ -84,6 +94,7 @@
         Piercing: 0.5
         Heat: 0.5
   - type: RestrictedFactionEquipment
+
     igniteHostile: true
     selfHitPopup: clockwork-weapon-self-hit
     allowedUsers:
@@ -142,6 +153,15 @@
     slots:
     - back
   - type: ClockworkThrownWeapon
+  - type: AllyThrownCatch
+    whitelist:
+      components: [ClockworkCultist]
+    catchSound:
+      path: /Audio/_Sunrise/ClockworkCult/throwtap.ogg
+    failedCatchSound:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    catchPopup: clockwork-spear-caught
+    failedCatchPopup: clockwork-thrown-bounced
   - type: MeleeWeapon
     wideAnimationRotation: -135
     damage:
@@ -219,6 +239,15 @@
     size: Normal
     sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
   - type: ClockworkThrownWeapon
+  - type: AllyThrownCatch
+    whitelist:
+      components: [ClockworkCultist]
+    catchSound:
+      path: /Audio/_Sunrise/ClockworkCult/throwtap.ogg
+    failedCatchSound:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    catchPopup: clockwork-spear-caught
+    failedCatchPopup: clockwork-thrown-bounced
   - type: ClockworkSword
   - type: MeleeWeapon
     wideAnimationRotation: -135

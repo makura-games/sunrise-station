@@ -5,4 +5,4 @@ namespace Content.Shared._Sunrise.Doors;
 /// Проверки CanOpen/CanClose его не вызывают.
 /// </summary>
 [ByRefEvent]
-public readonly record struct DoorOperationDeniedEvent(EntityUid User);
+public readonly record struct DoorOperationDeniedEvent(EntityUid User, bool IsBump = false);

@@ -1,4 +1,4 @@
-using Robust.Shared.Utility;
+using Content.Shared.EntityEffects;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.Item;
 using Robust.Shared.Audio;
@@ -13,14 +13,6 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ClockworkSlabComponent : Component
 {
-    /// <summary>Длительность указателя ритуальной зоны.</summary>
-    [DataField]
-    public TimeSpan GuidanceDuration = TimeSpan.FromSeconds(30);
-
-    /// <summary>Ресурс значка ритуальной зоны.</summary>
-    [DataField]
-    public SpriteSpecifier GuidanceIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Markers/Waypointers/waypointer.rsi"), "marker1");
-
     /// <summary>
     /// Идентификатор чар оглушения.
     /// </summary>
@@ -189,23 +181,9 @@ public sealed partial class ClockworkSlabComponent : Component
     [DataField]
     public TimeSpan StunBorgEmpDuration = TimeSpan.FromSeconds(15);
 
-    /// <summary>
-    /// Лечение механического урона гуманоидных культистов чарами исцеления.
-    /// </summary>
+    /// <summary>Цепочка эффектов лечения цели плитой.</summary>
     [DataField]
-    public float HumanoidBruteHeal = 30f;
-
-    /// <summary>
-    /// Лечение ожогового урона гуманоидных культистов чарами исцеления.
-    /// </summary>
-    [DataField]
-    public float HumanoidBurnHeal = 30f;
-
-    /// <summary>
-    /// Общее лечение негуманоидных заводных конструктов чарами исцеления.
-    /// </summary>
-    [DataField]
-    public float ConstructHeal = 50f;
+    public ProtoId<EntityEffectPrototype> HealingEffect = "SunriseClockworkSlabHealing";
 
     /// <summary>
     /// Исходный размер предмета до маскировки под игрушку.

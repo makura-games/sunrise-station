@@ -146,6 +146,56 @@
     stopSearchVerbText: clockwork-soul-vessel-stop-search-verb
     stopSearchVerbPopup: clockwork-soul-vessel-stopped-search
   - type: ClockworkSoulVessel
+  - type: SoulVessel
+    userWhitelist:
+      components: [ClockworkCultist]
+    userBlacklist:
+      components: [Cogscarab]
+    adminCanManage: true
+    notAllowedPopup: clockwork-soul-vessel-not-cultist
+    fullPopup: clockwork-soul-vessel-full
+    searchingPopup: clockwork-soul-vessel-searching-already
+    startSearchPopup: clockwork-soul-vessel-start-search
+    releaseToolWhitelist:
+      components: [Bible]
+    releaseUserWhitelist:
+      components: [BibleUser]
+    releaseUserBlacklist:
+      components: [ClockworkCultist]
+    releaseDelay: 4
+    releasedBodyPrototype: PositronicBrain
+    deleteOnRelease: true
+    releaseGhostCheckOverride: true
+    releaseSound:
+      path: /Audio/_Sunrise/ClockworkCult/veryfar_noise.ogg
+    releaseEmptyPopup: clockwork-soul-vessel-exorcise-empty
+    releaseStartPopup: clockwork-soul-vessel-exorcise-start
+    releaseSuccessPopup: clockwork-soul-vessel-exorcise-success
+    releaseSearchStoppedPopup: clockwork-soul-vessel-exorcise-searching-stopped
+  - type: SoulCapture
+    userWhitelist:
+      components: [ClockworkCultist]
+    userBlacklist:
+      components: [Cogscarab]
+    targetBlacklist:
+      components: [ClockworkSoulVessel]
+    brainWhitelist:
+      components: [Brain, BorgBrain]
+    allowCritical: true
+    captureBodyTime: 9
+    captureBrainTime: 4
+    deleteTarget: true
+    dropEquipment: true
+    bodyRemainsPrototype: Ash
+    searchForOfflineSoul: true
+    ghostCheckOverride: true
+    notAllowedPopup: clockwork-soul-vessel-not-cultist
+    fullPopup: clockwork-soul-vessel-full
+    searchingPopup: clockwork-soul-vessel-searching-already
+    targetAlivePopup: clockwork-soul-vessel-target-alive
+    noSoulPopup: clockwork-soul-vessel-target-no-soul
+    startPopup: clockwork-soul-vessel-capture-start
+    successPopup: clockwork-soul-vessel-capture-success
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -356,6 +406,11 @@
   - type: Item
     size: Normal
   - type: MarauderShell
+  - type: SoulConstruct
+    bodyPrototype: SunriseMobClockworkMarauder
+    vesselWhitelist:
+      components: [ClockworkSoulVessel]
+    ghostCheckOverride: true
   - type: RestrictedFactionEquipment
     hostileFactions: [BloodCult]
     igniteHostile: true
@@ -428,6 +483,10 @@
     stopSearchVerbText: clockwork-cogscarab-shell-stop-search-verb
     stopSearchVerbPopup: clockwork-cogscarab-shell-stopped-search
   - type: CogscarabShell
+  - type: SoulConstruct
+    bodyPrototype: SunriseMobCogscarab
+    vesselWhitelist:
+      components: [CogscarabShell]
   - type: RestrictedFactionEquipment
     hostileFactions: [BloodCult]
     igniteHostile: true

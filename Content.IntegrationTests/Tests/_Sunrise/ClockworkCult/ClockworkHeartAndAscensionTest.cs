@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Sunrise.Effects;
+using Content.Shared._Sunrise.EntityEffects.Effects.Transform;
+using Content.Shared.EntityEffects;
 using Content.IntegrationTests.Pair;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Heart;
+using Content.Server._Sunrise.ClockworkCult.Ratvar;
 using Content.Server._Sunrise.WorldConversion;
 using Content.Server.Atmos.Components;
 using Content.Server.Chat;
@@ -75,6 +79,78 @@ public sealed class ClockworkHeartAndAscensionTest
     private static readonly EntProtoId AltarProtoId = "SunriseAltarCredence";
     private static readonly EntProtoId HeartProtoId = "SunriseHeartOfRatvar";
     private static readonly EntProtoId ShardProtoId = "SunriseStrangeShard";
+    private static readonly ProtoId<EntityEffectPrototype> RatvarConsumeEffect = "SunriseRatvarConsume";
+
+    /// <summary>Проверяет самостоятельные ауры Ратвара: видимость через стекло, перенос разума и остановку импульсов.</summary>
+    [TestCase("SunriseMobClockworkMarauder")]
+    [TestCase("SunriseMobCogscarab")]
+    [TestCase("PlayerBorgBattery")]
+    public async Task RatvarPrototypeAurasAndMindTransferTest(string bodyPrototype)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var minds = server.System<SharedMindSystem>();
+        EntityUid ratvar = default, visible = default, blocked = default, victim = default, mind = default;
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            ClockworkTestSetup.EnsureFloor(maps, server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 9);
+            var center = maps.GridTileToLocal(map.Grid, map.Grid.Comp, Vector2i.Zero);
+            ratvar = em.SpawnEntity("SunriseRatvarJusticiar", center);
+            var settings = em.GetComponent<RatvarJusticiarComponent>(ratvar);
+            settings.MoveSpeed = 0;
+            settings.NextConversion = TimeSpan.MaxValue;
+            settings.NextConsume = TimeSpan.MaxValue;
+            settings.NextMesmerize = TimeSpan.Zero;
+            var effects = server.ResolveDependency<IPrototypeManager>().Index(RatvarConsumeEffect);
+            settings.ConsumeEffects = server.ResolveDependency<Robust.Shared.Serialization.Manager.ISerializationManager>()
+                .CreateCopy(effects.Effects, notNullableOverride: true);
+            settings.ConsumeEffects.OfType<SunriseReplaceBody>().Single().Prototypes = [bodyPrototype];
+            visible = em.SpawnEntity("MobHuman", center.Offset(new Vector2(0, 7)));
+            blocked = em.SpawnEntity("MobHuman", center.Offset(new Vector2(7, 0)));
+            em.SpawnEntity("Window", center.Offset(new Vector2(0, 3)));
+            em.SpawnEntity("WallSolid", center.Offset(new Vector2(3, 0)));
+        });
+        await pair.RunSeconds(0.2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<StunnedComponent>(visible), Is.True);
+            Assert.That(em.HasComponent<StunnedComponent>(blocked), Is.False);
+            var center = em.GetComponent<TransformComponent>(ratvar).Coordinates;
+            victim = em.SpawnEntity("MobHuman", center.Offset(new Vector2(-2, 0)));
+            em.EnsureComponent<MindShieldComponent>(victim);
+            var created = minds.CreateMind(null, "Ratvar aura");
+            mind = created.Owner;
+            minds.TransferTo(mind, victim);
+            em.GetComponent<RatvarJusticiarComponent>(ratvar).NextConsume = timing.CurTime;
+        });
+        await pair.RunSeconds(0.2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(victim) || em.IsQueuedForDeletion(victim), Is.True);
+            var replacement = em.GetComponent<MindComponent>(mind).OwnedEntity!.Value;
+            Assert.That(replacement, Is.Not.EqualTo(victim));
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(replacement), Is.True);
+            Assert.That(em.GetComponent<MetaDataComponent>(replacement).EntityPrototype!.ID,
+                Is.EqualTo(bodyPrototype));
+            var roles = em.GetComponent<MindComponent>(mind).MindRoleContainer.ContainedEntities;
+            Assert.That(roles.Count(role => em.GetComponent<MetaDataComponent>(role).EntityPrototype!.ID == "MindRoleClockworkCultist"), Is.EqualTo(1));
+            server.System<RatvarJusticiarSystem>().SetEnabled((ratvar, null), false);
+            var settings = em.GetComponent<RatvarJusticiarComponent>(ratvar);
+            settings.NextMesmerize = TimeSpan.Zero;
+            settings.NextConsume = TimeSpan.Zero;
+            blocked = em.SpawnEntity("MobHuman",
+                em.GetComponent<TransformComponent>(ratvar).Coordinates.Offset(new Vector2(0, -7)));
+        });
+        await pair.RunSeconds(0.2f);
+        await server.WaitAssertion(() =>
+            Assert.That(em.HasComponent<StunnedComponent>(blocked), Is.False));
+        await pair.CleanReturnAsync();
+    }
+
 
     private static async Task WaitForConversion(TestPair pair, WorldConversionSystem worldConv)
     {
@@ -621,7 +697,7 @@ public sealed class ClockworkHeartAndAscensionTest
             Assert.That(rule.ClockworkPower, Is.GreaterThan(initialPower));
             var nearWallIntact = em.EntityExists(nearWall) && em.HasComponent<WallComponent>(nearWall);
             Assert.That(nearWallIntact, Is.False);
-            Assert.That(em.EntityExists(exteriorWall) && em.HasComponent<WallComponent>(exteriorWall) && em.HasComponent<AirtightComponent>(exteriorWall), Is.True);
+            Assert.That(em.EntityExists(exteriorWall), Is.False);
             Assert.That(em.EntityExists(farWall) && em.HasComponent<WallComponent>(farWall), Is.True);
             Assert.That(em.EntityExists(indestructibleWall) && em.HasComponent<WallComponent>(indestructibleWall), Is.True);
 
@@ -798,6 +874,9 @@ public sealed class ClockworkHeartAndAscensionTest
             });
 
             await pair.RunSeconds(0.8f);
+            // Длительность фронта зависит от фактически обработанной очереди.
+            await WaitForConversion(pair, server.System<WorldConversionSystem>());
+            await pair.RunTicksSync(1);
 
             await server.WaitAssertion(() =>
             {
@@ -928,6 +1007,9 @@ public sealed class ClockworkHeartAndAscensionTest
 
         EntityUid indestructibleWall = default, normalHeathen = default, mindShieldHeathen = default, chaplain = default;
         EntityUid cultist = default, borgUid = default, scarabUid = default, aiCoreUid = default, mouse = default, ian = default;
+        EntityUid emptyCore = default, waveMech = default, floorItem = default, storedItem = default, storedLight = default;
+        EntityUid chaplainHeldItem = default;
+        var pointLights = server.System<SharedPointLightSystem>();
 
         await server.WaitAssertion(() =>
         {
@@ -947,6 +1029,9 @@ public sealed class ClockworkHeartAndAscensionTest
             em.EnsureComponent<MindShieldComponent>(mindShieldHeathen);
             chaplain = em.SpawnEntity("MobHuman", coords.Offset(new Vector2(0, 1)));
             em.EnsureComponent<BibleUserComponent>(chaplain);
+            chaplainHeldItem = em.SpawnEntity("Wrench", coords);
+            Assert.That(server.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>()
+                .TryPickupAnyHand(chaplain, chaplainHeldItem), Is.True);
             cultist = em.SpawnEntity("MobHuman", coords.Offset(new Vector2(0, -1)));
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
 
@@ -965,12 +1050,21 @@ public sealed class ClockworkHeartAndAscensionTest
             mindSys.TransferTo(mouseMind, mouse, ghostCheckOverride: true);
             ian = em.SpawnEntity("MobCorgiIan", coords.Offset(new Vector2(-1, 1)));
 
-            worldConv.StartStationConversionWave(
-                map.MapId,
-                xformSys.GetWorldPosition(map.Grid.Owner),
-                "ClockworkWorldConversion",
-                targetDurationSeconds: 0.6f,
-                applyEntityEffects: true);
+            emptyCore = em.SpawnEntity("PlayerStationAiEmpty", coords.Offset(new Vector2(3, -3)));
+            waveMech = em.SpawnEntity("MechRipley", coords.Offset(new Vector2(-3, -3)));
+            floorItem = em.SpawnEntity("Wrench", coords.Offset(new Vector2(3, -2)));
+            var backpack = em.SpawnEntity("ClothingBackpack", coords.Offset(new Vector2(3, -2)));
+            storedItem = em.SpawnEntity("Wrench", coords);
+            storedLight = em.SpawnEntity("Wrench", coords);
+            Assert.That(containerSys.Insert(storedItem, containerSys.EnsureContainer<ContainerSlot>(backpack, "stage2-item")), Is.True);
+            Assert.That(containerSys.Insert(storedLight, containerSys.EnsureContainer<ContainerSlot>(backpack, "stage2-light")), Is.True);
+            var light = pointLights.EnsureLight(storedLight);
+            pointLights.SetEnabled(storedLight, false, light);
+            pointLights.SetRadius(storedLight, 5f, light);
+            pointLights.SetEnergy(storedLight, 2f, light);
+
+            Assert.That(worldConv.TryStartWaveFromPrototype(
+                xformSys.ToMapCoordinates(coords), "SunriseRatvarWave", duration: 0.6f), Is.True);
         });
 
         await WaitForConversion(pair, worldConv);
@@ -999,14 +1093,33 @@ public sealed class ClockworkHeartAndAscensionTest
             Assert.That(ids.GetValueOrDefault("SunriseClockworkFloorConvertEffect"), Is.Zero);
             Assert.That(em.EntityExists(indestructibleWall), Is.True);
 
-            Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(normalHeathen), Is.True);
-            Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(mindShieldHeathen), Is.False);
-            Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(chaplain), Is.False);
+            Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(normalHeathen), Is.False);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(normalHeathen), Is.True);
+            Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(mindShieldHeathen), Is.True);
+            Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(chaplain), Is.True);
+            Assert.That(containerSys.IsEntityInContainer(chaplainHeldItem), Is.False);
             Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(cultist), Is.False);
             Assert.That(em.HasComponent<ClockworkCultistComponent>(borgUid), Is.True);
             Assert.That(em.HasComponent<ClockworkBorgComponent>(borgUid), Is.True);
             Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(scarabUid), Is.False);
             Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(aiCoreUid), Is.True);
+            Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(emptyCore), Is.True);
+            Assert.That(em.HasComponent<ClockworkMechComponent>(waveMech), Is.True);
+            Assert.That(em.HasComponent<SunriseSpriteTintComponent>(floorItem), Is.True);
+            Assert.That(em.HasComponent<ClockworkBrassPetrifiedComponent>(floorItem), Is.False);
+            Assert.That(em.HasComponent<SunriseSpriteTintComponent>(storedItem), Is.False);
+            Assert.That(em.HasComponent<SunriseSpriteTintComponent>(storedLight), Is.False);
+            Assert.That(pointLights.TryGetLight(storedLight, out var light), Is.True);
+            Assert.That(light!.Color, Is.EqualTo(Color.FromHex("#FFD700")));
+            Assert.That(light.Enabled, Is.False);
+            Assert.That(light.Radius, Is.EqualTo(5f));
+            Assert.That(light.Energy, Is.EqualTo(2f));
+            pointLights.SetEnabled(storedLight, true, light);
+            Assert.That(light.Color, Is.EqualTo(Color.FromHex("#FFD700")));
+
+            var lateBrain = em.SpawnEntity("StationAiBrain", coords);
+            Assert.That(containerSys.Insert(lateBrain, containerSys.GetContainer(emptyCore, StationAiCoreComponent.Container)), Is.True);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(lateBrain), Is.True);
 
             Assert.That(em.EntityExists(mouse), Is.False);
             Assert.That(em.EntityExists(ian), Is.False);

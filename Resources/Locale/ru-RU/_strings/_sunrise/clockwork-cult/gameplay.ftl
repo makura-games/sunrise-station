@@ -13,24 +13,24 @@ clockwork-altar-blocked = Вы не можете принести клятву �
 
 # Сердце Ратвара и Печати
 clockwork-seal-already-broken = Эта печать на Сердце Ратвара уже разрушена!
-clockwork-all-seals-broken = Все три печати на Сердце Ратвара сокрушены! Священный двигатель бьется во всю мощь!
-clockwork-seals-remaining = Печать сломана! Осталось печатей на Сердце: { $count }.
-clockwork-cannot-summon-seals-active = Сердце не может открыть врата, пока его печати сковывают божественный двигатель!
+clockwork-all-seals-broken = Вам и другим аколитам удалось подготовить станцию к финальному ритуалу!
+clockwork-seals-remaining = Печать разрушена! Осталось печатей на Сердце: { $count }.
+clockwork-cannot-summon-seals-active = Сначала снимите печати с Сердца!
 
 # Ковчег Правосудия и Призыв
 clockwork-centcomm-paranormal-announcer = Отдел высших измерений ЦК
 clockwork-reveal-announcement = На вашей станции обнаружена внепространственная активность, связанная с Заводным культом Ратвара. По нашим данным, в ряды культа обращено около { $percent } процентов экипажа. Служба безопасности получает право свободно применять летальную силу против культистов.
-clockwork-altar-summon-heart-announcement = В районе «{ $location }» обнаружен аномально высокий выброс энергии — вероятно появление блюспейс-артефакта потустороннего божества Ратвара. Служба безопасности получает право свободно применять летальную силу для уничтожения угрозы.
-clockwork-ark-summoning-started-announcement = В районе «{ $location }» зафиксирована попытка призыва бога Ратвара. Сорвите ритуал любой ценой! Космический закон приостановлен — уничтожайте культистов на месте.
-clockwork-summoning-ritual-begun = Ковчег Правосудия активирован! Защищайте врата до завершения ритуала пришествия Ратвара!
+clockwork-altar-summon-heart-announcement = В районе «{ $location }» обнаружен аномально высокий выброс энергии. Вероятно появление неизвестного блюспейс-артефакта. Сканирование показывает, что артефакт принадлежит потустороннему божеству, известному как Ратвар. Служба безопасности получает право свободно применять летальную силу для уничтожения угрозы. Прочий персонал должен быть готов защищать себя и свои рабочие места от нападений культистов (в том числе используя летальную силу в качестве крайней меры самообороны), но не должен выслеживать культистов и охотиться на них. Погибшие члены экипажа должны быть оживлены и деконвертированы, как только ситуация будет взята под контроль.
+clockwork-ark-summoning-started-announcement = В районе «{ $location }» обнаружена аномально высокая концентрация энергии. Источник энергии указывает на попытку вызвать внепространственного бога по имени Ратвар. Сорвите ритуал любой ценой, пока станция не была уничтожена! Действие космического закона и стандартных рабочих процедур приостановлено. Весь экипаж должен уничтожать культистов на месте.
+clockwork-summoning-ritual-begun = Сердце Ратвара содрогается и с грохотом оживает, его детали начинают жужжать и скрежетать!
 clockwork-ratvar-has-risen-sender = ???
 clockwork-ratvar-has-risen-announcement = СЫЗНОВА СВЕТОЧ ВОССИЯЛ ПОСРЕДЬ СИХ УТЛЫХ ЗВЕЗД!
 clockwork-ark-disrupted-announcement = Небесные врата потерпели катастрофический коллапс структуры! Ритуал призыва сорван!
 clockwork-ratvar-mesmerize-popup = От одного только взгляда на Ратвара ваше сознание раскалывается!
 clockwork-ratvar-reforged-popup = Сияние Ратвара распыляет вашу плоть и перековывает душу в вечную латунь!
 clockwork-brass-petrified-examine = [color=gold]Застыл в неподвижной золотистой латунной статуе.[/color]
-clockwork-wave-petrified-popup = Волна божественной латуни обращает ваше тело в неподвижную статую!
-clockwork-wave-petrify-resisted = Ваша воля сдерживает латунное окаменение, но волна сбивает вас с ног и обжигает!
+clockwork-wave-petrified-popup = Вы сопротивляетесь обращению и застываете в латуни!
+clockwork-wave-petrify-resisted = Ваша защита от обращения превращает вас в латунную статую!
 clockwork-wave-borg-converted = Волна Ратвара перепрошивает ваши контуры под Волю Заводного Юстициара!
 clockwork-animal-converted-popup = Сияние Ратвара обращает ваше тело в вечную латунь!
 clockwork-petting-success-mouse = Вы гладите { $target } по { POSS-ADJ($target) } прохладной латунной голове.
@@ -52,15 +52,15 @@ clockwork-altar-confirm-body = Совершив это действие, вы п
 clockwork-altar-confirm-accept = Да воссияет же Ратвар!
 clockwork-altar-confirm-cancel = Нет
 clockwork-altar-confirm-cancelled = Вы решаете подготовиться получше перед тем, как активировать осколок.
-clockwork-heart-summoned-cult-notice = [color=#ffb700]Сердце Ратвара призвано! Найдите три небесных печати и сломайте их.[/color]
+clockwork-heart-summoned-cult-notice = [color=#ffb700]Сердце призвано, теперь необходимо сломать печати. Да воссияет же Ратвар![/color]
 clockwork-location-unknown = неизвестная локация
 
 # Сердце и печати
 clockwork-heart-verb-enchant = Зачаровать Сердце
 clockwork-heart-destroyed-announcement = Латунное устройство уничтожено. Угроза культа Ратвара снижена.
-clockwork-pinpointer-no-targets = Компас не принимает сигнал небесных печатей на этой карте.
+clockwork-pinpointer-no-targets = Компас не принимает сигнал небесных деталей на этой карте.
 clockwork-pinpointer-target-distance = Компас настроен на: { $part }. Расстояние: { $distance } м.
-clockwork-pinpointer-no-current-targets = Сейчас нет целей для поиска. Компас ищет ритуальные зоны при призыве Сердца и небесные печати после его появления.
+clockwork-pinpointer-no-current-targets = Сейчас нет целей для поиска. Компас ищет ритуальные зоны до призыва Сердца и небесные детали после его появления.
 clockwork-pinpointer-no-ritual-zones = На этой карте нет доступных ритуальных зон.
 clockwork-pinpointer-zone = Ритуальная зона: { $zone }. Расстояние: { $distance } м. Следуйте за стрелкой компаса.
 clockwork-pinpointer-zone-inside = Вы внутри ритуальной зоны «{ $zone }».
@@ -69,16 +69,16 @@ clockwork-pinpointer-zone-inside = Вы внутри ритуальной зон
 clockwork-ark-stage-2-announcement = Блюспейс-разлом стремительно расширяется! Немедленно уничтожьте Ковчег!
 clockwork-ark-stage-3-announcement = КРИТИЧЕСКАЯ НЕСТАБИЛЬНОСТЬ ПРОСТРАНСТВА! До прорыва остаются секунды!
 clockwork-ark-examine-stage-1-cult = [color=#ffb700]Ковчег накачивает энергию в блюспейс-поле.[/color]
-clockwork-ark-examine-stage-2-cult = [color=#ffb700]Поле разрывает ткань пространства, открывая проход в темницу Ратвара.[/color]
-clockwork-ark-examine-stage-3-cult = [color=#ffb700]Блюспейс-поле стабилизировано! Ратвар вот-вот пройдёт сквозь врата![/color]
+clockwork-ark-examine-stage-2-cult = [color=#ffb700]Поле разрывает пространство, создавая свою копию в темнице Ратвара.[/color]
+clockwork-ark-examine-stage-3-cult = [color=#ffb700]Блюспейс-поле установлено, Ратвар готовится пройти сквозь него![/color]
 clockwork-ark-examine-breaching-cult = [color=#ffd700]Врата распахиваются! Сам Ратвар выступает из Риба в эту реальность![/color]
 clockwork-ark-examine-disrupting-cult = [color=#e23636]Ковчег неудержимо пульсирует перед коллапсом! Его уже не спасти![/color]
-clockwork-ark-examine-stage-1-crew = [color=#e23636]Вы видите вихревую блюспейс-аномалию, стремительно набирающую мощь.[/color]
-clockwork-ark-examine-stage-2-crew = [color=#e23636]Аномалия стабилизируется — сквозь неё уже проступают силуэты чуждого мира.[/color]
-clockwork-ark-examine-stage-3-crew = [color=#ff4444]Аномалия стабильна! Нечто колоссальное вот-вот прорвётся наружу![/color]
+clockwork-ark-examine-stage-1-crew = [color=#e23636]Вы видите вихрящуюся блюспейс-аномалию, которая неуклонно набирает мощь.[/color]
+clockwork-ark-examine-stage-2-crew = [color=#e23636]Аномалия стабильна, и сквозь неё видны проблески чего-то.[/color]
+clockwork-ark-examine-stage-3-crew = [color=#ff4444]Аномалия стабильна! Нечто проходит сквозь неё![/color]
 clockwork-ark-examine-breaching-crew = [color=#ff4444]Прорыв неизбежен! Реальность вокруг Ковчега трещит по швам![/color]
 clockwork-ark-examine-disrupting-crew = [color=#ff8800]Ковчег начинает бесконтрольно пульсировать... лучше бежать![/color]
-clockwork-ark-disrupting-warning = Ковчег начинает бесконтрольно пульсировать... лучше отойти подальше!
+clockwork-ark-disrupting-warning = Ковчег начинает бесконтрольно пульсировать... лучше бежать!
 clockwork-ark-fallen-rollback = Ковчег пал! Примените Странный осколок на Алтарь Верующих в ритуальной зоне, чтобы призвать новое Сердце.
 clockwork-apocalypse-stage-1-announcement = Обнаружено вторжение внепространственного бога Ратвара. Помощь будет направлена в ближайшее время. Лояльному экипажу — сдерживать угрозу.
 clockwork-apocalypse-stage-2-announcement = Код Дельта! Помощь в пути. Всему лояльному экипажу закрепиться на позициях и ожидать подкрепления.
@@ -165,14 +165,14 @@ clockwork-heart-summon-too-early = Сердце ещё не готово к от
 clockwork-heart-summon-no-power = Недостаточно энергии культа для запуска Ковчега (нужно {$cost})!
 clockwork-heart-destroyed-rollback = Сердце Ратвара уничтожено! Примените Странный осколок на Алтарь Верующих в ритуальной зоне, чтобы призвать новое Сердце.
 clockwork-part-non-cultist-burn = Раскалённая небесная латунь обжигает вашу руку!
-clockwork-heart-examine-dial-cult = [color=#e23636]Циферблат Сердца скован печатью! Доставьте большой латунный циферблат.[/color]
-clockwork-heart-examine-upper-cult = [color=#e23636]Верхняя часть Сердца скована печатью! Доставьте верхний механизм.[/color]
-clockwork-heart-examine-lower-cult = [color=#e23636]Нижняя часть Сердца скована печатью! Доставьте нижний механизм.[/color]
+clockwork-heart-examine-dial-cult = [color=#e23636]Циферблат Сердца покрыт печатью кровавого бога! Найдите большой латунный циферблат и установите его в Сердце, чтобы разрушить печать.[/color]
+clockwork-heart-examine-upper-cult = [color=#e23636]Верхняя часть Сердца покрыта печатью кровавого бога! Найдите верхний механизм и установите его в Сердце, чтобы разрушить печать.[/color]
+clockwork-heart-examine-lower-cult = [color=#e23636]Нижняя часть Сердца покрыта печатью кровавого бога! Найдите нижний механизм и установите его в Сердце, чтобы разрушить печать.[/color]
 clockwork-heart-examine-dial-crew = [color=#e23636]Циферблат Сердца покрыт странным барьером![/color]
 clockwork-heart-examine-upper-crew = [color=#e23636]Верхняя часть Сердца покрыта странным барьером![/color]
 clockwork-heart-examine-lower-crew = [color=#e23636]Нижняя часть Сердца покрыта странным барьером![/color]
 clockwork-heart-examine-overheated = [color=#ffb700]Сердце перегрето после зачарованного пульса и остывает.[/color]
-clockwork-heart-examine-ready = [color=#ffb700]Все печати сняты! Примените Странный осколок ({$cost} энергии), чтобы пробудить Ковчег.[/color]
+clockwork-heart-examine-ready = [color=#ffb700]Печати разрушены! Пронзите Сердце Странным осколком ({$cost} энергии), чтобы вернуть его Ратвару, дабы он смог прорвать Завесу![/color]
 clockwork-heart-push-back = Неведомая сила отталкивает вас!
 clockwork-pinpointer-mode-dial = Компас настроен на: Циферблат. Сигнал недоступен на этой карте.
 clockwork-pinpointer-mode-upper = Компас настроен на: Верхний механизм. Сигнал недоступен на этой карте.
@@ -180,3 +180,4 @@ clockwork-pinpointer-mode-lower = Компас настроен на: Нижни
 clockwork-beacon-area-occupied = В этом отделе уже установлен Маяк Вестника.
 clockwork-beacon-area-reserved = В этом отделе уже строят Маяк Вестника.
 clockwork-beacon-invalid-area = Маяк можно построить только на полу станционного отдела.
+clockwork-wave-humanoid-converted = Воля Ратвара обращает вас в Заводной культ!

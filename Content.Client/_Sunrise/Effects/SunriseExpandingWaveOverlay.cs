@@ -22,6 +22,7 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
     [Dependency] private IStateManager _stateManager = default!;
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => false;
@@ -32,6 +33,7 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
     private readonly List<ShaderInstance> _shaderPool = new();
     private readonly List<ActiveWave> _waves = new();
     private bool _reducedMotion;
+    private readonly HashSet<uint> _stopped = new();
 
     private sealed class ActiveWave
     {
@@ -39,6 +41,13 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
         public MapId MapId;
         public Vector2 Epicenter;
         public float Radius;
+        public float ConfirmedRadius;
+        public float ProgressAge;
+        public float ProgressSpeed;
+        public float NextRadius;
+        public TimeSpan LastProgressTime;
+        public uint Sequence;
+        public bool Managed;
         public float MaxRadius;
         public float Speed;
         public float TrailWidth;
@@ -99,7 +108,7 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
     /// </summary>
     public void AddWave(SunriseExpandingWaveEvent ev)
     {
-        if (ev.MapId == MapId.Nullspace || ev.MaxRadius <= SunriseWaveLimits.MinimumRadius)
+        if (_stopped.Contains(ev.WaveId) || ev.MapId == MapId.Nullspace || ev.MaxRadius <= SunriseWaveLimits.MinimumRadius)
             return;
 
         if (ev.WaveId != 0)
@@ -107,7 +116,7 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
             for (var i = _waves.Count - 1; i >= 0; i--)
             {
                 if (_waves[i].WaveId == ev.WaveId)
-                    _waves.RemoveAt(i);
+                    return;
             }
         }
 
@@ -132,6 +141,10 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
             MapId = ev.MapId,
             Epicenter = ev.Epicenter,
             Radius = Math.Max(0f, ev.StartRadius),
+            ConfirmedRadius = Math.Max(0f, ev.StartRadius),
+            ProgressSpeed = Math.Max(SunriseWaveLimits.MinimumSpeed, ev.Speed),
+            NextRadius = Math.Max(0f, ev.StartRadius),
+            Managed = ev.Controlled,
             MaxRadius = Math.Max(SunriseWaveLimits.MinimumRenderedRadius, ev.MaxRadius),
             Speed = Math.Max(SunriseWaveLimits.MinimumSpeed, ev.Speed),
             TrailWidth = Math.Max(SunriseWaveLimits.MinimumTrailWidth, ev.TrailWidth),
@@ -146,13 +159,49 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
     }
 
     /// <summary>
-    /// Останавливает управляемую волну по её идентификатору.
+    /// Обновляет скорость и границы прогноза по подтверждённому сервером радиусу.
     /// </summary>
+    public void ApplyProgress(SunriseExpandingWaveProgressEvent ev)
+    {
+        foreach (var wave in _waves)
+        {
+            if (wave.WaveId != ev.WaveId || wave.MapId != ev.MapId || !wave.Managed || ev.Sequence <= wave.Sequence)
+                continue;
+            var radius = Math.Clamp(ev.CompletedRadius, wave.ConfirmedRadius, wave.MaxRadius);
+            var elapsed = (float)(ev.ServerTime - wave.LastProgressTime).TotalSeconds;
+            if (wave.Sequence != 0 && elapsed > 0f && radius > wave.ConfirmedRadius)
+            {
+                var speed = Math.Min(wave.Speed * 2f, (radius - wave.ConfirmedRadius) / elapsed);
+                wave.ProgressSpeed += (speed - wave.ProgressSpeed) * 0.5f;
+            }
+            // Учитываем время доставки пакета, чтобы прогноз не начинался с уже устаревшего фронта.
+            wave.ProgressAge = Math.Clamp((float)(_timing.CurTime - ev.ServerTime).TotalSeconds, 0f, 0.5f);
+            if (wave.Sequence == 0)
+                wave.Radius = Math.Max(wave.Radius, radius);
+            wave.LastProgressTime = ev.ServerTime;
+            wave.Sequence = ev.Sequence;
+            wave.ConfirmedRadius = radius;
+            wave.NextRadius = Math.Clamp(ev.NextRadius, radius, wave.MaxRadius);
+        }
+    }
+
+    /// <summary>Возвращает отображаемый радиус, скорость и режим волны.</summary>
+    internal (float Radius, float Speed, bool Controlled)? GetWaveState(uint waveId)
+    {
+        foreach (var wave in _waves)
+        {
+            if (wave.WaveId == waveId)
+                return (wave.Radius, wave.Speed, wave.Managed);
+        }
+        return null;
+    }
+
     public void StopWave(uint waveId)
     {
         if (waveId == 0)
             return;
 
+        _stopped.Add(waveId);
         for (var i = _waves.Count - 1; i >= 0; i--)
         {
             if (_waves[i].WaveId == waveId)
@@ -166,17 +215,32 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
     public void Reset()
     {
         _waves.Clear();
+        _stopped.Clear();
     }
 
-    protected override void FrameUpdate(FrameEventArgs args)
+    protected override void FrameUpdate(FrameEventArgs args) => UpdateWaves(args.DeltaSeconds);
+
+    /// <summary>Продвигает отображаемые радиусы между сетевыми обновлениями.</summary>
+    internal void UpdateWaves(float dt)
     {
         if (_waves.Count == 0)
             return;
 
-        var dt = args.DeltaSeconds;
         for (var i = _waves.Count - 1; i >= 0; i--)
         {
             var wave = _waves[i];
+            if (wave.Managed)
+            {
+                wave.ProgressAge += dt;
+                // Между пакетами продолжаем движение с измеренной скоростью в пределах серверного запаса прогноза.
+                // При потере связи прогноз затухает через полсекунды, а радиус не откатывается назад.
+                var target = Math.Min(wave.NextRadius,
+                    wave.ConfirmedRadius + wave.ProgressSpeed * Math.Min(wave.ProgressAge, 0.5f));
+                var step = wave.ProgressSpeed * dt;
+                var correction = Math.Max(0f, target - wave.Radius - step) * (1f - MathF.Exp(-8f * dt));
+                wave.Radius = Math.Max(wave.Radius, Math.Min(target, wave.Radius + step + correction));
+                continue;
+            }
             wave.Radius += wave.Speed * dt;
             if (wave.Radius >= wave.MaxRadius)
                 _waves.RemoveAt(i);
@@ -219,7 +283,7 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
             for (var i = 0; i < _waves.Count; i++)
             {
                 var wave = _waves[i];
-                if (wave.MapId != args.MapId)
+                if (wave.MapId != args.MapId || wave.Managed && wave.Radius <= 0)
                     continue;
 
                 var outerRadius = wave.Radius + wave.OuterGlow;

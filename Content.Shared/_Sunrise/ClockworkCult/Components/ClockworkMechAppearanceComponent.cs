@@ -1,4 +1,6 @@
 using Robust.Shared.Utility;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
@@ -8,6 +10,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent]
 public sealed partial class ClockworkMechAppearanceComponent : Component
 {
+    /// <summary>Прототип прикреплённого к корпусу эффекта первичного обращения.</summary>
+    [DataField]
+    public EntProtoId ConversionEffect = "SunriseClockworkMechConvertEffect";
+
     [DataField]
     public SpriteSpecifier.Rsi? BaseState;
 
@@ -18,4 +24,10 @@ public sealed partial class ClockworkMechAppearanceComponent : Component
     [DataField]
     public Color FallbackTint = Color.FromHex("#D9B34C");
 
+}
+
+[Serializable, NetSerializable]
+public enum ClockworkMechVisuals : byte
+{
+    ConversionTime,
 }

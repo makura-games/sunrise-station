@@ -1,5 +1,6 @@
 using Content.Shared._Sunrise.ClockworkCult.Effects;
 using Robust.Shared.Audio;
+using Content.Shared.EntityEffects;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Explosion;
 using Content.Shared.Damage;
@@ -112,9 +113,9 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     [DataField]
     public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
 
-    /// <summary>Эффект разбора стены.</summary>
+    /// <summary>Набор действий расчистки области вокруг Ковчега.</summary>
     [DataField]
-    public EntProtoId WallDismantleEffect = "SunriseEffectClockworkSteam";
+    public EntityEffect[] ClearanceEffects = [];
 
     /// <summary>Тип взрыва при срыве призыва.</summary>
     [DataField]
@@ -131,20 +132,6 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// <summary>Предельная интенсивность на тайл.</summary>
     [DataField]
     public float DisruptionExplosionMaxTileIntensity = 10f;
-
-    /// <summary>Лечение по типам; отрицательные значения уменьшают урон.</summary>
-    [DataField]
-    public DamageSpecifier BasicPulseHealDamage = new()
-    {
-        DamageDict =
-        {
-            ["Blunt"] = -10,
-            ["Slash"] = -10,
-            ["Piercing"] = -10,
-            ["Heat"] = -15,
-            ["Shock"] = -15,
-        }
-    };
 
     /// <summary>
     /// Время завершения основного обратного отсчёта и начала прорыва Ратвара.
@@ -205,12 +192,6 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// </summary>
     [DataField]
     public int PowerPerTick = 10;
-
-    /// <summary>
-    /// Радиус разборки обычных стен вокруг Ковчега в тайлах.
-    /// </summary>
-    [DataField]
-    public int WallDismantleRadius = 2;
 
     /// <summary>
     /// Текущая стадия активации Ковчега (1, 2 или 3).

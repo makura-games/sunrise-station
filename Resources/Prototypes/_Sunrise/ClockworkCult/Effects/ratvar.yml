@@ -1,0 +1,112 @@
+- type: entityEffect
+  id: SunriseRatvarMesmerize
+  effects:
+  - !type:SunriseModifyStun
+    time: 5
+    type: Add
+  - !type:PopupMessage
+    type: Local
+    visualType: LargeCaution
+    messages: [clockwork-ratvar-mesmerize-popup]
+  - !type:SunriseServerMessage
+    message: clockwork-ratvar-mesmerize-popup
+    color: Gold
+
+- type: entityEffect
+  id: SunriseRatvarConsume
+  effects:
+  - !type:NestedEffect
+    proto: SunriseRatvarConsumeAnimalHealing
+  - !type:SunriseConvertMech
+    conversion: SunriseClockworkMechConversion
+  - !type:ClockworkConvertAi
+    successEffects:
+    - !type:SpawnEntity
+      entity: SunriseClockworkGearConvertEffect
+    - !type:SunrisePlaySound
+      sound:
+        path: /Audio/_Sunrise/ClockworkCult/constructform.ogg
+  - !type:ClockworkConvertBorg
+    successEffects:
+    - !type:SpawnEntity
+      entity: SunriseClockworkGearConvertEffect
+    - !type:SunrisePlaySound
+      sound:
+        path: /Audio/_Sunrise/ClockworkCult/constructform.ogg
+    - !type:PopupMessage
+      type: Pvs
+      visualType: Large
+      messages: [clockwork-borg-converted]
+  - !type:SunriseConvertMob
+    conversionMap: ClockworkWorldConversion
+    conditions:
+    - !type:SunriseWhitelistCondition
+      blacklist:
+        components: [HumanoidProfile, BorgChassis, StationAiCore, Mech, ClockworkAnimal]
+    successEffects:
+    - !type:SunrisePlaySound
+      sound:
+        path: /Audio/_Sunrise/ClockworkCult/constructform.ogg
+  - !type:SunriseReplaceBody
+    prototypes: [SunriseMobClockworkMarauder, SunriseMobCogscarab, PlayerBorgBattery]
+    gibOriginal: true
+    destroyWithoutMind: true
+    conditions:
+    - !type:SunriseWhitelistCondition
+      whitelist:
+        components: [HumanoidProfile]
+      blacklist:
+        components: [BorgChassis, StationAiCore, Mech, ClockworkAnimal]
+    originalEffects:
+    - !type:SpawnEntity
+      entity: SunriseClockworkGearConvertEffect
+    replacementEffects:
+    - !type:ClockworkConvertBorg
+    - !type:SunriseAddMindRole
+      role: MindRoleClockworkCultist
+    - !type:SunriseAddComponents
+      components:
+      - type: ClockworkCultist
+    - !type:SunrisePlaySound
+      sound:
+        path: /Audio/_Sunrise/ClockworkCult/constructform.ogg
+    - !type:PopupMessage
+      type: Local
+      visualType: LargeCaution
+      messages: [clockwork-ratvar-reforged-popup]
+
+- type: entityEffect
+  id: SunriseRatvarConsumeAnimalHealing
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [ClockworkAnimal]
+  - !type:MobStateCondition
+    mobstate: Dead
+    inverted: true
+  effects:
+  - !type:HealthChange
+    ignoreResistances: true
+    damage:
+      types: { Blunt: -200, Slash: -200, Piercing: -200, Heat: -200, Shock: -200, Cold: -200 }
+
+- type: entityEffect
+  id: SunriseClockworkArkClearance
+  effects:
+  - !type:SunriseAreaEffect
+    passes: 8
+    targets:
+      shape: GridSquare
+      radius: 2
+      includeSource: false
+      whitelist:
+        requireAll: true
+        components: [Destructible, Damageable]
+      blacklist:
+        components: [HeartOfRatvar, ArkOfClockworkJusticar, Item, MobState, Godmode, Mech]
+    effects:
+    - !type:SunriseDismantle
+      requireBlocking: true
+      suppressExplosions: true
+      preserveDrops: true
+      effect: SunriseEffectClockworkSteam

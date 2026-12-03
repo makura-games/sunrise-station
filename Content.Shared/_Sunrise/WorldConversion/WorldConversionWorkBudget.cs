@@ -8,12 +8,14 @@ namespace Content.Shared._Sunrise.WorldConversion;
 public sealed class WorldConversionWorkBudget(int maxSteps = 512, double milliseconds = 6)
 {
     private readonly long _started = Stopwatch.GetTimestamp();
+    public int MaxSteps { get; } = maxSteps;
     public int SpentSteps { get; private set; }
     public double ElapsedMilliseconds => Stopwatch.GetElapsedTime(_started).TotalMilliseconds;
+    public double RemainingMilliseconds => Math.Max(0, milliseconds - ElapsedMilliseconds);
 
     public bool TrySpend()
     {
-        if (SpentSteps >= maxSteps || ElapsedMilliseconds >= milliseconds)
+        if (SpentSteps >= MaxSteps || ElapsedMilliseconds >= milliseconds)
             return false;
 
         SpentSteps++;

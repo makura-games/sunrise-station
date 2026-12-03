@@ -247,8 +247,6 @@
     damage:
       types:
         Piercing: 25
-  - type: ClockworkSpearMeleeEnchant
-    requiresWielding: false
   - type: EnchantableItem
     faction: Clockwork
     allowedEnchants:

@@ -49,6 +49,11 @@
     castTimeModifier: 0.5
     bonusRadius: 2.0
   - type: ClockworkAltar
+    soulConsumption:
+      deleteTarget: true
+      requireMind: false
+      bodyRemainsPrototype: Ash
+      remainsAtVessel: true
     convertPower: 200
     soulExtractPower: 600
   - type: Appearance
@@ -132,11 +137,14 @@
   - type: ClockworkStructure
     castTimeModifier: 0.5
     bonusRadius: 2.0
+  - type: AreaEffect
+    automatic: false
+    radius: 5
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBeaconHealing
   - type: HeraldsBeacon
     powerPerPulse: 5
-    range: 5.0
-    humanBruteHeal: 10
-    humanBurnHeal: 10
   - type: Construction
     graph: SunriseHeraldsBeacon
     node: completed
@@ -295,6 +303,19 @@
   - type: ClockworkStructure
     castTimeModifier: 0.25
     bonusRadius: 5.0
+  - type: WorldConversionPulse
+    enabled: true
+    automatic: false
+    interval: 0
+    conversionMap: ClockworkWorldConversion
+    convertArea: true
+    requireAnchored: false
+  - type: AreaEffect
+    automatic: false
+    radius: 5
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBasicHealing
   - type: HeartOfRatvar
     pulseInterval: 30
     tickInterval: 4
@@ -382,13 +403,28 @@
   - type: ClockworkStructure
     castTimeModifier: 0.2
     bonusRadius: 8.0
+  - type: WorldConversionPulse
+    enabled: true
+    automatic: false
+    interval: 0
+    conversionMap: ClockworkWorldConversion
+    convertArea: true
+    requireAnchored: false
+  - type: AreaEffect
+    automatic: false
+    radius: 5
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBasicHealing
   - type: ArkOfClockworkJusticar
+    clearanceEffects:
+    - !type:NestedEffect
+      proto: SunriseClockworkArkClearance
     countdownDuration: 180
     pulseInterval: 5
     pulseRange: 8.0
     effectTickInterval: 1
     powerPerTick: 10
-    wallDismantleRadius: 2
     disruptionDelay: 2.7
     breachDuration: 12.5
     ratvarPrototype: SunriseRatvarJusticiar
@@ -756,6 +792,14 @@
     key: walls
     base: brass
   - type: ClockworkFalseWall
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    allowWithoutUser: false
   - type: Construction
     graph: SunriseWallGear
     node: wallClockFalse
@@ -801,6 +845,14 @@
     openingAnimationTime: 0.4
     closingAnimationTime: 0.4
   - type: ClockworkFalseWall
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    allowWithoutUser: false
 
 - type: entity
   id: SunriseEffectClockworkSteam

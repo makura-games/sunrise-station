@@ -311,7 +311,49 @@
   - type: FactionMember
     factions:
     - ClockworkCult
+  - type: WorldConversionPulse
+    enabled: true
+    automatic: false
+    interval: 0
+    conversionMap: ClockworkWorldConversion
+    convertArea: true
+    requireAnchored: false
+  - type: AreaEffect
+    automatic: false
+    radius: 5
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBasicHealing
+    - !type:NestedEffect
+      proto: SunriseClockworkAnimalPulseHealing
   - type: RatvarJusticiar
+    mesmerizeInterval: 3
+    consumeInterval: 1
+    mesmerizeTargets:
+      radius: 8
+      includeSource: false
+      requireLineOfSight: true
+      lineOfSightMode: Examine
+      whitelist:
+        components: [HumanoidProfile]
+      blacklist:
+        components: [ClockworkCultist, Ghost]
+      conditions:
+      - !type:MobStateCondition
+        mobstate: Alive
+    mesmerizeEffects:
+    - !type:NestedEffect
+      proto: SunriseRatvarMesmerize
+    consumeTargets:
+      radius: 5
+      includeSource: false
+      whitelist:
+        components: [HumanoidProfile, MobState, Mech, StationAiCore]
+      blacklist:
+        components: [RatvarJusticiar, Ghost, Godmode, ClockworkCultist, ClockworkMarauder, Cogscarab, ClockworkBorg, ClockworkConvertedAiCore]
+    consumeEffects:
+    - !type:NestedEffect
+      proto: SunriseRatvarConsume
     conversionInterval: 1.5
     conversionRadius: 8.0
     conversionMap: ClockworkWorldConversion

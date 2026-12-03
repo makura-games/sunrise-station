@@ -108,8 +108,10 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         SubscribeLocalEvent<ClockworkCultistComponent, EntRemovedFromContainerMessage>(OnBorgBrainRemoved);
         SubscribeLocalEvent<ClockworkCultistComponent, MobStateChangedEvent>(OnBorgMobStateChanged);
         SubscribeLocalEvent<ClockworkCultistComponent, EntGotInsertedIntoContainerMessage>(OnCultistGotInsertedIntoContainer);
-        SubscribeLocalEvent<ClockworkConvertedAiCoreComponent, EntRemovedFromContainerMessage>(OnConvertedAiCoreBrainRemoved);
-        SubscribeLocalEvent<ClockworkBorgComponent, EntInsertedIntoContainerMessage>(OnClockworkBorgBrainInserted);
+        SubscribeLocalEvent<ClockworkConvertedAiCoreComponent, EntInsertedIntoContainerMessage>(OnConvertedAiCoreBrainInserted,
+            after: [typeof(SharedStationAiSystem), typeof(SharedBorgSystem)]);
+        SubscribeLocalEvent<ClockworkBorgComponent, EntInsertedIntoContainerMessage>(OnClockworkBorgBrainInserted,
+            after: [typeof(SharedStationAiSystem), typeof(SharedBorgSystem)]);
         SubscribeLocalEvent<ClockworkBorgComponent, MindAddedMessage>(OnClockworkBorgMindAdded);
         SubscribeLocalEvent<ConvertSiliconToClockworkEvent>(OnConvertSilicon);
         SubscribeLocalEvent<SelectClockworkBorgTypeEvent>(OnSelectClockworkBorgType);
@@ -395,18 +397,6 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
                 }
                 _borg.SetMaxModules(borg, oldMax);
                 _borg.SetModuleWhitelist(borg, oldWhitelist);
-                foreach (var module in oldModules)
-                {
-                    if (!borg.Comp.ModuleContainer.ContainedEntities.Contains(module) &&
-                        !_container.Insert(module, borg.Comp.ModuleContainer, force: true))
-                        _borg.SetActive(borg, false);
-                    if (_borgModuleQuery.TryComp(module, out var comp) && originals.TryGetValue(module, out var original))
-                    {
-                        _borg.SetBorgModuleDefault((module, comp), original);
-                        if (borg.Comp.Active)
-                            _borg.InstallModule(borg.AsNullable(), (module, comp));
-                    }
-                }
                 foreach (var (container, items) in contents)
                 {
                     foreach (var item in items)
@@ -419,6 +409,23 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
                 {
                     if (_itemModuleQuery.TryComp(module, out var itemModule))
                         _borg.RestoreModuleItems((module, itemModule), items);
+                }
+                // Вставка в контейнер автоматически устанавливает модуль, поэтому сначала восстанавливаем инструменты.
+                foreach (var module in oldModules)
+                {
+                    if (!borg.Comp.ModuleContainer.ContainedEntities.Contains(module) &&
+                        !_container.Insert(module, borg.Comp.ModuleContainer, force: true))
+                        _borg.SetActive(borg, false);
+                    if (_borgModuleQuery.TryComp(module, out var comp) && originals.TryGetValue(module, out var original))
+                        _borg.SetBorgModuleDefault((module, comp), original);
+                }
+                if (borg.Comp.Active)
+                {
+                    foreach (var module in oldModules)
+                    {
+                        if (_borgModuleQuery.TryComp(module, out var comp))
+                            _borg.InstallModule(borg.AsNullable(), (module, comp));
+                    }
                 }
                 if (selectedModule is { } selected && borg.Comp.Active)
                     _borg.SelectModule(borg.AsNullable(), selected);

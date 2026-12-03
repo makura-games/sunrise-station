@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.Effects;
+using Content.Shared.EntityEffects;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Chemistry.Reagent;
@@ -77,17 +78,9 @@ public sealed partial class ClockworkShardComponent : Component
     [DataField]
     public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
 
-    /// <summary>
-    /// Реагент стимулятора для вылеченных реконструкцией культистов.
-    /// </summary>
+    /// <summary>Цепочка эффектов области после расширения волны.</summary>
     [DataField]
-    public ProtoId<ReagentPrototype> EpinephrineReagent = "Epinephrine";
-
-    /// <summary>
-    /// Количество <see cref="EpinephrineReagent"/> для каждого вылеченного культиста.
-    /// </summary>
-    [DataField]
-    public FixedPoint2 EpinephrineAmount = FixedPoint2.New(5);
+    public ProtoId<EntityEffectPrototype> ReconstructionEffect = "SunriseClockworkShardReconstruction";
 
     /// <summary>
     /// Звук раздавливания осколка в руке.
@@ -148,16 +141,4 @@ public sealed partial class ClockworkShardComponent : Component
     /// </summary>
     [DataField]
     public float ReconstructRadius = 4f;
-
-    /// <summary>
-    /// Лечение механического урона живых культистов рядом при реконструкции.
-    /// </summary>
-    [DataField]
-    public float ReconstructBruteHeal = 40f;
-
-    /// <summary>
-    /// Лечение ожогового урона живых культистов рядом при реконструкции.
-    /// </summary>
-    [DataField]
-    public float ReconstructBurnHeal = 40f;
 }

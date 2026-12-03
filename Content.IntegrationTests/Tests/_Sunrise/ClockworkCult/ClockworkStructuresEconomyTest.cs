@@ -2,6 +2,8 @@ using System;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server._Sunrise.Doors;
+using Content.Shared._Sunrise.Doors;
 using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Server.GameTicking;
 using Content.Server.Lathe;
@@ -11,6 +13,9 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.BloodCult.Components;
+using Content.Shared.Stunnable;
+using Content.Shared.StatusEffectNew;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.RadialConstruction;
 using Content.Shared.Body.Components;
@@ -26,6 +31,8 @@ using Content.Shared.Lathe;
 using Content.Shared.Maps;
 using Content.Shared.Materials;
 using Content.Shared.Mindshield.Components;
+using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Research.Prototypes;
@@ -36,6 +43,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using ServerUserInterfaceSystem = Robust.Server.GameObjects.UserInterfaceSystem;
 
 namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
@@ -138,6 +146,7 @@ public sealed class ClockworkStructuresEconomyTest
         ClockworkCultRuleComponent rule = default!;
         EntityUid ruleEnt = default, cultist = default, beacon = default, duplicateBeacon = default;
         EntityUid secondStationBeacon = default, scarab = default, altar = default, victimConvert = default, victimExtract = default, apc = default;
+        EntityUid extractionMind = default, mindedVictim = default;
         int powerBeforeBeacon = 0, powerBeforeAltar = 0, powerBeforeCog = 0;
         float chargeBeforeCog = 0f;
 
@@ -276,6 +285,32 @@ public sealed class ClockworkStructuresEconomyTest
             Assert.That(em.Deleted(victimExtract), Is.True);
             Assert.That(rule.ClockworkPower, Is.GreaterThan(powerBeforeAltar));
             Assert.That(em.EntityQuery<ClockworkSoulVesselComponent>(), Is.Not.Empty);
+
+            // Повторяем извлечение с разумом: алтарь переносит и оффлайн-душу, не подменяя её поиском гостроли.
+            xformSys.SetCoordinates(altarCultist, coords);
+            mindedVictim = em.SpawnEntity("MobHuman", coords);
+            em.EnsureComponent<MindShieldComponent>(mindedVictim);
+            var minds = server.System<SharedMindSystem>();
+            (extractionMind, _) = minds.CreateMind(null, "Altar soul");
+            minds.TransferTo(extractionMind, mindedVictim);
+            Assert.That(buckleSys.TryBuckle(mindedVictim, altarCultist, altar), Is.True);
+            var altarComp = em.GetComponent<ClockworkAltarComponent>(altar);
+            altarComp.RitualVictim = mindedVictim;
+            altarComp.RitualSeconds = altarComp.SoulExtractThresholdSeconds - 1;
+            altarComp.NextSecond = TimeSpan.Zero;
+            xformSys.SetCoordinates(altarCultist, coords.Offset(new Vector2(10, 0)));
+        });
+
+        await pair.RunSeconds(2.2f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(mindedVictim), Is.True);
+            var destination = em.GetComponent<MindComponent>(extractionMind).OwnedEntity;
+            Assert.That(destination, Is.Not.Null);
+            Assert.That(em.HasComponent<ClockworkSoulVesselComponent>(destination!.Value), Is.True);
+            Assert.That(server.System<SharedMindSystem>().TryGetMind(destination.Value, out var capturedMind, out _), Is.True);
+            Assert.That(capturedMind, Is.EqualTo(extractionMind));
             em.QueueDeleteEntity(altar);
 
             // IntegrationCog в APC.
@@ -452,10 +487,11 @@ public sealed class ClockworkStructuresEconomyTest
     }
 
     /// <summary>
-    /// Проверяет строительство из SunriseWallGear (обычная и фальш-стена) и защиту PinionAirlock от станлока.
+    /// Проверяет строительство из SunriseWallGear и общую реакцию латунных и рунических шлюзов.
     /// </summary>
-    [Test]
-    public async Task WallGearAndPinionAirlockTest()
+    [TestCase("PinionAirlock")]
+    [TestCase("PinionAirlockGlass")]
+    public async Task WallGearAndPinionAirlockTest(string prototype)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -463,15 +499,17 @@ public sealed class ClockworkStructuresEconomyTest
         var xformSys = server.System<SharedTransformSystem>();
         var stackSys = server.System<SharedStackSystem>();
         var damageSys = server.System<DamageableSystem>();
-        var pinionSys = server.System<PinionDoorSystem>();
         var doorSys = server.System<SharedDoorSystem>();
         var powerReceiverSys = server.System<PowerReceiverSystem>();
         var lookupSys = server.System<EntityLookupSystem>();
         var map = await pair.CreateTestMap();
         var coords = map.GridCoords;
         var coords2 = new EntityCoordinates(coords.EntityId, coords.Position + new Vector2(2, 0));
+        var previousNegativeVariance = 0f;
+        var previousPositiveVariance = 0f;
 
         EntityUid builder1 = default, builder2 = default, anchoredGear = default, unanchoredGear = default, pinionDoor = default, outsider = default;
+        EntityUid bloodDoor = default, bloodOutsider = default, bloodCultist = default, construct = default;
 
         await server.WaitAssertion(() =>
         {
@@ -518,40 +556,106 @@ public sealed class ClockworkStructuresEconomyTest
             Assert.That(foundFalse, Is.True);
 
             var doorCoords = new EntityCoordinates(coords.EntityId, coords.Position + new Vector2(4, 0));
-            pinionDoor = em.SpawnEntity("PinionAirlock", doorCoords);
+            // Убираем случайный разброс только на время точной проверки базового урона шлюза.
+            previousNegativeVariance = damageSys.NegativeVariance;
+            previousPositiveVariance = damageSys.PositiveVariance;
+            damageSys.NegativeVariance = damageSys.PositiveVariance = 0f;
+            pinionDoor = em.SpawnEntity(prototype, doorCoords);
             powerReceiverSys.SetNeedsPower(pinionDoor, false);
             outsider = em.SpawnEntity("MobHuman", new EntityCoordinates(coords.EntityId, coords.Position + new Vector2(4, 2)));
+            var bloodCoords = new EntityCoordinates(coords.EntityId, coords.Position + new Vector2(-4, 0));
+            bloodDoor = em.SpawnEntity("AirlockGlassCult", bloodCoords);
+            powerReceiverSys.SetNeedsPower(bloodDoor, false);
+            bloodOutsider = em.SpawnEntity("MobHuman",
+                new EntityCoordinates(coords.EntityId, coords.Position + new Vector2(-4, 2)));
+            bloodCultist = em.SpawnEntity("MobHuman", bloodCoords);
+            em.EnsureComponent<BloodCultistComponent>(bloodCultist);
+            construct = em.SpawnEntity("MobHuman", bloodCoords);
+            em.EnsureComponent<ConstructComponent>(construct);
         });
 
         await pair.RunTicksSync(2);
 
         await server.WaitAssertion(() =>
         {
-            // CanOpen(quiet: true) не наказывает, TryOpen / Process бьёт током с кулдауном.
+            // Чистая проверка не наказывает; отказ TryOpen оглушает и отбрасывает без прямого урона.
             Assert.That(powerReceiverSys.IsPowered(pinionDoor), Is.True);
-            var doorComp = em.GetComponent<PinionDoorComponent>(pinionDoor);
+            em.EnsureComponent<ClockworkCultistComponent>(builder1);
+            Assert.That(doorSys.CanOpen(pinionDoor, user: builder1), Is.True);
             var outsiderDmg = em.GetComponent<DamageableComponent>(outsider);
             var dmgBefore = damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float();
             Assert.That(doorSys.CanOpen(pinionDoor, user: outsider, quiet: true), Is.False);
             Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(), Is.EqualTo(dmgBefore));
 
-            Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
+            Assert.That(doorSys.TryOpen(pinionDoor, user: outsider), Is.False);
             var dmgAfterFirst = damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float();
-            Assert.That(dmgAfterFirst, Is.GreaterThan(dmgBefore));
+            Assert.That(dmgAfterFirst, Is.EqualTo(dmgBefore));
+            Assert.That(server.System<SharedStunSystem>().IsParalyzed(outsider), Is.True);
+            var status = server.System<StatusEffectsSystem>();
+            Assert.That(status.TryGetTime(outsider, SharedStunSystem.StunId, out var stunTime), Is.True);
+            Assert.That(stunTime.EndEffectTime - server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(TimeSpan.FromSeconds(4)));
+            var velocity = em.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(outsider).LinearVelocity;
+            Assert.That(velocity.LengthSquared(), Is.GreaterThan(0f));
 
-            Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
+            Assert.That(doorSys.TryOpen(pinionDoor, user: outsider), Is.False);
             Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(), Is.EqualTo(dmgAfterFirst));
+            Assert.That(status.TryGetTime(outsider, SharedStunSystem.StunId, out var cooldownStun), Is.True);
+            Assert.That(cooldownStun.EndEffectTime, Is.EqualTo(stunTime.EndEffectTime));
+            Assert.That(em.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(outsider).LinearVelocity,
+                Is.EqualTo(velocity));
+            // В SS13 отдельного кулдауна кликов нет, а повторный bump ограничен секундой на моба.
+            var cultDoors = server.System<CultDoorSystem>();
+            Assert.That(cultDoors.TryReact((pinionDoor, null), outsider, isBump: true), Is.True);
+            Assert.That(cultDoors.TryReact((pinionDoor, null), outsider, isBump: true), Is.False);
+            var reaction = em.GetComponent<CultDoorComponent>(pinionDoor);
+            Assert.That(reaction.ThrowRange, Is.EqualTo(5f));
+            Assert.That(reaction.PrivateDenySound, Is.True);
+            Assert.That(reaction.DenyPopup, Is.Null);
+
+            // Рунический шлюз допускает свой культ и конструктов; CanOpen не наносит урон.
+            Assert.That(doorSys.CanOpen(bloodDoor, user: bloodCultist), Is.True);
+            Assert.That(doorSys.CanOpen(bloodDoor, user: construct), Is.True);
+            Assert.That(doorSys.CanOpen(bloodDoor, user: builder1), Is.False);
+            Assert.That(doorSys.CanOpen(pinionDoor, user: bloodCultist), Is.False);
+            var bloodDamage = em.GetComponent<DamageableComponent>(bloodOutsider);
+            var beforeBlood = damageSys.GetPositiveDamage((bloodOutsider, bloodDamage)).GetTotal().Float();
+            Assert.That(doorSys.CanOpen(bloodDoor, user: bloodOutsider), Is.False);
+            Assert.That(damageSys.GetPositiveDamage((bloodOutsider, bloodDamage)).GetTotal().Float(),
+                Is.EqualTo(beforeBlood));
+            Assert.That(doorSys.TryOpen(bloodDoor, user: bloodOutsider), Is.False);
+            Assert.That(damageSys.GetPositiveDamage((bloodOutsider, bloodDamage)).GetTotal().Float() - beforeBlood,
+                Is.Zero);
+            Assert.That(server.System<SharedStunSystem>().IsParalyzed(bloodOutsider), Is.True);
+            Assert.That(status.TryGetTime(bloodOutsider, SharedStunSystem.StunId, out var bloodStun), Is.True);
+            Assert.That(bloodStun.EndEffectTime - server.ResolveDependency<IGameTiming>().CurTime, Is.EqualTo(TimeSpan.FromSeconds(4)));
+            Assert.That(em.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(bloodOutsider)
+                .LinearVelocity.LengthSquared(), Is.GreaterThan(0f));
+            // Повторный клик обновляет оглушение до четырёх секунд, не складывая длительность и не нанося урон.
+            Assert.That(doorSys.TryOpen(bloodDoor, user: bloodOutsider), Is.False);
+            Assert.That(damageSys.GetPositiveDamage((bloodOutsider, bloodDamage)).GetTotal().Float() - beforeBlood,
+                Is.Zero);
+            Assert.That(status.TryGetTime(bloodOutsider, SharedStunSystem.StunId, out var repeatedBloodStun), Is.True);
+            Assert.That(repeatedBloodStun.EndEffectTime, Is.EqualTo(bloodStun.EndEffectTime));
+            Assert.That(doorSys.TryOpen(bloodDoor, user: bloodCultist), Is.True);
         });
 
         await pair.RunSeconds(2.7f);
 
         await server.WaitAssertion(() =>
         {
-            var doorComp = em.GetComponent<PinionDoorComponent>(pinionDoor);
             var outsiderDmg = em.GetComponent<DamageableComponent>(outsider);
             var dmgBeforeSecond = damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float();
-            Assert.That(pinionSys.Process((pinionDoor, doorComp), outsider), Is.False);
-            Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(), Is.GreaterThan(dmgBeforeSecond));
+            var status = server.System<StatusEffectsSystem>();
+            Assert.That(status.TryGetTime(outsider, SharedStunSystem.StunId, out _), Is.True);
+            Assert.That(doorSys.TryOpen(pinionDoor, user: outsider), Is.False);
+            Assert.That(damageSys.GetPositiveDamage((outsider, outsiderDmg)).GetTotal().Float(),
+                Is.EqualTo(dmgBeforeSecond));
+            Assert.That(status.TryGetTime(outsider, SharedStunSystem.StunId, out var repeatedStun), Is.True);
+            Assert.That(repeatedStun.EndEffectTime - server.ResolveDependency<IGameTiming>().CurTime,
+                Is.EqualTo(TimeSpan.FromSeconds(4)));
+            Assert.That(doorSys.TryOpen(pinionDoor, user: builder1), Is.True);
+            damageSys.NegativeVariance = previousNegativeVariance;
+            damageSys.PositiveVariance = previousPositiveVariance;
         });
 
         await pair.CleanReturnAsync();

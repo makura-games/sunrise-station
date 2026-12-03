@@ -1,6 +1,10 @@
 using Content.Client.Mech;
+using Robust.Client.Animations;
+using Robust.Shared.Animations;
+using Robust.Shared.Timing;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Mech;
+using Content.Shared.Coordinates;
 using Robust.Client.GameObjects;
 
 namespace Content.Client._Sunrise.ClockworkCult;
@@ -12,6 +16,11 @@ public sealed partial class ClockworkMechVisualizerSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private AnimationPlayerSystem _animation = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    private static readonly TimeSpan ConversionDuration = TimeSpan.FromSeconds(1.2);
+    private readonly Dictionary<EntityUid, TimeSpan> _conversionTimes = new();
+    private const string ConversionAnimation = "SunriseClockworkMechConversion";
 
     private enum ClockworkMechLayers : byte
     {
@@ -39,6 +48,7 @@ public sealed partial class ClockworkMechVisualizerSystem : EntitySystem
 
     private void OnShutdown(Entity<ClockworkMechComponent> ent, ref ComponentShutdown args)
     {
+        _conversionTimes.Remove(ent);
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return;
 
@@ -57,6 +67,15 @@ public sealed partial class ClockworkMechVisualizerSystem : EntitySystem
             || !_sprite.TryGetLayer((ent.Owner, sprite), baseLayer, out var originalLayer, false))
         {
             return;
+        }
+
+        if (args.TryGetData<TimeSpan>(ClockworkMechVisuals.ConversionTime, out var convertedAt) &&
+            (!_conversionTimes.TryGetValue(ent, out var previous) || previous != convertedAt))
+        {
+            _conversionTimes[ent] = convertedAt;
+            // Позднее появление меха в PVS не должно повторно проигрывать старое обращение.
+            if (_timing.CurTime - convertedAt < TimeSpan.FromSeconds(0.6))
+                PlayConversionEffect(ent, appearance);
         }
 
         var hasBodyLayer =
@@ -98,5 +117,40 @@ public sealed partial class ClockworkMechVisualizerSystem : EntitySystem
         }
 
         _sprite.LayerSetVisible((ent.Owner, sprite), baseLayer, false);
+    }
+
+    private void PlayConversionEffect(EntityUid mech, ClockworkMechAppearanceComponent appearance)
+    {
+        var effect = SpawnAttachedTo(appearance.ConversionEffect, mech.ToCoordinates());
+        if (!TryComp<SpriteComponent>(effect, out var sprite))
+        {
+            QueueDel(effect);
+            return;
+        }
+
+        // Разводим вспышки искр по времени, используя готовые кадры RSI.
+        if (_sprite.LayerMapTryGet((effect, sprite), "rightSparks", out var rightSparks, false))
+            _sprite.LayerSetAnimationTime((effect, sprite), rightSparks, 0.2f);
+        _animation.Play(effect,
+            new Animation
+            {
+                Length = ConversionDuration,
+                AnimationTracks =
+                {
+                    new AnimationTrackComponentProperty
+                    {
+                        ComponentType = typeof(SpriteComponent),
+                        Property = nameof(SpriteComponent.Color),
+                        KeyFrames =
+                        {
+                            new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(0f), 0f),
+                            new AnimationTrackProperty.KeyFrame(Color.White, 0.08f),
+                            new AnimationTrackProperty.KeyFrame(Color.White, 0.42f),
+                            new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(0f), 0.7f),
+                        },
+                    },
+                },
+            },
+            ConversionAnimation);
     }
 }

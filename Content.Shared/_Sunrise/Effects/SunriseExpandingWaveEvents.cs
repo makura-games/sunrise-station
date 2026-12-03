@@ -24,6 +24,7 @@ public sealed class SunriseExpandingWaveEvent : EntityEventArgs
     public float Opacity { get; }
     public float ShimmerStrength { get; }
     public float FadeStartRatio { get; }
+    public bool Controlled { get; }
 
     public SunriseExpandingWaveEvent(
         uint waveId,
@@ -39,7 +40,8 @@ public sealed class SunriseExpandingWaveEvent : EntityEventArgs
         Color trailColor,
         float opacity = 0.88f,
         float shimmerStrength = 1.0f,
-        float fadeStartRatio = 0.70f)
+        float fadeStartRatio = 0.70f,
+        bool controlled = false)
     {
         WaveId = waveId;
         MapId = mapId;
@@ -55,6 +57,7 @@ public sealed class SunriseExpandingWaveEvent : EntityEventArgs
         Opacity = opacity;
         ShimmerStrength = shimmerStrength;
         FadeStartRatio = fadeStartRatio;
+        Controlled = controlled;
     }
 }
 

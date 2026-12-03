@@ -1,0 +1,215 @@
+# Эффекты попадания оружия Ратвара.
+- type: entityEffect
+  id: SunriseClockworkSpearConfuse
+  effects:
+  - !type:NestedEffect
+    proto: SunriseClockworkSpearConfuseUnresisted
+  - !type:PopupMessage
+    type: User
+    messages: [clockwork-holy-resisted]
+    conditions:
+    - !type:SunriseWhitelistCondition
+      whitelist:
+        components: [BibleUser]
+
+- type: entityEffect
+  id: SunriseClockworkSpearConfuseUnresisted
+  conditions:
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [BibleUser]
+  effects:
+  - !type:ModifyStatusEffect
+    effectProto: StatusEffectSeeingRainbow
+    type: Add
+    time: 30
+  - !type:ModifyStatusEffect
+    effectProto: StatusEffectSlurred
+    type: Update
+    time: 25
+  - !type:Jitter
+    time: 12
+    refresh: true
+  - !type:PopupMessage
+    type: User
+    messages: [clockwork-spear-confused]
+
+- type: entityEffect
+  id: SunriseClockworkSpearDisable
+  effects:
+  - !type:NestedEffect
+    proto: SunriseClockworkSpearDisableBorg
+  - !type:NestedEffect
+    proto: SunriseClockworkSpearDisableOrganic
+  - !type:SunrisePlaySound
+    sound:
+      collection: sparks
+  - !type:PopupMessage
+    type: User
+    messages: [clockwork-spear-disabled]
+
+- type: entityEffect
+  id: SunriseClockworkSpearDisableBorg
+  conditions:
+  - !type:SunriseWhitelistCondition
+    whitelist:
+      components: [BorgChassis]
+  effects:
+  - !type:Emp
+    useUserAsOrigin: true
+    rangeModifier: 1.5
+    maxRange: 1.5
+    energyConsumption: 1500
+    duration: 10
+  - !type:SunriseEmpWave
+    radius: 1.5
+
+- type: entityEffect
+  id: SunriseClockworkSpearDisableOrganic
+  conditions:
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [BorgChassis]
+  effects:
+  - !type:Emp
+    useUserAsOrigin: true
+    rangeModifier: 1.2
+    maxRange: 1.2
+    energyConsumption: 5000
+    duration: 10
+  - !type:SunriseEmpWave
+    radius: 1.2
+  - !type:StaminaDamage
+    damage: 65
+
+- type: entityEffect
+  id: SunriseClockworkHammerCrush
+  effects:
+  - !type:NestedEffect
+    proto: SunriseClockworkHammerCrushUnresisted
+  - !type:PopupMessage
+    type: User
+    messages: [clockwork-holy-resisted]
+    conditions:
+    - !type:SunriseWhitelistCondition
+      whitelist:
+        components: [BibleUser]
+
+- type: entityEffect
+  id: SunriseClockworkHammerCrushUnresisted
+  conditions:
+  - !type:SunriseWhitelistCondition
+    blacklist:
+      components: [BibleUser]
+  effects:
+  - !type:ModifyKnockdown
+    type: Update
+    time: 3
+    drop: true
+    force: true
+  - !type:HealthChange
+    ignoreResistances: false
+    interruptsDoAfters: true
+    useUserAsOrigin: true
+    damage:
+      types: { Blunt: 15 }
+  - !type:Emp
+    useUserAsOrigin: true
+    rangeModifier: 0.75
+    maxRange: 0.75
+    energyConsumption: 50
+    duration: 10
+  - !type:SunrisePlaySound
+    sound:
+      collection: sparks
+  - !type:PopupMessage
+    type: User
+    messages: [clockwork-hammer-crushed]
+
+- type: entityEffect
+  id: SunriseClockworkHammerKnockoff
+  effects:
+  - !type:SunriseKnockback
+    distance: 6
+    speed: 16
+    impactEffects:
+    - !type:HealthChange
+      ignoreResistances: false
+      interruptsDoAfters: true
+      useUserAsOrigin: true
+      damage:
+        types: { Blunt: 10 }
+    - !type:ModifyKnockdown
+      type: Update
+      time: 2
+      drop: true
+      force: true
+    - !type:SunrisePlaySound
+      sound:
+        path: /Audio/_Sunrise/ClockworkCult/smash.ogg
+  - !type:SunrisePlaySound
+    sound:
+      collection: sparks
+  - !type:PopupMessage
+    type: User
+    messages: [clockwork-hammer-knocked-off]
+
+- type: entityEffect
+  id: SunriseClockworkSwordBloodshed
+  effects:
+  - !type:ModifyBleed
+    amount: 12
+  - !type:SunriseBleedOut
+    amount: 100
+  - !type:Emote
+    emote: Scream
+    showInChat: true
+  - !type:SunrisePlaySound
+    sound:
+      path: /Audio/Weapons/pierce.ogg
+  - !type:PopupMessage
+    type: User
+    messages: [clockwork-sword-bloodshed]
+
+- type: entityEffect
+  id: SunriseClockworkBucklerPushoff
+  effects:
+  - !type:ModifyKnockdown
+    type: Update
+    time: 2
+    drop: true
+    force: true
+  - !type:ModifyStatusEffect
+    effectProto: StatusEffectSeeingRainbow
+    type: Add
+    time: 10
+    conditions:
+    - !type:SunriseWhitelistCondition
+      blacklist:
+        components: [BorgChassis]
+  - !type:SunriseKnockback
+    distance: 3
+    speed: 8
+    impactEffects:
+    - !type:HealthChange
+      ignoreResistances: false
+      interruptsDoAfters: true
+      useUserAsOrigin: true
+      damage:
+        types: { Blunt: 10 }
+    - !type:ModifyKnockdown
+      type: Update
+      time: 2
+      drop: true
+      force: true
+    - !type:SunrisePlaySound
+      sound:
+        path: /Audio/_Sunrise/ClockworkCult/smash.ogg
+  - !type:SunrisePlaySound
+    sound:
+      collection: sparks
+  - !type:PopupMessage
+    type: User
+    messages: [clockwork-buckler-pushoff]
+
+

@@ -55,6 +55,9 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private BodySystem _body = default!;
+    [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
+    [Dependency] private Content.Shared._Sunrise.BloodCult.DeconvertCultistEntityEffectSystem _bloodCultDeconversion = default!;
+    private static readonly ProtoId<NpcFactionPrototype> BloodCultFaction = "BloodCult";
 
     [Dependency] private EntityQuery<ClockworkMarauderComponent> _marauderQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
@@ -98,7 +101,34 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         return true;
     }
 
-    public bool TryConvertCultist(EntityUid target, bool giveConversionItem = true, ClockworkCultRuleComponent? rule = null)
+    /// <summary>Финальная волна снимает несовместимое служение перед штатным обращением.</summary>
+    public bool TryConvertFinalWaveHumanoid(Entity<Content.Shared.Humanoid.HumanoidProfileComponent?> ent)
+    {
+        if (!CanConvertFinalWaveHumanoid(ent))
+            return false;
+        var target = ent.Owner;
+        // Штатная деконверсия снимает теги, роль, цели и действия прежнего культа.
+        if (_bloodCultDeconversion.TryDeconvert((target, null)))
+            _faction.RemoveFaction(target, BloodCultFaction);
+        return TryConvertCultist(target, giveConversionItem: false, silent: true);
+    }
+
+    public bool CanConvertFinalWaveHumanoid(Entity<Content.Shared.Humanoid.HumanoidProfileComponent?> ent, bool quiet = false)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent) ||
+            !_mobState.IsAlive(ent) || HasComp<Content.Shared.Damage.Components.GodmodeComponent>(ent))
+            return false;
+        var target = ent.Owner;
+        if (HasComp<ClockworkCultistComponent>(target) || HasComp<BibleUserComponent>(target) ||
+            HasComp<MindShieldComponent>(target))
+            return false;
+        _mindShield.GetMindshieldStatus(target, out var shielded, out _);
+        if (shielded)
+            return false;
+        return true;
+    }
+
+    public bool TryConvertCultist(EntityUid target, bool giveConversionItem = true, ClockworkCultRuleComponent? rule = null, bool silent = false)
     {
         if (!CanConvertToClockwork(target))
             return false;
@@ -125,7 +155,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         rule ??= _ruleSystem.GetRule();
         if (rule != null)
         {
-            if (TryComp<ActorComponent>(target, out var actor))
+            if (!silent && TryComp<ActorComponent>(target, out var actor))
                 _audio.PlayEntity(cultistComp.GreetingSound, Filter.SinglePlayer(actor.PlayerSession), target, false);
 
             if (giveConversionItem && rule.ConversionItem != null)
@@ -141,7 +171,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             _ruleSystem.CheckStageProgression(rule);
         }
 
-        _popup.PopupEntity(Loc.GetString("clockwork-cultist-converted"), target, target);
+        if (!silent)
+            _popup.PopupEntity(Loc.GetString("clockwork-cultist-converted"), target, target);
         return true;
     }
 

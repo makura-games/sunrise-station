@@ -1,14 +1,10 @@
 using Robust.Shared.Audio;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 [RegisterComponent]
 public sealed partial class CogscarabShellComponent : Component
 {
-    [DataField]
-    public EntProtoId ScarabMobPrototype = "SunriseMobCogscarab";
-
     [DataField]
     public EntityUid? Fabricator;
 

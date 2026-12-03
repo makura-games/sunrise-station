@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.FactionWorkshop;
+using Content.Shared._Sunrise.EntityEffects;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Examine;
@@ -39,8 +40,15 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<ActiveItemEnchantComponent, MeleeEffectsAppliedEvent>(OnMeleeEffectsApplied);
         SubscribeLocalEvent<ActiveItemEnchantComponent, ExaminedEvent>(OnActiveEnchantExamined);
         SubscribeLocalEvent<ActiveItemEnchantComponent, GetVerbsEvent<ActivationVerb>>(OnActiveEnchantGetVerbs);
+    }
+
+    private void OnMeleeEffectsApplied(Entity<ActiveItemEnchantComponent> ent, ref MeleeEffectsAppliedEvent args)
+    {
+        if (_net.IsServer && _proto.TryIndex(ent.Comp.EnchantId, out var prototype) && prototype.ConsumeOnMeleeEffect)
+            DeductCharge(ent, user: args.User);
     }
 
     private void OnActiveEnchantExamined(Entity<ActiveItemEnchantComponent> ent, ref ExaminedEvent args)

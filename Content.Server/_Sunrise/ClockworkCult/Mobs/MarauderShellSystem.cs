@@ -1,4 +1,5 @@
 using Content.Server.Roles;
+using Content.Server._Sunrise.Soul;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Jittering;
@@ -14,6 +15,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Mobs;
 public sealed partial class MarauderShellSystem : EntitySystem
 {
     [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private SoulConstructSystem _construct = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private AudioSystem _audio = default!;
@@ -55,8 +57,7 @@ public sealed partial class MarauderShellSystem : EntitySystem
             return false;
         }
 
-        DoInsertVessel(shell, user, used);
-        return true;
+        return DoInsertVessel(shell, user, used);
     }
 
     public bool CanInsertVessel(Entity<MarauderShellComponent> shell, EntityUid user, EntityUid used, bool quiet = false)
@@ -71,7 +72,7 @@ public sealed partial class MarauderShellSystem : EntitySystem
             return false;
         }
 
-        if (!_mind.TryGetMind(used, out _, out _))
+        if (!_construct.CanCreateBody((shell.Owner, null), used, out _))
         {
             if (!quiet)
                 _popup.PopupEntity(Loc.GetString("clockwork-marauder-shell-no-soul"), shell.Owner, user, PopupType.MediumCaution);
@@ -81,28 +82,19 @@ public sealed partial class MarauderShellSystem : EntitySystem
         return true;
     }
 
-    private void DoInsertVessel(Entity<MarauderShellComponent> shell, EntityUid user, EntityUid used)
+    private bool DoInsertVessel(Entity<MarauderShellComponent> shell, EntityUid user, EntityUid used)
     {
         var coords = _transform.GetMoverCoordinates(shell.Owner);
-
-        _mind.TryGetMind(used, out var mindId, out _);
-
-        QueueDel(used);
-        QueueDel(shell.Owner);
-
-        var marauder = Spawn(shell.Comp.MarauderPrototype, coords);
-
-        if (mindId != default)
-        {
-            _mind.TransferTo(mindId, marauder, ghostCheckOverride: true);
-            if (!_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
-                _roles.MindAddRole(mindId, EnsureComp<ClockworkCultistComponent>(marauder).MindRoleCultistPrototypeId);
-        }
+        if (!_construct.TryCreateBody((shell.Owner, null), used, out var marauder))
+            return false;
 
         EnsureComp<ClockworkCultistComponent>(marauder);
+        if (_mind.TryGetMind(marauder, out var mindId, out _) &&
+            !_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
+            _roles.MindAddRole(mindId, Comp<ClockworkCultistComponent>(marauder).MindRoleCultistPrototypeId);
 
         _audio.PlayPvs(shell.Comp.FormSound, coords);
-
         _popup.PopupCoordinates(Loc.GetString("clockwork-marauder-spawned"), coords, PopupType.Large);
+        return true;
     }
 }

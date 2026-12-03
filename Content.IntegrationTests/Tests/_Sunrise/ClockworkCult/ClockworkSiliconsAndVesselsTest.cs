@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
+using Content.Server._Sunrise.Soul;
 using Content.Server._Sunrise.ClockworkCult.Mobs;
 using Content.Server._Sunrise.ClockworkCult.Silicons;
 using Content.Server._Sunrise.Silicons.Laws.Components;
@@ -68,6 +69,32 @@ public sealed class ClockworkSiliconsAndVesselsTest
 {
     private static readonly ProtoId<CollectiveMindPrototype> ClockworkMindId = "ClockworkCult";
     private static readonly EntProtoId RainbowEffectId = "StatusEffectSeeingRainbow";
+    [TestPrototypes]
+    private const string NeutralSoulVesselPrototype = """
+        - type: entity
+          id: SunriseTestNeutralSoulVessel
+          parent: PositronicBrain
+          components:
+          - type: SoulVessel
+            releaseToolWhitelist:
+              components: [Bible]
+            releaseUserWhitelist:
+              components: [BibleUser]
+            releasedBodyPrototype: PositronicBrain
+            deleteOnRelease: true
+          - type: ToggleableGhostRole
+            examineTextMindPresent: positronic-brain-installed
+            examineTextMindSearching: positronic-brain-still-searching
+            examineTextNoMind: positronic-brain-off
+            beginSearchingText: positronic-brain-searching
+            roleName: positronic-brain-role-name
+            roleDescription: positronic-brain-role-description
+            roleRules: ghost-role-information-silicon-rules
+            wipeVerbText: positronic-brain-wipe-device-verb-text
+            wipeVerbPopup: positronic-brain-wiped-device
+            stopSearchVerbText: positronic-brain-stop-searching-verb-text
+            stopSearchVerbPopup: positronic-brain-stopped-searching
+        """;
 
     /// <summary>
     /// Проверяет сосуд души: поиск/захват гост-роли, захват тела в Ash, экзорцизм капелланом (и отмену при потере роли), защиту от цикла контейнеров.
@@ -90,7 +117,7 @@ public sealed class ClockworkSiliconsAndVesselsTest
 
         EntityUid cultist = default, nonCultist = default, offlineVessel = default, offlineBrain = default;
         EntityUid bodyVessel = default, victim = default, hat = default, victimMind = default, bible = default;
-        EntityUid cancelledTarget = default;
+        EntityUid cancelledTarget = default, cancelledBrain = default, cancelledVessel = default;
 
         await server.WaitAssertion(() =>
         {
@@ -116,9 +143,27 @@ public sealed class ClockworkSiliconsAndVesselsTest
 
             // Чистый сосуд захватывает оффлайн-мозг с коротким таймером и открывает гост-роль.
             offlineVessel = em.SpawnEntity("SunriseSoulVessel", coords);
-            em.GetComponent<ClockworkSoulVesselComponent>(offlineVessel).CaptureBrainTime = 0.25f;
+            var capture = server.System<SoulCaptureSystem>();
+            Assert.That(capture.CanCaptureSoul((offlineVessel, null), nonCultist, offlineBrain,
+                out _, quiet: true), Is.False);
+            Assert.That(capture.CanCaptureSoul((offlineVessel, null), cultist, nonCultist,
+                out _, quiet: true), Is.False);
+            em.GetComponent<SoulCaptureComponent>(offlineVessel).CaptureBrainTime = 0.25f;
             Assert.That(handsSys.TryPickupAnyHand(cultist, offlineVessel), Is.True);
             Assert.That(interactSys.InteractUsing(cultist, offlineVessel, offlineBrain, em.GetComponent<TransformComponent>(offlineBrain).Coordinates, checkCanInteract: false), Is.True);
+
+            // Потеря допуска во время задержки не должна поглощать душу.
+            var formerCultist = em.SpawnEntity("MobHuman", coords);
+            Assert.That(cultistSys.TryConvertCultist(formerCultist, giveConversionItem: false), Is.True);
+            cancelledVessel = em.SpawnEntity("SunriseSoulVessel", coords);
+            em.GetComponent<SoulCaptureComponent>(cancelledVessel).CaptureBrainTime = 0.25f;
+            cancelledBrain = em.SpawnEntity("PositronicBrain", coords);
+            var (cancelledMind, _) = mindSys.CreateMind(null, "Cancelled capture");
+            mindSys.TransferTo(cancelledMind, cancelledBrain);
+            Assert.That(handsSys.TryPickupAnyHand(formerCultist, cancelledVessel), Is.True);
+            Assert.That(server.System<SoulCaptureSystem>().TryStartCapture(
+                (cancelledVessel, null), formerCultist, cancelledBrain), Is.True);
+            Assert.That(cultistSys.TryDeconvertCultist(formerCultist), Is.True);
 
             // Проверка цикла контейнеров: вставка сосуда в находящегося внутри него борга запрещена с сохранением ума.
             var cycleVessel = em.SpawnEntity("SunriseSoulVessel", coords);
@@ -154,6 +199,9 @@ public sealed class ClockworkSiliconsAndVesselsTest
         await server.WaitAssertion(() =>
         {
             Assert.That(em.HasComponent<ClockworkCultistComponent>(cancelledTarget), Is.True);
+            Assert.That(em.Deleted(cancelledBrain), Is.False);
+            Assert.That(mindSys.TryGetMind(cancelledBrain, out _, out _), Is.True);
+            Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(cancelledVessel), Is.False);
             Assert.That(em.Deleted(offlineBrain), Is.True);
             Assert.That(em.TryGetComponent<GhostRoleComponent>(offlineVessel, out var ghostRole), Is.True);
             var playerSession = playerMan.Sessions.First();
@@ -162,9 +210,8 @@ public sealed class ClockworkSiliconsAndVesselsTest
 
             // Захват мёртвого тела игрока в сосуд с превращением тела в Ash.
             bodyVessel = em.SpawnEntity("SunriseSoulVessel", coords);
-            var vesselComp = em.GetComponent<ClockworkSoulVesselComponent>(bodyVessel);
-            vesselComp.CaptureBodyTime = 0.25f;
-            vesselComp.ExorcismTime = 0.25f;
+            em.GetComponent<SoulCaptureComponent>(bodyVessel).CaptureBodyTime = 0.25f;
+            em.GetComponent<SoulVesselComponent>(bodyVessel).ReleaseDelay = TimeSpan.FromSeconds(0.25);
             Assert.That(handsSys.TryPickupAnyHand(cultist, bodyVessel), Is.True);
 
             victim = em.SpawnEntity("MobHuman", coords.Offset(new Vector2(0, -1)));
@@ -209,6 +256,27 @@ public sealed class ClockworkSiliconsAndVesselsTest
             var owner = em.GetComponent<MindComponent>(victimMind).OwnedEntity;
             Assert.That(owner, Is.Not.Null);
             Assert.That(em.GetComponent<MetaDataComponent>(owner!.Value).EntityPrototype?.ID, Is.EqualTo("PositronicBrain"));
+            Assert.That(server.System<SharedRoleSystem>().MindHasRole<ClockworkCultistRoleComponent>(victimMind), Is.False);
+
+            // Общий сосуд работает на обычном мозге без компонентов культа.
+            var neutralVessel = em.SpawnEntity("SunriseTestNeutralSoulVessel", coords);
+            var settings = em.GetComponent<SoulVesselComponent>(neutralVessel);
+            var vessels = server.System<SoulVesselSystem>();
+            Assert.That(vessels.TryActivateVessel((neutralVessel, settings), nonCultist), Is.True);
+            Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(neutralVessel), Is.True);
+            Assert.That(vessels.TryReleaseSoul((neutralVessel, settings), nonCultist, bible), Is.True);
+            Assert.That(em.IsQueuedForDeletion(neutralVessel), Is.False);
+
+            var (neutralMind, _) = mindSys.CreateMind(null, "Neutral vessel");
+            mindSys.TransferTo(neutralMind, neutralVessel);
+            Assert.That(vessels.TryWipeVessel((neutralVessel, settings), nonCultist), Is.True);
+            Assert.That(mindSys.TryGetMind(neutralVessel, out _, out _), Is.False);
+            mindSys.TransferTo(neutralMind, neutralVessel);
+            Assert.That(vessels.TryReleaseSoul((neutralVessel, settings), nonCultist, bible), Is.True);
+            var neutralBody = em.GetComponent<MindComponent>(neutralMind).OwnedEntity;
+            Assert.That(neutralBody, Is.Not.Null.And.Not.EqualTo(neutralVessel));
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(neutralBody!.Value), Is.False);
+            Assert.That(em.IsQueuedForDeletion(neutralVessel), Is.True);
         });
 
         await pair.CleanReturnAsync();
@@ -248,6 +316,11 @@ public sealed class ClockworkSiliconsAndVesselsTest
             // Не-культист: CanInsertVessel(quiet: true) не наказывает, TryInsertVessel применяет штраф.
             var penaltyShell = em.SpawnEntity("SunriseMarauderShell", coords);
             var emptyVessel = em.SpawnEntity("SunriseSoulVessel", coords);
+            // Общая сборка не расходует оболочку и пустой сосуд при отказе.
+            Assert.That(server.System<SoulConstructSystem>().TryCreateBody(
+                (penaltyShell, null), emptyVessel, out _), Is.False);
+            Assert.That(em.IsQueuedForDeletion(penaltyShell), Is.False);
+            Assert.That(em.IsQueuedForDeletion(emptyVessel), Is.False);
             Assert.That(shells.CanInsertVessel((penaltyShell, em.GetComponent<MarauderShellComponent>(penaltyShell)), nonCultist, emptyVessel, quiet: true), Is.False);
             Assert.That(em.HasComponent<JitteringComponent>(nonCultist), Is.False);
             Assert.That(shells.TryInsertVessel((penaltyShell, em.GetComponent<MarauderShellComponent>(penaltyShell)), nonCultist, emptyVessel), Is.False);
@@ -633,7 +706,7 @@ public sealed class ClockworkSiliconsAndVesselsTest
             var oldSlot = containerSys.GetContainer(aiCore, StationAiCoreComponent.Container);
             var newSlot = containerSys.GetContainer(newAiCore, StationAiCoreComponent.Container);
             containerSys.Remove(aiBrain, oldSlot, force: true);
-            Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(aiCore), Is.False);
+            Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(aiCore), Is.True);
             containerSys.Insert(aiBrain, newSlot);
             Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(newAiCore), Is.True);
             containerSys.Remove(aiBrain, newSlot, force: true);

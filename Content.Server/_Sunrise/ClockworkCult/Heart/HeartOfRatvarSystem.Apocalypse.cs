@@ -216,10 +216,6 @@ public sealed partial class HeartOfRatvarSystem
                     if (rule.ApocalypseChargeStream != null)
                         rule.ApocalypseChargeStream = _audio.Stop(rule.ApocalypseChargeStream);
 
-                    _audio.PlayGlobal(rule.ApocalypseWaveBlastSound, Filter.Broadcast(), false);
-                    RaiseNetworkEvent(new ClockworkShaderImpulseEvent(1.0f, 0.75f));
-                    RaiseNetworkEvent(new ClockworkCameraShakeEvent(0.75f, 2.4f));
-
                     var waveMapId = MapId.Nullspace;
                     var waveEpicenter = Vector2.Zero;
                     if (TryGetActiveRatvar(rule, out _, out var ratvarXform))
@@ -252,13 +248,8 @@ public sealed partial class HeartOfRatvarSystem
                     if (waveMapId != MapId.Nullspace)
                     {
                         var waveDuration = Math.Clamp(rule.ApocalypseClimaxDuration - rule.ApocalypseClimaxWaveOffset - FinalWaveTailDurationSeconds, MinimumFinalWaveDurationSeconds, MaximumFinalWaveDurationSeconds);
-                        rule.ApocalypseConversionStarted = true;
-                        _worldConversion.StartStationConversionWave(
-                            waveMapId,
-                            waveEpicenter,
-                            rule.ConversionMap,
-                            waveDuration,
-                            applyEntityEffects: true);
+                        rule.ApocalypseConversionStarted = _worldConversion.TryStartWaveFromPrototype(
+                            new MapCoordinates(waveEpicenter, waveMapId), rule.ConversionWave, duration: waveDuration, replaceActive: true);
                     }
                 }
 
@@ -284,7 +275,7 @@ public sealed partial class HeartOfRatvarSystem
                     rule.ApocalypseStage = ClockworkApocalypseStage.Flash;
                     _audio.PlayGlobal(rule.ApocalypsePowerOffSound, Filter.Broadcast(), false);
                     RaiseNetworkEvent(new ClockworkShaderImpulseEvent(1.0f, 0.45f));
-                    RaiseNetworkEvent(new ClockworkCameraShakeEvent(0.55f, 1.6f));
+                    RaiseNetworkEvent(new Content.Shared._Sunrise.Effects.SunriseCameraShakeEvent(0.55f, 1.6f));
                 }
 
                 if (climaxElapsed >= rule.ApocalypseClimaxDuration &&

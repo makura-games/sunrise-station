@@ -7,47 +7,11 @@ using Robust.Shared.Utility;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Вместилище душ для захвата разума мёртвых и критических мобов или мозга, хранения души культиста и изгнания.
+/// Параметры наказания чужака при установке сосуда и настройки обращения борга.
 /// </summary>
 [RegisterComponent]
 public sealed partial class ClockworkSoulVesselComponent : Component
 {
-    /// <summary>
-    /// Длительность захвата души мёртвого или критического моба в секундах.
-    /// </summary>
-    [DataField]
-    public float CaptureBodyTime = 9f;
-
-    /// <summary>
-    /// Длительность захвата души мозга, позитронного мозга или MMI в секундах.
-    /// </summary>
-    [DataField]
-    public float CaptureBrainTime = 4f;
-
-    /// <summary>
-    /// Длительность изгнания души Библией в секундах.
-    /// </summary>
-    [DataField]
-    public float ExorcismTime = 4f;
-
-    /// <summary>
-    /// Прототип пепла после поглощения тела при захвате души.
-    /// </summary>
-    [DataField]
-    public EntProtoId AshPrototype = "Ash";
-
-    /// <summary>
-    /// Прототип позитронного мозга после изгнания души.
-    /// </summary>
-    [DataField]
-    public EntProtoId PositronicBrainPrototype = "PositronicBrain";
-
-    /// <summary>
-    /// Звук изгнания души Библией.
-    /// </summary>
-    [DataField]
-    public SoundSpecifier? ExorcismSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/veryfar_noise.ogg");
-
     /// <summary>
     /// Длительность замешательства неправедника при попытке вставить вместилище души в борга.
     /// </summary>
@@ -105,17 +69,4 @@ public sealed partial class ClockworkSoulVesselComponent : Component
     [DataField]
     public SoundSpecifier BorgConvertSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/reconstruct.ogg");
 
-    public ClockworkBorgPreset ToBorgPreset()
-    {
-        return new ClockworkBorgPreset
-        {
-            LawsetId = BorgLawsetId,
-            Modules = new List<EntProtoId>(BorgModules),
-            ModuleTag = BorgModuleTag,
-            SpriteRsiPath = BorgSpriteRsiPath,
-            BodyState = BorgBodyState,
-            MovementState = BorgMovementState,
-            UpgradeSound = BorgConvertSound,
-        };
-    }
 }

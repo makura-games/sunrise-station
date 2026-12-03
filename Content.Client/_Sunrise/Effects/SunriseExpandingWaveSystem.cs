@@ -18,6 +18,8 @@ public sealed partial class SunriseExpandingWaveSystem : SharedSunriseExpandingW
     [Dependency] private IStateManager _stateManager = default!;
     [Dependency] private IClientNetManager _netManager = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private Robust.Client.Player.IPlayerManager _player = default!;
+    private Robust.Shared.Map.MapId _snapshotMap = Robust.Shared.Map.MapId.Nullspace;
 
     private SunriseExpandingWaveOverlay? _overlay;
     private bool _overlayAdded;
@@ -31,6 +33,7 @@ public sealed partial class SunriseExpandingWaveSystem : SharedSunriseExpandingW
 
         SubscribeNetworkEvent<SunriseExpandingWaveEvent>(OnExpandingWave);
         SubscribeNetworkEvent<SunriseStopExpandingWaveEvent>(OnStopExpandingWave);
+        SubscribeNetworkEvent<SunriseExpandingWaveProgressEvent>(ev => _overlay?.ApplyProgress(ev));
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
 
         _stateManager.OnStateChanged += OnStateChanged;
@@ -59,6 +62,14 @@ public sealed partial class SunriseExpandingWaveSystem : SharedSunriseExpandingW
     {
         base.Update(frameTime);
 
+        if (_netManager.ServerChannel != null && _player.LocalEntity is { } uid &&
+            TryComp(uid, out TransformComponent? xform) && xform.MapID != _snapshotMap)
+        {
+            _snapshotMap = xform.MapID;
+            if (_snapshotMap != Robust.Shared.Map.MapId.Nullspace)
+                RaiseNetworkEvent(new SunriseExpandingWaveSnapshotRequestEvent());
+        }
+
         if (_overlayAdded && _overlay != null && !_overlay.Active)
         {
             _overlayManager.RemoveOverlay(_overlay);
@@ -68,7 +79,10 @@ public sealed partial class SunriseExpandingWaveSystem : SharedSunriseExpandingW
 
     private void OnExpandingWave(SunriseExpandingWaveEvent ev)
     {
-        if (_overlay == null)
+        if (_overlay == null || !float.IsFinite(ev.Epicenter.X) || !float.IsFinite(ev.Epicenter.Y) ||
+            !float.IsFinite(ev.StartRadius) || !float.IsFinite(ev.MaxRadius) || !float.IsFinite(ev.Speed) ||
+            !float.IsFinite(ev.TrailWidth) || !float.IsFinite(ev.OuterGlow) || !float.IsFinite(ev.Opacity) ||
+            !float.IsFinite(ev.ShimmerStrength) || !float.IsFinite(ev.FadeStartRatio))
             return;
 
         _overlay.AddWave(ev);
@@ -102,6 +116,7 @@ public sealed partial class SunriseExpandingWaveSystem : SharedSunriseExpandingW
 
     private void ResetAndRemoveOverlay()
     {
+        _snapshotMap = Robust.Shared.Map.MapId.Nullspace;
         if (_overlay == null)
             return;
 

@@ -81,4 +81,8 @@ public sealed partial class ItemEnchantPrototype : IPrototype
     /// </summary>
     [DataField]
     public ComponentRegistry Components = new();
+
+    /// <summary>Расходует один заряд после применения EntityEffectMelee к выбранным целям.</summary>
+    [DataField]
+    public bool ConsumeOnMeleeEffect;
 }

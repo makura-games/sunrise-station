@@ -1,4 +1,5 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server._Sunrise.Soul;
 using Content.Server._Sunrise.ClockworkCult.Heart;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
@@ -11,6 +12,9 @@ using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Roles;
+using Content.Shared.Roles.Components;
+using Robust.Shared.Player;
 using Content.Shared.Stunnable;
 using Robust.Server.Audio;
 using Robust.Shared.Timing;
@@ -30,7 +34,9 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SoulCaptureSystem _soulCapture = default!;
     [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
@@ -70,12 +76,16 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
         if (altar.RitualSeconds > 0)
         {
             altar.RitualSeconds = 0;
-            _appearance.SetData(altarUid, ClockworkAltarVisuals.State, isAnchored ? ClockworkAltarVisualState.Idle : ClockworkAltarVisualState.Off);
+            _appearance.SetData(altarUid,
+                ClockworkAltarVisuals.State,
+                isAnchored ? ClockworkAltarVisualState.Idle : ClockworkAltarVisualState.Off);
             _popup.PopupEntity(Loc.GetString("clockwork-altar-stopped"), altarUid);
         }
         else
         {
-            _appearance.SetData(altarUid, ClockworkAltarVisuals.State, isAnchored ? ClockworkAltarVisualState.Idle : ClockworkAltarVisualState.Off);
+            _appearance.SetData(altarUid,
+                ClockworkAltarVisuals.State,
+                isAnchored ? ClockworkAltarVisualState.Idle : ClockworkAltarVisualState.Off);
         }
     }
 
@@ -115,6 +125,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                 altar.RitualSeconds = 0;
                 _appearance.SetData(altarUid, ClockworkAltarVisuals.State, ClockworkAltarVisualState.Idle);
             }
+
             return;
         }
 
@@ -123,7 +134,10 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
             if (altar.RitualSeconds == altar.ConvertThresholdSeconds)
             {
                 _popup.PopupEntity(Loc.GetString("clockwork-altar-corrupting-target", ("victim", victim)), altarUid);
-                _popup.PopupEntity(Loc.GetString("clockwork-altar-corrupting-self"), victim, victim, PopupType.LargeCaution);
+                _popup.PopupEntity(Loc.GetString("clockwork-altar-corrupting-self"),
+                    victim,
+                    victim,
+                    PopupType.LargeCaution);
                 _stun.TryAddParalyzeDuration(victim, altar.SoulExtractionParalyzeDuration);
             }
 
@@ -136,17 +150,27 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                 var coords = altarXform.Coordinates;
                 var soulVessel = Spawn(altar.SoulVesselPrototype, coords);
 
-                if (_mind.TryGetMind(victim, out var mindId, out _))
+                if (!_soulCapture.TryConsumeSoul(soulVessel, victim, altar.SoulConsumption, out _))
                 {
-                    _mind.TransferTo(mindId, soulVessel);
-                    _cultistSystem.TryConvertCultist(soulVessel, giveConversionItem: false, rule: rule);
+                    QueueDel(soulVessel);
+                    ResetAltar(altarUid, altar, altarXform.Anchored);
+                    return;
                 }
 
-                Spawn(altar.AshPrototype, coords);
+                // MindAddedMessage уже обращает сосуд; завершаем очистку прежней роли и приветствие.
+                if (_mind.TryGetMind(soulVessel, out var mindId, out _))
+                {
+                    if (_roles.MindHasRole<RevolutionaryRoleComponent>(mindId))
+                        _roles.MindRemoveRole<RevolutionaryRoleComponent>(mindId);
+                    if (TryComp<ClockworkCultistComponent>(soulVessel, out var cultist) &&
+                        TryComp<ActorComponent>(soulVessel, out var actor))
+                        _audio.PlayEntity(cultist.GreetingSound, Filter.SinglePlayer(actor.PlayerSession), soulVessel, false);
+                }
+                _ruleSystem.CheckStageProgression(rule);
+
                 _popup.PopupCoordinates(Loc.GetString("clockwork-altar-soul-extracted", ("victim", victim)), coords);
                 if (altar.SoulExtractSound != null)
                     _audio.PlayPvs(altar.SoulExtractSound, coords);
-                QueueDel(victim);
 
                 _ruleSystem.AdjustClockworkPower(altar.SoulExtractPower, rule);
                 altar.RitualSeconds = 0;
@@ -181,6 +205,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                 victim = buckled;
                 break;
             }
+
             var isCultistVictim = victim != EntityUid.Invalid && _cultistSystem.IsCultist(victim);
             var hasVictim = victim != EntityUid.Invalid && !isCultistVictim && _mobStateQuery.HasComponent(victim);
 
@@ -192,14 +217,17 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
             var hasNearCultist = inSecondStage;
             if (!hasNearCultist && isAnchored && !isDisguised && hasVictim)
             {
-                var cultistQuery = EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent, MobStateComponent>();
+                var cultistQuery =
+                    EntityQueryEnumerator<ClockworkCultistComponent, TransformComponent, MobStateComponent>();
                 while (cultistQuery.MoveNext(out var cultistUid, out _, out var cultistXform, out var mobState))
                 {
                     if (cultistUid == victim)
                         continue;
 
                     if (_mobState.IsAlive(cultistUid, mobState) &&
-                        _transform.InRange(cultistXform.Coordinates, altarXform.Coordinates, altar.RitualParticipantRange))
+                        _transform.InRange(cultistXform.Coordinates,
+                            altarXform.Coordinates,
+                            altar.RitualParticipantRange))
                     {
                         hasNearCultist = true;
                         break;

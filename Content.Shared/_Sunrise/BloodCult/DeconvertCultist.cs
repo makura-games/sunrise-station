@@ -20,6 +20,23 @@ public sealed partial class DeconvertCultistEntityEffectSystem : EntityEffectSys
     private readonly string _сultistTag = "Cultist";
     private readonly string _deconvertedTag = "DeconvertedCultist";
 
+    /// <summary>Немедленно снимает служение культу через штатную очистку компонентов и тегов.</summary>
+    public bool TryDeconvert(Entity<BloodCultistComponent?> ent)
+    {
+        if (!CanDeconvert(ent))
+            return false;
+        var cultist = Comp<BloodCultistComponent>(ent);
+        cultist.HolyConvertToken?.Cancel();
+        cultist.HolyConvertToken?.Dispose();
+        ConvertCultist(ent, EntityManager);
+        return true;
+    }
+
+    public bool CanDeconvert(Entity<BloodCultistComponent?> ent, bool quiet = false)
+    {
+        return Resolve(ent, ref ent.Comp, false) && !TerminatingOrDeleted(ent);
+    }
+
     protected override void Effect(Entity<BloodCultistComponent> entity, ref EntityEffectEvent<DeconvertCultist> args)
     {
         var uid = entity.Owner;

@@ -1,30 +1,21 @@
-using System.Linq;
+using Content.Server._Sunrise.AreaEffects;
+using Content.Server._Sunrise.Mech;
+using Content.Shared.EntityEffects;
+using Content.Shared._Sunrise.EntityEffects.Effects;
+using Content.Shared._Sunrise.EntityEffects.Effects.Transform;
+using Content.Shared.EntityEffects.Effects.StatusEffects;
+using Content.Shared.Whitelist;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
-using Content.Shared.Access.Components;
-using Content.Shared.Access.Systems;
 using Content.Shared.Bible.Components;
-using Content.Shared.Damage;
-using Robust.Shared.Prototypes;
-using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Systems;
-using Content.Shared.Examine;
-using Content.Shared.FixedPoint;
-using Content.Shared.Emp;
-using Content.Shared.Emag.Components;
-using Content.Shared.Emag.Systems;
 using Content.Shared.Humanoid;
 using Content.Shared.Mech.Components;
-using Content.Shared.Mech.EntitySystems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
-using Content.Shared.Stunnable;
-using Content.Shared.Vehicle;
-using Content.Shared.Vehicle.Systems;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.ClockworkCult.Effects;
 
@@ -33,36 +24,41 @@ namespace Content.Server._Sunrise.ClockworkCult.Effects;
 /// </summary>
 public sealed partial class ClockworkReconstructionSystem : EntitySystem
 {
-    [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private ClockworkAuraSystem _aura = default!;
-    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private AreaEffectSystem _areaEffects = default!;
+    [Dependency] private SharedEntityEffectsSystem _effects = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private SharedStunSystem _stun = default!;
-    [Dependency] private SharedMechSystem _mech = default!;
-    [Dependency] private VehicleSystem _vehicle = default!;
-    [Dependency] private AccessReaderSystem _access = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private MechConversionSystem _mechConversion = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
     private readonly HashSet<EntityUid> _targets = new();
 
     public override void Initialize()
     {
         SubscribeLocalEvent<ClockworkReconstructionEvent>(OnReconstruction);
-        SubscribeLocalEvent<ClockworkMechComponent, ContainerVehicleEntryAttemptEvent>(OnMechEntry);
-        SubscribeLocalEvent<ClockworkMechComponent, DamageModifyEvent>(OnMechDamage);
-        SubscribeLocalEvent<ClockworkMechComponent, ExaminedEvent>(OnMechExamined);
+        SubscribeLocalEvent<ClockworkMechComponent, ComponentStartup>(OnMechStartup);
     }
 
     private void OnReconstruction(ClockworkReconstructionEvent args)
     {
         if (!float.IsFinite(args.Radius) || args.Radius <= 0)
             return;
-        _aura.CollectTargets(args.Center, args.Radius, _targets);
+        _areaEffects.CollectTargets(args.Center, args.Radius, _targets);
+        EntityEffect[] penalties =
+        [
+            new SunriseContentsEffect
+            {
+                Blacklist = new EntityWhitelist { Components = ["ClockworkCultist", "BibleUser"] },
+                Effects = [new SunriseEmpTarget { Energy = args.HumanoidEmpEnergy, Duration = args.HumanoidEmpDuration }],
+            },
+            new ModifyParalysis { Time = args.HumanoidParalyzeDuration, Type = StatusEffectMetabolismType.Add },
+        ];
         foreach (var uid in _targets)
         {
             if (TryComp<MechComponent>(uid, out var mech))
             {
                 if (args.ConvertMechs)
-                    ConvertMech((uid, mech));
+                    TryConvertMech((uid, mech), args.Source);
                 continue;
             }
 
@@ -79,73 +75,22 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
             if (!HasComp<HumanoidProfileComponent>(uid) || HasComp<BibleUserComponent>(uid))
                 continue;
 
-            _aura.ApplyEmpToMobAndEquipment(uid, args.HumanoidEmpEnergy, args.HumanoidEmpDuration, args.Source);
-            _stun.TryAddParalyzeDuration(uid, args.HumanoidParalyzeDuration);
+            _effects.TryApplyEffects(uid, penalties, user: args.Source);
         }
     }
 
-    private void ConvertMech(Entity<MechComponent> ent)
+    private void OnMechStartup(Entity<ClockworkMechComponent> entity, ref ComponentStartup args)
     {
-        if (TryComp<ClockworkMechProtectionComponent>(ent, out var protection))
-        {
-            _popup.PopupEntity(Loc.GetString(protection.Popup), ent.Owner);
-            return;
-        }
-
-        if (TryComp<ClockworkMechComponent>(ent, out var clockwork))
-        {
-            RepairMech(ent, clockwork);
-            return;
-        }
-
-        // Чужого пилота извлекаем штатным API до изменения доступа; отказ сохраняет исходный мех.
-        if (_vehicle.TryGetOperator(ent.Owner, out var pilot) &&
-            !HasComp<ClockworkCultistComponent>(pilot.Value.Owner) && !_vehicle.TryExit(ent.Owner))
-            return;
-
-        EnsureComp<ClockworkMechComponent>(ent);
-        var emagged = EnsureComp<EmaggedComponent>(ent);
-        emagged.EmagType |= EmagType.All;
-        Dirty(ent.Owner, emagged);
-        ent.Comp.EquipmentWhitelist = null;
-        if (TryComp<AccessReaderComponent>(ent, out var reader))
-            _access.TryClearAccesses((ent, reader));
-        Dirty(ent);
+        // Время обращения задаёт культовый маркер, а конфигурация внешнего вида существует с момента спавна.
+        var appearance = EnsureComp<AppearanceComponent>(entity);
+        _appearance.SetData(entity, ClockworkMechVisuals.ConversionTime, _timing.CurTime, appearance);
     }
 
-    private void RepairMech(Entity<MechComponent> ent, ClockworkMechComponent clockwork)
-    {
-        if (!TryComp<DamageableComponent>(ent, out var damageable))
-            return;
+    /// <summary>Применяет общий профиль обращения меха Ратвара.</summary>
+    public bool TryConvertMech(Entity<MechComponent?> mech, EntityUid source)
+        => _mechConversion.TryConvert(mech, "SunriseClockworkMechConversion");
 
-        var repaired = _damage.GetPositiveDamage((ent.Owner, damageable));
-        var remainingRepair = ent.Comp.MaxIntegrity * Math.Clamp(clockwork.RepairFraction, 0f, 1f);
-        foreach (var type in repaired.DamageDict.Keys.OrderBy(type => type.Id, StringComparer.Ordinal).ToArray())
-        {
-            var healed = FixedPoint2.Min(FixedPoint2.Max(repaired.DamageDict[type], FixedPoint2.Zero), remainingRepair);
-            repaired.DamageDict[type] -= healed;
-            remainingRepair -= healed;
-        }
+    public bool CanConvertMech(Entity<MechComponent?> mech, bool quiet = false)
+        => _mechConversion.CanConvert(mech, "SunriseClockworkMechConversion", quiet);
 
-        _damage.SetDamage((ent.Owner, damageable), repaired);
-        _mech.SetIntegrity(ent.Owner, ent.Comp.MaxIntegrity - _damage.GetPositiveDamage((ent.Owner, damageable)).GetTotal(), ent.Comp);
-    }
-
-    private void OnMechExamined(Entity<ClockworkMechComponent> ent, ref ExaminedEvent args)
-    {
-        if (!TryComp<ClockworkMechAppearanceComponent>(ent, out var appearance) || appearance.BaseState == null)
-            args.PushMarkup(Loc.GetString(ent.Comp.ExamineText));
-    }
-
-    private void OnMechEntry(Entity<ClockworkMechComponent> ent, ref ContainerVehicleEntryAttemptEvent args)
-    {
-        if (!HasComp<ClockworkCultistComponent>(args.Entering))
-            args.Cancelled = true;
-    }
-
-    private void OnMechDamage(Entity<ClockworkMechComponent> ent, ref DamageModifyEvent args)
-    {
-        if (_proto.TryIndex(ent.Comp.DamageModifierSet, out var modifiers))
-            args.Damage = DamageSpecifier.ApplyModifierSet(args.Damage, modifiers, args.ArmorPenetration, args.CanHeal);
-    }
 }

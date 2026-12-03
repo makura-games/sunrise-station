@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.WorldConversion;
+using Content.Shared.EntityEffects;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
@@ -86,27 +87,7 @@ public sealed partial class ClockworkReconstructEffectComponent : Component
     [DataField]
     public ProtoId<WorldConversionMapPrototype> ConversionMap = "ClockworkWorldConversion";
 
-    /// <summary>
-    /// Лечение механического урона живых культистов в радиусе.
-    /// </summary>
+    /// <summary>Снимок цепочки эффектов области источника волны.</summary>
     [DataField]
-    public float BruteHeal = 40f;
-
-    /// <summary>
-    /// Лечение ожогового урона живых культистов в радиусе.
-    /// </summary>
-    [DataField]
-    public float BurnHeal = 40f;
-
-    /// <summary>
-    /// Реагент стимулятора, вводимый живым культистам в радиусе.
-    /// </summary>
-    [DataField]
-    public ProtoId<ReagentPrototype> EpinephrineReagent = "Epinephrine";
-
-    /// <summary>
-    /// Количество <see cref="EpinephrineReagent"/>, вводимое живым культистам в радиусе.
-    /// </summary>
-    [DataField]
-    public FixedPoint2 EpinephrineAmount = FixedPoint2.New(5);
+    public ProtoId<EntityEffectPrototype> ReconstructionEffect = "SunriseClockworkShardReconstruction";
 }

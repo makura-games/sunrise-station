@@ -14,19 +14,33 @@ public sealed partial class ClockworkBorgUpgradeSystem
 
     private bool ConvertStationAi(Entity<StationAiCoreComponent> core, ProtoId<SiliconLawsetPrototype> lawsetId)
     {
-        if (!_stationAi.TryGetHeld(core.AsNullable(), out var brainUid) || Deleted(brainUid.Value))
+        if (TerminatingOrDeleted(core.Owner))
             return false;
 
-        var aiBrain = brainUid.Value;
-        if (_mobState.IsDead(aiBrain) || _cultistQuery.HasComp(aiBrain))
+        var hasBrain = _stationAi.TryGetHeld(core.AsNullable(), out var brainUid);
+        if (hasBrain && (TerminatingOrDeleted(brainUid!.Value) || _mobState.IsDead(brainUid.Value)))
             return false;
 
-        ApplyClockworkSiliconConversion(aiBrain, lawsetId, EnsureComp<ClockworkCultistComponent>(aiBrain).MindRoleCultistPrototypeId);
+        var firstConversion = !HasComp<ClockworkConvertedAiCoreComponent>(core.Owner);
+        if (!firstConversion && (!hasBrain || _cultistQuery.HasComp(brainUid!.Value)))
+            return false;
 
         var overlay = EnsureComp<ClockworkConvertedAiCoreComponent>(core.Owner);
+        EnsureComp<Content.Shared.Silicons.Laws.Components.SiliconLawProviderComponent>(core.Owner);
+        _siliconLaw.SetLaws(_siliconLaw.GetLawset(lawsetId).Laws, core.Owner);
+        EnsureComp<Content.Server._Sunrise.Silicons.Laws.Components.BlockLawChangeComponent>(core.Owner);
         Dirty(core.Owner, overlay);
-
-        var convertedBorgs = CascadeConvertStationBorgs(core.Owner, lawsetId, Comp<ClockworkCultistComponent>(aiBrain).NanoTrasenFactionId);
+        if (!hasBrain)
+        {
+            if (firstConversion)
+                CascadeConvertStationBorgs(core.Owner, lawsetId, "NanoTrasen");
+            return true;
+        }
+        var aiBrain = brainUid!.Value;
+        if (!_mobState.IsDead(aiBrain) && !_cultistQuery.HasComp(aiBrain))
+            ApplyClockworkSiliconConversion(aiBrain, lawsetId, EnsureComp<ClockworkCultistComponent>(aiBrain).MindRoleCultistPrototypeId);
+        var convertedBorgs = firstConversion
+            ? CascadeConvertStationBorgs(core.Owner, lawsetId, "NanoTrasen") : 0;
 
         if (_actorQuery.TryGetComponent(aiBrain, out var aiActor))
         {
@@ -42,6 +56,12 @@ public sealed partial class ClockworkBorgUpgradeSystem
         }
 
         return true;
+    }
+
+    private void OnConvertedAiCoreBrainInserted(Entity<ClockworkConvertedAiCoreComponent> ent, ref Robust.Shared.Containers.EntInsertedIntoContainerMessage args)
+    {
+        if (args.Container.ID == StationAiCoreComponent.Container && _aiCoreQuery.TryComp(ent.Owner, out var core))
+            ConvertStationAi((ent.Owner, core), ClockworkBorgPreset.Default.LawsetId);
     }
 
     private int CascadeConvertStationBorgs(EntityUid aiCore, ProtoId<SiliconLawsetPrototype> lawsetId, ProtoId<Content.Shared.NPC.Prototypes.NpcFactionPrototype> crewFaction)
@@ -109,6 +129,9 @@ public sealed partial class ClockworkBorgUpgradeSystem
 
             if (!sameScope)
                 continue;
+
+            if (HasComp<ClockworkConvertedAiCoreComponent>(coreUid))
+                return true;
 
             if (_stationAi.TryGetHeld((coreUid, coreComp), out var brainUid)
                 && _cultistQuery.HasComp(brainUid.Value)
