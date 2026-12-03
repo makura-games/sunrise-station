@@ -136,7 +136,7 @@
     - SimpleNeutral
   - type: HTN
     rootTask:
-      task: SimpleHostileCompound
+      task: SunriseSlimeCompound # Sunrise edit - подключаем ксенобиологическое поведение слаймов
   - type: TTS
     voice: Tracer
 

@@ -29,9 +29,14 @@ public sealed partial class SlimeSplitOperator : HTNOperator
         if (!_entMan.TryGetComponent<SlimeComponent>(owner, out var slime))
             return HTNOperatorStatus.Failed;
 
+        if (!IsReadyToSplit(slime))
+            return HTNOperatorStatus.Failed;
+
         if (!_slimeSystem.QueueSlimeSplit((owner, slime), SplitAmount))
             return HTNOperatorStatus.Failed;
 
         return HTNOperatorStatus.Finished;
     }
+
+    public static bool IsReadyToSplit(SlimeComponent slime) => slime.CurrentNutrition >= slime.MaxNutrition;
 }

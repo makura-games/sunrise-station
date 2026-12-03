@@ -501,6 +501,11 @@
     sprite: _Sunrise/Mobs/Xenobiology/slimes.rsi
     layers:
     - state: slime_gray_extract
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+  - type: SlimeExtract
+    containerName: slimeExtractInput
 
 - type: entity
   id: SunriseSlimeExtractGray

@@ -1,0 +1,46 @@
+- type: htnCompound
+  id: SunriseSlimeCompound
+  branches:
+  - tasks:
+    - !type:HTNCompoundTask
+      task: MeleeCombatCompound
+
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:SlimeFindEdibleTargetOperator
+        targetFoodTag: VimPilot
+    - !type:HTNPrimitiveTask
+      operator: !type:SlimeTargetKnownEdibleTargetOperator
+        targetKey: SlimeFoodTarget
+        targetMoveKey: TargetCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: true
+        removeKeyOnFinish: false
+        targetKey: TargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: MeleeRange
+    - !type:HTNPrimitiveTask
+      operator: !type:SlimeEatOperator
+        targetKey: SlimeFoodTarget
+
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:SlimeLocateFeedingSpotOperator
+        targetMoveKey: TargetCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: true
+        removeKeyOnFinish: false
+        targetKey: TargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: MeleeRange
+
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:SlimeSplitOperator
+        splitAmount: 3
+
+  - tasks:
+    - !type:HTNCompoundTask
+      task: IdleCompound
