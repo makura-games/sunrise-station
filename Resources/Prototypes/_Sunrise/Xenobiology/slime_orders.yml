@@ -1,27 +1,35 @@
 - type: slimeOrderTier
   id: SunriseSlimeOrderTierCommon
-  weight: 50
+  ordersPerPayout: 5
+  minExtractAmount: 3
+  maxExtractAmount: 5
   researchPoints: 2000
   credits: 5000
   extracts: [ SunriseSlimeExtractGray, SunriseSlimeExtractOrange, SunriseSlimeExtractPurple, SunriseSlimeExtractBlue, SunriseSlimeExtractIron, SunriseSlimeExtractYellow ]
 
 - type: slimeOrderTier
   id: SunriseSlimeOrderTierMid
-  weight: 30
+  ordersPerPayout: 3
+  minExtractAmount: 2
+  maxExtractAmount: 3
   researchPoints: 3000
   credits: 7500
   extracts: [ SunriseSlimeExtractDarkPink, SunriseSlimeExtractDarkBlue, SunriseSlimeExtractSilver, SunriseSlimeExtractBluespace, SunriseSlimeExtractSepia, SunriseSlimeExtractAzure, SunriseSlimeExtractPyrite, SunriseSlimeExtractQuartz, SunriseSlimeExtractSalt, SunriseSlimeExtractCoal ]
 
 - type: slimeOrderTier
   id: SunriseSlimeOrderTierRare
-  weight: 15
+  ordersPerPayout: 1
+  minExtractAmount: 1
+  maxExtractAmount: 2
   researchPoints: 5000
   credits: 10000
   extracts: [ SunriseSlimeExtractRed, SunriseSlimeExtractGreen, SunriseSlimeExtractPink, SunriseSlimeExtractGold, SunriseSlimeExtractMeat ]
 
 - type: slimeOrderTier
   id: SunriseSlimeOrderTierHigh
-  weight: 5
+  ordersPerPayout: 1
+  minExtractAmount: 1
+  maxExtractAmount: 1
   researchPoints: 7500
   credits: 12500
   extracts: [ SunriseSlimeExtractOil, SunriseSlimeExtractLightPink, SunriseSlimeExtractBlack, SunriseSlimeExtractBananium ]

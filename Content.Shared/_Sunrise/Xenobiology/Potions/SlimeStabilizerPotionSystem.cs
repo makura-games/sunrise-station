@@ -35,8 +35,27 @@ public sealed partial class SlimeStabilizerPotionSystem : EntitySystem
         return true;
     }
 
-    private bool CanDo(EntityUid target, out SlimeComponent slime) =>
-        _entityManager.TryGetComponent(target, out slime!) && slime.ActualMutationChance > 0;
+    private bool CanDo(EntityUid target, out SlimeComponent slime)
+    {
+        if (!_entityManager.TryGetComponent(target, out slime!))
+            return false;
+
+        return WouldReduceMutationChance(slime);
+    }
+
+    public static bool WouldReduceMutationChance(SlimeComponent slime)
+    {
+        var nextBaseChance = FixedPoint2.Clamp(
+            slime.MutationChance + FixedPoint2.New((float) SlimeStabilizerPotionComponent.MutationChangeAmount),
+            FixedPoint2.Zero,
+            FixedPoint2.New(1));
+        var nextChance = FixedPoint2.Clamp(
+            nextBaseChance + slime.SlimeMutationChanceModifier,
+            FixedPoint2.Zero,
+            FixedPoint2.New(1));
+
+        return slime.ActualMutationChance > nextChance;
+    }
 
     private void Do(EntityUid target, SlimeComponent slime, EntityUid user)
     {

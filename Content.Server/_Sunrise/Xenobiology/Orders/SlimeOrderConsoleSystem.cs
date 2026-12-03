@@ -34,7 +34,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
     {
         base.Initialize();
         _tiers = ProtoMan.EnumeratePrototypes<SlimeOrderTierPrototype>()
-            .Where(tier => tier.Extracts.Count > 0 && tier.Weight > 0)
+            .Where(tier => tier.Extracts.Count > 0 && tier.OrdersPerPayout > 0)
             .ToList();
 
         SubscribeLocalEvent<SlimeOrderStationComponent, ComponentInit>(OnStationInit);
@@ -88,10 +88,13 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             return;
 
         var offers = new List<SlimeOrderOfferData>();
+        var tierSchedule = BuildTierSchedule(
+            _tiers.Select(tier => tier.OrdersPerPayout).ToList(),
+            SlimeOrderStationComponent.OffersPerPayout);
         foreach (var payout in Enum.GetValues<SlimeOrderPayoutType>())
         {
-            for (var i = 0; i < SlimeOrderStationComponent.OffersPerPayout; i++)
-                offers.Add(CreateOffer(offers, payout));
+            foreach (var tierIndex in tierSchedule)
+                offers.Add(CreateOffer(offers, payout, _tiers[tierIndex]));
         }
 
         station.RefreshCycle(offers, _timing.CurTime + SlimeOrderStationComponent.RefreshDelay);
@@ -203,11 +206,25 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
                _research.TryGetClientServer(consoleUid, out _, out _, client);
     }
 
-    private SlimeOrderOfferData CreateOffer(List<SlimeOrderOfferData> currentOffers, SlimeOrderPayoutType payout)
+    internal static List<int> BuildTierSchedule(
+        IReadOnlyList<int> ordersPerTier,
+        int offerCount)
     {
-        var tier = PickTier();
+        if (offerCount <= 0 || ordersPerTier.Any(count => count < 0) || ordersPerTier.Sum() != offerCount)
+            return new List<int>();
+
+        return Enumerable.Range(0, ordersPerTier.Count)
+            .SelectMany(tierIndex => Enumerable.Repeat(tierIndex, ordersPerTier[tierIndex]))
+            .ToList();
+    }
+
+    private SlimeOrderOfferData CreateOffer(
+        List<SlimeOrderOfferData> currentOffers,
+        SlimeOrderPayoutType payout,
+        SlimeOrderTierPrototype tier)
+    {
         var extract = tier.Extracts[_random.Next(tier.Extracts.Count)];
-        var amount = _random.Next(1, SlimeOrderConsoleComponent.SamplesContainerCount + 1);
+        var amount = _random.Next(tier.MinExtractAmount, tier.MaxExtractAmount + 1);
         var points = payout == SlimeOrderPayoutType.Credits ? 0 : tier.ResearchPoints;
         var credits = payout == SlimeOrderPayoutType.Points ? 0 : tier.Credits;
         if (payout == SlimeOrderPayoutType.Both)
@@ -223,19 +240,6 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         } while (currentOffers.Any(order => order.OrderId == id));
 
         return new SlimeOrderOfferData(id, tier.ID, payout, [new SlimeOrderManifestEntry(extract, amount)], points, credits);
-    }
-
-    private SlimeOrderTierPrototype PickTier()
-    {
-        var roll = _random.Next(_tiers.Sum(tier => tier.Weight));
-        foreach (var tier in _tiers)
-        {
-            roll -= tier.Weight;
-            if (roll < 0)
-                return tier;
-        }
-
-        return _tiers[^1];
     }
 
     private bool CanPayOrder(EntityUid stationUid, EntityUid consoleUid, SlimeOrderOfferData order)

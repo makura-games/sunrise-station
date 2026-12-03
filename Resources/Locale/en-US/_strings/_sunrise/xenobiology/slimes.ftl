@@ -39,4 +39,4 @@ slime-fireproof-potion-applied = Fireproof potion applied. { $uses } { $uses ->
 slime-camera-tagger-connected = Camera connected to the xenobiology network.
 
 slime-mutation-potion-max-chance = { $name } already has the maximum mutation chance.
-slime-stabilizer-potion-min-chance = { $name } already has a zero mutation chance.
+slime-stabilizer-potion-min-chance = The stabilizer cannot reduce { $name }'s final mutation chance any further.

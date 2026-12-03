@@ -16,7 +16,13 @@ public sealed partial class SlimeOrderTierPrototype : IPrototype
     public List<EntProtoId> Extracts = new();
 
     [DataField]
-    public int Weight = 1;
+    public int OrdersPerPayout = 1;
+
+    [DataField]
+    public int MinExtractAmount = 1;
+
+    [DataField]
+    public int MaxExtractAmount = 5;
 
     [DataField]
     public int ResearchPoints;

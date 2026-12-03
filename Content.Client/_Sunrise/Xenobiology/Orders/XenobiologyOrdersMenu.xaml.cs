@@ -152,7 +152,7 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
             };
             var body = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(8) };
             var heading = new RichTextLabel();
-            heading.SetMarkup($"[color=#00f0ff]{Loc.GetString("slime-orders-order-id", ("id", order.OrderId))}[/color]");
+            heading.SetMarkup($"[color={GetTierColor(order.Tier)}]{Loc.GetString(GetTierNameKey(order.Tier))}[/color]  [color=#00f0ff]{Loc.GetString("slime-orders-order-id", ("id", order.OrderId))}[/color]");
             var manifest = new RichTextLabel();
             manifest.SetMarkup(FormatOrder(order));
             var reward = new RichTextLabel();
@@ -194,6 +194,24 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
             ? Loc.GetString(prototype.Name)
             : prototypeId;
     }
+
+    private static string GetTierNameKey(string tier) => tier switch
+    {
+        "SunriseSlimeOrderTierCommon" => "slime-orders-tier-common",
+        "SunriseSlimeOrderTierMid" => "slime-orders-tier-mid",
+        "SunriseSlimeOrderTierRare" => "slime-orders-tier-rare",
+        "SunriseSlimeOrderTierHigh" => "slime-orders-tier-high",
+        _ => "slime-orders-tier-unknown",
+    };
+
+    private static string GetTierColor(string tier) => tier switch
+    {
+        "SunriseSlimeOrderTierCommon" => "#37ff8b",
+        "SunriseSlimeOrderTierMid" => "#00eaff",
+        "SunriseSlimeOrderTierRare" => "#d66bff",
+        "SunriseSlimeOrderTierHigh" => "#ffb000",
+        _ => "#ffffff",
+    };
 
     private static string FormatReward(int points, int credits)
     {

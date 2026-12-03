@@ -43,4 +43,4 @@ slime-fireproof-potion-applied = Зелье огнестойкости прим�
 slime-camera-tagger-connected = Камера подключена к ксенобиологической сети.
 
 slime-mutation-potion-max-chance = У { $name } уже максимальный шанс мутации.
-slime-stabilizer-potion-min-chance = У { $name } уже нулевой шанс мутации.
+slime-stabilizer-potion-min-chance = Стабилизатор не сможет уменьшить итоговый шанс мутации у { $name }.
