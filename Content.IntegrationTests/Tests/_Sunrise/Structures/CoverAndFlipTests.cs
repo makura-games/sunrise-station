@@ -344,6 +344,7 @@ public sealed class CoverAndFlipTests : InteractionTest
     [Test]
     public async Task VendingMachineCrushTemporarilySquashesVictim()
     {
+        await AddGravity();
         NetEntity victimNet = default;
         EntityUid machine = default;
         await Server.WaitAssertion(() =>
@@ -366,6 +367,7 @@ public sealed class CoverAndFlipTests : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var flippable = SEntMan.GetComponent<FlippableStructureComponent>(machine);
+            flippable.CrushVisualDuration = TimeSpan.FromSeconds(15);
             SEntMan.System<SharedStructureFlipSystem>().ToppleOnto((machine, flippable), SEntMan.GetEntity(victimNet));
         });
         await RunSeconds(0.5f);

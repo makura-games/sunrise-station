@@ -164,6 +164,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -246,6 +247,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -278,6 +280,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -310,6 +313,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -342,6 +346,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -374,6 +379,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -406,6 +412,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -438,6 +445,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -470,6 +478,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -502,6 +511,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -534,6 +544,7 @@
   - type: Construction
     graph: FlippedCoveredTable
     node: covered
+    deconstructionTarget: null
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
