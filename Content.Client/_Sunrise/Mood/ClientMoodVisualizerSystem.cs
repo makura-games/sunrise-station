@@ -24,12 +24,6 @@ public sealed partial class ClientMoodVisualizerSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnAfterAutoHandleState(Entity<MoodVisualsComponent> ent, ref AfterAutoHandleStateEvent args)
-    {
-        QueueUpdate(ent.Owner);
-    }
-
-    [SubscribeLocalEvent]
     private void OnLayerVisibilityChanged(Entity<MoodVisualsComponent> ent, ref HumanoidLayerVisibilityChangedEvent args)
     {
         QueueUpdate(ent.Owner);
