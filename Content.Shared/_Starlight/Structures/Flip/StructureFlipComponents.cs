@@ -23,7 +23,11 @@ public sealed partial class FlippableStructureComponent : Component
     /// How much time it takes to flip entity
     /// </summary>
     [DataField]
-    public TimeSpan Delay = TimeSpan.FromSeconds(1.5);
+    public TimeSpan Delay = TimeSpan.FromSeconds(1);
+
+    /// <summary>Вероятность немедленного переворота при тяге.</summary>
+    [DataField, AutoNetworkedField]
+    public float PullImmediateChance = 0.75f;
 
     /// <summary>
     /// How much time it takes to unflip entity
@@ -76,11 +80,15 @@ public sealed partial class FlippableStructureComponent : Component
     [DataField]
     public TimeSpan CrushKnockdown = TimeSpan.FromSeconds(4);
 
+    /// <summary>Длительность визуального расплющивания после падения.</summary>
+    [DataField]
+    public TimeSpan CrushVisualDuration = TimeSpan.FromSeconds(20);
+
     /// <summary>
     /// Sound which will be played on toppling
     /// </summary>
     [DataField]
-    public SoundSpecifier CrushSound = new SoundPathSpecifier("/Audio/Items/Toys/card_tube_bonk.ogg");
+    public SoundSpecifier CrushSound = new SoundCollectionSpecifier("TrayHit");
 
     /// <summary>
     /// Chance of toppling when slipped entity bumps this structure
@@ -93,6 +101,10 @@ public sealed partial class FlippableStructureComponent : Component
     /// </summary>
     [DataField]
     public float SlipMinSpeed = 1.5f;
+
+    /// <summary>Относительная скорость столкновения, выше которой объект падает гарантированно.</summary>
+    [DataField]
+    public float ImpactTopplingSpeed = 5f;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

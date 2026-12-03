@@ -41,8 +41,9 @@
     - ForceNoFixRotations
 
 - type: entity
-  id: BarricadeSteel
+  id: BaseSteelBarricade
   parent: BaseBarricadeCover
+  abstract: true
   name: steel barricade
   description: Steel plates welded into a waist-high barrier. Stops a good share of the shots crossing it.
   components:
@@ -62,6 +63,24 @@
     damageModifierSet: Metallic
   - type: Injurable
     damageContainer: BarricadeSteel
+  - type: Repairable
+    qualityNeeded: Welding
+    fuelCost: 5
+    damage:
+      types:
+        Blunt: -50
+        Slash: -50
+        Piercing: -50
+        Heat: -50
+        Shock: -50
+        Structural: -50
+        Mangleness: 5
+    doAfterDelay: 2
+
+- type: entity
+  id: BarricadeSteel
+  parent: BaseSteelBarricade
+  components:
   - type: Destructible
     thresholds:
     - trigger:
@@ -84,19 +103,6 @@
             max: 2
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
-  - type: Repairable
-    qualityNeeded: Welding
-    fuelCost: 5
-    damage:
-      types:
-        Blunt: -50
-        Slash: -50
-        Piercing: -50
-        Heat: -50
-        Shock: -50
-        Structural: -50
-        Mangleness: 1
-    doAfterDelay: 2
   - type: Construction
     graph: BarricadeCover
     node: steel
@@ -132,7 +138,7 @@
 
 - type: entity
   id: BarricadeSteelSand
-  parent: BarricadeSteel
+  parent: BaseSteelBarricade
   name: sandbagged steel barricade
   description: Steel plates backed by tightly packed sandbags.
   components:
@@ -150,7 +156,7 @@
     level: HardenedMetal
   - type: Reflect
     reflectProb: 0.05
-    spread: 180
+    spread: 360
     soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
     reflects:
     - NonEnergy
@@ -181,7 +187,7 @@
         Heat: -50
         Shock: -50
         Structural: -50
-        Mangleness: 10
+        Mangleness: 15
   - type: Construction
     graph: BarricadeCover
     node: steelSand

@@ -1,10 +1,13 @@
 using Content.Shared._Starlight.Weapons.Cover.Components;
 using Content.Shared._Starlight.Weapons.Cover.Systems;
+using Content.Shared._Starlight.Random;
 using Content.Shared._Starlight.Traits.Unlucky;
 using Content.Shared._Sunrise.Movement.Pulling;
+using Content.Shared._Sunrise.Structures.Flip;
 using Content.Shared.Climbing.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
+using Content.Shared.Physics;
 using Content.Shared.Stunnable;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -18,6 +21,7 @@ using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Storage.Components;
+using Content.Shared.VendingMachines.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Physics.Collision.Shapes;
 using System.Numerics;
@@ -59,6 +63,8 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPullingAnimationSystem _pullAnimation = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private CrushedAppearanceSystem _crushedAppearance = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
 
     private const float TablePullMoveDistance = 0.15f;
 
@@ -68,15 +74,39 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnTablePullAttempt(Entity<FlippableStructureComponent> ent, ref TablePullAttemptEvent args)
     {
-        if (ent.Comp.FlippedPrototype == null)
+        if (!args.Handled)
+            args.Handled = TryHandlePullInteraction(ent, args.User);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnFlippedPullAttempt(Entity<FlippedStructureComponent> ent, ref TablePullAttemptEvent args)
+    {
+        if (args.Handled)
             return;
 
         args.Handled = true;
-        TryToggleTablePull(ent, args.User);
+        TryStartFlip(ent, args.User, GetUnflipDelay(ent));
+    }
+
+    private TimeSpan GetUnflipDelay(Entity<FlippedStructureComponent> ent)
+        => ent.Comp.UprightPrototype == null && TryComp<FlippableStructureComponent>(ent, out var flippable)
+            ? flippable.UnflipDelay
+            : ent.Comp.Delay;
+
+    private bool TryHandlePullInteraction(Entity<FlippableStructureComponent> ent, EntityUid user)
+    {
+        if (HasComp<FlippedStructureComponent>(ent))
+            return false;
+
+        if (ent.Comp.FlippedPrototype == null && !Transform(ent).Anchored)
+            return false;
+
+        TryToggleTablePull(ent, user);
+        return true;
     }
 
     public bool CanStartTablePull(Entity<FlippableStructureComponent> table, EntityUid user, float range = PullingSystem.PullRange)
-        => table.Comp.FlippedPrototype != null && CanFlip(table) &&
+        => (table.Comp.FlippedPrototype != null || Transform(table).Anchored) && CanFlip(table) &&
            !TerminatingOrDeleted(user) && _actionBlocker.CanInteract(user, table) &&
            (!TryComp<TablePullTargetComponent>(table, out var grabbed) || grabbed.Puller == user) &&
            TryComp<PullerComponent>(user, out var puller) && puller.Pulling == null &&
@@ -99,6 +129,7 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
         var pull = EnsureComp<TablePullerComponent>(user);
         pull.Table = table.Owner;
         pull.StartPosition = Transform(user).Coordinates;
+        pull.AttemptSeed = unchecked((int) _timing.CurTick.Value);
         Dirty(user, pull);
         var target = EnsureComp<TablePullTargetComponent>(table);
         target.Puller = user;
@@ -111,6 +142,10 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnTablePullerShutdown(Entity<TablePullerComponent> ent, ref ComponentShutdown args)
     {
+        var doAfter = ent.Comp.FlipDoAfter;
+        ent.Comp.FlipDoAfter = null;
+        _doAfter.Cancel(doAfter);
+
         if (!TryComp<TablePullTargetComponent>(ent.Comp.Table, out var target) || target.Puller != ent.Owner)
             return;
 
@@ -129,6 +164,9 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
 
     public bool TryFlipPulledTable(Entity<TablePullerComponent> pull, EntityCoordinates newPosition)
     {
+        if (pull.Comp.FlipDoAfter != null)
+            return false;
+
         if (!Exists(pull.Comp.StartPosition.EntityId) || !Exists(newPosition.EntityId) ||
             !TryComp<FlippableStructureComponent>(pull.Comp.Table, out var table) ||
             !CanStartTablePull((pull.Comp.Table, table), pull.Owner, SharedInteractionSystem.InteractionRange))
@@ -149,13 +187,145 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
         if (direction.LengthSquared() < TablePullMoveDistance * TablePullMoveDistance)
             return false;
 
-        var tableUid = pull.Comp.Table;
-        var xform = Transform(tableUid);
-        var parentRotation = _transform.GetWorldRotation(xform) - xform.LocalRotation;
-        var rotation = (direction.ToWorldAngle() - parentRotation).GetCardinalDir().ToAngle();
-        RemComp<TablePullerComponent>(pull);
-        Swap(tableUid, table.FlippedPrototype!.Value, rotation, pull.Owner);
+        var target = pull.Comp.Table;
+        if (!CanPullFlipInto((target, table), direction))
+        {
+            RemComp<TablePullerComponent>(pull);
+            _popup.PopupClient(Loc.GetString("structure-flip-pull-blocked"), target, pull.Owner);
+            return false;
+        }
+
+        if (DeterministicRandom.Prob(table.PullImmediateChance, GetNetEntity(pull.Owner).Id,
+                GetNetEntity(target).Id, pull.Comp.AttemptSeed))
+        {
+            RemComp<TablePullerComponent>(pull);
+            FlipPulledStructure((target, table), pull.Owner, direction);
+            return true;
+        }
+
+        var args = new DoAfterArgs(EntityManager, pull.Owner, table.Delay,
+            new PulledStructureFlipDoAfterEvent(direction), target, target: target)
+        {
+            BreakOnDamage = true,
+            BreakOnMove = false,
+            NeedHand = true,
+            NeedAnyFreeHand = true,
+        };
+
+        if (!_doAfter.TryStartDoAfter(args, out var id))
+            return false;
+
+        pull.Comp.FlipDoAfter = id;
         return true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPulledStructureFlipDoAfter(Entity<FlippableStructureComponent> ent, ref PulledStructureFlipDoAfterEvent args)
+        => TryFinishPulledStructureFlip(ent, args);
+
+    private bool CanFinishPulledStructureFlip(Entity<FlippableStructureComponent> ent, PulledStructureFlipDoAfterEvent args)
+        => !args.Cancelled && !args.Handled &&
+           CanStartTablePull(ent, args.User, SharedInteractionSystem.InteractionRange) &&
+           CanPullFlipInto(ent, args.Direction);
+
+    private bool TryFinishPulledStructureFlip(Entity<FlippableStructureComponent> ent, PulledStructureFlipDoAfterEvent args)
+    {
+        if (!TryComp<TablePullerComponent>(args.User, out var pull) ||
+            pull.Table != ent.Owner || pull.FlipDoAfter != args.DoAfter.Id)
+            return false;
+
+        pull.FlipDoAfter = null;
+        var canFlip = CanFinishPulledStructureFlip(ent, args);
+        RemComp<TablePullerComponent>(args.User);
+        if (!canFlip)
+            return false;
+
+        FlipPulledStructure(ent, args.User, args.Direction);
+        args.Handled = true;
+        return true;
+    }
+
+    private void FlipPulledStructure(Entity<FlippableStructureComponent> ent, EntityUid user, Vector2 direction)
+    {
+        if (ent.Comp.FlippedPrototype is { } prototype)
+        {
+            var xform = Transform(ent);
+            var parentRotation = _transform.GetWorldRotation(xform) - xform.LocalRotation;
+            var rotation = (direction.ToWorldAngle() - parentRotation).GetCardinalDir().ToAngle();
+            Swap(ent, prototype, rotation, user);
+        }
+        else
+        {
+            var tilt = direction.X > 0 ? Angle.FromDegrees(-90) : Angle.FromDegrees(90);
+            if (HasComp<VendingMachineComponent>(ent) && TryGetFallTile(ent, direction, out var grid, out var bounds))
+            {
+                CrushEntitiesInFallTile(ent, user, grid, bounds);
+            }
+            FlipInPlace(ent, user, fallTowards: true, predictedBy: user, tiltOverride: tilt);
+        }
+    }
+
+    private bool TryGetFallTile(EntityUid uid, Vector2 direction, out EntityUid grid, out Box2 bounds)
+    {
+        grid = default;
+        bounds = default;
+        var xform = Transform(uid);
+        if (xform.GridUid is not { } gridUid || direction == Vector2.Zero)
+            return false;
+
+        grid = gridUid;
+        var gridRotation = _transform.GetWorldRotation(grid);
+        var localDirection = (-gridRotation).RotateVec(direction);
+        localDirection = MathF.Abs(localDirection.X) >= MathF.Abs(localDirection.Y)
+            ? new Vector2(MathF.Sign(localDirection.X), 0f)
+            : new Vector2(0f, MathF.Sign(localDirection.Y));
+        var position = _transform.ToCoordinates(grid, _transform.GetMapCoordinates(uid)).Position;
+        bounds = Box2.CenteredAround(position + localDirection, new Vector2(0.9f, 0.9f));
+        return true;
+    }
+
+    private bool CanPullFlipInto(Entity<FlippableStructureComponent> ent, Vector2 direction)
+    {
+        if (ent.Comp.FlippedPrototype != null || !HasComp<VendingMachineComponent>(ent))
+            return true;
+
+        if (!TryGetFallTile(ent, direction, out var grid, out var bounds))
+            return false;
+
+        var entities = new HashSet<EntityUid>();
+        _lookup.GetLocalEntitiesIntersecting(grid, bounds, entities, flags: LookupFlags.Static);
+        foreach (var other in entities)
+        {
+            if (other == ent.Owner || HasComp<MobStateComponent>(other) ||
+                !TryComp<PhysicsComponent>(other, out var body) || !body.Hard || !body.CanCollide)
+                continue;
+
+            if ((body.CollisionLayer & (int)(CollisionGroup.Impassable | CollisionGroup.MidImpassable)) != 0)
+                return false;
+        }
+
+        return true;
+    }
+
+    private void CrushEntitiesInFallTile(Entity<FlippableStructureComponent> ent, EntityUid user, EntityUid grid, Box2 bounds)
+    {
+        if (!_net.IsServer || ent.Comp.CrushDamage is not { } damage)
+            return;
+
+        var entities = new HashSet<EntityUid>();
+        _lookup.GetLocalEntitiesIntersecting(grid, bounds, entities, flags: LookupFlags.Dynamic | LookupFlags.Sundries);
+        var crushed = false;
+        foreach (var victim in entities)
+        {
+            if (victim == user || !HasComp<MobStateComponent>(victim) || TerminatingOrDeleted(victim))
+                continue;
+
+            CrushVictim(ent, victim, damage);
+            crushed = true;
+        }
+
+        if (crushed)
+            _audio.PlayPvs(ent.Comp.CrushSound, ent);
     }
 
     [SubscribeLocalEvent]
@@ -187,9 +357,7 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract)
             return;
 
-        var delay = ent.Comp.UprightPrototype == null && TryComp<FlippableStructureComponent>(ent, out var flippable)
-            ? flippable.UnflipDelay
-            : ent.Comp.Delay;
+        var delay = GetUnflipDelay(ent);
 
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
@@ -321,14 +489,16 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
         return (worldAngle - parentRotation).GetCardinalDir().ToAngle();
     }
 
-    private void FlipInPlace(Entity<FlippableStructureComponent> ent, EntityUid pivot, bool fallTowards, EntityUid? predictedBy)
+    private void FlipInPlace(Entity<FlippableStructureComponent> ent, EntityUid pivot, bool fallTowards, EntityUid? predictedBy, Angle? tiltOverride = null)
     {
         var flipped = EnsureComp<FlippedStructureComponent>(ent);
         flipped.UprightPrototype = null;
 
         // Поворачиваем спрайт и форму столкновения в одну сторону.
         var tilt = GetTiltAwayFrom(ent, pivot);
-        if (fallTowards)
+        if (tiltOverride != null)
+            tilt = tiltOverride.Value;
+        else if (fallTowards)
             tilt = -tilt;
 
         if (TryComp<FixturesComponent>(ent, out var fixtures))
@@ -456,38 +626,53 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
 
     [SubscribeLocalEvent]
     private void OnStartCollide(Entity<FlippableStructureComponent> ent, ref StartCollideEvent args)
+        => TryToppleFromCollision(ent, args);
+
+    private bool CanToppleFromCollision(Entity<FlippableStructureComponent> ent, StartCollideEvent args, out float chance)
     {
+        chance = 0f;
         if (_net.IsClient)
-            return;
+            return false;
 
         if (ent.Comp.CrushDamage == null
             || ent.Comp.FlippedPrototype != null
             || !args.OurFixture.Hard
             || !args.OtherFixture.Hard
             || HasComp<FlippedStructureComponent>(ent))
-            return;
+            return false;
 
         var victim = args.OtherEntity;
 
         if (!HasComp<MobStateComponent>(victim))
-            return;
+            return false;
 
         if (TryComp<ClimbingComponent>(victim, out var climbing) && climbing.IsClimbing)
-            return;
+            return false;
 
-        var chance = 0f;
+        var speed = (args.OtherBody.LinearVelocity - args.OurBody.LinearVelocity).Length();
+        if (speed > ent.Comp.ImpactTopplingSpeed)
+            chance = 1f;
 
-        if (HasComp<KnockedDownComponent>(victim) && args.OtherBody.LinearVelocity.Length() >= ent.Comp.SlipMinSpeed)
-            chance = ent.Comp.SlipTopplingChance;
+        if (HasComp<KnockedDownComponent>(victim) && speed >= ent.Comp.SlipMinSpeed)
+            chance = MathF.Max(chance, ent.Comp.SlipTopplingChance);
 
         if (TryComp<UnluckyComponent>(victim, out var unlucky))
             chance = MathF.Max(chance, unlucky.TopplingChance);
 
-        if (chance <= 0f || !_random.Prob(chance))
-            return;
-
-        ToppleOnto(ent.AsNullable(), victim);
+        return chance > 0f && CanToppleOnto(ent, victim);
     }
+
+    private bool TryToppleFromCollision(Entity<FlippableStructureComponent> ent, StartCollideEvent args)
+    {
+        if (!CanToppleFromCollision(ent, args, out var chance) || !_random.Prob(chance))
+            return false;
+
+        ToppleOnto(ent.AsNullable(), args.OtherEntity);
+        return true;
+    }
+
+    private bool CanToppleOnto(Entity<FlippableStructureComponent> ent, EntityUid victim)
+        => !TerminatingOrDeleted(victim) && ent.Comp.CrushDamage != null && CanFlip(ent);
 
     /// <summary>
     /// Topples flippable structure on entity, damages victim and knock it down
@@ -497,14 +682,20 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, false))
             return;
 
-        if (ent.Comp.CrushDamage is not { } damage || !CanFlip(ent))
+        if (!CanToppleOnto((ent.Owner, ent.Comp), victim) || ent.Comp.CrushDamage is not { } damage)
             return;
 
         FlipInPlace((ent.Owner, ent.Comp), victim, fallTowards: true, predictedBy: null);
+        CrushVictim((ent.Owner, ent.Comp), victim, damage);
+        _audio.PlayPvs(ent.Comp.CrushSound, victim);
+    }
 
+    private void CrushVictim(Entity<FlippableStructureComponent> ent, EntityUid victim, DamageSpecifier damage)
+    {
         _damageable.TryChangeDamage(victim, damage, origin: ent);
         _stun.TryKnockdown(victim, ent.Comp.CrushKnockdown, refresh: true);
-        _audio.PlayPvs(ent.Comp.CrushSound, victim);
+        if (HasComp<VendingMachineComponent>(ent))
+            _crushedAppearance.Apply(victim, ent.Comp.CrushVisualDuration);
 
         _popup.PopupEntity(Loc.GetString("structure-flip-topple-victim", ("structure", ent.Owner)),
             victim, victim, PopupType.LargeCaution);
@@ -515,3 +706,16 @@ public sealed partial class SharedStructureFlipSystem : EntitySystem
 
 [Serializable, NetSerializable]
 public sealed partial class StructureFlipDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class PulledStructureFlipDoAfterEvent : SimpleDoAfterEvent
+{
+    [DataField]
+    public Vector2 Direction;
+
+    private PulledStructureFlipDoAfterEvent() { }
+
+    public PulledStructureFlipDoAfterEvent(Vector2 direction) => Direction = direction;
+
+    public override DoAfterEvent Clone() => new PulledStructureFlipDoAfterEvent(Direction);
+}

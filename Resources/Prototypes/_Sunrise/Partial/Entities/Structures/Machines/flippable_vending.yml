@@ -1,0 +1,13 @@
+- type: !PartialOnly entity
+  id: BaseVendingMachine
+  components:
+  - type: FlippableStructure
+    delay: 3
+    unflipDelay: 6
+    coverChance: 0.6
+    flippedBounds: "-0.45,-0.32,0.45,0.32"
+    crushSound:
+      collection: TrayHit
+    crushDamage:
+      types:
+        Blunt: 15

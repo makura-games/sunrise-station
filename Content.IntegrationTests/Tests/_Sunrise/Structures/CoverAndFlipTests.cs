@@ -16,6 +16,7 @@ using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Client.GameObjects;
@@ -26,6 +27,506 @@ public sealed class CoverAndFlipTests : InteractionTest
 {
     private static readonly ProtoId<DamageTypePrototype> Blunt = "Blunt";
     private static readonly ProtoId<DamageTypePrototype> Mangleness = "Mangleness";
+
+    [Test]
+    public async Task ReinforcedBarricadeSurvivesSteelDestructionThreshold()
+    {
+        var target = await SpawnTarget("BarricadeSteelSand");
+        var barricade = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var damage = SEntMan.System<DamageableSystem>();
+            Assert.That(damage.TryChangeDamage(barricade, new DamageSpecifier(ProtoMan.Index(Blunt), 200),
+                ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true), Is.True);
+        });
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(barricade), Is.False);
+            var damage = SEntMan.System<DamageableSystem>();
+            Assert.That(damage.TryChangeDamage(barricade, new DamageSpecifier(ProtoMan.Index(Blunt), 149),
+                ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true), Is.True);
+        });
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(barricade), Is.False);
+            var damage = SEntMan.System<DamageableSystem>();
+            Assert.That(damage.TryChangeDamage(barricade, new DamageSpecifier(ProtoMan.Index(Blunt), 1),
+                ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true), Is.True);
+        });
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.Deleted(barricade), Is.True));
+    }
+
+    [TestCase("BarricadeSteel")]
+    [TestCase("BarricadeSteelSandFrame")]
+    public async Task SteelBarricadesStillBreakAtTwoHundredDamage(string prototype)
+    {
+        var target = await SpawnTarget(prototype);
+        var barricade = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var damage = SEntMan.System<DamageableSystem>();
+            Assert.That(damage.TryChangeDamage(barricade, new DamageSpecifier(ProtoMan.Index(Blunt), 199),
+                ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true), Is.True);
+        });
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(barricade), Is.False);
+            var damage = SEntMan.System<DamageableSystem>();
+            Assert.That(damage.TryChangeDamage(barricade, new DamageSpecifier(ProtoMan.Index(Blunt), 1),
+                ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true), Is.True);
+        });
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.Deleted(barricade), Is.True));
+    }
+
+    [Test]
+    public async Task PullingFlippedTableStartsUprightingWithoutMovement()
+    {
+        var target = await SpawnTarget("TableFlipped");
+        var table = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(table, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.True);
+        });
+        await RunSeconds(2f);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.Deleted(table), Is.False));
+        await RunSeconds(1.3f);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.Deleted(table), Is.True));
+    }
+
+    [Test]
+    public async Task PullingFlippedVendingMachineStartsUprightingWithoutMovement()
+    {
+        await SetTile(Plating, TargetCoords, MapData.Grid);
+        var target = await SpawnTarget("VendingMachineCola");
+        var machine = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var xform = SEntMan.GetComponent<TransformComponent>(machine);
+            if (!xform.Anchored)
+                Assert.That(Transform.AnchorEntity(machine, xform), Is.True);
+            var flip = SEntMan.System<SharedStructureFlipSystem>();
+            var flippable = SEntMan.GetComponent<FlippableStructureComponent>(machine);
+            Assert.That(flip.TryFlip((machine, flippable), SPlayer), Is.True);
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.True);
+        });
+        await RunSeconds(5f);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.True));
+        await RunSeconds(1.3f);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.False));
+    }
+
+    [Test]
+    public async Task PullCanFlipTableImmediately()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            var table = SEntMan.SpawnEntity("Table", coordinates.Offset(new Vector2(-0.75f, 0)));
+            var flippable = SEntMan.GetComponent<FlippableStructureComponent>(table);
+            Assert.That(flippable.PullImmediateChance, Is.EqualTo(0.75f));
+            flippable.PullImmediateChance = 1f;
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(table, ref pullEvent);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.2f, 0)));
+            Assert.That(SEntMan.Deleted(table), Is.True);
+            Assert.That(SEntMan.HasComponent<TablePullerComponent>(SPlayer), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task PulledVendingMachineCrushesOthersWithoutExtendingFixture()
+    {
+        await SetTile(Plating, TargetCoords, MapData.Grid);
+        var nextTile = SEntMan.GetNetCoordinates(SEntMan.GetCoordinates(TargetCoords).Offset(new Vector2(1f, 0)));
+        await SetTile(Plating, nextTile, MapData.Grid);
+        EntityUid machine = default;
+        EntityUid actor = default;
+        EntityUid victim1 = default;
+        EntityUid victim2 = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            machine = SEntMan.SpawnEntity("VendingMachineCola", coordinates.Offset(new Vector2(1f, 0)));
+            actor = SEntMan.SpawnEntity("MobHuman", coordinates.Offset(new Vector2(1.7f, 0)));
+            victim1 = SEntMan.SpawnEntity("MobHuman", coordinates.Offset(new Vector2(2f, -0.3f)));
+            victim2 = SEntMan.SpawnEntity("MobHuman", coordinates.Offset(new Vector2(2f, 0.3f)));
+            var xform = SEntMan.GetComponent<TransformComponent>(machine);
+            if (!xform.Anchored)
+                Assert.That(Transform.AnchorEntity(machine, xform), Is.True);
+            SEntMan.GetComponent<FlippableStructureComponent>(machine).PullImmediateChance = 1f;
+            var actorPosition = SEntMan.GetComponent<TransformComponent>(actor).Coordinates;
+            var pullEvent = new TablePullAttemptEvent(actor);
+            SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.True);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(actor, actorPosition.Offset(new Vector2(0.2f, 0)));
+
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.True);
+            var fixtures = SEntMan.GetComponent<Robust.Shared.Physics.FixturesComponent>(machine);
+            var shape = (Robust.Shared.Physics.Collision.Shapes.PolygonShape) fixtures.Fixtures["fix1"].Shape;
+            Assert.That(shape.Vertices.Max(vertex => vertex.X), Is.LessThan(0.5f));
+            Assert.That(SEntMan.HasComponent<Content.Shared._Sunrise.Structures.Flip.CrushedAppearanceComponent>(victim1), Is.True);
+            Assert.That(SEntMan.HasComponent<Content.Shared._Sunrise.Structures.Flip.CrushedAppearanceComponent>(victim2), Is.True);
+            Assert.That(SEntMan.HasComponent<Content.Shared._Sunrise.Structures.Flip.CrushedAppearanceComponent>(actor), Is.False);
+            var flipped = SEntMan.GetComponent<FlippedStructureComponent>(machine);
+            Assert.That(SEntMan.System<SharedStructureFlipSystem>().TryUnflip((machine, flipped), actor), Is.True);
+            shape = (Robust.Shared.Physics.Collision.Shapes.PolygonShape) fixtures.Fixtures["fix1"].Shape;
+            Assert.That(shape.Vertices.Max(vertex => vertex.X), Is.LessThan(0.5f));
+        });
+    }
+
+    [Test]
+    public async Task VendingMachineCannotFallIntoWall()
+    {
+        await SetTile(Plating, TargetCoords, MapData.Grid);
+        var nextTile = SEntMan.GetNetCoordinates(SEntMan.GetCoordinates(TargetCoords).Offset(new Vector2(1f, 0)));
+        await SetTile(Plating, nextTile, MapData.Grid);
+        EntityUid machine = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            machine = SEntMan.SpawnEntity("VendingMachineCola", coordinates.Offset(new Vector2(1f, 0)));
+            var wall = SEntMan.SpawnEntity("WallSolid", coordinates.Offset(new Vector2(2f, 0)));
+            var machineXform = SEntMan.GetComponent<TransformComponent>(machine);
+            var wallXform = SEntMan.GetComponent<TransformComponent>(wall);
+            if (!machineXform.Anchored)
+                Assert.That(Transform.AnchorEntity(machine, machineXform), Is.True);
+            if (!wallXform.Anchored)
+                Assert.That(Transform.AnchorEntity(wall, wallXform), Is.True);
+            SEntMan.GetComponent<FlippableStructureComponent>(machine).PullImmediateChance = 1f;
+        });
+        await RunTicks(3);
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.True);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.2f, 0)));
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.False);
+            Assert.That(SEntMan.HasComponent<TablePullerComponent>(SPlayer), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task PulledVendingMachineKeepsSpriteOffsetAndFixtureOnClient()
+    {
+        await SetTile(Plating, TargetCoords, MapData.Grid);
+        var target = await SpawnTarget("VendingMachineCola");
+        var machine = ToServer(target);
+        var originalOffset = Vector2.Zero;
+        await Client.WaitAssertion(() =>
+            originalOffset = CEntMan.GetComponent<SpriteComponent>(CEntMan.GetEntity(target)).Offset);
+        await Server.WaitAssertion(() =>
+        {
+            var xform = SEntMan.GetComponent<TransformComponent>(machine);
+            if (!xform.Anchored)
+                Assert.That(Transform.AnchorEntity(machine, xform), Is.True);
+            SEntMan.GetComponent<FlippableStructureComponent>(machine).PullImmediateChance = 1f;
+            var position = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.True);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, position.Offset(new Vector2(0.2f, 0)));
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.True);
+        });
+        await Pair.RunTicksSync(5);
+        await Client.WaitAssertion(() =>
+        {
+            var uid = CEntMan.GetEntity(target);
+            var sprite = CEntMan.GetComponent<SpriteComponent>(uid);
+            Assert.That(sprite.Offset, Is.EqualTo(originalOffset));
+            var fixtures = CEntMan.GetComponent<Robust.Shared.Physics.FixturesComponent>(uid);
+            var shape = (Robust.Shared.Physics.Collision.Shapes.PolygonShape) fixtures.Fixtures["fix1"].Shape;
+            Assert.That(shape.Vertices.Max(vertex => vertex.X), Is.LessThan(0.5f));
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var flipped = SEntMan.GetComponent<FlippedStructureComponent>(machine);
+            Assert.That(SEntMan.System<SharedStructureFlipSystem>().TryUnflip((machine, flipped), SPlayer), Is.True);
+        });
+        await Pair.RunTicksSync(5);
+        await Client.WaitAssertion(() =>
+        {
+            var uid = CEntMan.GetEntity(target);
+            Assert.That(CEntMan.GetComponent<SpriteComponent>(uid).Offset, Is.EqualTo(originalOffset));
+            var fixtures = CEntMan.GetComponent<Robust.Shared.Physics.FixturesComponent>(uid);
+            var shape = (Robust.Shared.Physics.Collision.Shapes.PolygonShape) fixtures.Fixtures["fix1"].Shape;
+            Assert.That(shape.Vertices.Max(vertex => vertex.X), Is.LessThan(0.5f));
+        });
+    }
+
+    [TestCase(1f, 0f)]
+    [TestCase(-1f, 0f)]
+    [TestCase(0f, 1f)]
+    [TestCase(0f, -1f)]
+    public async Task PulledVendingMachineKeepsFixtureInEveryPullDirection(float x, float y)
+    {
+        var direction = new Vector2(x, y);
+        EntityCoordinates playerPosition = default;
+        await Server.WaitAssertion(() => playerPosition = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+        var machinePosition = playerPosition.Offset(-direction);
+        await SetTile(Plating, SEntMan.GetNetCoordinates(machinePosition), MapData.Grid);
+        await Server.WaitAssertion(() =>
+        {
+            var machine = SEntMan.SpawnEntity("VendingMachineCola", machinePosition);
+            var xform = SEntMan.GetComponent<TransformComponent>(machine);
+            if (!xform.Anchored)
+                Assert.That(Transform.AnchorEntity(machine, xform), Is.True);
+            SEntMan.GetComponent<FlippableStructureComponent>(machine).PullImmediateChance = 1f;
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.True);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, playerPosition.Offset(direction * 0.2f));
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.True);
+            var fixtures = SEntMan.GetComponent<Robust.Shared.Physics.FixturesComponent>(machine);
+            var shape = (Robust.Shared.Physics.Collision.Shapes.PolygonShape) fixtures.Fixtures["fix1"].Shape;
+            Assert.That(shape.Vertices.Min(vertex => vertex.X), Is.EqualTo(-0.45f).Within(0.001f));
+            Assert.That(shape.Vertices.Max(vertex => vertex.X), Is.EqualTo(0.45f).Within(0.001f));
+            Assert.That(shape.Vertices.Min(vertex => vertex.Y), Is.EqualTo(-0.32f).Within(0.001f));
+            Assert.That(shape.Vertices.Max(vertex => vertex.Y), Is.EqualTo(0.32f).Within(0.001f));
+        });
+    }
+
+    [TestCase(8f, true)]
+    [TestCase(6f, true)]
+    [TestCase(5f, false)]
+    [TestCase(2f, false)]
+    public async Task VendingMachineRespondsToCollisionSpeed(float speed, bool shouldFlip)
+    {
+        await SetTile(Plating, TargetCoords, MapData.Grid);
+        await AddGravity();
+        EntityUid machine = default;
+        EntityUid victim = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            machine = SEntMan.SpawnEntity("VendingMachineCola", coordinates.Offset(new Vector2(1f, 0)));
+            victim = SEntMan.SpawnEntity("MobHuman", coordinates);
+        });
+        await RunTicks(5);
+        await Server.WaitAssertion(() =>
+        {
+            var throwing = SEntMan.System<Content.Shared.Throwing.ThrowingSystem>();
+            Assert.That(throwing.TryThrow(victim, new Vector2(3f, 0), speed, recoil: false), Is.True);
+        });
+        await RunSeconds(1f);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.EqualTo(shouldFlip)));
+    }
+
+    [Test]
+    public async Task BulletDoesNotToppleVendingMachine()
+    {
+        await SetTile(Plating, TargetCoords, MapData.Grid);
+        EntityUid machine = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            machine = SEntMan.SpawnEntity("VendingMachineCola", coordinates.Offset(new Vector2(1f, 0)));
+            SEntMan.RemoveComponent<Content.Shared._Sunrise.Weapons.Components.RicochetableComponent>(machine);
+            var bullet = SEntMan.SpawnEntity("BulletPistol", coordinates);
+            SEntMan.System<Robust.Shared.Physics.Systems.SharedPhysicsSystem>().SetLinearVelocity(bullet, new Vector2(20f, 0));
+        });
+        await RunSeconds(1f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.False);
+            var damage = SEntMan.GetComponent<DamageableComponent>(machine);
+            Assert.That(SEntMan.System<DamageableSystem>().GetTotalDamage((machine, damage)), Is.GreaterThan(FixedPoint2.Zero));
+        });
+    }
+
+    [Test]
+    public async Task VendingMachineCrushTemporarilySquashesVictim()
+    {
+        NetEntity victimNet = default;
+        EntityUid machine = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            machine = SEntMan.SpawnEntity("VendingMachineCola", coordinates.Offset(new Vector2(1f, 0)));
+            var victim = SEntMan.SpawnEntity("MobHuman", coordinates);
+            SEntMan.System<Content.Server.Sprite.ScaleVisualsSystem>().SetSpriteScale(victim, new Vector2(1.25f, 0.75f));
+            victimNet = SEntMan.GetNetEntity(victim);
+        });
+        await Pair.RunTicksSync(5);
+        Vector2 originalScale = default;
+        Vector2 originalOffset = default;
+        await Client.WaitAssertion(() =>
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(CEntMan.GetEntity(victimNet));
+            originalScale = sprite.Scale;
+            originalOffset = sprite.Offset;
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var flippable = SEntMan.GetComponent<FlippableStructureComponent>(machine);
+            SEntMan.System<SharedStructureFlipSystem>().ToppleOnto((machine, flippable), SEntMan.GetEntity(victimNet));
+        });
+        await RunSeconds(0.5f);
+        await Client.WaitAssertion(() =>
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(CEntMan.GetEntity(victimNet));
+            Assert.That(sprite.Scale.X, Is.EqualTo(originalScale.X * 1.4f).Within(0.001f));
+            Assert.That(sprite.Scale.Y, Is.EqualTo(originalScale.Y * 0.4f).Within(0.001f));
+            Assert.That(sprite.Offset.Y, Is.EqualTo(originalOffset.Y - 0.25f).Within(0.12f));
+        });
+        await RunSeconds(4.5f);
+        await Client.WaitAssertion(() =>
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(CEntMan.GetEntity(victimNet));
+            Assert.That(sprite.Scale.X, Is.EqualTo(originalScale.X * 1.4f).Within(0.001f));
+            Assert.That(sprite.Scale.Y, Is.EqualTo(originalScale.Y * 0.4f).Within(0.001f));
+        });
+        await RunSeconds(10.2f);
+        await Client.WaitAssertion(() =>
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(CEntMan.GetEntity(victimNet));
+            Assert.That(sprite.Scale, Is.EqualTo(originalScale));
+            Assert.That(sprite.Offset.Y, Is.EqualTo(originalOffset.Y).Within(0.12f));
+        });
+    }
+
+    [Test]
+    public async Task VendingMachineCrushPersistsWhenVictimRecovers()
+    {
+        await AddGravity();
+        NetEntity victimNet = default;
+        EntityUid machine = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            machine = SEntMan.SpawnEntity("VendingMachineCola", coordinates.Offset(new Vector2(1f, 0)));
+            var victim = SEntMan.SpawnEntity("MobHuman", coordinates);
+            victimNet = SEntMan.GetNetEntity(victim);
+        });
+        await RunTicks(5);
+        await Server.WaitAssertion(() =>
+        {
+            var victim = SEntMan.GetEntity(victimNet);
+            var flippable = SEntMan.GetComponent<FlippableStructureComponent>(machine);
+            SEntMan.System<SharedStructureFlipSystem>().ToppleOnto((machine, flippable), victim);
+            Assert.That(SEntMan.HasComponent<Content.Shared.Stunnable.KnockedDownComponent>(victim), Is.True);
+        });
+        await RunSeconds(0.5f);
+        await Client.WaitAssertion(() =>
+            Assert.That(CEntMan.HasComponent<Content.Shared._Sunrise.Structures.Flip.CrushedAppearanceComponent>(CEntMan.GetEntity(victimNet)), Is.True));
+        await Server.WaitAssertion(() =>
+            SEntMan.RemoveComponent<Content.Shared.Stunnable.KnockedDownComponent>(SEntMan.GetEntity(victimNet)));
+        await RunSeconds(0.3f);
+        await Client.WaitAssertion(() =>
+            Assert.That(CEntMan.HasComponent<Content.Shared._Sunrise.Structures.Flip.CrushedAppearanceComponent>(CEntMan.GetEntity(victimNet)), Is.True));
+    }
+
+    [Test]
+    public async Task PullingAnchoredVendingMachineTakesThreeSeconds()
+    {
+        await SetTile(Plating, TargetCoords, MapData.Grid);
+        var target = await SpawnTarget("VendingMachineCola");
+        var machine = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var xform = SEntMan.GetComponent<TransformComponent>(machine);
+            if (!xform.Anchored)
+                Assert.That(Transform.AnchorEntity(machine, xform), Is.True);
+            SEntMan.GetComponent<FlippableStructureComponent>(machine).PullImmediateChance = 0f;
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.True);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.2f, 0)));
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.False);
+        });
+        await RunSeconds(0.1f);
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(-0.4f, 0)));
+        });
+        await RunSeconds(2.4f);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.False));
+        await RunSeconds(0.8f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<FlippedStructureComponent>(machine), Is.True);
+            Assert.That(SEntMan.HasComponent<TablePullerComponent>(SPlayer), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task UnanchoredVendingMachineDoesNotInterceptPull()
+    {
+        var target = await SpawnTarget("VendingMachineCola");
+        var machine = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var xform = SEntMan.GetComponent<TransformComponent>(machine);
+            if (xform.Anchored)
+                Transform.Unanchor(machine, xform);
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(machine, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.False);
+            Assert.That(SEntMan.HasComponent<TablePullerComponent>(SPlayer), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ReleasingPullCancelsTableFlip()
+    {
+        var target = await SpawnTarget("Table");
+        var table = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            SEntMan.GetComponent<FlippableStructureComponent>(table).PullImmediateChance = 0f;
+            var pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(table, ref pullEvent);
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.2f, 0)));
+            pullEvent = new TablePullAttemptEvent(SPlayer);
+            SEntMan.EventBus.RaiseLocalEvent(table, ref pullEvent);
+            Assert.That(pullEvent.Handled, Is.True);
+        });
+        await RunSeconds(1.2f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(table), Is.False);
+            Assert.That(SEntMan.HasComponent<TablePullerComponent>(SPlayer), Is.False);
+            Assert.That(SEntMan.HasComponent<ActivePullingAnimationComponent>(table), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task FlippedVendingMachineDisablesPowerAndBecomesCover()
+    {
+        var target = await SpawnTarget("VendingMachineCola");
+        var machine = ToServer(target);
+        await Server.WaitAssertion(() =>
+        {
+            var flip = SEntMan.System<SharedStructureFlipSystem>();
+            var receiver = SEntMan.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(machine);
+            var powerWasDisabled = receiver.PowerDisabled;
+
+            var flippable = SEntMan.GetComponent<FlippableStructureComponent>(machine);
+            Assert.That(flip.TryFlip((machine, flippable), SPlayer), Is.True);
+            Assert.That(receiver.PowerDisabled, Is.True);
+            Assert.That(SEntMan.HasComponent<ProjectileCoverComponent>(machine), Is.True);
+            Assert.That(SEntMan.HasComponent<Content.Shared.Climbing.Components.ClimbableComponent>(machine), Is.True);
+            var flipped = SEntMan.GetComponent<FlippedStructureComponent>(machine);
+            Assert.That(flip.TryUnflip((machine, flipped), SPlayer), Is.True);
+            Assert.That(receiver.PowerDisabled, Is.EqualTo(powerWasDisabled));
+            Assert.That(SEntMan.HasComponent<ProjectileCoverComponent>(machine), Is.False);
+            Assert.That(SEntMan.HasComponent<Content.Shared.Climbing.Components.ClimbableComponent>(machine), Is.False);
+        });
+    }
 
     [Test]
     public async Task SteelBarricadeTakesSixSandbags()
@@ -153,10 +654,21 @@ public sealed class CoverAndFlipTests : InteractionTest
         {
             var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
             var table = SEntMan.SpawnEntity("Table", coordinates.Offset(new Vector2(-0.75f, 0)));
+            SEntMan.GetComponent<FlippableStructureComponent>(table).PullImmediateChance = 0f;
             var pullEvent = new TablePullAttemptEvent(SPlayer);
             SEntMan.EventBus.RaiseLocalEvent(table, ref pullEvent);
             SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.2f, 0)));
-
+            Assert.That(SEntMan.Deleted(table), Is.False);
+        });
+        await RunSeconds(0.1f);
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.35f, 0)));
+        });
+        await RunSeconds(1.2f);
+        await Server.WaitAssertion(() =>
+        {
             var query = SEntMan.EntityQueryEnumerator<FlippedStructureComponent, MetaDataComponent>();
             while (query.MoveNext(out var uid, out _, out var meta))
             {
@@ -213,10 +725,12 @@ public sealed class CoverAndFlipTests : InteractionTest
     [Test]
     public async Task PullingTableFlipsItWhenPlayerMoves()
     {
+        EntityUid table = default;
         await Server.WaitAssertion(() =>
         {
             var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            var table = SEntMan.SpawnEntity("Table", coordinates.Offset(new Vector2(-0.75f, 0)));
+            table = SEntMan.SpawnEntity("Table", coordinates.Offset(new Vector2(-0.75f, 0)));
+            SEntMan.GetComponent<FlippableStructureComponent>(table).PullImmediateChance = 0f;
             var pullEvent = new TablePullAttemptEvent(SPlayer);
             SEntMan.EventBus.RaiseLocalEvent(table, ref pullEvent);
             Assert.That(pullEvent.Handled, Is.True);
@@ -229,7 +743,11 @@ public sealed class CoverAndFlipTests : InteractionTest
             Assert.That(SEntMan.HasComponent<ActivePullingAnimationComponent>(table), Is.True);
 
             SEntMan.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates.Offset(new Vector2(0.2f, 0)));
-
+            Assert.That(SEntMan.Deleted(table), Is.False);
+        });
+        await RunSeconds(1.2f);
+        await Server.WaitAssertion(() =>
+        {
             Assert.That(SEntMan.Deleted(table), Is.True);
             Assert.That(SEntMan.HasComponent<TablePullerComponent>(SPlayer), Is.False);
             var found = false;
