@@ -247,6 +247,12 @@
   id: HeavyAmmoBelt127
 
 - type: Tag
+  id: LightAmmoBelt127
+
+- type: Tag
+  id: CartridgeRifleHeavy127mm
+
+- type: Tag
   id: MagazineAR18
 
 - type: Tag
@@ -293,9 +299,6 @@
 
 - type: Tag
   id: MagazineMachineGunMG42
-
-- type: Tag
-  id: MagazineMP5
 
 - type: Tag
   id: MagazineMP7
@@ -382,9 +385,6 @@
   id: UpgradeLecter
 
 - type: Tag
-  id: UpgradeLecterMk3
-
-- type: Tag
   id: UpgradeWebVest
 
 - type: Tag
@@ -465,7 +465,40 @@
 # region TODO: Make medical mech
 
 - type: Tag
-  id: DollHouse
+  id: SunriseBlyashankaArmor
+
+- type: Tag
+  id: SunriseBlyashankaLLeg
+
+- type: Tag
+  id: SunriseBlyashankaLLeg2
+
+- type: Tag
+  id: SunriseBlyashankaRLeg
+
+- type: Tag
+  id: SunriseBlyashankaRLeg2
+
+- type: Tag
+  id: SunriseBlyashankaRpd
+
+- type: Tag
+  id: Kolobok
+
+- type: Tag
+  id: KolobokArmor
+
+- type: Tag
+  id: KolobokLArm
+
+- type: Tag
+  id: KolobokLLeg
+
+- type: Tag
+  id: KolobokRArm
+
+- type: Tag
+  id: KolobokRLeg
 
 - type: Tag
   id: Durand
@@ -584,10 +617,10 @@
 - type: Tag
   id: SpecialMech
 
-# region Misc / fun
 - type: Tag
-  id: BluespaceBox
+  id: SunriseRoverArmor
 
+# region Misc / fun
 - type: Tag
   id: ClownKudzu
 
@@ -788,3 +821,12 @@
 # region Medicine
 - type: Tag
   id: AutoMender  # Используется для whitelist у ClothingBeltMedical =3
+
+- type: Tag
+  id: MedipenCase # Используется для whitelist у ClothingBeltMedical
+
+- type: Tag
+  id: SunriseDiseaseVaccine # Используется для whitelist у многоразового вакцинного инжектора
+
+- type: Tag
+  id: SunriseDiseaseSerum # Используется в заданиях карго на сыворотку

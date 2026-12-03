@@ -22,9 +22,7 @@
     PatchBurn: 1 # Sunrise-Edit
     PatchBrute: 1 # Sunrise-Edit
   emaggedInventory: # Sunrise Edit
-    StimpackMini: 1 # Sunrise Edit
-    PatchOmni: 5 # Sunrise Edit
-    PatchPack: 1 # Sunrise-Edit
+    PatchOmni: 1 # Sunrise Edit
 
 # All access version. Should reflect the stock of NanoMedInventory, but less powerful
 - type: vendingMachineInventory
@@ -55,8 +53,7 @@
     PatchPackHeat: 1 # Sunrise-Edit
     PatchPackBrute: 1 # Sunrise-Edit
   emaggedInventory: # Sunrise Edit
-    StimpackMini: 1 # Sunrise Edit
-    PatchOmni: 3 # Sunrise Edit
+    PatchOmni: 1 # Sunrise Edit
 
 # Core medical supply vendor
 - type: vendingMachineInventory
@@ -83,6 +80,7 @@
     PillCanisterTricordrazine: 4
     ClothingOuterHospitalGown: 2 # Not a popular item, so less stock
     # Sunrise-start
+    MedipenCaseMedic: 2
     Ampula: 5
     Dropper: 2
     ChemistryEmptyVial: 2
@@ -100,9 +98,9 @@
     FoodApple: 1
     PatchMedical: 6 # Sunrise-Edit
   emaggedInventory: # Sunrise Edit
-    Stimpack: 1 # Sunrise Edit
-    PatchOmni: 5 # Sunrise Edit
-    PatchPack: 1 # Sunrise-Edit
+    MedipenCaseSyndicate: 1 # Sunrise-Edit
+    StimpackMini: 1 # Sunrise Edit
+    PatchOmni: 1 # Sunrise Edit
 
 # All access version. Should reflect NanoMedCivilianWallInventory, but with more stock
 - type: vendingMachineInventory
@@ -115,6 +113,11 @@
     Bloodpack: 5
     ChemistryBottleInaprovaline: 5
     Syringe: 5
+    BoxBottle: 3
+    PillCanisterTricordrazine: 2
+    PillCanisterIron: 1
+    PillCanisterCopper: 1
+    PillCanisterPotassiumIodide: 1
     Ampula: 4 # Sunrise-Edit
     PillTricordrazine: 10
     PillIron: 5
@@ -130,7 +133,6 @@
     FoodApple: 1
     PatchPackBrute: 1 # Sunrise-Edit
     PatchPackHeat: 1 # Sunrise-Edit
+    MedipenCaseMedic: 1 # Sunrise-edit
   emaggedInventory: # Sunrise Edit
-    Stimpack: 1 # Sunrise Edit
-    PatchOmni: 5 # Sunrise Edit
-    PatchPack: 1 # Sunrise-Edit
+    StimpackMini: 1 # Sunrise Edit
