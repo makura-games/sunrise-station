@@ -11,15 +11,21 @@ public sealed partial class MoodVisualsSystem : EntitySystem
 
     [SubscribeLocalEvent]
     public void OnStartup(Entity<MoodVisualsComponent> ent, ref ComponentStartup args)
-        => QueueUpdate((ent, ent.Comp));
+    {
+        QueueUpdate((ent, ent.Comp));
+    }
 
     [SubscribeLocalEvent]
     public void OnAfterAutoHandleState(Entity<MoodVisualsComponent> ent, ref AfterAutoHandleStateEvent args)
-        => QueueUpdate((ent, ent.Comp));
+    {
+        QueueUpdate((ent, ent.Comp));
+    }
 
     [SubscribeLocalEvent]
     public void OnLayerVisibilityChanged(Entity<MoodVisualsComponent> ent, ref HumanoidLayerVisibilityChangedEvent args)
-        => QueueUpdate((ent, ent.Comp));
+    {
+        QueueUpdate((ent, ent.Comp));
+    }
 
     public void QueueUpdate(Entity<MoodVisualsComponent?> ent)
     {
