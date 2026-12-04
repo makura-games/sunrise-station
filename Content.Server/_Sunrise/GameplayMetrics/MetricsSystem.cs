@@ -126,21 +126,6 @@ public sealed partial class MetricsSystem : EntitySystem
 
         InitializeRetention();
         InitializeAudience();
-
-        SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting);
-        SubscribeLocalEvent<RoundEndMessageEvent>(OnRoundEnd);
-
-        // Damage / healing — MindContainerComponent is on every player body and is free
-        SubscribeLocalEvent<MindContainerComponent, DamageChangedEvent>(OnActorDamageChanged);
-
-        // Deaths
-        SubscribeLocalEvent<MindContainerComponent, MobStateChangedEvent>(OnActorMobStateChanged);
-
-        // Store purchases – fires on successful currency deduction
-        SubscribeLocalEvent<MindContainerComponent, SubtractCashEvent>(OnCurrencySpent);
-
-        // Cargo
-        SubscribeLocalEvent<FulfillCargoOrderEvent>(OnCargoFulfilled);
     }
 
     public override void Shutdown()
@@ -151,6 +136,7 @@ public sealed partial class MetricsSystem : EntitySystem
         ShutdownAudience();
     }
 
+    [SubscribeLocalEvent]
     private void OnRoundStarting(RoundStartingEvent ev)
     {
         // Count job priority votes from all ready players' preferences.
@@ -169,6 +155,7 @@ public sealed partial class MetricsSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnRoundEnd(RoundEndMessageEvent ev)
     {
         var gamemode = GetGamemodeLabel();
@@ -217,6 +204,7 @@ public sealed partial class MetricsSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnActorDamageChanged(Entity<MindContainerComponent> ent, ref DamageChangedEvent args)
     {
         if (!HasComp<ActorComponent>(ent) || args.DamageDelta == null)
@@ -229,6 +217,7 @@ public sealed partial class MetricsSystem : EntitySystem
             HealingDoneToPlayersTotal.Inc((double)-total);
     }
 
+    [SubscribeLocalEvent]
     private void OnActorMobStateChanged(Entity<MindContainerComponent> ent, ref MobStateChangedEvent args)
     {
         if (!TryComp<ActorComponent>(ent, out var actor))
@@ -248,7 +237,9 @@ public sealed partial class MetricsSystem : EntitySystem
         if (!_retention.TryGetValue(actor.PlayerSession.UserId, out var state))
             return;
 
-        state.RoundDeaths++;
+        if (state.Round != null)
+            state.Round.Deaths++;
+
         state.LastDeathAt = _gameTiming.CurTime;
 
         // Время до первой смерти в раунде
@@ -260,11 +251,13 @@ public sealed partial class MetricsSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnCurrencySpent(Entity<MindContainerComponent> _, ref SubtractCashEvent args)
     {
         StoreCurrencySpentTotal.WithLabels(args.Currency).Inc((double)args.Cost);
     }
 
+    [SubscribeLocalEvent]
     private void OnCargoFulfilled(ref FulfillCargoOrderEvent args)
     {
         CargoOrdersFulfilledTotal.WithLabels(args.Order.Product.Id).Inc(args.Order.OrderQuantity);
