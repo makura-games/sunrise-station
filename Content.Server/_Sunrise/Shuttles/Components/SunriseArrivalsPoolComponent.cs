@@ -29,7 +29,7 @@ public sealed partial class SunriseArrivalsPoolComponent : Component
     public TimeSpan LastAlertTime;
 
     /// <summary>
-    /// Последнее время успешной отправки или стыковки шаттла, чтобы не слать ложные тревоги о блокировке при живой очереди.
+    /// Последнее время успешной отправки или стыковки шаттла по каждой станции, чтобы не слать ложные тревоги о блокировке при живой очереди.
     /// </summary>
-    public TimeSpan LastActivityTime;
+    public Dictionary<EntityUid, TimeSpan> StationLastActivity = new();
 }

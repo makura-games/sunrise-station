@@ -245,7 +245,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
 
         ApplyPlayerProtection(arrivals);
 
-        EnqueueShuttle(shuttleUid);
+        EnqueueShuttle(shuttleUid, station);
 
         EnsureHoldingFtl(shuttleUid);
 
@@ -265,7 +265,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
             component.Warned = false;
             component.DockBlockedWarned = false;
             ReleaseDockReservations(uid, component);
-            RecordPoolActivity(_timing.CurTime);
+            RecordStationActivity(component.Station, _timing.CurTime);
 
             if (component.Attendant != null)
             {
@@ -282,7 +282,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         ReleaseDockReservations(uid, component);
 
         component.State = SunriseArrivalsShuttleState.Queued;
-        EnqueueShuttle(uid, front: true);
+        EnqueueShuttle(uid, component.Station, front: true);
 
         RemComp<FTLComponent>(uid);
 
@@ -350,8 +350,8 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         if (arrivals.DockBlockedWarned || arrivals.Attendant == null)
             return;
 
-        // Начинаем отсчет от SpawnTime и не шлём тревогу, пока очередь активно движется.
-        if (curTime < arrivals.SpawnTime + BlockedWarnDelay || !IsPoolStalled(curTime))
+        // Начинаем отсчет от SpawnTime и не шлём тревогу, пока очередь этой станции активно движется.
+        if (curTime < arrivals.SpawnTime + BlockedWarnDelay || !IsStationStalled(arrivals.Station, curTime))
             return;
 
         // Предупреждаем только если шаттл еще даже не летит
@@ -417,7 +417,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
                     case DispatchResult.Dispatched:
                         pool.Queue.RemoveAt(i);
                         i--;
-                        pool.LastActivityTime = curTime;
+                        pool.StationLastActivity[arrivals.Station] = curTime;
                         break;
                     case DispatchResult.NoFreeDock:
                         _fullStations.Add(arrivals.Station);
@@ -762,11 +762,22 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     /// <summary>
     /// Добавляет шаттл в dispatch queue.
     /// </summary>
-    private void EnqueueShuttle(EntityUid shuttleUid, bool front = false)
+    private void EnqueueShuttle(EntityUid shuttleUid, EntityUid station, bool front = false)
     {
         var (_, _, pool) = EnsurePoolMap();
-        if (pool.Queue.Count == 0)
-            pool.LastActivityTime = _timing.CurTime;
+        var hasStationQueued = false;
+        foreach (var queued in pool.Queue)
+        {
+            if (TryComp<SunriseArrivalsShuttleComponent>(queued, out var queuedArrivals) &&
+                queuedArrivals.Station == station)
+            {
+                hasStationQueued = true;
+                break;
+            }
+        }
+
+        if (!hasStationQueued)
+            pool.StationLastActivity[station] = _timing.CurTime;
 
         if (pool.Queue.Contains(shuttleUid))
             return;
@@ -777,22 +788,25 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
             pool.Queue.Add(shuttleUid);
     }
 
-    private void RecordPoolActivity(TimeSpan curTime)
+    private void RecordStationActivity(EntityUid station, TimeSpan curTime)
     {
         var poolQuery = EntityQueryEnumerator<SunriseArrivalsPoolComponent>();
         while (poolQuery.MoveNext(out _, out var pool))
         {
-            pool.LastActivityTime = curTime;
+            pool.StationLastActivity[station] = curTime;
         }
     }
 
-    private bool IsPoolStalled(TimeSpan curTime)
+    private bool IsStationStalled(EntityUid station, TimeSpan curTime)
     {
         var poolQuery = EntityQueryEnumerator<SunriseArrivalsPoolComponent>();
         while (poolQuery.MoveNext(out _, out var pool))
         {
-            if (curTime < pool.LastActivityTime + BlockedWarnDelay)
+            if (pool.StationLastActivity.TryGetValue(station, out var lastActivity) &&
+                curTime < lastActivity + BlockedWarnDelay)
+            {
                 return false;
+            }
         }
 
         return true;
