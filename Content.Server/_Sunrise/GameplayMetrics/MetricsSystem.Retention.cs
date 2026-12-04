@@ -209,14 +209,19 @@ public sealed partial class MetricsSystem
             };
         }
 
-        // Шаги, пройденные до ответа базы, засчитываем задним числом.
-        AdvanceFunnel(session.UserId, NewPlayerFunnelStep.Connected);
+        // Шаги, пройденные до ответа базы, засчитываем задним числом с исходным временем.
+        var utcNow = DateTime.UtcNow;
+        var realNow = _gameTiming.RealTime;
+        AdvanceFunnel(session.UserId, NewPlayerFunnelStep.Connected, utcNow - (realNow - state.ConnectedAt));
 
         if (state.ReachedLobby)
-            AdvanceFunnel(session.UserId, NewPlayerFunnelStep.Lobby);
+        {
+            var lobbyAt = state.LobbyEnteredAt is { } lobbyEnteredAt ? utcNow - (realNow - lobbyEnteredAt) : utcNow;
+            AdvanceFunnel(session.UserId, NewPlayerFunnelStep.Lobby, lobbyAt);
+        }
 
-        if (state.Round != null)
-            AdvanceFunnel(session.UserId, NewPlayerFunnelStep.Spawned);
+        if (state.Round is { } round)
+            AdvanceFunnel(session.UserId, NewPlayerFunnelStep.Spawned, utcNow - (_gameTiming.CurTime - round.SpawnedAt));
     }
 
     private void OnPlayerDisconnected(ICommonSession session)
@@ -437,28 +442,33 @@ public sealed partial class MetricsSystem
         PlayerDeathsPerRound.WithLabels(round.Role).Observe(round.Deaths);
     }
 
-    private void AdvanceFunnel(NetUserId userId, NewPlayerFunnelStep step)
+    /// <summary>
+    /// Засчитывает шаг воронки нового игрока.
+    /// </summary>
+    /// <param name="reachedAt">UTC-время, когда игрок достиг шага; по умолчанию — текущее.</param>
+    private void AdvanceFunnel(NetUserId userId, NewPlayerFunnelStep step, DateTime? reachedAt = null)
     {
         // Флаги в памяти лишь экономят запросы, источник истины — таблица шагов в базе.
         if (!_newPlayerFunnel.TryGetValue(userId, out var progress) || (progress.Reached & step) != 0)
             return;
 
         // Запись живёт дольше суток ради очистки, но шаги после первых суток в воронку не идут.
-        if (DateTime.UtcNow - progress.FirstSeenTime >= FirstDayDuration)
+        var time = reachedAt ?? DateTime.UtcNow;
+        if (time - progress.FirstSeenTime >= FirstDayDuration)
             return;
 
         progress.Reached |= step;
-        RecordFunnelStep(userId, GetFunnelStepLabel(step), progress.Account);
+        RecordFunnelStep(userId, GetFunnelStepLabel(step), progress.Account, time);
     }
 
-    private async void RecordFunnelStep(NetUserId userId, string step, string account)
+    private async void RecordFunnelStep(NetUserId userId, string step, string account, DateTime reachedAt)
     {
         try
         {
             var server = await _dbEntry.ServerEntity;
 
             // Шаг уже был засчитан до перезапуска процесса сервера.
-            if (!await _db.TryAddNewPlayerOnboardingStepAsync(userId.UserId, server.Id, step, DateTime.UtcNow))
+            if (!await _db.TryAddNewPlayerOnboardingStepAsync(userId.UserId, server.Id, step, reachedAt))
                 return;
 
             NewPlayerFunnelTotal.WithLabels(step, account).Inc();
