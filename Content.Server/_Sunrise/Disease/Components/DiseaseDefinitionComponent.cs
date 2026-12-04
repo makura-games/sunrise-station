@@ -38,7 +38,7 @@ public sealed partial class DiseaseDefinitionComponent : Component
     /// Прототип, по которому собрана болезнь. У выведенных штаммов это архетип-рамка.
     /// </summary>
     [DataField]
-    public ProtoId<DiseasePrototype>? Template;
+    public ProtoId<DiseasePrototype>? SourcePrototype;
 
     /// <summary>
     /// Код штамма: по нему станция связывает образцы, отчёты и вакцины.

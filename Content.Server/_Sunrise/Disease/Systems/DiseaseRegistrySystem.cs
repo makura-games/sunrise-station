@@ -43,7 +43,7 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     /// Возвращает болезнь раунда по её прототипу, создавая её при первом обращении.
     /// </summary>
     /// <returns>Null, если прототипа нет.</returns>
-    public EntityUid? GetNatural(ProtoId<DiseasePrototype> template)
+    public EntityUid? GetOrCreateNaturalStrain(ProtoId<DiseasePrototype> template)
     {
         var diseases = EntityQueryEnumerator<DiseaseDefinitionComponent>();
         while (diseases.MoveNext(out var existing, out var definition))
@@ -180,7 +180,7 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     /// <summary>
     /// Создаёт сущность болезни по прототипу, прокатывая штамм или принимая готовый вектор развития.
     /// </summary>
-    private EntityUid Create(DiseasePrototype proto, IReadOnlyList<DiseaseStagePool>? genome = null)
+    private EntityUid CreateStrainEntity(DiseasePrototype proto, IReadOnlyList<DiseaseStagePool>? genome = null)
     {
         var disease = Spawn(null, MapCoordinates.Nullspace);
         var comp = EnsureComp<DiseaseDefinitionComponent>(disease);
