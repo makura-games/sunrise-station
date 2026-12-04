@@ -1173,6 +1173,34 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("mentor_help_tickets", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.NewPlayerOnboardingStep", b =>
+                {
+                    b.Property<Guid>("PlayerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_user_id");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("server_id");
+
+                    b.Property<string>("Step")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("step");
+
+                    b.Property<DateTime>("ReachedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reached_at");
+
+                    b.HasKey("PlayerUserId", "ServerId", "Step")
+                        .HasName("PK_new_player_onboarding_step");
+
+                    b.HasIndex("ReachedAt")
+                        .HasDatabaseName("IX_new_player_onboarding_step_reached_at");
+
+                    b.ToTable("new_player_onboarding_step", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.PlayTime", b =>
                 {
                     b.Property<int>("Id")
