@@ -1,11 +1,77 @@
 # Формы окружения после реконструкции. Используют существующие спрайты и физику исходных объектов.
 - type: entity
+  id: BaseClockworkWindoor
+  name: заводное окно
   parent: Windoor
-  id: SunriseClockworkWindoor
-  name: Латунная стеклянная дверь
+  abstract: true
   components:
+  - type: Door
+    openSound:
+      path: /Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg
+    closeSound:
+      path: /Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg
   - type: Sprite
-    color: "#D6B85C"
+    sprite: _Sunrise/Structures/Doors/Windoors/clockwork_windoor.rsi
+    layers:
+    - state: closed
+      map: ["enum.DoorVisualLayers.Base"]
+    - state: closed_unlit
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseUnlit"]
+      visible: false
+    - state: bolted_unlit
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseBolted"]
+    - state: emergency_unlit
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseEmergencyAccess"]
+    - state: electrified_ai
+      sprite: Interface/Misc/ai_hud.rsi
+      shader: unshaded
+      visible: false
+      map: ["enum.ElectrifiedLayers.HUD"]
+    - state: electrified
+      sprite: Effects/electricity.rsi
+      shader: unshaded
+      visible: false
+      map: ["enum.ElectrifiedLayers.Sparks"]
+    - state: sparks
+      map: ["enum.DoorVisualLayers.BaseEmagging"]
+      shader: unshaded
+      visible: false
+  - type: Airlock
+    openingSpriteState: opening_unlit
+    closingSpriteState: closing_unlit
+    openSpriteState: open_unlit
+    closedSpriteState: closed_unlit
+    openUnlitVisible: false
+    animatePanel: false
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors: #excess damage (nuke?). avoid computational cost of spawning entities.
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassClockwork:
+            min: 1
+            max: 2
+          SheetBrass1:
+            min: 0
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseClockworkWindoor
+  id: SunriseClockworkWindoor
 
 - type: entity
   parent: Grille
@@ -24,9 +90,6 @@
     color: "#D6B85C"
 
 - type: entity
-  parent: Girder
+  parent: SunriseWallGear
   id: SunriseClockworkGirder
   name: Латунная балка
-  components:
-  - type: Sprite
-    color: "#D6B85C"

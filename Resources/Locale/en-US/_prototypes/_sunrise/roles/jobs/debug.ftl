@@ -10,3 +10,7 @@ ent-MobHumanNukieGear = urist McNukie
     .desc = { ent-BaseMobHuman.desc }
 ent-MobHumanjuggGear = urist McJuggie
     .desc = { ent-BaseMobHuman.desc }
+ent-MobHumanClockworkRobeGear = urist McClockworkRobe
+    .desc = { ent-BaseMobHuman.desc }
+ent-MobHumanClockworkCuirassGear = urist McClockworkCuirass
+    .desc = { ent-BaseMobHuman.desc }
