@@ -80,6 +80,11 @@ namespace Content.Shared.Throwing
 
         private void OnSleep(EntityUid uid, ThrownItemComponent thrownItem, ref PhysicsSleepEvent @event)
         {
+            // Sunrise edit start - сон физики при замедлении сохраняет активный бросок
+            if (IsThrowSlowedInFlight(thrownItem))
+                return;
+
+            // Sunrise edit end
             StopThrow(uid, thrownItem);
         }
 
@@ -169,13 +174,14 @@ namespace Content.Shared.Throwing
                 }
                 // Sunrise-End
 
-                if (thrown.LandTime <= _gameTiming.CurTime)
+                var flightTime = GetFlightTime(thrown, _gameTiming.CurTime); // Sunrise added - часы полёта учитывают замедление
+                if (thrown.LandTime <= flightTime) // Sunrise edit - посадка по часам полёта
                 {
                     LandComponent(uid, thrown, physics, thrown.PlayLandSound);
                 }
 
                 var stopThrowTime = thrown.LandTime ?? thrown.ThrownTime;
-                if (stopThrowTime <= _gameTiming.CurTime)
+                if (stopThrowTime <= flightTime) // Sunrise edit - завершение броска по часам полёта
                 {
                     StopThrow(uid, thrown);
                 }

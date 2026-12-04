@@ -5,7 +5,9 @@ using Content.Shared.Silicons.Borgs;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.StationAi;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
@@ -23,6 +25,7 @@ public sealed class SelectClockworkBorgTypeEvent(EntityUid borg) : EntityEventAr
 public sealed partial class SharedClockworkSiliconSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private INetManager _net = default!;
 
     [Dependency] private EntityQuery<BorgChassisComponent> _borgQuery = default!;
@@ -32,16 +35,41 @@ public sealed partial class SharedClockworkSiliconSystem : EntitySystem
     [Dependency] private EntityQuery<StationAiHeldComponent> _aiHeldQuery = default!;
     [Dependency] private EntityQuery<StationAiCoreComponent> _aiCoreQuery = default!;
 
+    private static readonly EntProtoId BorgNightVision = "SunriseClockworkBorgNightVision";
+
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ClockworkCultistComponent, MapInitEvent>(OnCultistMapInit);
         SubscribeLocalEvent<ClockworkCultistComponent, BeforeGotEmaggedEvent>(OnCultSiliconBeforeGotEmagged);
         SubscribeLocalEvent<ClockworkConvertedAiCoreComponent, BeforeGotEmaggedEvent>(OnConvertedAiCoreBeforeGotEmagged);
         SubscribeLocalEvent<BorgSwitchableTypeComponent, BoundUserInterfaceMessageAttempt>(OnBorgBuiAttempt);
         SubscribeLocalEvent<ClockworkCultistComponent, BorgToggleSelectTypeEvent>(
             OnCultBorgSelectTypeAction,
             before: [typeof(SharedBorgSwitchableTypeSystem)]);
+    }
+
+    private void OnCultistMapInit(Entity<ClockworkCultistComponent> ent, ref MapInitEvent args)
+    {
+        ApplyBorgNightVision(ent.Owner);
+    }
+
+    /// <summary>Добавляет культовый источник ПНВ обращённому боргу.</summary>
+    public void ApplyBorgNightVision(EntityUid uid)
+    {
+        if (_net.IsServer && _borgQuery.HasComp(uid) && !_scarabQuery.HasComp(uid))
+            _statusEffects.TrySetStatusEffectDuration(uid, BorgNightVision);
+    }
+
+    /// <summary>Удаляет источник ПНВ культа при деконверсии борга.</summary>
+    public void RemoveBorgNightVision(EntityUid uid)
+    {
+        if (_net.IsServer && !TerminatingOrDeleted(uid) &&
+            _statusEffects.TryGetStatusEffect(uid, BorgNightVision, out var effect))
+        {
+            Del(effect.Value);
+        }
     }
 
     private void OnBorgBuiAttempt(Entity<BorgSwitchableTypeComponent> ent, ref BoundUserInterfaceMessageAttempt args)

@@ -391,7 +391,7 @@ public sealed partial class ClockworkItemEnchantSystem
         {
             var parts = args.SelectedId.Split('|');
             if (parts.Length == 2 && NetEntity.TryParse(parts[0], out var netTarget))
-                HandleDisguiseSelection(slab, args.Actor, netTarget, parts[1]);
+                HandleDisguiseSelection(slab, args.Actor, netTarget, parts[1], args.SelectedId);
         }
         else if (Equals(args.UiKey, ClockworkMagicUiKey.Teleport))
         {
@@ -1306,11 +1306,14 @@ public sealed partial class ClockworkItemEnchantSystem
         _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-channeling"), actor, actor);
     }
 
-    private void HandleDisguiseSelection(Entity<ClockworkSlabComponent> slab, EntityUid actor, NetEntity netTarget, string prototypeId)
+    private void HandleDisguiseSelection(Entity<ClockworkSlabComponent> slab, EntityUid actor, NetEntity netTarget, string prototypeId, string entryId)
     {
-        _ui.CloseUi(slab.Owner, ClockworkMagicUiKey.Disguise, actor);
-
         if (!_net.IsServer || !_cultistQuery.HasComponent(actor))
+            return;
+
+        if (!_ui.TryGetUiState<RadialSelectorBuiState>(slab.Owner, ClockworkMagicUiKey.Disguise, out var state) ||
+            !state.PersonalEntries.TryGetValue(GetNetEntity(actor), out var entries) ||
+            !entries.Exists(entry => entry.Id == entryId))
             return;
 
         if (!_activeEnchantQuery.TryGetComponent(slab.Owner, out var activeEnchant)
@@ -1319,17 +1322,19 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
-        var target = GetEntity(netTarget);
-        if (target == slab.Owner || !_disguisableQuery.TryGetComponent(target, out var disguisable))
+        if (!IsItemAccessibleForEnchant(slab.Owner, actor) || !TryGetEntity(netTarget, out var target) ||
+            target == slab.Owner || TerminatingOrDeleted(target.Value) || EntityManager.IsQueuedForDeletion(target.Value) ||
+            !_disguisableQuery.TryGetComponent(target, out var disguisable))
             return;
 
-        if (!_interaction.InRangeUnobstructed(actor, target))
+        if (!_interaction.InRangeUnobstructed(actor, target.Value))
             return;
 
-        if (_disguise.TryDisguise((target, disguisable), prototypeId))
+        _ui.CloseUi(slab.Owner, ClockworkMagicUiKey.Disguise, actor);
+        if (_disguise.TryDisguise((target.Value, disguisable), prototypeId))
         {
-            _audio.PlayPvs(slab.Comp.ReformSound, target);
-            _popup.PopupEntity(Loc.GetString("clockwork-slab-hide-success", ("target", target)), target, actor);
+            _audio.PlayPvs(slab.Comp.ReformSound, target.Value);
+            _popup.PopupEntity(Loc.GetString("clockwork-slab-hide-success", ("target", target.Value)), target.Value, actor);
             DeductCharge((slab.Owner, activeEnchant), 1, actor);
         }
     }

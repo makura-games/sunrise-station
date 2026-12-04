@@ -43,6 +43,25 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkCogscarabAndGolemTest
 {
+    [TestCase("SunriseMobCogscarab")]
+    [TestCase("SunriseMobClockworkGolem")]
+    public async Task ConstructsSpawnWithNightVision(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.EntMan;
+            var mob = em.SpawnEntity(prototype, map.GridCoords);
+            var vision = em.GetComponent<Content.Shared.Overlays.NightVisionComponent>(mob);
+            Assert.That(vision.Enabled, Is.True);
+            Assert.That(vision.RelayOverlay, Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     private static readonly ProtoId<AlertPrototype> WindUpAlertId = "SunriseCogscarabWindUp";
 
     private static void AddStationArea(IEntityManager em, EntityUid grid)

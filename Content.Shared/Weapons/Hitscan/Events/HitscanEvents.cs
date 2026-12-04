@@ -42,6 +42,11 @@ public record struct HitscanTraceEvent
     /// </summary>
     public List<HitscanTrace>? OutputTrace;
     // Sunrise edit end
+
+    // Sunrise added start - проверка отрезка летящего импульса
+    public float? SegmentDistance;
+    public bool SegmentHit;
+    // Sunrise added end
 }
 
 /// <summary>

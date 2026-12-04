@@ -1480,6 +1480,7 @@
     triggerOnce: true
     components:
     - type: AreaEffect
+      effects: []
 
 - type: entity
   name: pirate medic
@@ -1566,6 +1567,7 @@
     triggerOnce: true
     components:
     - type: AreaEffect
+      effects: []
 
 - type: entity
   name: Privateer combat medic
@@ -1659,6 +1661,7 @@
     triggerOnce: true
     components:
     - type: AreaEffect
+      effects: []
 
 - type: entity
   name: Scrap rifleman

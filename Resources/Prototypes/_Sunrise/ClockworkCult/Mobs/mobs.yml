@@ -36,6 +36,9 @@
   - type: Actions
   - type: ClockworkCultist
   - type: ClockworkGolem
+  - type: NightVision
+    enabled: true
+    relayOverlay: false
   - type: TriggerOnMobstateChange
     mobState: [Dead]
     keyOut: clockwork-death
@@ -208,6 +211,9 @@
     canBeStripped: false
   - type: ComplexInteraction
   - type: VentCrawler
+  - type: NightVision
+    enabled: true
+    relayOverlay: false
   - type: FlashImmunity
   - type: EmpImmune
   - type: Alerts
@@ -603,6 +609,5 @@
       behaviors:
       - !type:GibBehavior
         recursive: false
-
 
 

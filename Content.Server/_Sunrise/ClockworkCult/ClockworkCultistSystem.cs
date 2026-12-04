@@ -1,8 +1,10 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server.Chat.Managers;
+using Content.Server._Sunrise.ClockworkCult.Objectives;
 using Content.Shared._Sunrise.Bible;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.ClockworkCult.Systems;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared._Sunrise.FactionEquipment.Systems;
@@ -52,6 +54,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     [Dependency] private InventorySystem _inventorySystem = default!;
     [Dependency] private SharedStorageSystem _storageSystem = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
+    [Dependency] private SharedClockworkSiliconSystem _silicon = default!;
+    [Dependency] private ClockworkObjectiveSystem _objectives = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private BodySystem _body = default!;
@@ -133,6 +137,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         if (!CanConvertToClockwork(target))
             return false;
 
+        rule ??= _ruleSystem.GetRule();
+
         if (HasComp<RevolutionaryComponent>(target))
             RemComp<RevolutionaryComponent>(target);
         if (HasComp<HeadRevolutionaryComponent>(target))
@@ -152,7 +158,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             _roles.MindAddRole(targetMindId, cultistComp.MindRoleCultistPrototypeId);
         }
 
-        rule ??= _ruleSystem.GetRule();
+        _objectives.Bind(target, rule?.Owner);
         if (rule != null)
         {
             if (!silent && TryComp<ActorComponent>(target, out var actor))
@@ -232,6 +238,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
 
         if (_mind.TryGetMind(target, out var mindId, out var mind))
         {
+            _objectives.Remove((mindId, mind));
             _roles.MindRemoveRole<ClockworkCultistRoleComponent>((mindId, mind));
         }
 
@@ -273,6 +280,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     {
         var target = ent.Owner;
         var cultistComp = ent.Comp;
+        _objectives.Bind(target);
+        _silicon.ApplyBorgNightVision(target);
 
         if (!HasComp<StatusIconComponent>(target))
             EnsureComp<StatusIconComponent>(target);
@@ -311,6 +320,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
 
     private void OnCultistShutdown(Entity<ClockworkCultistComponent> ent, ref ComponentShutdown args)
     {
+        _silicon.RemoveBorgNightVision(ent.Owner);
         RemoveClockworkActions(ent.Owner, ent.Comp, dirty: false);
     }
 

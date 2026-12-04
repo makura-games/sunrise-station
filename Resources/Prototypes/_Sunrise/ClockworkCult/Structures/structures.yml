@@ -81,6 +81,11 @@
     - TableWood
     - Rack
     - Girder
+    - Table
+    - TableReinforced
+    - TableGlass
+    - TableReinforcedGlass
+    - TableFancyBlack
 
 - type: entity
   parent: [BaseStructure, BaseStructureHealth]
@@ -250,6 +255,11 @@
     - TableWood
     - Rack
     - Girder
+    - Table
+    - TableReinforced
+    - TableGlass
+    - TableReinforcedGlass
+    - TableFancyBlack
 
 - type: entity
   parent: [BaseStructure, BaseStructureHealth]
@@ -598,6 +608,11 @@
     - TableWood
     - Rack
     - Girder
+    - Table
+    - TableReinforced
+    - TableGlass
+    - TableReinforcedGlass
+    - TableFancyBlack
 
 - type: entity
   parent: [BaseStructureDynamic, BaseStructureHealth]

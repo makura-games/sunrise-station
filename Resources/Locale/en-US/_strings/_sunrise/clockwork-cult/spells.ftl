@@ -95,9 +95,9 @@ clockwork-hierophant-message-format = [color=#ffb700]✦ [Hierophant Network] {C
 
 # Study the Veil
 clockwork-study-stage-1 = [color=#ffb700]Ratvar seeks the power through the station! Help him break the Veil.[/color] [color=#ffd700]Power: {$power} / {$powerGoal} | Beacons: {$beacons} / {$beaconGoal} | Cultists: {$cultists} / {$cultistsGoal}[/color]
-clockwork-study-stage-2 = [color=#ffb700]The Veil has weakened! Apply a Strange Shard to an Altar of Credence in one of the ritual zones to summon the Heart of Ratvar:[/color] [color=#ffd700]1) {$zone1}; 2) {$zone2}; 3) {$zone3}[/color]
-clockwork-study-stage-3 = [color=#ffb700]The Heart has been summoned! Break the remaining seals ({$remaining} / 3) by attaching celestial parts.[/color]
-clockwork-study-stage-4 = [color=#ffb700]All seals are broken! Pierce the Heart of Ratvar with a Strange Shard to awaken the Ark of the Clockwork Justiciar![/color]
+clockwork-study-stage-2 = [color=#ffb700]The Veil has weakened! Apply a strange brass shard to an altar of credence in one of the ritual zones to summon the Heart of Ratvar:[/color] [color=#ffd700]1) {$zone1}; 2) {$zone2}; 3) {$zone3}[/color]
+clockwork-study-stage-3 = [color=#ffb700]The Heart has been summoned! Break the remaining seals ({$remaining} / {$target}) by attaching celestial parts.[/color]
+clockwork-study-stage-4 = [color=#ffb700]All seals are broken! Pierce the Heart of Ratvar with a strange brass shard to awaken the Ark of the Clockwork Justiciar![/color]
 clockwork-study-stage-ark = [color=#ffb700]The Ark of the Clockwork Justiciar is active! Defend the gateway until Ratvar steps through![/color]
 clockwork-study-stage-5 = [color=#ffb700]"I AM HERE." — Ratvar has risen! Bring Him the unclocked ones![/color]
 clockwork-study-stage-fallen = [color=#e23636]Ratvar has been banished and the Heart destroyed! Fight to your last breath![/color]

@@ -436,7 +436,12 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         }
 
         // Windup time checked elsewhere.
-        var fireRate = TimeSpan.FromSeconds(1f / GetAttackRate(weaponUid, user, weapon));
+        // Sunrise edit start - нулевая частота останавливает ближнюю атаку
+        var attackRate = GetAttackRate(weaponUid, user, weapon);
+        if (attackRate <= 0f)
+            return false;
+        var fireRate = TimeSpan.FromSeconds(1f / attackRate);
+        // Sunrise edit end
         var swings = 0;
 
         // TODO: If we get autoattacks then probably need a shotcounter like guns so we can do timing properly.

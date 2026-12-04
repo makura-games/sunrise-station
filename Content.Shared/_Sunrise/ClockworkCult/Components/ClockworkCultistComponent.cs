@@ -12,6 +12,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ClockworkCultistComponent : Component
 {
+    /// <summary>Серверное правило, к которому привязаны личные цели этого культиста.</summary>
+    [ViewVariables]
+    public EntityUid? ObjectiveRule;
+
     public static readonly ProtoId<SunriseFactionPrototype> DefaultWorkshopFaction = "Clockwork";
     public static readonly ProtoId<NpcFactionPrototype> DefaultClockworkFactionId = "ClockworkCult";
 

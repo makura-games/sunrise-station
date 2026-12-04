@@ -39,6 +39,10 @@
     - PlushieSharkBlue
     - PlushieSharkPink
     - PlushieSharkGrey
+    - PlushieHuman
+    - PlushieMoth
+    - PlushieVox
+    - PlushieSlime
   - type: UserInterface
     interfaces:
       enum.RadialSelectorUiKey.Key:
@@ -304,11 +308,19 @@
     state: chronofield
     scale: 5.6, 5.6
     color: "#E8C87A99"
-  - type: ClockworkTimeStopDome
+  - type: TimeDilationField
     radius: 2.5
-    speedMultiplier: 0.15
+    movementSpeedMultiplier: 0.15
     attackRateMultiplier: 0.33
-    projectileSpeedMultiplier: 0.08
+    projectileSpeedMultiplier: 0.04
+    audioSpeedMultiplier: 0.5
+    movementImmunity:
+      whitelist:
+        components:
+        - ClockworkCultist
+        - Cogscarab
+      factions:
+      - ClockworkCult
   - type: TimedDespawn
     lifetime: 10
 

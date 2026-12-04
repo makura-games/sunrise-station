@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._Sunrise.ClockworkCult.Structures;
+using Content.Server._Sunrise.ClockworkCult.Objectives;
 using Content.Server.Antag;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Managers;
@@ -42,6 +43,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private ClockworkConstructionPolicySystem _beaconPolicy = default!;
+    [Dependency] private ClockworkObjectiveSystem _objectives = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -263,6 +265,20 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         return count;
     }
 
+    /// <summary>Возвращает состояние целей для отчёта Завесы и личного списка игрока.</summary>
+    public ClockworkObjectiveSnapshot GetObjectiveSnapshot(ClockworkCultRuleComponent rule)
+    {
+        var seals = rule.RemainingSeals;
+        if (TryComp<HeartOfRatvarComponent>(rule.ActiveHeart, out var heart))
+            seals = heart.TotalCurses;
+
+        return new ClockworkObjectiveSnapshot(
+            rule.ClockworkPower, rule.PowerGoal, rule.PowerGoalReached,
+            GetAliveCultistsCount(), rule.CultistsGoal, rule.CultistGoalReached,
+            GetActiveBeaconsCount(), rule.BeaconGoal, rule.BeaconGoalReached,
+            seals, ClockworkParts.Types.Count, rule.Stage);
+    }
+
     public void CheckStageProgression(ClockworkCultRuleComponent rule)
     {
         var aliveCultists = GetAliveCultistsCount();
@@ -441,6 +457,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         if (!HasComp<ClockworkCultistComponent>(args.EntityUid))
             _cultistSystem.TryConvertCultist(args.EntityUid, giveConversionItem: false, rule: ent.Comp);
 
+        _objectives.Bind(args.EntityUid, ent.Owner);
         CheckStageProgression(ent.Comp);
     }
 
@@ -537,8 +554,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         if (!TryComp<ActorComponent>(args.Performer, out var actor))
             return;
 
-        var rule = GetRule();
-        if (rule == null)
+        if (!TryComp<ClockworkCultRuleComponent>(comp.ObjectiveRule, out var rule))
             return;
 
         var report = GetStudyVeilReport(rule);
@@ -560,14 +576,13 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         switch (rule.Stage)
         {
             case ClockworkCultStage.DemandsPower:
-                var activeBeacons = GetActiveBeaconsCount();
-                var aliveCultists = GetAliveCultistsCount();
+                var snapshot = GetObjectiveSnapshot(rule);
                 return Loc.GetString("clockwork-study-stage-1",
-                    ("power", rule.ClockworkPower),
-                    ("powerGoal", rule.PowerGoal),
-                    ("beacons", activeBeacons),
+                    ("power", snapshot.Power),
+                    ("powerGoal", snapshot.PowerGoal),
+                    ("beacons", snapshot.Beacons),
                     ("beaconGoal", rule.BeaconGoal),
-                    ("cultists", aliveCultists),
+                    ("cultists", snapshot.Cultists),
                     ("cultistsGoal", rule.CultistsGoal));
 
             case ClockworkCultStage.NeedHeart:
@@ -580,10 +595,8 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
                     ("zone3", z3));
 
             case ClockworkCultStage.BreakSeals:
-                var remainingCurses = rule.RemainingSeals;
-                if (rule.ActiveHeart != null && TryComp<HeartOfRatvarComponent>(rule.ActiveHeart.Value, out var heart))
-                    remainingCurses = heart.TotalCurses;
-                return Loc.GetString("clockwork-study-stage-3", ("remaining", remainingCurses));
+                var seals = GetObjectiveSnapshot(rule);
+                return Loc.GetString("clockwork-study-stage-3", ("remaining", seals.RemainingSeals), ("target", seals.TotalSeals));
 
             case ClockworkCultStage.NeedsSummoning:
                 return Loc.GetString("clockwork-study-stage-4");

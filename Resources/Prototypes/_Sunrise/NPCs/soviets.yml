@@ -477,6 +477,7 @@
     triggerOnce: true
     components:
     - type: AreaEffect
+      effects: []
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -1117,6 +1118,7 @@
     triggerOnce: true
     components:
     - type: AreaEffect
+      effects: []
   - type: NPCUseActionWhenTargetInRange
     actions:
     - actionId: ActionGravityJumpQuick

@@ -1,0 +1,12 @@
+ent-SunriseClockworkPowerObjective = Gather power for Ratvar
+    .desc = Ratvar needs power to prepare for the summoning.
+ent-SunriseClockworkCultistsObjective = Grow Ratvar's following
+    .desc = Gather more servants to help Ratvar break through the Veil.
+ent-SunriseClockworkBeaconsObjective = Build Herald's Beacons
+    .desc = The beacons mark the weak points of the Veil.
+ent-SunriseClockworkHeartObjective = Summon the Heart of Ratvar
+    .desc = Use a strange brass shard on an altar of credence in one of the ritual zones.
+ent-SunriseClockworkSealsObjective = Break the seals on the Heart of Ratvar
+    .desc = Find the missing celestial parts and attach them to the Heart.
+ent-SunriseClockworkRatvarObjective = Summon Ratvar
+    .desc = Pierce the Heart of Ratvar with a strange brass shard to awaken the Ark of the Clockwork Justiciar. Defend the Ark until Ratvar steps through.

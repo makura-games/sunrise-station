@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.TimeDilation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -85,6 +86,41 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkMagicAndArsenalTest
 {
+    [TestCase("SunriseAltarCredence", "Table")]
+    [TestCase("SunriseAltarCredence", "TableReinforced")]
+    [TestCase("SunriseRatvarWorkshop", "TableGlass")]
+    [TestCase("SunriseRatvarWorkshop", "TableReinforcedGlass")]
+    [TestCase("SunriseCogscarabFabricator", "TableFancyBlack")]
+    [TestCase("SunriseClockworkSlab", "PlushieHuman")]
+    [TestCase("SunriseClockworkSlab", "PlushieMoth")]
+    [TestCase("SunriseClockworkSlab", "PlushieVox")]
+    [TestCase("SunriseClockworkSlab", "PlushieSlime")]
+    public async Task ExpandedDisguiseRestoresOriginal(string originalPrototype, string mask)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var disguise = server.System<DisguiseSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var target = em.SpawnEntity(originalPrototype, map.GridCoords);
+            var meta = em.GetComponent<MetaDataComponent>(target);
+            var name = meta.EntityName;
+            Assert.That(disguise.TryDisguise(target, "ChairWood"), Is.False);
+            for (var i = 0; i < 2; i++)
+            {
+                Assert.That(disguise.TryDisguise(target, mask), Is.True);
+                Assert.That(meta.EntityPrototype?.ID, Is.EqualTo(originalPrototype));
+                Assert.That(disguise.TryRevealDisguise(target), Is.True);
+                Assert.That(meta.EntityName, Is.EqualTo(name));
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     private static readonly EntProtoId SlabProtoId = "SunriseClockworkSlab";
     private static readonly EntProtoId ShardProtoId = "SunriseStrangeShard";
     private static readonly EntProtoId AltarProtoId = "SunriseAltarCredence";
@@ -99,6 +135,49 @@ public sealed class ClockworkMagicAndArsenalTest
     private static readonly EntProtoId CuirassProtoId = "SunriseClockworkCuirass";
     private static readonly EntProtoId GauntletsProtoId = "SunriseClockworkGauntlets";
     private static readonly EntProtoId VisorProtoId = "SunriseJudicialVisor";
+
+    [Test]
+    public async Task ThrownItemLeavesTimeDomeWhenChangingMap()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var otherMap = await pair.CreateTestMap();
+        var transforms = server.System<SharedTransformSystem>();
+        var throwing = server.System<ThrowingSystem>();
+        EntityUid item = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var dome = em.SpawnEntity(DomeProtoId, map.GridCoords);
+            em.GetComponent<TimeDilationFieldComponent>(dome).ProjectileSpeedMultiplier = 0f;
+            item = em.SpawnEntity("Crowbar", map.GridCoords);
+            Assert.That(throwing.TryThrow(item, new Vector2(6f, 0f)), Is.True);
+        });
+
+        await pair.RunSeconds(0.25f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<TimeDilatedPhysicsComponent>(item), Is.True);
+            Assert.That(em.HasComponent<ThrownItemComponent>(item), Is.True);
+            Assert.That(em.GetComponent<PhysicsComponent>(item).BodyType, Is.EqualTo(BodyType.Static));
+            transforms.SetCoordinates(item, otherMap.GridCoords);
+        });
+
+        await pair.RunSeconds(0.15f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<TimeDilatedPhysicsComponent>(item), Is.False);
+            var body = em.GetComponent<PhysicsComponent>(item);
+            Assert.That(body.BodyType, Is.Not.EqualTo(BodyType.Static));
+            Assert.That(body.LinearVelocity.X, Is.GreaterThan(0f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     /// <summary>Проверяет замену длительности оглушения без удаления обновляемого эффекта в конце тика.</summary>
     [Test]
@@ -335,6 +414,13 @@ public sealed class ClockworkMagicAndArsenalTest
             });
             Assert.That(disguiseSys.IsDisguised(altar), Is.False);
 
+            em.EventBus.RaiseLocalEvent(slab, new RadialSelectorSelectedMessage($"{em.GetNetEntity(altar)}|ChairWood")
+            {
+                Actor = cultist,
+                UiKey = ClockworkMagicUiKey.Disguise,
+            });
+            Assert.That(disguiseSys.IsDisguised(altar), Is.False);
+
             em.EventBus.RaiseLocalEvent(slab, new RadialSelectorSelectedMessage($"{em.GetNetEntity(altar)}|TableBrass")
             {
                 Actor = cultist,
@@ -400,8 +486,130 @@ public sealed class ClockworkMagicAndArsenalTest
         await pair.CleanReturnAsync();
     }
 
+    [TestCase(false, false, false)]
+    [TestCase(true, false, false)]
+    [TestCase(false, true, false)]
+    [TestCase(true, false, true)]
+    public async Task HitscanTravelsThroughTimeDilationField(bool freeze, bool interceptInside, bool secondField)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var transforms = server.System<SharedTransformSystem>();
+        var damage = server.System<DamageableSystem>();
+        var map = await pair.CreateTestMap();
+        var center = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+        EntityUid dome = default, pulse = default, outside = default, inside = default;
+        EntityUid secondDome = default;
+        Vector2 entry = default;
+
+        float expectedDamage = 0f;
+        (float Negative, float Positive) previousVariance = default;
+
+        float StructuralDamage(EntityUid uid) =>
+            damage.GetAllDamage(uid).DamageDict.TryGetValue("Structural", out var value) ? value.Float() : 0f;
+
+        void FireLaser(EntityCoordinates from)
+        {
+            var gun = em.SpawnEntity(null, from);
+            var laser = em.SpawnEntity("RedLaser", MapCoordinates.Nullspace);
+            em.GetComponent<HitscanBasicRaycastComponent>(laser).MaxDistance = 9f;
+            em.GetComponent<HitscanBasicDamageComponent>(laser).Damage =
+                new DamageSpecifier { DamageDict = { ["Structural"] = 14 } };
+
+            var trace = new HitscanTraceEvent
+            {
+                FromCoordinates = em.GetComponent<TransformComponent>(gun).Coordinates,
+                Gun = gun,
+                ShotDirection = Vector2.UnitX,
+            };
+            em.EventBus.RaiseLocalEvent(laser, ref trace);
+            em.DeleteEntity(laser);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            previousVariance = (damage.NegativeVariance, damage.PositiveVariance);
+            damage.NegativeVariance = damage.PositiveVariance = 0f;
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, center, 6);
+            dome = em.SpawnEntity(DomeProtoId, center);
+            var field = em.GetComponent<TimeDilationFieldComponent>(dome);
+            field.Radius = 2f;
+            field.ProjectileSpeedMultiplier = freeze ? 0f : 0.08f;
+            outside = em.SpawnEntity("WallSolid", center.Offset(new Vector2(3f, 0f)));
+            if (secondField)
+            {
+                secondDome = em.SpawnEntity(DomeProtoId, center.Offset(new Vector2(3f, 0f)));
+                var second = em.GetComponent<TimeDilationFieldComponent>(secondDome);
+                second.Radius = 0.6f;
+                second.ProjectileSpeedMultiplier = 0f;
+            }
+
+            var control = em.SpawnEntity("WallSolid", center.Offset(new Vector2(3f, 3f)));
+            FireLaser(center.Offset(new Vector2(-4f, 3f)));
+            expectedDamage = StructuralDamage(control);
+            Assert.That(expectedDamage, Is.GreaterThan(0f));
+
+            FireLaser(center.Offset(new Vector2(-4f, 0f)));
+
+            var query = em.EntityQueryEnumerator<TimeDilatedHitscanComponent>();
+            Assert.That(query.MoveNext(out pulse, out var state), Is.True);
+            Assert.That(state!.RemainingDistance, Is.EqualTo(7f).Within(0.001f));
+            Assert.That(StructuralDamage(outside), Is.Zero);
+            entry = transforms.GetMapCoordinates(pulse).Position;
+        });
+
+        await pair.RunSeconds(0.3f);
+
+        await server.WaitAssertion(() =>
+        {
+            var position = transforms.GetMapCoordinates(pulse).Position;
+            if (freeze)
+            {
+                Assert.That(position, Is.EqualTo(entry));
+                em.DeleteEntity(dome);
+            }
+            else
+            {
+                Assert.That(position.X, Is.GreaterThan(entry.X));
+            }
+
+            Assert.That(StructuralDamage(outside), Is.Zero);
+            if (interceptInside)
+                inside = em.SpawnEntity("WallSolid", center);
+        });
+
+        if (secondField)
+        {
+            await pair.RunSeconds(0.1f);
+            await server.WaitAssertion(() =>
+            {
+                var query = em.EntityQueryEnumerator<TimeDilatedHitscanComponent>();
+                Assert.That(query.MoveNext(out pulse, out var state), Is.True);
+                Assert.That(state!.RemainingDistance, Is.EqualTo(2.6f).Within(0.001f));
+                Assert.That(StructuralDamage(outside), Is.Zero);
+                em.DeleteEntity(secondDome);
+            });
+        }
+
+        await pair.RunSeconds(2.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(pulse), Is.False);
+            var victim = interceptInside ? inside : outside;
+            Assert.That(StructuralDamage(victim), Is.EqualTo(expectedDamage));
+            if (interceptInside)
+                Assert.That(StructuralDamage(outside), Is.Zero);
+            (damage.NegativeVariance, damage.PositiveVariance) = previousVariance;
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
-    /// Проверяет купол остановки времени (замедление, сохранение хитскана через два купола, восстановление) и волну реконструкции осколка.
+    /// Проверяет купол остановки времени (замедление и восстановление движения) и волну реконструкции осколка.
     /// </summary>
     [Test]
     public async Task TimeStopDomeAndShardReconstructionTest()
@@ -445,24 +653,6 @@ public sealed class ClockworkMagicAndArsenalTest
             dome = em.SpawnEntity(DomeProtoId, coords);
             projectile = em.SpawnEntity("BulletPistol", coords.Offset(new Vector2(0, -1)));
             physicsSys.SetLinearVelocity(projectile, new Vector2(0, -3));
-
-            // Хитскан сохраняет оставшуюся дальность через два купола.
-            var firstDomeEnt = em.SpawnEntity(null, coords.Offset(new Vector2(10, 0)));
-            var secondDomeEnt = em.SpawnEntity(null, coords.Offset(new Vector2(13, 0)));
-            var d1 = em.AddComponent<ClockworkTimeStopDomeComponent>(firstDomeEnt);
-            d1.Radius = 1f;
-            var d2 = em.AddComponent<ClockworkTimeStopDomeComponent>(secondDomeEnt);
-            d2.Radius = 1f;
-            var beam = em.SpawnEntity("BasicHitscanNoBeam", MapCoordinates.Nullspace);
-            em.GetComponent<HitscanBasicRaycastComponent>(beam).MaxDistance = 7f;
-            var trace = new HitscanTraceEvent { FromCoordinates = coords.Offset(new Vector2(7, 0)), ShotDirection = Vector2.UnitX, Gun = wall };
-            em.EventBus.RaiseLocalEvent(beam, ref trace);
-            Assert.That(d1.FrozenHitscans, Has.Count.EqualTo(1));
-            em.DeleteEntity(firstDomeEnt);
-            Assert.That(d2.FrozenHitscans, Has.Count.EqualTo(1));
-            Assert.That(d2.FrozenHitscans[0].RemainingDistance, Is.EqualTo(2f).Within(0.01f));
-            em.DeleteEntity(secondDomeEnt);
-            em.DeleteEntity(beam);
         });
 
         await pair.RunSeconds(0.25f);
@@ -472,23 +662,23 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(entManHasSlow(nonCultist), Is.True);
             Assert.That(entManHasSlow(cultist), Is.False);
             Assert.That(entManHasSlow(wall), Is.False);
-            Assert.That(em.HasComponent<ClockworkTimeFrozenProjectileComponent>(projectile), Is.True);
+            Assert.That(em.HasComponent<TimeDilatedPhysicsComponent>(projectile), Is.True);
             var projPhys = em.GetComponent<PhysicsComponent>(projectile);
             Assert.That(projPhys.BodyType, Is.EqualTo(BodyType.Dynamic));
 
             em.DeleteEntity(dome);
             Assert.That(entManHasSlowOrFrozenCleared(projectile, projPhys), Is.True);
 
-            bool entManHasSlow(EntityUid e) => em.HasComponent<ClockworkTimeSlowedComponent>(e);
+            bool entManHasSlow(EntityUid e) => em.HasComponent<TimeDilationComponent>(e);
             bool entManHasSlowOrFrozenCleared(EntityUid p, PhysicsComponent ph) =>
-                !em.HasComponent<ClockworkTimeFrozenProjectileComponent>(p) && ph.LinearVelocity.Y < -1.5f;
+                !em.HasComponent<TimeDilatedPhysicsComponent>(p) && ph.LinearVelocity.Y < -1.5f;
         });
 
         await pair.RunSeconds(0.6f);
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(em.HasComponent<ClockworkTimeSlowedComponent>(nonCultist), Is.False);
+            Assert.That(em.HasComponent<TimeDilationComponent>(nonCultist), Is.False);
             Assert.That(em.GetComponent<MovementSpeedModifierComponent>(nonCultist).WalkSpeedModifier, Is.EqualTo(baseWalkSpeed).Within(0.001f));
 
             // Реконструкция осколка: хил, EMP снэпшот, защита капеллана/меха, конверсия борга и животных с умом.

@@ -107,7 +107,7 @@ namespace Content.Shared.Friction
 
                 friction *= bodyModifier;
 
-                friction = Math.Max(_minDamping, friction);
+                friction = Math.Max(_minDamping, friction) * ev.TimeScale; // Sunrise edit - затухание масштабируется вместе со скоростью тела
 
                 PhysicsSystem.SetLinearDamping(uid, body, friction);
                 PhysicsSystem.SetAngularDamping(uid, body, friction);

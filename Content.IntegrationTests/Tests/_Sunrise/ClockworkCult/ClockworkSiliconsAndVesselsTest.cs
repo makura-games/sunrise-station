@@ -67,6 +67,34 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkSiliconsAndVesselsTest
 {
+    [Test]
+    public async Task BorgNightVisionPreservesOtherSources()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var status = server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>();
+        var cultist = server.System<ClockworkCultistSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var borg = em.SpawnEntity("BorgChassisSelectable", map.GridCoords);
+            var original = em.AddComponent<Content.Shared.Overlays.NightVisionComponent>(borg);
+            original.Enabled = false;
+
+            em.EnsureComponent<ClockworkCultistComponent>(borg);
+            Assert.That(status.HasStatusEffect(borg, "SunriseClockworkBorgNightVision"), Is.True);
+            Assert.That(original.Enabled, Is.False);
+
+            Assert.That(cultist.TryDeconvertCultist(borg, silent: true), Is.True);
+            Assert.That(status.HasStatusEffect(borg, "SunriseClockworkBorgNightVision"), Is.False);
+            Assert.That(em.GetComponent<Content.Shared.Overlays.NightVisionComponent>(borg), Is.SameAs(original));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     private static readonly ProtoId<CollectiveMindPrototype> ClockworkMindId = "ClockworkCult";
     private static readonly EntProtoId RainbowEffectId = "StatusEffectSeeingRainbow";
     [TestPrototypes]
