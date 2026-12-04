@@ -545,7 +545,11 @@ public sealed class ClockworkMagicAndArsenalTest
                 second.Radius = 0.6f;
                 second.ProjectileSpeedMultiplier = 0f;
             }
+        });
 
+        await pair.RunSeconds(0.25f);
+        await server.WaitAssertion(() =>
+        {
             var control = em.SpawnEntity("WallSolid", center.Offset(new Vector2(3f, 3f)));
             FireLaser(center.Offset(new Vector2(-4f, 3f)));
             expectedDamage = StructuralDamage(control);

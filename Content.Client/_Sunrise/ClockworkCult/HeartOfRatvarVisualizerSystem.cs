@@ -1,7 +1,7 @@
 using System.Numerics;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Robust.Client.GameObjects;
-using Robust.Shared.Timing;
+using Robust.Client.Timing;
 
 namespace Content.Client._Sunrise.ClockworkCult;
 
@@ -16,7 +16,8 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
     private const float GatewayFinalAlpha = 0.15f;
     private const float DisruptedGatewayScale = 1.35f;
 
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
@@ -25,6 +26,7 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
     private const string DialCurseLayer = "curse_dial";
     private const string UpperCurseLayer = "curse_upper";
     private const string LowerCurseLayer = "curse_lower";
+    private const string PulseLayer = "pulse";
 
     public override void Initialize()
     {
@@ -89,6 +91,28 @@ public sealed partial class HeartOfRatvarVisualizerSystem : EntitySystem
                 _sprite.LayerSetScale((uid, sprite), gatewayIdx, new Vector2(scale, scale));
                 _sprite.LayerSetColor((uid, sprite), gatewayIdx, Color.White.WithAlpha(alpha));
             }
+        }
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        var now = _timing.CurTime;
+        var ticksAhead = _timing.LastRealTick.Value == 0 ? 0 : Math.Max(0L, (long) _timing.CurTick.Value - _timing.LastRealTick.Value);
+        var snapshotTime = now - TimeSpan.FromTicks(_timing.TickPeriod.Ticks * ticksAhead);
+        var query = AllEntityQuery<ClockworkHeartPulseComponent, SpriteComponent, MetaDataComponent>();
+        while (query.MoveNext(out var uid, out var pulse, out var sprite, out var meta))
+        {
+            if (pulse.StartTime is not { } start || (meta.Flags & MetaDataFlags.Detached) != 0 ||
+                !_sprite.LayerMapTryGet((uid, sprite), PulseLayer, out var layer, false))
+                continue;
+
+            var unpausedTime = now - _metaData.GetPauseTime(uid, meta);
+            var pulseTime = unpausedTime < snapshotTime ? unpausedTime : snapshotTime;
+            var age = MathF.Max(0f, (float) (pulseTime - start).TotalSeconds);
+            _sprite.LayerSetAutoAnimated((uid, sprite), layer, false);
+            _sprite.LayerSetAnimationTime((uid, sprite), layer, age);
         }
     }
 

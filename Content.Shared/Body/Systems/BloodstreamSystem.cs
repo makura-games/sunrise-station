@@ -50,7 +50,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         var query = EntityQueryEnumerator<BloodstreamComponent>();
         while (query.MoveNext(out var uid, out var bloodstream))
         {
-            if (curTime < bloodstream.NextUpdate)
+            if (DelayBloodstreamUpdate(uid, bloodstream) || curTime < bloodstream.NextUpdate) // Sunrise edit - замедление цикла кровообращения
                 continue;
 
             bloodstream.NextUpdate += bloodstream.AdjustedUpdateInterval;

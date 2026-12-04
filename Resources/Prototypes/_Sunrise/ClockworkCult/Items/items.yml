@@ -303,16 +303,19 @@
   components:
   - type: Transform
     anchored: true
-  - type: Sprite
-    sprite: Effects/chronofield.rsi
-    state: chronofield
-    scale: 5.6, 5.6
-    color: "#E8C87A99"
   - type: TimeDilationField
-    radius: 2.5
+    radius: 3.5
+    growDuration: 0.2
+    shrinkDuration: 0.4
+    shader: SunriseClockworkTimeDome
+    shaderColor: "#E8C87A"
+    shaderOpacity: 0.72
+    shaderPadding: 1.36
+    shaderUsesScreenTexture: true
     movementSpeedMultiplier: 0.15
     attackRateMultiplier: 0.33
     projectileSpeedMultiplier: 0.04
+    processSpeedMultiplier: 0.15
     audioSpeedMultiplier: 0.5
     movementImmunity:
       whitelist:

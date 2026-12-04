@@ -67,6 +67,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
         InitializeModifier();
         InitializeResistance();
+        InitializeStaminaTimeDilation(); // Sunrise added - порядок обработки замедленного восстановления выносливости
 
         Subs.CVar(_config, CCVars.PlaytestStaminaDamageModifier, value => UniversalStaminaDamageModifier = value, true);
     }
@@ -432,9 +433,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
             }
 
             // Shouldn't need to consider paused time as we're only iterating non-paused stamina components.
-            var nextUpdate = comp.NextUpdate;
-
-            if (nextUpdate > curTime)
+            if (DelayStaminaRecovery(uid, comp) || comp.NextUpdate > curTime) // Sunrise edit - замедление восстановления выносливости
                 continue;
 
             // Handle exiting critical condition and restoring stamina damage

@@ -43,6 +43,9 @@ public sealed partial class HitscanReflectSystem : EntitySystem
             ShotDirection = ev.Direction,
             Gun = data.Gun,
             Shooter = data.HitEntity.Value,
+            // Sunrise added start - отражение сохраняет остаток дальности перехваченного луча
+            DistanceLimit = data.RemainingRange,
+            // Sunrise added end
         };
 
         RaiseLocalEvent(hitscan, ref hitFiredEvent);

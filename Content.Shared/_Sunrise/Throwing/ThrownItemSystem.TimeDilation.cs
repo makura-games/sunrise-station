@@ -1,3 +1,8 @@
+using System.Numerics;
+using Content.Shared._Sunrise.Throwing;
+using Content.Shared.Item;
+using Robust.Shared.Physics.Components;
+
 namespace Content.Shared.Throwing;
 
 public sealed partial class ThrownItemSystem
@@ -23,6 +28,15 @@ public sealed partial class ThrownItemSystem
         thrown.Comp.FlightTimeScaleChangedAt = now;
         thrown.Comp.FlightTimeScale = scale;
         Dirty(thrown.Owner, thrown.Comp);
+    }
+
+    private void TrackSlidingItem(EntityUid uid, ThrownItemComponent thrown, PhysicsComponent physics)
+    {
+        if (_netMan.IsServer && thrown.Landed && physics.Awake && physics.LinearVelocity != Vector2.Zero &&
+            !TerminatingOrDeleted(uid) && HasComp<ItemComponent>(uid))
+        {
+            EnsureComp<SlidingThrownItemComponent>(uid);
+        }
     }
 
     private bool IsThrowSlowedInFlight(ThrownItemComponent thrown) =>

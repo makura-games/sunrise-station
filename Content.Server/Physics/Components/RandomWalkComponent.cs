@@ -6,7 +6,7 @@ namespace Content.Server.Physics.Components;
 /// <summary>
 /// A component which makes its entity move around at random.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, AutoGenerateComponentPause] // Sunrise edit - таймер блуждания сохраняет остаток при паузе
 public sealed partial class RandomWalkComponent : Component
 {
     /// <summary>
@@ -70,6 +70,7 @@ public sealed partial class RandomWalkComponent : Component
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
     [Access(typeof(RandomWalkController))]
+    [AutoPausedField] // Sunrise added - сдвиг таймера при снятии паузы
     public TimeSpan NextStepTime { get; internal set; } = default!;
 
     #endregion Update Timing

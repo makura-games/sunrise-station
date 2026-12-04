@@ -48,6 +48,11 @@ internal sealed partial class RandomWalkController : VirtualController
             || HasComp<FollowerComponent>(uid))
                 continue;
 
+            // Sunrise added start - локальное время случайного движения
+            if (DelayRandomWalk(uid, randomWalk, frameTime))
+                continue;
+            // Sunrise added end
+
             var curTime = _timing.CurTime;
             if (randomWalk.NextStepTime <= curTime)
                 Update(uid, randomWalk, physics);
@@ -65,6 +70,12 @@ internal sealed partial class RandomWalkController : VirtualController
         if(!Resolve(uid, ref randomWalk))
             return;
 
+        // Sunrise added start - множитель собственного импульса блуждания
+        var walkSpeed = GetWalkTimeSpeed(uid);
+        if (walkSpeed == 0f)
+            return;
+        // Sunrise added end
+
         var curTime = _timing.CurTime;
         randomWalk.NextStepTime = curTime + TimeSpan.FromSeconds(_random.NextDouble(randomWalk.MinStepCooldown.TotalSeconds, randomWalk.MaxStepCooldown.TotalSeconds));
         if(!Resolve(uid, ref physics))
@@ -75,7 +86,7 @@ internal sealed partial class RandomWalkController : VirtualController
         pushVec.Normalize();
         if (randomWalk.ResetBiasOnWalk)
             randomWalk.BiasVector *= 0f;
-        var pushStrength = _random.NextFloat(randomWalk.MinSpeed, randomWalk.MaxSpeed);
+        var pushStrength = _random.NextFloat(randomWalk.MinSpeed, randomWalk.MaxSpeed) * walkSpeed; // Sunrise edit - скорость собственного движения
 
         _physics.SetLinearVelocity(uid, physics.LinearVelocity * randomWalk.AccumulatorRatio + pushVec * pushStrength, body: physics);
     }

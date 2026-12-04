@@ -169,6 +169,7 @@ public sealed partial class HeartOfRatvarSystem
             if (curTime >= ark.NextPulse)
             {
                 ark.NextPulse = curTime + ark.PulseInterval;
+                _clockworkWave.SpawnHeartbeatShockWave(arkXform.Coordinates);
 
                 _areaEffects.TryPulse((arkUid, null), ark.PulseRange);
 
@@ -372,6 +373,7 @@ public sealed partial class HeartOfRatvarSystem
 
         _worldConversion.ConvertArea(coords, ark.AwakeningConversionRadius, ark.ConversionMap);
         var ratvarUid = Spawn(ark.RatvarPrototype, coords);
+        _clockworkWave.SpawnAwakeningShockWave(coords);
         QueueDel(uid);
 
         if (rule != null)

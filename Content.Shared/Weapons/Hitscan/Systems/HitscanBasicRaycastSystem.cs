@@ -36,7 +36,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     {
         var shooter = args.Shooter ?? args.Gun;
         // Sunrise edit start - исключаем стрелка и его мех через статический предикат и учитываем исчерпанную дальность
-        var maxDistance = args.SegmentDistance ?? ent.Comp.MaxDistance;
+        var maxDistance = args.SegmentDistance ?? args.DistanceLimit ?? ent.Comp.MaxDistance;
         if (maxDistance <= 0f)
             return;
 
@@ -89,6 +89,9 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             Hitscan = ent.Owner,
             Shooter = args.Shooter,
             HitEntity = result?.HitEntity,
+            // Sunrise added start - вычитаем путь до отражения
+            RemainingRange = args.DistanceLimit is { } limit ? MathF.Max(0f, limit - distanceTried) : null,
+            // Sunrise added end
         };
 
         var attemptEvent = new AttemptHitscanRaycastFiredEvent { Data = data };

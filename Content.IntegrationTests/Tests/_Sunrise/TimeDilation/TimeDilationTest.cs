@@ -1,15 +1,25 @@
+using System.Linq;
 using System.Numerics;
 using Content.Client._Sunrise.TimeDilation;
 using Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
+using Content.Server.Atmos.Components;
 using Content.Server.Mech.Systems;
+using Content.Server.Singularity.Components;
 using Content.Server.Weapons.Hitscan.Components;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared._Sunrise.Throwing;
 using Content.Shared._Sunrise.TimeDilation;
+using Content.Shared.Weapons.Hitscan.Components;
+using Content.Shared.Weapons.Hitscan.Events;
+using Content.Shared.Weapons.Reflect;
+using Content.Shared.Anomaly.Components;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Body;
 using Content.Shared.CCVar;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Maps;
 using Content.Shared.Mech.Equipment.Components;
+using Content.Shared.Metabolism;
 using Content.Shared.Mindshield.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
@@ -29,6 +39,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -43,6 +54,198 @@ namespace Content.IntegrationTests.Tests._Sunrise.TimeDilation;
 public sealed class TimeDilationTest
 {
     private static readonly ProtoId<NpcFactionPrototype> ImmuneFaction = "SimpleHostile";
+
+    [Test]
+    public async Task ClockworkDomeSlowsAnomalyGravityAndMetabolism()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid dome = default, anomaly = default, organ = default;
+        TimeSpan pulse = default, gravity = default, metabolism = default;
+
+        await server.WaitAssertion(() =>
+        {
+            anomaly = entities.SpawnEntity("AnomalyGravity", map.GridCoords);
+            var human = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(Vector2.UnitX));
+            organ = entities.GetComponent<BodyComponent>(human).Organs!.ContainedEntities
+                .First(entities.HasComponent<MetabolizerComponent>);
+            pulse = entities.GetComponent<AnomalyComponent>(anomaly).NextPulseTime;
+            gravity = entities.GetComponent<GravityWellComponent>(anomaly).NextPulseTime;
+            metabolism = entities.GetComponent<MetabolizerComponent>(organ).NextUpdate;
+            dome = entities.SpawnEntity("SunriseClockworkTimeStopDome", map.GridCoords);
+        });
+
+        await pair.RunSeconds(0.65f);
+        await server.WaitAssertion(() =>
+        {
+            var anomalyDelay = entities.GetComponent<AnomalyComponent>(anomaly).NextPulseTime - pulse;
+            var gravityDelay = entities.GetComponent<GravityWellComponent>(anomaly).NextPulseTime - gravity;
+            Assert.Multiple(() =>
+            {
+                Assert.That(anomalyDelay, Is.GreaterThan(TimeSpan.FromSeconds(0.4)), "Autonomous anomaly pulse");
+                Assert.That(gravityDelay.TotalSeconds, Is.EqualTo(anomalyDelay.TotalSeconds).Within(0.001),
+                    "The gravity well must wait for the same amount of local time without emitting an extra pulse.");
+                Assert.That(entities.GetComponent<MetabolizerComponent>(organ).NextUpdate - metabolism,
+                    Is.InRange(TimeSpan.FromSeconds(0.3), TimeSpan.FromSeconds(0.6)), "Organ metabolism");
+            });
+            pulse = entities.GetComponent<AnomalyComponent>(anomaly).NextPulseTime;
+            entities.DeleteEntity(dome);
+        });
+
+        await pair.RunSeconds(0.15f);
+        await server.WaitAssertion(() =>
+            Assert.That(entities.GetComponent<AnomalyComponent>(anomaly).NextPulseTime, Is.EqualTo(pulse)));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FieldRadiusCanExpandAndCollapseAtRuntime()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var dilation = server.System<SharedTimeDilationSystem>();
+        var map = await pair.CreateTestMap();
+        EntityUid field = default, near = default, far = default;
+
+        await server.WaitAssertion(() =>
+        {
+            field = entities.SpawnEntity(null, map.GridCoords);
+            var component = entities.AddComponent<TimeDilationFieldComponent>(field);
+            component.MovementSpeedMultiplier = 0.4f;
+            near = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(Vector2.UnitX * 0.7f));
+            far = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(Vector2.UnitX * 2.4f));
+
+            dilation.SetFieldRadius(field, 3f, TimeSpan.FromSeconds(0.6));
+            Assert.That(dilation.GetFieldRadius((field, component), dilation.GetFieldTime(field)), Is.Zero);
+        });
+
+        await pair.RunSeconds(0.28f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.HasComponent<TimeDilationComponent>(near), Is.True);
+            Assert.That(entities.HasComponent<TimeDilationComponent>(far), Is.False);
+        });
+
+        await pair.RunSeconds(0.4f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.HasComponent<TimeDilationComponent>(far), Is.True);
+            dilation.SetFieldRadius(field, 0f, TimeSpan.FromSeconds(0.6));
+        });
+
+        await pair.RunSeconds(0.28f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.HasComponent<TimeDilationComponent>(far), Is.False);
+            Assert.That(entities.HasComponent<TimeDilationComponent>(near), Is.True);
+        });
+
+        await pair.RunSeconds(0.4f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.HasComponent<TimeDilationComponent>(near), Is.False);
+            Assert.That(entities.EntityExists(field), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FieldRadiusFollowsLiveDespawnLifetime()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var dilation = server.System<SharedTimeDilationSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var uid = entities.SpawnEntity(null, map.GridCoords);
+            var field = entities.AddComponent<TimeDilationFieldComponent>(uid);
+            dilation.SetFieldRadius((uid, field), 4f);
+            field.ShrinkDuration = TimeSpan.FromSeconds(2);
+            Assert.That(dilation.GetFieldRadius((uid, field)), Is.EqualTo(4f));
+
+            var despawn = entities.AddComponent<TimedDespawnComponent>(uid);
+            despawn.Lifetime = 1f;
+            Assert.That(dilation.GetFieldRadius((uid, field)), Is.EqualTo(2f).Within(0.01));
+
+            despawn.Lifetime = 4f;
+            Assert.That(dilation.GetFieldRadius((uid, field)), Is.EqualTo(4f));
+            entities.RemoveComponent<TimedDespawnComponent>(uid);
+            Assert.That(dilation.GetFieldRadius((uid, field)), Is.EqualTo(4f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DomeReplicatesRadiusTimelineAndShaderChanges()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var (server, client) = pair;
+        var map = await pair.CreateTestMap();
+        var serverDilation = server.System<SharedTimeDilationSystem>();
+        var clientDilation = client.System<SharedTimeDilationSystem>();
+        EntityUid dome = default;
+        NetEntity netDome = default;
+        TimeSpan start = default, resizedAt = default, growDuration = default, shrinkDuration = default;
+        float initialRadius = 0f;
+
+        await server.WaitAssertion(() =>
+        {
+            dome = server.EntMan.SpawnEntity("SunriseClockworkTimeStopDome", map.GridCoords);
+            netDome = server.EntMan.GetNetEntity(dome);
+            start = serverDilation.GetFieldTime(dome);
+            var field = server.EntMan.GetComponent<TimeDilationFieldComponent>(dome);
+            initialRadius = field.Radius;
+            growDuration = field.GrowDuration;
+            shrinkDuration = field.ShrinkDuration;
+        });
+
+        await pair.RunTicksSync(5);
+        await client.WaitAssertion(() =>
+        {
+            var uid = client.EntMan.GetEntity(netDome);
+            var field = client.EntMan.GetComponent<TimeDilationFieldComponent>(uid);
+            Assert.That(field.Shader, Is.EqualTo("SunriseClockworkTimeDome"));
+            Assert.That(clientDilation.GetFieldRadius((uid, field), start), Is.Zero);
+            Assert.That(clientDilation.GetFieldRadius((uid, field), start + growDuration / 2), Is.EqualTo(initialRadius / 2).Within(0.01f));
+            Assert.That(field.EndTime, Is.Not.Null);
+            var end = field.EndTime!.Value;
+            Assert.That(clientDilation.GetFieldRadius((uid, field), end - shrinkDuration / 2), Is.EqualTo(initialRadius / 2).Within(0.01f));
+            Assert.That(clientDilation.GetFieldRadius((uid, field), end), Is.Zero);
+        });
+
+        await server.WaitPost(() =>
+        {
+            resizedAt = serverDilation.GetFieldTime(dome);
+            serverDilation.SetFieldRadius(dome, 4f, TimeSpan.FromSeconds(0.4));
+            serverDilation.SetFieldShader(dome, "unshaded");
+            server.EntMan.GetComponent<TimedDespawnComponent>(dome).Lifetime = 2f;
+        });
+
+        await pair.RunTicksSync(5);
+        await client.WaitAssertion(() =>
+        {
+            var uid = client.EntMan.GetEntity(netDome);
+            var field = client.EntMan.GetComponent<TimeDilationFieldComponent>(uid);
+            Assert.That(field.Shader, Is.EqualTo("unshaded"));
+            Assert.That(field.ShaderUsesScreenTexture, Is.False);
+            Assert.That(clientDilation.GetFieldRadius((uid, field), resizedAt + TimeSpan.FromSeconds(0.2)),
+                Is.EqualTo((initialRadius + 4f) / 2).Within(0.01f));
+            Assert.That(field.EndTime, Is.Not.Null);
+            var end = field.EndTime!.Value;
+            Assert.That((end - resizedAt).TotalSeconds, Is.EqualTo(2).Within(0.05));
+            Assert.That(clientDilation.GetFieldRadius((uid, field), end - shrinkDuration / 2), Is.EqualTo(2f).Within(0.01f));
+            Assert.That(clientDilation.GetFieldRadius((uid, field), end), Is.Zero);
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task FieldsTrackTargetsAndApplyImmunityPerSource()
@@ -447,6 +650,8 @@ public sealed class TimeDilationTest
             field.ProjectileSpeedMultiplier = 0f;
             var targetCoords = center.Offset(3f * Vector2.UnitX);
             target = em.SpawnEntity("MobHuman", targetCoords);
+            // Разгерметизация тестовой карты также наносит Heat.
+            em.RemoveComponent<BarotraumaComponent>(target);
 
             Assert.That(guns.AttemptShoot(pilot, (gun, em.GetComponent<GunComponent>(gun)), targetCoords, target), Is.True);
             var query = em.EntityQueryEnumerator<TimeDilatedHitscanComponent>();
@@ -474,6 +679,72 @@ public sealed class TimeDilationTest
             Assert.That(em.EntityExists(payload), Is.False);
             Assert.That(damage.GetAllDamage(target).DamageDict["Heat"].Float(), Is.GreaterThan(0f));
             Assert.That(em.GetComponent<FlammableComponent>(target).FireStacks, Is.GreaterThan(0f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ReflectedHitscanKeepsOnlyUnspentRange()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var dilation = server.System<SharedTimeDilationSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var center = map.GridCoords;
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, center, 5);
+            var field = entities.AddComponent<TimeDilationFieldComponent>(entities.SpawnEntity(null, center));
+            field.Radius = 8f;
+            field.ProjectileSpeedMultiplier = 0.5f;
+
+            var wall = entities.SpawnEntity("WallSolid", center.Offset(2f * Vector2.UnitX));
+            var reflector = entities.AddComponent<ReflectComponent>(wall);
+            reflector.ReflectProb = 1f;
+            reflector.Spread = Angle.Zero;
+
+            var gun = entities.SpawnEntity(null, center);
+            var hitscan = entities.SpawnEntity("RedLaser", MapCoordinates.Nullspace);
+            entities.GetComponent<HitscanBasicRaycastComponent>(hitscan).MaxDistance = 4f;
+            var trace = new HitscanTraceEvent { FromCoordinates = center, ShotDirection = Vector2.UnitX, Gun = gun };
+            entities.EventBus.RaiseLocalEvent(hitscan, ref trace);
+            dilation.Update(1f);
+
+            var reflected = entities.EntityQuery<TimeDilatedHitscanComponent>()
+                .Single(pulse => !entities.IsQueuedForDeletion(pulse.Owner));
+            Assert.That(reflected.RemainingDistance, Is.InRange(2f, 3f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RethrownSlidingItemScalesOnlyNewImpulse()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var physics = server.System<SharedPhysicsSystem>();
+        var dilation = server.System<SharedTimeDilationSystem>();
+        var throwing = server.System<ThrowingSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+
+        await server.WaitAssertion(() =>
+        {
+            var uid = entities.SpawnEntity("Crowbar", map.GridCoords);
+            var source = entities.SpawnEntity(null, map.GridCoords);
+            entities.AddComponent<SlidingThrownItemComponent>(uid);
+            physics.SetLinearVelocity(uid, 4f * Vector2.UnitX);
+            dilation.Apply(uid, source, timing.CurTime + TimeSpan.FromSeconds(3), new(1f, 1f, 0.25f));
+
+            Assert.That(throwing.TryThrow(uid, Vector2.UnitX, baseThrowSpeed: 8f, doSpin: false), Is.True);
+            var body = entities.GetComponent<PhysicsComponent>(uid);
+            Assert.That(body.LinearVelocity.X, Is.EqualTo(3f).Within(0.01));
         });
 
         await pair.CleanReturnAsync();

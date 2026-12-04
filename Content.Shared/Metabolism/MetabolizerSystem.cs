@@ -65,6 +65,11 @@ public sealed partial class MetabolizerSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var comp))
         {
+            // Sunrise added start - метаболизм следует времени тела
+            if (DelayMetabolism(uid, comp))
+                continue;
+            // Sunrise added end
+
             // Only update as frequently as it should
             if (_gameTiming.CurTime < comp.NextUpdate)
                 continue;

@@ -18,10 +18,23 @@ public sealed partial class SharedTimeDilationSystem
         UpdatesBefore.Add(typeof(SharedTimedDespawnSystem));
     }
 
+    /// <summary>Возвращает действующую скорость таймеров и автономных процессов сущности.</summary>
+    public float GetTimerSpeed(EntityUid uid) =>
+        _dilationQuery.TryComp(uid, out var dilation) && IsActive(uid, dilation) ? dilation.TimerSpeed : 1f;
+
+    private void RaiseTimerSpeedChanged(EntityUid uid)
+    {
+        var ev = new TimeDilationTimerSpeedChangedEvent();
+        RaiseLocalEvent(uid, ref ev);
+    }
+
     private void ExtendTimers(EntityUid uid, TimeDilationComponent dilation, float frameTime)
     {
         if (dilation.TimerSpeed == 1f || !IsActive(uid, dilation))
             return;
+
+        var ev = new TimeDilationTimerTickEvent(dilation.TimerSpeed);
+        RaiseLocalEvent(uid, ref ev);
 
         var compensatedFraction = 1f - dilation.TimerSpeed;
         // Источники поля живут по обычному времени даже при перекрытии нескольких полей.

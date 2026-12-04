@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client._Sunrise.Effects;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.EntityEffects.Effects.Transform;
 using Content.Shared.EntityEffects;
@@ -151,6 +152,149 @@ public sealed class ClockworkHeartAndAscensionTest
         await pair.CleanReturnAsync();
     }
 
+
+    [Test]
+    public async Task ShockWaveStartsAtZeroOnlyOnFreshPvsArrival()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var (server, client) = pair;
+        var entities = server.EntMan;
+        var playback = client.System<SunriseShockWaveSystem>();
+        var nearby = await pair.CreateTestMap();
+        var remote = await pair.CreateTestMap();
+        var originalBody = pair.Player!.AttachedEntity;
+        EntityUid observer = default;
+        NetEntity fresh = default, late = default;
+        var pvsEnabled = server.CfgMan.GetCVar(Robust.Shared.CVars.NetPVS);
+
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(Robust.Shared.CVars.NetPVS, true);
+                observer = entities.SpawnEntity("MobHuman", nearby.GridCoords);
+                server.PlayerMan.SetAttachedEntity(pair.Player, observer);
+            });
+            await pair.RunTicksSync(5);
+
+            await server.WaitPost(() =>
+            {
+                fresh = entities.GetNetEntity(entities.SpawnEntity("SunriseClockworkHeartShockWave", nearby.GridCoords));
+                late = entities.GetNetEntity(entities.SpawnEntity("SunriseClockworkAwakeningShockWave", remote.GridCoords));
+            });
+
+            var received = false;
+            for (var i = 0; i < 10 && !received; i++)
+            {
+                await pair.RunTicksSync(1);
+                await client.WaitAssertion(() =>
+                {
+                    if (!client.EntMan.TryGetEntity(fresh, out var uid))
+                        return;
+
+                    playback.FrameUpdate(0f);
+                    Assert.That(playback.HasLocalWave(uid.Value), Is.True);
+                    var coordinates = client.EntMan.GetComponent<TransformComponent>(uid.Value).Coordinates;
+                    Assert.That(playback.LocalWaves.Single(wave => wave.Coordinates.Equals(coordinates)).Elapsed, Is.Zero);
+                    received = true;
+                });
+            }
+
+            Assert.That(received, Is.True);
+            await pair.RunSeconds(0.18f);
+            await client.WaitAssertion(() => Assert.That(client.EntMan.TryGetEntity(late, out _), Is.False));
+
+            await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(observer, remote.GridCoords));
+            await pair.RunTicksSync(4);
+            await client.WaitAssertion(() =>
+            {
+                Assert.That(client.EntMan.TryGetEntity(late, out var uid), Is.True);
+                Assert.That(playback.HasLocalWave(uid!.Value), Is.False);
+            });
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+            {
+                server.PlayerMan.SetAttachedEntity(pair.Player,
+                    originalBody is { } uid && entities.EntityExists(uid) ? uid : null);
+                server.CfgMan.SetCVar(Robust.Shared.CVars.NetPVS, pvsEnabled);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HeartGlowUsesServerAgeOnLatePvsArrival()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var (server, client) = pair;
+        var entities = server.EntMan;
+        var nearby = await pair.CreateTestMap();
+        var remote = await pair.CreateTestMap();
+        var originalBody = pair.Player!.AttachedEntity;
+        var pvsEnabled = server.CfgMan.GetCVar(Robust.Shared.CVars.NetPVS);
+        EntityUid observer = default, heart = default;
+
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(Robust.Shared.CVars.NetPVS, true);
+                observer = entities.SpawnEntity("MobHuman", nearby.GridCoords);
+                server.PlayerMan.SetAttachedEntity(pair.Player, observer);
+
+                heart = entities.SpawnEntity(HeartProtoId, remote.GridCoords);
+                var component = entities.GetComponent<HeartOfRatvarComponent>(heart);
+                component.CurseDial = false;
+                component.NextPulse = TimeSpan.Zero;
+            });
+            await pair.RunSeconds(0.35f);
+
+            NetEntity netPulse = default;
+            await server.WaitAssertion(() =>
+            {
+                var prototype = entities.GetComponent<HeartOfRatvarComponent>(heart).PulseEffectPrototype;
+                netPulse = entities.GetNetEntity(GetShockWaves(entities, prototype.Id).Single());
+            });
+            await client.WaitAssertion(() => Assert.That(client.EntMan.TryGetEntity(netPulse, out _), Is.False));
+
+            await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(observer, remote.GridCoords));
+            await pair.RunTicksSync(4);
+            await client.WaitAssertion(() =>
+            {
+                var pulse = client.EntMan.GetEntity(netPulse);
+                client.System<Content.Client._Sunrise.ClockworkCult.HeartOfRatvarVisualizerSystem>().FrameUpdate(0f);
+                var sprite = client.EntMan.GetComponent<Robust.Client.GameObjects.SpriteComponent>(pulse);
+                Assert.That(sprite[0].AnimationFrame, Is.GreaterThanOrEqualTo(6));
+            });
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+            {
+                server.PlayerMan.SetAttachedEntity(pair.Player,
+                    originalBody is { } uid && entities.EntityExists(uid) ? uid : null);
+                server.CfgMan.SetCVar(Robust.Shared.CVars.NetPVS, pvsEnabled);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static EntityUid[] GetShockWaves(IEntityManager em, string prototype)
+    {
+        var waves = new List<EntityUid>();
+        var query = em.EntityQueryEnumerator<MetaDataComponent>();
+        while (query.MoveNext(out var uid, out var metadata))
+        {
+            if (metadata.EntityPrototype?.ID == prototype)
+                waves.Add(uid);
+        }
+
+        return waves.ToArray();
+    }
 
     private static async Task WaitForConversion(TestPair pair, WorldConversionSystem worldConv)
     {
@@ -556,6 +700,7 @@ public sealed class ClockworkHeartAndAscensionTest
             heart.NextPulse = TimeSpan.Zero;
         });
 
+        EntityUid firstHeartbeatWave = default;
         // 1-й базовый импульс: конверсия борга и меха (без лечения), высадка пилота, Honker резистит.
         await pair.RunSeconds(0.2f);
         await server.WaitAssertion(() =>
@@ -565,6 +710,10 @@ public sealed class ClockworkHeartAndAscensionTest
             Assert.That(em.HasComponent<ClockworkMechComponent>(honker), Is.False);
             Assert.That(vehicle.TryGetOperator(mech, out _), Is.False);
             Assert.That(damageSys.GetTotalDamage(mech).Float(), Is.EqualTo(initialDamage).Within(0.01f));
+
+            var waves = GetShockWaves(em, "SunriseClockworkHeartShockWave");
+            Assert.That(waves, Has.Length.EqualTo(1));
+            firstHeartbeatWave = waves[0];
 
             // Аддитивная броня конвертированного меха и сохранение лечения.
             var normalMech = em.SpawnEntity("MechRipley", coords);
@@ -576,13 +725,21 @@ public sealed class ClockworkHeartAndAscensionTest
 
             // Очередной импульс чинит мех.
             damageSys.SetDamage(mech, new DamageSpecifier { DamageDict = { ["Blunt"] = initialDamage } });
-            em.GetComponent<HeartOfRatvarComponent>(heartUid).NextPulse = TimeSpan.Zero;
+            var heart = em.GetComponent<HeartOfRatvarComponent>(heartUid);
+            if (heart.PulseAudioStream is { } stream)
+                em.QueueDeleteEntity(stream);
+            heart.NextPulse = TimeSpan.Zero;
         });
 
         await pair.RunSeconds(0.2f);
         await server.WaitAssertion(() =>
         {
             Assert.That(damageSys.GetTotalDamage(mech).Float(), Is.LessThan(initialDamage));
+
+            Assert.That(GetShockWaves(em, "SunriseClockworkHeartShockWave").Where(uid => uid != firstHeartbeatWave),
+                Has.Exactly(1).Items);
+            Assert.That(GetShockWaves(em, em.GetComponent<HeartOfRatvarComponent>(heartUid).PulseEffectPrototype.Id),
+                Has.Length.EqualTo(1));
 
             // Зачарованный импульс НЕ конвертирует новых мехов; проверяем EMP на необращённом борге.
             var secondMech = em.SpawnEntity("MechRipley", coords);
@@ -628,7 +785,17 @@ public sealed class ClockworkHeartAndAscensionTest
         await pair.RunSeconds(0.2f);
         await server.WaitAssertion(() =>
         {
-            Assert.That(em.GetComponent<HeartOfRatvarComponent>(heartUid).Overheated, Is.False);
+            var heart = em.GetComponent<HeartOfRatvarComponent>(heartUid);
+            Assert.That(heart.Overheated, Is.False);
+            heart.NextPulse = TimeSpan.Zero;
+            em.QueueDeleteEntity(heartUid);
+        });
+
+        await pair.RunSeconds(0.6f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(heartUid), Is.False);
+            Assert.That(GetShockWaves(em, "SunriseClockworkHeartShockWave"), Is.Empty);
             em.DeleteEntity(ruleEnt);
         });
 
@@ -718,9 +885,14 @@ public sealed class ClockworkHeartAndAscensionTest
         });
 
         // Ускоряем взрыв срыва в тесте, чтобы не ждать 2.7с.
+        EntityUid[] existingWaves = [];
         await server.WaitPost(() =>
-            em.GetComponent<ArkOfClockworkJusticarComponent>(arkUid).DisruptionExplosionTime =
-                server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromSeconds(0.15));
+        {
+            existingWaves = GetShockWaves(em, "SunriseClockworkHeartShockWave");
+            var ark = em.GetComponent<ArkOfClockworkJusticarComponent>(arkUid);
+            ark.DisruptionExplosionTime = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromSeconds(0.15);
+            ark.NextPulse = TimeSpan.Zero;
+        });
         await pair.RunSeconds(0.25f);
 
         await server.WaitAssertion(() =>
@@ -728,6 +900,8 @@ public sealed class ClockworkHeartAndAscensionTest
             Assert.That(em.EntityExists(arkUid), Is.False);
             Assert.That(rule.Stage, Is.EqualTo(ClockworkCultStage.NeedHeart));
             Assert.That(rule.ActiveArk, Is.Null);
+            Assert.That(GetShockWaves(em, "SunriseClockworkHeartShockWave").Except(existingWaves), Is.Empty);
+            Assert.That(GetShockWaves(em, "SunriseClockworkAwakeningShockWave"), Is.Empty);
             Assert.That(rule.RitualZones, Has.Count.EqualTo(1));
 
             ClockworkTestSetup.EnsureFloor(mapSys, tiles, map.Grid, retryCoords, 1);
@@ -768,6 +942,7 @@ public sealed class ClockworkHeartAndAscensionTest
         var coords = map.GridCoords;
 
         EntityUid ruleEnt = default, arkUid = default, cultist = default, stationUid = default, ratvarUid = default;
+        EntityCoordinates awakeningCoords = default;
         EntityUid nearHeathen = default, farHeathen = default, auraBorg = default, auraMouse = default, auraIan = default, existingClik = default;
         ClockworkCultRuleComponent rule = default!;
 
@@ -810,6 +985,8 @@ public sealed class ClockworkHeartAndAscensionTest
                 var arkComp = em.GetComponent<ArkOfClockworkJusticarComponent>(arkUid);
                 arkComp.CountdownDuration = TimeSpan.FromSeconds(0.4);
                 arkComp.CountdownEnd = timing.CurTime + arkComp.CountdownDuration;
+                arkComp.PulseInterval = TimeSpan.FromSeconds(0.2);
+                arkComp.NextPulse = timing.CurTime + TimeSpan.FromSeconds(0.1);
                 arkComp.BreachDuration = TimeSpan.FromSeconds(0.5);
                 arkComp.SpawnEffectLeadTime = TimeSpan.FromSeconds(0.45);
             });
@@ -829,6 +1006,9 @@ public sealed class ClockworkHeartAndAscensionTest
                 Assert.That(arkComp.Breaching, Is.True);
                 Assert.That(arkComp.Disrupting, Is.False);
                 Assert.That(arkComp.SpawnEffectSpawned, Is.True);
+                awakeningCoords = em.GetComponent<TransformComponent>(arkUid).Coordinates;
+                Assert.That(GetShockWaves(em, "SunriseClockworkHeartShockWave"), Has.Length.EqualTo(2));
+                Assert.That(GetShockWaves(em, "SunriseClockworkAwakeningShockWave"), Is.Empty);
             });
 
             await pair.RunSeconds(0.5f);
@@ -850,6 +1030,10 @@ public sealed class ClockworkHeartAndAscensionTest
                 ratvarComp.MoveSpeed = 0f;
                 ratvarComp.NextConsume = timing.CurTime;
                 var rCoords = em.GetComponent<TransformComponent>(ratvarUid).Coordinates;
+                var waves = GetShockWaves(em, "SunriseClockworkAwakeningShockWave");
+                Assert.That(waves, Has.Length.EqualTo(1));
+                Assert.That(em.GetComponent<TransformComponent>(waves[0]).Coordinates, Is.EqualTo(awakeningCoords));
+                Assert.That(GetShockWaves(em, "SunriseClockworkHeartShockWave"), Is.Empty);
                 nearHeathen = em.SpawnEntity("MobHuman", rCoords.Offset(new Vector2(2, 0)));
                 farHeathen = em.SpawnEntity("MobHuman", rCoords.Offset(new Vector2(7, 0)));
                 auraBorg = em.SpawnEntity("PlayerBorgBattery", rCoords.Offset(new Vector2(0, 2)));

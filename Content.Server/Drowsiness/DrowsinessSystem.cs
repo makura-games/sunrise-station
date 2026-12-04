@@ -16,6 +16,7 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
     /// <inheritdoc/>
     public override void Initialize()
     {
+        InitializeTimeDilation(); // Sunrise added - эпизоды сонливости следуют времени цели
         SubscribeLocalEvent<DrowsinessStatusEffectComponent, StatusEffectAppliedEvent>(OnEffectApplied);
     }
 
@@ -31,10 +32,15 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
         var query = EntityQueryEnumerator<DrowsinessStatusEffectComponent, StatusEffectComponent>();
         while (query.MoveNext(out var uid, out var drowsiness, out var statusEffect))
         {
-            if (_timing.CurTime < drowsiness.NextIncidentTime)
+            // Sunrise added start - приступ может начаться только во время активной сонливости
+            if (!statusEffect.Applied || statusEffect.AppliedTo is not {} target ||
+                statusEffect.EndEffectTime <= _timing.CurTime)
                 continue;
 
-            if (statusEffect.AppliedTo is null)
+            DelayDrowsinessIncident(drowsiness, target);
+            // Sunrise added end
+
+            if (_timing.CurTime < drowsiness.NextIncidentTime)
                 continue;
 
             // Set the new time.
@@ -46,7 +52,7 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
             // Make sure the sleep time doesn't cut into the time to next incident.
             drowsiness.NextIncidentTime += duration;
 
-            _statusEffects.TryAddStatusEffectDuration(statusEffect.AppliedTo.Value, SleepingSystem.StatusEffectForcedSleeping, duration);
+            _statusEffects.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, duration); // Sunrise edit - цель активного эффекта проверена выше
         }
     }
 }

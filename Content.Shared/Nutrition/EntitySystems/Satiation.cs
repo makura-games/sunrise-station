@@ -81,6 +81,7 @@ public sealed partial class Satiation : IRobustCloneable<Satiation>
         LastAuthoritativeValue = LastAuthoritativeValue,
         LastAuthoritativeChangeTime = LastAuthoritativeChangeTime,
         ActualChangeRate = ActualChangeRate,
+        TimerSpeed = TimerSpeed, // Sunrise edit - сохранение скорости времени при копировании сетевого состояния
         NextChangeRateModUpdateTime = NextChangeRateModUpdateTime,
         NextAlertUpdateTime = NextAlertUpdateTime,
     };

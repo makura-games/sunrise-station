@@ -61,8 +61,20 @@ public sealed partial class HeartOfRatvarSystem
             heart.CaptureRange = MathF.Min(heart.MaxCaptureRange, heart.CaptureRange + heart.CaptureRangeStep);
 
         if (!IsAudioStreamActive(heart.PulseAudioStream))
+        {
             heart.PulseAudioStream = _audio.PlayPvs(heart.HeartBeatSound, uid, heart.HeartBeatSound.Params.WithMaxDistance(heart.HeartBeatSound.Params.MaxDistance + pulseRange))?.Entity;
-        Spawn(heart.PulseEffectPrototype, xform.Coordinates);
+            _clockworkWave.SpawnHeartbeatShockWave(xform.Coordinates);
+        }
+        if (heart.PulseEffectEntity is { } previousGlow && !TerminatingOrDeleted(previousGlow))
+            Del(previousGlow);
+
+        var glow = Spawn(heart.PulseEffectPrototype, xform.Coordinates);
+        heart.PulseEffectEntity = glow;
+        if (TryComp<ClockworkHeartPulseComponent>(glow, out var pulse))
+        {
+            pulse.StartTime = _timing.CurTime;
+            Dirty(glow, pulse);
+        }
 
         if (_activeEnchantQuery.TryGetComponent(uid, out var activeEnchant))
         {

@@ -90,6 +90,7 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         TimeSpan time)
     {
         var dirty = false;
+        var speed = _timeDilation.GetTimerSpeed(uid); // Sunrise added - скорость времени исполнителя
 
         var values = comp.DoAfters.Values;
         var count = values.Count;
@@ -112,7 +113,7 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
 
             if (doAfter.Completed)
             {
-                if (time - doAfter.StartTime > doAfter.Args.Delay + ExcessTime)
+                if (time - GetCompletionTime(doAfter) > ExcessTime) // Sunrise edit - отсчитываем затухание от фактического завершения
                 {
                     comp.DoAfters.Remove(doAfter.Index);
                     dirty = true;
@@ -127,7 +128,10 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
                 continue;
             }
 
-            if (time - doAfter.StartTime >= doAfter.Args.Delay)
+            // Sunrise edit start - учитываем накопленный прогресс при смене скорости времени
+            dirty |= UpdateProgressSpeed(doAfter, time, speed);
+            if (GetElapsedProgressTime(doAfter, time) >= doAfter.Args.Delay)
+            // Sunrise edit end
             {
                 TryComplete(doAfter, comp);
                 dirty = true;
@@ -184,12 +188,13 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         }
 
         doAfter.Completed = true;
+        doAfter.CompletedTime = GameTiming.CurTime; // Sunrise added - время завершения для отрисовки и очистки
 
         RaiseDoAfterEvents(doAfter, component);
 
         if (doAfter.Args.Event.Repeat)
         {
-            doAfter.StartTime = GameTiming.CurTime;
+            ResetProgress(doAfter); // Sunrise edit - начинаем новый цикл с текущей скоростью времени
             doAfter.Completed = false;
         }
     }

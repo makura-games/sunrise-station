@@ -1,12 +1,20 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Effects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Effects;
 
 public sealed partial class ClockworkWaveSystem : EntitySystem
 {
     [Dependency] private SharedSunriseExpandingWaveSystem _waves = default!;
+
+    private static readonly EntProtoId HeartbeatShockWave = "SunriseClockworkHeartShockWave";
+    private static readonly EntProtoId AwakeningShockWave = "SunriseClockworkAwakeningShockWave";
+
+    public void SpawnHeartbeatShockWave(EntityCoordinates coordinates) => Spawn(HeartbeatShockWave, coordinates);
+
+    public void SpawnAwakeningShockWave(EntityCoordinates coordinates) => Spawn(AwakeningShockWave, coordinates);
 
     // Волна оглушения Сердца Ратвара (раскалённая медь и багрец)
     public static readonly Color HeartStunCoreColor = Color.FromHex("#FFF2CC");

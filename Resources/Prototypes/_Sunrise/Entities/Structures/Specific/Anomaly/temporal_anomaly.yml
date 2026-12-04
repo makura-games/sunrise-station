@@ -1,0 +1,115 @@
+- type: entity
+  id: SunriseAnomalyTemporal
+  parent: BaseAnomaly
+  name: temporal anomaly
+  description: Time around it moves unevenly. The distortion spreads when it pulses.
+  components:
+  - type: Anomaly
+    corePrototype: SunriseAnomalyCoreTemporal
+    coreInertPrototype: SunriseAnomalyCoreTemporalInert
+    supercriticalSoundAtAnimationStart:
+      collection: AnomalyBluespaceSupercritical
+  - type: TemporalAnomaly
+    passiveRadius: 5
+    passiveMoveSpeed: 0.8
+    passiveProjectileSpeed: 0.75
+    pulseRadius: 10, 15
+    pulseSeconds: 10, 20
+    pulseMoveSpeed: 0.70, 0.50
+    pulseProjectileSpeed: 0.55, 0.30
+    pulseGrowDuration: 1.5
+    pulseShrinkDuration: 1.5
+    aftermathRadius: 20, 40
+    aftermathSeconds: 60, 180
+    aftermathMoveSpeed: 0.45, 0.30
+    aftermathProjectileSpeed: 0.15, 0.05
+    aftermathShrinkDuration: 10
+  - type: Sprite
+    # TODO: Нарисовать отдельные спрайты временной аномалии.
+    sprite: _Sunrise/Structures/Specific/Anomalies/temporal_anomaly.rsi
+    layers:
+    - state: anom4
+      map: ["enum.AnomalyVisualLayers.Base"]
+    - state: anom4-pulse
+      map: ["enum.AnomalyVisualLayers.Animated"]
+      visible: false
+  - type: PointLight
+    radius: 2.5
+    energy: 3
+    color: "#91CFF1"
+    castShadows: false
+  - type: DamageOnInteract
+    isDamageActive: false
+  - type: DamageOnAttacked
+    isDamageActive: false
+
+- type: entity
+  id: SunriseTemporalAnomalyField
+  name: temporal anomaly field
+  save: false
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TemporalAnomalyField
+  - type: TimeDilationField
+    radius: 5
+    useComponentLookup: true
+    movementSpeedMultiplier: 0.8
+    attackRateMultiplier: 0.8
+    processSpeedMultiplier: 0.8
+    projectileSpeedMultiplier: 0.75
+    audioSpeedMultiplier: 0.8
+    shader: SunriseTemporalAnomalyField
+    shaderColor: "#8AD9FF"
+    shaderOpacity: 0.75
+    shaderPadding: 1.25
+    shaderUsesScreenTexture: true
+
+- type: entity
+  id: SunriseTemporalAnomalyAftermath
+  name: temporal collapse field
+  save: false
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TemporalAnomalyField
+  - type: TimedDespawn
+    lifetime: 60
+  - type: TimeDilationField
+    radius: 40
+    useComponentLookup: true
+    expansionSpeed: 3.5
+    shrinkDuration: 10
+    movementSpeedMultiplier: 0.45
+    attackRateMultiplier: 0.45
+    processSpeedMultiplier: 0.45
+    projectileSpeedMultiplier: 0.25
+    audioSpeedMultiplier: 0.45
+    shader: SunriseTemporalAnomalyAftermath
+    shaderColor: "#ADAAFF"
+    shaderOpacity: 0.84
+    shaderPadding: 1.25
+    shaderUsesScreenTexture: true
+
+- type: entity
+  id: SunriseAnomalyCoreTemporal
+  parent: BaseAnomalyCore
+  name: temporal anomaly core
+  description: The remains of a collapsed temporal anomaly. Its pulse is uneven.
+  components:
+  - type: Sprite
+    # TODO: Нарисовать отдельные спрайты активного и инертного ядра.
+    sprite: _Sunrise/Structures/Specific/Anomalies/Cores/temporal_core.rsi
+  - type: PointLight
+    radius: 1.5
+    energy: 3.5
+    color: "#91CFF1"
+    castShadows: false
+
+- type: entity
+  id: SunriseAnomalyCoreTemporalInert
+  parent: BaseAnomalyInertCore
+  name: inert temporal anomaly core
+  description: A spent temporal anomaly core. Its pulse has stopped.
+  components:
+  - type: Sprite
+    # TODO: Нарисовать отдельный спрайт инертного ядра.
+    sprite: _Sunrise/Structures/Specific/Anomalies/Cores/temporal_core.rsi

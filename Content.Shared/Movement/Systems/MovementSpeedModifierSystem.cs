@@ -107,8 +107,9 @@ namespace Content.Shared.Movement.Systems
 
             RaiseLocalEvent(ent, ref ev);
 
+            var weightlessModifier = ev.WeightlessModifier * ev.WeightlessModifierMod; // Sunrise edit - учитываем итоговый множитель скорости
             if (MathHelper.CloseTo(ev.WeightlessAcceleration, ent.Comp.WeightlessAcceleration) &&
-                MathHelper.CloseTo(ev.WeightlessModifier, ent.Comp.WeightlessModifier) &&
+                MathHelper.CloseTo(weightlessModifier, ent.Comp.WeightlessModifier) && // Sunrise edit - сравниваем итоговую скорость
                 MathHelper.CloseTo(ev.WeightlessFriction, ent.Comp.WeightlessFriction) &&
                 MathHelper.CloseTo(ev.WeightlessFrictionNoInput, ent.Comp.WeightlessFrictionNoInput))
             {
@@ -116,7 +117,7 @@ namespace Content.Shared.Movement.Systems
             }
 
             ent.Comp.WeightlessAcceleration = ev.WeightlessAcceleration * ev.WeightlessAccelerationMod;
-            ent.Comp.WeightlessModifier = ev.WeightlessModifier * ev.WeightlessModifierMod;
+            ent.Comp.WeightlessModifier = weightlessModifier; // Sunrise edit - сохраняем рассчитанную скорость
             ent.Comp.WeightlessFriction = _airDamping * ev.WeightlessFriction * ev.WeightlessFrictionMod;
             ent.Comp.WeightlessFrictionNoInput = _airDamping * ev.WeightlessFrictionNoInput * ev.WeightlessFrictionNoInputMod;
             Dirty(ent);

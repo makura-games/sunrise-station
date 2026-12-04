@@ -12,23 +12,6 @@ public sealed partial class SharedTimeDilationSystem
 
     private readonly List<(MapCoordinates Center, float RadiusSquared, float Speed)> _audioFields = new();
 
-    private void UpdateAudioField(EntityUid uid, TimeDilationFieldComponent field)
-    {
-        if (field.AudioSpeedMultiplier is not (>= 0f and < 1f))
-        {
-            RemComp<TimeDilationAudioFieldComponent>(uid);
-            return;
-        }
-
-        var audioField = EnsureComp<TimeDilationAudioFieldComponent>(uid);
-        if (audioField.Radius == field.Radius && audioField.Speed == field.AudioSpeedMultiplier)
-            return;
-
-        audioField.Radius = field.Radius;
-        audioField.Speed = field.AudioSpeedMultiplier;
-        Dirty(uid, audioField);
-    }
-
     private void UpdateAudioDilation(float frameTime)
     {
         // Предсказанный звук и его время жизни обновляются только при первом проходе тика.
@@ -36,11 +19,16 @@ public sealed partial class SharedTimeDilationSystem
             return;
 
         _audioFields.Clear();
-        var fields = EntityQueryEnumerator<TimeDilationAudioFieldComponent, TransformComponent>();
+        var now = _timing.CurTime;
+        var fields = EntityQueryEnumerator<TimeDilationFieldComponent, TransformComponent>();
         while (fields.MoveNext(out var uid, out var field, out var transform))
         {
-            if (transform.MapID != MapId.Nullspace && !EntityManager.IsQueuedForDeletion(uid))
-                _audioFields.Add((_fieldTransform.GetMapCoordinates(uid, transform), field.Radius * field.Radius, field.Speed));
+            if (field.AudioSpeedMultiplier is not (>= 0f and < 1f))
+                continue;
+
+            var radius = GetFieldRadius((uid, field), now);
+            if (IsFieldActive(uid, field, transform, radius))
+                _audioFields.Add((_fieldTransform.GetMapCoordinates(uid, transform), radius * radius, field.AudioSpeedMultiplier));
         }
 
         if (_audioFields.Count == 0)

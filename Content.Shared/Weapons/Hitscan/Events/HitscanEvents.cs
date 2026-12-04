@@ -46,6 +46,9 @@ public record struct HitscanTraceEvent
     // Sunrise added start - проверка отрезка летящего импульса
     public float? SegmentDistance;
     public bool SegmentHit;
+
+    /// <summary>Остаток дальности перехваченного выстрела перед трассировкой.</summary>
+    public float? DistanceLimit;
     // Sunrise added end
 }
 
@@ -58,6 +61,11 @@ public record struct HitscanRaycastFiredData
     /// Direction that the ray was fired towards.
     /// </summary>
     public Vector2 ShotDirection;
+
+    // Sunrise added start - переносим остаток дальности перехваченного луча в отражение
+    /// <summary>Остаток дальности перехваченного выстрела после столкновения.</summary>
+    public float? RemainingRange;
+    // Sunrise added end
 
     /// <summary>
     /// The entity that got hit, if null the raycast didn't hit anyone.

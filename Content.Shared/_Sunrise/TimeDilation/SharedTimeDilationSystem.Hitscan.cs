@@ -113,7 +113,7 @@ public sealed partial class SharedTimeDilationSystem
             if (pulse.LifeStage >= ComponentLifeStage.Stopping || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
                 continue;
 
-            if (!_hitscanRaycastQuery.TryComp(pulse.Payload, out var raycast) || transform.MapID == MapId.Nullspace)
+            if (!_hitscanRaycastQuery.HasComp(pulse.Payload) || transform.MapID == MapId.Nullspace)
             {
                 QueueDel(uid);
                 continue;
@@ -132,7 +132,7 @@ public sealed partial class SharedTimeDilationSystem
 
             if (speed == 1f)
             {
-                ContinueHitscan(uid, pulse, raycast, ref trace);
+                ContinueHitscan(uid, pulse, ref trace);
                 continue;
             }
 
@@ -146,7 +146,7 @@ public sealed partial class SharedTimeDilationSystem
             if (distance <= 0f)
                 continue;
 
-            raycast.MaxDistance = pulse.RemainingDistance;
+            trace.DistanceLimit = pulse.RemainingDistance;
             trace.SegmentDistance = distance;
             RaiseLocalEvent(pulse.Payload, ref trace);
             pulse.RemainingDistance -= distance;
@@ -162,15 +162,14 @@ public sealed partial class SharedTimeDilationSystem
             {
                 trace.FromCoordinates = transform.Coordinates;
                 trace.SegmentDistance = null;
-                ContinueHitscan(uid, pulse, raycast, ref trace);
+                ContinueHitscan(uid, pulse, ref trace);
             }
         }
     }
 
-    private void ContinueHitscan(EntityUid uid, TimeDilatedHitscanComponent pulse,
-        HitscanBasicRaycastComponent raycast, ref HitscanTraceEvent trace)
+    private void ContinueHitscan(EntityUid uid, TimeDilatedHitscanComponent pulse, ref HitscanTraceEvent trace)
     {
-        raycast.MaxDistance = pulse.RemainingDistance;
+        trace.DistanceLimit = pulse.RemainingDistance;
         RaiseLocalEvent(pulse.Payload, ref trace);
         QueueDel(uid);
     }
@@ -190,11 +189,14 @@ public sealed partial class SharedTimeDilationSystem
         var query = EntityQueryEnumerator<TimeDilationFieldComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var field, out var transform))
         {
-            if (transform.MapID != map || !IsFieldActive(uid, field, transform) ||
-                field.ProjectileSpeedMultiplier == 1f || IsFieldImmune(hitscan, field.ProjectileImmunity))
+            if (transform.MapID != map || field.ProjectileSpeedMultiplier == 1f)
                 continue;
 
-            _hitscanFields.Add(new TimeDilationField(_fieldTransform.GetWorldPosition(transform), field.Radius,
+            var radius = GetFieldRadius((uid, field), _timing.CurTime);
+            if (!IsFieldActive(uid, field, transform, radius) || IsFieldImmune(hitscan, field.ProjectileImmunity))
+                continue;
+
+            _hitscanFields.Add(new TimeDilationField(_fieldTransform.GetWorldPosition(transform), radius,
                 field.ProjectileSpeedMultiplier));
         }
     }

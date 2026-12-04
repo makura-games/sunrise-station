@@ -12,3 +12,27 @@
   id: SunriseExpandingWave
   kind: source
   path: "/Textures/_Sunrise/Shaders/sunrise_expanding_wave.swsl"
+
+- type: shader
+  id: SunriseShockWave
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/sunrise_shock_wave.swsl"
+
+- type: shader
+  id: SunriseClockworkTimeDome
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/clockwork_time_dome.swsl"
+
+- type: shader
+  id: SunriseTemporalAnomalyField
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/temporal_anomaly.swsl"
+  params:
+    frontStrength: 0.85
+
+- type: shader
+  id: SunriseTemporalAnomalyAftermath
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/temporal_anomaly.swsl"
+  params:
+    frontStrength: 1.40

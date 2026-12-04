@@ -365,6 +365,9 @@
     layers:
     - state: pulse
       shader: unshaded
+      loop: false
+      map: [pulse]
+  - type: ClockworkHeartPulse
   - type: TimedDespawn
     lifetime: 0.9
 

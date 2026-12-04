@@ -94,6 +94,7 @@ public abstract partial class SharedGunSystem : EntitySystem
 
     public override void Initialize()
     {
+        InitializeTimeDilation(); // Sunrise edit - задержка стрельбы и пополнение боеприпасов следуют времени оружия
         SubscribeAllEvent<RequestShootEvent>(OnShootRequest);
         SubscribeAllEvent<RequestStopShootEvent>(OnStopShootRequest);
         SubscribeLocalEvent<GunComponent, MeleeHitEvent>(OnGunMelee);

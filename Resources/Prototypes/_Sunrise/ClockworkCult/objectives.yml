@@ -69,9 +69,7 @@
   description: Find the missing celestial parts and attach them to the Heart.
   components:
   - type: Objective
-    icon:
-      sprite: _Sunrise/ClockworkCult/Objects/items.rsi
-      state: ratvarpart1
+    icon: /Textures/_Sunrise/ClockworkCult/Interface/heart_curse.png
   - type: ClockworkObjectiveCondition
     kind: Seals
 

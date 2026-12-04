@@ -194,6 +194,9 @@ public sealed partial class HeartOfRatvarComponent : Component
     [DataField]
     public EntProtoId PulseEffectPrototype = "SunriseEffectHeartPulse";
 
+    /// <summary>Текущее свечение, которое заменяется при следующем пульсе.</summary>
+    public EntityUid? PulseEffectEntity;
+
     /// <summary>
     /// Прототип детали циферблата, спавнящейся при призыве Сердца.
     /// </summary>

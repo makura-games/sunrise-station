@@ -183,6 +183,9 @@ namespace Content.Shared.Throwing
                 var stopThrowTime = thrown.LandTime ?? thrown.ThrownTime;
                 if (stopThrowTime <= flightTime) // Sunrise edit - завершение броска по часам полёта
                 {
+                    // Sunrise added start - замедление времени учитывает скольжение после посадки
+                    TrackSlidingItem(uid, thrown, physics);
+                    // Sunrise added end
                     StopThrow(uid, thrown);
                 }
             }

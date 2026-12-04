@@ -32,6 +32,7 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
         SubscribeLocalEvent<TimeDilationComponent, TileFrictionEvent>(OnTileFriction);
         SubscribeLocalEvent<TimeDilationComponent, AfterAutoHandleStateEvent>(OnAfterState);
         SubscribeLocalEvent<TimeDilationComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovement);
+        SubscribeLocalEvent<TimeDilationComponent, RefreshWeightlessModifiersEvent>(OnRefreshWeightlessMovement);
         SubscribeLocalEvent<TimeDilationComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
         SubscribeLocalEvent<MeleeWeaponComponent, GetMeleeAttackRateEvent>(OnAttackRate);
         SubscribeLocalEvent<TimeDilatedPhysicsComponent, ComponentShutdown>(OnPhysicsShutdown);
@@ -95,10 +96,11 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
 
         // Таймер снаряда также учитывает множитель полёта.
         var timerSpeed = Math.Min(effective.TimerSpeed, effective.ProjectileSpeed);
+        var timerSpeedChanged = comp.TimerSpeed != timerSpeed;
         var movementChanged = comp.Movement != effective.Movement;
         var stopMovement = movementChanged && effective.Movement == 0f;
         if (!movementChanged && comp.MeleeAttackRate == effective.MeleeAttackRate &&
-            comp.ProjectileSpeed == effective.ProjectileSpeed && comp.TimerSpeed == timerSpeed && comp.ExpiresAt == expiresAt)
+            comp.ProjectileSpeed == effective.ProjectileSpeed && !timerSpeedChanged && comp.ExpiresAt == expiresAt)
             return;
 
         comp.Movement = effective.Movement;
@@ -108,6 +110,8 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
         comp.ExpiresAt = expiresAt;
         Dirty(uid, comp);
         SetProjectileMultiplier(uid, comp.ProjectileSpeed);
+        if (timerSpeedChanged)
+            RaiseTimerSpeedChanged(uid);
 
         if (movementChanged)
             RefreshMovement(uid);
@@ -121,8 +125,13 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
             return;
 
         RefreshMovement(ent.Owner);
-        if (_net.IsServer)
-            RemComp<TimeDilatedPhysicsComponent>(ent.Owner);
+        if (!_net.IsServer)
+            return;
+
+        if (ent.Comp.TimerSpeed != 1f)
+            RaiseTimerSpeedChanged(ent.Owner);
+
+        RemComp<TimeDilatedPhysicsComponent>(ent.Owner);
     }
 
     private void OnAfterState(Entity<TimeDilationComponent> ent, ref AfterAutoHandleStateEvent args)
@@ -137,7 +146,7 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
 
     private void RefreshMovement(EntityUid uid)
     {
-        _movement.RefreshMovementSpeedModifiers(uid);
+        _movement.RefreshMovementModifiers(uid);
         _blocker.UpdateCanMove(uid);
     }
 
@@ -145,6 +154,12 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
     {
         if (IsActive(uid, comp))
             args.ModifySpeed(comp.Movement, comp.Movement);
+    }
+
+    private void OnRefreshWeightlessMovement(Entity<TimeDilationComponent> ent, ref RefreshWeightlessModifiersEvent args)
+    {
+        if (IsActive(ent.Owner, ent.Comp))
+            args.ModifyAcceleration(1f, ent.Comp.Movement);
     }
 
     private void OnUpdateCanMove(EntityUid uid, TimeDilationComponent comp, UpdateCanMoveEvent args)
