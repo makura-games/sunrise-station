@@ -11,6 +11,16 @@
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_robe
+    equipSound:
+      path: /Audio/Effects/metal_scrape2.ogg
+      params:
+        volume: -8
+        pitch: 0.85
+    unequipSound:
+      path: /Audio/Effects/metal_scrape1.ogg
+      params:
+        volume: -8
+        pitch: 0.85
   - type: ToggleableClothing
     clothingPrototype: SunriseClockworkHood
     slot: head
@@ -20,13 +30,20 @@
     containers:
       toggleable-clothing: !type:ContainerSlot {}
   - type: ClockworkHideGlowingArms
+  - type: EmitSoundOnWearerMove
+    sound:
+      collection: SunriseClockworkSabatons
+      params:
+        variation: 0.1
+        pitch: 0.8
+        volume: -12
   - type: Armor
     modifiers:
       coefficients:
         Blunt: 0.6
         Slash: 0.6
-        Piercing: 0.7
-        Heat: 0.6
+        Piercing: 0.6
+        Heat: 0.7
         Shock: 0.8
         Caustic: 0.9
   - type: RestrictedFactionEquipment
@@ -72,6 +89,24 @@
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_cuirass
+    equipSound:
+      path: /Audio/Effects/metal_scrape2.ogg
+      params:
+        volume: 3
+    unequipSound:
+      path: /Audio/Effects/metal_scrape1.ogg
+      params:
+        volume: 3
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: EmitSoundOnWearerMove
+    sound:
+      collection: SunriseClockworkSabatons
+      params:
+        variation: 0.1
+        pitch: 0.6
+        volume: -5
   - type: PointLight
     enabled: false
     radius: 1.5
@@ -82,8 +117,8 @@
       coefficients:
         Blunt: 0.55
         Slash: 0.55
-        Piercing: 0.65
-        Heat: 0.6
+        Piercing: 0.55
+        Heat: 0.65
         Shock: 0.7
         Caustic: 0.0
   - type: RestrictedFactionEquipment
@@ -129,6 +164,14 @@
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_helmet
+    equipSound: /Audio/Effects/metal_scrape2.ogg
+    unequipSound: /Audio/Effects/metal_scrape1.ogg
+    equipDelay: 1.25
+    unequipDelay: 1
+  - type: IdentityBlocker
+  - type: HideLayerClothing
+    slots:
+    - Hair
   - type: FireProtection
     reduction: 0.25
   - type: Armor
@@ -172,7 +215,32 @@
     equippedPrefix: clockwork_treads
     unequipDelay: 6
     stripDelay: 6
+    equipSound:
+      path: /Audio/Effects/metal_scrape2.ogg
+      params:
+        volume: -3
+    unequipSound:
+      path: /Audio/Effects/metal_scrape1.ogg
+      params:
+        volume: -3
   - type: NoSlip
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: SunriseClockworkSabatons
+      params:
+        variation: 0.2
+        pitch: 0.9
+        volume: -10
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.95
   - type: RestrictedFactionEquipment
     igniteHostile: true
     allowedUsers:
@@ -207,7 +275,27 @@
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_gauntlets
+    equipSound:
+      path: /Audio/Effects/metal_scrape2.ogg
+      params:
+        volume: -12
+        pitch: 1.15
+    unequipSound:
+      path: /Audio/Effects/metal_scrape1.ogg
+      params:
+        volume: -12
+        pitch: 1.15
   - type: Insulated
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.95
   - type: RestrictedFactionEquipment
     igniteHostile: true
     allowedUsers:
@@ -252,6 +340,10 @@
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_hood
+  - type: IdentityBlocker
+  - type: HideLayerClothing
+    slots:
+    - Hair
   - type: Armor
     modifiers:
       coefficients:
@@ -301,11 +393,11 @@
           False: { state: judicial_visor_0 }
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
-    quickEquip: false
+    quickEquip: true
   - type: ClockworkJudicialVisor
   - type: ItemToggle
-    onUse: true
-    canActivateInhand: true
+    onUse: false
+    canActivateInhand: false
     soundActivate:
       path: /Audio/_Sunrise/Items/Goggles/activate.ogg
     soundDeactivate:
@@ -321,6 +413,7 @@
   - type: NightVision
     enabled: false
     relayOverlay: true
+    lightingColor: '#FF983326'
   - type: RestrictedFactionEquipment
     igniteHostile: true
     allowedUsers:

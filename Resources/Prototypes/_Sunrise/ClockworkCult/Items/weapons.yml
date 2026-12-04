@@ -164,6 +164,8 @@
     failedCatchPopup: clockwork-thrown-bounced
   - type: MeleeWeapon
     wideAnimationRotation: -135
+    soundHit:
+      collection: MetalThud
     damage:
       types:
         Blunt: 10

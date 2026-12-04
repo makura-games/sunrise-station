@@ -220,6 +220,8 @@
   - type: MeleeWeapon
     range: 2
     angle: 60
+    soundHit:
+      collection: MetalThud
     wideAnimationRotation: -90
     animation: WeaponArcSmash
     attackRate: 1

@@ -5,6 +5,7 @@
   description: A massive brass altar intricately detailed with brass gears and humming with divine power.
   components:
   - type: Sprite
+    noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
     drawdepth: HighFloorObjects
     layers:
@@ -94,6 +95,7 @@
   description: A towering brass beacon that resonates with the celestial energy of the Justiciar.
   components:
   - type: Sprite
+    noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
     layers:
     - state: beacon
@@ -168,6 +170,7 @@
   description: A divine forge and assembly station dedicated to the crafting of Ratvarian armaments and mechanisms.
   components:
   - type: Sprite
+    noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
     layers:
     - state: workshop
@@ -544,6 +547,7 @@
   description: A whirring mechanical vat designed to forge and assemble cogscarab scout drones for the Ratvarian host.
   components:
   - type: Sprite
+    noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
     layers:
     - state: fabricator
@@ -621,6 +625,7 @@
   description: A massive brass gear embedded into the structure. Effectively serves as a girder for celestial architecture.
   components:
   - type: Sprite
+    noRot: true
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: gear
   - type: Physics
