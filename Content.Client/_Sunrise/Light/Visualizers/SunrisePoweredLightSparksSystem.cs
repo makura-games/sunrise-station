@@ -151,7 +151,7 @@ public sealed partial class SunrisePoweredLightSparksSystem : VisualizerSystem<S
                 new AnimationTrackComponentProperty
                 {
                     ComponentType = typeof(PointLightComponent),
-                    InterpolationMode = AnimationInterpolationMode.Nearest,
+                    InterpolationMode = AnimationInterpolationMode.Previous,
                     Property = nameof(PointLightComponent.AnimatedEnable),
                     KeyFrames =
                     {
@@ -162,7 +162,7 @@ public sealed partial class SunrisePoweredLightSparksSystem : VisualizerSystem<S
                 new AnimationTrackComponentProperty
                 {
                     ComponentType = typeof(PointLightComponent),
-                    InterpolationMode = AnimationInterpolationMode.Nearest,
+                    InterpolationMode = AnimationInterpolationMode.Previous,
                     Property = nameof(PointLightComponent.Energy),
                     KeyFrames =
                     {
