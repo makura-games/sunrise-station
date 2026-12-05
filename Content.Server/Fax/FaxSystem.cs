@@ -444,6 +444,7 @@ public sealed partial class FaxSystem : EntitySystem
 
         // TODO: See comment in 'Send()' about not being able to copy whole entities
         var printout = CreateSunriseCopyPrintout( // Sunrise-Edit — копируем изображение бумаги.
+            sendEntity.Value,
             paper,
             metadata,
             nameMod,
@@ -515,8 +516,8 @@ public sealed partial class FaxSystem : EntitySystem
                 ("recipient_addr", component.DestinationFaxAddress),
                 ("time", timeString));
         }
-
-        var payload = new FaxPrintPayload
+        // Sunrise edit - считываем подписи с отправляемого документа
+         var payload = new FaxPrintPayload
         {
             Data = new FaxPrintout(
                 content,
@@ -528,7 +529,8 @@ public sealed partial class FaxSystem : EntitySystem
                 paper.EditingDisabled,
                 component.FaxName,
                 paper.ImageContent,
-                paper.ImageScale), // Sunrise-Edit - сохраняем отправителя и изображение бумаги.
+                paper.ImageScale,
+                GetSunrisePaperSignatures(sendEntity.Value)), // Sunrise-Edit — сохраняем отправителя, изображение и подписи.
         };
 
         _deviceNetworkSystem.SendPacket(uid, component.DestinationFaxAddress, ref payload);
@@ -593,6 +595,17 @@ public sealed partial class FaxSystem : EntitySystem
                 {
                     _paperSystem.TryStamp((printed, paper), stamp, printout.StampState);
                 }
+            }
+
+            ApplySunriseFaxSignatures(printed, printout); // Sunrise-Edit — восстанавливаем подписи.
+
+            paper.EditingDisabled = printout.Locked;
+            // Lust edit - восстанавливаем подписи на распечатанном по факсу листе
+            if (printout.SignedBy.Count > 0)
+            {
+                var printedSignComp = EnsureComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(printed);
+                printedSignComp.SignedBy = new HashSet<string>(printout.SignedBy);
+                Dirty(printed, printedSignComp);
             }
 
             paper.EditingDisabled = printout.Locked;
