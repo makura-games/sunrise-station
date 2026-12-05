@@ -94,13 +94,20 @@ public sealed partial class NPCSteeringSystem
         TransformComponent xform,
         Angle offsetRot,
         float moveSpeed,
+        // Sunrise edit start - braking parameters
+        float acceleration,
+        float friction,
+        // Sunrise edit end
         Span<float> interest,
         float frameTime,
-        ref bool forceSteer)
+        ref bool forceSteer,
+        ref float moveMultiplier) // Sunrise-Edit
     {
         var ourCoordinates = xform.Coordinates;
         var destinationCoordinates = steering.Coordinates;
         var inLos = true;
+
+        var directMove = steering.DirectMove; // Sunrise-Edit
 
         // Check if we're in LOS if that's required.
         // TODO: Need something uhh better not sure on the interaction between these.
@@ -131,10 +138,17 @@ public sealed partial class NPCSteeringSystem
             steering.ForceMove = false;
         }
 
-        // We've arrived, nothing else matters.
-        if (xform.Coordinates.TryDistance(EntityManager, destinationCoordinates, out var targetDistance) &&
-            inLos &&
-            targetDistance <= steering.Range)
+        // Sunrise edit start - velocity-based arrival check
+        var velLen = body.LinearVelocity.Length();
+
+        var careAboutSpeed = steering.InRangeMaxSpeed != null;
+        var finalInRange = ourCoordinates.TryDistance(EntityManager, destinationCoordinates, out var targetDistance) && inLos && targetDistance <= steering.Range;
+        var velocityHigh = careAboutSpeed && velLen > steering.InRangeMaxSpeed!.Value;
+        if (finalInRange && careAboutSpeed)
+            moveMultiplier = 0f;
+
+        if (finalInRange && !velocityHigh)
+        // Sunrise edit end
         {
             steering.Status = SteeringStatus.InRange;
             ResetStuck(steering, ourCoordinates);
@@ -142,7 +156,7 @@ public sealed partial class NPCSteeringSystem
         }
 
         // Grab the target position, either the next path node or our end goal..
-        var targetCoordinates = GetTargetCoordinates(steering);
+        var targetCoordinates = steering.DirectMove ? steering.Coordinates : GetTargetCoordinates(steering); // Sunrise-Edit
 
         if (!targetCoordinates.IsValid(EntityManager))
         {
@@ -155,7 +169,7 @@ public sealed partial class NPCSteeringSystem
         // If the next node is invalid then get new ones
         if (!targetCoordinates.IsValid(EntityManager))
         {
-            if (steering.CurrentPath.TryPeek(out var poly) &&
+            if (!directMove && steering.CurrentPath.TryPeek(out var poly) && // Sunrise-Edit
                 (poly.Data.Flags & PathfindingBreadcrumbFlag.Invalid) != 0x0)
             {
                 steering.CurrentPath.Dequeue();
@@ -204,7 +218,7 @@ public sealed partial class NPCSteeringSystem
         if (arrived)
         {
             // Node needs some kind of special handling like access or smashing.
-            if (steering.CurrentPath.TryPeek(out var node) && !IsFreeSpace(uid, steering, node))
+            if (!directMove && steering.CurrentPath.TryPeek(out var node) && !IsFreeSpace(uid, steering, node)) // Sunrise-Edit
             {
                 // Ignore stuck while handling obstacles.
                 ResetStuck(steering, ourCoordinates);
@@ -243,7 +257,7 @@ public sealed partial class NPCSteeringSystem
 
             // Distance should already be handled above.
             // It was just a node, not the target, so grab the next destination (either the target or next node).
-            if (steering.CurrentPath.Count > 0)
+            if (!directMove && steering.CurrentPath.Count > 0) // Sunrise-Edit
             {
                 forceSteer = true;
                 steering.CurrentPath.Dequeue();
@@ -311,18 +325,26 @@ public sealed partial class NPCSteeringSystem
         }
 
         // If not in LOS and no path then get a new one fam.
-        if ((!inLos && steering.ArriveOnLineOfSight && steering.CurrentPath.Count == 0) ||
-            (!steering.ArriveOnLineOfSight && steering.CurrentPath.Count == 0))
+        // Sunrise edit start - directMove skip for LOS path check
+        if (!directMove &&
+            ((!inLos && steering.ArriveOnLineOfSight && steering.CurrentPath.Count == 0) ||
+             (!steering.ArriveOnLineOfSight && steering.CurrentPath.Count == 0)))
+        // Sunrise edit end
         {
             needsPath = true;
         }
 
         // TODO: Probably need partial planning support i.e. patch from the last node to where the target moved to.
-        CheckPath(uid, steering, xform, needsPath, targetDistance);
+        // Sunrise edit start - directMove skip for pathfind check
+        if (!directMove)
+            CheckPath(uid, steering, xform, needsPath, targetDistance);
+        // Sunrise edit end
 
-        // If we don't have a path yet then do nothing; this is to avoid stutter-stepping if it turns out there's no path
-        // available but we assume there was.
-        if (steering is { Pathfind: true, CurrentPath.Count: 0 })
+        // Sunrise edit start - braking check
+        var haveToBrake = finalInRange && velocityHigh;
+
+        if (!directMove && steering is { Pathfind: true, CurrentPath.Count: 0 } && !haveToBrake)
+        // Sunrise edit end
             return true;
 
         if (moveSpeed == 0f || direction == Vector2.Zero)
@@ -331,24 +353,9 @@ public sealed partial class NPCSteeringSystem
             return false;
         }
 
-        var input = direction.Normalized();
-        var tickMovement = moveSpeed * frameTime;
-
-        // We have the input in world terms but need to convert it back to what movercontroller is doing.
-        input = offsetRot.RotateVec(input);
-        var norm = input.Normalized();
-        var weight = MapValue(direction.Length(), tickMovement * 0.5f, tickMovement * 0.75f);
-
-        ApplySeek(interest, norm, weight);
-
-        // Prefer our current direction
-        if (weight > 0f && body.LinearVelocity.LengthSquared() > 0f)
-        {
-            const float sameDirectionWeight = 0.1f;
-            norm = body.LinearVelocity.Normalized();
-
-            ApplySeek(interest, norm, sameDirectionWeight);
-        }
+        // Sunrise edit start - braking and movement type logic
+        ApplySunriseMovement(interest, offsetRot, direction, body, steering, acceleration, friction, moveSpeed, frameTime, finalInRange, velocityHigh, ref moveMultiplier);
+        // Sunrise edit end
 
         return true;
     }
@@ -471,21 +478,6 @@ public sealed partial class NPCSteeringSystem
         }
 
         return steering.Coordinates;
-    }
-
-    /// <summary>
-    /// Gets the fraction this value is between min and max
-    /// </summary>
-    /// <returns></returns>
-    private float MapValue(float value, float minValue, float maxValue)
-    {
-        if (maxValue > minValue)
-        {
-            var mapped = (value - minValue) / (maxValue - minValue);
-            return Math.Clamp(mapped, 0f, 1f);
-        }
-
-        return value >= minValue ? 1f : 0f;
     }
 
     #endregion
