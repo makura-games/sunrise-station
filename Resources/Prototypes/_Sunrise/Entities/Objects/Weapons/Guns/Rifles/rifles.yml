@@ -84,6 +84,13 @@
         knockback: 0.1
       Felinid:
         knockback: 0.1
+  # Ударник винтовки.
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPin
+  - type: FiringPinHolder
+    supportedPins: [ Rifle, GunUpgrade ]
 
 - type: entity
   name: M16A4

@@ -1441,7 +1441,7 @@
 - type: listing
   id: UplinkWeaponLaserMinigun
   name: uplink-weapon-syndie-laser-minigun-name
-  productEntity: WeaponLaserMinigunBiocode
+  productEntity: WeaponLaserMinigun
   icon: { sprite: _Sunrise/Objects/Weapons/Guns/Battery/laserminigun.rsi, state: icon }
   discountCategory: veryRareDiscounts
   discountDownTo:
@@ -1460,7 +1460,7 @@
 - type: listing
   id: UplinkWeaponSyndieLaserGun
   name: uplink-weapon-syndie-laser-gun-name
-  productEntity: WeaponSyndieLaserGunBiocode
+  productEntity: WeaponSyndieLaserGun
   icon: { sprite: _Sunrise/Objects/Weapons/Guns/Battery/syndielasergun.rsi, state: icon }
   discountCategory: veryRareDiscounts
   discountDownTo:
@@ -3436,7 +3436,7 @@
   id: UplinkWeaponPistolDeagleGolden
   name: uplink-goldendeagle-name
   description: uplink-goldendeagle-desc
-  productEntity: WeaponPistolDeagleGoldenBiocode
+  productEntity: WeaponPistolDeagleGolden
   discountCategory: rareDiscounts
   discountDownTo:
     Telecrystal: 10

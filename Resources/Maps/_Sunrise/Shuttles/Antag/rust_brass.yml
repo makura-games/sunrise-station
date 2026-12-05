@@ -6699,7 +6699,7 @@ entities:
       canCollide: False
     - type: InsideEntityStorage
       storage: 83
-- proto: WeaponSyndieLaserGunBiocode
+- proto: WeaponSyndieLaserGun
   entities:
   - uid: 745
     components:

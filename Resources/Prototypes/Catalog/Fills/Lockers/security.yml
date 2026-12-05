@@ -244,6 +244,7 @@
   id: FillGunSafePistolMk58
   table: !type:AllSelector
     children:
+    - id: BoxFiringPinPistol # Sunrise added - запасные ударники
     - id: WeaponPistolMk58
       amount: 4
     - id: MagazinePistol
@@ -267,6 +268,7 @@
   id: FillGunSafeRifleLecter
   table: !type:AllSelector
     children:
+    - id: BoxFiringPin # Sunrise added - запасные ударники
     - id: WeaponRifleLecter
       amount: 2
     # Sunrise-Start
@@ -295,6 +297,7 @@
   id: FillGunSafeSubMachineGunDrozd
   table: !type:AllSelector
     children:
+    - id: BoxFiringPinPistol # Sunrise added - запасные ударники
     - id: WeaponSubMachineGunDrozd
       amount: 2
     - id: MagazinePistolSubMachineGun
@@ -313,6 +316,7 @@
     containers:
       entity_storage: !type:AllSelector
         children:
+        - id: BoxFiringPin # Sunrise added - запасные ударники
         - id: SpeedLoaderShellShotgun # Sunrise-Add
           amount: 2
         - id: WeaponShotgunEnforcer
@@ -333,6 +337,7 @@
     containers:
       entity_storage: !type:AllSelector
         children:
+        - id: BoxFiringPin # Sunrise added - запасные ударники
         - id: SpeedLoaderShellShotgun # Sunrise-Add
           amount: 2
         - id: WeaponShotgunKammerer
@@ -359,6 +364,7 @@
   id: FillGunSafeSubMachineGunWt550
   table: !type:AllSelector
     children:
+    - id: BoxFiringPinPistol # Sunrise added - запасные ударники
     - id: WeaponSubMachineGunWt550
       amount: 2
     - id: MagazinePistolSubMachineGunTopMounted
@@ -382,5 +388,6 @@
   id: FillGunSafeLaserCarbine
   table: !type:AllSelector
     children:
+    - id: BoxFiringPinLaser # Sunrise added - запасные ударники
     - id: WeaponLaserCarbine
       amount: 6 # Sunrise-Edit

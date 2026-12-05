@@ -910,7 +910,7 @@
     - id: WeaponShotgunEnforcer
       prob: 0.25
       orGroup: Weapons
-    - id: WeaponShotgunBulldogBiocode
+    - id: WeaponShotgunBulldog
       prob: 0.3
       orGroup: Weapons
     - id: WeaponShotgunBulldog
@@ -1187,7 +1187,7 @@
     # Cash
     - id: PirateCashSpawner06
     # Weapons
-    - id: WeaponRifleType88AMRBiocode
+    - id: WeaponRifleType88AMR
       prob: 0.5
       orGroup: PistolT3Pool
     - id: WeaponRifleType88AMR
@@ -1299,7 +1299,7 @@
     - id: WeaponShotgunMinotaur
       prob: 0.4
       orGroup: WeaponPool
-    - id: WeaponShotgunMinotaurBiocode
+    - id: WeaponShotgunMinotaur
       prob: 0.4
       orGroup: WeaponPool
     - id: MagazineShotgunXL

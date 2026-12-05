@@ -10,45 +10,13 @@
     containers:
       entity_storage: !type:AllSelector
         children:
-        - id: WeaponLightMachineGunM492
+        - id: WeaponLightMachineGunM492Gamma
         - id: MagazineLightRifleBeltBox
           prob: 0.2
         - id: MagazineLightRifleBeltBoxFMJ
           prob: 0.2
         - id: MagazineLightRifleBeltBoxIncendiary
           prob: 0.2
-
-- type: entity
-  parent: GunSafeSuperweaponSecureGamma
-  id: GunSafeSuperweaponLWAP
-  name: LWAP Safe
-  components:
-  - type: EntityStorageVisuals
-    stateDoorClosed: lwap
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: WeaponEnergySniper
-
-- type: entity
-  parent: GunSafeSuperweaponSecureGamma
-  id: GunSafeSuperweaponRocketLauncher
-  name: RPG safe
-  components:
-  - type: EntityStorageVisuals
-    stateDoorClosed: rpg
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: WeaponLauncherRL5
-        - id: CartridgeRocketFrag
-          prob: 0.75
-        - id: CartridgeRocketFrag
-          prob: 0.5
-        - id: CartridgeRocket
-          prob: 0.25
 
 - type: entity
   parent: GunSafeSuperweaponSecureGamma
@@ -737,21 +705,9 @@
 
 - type: entityTable
   id: SuperweaponSafes
-  table: !type:GroupSelector
+  table: !type:AllSelector
     children:
-    - !type:GroupSelector
-      weight: 70
-      children:
-      - id: GunSafeSuperweaponLWAP
-      - id: GunSafeSuperweaponSmartGun
-      - id: GunSafeSuperweaponRocketLauncher
-      - id: GunSafeSuperweaponDisposableRocketLauncher
-    - !type:GroupSelector
-      weight: 20
-      children:
-      - id: GunSafeSuperDMR
-      - id: GunSafeRifleM52
-      - id: GunSafeSuperDMRElite
+    - id: GunSafeSuperweaponSmartGun
 
 # Laser/energy Spawner
 - type: entity

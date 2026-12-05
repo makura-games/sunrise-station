@@ -3,6 +3,8 @@
 - type: latheRecipePack
   id: ToolsStatic
   recipes:
+  - FiringPinTestRange # Sunrise added - ударник для тира
+  - BoxFiringPinTestRange # Sunrise added - комплект для тира
   - VoiceSensor
   - Wirecutter
   - Screwdriver
