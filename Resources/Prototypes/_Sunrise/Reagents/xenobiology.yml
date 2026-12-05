@@ -1,0 +1,54 @@
+- type: reagent
+  id: SunriseSlimeSteroid
+  name: reagent-name-slime-steroid
+  group: Biological
+  desc: reagent-desc-slime-steroid
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#70D8A0"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SlimeSteroid
+
+- type: reagent
+  id: SunriseSlimeStabilizer
+  name: reagent-name-slime-stabilizer
+  group: Biological
+  desc: reagent-desc-slime-stabilizer
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#65B9D2"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SlimeMutationChance
+        mutationChanceChangePerUnit: -0.25
+
+- type: reagent
+  id: SunriseSlimeDeslimolizer
+  name: reagent-name-slime-deslimolizer
+  group: Biological
+  desc: reagent-desc-slime-deslimolizer
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#A48BE0"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SlimeMutationChance
+        mutationChanceChangePerUnit: 0.25
+
+- type: reagent
+  id: SunriseSlimeBoost
+  name: reagent-name-slime-boost
+  group: Biological
+  desc: reagent-desc-slime-boost
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#E6A3D7"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SlimeBoost
+        offspringAmount: 5

@@ -1,0 +1,80 @@
+- type: extractReaction
+  id: SlimeItemReactionMonkeyCubes
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnMonkeyCubes }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionSteelAndPlasteel
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSteelAndPlasteel }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionGlassAndReinforcedGlass
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGlassAndReinforcedGlass }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionArtifactFragments
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnArtifactFragments }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionMicroreactorBattery
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnMicroreactorBattery }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionPlasmaSheets
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnPlasmaSheets }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionPlasticSheets
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnPlasticSheets }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionAdamantineOre
+  # Адамантиновая руда намеренно не переплавляется в печи.
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnAdamantineOre }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionSilverIngots
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSilverIngots }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionBluespaceCrystals
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnBluespaceCrystals }
+  shouldDelete: false

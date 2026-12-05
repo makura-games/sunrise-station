@@ -1,0 +1,13 @@
+- type: entity
+  id: SunriseSlimeMutationPotion
+  parent: BaseChemistryBottleFilled
+  name: slime mutation potion
+  components:
+  - type: SlimeMutationPotion
+
+- type: entity
+  id: SunriseSlimeStabilizerPotion
+  parent: BaseChemistryBottleFilled
+  name: slime stabilizer potion
+  components:
+  - type: SlimeStabilizerPotion
