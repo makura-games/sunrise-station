@@ -5,6 +5,34 @@
   parent: Windoor
   abstract: true
   components:
+  - type: RCDDeconstructable
+    deconstructable: false
+  - type: AccessReader
+    enabled: false
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: StationAiRemoteAccessBlocked
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    electrocute: false
+    allowWhenOpen: true
+    paralyzeTime: 2
+    refreshParalyze: true
+    throwRange: 3
+    throwSpeed: 6
+    pushbackRatio: 0
+    skipAirborneThrow: true
+    cooldown: 0
+    bumpCooldown: 1
+    privateDenySound: true
+    denySound:
+      collection: SunriseCultDoorDenied
   - type: Door
     openSound:
       path: /Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg
