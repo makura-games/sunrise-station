@@ -81,8 +81,10 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     /// <param name="routes">Развитые пути передачи; по умолчанию только инъекции.</param>
     /// <param name="resistance">Резистентность исходной заготовки от нуля до единицы.</param>
     /// <returns>Null, если архетипа нет.</returns>
-    public EntityUid? CreateDesigned(ProtoId<DiseasePrototype> archetype, IReadOnlyList<DiseaseStagePool> genome,
-        DiseaseTransmissionRoute routes = DiseaseTransmissionRoute.Injection, float resistance = 0f)
+    public EntityUid? CreateDesigned(ProtoId<DiseasePrototype> archetype,
+        IReadOnlyList<DiseaseStagePool> genome,
+        DiseaseTransmissionRoute routes = DiseaseTransmissionRoute.Injection,
+        float resistance = 0f)
     {
         if (genome.Count == 0 || !_proto.TryIndex(archetype, out var proto))
             return null;
