@@ -80,9 +80,9 @@ public sealed partial class ClockworkSwordSwordsmanEnchantComponent : Component
     [DataField, AutoNetworkedField]
     public float AttackRateMultiplier = 2f;
 
-    /// <summary>Режущий урон в стойке.</summary>
+    /// <summary>Урон каждого удара в стойке.</summary>
     [DataField, AutoNetworkedField]
-    public float Damage = 15f;
+    public DamageSpecifier Damage = new();
 }
 
 /// <summary>
@@ -110,10 +110,10 @@ public sealed partial class ClockworkSwordsmanBuffComponent : Component
     public float OriginalAttackRate = 1.25f;
 
     /// <summary>
-    /// Временный режущий урон каждого удара во время усиления мечника.
+    /// Временный урон каждого удара во время усиления мечника.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float BuffedDamage = 15f;
+    public DamageSpecifier BuffedDamage = new();
 
     /// <summary>
     /// Культист, держащий усиленный меч.
@@ -303,6 +303,10 @@ public sealed partial class ClockworkArmorAbsorbEnchantComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ClockworkArmorHardenEnchantComponent : Component
 {
+    /// <summary>Дополнительные модификаторы защиты поверх текущей брони кирасы.</summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<DamageModifierSetPrototype> Modifiers = "SunriseClockworkCuirassHarden";
+
     /// <summary>Звук механики предмета.</summary>
     [DataField, AutoNetworkedField]
     public SoundSpecifier ClashSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clash.ogg");
@@ -342,10 +346,6 @@ public sealed partial class ClockworkCuirassHardenBuffComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? Wearer;
 
-    /// <summary>
-    /// Сохранённые исходные модификаторы брони для восстановления после усиления.
-    /// </summary>
-    public DamageModifierSet? OriginalModifiers;
 }
 
 /// <summary>

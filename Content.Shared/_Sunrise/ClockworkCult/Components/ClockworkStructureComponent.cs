@@ -1,10 +1,15 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Audio;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ClockworkStructureComponent : Component
 {
+    /// <summary>Звук маскировки и раскрытия структуры плитой; при отсутствии используется звук плиты.</summary>
+    [DataField]
+    public SoundSpecifier? DisguiseSound;
+
     /// <summary>
     /// Множитель времени наложения чар рядом со структурой.
     /// </summary>

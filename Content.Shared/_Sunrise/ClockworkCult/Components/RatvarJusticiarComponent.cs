@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._Sunrise.AreaEffects;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.EntityEffects;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -11,12 +12,36 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class RatvarJusticiarComponent : Component
 {
+    /// <summary>Настроенные реплики Ратвара; соседние реплики не повторяются, если вариантов несколько.</summary>
+    [DataField]
+    public List<LocId> SpeechLines = new()
+    {
+        "clockwork-ratvar-speech-1",
+        "clockwork-ratvar-speech-2",
+        "clockwork-ratvar-speech-3",
+        "clockwork-ratvar-speech-4",
+        "clockwork-ratvar-speech-5",
+        "clockwork-ratvar-speech-6",
+    };
+
+    [DataField] public TimeSpan FirstSpeechDelay = TimeSpan.FromSeconds(30);
+    [DataField] public TimeSpan SpeechMinInterval = TimeSpan.FromSeconds(15);
+    [DataField] public TimeSpan SpeechMaxInterval = TimeSpan.FromSeconds(30);
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan? NextSpeechTime;
+    [DataField] public int LastSpeechIndex = -1;
+
     [DataField] public bool Enabled = true;
     public EntityUid? NavigationGrid;
     public Vector2 NavigationCenter;
     public RatvarNavigationState NavigationState;
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextNavigationSearch;
+
+    /// <summary>Интервал повторного поиска опорного грида.</summary>
+    [DataField]
+    public TimeSpan NavigationSearchInterval = TimeSpan.FromSeconds(3);
+
     [DataField] public float CenterArrivalRadius = 3;
     [DataField] public float WanderRadius = 35;
     [DataField] public float ReturnArrivalRadius = 5;

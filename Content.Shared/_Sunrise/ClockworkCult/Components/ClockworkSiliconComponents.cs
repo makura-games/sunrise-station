@@ -1,11 +1,19 @@
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Tag;
+using Content.Shared.Chat.TypingIndicator;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
+
+[Serializable, NetSerializable]
+public enum ClockworkBorgVisuals : byte
+{
+    GoldEyes,
+}
 
 /// <summary>
 /// Общий пресет обращения шасси киборга в заводного слугу.
@@ -13,6 +21,16 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [DataDefinition]
 public sealed partial class ClockworkBorgPreset
 {
+    public static readonly EntProtoId DefaultNightVisionEffect = "SunriseClockworkBorgNightVision";
+
+    /// <summary>Источник ночного зрения, назначаемый обращённому боргу.</summary>
+    [DataField]
+    public EntProtoId NightVisionEffect = DefaultNightVisionEffect;
+
+    /// <summary>Пресет индикатора печати обращённого борга.</summary>
+    [DataField]
+    public ProtoId<TypingIndicatorPrototype> TypingIndicator = "SunriseClock";
+
     [DataField]
     public ProtoId<SiliconLawsetPrototype> LawsetId = "RatvarLawset";
 

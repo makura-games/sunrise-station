@@ -84,3 +84,22 @@
   - BasicRoundstartVariation
   - SpaceTrafficControlEventScheduler
 
+- type: gamePreset
+  id: SunriseCultWar
+  alias:
+  - cultwar
+  - cultwars
+  name: cult-war-title
+  description: cult-war-description
+  showInVote: true
+  hide: false
+  minPlayers: 40
+  rules:
+  - BloodCult
+  - ClockworkCult
+  - BasicStationEventScheduler
+  - MeteorSwarmScheduler
+  - BasicRoundstartVariation
+  - SpaceTrafficControlEventScheduler
+  - SubGamemodesRule
+

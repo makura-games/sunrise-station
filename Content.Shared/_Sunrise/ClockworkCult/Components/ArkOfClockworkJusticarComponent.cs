@@ -73,6 +73,26 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     [DataField, AutoNetworkedField]
     public string DisruptedGatewayState = "clockwork_gateway_disrupted";
 
+    /// <summary>Доля прорыва, отведённая росту портала до финального затухания.</summary>
+    [DataField, AutoNetworkedField]
+    public float GatewayGrowthFraction = 0.96f;
+
+    /// <summary>Масштаб портала перед финальной фазой прорыва.</summary>
+    [DataField, AutoNetworkedField]
+    public float GatewayGrowthScale = 4.2f;
+
+    /// <summary>Масштаб портала в конце прорыва.</summary>
+    [DataField, AutoNetworkedField]
+    public float GatewayFinalScale = 4.6f;
+
+    /// <summary>Непрозрачность портала в конце прорыва.</summary>
+    [DataField, AutoNetworkedField]
+    public float GatewayFinalAlpha = 0.15f;
+
+    /// <summary>Масштаб портала при срыве ритуала.</summary>
+    [DataField, AutoNetworkedField]
+    public float DisruptedGatewayScale = 1.35f;
+
     /// <summary>Звук соответствующей стадии ритуала.</summary>
     [DataField]
     public SoundSpecifier ArkStage3LoopSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult_gateway_closing.ogg", AudioParams.Default.WithLoop(true).WithVolume(-3f));
@@ -88,14 +108,6 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// <summary>Звук соответствующей стадии ритуала.</summary>
     [DataField]
     public SoundSpecifier ArkInvokeSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg", AudioParams.Default.WithVolume(-6f));
-
-    /// <summary>Звук соответствующей стадии ритуала.</summary>
-    [DataField]
-    public SoundSpecifier HeartBeatSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_beat.ogg", AudioParams.Default.WithMaxDistance(7f));
-
-    /// <summary>Звук соответствующей стадии ритуала.</summary>
-    [DataField]
-    public SoundSpecifier RatvarAwakeningThemeSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg", AudioParams.Default.WithVolume(-5f));
 
     /// <summary>Звук соответствующей стадии ритуала.</summary>
     [DataField]
@@ -291,11 +303,6 @@ public sealed partial class ArkOfClockworkJusticarComponent : Component
     /// Активный зацикленный аудиопоток текущей стадии Ковчега.
     /// </summary>
     public EntityUid? StageAudioStream;
-
-    /// <summary>
-    /// Активный аудиопоток пульса Ковчега (для исключения наложения звуков).
-    /// </summary>
-    public EntityUid? PulseAudioStream;
 
     /// <summary>
     /// Активный аудиопоток финальной фазы прорыва (ratvar_rises.ogg).

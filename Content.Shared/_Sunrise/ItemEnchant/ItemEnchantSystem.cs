@@ -164,7 +164,8 @@ public sealed partial class ItemEnchantSystem : EntitySystem
     public bool TryApplyEnchant(
         Entity<EnchantableItemComponent> item,
         ProtoId<ItemEnchantPrototype> enchantId,
-        EntityUid? user = null)
+        EntityUid? user = null,
+        bool showSuccessPopup = true)
     {
         EnchantableItemComponent? comp = item.Comp;
         if (!_enchantableQuery.Resolve(item.Owner, ref comp, false))
@@ -326,7 +327,7 @@ public sealed partial class ItemEnchantSystem : EntitySystem
         var ev = new ItemEnchantedEvent(user ?? item.Owner, enchantId);
         RaiseLocalEvent(item.Owner, ref ev);
 
-        if (user != null)
+        if (showSuccessPopup && user != null)
         {
             _popup.PopupEntity(
                 Loc.GetString("item-enchant-success", ("item", item.Owner), ("enchant", Loc.GetString(enchantProto.Name))),

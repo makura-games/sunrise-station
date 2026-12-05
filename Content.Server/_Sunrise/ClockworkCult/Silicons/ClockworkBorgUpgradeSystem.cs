@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Chat.TypingIndicator;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Server.Chat.Managers;
@@ -16,7 +17,6 @@ using Content.Shared.Jittering;
 using Content.Shared.Lock;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
-using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -41,6 +41,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Manager;
 
 namespace Content.Server._Sunrise.ClockworkCult.Silicons;
 
@@ -66,12 +67,15 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private SharedJitteringSystem _jittering = default!;
+    [Dependency] private SharedTypingIndicatorSystem _typingIndicator = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private IChatManager _chatMan = default!;
     [Dependency] private ClockworkCultistSystem _cultist = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private ISerializationManager _serialization = default!;
+    [Dependency] private SharedClockworkSiliconSystem _silicon = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<ClockworkBorgUpgradeComponent> _upgradeQuery = default!;
@@ -106,7 +110,6 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
 
         SubscribeLocalEvent<BorgChassisComponent, InteractUsingEvent>(OnBorgInteractUsing);
         SubscribeLocalEvent<ClockworkCultistComponent, EntRemovedFromContainerMessage>(OnBorgBrainRemoved);
-        SubscribeLocalEvent<ClockworkCultistComponent, MobStateChangedEvent>(OnBorgMobStateChanged);
         SubscribeLocalEvent<ClockworkCultistComponent, EntGotInsertedIntoContainerMessage>(OnCultistGotInsertedIntoContainer);
         SubscribeLocalEvent<ClockworkConvertedAiCoreComponent, EntInsertedIntoContainerMessage>(OnConvertedAiCoreBrainInserted,
             after: [typeof(SharedStationAiSystem), typeof(SharedBorgSystem)]);
@@ -260,6 +263,7 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
             return false;
 
         ApplyClockworkSiliconConversion(borgUid, preset.LawsetId, preset.MindRolePrototype);
+        _silicon.ApplyBorgNightVision(borgUid, preset.NightVisionEffect);
 
         if (!HasCultistAiOnStation(borgUid) && _transponderQuery.HasComp(borgUid))
             RemComp<BorgTransponderComponent>(borgUid);
@@ -272,6 +276,7 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         clockBorg.BodyState = preset.BodyState;
         clockBorg.MovementState = preset.MovementState;
         Dirty(borgUid, clockBorg);
+        _typingIndicator.SetIndicatorPrototype(borgUid, preset.TypingIndicator);
 
         EnsureComp<SpriteMovementComponent>(borgUid);
 

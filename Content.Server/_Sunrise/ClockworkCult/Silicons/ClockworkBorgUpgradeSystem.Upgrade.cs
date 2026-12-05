@@ -60,7 +60,7 @@ public sealed partial class ClockworkBorgUpgradeSystem
         if (!_upgradeQuery.TryGetComponent(used, out var upgradeComp))
             return false;
 
-        var preset = upgradeComp.ToPreset();
+        var preset = _serialization.CreateCopy(upgradeComp.Preset, notNullableOverride: true);
         if (!ConvertBorgFull(borg, preset))
             return false;
 

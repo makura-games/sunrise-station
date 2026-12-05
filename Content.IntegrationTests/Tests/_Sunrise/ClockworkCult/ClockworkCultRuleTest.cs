@@ -78,6 +78,7 @@ public sealed class ClockworkCultRuleTest
         var body = server.System<BodySystem>();
         var map = await pair.CreateTestMap();
         var coords = map.GridCoords;
+        var zombieCoords = (await pair.CreateTestMap()).GridCoords;
 
         EntityUid ruleUid = default;
         EntityUid victimBibleBlessing = default, victimBibleMelee = default, victimHolyWater = default, victimMindShield = default;
@@ -188,8 +189,8 @@ public sealed class ClockworkCultRuleTest
             // Имплант MindShield.
             implantSys.AddImplant(victimMindShield, "MindShieldImplant");
 
-            // Зомбификация заменяет все каналы на Zombie.
-            zombie = em.SpawnEntity("MobHuman", coords);
+            // Проверяем замену каналов на другой карте, чтобы ИИ зомби не прервал молитву.
+            zombie = em.SpawnEntity("MobHuman", zombieCoords);
             minds.SetMinds(zombie, ["BloodCult", "FleshCult"]);
             server.System<ZombieSystem>().ZombifyEntity(zombie);
         });

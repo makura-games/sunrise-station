@@ -6,7 +6,6 @@ using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.Actions;
 using Content.Shared.Armor;
 using Content.Shared.Damage;
-using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction.Components;
@@ -46,7 +45,10 @@ public sealed partial class ClockworkArsenalSystem
         SubscribeLocalEvent<ClockworkRobeSpeedBuffComponent, DroppedEvent>(OnRobeSpeedDropped);
         SubscribeLocalEvent<ClockworkRobeSpeedBuffComponent, InventoryRelayedEvent<RefreshMovementSpeedModifiersEvent>>(OnRobeSpeedRefreshModifiers);
 
-        SubscribeLocalEvent<ClockworkCuirassHardenBuffComponent, ComponentStartup>(OnHardenStartup);
+        SubscribeLocalEvent<ClockworkCuirassHardenBuffComponent, InventoryRelayedEvent<DamageModifyEvent>>(
+            OnHardenDamageModify, after: [typeof(SharedArmorSystem)]);
+        SubscribeLocalEvent<ClockworkCuirassHardenBuffComponent, InventoryRelayedEvent<CoefficientQueryEvent>>(
+            OnHardenCoefficientQuery, after: [typeof(SharedArmorSystem)]);
         SubscribeLocalEvent<ClockworkCuirassHardenBuffComponent, ComponentShutdown>(OnHardenShutdown);
         SubscribeLocalEvent<ClockworkCuirassHardenBuffComponent, GotUnequippedEvent>(OnHardenUnequipped);
         SubscribeLocalEvent<ClockworkCuirassHardenBuffComponent, DroppedEvent>(OnHardenDropped);
@@ -71,7 +73,8 @@ public sealed partial class ClockworkArsenalSystem
             OnCuirassHitscanReflected,
             after: [typeof(ReflectSystem)]);
 
-        SubscribeLocalEvent<ClockworkArmorAbsorbEnchantComponent, InventoryRelayedEvent<DamageModifyEvent>>(OnCuirassAbsorb);
+        SubscribeLocalEvent<ClockworkArmorAbsorbEnchantComponent, InventoryRelayedEvent<DamageModifyEvent>>(
+            OnCuirassAbsorb, after: [typeof(SharedArmorSystem)]);
 
         // Перчатки и роба: хуки на носителе-культисте.
         SubscribeLocalEvent<ClockworkCultistComponent, MeleeAttackEvent>(OnCultistMeleeAttack);
@@ -457,28 +460,31 @@ public sealed partial class ClockworkArsenalSystem
             _enchant.DeductCharge((cuirass, active), user: wearer);
     }
 
-    private void OnHardenStartup(Entity<ClockworkCuirassHardenBuffComponent> ent, ref ComponentStartup args)
+    private void OnHardenDamageModify(Entity<ClockworkCuirassHardenBuffComponent> ent,
+        ref InventoryRelayedEvent<DamageModifyEvent> args)
     {
-        if (!_armorQuery.TryGetComponent(ent.Owner, out var armor))
+        if (ent.Comp.LifeStage >= ComponentLifeStage.Stopping ||
+            !TryComp<ClockworkArmorHardenEnchantComponent>(ent.Owner, out var settings))
             return;
 
-        // Сохраняем исходный DamageModifierSet без мутации прототипа; при повторном входе в PVS
-        // на клиенте берём базовый сет из прототипа, чтобы не перезаписать его укреплённым.
-        if (ent.Comp.OriginalModifiers == null)
-        {
-            if (_net.IsClient &&
-                MetaData(ent.Owner).EntityPrototype is { } proto &&
-                proto.TryComp<ArmorComponent>(out var protoArmor, EntityManager.ComponentFactory))
-            {
-                ent.Comp.OriginalModifiers = protoArmor.Modifiers;
-            }
-            else
-            {
-                ent.Comp.OriginalModifiers = armor.Modifiers;
-            }
-        }
+        args.Args.Damage = DamageSpecifier.ApplyModifierSet(args.Args.Damage,
+            _proto.Index(settings.Modifiers), args.Args.ArmorPenetration, args.Args.CanHeal);
+    }
 
-        _armor.SetModifiers((ent.Owner, armor), CreateHardenModifierSet());
+    private void OnHardenCoefficientQuery(Entity<ClockworkCuirassHardenBuffComponent> ent,
+        ref InventoryRelayedEvent<CoefficientQueryEvent> args)
+    {
+        if (ent.Comp.LifeStage >= ComponentLifeStage.Stopping ||
+            !TryComp<ClockworkArmorHardenEnchantComponent>(ent.Owner, out var settings))
+            return;
+
+        var coefficients = args.Args.DamageModifiers.Coefficients;
+        foreach (var (type, modifier) in _proto.Index(settings.Modifiers).Coefficients)
+        {
+            coefficients[type] = coefficients.TryGetValue(type, out var coefficient)
+                ? coefficient * modifier
+                : modifier;
+        }
     }
 
     private void OnHardenShutdown(Entity<ClockworkCuirassHardenBuffComponent> ent, ref ComponentShutdown args)
@@ -486,12 +492,6 @@ public sealed partial class ClockworkArsenalSystem
         if (ent.Comp.AddedUnremoveable)
             RemComp<UnremoveableComponent>(ent.Owner);
         _pointLight.SetEnabled(ent.Owner, false);
-
-        if (ent.Comp.OriginalModifiers != null && _armorQuery.TryGetComponent(ent.Owner, out var armor))
-        {
-            _armor.SetModifiers((ent.Owner, armor), ent.Comp.OriginalModifiers);
-            ent.Comp.OriginalModifiers = null;
-        }
     }
 
     private void OnHardenUnequipped(Entity<ClockworkCuirassHardenBuffComponent> ent, ref GotUnequippedEvent args)
@@ -502,28 +502,6 @@ public sealed partial class ClockworkArsenalSystem
     private void OnHardenDropped(Entity<ClockworkCuirassHardenBuffComponent> ent, ref DroppedEvent args)
     {
         EndCuirassHardenBuff(ent, deductCharge: true, notify: false);
-    }
-
-    private DamageModifierSet CreateHardenModifierSet()
-    {
-        var set = new DamageModifierSet
-        {
-            Coefficients =
-            {
-                ["Blunt"] = 0.2f,
-                ["Slash"] = 0.2f,
-                ["Piercing"] = 0.3f,
-                ["Heat"] = 0.2f,
-                ["Shock"] = 0.4f,
-            },
-        };
-
-        foreach (var proto in _proto.EnumeratePrototypes<DamageTypePrototype>())
-        {
-            set.Coefficients.TryAdd(proto.ID, 0f);
-        }
-
-        return set;
     }
 
     private void OnCuirassAbsorb(Entity<ClockworkArmorAbsorbEnchantComponent> ent, ref InventoryRelayedEvent<DamageModifyEvent> args)

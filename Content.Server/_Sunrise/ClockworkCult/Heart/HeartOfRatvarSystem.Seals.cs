@@ -11,7 +11,6 @@ using Content.Shared.Pinpointer;
 using Content.Shared.Popups;
 using Content.Shared.Station.Components;
 using Content.Shared.Warps;
-using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
 
@@ -440,7 +439,7 @@ public sealed partial class HeartOfRatvarSystem
     private void OnHeartDestruction(Entity<HeartOfRatvarComponent> ent, ref DestructionEventArgs args)
     {
         StopHeartSounds(ent.Comp);
-        _audio.PlayPvs(ent.Comp.DestroySound, ent.Owner, AudioParams.Default.WithMaxDistance(7f));
+        _audio.PlayPvs(ent.Comp.DestroySound, Transform(ent.Owner).Coordinates);
 
         if (RollbackLostRitual(ent.Owner))
         {

@@ -58,6 +58,9 @@
         !type:DamageTrigger
         damage: 200
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
       - !type:SpawnEntitiesBehavior
         spawn:
           ShardGlassClockwork:
@@ -77,6 +80,13 @@
   parent: Grille
   id: SunriseClockworkGrille
   name: Латунная решётка
+  components:
+  - type: Sprite
+    color: "#D6B85C"
+
+- type: entity
+  parent: GrilleBroken
+  id: SunriseClockworkGrilleBroken
   components:
   - type: Sprite
     color: "#D6B85C"

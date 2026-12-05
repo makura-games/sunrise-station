@@ -34,8 +34,8 @@ public sealed partial class HeartOfRatvarSystem
             if (curTime >= heart.NextTick)
             {
                 heart.NextTick = curTime + heart.TickInterval;
-                if (!IsAudioStreamActive(heart.TickAudioStream))
-                    heart.TickAudioStream = _audio.PlayPvs(heart.TickSound, uid)?.Entity;
+                _audio.Stop(heart.TickAudioStream);
+                heart.TickAudioStream = _audio.PlayPvs(heart.TickSound, uid)?.Entity;
             }
 
             if (curTime < heart.NextPulse)
@@ -63,7 +63,7 @@ public sealed partial class HeartOfRatvarSystem
         if (!IsAudioStreamActive(heart.PulseAudioStream))
         {
             heart.PulseAudioStream = _audio.PlayPvs(heart.HeartBeatSound, uid, heart.HeartBeatSound.Params.WithMaxDistance(heart.HeartBeatSound.Params.MaxDistance + pulseRange))?.Entity;
-            _clockworkWave.SpawnHeartbeatShockWave(xform.Coordinates);
+            _clockworkWave.SpawnHeartbeatShockWave(uid);
         }
         if (heart.PulseEffectEntity is { } previousGlow && !TerminatingOrDeleted(previousGlow))
             Del(previousGlow);
@@ -110,7 +110,8 @@ public sealed partial class HeartOfRatvarSystem
             heart.Overheated = false;
 
             _conversionPulse.TryPulse((uid, null), pulseRange, heart.ConversionMap);
-            RaiseLocalEvent(new Content.Shared._Sunrise.ClockworkCult.ClockworkReconstructionEvent(xform.Coordinates, pulseRange, uid, heart.HumanoidEmpEnergy, heart.HumanoidEmpDuration, heart.HumanoidParalyzeDuration, convertMechs: true));
+            RaiseLocalEvent(new Content.Shared._Sunrise.ClockworkCult.ClockworkReconstructionEvent(
+                xform.Coordinates, pulseRange, uid, heart.ReconstructionPenalty, heart.ReconstructionMechConversion));
 
             _areaEffects.TryPulse((uid, null), pulseRange);
         }

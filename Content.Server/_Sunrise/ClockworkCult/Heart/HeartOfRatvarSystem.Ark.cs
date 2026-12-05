@@ -169,13 +169,10 @@ public sealed partial class HeartOfRatvarSystem
             if (curTime >= ark.NextPulse)
             {
                 ark.NextPulse = curTime + ark.PulseInterval;
-                _clockworkWave.SpawnHeartbeatShockWave(arkXform.Coordinates);
+                _clockworkWave.SpawnHeartbeatShockWave(arkUid);
 
                 _areaEffects.TryPulse((arkUid, null), ark.PulseRange);
-
                 _conversionPulse.TryPulse((arkUid, null), ark.PulseRange, ark.ConversionMap);
-                if (!IsAudioStreamActive(ark.PulseAudioStream))
-                    ark.PulseAudioStream = _audio.PlayPvs(ark.HeartBeatSound, arkUid, ark.HeartBeatSound.Params.WithMaxDistance(ark.HeartBeatSound.Params.MaxDistance + ark.PulseRange))?.Entity;
             }
 
             var remaining = ark.CountdownEnd - curTime;
@@ -356,18 +353,9 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         var rule = _ruleSystem.GetRule();
-        var risenMsg = Loc.GetString("clockwork-ratvar-has-risen-announcement");
         _audio.PlayGlobal(ark.RatvarRevealSound, Filter.Broadcast(), false);
-        _audio.PlayGlobal(ark.RatvarAwakeningThemeSound, Filter.Broadcast(), false);
         DispatchArkImpulse(ark.AwakeningImpulse);
-        _chat.DispatchGlobalAnnouncement(
-            risenMsg,
-            sender: Loc.GetString("clockwork-ratvar-has-risen-sender"),
-            playDefault: false,
-            announceVoice: rule?.RatvarAnnounceVoice ?? Content.Server._Sunrise.ClockworkCult.GameRule.ClockworkCultRuleComponent.DefaultRatvarAnnounceVoice,
-            globalTts: true,
-            ttsVolumeModifier: rule?.TtsVolumeModifier ?? 1.2f,
-            colorOverride: Color.Gold);
+        DispatchRatvarSpeech("clockwork-ratvar-has-risen-announcement", rule);
 
         SwitchMapParallaxToRatvar(xform.MapID, rule?.ApocalypseParallax ?? Content.Server._Sunrise.ClockworkCult.GameRule.ClockworkCultRuleComponent.DefaultApocalypseParallax);
 
@@ -382,6 +370,7 @@ public sealed partial class HeartOfRatvarSystem
             rule.ActiveHeart = null;
             rule.ActiveRatvar = ratvarUid;
             rule.Stage = ClockworkCultStage.HasRisen;
+            StartRatvarSpeech(ratvarUid);
             BeginRatvarApocalypse(rule, xform.MapID);
             _ruleSystem.NotifyCultists(Loc.GetString("clockwork-study-stage-5"));
 
@@ -425,9 +414,6 @@ public sealed partial class HeartOfRatvarSystem
     {
         if (ark.StageAudioStream != null)
             ark.StageAudioStream = _audio.Stop(ark.StageAudioStream);
-
-        if (ark.PulseAudioStream != null)
-            ark.PulseAudioStream = _audio.Stop(ark.PulseAudioStream);
 
         if (ark.BreachAudioStream != null)
             ark.BreachAudioStream = _audio.Stop(ark.BreachAudioStream);

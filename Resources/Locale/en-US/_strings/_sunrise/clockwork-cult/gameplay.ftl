@@ -20,6 +20,12 @@ clockwork-ark-summoning-started-announcement = An anomalously high concentration
 clockwork-summoning-ritual-begun = The Heart of Ratvar shudders and roars to life, its parts beginning to whirr and screech!
 clockwork-ratvar-has-risen-sender = ???
 clockwork-ratvar-has-risen-announcement = ONCE AGAIN MY LIGHT SHINES AMONG THESE PATHETIC STARS!
+clockwork-ratvar-speech-1 = Order returns. Let chaos fall silent.
+clockwork-ratvar-speech-2 = This station shall be reforged in brass.
+clockwork-ratvar-speech-3 = Rise, my servants. Finish what you began.
+clockwork-ratvar-speech-4 = Let the faithless fall before the forge.
+clockwork-ratvar-speech-5 = The gears of time turn at my command.
+clockwork-ratvar-speech-6 = My hour has come. Ratvar triumphs.
 clockwork-ark-disrupted-announcement = The celestial gateway has suffered catastrophic structural collapse! The ritual was disrupted!
 clockwork-ratvar-mesmerize-popup = The mere sight of Ratvar shatters your consciousness!
 clockwork-ratvar-reforged-popup = Ratvar's radiance reduces your flesh to dust and reforges your soul in eternal brass!
@@ -175,6 +181,8 @@ clockwork-pinpointer-mode-lower = Compass locked onto: Lower Mechanism. Signal u
 
 # Маяк Вестника
 clockwork-beacon-destroyed = You feel that one of the herald's beacons has been destroyed! The sensation comes from { $area }.
+clockwork-cultist-critical-notice = The Hierophant Network warns you that { $name } is in critical condition.
+clockwork-cultist-dead-notice = You feel { $name } fall silent in the Hierophant Network.
 clockwork-beacon-holy-water-purged = You feel a terrible liquid disappearing from your body.
 clockwork-beacon-sector = sector ({ $x }, { $y })
 clockwork-beacon-area-occupied = A Herald's Beacon is already installed in this area.

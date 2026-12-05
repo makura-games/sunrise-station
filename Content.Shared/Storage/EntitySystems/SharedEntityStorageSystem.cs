@@ -273,17 +273,9 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         var ev = new StorageBeforeCloseEvent(user, entities, []);
         RaiseLocalEvent(target, ref ev);
 
-        foreach (var entity in ev.Contents)
-        {
-            if (!ev.BypassChecks.Contains(entity) && !CanInsert(entity, target, target.Comp))
-                continue;
-
-            if (!AddToContents(entity, target, target.Comp))
-                continue;
-
-            if (target.Comp.Contents.ContainedEntities.Count >= target.Comp.Capacity)
-                break;
-        }
+        // Sunrise edit start - передача инициатора при вставке содержимого
+        InsertClosingContents((target.Owner, target.Comp), ev);
+        // Sunrise edit end
 
         if (LifeStage(target) >= EntityLifeStage.MapInitialized) // stop mappers from serializing air in locker
             TakeGas(target, target.Comp);

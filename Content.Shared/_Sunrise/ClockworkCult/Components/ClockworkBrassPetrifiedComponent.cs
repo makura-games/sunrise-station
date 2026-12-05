@@ -15,13 +15,4 @@ public sealed partial class ClockworkBrassPetrifiedComponent : Component
     [DataField, AutoNetworkedField]
     public Color TintColor = Color.FromHex("#D4A43A");
 
-    /// <summary>
-    /// Клиентский флаг: сохранён ли исходный цвет спрайта до окаменения.
-    /// </summary>
-    public bool OriginalColorSaved;
-
-    /// <summary>
-    /// Исходный цвет спрайта на клиенте для корректного отката при снятии компонента.
-    /// </summary>
-    public Color OriginalColor = Color.White;
 }

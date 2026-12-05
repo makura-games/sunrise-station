@@ -1,10 +1,7 @@
 using Content.Server._Sunrise.AreaEffects;
 using Content.Server._Sunrise.Mech;
 using Content.Shared.EntityEffects;
-using Content.Shared._Sunrise.EntityEffects.Effects;
-using Content.Shared._Sunrise.EntityEffects.Effects.Transform;
-using Content.Shared.EntityEffects.Effects.StatusEffects;
-using Content.Shared.Whitelist;
+using Content.Shared._Sunrise.Mech;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
@@ -16,6 +13,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Timing;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.ClockworkCult.Effects;
 
@@ -44,21 +42,12 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
         if (!float.IsFinite(args.Radius) || args.Radius <= 0)
             return;
         _areaEffects.CollectTargets(args.Center, args.Radius, _targets);
-        EntityEffect[] penalties =
-        [
-            new SunriseContentsEffect
-            {
-                Blacklist = new EntityWhitelist { Components = ["ClockworkCultist", "BibleUser"] },
-                Effects = [new SunriseEmpTarget { Energy = args.HumanoidEmpEnergy, Duration = args.HumanoidEmpDuration }],
-            },
-            new ModifyParalysis { Time = args.HumanoidParalyzeDuration, Type = StatusEffectMetabolismType.Add },
-        ];
         foreach (var uid in _targets)
         {
             if (TryComp<MechComponent>(uid, out var mech))
             {
-                if (args.ConvertMechs)
-                    TryConvertMech((uid, mech), args.Source);
+                if (args.MechConversion is { } profile)
+                    TryConvertMech((uid, mech), profile);
                 continue;
             }
 
@@ -75,7 +64,7 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
             if (!HasComp<HumanoidProfileComponent>(uid) || HasComp<BibleUserComponent>(uid))
                 continue;
 
-            _effects.TryApplyEffects(uid, penalties, user: args.Source);
+            _effects.TryApplyEffect(uid, args.HumanoidPenalty, user: args.Source);
         }
     }
 
@@ -87,10 +76,10 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
     }
 
     /// <summary>Применяет общий профиль обращения меха Ратвара.</summary>
-    public bool TryConvertMech(Entity<MechComponent?> mech, EntityUid source)
-        => _mechConversion.TryConvert(mech, "SunriseClockworkMechConversion");
+    public bool TryConvertMech(Entity<MechComponent?> mech, ProtoId<MechConversionPrototype> profile)
+        => _mechConversion.TryConvert(mech, profile);
 
-    public bool CanConvertMech(Entity<MechComponent?> mech, bool quiet = false)
-        => _mechConversion.CanConvert(mech, "SunriseClockworkMechConversion", quiet);
+    public bool CanConvertMech(Entity<MechComponent?> mech, ProtoId<MechConversionPrototype> profile, bool quiet = false)
+        => _mechConversion.CanConvert(mech, profile, quiet);
 
 }

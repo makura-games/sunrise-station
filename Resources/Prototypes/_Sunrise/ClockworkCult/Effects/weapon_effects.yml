@@ -30,6 +30,9 @@
   - !type:Jitter
     time: 12
     refresh: true
+  - !type:SunrisePlaySound
+    sound:
+      path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
   - !type:PopupMessage
     type: User
     messages: [clockwork-spear-confused]

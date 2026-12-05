@@ -36,6 +36,13 @@
   - type: Actions
   - type: ClockworkCultist
   - type: ClockworkGolem
+  - type: TTS
+    voice: Portal2FactCore
+  - type: SunriseHumanoidProfile
+    ttsVoice: Portal2FactCore
+  - type: SunriseClockworkVoice
+  - type: TypingIndicator
+    proto: SunriseClock
   - type: NightVision
     enabled: true
     relayOverlay: false
@@ -119,6 +126,9 @@
     - ClockworkCult
   - type: ClockworkCultist
   - type: ClockworkMarauder
+  - type: TTS
+    voice: Sentrybot
+  - type: SunriseClockworkVoice
   - type: TriggerOnMobstateChange
     mobState: [Dead]
     keyOut: clockwork-death
@@ -223,7 +233,10 @@
     speechVerb: Robotic
     speechSounds: Borg
   - type: TypingIndicator
-    proto: robot
+    proto: SunriseClock
+  - type: TTS
+    voice: AdventureCore
+  - type: SunriseClockworkVoice
   - type: CollectiveMind
     minds:
     - ClockworkCult
@@ -611,5 +624,4 @@
       behaviors:
       - !type:GibBehavior
         recursive: false
-
 

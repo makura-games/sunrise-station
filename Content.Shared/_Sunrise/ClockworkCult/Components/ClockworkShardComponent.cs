@@ -1,6 +1,7 @@
 using Content.Shared._Sunrise.Effects;
 using Content.Shared.EntityEffects;
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared._Sunrise.Mech;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
@@ -24,17 +25,13 @@ public sealed partial class ClockworkShardComponent : Component
     [DataField]
     public SunriseEmpVisualProfile LightEmpVisual = new() { TrailWidth = 1.3f, Speed = 22f, Opacity = 0.72f };
 
-    /// <summary>Энергия ЭМИ базовой реконструкции.</summary>
+    /// <summary>Эффекты реконструкции для незащищённых гуманоидов и их инвентаря.</summary>
     [DataField]
-    public float HumanoidEmpEnergy = 50000f;
+    public ProtoId<EntityEffectPrototype> ReconstructionPenalty = "SunriseClockworkReconstructionPenalty";
 
-    /// <summary>Длительность ЭМИ реконструкции.</summary>
+    /// <summary>Профиль обращения мехов; отсутствие сохраняет мехи и их пилотов без изменений.</summary>
     [DataField]
-    public TimeSpan HumanoidEmpDuration = TimeSpan.FromSeconds(5);
-
-    /// <summary>Длительность паралича реконструкции.</summary>
-    [DataField]
-    public TimeSpan HumanoidParalyzeDuration = TimeSpan.FromSeconds(5);
+    public ProtoId<MechConversionPrototype>? ReconstructionMechConversion;
 
     /// <summary>
     /// Идентификатор чар ЭМИ при раздавливании осколка.

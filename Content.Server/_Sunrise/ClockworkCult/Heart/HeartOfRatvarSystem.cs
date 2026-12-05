@@ -119,7 +119,6 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     private readonly List<EntityCoordinates> _warpPointsBuffer = new();
     private readonly Dictionary<EntityUid, ConfirmSummonHeartEui> _activeAltarConfirmDialogs = new();
     private readonly List<EntityUid> _staleAltarDialogsBuffer = new();
-    private readonly HashSet<EntityUid> _stoppedRituals = new();
     private TimeSpan _nextPartBoundsCheck = TimeSpan.Zero;
     private TimeSpan _nextAltarConfirmCheck;
 
@@ -131,6 +130,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         InitializeSeals();
         InitializeEnchants();
         InitializeArk();
+        InitializeSpeech();
 
         SubscribeLocalEvent<HeartOfRatvarComponent, ComponentShutdown>(OnHeartShutdown);
         SubscribeLocalEvent<ClockworkCultRuleComponent, ComponentShutdown>(OnRuleShutdown);
@@ -153,12 +153,14 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     {
         StopApocalypseAmbient(rule);
         if (rule.ActiveHeart is { } stoppedHeart)
-            _stoppedRituals.Add(stoppedHeart);
+            MarkRitualStopped(stoppedHeart);
         if (rule.ActiveArk is { } stoppedArk)
-            _stoppedRituals.Add(stoppedArk);
+            MarkRitualStopped(stoppedArk);
         if (rule.ActiveRatvar is { } stoppedRatvar)
         {
-            _stoppedRituals.Add(stoppedRatvar);
+            StopRatvarSpeech(stoppedRatvar);
+
+            MarkRitualStopped(stoppedRatvar);
             _ratvarJusticiar.SetEnabled((stoppedRatvar, null), false);
         }
         rule.ApocalypseActive = false;
@@ -178,7 +180,13 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
 
     private bool IsRitualUnavailable(EntityUid uid)
     {
-        return TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) || _stoppedRituals.Contains(uid);
+        return TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) || HasComp<ClockworkStoppedRitualComponent>(uid);
+    }
+
+    private void MarkRitualStopped(EntityUid uid)
+    {
+        if (!TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid))
+            EnsureComp<ClockworkStoppedRitualComponent>(uid);
     }
 
     /// <summary>
@@ -216,7 +224,6 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
             CancelRitualSequence(rule);
         }
 
-        _stoppedRituals.Clear();
         _nextPartBoundsCheck = TimeSpan.Zero;
         _nextAltarConfirmCheck = TimeSpan.Zero;
         _activeAltarConfirmDialogs.Clear();
@@ -261,6 +268,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
 
         UpdateHearts(curTime);
         UpdateArks(curTime);
+        UpdateRatvarSpeech(curTime);
         UpdateRatvarApocalypse(curTime);
     }
 

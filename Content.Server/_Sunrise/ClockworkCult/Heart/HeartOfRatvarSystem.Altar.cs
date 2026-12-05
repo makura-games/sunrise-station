@@ -6,7 +6,6 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Destructible;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
-using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -282,7 +281,7 @@ public sealed partial class HeartOfRatvarSystem
 
         Spawn(altar.Comp.ReconstructEffectPrototype, coords);
         if (altar.Comp.SummonHeartSound != null)
-            _audio.PlayPvs(altar.Comp.SummonHeartSound, coords, AudioParams.Default.WithMaxDistance(7f));
+            _audio.PlayPvs(altar.Comp.SummonHeartSound, coords);
 
         PushEntitiesOutOfHeartZone(coords, altar.Owner, shardUid, altar.Comp);
 
@@ -323,9 +322,8 @@ public sealed partial class HeartOfRatvarSystem
         if (!_xformQuery.TryGetComponent(altarUid, out var altarXform))
             return;
 
-        var heartMapCoords = _transform.ToMapCoordinates(heartCoords);
-        var heartWorldPos = heartMapCoords.Position;
         var altarParent = altarXform.ParentUid;
+        var parentWorldRotation = _transform.GetWorldRotation(altarParent);
         var gridUid = altarXform.GridUid;
         MapGridComponent? grid = null;
         if (gridUid != null)
@@ -345,7 +343,8 @@ public sealed partial class HeartOfRatvarSystem
             if (!_physicsQuery.TryGetComponent(ent, out var entPhys) || entPhys.BodyType == BodyType.Static)
                 continue;
 
-            var delta = _transform.GetWorldPosition(entXform) - heartWorldPos;
+            // Область и смещения считаем в общей локальной системе координат Алтаря и сущности.
+            var delta = entXform.Coordinates.Position - heartCoords.Position;
             if (MathF.Abs(delta.X) >= settings.HeartClearanceHalfExtent || MathF.Abs(delta.Y) >= settings.HeartClearanceHalfExtent)
                 continue;
 
@@ -408,7 +407,8 @@ public sealed partial class HeartOfRatvarSystem
                 _mobState.IsAlive(ent, mobState) &&
                 !_cultistQuery.HasComponent(ent))
             {
-                _throwing.TryThrow(ent, chosenDir * settings.HeartClearanceThrowDistance, baseThrowSpeed: settings.HeartClearanceThrowSpeed, playSound: false, doSpin: false);
+                var worldDirection = parentWorldRotation.RotateVec(chosenDir);
+                _throwing.TryThrow(ent, worldDirection * settings.HeartClearanceThrowDistance, baseThrowSpeed: settings.HeartClearanceThrowSpeed, playSound: false, doSpin: false);
                 _stun.TryKnockdown(ent, settings.HeartClearanceKnockdownDuration, force: true);
                 _popup.PopupEntity(Loc.GetString("clockwork-heart-push-back"), ent, ent, PopupType.LargeCaution);
             }

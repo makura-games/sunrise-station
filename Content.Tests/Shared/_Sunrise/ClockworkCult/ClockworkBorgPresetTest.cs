@@ -22,10 +22,10 @@ public sealed class ClockworkBorgPresetTest
         Assert.That(ClockworkBorgPreset.Default.Modules, Is.EqualTo(expectedModules));
 
         var upgrade = new ClockworkBorgUpgradeComponent();
-        var upgradePreset = upgrade.ToPreset();
-        upgradePreset.Modules.Clear();
-        Assert.That(upgrade.Modules, Is.EqualTo(expectedModules));
-        Assert.That(upgrade.ToPreset().Modules, Is.EqualTo(expectedModules));
+        var otherUpgrade = new ClockworkBorgUpgradeComponent();
+        upgrade.Preset.Modules.Clear();
+        Assert.That(otherUpgrade.Preset.Modules, Is.EqualTo(expectedModules));
+        Assert.That(ClockworkBorgPreset.Default.Modules, Is.EqualTo(expectedModules));
 
         var vessel = new ClockworkSoulVesselComponent();
         var vesselPreset = ClockworkBorgUpgradeSystem.CreateVesselPreset(vessel);

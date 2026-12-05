@@ -7,7 +7,7 @@
     radius: 15
     strength: 0.52
   - type: TimedDespawn
-    lifetime: 0.5
+    lifetime: 1.25
 
 - type: entity
   id: SunriseClockworkAwakeningShockWave

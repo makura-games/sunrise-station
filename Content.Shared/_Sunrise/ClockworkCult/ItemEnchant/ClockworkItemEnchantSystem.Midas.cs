@@ -148,6 +148,8 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
+        SendInstantPreparationStart(args, Loc.GetString("clockwork-midas-channeling"));
+
         var cost = CalculateCost(0, uid);
         if (cost > 0)
         {
@@ -158,10 +160,11 @@ public sealed partial class ClockworkItemEnchantSystem
         }
 
         // Выдаём подготовленный одноразовый экшен (как в clock_magic.dm:194-200).
-        _actions.AddAction(uid, comp.MidasActionPrototype);
-        _audio.PlayPvs(comp.MidasCastSound, uid);
-        _popup.PopupEntity(Loc.GetString("clockwork-midas-prepared"), uid, uid);
+        if (!_actions.AddAction(uid, ref comp.MidasAction, comp.MidasActionPrototype))
+            return;
+        Dirty(uid, comp);
 
+        SendPreparationMessage(uid, Loc.GetString("clockwork-midas-prepared"));
         args.Handled = true;
     }
 
@@ -262,8 +265,7 @@ public sealed partial class ClockworkItemEnchantSystem
             NeedHand = true,
         };
 
-        _popup.PopupEntity(Loc.GetString("clockwork-midas-channeling"), user, user);
-        _doAfter.TryStartDoAfter(doAfterArgs);
+        StartPreparation(doAfterArgs, Loc.GetString("clockwork-midas-channeling"));
     }
 
     /// <summary>
@@ -470,8 +472,8 @@ public sealed partial class ClockworkItemEnchantSystem
 
             var entries = new List<RadialSelectorEntry>
             {
-                new("slab", Loc.GetString("ent-SunriseClockworkSlab"), PrototypeId: comp.ClockSlabPrototype),
-                new("cog", Loc.GetString("ent-SunriseIntegrationCog"), PrototypeId: comp.IntegrationCogPrototype),
+                new("slab", _proto.Index(comp.ClockSlabPrototype).Name, PrototypeId: comp.ClockSlabPrototype),
+                new("cog", _proto.Index(comp.IntegrationCogPrototype).Name, PrototypeId: comp.IntegrationCogPrototype),
             };
 
             _ui.OpenUi(midasAura.Owner, ClockworkMagicUiKey.MidasChoice, user);
@@ -499,13 +501,12 @@ public sealed partial class ClockworkItemEnchantSystem
 
     private bool HasPreparedMidasAction(EntityUid user)
     {
-        foreach (var (actionId, _) in _actions.GetActions(user))
-        {
-            if (TryComp<ClockworkCultistComponent>(user, out var cultist) && Prototype(actionId)?.ID == cultist.MidasActionPrototype.Id)
-                return true;
-        }
-
-        return false;
+        return _cultistQuery.TryComp(user, out var cultist)
+            && cultist.MidasAction is { } action
+            && !TerminatingOrDeleted(action)
+            && !EntityManager.IsQueuedForDeletion(action)
+            && _actions.GetAction(action, logError: false) is { } prepared
+            && prepared.Comp.AttachedEntity == user;
     }
 
     private bool StartSiliconMidasDoAfter(
@@ -586,6 +587,12 @@ public sealed partial class ClockworkItemEnchantSystem
         {
             _actions.RemoveAction(user, actionEnt);
             QueueDel(actionEnt);
+        }
+
+        if (_cultistQuery.TryComp(user, out var cultist) && cultist.MidasAction == ent.Comp.SourceAction)
+        {
+            cultist.MidasAction = null;
+            Dirty(user, cultist);
         }
 
         var whisperPhrase = Loc.GetString(ent.Comp.CastWhisperPhrase);

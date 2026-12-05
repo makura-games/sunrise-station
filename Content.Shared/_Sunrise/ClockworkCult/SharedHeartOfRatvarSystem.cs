@@ -3,13 +3,13 @@ using Content.Shared.ActionBlocker;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Disposal.Components;
 using Content.Shared.DragDrop;
-using Content.Shared.GameTicking;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Popups;
 using Content.Shared.Storage;
 using Content.Shared.Storage.Components;
+using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Containers;
 using Robust.Shared.Timing;
 
@@ -26,6 +26,7 @@ public sealed partial class SharedHeartOfRatvarSystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<ClockworkPartComponent> _partQuery = default!;
     [Dependency] private EntityQuery<DisposalUnitComponent> _disposalQuery = default!;
@@ -33,9 +34,6 @@ public sealed partial class SharedHeartOfRatvarSystem : EntitySystem
     [Dependency] private EntityQuery<EntityStorageComponent> _entityStorageQuery = default!;
     [Dependency] private EntityQuery<HandsComponent> _handsQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
-
-    private EntityUid? _authorizedEntityStorageClose;
-    private GameTick _authorizedEntityStorageCloseTick;
 
     public override void Initialize()
     {
@@ -45,15 +43,6 @@ public sealed partial class SharedHeartOfRatvarSystem : EntitySystem
         SubscribeLocalEvent<ClockworkPartComponent, PullAttemptEvent>(OnPartPullAttempt);
         SubscribeLocalEvent<ClockworkPartComponent, ContainerGettingInsertedAttemptEvent>(OnPartGettingInsertedAttempt);
         SubscribeLocalEvent<HeartOfRatvarComponent, CanDropTargetEvent>(OnHeartCanDropTarget);
-        SubscribeLocalEvent<EntityStorageComponent, StorageBeforeCloseEvent>(OnEntityStorageBeforeClose);
-        SubscribeLocalEvent<EntityStorageComponent, StorageAfterCloseEvent>(OnEntityStorageAfterClose);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
-    }
-
-    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
-    {
-        _authorizedEntityStorageClose = null;
-        _authorizedEntityStorageCloseTick = default;
     }
 
     private void OnPartCanDrag(Entity<ClockworkPartComponent> ent, ref CanDragEvent args)
@@ -132,10 +121,19 @@ public sealed partial class SharedHeartOfRatvarSystem : EntitySystem
         // В ящики/шкафчики (EntityStorageComponent) разрешаем вставку только при закрытии культистом или от культиста-предка.
         if (_entityStorageQuery.HasComponent(containerOwner))
         {
-            var isAuthorizedClose = _authorizedEntityStorageClose == containerOwner &&
-                                    _authorizedEntityStorageCloseTick == _timing.CurTick;
-            if (!isAuthorizedClose && !HasActiveCultistAncestor(ent.Owner))
+            if (_entityStorage.TryGetClosingUser(containerOwner, out var user))
+            {
+                if (user is { } closer && _cultistQuery.HasComponent(closer))
+                    return;
+
                 args.Cancel();
+                _entityStorage.ReportCloseRejection(containerOwner, "clockwork-part-non-cultist-container-blocked");
+            }
+            else if (!HasActiveCultistAncestor(ent.Owner))
+            {
+                args.Cancel();
+            }
+
             return;
         }
 
@@ -178,48 +176,5 @@ public sealed partial class SharedHeartOfRatvarSystem : EntitySystem
         }
 
         return _hands.IsHolding((parent, hands), storageUid) && _actionBlocker.CanInteract(parent, null);
-    }
-
-    private void OnEntityStorageBeforeClose(Entity<EntityStorageComponent> ent, ref StorageBeforeCloseEvent args)
-    {
-        if (args.User != null && _cultistQuery.HasComponent(args.User.Value))
-        {
-            _authorizedEntityStorageClose = ent.Owner;
-            _authorizedEntityStorageCloseTick = _timing.CurTick;
-            return;
-        }
-
-        var blocked = new List<EntityUid>();
-        foreach (var item in args.Contents)
-        {
-            if (_partQuery.HasComponent(item))
-                blocked.Add(item);
-        }
-
-        if (blocked.Count == 0)
-            return;
-
-        foreach (var item in blocked)
-        {
-            args.Contents.Remove(item);
-        }
-
-        if (args.User != null)
-        {
-            _popup.PopupEntity(
-                Loc.GetString("clockwork-part-non-cultist-container-blocked"),
-                ent.Owner,
-                args.User.Value,
-                PopupType.MediumCaution);
-        }
-    }
-
-    private void OnEntityStorageAfterClose(Entity<EntityStorageComponent> ent, ref StorageAfterCloseEvent args)
-    {
-        if (_authorizedEntityStorageClose == ent.Owner)
-        {
-            _authorizedEntityStorageClose = null;
-            _authorizedEntityStorageCloseTick = default;
-        }
     }
 }

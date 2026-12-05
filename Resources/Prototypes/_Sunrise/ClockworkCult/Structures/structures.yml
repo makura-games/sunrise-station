@@ -49,6 +49,10 @@
   - type: ClockworkStructure
     castTimeModifier: 0.5
     bonusRadius: 2.0
+    disguiseSound:
+      path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
+      params:
+        maxDistance: 8
   - type: ClockworkAltar
     soulConsumption:
       deleteTarget: true
@@ -77,6 +81,9 @@
     factions:
     - ClockworkCult
   - type: Disguisable
+    revealOnDamage: false
+    revealOnUnanchor: false
+    revealOnInteractUsing: false
     disguisePrototypes:
     - TableBrass
     - TableWood
@@ -227,6 +234,8 @@
   - type: Lathe
     staticPacks:
     - SunriseClockworkWorkshopStatic
+    producingSound:
+      path: /Audio/_Sunrise/ClockworkCult/steam_whoosh.ogg
   - type: ClockworkWorkshop
     whitelist:
       components:
@@ -253,6 +262,9 @@
     factions:
     - ClockworkCult
   - type: Disguisable
+    revealOnDamage: false
+    revealOnUnanchor: false
+    revealOnInteractUsing: false
     disguisePrototypes:
     - TableBrass
     - TableWood
@@ -610,6 +622,9 @@
     factions:
     - ClockworkCult
   - type: Disguisable
+    revealOnDamage: false
+    revealOnUnanchor: false
+    revealOnInteractUsing: false
     disguisePrototypes:
     - TableBrass
     - TableWood
@@ -652,9 +667,6 @@
         !type:DamageTrigger
         damage: 100
       behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
       - !type:DoActsBehavior
         acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
@@ -739,9 +751,6 @@
         !type:DamageTrigger
         damage: 250
       behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
       - !type:SpawnEntitiesBehavior
         spawn:
           SheetBrass1:
@@ -815,14 +824,8 @@
     key: walls
     base: brass
   - type: ClockworkFalseWall
-  - type: CultDoor
-    whitelist:
-      components:
-      - ClockworkCultist
-      - Cogscarab
-    allowedFactions:
-    - ClockworkCult
-    allowWithoutUser: false
+  - type: InteractionPopup
+    onHand: false
   - type: Construction
     graph: SunriseWallGear
     node: wallClockFalse
@@ -834,9 +837,6 @@
         !type:DamageTrigger
         damage: 250
       behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
       - !type:SpawnEntitiesBehavior
         spawn:
           SheetBrass1:
@@ -857,6 +857,17 @@
   id: SunriseWallSolidFalse
   name: solid wall
   components:
+  - type: InteractionPopup
+    interactSuccessString: wall-knock
+    interactSuccessSound:
+      path: /Audio/_Sunrise/Structures/Walls/genhit.ogg
+      params:
+        volume: -12
+        variation: 0.05
+  - type: RCDDeconstructable
+    cost: 8
+    delay: 4
+    fx: EffectRCDDeconstruct4
   - type: Transform
     anchored: true
   - type: Anchorable

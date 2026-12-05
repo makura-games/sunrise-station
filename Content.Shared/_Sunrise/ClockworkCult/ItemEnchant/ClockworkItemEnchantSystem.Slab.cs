@@ -88,8 +88,7 @@ public sealed partial class ClockworkItemEnchantSystem
     [Dependency] private EntityQuery<BibleUserComponent> _bibleUserQuery = default!;
     [Dependency] private EntityQuery<DamageableComponent> _damageableQuery = default!;
     [Dependency] private EntityQuery<WallComponent> _wallQuery = default!;
-
-    private const string WallReplacementMarkerName = "WallReplacementMarker";
+    [Dependency] private EntityQuery<ClockworkReformableWallComponent> _reformableWallQuery = default!;
 
     private static readonly Type[] PlushieDisguiseComponentTypes =
     [
@@ -103,13 +102,23 @@ public sealed partial class ClockworkItemEnchantSystem
         typeof(ToolOpenableComponent),
     ];
 
-    private Type? _wallReplacementMarkerType;
+    private readonly Dictionary<(EntityUid Slab, EntityUid User, ClockworkMagicUiKey Key),
+        Dictionary<string, SlabMenuChoice>> _slabMenus = new();
+
+    private abstract record SlabMenuChoice;
+    private sealed record TeleportSlabChoice(EntityUid Altar) : SlabMenuChoice;
+    private sealed record DisguiseSlabChoice(EntityUid Target, EntProtoId Prototype) : SlabMenuChoice;
+
+    private void OpenSlabMenu(EntityUid slab, EntityUid user, ClockworkMagicUiKey key,
+        List<RadialSelectorEntry> entries, Dictionary<string, SlabMenuChoice> choices)
+    {
+        _slabMenus[(slab, user, key)] = choices;
+        _selector.SetPersonalEntries(slab, user, entries, key);
+        _ui.OpenUi(slab, key, user);
+    }
 
     private void InitializeSlab()
     {
-        if (_factory.TryGetRegistration(WallReplacementMarkerName, out var wallMarkerReg))
-            _wallReplacementMarkerType = wallMarkerReg.Type;
-
         SubscribeLocalEvent<ClockworkSlabComponent, AfterInteractEvent>(OnSlabAfterInteract);
         SubscribeLocalEvent<ClockworkStructureComponent, InteractUsingEvent>(OnSlabStructureInteract,
             before: [typeof(Content.Shared.Construction.SharedConstructionSystem),
@@ -143,7 +152,7 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!CanSlabStructureInteract(structure, used, user, location))
             return false;
 
-        return DoSlabAfterInteract((used, _slabQuery.Comp(used)), user, structure.Owner, location);
+        return DoSlabAfterInteract((used, _slabQuery.Comp(used)), user, structure.Owner, location, canReach: true);
     }
 
     /// <summary>Проверяет доступность чар без изменения структуры или плиты.</summary>
@@ -387,16 +396,18 @@ public sealed partial class ClockworkItemEnchantSystem
 
     private void OnSlabRadialSelected(Entity<ClockworkSlabComponent> slab, ref RadialSelectorSelectedMessage args)
     {
-        if (Equals(args.UiKey, ClockworkMagicUiKey.Disguise))
+        if (args.UiKey is not ClockworkMagicUiKey key ||
+            !_slabMenus.TryGetValue((slab.Owner, args.Actor, key), out var choices) ||
+            !choices.TryGetValue(args.SelectedId, out var choice))
+            return;
+
+        if (key == ClockworkMagicUiKey.Disguise && choice is DisguiseSlabChoice disguise)
         {
-            var parts = args.SelectedId.Split('|');
-            if (parts.Length == 2 && NetEntity.TryParse(parts[0], out var netTarget))
-                HandleDisguiseSelection(slab, args.Actor, netTarget, parts[1], args.SelectedId);
+            HandleDisguiseSelection(slab, args.Actor, disguise.Target, disguise.Prototype);
         }
-        else if (Equals(args.UiKey, ClockworkMagicUiKey.Teleport))
+        else if (key == ClockworkMagicUiKey.Teleport && choice is TeleportSlabChoice teleport)
         {
-            if (NetEntity.TryParse(args.SelectedId, out var altarNet))
-                HandleTeleportSelection(slab, args.Actor, altarNet);
+            HandleTeleportSelection(slab, args.Actor, teleport.Altar);
         }
     }
 
@@ -424,6 +435,9 @@ public sealed partial class ClockworkItemEnchantSystem
 
         if (!_cultistQuery.HasComponent(user))
             return false;
+
+        if (canReach && CanSlabRevealStructure(target))
+            return true;
 
         if (!_activeEnchantQuery.TryGetComponent(slab.Owner, out var activeEnchant))
             return false;
@@ -469,15 +483,23 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!CanSlabAfterInteract((slab.Owner, slab.Comp), user, target, clickLocation, canReach))
             return false;
 
-        return DoSlabAfterInteract((slab.Owner, slab.Comp), user, target, clickLocation);
+        return DoSlabAfterInteract((slab.Owner, slab.Comp), user, target, clickLocation, canReach);
     }
 
     private bool DoSlabAfterInteract(
         Entity<ClockworkSlabComponent> slab,
         EntityUid user,
         EntityUid? target,
-        EntityCoordinates clickLocation)
+        EntityCoordinates clickLocation,
+        bool canReach)
     {
+        if (canReach && target is { } hidden && CanSlabRevealStructure(hidden))
+        {
+            if (_net.IsServer && _disguise.TryRevealDisguise(hidden, user: user, playSound: false))
+                PlaySlabDisguiseSound(slab.Comp, hidden);
+            return true;
+        }
+
         if (!_activeEnchantQuery.TryGetComponent(slab.Owner, out var activeEnchant))
             return false;
 
@@ -516,6 +538,9 @@ public sealed partial class ClockworkItemEnchantSystem
 
         return false;
     }
+
+    private bool CanSlabRevealStructure(EntityUid? target)
+        => target is { } uid && _clockworkStructureQuery.HasComponent(uid) && _disguise.IsDisguised(uid);
 
     /// <summary>
     /// Проверяет, может ли <paramref name="user"/> использовать плиту в руке (раскрыть/обнять замаскированную, применить на себя или открыть меню).
@@ -664,7 +689,6 @@ public sealed partial class ClockworkItemEnchantSystem
             _jitter.DoJitter(target, slab.Comp.StunJitterDuration, true);
         }
 
-        _audio.PlayPvs(slab.Comp.ReformSound, target);
         _popup.PopupEntity(Loc.GetString("clockwork-slab-stun-success", ("target", target)), target, user);
         DeductCharge((slab.Owner, activeEnchant), 1, user);
     }
@@ -772,11 +796,7 @@ public sealed partial class ClockworkItemEnchantSystem
             return false;
         }
 
-        // Маркер WallReplacementMarkerComponent существует только на сервере, поэтому на клиенте пропускаем детальный отсев стен.
-        if (!_net.IsServer)
-            return true;
-
-        if (!IsReformableWall(slab.Comp, target))
+        if (!IsReformableWall(target))
         {
             if (!quiet)
                 _popup.PopupEntity(Loc.GetString("clockwork-slab-reform-invalid-target"), target, user);
@@ -815,7 +835,7 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!_net.IsServer)
             return true;
 
-        if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) || !IsReformableWall(slab.Comp, target))
+        if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) || !IsReformableWall(target))
             return false;
 
         var wallXform = _xformQuery.GetComponent(target);
@@ -907,6 +927,7 @@ public sealed partial class ClockworkItemEnchantSystem
         altars.Sort(static (a, b) => a.Net.Id.CompareTo(b.Net.Id));
 
         var entries = new List<RadialSelectorEntry>(altars.Count);
+        var choices = new Dictionary<string, SlabMenuChoice>();
         var nameCounts = new Dictionary<string, int>();
 
         foreach (var (netEnt, baseName, protoId) in altars)
@@ -917,13 +938,12 @@ public sealed partial class ClockworkItemEnchantSystem
 
             var label = count > 1 ? $"{baseName} #{count}" : baseName;
             entries.Add(new RadialSelectorEntry(
-                Id: netEnt.ToString(),
+                Id: AddMenuChoice(choices, new TeleportSlabChoice(GetEntity(netEnt))),
                 Text: label,
                 PrototypeId: protoId));
         }
 
-        _ui.OpenUi(slab.Owner, ClockworkMagicUiKey.Teleport, user);
-        _selector.SetPersonalEntries(slab.Owner, user, entries, ClockworkMagicUiKey.Teleport);
+        OpenSlabMenu(slab.Owner, user, ClockworkMagicUiKey.Teleport, entries, choices);
     }
 
     /// <summary>
@@ -1090,7 +1110,6 @@ public sealed partial class ClockworkItemEnchantSystem
 
         _effects.TryApplyEffect(target, slab.Comp.HealingEffect, user: user);
 
-        _audio.PlayPvs(slab.Comp.ReformSound, target);
         _popup.PopupEntity(Loc.GetString("clockwork-slab-heal-success", ("target", target)), target, user);
 
         DeductCharge((slab.Owner, activeEnchant), 1, user);
@@ -1136,17 +1155,17 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
 
         var entries = new List<RadialSelectorEntry>(disguisable.DisguisePrototypes.Count);
+        var choices = new Dictionary<string, SlabMenuChoice>();
         foreach (var protoId in disguisable.DisguisePrototypes)
         {
             var name = _proto.TryIndex<EntityPrototype>(protoId, out var proto) ? proto.Name : protoId.Id;
             entries.Add(new RadialSelectorEntry(
-                Id: $"{GetNetEntity(target)}|{protoId.Id}",
+                Id: AddMenuChoice(choices, new DisguiseSlabChoice(target, protoId)),
                 Text: name,
                 PrototypeId: protoId.Id));
         }
 
-        _ui.OpenUi(slab.Owner, ClockworkMagicUiKey.Disguise, user);
-        _selector.SetPersonalEntries(slab.Owner, user, entries, ClockworkMagicUiKey.Disguise);
+        OpenSlabMenu(slab.Owner, user, ClockworkMagicUiKey.Disguise, entries, choices);
     }
 
     /// <summary>
@@ -1237,21 +1256,7 @@ public sealed partial class ClockworkItemEnchantSystem
         return false;
     }
 
-    private bool IsReformableWall(ClockworkSlabComponent comp, EntityUid target)
-    {
-        if (_wallReplacementMarkerType != null && HasComp(target, _wallReplacementMarkerType))
-            return true;
-
-        if (comp.ReformableWallPrototypes.Count > 0
-            && _metaQuery.TryGetComponent(target, out var meta)
-            && meta.EntityPrototype != null
-            && comp.ReformableWallPrototypes.Contains(meta.EntityPrototype.ID))
-        {
-            return true;
-        }
-
-        return false;
-    }
+    private bool IsReformableWall(EntityUid target) => _reformableWallQuery.HasComp(target);
 
     private void StartTeleportChanneling(EntityUid user, TimeSpan duration)
     {
@@ -1270,7 +1275,7 @@ public sealed partial class ClockworkItemEnchantSystem
             RemComp<ClockworkTeleportChannelingComponent>(user);
     }
 
-    private void HandleTeleportSelection(Entity<ClockworkSlabComponent> slab, EntityUid actor, NetEntity altarNet)
+    private void HandleTeleportSelection(Entity<ClockworkSlabComponent> slab, EntityUid actor, EntityUid altar)
     {
         _ui.CloseUi(slab.Owner, ClockworkMagicUiKey.Teleport, actor);
 
@@ -1283,7 +1288,6 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
-        var altar = GetEntity(altarNet);
         if (!_altarQuery.HasComponent(altar)
             || !_xformQuery.TryGetComponent(altar, out var altarXform)
             || !altarXform.Anchored)
@@ -1291,7 +1295,7 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
-        var ev = new ClockworkSlabTeleportDoAfterEvent(altarNet);
+        var ev = new ClockworkSlabTeleportDoAfterEvent(GetNetEntity(altar));
         var doAfterArgs = new DoAfterArgs(EntityManager, actor, slab.Comp.TeleportDoAfterDelay, ev, slab.Owner, target: slab.Owner, used: slab.Owner)
         {
             BreakOnMove = true,
@@ -1306,14 +1310,17 @@ public sealed partial class ClockworkItemEnchantSystem
         _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-channeling"), actor, actor);
     }
 
-    private void HandleDisguiseSelection(Entity<ClockworkSlabComponent> slab, EntityUid actor, NetEntity netTarget, string prototypeId, string entryId)
+    private void PlaySlabDisguiseSound(ClockworkSlabComponent slab, EntityUid target)
+    {
+        var sound = _clockworkStructureQuery.TryComp(target, out var structure)
+            ? structure.DisguiseSound ?? slab.ReformSound
+            : slab.ReformSound;
+        _audio.PlayPvs(sound, target);
+    }
+
+    private void HandleDisguiseSelection(Entity<ClockworkSlabComponent> slab, EntityUid actor, EntityUid target, EntProtoId prototypeId)
     {
         if (!_net.IsServer || !_cultistQuery.HasComponent(actor))
-            return;
-
-        if (!_ui.TryGetUiState<RadialSelectorBuiState>(slab.Owner, ClockworkMagicUiKey.Disguise, out var state) ||
-            !state.PersonalEntries.TryGetValue(GetNetEntity(actor), out var entries) ||
-            !entries.Exists(entry => entry.Id == entryId))
             return;
 
         if (!_activeEnchantQuery.TryGetComponent(slab.Owner, out var activeEnchant)
@@ -1322,19 +1329,19 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
-        if (!IsItemAccessibleForEnchant(slab.Owner, actor) || !TryGetEntity(netTarget, out var target) ||
-            target == slab.Owner || TerminatingOrDeleted(target.Value) || EntityManager.IsQueuedForDeletion(target.Value) ||
+        if (!IsItemAccessibleForEnchant(slab.Owner, actor) ||
+            target == slab.Owner || TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) ||
             !_disguisableQuery.TryGetComponent(target, out var disguisable))
             return;
 
-        if (!_interaction.InRangeUnobstructed(actor, target.Value))
+        if (!_interaction.InRangeUnobstructed(actor, target))
             return;
 
         _ui.CloseUi(slab.Owner, ClockworkMagicUiKey.Disguise, actor);
-        if (_disguise.TryDisguise((target.Value, disguisable), prototypeId))
+        if (_disguise.TryDisguise((target, disguisable), prototypeId))
         {
-            _audio.PlayPvs(slab.Comp.ReformSound, target.Value);
-            _popup.PopupEntity(Loc.GetString("clockwork-slab-hide-success", ("target", target.Value)), target.Value, actor);
+            PlaySlabDisguiseSound(slab.Comp, target);
+            _popup.PopupEntity(Loc.GetString("clockwork-slab-hide-success", ("target", target)), target, actor);
             DeductCharge((slab.Owner, activeEnchant), 1, actor);
         }
     }

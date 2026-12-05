@@ -29,7 +29,6 @@ using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 
@@ -58,6 +57,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
 
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<EnchantableItemComponent> _enchantableQuery = default!;
@@ -67,11 +67,18 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     [Dependency] private EntityQuery<HeartOfRatvarComponent> _heartQuery = default!;
     [Dependency] private EntityQuery<MetaDataComponent> _metaQuery = default!;
 
-    private static readonly SpriteSpecifier.Rsi MidasIconSpecifier =
-        new(new ResPath("/Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi"), "hand");
     private readonly Dictionary<(EntityUid Source, EntityUid User), EnchantMenuSession> _menus = new();
 
-    private sealed record EnchantMenuSession(EntityUid? Item, HashSet<string> Entries);
+    private sealed record EnchantMenuSession(EntityUid? Item, Dictionary<string, EnchantMenuChoice> Entries);
+    private abstract record EnchantMenuChoice;
+    private sealed record PrepareMidasChoice : EnchantMenuChoice;
+    private sealed record SelectItemChoice(EntityUid Item) : EnchantMenuChoice;
+    private sealed record EnchantItemChoice(EntityUid Item, ProtoId<ItemEnchantPrototype> Enchant) : EnchantMenuChoice;
+
+    // Верхние границы растут при появлении компонентов; удаление источника может лишь расширить запрос.
+    private float _maxStructureBonusRadius;
+    private float _maxHeartEnchantRange;
+    private ulong _nextMenuEntryId;
 
     public override void Initialize()
     {
@@ -92,7 +99,13 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         SubscribeLocalEvent<ClockworkCultistComponent, ClockworkMidasDoAfterEvent>(OnMidasDoAfter);
 
         SubscribeLocalEvent<UserInterfaceComponent, BoundUIClosedEvent>(OnEnchantMenuClosed);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _menus.Clear());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _menus.Clear();
+            _slabMenus.Clear();
+        });
+        SubscribeLocalEvent<ClockworkStructureComponent, ComponentStartup>(OnStructureStartup);
+        SubscribeLocalEvent<HeartOfRatvarComponent, ComponentInit>(OnHeartInit);
 
         InitializeMidas();
         InitializeSlab();
@@ -116,7 +129,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         // Игнорируем сообщения от чужих UI-ключей (например, Teleport/Disguise у плиты).
         if (!Equals(args.UiKey, RadialSelectorUiKey.Key)
             || !_menus.TryGetValue((uid, args.Actor), out var menu)
-            || !menu.Entries.Contains(args.SelectedId))
+            || !menu.Entries.TryGetValue(args.SelectedId, out var choice))
             return;
 
         if (!_cultistQuery.HasComponent(args.Actor))
@@ -125,50 +138,29 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
             return;
         }
 
-        if (args.SelectedId == "midas_touch")
+        if (choice is PrepareMidasChoice)
         {
             _ui.CloseUi(uid, RadialSelectorUiKey.Key, args.Actor);
             StartMidasChanneling(args.Actor);
             return;
         }
 
-        if (args.SelectedId.StartsWith("item|"))
+        if (choice is SelectItemChoice selected && _enchantableQuery.TryComp(selected.Item, out var item))
         {
-            var netEntityStr = args.SelectedId["item|".Length..];
-            if (NetEntity.TryParse(netEntityStr, out var netItem) && TryGetEntity(netItem, out var targetUid))
+            if (!IsItemAccessibleForEnchant(selected.Item, args.Actor))
             {
-                var target = targetUid.Value;
-                if (_enchantableQuery.TryGetComponent(target, out var enchantable))
-                {
-                    if (!IsItemAccessibleForEnchant(target, args.Actor))
-                    {
-                        _ui.CloseUi(uid, RadialSelectorUiKey.Key, args.Actor);
-                        _popup.PopupEntity(Loc.GetString("item-enchant-must-hold"), target, args.Actor);
-                        return;
-                    }
-
-                    OpenEnchantSelectionMenu(uid, (target, enchantable), args.Actor);
-                    return;
-                }
+                _ui.CloseUi(uid, RadialSelectorUiKey.Key, args.Actor);
+                _popup.PopupEntity(Loc.GetString("item-enchant-must-hold"), selected.Item, args.Actor);
+                return;
             }
-
-            _ui.CloseUi(uid, RadialSelectorUiKey.Key, args.Actor);
+            OpenEnchantSelectionMenu(uid, (selected.Item, item), args.Actor);
             return;
         }
 
-        if (args.SelectedId.StartsWith("enchant|"))
+        _ui.CloseUi(uid, RadialSelectorUiKey.Key, args.Actor);
+        if (choice is EnchantItemChoice enchant && _enchantableQuery.TryComp(enchant.Item, out var enchantable))
         {
-            _ui.CloseUi(uid, RadialSelectorUiKey.Key, args.Actor);
-
-            var parts = args.SelectedId.Split('|');
-            if (parts.Length == 3 && NetEntity.TryParse(parts[1], out var netItem) && TryGetEntity(netItem, out var targetUid))
-            {
-                var target = targetUid.Value;
-                if (_enchantableQuery.TryGetComponent(target, out var enchantable))
-                {
-                    StartEnchantingItem(args.Actor, (target, enchantable), parts[2]);
-                }
-            }
+            StartEnchantingItem(args.Actor, (enchant.Item, enchantable), enchant.Enchant);
         }
     }
 
@@ -187,10 +179,10 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     private void CloseEnchantMenusForItem(EntityUid itemUid, EntityUid? user = null)
     {
         var closing = new List<(EntityUid Source, EntityUid User)>();
-        var itemEntry = $"item|{GetNetEntity(itemUid)}";
         foreach (var (key, session) in _menus)
         {
-            if ((user == null || key.User == user) && (session.Item == itemUid || session.Entries.Contains(itemEntry)))
+            if ((user == null || key.User == user) &&
+                MenuReferencesItem(session, itemUid))
                 closing.Add(key);
         }
 
@@ -201,20 +193,54 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         }
     }
 
+    private static bool MenuReferencesItem(EnchantMenuSession session, EntityUid item)
+    {
+        if (session.Item == item)
+            return true;
+        foreach (var choice in session.Entries.Values)
+        {
+            if (choice is SelectItemChoice selected && selected.Item == item)
+                return true;
+        }
+        return false;
+    }
+
     private void OnEnchantMenuClosed(Entity<UserInterfaceComponent> ent, ref BoundUIClosedEvent args)
     {
         if (Equals(args.UiKey, RadialSelectorUiKey.Key))
             _menus.Remove((ent.Owner, args.Actor));
+        else if (args.UiKey is ClockworkMagicUiKey key)
+            _slabMenus.Remove((ent.Owner, args.Actor, key));
     }
 
-    private void SetEnchantMenu(EntityUid source, EntityUid user, EntityUid? item, List<RadialSelectorEntry> entries)
+    private void SetEnchantMenu(EntityUid source, EntityUid user, EntityUid? item,
+        List<RadialSelectorEntry> entries, Dictionary<string, EnchantMenuChoice> choices)
     {
-        var ids = new HashSet<string>();
-        foreach (var entry in entries)
-            ids.Add(entry.Id);
-        _menus[(source, user)] = new EnchantMenuSession(item, ids);
+        _menus[(source, user)] = new EnchantMenuSession(item, choices);
         _selector.SetPersonalEntries(source, user, entries);
         _ui.OpenUi(source, RadialSelectorUiKey.Key, user);
+    }
+
+    private string AddMenuChoice<TChoice>(Dictionary<string, TChoice> choices, TChoice choice)
+    {
+        var id = (++_nextMenuEntryId).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        choices.Add(id, choice);
+        return id;
+    }
+
+    private void OnStructureStartup(Entity<ClockworkStructureComponent> ent, ref ComponentStartup args)
+    {
+        if (float.IsFinite(ent.Comp.BonusRadius))
+            _maxStructureBonusRadius = Math.Max(_maxStructureBonusRadius, ent.Comp.BonusRadius);
+    }
+
+    private void OnHeartInit(Entity<HeartOfRatvarComponent> ent, ref ComponentInit args)
+        => TrackHeartRange(ent.Comp);
+
+    private void TrackHeartRange(HeartOfRatvarComponent heart)
+    {
+        if (float.IsFinite(heart.EnchantInteractionRange))
+            _maxHeartEnchantRange = Math.Max(_maxHeartEnchantRange, heart.EnchantInteractionRange);
     }
 
     private void OnEnchantDoAfter(Entity<EnchantableItemComponent> ent, ref ClockworkEnchantDoAfterEvent args)
@@ -222,8 +248,19 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
-        if (_cultistQuery.HasComponent(args.User) && TryApplyEnchant(ent, args.EnchantId, args.User))
-            args.Handled = true;
+        if (!_cultistQuery.HasComponent(args.User))
+            return;
+
+        SendInstantPreparationStart(args, GetEnchantPreparationMessage(ent));
+        if (!_enchant.TryApplyEnchant(ent, args.EnchantId, args.User, showSuccessPopup: false))
+            return;
+
+        args.Handled = true;
+        if (_net.IsServer && !_heartQuery.HasComponent(ent) && _proto.TryIndex(args.EnchantId, out var enchant))
+        {
+            SendPreparationMessage(args.User,
+                Loc.GetString("clockwork-magic-prepared", ("item", ent.Owner), ("enchant", Loc.GetString(enchant.Name))));
+        }
     }
 
 
@@ -303,6 +340,10 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         if (!_cultistQuery.HasComponent(user))
             return false;
 
+        // Идентификаторы принадлежат серверному сеансу; клиент получает готовые записи через BUI.
+        if (!_net.IsServer)
+            return true;
+
         var items = GetEnchantableItems(user);
         var canMidas = CanUseMidasTouch(user);
         var hasHeartNear = IsHeartNear(user);
@@ -315,11 +356,12 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         }
 
         var entries = new List<RadialSelectorEntry>(items.Count + (canMidas ? 1 : 0));
+        var choices = new Dictionary<string, EnchantMenuChoice>();
 
         foreach (var item in items)
         {
             entries.Add(new RadialSelectorEntry(
-                Id: $"item|{item.Entity}",
+                Id: AddMenuChoice(choices, new SelectItemChoice(item.Entity)),
                 Text: item.Name,
                 PrototypeId: item.PrototypeId,
                 KeepOpenOnSelect: true));
@@ -328,12 +370,12 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         if (canMidas)
         {
             entries.Add(new RadialSelectorEntry(
-                Id: "midas_touch",
+                Id: AddMenuChoice(choices, new PrepareMidasChoice()),
                 Text: Loc.GetString("clockwork-magic-midas-touch"),
-                Icon: MidasIconSpecifier));
+                Icon: _cultistQuery.Comp(user).MidasPreparationIcon));
         }
 
-        SetEnchantMenu(uiSource, user, null, entries);
+        SetEnchantMenu(uiSource, user, null, entries, choices);
         return true;
     }
 
@@ -345,15 +387,18 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         Entity<EnchantableItemComponent> item,
         EntityUid user)
     {
+        if (!_net.IsServer)
+            return;
+
         EnchantableItemComponent? comp = item.Comp;
         if (!_enchantableQuery.Resolve(item.Owner, ref comp, false)
             || !_cultistQuery.HasComponent(user)
             || !IsItemAccessibleForEnchant(item.Owner, user))
             return;
 
-        var entries = GetAvailableEnchantEntriesForItem((item.Owner, comp), user);
+        var entries = GetAvailableEnchantEntriesForItem((item.Owner, comp), user, out var choices);
 
-        SetEnchantMenu(uiSource, user, item.Owner, entries);
+        SetEnchantMenu(uiSource, user, item.Owner, entries, choices);
     }
 
     /// <summary>
@@ -395,10 +440,11 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     {
         var modifier = float.PositiveInfinity;
         var userCoords = _transform.GetMapCoordinates(user);
-        var structures = EntityQueryEnumerator<ClockworkStructureComponent, TransformComponent>();
-        while (structures.MoveNext(out var uid, out var structure, out var xform))
+        var structures = _lookup.GetEntitiesInRange<ClockworkStructureComponent>(
+            userCoords, MathF.BitIncrement(_maxStructureBonusRadius), LookupFlags.All | LookupFlags.Approximate);
+        foreach (var (uid, structure) in structures)
         {
-            if (!xform.Anchored || _disguise.IsDisguised(uid) ||
+            if (!_xformQuery.TryComp(uid, out var xform) || !xform.Anchored || _disguise.IsDisguised(uid) ||
                 !float.IsFinite(structure.BonusRadius) || structure.BonusRadius < 0f ||
                 !float.IsFinite(structure.CastTimeModifier) || structure.CastTimeModifier < 0f ||
                 !_transform.GetMapCoordinates(uid, xform).InRange(userCoords, structure.BonusRadius))
@@ -429,7 +475,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
         var delay = GetCastDelay(enchantProto.CastDelay, user);
 
-        var ev = new ClockworkEnchantDoAfterEvent(enchantId.Id, GetNetEntity(item.Owner));
+        var ev = new ClockworkEnchantDoAfterEvent(enchantId.Id);
         var doAfterArgs = new DoAfterArgs(EntityManager, user, delay, ev, item.Owner, target: item.Owner)
         {
             BreakOnMove = true,
@@ -437,15 +483,38 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
             NeedHand = false,
         };
 
-        _popup.PopupEntity(Loc.GetString("clockwork-magic-start-cast", ("item", item.Owner)), user, user);
-        _doAfter.TryStartDoAfter(doAfterArgs);
+        StartPreparation(doAfterArgs, GetEnchantPreparationMessage(item.Owner));
     }
 
+    private string GetEnchantPreparationMessage(EntityUid item)
+        => _heartQuery.HasComponent(item)
+            ? Loc.GetString("clockwork-magic-heart-channeling")
+            : Loc.GetString("clockwork-magic-start-cast", ("item", item));
 
-
-    private List<(NetEntity Entity, string Name, string? PrototypeId)> GetEnchantableItems(EntityUid user)
+    private void StartPreparation(DoAfterArgs args, string message)
     {
-        var list = new List<(NetEntity Entity, string Name, string? PrototypeId)>();
+        if (_cultistQuery.TryComp(args.User, out var cultist))
+            args.ObserverAnimation = cultist.PreparationObserverAnimation;
+        if (_doAfter.TryStartDoAfter(args, out var id) && _doAfter.IsRunning(id))
+            SendPreparationMessage(args.User, message);
+    }
+
+    private void SendInstantPreparationStart(DoAfterEvent args, string message)
+    {
+        // Мгновенный DoAfter вызывает обработчик до возврата из TryStartDoAfter.
+        if (!args.DoAfter.Completed)
+            SendPreparationMessage(args.User, message);
+    }
+
+    private void SendPreparationMessage(EntityUid user, string message)
+    {
+        if (_net.IsServer)
+            RaiseLocalEvent(new ClockworkPreparationMessageEvent(user, message));
+    }
+
+    private List<(EntityUid Entity, string Name, string? PrototypeId)> GetEnchantableItems(EntityUid user)
+    {
+        var list = new List<(EntityUid Entity, string Name, string? PrototypeId)>();
         var seen = new HashSet<EntityUid>();
 
         foreach (var entity in _inventory.GetHandOrInventoryEntities(user))
@@ -467,24 +536,25 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         return list;
     }
 
-    private (NetEntity Entity, string Name, string? PrototypeId) CreateItemEntry(EntityUid uid)
+    private (EntityUid Entity, string Name, string? PrototypeId) CreateItemEntry(EntityUid uid)
     {
         var meta = _metaQuery.GetComponent(uid);
         var protoId = meta.EntityPrototype?.ID;
 
-        return (GetNetEntity(uid), meta.EntityName, protoId);
+        return (uid, meta.EntityName, protoId);
     }
 
     private List<RadialSelectorEntry> GetAvailableEnchantEntriesForItem(
         Entity<EnchantableItemComponent> item,
-        EntityUid user)
+        EntityUid user,
+        out Dictionary<string, EnchantMenuChoice> choices)
     {
         var list = new List<RadialSelectorEntry>();
+        choices = new Dictionary<string, EnchantMenuChoice>();
 
         _activeEnchantQuery.TryGetComponent(item.Owner, out var activeEnchant);
         var isHeart = _heartQuery.HasComponent(item.Owner);
 
-        var netItem = GetNetEntity(item.Owner);
         var allowed = item.Comp.AllowedEnchants ?? new HashSet<ProtoId<ItemEnchantPrototype>>();
         if (item.Comp.AllowedEnchants == null)
         {
@@ -505,7 +575,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
                 : Loc.GetString(proto.Name);
 
             list.Add(new RadialSelectorEntry(
-                Id: $"enchant|{netItem}|{proto.ID}",
+                Id: AddMenuChoice(choices, new EnchantItemChoice(item.Owner, enchantId)),
                 Text: label,
                 Icon: proto.Icon));
         }
@@ -547,15 +617,16 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private IEnumerable<Entity<HeartOfRatvarComponent>> GetHeartsInEnchantRange(MapCoordinates center)
     {
-        var query = EntityQueryEnumerator<HeartOfRatvarComponent, TransformComponent>();
-        var result = new List<Entity<HeartOfRatvarComponent>>();
-        while (query.MoveNext(out var uid, out var heart, out var xform))
+        var hearts = _lookup.GetEntitiesInRange<HeartOfRatvarComponent>(
+            center, MathF.BitIncrement(_maxHeartEnchantRange), LookupFlags.All | LookupFlags.Approximate);
+        foreach (var (uid, heart) in hearts)
         {
+            if (!_xformQuery.TryComp(uid, out var xform))
+                continue;
             var coords = _transform.GetMapCoordinates(uid, xform);
             if (IsInHeartEnchantRange(center, coords, heart.EnchantInteractionRange))
-                result.Add((uid, heart));
+                yield return (uid, heart);
         }
-        return result;
     }
 
     private bool IsHeartNear(EntityUid user)

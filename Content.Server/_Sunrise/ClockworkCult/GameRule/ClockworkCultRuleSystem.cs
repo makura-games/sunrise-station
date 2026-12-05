@@ -89,6 +89,8 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
 
         // Отложенные визуалы Reveal проверяем на каждом тике для точного соблюдения паузимого таймера.
         ProcessPendingRevealVisuals(component);
+        if (component.PendingRevealSound is { } pendingSound)
+            PlayRevealSound(component, pendingSound);
 
         if (_timing.CurTime < component.NextUpdateTime)
             return;
@@ -351,8 +353,12 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
             return;
 
         rule.PowerRevealed = true;
+        var cultists = EntityQueryEnumerator<ClockworkCultistComponent>();
+        while (cultists.MoveNext(out var uid, out _))
+            _cultistSystem.SetBorgGoldEyes(uid, true);
+
         NotifyCultists(Loc.GetString("clockwork-power-reveal-cultists-notice"));
-        PlaySoundToCultists(rule.PowerRevealSound);
+        PlayRevealSound(rule, rule.PowerRevealSound);
 
         if (rule.RevealVisualDelay <= TimeSpan.Zero)
             ApplyPowerRevealVisuals(rule);
@@ -391,7 +397,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
             colorOverride: Color.Gold);
 
         NotifyCultists(Loc.GetString("clockwork-crew-reveal-cultists-notice"));
-        PlaySoundToCultists(rule.CrewRevealSound);
+        PlayRevealSound(rule, rule.CrewRevealSound);
 
         if (rule.RevealVisualDelay <= TimeSpan.Zero)
             ApplyCrewRevealVisuals(rule);
@@ -436,17 +442,26 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         }
     }
 
-    private void PlaySoundToCultists(SoundSpecifier? sound)
+    private void PlayRevealSound(ClockworkCultRuleComponent rule, SoundSpecifier? sound)
     {
         if (sound == null)
             return;
 
+        // Сигналы двух порогов должны звучать по очереди, даже если пороги достигнуты в одном тике.
+        if (rule.RevealAudioStream is { } stream && !TerminatingOrDeleted(stream) && !EntityManager.IsQueuedForDeletion(stream))
+        {
+            rule.PendingRevealSound = sound;
+            return;
+        }
+
+        rule.PendingRevealSound = null;
+        var filter = Filter.Empty();
         var cultistQuery = EntityQueryEnumerator<ClockworkCultistComponent, ActorComponent>();
         while (cultistQuery.MoveNext(out _, out _, out var actor))
-        {
-            // Сигнал адресован игроку; стереозапись нельзя привязывать к позиции носителя.
-            _audio.PlayGlobal(sound, Filter.SinglePlayer(actor.PlayerSession), false);
-        }
+            filter.AddPlayer(actor.PlayerSession);
+
+        if (filter.Recipients.Any())
+            rule.RevealAudioStream = _audio.PlayGlobal(sound, filter, false)?.Entity;
     }
 
     private void AfterEntitySelected(Entity<ClockworkCultRuleComponent> ent, ref AfterAntagEntitySelectedEvent args)

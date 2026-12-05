@@ -26,6 +26,7 @@ using Content.Shared.Popups;
 using Content.Shared.Revolutionary.Components;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
+using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.StatusIcon.Components;
 using Content.Shared.Storage.EntitySystems;
@@ -55,6 +56,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     [Dependency] private SharedStorageSystem _storageSystem = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
     [Dependency] private SharedClockworkSiliconSystem _silicon = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private ClockworkObjectiveSystem _objectives = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
@@ -65,6 +67,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
 
     [Dependency] private EntityQuery<ClockworkMarauderComponent> _marauderQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
+    [Dependency] private EntityQuery<BorgChassisComponent> _borgChassisQuery = default!;
     [Dependency] private EntityQuery<StationAiHeldComponent> _stationAiHeldQuery = default!;
     [Dependency] private EntityQuery<StationAiCustomizationComponent> _stationAiCustomizationQuery = default!;
 
@@ -80,6 +83,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         SubscribeLocalEvent<ClockworkCultistComponent, DidEquipEvent>(OnItemEquipped);
         SubscribeLocalEvent<ClockworkCultistComponent, SunriseBiblePrayerCompletedEvent>(OnBiblePrayerCompleted);
         SubscribeLocalEvent<ClockworkCultistComponent, TryDeconvertClockworkCultistEvent>(OnHolyWaterDeconvert);
+        InitializeNotifications();
     }
 
     public bool IsCultist(EntityUid uid)
@@ -213,6 +217,12 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             comp.PrepareMagicAction = null;
         }
 
+        if (comp.MidasAction != null)
+        {
+            _actions.RemoveAction(uid, comp.MidasAction);
+            comp.MidasAction = null;
+        }
+
         if (dirty)
             Dirty(uid, comp);
     }
@@ -267,6 +277,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
 
     private void SyncRevealState(EntityUid target, ClockworkCultRuleComponent rule)
     {
+        SetBorgGoldEyes(target, rule.PowerRevealed);
+
         if (!rule.PowerVisualApplied && !rule.CrewVisualApplied)
             return;
 
@@ -274,6 +286,12 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         revealed.PowerRevealed = rule.PowerVisualApplied;
         revealed.CrewRevealed = rule.CrewVisualApplied;
         Dirty(target, revealed);
+    }
+
+    internal void SetBorgGoldEyes(EntityUid target, bool enabled)
+    {
+        if (_borgChassisQuery.HasComponent(target) && !_scarabQuery.HasComponent(target))
+            _appearance.SetData(target, ClockworkBorgVisuals.GoldEyes, enabled);
     }
 
     private void OnCultistStartup(Entity<ClockworkCultistComponent> ent, ref ComponentStartup args)
@@ -320,6 +338,9 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
 
     private void OnCultistShutdown(Entity<ClockworkCultistComponent> ent, ref ComponentShutdown args)
     {
+        if (!TerminatingOrDeleted(ent.Owner))
+            SetBorgGoldEyes(ent.Owner, false);
+
         _silicon.RemoveBorgNightVision(ent.Owner);
         RemoveClockworkActions(ent.Owner, ent.Comp, dirty: false);
     }

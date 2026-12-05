@@ -1,6 +1,5 @@
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.Systems;
-using Robust.Client.GameObjects;
 
 namespace Content.Client._Sunrise.ClockworkCult;
 
@@ -10,7 +9,7 @@ namespace Content.Client._Sunrise.ClockworkCult;
 /// </summary>
 public sealed partial class ClockworkBrassPetrifiedVisualizerSystem : ClockworkBrassPetrifiedSystem
 {
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private ClockworkSpriteColorSystem _colors = default!;
 
     public override void Initialize()
     {
@@ -34,24 +33,11 @@ public sealed partial class ClockworkBrassPetrifiedVisualizerSystem : ClockworkB
     {
         base.OnShutdown(ent, ref args);
 
-        if (TerminatingOrDeleted(ent.Owner) || !ent.Comp.OriginalColorSaved || !TryComp<SpriteComponent>(ent.Owner, out var sprite))
-            return;
-
-        _sprite.SetColor((ent.Owner, sprite), ent.Comp.OriginalColor);
-        ent.Comp.OriginalColorSaved = false;
+        _colors.EndPetrified(ent.Owner);
     }
 
     private void ApplyTint(Entity<ClockworkBrassPetrifiedComponent> ent)
     {
-        if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
-            return;
-
-        if (!ent.Comp.OriginalColorSaved)
-        {
-            ent.Comp.OriginalColor = sprite.Color;
-            ent.Comp.OriginalColorSaved = true;
-        }
-
-        _sprite.SetColor((ent.Owner, sprite), ent.Comp.TintColor);
+        _colors.SetPetrified(ent.Owner, ent.Comp.TintColor);
     }
 }

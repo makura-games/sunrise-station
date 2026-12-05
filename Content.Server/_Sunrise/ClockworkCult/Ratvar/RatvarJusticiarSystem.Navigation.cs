@@ -20,7 +20,7 @@ public sealed partial class RatvarJusticiarSystem
             comp.NavigationGrid = null;
             if (_timing.CurTime < comp.NextNavigationSearch)
                 return false;
-            comp.NextNavigationSearch = _timing.CurTime + TimeSpan.FromSeconds(3);
+            comp.NextNavigationSearch = _timing.CurTime + comp.NavigationSearchInterval;
             var station = _station.GetOwningStation(uid);
             EntityUid? selected = null;
             var largest = -1f;

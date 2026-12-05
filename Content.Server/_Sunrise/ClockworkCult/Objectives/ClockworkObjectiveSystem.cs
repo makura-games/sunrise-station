@@ -5,7 +5,6 @@ using Content.Shared.GameTicking.Components;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Objectives.Components;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.ClockworkCult.Objectives;
 
@@ -18,16 +17,6 @@ public sealed partial class ClockworkObjectiveSystem : EntitySystem
     [Dependency] private EntityQuery<ClockworkObjectiveConditionComponent> _objectiveQuery = default!;
     [Dependency] private EntityQuery<ClockworkCultRuleComponent> _ruleQuery = default!;
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
-
-    private static readonly EntProtoId[] Objectives =
-    [
-        "SunriseClockworkPowerObjective",
-        "SunriseClockworkCultistsObjective",
-        "SunriseClockworkBeaconsObjective",
-        "SunriseClockworkHeartObjective",
-        "SunriseClockworkSealsObjective",
-        "SunriseClockworkRatvarObjective",
-    ];
 
     public override void Initialize()
     {
@@ -74,7 +63,7 @@ public sealed partial class ClockworkObjectiveSystem : EntitySystem
             rule ??= GetUnambiguousRule();
         }
 
-        if (!_ruleQuery.HasComp(rule))
+        if (!_ruleQuery.TryComp(rule, out var ruleComp))
             return;
 
         cultist.ObjectiveRule = rule;
@@ -89,9 +78,9 @@ public sealed partial class ClockworkObjectiveSystem : EntitySystem
                 assigned.Add(prototype.ID);
         }
 
-        foreach (var prototype in Objectives)
+        foreach (var prototype in ruleComp.Objectives)
         {
-            if (!assigned.Contains(prototype.Id))
+            if (assigned.Add(prototype.Id))
                 _minds.TryAddObjective(mind, mind.Comp, prototype.Id);
         }
     }

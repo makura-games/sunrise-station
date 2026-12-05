@@ -1,5 +1,6 @@
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Doors;
+using Content.Shared._Sunrise.Interaction;
 using Content.Shared.Doors;
 using Content.Shared.Examine;
 using Content.Shared.Mobs.Components;
@@ -9,8 +10,8 @@ using Robust.Shared.Map.Components;
 namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 
 /// <summary>
-/// Ограничивает управление дверями <see cref="ClockworkFalseWallComponent"/> культистами и конструктами,
-/// скрывает подсказки при осмотре от неправедников и разрешает закрытие поверх культовых конструкций.
+/// Управляет закреплением и закрытием <see cref="ClockworkFalseWallComponent"/>.
+/// Для замаскированной стены показывает подсказку и отключает стук при нажатии допущенным пользователем.
 /// </summary>
 public sealed partial class ClockworkFalseWallSystem : EntitySystem
 {
@@ -31,6 +32,7 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
         SubscribeLocalEvent<ClockworkFalseWallComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<ClockworkFalseWallComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<ClockworkFalseWallComponent, BeforeDoorClosedEvent>(OnBeforeDoorClosed);
+        SubscribeLocalEvent<ClockworkFalseWallComponent, InteractionPopupAttemptEvent>(OnInteractionPopupAttempt);
     }
 
     private void OnStartup(Entity<ClockworkFalseWallComponent> ent, ref ComponentStartup args)
@@ -42,10 +44,18 @@ public sealed partial class ClockworkFalseWallSystem : EntitySystem
 
     private void OnExamined(Entity<ClockworkFalseWallComponent> ent, ref ExaminedEvent args)
     {
-        if (!args.IsInDetailsRange || !_cultDoor.IsAllowed((ent.Owner, null), args.Examiner))
+        if (!args.IsInDetailsRange
+            || !TryComp<CultDoorComponent>(ent, out var cultDoor)
+            || !_cultDoor.IsAllowed((ent.Owner, cultDoor), args.Examiner))
             return;
 
         args.PushMarkup(Loc.GetString("clockwork-false-wall-examined"));
+    }
+
+    private void OnInteractionPopupAttempt(Entity<ClockworkFalseWallComponent> ent, ref InteractionPopupAttemptEvent args)
+    {
+        if (TryComp<CultDoorComponent>(ent, out var cultDoor) && _cultDoor.IsAllowed((ent.Owner, cultDoor), args.User))
+            args.Cancelled = true;
     }
 
     private void OnBeforeDoorClosed(Entity<ClockworkFalseWallComponent> ent, ref BeforeDoorClosedEvent args)

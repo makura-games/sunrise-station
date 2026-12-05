@@ -12,6 +12,19 @@ namespace Content.Server._Sunrise.ClockworkCult.GameRule;
 public sealed partial class ClockworkCultRuleComponent : Component
 {
     public const float DefaultMinimumRitualPressure = 20f;
+    public const float DefaultZoneSectorSize = 20f;
+
+    /// <summary>Личные цели, выдаваемые разуму заводного культиста этого правила.</summary>
+    [DataField]
+    public List<EntProtoId> Objectives =
+    [
+        "SunriseClockworkPowerObjective",
+        "SunriseClockworkCultistsObjective",
+        "SunriseClockworkBeaconsObjective",
+        "SunriseClockworkHeartObjective",
+        "SunriseClockworkSealsObjective",
+        "SunriseClockworkRatvarObjective",
+    ];
 
     /// <summary>Единый радиус зоны призыва в метрах.</summary>
     [DataField]
@@ -19,7 +32,7 @@ public sealed partial class ClockworkCultRuleComponent : Component
 
     /// <summary>Размер сектора поиска зоны в метрах.</summary>
     [DataField]
-    public float ZoneSectorSize = 20f;
+    public float ZoneSectorSize = DefaultZoneSectorSize;
 
     /// <summary>Минимальное безопасное давление зоны.</summary>
     [DataField]
@@ -168,22 +181,19 @@ public sealed partial class ClockworkCultRuleComponent : Component
     public EntityUid? ActiveRatvar;
 
     /// <summary>
-    /// Звук приветствия при обращении в Заводной культ.
-    /// </summary>
-    [DataField]
-    public SoundSpecifier GreetingSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clockcult.ogg");
-
-    /// <summary>
     /// Звук срабатывания Power Reveal для культистов.
     /// </summary>
     [DataField]
-    public SoundSpecifier? PowerRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_reveal.ogg");
+    public SoundSpecifier? PowerRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/i_see_you2.ogg");
 
     /// <summary>
     /// Звук срабатывания Crew Reveal для культистов.
     /// </summary>
     [DataField]
-    public SoundSpecifier? CrewRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/ratvar_reveal.ogg");
+    public SoundSpecifier? CrewRevealSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/im_here1.ogg");
+
+    public EntityUid? RevealAudioStream;
+    public SoundSpecifier? PendingRevealSound;
 
     /// <summary>
     /// Прототип предмета, выдаваемого при обращении в культ.

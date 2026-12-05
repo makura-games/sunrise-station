@@ -474,7 +474,10 @@ public abstract partial class SharedChatSystem : EntitySystem
         ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
         Color? colorOverride = null,
         bool globalTts = false, // Sunrise added - глобальный маршрут озвучки
-        float ttsVolumeModifier = 1.2f // Sunrise added - громкость глобальной озвучки
+        // Sunrise added start - настройки глобальной озвучки
+        float ttsVolumeModifier = 1.2f,
+        string? ttsEffect = null
+        // Sunrise added end
         )
     { }
 

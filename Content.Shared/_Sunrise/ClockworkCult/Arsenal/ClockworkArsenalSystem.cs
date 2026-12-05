@@ -3,7 +3,6 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.Actions;
-using Content.Shared.Armor;
 using Content.Shared.Bible.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
@@ -71,7 +70,6 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     [Dependency] private ClothingSystem _clothing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedFlashSystem _flash = default!;
-    [Dependency] private SharedArmorSystem _armor = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
@@ -84,7 +82,6 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
     [Dependency] private EntityQuery<ThrownItemComponent> _thrownItemQuery = default!;
     [Dependency] private EntityQuery<EmbeddableProjectileComponent> _embedQuery = default!;
     [Dependency] private EntityQuery<StealthComponent> _stealthQuery = default!;
-    [Dependency] private EntityQuery<ArmorComponent> _armorQuery = default!;
     [Dependency] private EntityQuery<ReflectComponent> _reflectQuery = default!;
     [Dependency] private EntityQuery<ClockworkSwordsmanBuffComponent> _swordsmanBuffQuery = default!;
     [Dependency] private EntityQuery<ClockworkRobeInvisBuffComponent> _robeInvisBuffQuery = default!;
@@ -181,18 +178,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
         bool deductCharge = true,
         bool notify = true)
     {
-        var holder = ent.Comp.Holder;
-        if (!RemComp<ClockworkSwordsmanBuffComponent>(ent.Owner))
-            return;
-
-        if (deductCharge && _activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-            _enchant.DeductCharge((ent.Owner, active), user: holder);
-
-        if (notify && _net.IsServer)
-        {
-            var popupTarget = holder is { } h && Exists(h) ? h : ent.Owner;
-            _popup.PopupEntity(Loc.GetString("clockwork-sword-swordsman-ended"), popupTarget, popupTarget);
-        }
+        EndBuff(ent, ent.Comp.Holder, "clockwork-sword-swordsman-ended", deductCharge, notify);
     }
 
     /// <summary>
@@ -202,18 +188,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
         bool deductCharge = true,
         bool notify = true)
     {
-        var wearer = ent.Comp.Wearer;
-        if (!RemComp<ClockworkRobeInvisBuffComponent>(ent.Owner))
-            return;
-
-        if (deductCharge && _activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-            _enchant.DeductCharge((ent.Owner, active), user: wearer);
-
-        if (notify && _net.IsServer)
-        {
-            var popupTarget = wearer is { } w && Exists(w) ? w : ent.Owner;
-            _popup.PopupEntity(Loc.GetString("clockwork-robe-invis-ended"), popupTarget, popupTarget);
-        }
+        EndBuff(ent, ent.Comp.Wearer, "clockwork-robe-invis-ended", deductCharge, notify);
     }
 
     /// <summary>
@@ -223,39 +198,17 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
         bool deductCharge = true,
         bool notify = true)
     {
-        var wearer = ent.Comp.Wearer;
-        if (!RemComp<ClockworkRobeSpeedBuffComponent>(ent.Owner))
-            return;
-
-        if (deductCharge && _activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-            _enchant.DeductCharge((ent.Owner, active), user: wearer);
-
-        if (notify && _net.IsServer)
-        {
-            var popupTarget = wearer is { } w && Exists(w) ? w : ent.Owner;
-            _popup.PopupEntity(Loc.GetString("clockwork-robe-speed-ended"), popupTarget, popupTarget);
-        }
+        EndBuff(ent, ent.Comp.Wearer, "clockwork-robe-speed-ended", deductCharge, notify);
     }
 
     /// <summary>
-    /// Завершает активное усиление закалки кирасы и восстанавливает модификаторы брони.
+    /// Завершает активное усиление закалки кирасы.
     /// </summary>
     public void EndCuirassHardenBuff(Entity<ClockworkCuirassHardenBuffComponent> ent,
         bool deductCharge = true,
         bool notify = true)
     {
-        var wearer = ent.Comp.Wearer;
-        if (!RemComp<ClockworkCuirassHardenBuffComponent>(ent.Owner))
-            return;
-
-        if (deductCharge && _activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-            _enchant.DeductCharge((ent.Owner, active), user: wearer);
-
-        if (notify && _net.IsServer)
-        {
-            var popupTarget = wearer is { } w && Exists(w) ? w : ent.Owner;
-            _popup.PopupEntity(Loc.GetString("clockwork-cuirass-harden-ended"), popupTarget, popupTarget);
-        }
+        EndBuff(ent, ent.Comp.Wearer, "clockwork-cuirass-harden-ended", deductCharge, notify);
     }
 
     /// <summary>
@@ -265,18 +218,7 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
         bool deductCharge = true,
         bool notify = true)
     {
-        var wearer = ent.Comp.Wearer;
-        if (!RemComp<ClockworkGlovesFastpunchBuffComponent>(ent.Owner))
-            return;
-
-        if (deductCharge && _activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-            _enchant.DeductCharge((ent.Owner, active), user: wearer);
-
-        if (notify && _net.IsServer)
-        {
-            var popupTarget = wearer is { } w && Exists(w) ? w : ent.Owner;
-            _popup.PopupEntity(Loc.GetString("clockwork-gloves-fastpunch-ended"), popupTarget, popupTarget);
-        }
+        EndBuff(ent, ent.Comp.Wearer, "clockwork-gloves-fastpunch-ended", deductCharge, notify);
     }
 
     /// <summary>
@@ -286,17 +228,22 @@ public sealed partial class ClockworkArsenalSystem : EntitySystem
         bool deductCharge = true,
         bool notify = true)
     {
-        var wearer = ent.Comp.Wearer;
-        if (!RemComp<ClockworkGlovesFireBuffComponent>(ent.Owner))
+        EndBuff(ent, ent.Comp.Wearer, "clockwork-gloves-fire-ended", deductCharge, notify);
+    }
+
+    private void EndBuff<T>(Entity<T> ent, EntityUid? user, string endedMessage, bool deductCharge, bool notify)
+        where T : Component
+    {
+        if (!RemComp<T>(ent.Owner))
             return;
 
         if (deductCharge && _activeEnchantQuery.TryGetComponent(ent.Owner, out var active))
-            _enchant.DeductCharge((ent.Owner, active), user: wearer);
+            _enchant.DeductCharge((ent.Owner, active), user: user);
 
         if (notify && _net.IsServer)
         {
-            var popupTarget = wearer is { } w && Exists(w) ? w : ent.Owner;
-            _popup.PopupEntity(Loc.GetString("clockwork-gloves-fire-ended"), popupTarget, popupTarget);
+            var popupTarget = user is { } recipient && Exists(recipient) ? recipient : ent.Owner;
+            _popup.PopupEntity(Loc.GetString(endedMessage), popupTarget, popupTarget);
         }
     }
 }

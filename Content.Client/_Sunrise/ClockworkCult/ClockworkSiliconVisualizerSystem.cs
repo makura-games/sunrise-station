@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Client.Silicons.Borgs;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Movement.Components;
@@ -13,9 +14,11 @@ namespace Content.Client._Sunrise.ClockworkCult;
 public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private AppearanceSystem _appearance = default!;
 
-    private readonly Dictionary<EntityUid, Dictionary<int, bool>> _hiddenBorgLayers = new();
     private const string MovementLayer = "clockwork-movement";
+    private static readonly BorgVisualLayers[] ChassisLayerKeys =
+        [BorgVisualLayers.Body, BorgVisualLayers.Light, BorgVisualLayers.LightStatus];
 
     private enum ClockworkBorgLayers : byte
     {
@@ -31,6 +34,7 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ClockworkBorgChassisVisualsComponent, ComponentInit>(OnChassisVisualsInit);
         SubscribeLocalEvent<ClockworkBorgComponent, ComponentStartup>(OnBorgStartup, after: [typeof(BorgSwitchableTypeSystem)]);
         SubscribeLocalEvent<ClockworkBorgComponent, AfterAutoHandleStateEvent>(OnBorgState, after: [typeof(BorgSwitchableTypeSystem)]);
         SubscribeLocalEvent<ClockworkBorgComponent, ComponentShutdown>(OnBorgShutdown);
@@ -45,13 +49,11 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
 
     private void OnBorgStartup(Entity<ClockworkBorgComponent> ent, ref ComponentStartup args)
     {
-        ConfigureSpriteMovement(ent);
         UpdateBorgVisuals(ent);
     }
 
     private void OnBorgState(Entity<ClockworkBorgComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        ConfigureSpriteMovement(ent);
         UpdateBorgVisuals(ent);
     }
 
@@ -63,17 +65,31 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
             spriteMovement.MovementLayers.Remove(MovementLayer);
         }
 
-        if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
-            return;
-
-        if (_hiddenBorgLayers.Remove(ent.Owner, out var hidden))
+        TryComp<SpriteComponent>(ent.Owner, out var sprite);
+        if (TryComp<ClockworkBorgVisualStateComponent>(ent.Owner, out var visual))
         {
-            foreach (var (index, visible) in hidden)
-                _sprite.LayerSetVisible((ent.Owner, sprite), index, visible);
+            if (sprite != null)
+            {
+                var index = 0;
+                foreach (var layer in sprite.AllLayers)
+                {
+                    if (visual.HiddenLayers.TryGetValue(layer, out var visible))
+                        _sprite.LayerSetVisible((ent.Owner, sprite), index, visible);
+                    index++;
+                }
+            }
+            visual.HiddenLayers.Clear();
+            if (!TerminatingOrDeleted(ent.Owner))
+                RemComp<ClockworkBorgVisualStateComponent>(ent.Owner);
         }
+
+        if (sprite == null)
+            return;
 
         _sprite.LayerMapRemove((ent.Owner, sprite), MovementLayer);
         _sprite.RemoveLayer((ent.Owner, sprite), ClockworkBorgLayers.Body, logMissing: false);
+        if (TryComp<AppearanceComponent>(ent.Owner, out var appearance))
+            _appearance.QueueUpdate(ent.Owner, appearance);
     }
 
     private void OnBorgAppearance(Entity<ClockworkBorgComponent> ent, ref AppearanceChangeEvent args)
@@ -91,21 +107,102 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
         UpdateBorgVisuals(ent);
     }
 
-    private void ConfigureSpriteMovement(Entity<ClockworkBorgComponent> ent)
+    private void OnChassisVisualsInit(Entity<ClockworkBorgChassisVisualsComponent> ent, ref ComponentInit args)
     {
-        if (!TryComp<SpriteMovementComponent>(ent.Owner, out var spriteMovement))
+        if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return;
 
-        spriteMovement.NoMovementLayers[MovementLayer] = new PrototypeLayerData
+        CaptureChassisLayers(ent, sprite);
+    }
+
+    private void CaptureChassisLayers(Entity<ClockworkBorgChassisVisualsComponent> ent, SpriteComponent sprite)
+    {
+        var layers = EnsureComp<ClockworkBorgChassisLayersComponent>(ent.Owner);
+        layers.Layers.Clear();
+        foreach (var (key, index) in ent.Comp.ReplacedLayers)
         {
-            RsiPath = ent.Comp.SpriteRsiPath.ToString(),
-            State = ent.Comp.BodyState,
-        };
-        spriteMovement.MovementLayers[MovementLayer] = new PrototypeLayerData
+            if (_sprite.TryGetLayer((ent.Owner, sprite), index, out var layer, logMissing: false))
+            {
+                _sprite.LayerMapSet((ent.Owner, sprite), key, index);
+                layers.Layers[key] = layer;
+            }
+        }
+
+        foreach (var key in ChassisLayerKeys)
         {
-            RsiPath = ent.Comp.SpriteRsiPath.ToString(),
-            State = ent.Comp.MovementState,
+            if (_sprite.TryGetLayer((ent.Owner, sprite), key, out var layer, logMissing: false))
+                layers.Layers[key] = layer;
+        }
+    }
+
+    private bool TryGetChassisLayer(Entity<SpriteComponent> ent, object key,
+        [NotNullWhen(true)] out SpriteComponent.Layer? layer)
+    {
+        layer = null;
+        return key switch
+        {
+            string text => _sprite.TryGetLayer(ent.AsNullable(), text, out layer, logMissing: false),
+            Enum value => _sprite.TryGetLayer(ent.AsNullable(), value, out layer, logMissing: false),
+            _ => false,
         };
+    }
+
+    private void RebindChassisLayers(Entity<SpriteComponent> ent, ClockworkBorgChassisLayersComponent chassis)
+    {
+        // Полный обход нужен только при сбросе спрайта или его карты слоёв.
+        var found = false;
+        var index = 0;
+        foreach (var layer in ent.Comp.AllLayers)
+        {
+            foreach (var (key, original) in chassis.Layers)
+            {
+                if (!ReferenceEquals(layer, original))
+                    continue;
+
+                found = true;
+                if (key is string text)
+                    _sprite.LayerMapSet(ent.AsNullable(), text, index);
+                else if (key is Enum value)
+                    _sprite.LayerMapSet(ent.AsNullable(), value, index);
+            }
+            index++;
+        }
+
+        if (!found && TryComp<ClockworkBorgChassisVisualsComponent>(ent.Owner, out var config))
+            CaptureChassisLayers((ent.Owner, config), ent.Comp);
+    }
+
+    private bool ConfigureSpriteMovement(Entity<ClockworkBorgComponent> ent, ClockworkBorgVisualStateComponent visual,
+        SpriteMovementComponent? spriteMovement)
+    {
+        var changed = visual.RsiPath != ent.Comp.SpriteRsiPath ||
+            visual.BodyState != ent.Comp.BodyState || visual.MovementState != ent.Comp.MovementState;
+        if (changed)
+        {
+            visual.RsiPath = ent.Comp.SpriteRsiPath;
+            visual.BodyState = ent.Comp.BodyState;
+            visual.MovementState = ent.Comp.MovementState;
+            visual.IdleData = new PrototypeLayerData
+            {
+                RsiPath = ent.Comp.SpriteRsiPath.ToString(),
+                State = ent.Comp.BodyState,
+                Visible = true,
+            };
+            visual.MovingData = new PrototypeLayerData
+            {
+                RsiPath = ent.Comp.SpriteRsiPath.ToString(),
+                State = ent.Comp.MovementState,
+                Visible = true,
+            };
+        }
+
+        if (spriteMovement != null)
+        {
+            // Смена типа шасси может очистить таблицы движения, сохранив сам компонент.
+            spriteMovement.NoMovementLayers[MovementLayer] = visual.IdleData!;
+            spriteMovement.MovementLayers[MovementLayer] = visual.MovingData!;
+        }
+        return changed;
     }
 
     private void UpdateBorgVisuals(Entity<ClockworkBorgComponent> ent)
@@ -113,35 +210,46 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return;
 
+        var visual = EnsureComp<ClockworkBorgVisualStateComponent>(ent.Owner);
+        var bodyChanged = !ReferenceEquals(visual.Sprite, sprite) ||
+            !_sprite.TryGetLayer((ent.Owner, sprite), ClockworkBorgLayers.Body, out var previousBody, logMissing: false) ||
+            !ReferenceEquals(visual.BodyLayer, previousBody);
+        if (bodyChanged && TryComp<ClockworkBorgChassisLayersComponent>(ent.Owner, out var originalLayers))
+            RebindChassisLayers((ent.Owner, sprite), originalLayers);
         var bodyLayer = _sprite.LayerMapReserve((ent.Owner, sprite), ClockworkBorgLayers.Body);
-        var isMoving = TryComp<SpriteMovementComponent>(ent.Owner, out var spriteMovement) && spriteMovement.IsMoving;
-        _sprite.LayerSetData((ent.Owner, sprite), bodyLayer, new PrototypeLayerData
+        visual.Sprite = sprite;
+        visual.BodyLayer = sprite[bodyLayer];
+        TryComp<SpriteMovementComponent>(ent.Owner, out var spriteMovement);
+        var isMoving = spriteMovement?.IsMoving == true;
+        if (ConfigureSpriteMovement(ent, visual, spriteMovement) || bodyChanged || visual.IsMoving == null)
         {
-            RsiPath = ent.Comp.SpriteRsiPath.ToString(),
-            State = isMoving ? ent.Comp.MovementState : ent.Comp.BodyState,
-            Visible = true,
-        });
+            _sprite.LayerSetData((ent.Owner, sprite), bodyLayer, isMoving ? visual.MovingData! : visual.IdleData!);
+        }
+        else if (visual.IsMoving != isMoving)
+            _sprite.LayerSetRsiState((ent.Owner, sprite), bodyLayer, isMoving ? ent.Comp.MovementState : ent.Comp.BodyState);
+        visual.IsMoving = isMoving;
 
         _sprite.LayerMapSet((ent.Owner, sprite), MovementLayer, bodyLayer);
 
-        // У старых шасси нет единого ключа тела: сохраняем видимость всех исходных слоёв.
-        var layerIndex = 0;
-        foreach (var _ in sprite.AllLayers)
+        if (!TryComp<ClockworkBorgChassisLayersComponent>(ent.Owner, out var chassis))
+            return;
+
+        // Скрываем только явно выбранные слои шасси; чужие эффекты остаются независимыми.
+        ISpriteLayer? goldEyesLayer = null;
+        if (_appearance.TryGetData<bool>(ent.Owner, ClockworkBorgVisuals.GoldEyes, out var gold) && gold &&
+            _sprite.TryGetLayer((ent.Owner, sprite), BorgVisualLayers.Light, out var eyes, logMissing: false))
         {
-            if (layerIndex != bodyLayer)
-                HideLayer(layerIndex);
-            layerIndex++;
+            goldEyesLayer = eyes;
         }
 
-        void HideLayer(int index)
+        foreach (var (key, original) in chassis.Layers)
         {
-            if (!_hiddenBorgLayers.TryGetValue(ent.Owner, out var hidden))
-            {
-                hidden = new Dictionary<int, bool>();
-                _hiddenBorgLayers.Add(ent.Owner, hidden);
-            }
-            hidden.TryAdd(index, sprite[index].Visible);
-            _sprite.LayerSetVisible((ent.Owner, sprite), index, false);
+            if (!TryGetChassisLayer((ent.Owner, sprite), key, out var layer) ||
+                !ReferenceEquals(layer, original) || ReferenceEquals(layer, goldEyesLayer))
+                continue;
+
+            visual.HiddenLayers.TryAdd(layer, layer.Visible);
+            _sprite.LayerSetVisible(layer, false);
         }
     }
 
@@ -157,6 +265,8 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
 
     private void OnAiCoreShutdown(Entity<ClockworkConvertedAiCoreComponent> ent, ref ComponentShutdown args)
     {
+        if (!TerminatingOrDeleted(ent.Owner))
+            RemComp<ClockworkAiCoreVisualStateComponent>(ent.Owner);
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return;
 
@@ -168,6 +278,12 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
         if (!TryComp<SpriteComponent>(ent.Owner, out var sprite))
             return;
 
+        var visual = EnsureComp<ClockworkAiCoreVisualStateComponent>(ent.Owner);
+        if (visual.RsiPath == ent.Comp.OverlayRsiPath && visual.State == ent.Comp.OverlayState &&
+            _sprite.TryGetLayer((ent.Owner, sprite), ClockworkAiCoreLayers.Frame, out var existingFrame, logMissing: false) &&
+            ReferenceEquals(visual.FrameLayer, existingFrame))
+            return;
+
         var layer = _sprite.LayerMapReserve((ent.Owner, sprite), ClockworkAiCoreLayers.Frame);
         _sprite.LayerSetData((ent.Owner, sprite), layer, new PrototypeLayerData
         {
@@ -175,5 +291,8 @@ public sealed partial class ClockworkSiliconVisualizerSystem : EntitySystem
             State = ent.Comp.OverlayState,
             Visible = true,
         });
+        visual.RsiPath = ent.Comp.OverlayRsiPath;
+        visual.State = ent.Comp.OverlayState;
+        visual.FrameLayer = sprite[layer];
     }
 }

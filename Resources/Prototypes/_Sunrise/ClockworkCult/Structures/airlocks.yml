@@ -4,6 +4,10 @@
   name: pinion airlock
   description: A reinforced brass airlock adorned with clockwork gears and sacred iconography.
   components:
+  - type: RCDDeconstructable
+    cost: 12
+    delay: 5
+    fx: EffectRCDDeconstruct4
   - type: ContainerFill
     containers:
       board: []
@@ -49,6 +53,10 @@
   name: glass pinion airlock
   description: A reinforced glass airlock framed with rotating celestial gears and brass filigree.
   components:
+  - type: RCDDeconstructable
+    cost: 12
+    delay: 5
+    fx: EffectRCDDeconstruct4
   - type: ContainerFill
     containers:
       board: []

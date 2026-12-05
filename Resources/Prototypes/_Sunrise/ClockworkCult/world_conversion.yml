@@ -108,7 +108,7 @@
     BaseWindoor: SunriseClockworkWindoor
     Grille: SunriseClockworkGrille
     GrilleDiagonal: SunriseClockworkGrille
-    GrilleBroken: SunriseClockworkGrille
+    GrilleBroken: SunriseClockworkGrilleBroken
     Catwalk: SunriseClockworkCatwalk
     BaseGirder: SunriseClockworkGirder
     SheetSteel: SheetBrass

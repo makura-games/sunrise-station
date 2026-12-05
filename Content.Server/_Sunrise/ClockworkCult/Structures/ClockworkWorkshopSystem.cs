@@ -15,8 +15,6 @@ using Content.Shared.Lathe;
 using Content.Shared.Materials;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
-using Content.Shared.UserInterface;
-using Content.Shared.Whitelist;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -35,7 +33,6 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private LatheSystem _lathe = default!;
     [Dependency] private MaterialStorageSystem _materialStorage = default!;
@@ -56,7 +53,6 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         SubscribeLocalEvent<ClockworkWorkshopComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<ClockworkWorkshopComponent, AnchorStateChangedEvent>(OnAnchorChanged);
         SubscribeLocalEvent<ClockworkWorkshopComponent, DisguiseStateChangedEvent>(OnDisguiseChanged);
-        SubscribeLocalEvent<ClockworkWorkshopComponent, ActivatableUIOpenAttemptEvent>(OnUiOpenAttempt);
         SubscribeLocalEvent<ClockworkWorkshopComponent, InteractUsingEvent>(
             OnInteractUsing,
             after: new[] { typeof(DisguiseSystem) },
@@ -144,12 +140,6 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         UpdateVisualState(ent);
     }
 
-    private void OnUiOpenAttempt(Entity<ClockworkWorkshopComponent> ent, ref ActivatableUIOpenAttemptEvent args)
-    {
-        if (!CanOperate(ent, args.User, quiet: args.Silent))
-            args.Cancel();
-    }
-
     private void OnInteractUsing(Entity<ClockworkWorkshopComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled)
@@ -191,35 +181,6 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Проверяет, может ли пользователь открыть мастерскую или загрузить материалы.
-    /// </summary>
-    public bool CanOperate(Entity<ClockworkWorkshopComponent> ent, EntityUid user, bool quiet = false)
-    {
-        if (Disguise.IsDisguised(ent.Owner))
-        {
-            if (!quiet)
-                _popup.PopupEntity(Loc.GetString("clockwork-workshop-disguised"), ent.Owner, user);
-            return false;
-        }
-
-        if (!XformQuery.TryGetComponent(ent.Owner, out var xform) || !xform.Anchored)
-        {
-            if (!quiet)
-                _popup.PopupEntity(Loc.GetString("clockwork-workshop-not-anchored"), ent.Owner, user);
-            return false;
-        }
-
-        if (ent.Comp.Whitelist != null && !_whitelist.IsValid(ent.Comp.Whitelist, user))
-        {
-            if (!quiet)
-                _popup.PopupEntity(Loc.GetString("clockwork-workshop-whitelist-fail"), ent.Owner, user);
-            return false;
-        }
-
-        return true;
     }
 
     /// <summary>

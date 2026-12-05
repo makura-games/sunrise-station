@@ -201,27 +201,27 @@ public sealed partial class DisguiseSystem : EntitySystem
     /// <summary>
     /// Раскрывает активную маскировку <paramref name="ent"/>.
     /// </summary>
-    public bool TryRevealDisguise(Entity<DisguisableComponent> ent, EntityUid? user = null)
+    public bool TryRevealDisguise(Entity<DisguisableComponent> ent, EntityUid? user = null, bool playSound = true)
     {
         if (!CanRevealDisguise(ent))
             return false;
 
-        DoRevealDisguise(ent, user);
+        DoRevealDisguise(ent, user, playSound);
         return true;
     }
 
     /// <summary>
     /// Раскрывает активную маскировку <paramref name="uid"/>.
     /// </summary>
-    public bool TryRevealDisguise(EntityUid uid, DisguisableComponent? comp = null, EntityUid? user = null)
+    public bool TryRevealDisguise(EntityUid uid, DisguisableComponent? comp = null, EntityUid? user = null, bool playSound = true)
     {
         if (!_disguisableQuery.Resolve(uid, ref comp, false))
             return false;
 
-        return TryRevealDisguise((uid, comp), user);
+        return TryRevealDisguise((uid, comp), user, playSound);
     }
 
-    private void DoRevealDisguise(Entity<DisguisableComponent> ent, EntityUid? user = null)
+    private void DoRevealDisguise(Entity<DisguisableComponent> ent, EntityUid? user = null, bool playSound = true)
     {
         if (!_net.IsServer)
             return;
@@ -245,7 +245,8 @@ public sealed partial class DisguiseSystem : EntitySystem
 
         _appearance.SetData(ent.Owner, DisguiseVisuals.Disguised, false);
 
-        _audio.PlayPvs(ent.Comp.SparkSound, ent.Owner);
+        if (playSound)
+            _audio.PlayPvs(ent.Comp.SparkSound, ent.Owner);
 
         if (user != null)
         {

@@ -37,6 +37,7 @@ public abstract partial class SharedEmpSystem : EntitySystem
     public static readonly EntProtoId EmpDisabledEffectPrototype = "EffectEmpDisabled";
     public static readonly SoundSpecifier EmpSound = new SoundPathSpecifier("/Audio/Effects/Lightning/lightningbolt.ogg");
 
+    // Sunrise edit start - настройка звука составного ЭМИ
     /// <summary>
     /// Triggers an EMP pulse at the given location, by first raising an <see cref="EmpAttemptEvent"/>, then by raising <see cref="EmpPulseEvent"/> on all entities in range.
     /// </summary>
@@ -45,7 +46,8 @@ public abstract partial class SharedEmpSystem : EntitySystem
     /// <param name="energyConsumption">The amount of energy consumed by the EMP pulse. In Joule.</param>
     /// <param name="duration">The duration of the EMP effects.</param>
     /// <param name="user">The player that caused the effect. Used for predicted audio.</param>
-    public void EmpPulse(MapCoordinates mapCoordinates, float range, float energyConsumption, TimeSpan duration, EntityUid? user = null)
+    /// <param name="playSound">Воспроизводить ли звук импульса.</param>
+    public void EmpPulse(MapCoordinates mapCoordinates, float range, float energyConsumption, TimeSpan duration, EntityUid? user = null, bool playSound = true)
     {
         foreach (var uid in _lookup.GetEntitiesInRange(mapCoordinates, range))
         {
@@ -55,9 +57,10 @@ public abstract partial class SharedEmpSystem : EntitySystem
         if (_net.IsServer)
             Spawn(EmpPulseEffectPrototype, mapCoordinates);
 
-        var coordinates = _transform.ToCoordinates(mapCoordinates);
-        _audio.PlayPredicted(EmpSound, coordinates, user);
+        if (playSound)
+            _audio.PlayPredicted(EmpSound, _transform.ToCoordinates(mapCoordinates), user);
     }
+    // Sunrise edit end
 
     /// <summary>
     /// Triggers an EMP pulse at the given location, by first raising an <see cref="EmpAttemptEvent"/>, then a raising <see cref="EmpPulseEvent"/> on all entities in range.

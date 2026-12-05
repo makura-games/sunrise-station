@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Content.Shared.Chat.TypingIndicator;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.Soul;
@@ -366,6 +367,7 @@ public sealed class ClockworkSiliconsAndVesselsTest
 
             marauder = em.GetComponent<MindComponent>(marauderMind).OwnedEntity!.Value;
             Assert.That(em.GetComponent<MetaDataComponent>(marauder).EntityPrototype?.ID, Is.EqualTo("SunriseMobClockworkMarauder"));
+            ClockworkCogscarabAndGolemTest.AssertConstructVoice(em, marauder, "Sentrybot");
 
             var combat = em.GetComponent<CombatModeComponent>(marauder);
             Assert.That(combat.CanDisarm, Is.True);
@@ -493,6 +495,7 @@ public sealed class ClockworkSiliconsAndVesselsTest
             wiresSys.TogglePanel(borg, panel, true, cultist);
             interactSys.InteractUsing(cultist, closedUpgrade, borg, coords);
             Assert.That(em.IsQueuedForDeletion(closedUpgrade), Is.True);
+            Assert.That(em.GetComponent<TypingIndicatorComponent>(borg).TypingIndicatorPrototype.Id, Is.EqualTo("SunriseClock"));
             Assert.That(panel.Open, Is.False);
             Assert.That(em.GetComponent<LockComponent>(borg).Locked, Is.True);
             Assert.That(em.HasComponent<ClockworkBorgComponent>(borg), Is.True);

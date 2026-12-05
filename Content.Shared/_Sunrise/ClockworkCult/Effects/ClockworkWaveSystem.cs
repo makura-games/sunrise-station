@@ -12,7 +12,8 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
     private static readonly EntProtoId HeartbeatShockWave = "SunriseClockworkHeartShockWave";
     private static readonly EntProtoId AwakeningShockWave = "SunriseClockworkAwakeningShockWave";
 
-    public void SpawnHeartbeatShockWave(EntityCoordinates coordinates) => Spawn(HeartbeatShockWave, coordinates);
+    public void SpawnHeartbeatShockWave(EntityUid source) =>
+        SpawnAttachedTo(HeartbeatShockWave, new EntityCoordinates(source, Vector2.Zero));
 
     public void SpawnAwakeningShockWave(EntityCoordinates coordinates) => Spawn(AwakeningShockWave, coordinates);
 
@@ -35,7 +36,7 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
     /// </summary>
     public uint SpawnHeartStunWave(MapCoordinates mapCoords, float maxRadius)
     {
-        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
+        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= SunriseWaveLimits.MinimumRadius)
             return 0;
 
         return _waves.SpawnWave(
@@ -59,7 +60,7 @@ public sealed partial class ClockworkWaveSystem : EntitySystem
     /// </summary>
     public uint SpawnHeartHealWave(MapCoordinates mapCoords, float maxRadius)
     {
-        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= Content.Shared._Sunrise.Effects.SunriseWaveLimits.MinimumRadius)
+        if (mapCoords.MapId == MapId.Nullspace || maxRadius <= SunriseWaveLimits.MinimumRadius)
             return 0;
 
         return _waves.SpawnWave(

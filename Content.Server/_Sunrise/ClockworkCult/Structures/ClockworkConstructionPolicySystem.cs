@@ -66,7 +66,7 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
         {
             foreach (var pending in _construction.Reservations)
             {
-                if (pending == ownReservation || pending.ConstructionId != "SunriseHeraldsBeacon")
+                if (pending == ownReservation || !pending.RequiresFreeClockworkArea)
                     continue;
                 if (TryGetArea(pending.Location, out var otherStation, out var otherArea) &&
                     station == otherStation && area == otherArea)

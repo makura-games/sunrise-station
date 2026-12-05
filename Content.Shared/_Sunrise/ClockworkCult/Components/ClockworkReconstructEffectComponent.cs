@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.WorldConversion;
+using Content.Shared._Sunrise.Mech;
 using Content.Shared.EntityEffects;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
@@ -15,17 +16,13 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkReconstructEffectComponent : Component
 {
-    /// <summary>Снимок энергии ЭМИ источника.</summary>
+    /// <summary>Снимок профиля воздействия на гуманоидов из источника волны.</summary>
     [DataField]
-    public float HumanoidEmpEnergy = 50000f;
+    public ProtoId<EntityEffectPrototype> ReconstructionPenalty = "SunriseClockworkReconstructionPenalty";
 
-    /// <summary>Снимок длительности ЭМИ источника.</summary>
+    /// <summary>Снимок профиля обращения мехов из источника волны.</summary>
     [DataField]
-    public TimeSpan HumanoidEmpDuration = TimeSpan.FromSeconds(5);
-
-    /// <summary>Снимок паралича источника.</summary>
-    [DataField]
-    public TimeSpan HumanoidParalyzeDuration = TimeSpan.FromSeconds(5);
+    public ProtoId<MechConversionPrototype>? ReconstructionMechConversion;
 
     /// <summary>
     /// Начальный и конечный масштаб спрайта (0.1x, как в DM).

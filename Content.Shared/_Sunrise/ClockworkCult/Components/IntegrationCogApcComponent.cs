@@ -63,13 +63,13 @@ public sealed partial class IntegrationCogApcComponent : Component
     public EntProtoId SteamEffectPrototype = "SunriseEffectClockworkSteam";
 
     [DataField]
-    public SoundSpecifier? WhooshSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/steam_whoosh.ogg");
+    public SoundSpecifier? WhooshSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/steam_whoosh.ogg", AudioParams.Default.WithVolume(-26f).WithMaxDistance(5f));
 
     [DataField]
     public SoundSpecifier? InstallSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/integration_cog_install.ogg");
 
     [DataField]
-    public SoundSpecifier? PrySound = new SoundPathSpecifier("/Audio/Items/deconstruct.ogg");
+    public SoundSpecifier? PrySound = new SoundPathSpecifier("/Audio/Items/crowbar.ogg");
 }
 
 /// <summary>

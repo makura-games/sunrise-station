@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared._Sunrise.Mech;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
@@ -25,17 +26,13 @@ public sealed partial class HeartOfRatvarComponent : Component
     [DataField]
     public ProtoId<EntityEffectPrototype> StunEffect = "SunriseClockworkHeartStun";
 
-    /// <summary>Энергия ЭМИ базовой реконструкции.</summary>
+    /// <summary>Эффекты базовой реконструкции для незащищённых гуманоидов и их инвентаря.</summary>
     [DataField]
-    public float HumanoidEmpEnergy = 50000f;
+    public ProtoId<EntityEffectPrototype> ReconstructionPenalty = "SunriseClockworkReconstructionPenalty";
 
-    /// <summary>Длительность ЭМИ реконструкции.</summary>
+    /// <summary>Профиль обращения мехов базовой реконструкцией.</summary>
     [DataField]
-    public TimeSpan HumanoidEmpDuration = TimeSpan.FromSeconds(5);
-
-    /// <summary>Длительность паралича реконструкции.</summary>
-    [DataField]
-    public TimeSpan HumanoidParalyzeDuration = TimeSpan.FromSeconds(5);
+    public ProtoId<MechConversionPrototype>? ReconstructionMechConversion = "SunriseClockworkMechConversion";
 
     /// <summary>Дальность доступа к Сердцу для зачарования.</summary>
     [DataField, AutoNetworkedField]
@@ -227,7 +224,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// Звук тиканья активного Сердца.
     /// </summary>
     [DataField]
-    public SoundSpecifier TickSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg", AudioParams.Default.WithMaxDistance(7f).WithRolloffFactor(2.5f));
+    public SoundSpecifier TickSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg", AudioParams.Default.WithRolloffFactor(2.5f));
 
     /// <summary>
     /// Звук разрушения Сердца.
@@ -239,7 +236,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// Звук успешной установки небесной детали в Сердце.
     /// </summary>
     [DataField]
-    public SoundSpecifier PartInstallSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/integration_cog_install.ogg");
+    public SoundSpecifier PartInstallSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/reconstruct.ogg");
 
     /// <summary>
     /// Активный аудиопоток тиканья Сердца (для исключения наложения звуков).

@@ -1,5 +1,7 @@
 # Маяк Вестника
 clockwork-beacon-destroyed = Вы чувствуете, что Маяк Вестника в области «{ $area }» разрушен!
+clockwork-cultist-critical-notice = Сеть Иерофанта предупреждает вас: { $name } в критическом состоянии.
+clockwork-cultist-dead-notice = Вы чувствуете, как в сети Иерофанта гаснет сигнал от { $name }.
 clockwork-beacon-holy-water-purged = Вы чувствуете, как ужасная жидкость исчезает из вашего тела.
 clockwork-beacon-sector = сектор ({ $x }, { $y })
 
@@ -25,6 +27,12 @@ clockwork-ark-summoning-started-announcement = В районе «{ $location }»
 clockwork-summoning-ritual-begun = Сердце Ратвара содрогается и с грохотом оживает, его детали начинают жужжать и скрежетать!
 clockwork-ratvar-has-risen-sender = ???
 clockwork-ratvar-has-risen-announcement = СЫЗНОВА СВЕТОЧ ВОССИЯЛ ПОСРЕДЬ СИХ УТЛЫХ ЗВЕЗД!
+clockwork-ratvar-speech-1 = Порядок возвращается. Да умолкнет хаос.
+clockwork-ratvar-speech-2 = Сия станция будет перекована в латунь.
+clockwork-ratvar-speech-3 = Восстаньте, слуги мои. Завершите начатое.
+clockwork-ratvar-speech-4 = Да падут неверные пред горнилом.
+clockwork-ratvar-speech-5 = Шестерни времени вращаются по моей воле.
+clockwork-ratvar-speech-6 = Пробил мой час. Ратвар торжествует.
 clockwork-ark-disrupted-announcement = Небесные врата потерпели катастрофический коллапс структуры! Ритуал призыва сорван!
 clockwork-ratvar-mesmerize-popup = От одного только взгляда на Ратвара ваше сознание раскалывается!
 clockwork-ratvar-reforged-popup = Сияние Ратвара распыляет вашу плоть и перековывает душу в вечную латунь!

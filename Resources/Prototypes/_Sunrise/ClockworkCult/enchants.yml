@@ -11,8 +11,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
   overlayState: clock_slab_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantSlabKnock
@@ -26,8 +24,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
   overlayState: clock_slab_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantSlabReform
@@ -41,8 +37,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
   overlayState: clock_slab_overlay_3
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantSlabTeleport
@@ -56,8 +50,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
   overlayState: clock_slab_overlay_4
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantSlabHeal
@@ -71,8 +63,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
   overlayState: clock_slab_overlay_5
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantSlabHide
@@ -86,8 +76,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
   overlayState: clock_slab_overlay_6
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
 
 # Чары Странного Осколка (SunriseStrangeShard)
 - type: itemEnchant
@@ -102,8 +90,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
   overlayState: shard_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantShardTime
@@ -117,8 +103,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
   overlayState: shard_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantShardReconstruct
@@ -132,8 +116,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
   overlayState: shard_overlay_3
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg
 
 # Чары Оружия и Экипировки
 # Чары Ратварианского Копья (SunriseRatvarianSpear)
@@ -150,8 +132,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
   overlayState: ratvarian_spear0_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
   - type: EntityEffectMelee
     effects:
@@ -179,8 +159,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
   overlayState: ratvarian_spear0_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
   - type: EntityEffectMelee
     effects:
@@ -209,8 +187,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
   overlayState: clock_hammer0_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
   components:
   - type: EntityEffectMelee
     effects:
@@ -238,8 +214,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
   overlayState: clock_hammer0_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
   components:
   - type: EntityEffectMelee
     effects:
@@ -268,8 +242,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
   overlayState: clock_sword_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
   - type: EntityEffectMelee
     effects:
@@ -296,10 +268,11 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
   overlayState: clock_sword_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
   - type: ClockworkSwordSwordsmanEnchant
+    damage:
+      types:
+        Slash: 15
   - type: ClockworkEnchantActivatable
     action: ActionClockworkEnchantSwordSwordsman
 
@@ -317,8 +290,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
   overlayState: brass_buckler_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
   - type: EntityEffectMelee
     effects:
@@ -345,8 +316,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
   overlayState: brass_buckler_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
   components:
   - type: ClockworkBucklerFlashEnchant
   - type: ClockworkEnchantActivatable
@@ -365,8 +334,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
   overlayState: clockwork_robe_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
   components:
   - type: ClockworkRobeInvisEnchant
   - type: ClockworkEnchantActivatable
@@ -384,8 +351,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
   overlayState: clockwork_robe_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
   components:
   - type: ClockworkRobeSpeedEnchant
   - type: ClockworkEnchantActivatable
@@ -404,8 +369,6 @@
   charges: 7
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
   overlayState: clockwork_cuirass_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg
   components:
   - type: ClockworkArmorReflectEnchant
   - type: Reflect
@@ -427,8 +390,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
   overlayState: clockwork_cuirass_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg
   components:
   - type: ClockworkArmorAbsorbEnchant
 
@@ -444,10 +405,9 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
   overlayState: clockwork_cuirass_overlay_3
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/reconstruct.ogg
   components:
   - type: ClockworkArmorHardenEnchant
+    modifiers: SunriseClockworkCuirassHarden
   - type: ClockworkEnchantActivatable
     action: ActionClockworkEnchantArmorHarden
 
@@ -464,8 +424,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
   overlayState: clockwork_gauntlets_overlay_1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
   components:
   - type: ClockworkGlovesFastpunchEnchant
   - type: ClockworkEnchantActivatable
@@ -483,8 +441,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
   overlayState: clockwork_gauntlets_overlay_2
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
   components:
   - type: ClockworkGlovesStunhandEnchant
 
@@ -500,8 +456,6 @@
   charges: 1
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
   overlayState: clockwork_gauntlets_overlay_3
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
   components:
   - type: ClockworkGlovesFireEnchant
   - type: ClockworkEnchantActivatable
@@ -518,8 +472,6 @@
   powerCost: 0
   castDelay: 5
   charges: 1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantHeartHeal
@@ -533,8 +485,6 @@
   powerCost: 0
   castDelay: 5
   charges: 1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg
 
 - type: itemEnchant
   id: ClockworkEnchantHeartStun
@@ -548,5 +498,3 @@
   powerCost: 0
   castDelay: 5
   charges: 1
-  applySound:
-    path: /Audio/_Sunrise/ClockworkCult/invoke_general.ogg

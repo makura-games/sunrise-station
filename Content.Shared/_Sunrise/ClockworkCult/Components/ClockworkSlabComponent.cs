@@ -80,22 +80,16 @@ public sealed partial class ClockworkSlabComponent : Component
     public EntProtoId FalseWallPrototype = "SunriseWallSolidFalse";
 
     /// <summary>
-    /// Дополнительные прототипы стен для преобразования помимо стен с WallReplacementMarker.
-    /// </summary>
-    [DataField]
-    public HashSet<EntProtoId> ReformableWallPrototypes = new();
-
-    /// <summary>
     /// Звук завершения телепортации плитой.
     /// </summary>
     [DataField]
-    public SoundSpecifier TeleportSound = new SoundPathSpecifier("/Audio/Machines/phasein.ogg");
+    public SoundSpecifier TeleportSound = new SoundPathSpecifier("/Audio/Machines/phasein.ogg", AudioParams.Default.WithVolume(-14f).WithMaxDistance(8f));
 
     /// <summary>
     /// Звук снятия болтов двери, отпирания хранилищ или наручников.
     /// </summary>
     [DataField]
-    public SoundSpecifier KnockSound = new SoundPathSpecifier("/Audio/Magic/knock.ogg");
+    public SoundSpecifier KnockSound = new SoundPathSpecifier("/Audio/Magic/knock.ogg", AudioParams.Default.WithVolume(-14f).WithMaxDistance(8f));
 
     /// <summary>
     /// Звук эффектов плиты: оглушения, лечения, преобразования или маскировки.

@@ -35,8 +35,6 @@ public sealed partial class SharedClockworkSiliconSystem : EntitySystem
     [Dependency] private EntityQuery<StationAiHeldComponent> _aiHeldQuery = default!;
     [Dependency] private EntityQuery<StationAiCoreComponent> _aiCoreQuery = default!;
 
-    private static readonly EntProtoId BorgNightVision = "SunriseClockworkBorgNightVision";
-
     public override void Initialize()
     {
         base.Initialize();
@@ -56,17 +54,31 @@ public sealed partial class SharedClockworkSiliconSystem : EntitySystem
     }
 
     /// <summary>Добавляет культовый источник ПНВ обращённому боргу.</summary>
-    public void ApplyBorgNightVision(EntityUid uid)
+    public void ApplyBorgNightVision(EntityUid uid, EntProtoId? prototype = null)
     {
-        if (_net.IsServer && _borgQuery.HasComp(uid) && !_scarabQuery.HasComp(uid))
-            _statusEffects.TrySetStatusEffectDuration(uid, BorgNightVision);
+        if (!_net.IsServer || !_borgQuery.HasComp(uid) || _scarabQuery.HasComp(uid) ||
+            !TryComp<ClockworkCultistComponent>(uid, out var cultist))
+            return;
+
+        var effect = prototype ?? cultist.BorgNightVisionEffect;
+        if (cultist.AppliedBorgNightVisionEffect is { } previous && previous != effect)
+            RemoveBorgNightVision(uid);
+
+        cultist.BorgNightVisionEffect = effect;
+        if (_statusEffects.TrySetStatusEffectDuration(uid, effect))
+            cultist.AppliedBorgNightVisionEffect = effect;
     }
 
     /// <summary>Удаляет источник ПНВ культа при деконверсии борга.</summary>
     public void RemoveBorgNightVision(EntityUid uid)
     {
-        if (_net.IsServer && !TerminatingOrDeleted(uid) &&
-            _statusEffects.TryGetStatusEffect(uid, BorgNightVision, out var effect))
+        if (!_net.IsServer || TerminatingOrDeleted(uid) ||
+            !TryComp<ClockworkCultistComponent>(uid, out var cultist))
+            return;
+
+        var prototype = cultist.AppliedBorgNightVisionEffect ?? cultist.BorgNightVisionEffect;
+        cultist.AppliedBorgNightVisionEffect = null;
+        if (_statusEffects.TryGetStatusEffect(uid, prototype, out var effect))
         {
             Del(effect.Value);
         }

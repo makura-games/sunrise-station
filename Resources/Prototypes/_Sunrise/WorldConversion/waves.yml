@@ -8,7 +8,7 @@
     effectsWhitelist:
       components: [MobState, StationAiCore, Mech]
     startSound:
-      path: /Audio/_Sunrise/ClockworkCult/ratvar_attack.ogg
+      path: /Audio/Effects/Grenades/Supermatter/whitehole_start.ogg
       params:
         volume: 1
     visual:

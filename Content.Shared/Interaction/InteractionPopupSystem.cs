@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Interaction; // Sunrise added - проверка реакции на взаимодействие
 using Content.Shared._Sunrise.Mood;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.IdentityManagement;
@@ -45,6 +46,11 @@ public sealed partial class InteractionPopupSystem : EntitySystem
 
     private void OnInteractHand(EntityUid uid, InteractionPopupComponent component, InteractHandEvent args)
     {
+        // Sunrise added start - пропуск отключённой реакции на нажатие рукой
+        if (!component.OnHand)
+            return;
+        // Sunrise added end
+
         SharedInteract(uid, component, args, args.Target, args.User);
     }
 
@@ -69,6 +75,13 @@ public sealed partial class InteractionPopupSystem : EntitySystem
         {
             return;
         }
+
+        // Sunrise added start - проверка реакции на взаимодействие
+        var attempt = new InteractionPopupAttemptEvent(user);
+        RaiseLocalEvent(uid, ref attempt);
+        if (attempt.Cancelled)
+            return;
+        // Sunrise added end
 
         args.Handled = true;
 

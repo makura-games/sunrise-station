@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
@@ -9,6 +10,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class ClockworkRevealedComponent : Component
 {
+    /// <summary>Прототип визуальных слоёв раскрытия.</summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<ClockworkRevealVisualsPrototype> VisualProfile = "SunriseClockworkReveal";
+
     /// <summary>Множитель цены чар после раскрытия.</summary>
     [DataField, AutoNetworkedField]
     public float EnchantCostMultiplier = 0.75f;

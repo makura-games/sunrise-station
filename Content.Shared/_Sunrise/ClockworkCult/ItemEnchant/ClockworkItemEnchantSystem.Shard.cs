@@ -224,7 +224,7 @@ public sealed partial class ClockworkItemEnchantSystem
             var golem = Spawn(shard.Comp.GolemPrototype, _transform.GetMoverCoordinates(target));
             candidate = golem;
             EnsureComp<ClockworkCultistComponent>(golem);
-            var created = new ClockworkGolemCreatedEvent(golem, mind);
+            var created = new ClockworkGolemCreatedEvent(golem, mind, target);
             RaiseLocalEvent(created);
             if (!created.Success)
                 return false;
@@ -315,7 +315,7 @@ public sealed partial class ClockworkItemEnchantSystem
         {
             // Запускаем внешний лёгкий и внутренний сильный ЭМИ-импульс.
             _emp.EmpPulse(userCoords, shard.Comp.EmpLightRange, shard.Comp.EmpLightEnergy, shard.Comp.EmpLightDisableDuration, user);
-            _emp.EmpPulse(userCoords, shard.Comp.EmpRange, shard.Comp.EmpEnergy, shard.Comp.EmpDisableDuration, user);
+            _emp.EmpPulse(userCoords, shard.Comp.EmpRange, shard.Comp.EmpEnergy, shard.Comp.EmpDisableDuration, user, playSound: false);
             _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpRange, shard.Comp.StrongEmpVisual);
             _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpLightRange, shard.Comp.LightEmpVisual);
         }
@@ -347,9 +347,8 @@ public sealed partial class ClockworkItemEnchantSystem
         wave.User = user;
         wave.Radius = shard.Comp.ReconstructRadius;
         wave.ConversionMap = shard.Comp.ConversionMap;
-        wave.HumanoidEmpEnergy = shard.Comp.HumanoidEmpEnergy;
-        wave.HumanoidEmpDuration = shard.Comp.HumanoidEmpDuration;
-        wave.HumanoidParalyzeDuration = shard.Comp.HumanoidParalyzeDuration;
+        wave.ReconstructionPenalty = shard.Comp.ReconstructionPenalty;
+        wave.ReconstructionMechConversion = shard.Comp.ReconstructionMechConversion;
         wave.ReconstructionEffect = shard.Comp.ReconstructionEffect;
         Dirty(waveUid, wave);
     }
@@ -378,7 +377,8 @@ public sealed partial class ClockworkItemEnchantSystem
         var coords = xform.Coordinates;
 
         RaiseLocalEvent(new WorldConversionRequestedEvent(coords, wave.Radius, wave.ConversionMap));
-        RaiseLocalEvent(new ClockworkReconstructionEvent(coords, wave.Radius, wave.User ?? waveUid, wave.HumanoidEmpEnergy, wave.HumanoidEmpDuration, wave.HumanoidParalyzeDuration));
+        RaiseLocalEvent(new ClockworkReconstructionEvent(
+            coords, wave.Radius, wave.User ?? waveUid, wave.ReconstructionPenalty, wave.ReconstructionMechConversion));
 
         _effects.TryApplyEffect(waveUid, new Content.Shared._Sunrise.EntityEffects.Effects.SunriseAreaEffect
         {

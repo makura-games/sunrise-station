@@ -870,7 +870,6 @@ public sealed class ClockworkHeartAndAscensionTest
 
             var arkComp = em.GetComponent<ArkOfClockworkJusticarComponent>(arkUid);
             arkComp.StageAudioStream = em.SpawnEntity(null, coords);
-            arkComp.PulseAudioStream = em.SpawnEntity(null, coords);
 
             var fatalDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = 5000 } };
             damageSys.TryChangeDamage(arkUid, fatalDamage, ignoreResistances: true);
@@ -878,7 +877,6 @@ public sealed class ClockworkHeartAndAscensionTest
             Assert.That(em.EntityExists(arkUid), Is.True);
             Assert.That(arkComp.Disrupting, Is.True);
             Assert.That(arkComp.StageAudioStream, Is.Null);
-            Assert.That(arkComp.PulseAudioStream, Is.Null);
             var firstExplosion = arkComp.DisruptionExplosionTime;
             damageSys.TryChangeDamage(arkUid, fatalDamage, ignoreResistances: true);
             Assert.That(arkComp.DisruptionExplosionTime, Is.EqualTo(firstExplosion));

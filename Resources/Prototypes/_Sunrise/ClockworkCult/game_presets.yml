@@ -10,4 +10,7 @@
   rules:
   - ClockworkCult
   - BasicStationEventScheduler
+  - MeteorSwarmScheduler
   - BasicRoundstartVariation
+  - SpaceTrafficControlEventScheduler
+  - SubGamemodesRule

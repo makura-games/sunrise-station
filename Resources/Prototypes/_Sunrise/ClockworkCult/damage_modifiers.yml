@@ -1,0 +1,8 @@
+- type: damageModifierSet
+  id: SunriseClockworkCuirassHarden
+  coefficients:
+    Blunt: 0.2
+    Slash: 0.2
+    Piercing: 0.3
+    Heat: 0.2
+    Shock: 0.4

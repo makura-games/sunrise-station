@@ -1,0 +1,4 @@
+- type: !PartialOnly entity
+  id: WallSolid
+  components:
+  - type: ClockworkReformableWall

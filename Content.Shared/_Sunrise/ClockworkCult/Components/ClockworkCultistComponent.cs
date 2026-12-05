@@ -6,6 +6,7 @@ using Content.Shared.StatusIcon;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
@@ -15,6 +16,27 @@ public sealed partial class ClockworkCultistComponent : Component
     /// <summary>Серверное правило, к которому привязаны личные цели этого культиста.</summary>
     [ViewVariables]
     public EntityUid? ObjectiveRule;
+
+    /// <summary>Значок подготовки касания Мидаса в меню магии.</summary>
+    [DataField]
+    public SpriteSpecifier MidasPreparationIcon = new SpriteSpecifier.Rsi(
+        new ResPath("/Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi"), "hand");
+
+    /// <summary>Анимация подготовки магии для окружающих.</summary>
+    [DataField]
+    public SpriteSpecifier.Rsi PreparationObserverAnimation = new(
+        new ResPath("/Textures/_Sunrise/Interface/Misc/cogbar.rsi"), "cog");
+
+    /// <summary>Звук сообщения союзникам о критическом состоянии или смерти культиста.</summary>
+    [DataField]
+    public SoundSpecifier? CasualtySound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/clash.ogg");
+
+    /// <summary>Источник ночного зрения для культового шасси.</summary>
+    [DataField]
+    public EntProtoId BorgNightVisionEffect = ClockworkBorgPreset.DefaultNightVisionEffect;
+
+    /// <summary>Назначенный источник ПНВ, который снимается при смене пресета или деконверсии.</summary>
+    public EntProtoId? AppliedBorgNightVisionEffect;
 
     public static readonly ProtoId<SunriseFactionPrototype> DefaultWorkshopFaction = "Clockwork";
     public static readonly ProtoId<NpcFactionPrototype> DefaultClockworkFactionId = "ClockworkCult";
@@ -27,11 +49,15 @@ public sealed partial class ClockworkCultistComponent : Component
     [DataField, AutoNetworkedField]
     public EntProtoId MidasActionPrototype = "ActionClockworkMidasTouch";
 
+    /// <summary>Выданное подготовленное действие Мидаса.</summary>
+    [DataField, AutoNetworkedField]
+    public EntityUid? MidasAction;
+
     /// <summary>Фракция, оплачивающая подготовку Мидаса.</summary>
     [DataField, AutoNetworkedField]
     public ProtoId<SunriseFactionPrototype> MidasFaction = DefaultWorkshopFaction;
 
-    /// <summary>Звук подготовки и резервный звук касания.</summary>
+    /// <summary>Резервный звук применения касания.</summary>
     [DataField, AutoNetworkedField]
     public SoundSpecifier MidasCastSound = new SoundPathSpecifier("/Audio/_Sunrise/ClockworkCult/invoke_general.ogg");
 

@@ -2,7 +2,6 @@ using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Mind.Components;
-using Content.Shared.Mobs;
 using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
@@ -160,11 +159,9 @@ public sealed partial class ClockworkBorgUpgradeSystem
         }
     }
 
-    private void OnBorgMobStateChanged(Entity<ClockworkCultistComponent> ent, ref MobStateChangedEvent args)
+    internal void DeconvertDeadBorg(EntityUid borg)
     {
-        if (args.NewMobState != MobState.Dead ||
-            _scarabQuery.HasComp(ent.Owner) ||
-            !_borgQuery.TryGetComponent(ent.Owner, out var chassis))
+        if (_scarabQuery.HasComp(borg) || !_borgQuery.TryGetComponent(borg, out var chassis))
         {
             return;
         }
@@ -172,10 +169,10 @@ public sealed partial class ClockworkBorgUpgradeSystem
         if (chassis.BrainEntity is { } brain && _vesselQuery.HasComp(brain))
             return;
 
-        _cultist.TryDeconvertCultist(ent.Owner, silent: true);
+        _cultist.TryDeconvertCultist(borg, silent: true);
 
-        if (!_clockBorgQuery.HasComp(ent.Owner))
-            RemComp<BlockLawChangeComponent>(ent.Owner);
+        if (!_clockBorgQuery.HasComp(borg))
+            RemComp<BlockLawChangeComponent>(borg);
 
         if (chassis.BrainEntity is { } regularBrain)
             StripCultFromBrain(regularBrain);

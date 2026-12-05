@@ -25,7 +25,10 @@ public sealed partial class ChatSystem
         ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
         Color? colorOverride = null,
         bool globalTts = false, // Sunrise added - глобальный маршрут озвучки
-        float ttsVolumeModifier = 1.2f) // Sunrise added - громкость глобальной озвучки
+        // Sunrise added start - настройки глобальной озвучки
+        float ttsVolumeModifier = 1.2f,
+        string? ttsEffect = null)
+        // Sunrise added end
     {
         sender ??= Loc.GetString("chat-manager-sender-announcement");
 
@@ -47,7 +50,7 @@ public sealed partial class ChatSystem
                 _audio.PlayGlobal(announcementSound, Filter.Broadcast(), true);
 
             if (playTts)
-                _tts.PlayGlobalTts(message, announceVoice, ttsVolumeModifier);
+                _tts.PlayGlobalTts(message, announceVoice, ttsVolumeModifier, ttsEffect);
         }
         else if (playTts)
         {

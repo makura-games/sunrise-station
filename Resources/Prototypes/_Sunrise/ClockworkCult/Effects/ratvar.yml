@@ -23,16 +23,10 @@
     successEffects:
     - !type:SpawnEntity
       entity: SunriseClockworkGearConvertEffect
-    - !type:SunrisePlaySound
-      sound:
-        path: /Audio/_Sunrise/ClockworkCult/constructform.ogg
   - !type:ClockworkConvertBorg
     successEffects:
     - !type:SpawnEntity
       entity: SunriseClockworkGearConvertEffect
-    - !type:SunrisePlaySound
-      sound:
-        path: /Audio/_Sunrise/ClockworkCult/constructform.ogg
     - !type:PopupMessage
       type: Pvs
       visualType: Large
@@ -43,10 +37,6 @@
     - !type:SunriseWhitelistCondition
       blacklist:
         components: [HumanoidProfile, BorgChassis, StationAiCore, Mech, ClockworkAnimal]
-    successEffects:
-    - !type:SunrisePlaySound
-      sound:
-        path: /Audio/_Sunrise/ClockworkCult/constructform.ogg
   - !type:SunriseReplaceBody
     prototypes: [SunriseMobClockworkMarauder, SunriseMobCogscarab, PlayerBorgBattery]
     gibOriginal: true
@@ -67,9 +57,6 @@
     - !type:SunriseAddComponents
       components:
       - type: ClockworkCultist
-    - !type:SunrisePlaySound
-      sound:
-        path: /Audio/_Sunrise/ClockworkCult/constructform.ogg
     - !type:PopupMessage
       type: Local
       visualType: LargeCaution

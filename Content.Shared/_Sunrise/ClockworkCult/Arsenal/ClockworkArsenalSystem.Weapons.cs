@@ -72,8 +72,7 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnSwordGetMeleeDamage(Entity<ClockworkSwordsmanBuffComponent> ent, ref GetMeleeDamageEvent args)
     {
-        // По DM во время Swordsman урон снижается до 15 Slash при двукратном ускорении ударов.
-        args.Damage = new DamageSpecifier { DamageDict = { ["Slash"] = ent.Comp.BuffedDamage } };
+        args.Damage = new DamageSpecifier(ent.Comp.BuffedDamage);
     }
 
     private void OnSwordsmanBuffShutdown(Entity<ClockworkSwordsmanBuffComponent> ent, ref ComponentShutdown args)
@@ -141,7 +140,7 @@ public sealed partial class ClockworkArsenalSystem
         buff.AddedUnremoveable = addedUnremoveable;
         buff.EndTime = _timing.CurTime + sword.Comp.Duration;
         buff.OriginalAttackRate = originalRate;
-        buff.BuffedDamage = sword.Comp.Damage;
+        buff.BuffedDamage = new DamageSpecifier(sword.Comp.Damage);
         buff.Holder = user;
         Dirty(sword.Owner, buff);
 

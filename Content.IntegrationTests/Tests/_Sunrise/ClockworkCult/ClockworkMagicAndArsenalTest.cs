@@ -2,6 +2,7 @@ using Content.Shared._Sunrise.TimeDilation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Robust.Shared.Audio.Components;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server.Body.Systems;
@@ -12,7 +13,6 @@ using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using Content.Shared._Sunrise.Disguise;
-using Content.Shared._Sunrise.EntityEffects.Effects.Transform;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.ActionBlocker;
@@ -33,8 +33,6 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
 using Content.Shared.Emp;
-using Content.Shared.EntityEffects;
-using Content.Shared.EntityEffects.Effects.StatusEffects;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Flash.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -55,7 +53,6 @@ using Content.Shared.Power.EntitySystems;
 using Content.Shared.Projectiles;
 using Content.Shared.Stacks;
 using Content.Shared.StatusEffectNew;
-using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Content.Shared.Storage.Components;
@@ -86,6 +83,23 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkMagicAndArsenalTest
 {
+    [TestPrototypes]
+    private const string ReconstructionPenaltyPrototypes = """
+- type: entityEffect
+  id: SunriseTestClockworkReconstructionPenalty
+  effects:
+  - !type:SunriseContentsEffect
+    blacklist:
+      components: [ClockworkCultist, BibleUser]
+    effects:
+    - !type:SunriseEmpTarget
+      energy: 1000
+      duration: 2
+  - !type:ModifyParalysis
+    type: Add
+    time: 5
+""";
+
     [TestCase("SunriseAltarCredence", "Table")]
     [TestCase("SunriseAltarCredence", "TableReinforced")]
     [TestCase("SunriseRatvarWorkshop", "TableGlass")]
@@ -176,73 +190,6 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(body.LinearVelocity.X, Is.GreaterThan(0f));
         });
 
-        await pair.CleanReturnAsync();
-    }
-
-    /// <summary>Проверяет замену длительности оглушения без удаления обновляемого эффекта в конце тика.</summary>
-    [Test]
-    public async Task ModifyStunSetDurationTest()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var em = server.EntMan;
-        var effects = server.System<SharedEntityEffectsSystem>();
-        var status = server.System<StatusEffectsSystem>();
-        var timing = server.ResolveDependency<IGameTiming>();
-        var map = await pair.CreateTestMap();
-        EntityUid target = default;
-
-        void SetStun(TimeSpan? duration)
-        {
-            effects.TryApplyEffects(target,
-                [new SunriseModifyStun { Type = StatusEffectMetabolismType.Set, Time = duration }]);
-        }
-
-        await server.WaitPost(() =>
-        {
-            target = em.SpawnEntity("MobHuman", map.GridCoords);
-            server.System<SharedStunSystem>().TryAddStunDuration(target, TimeSpan.FromSeconds(0.1));
-            SetStun(null);
-        });
-        await pair.RunSeconds(0.25f);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(status.TryGetStatusEffect(target, SharedStunSystem.StunId, out var stun), Is.True);
-            Assert.That(em.GetComponent<StatusEffectComponent>(stun!.Value).EndEffectTime, Is.Null);
-            Assert.That(em.HasComponent<StunnedComponent>(target), Is.True);
-        });
-
-        await server.WaitPost(() =>
-        {
-            SetStun(TimeSpan.FromSeconds(10));
-            SetStun(TimeSpan.FromSeconds(0.5));
-        });
-        await pair.RunTicksSync(3);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(status.TryGetStatusEffect(target, SharedStunSystem.StunId, out var stun), Is.True);
-            var remaining = em.GetComponent<StatusEffectComponent>(stun!.Value).EndEffectTime - timing.CurTime;
-            Assert.That(remaining, Is.GreaterThan(TimeSpan.Zero).And.LessThan(TimeSpan.FromSeconds(1)));
-            Assert.That(em.HasComponent<StunnedComponent>(target), Is.True);
-        });
-        await pair.RunSeconds(0.75f);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(status.HasStatusEffect(target, SharedStunSystem.StunId), Is.False);
-            Assert.That(em.HasComponent<StunnedComponent>(target), Is.False);
-        });
-
-        await server.WaitPost(() =>
-        {
-            SetStun(TimeSpan.FromSeconds(10));
-            SetStun(TimeSpan.Zero);
-        });
-        await pair.RunTicksSync(3);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(status.HasStatusEffect(target, SharedStunSystem.StunId), Is.False);
-            Assert.That(em.HasComponent<StunnedComponent>(target), Is.False);
-        });
         await pair.CleanReturnAsync();
     }
 
@@ -407,21 +354,24 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(enchantSys.TryApplyEnchant(slab, "ClockworkEnchantSlabHide", cultist), Is.True);
             em.EventBus.RaiseLocalEvent(slab, new AfterInteractEvent(cultist, slab, altar, em.GetComponent<TransformComponent>(altar).Coordinates, true));
 
-            em.EventBus.RaiseLocalEvent(slab, new RadialSelectorSelectedMessage($"{em.GetNetEntity(altar)}|TableBrass")
+            Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(slab, ClockworkMagicUiKey.Disguise, out var disguiseState), Is.True);
+            var disguiseChoice = disguiseState!.PersonalEntries[em.GetNetEntity(cultist)]
+                .Single(entry => entry.PrototypeId == "TableBrass").Id;
+            em.EventBus.RaiseLocalEvent(slab, new RadialSelectorSelectedMessage(disguiseChoice)
             {
                 Actor = cultist,
                 UiKey = RadialSelectorUiKey.Key,
             });
             Assert.That(disguiseSys.IsDisguised(altar), Is.False);
 
-            em.EventBus.RaiseLocalEvent(slab, new RadialSelectorSelectedMessage($"{em.GetNetEntity(altar)}|ChairWood")
+            em.EventBus.RaiseLocalEvent(slab, new RadialSelectorSelectedMessage("invalid-choice")
             {
                 Actor = cultist,
                 UiKey = ClockworkMagicUiKey.Disguise,
             });
             Assert.That(disguiseSys.IsDisguised(altar), Is.False);
 
-            em.EventBus.RaiseLocalEvent(slab, new RadialSelectorSelectedMessage($"{em.GetNetEntity(altar)}|TableBrass")
+            em.EventBus.RaiseLocalEvent(slab, new RadialSelectorSelectedMessage(disguiseChoice)
             {
                 Actor = cultist,
                 UiKey = ClockworkMagicUiKey.Disguise,
@@ -435,6 +385,28 @@ public sealed class ClockworkMagicAndArsenalTest
 
             var foreignItem = em.SpawnEntity("Crowbar", coords);
             em.EventBus.RaiseLocalEvent(altar, new InteractUsingEvent(cultist, foreignItem, altar, em.GetComponent<TransformComponent>(altar).Coordinates));
+            Assert.That(disguiseSys.IsDisguised(altar), Is.True);
+
+            // Плита раскрывает структуру независимо от выбранных чар и не расходует их заряд.
+            Assert.That(enchantSys.TryApplyEnchant(slab, "ClockworkEnchantSlabStun", cultist), Is.True);
+            var activeEnchant = em.GetComponent<ActiveItemEnchantComponent>(slab);
+            var chargesBeforeReveal = activeEnchant.RemainingCharges;
+            var altarCoords = em.GetComponent<TransformComponent>(altar).Coordinates;
+            var revealWithSlab = new InteractUsingEvent(cultist, slab, altar, altarCoords);
+            em.EventBus.RaiseLocalEvent(altar, revealWithSlab);
+            Assert.That(revealWithSlab.Handled, Is.True);
+            Assert.That(disguiseSys.IsDisguised(altar), Is.False);
+            Assert.That(em.GetComponent<ActiveItemEnchantComponent>(slab), Is.SameAs(activeEnchant));
+            Assert.That(activeEnchant.RemainingCharges, Is.EqualTo(chargesBeforeReveal));
+
+            // Библия капеллана раскрывает повторно замаскированный Алтарь на выбранном тайле.
+            Assert.That(disguiseSys.TryDisguise(altar, "TableBrass"), Is.True);
+            var revealingChaplain = em.SpawnEntity("MobHuman", altarCoords.Offset(new Vector2(0, 0.75f)));
+            em.EnsureComponent<BibleUserComponent>(revealingChaplain);
+            var bible = em.SpawnEntity("Bible", em.GetComponent<TransformComponent>(revealingChaplain).Coordinates);
+            var revealWithBible = new AfterInteractEvent(revealingChaplain, bible, altar, altarCoords, true);
+            em.EventBus.RaiseLocalEvent(bible, revealWithBible);
+            Assert.That(revealWithBible.Handled, Is.True);
             Assert.That(disguiseSys.IsDisguised(altar), Is.False);
 
             // Самомаскировка плиты + восстановление Strap/EntityName на обычной маскировке.
@@ -459,8 +431,8 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(enchantSys.TryApplyEnchant(slab, "ClockworkEnchantSlabTeleport", cultist), Is.True);
             em.EventBus.RaiseLocalEvent(slab, new UseInHandEvent(cultist));
             Assert.That(uiSys.TryGetUiState<RadialSelectorBuiState>(slab, ClockworkMagicUiKey.Teleport, out var tpState), Is.True);
-            Assert.That(tpState!.PersonalEntries[em.GetNetEntity(cultist)].Any(e => e.Id == em.GetNetEntity(altar).ToString()), Is.True);
-            Assert.That(tpState.PersonalEntries[em.GetNetEntity(cultist)].Any(e => e.Id == em.GetNetEntity(beacon).ToString()), Is.False);
+            Assert.That(tpState!.PersonalEntries[em.GetNetEntity(cultist)].Any(e => e.PrototypeId == AltarProtoId), Is.True);
+            Assert.That(tpState.PersonalEntries[em.GetNetEntity(cultist)].Any(e => e.PrototypeId == BeaconProtoId), Is.False);
 
             em.SpawnEntity("WallSolid", coords.Offset(new Vector2(0, 2)));
             var blockedBlink = new AfterInteractEvent(cultist, slab, null, coords.Offset(new Vector2(0, 4)), canReach: false);
@@ -739,8 +711,7 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(handsSys.TryPickupAnyHand(cultist, shard), Is.True);
             Assert.That(enchantSys.TryApplyEnchant(shard, "ClockworkEnchantShardReconstruct", cultist), Is.True);
             var shardComp = em.GetComponent<ClockworkShardComponent>(shard);
-            shardComp.HumanoidEmpEnergy = 1000;
-            shardComp.HumanoidEmpDuration = TimeSpan.FromSeconds(2);
+            shardComp.ReconstructionPenalty = "SunriseTestClockworkReconstructionPenalty";
 
             var crushEv = new UseInHandEvent(cultist);
             em.EventBus.RaiseLocalEvent(shard, crushEv);
@@ -749,7 +720,7 @@ public sealed class ClockworkMagicAndArsenalTest
             bruteBefore = damageSys.GetAllDamage(cultist).DamageDict["Blunt"].Float();
 
             // Изменяем настройки осколка после запуска — волна должна использовать снэпшот.
-            shardComp.HumanoidEmpEnergy = 1;
+            shardComp.ReconstructionPenalty = "SunriseClockworkReconstructionPenalty";
             shardComp.ReconstructionEffect = "SunriseClockworkBasicHealing";
         });
 
@@ -817,24 +788,31 @@ public sealed class ClockworkMagicAndArsenalTest
             var actionUid = em.GetComponent<ClockworkCultistComponent>(actor1).PrepareMagicAction!.Value;
             Assert.That(enchant.TryPrepareMagic(actor1, actionUid), Is.True);
             Assert.That(ui.TryGetUiState<RadialSelectorBuiState>(actionUid, RadialSelectorUiKey.Key, out var topState), Is.True);
-            Assert.That(topState!.PersonalEntries[em.GetNetEntity(actor1)].Any(e => e.Id == "midas_touch"), Is.True);
+            Assert.That(topState!.PersonalEntries[em.GetNetEntity(actor1)].Any(e =>
+                e.Text == Robust.Shared.Localization.Loc.GetString("clockwork-magic-midas-touch")), Is.True);
 
             Assert.That(hands.TryPickupAnyHand(actor1, slab), Is.True);
             Assert.That(enchant.TryPrepareMagic(actor1, actionUid), Is.True);
             Assert.That(ui.TryGetUiState<RadialSelectorBuiState>(slab, RadialSelectorUiKey.Key, out var slabState), Is.True);
-            Assert.That(slabState!.PersonalEntries[em.GetNetEntity(actor1)].All(e => e.Id.StartsWith("enchant|")), Is.True);
+            var slabChoices = slabState!.PersonalEntries[em.GetNetEntity(actor1)];
+            Assert.That(slabChoices, Is.Not.Empty);
+            Assert.That(slabChoices.All(e => e.Icon != null && !e.KeepOpenOnSelect), Is.True);
 
             // 2. Изоляция меню по акторам на общем источнике и закрытие только при сбросе нужного предмета.
             Assert.That(hands.TryPickupAnyHand(actor1, shard), Is.True);
             Assert.That(hands.TryPickupAnyHand(actor2, shard2), Is.True);
             enchant.OpenEnchantSelectionMenu(source1, (slab, em.GetComponent<EnchantableItemComponent>(slab)), actor1);
             enchant.OpenEnchantSelectionMenu(source1, (shard2, em.GetComponent<EnchantableItemComponent>(shard2)), actor2);
+            Assert.That(ui.TryGetUiState<RadialSelectorBuiState>(source1, RadialSelectorUiKey.Key, out var beforeReopen), Is.True);
+            var actor2Choices = beforeReopen!.PersonalEntries[em.GetNetEntity(actor2)];
             enchant.OpenEnchantSelectionMenu(source2, (shard, em.GetComponent<EnchantableItemComponent>(shard)), actor1);
             enchant.OpenEnchantSelectionMenu(source1, (slab, em.GetComponent<EnchantableItemComponent>(slab)), actor1);
 
             Assert.That(ui.TryGetUiState<RadialSelectorBuiState>(source1, RadialSelectorUiKey.Key, out var sharedState), Is.True);
-            Assert.That(sharedState!.PersonalEntries[em.GetNetEntity(actor1)].All(e => e.Id.Contains(em.GetNetEntity(slab).ToString())), Is.True);
-            Assert.That(sharedState.PersonalEntries[em.GetNetEntity(actor2)].All(e => e.Id.Contains(em.GetNetEntity(shard2).ToString())), Is.True);
+            Assert.That(sharedState!.PersonalEntries[em.GetNetEntity(actor1)].Select(e => e.Text),
+                Is.EquivalentTo(slabChoices.Select(e => e.Text)));
+            Assert.That(sharedState.PersonalEntries[em.GetNetEntity(actor2)],
+                Is.EqualTo(actor2Choices));
 
             Assert.That(hands.TryDrop(actor1, slab), Is.True);
             Assert.That(ui.IsUiOpen(source1, RadialSelectorUiKey.Key, actor1), Is.False);
@@ -945,6 +923,7 @@ public sealed class ClockworkMagicAndArsenalTest
             spear = em.SpawnEntity(SpearProtoId, coords);
             Assert.That(handsSys.TryPickupAnyHand(cultist, spear), Is.True);
             Assert.That(enchantSys.TryApplyEnchant(spear, "ClockworkEnchantSpearConfuse", cultist), Is.True);
+            Assert.That(CountConfuseSounds(), Is.Zero);
             em.EventBus.RaiseLocalEvent(spear, new MeleeHitEvent([victim], cultist, spear, new(), null) { IsHit = false });
             Assert.That(em.GetComponent<ActiveItemEnchantComponent>(spear).RemainingCharges, Is.EqualTo(1));
             Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectSeeingRainbow", out _), Is.False);
@@ -955,6 +934,7 @@ public sealed class ClockworkMagicAndArsenalTest
             em.EventBus.RaiseLocalEvent(spear, new MeleeHitEvent(new List<EntityUid> { chaplain }, cultist, spear, new(), null));
             Assert.That(statusSys.TryGetStatusEffect(chaplain, "StatusEffectSeeingRainbow", out _), Is.False);
             Assert.That(em.HasComponent<ActiveItemEnchantComponent>(spear), Is.False);
+            Assert.That(CountConfuseSounds(), Is.Zero);
 
             Assert.That(enchantSys.TryApplyEnchant(spear, "ClockworkEnchantSpearConfuse", cultist), Is.True);
             var secondVictim = em.SpawnEntity("MobHuman", coords);
@@ -962,6 +942,9 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectSeeingRainbow", out _), Is.True);
             Assert.That(statusSys.TryGetStatusEffect(secondVictim, "StatusEffectSeeingRainbow", out _), Is.False);
             Assert.That(em.HasComponent<ActiveItemEnchantComponent>(spear), Is.False);
+            Assert.That(CountConfuseSounds(), Is.EqualTo(1));
+            em.EventBus.RaiseLocalEvent(spear, new MeleeHitEvent([victim, secondVictim], cultist, spear, new(), null));
+            Assert.That(CountConfuseSounds(), Is.EqualTo(1));
 
             Assert.That(wieldSys.TryUnwield(spear, cultist), Is.True);
             handsSys.TryDrop(cultist, spear);
@@ -1050,6 +1033,18 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(em.GetComponent<EmbeddableProjectileComponent>(spear).EmbedOnThrow, Is.True));
 
         await pair.CleanReturnAsync();
+
+        int CountConfuseSounds()
+        {
+            var count = 0;
+            var query = em.EntityQueryEnumerator<AudioComponent>();
+            while (query.MoveNext(out var audio))
+            {
+                if (audio.FileName == "/Audio/_Sunrise/ClockworkCult/cult_spell.ogg")
+                    count++;
+            }
+            return count;
+        }
     }
 
     /// <summary>
@@ -1154,10 +1149,18 @@ public sealed class ClockworkMagicAndArsenalTest
 
             origArmor = em.GetComponent<ArmorComponent>(cuirass).Modifiers;
             Assert.That(enchantSys.TryApplyEnchant(cuirass, "ClockworkEnchantArmorHarden", cultist), Is.True);
+            var baseHit = new DamageModifyEvent(new DamageSpecifier { DamageDict = { ["Slash"] = 20 } });
+            em.EventBus.RaiseLocalEvent(cuirass, new InventoryRelayedEvent<DamageModifyEvent>(baseHit, cultist));
             em.EventBus.RaiseLocalEvent(cuirass, new ClockworkActivateEnchantActionEvent { Performer = cultist });
-            Assert.That(em.GetComponent<ArmorComponent>(cuirass).Modifiers, Is.Not.SameAs(origArmor));
+            Assert.That(em.GetComponent<ArmorComponent>(cuirass).Modifiers, Is.SameAs(origArmor));
+            var hardenedHit = new DamageModifyEvent(new DamageSpecifier { DamageDict = { ["Slash"] = 20 } });
+            em.EventBus.RaiseLocalEvent(cuirass, new InventoryRelayedEvent<DamageModifyEvent>(hardenedHit, cultist));
+            Assert.That(hardenedHit.Damage.GetTotal(), Is.LessThan(baseHit.Damage.GetTotal()));
             Assert.That(itemEnchantSys.TryDisenchant((cuirass, em.GetComponent<ActiveItemEnchantComponent>(cuirass)), cultist), Is.True);
             Assert.That(em.GetComponent<ArmorComponent>(cuirass).Modifiers, Is.SameAs(origArmor));
+            var restoredHit = new DamageModifyEvent(new DamageSpecifier { DamageDict = { ["Slash"] = 20 } });
+            em.EventBus.RaiseLocalEvent(cuirass, new InventoryRelayedEvent<DamageModifyEvent>(restoredHit, cultist));
+            Assert.That(restoredHit.Damage.GetTotal(), Is.EqualTo(baseHit.Damage.GetTotal()));
 
             // 4. Перчатки: Fastpunch (+ истечение/дизенчант), Stunhand, Fire.
             gloves = em.SpawnEntity(GauntletsProtoId, coords);

@@ -1,7 +1,9 @@
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared.Bible;
 using Content.Shared.Construction.Components;
+using Content.Shared.Maps;
 
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
@@ -11,6 +13,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Structures;
 public sealed partial class ClockworkStructureSystem : EntitySystem
 {
     [Dependency] private DisguiseSystem _disguise = default!;
+    [Dependency] private TurfSystem _turf = default!;
 
     [Dependency] private EntityQuery<EnchantableItemComponent> _enchantableQuery = default!;
     [Dependency] private EntityQuery<ActiveItemEnchantComponent> _activeEnchantQuery = default!;
@@ -22,6 +25,24 @@ public sealed partial class ClockworkStructureSystem : EntitySystem
 
         SubscribeLocalEvent<ClockworkStructureComponent, AnchorAttemptEvent>(OnAnchorAttempt);
         SubscribeLocalEvent<ClockworkStructureComponent, UnanchorAttemptEvent>(OnUnanchorAttempt);
+        SubscribeLocalEvent<BibleTileHitEvent>(OnBibleTileHit);
+    }
+
+    private void OnBibleTileHit(ref BibleTileHitEvent args)
+    {
+        if (!_turf.TryGetTileRef(args.Coordinates, out var tile) || tile.Value.Tile.IsEmpty)
+            return;
+
+        foreach (var target in _turf.GetEntitiesInTile(args.Coordinates, LookupFlags.Uncontained))
+        {
+            if (!HasComp<ClockworkStructureComponent>(target) || !_disguise.IsDisguised(target))
+                continue;
+
+            if (!_turf.TryGetTileRef(Transform(target).Coordinates, out var targetTile) || targetTile.Value != tile.Value)
+                continue;
+
+            args.Revealed |= _disguise.TryRevealDisguise(target);
+        }
     }
 
     private void OnAnchorAttempt(Entity<ClockworkStructureComponent> ent, ref AnchorAttemptEvent args)

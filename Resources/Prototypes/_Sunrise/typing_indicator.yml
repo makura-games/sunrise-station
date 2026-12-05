@@ -15,3 +15,8 @@
   typingState: resomi0
   idleState: resomi0
   offset: -0.3, 0
+
+- type: typingIndicator
+  id: SunriseClock
+  typingState: clock0
+  idleState: clock2

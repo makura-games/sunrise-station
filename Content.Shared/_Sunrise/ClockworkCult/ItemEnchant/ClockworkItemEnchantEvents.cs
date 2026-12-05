@@ -6,6 +6,9 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 
+/// <summary>Передаёт серверу личное сообщение о подготовке магии.</summary>
+public sealed record ClockworkPreparationMessageEvent(EntityUid User, string Message);
+
 /// <summary>
 /// Завершение наложения чар Ратвара на предмет.
 /// </summary>
@@ -13,12 +16,9 @@ namespace Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 public sealed partial class ClockworkEnchantDoAfterEvent : SimpleDoAfterEvent
 {
     public readonly ProtoId<ItemEnchantPrototype> EnchantId;
-    public readonly NetEntity TargetItem;
-
-    public ClockworkEnchantDoAfterEvent(ProtoId<ItemEnchantPrototype> enchantId, NetEntity targetItem)
+    public ClockworkEnchantDoAfterEvent(ProtoId<ItemEnchantPrototype> enchantId)
     {
         EnchantId = enchantId;
-        TargetItem = targetItem;
     }
 }
 

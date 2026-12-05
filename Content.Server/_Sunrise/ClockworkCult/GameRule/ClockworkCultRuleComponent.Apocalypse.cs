@@ -11,7 +11,8 @@ namespace Content.Server._Sunrise.ClockworkCult.GameRule;
 public sealed partial class ClockworkCultRuleComponent
 {
     public const string DefaultApocalypseParallax = "ClockworkRatvar";
-    public static readonly ProtoId<TTSVoicePrototype> DefaultRatvarAnnounceVoice = "Sentrybot";
+    public static readonly ProtoId<TTSVoicePrototype> DefaultRatvarAnnounceVoice = "lich_dota_2";
+    public const string DefaultRatvarSpeechEffect = "ratvar";
 
     /// <summary>Оформление и последствия финальной волны.</summary>
     [DataField]
@@ -39,7 +40,7 @@ public sealed partial class ClockworkCultRuleComponent
 
     /// <summary>Громкость объявления Ратвара.</summary>
     [DataField]
-    public float TtsVolumeModifier = 1.2f;
+    public float TtsVolumeModifier = 3.0f;
 
     /// <summary>
     /// Карта, на которой пробудился Ратвар (для привязки глобального эмбиента через SetMapAudio).
@@ -160,6 +161,9 @@ public sealed partial class ClockworkCultRuleComponent
     /// </summary>
     [DataField]
     public ProtoId<TTSVoicePrototype> RatvarAnnounceVoice = DefaultRatvarAnnounceVoice;
+
+    [DataField]
+    public string RatvarSpeechEffect = DefaultRatvarSpeechEffect;
 
     /// <summary>
     /// Активна ли в данный момент последовательность фазы апокалипсиса после пробуждения Ратвара.
