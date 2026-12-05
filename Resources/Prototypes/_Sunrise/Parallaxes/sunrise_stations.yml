@@ -1,0 +1,486 @@
+# Sunrise-варианты параллаксов станций в процедурном стиле: звёздное небо, туманности-объекты и небесные тела.
+# Исходные прототипы не меняются, карты Sunrise ссылаются на эти варианты.
+
+
+# Bagel: голубые облака и планета.
+- type: parallax
+  id: SunriseBagelStation
+  layers:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        palette: ["#5C8DFF", "#7FA8FF", "#A9C8FF", "#D6E6FF", "#FFFFFF"]
+    - texture:
+        !type:SpiralGalaxyParallaxTextureSource
+        tilt: 0.35
+        angle: 25
+        twist: 1.6
+      slowness: 0.9997
+      tiled: false
+      scale: "0.55, 0.55"
+      worldAdjustPosition: "5.5, 3.2"
+      controlHomePosition: "600, -280"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/NetTextures/Parallaxes/planet.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+        palette: ["#5C8DFF", "#7FA8FF", "#A9C8FF", "#D6E6FF", "#FFFFFF"]
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/NetTextures/Parallaxes/planet.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+      tiled: false
+  layersLQUseHQ: false
+
+# Box: лавандовые туманности и чёрная дыра.
+- type: parallax
+  id: SunriseBoxStation
+  layers:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        palette: ["#B48CFF", "#D0B0FF", "#FFB8E0", "#BFD4FF", "#FFFFFF"]
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_peak.png
+        size: 720, 720
+        angle: 150
+        flip: true
+        veinsFromMask: true
+        color: "#8C6DC7"
+        secondaryColor: "#1F182B"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "-13, -7"
+      controlHomePosition: "-440, 240"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_drift.png
+        size: 720, 720
+        angle: 110
+        veinsFromMask: true
+        color: "#C779A4"
+        secondaryColor: "#2B1A24"
+      slowness: 0.9958
+      tiled: false
+      worldAdjustPosition: "13, -7.5"
+      controlHomePosition: "420, 250"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:BlackHoleParallaxTextureSource
+        tilt: 0.22
+        diskAngle: 8
+        hotColor: "#F0E8FF"
+        coolColor: "#7A3CFF"
+        spinSpeed: 0.6
+      slowness: 0.9995
+      tiled: false
+      scale: "1.2, 1.2"
+      worldAdjustPosition: "-5.4, 2.88"
+      controlHomePosition: "-560, -250"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+  layersLQ:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+        palette: ["#B48CFF", "#D0B0FF", "#FFB8E0", "#BFD4FF", "#FFFFFF"]
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_peak.png
+        size: 720, 720
+        angle: 200
+        veinsFromMask: true
+        color: "#8C6DC7"
+        secondaryColor: "#1F182B"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "-13, -7"
+      controlHomePosition: "-440, 240"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:BlackHoleParallaxTextureSource
+        tilt: 0.22
+        diskAngle: 8
+        hotColor: "#F0E8FF"
+        coolColor: "#7A3CFF"
+        spinSpeed: 0.6
+      slowness: 0.9995
+      tiled: false
+      scale: "1.2, 1.2"
+      worldAdjustPosition: "-5.4, 2.88"
+      controlHomePosition: "-560, -250"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+  layersLQUseHQ: false
+
+# Delta: голубые туманности, планета и чёрная дыра.
+- type: parallax
+  id: SunriseDeltaStation
+  layers:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        densityScale: 1.2
+        palette: ["#3FB8FF", "#5FD3FF", "#9FE6FF", "#D6F4FF", "#FFFFFF"]
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_drift.png
+        size: 618, 618
+        angle: 80
+        flip: true
+        veinsFromMask: true
+        color: "#3CA9C7"
+        secondaryColor: "#0D252B"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "-12, 6.5"
+      controlHomePosition: "-380, -210"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_peak.png
+        size: 720, 720
+        angle: 0
+        veinsFromMask: true
+        color: "#3C5CC7"
+        secondaryColor: "#0D142B"
+      slowness: 0.9971
+      tiled: false
+      worldAdjustPosition: "-13.5, -7.5"
+      controlHomePosition: "-440, 245"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:BlackHoleParallaxTextureSource
+        tilt: 0.18
+        diskAngle: -12
+        hotColor: "#FFF4D8"
+        coolColor: "#FF5A14"
+      slowness: 0.9995
+      tiled: false
+      scale: "0.8, 0.8"
+      worldAdjustPosition: "5.5, 3.2"
+      controlHomePosition: "560, -260"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/NetTextures/Parallaxes/planet2.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+        palette: ["#3FB8FF", "#5FD3FF", "#9FE6FF", "#D6F4FF", "#FFFFFF"]
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_drift.png
+        size: 618, 618
+        angle: -70
+        veinsFromMask: true
+        color: "#3CA9C7"
+        secondaryColor: "#0D252B"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "-12, 6.5"
+      controlHomePosition: "-380, -210"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:BlackHoleParallaxTextureSource
+        tilt: 0.18
+        diskAngle: -12
+        hotColor: "#FFF4D8"
+        coolColor: "#FF5A14"
+      slowness: 0.9995
+      tiled: false
+      scale: "0.8, 0.8"
+      worldAdjustPosition: "5.5, 3.2"
+      controlHomePosition: "560, -260"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/NetTextures/Parallaxes/planet2.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+      tiled: false
+  layersLQUseHQ: false
+
+# Aspid: зелёные туманности и шаровое скопление.
+- type: parallax
+  id: SunriseAspidStation
+  layers:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        palette: ["#4FD18B", "#7CE0A8", "#B6F0CF", "#FFF1D6", "#FFFFFF"]
+    - texture:
+        !type:GlobularClusterParallaxTextureSource
+        coreColor: "#FFF1D6"
+        haloColor: "#C8FFE0"
+      slowness: 0.9994
+      tiled: false
+      scale: "0.75, 0.75"
+      worldAdjustPosition: "5.5, 3.2"
+      controlHomePosition: "580, -270"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+  layersLQ:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+        palette: ["#4FD18B", "#7CE0A8", "#B6F0CF", "#FFF1D6", "#FFFFFF"]
+  layersLQUseHQ: false
+
+# Kettle: пурпурные туманности и красный гигант.
+- type: parallax
+  id: SunriseKettleStation
+  layers:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        palette: ["#FF6FB5", "#FF9AC9", "#D08BFF", "#FFD6E8", "#FFFFFF"]
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_peak.png
+        size: 618, 618
+        angle: 200
+        veinsFromMask: true
+        color: "#C73E90"
+        secondaryColor: "#2B0D1F"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "12, 6.5"
+      controlHomePosition: "380, -210"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_drift.png
+        size: 720, 720
+        angle: 80
+        flip: true
+        veinsFromMask: true
+        color: "#8948C7"
+        secondaryColor: "#1E102B"
+      slowness: 0.9971
+      tiled: false
+      worldAdjustPosition: "-13, -7"
+      controlHomePosition: "-440, 240"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:SunParallaxTextureSource
+        diskRadius: 0.14
+        color: "#FFB08A"
+        coronaColor: "#FF6A3A"
+        coronaSize: 0.1
+        spikeStrength: 0.2
+      slowness: 0.9995
+      tiled: false
+      scale: "0.75, 0.75"
+      worldAdjustPosition: "-5.4, 3.2"
+      controlHomePosition: "-560, -260"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+  layersLQ:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+        palette: ["#FF6FB5", "#FF9AC9", "#D08BFF", "#FFD6E8", "#FFFFFF"]
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_drift.png
+        size: 618, 618
+        angle: 0
+        veinsFromMask: true
+        color: "#C73E90"
+        secondaryColor: "#2B0D1F"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "12, 6.5"
+      controlHomePosition: "380, -210"
+      seedJitter: "5, 3"
+      hueJitter: 20
+  layersLQUseHQ: false
+
+# Train: текущие вниз звёзды и астероиды.
+- type: parallax
+  id: SunriseTrainStation
+  layers:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldTrain
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/NetTextures/Parallaxes/Asteroids.png"
+      slowness: 0.968046875
+      scrolling: "0, -0.568046875"
+      scale: "1.3, 1.3"
+      worldHomePosition: "-624, 333"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/NetTextures/Parallaxes/Asteroids.png"
+      slowness: 0.938046875
+      scrolling: "0, -0.708046875"
+      scale: "1, 1"
+  layersLQ:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldTrainLowQuality
+  layersLQUseHQ: false
+
+# Avrite: плотное небо, туманность и жёлтая звезда.
+- type: parallax
+  id: SunriseAvriteStation
+  layers:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        densityScale: 2.5
+        palette: ["#FFB24A", "#FFC86B", "#FFE2A0", "#BFD4FF", "#FFFFFF"]
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_drift.png
+        size: 720, 720
+        angle: 35
+        flip: true
+        veinsFromMask: true
+        color: "#7948C7"
+        secondaryColor: "#1A102B"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "-12, -6.5"
+      controlHomePosition: "-380, 210"
+      seedJitter: "5, 3"
+      hueJitter: 20
+    - texture:
+        !type:SunParallaxTextureSource
+        diskRadius: 0.17
+        color: "#FFF3D9"
+        coronaColor: "#FFB24A"
+        rayCount: 11
+      slowness: 0.9996
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "-5.4, 3.2"
+      controlHomePosition: "-560, -260"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+    - texture:
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_peak.png
+        size: 720, 720
+        angle: 0
+        veinsFromMask: true
+        color: "#793CC7"
+        secondaryColor: "#1A0D2B"
+      slowness: 0.9975
+      tiled: false
+      worldAdjustPosition: "7, 1"
+      controlHomePosition: "380, -40"
+      seedJitter: "5, 3"
+      hueJitter: 15
+  layersLQ:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+        densityScale: 2
+        palette: ["#FFB24A", "#FFC86B", "#FFE2A0", "#BFD4FF", "#FFFFFF"]
+    - texture:
+        !type:SunParallaxTextureSource
+        diskRadius: 0.17
+        color: "#FFF3D9"
+        coronaColor: "#FFB24A"
+        rayCount: 11
+      slowness: 0.9996
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "-5.4, 3.2"
+      controlHomePosition: "-560, -260"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+  layersLQUseHQ: false
+
+# Purple: фиолетовая галактика и красный карлик без планеты.
+- type: parallax
+  id: SunrisePurple
+  layers:
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/NetTextures/Parallaxes/PurpleParallax.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        clusterContrast: 0.7
+        palette: ["#B05CFF", "#D08BFF", "#FF6FD8", "#9FB8FF", "#FFFFFF"]
+    - texture:
+        !type:SpiralGalaxyParallaxTextureSource
+        arms: 3
+        twist: 2.2
+        tilt: 0.42
+        angle: 35
+        coreColor: "#FFD9F2"
+        armColor: "#C49BFF"
+      slowness: 0.9997
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "5.4, 2.88"
+      controlHomePosition: "540, -240"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+    - texture:
+        !type:SunParallaxTextureSource
+        diskRadius: 0.09
+        color: "#FFB08A"
+        coronaColor: "#FF5A3A"
+        coronaSize: 0.08
+        spikeStrength: 0.18
+      slowness: 0.9993
+      tiled: false
+      scale: "0.6, 0.6"
+      worldAdjustPosition: "-5.5, -3.2"
+      controlHomePosition: "-600, 260"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+  layersLQ:
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+        palette: ["#B05CFF", "#D08BFF", "#FF6FD8", "#9FB8FF", "#FFFFFF"]
+    - texture:
+        !type:SpiralGalaxyParallaxTextureSource
+        arms: 3
+        twist: 2.2
+        tilt: 0.42
+        angle: 35
+        coreColor: "#FFD9F2"
+        armColor: "#C49BFF"
+      slowness: 0.9997
+      tiled: false
+      scale: "0.9, 0.9"
+      worldAdjustPosition: "5.4, 2.88"
+      controlHomePosition: "540, -240"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
+  layersLQUseHQ: false

@@ -160,7 +160,7 @@ entities:
     - type: Broadphase
     - type: OccluderTree
     - type: Parallax
-      parallax: TrainStation
+      parallax: SunriseTrainStation
     - type: ChunkContainer
       chunkEntities: []
   - uid: 2

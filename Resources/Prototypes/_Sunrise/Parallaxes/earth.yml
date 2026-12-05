@@ -2,30 +2,20 @@
   id: Earth
   layers:
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/NetTextures/Parallaxes/OrbitEarth.png"
-      slowness: 0.998046875
-      scale: "1, 1"
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars.toml"
-      slowness: 0.996625
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim.toml"
-      slowness: 0.989375
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars-2.toml"
-      slowness: 0.987265625
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim-2.toml"
-      slowness: 0.984352
+        !type:SpiralGalaxyParallaxTextureSource
+        tilt: 0.3
+        angle: -28
+        twist: 1.4
+      slowness: 0.9997
+      tiled: false
+      scale: "0.7, 0.7"
+      worldAdjustPosition: "-5.5, 3.2"
+      controlHomePosition: "-620, -280"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet3.png"
@@ -34,8 +24,18 @@
       tiled: false
   layersLQ:
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: ""
-        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
-      slowness: 0.875
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:SpiralGalaxyParallaxTextureSource
+        tilt: 0.3
+        angle: -28
+        twist: 1.4
+      slowness: 0.9997
+      tiled: false
+      scale: "0.7, 0.7"
+      worldAdjustPosition: "-5.5, 3.2"
+      controlHomePosition: "-620, -280"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
   layersLQUseHQ: false

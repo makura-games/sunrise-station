@@ -1,0 +1,5 @@
+# Туманность-объект неба. Параметры задаются из NebulaParallaxTextureSource.
+- type: shader
+  id: SunriseParallaxNebula
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_nebula.swsl"

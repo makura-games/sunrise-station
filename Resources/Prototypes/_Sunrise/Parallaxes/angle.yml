@@ -2,15 +2,20 @@
   id: AngleStation
   layers:
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim.toml"
-      slowness: 0.95
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldAngle
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars.toml"
-      slowness: 0.94
+        !type:GlobularClusterParallaxTextureSource
+        coreRadius: 0.1
+        coreColor: "#FFE9C4"
+        haloColor: "#D6E2FF"
+      slowness: 0.9994
+      tiled: false
+      scale: "0.8, 0.8"
+      worldAdjustPosition: "5.4, 3.2"
+      controlHomePosition: "560, -250"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Angle.png"

@@ -1,0 +1,86 @@
+// Далёкая спиральная галактика: балдж, логарифмические рукава, пылевые прожилки и области звездообразования.
+light_mode unshaded;
+
+uniform highp vec2 uvPixelSpan;
+uniform highp float seed;
+uniform mediump float hueShift;
+uniform mediump float arms;
+uniform mediump float twist;
+uniform highp float tilt;
+uniform highp float galaxyAngle;
+uniform lowp vec4 coreColor;
+uniform lowp vec4 armColor;
+uniform mediump float armWidth;
+uniform mediump float coreSize;
+uniform mediump float clumpiness;
+uniform highp float rotationSpeed;
+uniform mediump float brightness;
+
+highp vec2 rotatePoint(highp vec2 value, highp float angle)
+{
+    highp float angleSin = sin(angle);
+    highp float angleCos = cos(angle);
+    return vec2(value.x * angleCos - value.y * angleSin, value.x * angleSin + value.y * angleCos);
+}
+
+// Сдвиг оттенка по seed раунда. Поворот вокруг серой оси сохраняет яркость.
+mediump vec3 rotateHue(mediump vec3 color, mediump float angle)
+{
+    const mediump vec3 axis = vec3(0.57735);
+    mediump float angleCos = cos(angle);
+    mediump vec3 rotated = color * angleCos + cross(axis, color) * sin(angle) + axis * dot(axis, color) * (1.0 - angleCos);
+    return max(rotated, vec3(0.0));
+}
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+// Переводит излучаемый свет в цвет с альфой, чтобы свечение складывалось с чёрным космосом.
+highp vec4 emissive(highp vec3 light, highp vec2 fragCoord)
+{
+    highp float alpha = clamp(max(max(light.r, light.g), light.b), 0.0, 1.0);
+    alpha = clamp(alpha + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+void fragment()
+{
+    highp vec2 screenPoint = rotatePoint(UV * 2.0 - 1.0, galaxyAngle);
+    highp vec2 diskPoint = vec2(screenPoint.x, screenPoint.y / max(tilt, 0.1));
+    highp float radius = length(diskPoint);
+    if (radius >= 1.0)
+    {
+        COLOR = vec4(0.0);
+        return;
+    }
+
+    // При целом числе рукавов узор непрерывен на разрыве atan.
+    highp float angle = atan(diskPoint.y, diskPoint.x) + TIME * rotationSpeed;
+    highp float armPhase = arms * (angle - twist * log(max(radius, 0.002)));
+    mediump float arm = pow(0.5 + 0.5 * cos(armPhase), armWidth);
+    mediump float dust = pow(0.5 + 0.5 * cos(armPhase - 0.6), armWidth * 2.0);
+
+    mediump float disk = exp(-radius / 0.28);
+    highp float coreScaled = radius / max(coreSize, 0.001);
+    mediump float bulge = exp(-coreScaled * coreScaled);
+
+    highp vec2 noisePoint = diskPoint * 14.0 + vec2(seed * 0.01, seed * 0.017);
+    mediump float clumps = mix(1.0, 0.4 + 1.2 * zNoise(noisePoint), clumpiness);
+    mediump float knots = smoothstep(0.78, 0.95, zNoise(diskPoint * 32.0 + vec2(seed * 0.1))) * arm * disk;
+
+    mediump vec3 light = armColor.rgb * arm * disk * clumps
+        + armColor.rgb * disk * 0.15
+        + coreColor.rgb * bulge * 1.5
+        + vec3(1.0, 0.45, 0.7) * knots * 0.6;
+
+    // Пыль гасит свет вдоль внутренней кромки рукавов, но не трогает балдж.
+    light *= 1.0 - 0.5 * dust * disk * (1.0 - bulge);
+    light *= 1.0 - smoothstep(0.7, 1.0, radius);
+    COLOR = emissive(rotateHue(light * brightness, hueShift), FRAGCOORD.xy);
+}

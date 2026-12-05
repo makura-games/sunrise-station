@@ -219,7 +219,7 @@ entities:
     - type: Broadphase
     - type: OccluderTree
     - type: Parallax
-      parallax: BoxStation
+      parallax: SunriseBoxStation
     - type: ChunkContainer
       chunkEntities: []
   - uid: 2

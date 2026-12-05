@@ -7,25 +7,36 @@
       slowness: 0.998046875
       scale: "1, 1"
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars.toml"
-      slowness: 0.996625
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        densityScale: 1.25
+        palette: ["#7FA8FF", "#A9C8FF", "#D6E6FF", "#FFE9C4", "#FFFFFF"]
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim.toml"
-      slowness: 0.989375
+        !type:SunParallaxTextureSource
+        diskRadius: 0.12
+        color: "#DDE8FF"
+        coronaColor: "#7FA8FF"
+        coronaSize: 0.16
+        spikeCount: 6
+        spikeStrength: 0.28
+      slowness: 0.9996
+      tiled: false
+      scale: "0.7, 0.7"
+      worldAdjustPosition: "-5.5, 3.2"
+      controlHomePosition: "-620, -300"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars-2.toml"
-      slowness: 0.987265625
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim-2.toml"
-      slowness: 0.984352
+        !type:GlobularClusterParallaxTextureSource
+        coreColor: "#FFE2B0"
+        haloColor: "#C8D8FF"
+      slowness: 0.9993
+      tiled: false
+      scale: "0.7, 0.7"
+      worldAdjustPosition: "5.04, -3.2"
+      controlHomePosition: "520, 280"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet2.png"
@@ -34,8 +45,21 @@
       tiled: false
   layersLQ:
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: ""
-        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
-      slowness: 0.875
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:SunParallaxTextureSource
+        diskRadius: 0.12
+        color: "#DDE8FF"
+        coronaColor: "#7FA8FF"
+        coronaSize: 0.16
+        spikeCount: 6
+        spikeStrength: 0.28
+      slowness: 0.9996
+      tiled: false
+      scale: "0.7, 0.7"
+      worldAdjustPosition: "-5.5, 3.2"
+      controlHomePosition: "-620, -300"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
   layersLQUseHQ: false
