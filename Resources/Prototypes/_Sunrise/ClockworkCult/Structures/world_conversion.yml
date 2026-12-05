@@ -33,11 +33,6 @@
     privateDenySound: true
     denySound:
       collection: SunriseCultDoorDenied
-  - type: Door
-    openSound:
-      path: /Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg
-    closeSound:
-      path: /Audio/_Sunrise/ClockworkCult/heart_tick_tock.ogg
   - type: Sprite
     sprite: _Sunrise/Structures/Doors/Windoors/clockwork_windoor.rsi
     layers:
