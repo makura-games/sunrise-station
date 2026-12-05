@@ -517,13 +517,7 @@ public sealed partial class FaxSystem : EntitySystem
                 ("time", timeString));
         }
         // Sunrise edit - считываем подписи с отправляемого документа
-        List<string>? signedBy = null;
-        if (TryComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(sendEntity, out var signComp) && signComp.SignedBy.Count > 0)
-        {
-            signedBy = new List<string>(signComp.SignedBy);
-        }
-
-        var payload = new FaxPrintPayload
+         var payload = new FaxPrintPayload
         {
             Data = new FaxPrintout(
                 content,
@@ -536,7 +530,7 @@ public sealed partial class FaxSystem : EntitySystem
                 component.FaxName,
                 paper.ImageContent,
                 paper.ImageScale,
-                signedBy), // Sunrise-Edit + Lust edit - сохраняем отправителя и изображение бумаги.
+                GetSunrisePaperSignatures(sendEntity.Value)), // Sunrise-Edit — сохраняем отправителя, изображение и подписи.
         };
 
         _deviceNetworkSystem.SendPacket(uid, component.DestinationFaxAddress, ref payload);
@@ -602,6 +596,10 @@ public sealed partial class FaxSystem : EntitySystem
                     _paperSystem.TryStamp((printed, paper), stamp, printout.StampState);
                 }
             }
+
+            ApplySunriseFaxSignatures(printed, printout); // Sunrise-Edit — восстанавливаем подписи.
+
+            paper.EditingDisabled = printout.Locked;
             // Lust edit - восстанавливаем подписи на распечатанном по факсу листе
             if (printout.SignedBy.Count > 0)
             {
