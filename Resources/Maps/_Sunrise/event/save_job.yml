@@ -9237,13 +9237,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 75.2543,36.361748
       parent: 1
-- proto: ClothingOuterSuitCargo
-  entities:
-  - uid: 986
-    components:
-    - type: Transform
-      pos: -8.508649,52.345684
-      parent: 1
 - proto: ClothingOuterWinterCoat
   entities:
   - uid: 9978
