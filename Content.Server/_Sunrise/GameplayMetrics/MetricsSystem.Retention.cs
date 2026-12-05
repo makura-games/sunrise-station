@@ -1,9 +1,9 @@
 using Content.Server.Bed.Cryostorage;
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.SunriseCCVars;
-using Content.Shared.Bed.Cryostorage;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Players.PlayTimeTracking;
@@ -366,8 +366,10 @@ public sealed partial class MetricsSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnCryostorageEntered(EntityUid uid, CryostorageContainedComponent comp, CryostorageEnteredEvent args)
+    private void OnCryostorageEntered(EntityUid uid, MindContainerComponent comp, CryostorageEnteredEvent args)
     {
+        // Пара CryostorageContainedComponent + событие уже занята StorytellerHistorySystem,
+        // а контейнер разума есть у любого тела игрока.
         // К этому моменту игрок уже мог стать призраком, поэтому участие ищем по телу со спавна.
         foreach (var (userId, state) in _retention)
         {
