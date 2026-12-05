@@ -283,6 +283,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
 
 - type: entity
   parent: LockableButton
@@ -305,6 +306,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -351,6 +353,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -365,6 +368,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -379,6 +383,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -401,6 +406,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -415,6 +421,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -429,6 +436,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -443,6 +451,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -457,6 +466,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -471,6 +481,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -485,6 +496,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -499,6 +511,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -513,6 +526,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -527,6 +541,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -541,6 +556,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -555,6 +571,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -569,6 +586,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity
@@ -583,6 +601,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
 
 - type: entity

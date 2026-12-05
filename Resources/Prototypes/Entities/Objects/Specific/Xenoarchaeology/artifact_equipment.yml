@@ -13,6 +13,7 @@
         red: RedAlertAccesses
         blue: BlueAlertAccessesHOS
         gamma: GammaAlertAccesses
+        sierra: SierraAlertAccesses
       # Sunrise-end
     - type: Lock
     - type: ResistLocker

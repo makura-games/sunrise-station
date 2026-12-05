@@ -222,6 +222,7 @@
     access: [["CentralCommand"]]
     alertAccesses:
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
   - type: Tag
     tags:
     - EmagImmune
@@ -332,6 +333,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
 
 - type: entity
   id: ClosetPatologoanatomFilled
@@ -375,6 +377,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
 
 - type: entity
   id: LockerMiningSpecialistFilled

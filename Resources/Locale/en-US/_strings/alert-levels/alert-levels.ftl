@@ -27,6 +27,10 @@ alert-level-gamma = Gamma
 alert-level-gamma-announcement = Central Command has ordered the Gamma security level on the station. Security is to have weapons equipped at all times, and all civilians are to immediately seek their nearest head for transportation to a secure location.
 alert-level-gamma-instructions = All civilians are to immediately seek their nearest head for transportation to a secure location.
 
+alert-level-sierra = Sierra
+alert-level-sierra-announcement = Level 5 biological threat confirmed! Central Command has initiated a lockdown, complete isolation of all crew! All shuttles must dock immediately or will be shot down. Security must be armed. Lethal force is authorized for non-compliance.
+alert-level-sierra-instructions = Civilian personnel must immediately proceed to their departments and minimize social contacts. Corporation assures you - the threat will be neutralized soon.
+
 alert-level-delta = Delta
 alert-level-delta-nuke-announcement = The station is currently under threat of imminent destruction. Crewmembers are advised to listen to heads of staff for more information.
 alert-level-delta-instructions = Crewmembers are advised to listen to heads of staff for more information.

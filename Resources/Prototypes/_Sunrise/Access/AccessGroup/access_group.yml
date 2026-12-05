@@ -33,6 +33,14 @@
   - Armory
   - Detective
 
+ - type: accessGroup
+  id: SierraAlertAccesses
+  tags:
+  - HeadOfSecurity
+  - Security
+  - Armory
+  - Detective
+
 # Captain antique locker emergency groups
 - type: accessGroup
   id: CaptainAlertAccesses

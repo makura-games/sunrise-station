@@ -63,6 +63,7 @@
         red: RedAlertAccesses
         blue: BlueAlertAccessesHOS
         gamma: GammaAlertAccesses
+        sierra: SierraAlertAccesses
       # Sunrise-end
     - type: AutoLinkReceiver
       channel: Bridge
@@ -79,6 +80,7 @@
         red: RedAlertAccesses
         blue: BlueAlertAccessesHOS
         gamma: GammaAlertAccesses
+        sierra: SierraAlertAccesses
       # Sunrise-end
     - type: AutoLinkReceiver
       channel: Bridge
@@ -95,6 +97,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
   - type: AutoLinkReceiver
     channel: Engineering
@@ -111,6 +114,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
   - type: AutoLinkReceiver
     channel: Engineering
@@ -127,6 +131,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
   - type: AutoLinkReceiver
     channel: Research
@@ -143,6 +148,7 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
+      sierra: SierraAlertAccesses
     # Sunrise-end
   - type: AutoLinkReceiver
     channel: Research
