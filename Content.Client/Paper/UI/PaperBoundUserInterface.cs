@@ -22,6 +22,8 @@ public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunr
         base.Open();
 
         _window = this.CreateWindow<PaperWindow>();
+        // Lust edit
+        _window.PaperEntity = Owner;
         _window.OnSaved += InputOnTextEntered;
         InitializeTemplateFieldSupport(); // Sunrise - add
 
@@ -33,6 +35,10 @@ public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunr
         {
             _window.InitVisuals(Owner, visuals);
         }
+
+        // Lust edit - перерисовываем окно, если State уже был получен до установки PaperEntity
+        if (State is PaperBoundUserInterfaceState paperState)
+            _window.Populate(paperState);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

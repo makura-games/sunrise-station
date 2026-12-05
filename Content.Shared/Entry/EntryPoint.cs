@@ -31,7 +31,8 @@ namespace Content.Shared.Entry
         public override void Init()
         {
             // Sunrise-Edit - применяем изолированные изменения прототипов Sunrise
-            _prototypeManager.PartialDirectory(new ResPath("/Prototypes/_Sunrise/Partial"), 0);
+            _prototypeManager.PartialDirectory(new ResPath("/Prototypes/_Sunrise/Partial"), 0); // lust-edit
+            _prototypeManager.PartialDirectory(new ResPath("/Prototypes/_Lust/Partial"), 1); // lust-added
             IgnorePrototypes();
         }
 

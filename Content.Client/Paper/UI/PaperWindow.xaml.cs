@@ -14,12 +14,15 @@ using Robust.Shared.Input;
 
 namespace Content.Client.Paper.UI
 {
+
     [GenerateTypedNameReferences]
     public sealed partial class PaperWindow : BaseWindow
     {
         [Dependency] private IInputManager _inputManager = default!;
         [Dependency] private IResourceCache _resCache = default!;
         [Dependency] private IEntitySystemManager _entitySystemManager = default!;
+        public EntityUid PaperEntity;
+        private PaperComponent.PaperBoundUserInterfaceState? _lastState;
 
         private static Color DefaultTextColor = new(25, 25, 25);
 
@@ -56,6 +59,7 @@ namespace Content.Client.Paper.UI
                 UpdateFillState();
             }
         }
+        // Lust edit
 
         public PaperWindow()
         {
@@ -248,6 +252,7 @@ namespace Content.Client.Paper.UI
         /// </summary>
         public void Populate(PaperComponent.PaperBoundUserInterfaceState state)
         {
+            _lastState = state;
             bool isEditing = state.Mode == PaperComponent.PaperAction.Write;
             bool wasEditing = InputContainer.Visible;
             InputContainer.Visible = isEditing;
@@ -256,37 +261,41 @@ namespace Content.Client.Paper.UI
             var msg = new FormattedMessage();
             msg.AddMarkupPermissive(GetDisplayText(state, isEditing));
 
-            // For premade documents, we want to be able to edit them rather than
-            // replace them.
             var shouldCopyText = 0 == Input.TextLength && 0 != state.Text.Length;
             if (!wasEditing || shouldCopyText)
             {
-                // We can get repeated messages with state.Mode == Write if another
-                // player opens the UI for reading. In this case, don't update the
-                // text input, as this player is currently writing new text and we
-                // don't want to lose any text they already input.
                 Input.TextRope = Rope.Leaf.Empty;
                 Input.CursorPosition = new TextEdit.CursorPos();
                 Input.InsertAtCursor(state.Text);
             }
 
-            for (var i = 0; i <= state.StampedBy.Count * 3 + 1; i++)
+            // Lust edit - учитываем количество подписей для отступа текста снизу
+            var signCount = 0;
+            if (IoCManager.Resolve<IEntityManager>().TryGetComponent<Content.Shared._Sunrise.Paper.PaperSignComponent>(PaperEntity, out var signComp))
+                signCount = signComp.SignedBy.Count;
+
+            for (var i = 0; i <= (state.StampedBy.Count + signCount) * 3 + 1; i++)
             {
                 msg.AddMarkupPermissive("\r\n");
             }
+
             WrittenTextLabel.SetMessage(msg, GetAllowedTags(), _writtenTextColor);
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
             BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;
 
             UpdateImageContent(state);
+            RefreshSignaturesOnly();
 
             StampDisplay.RemoveAllChildren();
             StampDisplay.RemoveStamps();
-            foreach(var stamper in state.StampedBy)
+            foreach (var stamper in state.StampedBy)
             {
-                StampDisplay.AddStamp(new StampWidget{ StampInfo = stamper });
+                StampDisplay.AddStamp(new StampWidget { StampInfo = stamper });
             }
+
+            // Lust edit - рисуем UI-плашки подписей после очистки StampDisplay
+            PopulateSignatures(PaperEntity);
         }
 
         /// <summary>

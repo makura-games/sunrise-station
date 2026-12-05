@@ -38,13 +38,20 @@ public sealed partial class FaxSystem
             imageScale: message.ImageScale);
     }
 
-    private static FaxPrintout CreateSunriseCopyPrintout(
+    private FaxPrintout CreateSunriseCopyPrintout(
+        EntityUid sendEntity,
         PaperComponent paper,
         MetaDataComponent metadata,
         NameModifierComponent? nameModifier,
         LabelComponent? label,
         FaxMachineComponent fax)
     {
+        List<string>? signedBy = null;
+        if (TryComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(sendEntity, out var signComp) && signComp.SignedBy.Count > 0)
+        {
+            signedBy = new List<string>(signComp.SignedBy);
+        }
+
         return new FaxPrintout(
             paper.Content,
             nameModifier?.BaseName ?? metadata.EntityName,
@@ -54,7 +61,8 @@ public sealed partial class FaxSystem
             paper.StampedBy,
             paper.EditingDisabled,
             imageContent: paper.ImageContent,
-            imageScale: paper.ImageScale);
+            imageScale: paper.ImageScale,
+            signedBy: signedBy);
     }
 
     private void PlaceSunrisePortableFaxPrintout(EntityUid fax, EntityUid printout)
@@ -122,6 +130,13 @@ public sealed partial class FaxSystem
                 {
                     _paperSystem.TryStamp((printed, paper), stamp, printout.StampState);
                 }
+            }
+
+            if (printout.SignedBy.Count > 0)
+            {
+                var printedSignComp = EnsureComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(printed);
+                printedSignComp.SignedBy = new HashSet<string>(printout.SignedBy);
+                Dirty(printed, printedSignComp);
             }
 
             paper.EditingDisabled = printout.Locked;
