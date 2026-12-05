@@ -65,7 +65,7 @@ public sealed partial class DiseaseSystem
 
         while (picked.Count < count && candidates.Count > 0)
         {
-            var index = PickWeightedIndex(candidates, totalWeight);
+            var index = _registry.PickWeightedIndex(candidates, totalWeight);
             totalWeight -= candidates[index].Weight;
             picked.Add(candidates[index].Symptom);
             candidates.RemoveAt(index);
@@ -75,20 +75,6 @@ public sealed partial class DiseaseSystem
         {
             AddSymptom(uid, instance, symptom);
         }
-    }
-
-    private int PickWeightedIndex(List<DiseaseSymptomEntry> candidates, float totalWeight)
-    {
-        var roll = _random.NextFloat() * totalWeight;
-        for (var i = 0; i < candidates.Count; i++)
-        {
-            roll -= candidates[i].Weight;
-            if (roll < 0f)
-                return i;
-        }
-
-        // Погрешность float может оставить остаток после последнего кандидата.
-        return candidates.Count - 1;
     }
 
     private void AddSymptom(EntityUid uid, DiseaseInstance instance, ProtoId<DiseaseSymptomPrototype> symptomId)

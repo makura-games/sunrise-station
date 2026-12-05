@@ -31,12 +31,8 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRoundRestart(RoundRestartCleanupEvent args)
     {
-        var diseases = EntityQueryEnumerator<DiseaseDefinitionComponent>();
-        while (diseases.MoveNext(out var disease, out _))
-        {
-            if (!TerminatingOrDeleted(disease))
-                QueueDel(disease);
-        }
+        foreach (var disease in GetDiseases())
+            QueueDel(disease);
     }
 
     /// <summary>
@@ -45,18 +41,16 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     /// <returns>Null, если прототипа нет.</returns>
     public EntityUid? GetOrCreateNaturalStrain(ProtoId<DiseasePrototype> template)
     {
-        var diseases = EntityQueryEnumerator<DiseaseDefinitionComponent>();
-        while (diseases.MoveNext(out var existing, out var definition))
+        foreach (var existing in GetDiseases())
         {
-            // Удаляемая болезнь не годится: на рестарте раунда все они стоят в очереди на удаление.
-            if (definition.Natural && definition.Template == template && !TerminatingOrDeleted(existing))
-                return existing;
+            if (existing.Comp.Natural && existing.Comp.SourcePrototype == template)
+                return existing.Owner;
         }
 
         if (!_proto.TryIndex(template, out var proto))
             return null;
 
-        var disease = Create(proto);
+        var disease = CreateStrainEntity(proto);
         Comp<DiseaseDefinitionComponent>(disease).Natural = true;
         return disease;
     }
@@ -65,14 +59,14 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     /// Создает новый штамм по прототипу.
     /// </summary>
     /// <remarks>
-    /// В отличие от <see cref="GetNatural"/> каждый вызов создаёт отдельную болезнь со своим кодом
+    /// В отличие от <see cref="GetOrCreateNaturalStrain"/> каждый вызов создаёт отдельную болезнь со своим кодом
     /// и своим набором симптомов. Этим пользуются источники с собственной вспышкой: событие,
     /// артефакт, партия груза. Две вспышки одного прототипа за раунд должны лечиться
     /// двумя разными вакцинами, иначе вторая закрывается вакциной от первой.
     /// </remarks>
     public EntityUid? CreateStrain(ProtoId<DiseasePrototype> template)
     {
-        return _proto.TryIndex(template, out var proto) ? Create(proto) : null;
+        return _proto.TryIndex(template, out var proto) ? CreateStrainEntity(proto) : null;
     }
 
     /// <summary>
@@ -93,7 +87,7 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
         if (genome.Count == 0 || !_proto.TryIndex(archetype, out var proto))
             return null;
 
-        var disease = Create(proto, genome);
+        var disease = CreateStrainEntity(proto, genome);
         var definition = Comp<DiseaseDefinitionComponent>(disease);
         definition.Designed = true;
         definition.Routes = routes;
@@ -106,7 +100,7 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     public bool TryGetDefinition(EntityUid disease, out Entity<DiseaseDefinitionComponent> definition)
     {
         definition = default;
-        if (TerminatingOrDeleted(disease) || !_definitionQuery.TryComp(disease, out var comp))
+        if (!TryGetData(disease, out var comp))
             return false;
 
         definition = (disease, comp);
@@ -132,11 +126,9 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     {
         disease = default;
 
-        var diseases = EntityQueryEnumerator<DiseaseDefinitionComponent>();
-        while (diseases.MoveNext(out var existing, out var definition))
+        foreach (var existing in GetDiseases())
         {
-            if (!string.Equals(definition.StrainCode, code, StringComparison.OrdinalIgnoreCase)
-                || TerminatingOrDeleted(existing))
+            if (!string.Equals(existing.Comp.StrainCode, code, StringComparison.OrdinalIgnoreCase))
                 continue;
 
             disease = existing;
@@ -149,15 +141,22 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     /// <summary>Жив ли ещё этот штамм: сущность не удалена и это действительно болезнь.</summary>
     public bool StrainExists(EntityUid disease)
     {
-        return !TerminatingOrDeleted(disease) && _definitionQuery.HasComp(disease);
+        return TryGetData(disease, out _);
     }
 
     /// <summary>
     /// Все живые болезни раунда, включая выведенные.
     /// </summary>
-    public EntityQueryEnumerator<DiseaseDefinitionComponent> GetDiseases()
+    public IEnumerable<Entity<DiseaseDefinitionComponent>> GetDiseases()
     {
-        return EntityQueryEnumerator<DiseaseDefinitionComponent>();
+        var diseases = EntityQueryEnumerator<DiseaseDefinitionComponent>();
+        while (diseases.MoveNext(out var disease, out var definition))
+        {
+            if (TerminatingOrDeleted(disease))
+                continue;
+
+            yield return (disease, definition);
+        }
     }
 
     /// <summary>Пул симптомов стадии у этого штамма.</summary>
@@ -185,13 +184,13 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
         var disease = Spawn(null, MapCoordinates.Nullspace);
         var comp = EnsureComp<DiseaseDefinitionComponent>(disease);
 
-        comp.Template = proto.ID;
+        comp.SourcePrototype = proto.ID;
         comp.StrainCode = CreateCode();
         comp.Name = proto.Name;
         comp.Description = proto.Description;
         comp.Syndrome = proto.Syndrome;
         comp.Classification = proto.Classification;
-        comp.TreatmentHints = new List<LocId>(proto.TreatmentHints);
+        comp.TreatmentHints = [.. proto.TreatmentHints];
         comp.ProcessInterval = proto.ProcessInterval;
         comp.Regression = proto.Regression;
         comp.Routes = proto.Routes;
@@ -225,8 +224,7 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
         do
         {
             code = $"{CodeLetters[_random.Next(CodeLetters.Length)]}{CodeLetters[_random.Next(CodeLetters.Length)]}-{_random.Next(100, 1000)}";
-        }
-        while (TryGetByCode(code, out _));
+        } while (TryGetByCode(code, out _));
 
         return code;
     }
@@ -265,13 +263,18 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
             CopyStage(proto.Stages[0], new List<DiseaseSymptomEntry>())
         };
 
-        for (var i = 0; i < genome.Count; i++)
+        foreach (var genomeStage in genome)
         {
-            // Форма стадии берётся у архетипа, а если собрали длиннее — повторяется последняя.
-            var shape = proto.Stages[Math.Min(i + 1, proto.Stages.Count - 1)];
-            var pool = new List<DiseaseSymptomEntry>(genome[i].Symptoms.Count);
-            foreach (var entry in genome[i].Symptoms)
-                pool.Add(new DiseaseSymptomEntry { Symptom = entry.Symptom, Weight = entry.Weight });
+            // В stages уже лежит инкубация, поэтому его длина — это индекс той стадии архетипа,
+            // которую собираем сейчас. Если геном длиннее архетипа, повторяется последняя стадия.
+            var shape = proto.Stages[Math.Min(stages.Count, proto.Stages.Count - 1)];
+            var pool = new List<DiseaseSymptomEntry>(genomeStage.Symptoms.Count);
+            foreach (var entry in genomeStage.Symptoms)
+                pool.Add(new DiseaseSymptomEntry
+                {
+                    Symptom = entry.Symptom,
+                    Weight = entry.Weight
+                });
 
             // Вирусолог вырастил каждый симптом стадии вручную, поэтому проявляются все, без жребия.
             var stage = CopyStage(shape, pool);
@@ -321,8 +324,20 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
         return picked;
     }
 
-    private int PickWeightedIndex(List<DiseaseSymptomEntry> candidates, float totalWeight)
+    /// <summary>
+    /// Выбирает кандидата из списка с вероятностью, пропорциональной его весу.
+    /// </summary>
+    /// <remarks>
+    /// Весовой <c>PickAndTake</c> из <c>SharedRandomExtensions</c> сюда не подходит: он работает
+    /// над словарём, пересчитывает сумму весов на каждый выбор и на пуле из одних нулей всегда
+    /// отдаёт первую запись вместо случайной.
+    /// </remarks>
+    /// <param name="candidates">Кандидаты; выбранного из списка убирает вызывающий.</param>
+    /// <param name="totalWeight">Сумма весов кандидатов, которую вызывающий ведёт сам.</param>
+    /// <returns>Индекс выбранного кандидата.</returns>
+    public int PickWeightedIndex(List<DiseaseSymptomEntry> candidates, float totalWeight)
     {
+        // Все веса в нуле: вероятности нет, поэтому берём любого кандидата.
         if (totalWeight <= 0f)
             return _random.Next(candidates.Count);
 
@@ -330,10 +345,11 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
         for (var i = 0; i < candidates.Count; i++)
         {
             roll -= Math.Max(candidates[i].Weight, 0f);
-            if (roll <= 0f)
+            if (roll < 0f)
                 return i;
         }
 
+        // Погрешность float может оставить остаток после последнего кандидата.
         return candidates.Count - 1;
     }
 
@@ -342,7 +358,9 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
     /// </summary>
     private void TopUp(DiseasePrototype proto, DiseaseDefinitionComponent comp)
     {
-        for (var i = 0; i < proto.Stages.Count && i < comp.Stages.Count; i++)
+        // Добирать можно только по стадиям, которые есть и у архетипа, и у штамма.
+        var stageCount = Math.Min(proto.Stages.Count, comp.Stages.Count);
+        for (var i = 0; i < stageCount; i++)
         {
             foreach (var entry in proto.Stages[i].SymptomPool)
             {
@@ -372,29 +390,40 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
         if ((comp.Routes & DiseaseTransmissionRoute.Droplet) == 0)
             return;
 
-        var first = -1;
+        if (TryUseExistingDropletSymptom(comp))
+            return;
+
+        AddFallbackDropletSymptom(comp, proto);
+    }
+
+    /// <summary>
+    /// Отмечает самый ранний симптом штамма, от которого разлетаются капли.
+    /// </summary>
+    /// <returns>False, если такого симптома штамму не досталось ни на одной стадии.</returns>
+    private bool TryUseExistingDropletSymptom(DiseaseDefinitionComponent comp)
+    {
         for (var i = 0; i < comp.Stages.Count; i++)
         {
-            var pool = comp.Stages[i].SymptomPool;
-            if (pool.Count == 0)
+            if (FindDropletEntry(comp.Stages[i].SymptomPool) is not { } entry)
                 continue;
 
-            if (first < 0)
-                first = i;
-
-            foreach (var entry in pool)
-            {
-                if (!IsDroplet(entry.Symptom))
-                    continue;
-
-                comp.DropletSymptom = entry.Symptom;
-                comp.DropletStage = i;
-                return;
-            }
+            comp.DropletSymptom = entry.Symptom;
+            comp.DropletStage = i;
+            return true;
         }
 
+        return false;
+    }
+
+    /// <summary>
+    /// Дописывает штамму симптом с каплями, когда своего он не получил.
+    /// </summary>
+    /// <remarks>
+    private void AddFallbackDropletSymptom(DiseaseDefinitionComponent comp, DiseasePrototype proto)
+    {
         // Геном без единого симптома оставил бы воздушный штамм без способа разлетаться:
         // запасной симптом кладётся в первую стадию после инкубации.
+        var first = FindFilledStage(comp);
         if (first < 0)
             first = Math.Min(1, comp.Stages.Count - 1);
 
@@ -403,21 +432,17 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
 
         var symptom = proto.DropletFallbackSymptom;
         var weight = 1f;
-        if (!comp.Designed && first < proto.Stages.Count)
+        if (!comp.Designed && first < proto.Stages.Count &&
+            FindDropletEntry(proto.Stages[first].SymptomPool) is { } entry)
         {
-            foreach (var entry in proto.Stages[first].SymptomPool)
-            {
-                if (!IsDroplet(entry.Symptom))
-                    continue;
-
-                symptom = entry.Symptom;
-                weight = entry.Weight;
-                break;
-            }
+            symptom = entry.Symptom;
+            weight = entry.Weight;
         }
 
         var stage = comp.Stages[first];
         stage.SymptomPool.Add(new DiseaseSymptomEntry { Symptom = symptom, Weight = weight });
+
+        // У выведенного штамма проявляются все симптомы стадии, поэтому дописанному нужно место.
         if (comp.Designed)
         {
             stage.MinSymptoms++;
@@ -427,6 +452,30 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
         comp.Symptoms.Add(symptom);
         comp.DropletSymptom = symptom;
         comp.DropletStage = first;
+    }
+
+    /// <summary>Первая стадия, на которой штамму вообще достались симптомы; -1, если таких нет.</summary>
+    private static int FindFilledStage(DiseaseDefinitionComponent comp)
+    {
+        for (var i = 0; i < comp.Stages.Count; i++)
+        {
+            if (comp.Stages[i].SymptomPool.Count > 0)
+                return i;
+        }
+
+        return -1;
+    }
+
+    /// <summary>Первая запись пула, от симптома которой разлетаются капли; null, если таких нет.</summary>
+    private DiseaseSymptomEntry? FindDropletEntry(List<DiseaseSymptomEntry> pool)
+    {
+        foreach (var entry in pool)
+        {
+            if (IsDroplet(entry.Symptom))
+                return entry;
+        }
+
+        return null;
     }
 
     private bool IsDroplet(ProtoId<DiseaseSymptomPrototype> symptom)

@@ -1,6 +1,4 @@
 using Content.Server._Sunrise.Disease.Systems;
-using Content.Shared._Sunrise.Disease.Prototypes;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Disease.Components;
 

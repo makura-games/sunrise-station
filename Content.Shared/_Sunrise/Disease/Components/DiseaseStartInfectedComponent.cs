@@ -13,7 +13,7 @@ public sealed partial class DiseaseStartInfectedComponent : Component
     /// Болезни, из которых выбирается одна.
     /// </summary>
     [DataField(required: true)]
-    public List<ProtoId<DiseasePrototype>> Diseases = new();
+    public List<ProtoId<DiseasePrototype>> Diseases = default!;
 
     /// <summary>
     /// Шанс, что носитель действительно окажется заражён.

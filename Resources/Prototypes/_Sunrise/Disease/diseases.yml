@@ -12,8 +12,7 @@
   syndrome: disease-syndrome-respiratory
   classification: Viral
   routes: [ Droplet, Contact ]
-  # Лёгкая зараза проходит сама, если отлежаться.
-  sleepCureTime: 180
+  sleepCureTime: 180 # Лёгкая зараза проходит сама, если отлежаться.
   treatmentHints:
   - disease-hint-rest
   blacklist:
@@ -61,10 +60,8 @@
   description: disease-mold-allergy-description
   syndrome: disease-syndrome-dermal
   classification: Environmental
-  # Споры плесени не передаются от человека к человеку: заразиться можно только от очага.
-  routes: [ Contact ]
-  # Лёгкая зараза проходит сама, если отлежаться.
-  sleepCureTime: 180
+  routes: [ Contact ] # Споры плесени не передаются от человека к человеку: заразиться можно только от очага.
+  sleepCureTime: 180 # Лёгкая зараза проходит сама, если отлежаться.
   treatmentHints:
   - disease-hint-source
   blacklist:
@@ -334,8 +331,7 @@
       weight: 4
     - symptom: SymptomChills
       weight: 3
-  # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
-  - advance:
+  - advance: # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
       minDuration: 240
       chance: 0
     spreadMultiplier: 1.5
@@ -374,8 +370,7 @@
     chance: 0.12
     maxDuration: 180
   stages:
-  # Долгая инкубация: больных мало и появляются они поздно, поэтому штамм изучают по культурам.
-  - advance:
+  - advance: # Долгая инкубация: больных мало и появляются они поздно, поэтому штамм изучают по культурам.
       minDuration: 180
       chance: 0.15
       maxDuration: 420
@@ -398,8 +393,7 @@
       weight: 4
     - symptom: SymptomBlurredVision
       weight: 2
-  # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
-  - advance:
+  - advance: # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
       minDuration: 240
       chance: 0
     contactSpreadChance: 0.08
@@ -460,8 +454,7 @@
       weight: 4
     - symptom: SymptomDizziness
       weight: 3
-  # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
-  - advance:
+  - advance: # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
       minDuration: 210
       chance: 0
     contactSpreadChance: 0.08
@@ -494,8 +487,7 @@
   immunity:
     type: Temporary
     duration: 1800
-  # Супрессанты аномальную заразу не тормозят: остаётся только вакцина.
-  suppressionPausesProgression: false
+  suppressionPausesProgression: false # Супрессанты аномальную заразу не тормозят: остаётся только вакцина.
   regression:
     minDuration: 60
     chance: 0.1
@@ -523,8 +515,7 @@
       weight: 4
     - symptom: SymptomBlurredVision
       weight: 3
-  # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
-  - advance:
+  - advance: # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
       minDuration: 240
       chance: 0
     spreadMultiplier: 1.3
@@ -549,12 +540,10 @@
   description: disease-roleplay-cold-description
   syndrome: disease-syndrome-respiratory
   classification: Viral
-  # Ни одного пути передачи: заразить таким соседей нельзя.
-  routes: [ None ]
+  routes: [ None ] # Ни одного пути передачи: заразить таким соседей нельзя.
   treatmentHints:
   - disease-hint-rest
-  # Штамм не катается: игрок отыгрывает знакомую простуду, а не загадку для вирусолога.
-  rollStrain: false
+  rollStrain: false # Штамм не катается: игрок отыгрывает знакомую простуду, а не загадку для вирусолога.
   immunity:
     type: Temporary
     duration: 1800
@@ -605,8 +594,7 @@
     - SiliconEmotes
   immunity:
     type: Permanent
-  # Хроническая: сама не отступает и супрессантами не тормозится.
-  suppressionPausesProgression: false
+  suppressionPausesProgression: false # Хроническая: сама не отступает и супрессантами не тормозится.
   regression:
     minDuration: 600
     chance: 0
@@ -644,8 +632,7 @@
   blacklist:
     tags:
     - SiliconEmotes
-  # Набор симптомов задан руками, поэтому бросок штамма отключён.
-  rollStrain: false
+  rollStrain: false # Набор симптомов задан руками, поэтому бросок штамма отключён.
   immunity:
     type: Temporary
     duration: 900
@@ -702,15 +689,13 @@
     chance: 0.35
     maxDuration: 45
   stages:
-  # Короткая инкубация оставляет время отойти от облака и включить баллон.
-  - advance:
+  - advance: # Короткая инкубация оставляет время отойти от облака и включить баллон.
       minDuration: 10
       chance: 0.5
       maxDuration: 20
     minSymptoms: 0
     maxSymptoms: 0
-  # Кашель появляется у каждого носителя и разносит штамм после рассеивания облака.
-  - advance:
+  - advance: # Кашель появляется у каждого носителя и разносит штамм после рассеивания облака.
       minDuration: 30
       chance: 0.4
       maxDuration: 60
@@ -720,8 +705,7 @@
     maxSymptoms: 1
     symptomPool:
     - symptom: SunriseSymptomHazeCough
-  # На пике гарантированы слабость, утомление и дрожь; повреждения органов исключены.
-  - advance:
+  - advance: # На пике гарантированы слабость, утомление и дрожь; повреждения органов исключены.
       minDuration: 120
       chance: 0.3
       maxDuration: 180
@@ -747,8 +731,7 @@
   syndrome: disease-syndrome-neurological
   classification: Viral
   routes: [ Droplet, Contact ]
-  # Лёгкая зараза проходит сама, если отлежаться.
-  sleepCureTime: 180
+  sleepCureTime: 180 # Лёгкая зараза проходит сама, если отлежаться.
   treatmentHints:
   - disease-hint-rest
   blacklist:
@@ -798,8 +781,7 @@
   syndrome: disease-syndrome-respiratory
   classification: Bacterial
   routes: [ Droplet, Contact ]
-  # Лёгкая зараза проходит сама, если отлежаться.
-  sleepCureTime: 180
+  sleepCureTime: 180 # Лёгкая зараза проходит сама, если отлежаться.
   treatmentHints:
   - disease-hint-rest
   - disease-hint-mask
@@ -1067,8 +1049,7 @@
       weight: 3
     - symptom: SymptomFever
       weight: 3
-  # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
-  - advance:
+  - advance: # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
       minDuration: 240
       chance: 0
     spreadMultiplier: 1.3
@@ -1131,8 +1112,7 @@
       weight: 4
     - symptom: SunriseSymptomUnstableNucleotide
       weight: 2
-  # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
-  - advance:
+  - advance: # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
       minDuration: 240
       chance: 0
     contactSpreadChance: 0.06
@@ -1167,8 +1147,7 @@
   immunity:
     type: Temporary
     duration: 1800
-  # Как и прочая аномальная зараза, супрессантами не тормозится.
-  suppressionPausesProgression: false
+  suppressionPausesProgression: false # Как и прочая аномальная зараза, супрессантами не тормозится.
   regression:
     minDuration: 60
     chance: 0.1
@@ -1196,8 +1175,7 @@
       weight: 3
     - symptom: SunriseSymptomTwitch
       weight: 3
-  # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
-  - advance:
+  - advance: # Последняя стадия сама не заканчивается: тяжёлую болезнь снимает только медотдел.
       minDuration: 300
       chance: 0
     spreadMultiplier: 1.2

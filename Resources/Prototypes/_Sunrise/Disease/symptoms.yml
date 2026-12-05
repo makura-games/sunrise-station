@@ -369,8 +369,7 @@
   suppressClaim: disease-claim-suppresses-adrenaline
   unstableClaim: disease-claim-unstable-with-adrenaline
   beneficial: true
-  # Ускорение на 15% примерно четверть времени, за каждый прилив — глоток воды.
-  probability: 0.15
+  probability: 0.15 # Ускорение на 15% примерно четверть времени, за каждый прилив — глоток воды.
   severity: 0
   effects:
   - !type:PopupMessage
@@ -392,8 +391,7 @@
   suppressClaim: disease-claim-suppresses-efficient-metabolism
   unstableClaim: disease-claim-unstable-with-efficient-metabolism
   beneficial: true
-  # Возвращает примерно половину того, что тратится на голод и жажду: есть и пить всё равно нужно.
-  probability: 0.3
+  probability: 0.3 # Возвращает примерно половину того, что тратится на голод и жажду: есть и пить всё равно нужно.
   severity: 0
   onsetEffects:
   - !type:PopupMessage
@@ -436,8 +434,7 @@
   suppressClaim: disease-claim-suppresses-detoxification
   unstableClaim: disease-claim-unstable-with-detoxification
   beneficial: true
-  # Около 6 токсинов в минуту. Печень работает на износ: каждое очищение отдаётся слабостью.
-  probability: 0.5
+  probability: 0.5 # Около 6 токсинов в минуту. Печень работает на износ: каждое очищение отдаётся слабостью.
   severity: 0
   onsetEffects:
   - !type:PopupMessage
@@ -480,8 +477,7 @@
   suppressClaim: disease-claim-suppresses-tricordrazine-synthesis
   unstableClaim: disease-claim-unstable-with-tricordrazine-synthesis
   beneficial: true
-  # По юниту трикордразина примерно раз в 15 секунд: мягкое лечение всего понемногу за счёт голода.
-  probability: 0.3
+  probability: 0.3 # По юниту трикордразина примерно раз в 15 секунд: мягкое лечение всего понемногу за счёт голода.
   severity: 0
   onsetEffects:
   - !type:PopupMessage
@@ -620,8 +616,7 @@
   name: disease-symptom-hair-loss
   suppressClaim: disease-claim-suppresses-hair-loss
   unstableClaim: disease-claim-unstable-with-hair-loss
-  # Волосы выпадают в первые минуты, а заново отращённые у цирюльника выпадут снова.
-  probability: 0.1
+  probability: 0.1 # Волосы выпадают в первые минуты, а заново отращённые у цирюльника выпадут снова.
   severity: 1
   onsetEffects:
   - !type:PopupMessage
@@ -635,8 +630,7 @@
   name: disease-symptom-voracious-appetite
   suppressClaim: disease-claim-suppresses-voracious-appetite
   unstableClaim: disease-claim-unstable-with-voracious-appetite
-  # Голод тратится примерно втрое быстрее.
-  probability: 0.3
+  probability: 0.3 # Голод тратится примерно втрое быстрее.
   severity: 2
   onsetEffects:
   - !type:PopupMessage
@@ -653,8 +647,7 @@
   name: disease-symptom-pacifism
   suppressClaim: disease-claim-suppresses-pacifism
   unstableClaim: disease-claim-unstable-with-pacifism
-  # Примерно треть времени больной не может ударить.
-  probability: 0.25
+  probability: 0.25 # Примерно треть времени больной не может ударить.
   severity: 2
   onsetEffects:
   - !type:PopupMessage
@@ -672,8 +665,7 @@
   name: disease-symptom-gas-synthesis
   suppressClaim: disease-claim-suppresses-gas-synthesis
   unstableClaim: disease-claim-unstable-with-gas-synthesis
-  # Понемногу копит углекислоту: опасно в тесной закрытой каюте, а не на всей станции.
-  probability: 0.15
+  probability: 0.15 # Понемногу копит углекислоту: опасно в тесной закрытой каюте, а не на всей станции.
   severity: 2
   effects:
   - !type:CreateGas
@@ -689,8 +681,7 @@
   name: disease-symptom-bee-cough
   suppressClaim: disease-claim-suppresses-bee-cough
   unstableClaim: disease-claim-unstable-with-bee-cough
-  # Редкий: пчела в среднем раз в три минуты, иначе отдел зарастает роем.
-  probability: 0.03
+  probability: 0.03 # Редкий: пчела в среднем раз в три минуты, иначе отдел зарастает роем.
   severity: 2
   effects:
   - !type:Emote

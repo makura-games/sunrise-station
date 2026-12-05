@@ -1,7 +1,6 @@
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.Disease.Prototypes;
 
@@ -64,7 +63,7 @@ public sealed partial class DiseasePrototype : IPrototype, IInheritingPrototype
     /// Стадии болезни по порядку. Должна быть хотя бы одна.
     /// </summary>
     [DataField(required: true)]
-    public List<DiseaseStage> Stages = new();
+    public List<DiseaseStage> Stages = default!;
 
     /// <summary>
     /// Как часто бросаются проявившиеся симптомы и проверяется смена стадии.

@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._Sunrise.Disease.Prototypes;
-using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Disease;
 

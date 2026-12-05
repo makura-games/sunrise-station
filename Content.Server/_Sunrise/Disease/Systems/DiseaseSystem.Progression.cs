@@ -3,9 +3,7 @@ using Content.Shared._Sunrise.Disease.Events;
 using Content.Shared._Sunrise.Disease.Prototypes;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Database;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Utility;
 
 namespace Content.Server._Sunrise.Disease.Systems;
 

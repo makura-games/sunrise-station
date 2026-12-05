@@ -53,7 +53,7 @@ public abstract partial class BaseDiseaseCommand : LocalizedEntityCommands
 
         foreach (var instance in Disease.GetDiseases(target))
         {
-            if (!Registry.TryGetData(instance.Disease, out var data) || data.Template?.Id != proto.ID)
+            if (!Registry.TryGetData(instance.Disease, out var data) || data.SourcePrototype?.Id != proto.ID)
                 continue;
 
             disease = instance.Disease;
@@ -76,7 +76,7 @@ public abstract partial class BaseDiseaseCommand : LocalizedEntityCommands
             return true;
 
         if (Proto.TryIndex<DiseasePrototype>(arg, out var proto) &&
-            Registry.GetNatural(proto.ID) is { } natural)
+            Registry.GetOrCreateNaturalStrain(proto.ID) is { } natural)
         {
             strain = natural;
             return true;
@@ -94,7 +94,7 @@ public abstract partial class BaseDiseaseCommand : LocalizedEntityCommands
         if (!Registry.TryGetData(disease, out var data))
             return disease.ToString();
 
-        return data.Template is { } template ? $"{template.Id} [{data.StrainCode}]" : data.StrainCode;
+        return data.SourcePrototype is { } template ? $"{template.Id} [{data.StrainCode}]" : data.StrainCode;
     }
 
     /// <summary>
@@ -114,10 +114,7 @@ public abstract partial class BaseDiseaseCommand : LocalizedEntityCommands
     {
         var options = new List<CompletionOption>();
         foreach (var disease in Registry.GetDiseases())
-        {
-            if (Registry.TryGetData(disease, out var data))
-                options.Add(new CompletionOption(data.StrainCode, data.Template?.Id));
-        }
+            options.Add(new CompletionOption(disease.Comp.StrainCode, disease.Comp.SourcePrototype?.Id));
 
         options.AddRange(CompletionHelper.PrototypeIDs<DiseasePrototype>(proto: Proto));
         return CompletionResult.FromHintOptions(options, Loc.GetString("cmd-disease-hint-disease"));

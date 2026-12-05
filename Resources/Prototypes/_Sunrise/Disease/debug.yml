@@ -19,15 +19,13 @@
     chance: 0.25
     maxDuration: 60
   stages:
-  # Инкубация
-  - advance:
+  - advance: # Инкубация
       minDuration: 40
       chance: 0.2
       maxDuration: 90
     minSymptoms: 0
     maxSymptoms: 0
-  # Лёгкая стадия: тяжёлые симптомы почти не выпадают
-  - advance:
+  - advance: # Лёгкая стадия: тяжёлые симптомы почти не выпадают
       minDuration: 60
       chance: 0.1
       maxDuration: 180
@@ -47,8 +45,7 @@
       weight: 4
     - symptom: SymptomFever
       weight: 1
-  # Тяжёлая стадия: после неё болезнь начинает отступать сама
-  - advance:
+  - advance: # Тяжёлая стадия: после неё болезнь начинает отступать сама
       minDuration: 90
       chance: 0.1
       maxDuration: 240
