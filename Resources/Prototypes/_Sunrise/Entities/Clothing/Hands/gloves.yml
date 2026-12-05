@@ -9,6 +9,7 @@
     - type: Clothing
       sprite: _Sunrise/Clothing/Hands/Gloves/kim.rsi
     - type: Insulated
+      coefficient: 0.7
 
 - type: entity
   parent: ClothingHandsBase
@@ -232,6 +233,8 @@
   name: combat fingerless gloves
   description: Tactical Gloves that may not protect you from finger burns, but will make you cooler.
   components:
+  - type: Insulated
+    coefficient: 0.25
   - type: Sprite
     sprite: _Sunrise/Clothing/Hands/Gloves/combatfingerless.rsi
   - type: Clothing
