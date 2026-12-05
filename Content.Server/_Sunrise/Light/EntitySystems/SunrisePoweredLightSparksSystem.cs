@@ -11,19 +11,13 @@ public sealed partial class SunrisePoweredLightSparksSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private IRobustRandom _random = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<SunrisePoweredLightSparksComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<SunrisePoweredLightSparksComponent, SunrisePoweredLightSparksUpdatedEvent>(OnPoweredLightUpdated);
-    }
-
+    [SubscribeLocalEvent]
     private void OnStartup(Entity<SunrisePoweredLightSparksComponent> ent, ref ComponentStartup args)
     {
         UpdateAppearance(ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnPoweredLightUpdated(Entity<SunrisePoweredLightSparksComponent> ent, ref SunrisePoweredLightSparksUpdatedEvent args)
     {
         UpdateAppearance(ent);

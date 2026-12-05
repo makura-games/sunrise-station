@@ -29,11 +29,12 @@ public sealed partial class SunrisePoweredLightSparksSystem : VisualizerSystem<S
     public override void Initialize()
     {
         base.Initialize();
-        // Сначала применяем новое состояние лампы, затем запускаем и проигрываем локальные вспышки.
+        // Сначала AppearanceSystem обновляет состояние лампы, затем этот Update обрабатывает вспышки,
+        // и только после него AnimationPlayerSystem применяет кадры анимации.
+        // Так вспышка запускается уже по актуальному состоянию и начинает влиять на свет в том же кадре,
+        // без обработки кадра с устаревшим состоянием и последующей отмены или коррекции результата.
         UpdatesAfter.Add(typeof(AppearanceSystem));
         UpdatesBefore.Add(typeof(AnimationPlayerSystem));
-        SubscribeLocalEvent<SunrisePoweredLightSparksComponent, AnimationCompletedEvent>(OnAnimationCompleted);
-        SubscribeLocalEvent<SunrisePoweredLightSparksComponent, ComponentShutdown>(OnShutdown);
     }
 
     protected override void OnAppearanceChange(EntityUid uid, SunrisePoweredLightSparksComponent component, ref AppearanceChangeEvent args)
@@ -44,6 +45,7 @@ public sealed partial class SunrisePoweredLightSparksSystem : VisualizerSystem<S
         UpdateVisuals(uid, component, args.Sprite, args.Component);
     }
 
+    [SubscribeLocalEvent]
     private void OnAnimationCompleted(Entity<SunrisePoweredLightSparksComponent> ent, ref AnimationCompletedEvent args)
     {
         if (args.Key != FlickerAnimationKey)
@@ -53,6 +55,7 @@ public sealed partial class SunrisePoweredLightSparksSystem : VisualizerSystem<S
         HideFlickerLayers(ent, ent.Comp);
     }
 
+    [SubscribeLocalEvent]
     private void OnShutdown(Entity<SunrisePoweredLightSparksComponent> ent, ref ComponentShutdown args)
     {
         StopFlicker(ent, ent.Comp);
