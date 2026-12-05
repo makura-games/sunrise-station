@@ -30,6 +30,8 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Shared.Timing;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 
 namespace Content.Server._Sunrise.Shuttles.Systems;
 
@@ -47,20 +49,18 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private DockingSystem _docking = default!;
+    [Dependency] private SharedGodmodeSystem _godmode = default!;
 
     private bool _enabled;
     private bool _arrivalsEnabled;
+    private bool _arrivalsGodmode;
     private string _shuttlePath = string.Empty;
+    private readonly HashSet<EntityUid> _fullStations = new();
 
     /// <summary>
     /// Время ожидания шаттла у дока станции перед принудительным отправлением.
     /// </summary>
     private const float DockWaitTime = 15f;
-
-    /// <summary>
-    /// Время FTL-перелета при отправлении, после которого шаттл быстро удаляется.
-    /// </summary>
-    private const float DepartFtlTime = 5f;
 
     /// <summary>
     /// Время FTL-перелета при отправке из очереди к доку.
@@ -78,7 +78,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     private const float HoldingFtlTime = 3600f;
 
     /// <summary>
-    /// Задержка после завершения FTL перед удалением улетающего шаттла.
+    /// Задержка после выхода улетающего шаттла в гиперпространство перед удалением.
     /// </summary>
     private const float DeleteDelayTime = 2f;
 
@@ -121,7 +121,12 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     /// <summary>
     /// Минимальная задержка между проверками очереди прибывающих шаттлов.
     /// </summary>
-    private static readonly TimeSpan DispatchRetryInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan DispatchRetryInterval = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>
+    /// Интервал повторных попыток аварийного failsafe, если телепортация не удалась.
+    /// </summary>
+    private static readonly TimeSpan FailsafeRetryInterval = TimeSpan.FromSeconds(5);
 
     public override void Initialize()
     {
@@ -134,11 +139,13 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         Subs.CVar(_cfg, SunriseCCVars.ArrivalsSingleShuttle, OnSingleShuttleChanged, true);
         Subs.CVar(_cfg, SunriseCCVars.ArrivalsSingleShuttlePath, OnShuttlePathChanged, true);
         Subs.CVar(_cfg, CCVars.ArrivalsShuttles, OnArrivalsEnabledChanged, true);
+        Subs.CVar(_cfg, CCVars.GodmodeArrivals, OnArrivalsGodmodeChanged, true);
     }
 
     private void OnSingleShuttleChanged(bool value) => _enabled = value;
     private void OnShuttlePathChanged(string value) => _shuttlePath = value;
     private void OnArrivalsEnabledChanged(bool value) => _arrivalsEnabled = value;
+    private void OnArrivalsGodmodeChanged(bool value) => _arrivalsGodmode = value;
 
     #region Event Handlers
 
@@ -226,8 +233,6 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         string playerName,
         string playerJob)
     {
-        EnsureComp<FTLSmashImmuneComponent>(player);
-
         var arrivals = EnsureComp<SunriseArrivalsShuttleComponent>(shuttleUid);
         arrivals.Station = station;
         arrivals.Player = player;
@@ -238,7 +243,9 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         arrivals.PlayerJob = playerJob;
         arrivals.Greeted = false;
 
-        EnqueueShuttle(shuttleUid);
+        ApplyPlayerProtection(arrivals);
+
+        EnqueueShuttle(shuttleUid, station);
 
         EnsureHoldingFtl(shuttleUid);
 
@@ -257,6 +264,8 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
             component.DockTime = _timing.CurTime;
             component.Warned = false;
             component.DockBlockedWarned = false;
+            ReleaseDockReservations(uid, component);
+            RecordStationActivity(component.Station, _timing.CurTime);
 
             if (component.Attendant != null)
             {
@@ -273,11 +282,11 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         ReleaseDockReservations(uid, component);
 
         component.State = SunriseArrivalsShuttleState.Queued;
-        EnqueueShuttle(uid);
+        EnqueueShuttle(uid, component.Station, front: true);
 
         RemComp<FTLComponent>(uid);
 
-        EnsureHoldingFtl(uid);
+        EnsureHoldingFtl(uid, startupTime: 0f);
     }
 
     private void OnShuttleShutdown(EntityUid uid, SunriseArrivalsShuttleComponent component, ComponentShutdown args)
@@ -289,7 +298,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         while (poolQuery.MoveNext(out _, out var pool))
             pool.Queue.Remove(uid);
 
-        RemovePlayerFtlImmunity(component);
+        RemovePlayerProtection(component);
     }
 
     #endregion
@@ -341,8 +350,8 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         if (arrivals.DockBlockedWarned || arrivals.Attendant == null)
             return;
 
-        // Начинаем отсчет от SpawnTime или первой попытки
-        if (curTime < arrivals.SpawnTime + BlockedWarnDelay)
+        // Начинаем отсчет от SpawnTime и не шлём тревогу, пока очередь этой станции активно движется.
+        if (curTime < arrivals.SpawnTime + BlockedWarnDelay || !IsStationStalled(arrivals.Station, curTime))
             return;
 
         // Предупреждаем только если шаттл еще даже не летит
@@ -379,6 +388,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
                 continue;
 
             pool.NextDispatchTime = curTime + DispatchRetryInterval;
+            _fullStations.Clear();
 
             // Обрабатываем очередь и пытаемся отправить столько шаттлов, сколько есть свободных docks
             for (var i = 0; i < pool.Queue.Count; i++)
@@ -399,20 +409,30 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
                     continue;
                 }
 
-                if (!TryDispatchShuttle(shuttleUid, arrivals))
+                if (_fullStations.Contains(arrivals.Station))
                     continue;
 
-                pool.Queue.RemoveAt(i);
-                i--;
+                switch (TryDispatchShuttle(shuttleUid, arrivals))
+                {
+                    case DispatchResult.Dispatched:
+                        pool.Queue.RemoveAt(i);
+                        i--;
+                        pool.StationLastActivity[arrivals.Station] = curTime;
+                        break;
+                    case DispatchResult.NoFreeDock:
+                        _fullStations.Add(arrivals.Station);
+                        break;
+                    case DispatchResult.NotReady:
+                        break;
+                }
             }
         }
     }
 
     /// <summary>
     /// Пытается отправить шаттл из очереди к доку станции.
-    /// Возвращает true, если шаттл отправлен, или false, если доступного дока нет.
     /// </summary>
-    private bool TryDispatchShuttle(EntityUid uid, SunriseArrivalsShuttleComponent arrivals)
+    private DispatchResult TryDispatchShuttle(EntityUid uid, SunriseArrivalsShuttleComponent arrivals)
     {
         if (arrivals.ReservedDocks.Count > 0)
             ReleaseDockReservations(uid, arrivals);
@@ -420,18 +440,18 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         if (!TryComp<FTLComponent>(uid, out var ftl))
         {
             EnsureHoldingFtl(uid);
-            return false;
+            return DispatchResult.NotReady;
         }
 
         if (ftl.State != FTLState.Travelling)
-            return false;
+            return DispatchResult.NotReady;
 
         var station = arrivals.Station;
         var targetGrid = _station.GetLargestGrid(station) ?? station;
 
         var config = _docking.GetDockingConfig(uid, targetGrid, "DockArrivals", false);
         if (config == null)
-            return false;
+            return DispatchResult.NoFreeDock;
 
         foreach (var docks in config.Docks)
         {
@@ -453,7 +473,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         arrivals.DockBlockedWarned = false;
 
         Log.Debug($"Dispatched arrivals shuttle {ToPrettyString(uid)} to dock");
-        return true;
+        return DispatchResult.Dispatched;
     }
 
     /// <summary>
@@ -496,11 +516,17 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         if (curTime <= arrivals.SpawnTime + FailsafeTimeout)
             return false;
 
+        if (curTime < arrivals.NextFailsafeRetryTime)
+            return true;
+
         Log.Warning($"Failsafe triggered for arrivals shuttle {ToPrettyString(uid)}, " +
                      $"player: '{arrivals.PlayerName}', state: {arrivals.State}");
 
         if (IsPlayerOnShuttle(uid, arrivals.Player) && !TryTeleportPlayer(uid, arrivals))
+        {
+            arrivals.NextFailsafeRetryTime = curTime + FailsafeRetryInterval;
             return true;
+        }
 
         var msg = Loc.GetString("sunrise-arrivals-failsafe-teleport");
         if (arrivals.Player != null && TryComp<ActorComponent>(arrivals.Player.Value, out var actor))
@@ -523,7 +549,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         if (!playerOnShuttle)
         {
             if (arrivals.PlayerExitTime == null)
-                RemovePlayerFtlImmunity(arrivals);
+                RemovePlayerProtection(arrivals);
 
             // Игрок вышел — запускаем grace timer
             arrivals.PlayerExitTime ??= curTime;
@@ -537,8 +563,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         }
         else
         {
-            if (arrivals.Player != null)
-                EnsureComp<FTLSmashImmuneComponent>(arrivals.Player.Value);
+            ApplyPlayerProtection(arrivals);
 
             // Игрок вернулся — сбрасываем exit timer
             arrivals.PlayerExitTime = null;
@@ -568,12 +593,13 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     }
 
     /// <summary>
-    /// Обрабатывает состояние отправления: ждет завершения FTL, затем удаляет.
+    /// Обрабатывает состояние отправления: ждет выхода в гиперпространство, затем удаляет шаттл.
     /// </summary>
     private void ProcessLeaving(EntityUid uid, SunriseArrivalsShuttleComponent arrivals, TimeSpan curTime)
     {
-        if (HasComp<FTLComponent>(uid))
-            return; // Все еще в FTL
+        // Ждём только завершения FTLState.Starting (если оно есть), а не полного окончания FTL/кулдауна.
+        if (TryComp<FTLComponent>(uid, out var ftl) && ftl.State == FTLState.Starting)
+            return;
 
         if (arrivals.LeaveStartTime == null)
         {
@@ -604,7 +630,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         component.LeaveStartTime = null;
 
         ReleaseDockReservations(uid, component);
-        RemovePlayerFtlImmunity(component);
+        RemovePlayerProtection(component);
 
         // Удаляем существующий FTL-компонент, например cooldown прибытия, который
         // заблокировал бы TrySetupFTL. Без этого FTLToCoordinates тихо падает,
@@ -618,10 +644,15 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
             return;
         }
 
+        // Указываем безопасную точку на карте пула (вне FTLMap) и удерживающий FTL,
+        // чтобы улетающий шаттл никогда не завершал FTL сам в себя и не парковался на FTL-карте.
+        var (poolMapUid, _, pool) = EnsurePoolMap();
+        var departureTarget = new EntityCoordinates(poolMapUid, new Vector2(pool.NextOffset, -1000f));
+
         _shuttle.FTLToCoordinates(uid, shuttleComp,
-            new EntityCoordinates(uid, Vector2.Zero), Angle.Zero,
+            departureTarget, Angle.Zero,
             startupTime: 0f,
-            hyperspaceTime: DepartFtlTime);
+            hyperspaceTime: HoldingFtlTime);
     }
 
     /// <summary>
@@ -644,7 +675,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
             return false;
 
         _transform.SetCoordinates(arrivals.Player.Value, target.Value);
-        RemovePlayerFtlImmunity(arrivals);
+        RemovePlayerProtection(arrivals);
 
         if (TryComp<ActorComponent>(arrivals.Player.Value, out var actor))
         {
@@ -699,7 +730,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
                 return;
 
             ReleaseDockReservations(uid, arrivals);
-            RemovePlayerFtlImmunity(arrivals);
+            RemovePlayerProtection(arrivals);
         }
 
         QueueDel(uid);
@@ -731,11 +762,54 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     /// <summary>
     /// Добавляет шаттл в dispatch queue.
     /// </summary>
-    private void EnqueueShuttle(EntityUid shuttleUid)
+    private void EnqueueShuttle(EntityUid shuttleUid, EntityUid station, bool front = false)
     {
         var (_, _, pool) = EnsurePoolMap();
-        if (!pool.Queue.Contains(shuttleUid))
+        var hasStationQueued = false;
+        foreach (var queued in pool.Queue)
+        {
+            if (TryComp<SunriseArrivalsShuttleComponent>(queued, out var queuedArrivals) &&
+                queuedArrivals.Station == station)
+            {
+                hasStationQueued = true;
+                break;
+            }
+        }
+
+        if (!hasStationQueued)
+            pool.StationLastActivity[station] = _timing.CurTime;
+
+        if (pool.Queue.Contains(shuttleUid))
+            return;
+
+        if (front)
+            pool.Queue.Insert(0, shuttleUid);
+        else
             pool.Queue.Add(shuttleUid);
+    }
+
+    private void RecordStationActivity(EntityUid station, TimeSpan curTime)
+    {
+        var poolQuery = EntityQueryEnumerator<SunriseArrivalsPoolComponent>();
+        while (poolQuery.MoveNext(out _, out var pool))
+        {
+            pool.StationLastActivity[station] = curTime;
+        }
+    }
+
+    private bool IsStationStalled(EntityUid station, TimeSpan curTime)
+    {
+        var poolQuery = EntityQueryEnumerator<SunriseArrivalsPoolComponent>();
+        while (poolQuery.MoveNext(out _, out var pool))
+        {
+            if (pool.StationLastActivity.TryGetValue(station, out var lastActivity) &&
+                curTime < lastActivity + BlockedWarnDelay)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -811,7 +885,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         arrivals.ReservedDocks.Clear();
     }
 
-    private void EnsureHoldingFtl(EntityUid uid)
+    private void EnsureHoldingFtl(EntityUid uid, float? startupTime = null)
     {
         if (HasComp<FTLComponent>(uid))
             return;
@@ -820,13 +894,38 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
             return;
 
         _shuttle.FTLToCoordinates(uid, shuttleComp,
-            Transform(uid).Coordinates, Angle.Zero, hyperspaceTime: HoldingFtlTime);
+            Transform(uid).Coordinates, Angle.Zero, startupTime: startupTime, hyperspaceTime: HoldingFtlTime);
     }
 
-    private void RemovePlayerFtlImmunity(SunriseArrivalsShuttleComponent arrivals)
+    private void ApplyPlayerProtection(SunriseArrivalsShuttleComponent arrivals)
     {
-        if (arrivals.Player != null)
-            RemComp<FTLSmashImmuneComponent>(arrivals.Player.Value);
+        if (arrivals.Player is not { } player || !Exists(player))
+            return;
+
+        EnsureComp<FTLSmashImmuneComponent>(player);
+
+        if (_arrivalsGodmode && !arrivals.AppliedGodmode && !HasComp<GodmodeComponent>(player))
+        {
+            _godmode.EnableGodmode(player);
+            arrivals.AppliedGodmode = true;
+        }
+    }
+
+    private void RemovePlayerProtection(SunriseArrivalsShuttleComponent arrivals)
+    {
+        if (arrivals.Player is not { } player)
+        {
+            arrivals.AppliedGodmode = false;
+            return;
+        }
+
+        RemComp<FTLSmashImmuneComponent>(player);
+
+        if (arrivals.AppliedGodmode)
+        {
+            _godmode.DisableGodmode(player);
+            arrivals.AppliedGodmode = false;
+        }
     }
 
     private bool IsPlayerOnShuttle(EntityUid gridUid, EntityUid? player)
@@ -852,4 +951,11 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     }
 
     #endregion
+
+    private enum DispatchResult : byte
+    {
+        Dispatched,
+        NotReady,
+        NoFreeDock,
+    }
 }
