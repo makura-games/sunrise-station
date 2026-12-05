@@ -18,6 +18,9 @@ public sealed partial class MetricsSystem
         new("30d", TimeSpan.FromDays(30)),
     ];
 
+    // Когорта — новые игроки за несколько календарных дней подряд: одна когорта в день слишком шумная.
+    private const int CohortDays = 7;
+
     // Дни считаются от календарного дня первого входа: d1 — вернулся на следующий день, w1 — в любой из дней 1–7.
     private static readonly RetentionSpec[] RetentionSpecs =
     [
@@ -39,7 +42,7 @@ public sealed partial class MetricsSystem
 
     private static readonly Gauge RetentionCohortPlayers = Metrics.CreateGauge(
         "ss14_retention_cohort_players",
-        "New players of the latest fully observed cohort day for each retention period.",
+        "New players of the latest fully observed 7-day cohort for each retention period.",
         new GaugeConfiguration { LabelNames = ["retention"] });
 
     private static readonly Gauge RetentionReturnedPlayers = Metrics.CreateGauge(
@@ -57,13 +60,19 @@ public sealed partial class MetricsSystem
     private TimeSpan _retentionUtcOffset;
     private bool _audienceRefreshing;
 
+    // Когорты меняются только со сменой локального дня, поэтому пересчитываются раз в день.
+    private DateTime? _lastRetentionDay;
+
     private void InitializeAudience()
     {
         _audienceCancel = new CancellationTokenSource();
 
         Subs.CVar(_cfg, SunriseCCVars.MetricsAudienceRefreshInterval, value => _audienceRefreshInterval = value, true);
-        Subs.CVar(_cfg, SunriseCCVars.MetricsRetentionUtcOffsetHours,
-            value => _retentionUtcOffset = TimeSpan.FromHours(value), true);
+        Subs.CVar(_cfg, SunriseCCVars.MetricsRetentionUtcOffsetHours, value =>
+        {
+            _retentionUtcOffset = TimeSpan.FromHours(value);
+            _lastRetentionDay = null;
+        }, true);
     }
 
     private void ShutdownAudience()
@@ -77,7 +86,8 @@ public sealed partial class MetricsSystem
     {
         base.Update(frameTime);
 
-        if (_audienceRefreshing || _audienceCancel == null)
+        // Без Prometheus гейджи никто не собирает, и ходить за ними в базу незачем.
+        if (!_metricsEnabled || _audienceRefreshing || _audienceCancel == null)
             return;
 
         var now = _gameTiming.RealTime;
@@ -96,27 +106,35 @@ public sealed partial class MetricsSystem
             var server = await _dbEntry.ServerEntity;
             var now = DateTime.UtcNow;
 
+            var maxWindow = TimeSpan.Zero;
             foreach (var window in AudienceWindows)
             {
-                var counts = await _db.GetAudienceCountsAsync(server.Id, now - window.Length, cancel);
-                AudienceUniquePlayers.WithLabels(window.Label).Set(counts.UniquePlayers);
-                AudienceNewPlayers.WithLabels(window.Label).Set(counts.NewPlayers);
+                if (window.Length > maxWindow)
+                    maxWindow = window.Length;
             }
+
+            var players = await _db.GetAudiencePlayersAsync(server.Id, now - maxWindow, cancel);
+            ApplyAudience(players, now);
 
             var offset = _retentionUtcOffset;
             var today = ToLocalDay(now, offset);
-            var maxLastDay = 0;
-            foreach (var spec in RetentionSpecs)
+            if (_lastRetentionDay != today)
             {
-                maxLastDay = Math.Max(maxLastDay, spec.LastDay);
+                var maxLastDay = 0;
+                foreach (var spec in RetentionSpecs)
+                {
+                    maxLastDay = Math.Max(maxLastDay, spec.LastDay);
+                }
+
+                // Самый ранний день самой старой когорты и конец самой свежей (today - 2 включительно).
+                var firstSeenFrom = FromLocalDay(today.AddDays(-(maxLastDay + CohortDays)), offset);
+                var firstSeenTo = FromLocalDay(today.AddDays(-1), offset);
+                var connections = await _db.GetNewPlayerConnectionsAsync(server.Id, firstSeenFrom, firstSeenTo, cancel);
+
+                ApplyRetention(connections, today, offset);
+                _lastRetentionDay = today;
             }
 
-            // Самая старая когорта — today - (maxLastDay + 1), самая свежая — today - 2.
-            var firstSeenFrom = FromLocalDay(today.AddDays(-(maxLastDay + 1)), offset);
-            var firstSeenTo = FromLocalDay(today.AddDays(-1), offset);
-            var connections = await _db.GetNewPlayerConnectionsAsync(server.Id, firstSeenFrom, firstSeenTo, cancel);
-
-            ApplyRetention(connections, today, offset);
             AudienceMetricsLastRefreshUnixTime.Set(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
@@ -130,6 +148,31 @@ public sealed partial class MetricsSystem
         finally
         {
             _audienceRefreshing = false;
+        }
+    }
+
+    private static void ApplyAudience(List<AudiencePlayer> players, DateTime now)
+    {
+        foreach (var window in AudienceWindows)
+        {
+            var since = now - window.Length;
+            var unique = 0;
+            var newPlayers = 0;
+
+            foreach (var player in players)
+            {
+                if (player.LastConnectionTime < since)
+                    continue;
+
+                unique++;
+
+                // Новым считается игрок, впервые появившийся в базе внутри окна.
+                if (player.FirstSeenTime >= since)
+                    newPlayers++;
+            }
+
+            AudienceUniquePlayers.WithLabels(window.Label).Set(unique);
+            AudienceNewPlayers.WithLabels(window.Label).Set(newPlayers);
         }
     }
 
@@ -149,22 +192,27 @@ public sealed partial class MetricsSystem
 
         foreach (var spec in RetentionSpecs)
         {
-            // Берём самую свежую когорту, у которой период возврата уже полностью прошёл.
-            var cohortDay = today.AddDays(-(spec.LastDay + 1));
+            // Берём самую свежую когорту, у которой период возврата уже полностью прошёл у всех её дней.
+            var newestDay = today.AddDays(-(spec.LastDay + 1));
+            var oldestDay = newestDay.AddDays(-(CohortDays - 1));
             var cohort = 0;
             var returned = 0;
 
             foreach (var (firstDay, activeDays) in players.Values)
             {
+                if (firstDay < oldestDay || firstDay > newestDay)
+                    continue;
+
                 // В когорту входят только новые игроки, в первый же день зашедшие именно на этот сервер.
-                if (firstDay != cohortDay || !activeDays.Contains(cohortDay))
+                if (!activeDays.Contains(firstDay))
                     continue;
 
                 cohort++;
 
+                // Возврат считается от собственного первого дня игрока.
                 for (var day = spec.FirstDay; day <= spec.LastDay; day++)
                 {
-                    if (!activeDays.Contains(cohortDay.AddDays(day)))
+                    if (!activeDays.Contains(firstDay.AddDays(day)))
                         continue;
 
                     returned++;

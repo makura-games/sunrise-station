@@ -9,9 +9,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Content.Server.Database;
 
 /// <summary>
-/// Число уникальных и новых игроков сервера за окно времени.
+/// Игрок, успешно подключавшийся к серверу: время последнего подключения и первого появления в базе.
 /// </summary>
-public readonly record struct AudienceCounts(int UniquePlayers, int NewPlayers);
+public readonly record struct AudiencePlayer(Guid UserId, DateTime LastConnectionTime, DateTime FirstSeenTime);
 
 /// <summary>
 /// Успешное подключение игрока к серверу вместе с датой его первого появления в базе.
@@ -20,32 +20,36 @@ public readonly record struct NewPlayerConnection(Guid UserId, DateTime FirstSee
 
 public abstract partial class ServerDbBase
 {
-    public async Task<AudienceCounts> GetAudienceCountsAsync(
+    public async Task<List<AudiencePlayer>> GetAudiencePlayersAsync(
         int serverId,
         DateTime since,
         CancellationToken cancel)
     {
         await using var db = await GetDb(cancel);
 
-        var connections = db.DbContext.ConnectionLog
+        // Одна строка на игрока: окна разной длины затем считаются в памяти без повторных запросов.
+        var lastConnections = db.DbContext.ConnectionLog
             .AsNoTracking()
-            .Where(log => log.ServerId == serverId && log.Denied == null && log.Time >= since);
+            .Where(log => log.ServerId == serverId && log.Denied == null && log.Time >= since)
+            .GroupBy(log => log.UserId)
+            .Select(group => new { UserId = group.Key, Time = group.Max(log => log.Time) });
 
-        var unique = await connections
-            .Select(log => log.UserId)
-            .Distinct()
-            .CountAsync(cancel);
+        var rows = await (
+                from connection in lastConnections
+                join player in db.DbContext.Player.AsNoTracking() on connection.UserId equals player.UserId
+                select new { connection.UserId, connection.Time, player.FirstSeenTime })
+            .ToListAsync(cancel);
 
-        // Новым считается игрок, впервые появившийся в базе внутри окна.
-        var newPlayers = await (
-                from log in connections
-                join player in db.DbContext.Player on log.UserId equals player.UserId
-                where player.FirstSeenTime >= since
-                select log.UserId)
-            .Distinct()
-            .CountAsync(cancel);
+        var result = new List<AudiencePlayer>(rows.Count);
+        foreach (var row in rows)
+        {
+            result.Add(new AudiencePlayer(
+                row.UserId,
+                NormalizeDatabaseTime(row.Time),
+                NormalizeDatabaseTime(row.FirstSeenTime)));
+        }
 
-        return new AudienceCounts(unique, newPlayers);
+        return result;
     }
 
     public async Task<List<NewPlayerConnection>> GetNewPlayerConnectionsAsync(

@@ -1,5 +1,7 @@
+using Content.Server.Bed.Cryostorage;
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared.Bed.Cryostorage;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Mobs;
@@ -108,6 +110,7 @@ public sealed partial class MetricsSystem
     private const string OutcomeLeft = "left";
     private const string OutcomeRoundEnd = "round_end";
     private const string OutcomeRespawn = "respawn";
+    private const string OutcomeCryo = "cryo";
 
     private readonly Dictionary<NetUserId, PlayerRetentionState> _retention = new();
     private readonly Dictionary<NetUserId, NewPlayerFunnelProgress> _newPlayerFunnel = new();
@@ -173,7 +176,9 @@ public sealed partial class MetricsSystem
         var state = new PlayerRetentionState { ConnectedAt = _gameTiming.RealTime };
         _retention[userId] = state;
 
-        LoadFirstSeenTime(session, state);
+        // Без Prometheus запрос не нужен; заодно не создаётся запись воронки, и шаги не пишутся в базу.
+        if (_metricsEnabled)
+            LoadFirstSeenTime(session, state);
     }
 
     private async void LoadFirstSeenTime(ICommonSession session, PlayerRetentionState state)
@@ -254,7 +259,13 @@ public sealed partial class MetricsSystem
 
         // Участие откладывается до конца раунда: игрок может переподключиться и продолжить его.
         if (state.Round is { } round)
+        {
+            // Прежнее отложенное участие закрываем, чтобы новое его не затёрло.
+            if (_leftRounds.Remove(userId, out var previous))
+                FinishLeftRound(userId, previous);
+
             _leftRounds[userId] = new LeftRound(round, _gameTiming.CurTime, state.HasDiedThisRound, state.LastDeathAt);
+        }
 
         // Причина приходит отдельным событием сети, порядок которого не гарантирован.
         if (_pendingLeaveCauses.Remove(userId, out var cause))
@@ -270,14 +281,18 @@ public sealed partial class MetricsSystem
     {
         var userId = session.UserId;
 
-        // Без разума GameTicker отправит игрока в лобби, и участие останется покинутым.
-        if (!_leftRounds.TryGetValue(userId, out var left) ||
-            !_retention.TryGetValue(userId, out var state) ||
-            !_minds.TryGetMind(userId, out _))
+        if (!_leftRounds.Remove(userId, out var left))
             return;
 
+        // Разум мог быть стёрт, например респавном администратора, пока игрок был отключён.
+        // Тогда GameTicker отправит игрока в лобби, а участие сразу закрывается как покинутое.
+        if (!_retention.TryGetValue(userId, out var state) || !_minds.TryGetMind(userId, out _))
+        {
+            FinishLeftRound(userId, left);
+            return;
+        }
+
         // Переподключение в тот же раунд продолжает прежнее участие, спавн повторно не считается.
-        _leftRounds.Remove(userId);
         state.ReachedLobby = true;
         state.Round = left.Round;
         state.HasDiedThisRound = left.HasDiedThisRound;
@@ -336,6 +351,7 @@ public sealed partial class MetricsSystem
             var round = new RoundParticipation
             {
                 SpawnedAt = _gameTiming.CurTime,
+                Body = ev.Mob,
                 Role = ev.JobId ?? "unknown",
                 Assignment = GetAssignmentLabel(ev),
                 PlayerType = GetPlayerType(ev.Player, state),
@@ -347,6 +363,21 @@ public sealed partial class MetricsSystem
         }
 
         AdvanceFunnel(userId, NewPlayerFunnelStep.Spawned);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnCryostorageEntered(EntityUid uid, CryostorageContainedComponent comp, CryostorageEnteredEvent args)
+    {
+        // К этому моменту игрок уже мог стать призраком, поэтому участие ищем по телу со спавна.
+        foreach (var (userId, state) in _retention)
+        {
+            if (state.Round is not { } round || round.Body != uid)
+                continue;
+
+            FinishRoundParticipation(userId, round, OutcomeCryo, _gameTiming.CurTime);
+            state.Round = null;
+            return;
+        }
     }
 
     private void RecordRoundEndRetention(RoundEndMessageEvent ev)
@@ -380,13 +411,18 @@ public sealed partial class MetricsSystem
     {
         foreach (var (userId, left) in _leftRounds)
         {
-            // Тип игрока берём на момент спавна, чтобы уход попал в ту же группу, что и спавн.
-            var round = left.Round;
-            PlayerRoundLeaveTotal.WithLabels(round.Gamemode, round.Assignment, round.PlayerType).Inc();
-            FinishRoundParticipation(userId, round, OutcomeLeft, left.LeftAt);
+            FinishLeftRound(userId, left);
         }
 
         _leftRounds.Clear();
+    }
+
+    private void FinishLeftRound(NetUserId userId, LeftRound left)
+    {
+        // Тип игрока берём на момент спавна, чтобы уход попал в ту же группу, что и спавн.
+        var round = left.Round;
+        PlayerRoundLeaveTotal.WithLabels(round.Gamemode, round.Assignment, round.PlayerType).Inc();
+        FinishRoundParticipation(userId, round, OutcomeLeft, left.LeftAt);
     }
 
     [SubscribeLocalEvent]
@@ -640,6 +676,7 @@ public sealed partial class MetricsSystem
     private sealed class RoundParticipation
     {
         public TimeSpan SpawnedAt;
+        public EntityUid Body;
         public string Role = "unknown";
         public string Assignment = "none";
         public string PlayerType = PlayerTypeUnknown;

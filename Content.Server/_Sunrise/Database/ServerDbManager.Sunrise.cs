@@ -48,9 +48,9 @@ public partial interface IServerDbManager
         CancellationToken cancel = default);
 
     /// <summary>
-    /// Считает уникальных и новых игроков, успешно подключавшихся к серверу начиная с <paramref name="since"/>.
+    /// Возвращает по одной строке на каждого игрока, успешно подключавшегося к серверу начиная с <paramref name="since"/>.
     /// </summary>
-    Task<AudienceCounts> GetAudienceCountsAsync(int serverId, DateTime since, CancellationToken cancel = default);
+    Task<List<AudiencePlayer>> GetAudiencePlayersAsync(int serverId, DateTime since, CancellationToken cancel = default);
 
     /// <summary>
     /// Возвращает успешные подключения к серверу игроков, впервые появившихся в базе в указанном интервале.
@@ -198,13 +198,13 @@ public sealed partial class ServerDbManager
         return RunDbCommand(() => _db.PruneInvalidTutorialCompletionsAsync(validTutorialIds, cancel));
     }
 
-    public Task<AudienceCounts> GetAudienceCountsAsync(
+    public Task<List<AudiencePlayer>> GetAudiencePlayersAsync(
         int serverId,
         DateTime since,
         CancellationToken cancel = default)
     {
         DbReadOpsMetric.Inc();
-        return RunDbCommand(() => _db.GetAudienceCountsAsync(serverId, since, cancel));
+        return RunDbCommand(() => _db.GetAudiencePlayersAsync(serverId, since, cancel));
     }
 
     public Task<List<NewPlayerConnection>> GetNewPlayerConnectionsAsync(

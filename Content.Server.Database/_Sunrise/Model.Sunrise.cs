@@ -211,8 +211,7 @@ public class TutorialCompletion
 /// Шаг первого дня нового игрока на конкретном сервере. Каждый шаг записывается один раз,
 /// чтобы метрика воронки не дублировалась после перезапуска процесса сервера.
 /// </summary>
-[Table("new_player_onboarding_step"), Index(nameof(ReachedAt)),
-    PrimaryKey(nameof(PlayerUserId), nameof(ServerId), nameof(Step))]
+[Table("new_player_onboarding_step"), PrimaryKey(nameof(PlayerUserId), nameof(ServerId), nameof(Step))]
 public class NewPlayerOnboardingStep
 {
     public Guid PlayerUserId { get; set; }

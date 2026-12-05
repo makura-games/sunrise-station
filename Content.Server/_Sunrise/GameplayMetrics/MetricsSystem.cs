@@ -1,4 +1,5 @@
 using Content.Server._Sunrise.Auth;
+using Content.Server.Antag;
 using Content.Server.Cargo.Components;
 using Content.Server.Database;
 using Content.Server.GameTicking;
@@ -19,6 +20,7 @@ using Content.Shared.Preferences;
 using Content.Shared.Roles.Jobs;
 using Prometheus;
 using Robust.Server.Player;
+using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -46,10 +48,11 @@ public sealed partial class MetricsSystem : EntitySystem
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private IServerPreferencesManager _prefs = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
+    [Dependency] private AntagSelectionSystem _antagSelection = default!;
 
     private static readonly Histogram PlayerDeathsPerRound = Metrics.CreateHistogram(
         "ss14_player_deaths_per_round",
-        "Number of deaths per player per round.",
+        "Number of deaths per round participation (from spawn until leaving or the round ending).",
         new HistogramConfiguration
         {
             LabelNames = ["job"],
@@ -120,12 +123,20 @@ public sealed partial class MetricsSystem : EntitySystem
         "How many players had each job at each priority when the round started.",
         new CounterConfiguration { LabelNames = ["job_id", "priority"] });
 
+    /// <summary>
+    /// Включён ли экспорт метрик Prometheus. Без него система не делает запросов к базе ради метрик.
+    /// </summary>
+    private bool _metricsEnabled;
+
     public override void Initialize()
     {
         base.Initialize();
 
+        Subs.CVar(_cfg, CVars.MetricsEnabled, value => _metricsEnabled = value, true);
+
         InitializeRetention();
         InitializeAudience();
+        InitializeAntag();
     }
 
     public override void Shutdown()
@@ -139,6 +150,8 @@ public sealed partial class MetricsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRoundStarting(RoundStartingEvent ev)
     {
+        RecordAntagDemand();
+
         // Count job priority votes from all ready players' preferences.
         foreach (var session in _player.Sessions)
         {

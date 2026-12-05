@@ -601,28 +601,31 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
     [SubscribeLocalEvent]
     private async void OnStepChanged(EntityUid uid, TutorialPlayerComponent comp, TutorialStepChangedEvent args)
     {
+        // Async-обработчик не может принимать ref, поэтому подписка идёт через uid и компонент.
+        var ent = new Entity<TutorialPlayerComponent>(uid, comp);
+
         try
         {
-            if (!_player.TryGetSessionByEntity(uid, out var session))
+            if (!_player.TryGetSessionByEntity(ent, out var session))
                 return;
 
             var ttsRevision = StopTutorialTts(session);
 
-            if (!TryGetCurrentStep((uid, comp), out var step))
+            if (!TryGetCurrentStep(ent, out var step))
                 return;
 
             if (!ProtoMan.TryIndex(step.VoiceId, out var voice))
                 return;
 
-            var sequenceId = comp.SequenceId;
-            var stepIndex = comp.StepIndex;
+            var sequenceId = ent.Comp.SequenceId;
+            var stepIndex = ent.Comp.StepIndex;
             var senderText = Loc.GetString(step.Sender);
             var messageText = Loc.GetString(step.ChatMessage);
             var plainMessage = $"{senderText} {messageText}";
             var wrappedMessage = $"[color=#B8860B][bold]{FormattedMessage.EscapeText(senderText)}[/bold][/color] {FormattedMessage.EscapeText(messageText)}";
             _chat.ChatMessageToOne(ChatChannel.Emotes, plainMessage, wrappedMessage, EntityUid.Invalid, false, session.Channel);
 
-            RemComp<TutorialDistanceTrackerComponent>(uid);
+            RemComp<TutorialDistanceTrackerComponent>(ent);
 
             var tts = await GenerateTtsForTutorial(step.TtsMessage, voice);
             if (tts == null)
@@ -631,7 +634,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
             if (!IsCurrentTutorialTts(session.UserId, ttsRevision))
                 return;
 
-            if (!TryComp(uid, out TutorialPlayerComponent? currentComp))
+            if (!TryComp(ent, out TutorialPlayerComponent? currentComp))
                 return;
 
             if (!currentComp.TutorialInitialized ||
