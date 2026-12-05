@@ -726,11 +726,11 @@
     - 0, 0, 1, 1
   - type: BatteryAmmoProvider
     proto: CartridgeAbductorStun
-    fireCost: 125
+    fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: CartridgeAbductorStun
-      fireCost: 125
+      fireCost: 100
     - proto: CartridgeAbductorLethal
       fireCost: 125
   - type: MagazineVisuals
