@@ -1,0 +1,18 @@
+- type: quickConstructionCategory
+  id: Sandbag
+  name: quickconstruction-category-sandbag
+  constructionEntries:
+  - BarricadeSandbags
+
+- type: quickConstructionCategory
+  id: WoodPlank
+  name: quickconstruction-category-wood
+  constructionEntries:
+  - BarricadeWood
+
+- type: quickConstructionCategory
+  id: Plasteel
+  name: quickconstruction-category-plasteel
+  constructionEntries:
+  - BlastDoor
+  - TableReinforced

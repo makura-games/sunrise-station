@@ -41,6 +41,7 @@ namespace Content.Shared.Movement.Pulling.Systems;
 /// </summary>
 public sealed partial class PullingSystem : EntitySystem
 {
+    public const float PullRange = 1.1f; // Sunrise added - дистанция начала захвата
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
@@ -455,6 +456,12 @@ public sealed partial class PullingSystem : EntitySystem
         {
             return false;
         }
+
+        // Sunrise added start - ограничиваем дистанцию начала захвата
+        if (pullerComp.Pulling != pullableUid &&
+            !_interaction.InRangeUnobstructed((puller, null), (pullableUid, null), PullRange))
+            return false;
+        // Sunrise added end
 
         if (!TryComp<PhysicsComponent>(pullableUid, out var physics))
         {
