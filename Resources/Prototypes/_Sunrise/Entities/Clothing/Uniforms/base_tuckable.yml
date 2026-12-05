@@ -1,0 +1,11 @@
+- type: entity
+  abstract: true
+  id: ClothingTuckableBase
+  components:
+  - type: UniformOuterClothingVisuals
+    coverRules:
+    - slots: OUTERCLOTHING
+    - slots: NECK
+      requiredTag: CoversUniform
+    coveredState: tucked-equipped-INNERCLOTHING
+    uncoveredState: equipped-INNERCLOTHING

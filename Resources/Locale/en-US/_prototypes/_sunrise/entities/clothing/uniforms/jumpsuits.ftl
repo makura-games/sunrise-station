@@ -115,3 +115,17 @@ ent-ClothingUniformJumpsuitRDClassical = research director's classic jumpsuit
     .desc = This is the research director's classic jumpsuit.
 ent-ClothingUniformJumpsuitMilirUniform = form-fitting milir bodysuit
     .desc = A simple, form-fitting bodysuit adapted to milir anatomy.
+
+ent-JacketLeather = black leather jacket
+    .desc = A leather jacket with silver inserts.
+ent-JacketLeatherChain = leather jacket with chain
+    .desc = A dark leather jacket with a metal chain.
+    
+ent-SweaterGreenYellow2 = green two-stripe sweater
+    .desc = A green sweater with two bright yellow stripes.
+ent-SweaterGreenYellow1 = green one-stripe sweater
+    .desc = A green sweater with a single yellow stripe.
+ent-SweaterBluePurple2 = blue two-stripe sweater
+    .desc = A blue sweater with two purple stripes.
+ent-SweaterBlack = dark grey sweater
+    .desc = An ordinary warm sweater with grey stripes.
