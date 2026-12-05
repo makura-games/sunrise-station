@@ -38,7 +38,7 @@
         components:
         - type: MeleeWeapon
           wideAnimationRotation: -135
-          attackRate: 0.5
+          attackRate: 1
           damage:
             types:
               Shock: 0
@@ -47,6 +47,10 @@
         - type: StaminaDamageOnHit
           damage: 60
           sound: /Audio/Weapons/egloves.ogg
+        - type: InjectOnHit
+          reagents:
+          - ReagentId: Licoxide
+            Quantity: 5
         soundStateActivate:
           collection: sparks
           params:
