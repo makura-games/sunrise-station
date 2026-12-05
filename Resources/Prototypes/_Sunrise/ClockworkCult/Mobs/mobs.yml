@@ -58,6 +58,8 @@
     - ClockworkCult
   - type: DamageExaminable
   - type: Insulated
+  - type: ThickFingers
+  - type: ProtectedFromStepTriggers
 
 - type: entity
   name: clockwork marauder

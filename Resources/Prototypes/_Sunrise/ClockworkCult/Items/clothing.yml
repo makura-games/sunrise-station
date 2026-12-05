@@ -402,8 +402,6 @@
       path: /Audio/_Sunrise/Items/Goggles/activate.ogg
     soundDeactivate:
       path: /Audio/_Sunrise/Items/Goggles/deactivate.ogg
-    popupActivate: clockwork-visor-toggled-on
-    popupDeactivate: clockwork-visor-toggled-off
   - type: ToggleClothing
     action: ActionToggleJudicialVisor
     mustEquip: false

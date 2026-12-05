@@ -7,6 +7,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Placement;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.RadialConstruction;
@@ -122,6 +123,9 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
     {
         if (!_proto.TryIndex<ConstructionPrototype>(id, out var construct))
             return;
+
+        if (!construct.CanRotate)
+            _placement.Direction = Direction.South;
 
         _placement.BeginPlacing(
             new PlacementInformation

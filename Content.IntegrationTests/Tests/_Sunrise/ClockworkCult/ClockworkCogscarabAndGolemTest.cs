@@ -1,11 +1,13 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using Content.Client.Popups;
 using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.ClockworkCult.Mobs;
 using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
+using Content.Server.Gravity;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
@@ -13,6 +15,7 @@ using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.RadialConstruction;
+using Content.Shared._Sunrise.Weapons.Ranged;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Components;
 using Content.Shared.Alert;
@@ -24,17 +27,26 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Station.Components;
-using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Client.GameObjects;
+using Robust.Client.Input;
 using Robust.Server.Player;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Input;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -509,11 +521,7 @@ public sealed class ClockworkCogscarabAndGolemTest
             Assert.That(em.GetComponent<TransformComponent>(held).ParentUid, Is.Not.EqualTo(corpse));
             Assert.That(em.GetComponent<TransformComponent>(backpack).ParentUid, Is.Not.EqualTo(corpse));
 
-            // Запрет стрельбы и саморемонт латунью.
-            var gunAttempt = new ShotAttemptedEvent { User = golem };
-            em.EventBus.RaiseLocalEvent(golem, ref gunAttempt);
-            Assert.That(gunAttempt.Cancelled, Is.True);
-
+            // Саморемонт латунью.
             damageSys.TryChangeDamage(golem, new DamageSpecifier { DamageDict = { ["Blunt"] = 45, ["Heat"] = 45 } }, ignoreResistances: true);
             brass = em.SpawnEntity("SheetBrass1", coords);
             stackSys.SetCount((brass, null), 5);
@@ -543,6 +551,193 @@ public sealed class ClockworkCogscarabAndGolemTest
             var remains = lookupSys.GetEntitiesInRange(coords, 1.5f)
                 .Count(e => em.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "SunriseClockworkGolemRemains");
             Assert.That(remains, Is.EqualTo(1));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("WeaponPistolMk58", false)]
+    [TestCase("WeaponEnergyCrossbow", true)]
+    public async Task GolemCanOnlyFireGunsWithBigTrigger(string prototype, bool bigTrigger)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid golem = default, gun = default;
+
+        await server.WaitAssertion(() =>
+        {
+            golem = em.SpawnEntity("SunriseMobClockworkGolem", map.GridCoords);
+            gun = em.SpawnEntity(prototype, map.GridCoords);
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(golem, gun), Is.True);
+        });
+
+        await pair.RunSeconds(0.3f);
+
+        await server.WaitAssertion(() =>
+        {
+            var gunComp = em.GetComponent<GunComponent>(gun);
+            var guns = server.System<SharedGunSystem>();
+            if (em.TryGetComponent<ChamberMagazineAmmoProviderComponent>(gun, out var chamber))
+            {
+                if (chamber.BoltClosed == false)
+                    guns.UseChambered(gun, chamber, golem);
+
+                Assert.That(guns.GetChamberEntity(gun), Is.Not.Null);
+            }
+
+            Assert.That(gunComp.BigTrigger, Is.EqualTo(bigTrigger));
+            Assert.That(guns.CanShoot(gunComp), Is.True);
+
+            var ammoBefore = guns.GetAmmoCount(gun);
+            Assert.That(ammoBefore, Is.Positive);
+            var target = map.GridCoords.Offset(new Vector2(3, 0));
+            var fired = guns.AttemptShoot(golem, (gun, gunComp), target);
+            Assert.That(fired, Is.EqualTo(bigTrigger));
+            Assert.That(guns.GetAmmoCount(gun), Is.EqualTo(ammoBefore - (bigTrigger ? 1 : 0)));
+
+            if (!bigTrigger)
+            {
+                Assert.That(em.RemoveComponent<ThickFingersComponent>(golem), Is.True);
+                Assert.That(guns.AttemptShoot(golem, (gun, gunComp), target), Is.True);
+                Assert.That(guns.GetAmmoCount(gun), Is.EqualTo(ammoBefore - 1));
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("SunriseMobClockworkGolem", null)]
+    [TestCase("MobHuman", "InsulatedGlovesAtmos")]
+    public async Task BlockedShotShowsOnePopupPerTriggerPress(string shooterPrototype, string? glovesPrototype)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.EntMan;
+        EntityUid shooter = default, gun = default;
+
+        await server.WaitAssertion(() =>
+        {
+            shooter = em.SpawnEntity(shooterPrototype, map.GridCoords);
+            if (glovesPrototype != null)
+            {
+                var gloves = em.SpawnEntity(glovesPrototype, map.GridCoords);
+                Assert.That(server.System<InventorySystem>().TryEquip(shooter, gloves, "gloves"), Is.True);
+            }
+
+            gun = em.SpawnEntity("WeaponPistolMk58", map.GridCoords);
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(shooter, gun), Is.True);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, shooter);
+        });
+
+        await pair.RunSeconds(0.5f);
+        var clientShooter = pair.ToClientUid(shooter);
+        var clientGun = pair.ToClientUid(gun);
+        var guns = client.System<SharedGunSystem>();
+        var popups = client.System<PopupSystem>();
+        var input = client.System<InputSystem>();
+        var inputManager = client.ResolveDependency<IInputManager>();
+        var fireKey = EngineKeyFunctions.Use;
+
+        void AttemptShot()
+        {
+            Assert.That(guns.AttemptShoot(clientShooter, (clientGun, client.EntMan.GetComponent<GunComponent>(clientGun)),
+                map.CGridCoords.Offset(new Vector2(3, 0))), Is.False);
+        }
+
+        void ReleaseTrigger()
+        {
+            input.CmdStates.SetState(fireKey, BoundKeyState.Up);
+            inputManager.ViewportKeyEvent(null, new BoundKeyEventArgs(fireKey, BoundKeyState.Up, default, false));
+        }
+
+        int CountBlockedShotPopups()
+        {
+            var message = Loc.GetString("gun-Insulated-gloves");
+            return popups.WorldLabels
+                .Where(label => label.Text.Contains(message, StringComparison.Ordinal))
+                .Sum(label => label.Repeats);
+        }
+
+        await client.WaitAssertion(() =>
+        {
+            input.CmdStates.SetState(fireKey, BoundKeyState.Down);
+            AttemptShot();
+            Assert.That(CountBlockedShotPopups(), Is.EqualTo(1));
+        });
+
+        await pair.RunTicksSync(3);
+        await client.WaitAssertion(() =>
+        {
+            AttemptShot();
+            Assert.That(CountBlockedShotPopups(), Is.EqualTo(1));
+
+            ReleaseTrigger();
+            input.CmdStates.SetState(fireKey, BoundKeyState.Down);
+            AttemptShot();
+            Assert.That(CountBlockedShotPopups(), Is.EqualTo(2));
+            ReleaseTrigger();
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("SunriseMobClockworkGolem", "ShardGlass", true)]
+    [TestCase("SunriseMobClockworkGolem", "ShardGlassReinforced", true)]
+    [TestCase("SunriseMobClockworkGolem", "ShardGlassPlasma", true)]
+    [TestCase("SunriseMobClockworkGolem", "ShardGlassUranium", true)]
+    [TestCase("SunriseMobClockworkGolem", "ShardGlassClockwork", true)]
+    [TestCase("MobHuman", "ShardGlass", false)]
+    [TestCase("SunriseMobClockworkGolem", "MousetrapArmed", true)]
+    [TestCase("MobHuman", "MousetrapArmed", false)]
+    public async Task GolemIsProtectedFromPreventableStepTriggers(string mobPrototype, string hazardPrototype, bool immune)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var damage = server.System<DamageableSystem>();
+        var mover = server.System<SharedMoverController>();
+        var start = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+        var hazardCoords = start.Offset(Vector2.UnitX);
+        EntityUid mob = default, hazard = default;
+
+        await server.WaitPost(() =>
+        {
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, start, 4);
+            server.System<GravitySystem>().EnableGravity(map.Grid);
+            mob = em.SpawnEntity(mobPrototype, start);
+            hazard = em.SpawnEntity(hazardPrototype, hazardCoords);
+        });
+
+        await pair.RunTicksSync(2);
+        await server.WaitPost(() => mover.SetVelocityDirection((mob, em.GetComponent<InputMoverComponent>(mob)),
+            Direction.East, subTick: 0, enabled: true));
+        await pair.RunSeconds(0.7f);
+
+        await server.WaitAssertion(() =>
+        {
+            mover.SetVelocityDirection((mob, em.GetComponent<InputMoverComponent>(mob)),
+                Direction.East, subTick: 0, enabled: false);
+            var totalDamage = damage.GetPositiveDamage((mob, em.GetComponent<DamageableComponent>(mob))).GetTotal().Float();
+            if (immune)
+            {
+                Assert.That(totalDamage, Is.Zero);
+                Assert.That(em.GetComponent<TransformComponent>(mob).LocalPosition.X, Is.GreaterThanOrEqualTo(hazardCoords.Position.X));
+            }
+            else
+            {
+                Assert.That(totalDamage, Is.Positive);
+            }
+
+            if (hazardPrototype == "MousetrapArmed")
+                Assert.That(em.GetComponent<ItemToggleComponent>(hazard).Activated, Is.EqualTo(immune));
+            else
+                Assert.That(em.Deleted(hazard), Is.EqualTo(!immune));
         });
 
         await pair.CleanReturnAsync();

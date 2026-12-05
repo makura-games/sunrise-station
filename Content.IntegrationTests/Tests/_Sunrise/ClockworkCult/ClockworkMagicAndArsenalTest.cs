@@ -638,6 +638,7 @@ public sealed class ClockworkMagicAndArsenalTest
         var coords = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
 
         EntityUid nonCultist = default, cultist = default, wall = default, dome = default, projectile = default;
+        EntityUid ghost = default, adminGhost = default;
         EntityUid enemy = default, enemyHeadset = default, enemyCell = default, chaplainHeadset = default, mech = default, pilot = default;
         EntityUid reconstructBorg = default, mouse = default, ian = default, existingClik = default, healingProbe = default;
         float baseWalkSpeed = 0f, bruteBefore = 0f, cellBefore = 0f, clikDmgBefore = 0f;
@@ -654,6 +655,8 @@ public sealed class ClockworkMagicAndArsenalTest
             movementSpeedSys.RefreshMovementSpeedModifiers(nonCultist);
             baseWalkSpeed = em.GetComponent<MovementSpeedModifierComponent>(nonCultist).WalkSpeedModifier;
 
+            ghost = em.SpawnEntity("MobObserver", coords);
+            adminGhost = em.SpawnEntity("AdminObserver", coords);
             dome = em.SpawnEntity(DomeProtoId, coords);
             projectile = em.SpawnEntity("BulletPistol", coords.Offset(new Vector2(0, -1)));
             physicsSys.SetLinearVelocity(projectile, new Vector2(0, -3));
@@ -665,6 +668,10 @@ public sealed class ClockworkMagicAndArsenalTest
         {
             Assert.That(entManHasSlow(nonCultist), Is.True);
             Assert.That(entManHasSlow(cultist), Is.False);
+            Assert.That(em.EntityExists(ghost), Is.True);
+            Assert.That(entManHasSlow(ghost), Is.False);
+            Assert.That(em.EntityExists(adminGhost), Is.True);
+            Assert.That(entManHasSlow(adminGhost), Is.False);
             Assert.That(entManHasSlow(wall), Is.False);
             Assert.That(em.HasComponent<TimeDilatedPhysicsComponent>(projectile), Is.True);
             var projPhys = em.GetComponent<PhysicsComponent>(projectile);
