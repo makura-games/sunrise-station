@@ -25,4 +25,21 @@ public sealed partial class AbductorVestComponent : Component
 {
     [DataField, AutoNetworkedField]
     public AbductorArmorModeType CurrentState = AbductorArmorModeType.Stealth;
+
+    [DataField]
+    public EntityUid? SelectedAppearance;
+
+    [DataField]
+    public EntityUid? AppearanceSource;
+
+    [DataField]
+    public EntityUid? SelectAppearanceAction;
+
+    [DataField]
+    public EntityUid? AppearanceMenuSource;
 }
+
+/// <summary>
+/// Использует функцию жилета, соответствующую его текущему режиму.
+/// </summary>
+public sealed partial class AbductorVestActionEvent : InstantActionEvent;

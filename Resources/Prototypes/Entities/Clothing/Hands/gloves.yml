@@ -243,7 +243,7 @@
   - type: FingerprintMask
   # Sunrise-start
   - type: Insulated
-    preventOpperatinGuns: true # Sunrise-Edit
+    coefficient: 0.3 # Sunrise edit - частичная защита от электричества
   # Sunrise-end
 
 - type: entity

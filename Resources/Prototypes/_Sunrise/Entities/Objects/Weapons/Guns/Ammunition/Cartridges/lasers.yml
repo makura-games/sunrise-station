@@ -16,3 +16,29 @@
       shader: unshaded
       map: ["enum.AmmoVisualLayers.Base"]
   - type: Appearance
+
+- type: entity
+  id: CartridgeAbductorStun
+  name: desober
+  parent: ShellShotgunBooze
+  categories: [  HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
+    proto: DesorberBolt
+
+- type: entity
+  id: CartridgeAbductorLethal
+  name: declone
+  parent: CartridgeXrayBeam
+  categories: [  HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
+    proto: DecloneBolt
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    layers:
+    - state: declone
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: Appearance
