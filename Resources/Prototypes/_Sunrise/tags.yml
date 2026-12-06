@@ -785,7 +785,3 @@
 
 - type: Tag
   id: MedipenCase # Используется для whitelist у ClothingBeltMedical
-
-# Season Event
-- type: Tag
-  id: SunriseEventCandy

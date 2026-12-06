@@ -8,7 +8,7 @@
   - type: GenericVisualizer
     visuals:
       enum.HolidayVisuals.Holiday:
-        base:
+        festive:
           festive:
             sprite: _Sunrise/Objects/Consumable/Drinks/festive_hotchocolate.rsi
-            state: festive_hotchocolate
+            state: hotchocolate

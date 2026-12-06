@@ -4,6 +4,13 @@
   id: SunriseFoodCookiesChocolate
   description: A cookies
   components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 5
+      - ReagentId: Sugar
+        Quantity: 5
   - type: FlavorProfile
     flavors:
     - sweet

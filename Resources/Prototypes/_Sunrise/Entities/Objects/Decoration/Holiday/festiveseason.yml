@@ -1,4 +1,54 @@
 ﻿- type: entity
+  parent: BaseItem
+  id: SunriseFestiveBell
+  name: bell
+  suffix: New Year
+  description: A bell ding dong.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festive.rsi
+    state: jinglebell
+    scale: 0.7,0.7
+  - type: UseDelay
+    delay: 2
+  - type: EmitSoundOnUse
+    sound: &ChurchBell
+      collection: ChurchBell
+      params:
+        variation: 0.246
+  - type: EmitSoundOnActivate
+    sound: *ChurchBell
+  - type: EmitSoundOnCollide
+    sound: *ChurchBell
+  - type: EmitSoundOnLand
+    sound: *ChurchBell
+  - type: EmitSoundOnTrigger
+    sound: *ChurchBell
+
+- type: entity
+  parent: BaseItem
+  id: SunriseFestiveSpruceBranch
+  name: spruce branch
+  suffix: New Year
+  description: A spruce branch
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festive.rsi
+    state: sprucebranch
+
+- type: entity
+  parent: BaseItem
+  id: SunriseFestiveWreath
+  name: wreath
+  suffix: New Year
+  description: A wreath.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festive.rsi
+    state: wreath
+    scale: 0.7,0.7
+
+- type: entity
   parent: StructureHealthFurnitureStrong
   id: SunriseFestiveSnowFoxRight
   name: snow fox
@@ -159,5 +209,3 @@
   components:
   - type: Sprite
     state: snowman_bucket
-
-# path: /Audio/Effects/Footsteps/snowstep4.ogg

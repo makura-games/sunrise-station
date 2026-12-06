@@ -75,7 +75,6 @@
   - type: Tag
     tags:
     - FoodSnack
-    - SunriseEventCandy
 
 - type: entity
   parent: FoodBase
@@ -192,6 +191,7 @@
   - type: Sprite
     sprite: _Sunrise/Objects/Consumable/Food/candy.rsi
     state: cottoncandy
+    scale: 0.9,0.9
 
 # Сахарная вата для молей
 - type: entity

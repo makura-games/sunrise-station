@@ -8,10 +8,10 @@
     },
     "states": [
         {
-            "name": "festive_hotchocolate"
+            "name": "hotchocolate"
         },
         {
-            "name": "festive_hotchocolate_cotton"
+            "name": "hotchocolate_cotton"
         }
     ]
 }
