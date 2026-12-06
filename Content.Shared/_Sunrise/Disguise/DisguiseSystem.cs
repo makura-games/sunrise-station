@@ -4,10 +4,12 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
+using Content.Shared.Tools.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Manager;
 
 namespace Content.Shared._Sunrise.Disguise;
 
@@ -19,6 +21,7 @@ public sealed partial class DisguiseSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private ISerializationManager _serialization = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -27,6 +30,7 @@ public sealed partial class DisguiseSystem : EntitySystem
 
     [Dependency] private EntityQuery<DisguisableComponent> _disguisableQuery = default!;
     [Dependency] private EntityQuery<StrapComponent> _strapQuery = default!;
+    [Dependency] private EntityQuery<ToolComponent> _toolQuery = default!;
 
 
     public override void Initialize()
@@ -173,6 +177,12 @@ public sealed partial class DisguiseSystem : EntitySystem
             _buckle.StrapSetEnabled(ent.Owner, false, strap);
         }
 
+        if (_toolQuery.TryGetComponent(ent.Owner, out var tool))
+        {
+            ent.Comp.OriginalTool ??= _serialization.CreateCopy(tool, notNullableOverride: true);
+            RemComp(ent.Owner, tool);
+        }
+
         var meta = MetaData(ent.Owner);
         ent.Comp.OriginalName ??= meta.EntityName;
         ent.Comp.OriginalDescription ??= meta.EntityDescription;
@@ -242,6 +252,13 @@ public sealed partial class DisguiseSystem : EntitySystem
         if (ent.Comp.OriginalStrapEnabled is { } enabled && _strapQuery.TryGetComponent(ent.Owner, out var strap))
             _buckle.StrapSetEnabled(ent.Owner, enabled, strap);
         ent.Comp.OriginalStrapEnabled = null;
+
+        if (ent.Comp.OriginalTool is { } originalTool)
+        {
+            var restoredTool = _serialization.CreateCopy(originalTool, notNullableOverride: true);
+            AddComp(ent.Owner, restoredTool, overwrite: true);
+            ent.Comp.OriginalTool = null;
+        }
 
         _appearance.SetData(ent.Owner, DisguiseVisuals.Disguised, false);
 

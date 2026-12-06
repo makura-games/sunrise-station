@@ -1,3 +1,4 @@
+using Content.Shared.Tools.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Utility;
 using Robust.Shared.GameStates;
@@ -46,6 +47,11 @@ public sealed partial class DisguisableComponent : Component
     /// </summary>
     [DataField]
     public bool? OriginalStrapEnabled;
+
+    /// <summary>
+    /// Сохранённая копия компонента инструмента на время маскировки.
+    /// </summary>
+    public ToolComponent? OriginalTool;
 
     /// <summary>
     /// Раскрывать ли маскировку при получении урона.
