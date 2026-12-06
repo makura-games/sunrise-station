@@ -41,53 +41,70 @@ ent-SunriseFoodPineconeJam = pinecone jam
     .desc = Sweet pinecone jam.
 
 ent-SunrisePresentChristmasBag = christmas bag
+    .suffix = New Year
     .desc = A festive package with a surprise inside.
 
 ent-SunrisePresentChristmasSock = christmas stocking
+    .suffix = New Year
     .desc = A festive package with a surprise inside.
 
 ent-SunrisePresentChristmasGiftSafe = christmas gift
+    .suffix = New Year, Safe
     .desc = A festive package with a surprise inside.
 
 ent-SunrisePresentChristmasGiftPrescribed = christmas gift
+    .suffix = New Year
     .desc = A festive package with a surprise inside.
 
 ent-SunriseFestiveSnowFoxRight = snow fox
+    .suffix = New Year, Right
     .desc = A festive snow sculpture.
 
 ent-SunriseFestiveSnowFoxLeft = { ent-SunriseFestiveSnowFoxRight }
+    .suffix = New Year, Left
     .desc = { ent-SunriseFestiveSnowFoxRight.desc }
 
 ent-SunriseFestiveSnowKittyRight = snow cat
+    .suffix = New Year, Right
     .desc = A festive snow sculpture.
 
 ent-SunriseFestiveSnowKittyLeft = { ent-SunriseFestiveSnowKittyRight }
+    .suffix = New Year, Left
     .desc = { ent-SunriseFestiveSnowKittyRight.desc }
 
 ent-SunriseFestiveSnowFoxRightMini = { ent-SunriseFestiveSnowFoxRight }
+    .suffix = New Year, Right
     .desc = { ent-SunriseFestiveSnowFoxRight.desc }
 
 ent-SunriseFestiveSnowFoxLeftMini = { ent-SunriseFestiveSnowFoxRight }
+    .suffix = New Year, Left
     .desc = { ent-SunriseFestiveSnowFoxRight.desc }
 
 ent-SunriseFestiveSnowKittyRightMini = { ent-SunriseFestiveSnowKittyRight }
+    .suffix = New Year, Right
     .desc = { ent-SunriseFestiveSnowKittyRight.desc }
 
 ent-SunriseFestiveSnowKittyLeftMini = { ent-SunriseFestiveSnowKittyRight }
+    .suffix = New Year, Left
     .desc = { ent-SunriseFestiveSnowKittyRight.desc }
 
 ent-SunriseFestiveSnowman = snowman
+    .suffix = New Year
     .desc = A festive snow sculpture.
 
 ent-SunriseFestiveSnowmanBucket = { ent-SunriseFestiveSnowman }
+    .suffix = New Year
     .desc = { ent-SunriseFestiveSnowman.desc }
 
 ent-SunriseFestiveBell = festive handbell
+    .suffix = New Year
     .desc = A small holiday bell that rings with a bright chime when used or disturbed.
 
 ent-SunriseFestiveSpruceBranch = festive spruce branch
+    .suffix = New Year
     .desc = A fragrant evergreen bough, ready to add a touch of winter greenery to the celebration.
 
 ent-SunriseFestiveWreath = festive wreath
+    .suffix = New Year
     .desc = An evergreen wreath decorated for the New Year festivities.
 

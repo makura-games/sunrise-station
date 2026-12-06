@@ -41,52 +41,68 @@ ent-SunriseFoodPineconeJam = варенье из шишек
     .desc = Сладкое варенье из сосновых шишек.
 
 ent-SunrisePresentChristmasBag = новогодний мешочек
+    .suffix = Новый Год
     .desc = Праздничная упаковка с сюрпризом внутри.
 
 ent-SunrisePresentChristmasSock = новогодний носок
+    .suffix = Новый Год
     .desc = Праздничная упаковка с сюрпризом внутри.
 
 ent-SunrisePresentChristmasGiftSafe = новогодний подарок
+    .suffix = Новый Год, Безопасные
     .desc = Праздничная упаковка с сюрпризом внутри.
 
 ent-SunrisePresentChristmasGiftPrescribed = новогодний подарок
+    .suffix = Новый Год
     .desc = Праздничная упаковка с сюрпризом внутри.
 
 ent-SunriseFestiveSnowFoxRight = снежная лиса
+    .suffix = Новый Год, Право
     .desc = Праздничная снежная фигура.
 
 ent-SunriseFestiveSnowFoxLeft = { ent-SunriseFestiveSnowFoxRight }
+    .suffix = Новый Год, Лево
     .desc = { ent-SunriseFestiveSnowFoxRight.desc }
 
 ent-SunriseFestiveSnowKittyRight = снежный кот
+    .suffix = Новый Год, Право
     .desc = Праздничная снежная фигура.
 
 ent-SunriseFestiveSnowKittyLeft = { ent-SunriseFestiveSnowKittyRight }
+    .suffix = Новый Год, Лево
     .desc = { ent-SunriseFestiveSnowKittyRight.desc }
 
 ent-SunriseFestiveSnowFoxRightMini = { ent-SunriseFestiveSnowFoxRight }
+    .suffix = Новый Год, Право
     .desc = { ent-SunriseFestiveSnowFoxRight.desc }
 
 ent-SunriseFestiveSnowFoxLeftMini = { ent-SunriseFestiveSnowFoxRight }
+    .suffix = Новый Год, Лево
     .desc = { ent-SunriseFestiveSnowFoxRight.desc }
 
 ent-SunriseFestiveSnowKittyRightMini = { ent-SunriseFestiveSnowKittyRight }
+    .suffix = Новый Год, Право
     .desc = { ent-SunriseFestiveSnowKittyRight.desc }
 
 ent-SunriseFestiveSnowKittyLeftMini = { ent-SunriseFestiveSnowKittyRight }
+    .suffix = Новый Год, Лево
     .desc = { ent-SunriseFestiveSnowKittyRight.desc }
 
 ent-SunriseFestiveSnowman = снеговик
     .desc = Праздничная снежная фигура.
 
 ent-SunriseFestiveSnowmanBucket = { ent-SunriseFestiveSnowman }
+    .suffix = Новый Год
     .desc = { ent-SunriseFestiveSnowman.desc }
 
 ent-SunriseFestiveBell = праздничный колокольчик
-    .desc = Маленький праздничный колокольчик с звонким перезвоном. Звенит, если его использовать или задеть.
+    .suffix = Новый Год
+    .desc = Маленький праздничный колокольчик со звонким перезвоном. Звенит, если его использовать или задеть.
 
 ent-SunriseFestiveSpruceBranch = праздничная еловая ветка
+    .suffix = Новый Год
     .desc = Душистая хвойная ветка, которая добавит зимнего уюта праздничному убранству.
 
 ent-SunriseFestiveWreath = праздничный венок
+    .suffix = Новый Год
     .desc = Хвойный венок, украшенный к новогодним праздникам.

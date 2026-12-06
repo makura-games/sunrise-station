@@ -6,7 +6,7 @@
   components:
   - type: FlavorProfile
     flavors:
-    - festively
+    - Festively
     - oily
     - bread
   - type: Sprite
@@ -23,7 +23,7 @@
   components:
   - type: FlavorProfile
     flavors:
-    - festively
+    - Festively
     - oily
     - bread
   - type: Sprite

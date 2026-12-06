@@ -31,7 +31,7 @@
   - type: FlavorProfile
     flavors:
     - bread
-    - caviar
+    - Caviar
   - type: Sprite
     state: opensandwich_caviar
     scale: 0.7,0.7
@@ -46,8 +46,8 @@
     size: Small
   - type: FlavorProfile
     flavors:
-    - jam
-    - pinecone
+    - Jam
+    - Pinecone
   - type: Sprite
     sprite: _Sunrise/Objects/Consumable/Food/misc.rsi
     state: pinecone_jam

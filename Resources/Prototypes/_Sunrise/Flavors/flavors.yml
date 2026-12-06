@@ -39,26 +39,26 @@
   description: flavor-complex-diona-roots
 
 - type: flavor
-  id: cinnamon
+  id: Cinnamon
   flavorType: Complex
   description: flavor-complex-cinnamon
 
 - type: flavor
-  id: caviar
+  id: Caviar
   flavorType: Complex
   description: flavor-complex-caviar
 
 - type: flavor
-  id: festively
+  id: Festively
   flavorType: Complex
   description: flavor-complex-festively
 
 - type: flavor
-  id: jam
+  id: Jam
   flavorType: Complex
   description: flavor-complex-jam
 
 - type: flavor
-  id: pinecone
+  id: Pinecone
   flavorType: Complex
   description: flavor-complex-pinecone
