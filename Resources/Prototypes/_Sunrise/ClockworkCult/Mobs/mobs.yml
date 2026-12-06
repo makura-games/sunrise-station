@@ -45,6 +45,7 @@
     proto: SunriseClock
   - type: NightVision
     enabled: true
+    lightingColor: '#FF983326'
     relayOverlay: false
   - type: TriggerOnMobstateChange
     mobState: [Dead]
@@ -82,12 +83,23 @@
     sprite: _Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
     state: marauder
     noRot: true
+  - type: Hands
+    showInHands: false
+    startingHands:
+      hand_right:
+        location: Right
+      hand_left:
+        location: Left
+  - type: Loadout
+    prototypes:
+    - SunriseClockworkMarauderGear
   - type: PointLight
     radius: 2.5
     energy: 1.5
     color: "#E09A2B"
   - type: NightVision
     enabled: true
+    lightingColor: '#FF983326'
   - type: MovementIgnoreGravity
   - type: GravityAffected
   - type: Fixtures
@@ -109,13 +121,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      200: Dead
-  - type: MeleeWeapon
-    damage:
-      types:
-        Slash: 18
-    soundHit:
-      path: /Audio/Weapons/bladeslice.ogg
+      175: Dead
   - type: CombatMode
     canDisarm: true
   - type: NpcFactionMember
@@ -144,6 +150,13 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.5
     baseSprintSpeed: 5.0
+  - type: ComplexInteraction
+
+- type: startingGear
+  id: SunriseClockworkMarauderGear
+  inhand:
+  - SunriseClockworkMarauderSword
+  - SunriseClockworkMarauderShield
 
 - type: entity
   name: cogscarab

@@ -9,3 +9,9 @@ ent-SunriseClockSword = rustless sword
 
 ent-SunriseBrassBuckler = brass buckler
     .desc = A sturdy brass shield reinforced with celestial gears, capable of deflecting blows and lasers.
+
+ent-SunriseClockworkMarauderSword = marauder's clockwork sword
+    .desc = A clockwork sword issued to the marauder.
+
+ent-SunriseClockworkMarauderShield = marauder's clockwork shield
+    .desc = A clockwork shield issued to the marauder.

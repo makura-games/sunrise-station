@@ -57,18 +57,23 @@ ent-SunriseEffectHeartPulse = импульс сердца Ратвара
     .desc = Волна золотой энергии, расходящаяся от Сердца Ратвара.
 
 ent-SunriseClockworkFloorConvertEffect = сияние Ратвара
+    .suffix = Пол
     .desc = Тёплая золотая вспышка, перековывающая пол в небесную латунь.
 
 ent-SunriseClockworkWallConvertEffect = сияние Ратвара
+    .suffix = Стена
     .desc = Тёплая золотая вспышка, перековывающая стену в заводную латунь.
 
 ent-SunriseClockworkDoorConvertEffect = сияние Ратвара
+    .suffix = Шлюз
     .desc = Тёплая золотая вспышка, превращающая шлюз в латунный механизм.
 
 ent-SunriseClockworkWindowConvertEffect = сияние Ратвара
+    .suffix = Окно
     .desc = Тёплая золотая вспышка, обрамляющая окно небесной латунью.
 
 ent-SunriseClockworkGearConvertEffect = сияние Ратвара
+    .suffix = Шестерня
     .desc = Тёплая золотая вспышка, скручивающая металл в небесные шестерни.
 ent-SunrisePinionAirlockAssembly = рама шестерёнчатого шлюза
     .desc = Встроенные латунные механизмы шестерёнчатого шлюза.

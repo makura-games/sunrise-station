@@ -283,6 +283,7 @@
   description: A colossal mechanism of pulsing celestial brass resembling an anatomical heart. Its rhythmic ticking echoes through reality itself.
   components:
   - type: Sprite
+    noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/clockheart.rsi
     layers:
     - state: heart
@@ -299,8 +300,8 @@
     fixtures:
       fix1:
         shape:
-          !type:PhysShapeAabb
-          bounds: "-1.4,-1.4,1.4,1.4"
+          !type:PhysShapeCircle
+          radius: 1.35
         density: 500
         mask:
         - MachineMask
@@ -481,8 +482,8 @@
     fixtures:
       fix1:
         shape:
-          !type:PhysShapeAabb
-          bounds: "-0.4,-0.4,0.4,0.4"
+          !type:PhysShapeCircle
+          radius: 0.4
         density: 65
         mask:
         - Impassable

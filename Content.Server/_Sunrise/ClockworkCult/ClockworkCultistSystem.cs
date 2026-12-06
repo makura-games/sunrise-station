@@ -65,7 +65,6 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     [Dependency] private Content.Shared._Sunrise.BloodCult.DeconvertCultistEntityEffectSystem _bloodCultDeconversion = default!;
     private static readonly ProtoId<NpcFactionPrototype> BloodCultFaction = "BloodCult";
 
-    [Dependency] private EntityQuery<ClockworkMarauderComponent> _marauderQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
     [Dependency] private EntityQuery<BorgChassisComponent> _borgChassisQuery = default!;
     [Dependency] private EntityQuery<StationAiHeldComponent> _stationAiHeldQuery = default!;
@@ -189,9 +188,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     public void GrantClockworkActions(EntityUid uid, ClockworkCultistComponent comp)
     {
         _actions.AddAction(uid, ref comp.StudyVeilAction, comp.ActionStudyVeilPrototypeId);
-        // Мародёр, скарабей и ИИ станции не используют свитки и заклинания Ратвара
-        if (!_marauderQuery.HasComp(uid)
-            && !_scarabQuery.HasComp(uid)
+        // Скарабеи и ИИ станции не используют свитки и заклинания Ратвара.
+        if (!_scarabQuery.HasComp(uid)
             && !_stationAiHeldQuery.HasComp(uid)
             && !_stationAiCustomizationQuery.HasComp(uid))
         {
@@ -249,7 +247,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         if (_mind.TryGetMind(target, out var mindId, out var mind))
         {
             _objectives.Remove((mindId, mind));
-            _roles.MindRemoveRole<ClockworkCultistRoleComponent>((mindId, mind));
+            if (_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
+                _roles.MindRemoveRole<ClockworkCultistRoleComponent>((mindId, mind));
         }
 
         if (!silent)
