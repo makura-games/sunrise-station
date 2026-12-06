@@ -1,4 +1,4 @@
-ent-BasePhotograph = фотография
+ent-BasePhotograph = Фотография
     .desc = { ent-BasePaper.desc }
 
 ent-PhotographBlack = { ent-BasePhotograph }
