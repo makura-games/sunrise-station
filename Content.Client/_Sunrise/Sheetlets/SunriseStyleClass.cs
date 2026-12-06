@@ -24,7 +24,6 @@ public static class SunriseStyleClass
     public const string StyleClassSciFiFrame = "SciFiFramePanel";
     public const string StyleClassSciFiLineEdit = "SciFiLineEdit";
     public const string StyleClassSciFiButton = "SciFiButton";
-    public const string StyleClassSciFiPillButton = "SciFiPillButton";
     public const string StyleClassSciFiDonateButton = "SciFiDonateButton";
     public const string StyleClassSciFiButtonIcon = "SciFiButtonIcon";
     public const string StyleClassSciFiButtonLabel = "SciFiButtonLabel";

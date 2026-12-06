@@ -1,17 +1,11 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
-using Content.Client._Sunrise.Sheetlets;
 using Content.Client.Stylesheets;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Storage;
 using Content.Sunrise.Interfaces.Shared;
-using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Client.UserInterface.CustomControls;
-using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -229,11 +223,8 @@ public sealed partial class InventoryWindow
 
     private bool TryGetSponsorItem(string itemId, out SponsorInventoryItemInfo item)
     {
-        foreach (var sponsorItem in _sponsorInventory.GetSponsorInventoryConfig().Items ?? [])
+        foreach (var sponsorItem in _sponsorInventory.GetSponsorInventoryConfig().Items)
         {
-            if (sponsorItem == null)
-                continue;
-
             if (sponsorItem.Id != itemId)
                 continue;
 
@@ -249,8 +240,7 @@ public sealed partial class InventoryWindow
     {
         if (localSession != null &&
             _sponsors != null &&
-            _sponsors.TryGetPets(localSession.UserId, out var availablePets) &&
-            availablePets != null)
+            _sponsors.TryGetPets(localSession.UserId, out var availablePets))
         {
             return availablePets.ToHashSet();
         }
@@ -316,7 +306,7 @@ public sealed partial class InventoryWindow
             lines.Add(GetTooltipRequirementLine(accessTierRequirement, accessTierMet));
         }
 
-        if (!purchased && item.Access.Entitlements is { Length: > 0 })
+        if (!purchased && item.Access.Entitlements.Length > 0)
         {
             var entitlements = _sponsorInventory.GetSponsorInventoryEntitlements();
             entitlementsMet = item.Access.Entitlements.All(entitlements.Contains);
@@ -325,7 +315,7 @@ public sealed partial class InventoryWindow
                 entitlementsMet));
         }
 
-        if (!purchased && (item.Access.Tier != null || item.Access.Entitlements is { Length: > 0 }))
+        if (!purchased && (item.Access.Tier != null || item.Access.Entitlements.Length > 0))
             hasFailedRequirement = !accessTierMet && !entitlementsMet;
 
         if (HasSponsorItemUsageRestrictions(item))
@@ -351,9 +341,9 @@ public sealed partial class InventoryWindow
 
     private static bool HasSponsorItemUsageRestrictions(SponsorInventoryItemInfo item)
     {
-        return item.Usage?.Jobs is { Length: > 0 } ||
-               item.Usage?.Departments is { Length: > 0 } ||
-               item.Usage?.ExcludeJobs is { Length: > 0 };
+        return item.Usage.Jobs.Length > 0 ||
+               item.Usage.Departments.Length > 0 ||
+               item.Usage.ExcludeJobs.Length > 0;
     }
 
     private List<EntityUid> TakeStorageItems(EntityUid storageEntity)

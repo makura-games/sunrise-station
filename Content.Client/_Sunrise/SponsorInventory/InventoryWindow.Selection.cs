@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared.Clothing;
 using Content.Shared.Preferences.Loadouts;
-using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.SponsorInventory;

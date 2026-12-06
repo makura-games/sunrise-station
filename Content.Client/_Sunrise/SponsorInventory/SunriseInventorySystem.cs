@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared._Sunrise.SunriseCCVars;
@@ -77,37 +75,34 @@ public sealed partial class SunriseInventorySystem : EntitySystem
 
     private void OnInitialData(SunriseInventoryInitialDataEvent ev)
     {
-        _config = ev.Config ?? new SponsorInventoryConfig();
-        _config.Items ??= [];
-        _config.Packs ??= [];
+        _config = ev.Config;
 
         if (string.IsNullOrWhiteSpace(_config.Version))
-            _config.Version = ev.CatalogVersion ?? string.Empty;
+            _config.Version = ev.CatalogVersion;
 
         _sponsorTier = ev.SponsorTier;
         _balance = ev.Balance;
-        _revision = ev.Revision ?? string.Empty;
+        _revision = ev.Revision;
         _hasInitialData = true;
 
         _entitlements.Clear();
-        foreach (var entitlement in ev.Entitlements ?? [])
+        foreach (var entitlement in ev.Entitlements)
         {
             if (!string.IsNullOrWhiteSpace(entitlement))
                 _entitlements.Add(entitlement);
         }
 
         _ownedItemIds.Clear();
-        foreach (var item in ev.OwnedItemIds ?? [])
+        foreach (var item in ev.OwnedItemIds)
         {
             if (!string.IsNullOrWhiteSpace(item))
                 _ownedItemIds.Add(item);
         }
 
         _profiles.Clear();
-        foreach (var (slot, profile) in ev.Profiles ?? new Dictionary<int, SunriseInventoryProfile>())
+        foreach (var (slot, profile) in ev.Profiles)
         {
-            if (profile != null)
-                _profiles[slot] = profile.Clone();
+            _profiles[slot] = profile.Clone();
         }
 
         InventoryDataChanged?.Invoke();
@@ -115,30 +110,27 @@ public sealed partial class SunriseInventorySystem : EntitySystem
 
     private void OnProfileSynced(SunriseInventoryProfileSyncedEvent ev)
     {
-        ApplyInventoryProfile(ev.Slot, ev.Profile ?? new SunriseInventoryProfile());
-        _revision = ev.Revision ?? string.Empty;
+        ApplyInventoryProfile(ev.Slot, ev.Profile);
+        _revision = ev.Revision;
         InventoryDataChanged?.Invoke();
     }
 
     private void OnPurchaseResult(SunriseInventoryPurchaseResultEvent ev)
     {
-        if (ev.Result == null)
-            return;
-
         InventoryPurchaseResultReceived?.Invoke(ev.Result);
 
         if (!ev.Result.Success)
             return;
 
         _ownedItemIds.Clear();
-        foreach (var item in ev.Result.OwnedItemIds ?? [])
+        foreach (var item in ev.Result.OwnedItemIds)
         {
             if (!string.IsNullOrWhiteSpace(item))
                 _ownedItemIds.Add(item);
         }
 
         _balance = ev.Result.Balance;
-        _revision = ev.Result.Revision ?? string.Empty;
+        _revision = ev.Result.Revision;
         InventoryDataChanged?.Invoke();
     }
 
@@ -286,17 +278,16 @@ public sealed partial class SunriseInventorySystem : EntitySystem
         return new SponsorInventoryConfig
         {
             Version = config.Version,
-            Items = (config.Items ?? [])
-                .Where(item => item != null)
+            Items = config.Items
                 .Select(item => new SponsorInventoryItemInfo
                 {
                     Id = item.Id,
                     EntityPrototype = item.EntityPrototype,
                     Usage = new SponsorInventoryUsageInfo
                     {
-                        Jobs = item.Usage?.Jobs?.ToArray() ?? [],
-                        Departments = item.Usage?.Departments?.ToArray() ?? [],
-                        ExcludeJobs = item.Usage?.ExcludeJobs?.ToArray() ?? [],
+                        Jobs = item.Usage.Jobs.ToArray(),
+                        Departments = item.Usage.Departments.ToArray(),
+                        ExcludeJobs = item.Usage.ExcludeJobs.ToArray(),
                     },
                     Access = new SponsorInventoryAccessInfo
                     {
@@ -313,15 +304,14 @@ public sealed partial class SunriseInventorySystem : EntitySystem
                     Price = item.Price,
                 })
                 .ToArray(),
-            Packs = (config.Packs ?? [])
-                .Where(pack => pack != null)
+            Packs = config.Packs
                 .Select(pack => new SponsorInventoryPackInfo
                 {
                     Id = pack.Id,
                     Name = pack.Name,
                     Description = pack.Description,
                     PreviewEntityPrototype = pack.PreviewEntityPrototype,
-                    InventoryItemIds = pack.InventoryItemIds?.ToArray() ?? [],
+                    InventoryItemIds = pack.InventoryItemIds.ToArray(),
                     Price = pack.Price,
                 })
                 .ToArray(),

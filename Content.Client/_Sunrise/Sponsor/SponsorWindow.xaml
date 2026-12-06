@@ -58,29 +58,26 @@
                 Margin="6 4 6 0"
                 Orientation="Horizontal"
                 SeparationOverride="3">
-                <sf:SciFiSweepButton
+                <Button
                     Access="Public"
                     MinHeight="32"
                     MinWidth="142"
                     Name="MainTabButton"
                     StyleClasses="SciFiTab"
-                    SweepIntensity="1.7"
                     Text="{Loc 'donation-terminal-tab-main'}" />
-                <sf:SciFiSweepButton
+                <Button
                     Access="Public"
                     MinHeight="32"
                     MinWidth="142"
                     Name="ShopTabButton"
                     StyleClasses="SciFiTab"
-                    SweepIntensity="1.7"
                     Text="{Loc 'donation-terminal-tab-shop'}" />
-                <sf:SciFiSweepButton
+                <Button
                     Access="Public"
                     MinHeight="32"
                     MinWidth="142"
                     Name="SubscriptionsTabButton"
                     StyleClasses="SciFiTab"
-                    SweepIntensity="1.7"
                     Text="{Loc 'donation-terminal-tab-subscriptions'}" />
                 <Control HorizontalExpand="True" />
                 <BoxContainer
@@ -102,7 +99,7 @@
                         StyleClasses="LabelHeading"
                         Text="0"
                         VAlign="Center" />
-                    <sf:SciFiSweepButton
+                    <Button
                         Access="Public"
                         Disabled="True"
                         MinHeight="25"
@@ -115,7 +112,7 @@
                             Stretch="KeepAspectCentered"
                             StyleClasses="SciFiIconButtonIcon"
                             TexturePath="/Textures/Interface/VerbIcons/plus.svg.192dpi.png" />
-                    </sf:SciFiSweepButton>
+                    </Button>
                 </BoxContainer>
             </BoxContainer>
         </PanelContainer>
@@ -208,7 +205,7 @@
                                         Name="MainSubscriptionDetailsButton"
                                         StyleClasses="SciFiDonateButton"
                                         Text="{Loc 'donation-terminal-details'}" />
-                                    <sf:SciFiSweepButton
+                                    <Button
                                         Access="Public"
                                         HorizontalExpand="True"
                                         Name="MainSubscriptionPurchaseButton"
@@ -262,7 +259,7 @@
                                 Text="{Loc 'donation-terminal-main-account-title'}"
                                 VAlign="Center" />
                             <Control HorizontalExpand="True" />
-                            <sf:SciFiSweepButton
+                            <Button
                                 Access="Public"
                                 MinWidth="220"
                                 Name="MainAccountManageButton"
@@ -488,7 +485,7 @@
                             StyleClasses="SciFiDonateButton"
                             Text="{Loc 'donation-terminal-subscription-details-back'}" />
                         <Control HorizontalExpand="True" />
-                        <sf:SciFiSweepButton
+                        <Button
                             Access="Public"
                             MinWidth="170"
                             Name="SubscriptionDetailsPurchaseButton"
@@ -710,7 +707,7 @@
                                         MaxWidth="320"
                                         Name="StoreDetailsDescriptionLabel" />
                                 </ScrollContainer>
-                                <sf:SciFiSweepButton
+                                <Button
                                     Access="Public"
                                     HorizontalExpand="True"
                                     MinHeight="32"
@@ -746,7 +743,7 @@
                                 FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
                                 Text="{Loc 'donation-terminal-subscriptions-hint'}" />
                         </BoxContainer>
-                        <sf:SciFiSweepButton
+                        <Button
                             Access="Public"
                             MinWidth="170"
                             Name="SubscriptionPurchaseButton"
@@ -941,7 +938,7 @@
                                             Name="PurchaseCancelButton"
                                             StyleClasses="SciFiDonateButton"
                                             Text="{Loc 'donation-terminal-cancel'}" />
-                                        <sf:SciFiSweepButton
+                                        <Button
                                             Access="Public"
                                             HorizontalExpand="True"
                                             MinWidth="160"

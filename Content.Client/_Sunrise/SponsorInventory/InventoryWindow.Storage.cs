@@ -1,23 +1,18 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Shared._Sunrise.Helpers;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared.Armor;
-using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Storage;
 using Content.Client.UserInterface.Systems.Storage.Controls;
-using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Map;
-using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.SponsorInventory;

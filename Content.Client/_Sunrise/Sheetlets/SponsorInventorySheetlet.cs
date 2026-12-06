@@ -1,10 +1,8 @@
 using Content.Client._Sunrise.SponsorInventory;
 using Content.Client.Stylesheets;
-using Content.Client.Stylesheets.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.Maths;
 using static Content.Client.Stylesheets.StylesheetHelpers;
 
 namespace Content.Client._Sunrise.Sheetlets;

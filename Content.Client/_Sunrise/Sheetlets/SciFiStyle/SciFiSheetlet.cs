@@ -18,13 +18,11 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
     private static readonly ResPath TextureRoot = new("/Textures/_Sunrise/Interface/SciFi");
     private static readonly ResPath FrameTexturePath = new("sci_fi_frame_inset_gradient.svg.96dpi.png");
     private static readonly ResPath BackgroundTexturePath = new("sci_fi_frame_background.svg.96dpi.png");
-    private static readonly ResPath PillButtonTexturePath = new("sci_fi_pill_button.svg.96dpi.png");
 
     public override StyleRule[] GetRules(NanotrasenStylesheet sheet, object config)
     {
         var buttonCfg = (IButtonConfig) sheet;
         var sciFiButtonTexture = sheet.GetTextureOr(buttonCfg.RoundedButtonPath, NanotrasenStylesheet.TextureRoot);
-        var sciFiPillButtonTexture = sheet.GetTextureOr(PillButtonTexturePath, TextureRoot);
         var sciFiDonateButtonTexture = sheet.GetTextureOr(buttonCfg.RoundedButtonBorderedPath, NanotrasenStylesheet.TextureRoot);
 
         var background = sheet.GetTextureOr(BackgroundTexturePath, TextureRoot)
@@ -97,30 +95,6 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
                 .PseudoDisabled()
                 .Modulate(Color.White)
                 .Box(MakeButton(sciFiButtonTexture, disabled: true)),
-
-            E<Button>()
-                .Class(SunriseStyleClass.StyleClassSciFiPillButton)
-                .PseudoNormal()
-                .Modulate(Color.White)
-                .Box(MakePillButton(sciFiPillButtonTexture)),
-
-            E<Button>()
-                .Class(SunriseStyleClass.StyleClassSciFiPillButton)
-                .PseudoHovered()
-                .Modulate(Color.White)
-                .Box(MakePillButton(sciFiPillButtonTexture, hovered: true)),
-
-            E<Button>()
-                .Class(SunriseStyleClass.StyleClassSciFiPillButton)
-                .PseudoPressed()
-                .Modulate(Color.White)
-                .Box(MakePillButton(sciFiPillButtonTexture, pressed: true)),
-
-            E<Button>()
-                .Class(SunriseStyleClass.StyleClassSciFiPillButton)
-                .PseudoDisabled()
-                .Modulate(Color.White)
-                .Box(MakePillButton(sciFiPillButtonTexture, disabled: true)),
 
             E<Button>()
                 .Class(SunriseStyleClass.StyleClassSciFiButton)
@@ -421,15 +395,6 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
         styleBox.SetContentMarginOverride(StyleBox.Margin.Right, 14);
         styleBox.SetContentMarginOverride(StyleBox.Margin.Top, 5);
         styleBox.SetContentMarginOverride(StyleBox.Margin.Bottom, 5);
-        return styleBox;
-    }
-
-    private static StyleBoxTexture MakePillButton(Texture texture, bool hovered = false, bool pressed = false, bool disabled = false)
-    {
-        var styleBox = MakeButton(texture, hovered, pressed, disabled);
-        styleBox.SetPatchMargin(StyleBox.Margin.All, 18);
-        styleBox.SetContentMarginOverride(StyleBox.Margin.Left, 18);
-        styleBox.SetContentMarginOverride(StyleBox.Margin.Right, 16);
         return styleBox;
     }
 

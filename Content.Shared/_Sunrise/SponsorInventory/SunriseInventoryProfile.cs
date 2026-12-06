@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.Serialization;
@@ -32,13 +30,12 @@ public sealed partial class SunriseInventoryProfile : IEquatable<SunriseInventor
     {
         var clone = new SunriseInventoryProfile
         {
-            Global = Global?.Clone() ?? new SunriseInventorySelection(),
+            Global = Global.Clone(),
         };
 
-        foreach (var (job, selection) in Jobs ?? new Dictionary<string, SunriseInventorySelection>())
+        foreach (var (job, selection) in Jobs)
         {
-            if (selection != null)
-                clone.Jobs[job] = selection.Clone();
+            clone.Jobs[job] = selection.Clone();
         }
 
         return clone;
@@ -51,13 +48,12 @@ public sealed partial class SunriseInventoryProfile : IEquatable<SunriseInventor
     {
         var info = new SponsorInventoryProfileInfo
         {
-            Global = Global?.ToInfo() ?? new SponsorInventorySelectionInfo(),
+            Global = Global.ToInfo(),
         };
 
-        foreach (var (job, selection) in Jobs ?? new Dictionary<string, SunriseInventorySelection>())
+        foreach (var (job, selection) in Jobs)
         {
-            if (selection != null)
-                info.Jobs[job] = selection.ToInfo();
+            info.Jobs[job] = selection.ToInfo();
         }
 
         return info;
@@ -89,10 +85,7 @@ public sealed partial class SunriseInventoryProfile : IEquatable<SunriseInventor
     /// </summary>
     public bool IsEmpty()
     {
-        var globalState = Global == null || Global.IsEmpty();
-        var jobsState = Jobs == null || Jobs.Values.All(selection => selection == null || selection.IsEmpty());
-
-        return globalState && jobsState;
+        return Global.IsEmpty() && Jobs.Values.All(selection => selection.IsEmpty());
     }
 
     /// <summary>
@@ -106,21 +99,12 @@ public sealed partial class SunriseInventoryProfile : IEquatable<SunriseInventor
         if (ReferenceEquals(this, other))
             return true;
 
-        if (Global == null ||
-            other.Global == null ||
-            Jobs == null ||
-            other.Jobs == null ||
-            !Global.Equals(other.Global) ||
-            Jobs.Count != other.Jobs.Count)
-        {
+        if (!Global.Equals(other.Global) || Jobs.Count != other.Jobs.Count)
             return false;
-        }
 
         foreach (var (job, selection) in Jobs)
         {
-            if (selection == null ||
-                !other.Jobs.TryGetValue(job, out var otherSelection) ||
-                otherSelection == null ||
+            if (!other.Jobs.TryGetValue(job, out var otherSelection) ||
                 !selection.Equals(otherSelection))
             {
                 return false;
@@ -146,7 +130,7 @@ public sealed partial class SunriseInventoryProfile : IEquatable<SunriseInventor
         var hash = new HashCode();
         hash.Add(Global);
 
-        foreach (var (job, selection) in (Jobs ?? new Dictionary<string, SunriseInventorySelection>()).OrderBy(p => p.Key))
+        foreach (var (job, selection) in Jobs.OrderBy(p => p.Key))
         {
             hash.Add(job);
             hash.Add(selection);
@@ -179,8 +163,8 @@ public sealed partial class SunriseInventorySelection : IEquatable<SunriseInvent
     {
         return new SunriseInventorySelection
         {
-            SlotItems = new Dictionary<string, string>(SlotItems ?? new Dictionary<string, string>()),
-            BagItems = new List<string>(BagItems ?? new List<string>()),
+            SlotItems = new Dictionary<string, string>(SlotItems),
+            BagItems = new List<string>(BagItems),
         };
     }
 
@@ -188,8 +172,8 @@ public sealed partial class SunriseInventorySelection : IEquatable<SunriseInvent
     {
         return new SponsorInventorySelectionInfo
         {
-            SlotItems = new Dictionary<string, string>(SlotItems ?? new Dictionary<string, string>()),
-            BagItems = new List<string>(BagItems ?? new List<string>()),
+            SlotItems = new Dictionary<string, string>(SlotItems),
+            BagItems = new List<string>(BagItems),
         };
     }
 
@@ -207,7 +191,7 @@ public sealed partial class SunriseInventorySelection : IEquatable<SunriseInvent
 
     public bool IsEmpty()
     {
-        return (SlotItems == null || SlotItems.Count == 0) && (BagItems == null || BagItems.Count == 0);
+        return SlotItems.Count == 0 && BagItems.Count == 0;
     }
 
     public bool Equals(SunriseInventorySelection? other)
@@ -218,22 +202,12 @@ public sealed partial class SunriseInventorySelection : IEquatable<SunriseInvent
         if (ReferenceEquals(this, other))
             return true;
 
-        if (SlotItems == null ||
-            other.SlotItems == null ||
-            BagItems == null ||
-            other.BagItems == null ||
-            SlotItems.Count != other.SlotItems.Count ||
-            !BagItems.SequenceEqual(other.BagItems))
-        {
+        if (SlotItems.Count != other.SlotItems.Count || !BagItems.SequenceEqual(other.BagItems))
             return false;
-        }
 
         foreach (var (slot, item) in SlotItems)
         {
-            if (string.IsNullOrWhiteSpace(slot) ||
-                string.IsNullOrWhiteSpace(item) ||
-                !other.SlotItems.TryGetValue(slot, out var otherItem) ||
-                otherItem != item)
+            if (!other.SlotItems.TryGetValue(slot, out var otherItem) || otherItem != item)
             {
                 return false;
             }
@@ -251,13 +225,13 @@ public sealed partial class SunriseInventorySelection : IEquatable<SunriseInvent
     {
         var hash = new HashCode();
 
-        foreach (var (slot, item) in (SlotItems ?? new Dictionary<string, string>()).OrderBy(p => p.Key))
+        foreach (var (slot, item) in SlotItems.OrderBy(p => p.Key))
         {
             hash.Add(slot);
             hash.Add(item);
         }
 
-        foreach (var item in BagItems ?? new List<string>())
+        foreach (var item in BagItems)
         {
             hash.Add(item);
         }

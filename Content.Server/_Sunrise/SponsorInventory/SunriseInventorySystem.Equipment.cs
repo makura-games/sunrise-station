@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared.Item;
@@ -25,8 +24,6 @@ public sealed partial class SunriseInventorySystem
     {
         if (_sponsors == null)
             return false;
-
-        profile ??= new SunriseInventoryProfile();
 
         var validInventory = SunriseInventoryValidation.EnsureValid(profile, session, _prototype, _sponsors);
         var selection = SunriseInventoryValidation.GetEffectiveSelection(validInventory, jobId);
@@ -230,12 +227,12 @@ public sealed partial class SunriseInventorySystem
         }
     }
 
-    private static Dictionary<string, SponsorInventoryItemInfo> BuildSponsorItemLookup(SponsorInventoryConfig? config)
+    private static Dictionary<string, SponsorInventoryItemInfo> BuildSponsorItemLookup(SponsorInventoryConfig config)
     {
         var itemLookup = new Dictionary<string, SponsorInventoryItemInfo>();
-        foreach (var item in config?.Items ?? [])
+        foreach (var item in config.Items)
         {
-            if (item == null || string.IsNullOrWhiteSpace(item.Id))
+            if (string.IsNullOrWhiteSpace(item.Id))
                 continue;
 
             itemLookup[item.Id] = item;

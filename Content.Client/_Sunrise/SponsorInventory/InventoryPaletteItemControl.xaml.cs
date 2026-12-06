@@ -1,4 +1,3 @@
-using System;
 using Content.Client._Sunrise.Sheetlets;
 using Content.Client._Sunrise.UserInterface.RichText;
 using Content.Client.Stylesheets;

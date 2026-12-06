@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Content.Server._Sunrise.PlayerCache;
 using Content.Server._Sunrise.SponsorValidation;
 using Content.Server.Preferences.Managers;

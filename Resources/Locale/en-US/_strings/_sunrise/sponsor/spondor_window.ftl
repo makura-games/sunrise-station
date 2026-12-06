@@ -3,6 +3,10 @@ donation-terminal-subtitle = // interface shell
 donation-terminal-version = Ver. 0.1.0
 donation-terminal-balance = Balance:
 donation-terminal-lobby-button = Donation terminal
+sponsor-lobby-strip-title = Support the project
+sponsor-lobby-strip-subtitle = Exclusive items for your characters
+sponsor-lobby-strip-thanks = Thank you for your support!
+sponsor-lobby-strip-tier = Sponsor tier { $tier }
 
 donation-terminal-tab-main = Main
 donation-terminal-tab-shop = Shop

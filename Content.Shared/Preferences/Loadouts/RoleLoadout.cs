@@ -290,7 +290,6 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         // Sunrise edit start - не позволяем обычному loadout обходить владение предметом спонсорского каталога.
         if (session != null &&
             collection.TryResolveType<ISharedSponsorsManager>(out var sponsors) &&
-            sponsors != null &&
             !SunriseInventoryValidation.CanUseLoadout(loadoutProto, session, protoManager, sponsors))
         {
             reason = FormattedMessage.FromUnformatted(Loc.GetString("sunrise-inventory-item-unavailable"));

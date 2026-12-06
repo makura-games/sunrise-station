@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Shared._Sunrise.PlayerCache;
@@ -20,7 +19,7 @@ public sealed partial class SunriseInventorySystem
     /// </summary>
     public async Task<bool> TrySetInventoryProfileAsync(ICommonSession session, int slot, SunriseInventoryProfile profile)
     {
-        if (_sponsors == null || profile == null || !CanSetInventoryProfile(session, slot))
+        if (_sponsors == null || !CanSetInventoryProfile(session, slot))
             return false;
 
         await SetInventoryProfile(session, slot, profile);
@@ -69,7 +68,6 @@ public sealed partial class SunriseInventorySystem
         var initialData = cachedInitialData ?? (_sponsors != null
             ? await _sponsors.GetSponsorInventoryInitialDataAsync(session.UserId)
             : new SponsorInventoryInitialData());
-        initialData ??= new SponsorInventoryInitialData();
 
         var profiles = new Dictionary<int, SunriseInventoryProfile>();
         if (_preferences.TryGetCachedPreferences(session.UserId, out var preferences))
@@ -97,21 +95,19 @@ public sealed partial class SunriseInventorySystem
         }
 
         var config = _sponsors?.GetSponsorInventoryConfig() ?? new SponsorInventoryConfig();
-        config.Items ??= [];
-        config.Packs ??= [];
         var catalogVersion = string.IsNullOrWhiteSpace(initialData.CatalogVersion)
-            ? config.Version ?? string.Empty
+            ? config.Version
             : initialData.CatalogVersion;
 
         var ev = new SunriseInventoryInitialDataEvent(
             config,
             catalogVersion,
             initialData.SponsorTier,
-            (initialData.Entitlements ?? []).ToList(),
-            (initialData.OwnedItemIds ?? []).ToList(),
+            initialData.Entitlements.ToList(),
+            initialData.OwnedItemIds.ToList(),
             profiles,
             initialData.Balance,
-            initialData.Revision ?? string.Empty);
+            initialData.Revision);
 
         RaiseNetworkEvent(ev, session);
     }
@@ -155,7 +151,7 @@ public sealed partial class SunriseInventorySystem
         int slot,
         SponsorInventoryInitialData? initialData = null)
     {
-        if (initialData?.Profiles != null &&
+        if (initialData != null &&
             initialData.Profiles.TryGetValue(slot, out var initialDataProfile))
         {
             return SunriseInventoryProfile.FromInfo(initialDataProfile);

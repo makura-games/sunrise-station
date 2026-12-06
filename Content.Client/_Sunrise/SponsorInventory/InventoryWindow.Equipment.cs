@@ -19,7 +19,6 @@ public sealed partial class InventoryWindow
     private const string DefaultSlotHighlightTexturePath = "slot_highlight";
     private const string SponsorSlotHighlightTexturePath = "/Textures/Interface/Clockwork/slot_highlight.png";
     private const string StorageSlotsTexturePath = "Slots/back";
-    private const string StorageTemplateFallback = "template_small";
     private static readonly HashSet<string> PreviewUnderwearSlots = new()
     {
         "bra",
@@ -211,7 +210,7 @@ public sealed partial class InventoryWindow
             var button = new SlotButton
             {
                 ButtonTexturePath = GetSlotTexturePath(slot.TextureName),
-                FullButtonTexturePath = slot.FullTextureName ?? StorageTemplateFallback,
+                FullButtonTexturePath = slot.FullTextureName,
                 StorageTexturePath = StorageSlotsTexturePath,
                 SlotName = slot.Name,
             };

@@ -1,6 +1,10 @@
 donation-terminal-title = Панель спонсора
 donation-terminal-balance = Баланс:
 donation-terminal-lobby-button = Панель спонсора
+sponsor-lobby-strip-title = Поддержите проект
+sponsor-lobby-strip-subtitle = Эксклюзивные предметы для ваших персонажей
+sponsor-lobby-strip-thanks = Спасибо за поддержку!
+sponsor-lobby-strip-tier = Уровень спонсора { $tier }
 
 donation-terminal-tab-main = Главная
 donation-terminal-tab-shop = Магазин

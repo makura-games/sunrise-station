@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Shared._Sunrise.SponsorInventory;
@@ -111,9 +110,9 @@ public sealed partial class SunriseInventorySystem
 
     private static bool CatalogContainsItem(SponsorInventoryConfig config, string? itemId)
     {
-        foreach (var item in config.Items ?? [])
+        foreach (var item in config.Items)
         {
-            if (item?.Id == itemId)
+            if (item.Id == itemId)
                 return true;
         }
 
@@ -122,9 +121,9 @@ public sealed partial class SunriseInventorySystem
 
     private static bool CatalogContainsPack(SponsorInventoryConfig config, string? packId)
     {
-        foreach (var pack in config.Packs ?? [])
+        foreach (var pack in config.Packs)
         {
-            if (pack?.Id == packId)
+            if (pack.Id == packId)
                 return true;
         }
 

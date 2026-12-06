@@ -1,9 +1,7 @@
-using System.Collections.Generic;
 using System.Linq;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared.Clothing;
 using Content.Shared.Hands.Components;
-using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
@@ -12,7 +10,6 @@ using Content.Shared.Storage;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.SponsorInventory;
 
@@ -39,7 +36,7 @@ public sealed partial class SunriseInventorySystem
 
         try
         {
-            var items = BuildSponsorItemLookup(_sponsors?.GetSponsorInventoryConfig());
+            var items = BuildSponsorItemLookup(_sponsors?.GetSponsorInventoryConfig() ?? new SponsorInventoryConfig());
             var valid = new SunriseInventoryProfile
             {
                 Global = EnsureValidSelectionForCharacter(
@@ -49,9 +46,9 @@ public sealed partial class SunriseInventorySystem
                     items: items),
             };
 
-            foreach (var (jobId, selection) in profile.Jobs ?? new Dictionary<string, SunriseInventorySelection>())
+            foreach (var (jobId, selection) in profile.Jobs)
             {
-                if (selection == null || !_prototype.TryIndex<JobPrototype>(jobId, out var job))
+                if (!_prototype.TryIndex<JobPrototype>(jobId, out var job))
                     continue;
 
                 ClearValidationDummyEquipment(dummy.Value);
@@ -88,7 +85,6 @@ public sealed partial class SunriseInventorySystem
         IReadOnlyDictionary<string, SponsorInventoryItemInfo> items)
     {
         var valid = new SunriseInventorySelection();
-        selection ??= new SunriseInventorySelection();
         var usedItems = new HashSet<string>();
 
         foreach (var (slot, itemId) in selection.SlotItems)

@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
-using Content.Client.UserInterface.Systems.Inventory.Controls;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared.Clothing;
 using Content.Shared.Inventory;
@@ -14,7 +11,6 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
-using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -136,11 +132,8 @@ public sealed partial class InventoryWindow
 
         // Slot and bag-fit checks spawn probe entities, so cache by prototype/item for this palette rebuild.
         var sponsorItems = new List<SponsorInventoryItemInfo>();
-        foreach (var sponsorItem in config.Items ?? [])
+        foreach (var sponsorItem in config.Items)
         {
-            if (sponsorItem == null)
-                continue;
-
             if (string.IsNullOrWhiteSpace(sponsorItem.Id))
                 continue;
 

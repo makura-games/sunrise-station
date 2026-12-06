@@ -1,35 +1,45 @@
-using System.Numerics;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Sheetlets.SciFiStyle;
 
-public sealed class SciFiFrame : Control
+/// <summary>
+///     Декоративная sci-fi сетка внутри рамки окна. Рисуется одним прямоугольником через шейдер.
+/// </summary>
+public sealed partial class SciFiFrame : Control
 {
+    private static readonly ProtoId<ShaderPrototype> GridShader = "SunriseSciFiGrid";
+
     /// <summary>
-    /// Grid size scale
+    ///     Шаг сетки в виртуальных пикселях UI.
     /// </summary>
     private const int StepScale = 56;
-    protected override void Draw(DrawingHandleScreen handle)
-    {
-        var width = PixelWidth;
-        var height = PixelHeight;
-        if (width <= 0 || height <= 0)
-            return;
 
-        var cut = SunriseStyleClass.SciFiFramePatchMargin * UIScale;
-        DrawGrid(handle, width, height, cut, UIScale);
+    private const float GridAlpha = 0.22f;
+
+    [Dependency] private IPrototypeManager _prototype = default!;
+
+    private readonly ShaderInstance _shader;
+
+    public SciFiFrame()
+    {
+        IoCManager.InjectDependencies(this);
+        _shader = _prototype.Index(GridShader).InstanceUnique();
     }
 
-    private static void DrawGrid(DrawingHandleScreen handle, float width, float height, float cut, float scale)
+    protected override void Draw(DrawingHandleScreen handle)
     {
-        var step = StepScale * scale;
-        var color = SciFiPalette.BorderDim.WithAlpha(0.22f);
+        UIBox2 box = PixelSizeBox;
+        if (box.Width <= 0f || box.Height <= 0f)
+            return;
 
-        for (var x = cut; x < width - cut; x += step)
-            handle.DrawLine(new Vector2(x, cut), new Vector2(x, height - cut), color);
+        _shader.SetParameter("size", box.Size);
+        _shader.SetParameter("gridStep", StepScale * UIScale);
+        _shader.SetParameter("inset", SunriseStyleClass.SciFiFramePatchMargin * UIScale);
 
-        for (var y = cut; y < height - cut; y += step)
-            handle.DrawLine(new Vector2(cut, y), new Vector2(width - cut, y), color);
+        handle.UseShader(_shader);
+        handle.DrawRect(box, SciFiPalette.BorderDim.WithAlpha(GridAlpha));
+        handle.UseShader(null);
     }
 }

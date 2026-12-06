@@ -422,9 +422,10 @@ namespace Content.Client.Lobby.UI
             base.Dispose(disposing);
             if (!disposing)
                 return;
-
+            // Sunrise edit start - отключаем лодаут окно в пользу инвентаря
             // _loadoutWindow?.Dispose();
             // _loadoutWindow = null;
+            // Sunrise edit end
         }
 
         protected override void EnteredTree()

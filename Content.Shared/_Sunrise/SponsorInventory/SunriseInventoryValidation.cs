@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
@@ -32,7 +31,7 @@ public static class SunriseInventoryValidation
             return new SunriseInventoryProfile();
 
         var config = sponsors.GetSponsorInventoryConfig();
-        if (config == null || config.Items is not { Length: > 0 })
+        if (config.Items.Length == 0)
             return new SunriseInventoryProfile();
 
         var purchasedItems = GetPurchasedItems(session, sponsors);
@@ -53,15 +52,13 @@ public static class SunriseInventoryValidation
         int sponsorTier,
         IEnumerable<string> entitlements)
     {
-        profile ??= new SunriseInventoryProfile();
-
-        if (config == null || config.Items is not { Length: > 0 })
+        if (config.Items.Length == 0)
             return new SunriseInventoryProfile();
 
         var items = new Dictionary<string, SponsorInventoryItemInfo>();
         foreach (var item in config.Items)
         {
-            if (item == null || !IsReasonableId(item.Id, MaxPrototypeIdLength))
+            if (!IsReasonableId(item.Id, MaxPrototypeIdLength))
                 continue;
 
             items[item.Id] = item;
@@ -71,7 +68,7 @@ public static class SunriseInventoryValidation
             return new SunriseInventoryProfile();
 
         var purchased = new HashSet<string>();
-        foreach (var purchasedItem in purchasedItems ?? [])
+        foreach (var purchasedItem in purchasedItems)
         {
             if (IsReasonableId(purchasedItem, MaxPrototypeIdLength))
                 purchased.Add(purchasedItem);
@@ -82,7 +79,7 @@ public static class SunriseInventoryValidation
         var valid = new SunriseInventoryProfile
         {
             Global = EnsureValidSelection(
-                profile.Global ?? new SunriseInventorySelection(),
+                profile.Global,
                 null,
                 items,
                 purchased,
@@ -92,7 +89,7 @@ public static class SunriseInventoryValidation
         };
 
         var checkedJobs = 0;
-        foreach (var (jobId, selection) in profile.Jobs ?? new Dictionary<string, SunriseInventorySelection>())
+        foreach (var (jobId, selection) in profile.Jobs)
         {
             if (++checkedJobs > MaxJobSelectionCount)
                 break;
@@ -101,7 +98,7 @@ public static class SunriseInventoryValidation
                 continue;
 
             var validSelection = EnsureValidSelection(
-                selection ?? new SunriseInventorySelection(),
+                selection,
                 jobId,
                 items,
                 purchased,
@@ -129,21 +126,7 @@ public static class SunriseInventoryValidation
         if (sponsors == null || !IsReasonableId(inventoryItemId, MaxPrototypeIdLength))
             return false;
 
-        var config = sponsors.GetSponsorInventoryConfig();
-        SponsorInventoryItemInfo? item = null;
-
-        foreach (var inventoryItem in config.Items ?? [])
-        {
-            if (inventoryItem == null)
-                continue;
-
-            if (inventoryItem.Id != inventoryItemId)
-                continue;
-
-            item = inventoryItem;
-            break;
-        }
-
+        var item = FindItem(sponsors.GetSponsorInventoryConfig(), inventoryItemId);
         if (item == null)
             return false;
 
@@ -168,25 +151,13 @@ public static class SunriseInventoryValidation
         int sponsorTier,
         IEnumerable<string> entitlements)
     {
-        if (config == null || !IsReasonableId(inventoryItemId, MaxPrototypeIdLength))
+        if (!IsReasonableId(inventoryItemId, MaxPrototypeIdLength))
             return false;
 
-        SponsorInventoryItemInfo? item = null;
-
-        foreach (var inventoryItem in config.Items ?? [])
-        {
-            if (inventoryItem == null)
-                continue;
-
-            if (inventoryItem.Id != inventoryItemId)
-                continue;
-
-            item = inventoryItem;
-            break;
-        }
+        var item = FindItem(config, inventoryItemId);
 
         var purchased = new HashSet<string>();
-        foreach (var purchasedItem in purchasedItems ?? [])
+        foreach (var purchasedItem in purchasedItems)
         {
             if (IsReasonableId(purchasedItem, MaxPrototypeIdLength))
                 purchased.Add(purchasedItem);
@@ -226,7 +197,7 @@ public static class SunriseInventoryValidation
         int sponsorTier,
         IReadOnlySet<string> entitlements)
     {
-        if (config.Items is not { Length: > 0 })
+        if (config.Items.Length == 0)
             return true;
 
         foreach (var entityPrototype in GetLoadoutEntityPrototypes(loadout, prototype))
@@ -236,7 +207,7 @@ public static class SunriseInventoryValidation
 
             foreach (var item in config.Items)
             {
-                if (item == null || item.EntityPrototype != entityPrototype)
+                if (item.EntityPrototype != entityPrototype)
                     continue;
 
                 catalogItemFound = true;
@@ -259,18 +230,11 @@ public static class SunriseInventoryValidation
     /// </summary>
     public static SunriseInventorySelection GetEffectiveSelection(SunriseInventoryProfile profile, string? jobId)
     {
-        profile ??= new SunriseInventoryProfile();
-
         var selection = new SunriseInventorySelection();
-        CopySelectionLayer(profile.Global ?? new SunriseInventorySelection(), selection);
+        CopySelectionLayer(profile.Global, selection);
 
-        if (jobId == null ||
-            profile.Jobs == null ||
-            !profile.Jobs.TryGetValue(jobId, out var jobSelection) ||
-            jobSelection == null)
-        {
+        if (jobId == null || !profile.Jobs.TryGetValue(jobId, out var jobSelection))
             return selection;
-        }
 
         CopySelectionLayer(jobSelection, selection);
         return selection;
@@ -289,7 +253,7 @@ public static class SunriseInventoryValidation
         var usedItems = new HashSet<string>();
 
         var checkedSlotItems = 0;
-        foreach (var (slot, itemId) in selection.SlotItems ?? new Dictionary<string, string>())
+        foreach (var (slot, itemId) in selection.SlotItems)
         {
             if (++checkedSlotItems > MaxSlotSelectionCount)
                 break;
@@ -308,7 +272,7 @@ public static class SunriseInventoryValidation
         }
 
         var checkedBagItems = 0;
-        foreach (var itemId in selection.BagItems ?? [])
+        foreach (var itemId in selection.BagItems)
         {
             if (++checkedBagItems > MaxBagSelectionCount)
                 break;
@@ -331,7 +295,7 @@ public static class SunriseInventoryValidation
     private static void CopySelectionLayer(SunriseInventorySelection source, SunriseInventorySelection target)
     {
         var checkedSlotItems = 0;
-        foreach (var (slot, itemId) in source.SlotItems ?? new Dictionary<string, string>())
+        foreach (var (slot, itemId) in source.SlotItems)
         {
             if (++checkedSlotItems > MaxSlotSelectionCount)
                 break;
@@ -347,7 +311,7 @@ public static class SunriseInventoryValidation
         }
 
         var checkedBagItems = 0;
-        foreach (var itemId in source.BagItems ?? [])
+        foreach (var itemId in source.BagItems)
         {
             if (++checkedBagItems > MaxBagSelectionCount ||
                 target.BagItems.Count >= MaxBagSelectionCount)
@@ -403,7 +367,7 @@ public static class SunriseInventoryValidation
             }
         }
 
-        if (item.Access.Entitlements is { Length: > 0 })
+        if (item.Access.Entitlements.Length > 0)
         {
             foreach (var entitlement in item.Access.Entitlements)
             {
@@ -468,12 +432,9 @@ public static class SunriseInventoryValidation
         IPrototypeManager prototype)
     {
         var usage = item.Usage;
-        var jobs = usage?.Jobs;
-        var departments = usage?.Departments;
-        var excludedJobs = usage?.ExcludeJobs;
-        var hasAllowedJobs = jobs is { Length: > 0 };
-        var hasAllowedDepartments = departments is { Length: > 0 };
-        var hasExcludedJobs = excludedJobs is { Length: > 0 };
+        var hasAllowedJobs = usage.Jobs.Length > 0;
+        var hasAllowedDepartments = usage.Departments.Length > 0;
+        var hasExcludedJobs = usage.ExcludeJobs.Length > 0;
 
         if (!hasAllowedJobs && !hasAllowedDepartments && !hasExcludedJobs)
             return true;
@@ -481,15 +442,15 @@ public static class SunriseInventoryValidation
         if (jobId == null || !IsReasonableId(jobId, MaxPrototypeIdLength))
             return false;
 
-        if (hasExcludedJobs && excludedJobs!.Contains(jobId))
+        if (hasExcludedJobs && usage.ExcludeJobs.Contains(jobId))
             return false;
 
-        if (hasAllowedJobs && jobs!.Contains(jobId))
+        if (hasAllowedJobs && usage.Jobs.Contains(jobId))
             return true;
 
         if (hasAllowedDepartments)
         {
-            foreach (var departmentId in departments!)
+            foreach (var departmentId in usage.Departments)
             {
                 if (!prototype.TryIndex<DepartmentPrototype>(departmentId, out var department))
                     continue;
@@ -504,16 +465,27 @@ public static class SunriseInventoryValidation
 
     private static HashSet<string> GetPurchasedItems(ICommonSession session, ISharedSponsorsManager sponsors)
     {
-        if (sponsors.TryGetPurchasedInventoryItems(session.UserId, out var serverItems) && serverItems != null)
+        if (sponsors.TryGetPurchasedInventoryItems(session.UserId, out var serverItems))
             return serverItems.ToHashSet();
 
-        return sponsors.GetClientPurchasedInventoryItems()?.ToHashSet() ?? new HashSet<string>();
+        return sponsors.GetClientPurchasedInventoryItems().ToHashSet();
     }
 
-    private static HashSet<string> GetValidEntitlements(IEnumerable<string>? entitlements)
+    private static SponsorInventoryItemInfo? FindItem(SponsorInventoryConfig config, string inventoryItemId)
+    {
+        foreach (var item in config.Items)
+        {
+            if (item.Id == inventoryItemId)
+                return item;
+        }
+
+        return null;
+    }
+
+    private static HashSet<string> GetValidEntitlements(IEnumerable<string> entitlements)
     {
         var result = new HashSet<string>();
-        foreach (var entitlement in entitlements ?? [])
+        foreach (var entitlement in entitlements)
         {
             if (IsReasonableId(entitlement, MaxPrototypeIdLength))
                 result.Add(entitlement);
