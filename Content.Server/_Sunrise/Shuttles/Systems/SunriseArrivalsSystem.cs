@@ -30,8 +30,9 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Shared.Timing;
+using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
 using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Systems;
 
 namespace Content.Server._Sunrise.Shuttles.Systems;
 
@@ -49,13 +50,14 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private DockingSystem _docking = default!;
-    [Dependency] private SharedGodmodeSystem _godmode = default!;
+    [Dependency] private SharedBuckleSystem _buckle = default!;
 
     private bool _enabled;
     private bool _arrivalsEnabled;
     private bool _arrivalsGodmode;
     private string _shuttlePath = string.Empty;
     private readonly HashSet<EntityUid> _fullStations = new();
+    private readonly List<EntityUid> _staleStations = new();
 
     /// <summary>
     /// Время ожидания шаттла у дока станции перед принудительным отправлением.
@@ -244,8 +246,9 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         arrivals.Greeted = false;
 
         ApplyPlayerProtection(arrivals);
+        TryBucklePlayerToShuttleChair(shuttleUid, player);
 
-        EnqueueShuttle(shuttleUid, station);
+        EnqueueShuttle(shuttleUid);
 
         EnsureHoldingFtl(shuttleUid);
 
@@ -282,7 +285,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         ReleaseDockReservations(uid, component);
 
         component.State = SunriseArrivalsShuttleState.Queued;
-        EnqueueShuttle(uid, component.Station, front: true);
+        EnqueueShuttle(uid, front: true);
 
         RemComp<FTLComponent>(uid);
 
@@ -389,6 +392,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
 
             pool.NextDispatchTime = curTime + DispatchRetryInterval;
             _fullStations.Clear();
+            PruneDeletedStations(pool);
 
             // Обрабатываем очередь и пытаемся отправить столько шаттлов, сколько есть свободных docks
             for (var i = 0; i < pool.Queue.Count; i++)
@@ -417,7 +421,8 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
                     case DispatchResult.Dispatched:
                         pool.Queue.RemoveAt(i);
                         i--;
-                        pool.StationLastActivity[arrivals.Station] = curTime;
+                        if (Exists(arrivals.Station))
+                            pool.StationLastActivity[arrivals.Station] = curTime;
                         break;
                     case DispatchResult.NoFreeDock:
                         _fullStations.Add(arrivals.Station);
@@ -563,9 +568,10 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
         }
         else
         {
-            ApplyPlayerProtection(arrivals);
+            if (arrivals.Player != null)
+                EnsureComp<FTLSmashImmuneComponent>(arrivals.Player.Value);
 
-            // Игрок вернулся — сбрасываем exit timer
+            // Игрок вернулся — сбрасываем exit timer, но godmode повторно не выдаём.
             arrivals.PlayerExitTime = null;
         }
 
@@ -762,23 +768,9 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
     /// <summary>
     /// Добавляет шаттл в dispatch queue.
     /// </summary>
-    private void EnqueueShuttle(EntityUid shuttleUid, EntityUid station, bool front = false)
+    private void EnqueueShuttle(EntityUid shuttleUid, bool front = false)
     {
         var (_, _, pool) = EnsurePoolMap();
-        var hasStationQueued = false;
-        foreach (var queued in pool.Queue)
-        {
-            if (TryComp<SunriseArrivalsShuttleComponent>(queued, out var queuedArrivals) &&
-                queuedArrivals.Station == station)
-            {
-                hasStationQueued = true;
-                break;
-            }
-        }
-
-        if (!hasStationQueued)
-            pool.StationLastActivity[station] = _timing.CurTime;
-
         if (pool.Queue.Contains(shuttleUid))
             return;
 
@@ -790,11 +782,31 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
 
     private void RecordStationActivity(EntityUid station, TimeSpan curTime)
     {
+        if (!Exists(station))
+            return;
+
         var poolQuery = EntityQueryEnumerator<SunriseArrivalsPoolComponent>();
         while (poolQuery.MoveNext(out _, out var pool))
         {
+            PruneDeletedStations(pool);
             pool.StationLastActivity[station] = curTime;
         }
+    }
+
+    private void PruneDeletedStations(SunriseArrivalsPoolComponent pool)
+    {
+        if (pool.StationLastActivity.Count == 0)
+            return;
+
+        _staleStations.Clear();
+        foreach (var station in pool.StationLastActivity.Keys)
+        {
+            if (!Exists(station))
+                _staleStations.Add(station);
+        }
+
+        foreach (var station in _staleStations)
+            pool.StationLastActivity.Remove(station);
     }
 
     private bool IsStationStalled(EntityUid station, TimeSpan curTime)
@@ -897,6 +909,49 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
             Transform(uid).Coordinates, Angle.Zero, startupTime: startupTime, hyperspaceTime: HoldingFtlTime);
     }
 
+    /// <summary>
+    /// Пристёгивает игрока к ближайшему свободному креслу на шаттле прибытия, чтобы его не сбило с ног при старте FTL.
+    /// </summary>
+    private void TryBucklePlayerToShuttleChair(EntityUid shuttleUid, EntityUid player)
+    {
+        if (!TryComp<BuckleComponent>(player, out var buckle) || buckle.Buckled)
+            return;
+
+        if (!TryComp(player, out TransformComponent? playerXform))
+            return;
+
+        EntityUid? bestStrap = null;
+        EntityCoordinates bestCoords = default;
+        var bestDistSq = float.MaxValue;
+
+        var strapQuery = EntityQueryEnumerator<StrapComponent, TransformComponent>();
+        while (strapQuery.MoveNext(out var strapUid, out var strap, out var strapXform))
+        {
+            if (strapXform.GridUid != shuttleUid || strap.Position == StrapPosition.Down)
+                continue;
+
+            if (!strap.Enabled || strap.BuckledEntities.Count > 0)
+                continue;
+
+            var distSq = (strapXform.LocalPosition - playerXform.LocalPosition).LengthSquared();
+            if (distSq < bestDistSq)
+            {
+                bestDistSq = distSq;
+                bestStrap = strapUid;
+                bestCoords = strapXform.Coordinates;
+            }
+        }
+
+        if (bestStrap == null)
+            return;
+
+        var originalCoords = playerXform.Coordinates;
+        _transform.SetCoordinates(player, playerXform, bestCoords);
+
+        if (!_buckle.TryBuckle(player, null, bestStrap.Value, buckle, popup: false))
+            _transform.SetCoordinates(player, playerXform, originalCoords);
+    }
+
     private void ApplyPlayerProtection(SunriseArrivalsShuttleComponent arrivals)
     {
         if (arrivals.Player is not { } player || !Exists(player))
@@ -906,7 +961,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
 
         if (_arrivalsGodmode && !arrivals.AppliedGodmode && !HasComp<GodmodeComponent>(player))
         {
-            _godmode.EnableGodmode(player);
+            EnsureComp<GodmodeComponent>(player);
             arrivals.AppliedGodmode = true;
         }
     }
@@ -923,7 +978,7 @@ public sealed partial class SunriseArrivalsSystem : EntitySystem
 
         if (arrivals.AppliedGodmode)
         {
-            _godmode.DisableGodmode(player);
+            RemCompDeferred<GodmodeComponent>(player);
             arrivals.AppliedGodmode = false;
         }
     }
