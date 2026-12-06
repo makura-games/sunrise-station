@@ -263,7 +263,7 @@
   # Sunrise-start
   - type: TTS
     voice: Portal2FactCore
-    effect: robot # Sunrise added - эффект робота перенесён из BorgVoiceComponent
+    effect: robot
   - type: Climbing
   - type: BorgMagboots
     walkModifier: 0.8
@@ -551,7 +551,7 @@
       300: Dead
   - type: TTS
     voice: Sentrybot
-    effect: robot # Sunrise added - эффект робота перенесён из BorgVoiceComponent
+    effect: robot
   - type: NightVision # Sunrise-Edit - настройки ночного зрения Wizden
     enabled: false
     action: ActionToggleNightVision

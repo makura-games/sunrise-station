@@ -476,7 +476,7 @@
   - type: Speech
     speechVerb: Robotic
     speechSounds: Borg
-  # Sunrise added start - эффект робота перенесён из BorgVoiceComponent
+  # Sunrise added start - голос и роботизированный эффект ТТС
   - type: TTS
     voice: Portal2FactCore
     effect: robot

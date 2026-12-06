@@ -256,7 +256,7 @@
   # Sunrise-Start
   - type: TTS
     voice: TurretFloor
-    effect: robot # Sunrise added - эффект робота перенесён из BorgVoiceComponent
+    effect: robot
   - type: MovementSpeedModifier
     baseWalkSpeed : 3
     baseSprintSpeed : 5
