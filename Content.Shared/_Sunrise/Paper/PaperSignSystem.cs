@@ -63,7 +63,7 @@ public sealed class PaperSignSystem : EntitySystem
         if (HasComp<BlockWritingComponent>(user))
             return false;
 
-        if (ent.Comp.SignedBy.Contains(Name(user)))
+        if (ent.Comp.SignedBy.Contains(GetEffectiveSignature(user)))
             return false;
 
         return HasPenInHands(user);
@@ -74,8 +74,8 @@ public sealed class PaperSignSystem : EntitySystem
         if (!TryComp<PaperComponent>(ent, out var paper))
             return false;
 
-        var rawName = Name(user);
-        ent.Comp.SignedBy.Add(rawName);
+        var signature = GetEffectiveSignature(user);
+        ent.Comp.SignedBy.Add(signature);
         Dirty(ent);
 
         _audio.PlayPredicted(paper.Sound, ent, user);
@@ -89,9 +89,20 @@ public sealed class PaperSignSystem : EntitySystem
         _adminLogger.Add(
             LogType.Chat,
             LogImpact.Low,
-            $"{ToPrettyString(user):player} has signed {ToPrettyString(ent):entity} with: {FormattedMessage.EscapeText(rawName)}");
+            $"{ToPrettyString(user):player} has signed {ToPrettyString(ent):entity} with: {FormattedMessage.EscapeText(signature)}");
 
         return true;
+    }
+
+    private string GetEffectiveSignature(EntityUid user)
+    {
+        foreach (var item in _hands.EnumerateHeld(user))
+        {
+            if (TryComp<ForgedSignatureComponent>(item, out var forged) && !string.IsNullOrWhiteSpace(forged.ForgedName))
+                return forged.ForgedName;
+        }
+
+        return Name(user);
     }
 
     private bool HasPenInHands(EntityUid user)

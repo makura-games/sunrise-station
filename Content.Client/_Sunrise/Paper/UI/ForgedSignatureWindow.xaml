@@ -1,0 +1,11 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc 'forged-signature-window-title'}"
+               MinSize="300 110">
+    <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="6">
+        <Label Text="{Loc 'forged-signature-window-prompt'}" />
+        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+            <LineEdit Name="SignatureLineEdit" HorizontalExpand="True" PlaceHolder="{Loc 'forged-signature-window-placeholder'}" />
+            <Button Name="ClearButton" Text="{Loc 'forged-signature-window-clear'}" />
+        </BoxContainer>
+    </BoxContainer>
+</DefaultWindow>

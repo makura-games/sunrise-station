@@ -1,0 +1,17 @@
+- type: !PartialOnly entity
+  id: BaseAdvancedPen
+  components:
+  - type: ForgedSignature
+  - type: UserInterface
+    interfaces:
+      enum.ForgedSignatureUiKey.Key:
+        type: ForgedSignatureBoundUserInterface
+
+- type: !PartialOnly entity
+  id: PenWiz
+  components:
+  - type: ForgedSignature
+  - type: UserInterface
+    interfaces:
+      enum.ForgedSignatureUiKey.Key:
+        type: ForgedSignatureBoundUserInterface

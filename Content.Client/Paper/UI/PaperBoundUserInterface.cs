@@ -20,8 +20,9 @@ public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunr
     protected override void Open()
     {
         base.Open();
-
         _window = this.CreateWindow<PaperWindow>();
+        // Sunrise-Edit - передаём сущность бумаги для отображения подписей
+        _window.PaperEntity = Owner;
         _window.OnSaved += InputOnTextEntered;
         InitializeTemplateFieldSupport(); // Sunrise - add
 
@@ -44,12 +45,6 @@ public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunr
     private void InputOnTextEntered(string text)
     {
         SendMessage(new PaperInputTextMessage(text));
-
-        if (_window != null)
-        {
-            _window.Input.TextRope = Rope.Leaf.Empty;
-            _window.Input.CursorPosition = new TextEdit.CursorPos(0, TextEdit.LineBreakBias.Top);
-        }
     }
 
 }
