@@ -421,8 +421,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 267
-      configurators:
-      - invalid
   - uid: 580
     components:
     - type: Transform
@@ -2217,8 +2215,6 @@ entities:
       containers:
         entity_storage: !type:Container
           ents:
-          - invalid
-          - invalid
           - 224
           showEnts: False
           occludes: True
@@ -3318,8 +3314,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 267
-      configurators:
-      - invalid
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
@@ -3371,8 +3365,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 267
-      configurators:
-      - invalid
     - type: AtmosPipeColor
       color: '#FF0000FF'
   - uid: 576
