@@ -1,10 +1,8 @@
+using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
-using Content.Shared.Database;
 using Content.Shared.Emp;
-using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
-using Content.Shared.Verbs;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
 
@@ -12,11 +10,13 @@ namespace Content.Server._Sunrise.ClockworkCult.Heart;
 
 public sealed partial class HeartOfRatvarSystem
 {
+    [Dependency] private SharedHeartOfRatvarSystem _sharedHeart = default!;
+
     private void InitializeEnchants()
     {
         SubscribeLocalEvent<HeartOfRatvarComponent, InteractHandEvent>(OnHeartInteractHand);
-        SubscribeLocalEvent<HeartOfRatvarComponent, GetVerbsEvent<ActivationVerb>>(AddHeartVerbs);
-        SubscribeLocalEvent<HeartOfRatvarComponent, ExaminedEvent>(OnHeartExamined);
+        SubscribeLocalEvent<HeartOfRatvarComponent, ClockworkHeartInstallDialVerbEvent>(OnHeartInstallDialVerb);
+        SubscribeLocalEvent<HeartOfRatvarComponent, ClockworkHeartEnchantVerbEvent>(OnHeartEnchantVerb);
     }
 
     private void UpdateHearts(TimeSpan curTime)
@@ -124,7 +124,7 @@ public sealed partial class HeartOfRatvarSystem
         if (args.Handled)
             return;
 
-        if (ent.Comp.CurseDial && TryFindNearbyDial(ent, out var dial))
+        if (ent.Comp.CurseDial && _sharedHeart.TryFindNearbyDial(ent, out var dial))
         {
             if (TryStartInstallPart(ent, dial, args.User))
             {
@@ -137,35 +137,14 @@ public sealed partial class HeartOfRatvarSystem
             args.Handled = true;
     }
 
-    private void AddHeartVerbs(Entity<HeartOfRatvarComponent> ent, ref GetVerbsEvent<ActivationVerb> args)
+    private void OnHeartInstallDialVerb(Entity<HeartOfRatvarComponent> ent, ref ClockworkHeartInstallDialVerbEvent args)
     {
-        if (!args.CanAccess || !args.CanInteract)
-            return;
+        TryStartInstallPart(ent, args.Dial, args.User);
+    }
 
-        var user = args.User;
-        if (!_cultistQuery.HasComponent(user))
-            return;
-
-        if (ent.Comp.CurseDial && TryFindNearbyDial(ent, out var dial))
-        {
-            var dialEnt = dial;
-            args.Verbs.Add(new ActivationVerb
-            {
-                Text = Loc.GetString("clockwork-heart-verb-install-dial"),
-                Act = () => TryStartInstallPart(ent, dialEnt, user),
-                Impact = LogImpact.Medium,
-            });
-        }
-
-        if (!ent.Comp.CurseDial)
-        {
-            args.Verbs.Add(new ActivationVerb
-            {
-                Text = Loc.GetString("clockwork-heart-verb-enchant"),
-                Act = () => TryOpenHeartEnchantMenu(ent, user),
-                Impact = LogImpact.Low,
-            });
-        }
+    private void OnHeartEnchantVerb(Entity<HeartOfRatvarComponent> ent, ref ClockworkHeartEnchantVerbEvent args)
+    {
+        TryOpenHeartEnchantMenu(ent, args.User);
     }
 
     /// <summary>
@@ -218,28 +197,4 @@ public sealed partial class HeartOfRatvarSystem
 
         _itemEnchant.OpenEnchantSelectionMenu(ent.Owner, (ent.Owner, enchantable), user);
     }
-
-    private void OnHeartExamined(Entity<HeartOfRatvarComponent> ent, ref ExaminedEvent args)
-    {
-        var isCultist = _cultistQuery.HasComponent(args.Examiner);
-
-        if (ent.Comp.TotalCurses > 0)
-        {
-            if (ent.Comp.CurseDial)
-                args.PushMarkup(Loc.GetString(isCultist ? "clockwork-heart-examine-dial-cult" : "clockwork-heart-examine-dial-crew"));
-            if (ent.Comp.CurseUpper)
-                args.PushMarkup(Loc.GetString(isCultist ? "clockwork-heart-examine-upper-cult" : "clockwork-heart-examine-upper-crew"));
-            if (ent.Comp.CurseLower)
-                args.PushMarkup(Loc.GetString(isCultist ? "clockwork-heart-examine-lower-cult" : "clockwork-heart-examine-lower-crew"));
-        }
-        else if (isCultist && !ent.Comp.Summoning)
-        {
-            args.PushMarkup(Loc.GetString("clockwork-heart-examine-ready", ("cost", ent.Comp.SummonArkPowerCost)));
-        }
-
-        if (isCultist && ent.Comp.Overheated)
-            args.PushMarkup(Loc.GetString("clockwork-heart-examine-overheated"));
-    }
-
-
 }

@@ -21,6 +21,7 @@ using Content.Shared.Maps;
 using Content.Shared.Mech.Equipment.Components;
 using Content.Shared.Metabolism;
 using Content.Shared.Mindshield.Components;
+using Content.Shared.Movement.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Throwing;
@@ -808,6 +809,123 @@ public sealed class TimeDilationTest
         {
             config.SetCVar(CCVars.AirFriction, initialFriction);
             Assert.That(em.HasComponent<ThrownItemComponent>(slowed), Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Проверяет, что управляемое поле замедления не передаёт клиенту короткий ExpiresAt (чтобы скорость не сбрасывалась
+    /// в окне клиентского предикта при пинге) и корректно снимает замедление после удаления поля.
+    /// </summary>
+    [Test]
+    public async Task FieldKeepsClientMovementSlowedWithoutExpiringInPrediction()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var (server, client) = pair;
+        var map = await pair.CreateTestMap();
+        EntityUid human = default, dome = default;
+        NetEntity netHuman = default;
+        GameTick initialModifiedTick = default;
+
+        await server.WaitAssertion(() =>
+        {
+            human = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            netHuman = server.EntMan.GetNetEntity(human);
+            dome = server.EntMan.SpawnEntity("SunriseClockworkTimeStopDome", map.GridCoords);
+        });
+
+        await pair.RunSeconds(0.15f);
+        await server.WaitAssertion(() =>
+        {
+            var dilation = server.EntMan.GetComponent<TimeDilationComponent>(human);
+            Assert.That(dilation.Movement, Is.EqualTo(0.15f).Within(0.001f));
+            Assert.That(dilation.ExpiresAt, Is.Null);
+            initialModifiedTick = dilation.LastModifiedTick;
+        });
+
+        await client.WaitAssertion(() =>
+        {
+            var uid = client.EntMan.GetEntity(netHuman);
+            var dilation = client.EntMan.GetComponent<TimeDilationComponent>(uid);
+            var speed = client.EntMan.GetComponent<MovementSpeedModifierComponent>(uid);
+            Assert.That(dilation.ExpiresAt, Is.Null);
+            Assert.That(speed.WalkSpeedModifier, Is.LessThan(0.5f));
+            Assert.That(speed.SprintSpeedModifier, Is.LessThan(0.5f));
+        });
+
+        // Прогоняем дольше бывшего RefreshDuration (0.25 с): компонент не должен грязниться заново и сбрасываться на клиенте.
+        await pair.RunSeconds(0.4f);
+        await server.WaitAssertion(() =>
+        {
+            var dilation = server.EntMan.GetComponent<TimeDilationComponent>(human);
+            Assert.That(dilation.LastModifiedTick, Is.EqualTo(initialModifiedTick));
+        });
+
+        await client.WaitAssertion(() =>
+        {
+            var uid = client.EntMan.GetEntity(netHuman);
+            var dilation = client.EntMan.GetComponent<TimeDilationComponent>(uid);
+            var speed = client.EntMan.GetComponent<MovementSpeedModifierComponent>(uid);
+            Assert.That(dilation.ExpiresAt, Is.Null);
+            Assert.That(speed.WalkSpeedModifier, Is.LessThan(0.5f));
+            Assert.That(speed.SprintSpeedModifier, Is.LessThan(0.5f));
+        });
+
+        await server.WaitPost(() => server.EntMan.DeleteEntity(dome));
+        await pair.RunTicksSync(5);
+        await client.WaitAssertion(() =>
+        {
+            var uid = client.EntMan.GetEntity(netHuman);
+            Assert.That(client.EntMan.HasComponent<TimeDilationComponent>(uid), Is.False);
+            var speed = client.EntMan.GetComponent<MovementSpeedModifierComponent>(uid);
+            Assert.That(speed.WalkSpeedModifier, Is.GreaterThanOrEqualTo(0.99f));
+            Assert.That(speed.SprintSpeedModifier, Is.GreaterThanOrEqualTo(0.99f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Проверяет, что сущность с иммунитетом к замедлению движения не замедляется как брошенный объект при прыжке/броске в поле.
+    /// </summary>
+    [Test]
+    public async Task MovementImmuneMobIsNotSlowedWhenThrownInField()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var throwing = server.System<ThrowingSystem>();
+        var factions = server.System<NpcFactionSystem>();
+        EntityUid immuneMob = default, normalMob = default;
+
+        await server.WaitAssertion(() =>
+        {
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 6);
+            var fieldUid = em.SpawnEntity(null, map.GridCoords);
+            var field = em.AddComponent<TimeDilationFieldComponent>(fieldUid);
+            field.Radius = 6f;
+            field.MovementSpeedMultiplier = 0.15f;
+            field.ProjectileSpeedMultiplier = 0.04f;
+            field.MovementImmunity = new TimeDilationFieldImmunity { Factions = { ImmuneFaction } };
+
+            immuneMob = em.SpawnEntity("MobHuman", map.GridCoords);
+            factions.AddFaction(immuneMob, ImmuneFaction);
+            normalMob = em.SpawnEntity("MobHuman", map.GridCoords.Offset(Vector2.UnitY));
+
+            Assert.That(throwing.TryThrow(immuneMob, 6f * Vector2.UnitX, doSpin: false), Is.True);
+            Assert.That(throwing.TryThrow(normalMob, 6f * Vector2.UnitX, doSpin: false), Is.True);
+        });
+
+        await pair.RunSeconds(0.15f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<TimeDilationComponent>(immuneMob), Is.False);
+            Assert.That(em.HasComponent<TimeDilatedPhysicsComponent>(immuneMob), Is.False);
+            Assert.That(em.HasComponent<TimeDilationComponent>(normalMob), Is.True);
+            Assert.That(em.HasComponent<TimeDilatedPhysicsComponent>(normalMob), Is.True);
         });
 
         await pair.CleanReturnAsync();

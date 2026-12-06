@@ -21,7 +21,7 @@ public sealed partial class TimeDilationComponent : Component
     public float TimerSpeed = 1f;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField]
-    public TimeSpan ExpiresAt;
+    public TimeSpan? ExpiresAt;
 
     internal readonly Dictionary<EntityUid, TimeDilationModifiers> Sources = new();
 

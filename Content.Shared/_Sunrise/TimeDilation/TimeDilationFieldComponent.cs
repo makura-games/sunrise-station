@@ -65,10 +65,6 @@ public sealed partial class TimeDilationFieldComponent : Component
     [DataField]
     public TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.05);
 
-    /// <summary>Срок действия вклада между обновлениями. При обнаружении выхода вклад снимается сразу.</summary>
-    [DataField]
-    public TimeSpan RefreshDuration = TimeSpan.FromSeconds(0.25);
-
     /// <summary>Идентификатор шейдера поля. Значение null выключает отрисовку.</summary>
     [DataField, AutoNetworkedField]
     public string? Shader;

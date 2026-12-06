@@ -39,8 +39,57 @@ public sealed class HeraldsBeaconTest
     private static readonly ProtoId<TagPrototype> AreaMarkerTag = "Cigarette";
     private static readonly ProtoId<RadialStructureRecipePrototype> BeaconRecipe = "ClockworkRecipeHeraldsBeacon";
 
+    [TestCase(19f, 0f, false)]
+    [TestCase(20f, 0f, true)]
+    [TestCase(21f, 0f, true)]
+    [TestCase(14f, 14f, false)]
+    [TestCase(15f, 15f, true)]
+    public async Task BeaconSpacingIgnoresNavigationAreas(float x, float y, bool allowed)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid user = default, first = default;
+        var target = map.GridCoords.Offset(new System.Numerics.Vector2(x, y));
+        await server.WaitPost(() =>
+        {
+            var station = em.SpawnEntity(null, map.GridCoords);
+            em.AddComponent<StationDataComponent>(station);
+            server.System<StationSystem>().AddGridToStation(station, map.Grid);
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(),
+                map.Grid,
+                map.GridCoords,
+                25);
+            var marker = em.SpawnEntity(null, map.GridCoords);
+            em.AddComponent<Content.Shared.Warps.WarpPointComponent>(marker).Location = "clockwork-location-unknown";
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            first = em.SpawnEntity("SunriseHeraldsBeacon", map.GridCoords);
+            target = em.GetComponent<TransformComponent>(first).Coordinates.Offset(new System.Numerics.Vector2(x, y));
+        });
+        await server.WaitAssertion(() =>
+        {
+            var policy = server.System<ClockworkConstructionPolicySystem>();
+            Assert.That(policy.CanPlaceBeacon(target, user, out _, quiet: true), Is.EqualTo(allowed));
+        });
+        if (allowed)
+        {
+            EntityUid second = default;
+            await server.WaitPost(() => second = em.SpawnEntity("SunriseHeraldsBeacon", target));
+            await server.WaitAssertion(() =>
+            {
+                var policy = server.System<ClockworkConstructionPolicySystem>();
+                Assert.That(policy.IsActiveBeacon(first), Is.True);
+                Assert.That(policy.IsActiveBeacon(second), Is.True);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
-    public async Task MovedGhostCannotBuildInOccupiedArea()
+    public async Task MovedGhostCannotBuildNearBeacon()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -52,20 +101,27 @@ public sealed class HeraldsBeaconTest
             em.AddComponent<StationDataComponent>(station);
             server.System<StationSystem>().AddGridToStation(station, map.Grid);
             ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
-                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 25);
+                server.ResolveDependency<ITileDefinitionManager>(),
+                map.Grid,
+                map.GridCoords,
+                25);
             var user = em.SpawnEntity("MobHuman", map.GridCoords);
             var occupied = new EntityCoordinates(map.Grid, 21, 0);
             var beacon = em.SpawnEntity("SunriseHeraldsBeacon", occupied);
             var radial = server.System<RadialConstructionSystem>();
-            Assert.That(radial.TryReserveConstruction(user, "SunriseHeraldsBeacon", map.GridCoords, out var reservation), Is.True);
+            Assert.That(
+                radial.TryReserveConstruction(user, "SunriseHeraldsBeacon", map.GridCoords, out var reservation),
+                Is.True);
             using (reservation)
             {
                 Assert.That(radial.CanCompleteReservation(reservation, occupied), Is.False);
-                var ev = new RadialConstructionAttemptEvent(user, "SunriseHeraldsBeacon", occupied,
+                var ev = new RadialConstructionAttemptEvent(user,
+                    "SunriseHeraldsBeacon",
+                    occupied,
                     Recipe: server.ProtoMan.Index(BeaconRecipe));
                 em.EventBus.RaiseEvent(EventSource.Local, ref ev);
                 Assert.That(ev.Cancelled, Is.True);
-                Assert.That(ev.Failure, Is.EqualTo((LocId?) "clockwork-beacon-area-occupied"));
+                Assert.That(ev.Failure, Is.EqualTo((LocId?)"clockwork-beacon-too-close"));
                 Assert.That(radial.CanCompleteReservation(reservation, map.GridCoords), Is.True);
                 server.System<SharedTransformSystem>().Unanchor(beacon);
                 Assert.That(radial.CanCompleteReservation(reservation, occupied), Is.True);
@@ -75,7 +131,7 @@ public sealed class HeraldsBeaconTest
     }
 
     [Test]
-    public async Task TwoBuildersCannotReserveSameArea()
+    public async Task TwoBuildersCannotReserveNearbyBeacons()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -86,23 +142,49 @@ public sealed class HeraldsBeaconTest
             var station = em.SpawnEntity(null, map.GridCoords);
             em.AddComponent<StationDataComponent>(station);
             server.System<StationSystem>().AddGridToStation(station, map.Grid);
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(),
+                map.Grid,
+                map.GridCoords,
+                25);
+            var marker = em.SpawnEntity(null, map.GridCoords);
+            em.AddComponent<Content.Shared.Warps.WarpPointComponent>(marker).Location = "clockwork-location-unknown";
             var first = em.SpawnEntity("MobHuman", map.GridCoords);
             var second = em.SpawnEntity("MobHuman", map.GridCoords);
             var radial = server.System<RadialConstructionSystem>();
-            Assert.That(radial.TryReserveConstruction(first, "SunriseHeraldsBeacon", map.GridCoords, out var reservation), Is.True);
+            Assert.That(
+                radial.TryReserveConstruction(first, "SunriseHeraldsBeacon", map.GridCoords, out var reservation),
+                Is.True);
             using (reservation)
             {
-                Assert.That(radial.TryReserveConstruction(second, "SunriseHeraldsBeacon", map.GridCoords, out _), Is.False);
+                Assert.That(radial.TryReserveConstruction(second, "SunriseHeraldsBeacon", map.GridCoords, out _),
+                    Is.False);
                 var policy = server.System<ClockworkConstructionPolicySystem>();
                 Assert.That(policy.CanPlaceBeacon(map.GridCoords, second, out var failure, quiet: true), Is.False);
-                Assert.That(failure, Is.EqualTo((LocId?) "clockwork-beacon-area-reserved"));
+                Assert.That(failure, Is.EqualTo((LocId?)"clockwork-beacon-nearby-construction"));
+                Assert.That(policy.CanPlaceBeacon(map.GridCoords.Offset(new System.Numerics.Vector2(-1, 0)),
+                        second,
+                        out _,
+                        quiet: true),
+                    Is.False);
+                Assert.That(radial.TryReserveConstruction(second,
+                        "SunriseHeraldsBeacon",
+                        map.GridCoords.Offset(new System.Numerics.Vector2(20, 0)),
+                        out var distant),
+                    Is.True);
+                distant.Dispose();
             }
-            Assert.That(radial.TryReserveConstruction(second, "SunriseHeraldsBeacon", map.GridCoords, out var next), Is.True);
+
+            Assert.That(radial.TryReserveConstruction(second, "SunriseHeraldsBeacon", map.GridCoords, out var next),
+                Is.True);
             next.Dispose();
             var policyAfterRelease = server.System<ClockworkConstructionPolicySystem>();
-            Assert.That(policyAfterRelease.CanPlaceBeacon(new EntityCoordinates(map.Grid, 30, 0), second,
-                out var invalidFailure, quiet: true), Is.False);
-            Assert.That(invalidFailure, Is.EqualTo((LocId?) "clockwork-beacon-invalid-area"));
+            Assert.That(policyAfterRelease.CanPlaceBeacon(new EntityCoordinates(map.Grid, 30, 0),
+                    second,
+                    out var invalidFailure,
+                    quiet: true),
+                Is.False);
+            Assert.That(invalidFailure, Is.EqualTo((LocId?)"clockwork-beacon-invalid-area"));
         });
         await pair.CleanReturnAsync();
     }
@@ -333,7 +415,7 @@ public sealed class HeraldsBeaconTest
     }
 
     [Test]
-    public async Task VisualStateTracksAreaOccupancyAndDisguise()
+    public async Task VisualStateTracksBeaconSpacingAndDisguise()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;

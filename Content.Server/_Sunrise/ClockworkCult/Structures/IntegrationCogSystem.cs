@@ -3,7 +3,6 @@ using Content.Server.Power.Components;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.DoAfter;
-using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Power.Components;
@@ -53,7 +52,6 @@ public sealed partial class IntegrationCogSystem : EntitySystem
         SubscribeLocalEvent<ApcComponent, OpenApcCoverCogDoAfterEvent>(OnOpenCoverDoAfter);
         SubscribeLocalEvent<ApcComponent, InstallIntegrationCogDoAfterEvent>(OnInstallCogDoAfter);
         SubscribeLocalEvent<ApcComponent, PryIntegrationCogDoAfterEvent>(OnPryCogDoAfter);
-        SubscribeLocalEvent<IntegrationCogApcComponent, ExaminedEvent>(OnCogApcExamined);
         SubscribeLocalEvent<IntegrationCogApcComponent, ComponentShutdown>(OnCogShutdown);
     }
 
@@ -62,19 +60,6 @@ public sealed partial class IntegrationCogSystem : EntitySystem
         // Возвращаем ЛКП способность заряжать батарею при снятии/разрушении шестерни.
         if (_netBatteryQuery.TryGetComponent(ent.Owner, out var netBattery))
             netBattery.CanCharge = true;
-    }
-
-    private void OnCogApcExamined(Entity<IntegrationCogApcComponent> ent, ref ExaminedEvent args)
-    {
-        if (args.IsInDetailsRange && _panelQuery.TryGetComponent(ent.Owner, out var panel) && panel.Open)
-        {
-            args.PushMarkup(Loc.GetString("clockwork-integration-cog-examined-open"));
-        }
-
-        if (_cultistSystem.IsCultist(args.Examiner))
-        {
-            args.PushMarkup(Loc.GetString("clockwork-integration-cog-examined-cultist"));
-        }
     }
 
     private void OnApcInteractUsing(Entity<ApcComponent> ent, ref InteractUsingEvent args)

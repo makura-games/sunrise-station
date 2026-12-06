@@ -6,6 +6,7 @@ using Content.Server._Sunrise.ClockworkCult;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Heart;
 using Content.Server._Sunrise.ClockworkCult.Structures;
+using Content.Server._Sunrise.Storyteller.Components;
 using Content.Server.Antag;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
@@ -461,6 +462,84 @@ public sealed class ClockworkCultRuleTest
             em.DeleteEntity(ruleUid);
             em.DeleteEntity(main.MapUid);
             em.DeleteEntity(outpost.MapUid);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Проверяет, что при наличии нескольких станций (например, тюрьмы и ЦК без MainStationComponent)
+    /// ритуальные зоны и возврат небесных деталей используют только основную станцию, без выбора секторов.
+    /// </summary>
+    [Test]
+    public async Task MainStationRitualZonesAndPartBoundsTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
+        var stations = server.System<StationSystem>();
+        var mainMap = await pair.CreateTestMap();
+        var prisonMap = await pair.CreateTestMap();
+        var centcommMap = await pair.CreateTestMap();
+
+        EntityUid ruleUid = default, part = default;
+        ClockworkCultRuleComponent rule = default!;
+
+        await server.WaitPost(() =>
+        {
+            var mainStation = em.SpawnEntity(null, mainMap.MapCoords);
+            em.AddComponent<StationDataComponent>(mainStation);
+            em.AddComponent<MainStationComponent>(mainStation);
+            stations.AddGridToStation(mainStation, mainMap.Grid);
+
+            var prisonStation = em.SpawnEntity(null, prisonMap.MapCoords);
+            em.AddComponent<StationDataComponent>(prisonStation);
+            stations.AddGridToStation(prisonStation, prisonMap.Grid);
+
+            var centcommStation = em.SpawnEntity(null, centcommMap.MapCoords);
+            em.AddComponent<StationDataComponent>(centcommStation);
+            stations.AddGridToStation(centcommStation, centcommMap.Grid);
+
+            // Побочные станции делаем даже крупнее основной, чтобы проверить приоритет именно MainStationComponent.
+            ClockworkTestSetup.EnsureFloor(maps, tiles, mainMap.Grid, mainMap.GridCoords, 5);
+            ClockworkTestSetup.EnsureFloor(maps, tiles, prisonMap.Grid, prisonMap.GridCoords, 8);
+            ClockworkTestSetup.EnsureFloor(maps, tiles, centcommMap.Grid, centcommMap.GridCoords, 8);
+
+            for (var i = -1; i <= 1; i++)
+            {
+                var mainMarker = em.SpawnEntity(null, mainMap.GridCoords.Offset(new Vector2(i * 3, 0)));
+                em.AddComponent<WarpPointComponent>(mainMarker).Location = $"Основная {i}";
+
+                var prisonMarker = em.SpawnEntity(null, prisonMap.GridCoords.Offset(new Vector2(i * 3, 0)));
+                em.AddComponent<WarpPointComponent>(prisonMarker).Location = $"Тюрьма {i}";
+            }
+
+            var ticker = server.System<GameTicker>();
+            ruleUid = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            ticker.StartGameRule(ruleUid);
+            rule = em.GetComponent<ClockworkCultRuleComponent>(ruleUid);
+
+            part = em.SpawnEntity("SunriseClockworkSealDial", prisonMap.GridCoords);
+            server.System<HeartOfRatvarSystem>().CheckPartsStationBounds();
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(rule.RitualZones, Has.Count.EqualTo(3));
+            Assert.That(rule.RitualZones.All(z => z.Coords.EntityId == mainMap.Grid.Owner), Is.True);
+            Assert.That(rule.RitualZones.All(z => !rule.RitualSectorCandidates.Contains(z)), Is.True);
+            Assert.That(em.GetComponent<TransformComponent>(part).GridUid, Is.EqualTo(mainMap.Grid.Owner));
+        });
+
+        await server.WaitPost(() =>
+        {
+            server.System<GameTicker>().EndGameRule(ruleUid);
+            em.DeleteEntity(ruleUid);
+            em.DeleteEntity(mainMap.MapUid);
+            em.DeleteEntity(prisonMap.MapUid);
+            em.DeleteEntity(centcommMap.MapUid);
         });
 
         await pair.CleanReturnAsync();

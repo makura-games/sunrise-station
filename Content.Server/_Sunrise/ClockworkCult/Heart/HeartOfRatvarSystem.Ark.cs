@@ -5,7 +5,6 @@ using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
-using Content.Shared.Examine;
 using Content.Shared.Explosion.EntitySystems;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
@@ -18,7 +17,6 @@ public sealed partial class HeartOfRatvarSystem
 {
     private void InitializeArk()
     {
-        SubscribeLocalEvent<ArkOfClockworkJusticarComponent, ExaminedEvent>(OnArkExamined);
         SubscribeLocalEvent<ArkOfClockworkJusticarComponent, BeforeDamageChangedEvent>(OnArkBeforeDamageChanged);
         SubscribeLocalEvent<ArkOfClockworkJusticarComponent, DestructionAttemptEvent>(OnArkDestructionAttempt);
         SubscribeLocalEvent<ArkOfClockworkJusticarComponent, ComponentShutdown>(OnArkShutdown);
@@ -85,6 +83,7 @@ public sealed partial class HeartOfRatvarSystem
         QueueDel(shard);
         _ruleSystem.AdjustClockworkPower(-heart.Comp.SummonArkPowerCost, rule);
         heart.Comp.Summoning = true;
+        DirtyField(heart.Owner, heart.Comp, nameof(HeartOfRatvarComponent.Summoning));
 
         if (_xformQuery.TryGetComponent(heart.Owner, out var heartXform))
             TransformHeartToArk((heart.Owner, heart.Comp, heartXform));
@@ -227,33 +226,6 @@ public sealed partial class HeartOfRatvarSystem
         _pointLight.SetEnergy(arkUid, ark.OpeningLightEnergy);
 
         RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
-    }
-
-    private void OnArkExamined(Entity<ArkOfClockworkJusticarComponent> ent, ref ExaminedEvent args)
-    {
-        var isCultOrGhost = _cultistQuery.HasComponent(args.Examiner) || _ghostQuery.HasComponent(args.Examiner);
-        string key;
-
-        if (ent.Comp.Disrupting)
-        {
-            key = isCultOrGhost ? "clockwork-ark-examine-disrupting-cult" : "clockwork-ark-examine-disrupting-crew";
-        }
-        else if (ent.Comp.Breaching)
-        {
-            key = isCultOrGhost ? "clockwork-ark-examine-breaching-cult" : "clockwork-ark-examine-breaching-crew";
-        }
-        else
-        {
-            var stage = ent.Comp.ActivationStage;
-            key = stage switch
-            {
-                ClockworkArkStage.Invocation => isCultOrGhost ? "clockwork-ark-examine-stage-1-cult" : "clockwork-ark-examine-stage-1-crew",
-                ClockworkArkStage.Charging => isCultOrGhost ? "clockwork-ark-examine-stage-2-cult" : "clockwork-ark-examine-stage-2-crew",
-                _ => isCultOrGhost ? "clockwork-ark-examine-stage-3-cult" : "clockwork-ark-examine-stage-3-crew",
-            };
-        }
-
-        args.PushMarkup(Loc.GetString(key));
     }
 
     private void OnArkBeforeDamageChanged(Entity<ArkOfClockworkJusticarComponent> ent, ref BeforeDamageChangedEvent args)

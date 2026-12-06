@@ -2,6 +2,7 @@ using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.EntityEffects.Effects;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.WorldConversion;
+using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mind.Components;
@@ -19,6 +20,7 @@ public sealed partial class ClockworkItemEnchantSystem
 
     [Dependency] private EntityQuery<ClockworkShardComponent> _shardQuery = default!;
     [Dependency] private EntityQuery<MindContainerComponent> _mindContainerQuery = default!;
+    [Dependency] private EntityQuery<HumanoidProfileComponent> _humanoidQuery = default!;
 
     private readonly HashSet<EntityUid> _reconstructing = new();
 
@@ -156,7 +158,8 @@ public sealed partial class ClockworkItemEnchantSystem
     }
 
     /// <summary>
-    /// Проверяет, является ли <paramref name="target"/> мёртвым культистом с разумом, пригодным для воскрешения в латунного голема.
+    /// Проверяет, может ли культист <paramref name="user"/> воскресить мёртвого культиста <paramref name="target"/>
+    /// в латунного голема с помощью Странного осколка (в том числе незачарованного).
     /// </summary>
     public bool CanReviveCultistAsGolem(
         Entity<ClockworkShardComponent?> shard,
@@ -172,21 +175,11 @@ public sealed partial class ClockworkItemEnchantSystem
             _reconstructing.Contains(target) || _reconstructing.Contains(shard.Owner))
             return false;
 
-        if (!_activeEnchantQuery.TryGetComponent(shard.Owner, out var enchant) ||
-            enchant.EnchantId != shard.Comp.ReconstructEnchant ||
-            !_mobState.IsDead(target) || !_cultistQuery.HasComponent(target))
+        if (!_cultistQuery.HasComponent(user) ||
+            !_humanoidQuery.HasComponent(target) ||
+            !_mobState.IsDead(target) ||
+            !_cultistQuery.HasComponent(target))
             return false;
-
-        // На клиенте MindContainerComponent другого игрока может не иметь синхронизированного Mind — детальную проверку делает сервер.
-        if (_net.IsServer)
-        {
-            if (!_mindContainerQuery.TryGetComponent(target, out var mindComp) || mindComp.Mind == null)
-                return false;
-        }
-        else if (!_mindContainerQuery.TryGetComponent(target, out var clientMindComp) || !clientMindComp.HasMind)
-        {
-            return false;
-        }
 
         return true;
     }
@@ -211,9 +204,10 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!_net.IsServer)
             return true;
 
-        if (!_mindContainerQuery.TryGetComponent(target, out var mindComp) || mindComp.Mind is not { } mind ||
-            !ProtoMan.HasIndex(shard.Comp.GolemPrototype))
+        if (!ProtoMan.HasIndex(shard.Comp.GolemPrototype))
             return false;
+
+        var mind = _mindContainerQuery.TryGetComponent(target, out var mindComp) ? mindComp.Mind : null;
 
         _reconstructing.Add(shard.Owner);
         _reconstructing.Add(target);

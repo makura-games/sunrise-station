@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Linq;
+using Content.Server._Sunrise.Storyteller.Components;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map;
@@ -93,40 +94,96 @@ public sealed partial class ClockworkCultRuleSystem
         }
     }
 
+    /// <summary>
+    /// Возвращает <see langword="true"/>, если станция является допустимой целью культа:
+    /// при наличии основных станций (<see cref="MainStationComponent"/>) допускаются только они,
+    /// иначе (тестовые карты/арены) допускается любая станция.
+    /// </summary>
+    public bool IsTargetStation(EntityUid station)
+    {
+        var hasMainStation = false;
+        var mainStations = EntityQueryEnumerator<StationDataComponent, MainStationComponent>();
+        while (mainStations.MoveNext(out var uid, out var data, out _))
+        {
+            if (uid == station)
+                return true;
+
+            foreach (var gridUid in data.Grids)
+            {
+                if (!TerminatingOrDeleted(gridUid) && !EntityManager.IsQueuedForDeletion(gridUid) &&
+                    _gridQuery.HasComponent(gridUid))
+                {
+                    hasMainStation = true;
+                    break;
+                }
+            }
+        }
+
+        return !hasMainStation;
+    }
+
+    /// <summary>
+    /// Собирает валидные гриды целевых станций культа: предпочитает основные станции (<see cref="MainStationComponent"/>),
+    /// а при отсутствии их гридов (тестовые карты или полное уничтожение) откатывается к остальным станциям.
+    /// </summary>
+    public void CollectStationGrids(HashSet<EntityUid> grids, HashSet<EntityUid>? mainGrids = null)
+    {
+        var mainStations = EntityQueryEnumerator<StationDataComponent, MainStationComponent>();
+        while (mainStations.MoveNext(out _, out var station, out _))
+            CollectGridsFromStation(station, grids, mainGrids);
+
+        if (grids.Count > 0)
+            return;
+
+        var fallbackStations = EntityQueryEnumerator<StationDataComponent>();
+        while (fallbackStations.MoveNext(out _, out var station))
+            CollectGridsFromStation(station, grids, mainGrids);
+    }
+
+    private void CollectGridsFromStation(
+        StationDataComponent station,
+        HashSet<EntityUid> grids,
+        HashSet<EntityUid>? mainGrids)
+    {
+        EntityUid? largest = null;
+        var largestCount = -1;
+        foreach (var uid in station.Grids)
+        {
+            if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) ||
+                !_gridQuery.TryGetComponent(uid, out var grid))
+                continue;
+
+            grids.Add(uid);
+            if (mainGrids == null)
+                continue;
+
+            var count = _maps.GetFilledTileCount((uid, grid));
+            if (count <= largestCount)
+                continue;
+
+            largest = uid;
+            largestCount = count;
+        }
+
+        if (largest != null && mainGrids != null)
+            mainGrids.Add(largest.Value);
+    }
+
     private List<(string Name, EntityCoordinates Coords)> GetRitualZoneCandidates(
         ClockworkCultRuleComponent rule, bool namedOnly = false)
     {
         var grids = new HashSet<EntityUid>();
         var mainGrids = new HashSet<EntityUid>();
-        var stations = EntityQueryEnumerator<StationDataComponent>();
-        while (stations.MoveNext(out _, out var station))
-        {
-            EntityUid? largest = null;
-            var largestCount = -1;
-            foreach (var uid in station.Grids)
-            {
-                if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) ||
-                    !_gridQuery.TryGetComponent(uid, out var grid))
-                    continue;
-                grids.Add(uid);
-                var count = _maps.GetFilledTileCount((uid, grid));
-                if (count <= largestCount)
-                    continue;
-                largest = uid;
-                largestCount = count;
-            }
-            if (largest != null)
-                mainGrids.Add(largest.Value);
-        }
+        CollectStationGrids(grids, mainGrids);
 
-        var candidates = new List<(string Name, EntityCoordinates Coords, bool Main, bool Safe)>();
+        var candidates = new List<(string Name, EntityCoordinates Coords, bool Main, bool Named, bool Safe)>();
         foreach (var uid in grids)
         {
             var grid = _gridQuery.GetComponent(uid);
             var areas = _beaconPolicy.GetAreaSnapshot(uid);
             var previousCount = candidates.Count;
             foreach (var area in areas)
-                AddCandidate(Loc.GetString(area.Name), new EntityCoordinates(uid, area.LocalPosition));
+                AddCandidate(Loc.GetString(area.Name), new EntityCoordinates(uid, area.LocalPosition), named: true);
 
             // После распила точки снимка могут остаться за пределами тайлов старого грида.
             // Если разметка не дала мест, ищем по одному пригодному месту в пространственных секторах.
@@ -141,7 +198,7 @@ public sealed partial class ClockworkCultRuleSystem
                 if (sectors.Contains(sector))
                     continue;
                 var name = Loc.GetString("clockwork-ritual-sector", ("x", sector.X), ("y", sector.Y));
-                if (AddCandidate(name, coords))
+                if (AddCandidate(name, coords, named: false))
                 {
                     sectors.Add(sector);
                     rule.RitualSectorCandidates.Add((name, coords));
@@ -150,10 +207,14 @@ public sealed partial class ClockworkCultRuleSystem
         }
 
         _random.Shuffle(candidates);
-        return candidates.OrderByDescending(c => c.Main).ThenByDescending(c => c.Safe)
-            .Select(c => (c.Name, c.Coords)).ToList();
+        return candidates
+            .OrderByDescending(c => c.Main)
+            .ThenByDescending(c => c.Named)
+            .ThenByDescending(c => c.Safe)
+            .Select(c => (c.Name, c.Coords))
+            .ToList();
 
-        bool AddCandidate(string name, EntityCoordinates coords)
+        bool AddCandidate(string name, EntityCoordinates coords, bool named)
         {
             var grid = _gridQuery.GetComponent(coords.EntityId);
             var xform = Transform(coords.EntityId);
@@ -162,7 +223,7 @@ public sealed partial class ClockworkCultRuleSystem
                 !HasSolid3x3Near(coords.EntityId, grid, xform.MapUid, origin))
                 return false;
             var safe = _atmosphere.GetTileMixture(coords.EntityId, xform.MapUid, origin)?.Pressure >= rule.MinimumRitualPressure;
-            candidates.Add((name, coords, mainGrids.Contains(coords.EntityId), safe));
+            candidates.Add((name, coords, mainGrids.Contains(coords.EntityId), named, safe));
             return true;
         }
     }

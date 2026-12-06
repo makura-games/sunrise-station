@@ -74,7 +74,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// <summary>
     /// Активен ли ритуал призыва Ковчега.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool Summoning;
 
     /// <summary>

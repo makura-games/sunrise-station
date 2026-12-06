@@ -42,7 +42,6 @@ public sealed partial class ClockworkGolemSystem : EntitySystem
     {
         if (TerminatingOrDeleted(args.Golem) || EntityManager.IsQueuedForDeletion(args.Golem) ||
             !TryComp<ClockworkGolemComponent>(args.Golem, out var golem) ||
-            !TryComp<MindComponent>(args.Mind, out var mind) ||
             _mind.TryGetMind(args.Golem, out _, out _) || HasComp<ActorComponent>(args.Golem))
             return;
 
@@ -52,11 +51,12 @@ public sealed partial class ClockworkGolemSystem : EntitySystem
             _profile.SetTTSVoice(args.Golem, voice);
         }
 
-        if (mind.UserId is { } userId && _player.TryGetSessionById(userId, out _))
+        if (args.Mind is { } mindUid && TryComp<MindComponent>(mindUid, out var mind) &&
+            mind.UserId is { } userId && _player.TryGetSessionById(userId, out _))
         {
-            _mind.TransferTo(args.Mind, args.Golem, ghostCheckOverride: true);
+            _mind.TransferTo(mindUid, args.Golem, ghostCheckOverride: true);
             args.Success = mind.OwnedEntity == args.Golem &&
-                           _mind.TryGetMind(args.Golem, out var assigned, out _) && assigned == args.Mind;
+                           _mind.TryGetMind(args.Golem, out var assigned, out _) && assigned == mindUid;
             return;
         }
 

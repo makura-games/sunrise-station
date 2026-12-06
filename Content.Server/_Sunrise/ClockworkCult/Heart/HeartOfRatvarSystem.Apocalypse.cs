@@ -217,22 +217,17 @@ public sealed partial class HeartOfRatvarSystem
                     }
                     else
                     {
-                        var stationQuery = EntityQueryEnumerator<StationDataComponent>();
-                        while (stationQuery.MoveNext(out _, out var stationData))
+                        var targetGrids = new HashSet<EntityUid>();
+                        _ruleSystem.CollectStationGrids(targetGrids);
+                        foreach (var gridUid in targetGrids)
                         {
-                            foreach (var gridUid in stationData.Grids)
+                            if (_xformQuery.TryGetComponent(gridUid, out var gridXform))
                             {
-                                if (_xformQuery.TryGetComponent(gridUid, out var gridXform))
-                                {
-                                    var gridMapCoords = _transform.ToMapCoordinates(gridXform.Coordinates);
-                                    waveMapId = gridMapCoords.MapId;
-                                    waveEpicenter = gridMapCoords.Position;
-                                    break;
-                                }
-                            }
-
-                            if (waveMapId != MapId.Nullspace)
+                                var gridMapCoords = _transform.ToMapCoordinates(gridXform.Coordinates);
+                                waveMapId = gridMapCoords.MapId;
+                                waveEpicenter = gridMapCoords.Position;
                                 break;
+                            }
                         }
                     }
 

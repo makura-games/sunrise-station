@@ -43,6 +43,8 @@ public sealed partial class SharedHeartOfRatvarSystem : EntitySystem
         SubscribeLocalEvent<ClockworkPartComponent, PullAttemptEvent>(OnPartPullAttempt);
         SubscribeLocalEvent<ClockworkPartComponent, ContainerGettingInsertedAttemptEvent>(OnPartGettingInsertedAttempt);
         SubscribeLocalEvent<HeartOfRatvarComponent, CanDropTargetEvent>(OnHeartCanDropTarget);
+
+        InitializeExamine();
     }
 
     private void OnPartCanDrag(Entity<ClockworkPartComponent> ent, ref CanDragEvent args)

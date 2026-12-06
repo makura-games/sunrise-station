@@ -10,11 +10,12 @@ using Content.Shared.Popups;
 namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
-/// Ограничивает культовое строительство станционными областями и возможностями строителя.
-/// Область определяется сохранённой разметкой грида или пространственным сектором.
+/// Ограничивает культовое строительство расстоянием между маяками и возможностями строителя.
 /// </summary>
 public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
 {
+    private const float MinimumBeaconDistance = 20f;
+
     [Dependency] private StationSystem _station = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -47,38 +48,50 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
     }
 
     /// <summary>
-    /// Проверяет фактическое место маяка, не резервируя область и не расходуя материалы.
+    /// Проверяет фактическое место маяка, не резервируя место и не расходуя материалы.
     /// </summary>
     public bool CanPlaceBeacon(EntityCoordinates location, EntityUid user, out LocId? failure, bool quiet = false)
     {
         return CanPlaceBeacon(location, user, out failure, quiet, null);
     }
 
-    private bool CanPlaceBeacon(EntityCoordinates location, EntityUid user, out LocId? failure,
-        bool quiet, RadialConstructionSystem.ConstructionReservation? ownReservation)
+    private bool CanPlaceBeacon(EntityCoordinates location,
+        EntityUid user,
+        out LocId? failure,
+        bool quiet,
+        RadialConstructionSystem.ConstructionReservation? ownReservation)
     {
         failure = null;
-        if (!TryGetArea(location, out var station, out var area))
+        if (!IsStationFloor(location))
             failure = "clockwork-beacon-invalid-area";
-        else if (!IsAreaFree(location))
-            failure = "clockwork-beacon-area-occupied";
+        else if (!IsBeaconDistanceFree(location))
+            failure = "clockwork-beacon-too-close";
         else
         {
             foreach (var pending in _construction.Reservations)
             {
                 if (pending == ownReservation || !pending.RequiresFreeClockworkArea)
                     continue;
-                if (TryGetArea(pending.Location, out var otherStation, out var otherArea) &&
-                    station == otherStation && area == otherArea)
+                if (AreBeaconsTooClose(location, pending.Location))
                 {
-                    failure = "clockwork-beacon-area-reserved";
+                    failure = "clockwork-beacon-nearby-construction";
                     break;
                 }
             }
         }
+
         if (!quiet && failure is { } reason)
             _popup.PopupEntity(Loc.GetString(reason), user, user);
         return failure == null;
+    }
+
+    private bool IsStationFloor(EntityCoordinates location)
+    {
+        var gridUid = _transform.GetGrid(location);
+        return gridUid != null && TryComp<MapGridComponent>(gridUid, out var grid) &&
+               _station.GetOwningStation(gridUid) is { } owner &&
+               _rules.IsTargetStation(owner) &&
+               !_map.GetTileRef(gridUid.Value, grid, location).Tile.IsEmpty;
     }
 
     public bool TryGetArea(EntityCoordinates location, out EntityUid station, out string area)
@@ -88,6 +101,7 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
         var gridUid = _transform.GetGrid(location);
         if (gridUid == null || !TryComp<MapGridComponent>(gridUid, out var grid) ||
             _station.GetOwningStation(gridUid) is not { } owner ||
+            !_rules.IsTargetStation(owner) ||
             _map.GetTileRef(gridUid.Value, grid, location).Tile.IsEmpty)
             return false;
 
@@ -100,27 +114,35 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
     public bool IsActiveBeacon(EntityUid uid)
     {
         return !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid) &&
-            Transform(uid).Anchored && !_disguise.IsDisguised(uid) &&
-            IsAreaFree(Transform(uid).Coordinates, uid);
+               Transform(uid).Anchored && !_disguise.IsDisguised(uid) &&
+               IsBeaconDistanceFree(Transform(uid).Coordinates, uid);
     }
 
-    private bool IsAreaFree(EntityCoordinates location, EntityUid? ownBeacon = null)
+    private bool IsBeaconDistanceFree(EntityCoordinates location, EntityUid? ownBeacon = null)
     {
-        if (!TryGetArea(location, out var station, out var area))
+        if (!IsStationFloor(location))
             return false;
 
         var beacons = EntityQueryEnumerator<HeraldsBeaconComponent, TransformComponent>();
         while (beacons.MoveNext(out var uid, out _, out var xform))
         {
-            // При дублирующем административном спавне работает только первый маяк области.
+            // При слишком близком административном спавне приоритет у первого маяка.
             if (uid == ownBeacon || (ownBeacon != null && uid.Id > ownBeacon.Value.Id) ||
                 !xform.Anchored || _disguise.IsDisguised(uid) || TerminatingOrDeleted(uid) ||
                 EntityManager.IsQueuedForDeletion(uid))
                 continue;
-            if (TryGetArea(xform.Coordinates, out var otherStation, out var otherArea) &&
-                station == otherStation && area == otherArea)
+            if (IsStationFloor(xform.Coordinates) && AreBeaconsTooClose(location, xform.Coordinates))
                 return false;
         }
+
         return true;
+    }
+
+    private bool AreBeaconsTooClose(EntityCoordinates first, EntityCoordinates second)
+    {
+        var firstMap = _transform.ToMapCoordinates(first);
+        var secondMap = _transform.ToMapCoordinates(second);
+        return firstMap.MapId == secondMap.MapId &&
+               (firstMap.Position - secondMap.Position).LengthSquared() < MinimumBeaconDistance * MinimumBeaconDistance;
     }
 }

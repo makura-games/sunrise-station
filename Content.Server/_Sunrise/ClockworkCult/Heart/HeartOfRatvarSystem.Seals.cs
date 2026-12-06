@@ -9,7 +9,6 @@ using Content.Shared.DragDrop;
 using Content.Shared.Interaction;
 using Content.Shared.Pinpointer;
 using Content.Shared.Popups;
-using Content.Shared.Station.Components;
 using Content.Shared.Warps;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
@@ -40,14 +39,7 @@ public sealed partial class HeartOfRatvarSystem
         }
         else
         {
-            var stationQuery = EntityQueryEnumerator<StationDataComponent>();
-            while (stationQuery.MoveNext(out _, out var stationData))
-            {
-                foreach (var grid in stationData.Grids)
-                {
-                    stationGrids.Add(grid);
-                }
-            }
+            _ruleSystem.CollectStationGrids(stationGrids);
         }
 
         var pressurizedFar = new List<EntityCoordinates>();
@@ -111,14 +103,7 @@ public sealed partial class HeartOfRatvarSystem
             return;
 
         _stationGridsBuffer.Clear();
-        var stationQuery = EntityQueryEnumerator<StationDataComponent>();
-        while (stationQuery.MoveNext(out _, out var stationData))
-        {
-            foreach (var grid in stationData.Grids)
-            {
-                _stationGridsBuffer.Add(grid);
-            }
-        }
+        _ruleSystem.CollectStationGrids(_stationGridsBuffer);
 
         // Фолбэк для тестовых карт без StationDataComponent: считаем валидным грид активного Сердца.
         if (_stationGridsBuffer.Count == 0)
@@ -412,28 +397,6 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         UpdateAllPinpointers();
-    }
-
-    private bool TryFindNearbyDial(Entity<HeartOfRatvarComponent> heart, out Entity<ClockworkPartComponent> dial)
-    {
-        dial = default;
-        if (!_xformQuery.TryGetComponent(heart.Owner, out var heartXform))
-            return false;
-
-        var partQuery = EntityQueryEnumerator<ClockworkPartComponent, TransformComponent>();
-        while (partQuery.MoveNext(out var uid, out var part, out var xform))
-        {
-            if (part.PartType != ClockworkPartType.Dial)
-                continue;
-
-            if (_transform.InRange(xform.Coordinates, heartXform.Coordinates, heart.Comp.DialInstallRange))
-            {
-                dial = (uid, part);
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void OnHeartDestruction(Entity<HeartOfRatvarComponent> ent, ref DestructionEventArgs args)

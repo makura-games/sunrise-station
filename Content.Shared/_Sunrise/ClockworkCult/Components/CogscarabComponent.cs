@@ -44,13 +44,13 @@ public sealed partial class CogscarabComponent : Component
     /// <summary>
     /// Максимальный завод в секундах (Paradise CLOCK_MAX_WIND_UP_TIMER = 150).
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float MaxWindUpSeconds = 150f;
 
     /// <summary>
     /// Текущий оставшийся завод в секундах.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float WindUpSeconds = 150f;
 
     /// <summary>

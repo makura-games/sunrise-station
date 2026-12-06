@@ -484,14 +484,21 @@ public sealed class ClockworkCogscarabAndGolemTest
             Assert.That(lookupSys.GetEntitiesInRange(coords, 1.5f)
                 .Any(e => em.TryGetComponent<StackComponent>(e, out var s) && s.StackTypeId == "Brass"), Is.True);
 
-            // 2. Возрождение культиста в голема: отказ без ума, сброс вещей, перенос ума и призрака.
+            // 2. Возрождение культиста в голема незачарованным осколком: отказ некультисту, гост-роль без ума, сброс вещей, перенос ума и призрака.
+            var nonCultist = em.SpawnEntity("MobHuman", coords);
             var noMind = em.SpawnEntity("MobHuman", coords);
             em.EnsureComponent<ClockworkCultistComponent>(noMind);
             server.System<MobStateSystem>().ChangeMobState(noMind, MobState.Dead);
-            var shard = em.SpawnEntity("SunriseStrangeShard", coords);
-            em.EnsureComponent<ActiveItemEnchantComponent>(shard).EnchantId = "ClockworkEnchantShardReconstruct";
-            Assert.That(enchant.TryReviveCultistAsGolem((shard, em.GetComponent<ClockworkShardComponent>(shard)), noMind, cultist), Is.False);
+            var ghostRoleShard = em.SpawnEntity("SunriseStrangeShard", coords);
+            Assert.That(enchant.TryReviveCultistAsGolem((ghostRoleShard, em.GetComponent<ClockworkShardComponent>(ghostRoleShard)), noMind, nonCultist), Is.False);
+            Assert.That(enchant.TryReviveCultistAsGolem((ghostRoleShard, em.GetComponent<ClockworkShardComponent>(ghostRoleShard)), noMind, cultist), Is.True);
+            var ghostRoleGolem = lookupSys.GetEntitiesInRange(coords, 2f).Single(e => em.HasComponent<ClockworkGolemComponent>(e));
+            Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(ghostRoleGolem), Is.True);
+            Assert.That(em.HasComponent<GhostRoleComponent>(ghostRoleGolem), Is.True);
+            em.DeleteEntity(ghostRoleGolem);
+            em.DeleteEntity(nonCultist);
 
+            var shard = em.SpawnEntity("SunriseStrangeShard", coords);
             var corpse = em.SpawnEntity("MobHuman", coords);
             var corpseTts = em.GetComponent<TTSComponent>(corpse);
             corpseTts.VoicePrototypeId = hasCorpseVoice ? "Sentrybot" : null;

@@ -150,6 +150,52 @@ public sealed class ClockworkMagicAndArsenalTest
     private static readonly EntProtoId GauntletsProtoId = "SunriseClockworkGauntlets";
     private static readonly EntProtoId VisorProtoId = "SunriseJudicialVisor";
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task BrassBucklerBreaksFromDirectAndBlockedDamage(bool blocking)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var damage = server.System<DamageableSystem>();
+        EntityUid buckler = default, holder = default;
+        var initialDamage = false;
+
+        await server.WaitPost(() =>
+        {
+            buckler = em.SpawnEntity(BucklerProtoId, map.GridCoords);
+            if (blocking)
+            {
+                holder = em.SpawnEntity("MobHuman", map.GridCoords);
+                em.AddComponent<ClockworkCultistComponent>(holder);
+                server.System<SharedHandsSystem>().TryPickupAnyHand(holder, buckler);
+            }
+            initialDamage = damage.TryChangeDamage(buckler,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = 379 } },
+                ignoreResistances: true, ignoreVariance: true);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(initialDamage, Is.True, "Баклер должен получать повреждения.");
+            Assert.That(em.EntityExists(buckler), Is.True, "Баклер должен выдерживать урон ниже порога разрушения.");
+            Assert.That(damage.GetPositiveDamage((buckler, em.GetComponent<DamageableComponent>(buckler)))
+                .GetTotal().Float(), Is.EqualTo(379));
+            if (blocking)
+                Assert.That(server.System<SharedHandsSystem>().IsHolding(holder, buckler, out _), Is.True);
+        });
+        await server.WaitPost(() =>
+        {
+            damage.TryChangeDamage(blocking ? holder : buckler,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = blocking ? 4 : 1 } },
+                ignoreVariance: true);
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() => Assert.That(em.EntityExists(buckler), Is.False,
+            "При исчерпании прочности баклер должен разрушаться, в том числе от блокирования."));
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ThrownItemLeavesTimeDomeWhenChangingMap()
     {

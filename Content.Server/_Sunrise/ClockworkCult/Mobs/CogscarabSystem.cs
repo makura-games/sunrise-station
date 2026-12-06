@@ -5,7 +5,6 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Alert;
 using Content.Shared.Actions;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Examine;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
@@ -48,7 +47,6 @@ public sealed partial class CogscarabSystem : EntitySystem
 
         SubscribeLocalEvent<CogscarabComponent, MapInitEvent>(OnScarabMapInit);
         SubscribeLocalEvent<CogscarabComponent, MindAddedMessage>(OnScarabMindAdded);
-        SubscribeLocalEvent<CogscarabComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CogscarabComponent, MobStateChangedEvent>(OnMobStateChanged,
             before: [typeof(TriggerOnMobstateChangeSystem)]);
         SubscribeLocalEvent<CogscarabComponent, EntityTerminatingEvent>(OnTerminating);
@@ -109,18 +107,6 @@ public sealed partial class CogscarabSystem : EntitySystem
             _borg.SetActive((uid, chassis), true);
     }
 
-    private void OnExamined(Entity<CogscarabComponent> ent, ref ExaminedEvent args)
-    {
-        if (!args.IsInDetailsRange)
-            return;
-
-        var seconds = (int) MathF.Ceiling(ent.Comp.WindUpSeconds);
-        var percent = ent.Comp.MaxWindUpSeconds > 0f
-            ? (int) MathF.Round(ent.Comp.WindUpSeconds / ent.Comp.MaxWindUpSeconds * 100f)
-            : 0;
-        args.PushMarkup(Loc.GetString("clockwork-cogscarab-examine-windup", ("seconds", seconds), ("percent", percent)));
-    }
-
     private void OnMobStateChanged(Entity<CogscarabComponent> ent, ref MobStateChangedEvent args)
     {
         if (args.NewMobState != MobState.Dead)
@@ -172,6 +158,7 @@ public sealed partial class CogscarabSystem : EntitySystem
             if (_mobStateQuery.TryGetComponent(uid, out var mobState) && _mobState.IsDead(uid, mobState))
                 continue;
 
+            var previousWindUp = scarab.WindUpSeconds;
             var nearActiveBeacon = IsNearRechargeBeacon((uid, scarab));
 
             if (nearActiveBeacon)
@@ -195,6 +182,9 @@ public sealed partial class CogscarabSystem : EntitySystem
                     _damageable.TryChangeDamage(uid, scarab.ZeroWindUpDamage * (float) scarab.WindUpTickInterval.TotalSeconds, ignoreResistances: true);
                 }
             }
+
+            if (scarab.WindUpSeconds != previousWindUp)
+                DirtyField(uid, scarab, nameof(CogscarabComponent.WindUpSeconds));
 
             UpdateWindUpAlert(uid, scarab);
         }

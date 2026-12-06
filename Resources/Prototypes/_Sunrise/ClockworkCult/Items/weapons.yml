@@ -310,6 +310,22 @@
     size: Normal
     sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
   - type: ClockworkBuckler
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Shield
+  - type: ExaminableDamage
+    messages: ShieldMessages
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 380
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Weapons/smash.ogg
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: PointLight
     enabled: false
     radius: 2.0

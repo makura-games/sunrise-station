@@ -41,8 +41,12 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
         InitializeHitscans();
     }
 
-    /// <summary>Устанавливает или обновляет вклад источника до указанного времени сервера.</summary>
-    public void Apply(EntityUid target, EntityUid source, TimeSpan expiresAt, TimeDilationModifiers modifiers)
+    /// <summary>
+    /// Устанавливает или обновляет вклад источника до указанного времени сервера.
+    /// Значение <see langword="null"/> задаёт управляемый источник, который снимается явным вызовом <see cref="RemoveSource"/>
+    /// и не должен преждевременно истекать в окне клиентского предикта.
+    /// </summary>
+    public void Apply(EntityUid target, EntityUid source, TimeSpan? expiresAt, TimeDilationModifiers modifiers)
     {
         if (!TimeDilationModifiers.IsValid(modifiers.Movement) ||
             !TimeDilationModifiers.IsValid(modifiers.MeleeAttackRate) ||
@@ -53,7 +57,7 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
         if (!_net.IsServer || TerminatingOrDeleted(target) || TerminatingOrDeleted(source))
             return;
 
-        if (expiresAt <= _timing.CurTime || modifiers == TimeDilationModifiers.Normal)
+        if ((expiresAt is { } expiry && expiry <= _timing.CurTime) || modifiers == TimeDilationModifiers.Normal)
         {
             RemoveSource(target, source);
             return;
@@ -61,7 +65,10 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
 
         var comp = EnsureComp<TimeDilationComponent>(target);
         comp.Sources[source] = modifiers;
-        comp.SourceExpirations[source] = expiresAt;
+        if (expiresAt is { } expiration)
+            comp.SourceExpirations[source] = expiration;
+        else
+            comp.SourceExpirations.Remove(source);
         Recalculate(target, comp);
     }
 
@@ -84,13 +91,22 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
         }
 
         var effective = TimeDilationModifiers.Normal;
-        var expiresAt = TimeSpan.Zero;
-        foreach (var modifiers in comp.Sources.Values)
-            effective = effective.Min(modifiers);
-
-        foreach (var expiry in comp.SourceExpirations.Values)
+        TimeSpan? expiresAt = null;
+        var hasPersistentSource = false;
+        foreach (var (source, modifiers) in comp.Sources)
         {
-            if (expiry > expiresAt)
+            effective = effective.Min(modifiers);
+            if (hasPersistentSource)
+                continue;
+
+            if (!comp.SourceExpirations.TryGetValue(source, out var expiry))
+            {
+                hasPersistentSource = true;
+                expiresAt = null;
+                continue;
+            }
+
+            if (expiresAt == null || expiry > expiresAt.Value)
                 expiresAt = expiry;
         }
 
@@ -142,7 +158,7 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
 
     private bool IsActive(EntityUid uid, TimeDilationComponent comp) =>
         comp.LifeStage < ComponentLifeStage.Stopping &&
-        (_net.IsServer || Paused(uid) || _timing.CurTime < comp.ExpiresAt);
+        (_net.IsServer || Paused(uid) || comp.ExpiresAt == null || _timing.CurTime < comp.ExpiresAt.Value);
 
     private void RefreshMovement(EntityUid uid)
     {
@@ -201,9 +217,10 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
             }
 
             var changed = false;
-            foreach (var (source, expiresAt) in comp.SourceExpirations)
+            foreach (var source in comp.Sources.Keys)
             {
-                if (_timing.CurTime < expiresAt && !TerminatingOrDeleted(source))
+                var expired = comp.SourceExpirations.TryGetValue(source, out var expiresAt) && _timing.CurTime >= expiresAt;
+                if (!expired && !TerminatingOrDeleted(source))
                     continue;
 
                 comp.SourceExpirations.Remove(source);
