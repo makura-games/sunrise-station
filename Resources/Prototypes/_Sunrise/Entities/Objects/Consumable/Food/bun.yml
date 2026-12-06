@@ -35,7 +35,7 @@
   - type: FlavorProfile
     flavors:
     - sweet
-    - cinnamon
+    - Cinnamon
   - type: Sprite
     sprite: _Sunrise/Objects/Consumable/Food/bun.rsi
     state: cinnabon
