@@ -380,6 +380,18 @@ public sealed partial class MetricsSystem
             state.Round = null;
             return;
         }
+
+        // Тело отключившегося игрока ушло в крио: причина ухода — отключение, поэтому исход остаётся left.
+        // Закрываем сразу, чтобы переподключение призраком не продолжило участие до конца раунда.
+        foreach (var (userId, left) in _leftRounds)
+        {
+            if (left.Round.Body != uid)
+                continue;
+
+            _leftRounds.Remove(userId);
+            FinishLeftRound(userId, left);
+            return;
+        }
     }
 
     private void RecordRoundEndRetention(RoundEndMessageEvent ev)

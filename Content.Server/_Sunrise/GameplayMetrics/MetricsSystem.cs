@@ -128,6 +128,11 @@ public sealed partial class MetricsSystem : EntitySystem
     /// </summary>
     private bool _metricsEnabled;
 
+    /// <summary>
+    /// Значения, снятые на старте раунда и ожидающие подтверждения, что раунд действительно запустился.
+    /// </summary>
+    private readonly List<RoundStartSample> _roundStartSnapshot = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -150,6 +155,9 @@ public sealed partial class MetricsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRoundStarting(RoundStartingEvent ev)
     {
+        // Режим может отменить запуск, поэтому здесь только снимок: после спавна состояние готовности уже не прочитать.
+        _roundStartSnapshot.Clear();
+
         RecordAntagDemand();
 
         // Count job priority votes from all ready players' preferences.
@@ -163,9 +171,21 @@ public sealed partial class MetricsSystem : EntitySystem
 
             foreach (var (jobId, priority) in profile.JobPriorities)
             {
-                JobPriorityVotesTotal.WithLabels(jobId.Id, GetPriorityLabel(priority)).Inc();
+                _roundStartSnapshot.Add(new RoundStartSample(JobPriorityVotesTotal, jobId.Id, GetPriorityLabel(priority)));
             }
         }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRoundStarted(RoundStartedEvent ev)
+    {
+        // Раунд действительно запустился, снимок со старта можно публиковать.
+        foreach (var sample in _roundStartSnapshot)
+        {
+            sample.Counter.WithLabels(sample.First, sample.Second).Inc();
+        }
+
+        _roundStartSnapshot.Clear();
     }
 
     [SubscribeLocalEvent]
@@ -289,6 +309,11 @@ public sealed partial class MetricsSystem : EntitySystem
             ? jobId.Value.Id
             : "unknown";
     }
+
+    /// <summary>
+    /// Отложенное увеличение счётчика с двумя метками.
+    /// </summary>
+    private readonly record struct RoundStartSample(Counter Counter, string First, string Second);
 
     private static string GetPriorityLabel(JobPriority priority)
     {

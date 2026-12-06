@@ -1,8 +1,10 @@
 using Content.Server.Antag;
 using Content.Shared.GameTicking;
+using Content.Shared.Roles;
 using Content.Sunrise.Interfaces.Shared;
 using Prometheus;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.GameplayMetrics;
 
@@ -35,7 +37,8 @@ public sealed partial class MetricsSystem
     }
 
     /// <summary>
-    /// Считает спрос: каждого готового игрока по каждому антагонисту, на которого он допущен и которого отметил.
+    /// Снимает спрос: каждого готового игрока по каждому антагонисту, на которого он допущен и которого отметил.
+    /// Публикуется вместе с остальным снимком старта, только если раунд запустился.
     /// </summary>
     private void RecordAntagDemand()
     {
@@ -48,7 +51,10 @@ public sealed partial class MetricsSystem
 
             foreach (var antag in _antagSelection.GetValidAntagPreferences(session))
             {
-                AntagCandidatesTotal.WithLabels(antag.Id, GetAntagPlayerClass(session.UserId, [antag.Id])).Inc();
+                _roundStartSnapshot.Add(new RoundStartSample(
+                    AntagCandidatesTotal,
+                    antag.Id,
+                    GetAntagPlayerClass(session.UserId, antag.Id)));
             }
         }
     }
@@ -59,35 +65,35 @@ public sealed partial class MetricsSystem
         if (args.Session is not { } session)
             return;
 
-        var roles = new List<string>(args.Def.PrefRoles.Count + args.Def.FallbackRoles.Count);
-        foreach (var role in args.Def.PrefRoles)
-        {
-            roles.Add(role.Id);
-        }
+        // Метка и класс берутся по той же роли, что и в спросе: по отмеченной игроком роли этого антагониста.
+        var preferences = new HashSet<ProtoId<AntagPrototype>>(_antagSelection.GetValidAntagPreferences(session));
+        var antag = FindPreferredRole(args.Def.PrefRoles, preferences) ??
+                    FindPreferredRole(args.Def.FallbackRoles, preferences) ??
+                    (args.Def.PrefRoles.Count > 0 ? args.Def.PrefRoles[0].Id : args.Def.ID);
 
-        foreach (var role in args.Def.FallbackRoles)
-        {
-            roles.Add(role.Id);
-        }
-
-        // Метка совпадает с меткой спроса, если у описания антагониста есть основная роль.
-        var antag = roles.Count > 0 ? roles[0] : args.Def.ID;
-        AntagAssignedTotal.WithLabels(antag, GetAntagPlayerClass(session.UserId, roles)).Inc();
+        AntagAssignedTotal.WithLabels(antag, GetAntagPlayerClass(session.UserId, antag)).Inc();
     }
 
-    private string GetAntagPlayerClass(NetUserId userId, List<string> antagRoles)
+    private static string? FindPreferredRole(
+        List<ProtoId<AntagPrototype>> roles,
+        HashSet<ProtoId<AntagPrototype>> preferences)
+    {
+        foreach (var role in roles)
+        {
+            if (preferences.Contains(role))
+                return role.Id;
+        }
+
+        return null;
+    }
+
+    private string GetAntagPlayerClass(NetUserId userId, string antag)
     {
         if (_sponsors == null)
             return AntagClassFree;
 
-        if (_sponsors.TryGetPriorityAntags(userId, out var priorities))
-        {
-            foreach (var role in antagRoles)
-            {
-                if (priorities.Contains(role))
-                    return AntagClassGuarantee;
-            }
-        }
+        if (_sponsors.TryGetPriorityAntags(userId, out var priorities) && priorities.Contains(antag))
+            return AntagClassGuarantee;
 
         return _sponsors.IsSponsor(userId) ? AntagClassSponsor : AntagClassFree;
     }
