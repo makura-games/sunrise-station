@@ -122,7 +122,8 @@ public sealed partial class DiseaseStrengthSystem : EntitySystem
 
             if ((proto.Routes & DiseaseTransmissionRoute.Droplet) != 0)
                 contagion += stage.SpreadMultiplier * droplet * DropletWeight;
-            severity += stage.MaxSymptoms * stageSeverity;
+            // Больше, чем лежит в пуле штамма, стадия не выдаст, каким бы ни был maxSymptoms.
+            severity += Math.Min(stage.MaxSymptoms, pool.Count) * stageSeverity;
         }
 
         return (int)MathF.Round(contagion + severity + GetSymptomPower(disease) * SymptomWeight);

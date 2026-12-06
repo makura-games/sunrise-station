@@ -1,0 +1,14 @@
+# Превращения, которые вызывают симптомы болезней.
+
+# duration обязателен: без него болезнь остаётся на паузнутом теле, где её не обрабатывает
+# цикл и не достают лекарства. Transfer не даёт вспышке стоить игроку снаряжения.
+- type: polymorph
+  id: SunriseDiseaseMonkism
+  configuration:
+    entity: MobMonkey
+    forced: true
+    transferName: true
+    inventory: Transfer
+    duration: 90
+    revertOnCrit: true
+    revertOnDeath: true

@@ -74,11 +74,18 @@ public sealed partial class DiseaseSystem
         while (instance.Stage < stage)
         {
             AdvanceStage(ent.Owner, instance, proto);
+
+            // Эффекты входа в стадию могли вылечить эту болезнь.
+            if (!HasDisease(ent, disease))
+                return true;
         }
 
         while (instance.Stage > stage)
         {
             StepBack(ent.Owner, instance);
+
+            if (!HasDisease(ent, disease))
+                return true;
         }
 
         return true;

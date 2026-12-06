@@ -74,6 +74,10 @@ public sealed partial class DiseaseSystem
         foreach (var symptom in picked)
         {
             AddSymptom(uid, instance, symptom);
+
+            // Эффекты симптома могли вылечить эту болезнь.
+            if (!HasDisease(uid, instance.Disease))
+                return;
         }
     }
 

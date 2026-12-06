@@ -31,6 +31,10 @@ public sealed partial class DiseaseCarrierComponent : Component
 /// <summary>
 /// Ход одной болезни у одного носителя.
 /// </summary>
+/// <remarks>
+/// Писать вправе только <see cref="DiseaseSystem"/>: она ведёт события и админ-логи.
+/// </remarks>
+[Access(typeof(DiseaseSystem), Other = AccessPermissions.Read)]
 public sealed class DiseaseInstance(EntityUid disease, TimeSpan infectedAt)
 {
     /// <summary>

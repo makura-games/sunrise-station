@@ -807,4 +807,4 @@
     messages: [ "disease-symptom-monkism-onset" ]
   effects:
   - !type:Polymorph
-    prototype: Monkey
+    prototype: SunriseDiseaseMonkism
