@@ -23,7 +23,12 @@ public sealed class ForgedSignatureBoundUserInterface : BoundUserInterface
 
         if (EntMan.TryGetComponent<ForgedSignatureComponent>(Owner, out var comp))
         {
-            _window.SetCurrentSignature(comp.ForgedName);
+            _window.SetCurrentSignature(comp.ForgedName, force: true);
         }
+    }
+
+    public void RefreshSignature(string signature)
+    {
+        _window?.SetCurrentSignature(signature);
     }
 }

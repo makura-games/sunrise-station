@@ -1,16 +1,18 @@
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Examine;
+using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Verbs;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.Paper;
 
-public sealed class ForgedSignatureSystem : EntitySystem
+public sealed partial class ForgedSignatureSystem : EntitySystem
 {
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
 
     public override void Initialize()
     {
@@ -29,19 +31,19 @@ public sealed class ForgedSignatureSystem : EntitySystem
         if (args.Handled)
             return;
 
-        args.Handled = _ui.TryToggleUi(ent.Owner, ForgedSignatureUiKey.Key, args.User);
+        args.Handled = TryOpenUi((ent.Owner, ent.Comp), args.User, toggle: true);
     }
 
     private void OnGetAltVerbs(Entity<ForgedSignatureComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanAccess || !args.CanInteract)
+        if (!CanOpenUi((ent.Owner, ent.Comp), args.User))
             return;
 
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
         {
             Text = Loc.GetString("forged-signature-verb"),
-            Act = () => _ui.OpenUi(ent.Owner, ForgedSignatureUiKey.Key, user)
+            Act = () => TryOpenUi((ent.Owner, ent.Comp), user)
         });
     }
 
@@ -59,19 +61,76 @@ public sealed class ForgedSignatureSystem : EntitySystem
 
     private void OnSignatureChanged(Entity<ForgedSignatureComponent> ent, ref ForgedSignatureChangedMessage args)
     {
-        var text = args.Signature.Trim();
+        TrySetSignature((ent.Owner, ent.Comp), args.Signature, args.Actor);
+    }
+
+    public bool TryOpenUi(Entity<ForgedSignatureComponent?> ent, EntityUid user, bool toggle = false)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        if (!CanOpenUi(ent, user))
+            return false;
+
+        return OpenUi((ent.Owner, ent.Comp), user, toggle);
+    }
+
+    public bool CanOpenUi(Entity<ForgedSignatureComponent?> ent, EntityUid user)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        return _interaction.InRangeUnobstructed(user, ent.Owner);
+    }
+
+    private bool OpenUi(Entity<ForgedSignatureComponent> ent, EntityUid user, bool toggle)
+    {
+        if (toggle)
+            return _ui.TryToggleUi(ent.Owner, ForgedSignatureUiKey.Key, user);
+
+        _ui.OpenUi(ent.Owner, ForgedSignatureUiKey.Key, user);
+        return true;
+    }
+
+    public bool TrySetSignature(Entity<ForgedSignatureComponent?> ent, string signature, EntityUid? user = null)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        if (!CanSetSignature(ent, signature, user))
+            return false;
+
+        SetSignature((ent.Owner, ent.Comp), signature, user);
+        return true;
+    }
+
+    public bool CanSetSignature(Entity<ForgedSignatureComponent?> ent, string signature, EntityUid? user = null)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        if (user != null && !_interaction.InRangeUnobstructed(user.Value, ent.Owner))
+            return false;
+
+        return true;
+    }
+
+    private void SetSignature(Entity<ForgedSignatureComponent> ent, string signature, EntityUid? user = null)
+    {
+        var text = signature.Trim();
         if (text.Length > ent.Comp.MaxLength)
             text = text[..ent.Comp.MaxLength];
 
-        if (ent.Comp.ForgedName == text)
-            return;
-
+        var changed = ent.Comp.ForgedName != text;
         ent.Comp.ForgedName = text;
         Dirty(ent);
+
+        if (!changed || user == null)
+            return;
 
         _adminLogger.Add(
             LogType.Action,
             LogImpact.Low,
-            $"{ToPrettyString(args.Actor):player} set forged signature on {ToPrettyString(ent):entity} to: '{FormattedMessage.EscapeText(text)}'");
+            $"{ToPrettyString(user.Value):player} set forged signature on {ToPrettyString(ent):entity} to: '{FormattedMessage.EscapeText(text)}'");
     }
 }

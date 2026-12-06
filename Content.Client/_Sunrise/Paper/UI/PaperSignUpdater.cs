@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Paper.UI;
 using Content.Client.Paper.UI;
 using Content.Shared._Sunrise.Paper;
 using Robust.Client.UserInterface;
@@ -6,14 +7,15 @@ using static Content.Shared.Paper.PaperComponent;
 
 namespace Content.Client._Sunrise.Paper;
 
-public sealed class ClientPaperSignSystem : EntitySystem
+public sealed partial class ClientPaperSignSystem : EntitySystem
 {
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<PaperSignComponent, AfterAutoHandleStateEvent>(OnAfterState);
+        SubscribeLocalEvent<ForgedSignatureComponent, AfterAutoHandleStateEvent>(OnAfterForgedState);
     }
 
     private void OnAfterState(Entity<PaperSignComponent> ent, ref AfterAutoHandleStateEvent args)
@@ -22,5 +24,13 @@ public sealed class ClientPaperSignSystem : EntitySystem
             return;
 
         bui.RefreshSignatures();
+    }
+
+    private void OnAfterForgedState(Entity<ForgedSignatureComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (!_ui.TryGetOpenUi<ForgedSignatureBoundUserInterface>(ent.Owner, ForgedSignatureUiKey.Key, out var bui))
+            return;
+
+        bui.RefreshSignature(ent.Comp.ForgedName);
     }
 }

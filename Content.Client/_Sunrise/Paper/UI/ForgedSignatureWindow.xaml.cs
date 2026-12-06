@@ -9,20 +9,40 @@ public sealed partial class ForgedSignatureWindow : DefaultWindow
 {
     public event Action<string>? OnSignatureChanged;
 
+    private string _lastServerSignature = string.Empty;
+    private bool _hasUnsavedChanges;
+
     public ForgedSignatureWindow()
     {
         RobustXamlLoader.Load(this);
 
-        SignatureLineEdit.OnTextEntered += args => OnSignatureChanged?.Invoke(args.Text);
+        SignatureLineEdit.OnTextChanged += _ =>
+        {
+            _hasUnsavedChanges = SignatureLineEdit.Text != _lastServerSignature;
+        };
+
+        SignatureLineEdit.OnTextEntered += args =>
+        {
+            _hasUnsavedChanges = false;
+            OnSignatureChanged?.Invoke(args.Text);
+        };
+
         ClearButton.OnPressed += _ =>
         {
+            _hasUnsavedChanges = false;
             SignatureLineEdit.Text = string.Empty;
             OnSignatureChanged?.Invoke(string.Empty);
         };
     }
 
-    public void SetCurrentSignature(string signature)
+    public void SetCurrentSignature(string signature, bool force = false)
     {
+        _lastServerSignature = signature;
+
+        if (!force && _hasUnsavedChanges)
+            return;
+
+        _hasUnsavedChanges = false;
         if (SignatureLineEdit.Text != signature)
             SignatureLineEdit.Text = signature;
     }
