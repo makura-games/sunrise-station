@@ -1,4 +1,5 @@
-﻿using Content.Shared.Audio;
+﻿using Content.Shared._Sunrise.Audio; // Sunrise added - исключение админ-звуков из модификаторов слуха
+using Content.Shared.Audio;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Robust.Shared.Audio;
@@ -67,6 +68,10 @@ public sealed partial class ClientGlobalSoundSystem : SharedGlobalSoundSystem
         if(!_adminAudioEnabled) return;
 
         var stream = _audio.PlayGlobal(soundEvent.Specifier, Filter.Local(), false, soundEvent.AudioParams);
+        // Sunrise added start - помечаем OOC-звуки администрации как неигровые для модификаторов слуха
+        if (stream != null)
+            EnsureComp<IgnoreAudioModifiersComponent>(stream.Value.Entity);
+        // Sunrise added end
         _adminAudio.Add(stream?.Entity);
     }
 

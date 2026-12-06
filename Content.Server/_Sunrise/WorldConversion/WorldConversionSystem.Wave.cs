@@ -18,13 +18,14 @@ public sealed partial class WorldConversionSystem
 
     private WorldConversionWaveSettings? _waveSettings;
     private EntityUid? _waveUser;
+    private bool _waveGlobalStartSound;
     private float _waveMaxRadius;
 
     private float WaveFrontRadius => Math.Min((_waveCurrentRing + 1) * WaveRingStep, _waveMaxRadius);
 
     /// <summary>Запускает прототип волны с необязательным переопределением длительности и радиуса.</summary>
     public bool TryStartWaveFromPrototype(MapCoordinates epicenter, ProtoId<WorldConversionWavePrototype> wave,
-        EntityUid? user = null, float? duration = null, float? radius = null, bool? replaceActive = null)
+        EntityUid? user = null, float? duration = null, float? radius = null, bool? replaceActive = null, bool globalStartSound = false)
     {
         if (!_proto.TryIndex(wave, out var prototype))
             return false;
@@ -36,7 +37,11 @@ public sealed partial class WorldConversionSystem
             settings.Duration = seconds;
         if (radius is { } limit)
             settings.Radius = limit;
-        return TryStartWave(epicenter, prototype.ConversionMap, settings, user);
+        if (!TryStartWave(epicenter, prototype.ConversionMap, settings, user))
+            return false;
+
+        _waveGlobalStartSound = globalStartSound;
+        return true;
     }
 
     private void ApplyWaveEnvironment(EntityUid entity, WorldConversionEntityResult result,
@@ -124,6 +129,7 @@ public sealed partial class WorldConversionSystem
         ResetWaveMetrics();
         _waveSettings = _waveSerialization.CreateCopy(settings, notNullableOverride: true);
         _waveUser = user;
+        _waveGlobalStartSound = false;
         _waveMaxRadius = settings.Radius ?? ((int)(extent / WaveRingStep) + 1) * WaveRingStep;
         _waveRingCount = Math.Max(1, (int)MathF.Ceiling(_waveMaxRadius / WaveRingStep));
         _waveTileMillisecondsPerTile = 0.025;

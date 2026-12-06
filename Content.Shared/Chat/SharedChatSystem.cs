@@ -475,7 +475,7 @@ public abstract partial class SharedChatSystem : EntitySystem
         Color? colorOverride = null,
         bool globalTts = false, // Sunrise added - глобальный маршрут озвучки
         // Sunrise added start - настройки глобальной озвучки
-        float ttsVolumeModifier = 1.2f,
+        float ttsVolumeModifier = 1.0f,
         string? ttsEffect = null
         // Sunrise added end
         )

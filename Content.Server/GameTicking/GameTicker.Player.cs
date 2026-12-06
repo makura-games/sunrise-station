@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._Sunrise.Greetings;
+using Content.Shared._Sunrise.Audio; // Sunrise added - исключение админ-пинга нового игрока из модификаторов слуха
 using Content.Server.Database;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
@@ -81,10 +82,19 @@ namespace Content.Server.GameTicking
 
                     RaiseNetworkEvent(GetConnectionStatusMsg(), session.Channel);
 
+                    // Sunrise edit start - помечаем OOC-пинг нового игрока для админов как неигровой поток
                     if (firstConnection && _cfg.GetCVar(CCVars.AdminNewPlayerJoinSound))
-                        _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Effects/newplayerping.ogg"),
+                    {
+                        var pingStream = _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Effects/newplayerping.ogg"),
                             Filter.Empty().AddPlayers(_adminManager.ActiveAdmins), false,
                             audioParams: new AudioParams { Volume = -5f });
+                        if (pingStream != null)
+                        {
+                            var ignore = EnsureComp<IgnoreAudioModifiersComponent>(pingStream.Value.Entity);
+                            Dirty(pingStream.Value.Entity, ignore);
+                        }
+                    }
+                    // Sunrise edit end
 
                     if (LobbyEnabled && _roundStartCountdownHasNotStartedYetDueToNoPlayers)
                     {

@@ -283,6 +283,8 @@ public sealed partial class HeartOfRatvarSystem
             rule.ApocalypseSilenceDuration = rule.ApocalypseClimaxDelay >= 10f
                 ? 1.0f
                 : Math.Max(0.1f, defaults.ApocalypseSilenceDuration * scale);
+            rule.ApocalypseAudioRestoreDelay = Math.Max(0.1f, defaults.ApocalypseAudioRestoreDelay * scale);
+            rule.ApocalypseAudioRestoreDuration = Math.Max(0.2f, defaults.ApocalypseAudioRestoreDuration * scale);
             rule.ApocalypseAmbientReturnOffset = Math.Max(0.1f, defaults.ApocalypseAmbientReturnOffset * scale);
             rule.ApocalypseClimaxDuration = Math.Max(0.5f, defaults.ApocalypseClimaxDuration * scale);
             rule.ApocalypseClimaxWaveOffset = Math.Max(0f, defaults.ApocalypseClimaxWaveOffset * scale);

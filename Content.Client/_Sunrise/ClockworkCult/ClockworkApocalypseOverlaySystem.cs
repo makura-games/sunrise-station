@@ -1,4 +1,6 @@
+using Content.Client._Sunrise.Audio;
 using Content.Client.Viewport;
+using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
@@ -20,9 +22,13 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
     [Dependency] private IStateManager _stateManager = default!;
     [Dependency] private IClientNetManager _netManager = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private AudioModifierSystem _audioModifiers = default!;
+
+    private const string ApocalypseAudioModifierId = "clockwork-apocalypse";
 
     private ClockworkApocalypseOverlay? _overlay;
     private bool _overlayAdded;
+    private ClockworkApocalypseAudioState? _apocalypseAudioState;
 
     private bool _reducedMotion;
     private bool _disableBlurryVision;
@@ -121,6 +127,28 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
 
         _overlay.SetPhase(ev.Phase, ev.Elapsed, ev.Duration, ev.FlashPeakOffset, ev.Breaching);
         EnsureOverlayAdded();
+
+        _apocalypseAudioState = ev.Phase is ClockworkWorldShaderPhase.Presence or ClockworkWorldShaderPhase.Climax
+            ? ev.Audio
+            : null;
+        SyncAudioModifier();
+    }
+
+    private void SyncAudioModifier()
+    {
+        if (_stateManager.CurrentState is IMainViewportState && _apocalypseAudioState is { } audioState)
+        {
+            _audioModifiers.SetModifier(
+                ApocalypseAudioModifierId,
+                AudioModifierEntry.Dynamic(
+                    now => new AudioModifierSample(audioState.GetGain(now)),
+                    AudioModifierScope.Gameplay,
+                    expiresAt: audioState.End));
+        }
+        else
+        {
+            _audioModifiers.RemoveModifier(ApocalypseAudioModifierId);
+        }
     }
 
     private void OnShaderImpulseEvent(ClockworkShaderImpulseEvent ev)
@@ -134,7 +162,7 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
 
     private void EnsureOverlayAdded()
     {
-        if (_overlay == null || _overlayAdded)
+        if (_overlay == null || _overlayAdded || _stateManager.CurrentState is not IMainViewportState)
             return;
 
         _overlayManager.AddOverlay(_overlay);
@@ -148,8 +176,17 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
 
     private void OnStateChanged(StateChangedEventArgs args)
     {
-        if (args.NewState is not IMainViewportState)
-            ResetAndRemoveOverlay();
+        SyncAudioModifier();
+        if (args.NewState is IMainViewportState)
+        {
+            if (_overlay is { Active: true })
+                EnsureOverlayAdded();
+        }
+        else if (_overlayAdded && _overlay != null)
+        {
+            _overlayManager.RemoveOverlay(_overlay);
+            _overlayAdded = false;
+        }
     }
 
     private void OnDisconnected(object? sender, NetDisconnectedArgs args)
@@ -159,6 +196,9 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
 
     private void ResetAndRemoveOverlay()
     {
+        _apocalypseAudioState = null;
+        _audioModifiers.RemoveModifier(ApocalypseAudioModifierId);
+
         if (_overlay == null)
             return;
 

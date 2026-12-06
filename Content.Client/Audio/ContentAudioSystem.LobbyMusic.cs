@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._Sunrise.Audio; // Sunrise added - исключение музыки лобби и рестарта из модификаторов слуха
 using Content.Client.GameTicking.Managers;
 using Content.Client.Lobby;
 using Content.Shared.Audio.Events;
@@ -208,6 +209,8 @@ public sealed partial class ContentAudioSystem
             return;
         }
 
+        EnsureComp<IgnoreAudioModifiersComponent>(playResult.Value.Entity); // Sunrise added - помечаем музыку лобби как неигровой поток
+
         var nextTrackOn = _timing.CurTime + audio.AudioStream.Length;
         _lobbySoundtrackInfo = new LobbySoundtrackInfo(soundtrackFilename, nextTrackOn, playResult.Value.Entity);
 
@@ -248,6 +251,10 @@ public sealed partial class ContentAudioSystem
                 .AddVolume(_roundEndSoundEffectParams.Volume + SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
                 .AddVolume(-3f)
         )?.Entity;
+        // Sunrise added start - помечаем звук рестарта как неигровой поток для модификаторов слуха
+        if (_lobbyRoundRestartAudioStream is { } restartStream)
+            EnsureComp<IgnoreAudioModifiersComponent>(restartStream);
+        // Sunrise added end
     }
 
     private void ShutdownLobbyMusic()

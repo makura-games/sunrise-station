@@ -38,9 +38,9 @@
   - type: ClockworkGolem
   - type: TTS
     voice: Portal2FactCore
+    effect: robot
   - type: SunriseHumanoidProfile
     ttsVoice: Portal2FactCore
-  - type: SunriseClockworkVoice
   - type: TypingIndicator
     proto: SunriseClock
   - type: NightVision
@@ -128,7 +128,7 @@
   - type: ClockworkMarauder
   - type: TTS
     voice: Sentrybot
-  - type: SunriseClockworkVoice
+    effect: robot
   - type: TriggerOnMobstateChange
     mobState: [Dead]
     keyOut: clockwork-death
@@ -236,7 +236,7 @@
     proto: SunriseClock
   - type: TTS
     voice: AdventureCore
-  - type: SunriseClockworkVoice
+    effect: robot
   - type: CollectiveMind
     minds:
     - ClockworkCult

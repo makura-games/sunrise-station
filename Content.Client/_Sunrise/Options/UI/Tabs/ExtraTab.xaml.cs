@@ -45,6 +45,11 @@ public sealed partial class ExtraTab : Control
             SliderTtsRadio,
             scale: ContentAudioSystem.TtsMultiplier);
 
+        Control.AddOptionPercentSlider(
+            SunriseCCVars.TTSAnnounceVolume,
+            SliderTtsAnnounce,
+            scale: ContentAudioSystem.TtsMultiplier);
+
         Control.AddOptionCheckBox(SunriseCCVars.TTSClientEnabled, TtsClientCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.TTSClientQueueEnabled, TtsClientCheckBoxQueue);
         Control.AddOptionCheckBox(SunriseCCVars.TTSRadioGhostEnabled, TtsRadioGhostCheckBox);

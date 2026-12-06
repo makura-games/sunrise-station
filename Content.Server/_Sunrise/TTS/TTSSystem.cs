@@ -1,19 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
-using Content.Server._Sunrise.AnnouncementSpeaker;
 using Content.Server.Chat.Systems;
-using Content.Server.Power.Components;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.TTS;
 using Content.Shared.Radio.Components;
-using Content.Shared._Sunrise.AnnouncementSpeaker.Components;
-using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
-using Robust.Shared.Audio;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -28,8 +21,6 @@ public sealed partial class TTSSystem : EntitySystem
     [Dependency] private TTSManager _ttsManager = default!;
     [Dependency] private SharedTransformSystem _xforms = default!;
     [Dependency] private IRobustRandom _rng = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
-    [Dependency] private AnnouncementSpeakerSystem _announcementSpeakerSystem = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
     private readonly List<string> _sampleText =
@@ -54,8 +45,6 @@ public sealed partial class TTSSystem : EntitySystem
     private bool _isEnabled;
     private string _defaultAnnounceVoice = "Hanson";
     private List<ICommonSession> _ignoredRecipients = new();
-    private const float AnnouncementTtsVolumeModifier = 0.68f; // громкость объявлений в динамиках по сравнению с обычной речью
-    private const int MaxAnnouncementTtsSources = 4;
     private const float WhisperVoiceVolumeModifier = 0.6f; // Модификатор громкости шёпота.
     private const int WhisperVoiceRange = 3; // Дальность слышимости шёпота в мировых единицах.
     private string _radioEffect = string.Empty;
@@ -69,7 +58,6 @@ public sealed partial class TTSSystem : EntitySystem
         SubscribeLocalEvent<TTSComponent, EntitySpokeEvent>(OnEntitySpoke);
         SubscribeLocalEvent<RadioSpokeEvent>(OnRadioReceiveEvent);
         SubscribeLocalEvent<CollectiveMindSpokeEvent>(OnCollectiveMindSpokeEvent);
-        SubscribeLocalEvent<AnnouncementSpeakerEvent>(OnAnnouncementSpeaker);
 
         SubscribeNetworkEvent<RequestPreviewTTSEvent>(OnRequestPreviewTTS);
         SubscribeNetworkEvent<ClientOptionTTSEvent>(OnClientOptionTTS);
@@ -91,7 +79,7 @@ public sealed partial class TTSSystem : EntitySystem
         if (soundData is null)
             return;
 
-        RaiseNetworkEvent(new PlayTTSEvent(soundData), Filter.SinglePlayer(args.SenderSession));
+        RaiseNetworkEvent(new PlayTTSEvent(soundData, isPreview: true), Filter.SinglePlayer(args.SenderSession));
     }
 
     private async void OnClientOptionTTS(ClientOptionTTSEvent ev, EntitySessionEventArgs args)
@@ -114,7 +102,7 @@ public sealed partial class TTSSystem : EntitySystem
         if (voiceId == null || string.IsNullOrWhiteSpace(voiceId.Value))
             return;
 
-        var voiceEv = new TransformSpeakerVoiceEvent(args.Source, voiceId.Value);
+        var voiceEv = new TransformSpeakerVoiceEvent(args.Source, voiceId.Value, senderComponent.Effect);
         RaiseLocalEvent(args.Source, voiceEv);
         voiceId = voiceEv.VoiceId;
 
@@ -170,93 +158,19 @@ public sealed partial class TTSSystem : EntitySystem
     }
 
     /// <summary>
-    /// Воспроизводит станционное объявление через все работающие громкоговорители станции.
+    /// Фильтрует получателей станционной озвучки с учётом клиентского отключения TTS.
     /// </summary>
-    private void OnAnnouncementSpeaker(ref AnnouncementSpeakerEvent ev)
+    public Filter FilterAnnouncementRecipients(Filter baseFilter)
     {
-        var speakers = _announcementSpeakerSystem.GetStationSpeakers(ev.Station);
+        return baseFilter.Clone().RemovePlayers(_ignoredRecipients);
+    }
 
-        if (speakers.Count == 0)
-        {
-            Logger.Warning($"No announcement speakers found on station {ToPrettyString(ev.Station)}. Announcement not played: {ev.Message}");
-            return;
-        }
-
-        if (ev.AnnouncementSound != null)
-        {
-            foreach (var speaker in speakers)
-            {
-                if (!TryComp<AnnouncementSpeakerComponent>(speaker, out var speakerComp))
-                    continue;
-
-                if (!speakerComp.Enabled)
-                    continue;
-
-                if (speakerComp.RequiresPower)
-                {
-                    if (!TryComp<ApcPowerReceiverComponent>(speaker, out var powerReceiver) || !powerReceiver.Powered)
-                        continue;
-                }
-
-                var audioParams = (ev.AnnouncementSoundParams ?? AudioParams.Default).WithMaxDistance(speakerComp.Range);
-
-                if (speakerComp.VolumeModifier <= 0f)
-                    audioParams = audioParams.WithVolume(float.NegativeInfinity);
-
-                else if (speakerComp.VolumeModifier != 1f)
-                    audioParams = audioParams.AddVolume(SharedAudioSystem.GainToVolume(speakerComp.VolumeModifier));
-
-                _audioSystem.PlayPvs(ev.AnnouncementSound, speaker, audioParams);
-            }
-        }
-
-        if (ev.TtsData == null || ev.TtsData.Length <= 0)
-            return;
-
-        var speakerData = new List<(MapCoordinates Coordinates, AnnouncementSpeakerComponent Comp)>();
-        foreach (var speaker in speakers)
-        {
-            if (!TryComp<AnnouncementSpeakerComponent>(speaker, out var speakerComp))
-                continue;
-            if (!speakerComp.Enabled || speakerComp.VolumeModifier <= 0f)
-                continue;
-            if (speakerComp.RequiresPower)
-            {
-                if (!TryComp<ApcPowerReceiverComponent>(speaker, out var powerReceiver) || !powerReceiver.Powered)
-                    continue;
-            }
-            speakerData.Add((_xforms.GetMapCoordinates(speaker), speakerComp));
-        }
-
-        // Для каждого игрока на станции определяем, какие динамики он слышит
-        var playerQuery = EntityQueryEnumerator<ActorComponent, TransformComponent>();
-        while (playerQuery.MoveNext(out var playerUid, out var actor, out var playerXform))
-        {
-            if (_ignoredRecipients.Contains(actor.PlayerSession))
-                continue;
-
-            var playerCoordinates = _xforms.GetMapCoordinates(playerXform);
-            var heardSpeakers = speakerData
-                .Where(speaker => speaker.Coordinates.MapId == playerCoordinates.MapId)
-                .Select(speaker => (
-                    speaker.Coordinates,
-                    speaker.Comp,
-                    DistanceSquared: (speaker.Coordinates.Position - playerCoordinates.Position).LengthSquared()))
-                .Where(speaker => speaker.DistanceSquared <= speaker.Comp.Range * speaker.Comp.Range)
-                .OrderBy(speaker => speaker.DistanceSquared)
-                .Take(MaxAnnouncementTtsSources)
-                .Select(speaker => new MultiSpeakerTtsSource(
-                    speaker.Coordinates,
-                    speaker.Comp.VolumeModifier,
-                    speaker.Comp.Range))
-                .ToList();
-
-            if (heardSpeakers.Count > 0)
-            {
-                var evMulti = new PlayMultiSpeakerTTSEvent(heardSpeakers, ev.TtsData, volumeModifier: AnnouncementTtsVolumeModifier);
-                RaiseNetworkEvent(evMulti, actor.PlayerSession);
-            }
-        }
+    /// <summary>
+    /// Получатели станционной озвучки с учётом клиентского отключения TTS.
+    /// </summary>
+    public Filter GetAnnouncementRecipients()
+    {
+        return FilterAnnouncementRecipients(Filter.Broadcast());
     }
 
     private async void OnEntitySpoke(EntityUid uid, TTSComponent component, EntitySpokeEvent args)
@@ -267,7 +181,7 @@ public sealed partial class TTSSystem : EntitySystem
             voiceId == null || string.IsNullOrWhiteSpace(voiceId.Value))
             return;
 
-        var voiceEv = new TransformSpeakerVoiceEvent(uid, voiceId.Value);
+        var voiceEv = new TransformSpeakerVoiceEvent(uid, voiceId.Value, component.Effect);
         RaiseLocalEvent(uid, voiceEv);
         voiceId = voiceEv.VoiceId;
 
@@ -346,7 +260,7 @@ public sealed partial class TTSSystem : EntitySystem
 
     private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null)
     {
-        var soundData = await GenerateTTS(message, voicePrototype, _radioEffect);
+        var soundData = await GenerateTTS(message, voicePrototype, string.IsNullOrWhiteSpace(effect) ? _radioEffect : effect);
         if (soundData is null)
             return;
 
@@ -378,7 +292,7 @@ public sealed partial class TTSSystem : EntitySystem
     public async void PlayGlobalTts(
         string message,
         ProtoId<TTSVoicePrototype>? voiceId = null,
-        float volumeModifier = 1.2f,
+        float volumeModifier = 1.0f,
         string? effect = null)
     {
         if (!_isEnabled || string.IsNullOrWhiteSpace(message))
@@ -391,7 +305,7 @@ public sealed partial class TTSSystem : EntitySystem
         var roundId = ticker.RoundId;
         var roundStart = ticker.RoundStartTimeSpan;
         var runLevel = ticker.RunLevel;
-        if (!Filter.Broadcast().RemovePlayers(_ignoredRecipients).Recipients.Any())
+        if (!GetAnnouncementRecipients().Recipients.Any())
             return;
 
         var soundData = await GenerateTTS(message, protoVoice, effect);
@@ -400,9 +314,9 @@ public sealed partial class TTSSystem : EntitySystem
             return;
 
         // За время синтеза игроки могли переподключиться или отключить озвучку.
-        var recipients = Filter.Broadcast().RemovePlayers(_ignoredRecipients);
+        var recipients = GetAnnouncementRecipients();
         if (recipients.Recipients.Any())
-            RaiseNetworkEvent(new PlayTTSEvent(soundData, sourceUid: null, isRadio: false, volumeModifier: volumeModifier), recipients);
+            RaiseNetworkEvent(new PlayTTSEvent(soundData, sourceUid: null, isRadio: false, volumeModifier: volumeModifier, isAnnouncement: true), recipients);
     }
 
     // ReSharper disable once InconsistentNaming

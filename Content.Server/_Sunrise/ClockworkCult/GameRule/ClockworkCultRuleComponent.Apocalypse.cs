@@ -11,7 +11,7 @@ namespace Content.Server._Sunrise.ClockworkCult.GameRule;
 public sealed partial class ClockworkCultRuleComponent
 {
     public const string DefaultApocalypseParallax = "ClockworkRatvar";
-    public static readonly ProtoId<TTSVoicePrototype> DefaultRatvarAnnounceVoice = "lich_dota_2";
+    public static readonly ProtoId<TTSVoicePrototype> DefaultRatvarAnnounceVoice = "Dota2Abaddon";
     public const string DefaultRatvarSpeechEffect = "ratvar";
 
     /// <summary>Оформление и последствия финальной волны.</summary>
@@ -119,6 +119,18 @@ public sealed partial class ClockworkCultRuleComponent
     /// </summary>
     [DataField]
     public float ApocalypseSilenceDuration = 1.0f;
+
+    /// <summary>
+    /// Задержка начала восстановления общего звука после запуска финальной волны.
+    /// </summary>
+    [DataField]
+    public float ApocalypseAudioRestoreDelay = 1.0f;
+
+    /// <summary>
+    /// Длительность плавного восстановления общего звука после паузы тишины.
+    /// </summary>
+    [DataField]
+    public float ApocalypseAudioRestoreDuration = 4.0f;
 
     /// <summary>
     /// Смещение от старта кульминации до плавного возврата глобального эмбиента.

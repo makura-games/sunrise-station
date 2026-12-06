@@ -1005,7 +1005,7 @@ public sealed class ClockworkHeartAndAscensionTest
                 Assert.That(arkComp.Disrupting, Is.False);
                 Assert.That(arkComp.SpawnEffectSpawned, Is.True);
                 awakeningCoords = em.GetComponent<TransformComponent>(arkUid).Coordinates;
-                Assert.That(GetShockWaves(em, "SunriseClockworkHeartShockWave"), Has.Length.EqualTo(2));
+                Assert.That(GetShockWaves(em, "SunriseClockworkHeartShockWave"), Is.Empty);
                 Assert.That(GetShockWaves(em, "SunriseClockworkAwakeningShockWave"), Is.Empty);
             });
 

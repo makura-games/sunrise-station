@@ -476,6 +476,11 @@
   - type: Speech
     speechVerb: Robotic
     speechSounds: Borg
+  # Sunrise added start - эффект робота перенесён из BorgVoiceComponent
+  - type: TTS
+    voice: Portal2FactCore
+    effect: robot
+  # Sunrise added end
   - type: Tag
     tags:
     - HideContextMenu

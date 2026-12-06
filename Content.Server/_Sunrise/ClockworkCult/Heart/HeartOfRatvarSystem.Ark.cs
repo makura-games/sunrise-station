@@ -1,5 +1,6 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server.Explosion.EntitySystems;
+using Content.Shared._Sunrise.AnnouncementSpeaker;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Damage.Systems;
@@ -169,7 +170,6 @@ public sealed partial class HeartOfRatvarSystem
             if (curTime >= ark.NextPulse)
             {
                 ark.NextPulse = curTime + ark.PulseInterval;
-                _clockworkWave.SpawnHeartbeatShockWave(arkUid);
 
                 _areaEffects.TryPulse((arkUid, null), ark.PulseRange);
                 _conversionPulse.TryPulse((arkUid, null), ark.PulseRange, ark.ConversionMap);
@@ -353,9 +353,12 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         var rule = _ruleSystem.GetRule();
-        _audio.PlayGlobal(ark.RatvarRevealSound, Filter.Broadcast(), false);
+        var revealSound = _audio.ResolveSound(ark.RatvarRevealSound);
+        var revealAudio = _audio.PlayGlobal(revealSound, Filter.Broadcast(), false, ark.RatvarRevealSound.Params);
+        var announcementDelay = StationAnnouncementAudio.GetPlaybackDuration(
+            _audio.GetAudioLength(revealSound), revealAudio?.Component.Params ?? ark.RatvarRevealSound.Params)
+            + StationAnnouncementAudio.SignalPause;
         DispatchArkImpulse(ark.AwakeningImpulse);
-        DispatchRatvarSpeech("clockwork-ratvar-has-risen-announcement", rule);
 
         SwitchMapParallaxToRatvar(xform.MapID, rule?.ApocalypseParallax ?? Content.Server._Sunrise.ClockworkCult.GameRule.ClockworkCultRuleComponent.DefaultApocalypseParallax);
 
@@ -371,6 +374,7 @@ public sealed partial class HeartOfRatvarSystem
             rule.ActiveRatvar = ratvarUid;
             rule.Stage = ClockworkCultStage.HasRisen;
             StartRatvarSpeech(ratvarUid);
+            ScheduleRatvarAwakeningAnnouncement(ratvarUid, rule, announcementDelay);
             BeginRatvarApocalypse(rule, xform.MapID);
             _ruleSystem.NotifyCultists(Loc.GetString("clockwork-study-stage-5"));
 
@@ -378,6 +382,7 @@ public sealed partial class HeartOfRatvarSystem
         }
         else
         {
+            ScheduleRatvarAwakeningAnnouncement(ratvarUid, rule, announcementDelay);
             RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
             _roundEnd.EndRound();
         }

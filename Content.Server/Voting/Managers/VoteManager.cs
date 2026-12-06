@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Administration;
+using Content.Shared._Sunrise.Audio; // Sunrise added - исключение музыки голосования из модификаторов слуха
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
@@ -244,6 +245,13 @@ namespace Content.Server.Voting.Managers
                 Filter.Broadcast().RemovePlayers(_ignoredMusicClients),
                 true,
                 AudioParams.Default.WithLoop(true).WithVolume(-10f))!.Value.Entity;
+            // Sunrise added start - помечаем OOC-музыку голосования как неигровой поток
+            if (_voteAudioStream is { } voteStream)
+            {
+                var ignore = _entityManager.EnsureComponent<IgnoreAudioModifiersComponent>(voteStream);
+                _entityManager.Dirty(voteStream, ignore);
+            }
+            // Sunrise added end
 
             // Sunrise-Start
             if (_entityManager.System<GameTicker>().RunLevel == GameRunLevel.PreRoundLobby)

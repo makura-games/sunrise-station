@@ -102,6 +102,7 @@
     energy: 6
   - type: TTS
     voice: Sentrybot
+    effect: robot
   - type: Access
     groups: [AllAccess]
     tags: [Borg, CentralCommand] # Borg - турели не должны стрелять по боргу
@@ -196,6 +197,7 @@
     energy: 6
   - type: TTS
     voice: Sentrybot
+    effect: robot
   - type: Destructible
     thresholds:
     - trigger:
@@ -313,6 +315,7 @@
     energy: 2
   - type: TTS
     voice: Sentrybot
+    effect: robot
   - type: RandomHumanoidAppearance
     randomizeName: False
   - type: RandomMetadata
@@ -364,8 +367,6 @@
     channels:
     - Common
     - Binary
-  - type: TTS
-    voice: Sentrybot
   - type: MovementSpeedModifier
     baseWalkSpeed : 2.5
     baseSprintSpeed : 4.5

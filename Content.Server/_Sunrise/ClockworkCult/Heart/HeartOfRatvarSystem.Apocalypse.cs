@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server.GameTicking;
+using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.AlertLevel;
@@ -20,9 +21,7 @@ public sealed partial class HeartOfRatvarSystem
     private const float FinalWaveTailDurationSeconds = 1.5f;
 
     private const float AmbientNormalVolume = -4f;
-    private const float AmbientFadedVolume = -45f;
     private const float AmbientReturnVolume = -26f;
-    private static readonly TimeSpan AmbientFadeUpdateInterval = TimeSpan.FromSeconds(0.12);
     private static readonly TimeSpan AmbientReturnUpdateInterval = TimeSpan.FromSeconds(0.15);
 
     private void BeginRatvarApocalypse(ClockworkCultRuleComponent rule, MapId mapId)
@@ -137,36 +136,28 @@ public sealed partial class HeartOfRatvarSystem
                 DispatchCentCommAnnouncement(Loc.GetString("clockwork-apocalypse-stage-2-announcement"), Color.Red, playDefaultJingle: false);
             }
 
-            // Звуковая драматургия перед волной: зарядка, затухание эмбиента и пауза тишины.
+            // Общее затухание выполняется на клиенте; здесь завершаем эмбиент и зарядку по той же шкале.
             if (rule.ApocalypseStage <= ClockworkApocalypseStage.Delta && rule.ApocalypseClimaxDelay >= 5f)
             {
                 var silenceDur = Math.Clamp(rule.ApocalypseSilenceDuration, 0f, rule.ApocalypseClimaxDelay * 0.25f);
                 var silenceStart = rule.ApocalypseClimaxDelay - silenceDur;
                 var chargeLead = Math.Clamp(rule.ApocalypseChargeLeadTime, silenceDur + 0.5f, rule.ApocalypseClimaxDelay * 0.5f);
                 var chargeStart = rule.ApocalypseClimaxDelay - chargeLead;
-                var fadeLead = Math.Clamp(rule.ApocalypseAmbientFadeLeadTime, silenceDur + 0.5f, rule.ApocalypseClimaxDelay * 0.5f);
-                var fadeStart = rule.ApocalypseClimaxDelay - fadeLead;
-                var fadeEndLead = Math.Clamp(rule.ApocalypseAmbientFadeEndLeadTime, silenceDur, Math.Max(silenceDur, fadeLead - 0.1f));
-                var fadeEnd = rule.ApocalypseClimaxDelay - fadeEndLead;
+                var audioState = BuildApocalypseAudioState(rule);
 
                 if (elapsed >= chargeStart && elapsed < silenceStart && !rule.ApocalypseChargeStarted)
                 {
                     rule.ApocalypseChargeStarted = true;
-                    rule.ApocalypseChargeStream = _audio.PlayGlobal(rule.ApocalypseChargeSound, Filter.Broadcast(), false)?.Entity;
-                }
-
-                if (elapsed >= fadeStart && elapsed < fadeEnd)
-                {
-                    if (curTime >= rule.NextApocalypseAudioUpdate)
+                    var charge = _audio.PlayGlobal(rule.ApocalypseChargeSound, Filter.Broadcast(), false);
+                    if (charge != null)
                     {
-                        rule.NextApocalypseAudioUpdate = curTime + AmbientFadeUpdateInterval;
-                        var u = Math.Clamp((elapsed - fadeStart) / Math.Max(0.1f, fadeEnd - fadeStart), 0f, 1f);
-
-                        if (IsAudioStreamActive(rule.ApocalypseAmbientStream))
-                            _audio.SetVolume(rule.ApocalypseAmbientStream, MathHelper.Lerp(AmbientNormalVolume, AmbientFadedVolume, u));
+                        var ignore = EnsureComp<IgnoreAudioModifiersComponent>(charge.Value.Entity);
+                        Dirty(charge.Value.Entity, ignore);
                     }
+                    rule.ApocalypseChargeStream = charge?.Entity;
                 }
-                else if (elapsed >= fadeEnd && rule.ApocalypseAmbientStream != null)
+
+                if (curTime >= audioState.FadeEnd && rule.ApocalypseAmbientStream != null)
                 {
                     rule.ApocalypseAmbientStream = _audio.Stop(rule.ApocalypseAmbientStream);
                 }
@@ -191,8 +182,8 @@ public sealed partial class HeartOfRatvarSystem
                     rule.ActiveRatvar = null;
                     StopApocalypseAmbient(rule);
 
-                    DispatchCentCommAnnouncement(Loc.GetString("clockwork-apocalypse-threat-cleared-announcement"), Color.Gold, playDefaultJingle: true);
                     RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
+                    DispatchCentCommAnnouncement(Loc.GetString("clockwork-apocalypse-threat-cleared-announcement"), Color.Gold, playDefaultJingle: true);
 
                     if (!_roundEnd.IsRoundEndRequested())
                         _roundEnd.RequestRoundEnd(rule.PostAwakeningRoundEndDelay, checkCooldown: false, cantRecall: true);
@@ -249,7 +240,7 @@ public sealed partial class HeartOfRatvarSystem
                     {
                         var waveDuration = Math.Clamp(rule.ApocalypseClimaxDuration - rule.ApocalypseClimaxWaveOffset - FinalWaveTailDurationSeconds, MinimumFinalWaveDurationSeconds, MaximumFinalWaveDurationSeconds);
                         rule.ApocalypseConversionStarted = _worldConversion.TryStartWaveFromPrototype(
-                            new MapCoordinates(waveEpicenter, waveMapId), rule.ConversionWave, duration: waveDuration, replaceActive: true);
+                            new MapCoordinates(waveEpicenter, waveMapId), rule.ConversionWave, duration: waveDuration, replaceActive: true, globalStartSound: true);
                     }
                 }
 

@@ -35,11 +35,13 @@ public sealed partial class HeartOfRatvarSystem
             if (rule.ApocalypseStage >= ClockworkApocalypseStage.Climax && rule.ApocalypseStage < ClockworkApocalypseStage.Finished)
             {
                 var climaxElapsed = Math.Max(0f, (float)(curTime - rule.ApocalypseClimaxStartTime).TotalSeconds);
+                var audioState = BuildApocalypseAudioState(rule);
                 return new ClockworkApocalypseOverlayEvent(
                     ClockworkWorldShaderPhase.Climax,
                     climaxElapsed,
                     rule.ApocalypseClimaxDuration,
-                    rule.ApocalypseClimaxFlashOffset);
+                    rule.ApocalypseClimaxFlashOffset,
+                    audio: curTime < audioState.End ? audioState : null);
             }
 
             if (rule.ApocalypseStage >= ClockworkApocalypseStage.Presence && rule.ApocalypseStage <= ClockworkApocalypseStage.Delta)
@@ -49,7 +51,8 @@ public sealed partial class HeartOfRatvarSystem
                     ClockworkWorldShaderPhase.Presence,
                     elapsed,
                     rule.ApocalypseClimaxDelay,
-                    rule.ApocalypseClimaxFlashOffset);
+                    rule.ApocalypseClimaxFlashOffset,
+                    audio: BuildApocalypseAudioState(rule));
             }
         }
 
@@ -86,5 +89,18 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         return new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None);
+    }
+
+    private static ClockworkApocalypseAudioState BuildApocalypseAudioState(ClockworkCultRuleComponent rule)
+    {
+        return ClockworkApocalypseAudioState.Create(
+            rule.ApocalypseStartTime,
+            rule.ApocalypseClimaxDelay,
+            rule.ApocalypseAmbientFadeLeadTime,
+            rule.ApocalypseAmbientFadeEndLeadTime,
+            rule.ApocalypseSilenceDuration,
+            rule.ApocalypseAudioRestoreDelay,
+            rule.ApocalypseAudioRestoreDuration,
+            rule.ApocalypseClimaxWaveOffset);
     }
 }

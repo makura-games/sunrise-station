@@ -34,15 +34,35 @@ public sealed partial class HeartOfRatvarSystem
         var query = EntityQueryEnumerator<ActiveRatvarSpeechComponent, RatvarJusticiarComponent>();
         while (query.MoveNext(out var ratvar, out _, out var speech))
         {
-            if (rule?.Stage != ClockworkCultStage.HasRisen || rule.ActiveRatvar != ratvar ||
-                _gameTicker.RunLevel != GameRunLevel.InRound || IsRitualUnavailable(ratvar) ||
-                speech.SpeechLines.Count == 0)
+            if (_gameTicker.RunLevel != GameRunLevel.InRound || IsRitualUnavailable(ratvar))
             {
                 StopRatvarSpeech(ratvar);
                 continue;
             }
 
-            if (Paused(ratvar) || speech.NextSpeechTime is not { } next || now < next)
+            if (Paused(ratvar))
+                continue;
+
+            if (speech.AwakeningAnnouncementTime is { } awakening && now >= awakening)
+            {
+                speech.AwakeningAnnouncementTime = null;
+                if (!speech.AwakeningRequiresRule ||
+                    rule is { Stage: ClockworkCultStage.HasRisen } && rule.ActiveRatvar == ratvar)
+                {
+                    DispatchRatvarSpeech("clockwork-ratvar-has-risen-announcement", rule);
+                }
+            }
+
+            if (rule?.Stage != ClockworkCultStage.HasRisen || rule.ActiveRatvar != ratvar ||
+                speech.SpeechLines.Count == 0)
+            {
+                if (speech.AwakeningAnnouncementTime != null)
+                    continue;
+                StopRatvarSpeech(ratvar);
+                continue;
+            }
+
+            if (speech.NextSpeechTime is not { } next || now < next)
                 continue;
 
             var previous = speech.LastSpeechIndex;
@@ -57,6 +77,16 @@ public sealed partial class HeartOfRatvarSystem
             speech.NextSpeechTime = now + TimeSpan.FromSeconds(interval);
             DispatchRatvarSpeech(speech.SpeechLines[index], rule);
         }
+    }
+
+    private void ScheduleRatvarAwakeningAnnouncement(EntityUid ratvar, ClockworkCultRuleComponent? rule, TimeSpan delay)
+    {
+        if (!_speechRatvarQuery.TryComp(ratvar, out var speech))
+            return;
+
+        EnsureComp<ActiveRatvarSpeechComponent>(ratvar);
+        speech.AwakeningAnnouncementTime = _timing.CurTime + delay;
+        speech.AwakeningRequiresRule = rule != null;
     }
 
     private void DispatchRatvarSpeech(LocId line, ClockworkCultRuleComponent? rule)
@@ -81,7 +111,10 @@ public sealed partial class HeartOfRatvarSystem
     private void StopRatvarSpeech(EntityUid ratvar)
     {
         if (_speechRatvarQuery.TryComp(ratvar, out var speech))
+        {
             speech.NextSpeechTime = null;
+            speech.AwakeningAnnouncementTime = null;
+        }
         if (!TerminatingOrDeleted(ratvar))
             RemComp<ActiveRatvarSpeechComponent>(ratvar);
     }

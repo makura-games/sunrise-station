@@ -110,6 +110,9 @@
   emergencyLightColor: DarkViolet
   forceEnableEmergencyLights: true
   shuttleTime: 1200
+  # Sunrise edit start - Более атмосферный голос для эпсилона
+  announceVoice: Sentrybot
+  # Sunrise edit end
 
 - type: alertLevel
   id: Gamma

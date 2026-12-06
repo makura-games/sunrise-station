@@ -62,19 +62,22 @@ public sealed class ClockworkApocalypseOverlayEvent : EntityEventArgs
     public float Duration { get; }
     public float FlashPeakOffset { get; }
     public bool Breaching { get; }
+    public ClockworkApocalypseAudioState? Audio { get; }
 
     public ClockworkApocalypseOverlayEvent(
         ClockworkWorldShaderPhase phase,
         float elapsed = 0f,
         float duration = 0f,
         float flashPeakOffset = 8.5f,
-        bool breaching = false)
+        bool breaching = false,
+        ClockworkApocalypseAudioState? audio = null)
     {
         Phase = phase;
         Elapsed = elapsed;
         Duration = duration;
         FlashPeakOffset = flashPeakOffset;
         Breaching = breaching;
+        Audio = audio;
     }
 }
 

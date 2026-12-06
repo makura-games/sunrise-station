@@ -1,5 +1,6 @@
 using System.Text;
 using System.Threading.Tasks;
+using Content.Shared._Sunrise.Audio; // Sunrise added - исключение звука админ-заметки из модификаторов слуха
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
 using Content.Server.Database;
@@ -26,6 +27,7 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
     [Dependency] private ILogManager _logManager = default!;
     [Dependency] private EuiManager _euis = default!;
     [Dependency] private IEntitySystemManager _systems = default!;
+    [Dependency] private IEntityManager _entManager = default!; // Sunrise added - доступ к компонентам для исключения OOC-звука
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ILocalizationManager _loc = default!;
@@ -182,7 +184,14 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
             var notifSound = new SoundPathSpecifier(_config.GetCVar(CCVars.AHelpSound));
 
             _chat.DispatchServerMessage(session, notifMessage);
-            audio?.PlayGlobal(notifSound, session, AudioParams.Default.AddVolume(-7f));
+            // Sunrise edit start - помечаем OOC-звук админ-заметки как неигровой поток
+            var stream = audio?.PlayGlobal(notifSound, session, AudioParams.Default.AddVolume(-7f));
+            if (stream != null)
+            {
+                var ignore = _entManager.EnsureComponent<IgnoreAudioModifiersComponent>(stream.Value.Entity);
+                _entManager.Dirty(stream.Value.Entity, ignore);
+            }
+            // Sunrise edit end
         }
     }
 

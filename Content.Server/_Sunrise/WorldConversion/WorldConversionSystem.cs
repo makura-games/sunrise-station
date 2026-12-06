@@ -7,6 +7,7 @@ using Content.Server.Decals;
 using Content.Server._Sunrise.Doors.Components;
 using Content.Server.Atmos.Components;
 using Content.Shared._Sunrise.Effects;
+using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.WorldConversion;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -751,7 +752,14 @@ public sealed partial class WorldConversionSystem : EntitySystem
             if (_waveSettings is { } settings)
             {
                 if (settings.StartSound is { } sound)
-                    _waveAudio.PlayGlobal(sound, Filter.BroadcastMap(_waveMapId), false);
+                {
+                    var startStream = _waveAudio.PlayGlobal(sound, _waveGlobalStartSound ? Filter.Broadcast() : Filter.BroadcastMap(_waveMapId), false);
+                    if (startStream != null)
+                    {
+                        var ignore = EnsureComp<IgnoreAudioModifiersComponent>(startStream.Value.Entity);
+                        Dirty(startStream.Value.Entity, ignore);
+                    }
+                }
                 if (settings.StartPlayerEffects.Length > 0)
                 {
                     var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();

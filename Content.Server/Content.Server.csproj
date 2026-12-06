@@ -17,6 +17,8 @@
     <PackageReference Include="Serilog" />
     <PackageReference Include="Lib.Harmony" />
     <PackageReference Include="AWSSDK.S3" />
+    <!-- Sunrise added - метаданные и сведение стереообъявлений в моно на сервере -->
+    <PackageReference Include="VorbisPizza" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Content.Packaging\Content.Packaging.csproj" />
