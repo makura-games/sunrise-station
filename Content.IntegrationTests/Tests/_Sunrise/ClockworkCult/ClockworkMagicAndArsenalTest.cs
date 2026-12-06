@@ -150,6 +150,53 @@ public sealed class ClockworkMagicAndArsenalTest
     private static readonly EntProtoId GauntletsProtoId = "SunriseClockworkGauntlets";
     private static readonly EntProtoId VisorProtoId = "SunriseJudicialVisor";
 
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    [TestCase(false, false)]
+    public async Task ThrownBucklerOnlyDamagesNonCultists(bool cultist, bool fullHands)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var damage = server.System<DamageableSystem>();
+        float before = 0, after = 0;
+        var handsPrepared = !fullHands;
+
+        await server.WaitPost(() =>
+        {
+            var thrower = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.AddComponent<ClockworkCultistComponent>(thrower);
+            var target = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(2, 0)));
+            if (cultist)
+                em.AddComponent<ClockworkCultistComponent>(target);
+            if (fullHands)
+            {
+                var hands = server.System<SharedHandsSystem>();
+                var first = hands.TryPickupAnyHand(target, em.SpawnEntity("Paper", map.GridCoords));
+                var second = hands.TryPickupAnyHand(target, em.SpawnEntity("Paper", map.GridCoords));
+                handsPrepared = first && second;
+            }
+
+            var targetDamage = em.GetComponent<DamageableComponent>(target);
+            before = damage.GetPositiveDamage((target, targetDamage)).GetTotal().Float();
+            var buckler = em.SpawnEntity(BucklerProtoId, map.GridCoords);
+            var thrown = em.AddComponent<ThrownItemComponent>(buckler);
+            thrown.Thrower = thrower;
+            server.System<ThrownItemSystem>().ThrowCollideInteraction(thrown, buckler, target);
+            after = damage.GetPositiveDamage((target, targetDamage)).GetTotal().Float();
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(handsPrepared, Is.True);
+            if (cultist)
+                Assert.That(after, Is.EqualTo(before), "Бросок баклера не должен ранить союзника даже при занятых руках.");
+            else
+                Assert.That(after, Is.GreaterThan(before), "Защита союзников не должна отменять урон по противнику.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task BrassBucklerBreaksFromDirectAndBlockedDamage(bool blocking)
@@ -1229,6 +1276,48 @@ public sealed class ClockworkMagicAndArsenalTest
             em.EventBus.RaiseLocalEvent(gloves, new ClockworkActivateEnchantActionEvent { Performer = cultist });
             em.EventBus.RaiseLocalEvent(cultist, new MeleeHitEvent(new List<EntityUid> { target }, cultist, cultist, new(), null));
             Assert.That(em.GetComponent<FlammableComponent>(target).OnFire, Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Проверяет, что проверки доступности подбора/экипировки (как при наведении в контекстном меню)
+    /// не наносят урон не-культисту, тогда как реальный подбор или надевание применяют штраф.
+    /// </summary>
+    [Test]
+    public async Task NonCultistContextMenuHoverDoesNotDamageTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+        var handsSys = server.System<SharedHandsSystem>();
+        var invSys = server.System<InventorySystem>();
+        var damageSys = server.System<DamageableSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var nonCultist = em.SpawnEntity("MobHuman", coords);
+            var hammer = em.SpawnEntity(HammerProtoId, coords);
+            var robe = em.SpawnEntity(RobeProtoId, coords);
+            var damageable = em.GetComponent<DamageableComponent>(nonCultist);
+
+            // Проверки CanPickup / CanEquip (вызываемые контекстным меню) не должны наносить урон.
+            _ = handsSys.CanPickupAnyHand(nonCultist, hammer);
+            _ = invSys.CanEquip(nonCultist, robe, "outerClothing", out _);
+            Assert.That(damageSys.GetPositiveDamage((nonCultist, damageable)).Empty, Is.True);
+
+            // Реальная попытка подбора должна отмениться и нанести штраф.
+            Assert.That(handsSys.TryPickupAnyHand(nonCultist, hammer), Is.False);
+            Assert.That(handsSys.IsHolding(nonCultist, hammer, out _), Is.False);
+            Assert.That(damageSys.GetPositiveDamage((nonCultist, damageable)).Empty, Is.False);
+
+            // Попытка надеть без force должна отклоняться без нанесения урона при проверке.
+            Assert.That(invSys.TryEquip(nonCultist, robe, "outerClothing", silent: true, force: false), Is.False);
+            Assert.That(invSys.TryGetSlotEntity(nonCultist, "outerClothing", out var equipped), Is.False);
+            Assert.That(equipped, Is.Null);
         });
 
         await pair.CleanReturnAsync();

@@ -322,7 +322,6 @@
         components:
         - ClockworkCultist
         - Cogscarab
-        - Ghost
       factions:
       - ClockworkCult
   - type: TimedDespawn

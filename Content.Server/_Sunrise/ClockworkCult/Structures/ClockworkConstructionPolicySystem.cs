@@ -14,7 +14,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Structures;
 /// </summary>
 public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
 {
-    private const float MinimumBeaconDistance = 20f;
+    private const float MinimumBeaconDistance = 10f;
 
     [Dependency] private StationSystem _station = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

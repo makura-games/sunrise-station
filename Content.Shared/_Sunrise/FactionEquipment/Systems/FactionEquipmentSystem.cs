@@ -4,10 +4,10 @@ using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Flash;
+using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory.Events;
-using Content.Shared.Item;
 using Content.Shared.Medical;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
@@ -48,8 +48,8 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
     {
         base.Initialize();
 
-        // Ограничения на использование экипировки
-        SubscribeLocalEvent<RestrictedFactionEquipmentComponent, GettingPickedUpAttemptEvent>(OnPickupAttempt);
+        // Ограничения на использование экипировки (без побочных эффектов в CanPickup/CanEquip для контекстного меню).
+        SubscribeLocalEvent<RestrictedFactionEquipmentComponent, BeforeGettingEquippedHandEvent>(OnBeforePickup);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, BeingEquippedAttemptEvent>(OnEquippedAttempt);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, UseInHandEvent>(OnUseInHand);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, AttemptMeleeEvent>(OnMeleeAttempt);
@@ -57,16 +57,20 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, EntityUnpausedEvent>(OnUnpaused);
     }
 
-    private void OnPickupAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref GettingPickedUpAttemptEvent args)
+    private void OnBeforePickup(Entity<RestrictedFactionEquipmentComponent> ent, ref BeforeGettingEquippedHandEvent args)
     {
         if (TryRejectUse(ent, args.User))
-            args.Cancel();
+            args.Cancelled = true;
     }
 
     private void OnEquippedAttempt(Entity<RestrictedFactionEquipmentComponent> ent, ref BeingEquippedAttemptEvent args)
     {
-        if (TryRejectUse(ent, args.EquipTarget))
+        // BeingEquippedAttemptEvent вызывается в том числе из CanEquip/контекстного меню, поэтому без штрафа.
+        if (!CanUseEquipment(ent.AsNullable(), args.EquipTarget, quiet: true))
+        {
+            args.Reason = ent.Comp.PenaltyPopup;
             args.Cancel();
+        }
     }
 
     private void OnUseInHand(Entity<RestrictedFactionEquipmentComponent> ent, ref UseInHandEvent args)

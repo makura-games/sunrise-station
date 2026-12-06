@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Throwing;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.NPC.Systems;
 
@@ -18,6 +19,7 @@ public sealed partial class SharedTimeDilationSystem
     [Dependency] private NpcFactionSystem _fieldFaction = default!;
     [Dependency] private MetaDataSystem _fieldMetadata = default!;
     [Dependency] private EntityQuery<SlidingThrownItemComponent> _slidingThrowQuery = default!;
+    [Dependency] private EntityQuery<GhostComponent> _ghostQuery = default!;
 
     private readonly HashSet<EntityUid> _fieldEntities = new();
 
@@ -104,6 +106,7 @@ public sealed partial class SharedTimeDilationSystem
                     foreach (var ent in _fieldLookup.GetEntitiesInRange<MovementSpeedModifierComponent>(center, radius))
                     {
                         if ((!field.UseComponentLookup || IsInsideField(ent, center, radius * radius)) &&
+                            !_ghostQuery.HasComp(ent.Owner) &&
                             !IsFieldImmune(ent.Owner, field.MovementImmunity))
                             targets[ent.Owner] = movement;
                     }
@@ -170,6 +173,7 @@ public sealed partial class SharedTimeDilationSystem
         foreach (var target in _fieldEntities)
         {
             if (target == field.Owner ||
+                _ghostQuery.HasComp(target) ||
                 (field.Comp.UseComponentLookup && !IsInsideField(target, center, radius * radius)))
                 continue;
 

@@ -898,7 +898,7 @@ public sealed class TimeDilationTest
         var map = await pair.CreateTestMap();
         var throwing = server.System<ThrowingSystem>();
         var factions = server.System<NpcFactionSystem>();
-        EntityUid immuneMob = default, normalMob = default;
+        EntityUid immuneMob = default, normalMob = default, ghost = default;
 
         await server.WaitAssertion(() =>
         {
@@ -914,6 +914,7 @@ public sealed class TimeDilationTest
             immuneMob = em.SpawnEntity("MobHuman", map.GridCoords);
             factions.AddFaction(immuneMob, ImmuneFaction);
             normalMob = em.SpawnEntity("MobHuman", map.GridCoords.Offset(Vector2.UnitY));
+            ghost = em.SpawnEntity("MobObserver", map.GridCoords);
 
             Assert.That(throwing.TryThrow(immuneMob, 6f * Vector2.UnitX, doSpin: false), Is.True);
             Assert.That(throwing.TryThrow(normalMob, 6f * Vector2.UnitX, doSpin: false), Is.True);
@@ -924,6 +925,7 @@ public sealed class TimeDilationTest
         {
             Assert.That(em.HasComponent<TimeDilationComponent>(immuneMob), Is.False);
             Assert.That(em.HasComponent<TimeDilatedPhysicsComponent>(immuneMob), Is.False);
+            Assert.That(em.HasComponent<TimeDilationComponent>(ghost), Is.False);
             Assert.That(em.HasComponent<TimeDilationComponent>(normalMob), Is.True);
             Assert.That(em.HasComponent<TimeDilatedPhysicsComponent>(normalMob), Is.True);
         });

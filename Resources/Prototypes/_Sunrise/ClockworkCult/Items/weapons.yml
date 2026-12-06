@@ -370,6 +370,15 @@
     size: Normal
     sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
   - type: ClockworkBuckler
+  - type: AllyThrownCatch
+    whitelist:
+      components: [ClockworkCultist]
+    catchSound:
+      path: /Audio/_Sunrise/ClockworkCult/throwtap.ogg
+    failedCatchSound:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    catchPopup: clockwork-spear-caught
+    failedCatchPopup: clockwork-thrown-bounced
   - type: Damageable
   - type: Injurable
     damageContainer: Shield
