@@ -33,7 +33,7 @@
   - Armory
   - Detective
 
- - type: accessGroup
+- type: accessGroup
   id: SierraAlertAccesses
   tags:
   - HeadOfSecurity

@@ -4,8 +4,8 @@ meta:
   engineVersion: 289.0.3
   forkId: ""
   forkVersion: ""
-  time: 12/05/2026 20:33:45
-  entityCount: 923
+  time: 12/06/2026 11:22:39
+  entityCount: 925
 maps: []
 grids:
 - 1
@@ -226,9 +226,9 @@ entities:
       pos: -6.5,0.5
     - type: DeviceList
       devices:
-      - 481
       - 486
-      - 396
+      - 481
+      - 917
   - uid: 4
     components:
     - type: Transform
@@ -454,6 +454,14 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 4
+  - uid: 917
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,1.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 3
 - proto: APCSuperCapacity
   entities:
   - uid: 37
@@ -2126,8 +2134,14 @@ entities:
             id: BrickTileSteelInnerSe
             color: '#145EA8FF'
           decals:
+            7: 0,9
             252: 2,4
             271: 1,1
+        - node:
+            id: BrickTileSteelInnerSw
+            color: '#145EA8FF'
+          decals:
+            8: 0,9
         - node:
             id: BrickTileSteelLineE
             color: '#145EA8FF'
@@ -2194,6 +2208,11 @@ entities:
             color: '#145EA8FF'
           decals:
             100: 0,7
+        - node:
+            id: WarnLineGreyscaleS
+            color: '#145EA8FF'
+          decals:
+            6: 0,9
         - node:
             id: WarnLineGreyscaleW
             color: '#145EA8FF'
@@ -2971,7 +2990,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 5
-      - 3
 - proto: FloorDrain
   entities:
   - uid: 647
@@ -3891,6 +3909,13 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 4.5,-1.5
+- proto: HolopadLongRange
+  entities:
+  - uid: 924
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,1.5
 - proto: HoloprojectorField
   entities:
   - uid: 699

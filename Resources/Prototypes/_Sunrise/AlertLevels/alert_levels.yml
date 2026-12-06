@@ -1,4 +1,21 @@
 - type: alertLevel
+  id: Sierra
+  name: alert-level-sierra
+  announcement: alert-level-sierra-announcement
+  instructions: alert-level-sierra-instructions
+  selectable: false
+  sound:
+    path: /Audio/_Sunrise/Misc/alarm2.ogg
+    params:
+      volume: -1
+  extendedAccessOptions:
+    announcement: access-system-accesses-delay-sierra
+  disableSelection: true
+  color: '#7768B8FF'
+  emergencyLightColor: '#7768B8FF'
+  forceEnableEmergencyLights: true
+
+- type: alertLevel
   id: SunrisePrisonRollCall
   name: alert-level-rollcall
   announcement: alert-level-rollcall-announcement
