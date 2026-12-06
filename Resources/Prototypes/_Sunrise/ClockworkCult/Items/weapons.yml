@@ -128,6 +128,66 @@
         interactionRange: 2.0
 
 - type: entity
+  parent: SunriseClockSword
+  id: SunriseClockworkMarauderSword
+  categories: [ HideSpawnMenu ]
+  name: clockwork gladius
+  description: A clockwork sword issued to the marauder.
+  components:
+  - type: Unremoveable
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 1.25
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      types:
+        Slash: 16
+
+- type: entity
+  parent: [ BaseRepairableShield, BaseRoundShield ]
+  id: SunriseClockworkMarauderShield
+  categories: [ HideSpawnMenu ]
+  name: marauder's clockwork shield
+  description: A clockwork shield issued to the marauder.
+  components:
+  - type: Sprite
+    state: ratvarian-icon
+  - type: Item
+    heldPrefix: ratvarian
+  - type: ClockworkBuckler
+  - type: MeleeWeapon
+    angle: 0
+    animation: WeaponArcThrust
+    soundHit:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    damage:
+      types:
+        Blunt: 0
+  - type: StaminaDamageOnHit
+    damage: 22
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 10
+  - type: PointLight
+    enabled: false
+    radius: 2.0
+    energy: 1.5
+    color: "#FFFFFF"
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantBucklerFlash
+    - ClockworkEnchantBucklerPushoff
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+  - type: Unremoveable
+
+- type: entity
   parent: BaseItem
   id: SunriseClockHammer
   name: clockwork hammer
