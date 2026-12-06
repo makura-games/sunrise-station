@@ -7,7 +7,7 @@ namespace Content.Shared._Sunrise.ClockworkCult.Systems;
 /// <summary>
 /// Предсказанный осмотр сущностей Заводного культа Ратвара (когскараб и интеграционная шестерня в ЛКП).
 /// </summary>
-public sealed class ClockworkExamineSystem : EntitySystem
+public sealed partial class ClockworkExamineSystem : EntitySystem
 {
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
     [Dependency] private EntityQuery<WiresPanelComponent> _panelQuery = default!;
