@@ -164,6 +164,7 @@
   - type: Clothing
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     equippedPrefix: clockwork_helmet
+    quickEquip: true
     equipSound: /Audio/Effects/metal_scrape2.ogg
     unequipSound: /Audio/Effects/metal_scrape1.ogg
     equipDelay: 1.25
@@ -408,6 +409,7 @@
   - type: ToggleClothingPrefix
     prefixOn: on
   - type: FlashImmunity
+  - type: EyeProtection
   - type: NightVision
     enabled: false
     relayOverlay: true

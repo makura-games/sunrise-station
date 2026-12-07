@@ -112,6 +112,19 @@
     Catwalk: SunriseClockworkCatwalk
     BaseGirder: SunriseClockworkGirder
     SheetSteel: SheetBrass
+    DrinkColaCan: SunriseDrinkCogChampCan
+    DrinkIcedTeaCan: SunriseDrinkCogChampCan
+    DrinkLemonLimeCan: SunriseDrinkCogChampCan
+    DrinkLemonLimeCranberryCan: SunriseDrinkCogChampCan
+    DrinkGrapeCan: SunriseDrinkCogChampCan
+    DrinkRootBeerCan: SunriseDrinkCogChampCan
+    DrinkSodaWaterCan: SunriseDrinkCogChampCan
+    DrinkSpaceMountainWindCan: SunriseDrinkCogChampCan
+    DrinkSpaceUpCan: SunriseDrinkCogChampCan
+    DrinkSolDryCan: SunriseDrinkCogChampCan
+    DrinkStarkistCan: SunriseDrinkCogChampCan
+    DrinkTonicWaterCan: SunriseDrinkCogChampCan
+    DrinkFourteenLokoCan: SunriseDrinkCogChampCan
     CryoPod: Ash
     MedicalScanner: Ash
     BorgCharger: Ash

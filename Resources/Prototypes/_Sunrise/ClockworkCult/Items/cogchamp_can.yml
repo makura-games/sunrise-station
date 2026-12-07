@@ -1,0 +1,38 @@
+- type: entity
+  parent: DrinkCanBaseFull
+  id: SunriseDrinkCogChampCan
+  name: champion scarab
+  description: The best use for a clockwork scarab.
+  components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: CogChamp
+        Quantity: 40
+  - type: Appearance
+  - type: SolutionContainerVisuals
+    solutionName: drink
+    maxFillLevels: 3
+    fillBaseName: fill-
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/Consumable/Drinks/cog_drink.rsi
+    layers: !Clear
+    - state: icon
+      map: ["enum.OpenableVisuals.Layer"]
+    - state: fill-1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+    - state: icon
+      map: ["enum.SolutionContainerLayers.Overlay"]
+      visible: false
+  - type: GenericVisualizer
+    visuals:
+      enum.OpenableVisuals.Opened:
+        enum.OpenableVisuals.Layer:
+          True: { state: icon_empty }
+          False: { state: icon }
+        enum.SolutionContainerLayers.Overlay:
+          True: { state: icon, visible: false }
+          False: { state: icon, visible: true }
+  - type: Item
+    sprite: _Sunrise/ClockworkCult/Objects/Consumable/Drinks/cog_drink.rsi

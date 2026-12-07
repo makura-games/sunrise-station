@@ -81,3 +81,5 @@ ent-SunriseBorgModuleClockworkCombat = clockwork combat module
 
 ent-SunriseFloorTileItemBrass = brass floor tile
     .desc = Tightly-pressed brass tiles. They emit a minute vibration in your hand.
+ent-SunriseDrinkCogChampCan = champion scarab
+    .desc = The best use for a clockwork scarab.

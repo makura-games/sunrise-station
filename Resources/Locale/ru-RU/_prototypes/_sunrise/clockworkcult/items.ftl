@@ -81,3 +81,5 @@ ent-SunriseBorgModuleClockworkCombat = заводной боевой модул�
 
 ent-SunriseFloorTileItemBrass = латунная плитка
     .desc = Плотно спрессованная плитка из небесной латуни, едва заметно вибрирующая в руке.
+ent-SunriseDrinkCogChampCan = скарабей-чемпион
+    .desc = Лучшее применение заводного скарабея.

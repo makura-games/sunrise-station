@@ -1505,6 +1505,32 @@
       metabolites:
         Ethanol: 0.3
       effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Blunt: -2
+            Slash: -2
+            Piercing: -2
+            Heat: -2
+            Cold: -2
+            Shock: -2
+            Caustic: -2
+        conditions:
+        - !type:SunriseWhitelistCondition
+          whitelist:
+            components: [ClockworkCultist]
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectPressureImmunity
+        time: 10
+        conditions:
+        - !type:SunriseWhitelistCondition
+          whitelist:
+            components: [ClockworkCultist]
+      - !type:AdjustTemperature
+        amount: 8000
+        conditions:
+        - !type:TemperatureCondition
+          max: 308.15
       - !type:ModifyStatusEffect
         effectProto: StatusEffectRatvarianLanguage
       - !type:Satiate
