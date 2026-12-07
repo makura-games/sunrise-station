@@ -1,0 +1,79 @@
+﻿- type: tile
+  id: SunriseFloorConcreteBrown
+  parent: BaseStationTile
+  name: sunrise-tiles-concrete-brown-tile
+  sprite: /Textures/_Sunrise/Tiles/Concrete/concrete-brown-tile.png
+  variants: 2
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: SunriseFloorTileItemConcreteBrown
+
+- type: tile
+  id: SunriseFloorConcreteBrownMono
+  parent: BaseStationTile
+  name: sunrise-tiles-concrete-brown-slab
+  sprite: /Textures/_Sunrise/Tiles/Concrete/concrete-brown-mono.png
+  variants: 2
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: SunriseFloorTileItemConcreteBrownMono
+
+- type: tile
+  id: SunriseFloorConcreteDark
+  parent: BaseStationTile
+  name: sunrise-tiles-concrete-dark-tile
+  sprite: /Textures/_Sunrise/Tiles/Concrete/concrete-dark-tile.png
+  variants: 2
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: SunriseFloorTileItemConcreteDark
+
+- type: tile
+  id: SunriseFloorConcreteDarkMono
+  parent: BaseStationTile
+  name: sunrise-tiles-concrete-dark-slab
+  sprite: /Textures/_Sunrise/Tiles/Concrete/concrete-dark-mono.png
+  variants: 2
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: SunriseFloorTileItemConcreteDarkMono
+
+- type: tile
+  id: SunriseFloorConcreteGray
+  parent: BaseStationTile
+  name: sunrise-tiles-concrete-gray-tile
+  sprite: /Textures/_Sunrise/Tiles/Concrete/concrete-gray-tile.png
+  variants: 2
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: SunriseFloorTileItemConcreteGray
+
+- type: tile
+  id: SunriseFloorConcreteGrayMono
+  parent: BaseStationTile
+  name: sunrise-tiles-concrete-gray-slab
+  sprite: /Textures/_Sunrise/Tiles/Concrete/concrete-gray-mono.png
+  variants: 2
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: SunriseFloorTileItemConcreteGrayMono
+
+- type: tile
+  id: SunriseFloorConcreteWhite
+  parent: BaseStationTile
+  name: sunrise-tiles-concrete-white-tile
+  sprite: /Textures/_Sunrise/Tiles/Concrete/concrete-white-tile.png
+  variants: 2
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: SunriseFloorTileItemConcreteWhite
+
+- type: tile
+  id: SunriseFloorConcreteWhiteMono
+  parent: BaseStationTile
+  name: sunrise-tiles-concrete-white-slab
+  sprite: /Textures/_Sunrise/Tiles/Concrete/concrete-white-mono.png
+  variants: 2
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: SunriseFloorTileItemConcreteWhiteMono

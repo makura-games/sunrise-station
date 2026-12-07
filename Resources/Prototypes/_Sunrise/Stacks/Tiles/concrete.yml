@@ -1,0 +1,47 @@
+﻿- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteBrown
+  name: stack-concrete-brown-tile-item
+  spawn: SunriseFloorTileItemConcreteBrown
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteBrownMono
+  name: stack-concrete-brown-mono-item
+  spawn: SunriseFloorTileItemConcreteBrownMono
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteDark
+  name: stack-concrete-dark-tile-item
+  spawn: SunriseFloorTileItemConcreteDark
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteDarkMono
+  name: stack-concrete-dark-mono-item
+  spawn: SunriseFloorTileItemConcreteDarkMono
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteGray
+  name: stack-concrete-gray-tile-item
+  spawn: SunriseFloorTileItemConcreteGray
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteGrayMono
+  name: stack-concrete-gray-mono-item
+  spawn: SunriseFloorTileItemConcreteGrayMono
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteWhite
+  name: stack-concrete-white-tile-item
+  spawn: SunriseFloorTileItemConcreteWhite
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteWhiteMono
+  name: stack-concrete-white-mono-item
+  spawn: SunriseFloorTileItemConcreteWhiteMono
