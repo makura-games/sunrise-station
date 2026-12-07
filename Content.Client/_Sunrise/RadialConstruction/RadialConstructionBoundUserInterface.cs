@@ -2,7 +2,9 @@ using Content.Client._Sunrise.UserInterface.Radial;
 using Content.Client.Construction;
 using Content.Shared._Sunrise.RadialConstruction;
 using Content.Shared.Construction.Prototypes;
+using Content.Shared.Construction.Steps;
 using Content.Shared.Popups;
+using Content.Shared.Stacks;
 using Robust.Client.GameObjects;
 using Robust.Client.Placement;
 using Robust.Client.Player;
@@ -22,6 +24,7 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
     private RadialContainer? _menu;
     private bool _selected;
     private HashSet<ProtoId<RadialStructureRecipePrototype>> _limitReachedRecipes = new();
+    private Dictionary<ProtoId<RadialStructureRecipePrototype>, string> _failureReasons = new();
 
     public RadialConstructionBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -36,10 +39,15 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
             return;
 
         _limitReachedRecipes = radialState.LimitReachedRecipes;
-        if (_player.LocalEntity is { } actor &&
-            radialState.PersonalLimitReachedRecipes.TryGetValue(_entMan.GetNetEntity(actor), out var personalLimits))
+        _failureReasons.Clear();
+        if (_player.LocalEntity is { } actor)
         {
-            _limitReachedRecipes = personalLimits;
+            var actorNet = _entMan.GetNetEntity(actor);
+            if (radialState.PersonalLimitReachedRecipes.TryGetValue(actorNet, out var personalLimits))
+                _limitReachedRecipes = personalLimits;
+
+            if (radialState.PersonalFailureReasons.TryGetValue(actorNet, out var personalReasons))
+                _failureReasons = personalReasons;
         }
     }
 
@@ -78,18 +86,26 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
         foreach (var recipe in recipes)
         {
             var texture = sprite.Frame0(recipe.Icon);
-            var radialButton = _menu.AddButton(Loc.GetString(recipe.Name), texture);
+            var radialButton = _menu.AddButton(GetRecipeLabel(recipe), texture);
             radialButton.Controller.OnPressed += _ =>
             {
                 if (_limitReachedRecipes.Contains(recipe.ID))
                 {
-                    if (user != null && recipe.MaxCountPerMap != null)
+                    if (user != null)
                     {
                         var popup = _entMan.System<SharedPopupSystem>();
-                        popup.PopupEntity(
-                            Loc.GetString("radial-construction-limit-reached", ("limit", recipe.MaxCountPerMap.Value)),
-                            user.Value,
-                            user.Value);
+                        if (_failureReasons.TryGetValue(recipe.ID, out var failureReason) &&
+                            !string.IsNullOrEmpty(failureReason))
+                        {
+                            popup.PopupEntity(failureReason, user.Value, user.Value);
+                        }
+                        else if (recipe.MaxCountPerMap != null)
+                        {
+                            popup.PopupEntity(
+                                Loc.GetString("radial-construction-limit-reached", ("limit", recipe.MaxCountPerMap.Value)),
+                                user.Value,
+                                user.Value);
+                        }
                     }
                     return;
                 }
@@ -102,6 +118,34 @@ public sealed partial class RadialConstructionBoundUserInterface : BoundUserInte
         }
 
         _menu.OpenAttachedLocalPlayer();
+    }
+
+    private string GetRecipeLabel(RadialStructureRecipePrototype recipe)
+    {
+        var name = Loc.GetString(recipe.Name);
+        if (!_proto.TryIndex<ConstructionPrototype>(recipe.ResultConstruction, out var construct) ||
+            !_proto.TryIndex(construct.Graph, out var graph) ||
+            !graph.Nodes.TryGetValue(construct.StartNode, out var startNode))
+        {
+            return name;
+        }
+
+        foreach (var edge in startNode.Edges)
+        {
+            foreach (var step in edge.Steps)
+            {
+                if (step is not MaterialConstructionGraphStep materialStep)
+                    continue;
+
+                if (!_proto.TryIndex<StackPrototype>(materialStep.MaterialPrototypeId, out var stack))
+                    return name;
+
+                var materialName = Loc.GetString(stack.Name, ("amount", materialStep.Amount));
+                return $"{name}\n{materialStep.Amount} {materialName}";
+            }
+        }
+
+        return name;
     }
 
     protected override void Dispose(bool disposing)

@@ -101,7 +101,7 @@ public sealed partial class ClockworkShardComponent : Component
     /// Радиус сильного внутреннего ЭМИ при раздавливании зачарованного осколка.
     /// </summary>
     [DataField]
-    public float EmpRange = 4f;
+    public float EmpRange = 5.5f;
 
     /// <summary>
     /// Энергия, поглощаемая сильным внутренним ЭМИ осколка.
@@ -119,7 +119,7 @@ public sealed partial class ClockworkShardComponent : Component
     /// Радиус слабого внешнего ЭМИ при раздавливании зачарованного осколка.
     /// </summary>
     [DataField]
-    public float EmpLightRange = 6f;
+    public float EmpLightRange = 7.5f;
 
     /// <summary>
     /// Энергия, поглощаемая слабым внешним ЭМИ осколка.
@@ -137,5 +137,5 @@ public sealed partial class ClockworkShardComponent : Component
     /// Радиус конверсии мира и лечения при реконструкции.
     /// </summary>
     [DataField]
-    public float ReconstructRadius = 4f;
+    public float ReconstructRadius = 5.5f;
 }

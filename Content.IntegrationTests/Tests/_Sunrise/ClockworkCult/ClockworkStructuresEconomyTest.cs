@@ -249,6 +249,8 @@ public sealed class ClockworkStructuresEconomyTest
             em.DeleteEntity(firstVictim);
 
             victimConvert = em.SpawnEntity("MobHuman", coords);
+            var conversionMind = server.System<SharedMindSystem>().CreateMind(null, "Altar conversion");
+            server.System<SharedMindSystem>().TransferTo(conversionMind, victimConvert);
             Assert.That(buckleSys.TryBuckle(victimConvert, altarCultist, altar), Is.True);
             altarComp.RitualVictim = victimConvert;
             altarComp.RitualSeconds = altarComp.ConvertThresholdSeconds - 1;
@@ -265,6 +267,8 @@ public sealed class ClockworkStructuresEconomyTest
             buckleSys.TryUnbuckle(victimConvert, altarCultist);
 
             victimExtract = em.SpawnEntity("MobHuman", coords);
+            var extractionVictimMind = server.System<SharedMindSystem>().CreateMind(null, "Altar extraction");
+            server.System<SharedMindSystem>().TransferTo(extractionVictimMind, victimExtract);
             em.EnsureComponent<MindShieldComponent>(victimExtract);
             Assert.That(buckleSys.TryBuckle(victimExtract, altarCultist, altar), Is.True);
             var altarComp = em.GetComponent<ClockworkAltarComponent>(altar);

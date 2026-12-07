@@ -9,6 +9,7 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -87,6 +88,16 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                 ClockworkAltarVisuals.State,
                 isAnchored ? ClockworkAltarVisualState.Idle : ClockworkAltarVisualState.Off);
         }
+    }
+
+    private bool HasMindHistory(EntityUid target)
+    {
+        if (_mind.TryGetMind(target, out _, out _))
+            return true;
+
+        // Уход в призрака не стирает факт того, что в теле прежде находился разум.
+        return TryComp<MindContainerComponent>(target, out var container) &&
+               (container.LastMind != null || container.LastMindStored != null);
     }
 
     private void ProcessRitualTick(
@@ -207,7 +218,8 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
             }
 
             var isCultistVictim = victim != EntityUid.Invalid && _cultistSystem.IsCultist(victim);
-            var hasVictim = victim != EntityUid.Invalid && !isCultistVictim && _mobStateQuery.HasComponent(victim);
+            var hasVictim = victim != EntityUid.Invalid && !isCultistVictim &&
+                            _mobStateQuery.HasComponent(victim) && HasMindHistory(victim);
 
             if (altar.RitualVictim != victim)
                 ResetAltar(altarUid, altar, isAnchored);

@@ -45,16 +45,21 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     private void UpdateUiState(Entity<RadialBuilderMaterialComponent> ent, EntityUid user)
     {
         var limitReached = new HashSet<ProtoId<RadialStructureRecipePrototype>>();
+        var failureReasons = new Dictionary<ProtoId<RadialStructureRecipePrototype>, string>();
         foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
         {
             if (recipe.Category != ent.Comp.Category)
                 continue;
 
-            if (!CanConstruct(user, recipe, quiet: true))
+            if (!CanConstruct(user, recipe, quiet: true, out var failureReason))
+            {
                 limitReached.Add(recipe.ID);
+                if (!string.IsNullOrEmpty(failureReason))
+                    failureReasons[recipe.ID] = failureReason;
+            }
         }
 
-        SetPersonalLimitReachedRecipes(ent.Owner, user, limitReached);
+        SetPersonalLimitReachedRecipes(ent.Owner, user, limitReached, failureReasons);
     }
 
     /// <summary>
@@ -63,16 +68,29 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     public void SetPersonalLimitReachedRecipes(
         EntityUid owner,
         EntityUid actor,
-        HashSet<ProtoId<RadialStructureRecipePrototype>> limitReachedRecipes)
+        HashSet<ProtoId<RadialStructureRecipePrototype>> limitReachedRecipes,
+        Dictionary<ProtoId<RadialStructureRecipePrototype>, string>? failureReasons = null)
     {
         _ui.TryGetUiState<RadialConstructionBoundUserInterfaceState>(owner, RadialConstructionUiKey.Key, out var state);
+        var actorNet = GetNetEntity(actor);
         var personalLimits = state == null
             ? new Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>()
             : new Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>(state.PersonalLimitReachedRecipes);
-        personalLimits[GetNetEntity(actor)] = new HashSet<ProtoId<RadialStructureRecipePrototype>>(limitReachedRecipes);
+        personalLimits[actorNet] = new HashSet<ProtoId<RadialStructureRecipePrototype>>(limitReachedRecipes);
+
+        var personalReasons = state == null
+            ? new Dictionary<NetEntity, Dictionary<ProtoId<RadialStructureRecipePrototype>, string>>()
+            : new Dictionary<NetEntity, Dictionary<ProtoId<RadialStructureRecipePrototype>, string>>(state.PersonalFailureReasons);
+        if (failureReasons is { Count: > 0 })
+            personalReasons[actorNet] = new Dictionary<ProtoId<RadialStructureRecipePrototype>, string>(failureReasons);
+        else
+            personalReasons.Remove(actorNet);
+
         _ui.SetUiState(owner, RadialConstructionUiKey.Key,
             new RadialConstructionBoundUserInterfaceState(
-                state?.LimitReachedRecipes ?? new HashSet<ProtoId<RadialStructureRecipePrototype>>(), personalLimits));
+                state?.LimitReachedRecipes ?? new HashSet<ProtoId<RadialStructureRecipePrototype>>(),
+                personalLimits,
+                personalReasons));
     }
 
     public bool TryOpenMenu(Entity<RadialBuilderMaterialComponent?> ent, EntityUid user)
@@ -113,20 +131,42 @@ public sealed partial class RadialConstructionSystem : EntitySystem
 
     public bool CanConstruct(EntityUid user, RadialStructureRecipePrototype recipe, bool quiet = false)
     {
+        return CanConstruct(user, recipe, quiet, out _);
+    }
+
+    public bool CanConstruct(EntityUid user, RadialStructureRecipePrototype recipe, bool quiet, out string? failureReason)
+    {
+        failureReason = null;
         if (!_xformQuery.TryGetComponent(user, out var userXform))
             return false;
 
-        return CanConstructOnMap(user, recipe, userXform.Coordinates, quiet);
+        return CanConstructOnMap(user, recipe, userXform.Coordinates, quiet, null, out failureReason);
     }
 
     private bool CanConstructOnMap(EntityUid user, RadialStructureRecipePrototype recipe, EntityCoordinates location, bool quiet, ConstructionReservation? ownReservation = null)
     {
+        return CanConstructOnMap(user, recipe, location, quiet, ownReservation, out _);
+    }
+
+    private bool CanConstructOnMap(
+        EntityUid user,
+        RadialStructureRecipePrototype recipe,
+        EntityCoordinates location,
+        bool quiet,
+        ConstructionReservation? ownReservation,
+        out string? failureReason)
+    {
+        failureReason = null;
         var attempt = new RadialConstructionAttemptEvent(user, recipe.ResultConstruction.Id, location, ownReservation, Recipe: recipe);
         RaiseLocalEvent(ref attempt);
         if (attempt.Cancelled)
         {
-            if (!quiet && attempt.Failure is { } failure)
-                _popup.PopupEntity(Loc.GetString(failure), user, user);
+            if (attempt.Failure is { } failure)
+            {
+                failureReason = Loc.GetString(failure);
+                if (!quiet)
+                    _popup.PopupEntity(failureReason, user, user);
+            }
             return false;
         }
 
@@ -142,7 +182,10 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         }
 
         if (recipe.MaxCountPerMap <= count)
-            return LimitReached();
+        {
+            failureReason = LimitReached();
+            return false;
+        }
 
         var targetProtoId = ResolveResultPrototype(user, recipe);
         if (targetProtoId == null)
@@ -162,18 +205,22 @@ public sealed partial class RadialConstructionSystem : EntitySystem
                 {
                     count++;
                     if (count >= recipe.MaxCountPerMap.Value)
-                        return LimitReached();
+                    {
+                        failureReason = LimitReached();
+                        return false;
+                    }
                 }
             }
         }
 
         return true;
 
-        bool LimitReached()
+        string LimitReached()
         {
+            var reason = Loc.GetString("radial-construction-limit-reached", ("limit", recipe.MaxCountPerMap.Value));
             if (!quiet)
-                _popup.PopupEntity(Loc.GetString("radial-construction-limit-reached", ("limit", recipe.MaxCountPerMap.Value)), user, user);
-            return false;
+                _popup.PopupEntity(reason, user, user);
+            return reason;
         }
     }
 

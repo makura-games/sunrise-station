@@ -1,5 +1,8 @@
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Emag.Systems;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Lock;
 using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs;
 using Content.Shared.Silicons.Borgs.Components;
@@ -20,14 +23,19 @@ public sealed class SelectClockworkBorgTypeEvent(EntityUid borg) : EntityEventAr
 }
 
 /// <summary>
-/// Защищает обращённых силиконов и ядра ИИ от ЕМАГа и назначает заводное шасси неспециализированным боргам культа.
+/// Защищает обращённых силиконов и ядра ИИ от ЕМАГа, назначает заводное шасси неспециализированным боргам культа
+/// и разрешает культистам с табличкой в руке управлять замком техпанели обращённого борга через контекстное меню.
 /// </summary>
 public sealed partial class SharedClockworkSiliconSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private INetManager _net = default!;
 
+    [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
+    [Dependency] private EntityQuery<ClockworkSlabComponent> _slabQuery = default!;
     [Dependency] private EntityQuery<BorgChassisComponent> _borgQuery = default!;
     [Dependency] private EntityQuery<BorgSwitchableTypeComponent> _switchableTypeQuery = default!;
     [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
@@ -41,6 +49,7 @@ public sealed partial class SharedClockworkSiliconSystem : EntitySystem
 
         SubscribeLocalEvent<ClockworkCultistComponent, MapInitEvent>(OnCultistMapInit);
         SubscribeLocalEvent<ClockworkCultistComponent, BeforeGotEmaggedEvent>(OnCultSiliconBeforeGotEmagged);
+        SubscribeLocalEvent<ClockworkCultistComponent, CheckUserHasLockAccessEvent>(OnCultBorgCheckLockAccess);
         SubscribeLocalEvent<ClockworkConvertedAiCoreComponent, BeforeGotEmaggedEvent>(OnConvertedAiCoreBeforeGotEmagged);
         SubscribeLocalEvent<BorgSwitchableTypeComponent, BoundUserInterfaceMessageAttempt>(OnBorgBuiAttempt);
         SubscribeLocalEvent<ClockworkCultistComponent, BorgToggleSelectTypeEvent>(
@@ -122,6 +131,27 @@ public sealed partial class SharedClockworkSiliconSystem : EntitySystem
         }
 
         BlockEmag(ent.Owner, ref args);
+    }
+
+    private void OnCultBorgCheckLockAccess(Entity<ClockworkCultistComponent> ent, ref CheckUserHasLockAccessEvent args)
+    {
+        if (args.FoundReaders == LockTypes.None || (args.HasAccess & args.FoundReaders) == args.FoundReaders)
+            return;
+
+        if (args.User == ent.Owner || !_borgQuery.HasComp(ent.Owner) || _scarabQuery.HasComp(ent.Owner))
+            return;
+
+        if (!_cultistQuery.HasComp(args.User))
+            return;
+
+        foreach (var held in _hands.EnumerateHeld(args.User))
+        {
+            if (_slabQuery.HasComp(held) && !_disguise.IsDisguised(held))
+            {
+                args.HasAccess |= args.FoundReaders;
+                return;
+            }
+        }
     }
 
     private void OnConvertedAiCoreBeforeGotEmagged(Entity<ClockworkConvertedAiCoreComponent> ent, ref BeforeGotEmaggedEvent args)

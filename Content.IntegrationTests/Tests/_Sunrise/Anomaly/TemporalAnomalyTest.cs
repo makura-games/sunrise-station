@@ -452,8 +452,8 @@ public sealed class TemporalAnomalyTest
         {
             anomaly = entities.SpawnEntity(Anomaly, map.GridCoords);
             passive = FindFields(entities, Passive).Single();
-            Assert.That(entities.GetComponent<DamageOnInteractComponent>(anomaly).IsDamageActive, Is.False);
-            Assert.That(entities.GetComponent<DamageOnAttackedComponent>(anomaly).IsDamageActive, Is.False);
+            Assert.That(entities.GetComponent<DamageOnInteractComponent>(anomaly).IsDamageActive, Is.True);
+            Assert.That(entities.GetComponent<DamageOnAttackedComponent>(anomaly).IsDamageActive, Is.True);
             anomalySystem.StartSupercriticalEvent(anomaly);
             var endTime = entities.GetComponent<AnomalySupercriticalComponent>(anomaly).EndTime;
             Assert.That(dilation.GetFieldRadius(passive, endTime), Is.Zero);
