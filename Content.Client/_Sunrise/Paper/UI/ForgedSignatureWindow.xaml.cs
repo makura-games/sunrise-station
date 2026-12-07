@@ -39,11 +39,16 @@ public sealed partial class ForgedSignatureWindow : DefaultWindow
     {
         _lastServerSignature = signature;
 
+        if (SignatureLineEdit.Text == signature)
+        {
+            _hasUnsavedChanges = false;
+            return;
+        }
+
         if (!force && _hasUnsavedChanges)
             return;
 
         _hasUnsavedChanges = false;
-        if (SignatureLineEdit.Text != signature)
-            SignatureLineEdit.Text = signature;
+        SignatureLineEdit.Text = signature;
     }
 }

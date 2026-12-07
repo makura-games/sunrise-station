@@ -1,10 +1,12 @@
 using Content.Shared.Administration.Logs;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Verbs;
 using Robust.Shared.Utility;
+
 
 namespace Content.Shared._Sunrise.Paper;
 
@@ -13,6 +15,7 @@ public sealed partial class ForgedSignatureSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
 
     public override void Initialize()
     {
@@ -80,7 +83,8 @@ public sealed partial class ForgedSignatureSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return _interaction.InRangeUnobstructed(user, ent.Owner);
+        return _actionBlocker.CanInteract(user, ent.Owner)
+            && _interaction.InRangeUnobstructed(user, ent.Owner);
     }
 
     private bool OpenUi(Entity<ForgedSignatureComponent> ent, EntityUid user, bool toggle)
