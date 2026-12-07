@@ -143,8 +143,6 @@
     sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
     state: clock_sword
   - type: Appearance
-    catchPopup: clockwork-spear-caught
-    failedCatchPopup: clockwork-thrown-bounced
   - type: ClockworkSword
   - type: Unremoveable
   - type: Tool
