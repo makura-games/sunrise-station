@@ -262,7 +262,6 @@
     components:
     - type: ArtifactFunnyTarget
     - type: PassiveDamage
-      intervalHaltOnDamageTaken: 5s # сохраняем остановку регенерации после урона
       allowedStates:
       - Alive
       damage:
