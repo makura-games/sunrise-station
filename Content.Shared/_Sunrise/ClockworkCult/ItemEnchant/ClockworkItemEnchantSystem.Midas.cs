@@ -347,6 +347,25 @@ public sealed partial class ClockworkItemEnchantSystem
                 return true;
             }
 
+            // Два стержня эквивалентны одной стали, курс стали в латунь — 5:1.
+            if (stackType == "MetalRod")
+            {
+                var rodsPerBrass = comp.MetalToBrassRatio * 2;
+                if (stack.Count < rodsPerBrass)
+                {
+                    if (!quiet)
+                    {
+                        _popup.PopupEntity(
+                            Loc.GetString("clockwork-midas-not-enough-metal", ("required", rodsPerBrass)),
+                            target,
+                            user);
+                    }
+                    return false;
+                }
+
+                return true;
+            }
+
             if (stackType == comp.PlasteelStackType)
                 return stack.Count > 0;
 
@@ -434,6 +453,26 @@ public sealed partial class ClockworkItemEnchantSystem
             var brassCount = stack.Count / comp.MetalToBrassRatio;
             var metalConsumed = brassCount * comp.MetalToBrassRatio;
             if (!_stack.TryUse((target, stack), metalConsumed))
+                return false;
+
+            var spawned = Spawn(comp.SheetBrassPrototype, targetCoords);
+            if (TryComp<StackComponent>(spawned, out var brassStack))
+                _stack.SetCount((spawned, brassStack), brassCount);
+
+            _hands.TryPickupAnyHand(user, spawned);
+            _audio.PlayPvs(comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound, targetCoords);
+            _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-metal"), targetCoords, PopupType.Medium);
+            CompleteMidasCast(midasAura, user);
+            return true;
+        }
+
+        // Два стержня эквивалентны одной стали, курс стали в латунь — 5:1.
+        if (stackType == "MetalRod")
+        {
+            var rodsPerBrass = comp.MetalToBrassRatio * 2;
+            var brassCount = stack.Count / rodsPerBrass;
+            var rodsConsumed = brassCount * rodsPerBrass;
+            if (!_stack.TryUse((target, stack), rodsConsumed))
                 return false;
 
             var spawned = Spawn(comp.SheetBrassPrototype, targetCoords);
