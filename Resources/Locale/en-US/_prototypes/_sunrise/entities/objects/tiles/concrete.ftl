@@ -1,7 +1,7 @@
-ent-SunriseFloorTileItemConcreteIronsand = ironsand concrete tile
+ent-SunriseFloorTileItemConcreteIronsand = ironsand concrete
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteSmoothIronsand = ironsand smooth concrete tile
+ent-SunriseFloorTileItemConcreteSmoothIronsand = smooth ironsand concrete
     .desc = { ent-FloorTileItemBase.desc }
 
 ent-SunriseFloorTileItemConcreteDark = dark concrete tile
