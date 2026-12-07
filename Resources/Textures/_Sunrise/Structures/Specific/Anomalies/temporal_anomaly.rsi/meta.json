@@ -1,37 +1,39 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "anom4 and anom4-pulse from ParadiseSS13, https://github.com/ParadiseSS13/Paradise/blob/master/icons/effects/effects.dmi, copied from Structures/Specific/anomaly.rsi.",
+  "copyright": "Clockwork Cult heart clock (ss220-space/Paradise) + anomaly effects for Sunrise Station",
   "size": {
     "x": 32,
     "y": 32
   },
   "states": [
     {
-      "name": "anom4",
+      "name": "anom",
       "delays": [
         [
-          0.3,
-          0.3,
-          0.3,
-          0.3,
-          0.3,
-          0.3,
-          0.3
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
         ]
       ]
     },
     {
-      "name": "anom4-pulse",
+      "name": "anom-pulse",
       "delays": [
         [
-          0.15,
-          0.15,
-          0.15,
-          0.15,
-          0.15,
-          0.15,
-          0.15
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12
         ]
       ]
     }

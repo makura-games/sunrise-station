@@ -11,7 +11,6 @@
   - type: ContainerFill
     containers:
       board: []
-  # Доступ проверяет CultDoor; пустой контейнер платы не должен запрещать проход культистам.
   - type: AccessReader
     enabled: false
   - type: Sprite
@@ -25,6 +24,7 @@
     factions:
     - ClockworkCult
   - type: StationAiRemoteAccessBlocked
+  - type: ClockworkAirlock
   - type: CultDoor
     whitelist:
       components:
@@ -36,7 +36,6 @@
     allowWhenOpen: true
     paralyzeTime: 4
     refreshParalyze: true
-    # SS13: throw_at(..., 5, 1) — пять тайлов, один тайл за децисекунду.
     throwRange: 5
     throwSpeed: 10
     pushbackRatio: 0
@@ -60,7 +59,6 @@
   - type: ContainerFill
     containers:
       board: []
-  # Доступ проверяет CultDoor; пустой контейнер платы не должен запрещать проход культистам.
   - type: AccessReader
     enabled: false
   - type: Sprite
@@ -74,6 +72,7 @@
     factions:
     - ClockworkCult
   - type: StationAiRemoteAccessBlocked
+  - type: ClockworkAirlock
   - type: CultDoor
     whitelist:
       components:
@@ -85,7 +84,6 @@
     allowWhenOpen: true
     paralyzeTime: 4
     refreshParalyze: true
-    # SS13: throw_at(..., 5, 1) — пять тайлов, один тайл за децисекунду.
     throwRange: 5
     throwSpeed: 10
     pushbackRatio: 0

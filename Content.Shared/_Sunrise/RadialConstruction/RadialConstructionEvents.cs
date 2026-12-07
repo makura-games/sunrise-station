@@ -41,12 +41,20 @@ public sealed class RadialConstructionBoundUserInterfaceState : BoundUserInterfa
     /// </summary>
     public readonly Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>> PersonalLimitReachedRecipes;
 
+    /// <summary>
+    /// Причины блокировки рецептов для отдельных пользователей интерфейса.
+    /// </summary>
+    public readonly Dictionary<NetEntity, Dictionary<ProtoId<RadialStructureRecipePrototype>, string>> PersonalFailureReasons;
+
     public RadialConstructionBoundUserInterfaceState(
         HashSet<ProtoId<RadialStructureRecipePrototype>> limitReachedRecipes,
-        Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>? personalLimitReachedRecipes = null)
+        Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>? personalLimitReachedRecipes = null,
+        Dictionary<NetEntity, Dictionary<ProtoId<RadialStructureRecipePrototype>, string>>? personalFailureReasons = null)
     {
         LimitReachedRecipes = limitReachedRecipes;
         PersonalLimitReachedRecipes = personalLimitReachedRecipes ??
             new Dictionary<NetEntity, HashSet<ProtoId<RadialStructureRecipePrototype>>>();
+        PersonalFailureReasons = personalFailureReasons ??
+            new Dictionary<NetEntity, Dictionary<ProtoId<RadialStructureRecipePrototype>, string>>();
     }
 }

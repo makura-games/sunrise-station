@@ -34,7 +34,7 @@ public sealed partial class ClockworkReconstructEffectComponent : Component
     /// Пиковый масштаб спрайта после расширения.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float MaxScale = 3.0f;
+    public float MaxScale = 3.7f;
 
     /// <summary>
     /// Длительность расширения до срабатывания эффекта волны.
@@ -76,7 +76,7 @@ public sealed partial class ClockworkReconstructEffectComponent : Component
     /// Радиус конверсии и лечения волны.
     /// </summary>
     [DataField]
-    public float Radius = 4f;
+    public float Radius = 5.5f;
 
     /// <summary>
     /// Карта конверсии мира при срабатывании волны.

@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared.Emp;
 using Content.Shared.EntityEffects.Effects;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.WorldConversion;
@@ -19,6 +20,7 @@ public sealed partial class ClockworkItemEnchantSystem
 {
 
     [Dependency] private EntityQuery<ClockworkShardComponent> _shardQuery = default!;
+    [Dependency] private EntityQuery<CogscarabComponent> _cogscarabQuery = default!;
     [Dependency] private EntityQuery<MindContainerComponent> _mindContainerQuery = default!;
     [Dependency] private EntityQuery<HumanoidProfileComponent> _humanoidQuery = default!;
 
@@ -307,9 +309,9 @@ public sealed partial class ClockworkItemEnchantSystem
 
         if (activeEnchant.EnchantId == shard.Comp.EmpEnchant)
         {
-            // Запускаем внешний лёгкий и внутренний сильный ЭМИ-импульс.
-            _emp.EmpPulse(userCoords, shard.Comp.EmpLightRange, shard.Comp.EmpLightEnergy, shard.Comp.EmpLightDisableDuration, user);
-            _emp.EmpPulse(userCoords, shard.Comp.EmpRange, shard.Comp.EmpEnergy, shard.Comp.EmpDisableDuration, user, playSound: false);
+            // Запускаем внешний лёгкий и внутренний сильный культовый ЭМИ-импульс (не затрагивающий служителей Ратвара).
+            TriggerClockworkEmpPulse(userCoords, shard.Comp.EmpLightRange, shard.Comp.EmpLightEnergy, shard.Comp.EmpLightDisableDuration, user);
+            TriggerClockworkEmpPulse(userCoords, shard.Comp.EmpRange, shard.Comp.EmpEnergy, shard.Comp.EmpDisableDuration, user, playSound: false);
             _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpRange, shard.Comp.StrongEmpVisual);
             _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpLightRange, shard.Comp.LightEmpVisual);
         }
@@ -327,6 +329,32 @@ public sealed partial class ClockworkItemEnchantSystem
     #endregion
 
     #region Helpers
+
+    /// <summary>
+    /// Запускает культовый ЭМИ-импульс, не затрагивающий служителей Ратвара (включая обращённых боргов и когскарабов).
+    /// </summary>
+    private void TriggerClockworkEmpPulse(
+        MapCoordinates mapCoordinates,
+        float range,
+        float energyConsumption,
+        TimeSpan duration,
+        EntityUid? user = null,
+        bool playSound = true)
+    {
+        foreach (var uid in _lookup.GetEntitiesInRange(mapCoordinates, range))
+        {
+            if (_cultistQuery.HasComponent(uid) || _cogscarabQuery.HasComponent(uid))
+                continue;
+
+            _emp.TryEmpEffects(uid, energyConsumption, duration, user);
+        }
+
+        if (_net.IsServer)
+            Spawn(SharedEmpSystem.EmpPulseEffectPrototype, mapCoordinates);
+
+        if (playSound)
+            _audio.PlayPredicted(SharedEmpSystem.EmpSound, _transform.ToCoordinates(mapCoordinates), user);
+    }
 
     private void ActivateReconstruct(Entity<ClockworkShardComponent> shard, EntityUid user, EntityCoordinates moverCoords, MapCoordinates userCoords)
     {

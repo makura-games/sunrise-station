@@ -28,9 +28,9 @@
     # TODO: Нарисовать отдельные спрайты временной аномалии.
     sprite: _Sunrise/Structures/Specific/Anomalies/temporal_anomaly.rsi
     layers:
-    - state: anom4
+    - state: anom
       map: ["enum.AnomalyVisualLayers.Base"]
-    - state: anom4-pulse
+    - state: anom-pulse
       map: ["enum.AnomalyVisualLayers.Animated"]
       visible: false
   - type: PointLight
@@ -38,10 +38,6 @@
     energy: 3
     color: "#91CFF1"
     castShadows: false
-  - type: DamageOnInteract
-    isDamageActive: false
-  - type: DamageOnAttacked
-    isDamageActive: false
 
 - type: entity
   id: SunriseTemporalAnomalyField

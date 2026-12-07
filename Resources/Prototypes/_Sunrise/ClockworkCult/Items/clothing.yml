@@ -1,9 +1,19 @@
 - type: entity
-  parent: [ClothingOuterBase, AllowSuitStorageClothing]
+  parent: ClothingOuterBase
   id: SunriseClockworkRobe
   name: clockwork robe
   description: An ornate robe made from woven golden silks and brass threads, worn by servants of Ratvar.
   components:
+  - type: AllowSuitStorage
+    whitelist:
+      components:
+      - ClockworkThrownWeapon
+      - ClockworkSlab
+      - ClockworkShard
+      - ClockworkBrassmaker
+      - ClockworkSoulVessel
+      - ClockworkPinpointer
+      - IntegrationCogItem
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_robe
@@ -77,11 +87,21 @@
         interactionRange: 2.0
 
 - type: entity
-  parent: [ClothingOuterBase, AllowSuitStorageClothing]
+  parent: ClothingOuterBase
   id: SunriseClockworkCuirass
   name: clockwork cuirass
   description: A masterwork breastplate crafted from thick brass plates and whirling gears that absorb and deflect kinetic impact.
   components:
+  - type: AllowSuitStorage
+    whitelist:
+      components:
+      - ClockworkThrownWeapon
+      - ClockworkSlab
+      - ClockworkShard
+      - ClockworkBrassmaker
+      - ClockworkSoulVessel
+      - ClockworkPinpointer
+      - IntegrationCogItem
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_cuirass

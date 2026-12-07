@@ -7,4 +7,9 @@ namespace Content.Server._Sunrise.Anomaly;
 public sealed partial class TemporalAnomalyFieldComponent : Component
 {
     internal readonly HashSet<ICommonSession> Viewers = new();
+    internal readonly Dictionary<EntityUid, TemporalAnomalySnapshot> RecallSnapshots = new();
+    internal readonly HashSet<EntityUid> RecallSeen = new();
+    internal bool RecallActive;
+    internal bool RecallShrinking;
+    internal float RecallMinimumRadius;
 }

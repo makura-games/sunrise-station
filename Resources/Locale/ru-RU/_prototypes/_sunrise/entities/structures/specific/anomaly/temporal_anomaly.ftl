@@ -1,8 +1,11 @@
-ent-SunriseAnomalyTemporal = временная аномалия
-    .desc = Время вокруг неё течёт неравномерно. С каждым импульсом искажение распространяется дальше.
+ent-SunriseAnomalyTemporal = { ent-BaseAnomaly }
+    .suffix = Временная
+    .desc = { ent-BaseAnomaly.desc }
 ent-SunriseTemporalAnomalyField = поле временной аномалии
 ent-SunriseTemporalAnomalyAftermath = поле временного коллапса
-ent-SunriseAnomalyCoreTemporal = ядро временной аномалии
-    .desc = Остаток схлопнувшейся временной аномалии. Пульсирует с перебоями.
-ent-SunriseAnomalyCoreTemporalInert = инертное ядро временной аномалии
-    .desc = Истощённое ядро временной аномалии. Больше не пульсирует.
+ent-SunriseAnomalyCoreTemporal = { ent-BaseAnomalyCore }
+    .suffix = Временная
+    .desc = { ent-BaseAnomalyCore.desc }
+ent-SunriseAnomalyCoreTemporalInert = { ent-BaseAnomalyInertCore }
+    .suffix = Временная, Инертный
+    .desc = { ent-BaseAnomalyInertCore.desc }

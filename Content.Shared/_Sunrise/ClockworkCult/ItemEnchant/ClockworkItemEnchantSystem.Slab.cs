@@ -678,7 +678,7 @@ public sealed partial class ClockworkItemEnchantSystem
         if (_borgQuery.HasComponent(target))
         {
             var coords = _transform.GetMapCoordinates(target);
-            _emp.EmpPulse(coords, slab.Comp.StunBorgEmpRange, slab.Comp.StunBorgEmpEnergy, slab.Comp.StunBorgEmpDuration, user);
+            TriggerClockworkEmpPulse(coords, slab.Comp.StunBorgEmpRange, slab.Comp.StunBorgEmpEnergy, slab.Comp.StunBorgEmpDuration, user);
             _expandingWave.SpawnEmpWave(coords, slab.Comp.StunBorgEmpRange);
         }
         else

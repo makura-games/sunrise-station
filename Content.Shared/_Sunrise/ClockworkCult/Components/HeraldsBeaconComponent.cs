@@ -38,6 +38,24 @@ public sealed partial class HeraldsBeaconComponent : Component
     public TimeSpan HealInterval = TimeSpan.FromSeconds(6);
 
     /// <summary>
+    /// Радиус подзарядки батарей обращённых киборгов культа.
+    /// </summary>
+    [DataField]
+    public float BorgChargeRadius = 5f;
+
+    /// <summary>
+    /// Количество заряда (в Дж), восстанавливаемое обращённым киборгам за каждый импульс маяка.
+    /// </summary>
+    [DataField]
+    public float BorgChargePerPulse = 60f;
+
+    /// <summary>
+    /// Радиус, в котором активный маяк обеспечивает питанием шлюзы культа.
+    /// </summary>
+    [DataField]
+    public float AirlockPowerRadius = 10f;
+
+    /// <summary>
     /// Необязательный звук импульса маяка (по умолчанию отсутствует).
     /// </summary>
     [DataField]

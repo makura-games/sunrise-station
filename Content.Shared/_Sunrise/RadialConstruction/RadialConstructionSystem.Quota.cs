@@ -21,6 +21,7 @@ public sealed partial class RadialConstructionSystem
         EntityManager.EntityInitialized += OnQuotaEntityInitialized;
         SubscribeLocalEvent<Robust.Shared.Prototypes.PrototypesReloadedEventArgs>(OnQuotaPrototypesReloaded);
         SubscribeLocalEvent<TransformComponent, EntityTerminatingEvent>(OnQuotaEntityTerminating);
+        SubscribeLocalEvent<TransformComponent, MoveEvent>(OnQuotaActorMoved);
         SubscribeLocalEvent<TransformComponent, MapUidChangedEvent>(OnQuotaMapChanged);
         SubscribeLocalEvent<TransformComponent, MetaFlagRemoveAttemptEvent>(OnQuotaFlagRemove);
         SubscribeLocalEvent<RadialConstructionInProgressComponent, ComponentShutdown>(OnProgressShutdown);
@@ -146,6 +147,21 @@ public sealed partial class RadialConstructionSystem
             _quotaMenusDirty = true;
     }
 
+    private void OnQuotaActorMoved(Entity<TransformComponent> ent, ref MoveEvent args)
+    {
+        if (!_net.IsServer || _quotaMenus.Count == 0)
+            return;
+
+        foreach (var (_, actor) in _quotaMenus)
+        {
+            if (actor == ent.Owner)
+            {
+                _quotaMenusDirty = true;
+                return;
+            }
+        }
+    }
+
     private void OnQuotaFlagRemove(Entity<TransformComponent> ent, ref MetaFlagRemoveAttemptEvent args)
     {
         if (_quotaEntries.ContainsKey(ent.Owner))
@@ -223,9 +239,11 @@ public sealed partial class RadialConstructionSystem
             _quotaMenus.Remove((ent.Owner, args.Actor));
             if (_ui.TryGetUiState<RadialConstructionBoundUserInterfaceState>(ent.Owner, args.UiKey, out var state))
             {
+                var actorNet = GetNetEntity(args.Actor);
                 var personal = new Dictionary<NetEntity, HashSet<Robust.Shared.Prototypes.ProtoId<RadialStructureRecipePrototype>>>(state.PersonalLimitReachedRecipes);
-                if (personal.Remove(GetNetEntity(args.Actor)))
-                    _ui.SetUiState(ent.Owner, args.UiKey, new RadialConstructionBoundUserInterfaceState(state.LimitReachedRecipes, personal));
+                var personalReasons = new Dictionary<NetEntity, Dictionary<Robust.Shared.Prototypes.ProtoId<RadialStructureRecipePrototype>, string>>(state.PersonalFailureReasons);
+                if (personal.Remove(actorNet) | personalReasons.Remove(actorNet))
+                    _ui.SetUiState(ent.Owner, args.UiKey, new RadialConstructionBoundUserInterfaceState(state.LimitReachedRecipes, personal, personalReasons));
             }
             _metadata.RemoveFlag(args.Actor, MetaDataFlags.ExtraTransformEvents);
         }

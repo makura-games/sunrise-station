@@ -31,11 +31,13 @@ public partial class RadialContainer : Control
     private float _cachedLabelScale;
     private int _cachedLabelWidth;
 
-    private Vector2 _focusSize = new (64, 64);
-    private Vector2 _normalSize = new (50, 50);
+    private Vector2 _focusSize = new (72, 72);
+    private Vector2 _normalSize = new (60, 60);
+    private Vector2 _closeFocusSize = new (50, 50);
+    private Vector2 _closeNormalSize = new (42, 42);
 
-    private float _moveAniTime = 0.3f;
-    private float _focusAniTime = 0.25f;
+    private float _moveAniTime = 0.14f;
+    private float _focusAniTime = 0.12f;
 
     private string _backgroundTexture = "/Textures/Interface/Default/SlotBackground.png";
 
@@ -78,7 +80,15 @@ public partial class RadialContainer : Control
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        ActionLabelPanel.PanelOverride = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#12141AE0"),
+            BorderColor = Color.FromHex("#5A6070E6"),
+            BorderThickness = new Thickness(1),
+        };
         BindButton(CloseButton, true);
+        CloseButton.Tooltip = CloseButton.Content;
+        CloseButton.RadialTooltipDelay = 0.15f;
         CloseButton.Controller.OnPressed += _ => Close();
     }
 
@@ -171,7 +181,10 @@ public partial class RadialContainer : Control
     {
         var button = new RadialButton();
         button.Content = action;
+        button.Tooltip = action;
+        button.RadialTooltipDelay = 0.15f;
         button.Controller.TextureNormal = _resourceCache.GetTexture(_backgroundTexture);
+        button.Controller.Modulate = new Color(255, 255, 255, 220);
 
         if (texture != null)
             button.BackgroundTexture.Texture = _resourceCache.GetTexture(texture);
@@ -186,7 +199,10 @@ public partial class RadialContainer : Control
     {
         var button = new RadialButton();
         button.Content = action;
+        button.Tooltip = action;
+        button.RadialTooltipDelay = 0.15f;
         button.Controller.TextureNormal = _resourceCache.GetTexture(_backgroundTexture);
+        button.Controller.Modulate = new Color(255, 255, 255, 220);
 
         if (texture != null)
             button.BackgroundTexture.Texture = texture;
@@ -227,7 +243,7 @@ public partial class RadialContainer : Control
 
         }
 
-        CloseButton.ButtonSize = _normalSize;
+        CloseButton.ButtonSize = _closeNormalSize;
         CloseButton.Offset = Vector2.Zero;
 
         UpdateButtonPositions();
@@ -237,14 +253,14 @@ public partial class RadialContainer : Control
     {
         button.Controller.OnMouseEntered += _ =>
         {
-            PlaySizeAnimation(button, _focusSize, OutSizeAnimationKey, InSizeAnimationKey);
+            PlaySizeAnimation(button, isClose ? _closeFocusSize : _focusSize, OutSizeAnimationKey, InSizeAnimationKey);
             ActionLabel.SetMessage(button.Content ?? string.Empty);
-            ActionLabel.Visible = isClose || IsAction;
+            ActionLabelPanel.Visible = isClose || IsAction;
         };
         button.Controller.OnMouseExited += _ =>
         {
-            PlaySizeAnimation(button, _normalSize, InSizeAnimationKey, OutSizeAnimationKey);
-            ActionLabel.Visible = false;
+            PlaySizeAnimation(button, isClose ? _closeNormalSize : _normalSize, InSizeAnimationKey, OutSizeAnimationKey);
+            ActionLabelPanel.Visible = false;
         };
     }
 
@@ -257,10 +273,11 @@ public partial class RadialContainer : Control
         }
 
         LayoutContainer.SetPosition(CloseButton, CloseButton.Offset - (CloseButton.ButtonSize / 2));
-        if (ActionLabel.Visible)
+        if (ActionLabelPanel.Visible)
         {
-            LayoutContainer.SetPosition(ActionLabel,
-                new Vector2(-GetTextWidth(ActionLabel) / 4f, GetDistance(4.5f)));
+            ActionLabelPanel.Measure(Vector2Helpers.Infinity);
+            LayoutContainer.SetPosition(ActionLabelPanel,
+                new Vector2(-ActionLabelPanel.DesiredSize.X / 2f, GetDistance(NormalSize * 0.72f)));
         }
     }
 
@@ -413,9 +430,9 @@ public partial class RadialContainer : Control
 
     private float GetDistance(float offset = 0.0f)
     {
-        var distance = FocusSize * 1.2f;
+        var distance = FocusSize * 1.08f;
 
-        distance += Math.Max(0, Layout.ChildCount - MaxButtons) * (NormalSize / 3);
+        distance += Math.Max(0, Layout.ChildCount - MaxButtons) * (NormalSize / 4);
 
         return distance + offset;
     }
