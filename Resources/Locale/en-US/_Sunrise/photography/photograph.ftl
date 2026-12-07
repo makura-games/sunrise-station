@@ -21,3 +21,4 @@ ent-PhotographPurple = { ent-BasePhotograph }
 
 ent-PhotographRainbow = { ent-BasePhotograph }
     .desc = { ent-BasePhotograph.desc }
+
