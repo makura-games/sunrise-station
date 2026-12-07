@@ -257,11 +257,12 @@
   - type: XAEApplyStatusEffect
     statusEffect: StatusEffectClumsyArtifact
   - type: XAEApplyComponents
-    applyIfAlreadyHave: true # Sunrise edit - заменяем пассивное восстановление при фазировании
-    refreshOnReactivate: true # Sunrise edit - применяем новые значения к существующему компоненту
+    applyIfAlreadyHave: true # заменяем пассивное восстановление при фазировании
+    refreshOnReactivate: true # удаляем и заново добавляем компонент при повторной активации
     components:
     - type: ArtifactFunnyTarget
-    - type: PassiveDamage # Sunrise added start - постепенное клеточное повреждение при фазировании
+    - type: PassiveDamage
+      intervalHaltOnDamageTaken: 5s # сохраняем остановку регенерации после урона
       allowedStates:
       - Alive
       damage:
