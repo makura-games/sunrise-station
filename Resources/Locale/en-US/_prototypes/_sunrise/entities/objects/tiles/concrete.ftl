@@ -1,23 +1,23 @@
-ent-SunriseFloorTileItemConcreteBrown = brown concrete tile
+ent-SunriseFloorTileItemConcreteIronsand = ironsand concrete tile
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteBrownMono = brown concrete mono tile
+ent-SunriseFloorTileItemConcreteSmoothIronsand = ironsand smooth concrete tile
     .desc = { ent-FloorTileItemBase.desc }
 
 ent-SunriseFloorTileItemConcreteDark = dark concrete tile
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteDarkMono = dark concrete mono tile
+ent-SunriseFloorTileItemConcreteSmoothDark = dark smooth concrete tile
     .desc = { ent-FloorTileItemBase.desc }
 
 ent-SunriseFloorTileItemConcreteGray = gray concrete tile
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteGrayMono = gray concrete mono tile
+ent-SunriseFloorTileItemConcreteSmoothGray = gray smooth concrete tile
     .desc = { ent-FloorTileItemBase.desc }
 
 ent-SunriseFloorTileItemConcreteWhite = white concrete tile
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteWhiteMono = white concrete mono tile
+ent-SunriseFloorTileItemConcreteSmoothWhite = white smooth concrete tile
     .desc = { ent-FloorTileItemBase.desc }

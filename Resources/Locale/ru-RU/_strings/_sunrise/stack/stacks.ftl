@@ -5,11 +5,11 @@ stack-ticket =
         [many] тикетов
        *[other] тикета
     }
-stack-concrete-brown-tile-item = коричневая бетонная плитка
-stack-concrete-brown-mono-item = коричневая бетонная моноплитка
+stack-concrete-ironsand-tile-item = бетонная плитка из железопеска
+stack-concrete-smooth-ironsand-item = гладкая бетонная плитка из железопеска
 stack-concrete-dark-tile-item = тёмная бетонная плитка
-stack-concrete-dark-mono-item = тёмная бетонная моноплитка
+stack-concrete-smooth-dark-item = тёмная гладкая бетонная плитка
 stack-concrete-gray-tile-item = серая бетонная плитка
-stack-concrete-gray-mono-item = серая бетонная моноплитка
+stack-concrete-smooth-gray-item = серая гладкая бетонная плитка
 stack-concrete-white-tile-item = белая бетонная плитка
-stack-concrete-white-mono-item = белая бетонная моноплитка
+stack-concrete-smooth-white-item = белая гладкая бетонная плитка

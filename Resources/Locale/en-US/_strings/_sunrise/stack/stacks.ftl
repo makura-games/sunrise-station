@@ -2,11 +2,11 @@
     [1] ticket
     *[other] tickets
 }
-stack-concrete-brown-tile-item = brown concrete tile
-stack-concrete-brown-mono-item = brown concrete mono tile
+stack-concrete-ironsand-tile-item = ironsand concrete tile
+stack-concrete-smooth-ironsand-item = ironsand smooth concrete tile
 stack-concrete-dark-tile-item = dark concrete tile
-stack-concrete-dark-mono-item = dark concrete mono tile
+stack-concrete-smooth-dark-item = dark smooth concrete tile
 stack-concrete-gray-tile-item = gray concrete tile
-stack-concrete-gray-mono-item = gray concrete mono tile
+stack-concrete-smooth-gray-item = gray smooth concrete tile
 stack-concrete-white-tile-item = white concrete tile
-stack-concrete-white-mono-item = white concrete mono tile
+stack-concrete-smooth-white-item = white smooth concrete tile

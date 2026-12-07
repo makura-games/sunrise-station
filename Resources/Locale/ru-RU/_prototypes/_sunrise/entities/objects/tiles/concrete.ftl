@@ -1,23 +1,23 @@
-ent-SunriseFloorTileItemConcreteBrown = коричневая бетонная плитка
+ent-SunriseFloorTileItemConcreteIronsand = железопесчаный бетон
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteBrownMono = коричневая бетонная моноплитка
+ent-SunriseFloorTileItemConcreteSmoothIronsand = гладкий железопесчаный бетон
     .desc = { ent-FloorTileItemBase.desc }
 
 ent-SunriseFloorTileItemConcreteDark = тёмная бетонная плитка
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteDarkMono = тёмная бетонная моноплитка
+ent-SunriseFloorTileItemConcreteSmoothDark = тёмная гладкая бетонная плитка
     .desc = { ent-FloorTileItemBase.desc }
 
 ent-SunriseFloorTileItemConcreteGray = серая бетонная плитка
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteGrayMono = серая бетонная моноплитка
+ent-SunriseFloorTileItemConcreteSmoothGray = серая гладкая бетонная плитка
     .desc = { ent-FloorTileItemBase.desc }
 
 ent-SunriseFloorTileItemConcreteWhite = белая бетонная плитка
     .desc = { ent-FloorTileItemBase.desc }
 
-ent-SunriseFloorTileItemConcreteWhiteMono = белая бетонная моноплитка
+ent-SunriseFloorTileItemConcreteSmoothWhite = белая гладкая бетонная плитка
     .desc = { ent-FloorTileItemBase.desc }

@@ -51,11 +51,11 @@
   - FloorTileItemOldConcreteBricks
   - FloorTileItemOldConcreteTile
   - FloorTileItemOrnate
-  - SunriseFloorTileItemConcreteBrown
-  - SunriseFloorTileItemConcreteBrownMono
+  - SunriseFloorTileItemConcreteIronsand
+  - SunriseFloorTileItemConcreteSmoothIronsand
   - SunriseFloorTileItemConcreteDark
-  - SunriseFloorTileItemConcreteDarkMono
+  - SunriseFloorTileItemConcreteSmoothDark
   - SunriseFloorTileItemConcreteGray
-  - SunriseFloorTileItemConcreteGrayMono
+  - SunriseFloorTileItemConcreteSmoothGray
   - SunriseFloorTileItemConcreteWhite
-  - SunriseFloorTileItemConcreteWhiteMono
+  - SunriseFloorTileItemConcreteSmoothWhite
