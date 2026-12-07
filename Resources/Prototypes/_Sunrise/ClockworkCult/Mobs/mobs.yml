@@ -121,7 +121,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      175: Dead
+      100: Dead
   - type: CombatMode
     canDisarm: true
   - type: NpcFactionMember
@@ -131,6 +131,7 @@
     factions:
     - ClockworkCult
   - type: ClockworkCultist
+  - type: Insulated
   - type: ClockworkMarauder
   - type: TTS
     voice: Sentrybot
@@ -198,6 +199,8 @@
         - SmallMobLayer
   - type: Damageable
     damageModifierSet: Metallic
+  - type: Insulated
+  - type: EyeProtection
   - type: Injurable
     damageContainer: Silicon
   - type: MobThresholds

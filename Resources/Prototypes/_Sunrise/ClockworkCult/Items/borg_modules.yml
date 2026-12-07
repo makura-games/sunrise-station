@@ -107,6 +107,7 @@
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: clockwork tool module
   description: An integrated brass module containing seven clockwork engineering tools and an extinguisher.
+  categories: [ HideSpawnMenu ]
   components:
   - type: Tag
     tags:
@@ -133,6 +134,7 @@
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: clockwork brassmaker module
   description: An integrated brassmaking melter and brass sheet manipulator.
+  categories: [ HideSpawnMenu ]
   components:
   - type: Tag
     tags:
@@ -159,6 +161,7 @@
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: clockwork gripper module
   description: A trio of precision clockwork grippers for hauling sheets, rods, cables, tiles, electronics, and cult relics.
+  categories: [ HideSpawnMenu ]
   components:
   - type: Tag
     tags:
@@ -252,6 +255,7 @@
     allowedEnchants:
     - ClockworkEnchantSpearConfuse
     - ClockworkEnchantSpearDisable
+  - type: ClockworkSword
   - type: UserInterface
     interfaces:
       enum.RadialSelectorUiKey.Key:
@@ -278,6 +282,7 @@
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: clockwork combat module
   description: An integrated brass module containing a clockwork slab and a Ratvarian spear.
+  categories: [ HideSpawnMenu ]
   components:
   - type: Tag
     tags:
@@ -290,6 +295,13 @@
   - type: ItemBorgModule
     hands:
     - item: SunriseClockworkSlab
+    - hand:
+        emptyRepresentative: SunriseClockworkGripperPlaceholder
+        emptyLabel: clockwork-borg-slot-gripper-empty
+        whitelist:
+          components:
+          - ClockworkShard
+          - ClockworkSlab
     - item: SunriseClockworkBorgSpear
   - type: BorgModuleIcon
     icon: { sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi, state: ratvarian_spear0 }
