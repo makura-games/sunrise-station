@@ -16,7 +16,7 @@
   parent: BaseAction
   id: SynthChangeScreen
   name: change head
-  description: Change color your face.
+  description: Сhange screen.
   categories: [ HideSpawnMenu ]
   components:
   - type: Action

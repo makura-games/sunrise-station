@@ -15,10 +15,16 @@ public enum SynthScreenUiKey : byte
     Key
 }
 
+// Оставили только этот вариант класса (снизу)
 [Serializable, NetSerializable]
-public sealed class SynthScreenBoundUserInterfaceState(List<string> screenList) : BoundUserInterfaceState
+public sealed class SynthScreenBoundUserInterfaceState : BoundUserInterfaceState
 {
-    public readonly List<string> ScreenList = screenList;
+    public List<string> ScreenList;
+    
+    public SynthScreenBoundUserInterfaceState(List<string> screenList)
+    {
+        ScreenList = screenList;
+    }
 }
 
 [Serializable, NetSerializable]
@@ -29,14 +35,4 @@ public sealed class SynthScreenPrototypeSelectedMessage(string selectedId) : Bou
 
 public sealed partial class SynthChangeScreenActionEvent : InstantActionEvent
 {
-}
-
-[Serializable, NetSerializable]
-public sealed class SynthScreenBoundUserInterfaceState : BoundUserInterfaceState // класс обертка чтоб линтер не ругался(
-{
-    public List<string> ScreenList;
-    public SynthScreenBoundUserInterfaceState(List<string> screenList)
-    {
-        ScreenList = screenList;
-    }
 }

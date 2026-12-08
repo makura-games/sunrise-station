@@ -48,7 +48,10 @@ public sealed partial class SynthSystem : EntitySystem
     private void OnScreenSelected(EntityUid uid, SynthComponent component, SynthScreenPrototypeSelectedMessage args)
     {
         // Меняем маркировку в слоте Snout (0 - индекс)
-        _markingSystem.SetMarkingId(uid, HumanoidVisualLayers.Snout, 0, args.SelectedId);
+        if (!_markingSystem.SetMarkingId(uid, HumanoidVisualLayers.Snout, 0, args.SelectedId))
+        {
+            _markingSystem.AddMarking(uid, HumanoidVisualLayers.Snout, args.SelectedId, 0);
+        }
     }
 
     private void UpdateUi(EntityUid uid)
