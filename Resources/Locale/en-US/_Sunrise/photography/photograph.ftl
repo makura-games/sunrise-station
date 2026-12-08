@@ -1,5 +1,5 @@
-ent-BasePhotograph = photograph
-    .desc = { ent-BasePaper.desc }
+ent-BasePhotograph = Photograph
+    .desc = A photograph with something on it. 
 
 ent-PhotographBlack = { ent-BasePhotograph }
     .desc = { ent-BasePhotograph.desc }
