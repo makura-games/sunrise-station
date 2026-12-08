@@ -1,7 +1,7 @@
 - type: entity
   name: monkey
   id: MobBasePirateMonkey
-  parent: MobBaseAncestor
+  parent: [ SunrisePrimateDarviniumBody, MobBaseAncestor ]
   description: New church of neo-darwinists actually believe that EVERY animal evolved from a monkey. Tastes like pork, and killing them is both fun and relaxing.
   suffix: fake pirate
   components:
@@ -63,28 +63,28 @@
       id: OrganHumanBrain
       prob: 0.01
     - !type:EntSelector
-      id: LeftArmHuman
+      id: OrganHumanArmLeft
       prob: 0.01
     - !type:EntSelector
-      id: RightArmHuman
+      id: OrganHumanArmRight
       prob: 0.01
     - !type:EntSelector
-      id: LeftHandHuman
+      id: OrganHumanHandLeft
       prob: 0.01
     - !type:EntSelector
-      id: RightHandHuman
+      id: OrganHumanHandRight
       prob: 0.01
     - !type:EntSelector
-      id: LeftLegHuman
+      id: OrganHumanLegLeft
       prob: 0.01
     - !type:EntSelector
-      id: RightLegHuman
+      id: OrganHumanLegRight
       prob: 0.01
     - !type:EntSelector
-      id: LeftFootHuman
+      id: OrganHumanFootLeft
       prob: 0.01
     - !type:EntSelector
-      id: RightFootHuman
+      id: OrganHumanFootRight
       prob: 0.01
     - !type:EntSelector
       id: ScrapMedkit
@@ -121,7 +121,10 @@
   - MobHumanoidInvetorySimplified
   - MobPassiveRegen
   id: MobPirateBase
+  suffix: AI, Pirate
   components:
+  - type: NameIdentifier
+    group: GenericNumber
   # Allows ghosts/admins to quickly warp to pirates from the ghost teleport panel
   - type: GhostPanelAntagonistMarker
     name: ghost-panel-antagonist-pirate-name
@@ -130,7 +133,7 @@
   - type: Damageable
     damageModifierSet: MobPirateT1
   - type: ExplosionResistance
-    damageCoefficient: 0.25
+    damageCoefficient: 0.8
   - type: Fixtures
     fixtures:
       fix1:
@@ -144,6 +147,9 @@
         - MobLayer
   - type: NpcFactionMember
     factions:
+    - Pirate
+  - type: Access
+    tags:
     - Pirate
   - type: NpcVeteranFollower
   - type: CollectiveMind
@@ -160,6 +166,8 @@
     - Dead
   - type: TimedDespawn
     lifetime: 3600
+  - type: SpawnOnDespawn
+    prototype: RedspaceImplantEffect
   - type: RemoveComponentsOnTrigger
     triggerOnce: true
     components:
@@ -229,7 +237,6 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 125
   - type: Stamina
     baseCritThreshold: 150
   - type: DamageStateVisuals
@@ -237,7 +244,6 @@
     defaultRotation: 90
     horizontalRotation: 90
   - type: Butcherable
-    butcheringType: Spike
     spawned:
     - id: FoodMeatHuman
       amount: 5
@@ -259,8 +265,11 @@
     interfaces:
       enum.StrippingUiKey.Key:
        type: StrippableBoundUserInterface
-  - type: ToggleableNightVision
-    effect: EffectNightVisionPirate
+  - type: NightVision
+    enabled: false
+    action: ActionToggleNightVision
+    prioritized: false
+    lightingColor: '#FF983326'
   - type: ComplexInteraction
   - type: AnomalyAccent
   - type: TTS
@@ -303,11 +312,9 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 95
   - type: Stamina
     baseCritThreshold: 100
   - type: Butcherable
-    butcheringType: Spike
     spawned:
     - id: FoodMeat
       amount: 5
@@ -550,6 +557,12 @@
       - MobPirateT1SMG
       - MobPirateT1Flintlock
     rarePrototypes:
+      - PirateSquadT1LMG
+      - PirateSquadT1Breach
+      - PirateSquadT1Assault
+      - PirateSquadT1Heavy
+      - PirateSquadT1Infiltrator
+      - PirateSquadT1Monkey
       - MobPirateT1MonkeyFireBomb
       - MobPirateT1MonkeyEDagger
       - MobPirateT1Hunter
@@ -566,7 +579,7 @@
       - MobPirateT1BorgAssault
       - MobPirateT1BorgMining
       - MobPirateT1BorgDerelict
-    rareChance: 0.2
+    rareChance: 0.15
 
 - type: entity
   name: pirate T2 spawner
@@ -608,8 +621,10 @@
       - MobPirateT2Mech
       - MobPirateT2Juggernaut
       - MobPirateT2JuggernautMG
+      - MobPirateT1BorgAssault
       - MobPirateT2BorgAssault
-    rareChance: 0.2
+      - MobPirateT1BorgMining
+    rareChance: 0.15
 
 - type: entity
   name: pirate T3 spawner
@@ -645,7 +660,8 @@
       - MobPirateT3Grenadier
       - MobPirateT3Infiltrator
       - MobPirateT3Sniper
-    rareChance: 0.2
+      - MobPirateT1BorgAssault
+    rareChance: 0.15
 
 # mixed all tiers spawner
 - type: entity
@@ -897,7 +913,7 @@
     layers:
     - sprite: _Sunrise/Mobs/Species/Templates/human.rsi
       state: human
-    - sprite: Clothing/Uniforms/Jumpsuit/pirate.rsi
+    - sprite: Clothing/Uniforms/Jumpsuits/Special/pirate.rsi
       state: equipped-INNERCLOTHING
     - sprite: _Sunrise/Clothing/OuterClothing/Suits/pirateeva_armored.rsi
       state: equipped-OUTERCLOTHING-reptilian
@@ -1132,9 +1148,10 @@
     count: 1
   - type: LeechOnMarker
     leech:
-      groups:
-        Brute: -30
       types:
+        Blunt: -10
+        Slash: -10
+        Piercing: -10
         Heat: -10
         Bloodloss: -5
         Mangleness: -5
@@ -1203,9 +1220,10 @@
     count: 1
   - type: LeechOnMarker
     leech:
-      groups:
-        Brute: -30
       types:
+        Blunt: -10
+        Slash: -10
+        Piercing: -10
         Heat: -10
         Bloodloss: -5
         Mangleness: -5
@@ -1335,8 +1353,7 @@
     speechSounds: Parrot
     speechVerb: Parrot
   - type: Vocal
-    sounds:
-      Unsexed: Parrot
+    emoteSounds: Parrot
   - type: ActiveListener
   - type: Vocalizer
   - type: RadioVocalizer
@@ -1438,10 +1455,16 @@
     threshold: 0.9
     aliveTargets: false
     damage:
-      groups:
-        Brute: -20
-        Burn: -10
-        Airloss: -5
+      types:
+        Blunt: -6.67
+        Slash: -6.67
+        Piercing: -6.66
+        Heat: -2.5
+        Shock: -2.5
+        Cold: -2.5
+        Caustic: -2.5
+        Asphyxiation: -2.5
+        Bloodloss: -2.5
     whitelist:
       components:
       - NpcVeteranFollower
@@ -1458,10 +1481,16 @@
       threshold: 0.9
       aliveTargets: false
       damage:
-        groups:
-          Brute: -20
-          Burn: -10
-          Airloss: -5
+        types:
+          Blunt: -6.67
+          Slash: -6.67
+          Piercing: -6.66
+          Heat: -2.5
+          Shock: -2.5
+          Cold: -2.5
+          Caustic: -2.5
+          Asphyxiation: -2.5
+          Bloodloss: -2.5
       whitelist:
         components:
         - NpcVeteranFollower
@@ -1524,10 +1553,16 @@
     threshold: 0.9
     aliveTargets: false
     damage:
-      groups:
-        Brute: -20
-        Burn: -10
-        Airloss: -5
+      types:
+        Blunt: -6.67
+        Slash: -6.67
+        Piercing: -6.66
+        Heat: -2.5
+        Shock: -2.5
+        Cold: -2.5
+        Caustic: -2.5
+        Asphyxiation: -2.5
+        Bloodloss: -2.5
     whitelist:
       components:
       - NpcVeteranFollower
@@ -1544,10 +1579,16 @@
       threshold: 0.9
       aliveTargets: false
       damage:
-        groups:
-          Brute: -20
-          Burn: -10
-          Airloss: -5
+        types:
+          Blunt: -6.67
+          Slash: -6.67
+          Piercing: -6.66
+          Heat: -2.5
+          Shock: -2.5
+          Cold: -2.5
+          Caustic: -2.5
+          Asphyxiation: -2.5
+          Bloodloss: -2.5
       whitelist:
         components:
         - NpcVeteranFollower
@@ -1617,10 +1658,16 @@
     threshold: 0.9
     aliveTargets: false
     damage:
-      groups:
-        Brute: -30
-        Burn: -20
-        Airloss: -10
+      types:
+        Blunt: -10
+        Slash: -10
+        Piercing: -10
+        Heat: -5
+        Shock: -5
+        Cold: -5
+        Caustic: -5
+        Asphyxiation: -5
+        Bloodloss: -5
     whitelist:
       components:
       - NpcVeteranFollower
@@ -1637,10 +1684,16 @@
       threshold: 0.9
       aliveTargets: false
       damage:
-        groups:
-          Brute: -30
-          Burn: -20
-          Airloss: -10
+        types:
+          Blunt: -10
+          Slash: -10
+          Piercing: -10
+          Heat: -5
+          Shock: -5
+          Cold: -5
+          Caustic: -5
+          Asphyxiation: -5
+          Bloodloss: -5
       whitelist:
         components:
         - NpcVeteranFollower
@@ -2125,6 +2178,10 @@
   parent: [MobMovementSpeedModifierRanged, MobPirateBorgBase]
   id: MobPirateT1BorgMining
   components:
+  - type: FootprintEmitter
+    placementOffset: 0,0
+    leftBareFootState: [ footprint-tracked ]
+    rightBareFootState: [ footprint-tracked ]
   - type: Loadout
     prototypes:
     - MobPirateT1BorgMiningGear
@@ -2300,9 +2357,9 @@
     - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-unshaded
+      state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: Bola
@@ -2386,12 +2443,12 @@
     - sprite: _Sunrise/Clothing/Head/Helmets/pirate_eva_alt.rsi
       state: on-equipped-HELMET
       shader: unshaded
-    - sprite: Clothing/Uniforms/Jumpsuit/gladiator.rsi
+    - sprite: Clothing/Uniforms/Jumpsuits/Civilian/gladiator.rsi
       state: equipped-INNERCLOTHING
     - sprite: Clothing/Head/Hats/gladiator.rsi
       state: equipped-HELMET
   - type: BasicEntityAmmoProvider
-    proto: BolaSecurity
+    proto: EnergyBola
     capacity: 1
     count: 1
   - type: RechargeBasicEntityAmmo
@@ -2433,7 +2490,7 @@
     - sprite: Clothing/Head/Helmets/podwars_helmet.rsi
       state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-unshaded
+      state: equipped-head-unshaded
       shader: unshaded
     - sprite: Clothing/Head/Hats/gladiator.rsi
       state: equipped-HELMET
@@ -2516,8 +2573,6 @@
     - Dead
   - type: SpawnOnTrigger
     proto: MobPirateT2RevolverCutlass
-  - type: GibOnTrigger
-    targetUser: true
   - type: Destructible
     thresholds:
     - trigger:
@@ -2539,7 +2594,6 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 400
   - type: SlowOnDamage
     speedModifierThresholds:
       50: 1.1
@@ -2601,6 +2655,9 @@
   parent: [MobPirateBaseT2, MobPirateSparkEffectBase]
   id: MobPirateT2Juggernaut
   components:
+  - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   - type: Loadout
     prototypes:
     - MobPirateT2JuggernautGear
@@ -2624,24 +2681,22 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 250
   - type: SlowOnDamage
     speedModifierThresholds:
-      25: 1.1
-      75: 1.15
+      50: 1.1
       100: 1.2
       125: 1.3
       150: 1.4
       175: 1.5
       200: 1.6
       215: 1.8
-      225: 2
+      225: 1.9
   - type: Stamina
     baseCritThreshold: 500
   - type: HellSpawnInvincibility
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2
-    baseSprintSpeed: 2.75
+    baseWalkSpeed: 1.5
+    baseSprintSpeed: 2
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepCyborgLegs
@@ -2661,10 +2716,10 @@
     count: 1
   - type: LeechOnMarker
     leech:
-      groups:
-        Brute: -45
       types:
-        Piercing: -10
+        Blunt: -10
+        Slash: -10
+        Piercing: -25
         Heat: -5
         Bloodloss: -5
         Mangleness: -5
@@ -2674,7 +2729,7 @@
     damage:
       types:
         Blunt: 8
-        Slash: 12
+        Slash: 8
         Structural: 40
     bluntStaminaDamageFactor: 1
     soundHit:
@@ -2691,7 +2746,7 @@
     netsync: false
     radius: 1.75
     energy: 1.5
-    mask: /Textures/Effects/LightMasks/soft_cone.png
+    mask: /Textures/Effects/LightMasks/triple.png
     color: "#8cff00"
   - type: AmbientSound
     range: 4
@@ -2711,6 +2766,9 @@
   id: MobPirateT2JuggernautMG
   suffix: Machine gunner
   components:
+  - type: FootprintEmitter
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   - type: Loadout
     prototypes:
     - MobPirateT2JuggernautGearAlt
@@ -2732,7 +2790,6 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 250
   - type: Stamina
     baseCritThreshold: 500
   - type: FootstepModifier
@@ -2842,9 +2899,9 @@
     - sprite: Clothing/Shoes/Boots/jumpboots.rsi
       state: equipped-FEET-vox
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-vox
+      state: equipped-head-vox
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-unshaded-vox
+      state: equipped-head-unshaded-vox
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGrapeshot
@@ -2887,9 +2944,9 @@
     - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-reptilian
+      state: equipped-head-reptilian
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-unshaded-reptilian
+      state: equipped-head-unshaded-reptilian
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBall
@@ -2912,9 +2969,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -2957,9 +3014,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -3004,9 +3061,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGrapeshotMini
@@ -3033,9 +3090,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGlassshot
@@ -3055,9 +3112,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallMini
@@ -3079,9 +3136,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-vox
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET-vox
+      state: equipped-head-vox
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET-vox
+      state: equipped-head-unshaded-vox
       shader: unshaded
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 8
@@ -3107,8 +3164,7 @@
     speechSounds: Parrot
     speechVerb: Parrot
   - type: Vocal
-    sounds:
-      Unsexed: Parrot
+    emoteSounds: Parrot
   - type: ActiveListener
   - type: Vocalizer
   - type: RadioVocalizer
@@ -3162,9 +3218,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -3464,7 +3520,7 @@
   - type: MovementSpeedModifier
     baseSprintSpeed: 2
   - type: BatteryAmmoProvider
-    proto: CartridgeHeavyRifleRFMJ
+    proto: CartridgeHeavyRifleRSP
     fireCost: 1
   - type: BatterySelfRecharger
     autoRechargePauseTime: 9
@@ -4034,6 +4090,25 @@
   parent: [MobHostileBossBase, MobPirateVeteranChatterBase, MobPirateSparkEffectBase]
   id: MobPirateT1Boss
   components:
+  - type: RadarBlip
+    color: "#FF7A33FF"
+    scale: 2
+    shape: Triangle
+    requireInSpace: false
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: Gun
+    - type: Flammable
+      damage:
+        types:
+          Heat: 1.5
+    - type: Reflect
+    - type: HellSpawnRush
+    - type: RadarBlip
   - type: Loadout
     prototypes:
     - MobPirateGearMeleeT4Alt
@@ -4063,7 +4138,7 @@
     - sprite: Clothing/OuterClothing/Hardsuits/maxim.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/maxim.rsi
-      state: equipped-HELMET-reptilian
+      state: equipped-head-reptilian
     - sprite: Clothing/Shoes/Boots/jumpboots.rsi
       state: equipped-FEET
   - type: HellSpawnInvincibility
@@ -4110,6 +4185,25 @@
   parent: [MobHostileBossBase, MobPirateVeteranChatterBaseT2Ranged]
   id: MobPirateT2Boss
   components:
+  - type: RadarBlip
+    color: "#FFD447FF"
+    scale: 2
+    shape: Circle
+    requireInSpace: false
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: Gun
+    - type: Flammable
+      damage:
+        types:
+          Heat: 1.5
+    - type: Reflect
+    - type: HellSpawnRush
+    - type: RadarBlip
   - type: Loadout
     prototypes:
     - MobPirateGearRangedT4
@@ -4135,7 +4229,7 @@
     layers:
     - sprite: _Sunrise/Mobs/Species/Templates/human.rsi
       state: human
-    - sprite: Clothing/Uniforms/Jumpsuit/color.rsi
+    - sprite: Clothing/Uniforms/Jumpsuits/Color/color.rsi
       state: equipped-INNERCLOTHING
       color: "#d3bf86"
     - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/piratecaptain.rsi
@@ -4170,6 +4264,11 @@
   parent: [MobHostileBossBase, MobPirateVeteranChatterBaseT3Ranged, MobPirateSparkEffectBase]
   id: MobPirateT3Boss
   components:
+  - type: RadarBlip
+    color: "#C642FFFF"
+    scale: 2
+    shape: Square
+    requireInSpace: false
   - type: MechVulnerableToEMP
   - type: NPCUseActionWhenTargetInRange
     delay: 2
@@ -4188,14 +4287,21 @@
   - type: Sprite
     drawdepth: Mobs
     noRot: true
-    sprite: Objects/Specific/Mech/durand.rsi
+    sprite: _Sunrise/Objects/Specific/Mech/durand.rsi
     scale: 1.08, 1.08
     layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: warboss
     - map: [ "enum.DamageStateVisualLayers.BaseUnshaded"]
       state: warboss-unshaded
       shader: unshaded
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: warboss-moving
+    noMovementLayers:
+      movement:
+        state: warboss
   - type: RotationVisuals
     defaultRotation: 0
     horizontalRotation: 0
@@ -4216,15 +4322,24 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      449: Critical
-      450: Dead
+      800: Critical
+      801: Dead
   - type: TriggerOnMobstateChange
     mobState:
     - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: Gun
+    - type: Flammable
+      damage:
+        types:
+          Heat: 1.5
+    - type: Reflect
+    - type: HellSpawnRush
+    - type: RadarBlip
   - type: SpawnOnTrigger
     proto: MobPirateT3Revolver
-  - type: GibOnTrigger
-    targetUser: true
   - type: Destructible
     thresholds:
     - trigger:
@@ -4246,7 +4361,6 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 450
   - type: SlowOnDamage
     speedModifierThresholds:
       150: 0.9
@@ -4256,8 +4370,8 @@
   - type: Stamina
     baseCritThreshold: 9999
   - type: MovementSpeedModifier
-    baseWalkSpeed: 1.5
-    baseSprintSpeed: 2.25
+    baseWalkSpeed: 1
+    baseSprintSpeed: 1
   - type: Repairable
     fuelCost: 25
     doAfterDelay: 10
@@ -4305,7 +4419,6 @@
     maxOffset: 5
     pvsIncrease: 0.6
   - type: HellSpawnInvincibility
-  - type: HellSpawnSpiral
   - type: AutoImplant
     implants:
     - CreepyLaughImplant

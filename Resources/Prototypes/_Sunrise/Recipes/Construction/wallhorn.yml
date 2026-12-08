@@ -1,0 +1,16 @@
+- type: construction
+  id: !type:CreateVariants
+    values: [ SunriseWallhornBlack, SunriseWallhornWhite ]
+  name: !type:CreateVariants
+    values: [ construction-sunrise-wallhorn-black, construction-sunrise-wallhorn-white ]
+  hide: !type:CreateVariants
+    values: [ false, true ]
+  graph: SunriseWallhorn
+  startNode: start
+  targetNode: !type:CreateVariants
+    values: [ wallhornBlack, wallhornWhite ]
+  category: construction-category-structures
+  placementMode: SnapgridCenter
+  objectType: Structure
+  canRotate: true
+  canBuildInImpassable: true

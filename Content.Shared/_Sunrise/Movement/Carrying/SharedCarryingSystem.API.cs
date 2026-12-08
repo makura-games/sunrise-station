@@ -23,19 +23,19 @@ namespace Content.Shared._Sunrise.Movement.Carrying;
 
 public abstract partial class SharedCarryingSystem
 {
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly CarryingSlowdownSystem _slowdown = default!;
-    [Dependency] private readonly SharedVirtualItemSystem _virtualItem = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly PullingSystem _pulling = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private CarryingSlowdownSystem _slowdown = default!;
+    [Dependency] private SharedVirtualItemSystem _virtualItem = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     #region Start carrying
 
@@ -185,21 +185,24 @@ public abstract partial class SharedCarryingSystem
     {
         OnCarryDropped(carrier, target);
 
-        RemComp<KnockedDownComponent>(target);
-        RemComp<ActiveCarrierComponent>(carrier); // get rid of this first so we don't recusrively fire that event
+        if (Exists(target) && !Deleted(target) && !Terminating(target))
+        {
+            RemComp<KnockedDownComponent>(target);
+            RemComp<ActiveCanBeCarriedComponent>(target);
+            _actionBlocker.UpdateCanMove(target);
+            if (!Terminating(target))
+                _transform.AttachToGridOrMap(target);
+            _standing.Stand(target);
+
+            var ev = new CarryDroppedEvent();
+            RaiseLocalEvent(target, ref ev);
+        }
+
+        RemComp<ActiveCarrierComponent>(carrier);
         RemComp<CarryingSlowdownComponent>(carrier);
-        RemComp<ActiveCanBeCarriedComponent>(target);
 
-        _actionBlocker.UpdateCanMove(target);
         _virtualItem.DeleteInHandsMatching(carrier, target);
-
-        _transform.AttachToGridOrMap(target);
-
-        _standing.Stand(target);
         _movementSpeed.RefreshMovementSpeedModifiers(carrier);
-
-        var ev = new CarryDroppedEvent();
-        RaiseLocalEvent(target, ref ev);
     }
 
     #endregion
@@ -322,7 +325,7 @@ public abstract partial class SharedCarryingSystem
             ("carrier", Identity.Name(carrier, EntityManager)),
             ("target", Identity.Name(target, EntityManager)));
 
-        _popup.PopupPredicted(message, carrier, target, filter, true, type);
+        _popup.PopupEntity(message, carrier, filter, true, type);
     }
 
     #endregion

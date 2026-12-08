@@ -11,8 +11,11 @@
   cost: 5000
   recipeUnlocks:
   - ProximitySensor
-  - Nanopaste # Sunrise-Add
-  - HandheldRoboAnalyzer # Sunrise-Add
+  # Sunrise-Edit-Start
+  - Nanopaste
+  - HandheldRoboAnalyzer
+  - BorgModuleRobotics
+  # Sunrise-Edit-End
 
 - type: technology
   id: BasicAnomalousResearch
@@ -163,3 +166,17 @@
   cost: 10000
   recipeUnlocks:
   - DeviceDesynchronizer
+
+- type: technology
+  id: TeleSci
+  name: research-technology-telesci
+  icon:
+    sprite: Effects/portal.rsi
+    state: portal-artifact
+  discipline: Experimental
+  tier: 3
+  cost: 10000
+  recipeUnlocks:
+  - StationTeleportersControlCircuitboard
+  - StationTeleporterMachineCircuitboard
+  - TeleporterChipBlank

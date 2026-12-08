@@ -1,4 +1,4 @@
-﻿# spawn animation, spawns actual narsie when it ends
+# spawn animation, spawns actual narsie when it ends
 - type: entity
   id: MobHellspawnBossSpawn
   suffix: Spawn
@@ -49,9 +49,22 @@
   # categories: [ HideSpawnMenu ]
   suffix: Boss
   components:
+  - type: RadarBlip
+    color: "#FF2A2AFF"
+    scale: 2
+    shape: Circle
+    requireInSpace: false
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: RadarBlip
   - type: Damageable
-    damageContainer: BiologicalMetaphysical
     damageModifierSet: HellSpawnBoss
+  - type: Injurable
+    damageContainer: BiologicalMetaphysical
   - type: ExplosionResistance
     damageCoefficient: 0.25
   - type: Fixtures
@@ -128,8 +141,8 @@
     distance: 2
     speed: 12
   # Abilities end
-  - type: Butcherable
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: ClothingUniformJumpsuitGalaxyBlue
       prob: 0.75
     - id: ClothingUniformJumpsuitGalaxyRed
@@ -261,7 +274,9 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MeatLaserImpact
-  - type: PressureImmunity
+  - type: PermanentStatusEffects
+    statusEffects:
+    - StatusEffectPressureImmunity
   - type: Tag
     tags:
     - Hellspawn
@@ -285,6 +300,16 @@
   - type: HellSpawnConsole
   - type: Godmode
   - type: BlockedTool
+  - type: RadarBlip
+    color: "#780a0a81"
+    scale: 2.5
+    shape: Circle
+    requireInSpace: false
+  - type: PointLight
+    radius: 1
+    energy: 4.5
+    color: "#ff4242"
+    castShadows: true
 
 - type: entity
   name: boss battle altar spawner
@@ -321,7 +346,6 @@
   - type: PassiveDamage
     allowedStates:
     - Alive
-    damageCap: 50
     damage:
       types:
         Blunt: 3.75

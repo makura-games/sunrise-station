@@ -5,7 +5,4 @@ description: Strict naming standards in Space Station 14 for C#, YAML prototypes
 
 # Cursor Bridge
 
-Canonical bridge skill file:
-../../../.claude/skills/ss14-naming-conventions/SKILL.md.
-
-Use that file as the entrypoint and follow its source mapping.
+Use the [canonical skill](../../../.agents/skills/ss14-naming-conventions/SKILL.md) as the entrypoint. Resolve its resource paths from the canonical skill directory.

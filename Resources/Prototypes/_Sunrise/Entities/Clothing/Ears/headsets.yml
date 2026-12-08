@@ -9,6 +9,7 @@
     containers:
       key_slots: !type:Container
   - type: Headset
+    toggleAction: ActionToggleHeadset
   - type: EncryptionKeyHolder
     keySlots: 4
   - type: Sprite
@@ -19,6 +20,10 @@
     slots:
     - ears
     sprite: Clothing/Ears/Headsets/base.rsi
+  - type: UserInterface
+    interfaces:
+      enum.HeadsetUiKey.Key:
+        type: HeadsetBoundUserInterface
 
 - type: entity
   abstract: true
@@ -111,7 +116,7 @@
     sprite: _Sunrise/Clothing/Ears/Headsets/command.rsi
 
 - type: entity
-  parent: ClothingHeadset
+  parent: [ClothingHeadset, BaseCommandContraband]
   id: ClothingHeadsetBlueShieldEnsign
   name: blue shield ensign headset
   description:
@@ -138,6 +143,7 @@
       key_slots:
       - EncryptionKeyBlueShield
       - EncryptionKeyCommon
+      - EncryptionKeyCommand # Cause we dont have Ensign on station.
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/command.rsi
   - type: Clothing
@@ -303,7 +309,6 @@
       key_slots:
       - EncryptionKeyERT
       - EncryptionKeyStationMaster
-      - EncryptionKeyLaw
       - EncryptionKeyBlueShield
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/ert.rsi
@@ -323,7 +328,6 @@
       - EncryptionKeyDeathSquad
       - EncryptionKeyERT
       - EncryptionKeyStationMaster
-      - EncryptionKeyLaw
       - EncryptionKeyBlueShield
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/deathsquad.rsi
@@ -345,7 +349,6 @@
       - EncryptionKeyDeathSquad
       - EncryptionKeyERT
       - EncryptionKeyStationMaster
-      - EncryptionKeyLaw
       - EncryptionKeyBlueShield
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/specopsofficer.rsi
@@ -364,7 +367,6 @@
     containers:
       key_slots:
       - EncryptionKeyStationMaster
-      - EncryptionKeyLaw
       - EncryptionKeyBlueShield
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/representative.rsi

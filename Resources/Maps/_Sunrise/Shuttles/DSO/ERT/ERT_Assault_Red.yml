@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 270.0.0
+  engineVersion: 271.1.0
   forkId: ""
   forkVersion: ""
-  time: 12/29/2025 17:08:23
-  entityCount: 449
+  time: 06/10/2026 17:04:21
+  entityCount: 463
 maps: []
 grids:
 - 1
@@ -47,7 +47,7 @@ entities:
       chunks:
         0,0:
           ind: 0,0
-          tiles: agAAAAAAAGoAAAAAAABqAAAAAAAAbwAAAAAAAGoAAAAAAACDAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoAAAAAAABqAAAAAAAAbwAAAAAAAGoAAAAAAABvAAAAAAAAbQAAAAAAAGwAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAYgAAAAAAAIMAAAAAAABqAAAAAAAAbwAAAAAAAEUAAAAAAABFAAAAAAAARQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAGIAAAAAAACDAAAAAAAAbQAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAABiAAAAAAAAgwAAAAAAAEUAAAAAAABFAAAAAAAAgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABtAAAAAAAAgwAAAAAAAIMAAAAAAABFAAAAAAAARQAAAAAAAIMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAGIAAAAAAACDAAAAAAAARQAAAAAAAEUAAAAAAACCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAAAAABiAAAAAAAAbAAAAAAAAIMAAAAAAACDAAAAAAAAggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABsAAAAAAAAbAAAAAAAAGIAAAAAAACDAAAAAAAAggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAGwAAAAAAACDAAAAAAAAgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGIAAAAAAABiAAAAAAAAgwAAAAAAAIMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAAAAAAAAgwAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          tiles: agAAAAAAAGoAAAAAAABqAAAAAAAAbwAAAAAAAGoAAAAAAACDAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoAAAAAAABqAAAAAAAAbwAAAAAAAGoAAAAAAABvAAAAAAAAbQAAAAAAAGwAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAYgAAAAAAAIMAAAAAAABqAAAAAAAAbwAAAAAAAEUAAAAAAABFAAAAAAAARQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAGIAAAAAAACDAAAAAAAAbQAAAAAAAIMAAAAAAACDAAAAAAAAgwAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAABiAAAAAAAAgwAAAAAAAEUAAAAAAABFAAAAAAAAgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABtAAAAAAAAgwAAAAAAAIMAAAAAAABFAAAAAAAARQAAAAAAAIMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAGIAAAAAAACDAAAAAAAARQAAAAAAAEUAAAAAAACCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAAAAABiAAAAAAAAbAAAAAAAAIMAAAAAAACDAAAAAAAAggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABsAAAAAAAAbAAAAAAAAGIAAAAAAACDAAAAAAAAggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAGwAAAAAAACDAAAAAAAAgwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGIAAAAAAABiAAAAAAAAgwAAAAAAAIMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAAAAAAAAgwAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
         0,-1:
           ind: 0,-1
@@ -419,6 +419,8 @@ entities:
     - type: IFF
       color: '#FB4747FF'
     - type: ExplosionAirtightGrid
+    - type: TileHistory
+      chunkHistory: {}
 - proto: AirCanister
   entities:
   - uid: 2
@@ -529,7 +531,7 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-- proto: AtmosDeviceFanTinyDev
+- proto: AtmosDeviceFanTiny
   entities:
   - uid: 12
     components:
@@ -669,6 +671,14 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 2.5,-1.5
+      parent: 1
+- proto: ButtonFrameCautionSecurity
+  entities:
+  - uid: 199
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -0.5,6.5
       parent: 1
 - proto: ButtonFrameExit
   entities:
@@ -1023,6 +1033,16 @@ entities:
     - type: Transform
       pos: 3.5,-1.5
       parent: 1
+  - uid: 231
+    components:
+    - type: Transform
+      pos: 2.5,-3.5
+      parent: 1
+  - uid: 458
+    components:
+    - type: Transform
+      pos: 2.5,-2.5
+      parent: 1
 - proto: CableHVStack
   entities:
   - uid: 31
@@ -1154,6 +1174,11 @@ entities:
     - type: Transform
       pos: -0.5,-1.5
       parent: 1
+  - uid: 460
+    components:
+    - type: Transform
+      pos: -0.5,4.5
+      parent: 1
 - proto: CableMVStack
   entities:
   - uid: 32
@@ -1163,6 +1188,80 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
+- proto: CartridgeCharon280mmSlug
+  entities:
+  - uid: 304
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
+  - uid: 305
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
+  - uid: 334
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
+  - uid: 337
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
+  - uid: 338
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
+  - uid: 344
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
+  - uid: 354
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
+  - uid: 412
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
+  - uid: 414
+    components:
+    - type: Transform
+      parent: 303
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 303
 - proto: Catwalk
   entities:
   - uid: 8
@@ -1327,11 +1426,11 @@ entities:
       rot: 3.141592653589793 rad
       pos: 1.5,9.5
       parent: 1
-  - uid: 199
+  - uid: 207
     components:
     - type: Transform
       rot: 3.141592653589793 rad
-      pos: -1.5,5.5
+      pos: -1.5,6.5
       parent: 1
 - proto: ChemDispenser
   entities:
@@ -1505,6 +1604,13 @@ entities:
     - type: Transform
       pos: 1.5,10.5
       parent: 1
+- proto: ComputerNTERTUplinkRed
+  entities:
+  - uid: 55
+    components:
+    - type: Transform
+      pos: 1.5,2.5
+      parent: 1
 - proto: ComputerRadar
   entities:
   - uid: 206
@@ -1513,16 +1619,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 2.5,8.5
       parent: 1
-  - uid: 207
-    components:
-    - type: Transform
-      pos: -1.5,6.5
-      parent: 1
-  - uid: 231
-    components:
-    - type: Transform
-      pos: 3.5,5.5
-      parent: 1
 - proto: ComputerShuttle
   entities:
   - uid: 208
@@ -1530,6 +1626,45 @@ entities:
     - type: Transform
       pos: 0.5,10.5
       parent: 1
+- proto: CrateCommandSecure
+  entities:
+  - uid: 303
+    components:
+    - type: MetaData
+      name: ящик боеприпасов RL-280 "Харон"
+    - type: Transform
+      anchored: True
+      pos: -2.5,4.5
+      parent: 1
+    - type: Physics
+      bodyType: Static
+    - type: EntityStorage
+      air:
+        volume: 200
+        immutable: False
+        temperature: 293.14673
+        moles:
+          Oxygen: 1.7459903
+          Nitrogen: 6.568249
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          showEnts: False
+          occludes: True
+          ents:
+          - 304
+          - 305
+          - 334
+          - 337
+          - 338
+          - 344
+          - 354
+          - 412
+          - 414
+        paper_label: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
 - proto: CrateFoodMRE
   entities:
   - uid: 98
@@ -1560,6 +1695,14 @@ entities:
           showEnts: False
           occludes: True
           ent: null
+- proto: DebugSubstationWallRecharging
+  entities:
+  - uid: 277
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -0.5,4.5
+      parent: 1
 - proto: DefibrillatorCabinetFilled
   entities:
   - uid: 209
@@ -1906,7 +2049,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -3.5,-3.5
       parent: 1
-- proto: GeneratorRTG
+- proto: GeneratorBasic15kW
   entities:
   - uid: 261
     components:
@@ -1914,7 +2057,7 @@ entities:
       pos: 3.5,-3.5
       parent: 1
     - type: CMExplosionEffect
-- proto: GeneratorWallmountBasic
+- proto: GeneratorWallmountAPU
   entities:
   - uid: 262
     components:
@@ -1928,6 +2071,16 @@ entities:
       pos: 3.5,-1.5
       parent: 1
     - type: CMExplosionEffect
+  - uid: 457
+    components:
+    - type: Transform
+      pos: 2.5,-3.5
+      parent: 1
+  - uid: 459
+    components:
+    - type: Transform
+      pos: 2.5,-2.5
+      parent: 1
 - proto: GravityGeneratorMini
   entities:
   - uid: 264
@@ -1940,7 +2093,6 @@ entities:
   - uid: 17
     components:
     - type: Transform
-      rot: 1.5707963267948966 rad
       pos: 1.5,-1.5
       parent: 1
   - uid: 79
@@ -1951,13 +2103,7 @@ entities:
   - uid: 93
     components:
     - type: Transform
-      rot: 1.5707963267948966 rad
       pos: 0.5,-1.5
-      parent: 1
-  - uid: 278
-    components:
-    - type: Transform
-      pos: -2.5,7.5
       parent: 1
   - uid: 279
     components:
@@ -1968,6 +2114,19 @@ entities:
     components:
     - type: Transform
       pos: 0.5,11.5
+      parent: 1
+- proto: GrilleDiagonal
+  entities:
+  - uid: 302
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 1.5,12.5
+      parent: 1
+  - uid: 453
+    components:
+    - type: Transform
+      pos: 0.5,12.5
       parent: 1
 - proto: Gyroscope
   entities:
@@ -2187,6 +2346,13 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 4.5,2.5
       parent: 1
+- proto: PlasticFlapsAirtightClear
+  entities:
+  - uid: 452
+    components:
+    - type: Transform
+      pos: -2.5,7.5
+      parent: 1
 - proto: PosterLegitNanotrasenLogo
   entities:
   - uid: 299
@@ -2205,37 +2371,6 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-- proto: PowerCageMedium
-  entities:
-  - uid: 302
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -2.7215285,5.6099987
-      parent: 1
-    - type: CMExplosionEffect
-  - uid: 303
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -2.2943985,5.607928
-      parent: 1
-    - type: CMExplosionEffect
-  - uid: 304
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -2.5073614,5.607928
-      parent: 1
-    - type: CMExplosionEffect
-- proto: PowerCageRecharger
-  entities:
-  - uid: 305
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: -2.5,4.5
-      parent: 1
 - proto: PoweredDimSmallLight
   entities:
   - uid: 70
@@ -2377,6 +2512,8 @@ entities:
     - type: Transform
       pos: 1.526844,9.891994
       parent: 1
+- proto: RandomHumanoidSpawnerERTEngineerGammaHighPopulation
+  entities:
   - uid: 323
     components:
     - type: Transform
@@ -2415,6 +2552,8 @@ entities:
     - type: Transform
       pos: -0.49097443,0.33317924
       parent: 1
+- proto: RandomHumanoidSpawnerERTSecurityRedHighPopulation
+  entities:
   - uid: 327
     components:
     - type: Transform
@@ -2513,13 +2652,13 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-- proto: ShuttleGunPerforator
+- proto: ShuttleGunCharon
   entities:
-  - uid: 334
+  - uid: 454
     components:
     - type: Transform
       rot: 3.141592653589793 rad
-      pos: -2.5,6.5
+      pos: -2.5,5.5
       parent: 1
 - proto: ShuttleWindow
   entities:
@@ -2549,10 +2688,18 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 0.5,11.5
       parent: 1
-  - uid: 337
+- proto: ShuttleWindowDiagonal
+  entities:
+  - uid: 461
     components:
     - type: Transform
-      pos: -2.5,7.5
+      pos: 0.5,12.5
+      parent: 1
+  - uid: 462
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 1.5,12.5
       parent: 1
 - proto: SignalButton
   entities:
@@ -2611,14 +2758,15 @@ entities:
           - Toggle
     - type: Fixtures
       fixtures: {}
-  - uid: 338
+  - uid: 278
     components:
     - type: Transform
-      pos: -1.5,6.5
+      rot: -1.5707963267948966 rad
+      pos: -0.5,6.5
       parent: 1
     - type: DeviceLinkSource
       linkedPorts:
-        334:
+        454:
         - - Pressed
           - Trigger
     - type: Fixtures
@@ -2686,11 +2834,6 @@ entities:
     - type: Transform
       pos: 1.5,6.5
       parent: 1
-  - uid: 344
-    components:
-    - type: Transform
-      pos: -2.5,5.5
-      parent: 1
 - proto: TableReinforcedGlass
   entities:
   - uid: 345
@@ -2746,9 +2889,9 @@ entities:
     - type: Transform
       pos: -3.5,-4.5
       parent: 1
-- proto: VendingMachineWallMedical
+- proto: VendingMachineWallMedicalSecurity
   entities:
-  - uid: 277
+  - uid: 455
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
@@ -2756,19 +2899,10 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-  - uid: 354
+  - uid: 456
     components:
     - type: Transform
       pos: -0.5,2.5
-      parent: 1
-    - type: Fixtures
-      fixtures: {}
-- proto: VendingMachineWallTankDispenserEVA
-  entities:
-  - uid: 76
-    components:
-    - type: Transform
-      pos: 3.5,6.5
       parent: 1
     - type: Fixtures
       fixtures: {}
@@ -2779,6 +2913,22 @@ entities:
     - type: Transform
       pos: 5.5,-3.5
       parent: 1
+- proto: WallmountRadar
+  entities:
+  - uid: 76
+    components:
+    - type: Transform
+      pos: 3.5,6.5
+      parent: 1
+    - type: Fixtures
+      fixtures: {}
+  - uid: 436
+    components:
+    - type: Transform
+      pos: -1.5,7.5
+      parent: 1
+    - type: Fixtures
+      fixtures: {}
 - proto: WallShuttle
   entities:
   - uid: 61
@@ -3323,13 +3473,6 @@ entities:
       name: Шаттл ОБР "RED"
     - type: Transform
       pos: 0.5,4.5
-      parent: 1
-- proto: WaterCooler
-  entities:
-  - uid: 55
-    components:
-    - type: Transform
-      pos: 1.5,2.5
       parent: 1
 - proto: WeaponEnergyTurretSecurity
   entities:

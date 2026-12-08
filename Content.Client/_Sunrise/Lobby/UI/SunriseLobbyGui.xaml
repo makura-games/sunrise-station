@@ -52,526 +52,537 @@
                     VerticalAlignment="Center" />
             </BoxContainer>
             <BoxContainer
-                HorizontalAlignment="Left"
                 HorizontalExpand="True"
-                Orientation="Vertical">
-                <PanelContainer Name="LeftTopPanel" StyleClasses="AngleRect">
-                    <BoxContainer
-                        HorizontalAlignment="Center"
-                        HorizontalExpand="True"
-                        Orientation="Vertical"
-                        VerticalAlignment="Top">
-                        <Label
-                            Access="Public"
-                            HorizontalAlignment="Center"
-                            HorizontalExpand="True"
-                            Name="ServerName"
-                            StyleClasses="LabelHeadingBigger"
-                            Text="{Loc 'ui-lobby-welcome'}"
-                            VAlign="Center" />
-                        <controls:HLine Color="{x:Static style:StyleNano.NanoGold}" Thickness="2" />
-                        <info:LinkBanner
-                            HorizontalAlignment="Center"
-                            Margin="3,3,3,3"
-                            Name="LinkBanner" />
-                        <controls:StripeBack>
-                            <BoxContainer
-                                HorizontalAlignment="Stretch"
-                                HorizontalExpand="True"
-                                Margin="3,3,3,3"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Stretch">
-                                <cc:UICommandButton
-                                    Access="Public"
-                                    Command="observe"
-                                    HorizontalAlignment="Stretch"
-                                    HorizontalExpand="True"
-                                    MinWidth="200"
-                                    Name="ObserveButton"
-                                    StyleClasses="ButtonBig"
-                                    Text="{Loc 'ui-lobby-observe-button'}"
-                                    WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
-                                <Button
-                                    Access="Public"
-                                    HorizontalAlignment="Stretch"
-                                    HorizontalExpand="True"
-                                    MinWidth="200"
-                                    Name="ReadyButton"
-                                    StyleClasses="ButtonBig"
-                                    Text="{Loc 'ui-lobby-ready-up-button'}"
-                                    ToggleMode="True" />
-                                <cc:CommandButton
-                                    Access="Public"
-                                    Command="ghostroles"
-                                    HorizontalAlignment="Stretch"
-                                    HorizontalExpand="True"
-                                    MinWidth="200"
-                                    Name="GhostRolesButton"
-                                    StyleClasses="ButtonBig"
-                                    Text="{Loc 'ghost-roles-window-title'}" />
-                            </BoxContainer>
-                        </controls:StripeBack>
-                        <RichTextLabel
-                            Access="Public"
-                            HorizontalAlignment="Center"
-                            Name="PlaytimeComment"
-                            Visible="False" />
-                    </BoxContainer>
-                </PanelContainer>
-                <BoxContainer
-                    Access="Public"
-                    HorizontalAlignment="Left"
-                    Margin="0,8"
-                    Name="VoteContainer"
-                    Orientation="Vertical"
-                    SeparationOverride="4"
-                    VerticalAlignment="Top" />
-            </BoxContainer>
-            <BoxContainer
-                HorizontalAlignment="Left"
-                HorizontalExpand="True"
-                Orientation="Vertical"
-                SeparationOverride="2"
-                VerticalAlignment="Stretch"
+                Name="DefaultStateMainRow"
+                Orientation="Horizontal"
+                SeparationOverride="5"
                 VerticalExpand="True">
-                <BoxContainer
-                    HorizontalAlignment="Left"
-                    MinWidth="600"
-                    Orientation="Vertical"
-                    VerticalAlignment="Bottom"
-                    VerticalExpand="True">
-                    <PanelContainer
-                        HorizontalAlignment="Stretch"
+                    <BoxContainer
+                        HorizontalAlignment="Left"
                         HorizontalExpand="True"
-                        Name="LeftBottomPanel"
-                        SizeFlagsStretchRatio="3"
-                        StyleClasses="AngleRect"
-                        VerticalAlignment="Bottom"
+                        MinWidth="750"
+                        Orientation="Vertical"
+                        SeparationOverride="8"
                         VerticalExpand="True">
                         <BoxContainer
-                            HorizontalAlignment="Stretch"
+                            HorizontalAlignment="Left"
+                            HorizontalExpand="True"
+                            Orientation="Vertical">
+                            <PanelContainer Name="LeftTopPanel" StyleClasses="AngleRect">
+                                <BoxContainer
+                                    HorizontalAlignment="Center"
+                                    HorizontalExpand="True"
+                                    Orientation="Vertical"
+                                    VerticalAlignment="Top">
+                                    <Label
+                                        Access="Public"
+                                        HorizontalAlignment="Center"
+                                        HorizontalExpand="True"
+                                        Name="ServerName"
+                                        StyleClasses="LabelHeadingBigger"
+                                        Text="{Loc 'ui-lobby-welcome'}"
+                                        VAlign="Center" />
+                                    <controls:HLine Color="{x:Static style:StyleNano.NanoGold}" Thickness="2" />
+                                    <info:LinkBanner
+                                        HorizontalAlignment="Center"
+                                        Margin="3,3,3,3"
+                                        Name="LinkBanner" />
+                                    <controls:StripeBack>
+                                        <BoxContainer
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalExpand="True"
+                                            Margin="3,3,3,3"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Stretch">
+                                            <cc:UICommandButton
+                                                Access="Public"
+                                                Command="observe"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalExpand="True"
+                                                MinWidth="200"
+                                                Name="ObserveButton"
+                                                StyleClasses="ButtonBig"
+                                                Text="{Loc 'ui-lobby-observe-button'}"
+                                                WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
+                                            <Button
+                                                Access="Public"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalExpand="True"
+                                                MinWidth="200"
+                                                Name="ReadyButton"
+                                                StyleClasses="ButtonBig"
+                                                Text="{Loc 'ui-lobby-ready-up-button'}"
+                                                ToggleMode="True" />
+                                            <Button
+                                                Name="TutorialButton"
+                                                Access="Public"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalExpand="True"
+                                                MinWidth="200"
+                                                StyleClasses="ButtonBig negative"
+                                                Text="{Loc 'ui-tutorial'}" />
+                                        </BoxContainer>
+                                    </controls:StripeBack>
+                                    <RichTextLabel
+                                        Access="Public"
+                                        HorizontalAlignment="Center"
+                                        Name="PlaytimeComment"
+                                        Visible="False" />
+                                </BoxContainer>
+                            </PanelContainer>
+                            <BoxContainer
+                                Access="Public"
+                                HorizontalAlignment="Left"
+                                Margin="0,8"
+                                Name="VoteContainer"
+                                Orientation="Vertical"
+                                SeparationOverride="4"
+                                VerticalAlignment="Top" />
+                        </BoxContainer>
+                        <BoxContainer
+                            HorizontalAlignment="Left"
                             HorizontalExpand="True"
                             Orientation="Vertical"
-                            SeparationOverride="3"
+                            SeparationOverride="2"
+                            VerticalExpand="True">
+                            <PanelContainer
+                                HorizontalAlignment="Stretch"
+                                HorizontalExpand="True"
+                                Name="LeftBottomPanel"
+                                SizeFlagsStretchRatio="3"
+                                StyleClasses="AngleRect"
+                                VerticalAlignment="Bottom"
+                                VerticalExpand="True">
+                                <BoxContainer
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalExpand="True"
+                                    Orientation="Vertical"
+                                    SeparationOverride="3"
+                                    VerticalAlignment="Stretch"
+                                    VerticalExpand="True">
+                                    <BoxContainer
+                                        Access="Public"
+                                        Name="ServersHubBox"
+                                        Orientation="Vertical"
+                                        SizeFlagsStretchRatio="2"
+                                        VerticalAlignment="Bottom"
+                                        VerticalExpand="True">
+                                        <controls:StripeBack>
+                                            <BoxContainer Name="ServersHubHeader" Orientation="Horizontal">
+                                                <Label
+                                                    Access="Public"
+                                                    Align="Center"
+                                                    HorizontalExpand="True"
+                                                    Name="ServersHubHeaderLabel"
+                                                    StyleClasses="LabelHeading"
+                                                    Text="{Loc 'lobby-gui-now-playing'}"
+                                                    VAlign="Center" />
+                                                <TextureRect
+                                                    Access="Public"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="5,1"
+                                                    MouseFilter="Pass"
+                                                    Name="ServersHubHider"
+                                                    SetSize="25 25"
+                                                    Stretch="KeepAspectCentered"
+                                                    VerticalAlignment="Center" />
+                                            </BoxContainer>
+                                        </controls:StripeBack>
+                                        <BoxContainer
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalExpand="True"
+                                            Name="ServersHubContent"
+                                            Orientation="Vertical"
+                                            VerticalAlignment="Top"
+                                            VerticalExpand="True">
+                                            <serversHub:ServersHub
+                                                Access="Public"
+                                                HorizontalExpand="True"
+                                                Name="ServersHubBody"
+                                                VerticalExpand="True" />
+                                        </BoxContainer>
+                                    </BoxContainer>
+                                    <BoxContainer
+                                        Access="Public"
+                                        Name="ContributorsBox"
+                                        Orientation="Vertical"
+                                        SizeFlagsStretchRatio="2"
+                                        VerticalAlignment="Bottom"
+                                        VerticalExpand="True">
+                                        <controls:StripeBack>
+                                            <BoxContainer Name="ContributorsHeader" Orientation="Horizontal">
+                                                <Label
+                                                    Access="Public"
+                                                    Align="Center"
+                                                    HorizontalExpand="True"
+                                                    Name="ContributorsHeaderLabel"
+                                                    StyleClasses="LabelHeading"
+                                                    Text="{Loc 'contributors-header'}"
+                                                    VAlign="Center" />
+                                                <TextureRect
+                                                    Access="Public"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="5,1"
+                                                    MouseFilter="Stop"
+                                                    Name="ContributorsHider"
+                                                    SetSize="25 25"
+                                                    Stretch="KeepAspectCentered"
+                                                    VerticalAlignment="Center" />
+                                            </BoxContainer>
+                                        </controls:StripeBack>
+                                        <BoxContainer
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalExpand="True"
+                                            Name="ContributorsContent"
+                                            Orientation="Vertical"
+                                            VerticalAlignment="Top"
+                                            VerticalExpand="True">
+                                            <contributors:ContributorsTop
+                                                Access="Public"
+                                                HorizontalExpand="True"
+                                                Name="ContributorsBody"
+                                                VerticalExpand="True" />
+                                        </BoxContainer>
+                                    </BoxContainer>
+                                    <BoxContainer
+                                        HorizontalAlignment="Stretch"
+                                        MaxWidth="725"
+                                        Name="ChangelogBox"
+                                        Orientation="Vertical"
+                                        SizeFlagsStretchRatio="5"
+                                        VerticalAlignment="Bottom"
+                                        VerticalExpand="True">
+                                        <BoxContainer
+                                            Orientation="Vertical"
+                                            VerticalAlignment="Stretch"
+                                            VerticalExpand="True">
+                                            <controls:StripeBack VerticalAlignment="Top">
+                                                <BoxContainer Name="ChangelogHeader" Orientation="Horizontal">
+                                                    <Label
+                                                        Align="Center"
+                                                        HorizontalExpand="True"
+                                                        StyleClasses="LabelHeading"
+                                                        Text="{Loc 'changelog-lobby-window-title'}"
+                                                        VAlign="Center" />
+                                                    <TextureRect
+                                                        Access="Public"
+                                                        HorizontalAlignment="Right"
+                                                        Margin="5,1"
+                                                        MouseFilter="Pass"
+                                                        Name="ChangelogHider"
+                                                        SetSize="25 25"
+                                                        Stretch="KeepAspectCentered"
+                                                        VerticalAlignment="Center" />
+                                                </BoxContainer>
+                                            </controls:StripeBack>
+                                            <BoxContainer
+                                                HorizontalAlignment="Stretch"
+                                                MaxHeight="250"
+                                                MinHeight="250"
+                                                Name="ChangelogContent"
+                                                Orientation="Vertical"
+                                                VerticalAlignment="Top"
+                                                VerticalExpand="True">
+                                                <changelog:ChangelogTab
+                                                    Access="Public"
+                                                    Name="LocalChangelogBody"
+                                                    RectClipContent="True"
+                                                    VerticalAlignment="Stretch"
+                                                    VerticalExpand="True" />
+                                            </BoxContainer>
+                                        </BoxContainer>
+                                    </BoxContainer>
+                                </BoxContainer>
+                            </PanelContainer>
+                            <PanelContainer
+                                HorizontalAlignment="Stretch"
+                                HorizontalExpand="True"
+                                Margin="0,10,0,0"
+                                Name="LobbySongPanel"
+                                StyleClasses="AngleRect"
+                                VerticalAlignment="Bottom">
+                                <RichTextLabel
+                                    Access="Public"
+                                    HorizontalAlignment="Center"
+                                    HorizontalExpand="True"
+                                    Name="LobbySong"
+                                    VerticalAlignment="Bottom" />
+                            </PanelContainer>
+                        </BoxContainer>
+                    </BoxContainer>
+                    <BoxContainer
+                        HorizontalAlignment="Right"
+                        HorizontalExpand="True"
+                        Orientation="Horizontal"
+                        SeparationOverride="5">
+                        <PanelContainer
+                            Access="Public"
+                            HorizontalAlignment="Right"
+                            Name="SocialButtonsPanel"
+                            StyleClasses="AngleRect"
+                            VerticalAlignment="Top">
+                            <BoxContainer
+                                HorizontalAlignment="Center"
+                                Margin="3,3,3,3"
+                                Orientation="Vertical"
+                                SeparationOverride="2"
+                                VerticalAlignment="Top">
+                                <BoxContainer
+                                    Orientation="Horizontal"
+                                    SeparationOverride="2">
+                                    <Button
+                                        Access="Public"
+                                        MinWidth="48"
+                                        MinHeight="48"
+                                        Name="DiscordButton"
+                                        StyleClasses="ButtonBig" />
+                                    <Button
+                                        Access="Public"
+                                        MinWidth="48"
+                                        MinHeight="48"
+                                        Name="WikiButton"
+                                        StyleClasses="ButtonBig" />
+                                </BoxContainer>
+                                <BoxContainer
+                                    Orientation="Horizontal"
+                                    SeparationOverride="2">
+                                    <Button
+                                        Access="Public"
+                                        MinWidth="48"
+                                        MinHeight="48"
+                                        Name="TelegramButton"
+                                        StyleClasses="ButtonBig" />
+                                    <Button
+                                        Access="Public"
+                                        MinWidth="48"
+                                        MinHeight="48"
+                                        Name="ReplaysButton"
+                                        StyleClasses="ButtonBig" />
+                                </BoxContainer>
+                            </BoxContainer>
+                        </PanelContainer>
+                        <PanelContainer
+                            Access="Public"
+                            HorizontalExpand="True"
+                            Name="RightPanel"
+                            StyleClasses="AngleRect"
                             VerticalAlignment="Stretch"
                             VerticalExpand="True">
                             <BoxContainer
-                                Access="Public"
-                                Name="UserProfileBox"
+                                HorizontalExpand="True"
                                 Orientation="Vertical"
-                                SizeFlagsStretchRatio="4"
+                                SeparationOverride="4"
                                 VerticalAlignment="Stretch"
                                 VerticalExpand="True">
-                                <controls:StripeBack>
-                                    <BoxContainer Name="UserProfileHeader" Orientation="Horizontal">
-                                        <Label
-                                            Access="Public"
-                                            Align="Center"
-                                            HorizontalExpand="True"
-                                            Name="UserProfileHeaderLabel"
-                                            StyleClasses="LabelHeading"
-                                            Text="{Loc 'lobby-gui-profile'}"
-                                            VAlign="Center" />
-                                        <TextureRect
-                                            Access="Public"
-                                            HorizontalAlignment="Right"
-                                            Margin="5,1"
-                                            MouseFilter="Pass"
-                                            Name="UserProfileHider"
-                                            SetSize="25 25"
-                                            Stretch="KeepAspectCentered"
-                                            VerticalAlignment="Center" />
-                                    </BoxContainer>
-                                </controls:StripeBack>
                                 <BoxContainer
                                     HorizontalAlignment="Stretch"
                                     HorizontalExpand="True"
-                                    Name="UserProfileContent"
-                                    Orientation="Vertical"
-                                    VerticalAlignment="Stretch"
-                                    VerticalExpand="True">
-                                    <userProfile:UserProfile
+                                    Margin="3,3,3,3"
+                                    Orientation="Horizontal"
+                                    SizeFlagsStretchRatio="1">
+                                    <Button
                                         Access="Public"
                                         HorizontalExpand="True"
-                                        Name="UserProfileBody"
-                                        VerticalExpand="True" />
+                                        MinWidth="40"
+                                        Name="AHelpButton"
+                                        StyleClasses="ButtonBig"
+                                        Text="{Loc 'ui-lobby-ahelp-button'}" />
+                                    <Button
+                                        Access="Public"
+                                        HorizontalExpand="True"
+                                        MinWidth="40"
+                                        Name="MHelpButton"
+                                        StyleClasses="ButtonBig"
+                                        Text="{Loc 'ui-lobby-mhelp-button'}" />
+                                    <vote:VoteCallMenuButton
+                                        HorizontalExpand="True"
+                                        MinWidth="40"
+                                        Name="CallVoteButton"
+                                        StyleClasses="ButtonBig" />
+                                    <Button
+                                        Access="Public"
+                                        HorizontalExpand="True"
+                                        MinWidth="40"
+                                        Name="OptionsButton"
+                                        StyleClasses="ButtonBig"
+                                        Text="{Loc 'ui-lobby-options-button'}" />
+                                    <Button
+                                        Access="Public"
+                                        HorizontalExpand="True"
+                                        MinWidth="40"
+                                        Name="LeaveButton"
+                                        StyleClasses="ButtonBig"
+                                        Text="{Loc 'ui-lobby-leave-button'}" />
                                 </BoxContainer>
-                            </BoxContainer>
-                            <BoxContainer
-                                Access="Public"
-                                Name="ServersHubBox"
-                                Orientation="Vertical"
-                                SizeFlagsStretchRatio="2"
-                                VerticalAlignment="Bottom"
-                                VerticalExpand="True">
-                                <controls:StripeBack>
-                                    <BoxContainer Name="ServersHubHeader" Orientation="Horizontal">
-                                        <Label
-                                            Access="Public"
-                                            Align="Center"
-                                            HorizontalExpand="True"
-                                            Name="ServersHubHeaderLabel"
-                                            StyleClasses="LabelHeading"
-                                            Text="{Loc 'lobby-gui-now-playing'}"
-                                            VAlign="Center" />
-                                        <TextureRect
-                                            Access="Public"
-                                            HorizontalAlignment="Right"
-                                            Margin="5,1"
-                                            MouseFilter="Pass"
-                                            Name="ServersHubHider"
-                                            SetSize="25 25"
-                                            Stretch="KeepAspectCentered"
-                                            VerticalAlignment="Center" />
-                                    </BoxContainer>
-                                </controls:StripeBack>
                                 <BoxContainer
-                                    HorizontalAlignment="Stretch"
                                     HorizontalExpand="True"
-                                    Name="ServersHubContent"
                                     Orientation="Vertical"
-                                    VerticalAlignment="Top"
-                                    VerticalExpand="True">
-                                    <serversHub:ServersHub
-                                        Access="Public"
-                                        HorizontalExpand="True"
-                                        Name="ServersHubBody"
-                                        VerticalExpand="True" />
-                                </BoxContainer>
-                            </BoxContainer>
-                            <BoxContainer
-                                Access="Public"
-                                Name="ContributorsBox"
-                                Orientation="Vertical"
-                                SizeFlagsStretchRatio="2"
-                                VerticalAlignment="Bottom"
-                                VerticalExpand="True">
-                                <controls:StripeBack>
-                                    <BoxContainer Name="ContributorsHeader" Orientation="Horizontal">
-                                        <Label
-                                            Access="Public"
-                                            Align="Center"
-                                            HorizontalExpand="True"
-                                            Name="ContributorsHeaderLabel"
-                                            StyleClasses="LabelHeading"
-                                            Text="{Loc 'contributors-header'}"
-                                            VAlign="Center" />
-                                        <TextureRect
-                                            Access="Public"
-                                            HorizontalAlignment="Right"
-                                            Margin="5,1"
-                                            MouseFilter="Stop"
-                                            Name="ContributorsHider"
-                                            SetSize="25 25"
-                                            Stretch="KeepAspectCentered"
-                                            VerticalAlignment="Center" />
-                                    </BoxContainer>
-                                </controls:StripeBack>
-                                <BoxContainer
-                                    HorizontalAlignment="Stretch"
-                                    HorizontalExpand="True"
-                                    Name="ContributorsContent"
-                                    Orientation="Vertical"
-                                    VerticalAlignment="Top"
-                                    VerticalExpand="True">
-                                    <contributors:ContributorsTop
-                                        Access="Public"
-                                        HorizontalExpand="True"
-                                        Name="ContributorsBody"
-                                        VerticalExpand="True" />
-                                </BoxContainer>
-                            </BoxContainer>
-                            <BoxContainer
-                                HorizontalAlignment="Stretch"
-                                MaxWidth="580"
-                                Name="ChangelogBox"
-                                Orientation="Vertical"
-                                SizeFlagsStretchRatio="5"
-                                VerticalAlignment="Bottom"
-                                VerticalExpand="True">
-                                <BoxContainer
-                                    Orientation="Vertical"
-                                    VerticalAlignment="Stretch"
-                                    VerticalExpand="True">
-                                    <controls:StripeBack VerticalAlignment="Top">
-                                        <BoxContainer Name="ChangelogHeader" Orientation="Horizontal">
+                                    SizeFlagsStretchRatio="2"
+                                    VerticalAlignment="Top">
+                                    <controls:StripeBack>
+                                        <BoxContainer Name="ServerInfoHeader" Orientation="Horizontal">
                                             <Label
                                                 Align="Center"
                                                 HorizontalExpand="True"
                                                 StyleClasses="LabelHeading"
-                                                Text="{Loc 'changelog-lobby-window-title'}"
+                                                Text="{Loc 'ui-lobby-server-info-block'}"
                                                 VAlign="Center" />
                                             <TextureRect
                                                 Access="Public"
                                                 HorizontalAlignment="Right"
                                                 Margin="5,1"
                                                 MouseFilter="Pass"
-                                                Name="ChangelogHider"
+                                                Name="ServerInfoHider"
+                                                SetSize="25 25"
+                                                Stretch="KeepAspectCentered"
+                                                VerticalAlignment="Center" />
+                                        </BoxContainer>
+                                    </controls:StripeBack>
+                                    <BoxContainer Name="ServerInfoContent" Orientation="Vertical">
+                                        <info:ServerInfo
+                                            Access="Public"
+                                            HorizontalAlignment="Left"
+                                            Margin="3,3,3,3"
+                                            MaxWidth="400"
+                                            MinSize="0 30"
+                                            Name="ServerInfo"
+                                            VerticalExpand="false" />
+                                        <Label
+                                            Access="Public"
+                                            FontColorOverride="{x:Static maths:Color.LightGray}"
+                                            HorizontalAlignment="Left"
+                                            Margin="3,3,3,3"
+                                            Name="StationTime" />
+                                    </BoxContainer>
+                                </BoxContainer>
+                                <BoxContainer
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalExpand="True"
+                                    Orientation="Vertical"
+                                    SizeFlagsStretchRatio="2"
+                                    VerticalAlignment="Top">
+                                    <controls:StripeBack Name="CharacterInfoHeader">
+                                        <BoxContainer Orientation="Horizontal">
+                                            <Label
+                                                Align="Center"
+                                                HorizontalExpand="True"
+                                                StyleClasses="LabelHeading"
+                                                Text="{Loc 'lobby-character-preview-panel-header'}"
+                                                VAlign="Center" />
+                                            <TextureRect
+                                                Access="Public"
+                                                HorizontalAlignment="Right"
+                                                Margin="5,1"
+                                                MouseFilter="Pass"
+                                                Name="CharacterInfoHider"
                                                 SetSize="25 25"
                                                 Stretch="KeepAspectCentered"
                                                 VerticalAlignment="Center" />
                                         </BoxContainer>
                                     </controls:StripeBack>
                                     <BoxContainer
-                                        HorizontalAlignment="Stretch"
-                                        MaxHeight="250"
-                                        MinHeight="250"
-                                        Name="ChangelogContent"
+                                        MinHeight="180"
+                                        Name="CharacterInfoContent"
                                         Orientation="Vertical"
-                                        VerticalAlignment="Top"
                                         VerticalExpand="True">
-                                        <changelog:ChangelogTab
+                                        <lobbyUi:LobbyCharacterPreviewPanel
                                             Access="Public"
-                                            Name="LocalChangelogBody"
-                                            RectClipContent="True"
+                                            HorizontalExpand="True"
+                                            Name="CharacterPreview" />
+                                    </BoxContainer>
+                                </BoxContainer>
+                                <BoxContainer
+                                    HorizontalExpand="True"
+                                    Orientation="Vertical"
+                                    SizeFlagsStretchRatio="5"
+                                    VerticalAlignment="Stretch"
+                                    VerticalExpand="True">
+                                    <controls:StripeBack Name="ChatHeader">
+                                        <BoxContainer Orientation="Horizontal">
+                                            <Label
+                                                Align="Center"
+                                                HorizontalExpand="True"
+                                                StyleClasses="LabelHeading"
+                                                Text="{Loc 'hud-chatbox-channel-Chat'}"
+                                                VAlign="Center" />
+                                            <TextureRect
+                                                Access="Public"
+                                                HorizontalAlignment="Right"
+                                                Margin="5,1"
+                                                MouseFilter="Pass"
+                                                Name="ChatHider"
+                                                SetSize="25 25"
+                                                Stretch="KeepAspectCentered"
+                                                VerticalAlignment="Center" />
+                                        </BoxContainer>
+                                    </controls:StripeBack>
+                                    <BoxContainer
+                                        HorizontalExpand="True"
+                                        Name="ChatContent"
+                                        VerticalAlignment="Stretch"
+                                        VerticalExpand="True">
+                                        <widgets:ChatBox
+                                            Access="Public"
+                                            HorizontalExpand="True"
+                                            Margin="3,3,3,3"
+                                            Name="Chat"
                                             VerticalAlignment="Stretch"
                                             VerticalExpand="True" />
                                     </BoxContainer>
                                 </BoxContainer>
                             </BoxContainer>
-                        </BoxContainer>
-                    </PanelContainer>
-                    <PanelContainer
-                        HorizontalAlignment="Stretch"
-                        HorizontalExpand="True"
-                        Margin="0,10,0,0"
-                        Name="LobbySongPanel"
-                        StyleClasses="AngleRect"
-                        VerticalAlignment="Bottom"
-                        VerticalExpand="True">
-                        <RichTextLabel
-                            Access="Public"
-                            HorizontalAlignment="Center"
-                            HorizontalExpand="True"
-                            Name="LobbySong"
-                            VerticalAlignment="Bottom"
-                            VerticalExpand="True" />
-                    </PanelContainer>
-                </BoxContainer>
-            </BoxContainer>
-            <BoxContainer
-                HorizontalAlignment="Right"
-                HorizontalExpand="True"
-                Orientation="Horizontal"
-                SeparationOverride="5">
-                <PanelContainer
-                    Access="Public"
-                    HorizontalAlignment="Right"
-                    Name="SocialButtonsPanel"
-                    StyleClasses="AngleRect"
-                    VerticalAlignment="Top">
-                    <BoxContainer
-                        HorizontalAlignment="Center"
-                        Margin="3,3,3,3"
-                        Orientation="Vertical"
-                        SeparationOverride="2"
-                        VerticalAlignment="Top">
-                        <BoxContainer
-                            Orientation="Horizontal"
-                            SeparationOverride="2">
-                            <Button
-                                Access="Public"
-                                MinWidth="48"
-                                MinHeight="48"
-                                Name="DiscordButton"
-                                StyleClasses="ButtonBig" />
-                            <Button
-                                Access="Public"
-                                MinWidth="48"
-                                MinHeight="48"
-                                Name="WikiButton"
-                                StyleClasses="ButtonBig" />
-                        </BoxContainer>
-                        <BoxContainer
-                            Orientation="Horizontal"
-                            SeparationOverride="2">
-                            <Button
-                                Access="Public"
-                                MinWidth="48"
-                                MinHeight="48"
-                                Name="TelegramButton"
-                                StyleClasses="ButtonBig" />
-                            <Button
-                                Access="Public"
-                                MinWidth="48"
-                                MinHeight="48"
-                                Name="ReplaysButton"
-                                StyleClasses="ButtonBig" />
-                        </BoxContainer>
+                        </PanelContainer>
                     </BoxContainer>
-                </PanelContainer>
-                <PanelContainer
-                    Access="Public"
+            </BoxContainer>
+            <PanelContainer
+                    HorizontalAlignment="Center"
                     HorizontalExpand="True"
-                    Name="RightPanel"
+                    MaxWidth="720"
+                    Name="BottomCenterProfilePanel"
                     StyleClasses="AngleRect"
-                    VerticalAlignment="Stretch"
-                    VerticalExpand="True">
+                    VerticalAlignment="Bottom">
                     <BoxContainer
-                        HorizontalExpand="True"
-                        Orientation="Vertical"
-                        SeparationOverride="4"
-                        VerticalAlignment="Stretch"
-                        VerticalExpand="True">
-                        <BoxContainer
-                            HorizontalAlignment="Stretch"
-                            HorizontalExpand="True"
-                            Margin="3,3,3,3"
-                            Orientation="Horizontal"
-                            SizeFlagsStretchRatio="1">
-                            <Button
-                                Access="Public"
+                        Access="Public"
+                        Name="UserProfileBox"
+                        Orientation="Vertical">
+                        <controls:StripeBack
+                            MouseFilter="Stop"
+                            Name="UserProfileHeader">
+                            <BoxContainer
                                 HorizontalExpand="True"
-                                MinWidth="40"
-                                Name="AHelpButton"
-                                StyleClasses="ButtonBig"
-                                Text="{Loc 'ui-lobby-ahelp-button'}" />
-                            <Button
-                                Access="Public"
-                                HorizontalExpand="True"
-                                MinWidth="40"
-                                Name="MHelpButton"
-                                StyleClasses="ButtonBig"
-                                Text="{Loc 'ui-lobby-mhelp-button'}" />
-                            <vote:VoteCallMenuButton
-                                HorizontalExpand="True"
-                                MinWidth="40"
-                                Name="CallVoteButton"
-                                StyleClasses="ButtonBig" />
-                            <Button
-                                Access="Public"
-                                HorizontalExpand="True"
-                                MinWidth="40"
-                                Name="OptionsButton"
-                                StyleClasses="ButtonBig"
-                                Text="{Loc 'ui-lobby-options-button'}" />
-                            <Button
-                                Access="Public"
-                                HorizontalExpand="True"
-                                MinWidth="40"
-                                Name="LeaveButton"
-                                StyleClasses="ButtonBig"
-                                Text="{Loc 'ui-lobby-leave-button'}" />
-                        </BoxContainer>
-                        <BoxContainer
-                            HorizontalExpand="True"
-                            Orientation="Vertical"
-                            SizeFlagsStretchRatio="2"
-                            VerticalAlignment="Top">
-                            <controls:StripeBack>
-                                <BoxContainer Name="ServerInfoHeader" Orientation="Horizontal">
-                                    <Label
-                                        Align="Center"
-                                        HorizontalExpand="True"
-                                        StyleClasses="LabelHeading"
-                                        Text="{Loc 'ui-lobby-server-info-block'}"
-                                        VAlign="Center" />
-                                    <TextureRect
-                                        Access="Public"
-                                        HorizontalAlignment="Right"
-                                        Margin="5,1"
-                                        MouseFilter="Pass"
-                                        Name="ServerInfoHider"
-                                        SetSize="25 25"
-                                        Stretch="KeepAspectCentered"
-                                        VerticalAlignment="Center" />
-                                </BoxContainer>
-                            </controls:StripeBack>
-                            <BoxContainer Name="ServerInfoContent" Orientation="Vertical">
-                                <info:ServerInfo
-                                    Access="Public"
-                                    HorizontalAlignment="Left"
-                                    Margin="3,3,3,3"
-                                    MaxWidth="400"
-                                    MinSize="0 30"
-                                    Name="ServerInfo"
-                                    VerticalExpand="false" />
+                                MouseFilter="Ignore"
+                                Orientation="Horizontal">
                                 <Label
                                     Access="Public"
-                                    FontColorOverride="{x:Static maths:Color.LightGray}"
-                                    HorizontalAlignment="Left"
-                                    Margin="3,3,3,3"
-                                    Name="StationTime" />
+                                    Align="Center"
+                                    HorizontalExpand="True"
+                                    Name="UserProfileHeaderLabel"
+                                    StyleClasses="LabelHeading"
+                                    Text="{Loc 'lobby-gui-profile'}"
+                                    VAlign="Center" />
+                                <TextureRect
+                                    Access="Public"
+                                    HorizontalAlignment="Right"
+                                    Margin="5,1"
+                                    MouseFilter="Ignore"
+                                    Name="UserProfileHider"
+                                    SetSize="25 25"
+                                    Stretch="KeepAspectCentered"
+                                    VerticalAlignment="Center" />
                             </BoxContainer>
-                        </BoxContainer>
+                        </controls:StripeBack>
                         <BoxContainer
                             HorizontalAlignment="Stretch"
                             HorizontalExpand="True"
-                            Orientation="Vertical"
-                            SizeFlagsStretchRatio="2"
-                            VerticalAlignment="Top">
-                            <controls:StripeBack Name="CharacterInfoHeader">
-                                <BoxContainer Orientation="Horizontal">
-                                    <Label
-                                        Align="Center"
-                                        HorizontalExpand="True"
-                                        StyleClasses="LabelHeading"
-                                        Text="{Loc 'lobby-character-preview-panel-header'}"
-                                        VAlign="Center" />
-                                    <TextureRect
-                                        Access="Public"
-                                        HorizontalAlignment="Right"
-                                        Margin="5,1"
-                                        MouseFilter="Pass"
-                                        Name="CharacterInfoHider"
-                                        SetSize="25 25"
-                                        Stretch="KeepAspectCentered"
-                                        VerticalAlignment="Center" />
-                                </BoxContainer>
-                            </controls:StripeBack>
-                            <BoxContainer
-                                MinHeight="180"
-                                Name="CharacterInfoContent"
-                                Orientation="Vertical"
-                                VerticalExpand="True">
-                                <lobbyUi:LobbyCharacterPreviewPanel
-                                    Access="Public"
-                                    HorizontalExpand="True"
-                                    Name="CharacterPreview" />
-                            </BoxContainer>
-                        </BoxContainer>
-                        <BoxContainer
-                            HorizontalExpand="True"
-                            Orientation="Vertical"
-                            SizeFlagsStretchRatio="5"
-                            VerticalAlignment="Stretch"
-                            VerticalExpand="True">
-                            <controls:StripeBack Name="ChatHeader">
-                                <BoxContainer Orientation="Horizontal">
-                                    <Label
-                                        Align="Center"
-                                        HorizontalExpand="True"
-                                        StyleClasses="LabelHeading"
-                                        Text="{Loc 'hud-chatbox-channel-Chat'}"
-                                        VAlign="Center" />
-                                    <TextureRect
-                                        Access="Public"
-                                        HorizontalAlignment="Right"
-                                        Margin="5,1"
-                                        MouseFilter="Pass"
-                                        Name="ChatHider"
-                                        SetSize="25 25"
-                                        Stretch="KeepAspectCentered"
-                                        VerticalAlignment="Center" />
-                                </BoxContainer>
-                            </controls:StripeBack>
-                            <BoxContainer
+                            Name="UserProfileContent"
+                            Orientation="Vertical">
+                            <userProfile:UserProfile
+                                Access="Public"
                                 HorizontalExpand="True"
-                                Name="ChatContent"
-                                VerticalAlignment="Stretch"
-                                VerticalExpand="True">
-                                <widgets:ChatBox
-                                    Access="Public"
-                                    HorizontalExpand="True"
-                                    Margin="3,3,3,3"
-                                    Name="Chat"
-                                    VerticalAlignment="Stretch"
-                                    VerticalExpand="True" />
-                            </BoxContainer>
+                                Name="UserProfileBody" />
                         </BoxContainer>
                     </BoxContainer>
                 </PanelContainer>
-            </BoxContainer>
         </Control>
         <!--  Character setup state  -->
         <!--  This is injected on startup. Funky!  -->

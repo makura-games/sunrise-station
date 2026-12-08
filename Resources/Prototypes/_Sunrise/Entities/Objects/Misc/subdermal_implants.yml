@@ -242,3 +242,39 @@
   components:
   - type: RattleOnTrigger
     radioChannel: TSF
+
+- type: entity
+  parent: BaseSubdermalImplant
+  id: SELFStorageImplant
+  name: S.E.L.F storage implant
+  description: This implant grants hidden storage within a person's body using bluespace technology.
+  categories: [HideSpawnMenu]
+  components:
+  - type: StorageImplant
+  - type: SubdermalImplant
+    implantAction: ActionOpenStorageImplant
+    whitelist:
+      components:
+      - Hands
+  - type: Storage
+    grid:
+    - 0,0,2,2
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+  - type: Item
+    size: Normal
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+- type: entity
+  parent: DeathRattleImplant
+  id: DeathRattleImplantBlueShield
+  name: blue shield death rattle implant
+  description: This implant will inform the Blue Shield radio channel should the user fall into critical condition or die.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RattleOnTrigger
+    radioChannel: BlueShield

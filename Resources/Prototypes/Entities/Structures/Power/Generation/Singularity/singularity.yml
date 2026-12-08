@@ -4,6 +4,11 @@
   description: A mesmerizing swirl of darkness that sucks in everything. If it's moving towards you, run.
   components:
   - type: Clickable
+  - type: RadarBlip # Sunrise-Edit
+    color: "#8B5CFFFF"
+    scale: 2
+    shape: Circle
+    requireInSpace: false
   - type: AmbientSound
     volume: -4
     range: 14
@@ -13,6 +18,7 @@
     bodyType: Dynamic
     bodyStatus: InAir
   - type: CanMoveInAir
+  - type: TileFrictionModifier
   - type: EventHorizon # To make the singularity consume things.
     radius: 0.5
     canBreachContainment: false
@@ -66,15 +72,9 @@
     - SingularityEngine
     - SingularityTeslaEngine
     - Power
-  - type: Tag
-    tags:
-    - GhostOnlyWarp
   - type: WarpPoint
     follow: true
-    location: singularity
-    blacklist:
-      tags:
-      - GhostOnlyWarp
+    location: location-singularity
   - type: Sprite
     sprite: Structures/Power/Generation/Singularity/singularity_1.rsi
     layers:

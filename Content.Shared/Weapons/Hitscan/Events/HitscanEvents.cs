@@ -34,14 +34,14 @@ public record struct HitscanTraceEvent
     /// <summary>
     /// Target that was being aimed at (Not necessarily hit).
     /// </summary>
-    public HashSet<EntityUid>? Target;
+    public EntityUid? Target;
 
-    // Starlight start
+    // Sunrise edit start - Starlight hitscan integration
     /// <summary>
     /// The effect list being used
     /// </summary>
     public List<HitscanTrace>? OutputTrace;
-    // Starlight end
+    // Sunrise edit end
 }
 
 /// <summary>
@@ -65,11 +65,16 @@ public record struct HitscanRaycastFiredData
     public EntityUid Gun;
 
     /// <summary>
+    /// The hitscan entity
+    /// </summary>
+    public EntityUid Hitscan;
+
+    /// <summary>
     /// Player who shot the gun, if null the gun was fired by itself.
     /// </summary>
     public EntityUid? Shooter;
 
-    // Starlight start
+    // Sunrise edit start - Starlight hitscan integration
     /// <summary>
     /// The location of the impact, if null the raycast didn't hit anyone.
     /// </summary>
@@ -79,7 +84,7 @@ public record struct HitscanRaycastFiredData
     /// A list of all hitscans in the trace, used for final rendering.
     /// </summary>
     public List<HitscanTrace> OutputTrace;
-    // Starlight end
+    // Sunrise edit end
 }
 
 /// <summary>
@@ -100,6 +105,19 @@ public struct AttemptHitscanRaycastFiredEvent
     /// </summary>
     public bool Cancelled;
 }
+
+/// <summary>
+/// Raised on the targeted entity of the hitscan to allow it to respond to being struck.
+/// </summary>
+[ByRefEvent]
+public struct HitscanRaycastStrikeEvent
+{
+    /// <summary>
+    /// Data for the hitscan that was fired.
+    /// </summary>
+    public HitscanRaycastFiredData Data;
+}
+
 
 /// <summary>
 /// Results of a hitscan raycast and will be raised on the raycast entity on itself. Stuff like the damage system should
@@ -126,11 +144,4 @@ public record struct HitscanDamageDealtEvent
     /// The amount of damage that the target was dealt.
     /// </summary>
     public DamageSpecifier DamageDealt;
-
-    // Starlight begin
-    /// <summary>
-    /// Data for the hitscan that was fired.
-    /// </summary>
-    public HitscanRaycastFiredData Data;
-    // Starlight end
 }

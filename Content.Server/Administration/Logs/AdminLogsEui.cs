@@ -17,13 +17,13 @@ using static Content.Shared.Administration.Logs.AdminLogsEuiMsg;
 
 namespace Content.Server.Administration.Logs;
 
-public sealed class AdminLogsEui : BaseEui
+public sealed partial class AdminLogsEui : BaseEui
 {
-    [Dependency] private readonly IAdminLogManager _adminLogs = default!;
-    [Dependency] private readonly IAdminManager _adminManager = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IConfigurationManager _configuration = default!;
-    [Dependency] private readonly IEntityManager _e = default!;
+    [Dependency] private IAdminLogManager _adminLogs = default!;
+    [Dependency] private IAdminManager _adminManager = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private IConfigurationManager _configuration = default!;
+    [Dependency] private IEntityManager _e = default!;
 
     private readonly ISawmill _sawmill;
 
@@ -48,10 +48,7 @@ public sealed class AdminLogsEui : BaseEui
         _filter = new LogFilter
         {
             CancellationToken = _logSendCancellation.Token,
-            // Sunrise edit start - request one extra record and keep cursor on visible page edge
-            LokiCursorOverfetch = 1,
-            Limit = _clientBatchSize + 1
-            // Sunrise edit end
+            Limit = _clientBatchSize
         };
     }
 
@@ -126,58 +123,62 @@ public sealed class AdminLogsEui : BaseEui
                     AllPlayers = request.AllPlayers,
                     IncludeNonPlayers = request.IncludeNonPlayers,
                     LastLogId = null,
-                    LastLogCursor = null,
-                    // Sunrise edit start - request one extra record and keep cursor on visible page edge
-                    LokiCursorOverfetch = 1,
-                    Limit = _clientBatchSize + 1
-                    // Sunrise edit end
+                    Limit = _clientBatchSize
                 };
 
                 var roundId = _filter.Round ??= CurrentRoundId;
                 await LoadFromDb(roundId);
 
-                SendLogs(true);
+                SendLogs(true, _filter);
                 break;
             }
             case NextLogsRequest:
             {
                 _sawmill.Info($"Admin log next batch request from admin with id {Player.UserId.UserId} and name {Player.Name}");
 
-                SendLogs(false);
+                SendLogs(false, _filter);
                 break;
             }
         }
     }
 
-    public void SetLogFilter(string? search = null, bool invertTypes = false, HashSet<LogType>? types = null)
+    public void SetLogFilter(string? search = null, List<Guid>? players = null, bool invertTypes = false, HashSet<LogType>? types = null)
     {
         var message = new SetLogFilter(
             search,
+            players,
             invertTypes,
             types);
 
         SendMessage(message);
     }
 
-    private async void SendLogs(bool replace)
+    private async void SendLogs(bool replace, LogFilter filter)
     {
         var stopwatch = new Stopwatch();
         stopwatch.Start();
 
-        var logs = await Task.Run(async () => await _adminLogs.All(_filter, _adminLogListPool.Get),
-            _filter.CancellationToken);
-
-        var hasNext = logs.Count > _clientBatchSize;
-        if (hasNext)
-            logs.RemoveRange(_clientBatchSize, logs.Count - _clientBatchSize);
+        var logs = await Task.Run(async () => await _adminLogs.All(filter, _adminLogListPool.Get),
+            filter.CancellationToken);
 
         if (logs.Count > 0)
         {
-            _filter.LogsSent += logs.Count;
-            _filter.LastLogId = logs[^1].Id;
+            filter.LogsSent += logs.Count;
+
+            var largestId = filter.DateOrder switch
+            {
+                DateOrder.Ascending => 0,
+                DateOrder.Descending => ^1,
+                _ => throw new ArgumentOutOfRangeException(nameof(filter.DateOrder), filter.DateOrder, null)
+            };
+
+            filter.LastLogId = logs[largestId].Id;
         }
 
-        var message = new NewLogs(logs, replace, hasNext);
+        var message = new NewLogs(logs, replace, logs.Count >= filter.Limit);
+
+        if (filter.CancellationToken.IsCancellationRequested)
+            return;
 
         SendMessage(message);
 

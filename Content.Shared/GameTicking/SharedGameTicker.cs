@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.StatsBoard;
+using Content.Shared._Sunrise.Storyteller; // Sunrise-Edit
 using Content.Shared.Roles;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -14,10 +15,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.GameTicking
 {
-    public abstract class SharedGameTicker : EntitySystem
+    public abstract partial class SharedGameTicker : EntitySystem
     {
-        [Dependency] private readonly IReplayRecordingManager _replay = default!;
-        [Dependency] private readonly IGameTiming _gameTiming = default!;
+        [Dependency] private IReplayRecordingManager _replay = default!;
+        [Dependency] private IGameTiming _gameTiming = default!;
 
         /// <summary>
         ///     A list storing the start times of all game rules that have been started this round.
@@ -161,7 +162,8 @@ namespace Content.Shared.GameTicking
     [Serializable, NetSerializable]
     public sealed class TickerJobsAvailableEvent(
         Dictionary<NetEntity, string> stationNames,
-        Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> jobsAvailableByStation)
+        Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> jobsAvailableByStation,
+        Dictionary<NetEntity, ProtoId<JobWeightPrototype>?> jobWeightsByStation)
         : EntityEventArgs
     {
         /// <summary>
@@ -170,6 +172,8 @@ namespace Content.Shared.GameTicking
         public Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> JobsAvailableByStation { get; } = jobsAvailableByStation;
 
         public Dictionary<NetEntity, string> StationNames { get; } = stationNames;
+
+        public Dictionary<NetEntity, ProtoId<JobWeightPrototype>?> JobWeightsByStation { get; } = jobWeightsByStation;
     }
 
     [Serializable, NetSerializable, DataDefinition]
@@ -214,6 +218,8 @@ namespace Content.Shared.GameTicking
         public RoundEndPlayerInfo[] AllPlayersEndInfo { get; }
         public string RoundEndStats { get; } // Sunrise-Edit
         public SharedStatisticEntry[] StatisticEntries { get; } // Sunrise-Edit
+        public string? StorytellerName { get; } // Sunrise-Edit
+        public StorytellerHistoryEntry[] StorytellerHistory { get; } // Sunrise-Edit
 
         /// <summary>
         /// Sound gets networked due to how entity lifecycle works between client / server and to avoid clipping.
@@ -229,6 +235,8 @@ namespace Content.Shared.GameTicking
             RoundEndPlayerInfo[] allPlayersEndInfo,
             string roundEndStats, // Sunrise-Edit
             SharedStatisticEntry[] statisticEntries, // Sunrise-Edit
+            string? storytellerName, // Sunrise-Edit
+            StorytellerHistoryEntry[] storytellerHistory, // Sunrise-Edit
             ResolvedSoundSpecifier? restartSound)
         {
             GamemodeTitle = gamemodeTitle;
@@ -239,6 +247,8 @@ namespace Content.Shared.GameTicking
             AllPlayersEndInfo = allPlayersEndInfo;
             RoundEndStats = roundEndStats; // Sunrise-Edit
             StatisticEntries = statisticEntries; // Sunrise-Edit
+            StorytellerName = storytellerName; // Sunrise-Edit
+            StorytellerHistory = storytellerHistory; // Sunrise-Edit
             RestartSound = restartSound;
         }
     }

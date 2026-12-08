@@ -16,7 +16,6 @@
     - BaseStationJobsSpawning
     - BaseStationRecords
     - BaseStationArrivals
-    - BaseStationGateway
     - BaseStationShuttles
     - BaseStationCentComm
     - BaseStationEvacuation
@@ -40,6 +39,7 @@
     - BaseStationRandomXenoArtifact
     - BaseStationCriminalRecords
     - BaseStationCorporateLaw
+    - BaseStationMainStation
   # Sunrise-End
   components:
     - type: Transform

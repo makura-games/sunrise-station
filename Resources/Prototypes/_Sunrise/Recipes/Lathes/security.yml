@@ -1,13 +1,10 @@
 - type: latheRecipe
-  id: WeaponEnergyGun
-  result: WeaponEnergyGun
-  categories:
-  - Weapons
-  completetime: 8
+  parent: BaseToolRecipe
+  id: EnergyBola
+  result: EnergyBola
   materials:
-    Steel: 2000
-    Glass: 800
-    Plastic: 500
+    Steel: 600
+    Plastic: 50
 
 - type: latheRecipe
   id: WeaponMiniEnergyGun
@@ -19,6 +16,36 @@
     Steel: 600
     Glass: 200
     Plastic: 50
+
+- type: latheRecipe
+  id: WeaponEnergyGunPistol
+  result: WeaponEnergyGunPistol
+  categories:
+  - Weapons
+  completetime: 5
+  materials:
+    Steel: 1000
+    Glass: 400
+    Plastic: 200
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponLaserLNT620
+  result: SunriseWeaponLaserLNT620Empty
+  materials:
+    Steel: 2000
+    Gold: 900
+    Glass: 400
+    Plastic: 600
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: SunriseWeaponLaserCarbineBattery
+  result: SunriseWeaponLaserCarbineBattery
+  materials:
+    Steel: 2000
+    Glass: 800
+    Plastic: 500
 
 - type: latheRecipe
   id: WeaponSunriseLaserPistol
@@ -41,15 +68,15 @@
     Plastic: 50
     Steel: 250
 
-- type: latheRecipe
-  id: ModularReceiverAuto
-  result: ModularReceiverAuto
-  categories:
-  - Weapons
-  completetime: 10
-  materials:
-    Steel: 500
-    Plastic: 50
+# - type: latheRecipe # Not use right now
+#   id: ModularReceiverAuto
+#   result: ModularReceiverAuto
+#   categories:
+#   - Weapons
+#   completetime: 10
+#   materials:
+#     Steel: 500
+#     Plastic: 50
 
 - type: latheRecipe
   id: DrozdUpgrade
@@ -82,6 +109,18 @@
     Plastic: 500
     Gold: 250
     Uranium: 50
+
+- type: latheRecipe
+  parent: BaseShieldRecipe
+  id: SunriseEnergyShieldSec
+  result: SunriseEnergyShieldSec
+  completetime: 12
+  materials:
+    Steel: 1100
+    Glass: 600
+    Plastic: 600
+    Plasma: 200
+    Gold: 200
 
 # Mech Weapons
 - type: latheRecipe
@@ -250,14 +289,13 @@
   result: ImplantCaseMantisBladeMaxGuard
   categories:
   - Cyberlimbs
-  completetime: 50
+  completetime: 25
   materials:
-    Steel: 1750
-    Plastic: 550
-    Silver: 250
-    Gold: 250
-    Glass: 300
-    Plasma: 200
+    Plastic: 450
+    Steel: 450
+    Silver: 100
+    Glass: 100
+    Plasma: 100
     Diamond: 200
     Uranium: 50
 
@@ -267,62 +305,53 @@
   result: ImplantCaseGrenadeThrower
   categories:
   - Cyberlimbs
-  completetime: 50
+  completetime: 25
   materials:
-    Plastic: 550
-    Steel: 2050
-    Silver: 250
-    Gold: 250
+    Plastic: 450
+    Steel: 450
+    Silver: 100
     Glass: 100
-
+    Plasma: 100
+    Uranium: 200
 #
 - type: latheRecipe
   id: ImplantCaseLaserEmitter
   result: ImplantCaseLaserEmitter
   categories:
   - Cyberlimbs
-  completetime: 50
+  completetime: 25
   materials:
-    Plastic: 550
-    Steel: 1850
-    Silver: 250
-    Gold: 250
-    Glass: 400
-    Diamond: 100
-    Uranium: 250
-    Plasma: 250
+    Plastic: 450
+    Steel: 450
+    Silver: 100
+    Glass: 100
+    Plasma: 100
 #
 - type: latheRecipe
   id: ImplantCaseBulwark
   result: ImplantCaseBulwark
   categories:
   - Cyberlimbs
-  completetime: 50
+  completetime: 25
   materials:
-    Plastic: 550
-    Steel: 1650
-    Silver: 250
-    Gold: 250
-    Glass: 250
-    Diamond: 300
-    Uranium: 250
-    Plasma: 250
+    Plastic: 450
+    Steel: 450
+    Silver: 100
+    Glass: 100
+    Plasma: 100
 #
 - type: latheRecipe
   id: ImplantCaseBonesaw
   result: ImplantCaseBonesaw
   categories:
   - Cyberlimbs
-  completetime: 50
+  completetime: 25
   materials:
-    Plastic: 550
-    Steel: 1850
-    Silver: 250
-    Gold: 250
-    Glass: 200
-    Diamond: 300
-    Uranium: 250
-    Plasma: 250
+    Plastic: 450
+    Steel: 450
+    Silver: 100
+    Glass: 100
+    Plasma: 100
 
 # Clothing
 - type: latheRecipe
@@ -439,12 +468,15 @@
     Glass: 250
 
 - type: latheRecipe
-  id: BolaSecurity
-  result: BolaSecurity
-  completetime: 2
+  id: PouchAmmo
+  result: PouchAmmo
+  categories:
+  - Clothing
+  completetime: 10
   materials:
-    Plastic: 300
-    Steel: 300
+    Cloth: 400
+    Durathread: 200
+    Plastic: 250
 
 # Milira equipment
 
@@ -517,3 +549,14 @@
     Plastic: 500
     Gold: 500
     Uranium: 400
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponDecloner
+  result: WeaponDecloner
+  materials:
+    Steel: 2000
+    Glass: 1000
+    Plastic: 750
+    Gold: 600
+    Uranium: 600

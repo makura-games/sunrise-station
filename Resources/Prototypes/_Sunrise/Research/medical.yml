@@ -17,6 +17,7 @@
     - Cautery
     - Saw
     - Hemostat
+    - BorgModuleSurgical
 
 - type: technology
   id: CyberLimbsTech
@@ -58,8 +59,8 @@
   recipeUnlocks:
   - MedicalAssemblerMachineCircuitboard
   - BlankMediPen
-  # technologyPrerequisites: # Sunrise-todo Привязать JetInjectors
-  #   - MedicalHyposprays
+  technologyPrerequisites:
+    - MechanizedTreatment
 
 - type: technology
   id: SurgeryTechAdvanced
@@ -180,6 +181,20 @@
   - BorgModuleAdvancedChemical
   radioChannels:
   - Medical
+
+# Sunrise, moved from civilian to medical
+- type: technology # Merge with other T2 medical research if possible!
+  id: MechanizedTreatment
+  name: research-technology-mechanized-treatment
+  icon:
+    sprite: Mobs/Silicon/chassis.rsi
+    state: medical
+  discipline: Biochemical
+  tier: 2
+  cost: 5000
+  recipeUnlocks:
+  - BorgModuleAdvancedTopical
+  - AdvancedJetInjector
 
 - type: technology
   id: FunctionalCyberLimbsTech

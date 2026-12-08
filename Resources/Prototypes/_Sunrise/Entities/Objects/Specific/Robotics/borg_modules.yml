@@ -6,7 +6,9 @@
   - type: Sprite
     layers:
     - state: NT
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
     - state: icon-NT
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: WeaponPulseCarbineBorg
@@ -23,7 +25,9 @@
   - type: Sprite
     layers:
     - state: NT
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
     - state: icon-NT
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: StunbatonBorg
@@ -40,7 +44,9 @@
   - type: Sprite
     layers:
     - state: NT
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
     - state: icon-NT
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: JawsOfLife
@@ -105,6 +111,9 @@
   parent: BaseBorgModule
   abstract: true
   components:
+  - type: BorgModule
+    borgFitTypes:
+    - borg-type-security
   - type: Tag
     tags:
     - BorgModuleSecurity
@@ -127,6 +136,7 @@
     layers:
     - state: security
     - state: icon-stuh
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: StunbatonBorg
@@ -142,6 +152,7 @@
     layers:
     - state: security
     - state: icon-combat
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: Truncheon
@@ -158,6 +169,7 @@
     layers:
     - state: security
     - state: icon-combat
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: CyberMantisBladeMaxGuard
@@ -173,6 +185,7 @@
     layers:
     - state: security
     - state: icon-peace
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: FlashBorg
@@ -206,6 +219,8 @@
   - type: ItemBorgModule
     hands:
     - item: JetpackBorg
+    - item: BorgHandheldGPSBasic
+    - item: HandHeldMassScannerBorg
   - type: BorgModuleIcon
     icon: { sprite: Objects/Tanks/Jetpacks/void.rsi, state: icon }
 
@@ -233,6 +248,7 @@
     layers:
     - state: syndicate
     - state: icon-syndicate-treatment
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: SawAdvanced
@@ -278,7 +294,9 @@
   - type: Sprite
     layers:
     - state: NT
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
     - state: icon-NT
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
     - item: CrowbarBorg
@@ -287,48 +305,44 @@
   - type: BorgModuleIcon
     icon: { sprite: _Sunrise/Objects/Tools/items_cyborg.rsi, state: crowbar_cyborg }
 
-# Xeno Borgs Stuff
 - type: entity
-  parent: [ BaseXenoborgModuleHeavy, BaseProviderBorgModule, BaseXenoborgContraband ]
-  id: XenoborgModuleXray
-  name: x-ray xenoborg module
-  description: Module with a x-ray cannon gun.
+  id: BorgModuleRobotics
+  parent: [ BaseBorgModuleScience, BaseProviderBorgModule ]
+  name: unit assembly module
   components:
   - type: Sprite
     layers:
-    - state: xenoborg_heavy
-    - state: icon-grappling-gun
+    - state: science
+    - state: icon-robotics
+      sprite: _Sunrise/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
     hands:
-    - item: XenoborgXrayGun
+    - item: CrowbarBorg
+    - item: ScrewdriverBorg
+    - item: WelderBorg
+    - item: Flash
+      hand:
+        emptyLabel: borg-slot-small-containers-empty
+        emptyRepresentative: Flash
+        whitelist:
+          components:
+          - Flash
+          - Battery
+          - TileFrictionModifier
+          - CablePlacer
+          - BorgModule
+          - Material
+          - BorgBrain
+    - item: HandheldRoboAnalyzerUnpowered
+    - item: Nanopaste1
+      hand:
+        emptyLabel: borg-slot-small-containers-empty
+        emptyRepresentative: Nanopaste1
+        whitelist:
+          components:
+          - Healing
   - type: BorgModuleIcon
-    icon: { sprite: _Sunrise/Interface/Actions/actions_borg.rsi, state: xenoborg-laser4-module }
-
-- type: entity
-  parent: [ BaseXenoborgModuleHeavy, BaseProviderBorgModule, BaseXenoborgContraband ]
-  id: XenoborgModuleTurboLaser
-  name: turbo-laser xenoborg module
-  description: Module with a heavy machinegun laser.
-  components:
-  - type: Sprite
-    layers:
-    - state: xenoborg_heavy
-    - state: icon-combat
-  - type: ItemBorgModule
-    hands:
-    - item: XenoborgLaserMinigun
-  - type: BorgModuleIcon
-    icon: { sprite: _Sunrise/Interface/Actions/actions_borg.rsi, state: xenoborg-laser3-module }
-
-- type: entity
-  parent: XenoborgModuleHeavyLaser
-  id: XenoborgModuleTemperature
-  name: temperature xenoborg module
-  description: Module with a self-recharging temperature gun.
-  components:
-  - type: ItemBorgModule
-    hands:
-    - item: XenoborgTemperatureGun
+    icon: { sprite: Objects/Specific/Robotics/borgmodule.rsi, state: science }
 
 - type: entity
   id: BorgModulePaperwork
@@ -565,17 +579,77 @@
       sprite: Interface/Actions/actions_borg.rsi
       state: gardening-module
 
+# region Medical
+
+- type: entity
+  id: BorgModuleOrganPlaceholder
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/organs.rsi
+    state: heart-off
+
+- type: entity
+  id: BorgModuleSurgical
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
+  name: surgery cyborg module
+  components:
+  - type: Sprite
+    layers:
+    - state: medical
+    - state: icon-treatment
+  - type: ItemBorgModule
+    hands:
+    - item: Scalpel
+    - item: Hemostat
+    - item: Retractor
+    - item: BoneSetter
+    - item: Cautery
+    - item: SawElectric
+    - item: Drill
+    - item: BoneGel
+    - hand:
+        emptyLabel: borg-slot-organs-empty
+        emptyRepresentative: BorgModuleOrganPlaceholder
+        whitelist:
+          components:
+          - Organ
+          - OrganDamage
+          - FunctionalOrgan
+  - type: BorgModuleIcon
+    icon:
+      sprite: Interface/Actions/actions_borg.rsi
+      state: treatment-module
+
 # region BorgChassisSyndicateSpider
 
 - type: entity
   id: BorgModuleSyndicateCombatAdvanced
-  parent: [ BaseBorgModuleSyndicate, BaseProviderBorgModule ]
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: advanced combat syndicate cyborg module
   components:
   - type: Sprite
     layers:
     - state: syndicate
     - state: icon-syndicate
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: base-icon-inhand-left
+        color: "#FF0000"
+      - state: base-module-inhand-left
+        color: "#891417"
+      - state: base-part-inhand-left
+      - state: base-stripes-inhand-left
+        color: "#7B0F12"
+      right:
+      - state: base-icon-inhand-right
+        color: "#FF0000"
+      - state: base-module-inhand-right
+        color: "#891417"
+      - state: base-part-inhand-right
+      - state: base-stripes-inhand-right
+        color: "#7B0F12"
   - type: ItemBorgModule
     hands:
     - item: WeaponPistolEchis
@@ -583,13 +657,31 @@
 
 - type: entity
   id: BorgModuleSyndicateHypoAdvanced
-  parent: [ BaseBorgModuleSyndicate, BaseProviderBorgModule ]
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
   name: advanced hypo syndicate cyborg module
   components:
   - type: Sprite
     layers:
     - state: syndicate
     - state: icon-syndicate
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: base-icon-inhand-left
+        color: "#FF0000"
+      - state: base-module-inhand-left
+        color: "#891417"
+      - state: base-part-inhand-left
+      - state: base-stripes-inhand-left
+        color: "#7B0F12"
+      right:
+      - state: base-icon-inhand-right
+        color: "#FF0000"
+      - state: base-module-inhand-right
+        color: "#891417"
+      - state: base-part-inhand-right
+      - state: base-stripes-inhand-right
+        color: "#7B0F12"
   - type: ItemBorgModule
     hands:
     - item: HypoBorgSaboteurSyndicate
@@ -599,13 +691,31 @@
 
 - type: entity
   id: BorgModuleSyndicatePenetration
-  parent: [ BaseBorgModuleSyndicate, BaseProviderBorgModule ]
+  parent: [ BaseBorgModuleEngineering, BaseProviderBorgModule ]
   name: syndicate penetration cyborg module
   components:
   - type: Sprite
     layers:
     - state: syndicate
     - state: icon-syndicate
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: base-icon-inhand-left
+        color: "#FF0000"
+      - state: base-module-inhand-left
+        color: "#891417"
+      - state: base-part-inhand-left
+      - state: base-stripes-inhand-left
+        color: "#7B0F12"
+      right:
+      - state: base-icon-inhand-right
+        color: "#FF0000"
+      - state: base-module-inhand-right
+        color: "#891417"
+      - state: base-part-inhand-right
+      - state: base-stripes-inhand-right
+        color: "#7B0F12"
   - type: ItemBorgModule
     hands:
     - item: SyndicateJawsOfLife
@@ -613,3 +723,48 @@
     - item: PinpointerIcarus
 
 # region end
+
+- type: entity
+  id: SunriseBorgModuleAdvancedChemical
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
+  name: advanced chemical cyborg module
+  suffix: Sunrise
+  description: Advanced medical module containing the cyborg adaptation of the highly coveted hypospray. Now your cyborgs can inject crew-harmers with chloral hydrate even faster!
+  components:
+  - type: Sprite
+    layers:
+    - state: medical
+    - state: icon-chemist
+  - type: ItemBorgModule
+    hands:
+    - item: BorgHypo
+    - item: SyringeBluespace
+    - item: Beaker
+      hand:
+        emptyLabel: borg-slot-chemical-containers-empty
+        emptyRepresentative: Beaker
+        whitelist:
+          components:
+          - FitsInDispenser
+          tags:
+          - ChemDispensable
+    - item: Beaker
+      hand:
+        emptyLabel: borg-slot-chemical-containers-empty
+        emptyRepresentative: Beaker
+        whitelist:
+          components:
+          - FitsInDispenser
+          tags:
+          - ChemDispensable
+    - item: Jug
+      hand:
+        emptyLabel: borg-slot-chemical-containers-empty
+        emptyRepresentative: Jug
+        whitelist:
+          components:
+          - FitsInDispenser
+          tags:
+          - ChemDispensable
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-chem-module }

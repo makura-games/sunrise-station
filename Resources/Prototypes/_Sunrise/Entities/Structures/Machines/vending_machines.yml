@@ -6,6 +6,7 @@
   components:
   - type: VendingMachine
     pack: BarberInventory
+  - type: VendingMachineVisuals
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -36,6 +37,7 @@
   components:
   - type: VendingMachine
     pack: HohohonkersInventory
+  - type: VendingMachineVisuals
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -77,6 +79,7 @@
   components:
   - type: VendingMachine
     pack: EVASuitDispenserInventory
+  - type: VendingMachineVisuals
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -97,7 +100,7 @@
 
 - type: entity
   id: BaseTicketVendingMachine
-  parent: BaseMachinePowered
+  parent: [ BaseMachinePowered, BaseMachineDestructible ]
   name: vending machine
   description: Just add capitalism!
   abstract: true
@@ -131,7 +134,7 @@
         - MachineMask
         layer:
         - MachineLayer
-        density: 190
+        density: 19000
   - type: Destructible
     thresholds:
     - trigger:
@@ -162,10 +165,12 @@
         type: StoreBoundUserInterface
   - type: ActivatableUI
     key: enum.StoreUiKey.Key
+  - type: ActivatableUIRequiresPower
   - type: WiresPanel
   - type: Wires
     layoutId: Vending
   - type: Anchorable
+    delay: 45
   - type: Electrified
     enabled: false
     usesApcPower: true
@@ -175,7 +180,7 @@
     radius: 1.5
   - type: LitOnPowered
   - type: ApcPowerReceiver
-    powerLoad: 200
+    powerLoad: 10000
   - type: StaticPrice
     price: 100
   - type: Appearance
@@ -193,6 +198,7 @@
   components:
   - type: AccessReader
     access: [["Salvage"]]
+  - type: ActivatableUIRequiresAccess
   - type: Sprite
     sprite: _Sunrise/Structures/Machines/VendingMachines/salvage.rsi
     snapCardinals: true
@@ -211,9 +217,10 @@
     name: vendor-salvage-ticket-machine
     categories:
     - SalvageEquipment
-    - SalvageMech
+    - TicketTools
     - SalvageWeapons
-    - SalvageConsumeables
+    - TicketConsumeables
+    - SalvageAmmo
     currencyWhitelist:
     - SalvageTicket
 
@@ -224,6 +231,7 @@
   components:
   - type: AccessReader
     access: [["Mining"]]
+  - type: ActivatableUIRequiresAccess
   - type: Sprite
     sprite: _Sunrise/Structures/Machines/VendingMachines/mining.rsi
     snapCardinals: true
@@ -242,7 +250,8 @@
     name: vendor-mining-ticket-machine
     categories:
     - MiningEquipment
+    - TicketTools
     - MiningMech
-    - MiningConsumeables
+    - TicketConsumeables
     currencyWhitelist:
     - SalvageTicket

@@ -26,16 +26,16 @@ using Robust.Shared.Audio;
 namespace Content.Client._Sunrise.MentorHelp;
 
 /// <summary>
-/// UI controller for mentor help system
+/// Контроллер интерфейса системы менторской помощи.
 /// </summary>
 [UsedImplicitly]
-public sealed class MentorHelpUIController : UIController, IOnSystemChanged<MentorHelpSystem>, IOnStateChanged<GameplayState>, IOnStateChanged<LobbyState>
+public sealed partial class MentorHelpUIController : UIController, IOnSystemChanged<MentorHelpSystem>, IOnStateChanged<GameplayState>, IOnStateChanged<LobbyState>
 {
-    [Dependency] private readonly IClientAdminManager _adminManager = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly ILocalizationManager _loc = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IClyde _clyde = default!;
+    [Dependency] private IClientAdminManager _adminManager = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private ILocalizationManager _loc = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IClyde _clyde = default!;
     [UISystemDependency] private readonly AudioSystem _audio = default!;
 
     private MentorHelpSystem? _mentorHelpSystem;
@@ -73,7 +73,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
 
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.OpenMentorHelp,
-                InputCmdHandler.FromDelegate(_ => Open()))
+                InputCmdHandler.FromDelegate(_ => ToggleWindow()))
             .Register<MentorHelpUIController>();
     }
 
@@ -160,7 +160,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
 
     private void MHelpButtonPressed(BaseButton.ButtonEventArgs obj)
     {
-        Open();
+        ToggleWindow();
     }
 
     private void OnAdminStatusUpdated()
@@ -310,8 +310,16 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
         UIHelper.OnClose += () => { SetMentorHelpPressed(false); };
     }
 
+    private void ToggleWindow()
+    {
+        if (UIHelper is { IsOpen: true })
+            UIHelper.CloseWindow();
+        else
+            Open();
+    }
+
     /// <summary>
-    /// Open the mentor help window
+    /// Открыть окно менторской помощи.
     /// </summary>
     public void Open()
     {
@@ -347,7 +355,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
     }
 
     /// <summary>
-    /// Close the mentor help window
+    /// Закрыть окно менторской помощи.
     /// </summary>
     public void Close()
     {
@@ -475,7 +483,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
 }
 
 /// <summary>
-/// Interface for mentor help UI handlers
+/// Интерфейс обработчиков окна менторской помощи.
 /// </summary>
 public interface IMentorHelpUIHandler : IDisposable
 {
@@ -539,11 +547,11 @@ public sealed class PlayerMentorHelpUIHandler : IMentorHelpUIHandler
     public void OpenTicket(int ticketId)
     {
         CurrentTicketId = ticketId;
-        // Ensure window is open
+        // Убеждаемся, что окно открыто.
         OpenWindow();
-        // Ask control to focus the ticket if possible
+        // Просим контрол сфокусировать тикет, если это возможно.
         _window?.MentorHelp.TryOpenTicket(ticketId);
-        // Also request messages from server in case they're not loaded yet
+        // Также запрашиваем сообщения с сервера на случай, если они еще не загружены.
         _mentorHelpSystem?.RequestTicketMessages(ticketId);
     }
 
@@ -587,7 +595,7 @@ public sealed class PlayerMentorHelpUIHandler : IMentorHelpUIHandler
 }
 
 /// <summary>
-/// UI handler for mentors/admins (can see and manage all tickets)
+/// Обработчик окна для менторов/админов, которые видят все тикеты и могут управлять ими.
 /// </summary>
 public sealed class MentorMentorHelpUIHandler : IMentorHelpUIHandler
 {

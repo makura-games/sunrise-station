@@ -5,7 +5,4 @@ description: A practical documentation standard in Space Station 14 for C#, SWSL
 
 # Claude Bridge
 
-Canonical bridge skill file:
-../../../.agent/skills/ss14-documentation-writing/SKILL.md.
-
-Use that file as the entrypoint and follow its source mapping.
+Use the [canonical skill](../../../.agents/skills/ss14-documentation-writing/SKILL.md) as the entrypoint. Resolve its resource paths from the canonical skill directory.

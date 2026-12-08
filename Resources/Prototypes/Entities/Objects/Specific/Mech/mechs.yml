@@ -64,13 +64,19 @@
     voice: NecoArcTwo
 
 - type: entity
+  abstract: true
+  parent: StructureHealthMachineMassive
   id: BaseMech
   save: false
-  abstract: true
   components:
   - type: MobMover
   - type: Mech
   - type: MechAir
+  - type: Vehicle
+    canAttack: true
+  - type: ContainerVehicle
+    containerId: "mech-pilot-slot"
+  - type: ContainerVehicleEntry
   - type: AirFilter
     # everything except oxygen and nitrogen
     gases:
@@ -118,13 +124,19 @@
     interfaces:
       enum.MechUiKey.Key:
         type: MechBoundUserInterface
+      # Sunrise edit start - radial active equipment selector
+      enum.MechEquipmentSelectUiKey.Key:
+        type: MechEquipmentSelectBoundUserInterface
+      # Sunrise edit end
   - type: MeleeWeapon
     hidden: true
+    animation: WeaponArcMechDisabled # Sunrise-Edit
+    wideAnimation: WeaponArcMechDisabled # Sunrise-Edit
     attackRate: 0.75
     damage:
       types:
         Blunt: 25 #thwack
-        Structural: 20
+        Structural: 9
     soundHit:
       collection: MetalThud
   - type: Puller
@@ -162,7 +174,6 @@
     - Alive
     - Critical
   - type: MobThresholds
-    currentThresholdState : Alive
     thresholds:
       0: Alive
       250: Critical
@@ -196,8 +207,13 @@
     shape: Triangle
     requireInSpace: true
   - type: CyborgSparkEffect
+  - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   # Sunrise-End
   - type: Damageable
+    damageModifierSet: SteelMod
+  - type: Injurable
     damageContainer: Mech
   - type: FootstepModifier
     footstepSoundCollection:
@@ -237,9 +253,9 @@
     radius: 18 # Sunrise-edit
     netsync: false
   - type: AccessReader
-  - type: DamageOverlay # Sunrise-Edit
+  - type: SunriseDamagePopup # Sunrise-Edit
   - type: ExplosionResistance # Sunrise-Edit
-    damageCoefficient: 0.8 # Sunrise-Edit
+    damageCoefficient: 0.9 # Sunrise-Edit
   - type: ProtectedFromStepTriggers # Sunrise-added
   - type: ComplexInteraction # Sunrise-added
 
@@ -251,6 +267,8 @@
   description: Versatile and lightly armored, the Ripley is useful for almost any heavy work scenario. The "APLU" stands for Autonomous Power Loading Unit.
   components:
   - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   - type: Sprite
     drawdepth: Mobs
     noRot: true
@@ -266,10 +284,20 @@
     baseState: ripley
     openState: ripley-open
     brokenState: ripley-broken
-    mechToPilotDamageMultiplier: 0.75
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamageModifier:
+      coefficients:
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.75
+        Cold: 0.75
+        Heat: 0.75
+        Shock: 0.75
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
+        - HumanoidProfile
+  - type: VehicleHandBlocker
+    blockedHands: 2
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -309,26 +337,36 @@
   description: The "MK-II" has a pressurized cabin for space operations, but the added weight has slowed it down.
   components:
   - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   - type: Sprite
     drawdepth: Mobs
     noRot: true
     sprite: Objects/Specific/Mech/ripley.rsi
     scale: 1.08, 1.08
     layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
+    - map: [ "enum.MechVisualLayers.Base", "movement" ]
       state: ripleymkii
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: ripleymk2
+    noMovementLayers:
+      movement:
+        state: ripleymkii
   - type: Mech
     baseState: ripleymkii
     openState: ripleymkii-open
     brokenState: ripleymkii-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
+        - HumanoidProfile
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -368,7 +406,7 @@
 # Clarke
 - type: entity
   id: MechClarke
-  parent: [ BaseMech, IndustrialMech, BaseCargoContraband ]
+  parent: [ SunriseMechBreakageDefault, BaseMech, IndustrialMech, BaseCargoContraband ] # Sunrise-Edit
   name: Clarke
   description: A fast-moving mech for space travel. It has built-in trusts.
   components:
@@ -387,11 +425,12 @@
     baseState: clarke
     openState: clarke-open
     brokenState: clarke-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
+        - HumanoidProfile
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -420,6 +459,12 @@
     - DoorBumpOpener
     - FootstepSound
     - Clarke
+  # Sunrise-Start
+  - type: FootprintEmitter
+    placementOffset: 0,0
+    leftBareFootState: [ footprint-tracked-heavy ]
+    rightBareFootState: [ footprint-tracked-heavy ]
+  # Sunrise-End
 
 - type: entity
   id: MechClarkeBattery
@@ -433,12 +478,14 @@
 
 # H.O.N.K.
 - type: entity
-  parent: [ BaseMech, SpecialMech, BaseCivilianContraband ]
+  parent: [ SunriseMechBreakageDefault, BaseMech, SpecialMech, BaseCivilianContraband ] # Sunrise-Edit
   id: MechHonker
   name: H.O.N.K.
   description: "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!"
   components:
   - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   - type: Sprite
     drawdepth: Mobs
     noRot: true
@@ -456,18 +503,21 @@
     baseState: honker
     openState: honker-open
     brokenState: honker-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true # Space Honks is real.
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - сохраняем прежнее отсутствие урона пилоту
+    operatorWhitelist:
       components:
-      - HumanoidAppearance
+      - HumanoidProfile
+  - type: VehicleHandBlocker
+    blockedHands: 2
+  # sunrise start
   - type: Reflect
     reflectProb: 0.05
     spread: 180
     soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
     reflects:
     - NonEnergy
-  # sunrise start
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -504,12 +554,14 @@
 
 # HAMTR
 - type: entity
-  parent: [ BaseMech, SmallMech ]
+  parent: [ SunriseMechBreakageDefault, BaseMech, SmallMech ] # Sunrise-Edit
   id: MechHamtr
   name: HAMTR
   description: "An experimental mech which uses a brain–computer interface to connect directly to a hamsters brain."
   components:
   - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   - type: Sprite
     drawdepth: Mobs
     noRot: true
@@ -525,10 +577,22 @@
     baseState: hamtr
     openState: hamtr-open
     brokenState: hamtr-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     maxEquipmentAmount: 2
     airtight: true
-    pilotWhitelist:
+    equipmentWhitelist:
+      tags:
+      - SmallMech
+  - type: Vehicle
+    requiresHands: false
+    transferDamageModifier:
+      coefficients:
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.2
+        Cold: 0.2
+        Heat: 0.2
+        Shock: 0.2
+    operatorWhitelist:
       tags:
       - Hamster
   - type: MeleeWeapon
@@ -537,7 +601,6 @@
     damage:
       types:
         Blunt: 10 #thwack
-        Structural: 2
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.4
     baseSprintSpeed: 3.7
@@ -561,7 +624,7 @@
 # Vim!!!!!!!
 
 - type: entity
-  parent: BaseMech
+  parent: [ SunriseMechBreakageDefault, BaseMech ] # Sunrise-Edit
   id: MechVim
   name: Vim
   description: A miniature exosuit from Nanotrasen, developed to let the irreplaceable station pets live a little longer.
@@ -596,10 +659,18 @@
     openState: vim-open
     brokenState: vim-broken
     maxEquipmentAmount: 0
-    # keep mouse safe
-    mechToPilotDamageMultiplier: 0.1
     airtight: true
-    pilotWhitelist:
+  - type: Vehicle
+    requiresHands: false
+    transferDamageModifier:
+      coefficients:
+        Blunt: 0.1
+        Slash: 0.1
+        Piercing: 0.1
+        Cold: 0.1
+        Heat: 0.1
+        Shock: 0.1
+    operatorWhitelist:
       tags:
       - VimPilot
   - type: MeleeWeapon
@@ -608,7 +679,6 @@
     damage:
       types:
         Blunt: 10 #thwack
-        Structural: 2
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.25
     baseSprintSpeed: 3.6
@@ -622,7 +692,6 @@
     reflects:
     - NonEnergy
   - type: MobThresholds
-    currentThresholdState : Alive
     thresholds:
       0: Alive
       200: Critical
@@ -661,7 +730,6 @@
     drawdepth: Mobs
     noRot: true
     sprite: Objects/Specific/Mech/gygax.rsi
-    scale: 1.08, 1.08
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: gygax
@@ -674,20 +742,18 @@
     baseState: base
     openState: base-open
     brokenState: base-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
-  - type: MeleeThrowOnHit
-    distance: 2.5
-    speed: 15
+        - HumanoidProfile
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
     damage:
       types:
-        Blunt: 25
+        Blunt: 30
         Structural: 180
     bluntStaminaDamageFactor: 1.5
   - type: MovementSpeedModifier
@@ -727,31 +793,45 @@
   description: A slow but beefy combat exosuit that is extra scary in confined spaces due to its punches. Xenos hate it!
   components:
   - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-mech-heavy ]
+    rightBareFootState: [ footprint-mech-heavy ]
   - type: Sprite
     drawdepth: Mobs
     noRot: true
-    sprite: Objects/Specific/Mech/durand.rsi
+    sprite: _Sunrise/Objects/Specific/Mech/durand.rsi
     scale: 1.08, 1.08
     layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
+    - map: [ "enum.MechVisualLayers.Base", "movement" ] # Sunrise-Edit
       state: base
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
       params:
         pitch: 0.6
+  # Sunrise-start
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: durand-moving
+    noMovementLayers:
+      movement:
+        state: base
+  - type: DamageVisuals
+    thresholds: [ 50, 100, 150, 250, 350 ]
+    trackAllDamage: true
+    damageOverlay:
+      sprite: _Sunrise/Objects/Specific/Mech/durand.rsi
+  # Sunrise-end
   - type: Mech
     baseState: base
     openState: base-open
     brokenState: base-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
-  - type: MeleeThrowOnHit
-    distance: 4
-    speed: 18
+        - HumanoidProfile
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -769,12 +849,6 @@
   # Sunrise-End
   - type: CanMoveInAir
   - type: MovementAlwaysTouching
-  - type: Reflect
-    reflectProb: 0.10
-    spread: 180
-    soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
-    reflects:
-    - NonEnergy
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -783,7 +857,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      465: Critical
+      500: Critical
 
 - type: entity
   id: MechDurandBattery
@@ -805,6 +879,8 @@
   description: Looks like we're all saved. # ERT mech
   components:
   - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-mech-heavy ]
+    rightBareFootState: [ footprint-mech-heavy ]
   - type: Sprite
     drawdepth: Mobs
     noRot: true
@@ -820,15 +896,13 @@
     baseState: marauder
     openState: marauder-open
     brokenState: marauder-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
     maxEquipmentAmount: 4
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
-  - type: MeleeThrowOnHit
-    distance: 5
-    speed: 20
+        - HumanoidProfile
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -853,10 +927,9 @@
     reflects:
     - NonEnergy
   - type: MobThresholds
-    currentThresholdState : Alive
     thresholds:
       0: Alive
-      575: Critical
+      600: Critical
     showOverlays: false
     allowRevives: true
   - type: AccessReader
@@ -892,11 +965,13 @@
   description: That's the last thing you'll see.
   components:
   - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-mech-heavy ]
+    rightBareFootState: [ footprint-mech-heavy ]
   - type: Sprite
     drawdepth: Mobs
     noRot: true
     sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi # Sunrise-edit
-    scale: 1.08, 1.08
+    scale: 1.1, 1.1
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: seraph
@@ -907,15 +982,13 @@
     baseState: seraph
     openState: seraph-open
     brokenState: seraph-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
     maxEquipmentAmount: 5
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
-  - type: MeleeThrowOnHit
-    distance: 5
-    speed: 20
+        - HumanoidProfile
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -940,7 +1013,6 @@
     reflects:
     - NonEnergy
   - type: MobThresholds
-    currentThresholdState : Alive
     thresholds:
       0: Alive
       700: Critical
@@ -972,7 +1044,7 @@
       - WeaponMechCombatMissileRack6
       - WeaponMechCombatDuster
 
-# Syndicate Combat Mech
+# region Syndicate Mech
 
 # Dark Gygax
 - type: entity
@@ -986,7 +1058,6 @@
     drawdepth: Mobs
     noRot: true
     sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi # Sunrise-edit
-    scale: 1.08, 1.08
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: darkgygax
@@ -999,26 +1070,24 @@
     baseState: darkgygax
     openState: darkgygax-open
     brokenState: darkgygax-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
     maxEquipmentAmount: 4
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
-  - type: MeleeThrowOnHit
-    distance: 3
-    speed: 15
+        - HumanoidProfile
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
     damage:
       types:
-        Blunt: 35
+        Blunt: 30
         Structural: 200
     bluntStaminaDamageFactor: 1.5
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.5
-    baseSprintSpeed: 4.25
+    baseSprintSpeed: 4
   # Sunrise-Start
   - type: Loadout
     prototypes: [ MechArmorMediumSyndiLoadout ]
@@ -1063,7 +1132,7 @@
   - type: Mech
     startingEquipment:
       - WeaponMechCombatMissileRack8
-      - WeaponMechCombatShotgun
+      - WeaponMechCombatShotgunAuto
 
 # Mauler
 - type: entity
@@ -1073,11 +1142,13 @@
   description: A modified Marauder used by the Syndicate that's not as maneuverable as the Dark Gygax, but it makes up for that in armor and sheer firepower. On the back of the armor plate there is an inscription "Cybersun Inc."
   components:
   - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-mech-heavy ]
+    rightBareFootState: [ footprint-mech-heavy ]
   - type: Sprite
     drawdepth: Mobs
     noRot: true
     sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi # Sunrise-edit
-    scale: 1.08, 1.08
+    scale: 1.1, 1.1
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: mauler
@@ -1090,15 +1161,13 @@
     baseState: mauler
     openState: mauler-open
     brokenState: mauler-broken
-    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
     maxEquipmentAmount: 5
-    pilotWhitelist:
+  - type: Vehicle
+    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
-  - type: MeleeThrowOnHit
-    distance: 5
-    speed: 20
+        - HumanoidProfile
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -1128,7 +1197,6 @@
     - FootstepSound
     - Mauler
   - type: MobThresholds
-    currentThresholdState : Alive
     thresholds:
       0: Alive
       600: Critical
@@ -1157,3 +1225,5 @@
       - WeaponMechCombatMG
       - WeaponMechCombatShotgun
       - WeaponMechCombatMissileRack6
+
+

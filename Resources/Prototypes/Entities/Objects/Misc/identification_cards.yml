@@ -19,7 +19,7 @@
   # Sunrise-Start
   - type: Sprite
     scale: 0.75, 0.75 # Sunrise-Edit
-    sprite: &id-rsi _Sunrise/Objects/Misc/id_cards.rsi # Sunrise-Edit
+    sprite: &id-rsi-sunrise _Sunrise/Objects/Misc/id_cards.rsi # Sunrise-Edit
   - type: Clothing
     slots:
     - idcard
@@ -68,7 +68,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: gold
     - state: department-side
@@ -97,7 +97,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: silver
     - state: department-side
@@ -119,7 +119,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: silver
     - state: department-side
@@ -141,7 +141,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: silver
     - state: department-side
@@ -163,7 +163,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: silver
     - state: department-side
@@ -185,7 +185,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: silver
     - state: department-side
@@ -207,7 +207,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: silver
     - state: department-side
@@ -231,7 +231,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -250,7 +250,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -269,7 +269,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -290,7 +290,7 @@
   - type: PresetIdCard
     job: SeniorEngineer
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -309,7 +309,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -328,7 +328,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -347,7 +347,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -366,7 +366,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -385,7 +385,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -406,7 +406,7 @@
   - type: PresetIdCard
     job: SeniorPhysician
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -425,7 +425,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -444,7 +444,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -465,7 +465,7 @@
   - type: PresetIdCard
     job: SeniorResearcher
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -503,7 +503,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -522,7 +522,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -541,7 +541,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -560,7 +560,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -581,7 +581,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -600,7 +600,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -619,7 +619,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: clown-side
@@ -637,7 +637,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -656,7 +656,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -675,7 +675,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -694,7 +694,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -713,7 +713,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -732,7 +732,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -755,7 +755,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -774,7 +774,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -793,7 +793,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -812,7 +812,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -831,7 +831,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -850,7 +850,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - state: department-side
@@ -877,6 +877,26 @@
       offset: *icon-offset
       state: Zookeeper
 
+- type: entity
+  parent: IDCardStandard
+  id: TramDriverIDCard
+  name: tram driver ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - sprite: Objects/Misc/id_cards.rsi # Sunrise-Edit - новые полосы TramDriver берём из RSI Wizden.
+      state: stripe_top
+      color: "#ffc500"
+    - sprite: Objects/Misc/id_cards.rsi # Sunrise-Edit - новые полосы TramDriver берём из RSI Wizden.
+      state: stripe_bottom
+      color: "#454a50"
+    - sprite: *icon-rsi
+      offset: *icon-offset
+      state: TramDriver
+  - type: PresetIdCard
+    job: TramDriver
+
 #Supply
 
 - type: entity
@@ -897,6 +917,23 @@
       state: CargoTechnician
   - type: PresetIdCard
     job: CargoTechnician
+
+- type: entity
+  parent: CargoIDCard
+  id: SeniorCourierIDCard
+  name: senior courier ID card
+  components:
+  # Sunrise-Start
+  - type: Sprite
+    sprite: *id-rsi-sunrise
+    layers:
+    - state: default
+    - state: department-side
+      color: *color-supply-top
+  # Sunrise-End
+    - sprite: *icon-rsi
+      offset: *icon-offset
+      state: SeniorCourier
 
 - type: entity
   parent: IDCardStandard
@@ -985,7 +1022,7 @@
   name: visitor ID card
   components:
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
     - sprite: *icon-rsi
@@ -1000,15 +1037,36 @@
 #Antags
 
 - type: entity
-  parent: [PassengerIDCard, BaseChameleon]
+  parent: [IDCardStandard, BaseChameleon]
   id: AgentIDCard
+  name: passenger ID card
   suffix: Agent
   components:
+  - type: Sprite
+    layers:
+    - state: default
+    - sprite: *icon-rsi
+      offset: *icon-offset
+      state: Passenger
   - type: Access
     tags:
     - Maintenance
     - SyndicateAgent
   - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - ResearchIconGroup
+    - CargoIconGroup
+    - EngineeringIconGroup
+    - MedicalIconGroup
+    - ServiceIconGroup
+    - CivilianIconGroup
+    - EntertainerIconGroup
+    - SiliconIconGroup
+    - BlankIconGroup
+    - ThreatIconGroup
+    - CentCommIconGroup
   - type: UIRequiresLock
   - type: ActivatableUI
     key: enum.AgentIDCardUiKey.Key
@@ -1049,7 +1107,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: black
     - state: department-side
@@ -1058,6 +1116,8 @@
     - sprite: *icon-rsi
       offset: *icon-offset
       state: Syndicate
+  - type: IdCard
+    jobIcon: JobIconSyndicate
   - type: Item
     heldPrefix: black
   - type: Access
@@ -1072,7 +1132,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: black
     - state: department-side
@@ -1082,6 +1142,8 @@
       offset: *icon-offset
       state: SyndicateOperative
   - type: AgentIDCard
+  - type: IdCard
+    jobIcon: JobIconSyndicateOperative
 
 - type: entity
   parent: [ SyndiOperativeIDCard, BaseSyndicateContraband ]
@@ -1090,7 +1152,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: black
     - state: department-side
@@ -1099,6 +1161,8 @@
     - sprite: *icon-rsi
       offset: *icon-offset
       state: SyndicateCorpsman
+  - type: IdCard
+    jobIcon: JobIconSyndicateCorpsman
 
 - type: entity
   parent: [ SyndiOperativeIDCard, BaseSyndicateContraband ]
@@ -1107,7 +1171,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: black
     - state: department-side
@@ -1116,6 +1180,34 @@
     - sprite: *icon-rsi
       offset: *icon-offset
       state: SyndicateCommander
+  - type: IdCard
+    jobIcon: JobIconSyndicateCommander
+
+- type: entity
+  parent: [ IDCardStandard, BaseHighlyIllegalContraband ]
+  id: NinjaIDCard
+  name: ninja ID card
+  suffix: Ninja
+  components:
+  - type: Sprite
+    sprite: &id-rsi Objects/Misc/id_cards.rsi # Sunrise-Edit
+    layers:
+    - state: ninja
+    - state: stripe_top
+      color: "#38D848"
+    - state: stripe_bottom
+      color: "#309000"
+    - sprite: *icon-rsi
+      offset: *icon-offset
+      state: Ninja
+  - type: Item
+    heldPrefix: green
+  - type: AgentIDCard
+  - type: IdCard
+    jobIcon: JobIconNinja
+  - type: Access
+    tags:
+    - Maintenance
 
 - type: entity
   parent: [ IDCardStandard, BaseMajorContraband ]
@@ -1123,15 +1215,21 @@
   name: pirate ID card
   components:
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: pirate
+    - sprite: *icon-rsi
+      offset: *icon-offset
+      state: Pirate
   - type: Item
     heldPrefix: orange #this is close enough to the weird puce color pirate IDs have going on
+  # Sunrise-Start
   - type: Access
     tags:
-    - NuclearOperative
-    - SyndicateAgent
+    - Pirate
+  # Sunrise-End
+  - type: IdCard
+    jobIcon: JobIconPirate
 
 - type: entity
   parent: IDCardStandard
@@ -1139,7 +1237,7 @@
   name: xenoborg ID card
   components:
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: default
   - type: Access
@@ -1147,12 +1245,12 @@
     - Xenoborg
 
 - type: entity
-  parent: IDCardStandard
+  parent: [ IDCardStandard, BaseMagicalContraband ]
   id: WizardIDCard
   name: wizard ID card
   components:
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: wizard
     - sprite: *icon-rsi
@@ -1165,6 +1263,8 @@
     - Wizard
     - External
     - Maintenance
+  - type: IdCard
+    jobIcon: JobIconWizard
 
 #ERT/Centcomm
 
@@ -1175,7 +1275,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: blue
     - state: department-side
@@ -1197,7 +1297,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: gold
     - state: department-side
@@ -1218,7 +1318,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: blue
     - state: department-side
@@ -1239,7 +1339,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: blue
     - state: department-side
@@ -1260,7 +1360,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: blue
     - state: department-side
@@ -1281,7 +1381,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: blue
     - state: department-side
@@ -1302,7 +1402,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: blue
     - state: department-side
@@ -1323,7 +1423,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: blue
     - state: department-side
@@ -1343,7 +1443,7 @@
   components:
   # Sunrise-Start
   - type: Sprite
-    sprite: *id-rsi
+    sprite: *id-rsi-sunrise
     layers:
     - state: blue
     - state: department-side
@@ -1390,13 +1490,29 @@
     - SyndicateAgent
     - Wizard
     - Xenoborg
+    - Pirate # Sunrise-Add
   - type: Tag #  Ignore Chameleon tags
     tags:
     - DoorBumpOpener
   - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - ResearchIconGroup
+    - CargoIconGroup
+    - EngineeringIconGroup
+    - MedicalIconGroup
+    - ServiceIconGroup
+    - CivilianIconGroup
+    - EntertainerIconGroup
+    - SiliconIconGroup
+    - BlankIconGroup
+    - ThreatIconGroup
+    - CentCommIconGroup
+    - AdminIconGroup
   - type: ActivatableUI
     key: enum.AgentIDCardUiKey.Key
-    inHandsOnly: true
+    verbText: agent-id-open-ui-verb
   - type: UserInterface
     interfaces:
       enum.AgentIDCardUiKey.Key:

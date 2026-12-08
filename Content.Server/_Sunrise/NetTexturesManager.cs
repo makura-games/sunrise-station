@@ -9,6 +9,7 @@ using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.NetTextures;
 using Robust.Server.Player;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Network.Transfer;
 using Robust.Shared.Player;
@@ -18,30 +19,30 @@ using ByteHelpers = Robust.Shared.Utility.ByteHelpers;
 namespace Content.Server._Sunrise;
 
 /// <summary>
-/// Manager that handles dynamic loading of network textures from server to client.
-/// Uses High Bandwidth Transfer (WebSocket) to avoid blocking main game traffic.
-/// Textures are loaded into MemoryContentRoot on the client.
+/// Менеджер динамической загрузки сетевых текстур с сервера на клиент.
+/// Использует High Bandwidth Transfer (WebSocket), чтобы не блокировать основной игровой трафик.
+/// На клиенте текстуры загружаются в MemoryContentRoot.
 /// </summary>
-public sealed class NetTexturesManager
+public sealed partial class NetTexturesManager
 {
     /// <summary>
-    /// Transfer key for server -> client texture downloads via WebSocket
+    /// Ключ передачи для загрузки текстур server -> client через WebSocket.
     /// </summary>
     private const string TransferKeyNetTextures = "TransferKeyNetTextures";
     private const int MaxConcurrentTransferWorkers = 2;
 
-    [Dependency] private readonly IResourceManager _resourceManager = default!;
-    [Dependency] private readonly IServerNetManager _netManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly ITransferManager _transferManager = default!;
+    [Dependency] private IResourceManager _resourceManager = default!;
+    [Dependency] private IServerNetManager _netManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private ITransferManager _transferManager = default!;
 
     private ISawmill _sawmill = default!;
     private const string AllowedPrefix = "/NetTextures/";
 
     /// <summary>
-    /// Dynamically registered in-memory resources that are not present on disk.
-    /// Key is the relative upload path used on the client (e.g. "NetTextures/Messenger/photo_123.png").
+    /// Динамически зарегистрированные in-memory ресурсы, которых нет на диске.
+    /// Ключом служит относительный путь загрузки, используемый на клиенте (например, "NetTextures/Messenger/photo_123.png").
     /// </summary>
     private readonly Dictionary<ResPath, byte[]> _dynamicResources = new();
     private readonly Lock _dynamicResourcesLock = new();
@@ -53,12 +54,12 @@ public sealed class NetTexturesManager
     private int _activeTransferWorkers;
 
     /// <summary>
-    /// Callback for handling photo captures. PhotoCartridgeSystem registers itself here.
+    /// Callback для обработки снимков. PhotoCartridgeSystem регистрирует здесь себя.
     /// </summary>
     public Action<PdaPhotoCaptureMessage>? OnPhotoCaptureMessage { get; set; }
 
     /// <summary>
-    /// Registers the request, fallback, and photo handlers used by the server-side NetTextures pipeline.
+    /// Регистрирует обработчики запросов, fallback и фото для серверного pipeline NetTextures.
     /// </summary>
     public void Initialize()
     {
@@ -71,10 +72,11 @@ public sealed class NetTexturesManager
             accept: NetMessageAccept.Server);
 
         _transferManager.RegisterTransferMessage(TransferKeyNetTextures);
+        _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
     }
 
     /// <summary>
-    /// Clears round-scoped NetTextures caches during round restarts to prevent memory growth.
+    /// Очищает привязанные к раунду кэши NetTextures при рестарте раунда, чтобы не росла память.
     /// </summary>
     public void ClearRoundCaches()
     {
@@ -89,13 +91,55 @@ public sealed class NetTexturesManager
             _staticBundleTasks.Clear();
         }
 
+        lock (_transferQueueLock)
+        {
+            _pendingTransferRequests.Clear();
+        }
+
         _sawmill.Info("Cleared NetTextures round caches due to round restart.");
     }
 
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
+    {
+        if (args.NewStatus != SessionStatus.Disconnected)
+            return;
+
+        var removed = 0;
+        lock (_transferQueueLock)
+        {
+            if (_pendingTransferRequests.Count == 0)
+                return;
+
+            var retained = new Queue<TransferRequest>(_pendingTransferRequests.Count);
+            while (_pendingTransferRequests.Count > 0)
+            {
+                var request = _pendingTransferRequests.Dequeue();
+                if (ReferenceEquals(request.Session, args.Session))
+                {
+                    removed++;
+                    continue;
+                }
+
+                retained.Enqueue(request);
+            }
+
+            foreach (var request in retained)
+            {
+                _pendingTransferRequests.Enqueue(request);
+            }
+        }
+
+        if (removed > 0)
+        {
+            _sawmill.Debug(
+                $"Dropped {removed} pending NetTextures transfer request(s) for disconnected session {args.Session.Name}.");
+        }
+    }
+
     /// <summary>
-    /// Handles a client resource request after resolving the sender session and validating the path.
+    /// Обрабатывает клиентский запрос ресурса после определения сессии отправителя и проверки пути.
     /// </summary>
-    /// <param name="msg">The incoming resource request.</param>
+    /// <param name="msg">Входящий запрос ресурса.</param>
     private void OnRequestNetworkResource(RequestNetworkResourceMessage msg)
     {
         if (!_playerManager.TryGetSessionByChannel(msg.MsgChannel, out var session))
@@ -121,12 +165,13 @@ public sealed class NetTexturesManager
             return;
         }
 
-        EnqueueResourceSend(session, resPath);
+        if (IsCurrentConnection(session, msg.MsgChannel))
+            EnqueueResourceSend(session, msg.MsgChannel, resPath);
     }
 
     /// <summary>
-    /// Validates that a resource path is safe and within allowed directories.
-    /// Prevents path traversal attacks by ensuring paths don't escape allowed directories.
+    /// Проверяет, что путь ресурса безопасен и находится внутри разрешенных директорий.
+    /// Предотвращает path traversal атаки, проверяя, что путь не выходит из разрешенных директорий.
     /// </summary>
     private bool ValidateResourcePath(ResPath path, out string? errorMessage)
     {
@@ -164,17 +209,18 @@ public sealed class NetTexturesManager
     }
 
     /// <summary>
-    /// Enqueues one validated resource send request onto a bounded background worker pool.
+    /// Ставит один проверенный запрос отправки ресурса в ограниченный пул worker'ов серверного контекста.
     /// </summary>
-    /// <param name="session">The recipient session.</param>
-    /// <param name="resourcePath">The validated rooted resource path.</param>
-    private void EnqueueResourceSend(ICommonSession session, ResPath resourcePath)
+    /// <param name="session">Сессия получателя.</param>
+    /// <param name="channel">Канал, с которого поступил запрос.</param>
+    /// <param name="resourcePath">Проверенный rooted путь ресурса.</param>
+    private void EnqueueResourceSend(ICommonSession session, INetChannel channel, ResPath resourcePath)
     {
         var shouldStartWorker = false;
 
         lock (_transferQueueLock)
         {
-            _pendingTransferRequests.Enqueue(new TransferRequest(session, resourcePath));
+            _pendingTransferRequests.Enqueue(new TransferRequest(session, channel, resourcePath));
 
             if (_activeTransferWorkers < MaxConcurrentTransferWorkers)
             {
@@ -184,11 +230,11 @@ public sealed class NetTexturesManager
         }
 
         if (shouldStartWorker)
-            _ = Task.Run(ProcessTransferQueueWorker);
+            _ = ProcessTransferQueueWorker();
     }
 
     /// <summary>
-    /// Drains queued transfer requests on a small fixed-size worker pool.
+    /// Обрабатывает очередь запросов передачи в небольшом пуле worker'ов фиксированного размера.
     /// </summary>
     private async Task ProcessTransferQueueWorker()
     {
@@ -209,10 +255,13 @@ public sealed class NetTexturesManager
 
                 try
                 {
-                    await SendResourceAsync(request.Session, request.ResourcePath).ConfigureAwait(false);
+                    await SendResourceAsync(request);
                 }
                 catch (Exception ex)
                 {
+                    if (!IsCurrentConnection(request.Session, request.Channel))
+                        continue;
+
                     _sawmill.Error(
                         $"Unhandled exception while sending NetTextures resource {request.ResourcePath} to {request.Session.Name}: {ex}");
                 }
@@ -233,32 +282,44 @@ public sealed class NetTexturesManager
             }
 
             if (shouldStartWorker)
-                _ = Task.Run(ProcessTransferQueueWorker);
+                _ = ProcessTransferQueueWorker();
         }
     }
 
     /// <summary>
-    /// Sends a resource (file or directory) to the client using High Bandwidth Transfer (WebSocket).
-    /// If the path points to a directory (e.g., .rsi), all files in that directory are sent.
-    /// If the path points to a file, only that file is sent.
+    /// Отправляет ресурс (файл или директорию) клиенту через High Bandwidth Transfer (WebSocket).
+    /// Если путь указывает на директорию (например, .rsi), отправляются все файлы в этой директории.
+    /// Если путь указывает на файл, отправляется только этот файл.
     /// </summary>
-    /// <param name="session">The recipient session.</param>
-    /// <param name="resourcePath">The validated rooted resource path to send.</param>
-    private async Task SendResourceAsync(ICommonSession session, ResPath resourcePath)
+    /// <param name="request">Запрос, привязанный к исходному подключению получателя.</param>
+    private async Task SendResourceAsync(TransferRequest request)
     {
+        var session = request.Session;
+        var channel = request.Channel;
+        var resourcePath = request.ResourcePath;
+
+        if (!IsCurrentConnection(session, channel))
+            return;
+
         var startTime = DateTime.UtcNow;
         _sawmill.Debug($"[NetTextures] Starting transfer of {resourcePath} to {session.Name}");
 
         IReadOnlyList<TransferResourceEntry> filesToSend;
         try
         {
-            filesToSend = await CollectFilesToSendAsync(resourcePath).ConfigureAwait(false);
+            filesToSend = await CollectFilesToSendAsync(resourcePath);
         }
         catch (Exception ex)
         {
+            if (!IsCurrentConnection(session, channel))
+                return;
+
             _sawmill.Warning($"Failed to collect NetTextures resource {resourcePath} for {session.Name}: {ex.Message}");
             return;
         }
+
+        if (!IsCurrentConnection(session, channel))
+            return;
 
         if (filesToSend.Count == 0)
         {
@@ -269,13 +330,17 @@ public sealed class NetTexturesManager
         try
         {
             var transferStartTime = DateTime.UtcNow;
-            await using var transferStream = _transferManager.StartTransfer(session.Channel,
+            await using var transferStream = _transferManager.StartTransfer(channel,
                 new TransferStartInfo
                 {
                     MessageKey = TransferKeyNetTextures
                 });
 
-            await WriteFileStream(transferStream, filesToSend).ConfigureAwait(false);
+            // Открытие упакованного ресурса может синхронно распаковать весь файл.
+            await Task.Run(() => WriteFileStream(transferStream, filesToSend));
+
+            if (!IsCurrentConnection(session, channel))
+                return;
 
             var totalTime = (DateTime.UtcNow - startTime).TotalMilliseconds;
             var transferTime = (DateTime.UtcNow - transferStartTime).TotalMilliseconds;
@@ -289,17 +354,29 @@ public sealed class NetTexturesManager
         }
         catch (Exception ex)
         {
+            if (!IsCurrentConnection(session, channel))
+                return;
+
             _sawmill.Warning($"Failed to send resource via High Bandwidth Transfer to {session.Name}: {ex.Message}");
-            SendResourceFallback(session, filesToSend);
+            var diagnostics = new List<(LogLevel Level, string Message)>();
+            await Task.Run(() => SendResourceFallback(session, channel, filesToSend, diagnostics));
+
+            if (!IsCurrentConnection(session, channel))
+                return;
+
+            foreach (var (level, message) in diagnostics)
+            {
+                _sawmill.Log(level, message);
+            }
         }
     }
 
     /// <summary>
-    /// Collects the files that should be sent for a requested resource path.
-    /// Dynamic in-memory resources are resolved immediately, while static content resources share an in-flight cache.
+    /// Собирает файлы, которые нужно отправить для запрошенного пути ресурса.
+    /// Динамические in-memory ресурсы резолвятся сразу, а статические content resources делят in-flight кэш.
     /// </summary>
-    /// <param name="resourcePath">The validated rooted resource path.</param>
-    /// <returns>The ordered list of uploaded files to transfer.</returns>
+    /// <param name="resourcePath">Проверенный rooted путь ресурса.</param>
+    /// <returns>Упорядоченный список загруженных файлов для передачи.</returns>
     private async Task<IReadOnlyList<TransferResourceEntry>> CollectFilesToSendAsync(ResPath resourcePath)
     {
         var relativeUploadPath = resourcePath.ToRelativePath();
@@ -310,18 +387,19 @@ public sealed class NetTexturesManager
                 return new[] { TransferResourceEntry.FromMemory(relativeUploadPath, dynamicData) };
         }
 
-        var bundle = await GetOrCreateStaticBundleAsync(resourcePath).ConfigureAwait(false);
+        var bundle = await GetOrCreateStaticBundleAsync(resourcePath);
         return bundle?.Files ?? [];
     }
 
     /// <summary>
-    /// Gets a cached static transfer bundle or builds it once for all concurrent requesters.
+    /// Возвращает кэшированный static transfer bundle или собирает его один раз для всех параллельных запросов.
     /// </summary>
-    /// <param name="resourcePath">The rooted static content path requested by the client.</param>
-    /// <returns>The cached bundle, or <see langword="null"/> if the resource does not exist.</returns>
+    /// <param name="resourcePath">Rooted static content path, запрошенный клиентом.</param>
+    /// <returns>Кэшированный bundle или <see langword="null"/>, если ресурс не существует.</returns>
     private async Task<StaticTransferBundle?> GetOrCreateStaticBundleAsync(ResPath resourcePath)
     {
         Task<StaticTransferBundle?> bundleTask;
+        List<(LogLevel Level, string Message)>? diagnostics = null;
 
         lock (_staticBundleLock)
         {
@@ -330,14 +408,16 @@ public sealed class NetTexturesManager
 
             if (!_staticBundleTasks.TryGetValue(resourcePath, out bundleTask!))
             {
-                bundleTask = Task.Run(() => BuildStaticTransferBundle(resourcePath));
+                var buildDiagnostics = new List<(LogLevel Level, string Message)>();
+                diagnostics = buildDiagnostics;
+                bundleTask = Task.Run(() => BuildStaticTransferBundle(resourcePath, buildDiagnostics));
                 _staticBundleTasks[resourcePath] = bundleTask;
             }
         }
 
         try
         {
-            var bundle = await bundleTask.ConfigureAwait(false);
+            var bundle = await bundleTask;
             if (bundle != null)
             {
                 lock (_staticBundleLock)
@@ -355,15 +435,27 @@ public sealed class NetTexturesManager
                 if (_staticBundleTasks.TryGetValue(resourcePath, out var existingTask) && existingTask == bundleTask)
                     _staticBundleTasks.Remove(resourcePath);
             }
+
+            // Только создатель задачи выводит накопленные сообщения после возврата в серверный контекст.
+            if (diagnostics != null)
+            {
+                foreach (var (level, message) in diagnostics)
+                {
+                    _sawmill.Log(level, message);
+                }
+            }
         }
     }
 
     /// <summary>
-    /// Builds the immutable transfer manifest for a static content file or directory.
+    /// Собирает immutable transfer manifest для статического content-файла или директории.
     /// </summary>
-    /// <param name="resourcePath">The rooted static content path requested by the client.</param>
-    /// <returns>The static transfer bundle, or <see langword="null"/> if the resource does not exist.</returns>
-    private StaticTransferBundle? BuildStaticTransferBundle(ResPath resourcePath)
+    /// <param name="resourcePath">Rooted static content path, запрошенный клиентом.</param>
+    /// <param name="diagnostics">Сообщения для последующего вывода в серверном контексте.</param>
+    /// <returns>Static transfer bundle или <see langword="null"/>, если ресурс не существует.</returns>
+    private StaticTransferBundle? BuildStaticTransferBundle(
+        ResPath resourcePath,
+        List<(LogLevel Level, string Message)> diagnostics)
     {
         var filesToSend = new List<TransferResourceEntry>();
         var relativeUploadPath = resourcePath.ToRelativePath();
@@ -374,7 +466,7 @@ public sealed class NetTexturesManager
             if (!_resourceManager.ContentFileExists(resourcePath))
                 return null;
 
-            return TryAddContentFile(resourcePath, relativeUploadPath, filesToSend)
+            return TryAddContentFile(resourcePath, relativeUploadPath, filesToSend, diagnostics)
                 ? new StaticTransferBundle(filesToSend.ToArray())
                 : null;
         }
@@ -384,36 +476,41 @@ public sealed class NetTexturesManager
             if (!filePath.TryRelativeTo(resourcePath, out var relativePath))
                 continue;
 
-            TryAddContentFile(filePath, relativeUploadPath / relativePath.Value, filesToSend);
+            TryAddContentFile(filePath, relativeUploadPath / relativePath.Value, filesToSend, diagnostics);
         }
 
         if (filesToSend.Count == 0)
             return null;
 
-        _sawmill.Debug($"Collected resource directory {resourcePath} ({filesToSend.Count} files)");
+        diagnostics.Add((LogLevel.Debug, $"Collected resource directory {resourcePath} ({filesToSend.Count} files)"));
         return new StaticTransferBundle(filesToSend.ToArray());
     }
 
     /// <summary>
-    /// Collects one static content file into the transfer manifest.
+    /// Добавляет один static content file в transfer manifest.
     /// </summary>
-    /// <param name="filePath">The rooted file path to collect.</param>
-    /// <param name="relativePath">The relative upload path the client should store.</param>
-    /// <param name="filesToSend">The destination collection for the transfer payload.</param>
-    /// <returns><see langword="true"/> if the file was read successfully.</returns>
-    private bool TryAddContentFile(ResPath filePath, ResPath relativePath, List<TransferResourceEntry> filesToSend)
+    /// <param name="filePath">Rooted путь файла для добавления.</param>
+    /// <param name="relativePath">Относительный путь загрузки, который клиент должен сохранить.</param>
+    /// <param name="filesToSend">Целевая коллекция для payload передачи.</param>
+    /// <param name="diagnostics">Сообщения для последующего вывода в серверном контексте.</param>
+    /// <returns><see langword="true"/>, если файл успешно прочитан.</returns>
+    private bool TryAddContentFile(
+        ResPath filePath,
+        ResPath relativePath,
+        List<TransferResourceEntry> filesToSend,
+        List<(LogLevel Level, string Message)> diagnostics)
     {
         var relativePathLength = Encoding.UTF8.GetByteCount(relativePath.CanonPath);
         if ((uint) relativePathLength > NetTextureConstants.MaxTransferPathLength)
         {
-            _sawmill.Warning(
-                $"Skipping NetTexture file with a relative path longer than the supported transfer limit: {relativePath} ({relativePathLength} > {NetTextureConstants.MaxTransferPathLength})");
+            diagnostics.Add((LogLevel.Warning,
+                $"Skipping NetTexture file with a relative path longer than the supported transfer limit: {relativePath} ({relativePathLength} > {NetTextureConstants.MaxTransferPathLength})"));
             return false;
         }
 
         if (!_resourceManager.TryContentFileRead(filePath, out var stream))
         {
-            _sawmill.Warning($"Failed to read file: {filePath}");
+            diagnostics.Add((LogLevel.Warning, $"Failed to read file: {filePath}"));
             return false;
         }
 
@@ -421,8 +518,8 @@ public sealed class NetTexturesManager
         {
             if (stream.Length < 0 || stream.Length > NetTextureConstants.MaxTransferFileSize)
             {
-                _sawmill.Warning(
-                    $"Skipping NetTexture file larger than the supported transfer size: {filePath} ({stream.Length} > {NetTextureConstants.MaxTransferFileSize})");
+                diagnostics.Add((LogLevel.Warning,
+                    $"Skipping NetTexture file larger than the supported transfer size: {filePath} ({stream.Length} > {NetTextureConstants.MaxTransferFileSize})"));
                 return false;
             }
 
@@ -433,11 +530,17 @@ public sealed class NetTexturesManager
     }
 
     /// <summary>
-    /// Fallback method: sends resources via regular network messages if WebSocket transfer fails.
+    /// Фоновый fallback-метод: отправляет ресурсы обычными сетевыми сообщениями, если WebSocket-передача падает.
     /// </summary>
-    /// <param name="session">The recipient session.</param>
-    /// <param name="files">The files that still need to be delivered.</param>
-    private void SendResourceFallback(ICommonSession session, IReadOnlyList<TransferResourceEntry> files)
+    /// <param name="session">Сессия получателя.</param>
+    /// <param name="channel">Исходный канал подключения получателя.</param>
+    /// <param name="files">Файлы, которые еще нужно доставить.</param>
+    /// <param name="diagnostics">Сообщения для последующего вывода в серверном контексте.</param>
+    private void SendResourceFallback(
+        ICommonSession session,
+        INetChannel channel,
+        IReadOnlyList<TransferResourceEntry> files,
+        List<(LogLevel Level, string Message)> diagnostics)
     {
         var chunkCount = 0;
 
@@ -447,34 +550,49 @@ public sealed class NetTexturesManager
             {
                 foreach (var message in CreateFallbackChunks(file.RelativePath, file.DynamicData))
                 {
-                    session.Channel.SendMessage(message);
+                    if (!TrySendMessage(session, channel, message))
+                        return;
+
                     chunkCount++;
                 }
 
                 continue;
             }
 
-            chunkCount += SendContentFileFallback(session, file);
+            if (!TrySendContentFileFallback(session, channel, file, diagnostics, out var sentChunks))
+                return;
+
+            chunkCount += sentChunks;
         }
 
-        _sawmill.Debug($"Sent {files.Count} files via fallback ({chunkCount} chunk messages) to {session.Name}");
+        diagnostics.Add((LogLevel.Debug, $"Sent {files.Count} files via fallback ({chunkCount} chunk messages) to {session.Name}"));
     }
 
     /// <summary>
-    /// Streams one static content file through the fallback chunked transport without materializing the whole file.
+    /// Отправляет один static content file через fallback chunked transport без полной материализации файла.
     /// </summary>
-    /// <param name="session">The recipient session.</param>
-    /// <param name="file">The static file descriptor to send.</param>
-    /// <returns>The number of chunk messages emitted for this file.</returns>
-    private int SendContentFileFallback(ICommonSession session, TransferResourceEntry file)
+    /// <param name="session">Сессия получателя.</param>
+    /// <param name="channel">Исходный канал подключения получателя.</param>
+    /// <param name="file">Дескриптор static file для отправки.</param>
+    /// <param name="diagnostics">Сообщения для последующего вывода в серверном контексте.</param>
+    /// <param name="chunkCount">Количество chunk messages, отправленных для этого файла.</param>
+    /// <returns><see langword="true"/>, если отправка завершена; иначе <see langword="false"/>, если сессия отключилась.</returns>
+    private bool TrySendContentFileFallback(
+        ICommonSession session,
+        INetChannel channel,
+        TransferResourceEntry file,
+        List<(LogLevel Level, string Message)> diagnostics,
+        out int chunkCount)
     {
+        chunkCount = 0;
+
         if (file.ContentPath == null)
-            return 0;
+            return true;
 
         if (!_resourceManager.TryContentFileRead(file.ContentPath.Value, out var stream))
         {
-            _sawmill.Warning($"Failed to read fallback NetTexture file: {file.ContentPath.Value}");
-            return 0;
+            diagnostics.Add((LogLevel.Warning, $"Failed to read fallback NetTexture file: {file.ContentPath.Value}"));
+            return true;
         }
 
         using (stream)
@@ -488,7 +606,7 @@ public sealed class NetTexturesManager
                 var chunkData = new byte[chunkLength];
                 ReadExactly(stream, chunkData, chunkLength);
 
-                session.Channel.SendMessage(new NetTextureResourceChunkMessage
+                if (!TrySendMessage(session, channel, new NetTextureResourceChunkMessage
                 {
                     RelativePath = file.RelativePath.ToString(),
                     ChunkIndex = chunkIndex,
@@ -496,20 +614,48 @@ public sealed class NetTexturesManager
                     ChunkOffset = offset,
                     TotalLength = file.Length,
                     Data = chunkData
-                });
+                }))
+                {
+                    return false;
+                }
+
+                chunkCount++;
             }
 
-            return totalChunks;
+            return true;
+        }
+    }
+
+    internal static bool IsCurrentConnection(ICommonSession session, INetChannel channel)
+    {
+        return ReferenceEquals(session.Channel, channel) &&
+               (session.Status is SessionStatus.Connected or SessionStatus.InGame) &&
+               channel.IsConnected;
+    }
+
+    private static bool TrySendMessage(ICommonSession session, INetChannel channel, NetMessage message)
+    {
+        if (!IsCurrentConnection(session, channel))
+            return false;
+
+        try
+        {
+            channel.SendMessage(message);
+            return true;
+        }
+        catch (InvalidOperationException) when (!IsCurrentConnection(session, channel))
+        {
+            return false;
         }
     }
 
     /// <summary>
-    /// Splits one uploaded file into ordered chunk messages for the fallback transport path.
+    /// Делит один загруженный файл на упорядоченные chunk messages для fallback transport path.
     /// </summary>
-    /// <param name="relativePath">The relative client upload path of the file.</param>
-    /// <param name="data">The raw file bytes to split.</param>
-    /// <param name="chunkSize">The target maximum chunk size in bytes.</param>
-    /// <returns>The chunk sequence needed to reconstruct the file on the client.</returns>
+    /// <param name="relativePath">Относительный клиентский путь загрузки файла.</param>
+    /// <param name="data">Сырые байты файла для разделения.</param>
+    /// <param name="chunkSize">Целевой максимальный размер chunk в байтах.</param>
+    /// <returns>Последовательность chunk, необходимая для восстановления файла на клиенте.</returns>
     internal static IEnumerable<NetTextureResourceChunkMessage> CreateFallbackChunks(
         ResPath relativePath,
         byte[] data,
@@ -540,11 +686,11 @@ public sealed class NetTexturesManager
     }
 
     /// <summary>
-    /// Writes files to a transfer stream using the same format as SharedNetworkResourceManager.
-    /// Format: [pathLength: uint32][dataLength: uint32][path: bytes][data: bytes][continue: byte]...
+    /// Записывает файлы в stream передачи в том же формате, что и SharedNetworkResourceManager.
+    /// Формат: [pathLength: uint32][dataLength: uint32][path: bytes][data: bytes][continue: byte]...
     /// </summary>
-    /// <param name="stream">The writable transfer stream.</param>
-    /// <param name="files">The files to encode into the transfer stream.</param>
+    /// <param name="stream">Writable stream передачи.</param>
+    /// <param name="files">Файлы для кодирования в stream передачи.</param>
     private async Task WriteFileStream(Stream stream, IReadOnlyList<TransferResourceEntry> files)
     {
         var continueByte = new byte[1];
@@ -595,11 +741,11 @@ public sealed class NetTexturesManager
     }
 
     /// <summary>
-    /// Writes one transfer file payload to the HBT stream, streaming static content files through a pooled buffer.
+    /// Записывает payload одного файла передачи в HBT stream, прокидывая static content files через pooled buffer.
     /// </summary>
-    /// <param name="stream">The destination transfer stream.</param>
-    /// <param name="file">The transfer file descriptor to write.</param>
-    /// <param name="buffer">The pooled copy buffer used for static files.</param>
+    /// <param name="stream">Целевой stream передачи.</param>
+    /// <param name="file">Дескриптор файла передачи для записи.</param>
+    /// <param name="buffer">Pooled copy buffer для static files.</param>
     private async Task WriteTransferData(Stream stream, TransferResourceEntry file, byte[] buffer)
     {
         if (file.DynamicData != null)
@@ -623,11 +769,11 @@ public sealed class NetTexturesManager
     }
 
     /// <summary>
-    /// Reads the exact number of bytes requested from a content stream.
+    /// Читает из content stream ровно запрошенное количество байт.
     /// </summary>
-    /// <param name="stream">The input stream.</param>
-    /// <param name="buffer">The destination buffer.</param>
-    /// <param name="count">The number of bytes that must be read.</param>
+    /// <param name="stream">Входной stream.</param>
+    /// <param name="buffer">Целевой буфер.</param>
+    /// <param name="count">Количество байт, которое нужно прочитать.</param>
     private static void ReadExactly(Stream stream, byte[] buffer, int count)
     {
         var offset = 0;
@@ -642,11 +788,11 @@ public sealed class NetTexturesManager
     }
 
     /// <summary>
-    /// Registers a dynamic in-memory network texture that is not present on disk.
-    /// The resourcePath must point inside /NetTextures/ and will be validated by <see cref="ValidateResourcePath"/>.
+    /// Регистрирует динамическую in-memory сетевую текстуру, которой нет на диске.
+    /// resourcePath должен указывать внутрь /NetTextures/ и будет проверен через <see cref="ValidateResourcePath"/>.
     /// </summary>
-    /// <param name="resourcePath">Rooted resource path, e.g. "/NetTextures/Messenger/photo_123.png".</param>
-    /// <param name="data">Raw file bytes (PNG, WEBP, etc.).</param>
+    /// <param name="resourcePath">Rooted путь ресурса, например "/NetTextures/Messenger/photo_123.png".</param>
+    /// <param name="data">Сырые байты файла (PNG, WEBP и т. п.).</param>
     public void RegisterDynamicResource(string resourcePath, byte[] data)
     {
         var path = resourcePath.StartsWith("/")
@@ -671,9 +817,9 @@ public sealed class NetTexturesManager
     }
 
     /// <summary>
-    /// Unregisters a dynamic in-memory network texture.
+    /// Удаляет регистрацию динамической in-memory сетевой текстуры.
     /// </summary>
-    /// <param name="resourcePath">Rooted resource path, e.g. "/NetTextures/Messenger/photo_123.png".</param>
+    /// <param name="resourcePath">Rooted путь ресурса, например "/NetTextures/Messenger/photo_123.png".</param>
     public void UnregisterDynamicResource(string resourcePath)
     {
         var path = resourcePath.StartsWith('/')
@@ -693,16 +839,17 @@ public sealed class NetTexturesManager
     }
 
     /// <summary>
-    /// One file scheduled for transfer to the client.
+    /// Один файл, запланированный к передаче клиенту.
     /// </summary>
-    private sealed class TransferRequest(ICommonSession session, ResPath resourcePath)
+    private sealed class TransferRequest(ICommonSession session, INetChannel channel, ResPath resourcePath)
     {
         public ICommonSession Session { get; } = session;
+        public INetChannel Channel { get; } = channel;
         public ResPath ResourcePath { get; } = resourcePath;
     }
 
     /// <summary>
-    /// Immutable manifest for a static content resource so concurrent requesters can share the same transfer plan.
+    /// Immutable manifest для static content resource, чтобы параллельные запросы делили один план передачи.
     /// </summary>
     private sealed class StaticTransferBundle(TransferResourceEntry[] files)
     {

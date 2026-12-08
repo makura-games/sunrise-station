@@ -5,10 +5,8 @@
   playTimeTracker: JobDeathSquad
   setPreference: false
   startingGear: DeathSquadGear
-  icon: "JobIconDeathsquad" # Sunrise-edit
-  overrideConsoleVisibility: false # Sunrise added
+  icon: "JobIconDeathSquad"
   supervisors: job-supervisors-centcom
-  canBeAntag: false
   accessGroups:
   - AllAccess
   access:
@@ -29,7 +27,7 @@
     outerClothing: ClothingOuterHardsuitDeathsquad
     shoes: ClothingShoesBootsMagAdv
     id: DeathsquadPDA
-    pocket1: PouchAmmo # Sunrise-edit
+    pocket1: PouchAmmoLarge # Sunrise-Edit
     pocket2: DoubleEmergencyOxygenTankFilled # Sunrise-edit
     belt: ClothingBeltMedicalElite # Sunrise-edit
   storage:
@@ -42,8 +40,8 @@
     - ToolDebug # spanish army knife
     - WelderExperimental
     # - Hypospray # Sunrise-edit
-    - DeathAcidifierImplanter # crew will try to steal their amazing hardsuits
-    - FreedomImplanter
+    # - DeathAcidifierImplanter # crew will try to steal their amazing hardsuits  # Sunrise-edit
+    # - FreedomImplanter  # Sunrise-edit
     # Sunrise-start
     - EnergySword
     - EnergyShield

@@ -100,6 +100,17 @@
   recipeType: MedicalAssembler 
 
 - type: microwaveMealRecipe
+  id: RecipeCleanBeerMedipen
+  name: sterilize and reset pen
+  result: BlankMediPen
+  time: 5
+  solids:
+    BeerMedipen: 1
+  reagents:
+    SpaceCleaner: 5
+  recipeType: MedicalAssembler
+
+- type: microwaveMealRecipe
   id: RecipeCleanPolyAutoInjector
   name: sterilize and reset pen
   result: BlankMediPen
@@ -187,8 +198,8 @@
   solids:
     BlankMediPen: 1
   reagents:
-    Epinephrine: 12
-    TranexamicAcid: 3
+    Epinephrine: 15
+    TranexamicAcid: 5
   recipeType: MedicalAssembler
 
 - type: microwaveMealRecipe
@@ -199,7 +210,7 @@
   solids:
     BlankMediPen: 1
   reagents:
-    Ultravasculine: 10
+    Stellibinin: 15
     Epinephrine: 5
   recipeType: MedicalAssembler
 
@@ -349,14 +360,15 @@
   recipeType: MedicalAssembler
 
 - type: microwaveMealRecipe
-  id: RecipePenWehMedipen
-  name: Weh Medipen
-  result: WehMedipen
+  id: RecipeBeerMedipen
+  name: beer medipen
+  result: BeerMedipen
   time: 10
   solids:
     BlankMediPen: 1
   reagents:
-    JuiceThatMakesYouWeh: 60
+    Beer: 11
+    Vodkizine: 4
   recipeType: MedicalAssembler
 
 #Frontier pen recipes

@@ -1,24 +1,24 @@
-﻿- type: entity
+- type: entity
   parent: FoodBase
   id: FoodLollipop
   name: lollipop
   description: For being such a good sport.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 30
-        reagents:
-        - ReagentId: Sugar
-          Quantity: 3
-        - ReagentId: Nutriment
-          Quantity: 9
-        - ReagentId: Saline
-          Quantity: 3
-        - ReagentId: Vitamin
-          Quantity: 9
-        - ReagentId: Omnizine
-          Quantity: 6
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Sugar
+        Quantity: 3
+      - ReagentId: Nutriment
+        Quantity: 9
+      - ReagentId: Saline
+        Quantity: 3
+      - ReagentId: Vitamin
+        Quantity: 9
+      - ReagentId: Omnizine
+        Quantity: 6
   - type: Sprite
     sprite: _Sunrise/Objects/Consumable/Food/candy.rsi
     state: lollipop
@@ -29,22 +29,191 @@
   name: gumball
   description: For being such a good sport.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 30
-        reagents:
-        - ReagentId: Tricordrazine
-          Quantity: 6
-        - ReagentId: Vitamin
-          Quantity: 9
-        - ReagentId: Saline
-          Quantity: 3
-        - ReagentId: HemostaticPowder
-          Quantity: 3
-        - ReagentId: Omnizine
-          Quantity: 9
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Tricordrazine
+        Quantity: 6
+      - ReagentId: Vitamin
+        Quantity: 9
+      - ReagentId: Saline
+        Quantity: 3
+      - ReagentId: HemostaticPowder
+        Quantity: 3
+      - ReagentId: Omnizine
+        Quantity: 9
   - type: Sprite
     sprite: _Sunrise/Objects/Consumable/Food/candy.rsi
     state: gumball
 
+# 29.11.2026
+- type: entity
+  parent: FoodBase
+  id: SunriseFoodCandyCane
+  name: candy cane
+  description: Candy cane
+  components:
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Sugar
+        Quantity: 4
+      - ReagentId: Vitamin
+        Quantity: 4
+      - ReagentId: Tricordrazine
+        Quantity: 4
+      - ReagentId: Omnizine
+        Quantity: 3
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/candy.rsi
+    state: candycane
+    scale: 0.7,0.7
+  - type: Tag
+    tags:
+    - FoodSnack
+
+- type: entity
+  parent: FoodBase
+  id: SunriseFoodCandyBlue
+  name: blue candy
+  description: Blue candy
+  components:
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Sugar
+        Quantity: 2
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: Tricordrazine
+        Quantity: 10
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/candy.rsi
+    state: candyblue
+    scale: 0.7,0.7
+  - type: Tag
+    tags:
+    - FoodSnack
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: SunriseFoodCandyBlue
+  id: SunriseFoodCandyPink
+  name: pink candy
+  description: Pink candy
+  components:
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Sugar
+        Quantity: 2
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: JuiceBerry
+        Quantity: 10
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/candy.rsi
+    state: candypink
+
+- type: entity
+  parent: SunriseFoodCandyBlue
+  id: SunriseFoodCandyPurple
+  name: purple candy
+  description: Purple candy
+  components:
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Sugar
+        Quantity: 2
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: JuiceGrape
+        Quantity: 10
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/candy.rsi
+    state: candypurple
+
+- type: entity
+  parent: SunriseFoodCandyBlue
+  id: SunriseFoodCandyYellow
+  name: yellow candy
+  description: Yellow candy
+  components:
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Sugar
+        Quantity: 2
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: JuiceOrange
+        Quantity: 10
+  - type: Sprite
+    state: candyyellow
+
+- type: entityTable
+  id: SunriseFoodRandomCandyTable
+  table: !type:GroupSelector
+    children:
+    - id: SunriseFoodCandyBlue
+    - id: SunriseFoodCandyPink
+    - id: SunriseFoodCandyPurple
+    - id: SunriseFoodCandyYellow
+
+# Сахарная вата
+- type: entity
+  parent: FoodBase
+  id: SunriseFoodCottonCandy
+  name: Cotton candy
+  description: A cotton candy
+  components:
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 10
+      reagents:
+      - ReagentId: Sugar
+        Quantity: 10
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/candy.rsi
+    state: cottoncandy
+    scale: 0.9,0.9
+
+# Сахарная вата для молей
+- type: entity
+  parent: SunriseFoodCottonCandy
+  id: SunriseFoodCottonCandySilky
+  name: Cotton candy
+  description: A cotton candy made of silk
+  components:
+  - type: FlavorProfile
+    flavors:
+    - sweet
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 10
+      reagents:
+        - ReagentId: Fiber
+          Quantity: 10
+  - type: Sprite
+    state: cottonsilk
+  - type: Edible
+    requiresSpecialDigestion: true
+  - type: Tag
+    tags:
+    - ClothMade

@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Administration.Systems;
 using Content.Server.Database;
+using Content.Server.EUI;
 using Content.Server.GameTicking;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
@@ -20,7 +21,6 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Reflection;
-using System.Linq;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -28,17 +28,18 @@ namespace Content.Server.Administration.Logs;
 
 public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogManager
 {
-    [Dependency] private readonly IConfigurationManager _configuration = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IServerDbManager _db = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IDynamicTypeFactory _typeFactory = default!;
-    [Dependency] private readonly IReflectionManager _reflection = default!;
-    [Dependency] private readonly IDependencyCollection _dependencies = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly ISharedPlaytimeManager _playtime = default!;
-    [Dependency] private readonly ISharedChatManager _chat = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private IConfigurationManager _configuration = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private EuiManager _euis = default!;
+    [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IDynamicTypeFactory _typeFactory = default!;
+    [Dependency] private IReflectionManager _reflection = default!;
+    [Dependency] private IDependencyCollection _dependencies = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private ISharedPlaytimeManager _playtime = default!;
+    [Dependency] private ISharedChatManager _chat = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     public const string SawmillId = "admin.logs";
 
@@ -63,7 +64,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         "Number of times the log queue cap has been reached in a round.");
 
     private static readonly Gauge PreRoundQueueCapReached = Metrics.CreateGauge(
-        "admin_logs_pre_round_queue_cap_reached",
+        "admin_logs_queue_cap_reached",
         "Number of times the pre-round log queue cap has been reached in a round.");
 
     private static readonly Gauge LogsSent = Metrics.CreateGauge(
@@ -75,7 +76,6 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     // CVars
     private bool _metricsEnabled;
-
     private TimeSpan _queueSendDelay;
     private int _queueMax;
     private int _preRoundQueueMax;
@@ -113,9 +113,6 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             value => _queueMax = value, true);
         _configuration.OnValueChanged(CCVars.AdminLogsPreRoundQueueMax,
             value => _preRoundQueueMax = value, true);
-        // Sunrise edit start - keep Loki configuration in fork partial
-        InitializeLokiConfiguration();
-        // Sunrise edit end
         _configuration.OnValueChanged(CCVars.AdminLogsDropThreshold,
             value => _dropThreshold = value, true);
         _configuration.OnValueChanged(CCVars.AdminLogsHighLogPlaytime,
@@ -137,18 +134,9 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     public async Task Shutdown()
     {
-        try
+        if (!_logQueue.IsEmpty)
         {
-            if (!_logQueue.IsEmpty)
-            {
-                await SaveLogs();
-            }
-        }
-        finally
-        {
-            // Sunrise edit start - release fork Loki resources during admin log shutdown
-            ShutdownLoki();
-            // Sunrise edit end
+            await SaveLogs();
         }
     }
 
@@ -261,32 +249,46 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         _preRoundLogQueue.Clear();
         PreRoundQueue.Set(0);
 
-        // Sunrise edit start - choose Loki or database admin log persistence
-        Task task;
-        if (_lokiEnabled)
-        {
-            task = SaveLogsToLoki(copy);
-            _sawmill.Debug($"Saving {copy.Count} admin logs to Loki.");
-        }
-        else
-        {
-            task = _db.AddAdminLogs(copy);
-            _sawmill.Debug($"Saving {copy.Count} admin logs.");
-        }
-        // Sunrise edit end
+        var task = _db.AddAdminLogs(copy);
 
-        if (_metricsEnabled)
-        {
-            LogsSent.Inc(copy.Count);
+        _sawmill.Debug($"Saving {copy.Count} admin logs.");
 
-            using (DatabaseUpdateTime.NewTimer())
+        try
+        {
+            if (_metricsEnabled)
+            {
+                LogsSent.Inc(copy.Count);
+
+                using (DatabaseUpdateTime.NewTimer())
+                {
+                    await task;
+                }
+            }
+            else
             {
                 await task;
-                return;
             }
         }
+        catch (Exception ex)
+        {
+            _sawmill.Error($"Failed to save logs: {ex.Message}");
+            _sawmill.Warning("Re-enqueueing logs and retrying at the next update.");
 
-        await task;
+            foreach (var log in copy)
+            {
+                if (log.RoundId == _currentRoundId)
+                {
+                    _logQueue.Enqueue(log);
+                }
+                else
+                {
+                    _preRoundLogQueue.Enqueue(log);
+                }
+            }
+
+            Queue.Set(_logQueue.Count);
+            PreRoundQueue.Set(_preRoundLogQueue.Count);
+        }
     }
 
     public void RoundStarting(int id)
@@ -528,7 +530,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         for (var i = 0; i < players.Count; i++)
         {
             var player = players[i];
-            outString += $"[cmdlink=\"{EscapeText(player.CharacterName)}\" command=\"tpto {player.NetEnt}\"/]";
+            outString += $"[cmdlink=\"{FormattedMessage.EscapeStringParameter(player.CharacterName)}\" command=\"tpto {player.NetEnt}\"/]";
 
             if (i < players.Count - 1)
                 outString += ", ";
@@ -561,14 +563,6 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         return true;
     }
 
-    /// <summary>
-    /// Escape the given text to not allow breakouts of the cmdlink tags.
-    /// </summary>
-    private string EscapeText(string text)
-    {
-        return FormattedMessage.EscapeText(text).Replace("\"", "\\\"").Replace("'", "\\'");
-    }
-
     public async Task<List<SharedAdminLog>> All(LogFilter? filter = null, Func<List<SharedAdminLog>>? listProvider = null)
     {
         if (TrySearchCache(filter, out var results))
@@ -588,14 +582,6 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             list = new List<SharedAdminLog>(initialSize);
         }
 
-        // Sunrise edit start - read admin logs from Loki when enabled
-        if (_lokiEnabled)
-        {
-            await GetAdminLogsFromLoki(filter, list);
-            return list;
-        }
-        // Sunrise edit end
-
         await foreach (var log in _db.GetAdminLogs(filter).WithCancellation(filter?.CancellationToken ?? default))
         {
             list.Add(log);
@@ -604,33 +590,15 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         return list;
     }
 
-    // Sunrise edit start - route log message reads through Loki-aware query paths
-    public async IAsyncEnumerable<string> AllMessages(LogFilter? filter = null)
+    public IAsyncEnumerable<string> AllMessages(LogFilter? filter = null)
     {
-        if (_lokiEnabled)
-        {
-            var list = new List<SharedAdminLog>();
-            await GetAdminLogsFromLoki(filter, list);
-            foreach (var l in list) yield return l.Message;
-        }
-        else
-        {
-            await foreach (var message in _db.GetAdminLogMessages(filter)) yield return message;
-        }
+        return _db.GetAdminLogMessages(filter);
     }
 
-    public async IAsyncEnumerable<JsonDocument> AllJson(LogFilter? filter = null)
+    public IAsyncEnumerable<JsonDocument> AllJson(LogFilter? filter = null)
     {
-        if (_lokiEnabled)
-        {
-            yield break;
-        }
-        else
-        {
-            await foreach (var json in _db.GetAdminLogsJson(filter)) yield return json;
-        }
+        return _db.GetAdminLogsJson(filter);
     }
-    // Sunrise edit end
 
     public Task<Round> Round(int roundId)
     {
@@ -663,75 +631,20 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         return Round(_currentRoundId);
     }
 
-    // Sunrise edit start - prefer Loki count and report zero if Loki is unavailable
-    public async Task<int> CountLogs(int round)
+    public Task<int> CountLogs(int round)
     {
-        if (_lokiEnabled)
-        {
-            try
-            {
-                return await CountLogsFromLoki(round);
-            }
-            catch (Exception ex)
-            {
-                _sawmill.Warning($"Failed to fetch Loki log count for round {round}: {ex}");
-                return 0;
-            }
-        }
-
-        return await _db.CountAdminLogs(round);
+        return _db.CountAdminLogs(round);
     }
 
-    private async Task<int> CountLogsFromLoki(int round)
+    public void OpenEui(ICommonSession admin, string? search = null, Guid? targetPlayer = null)
     {
-        if (string.IsNullOrEmpty(_lokiUrl))
-            return 0;
+        var ui = new AdminLogsEui();
+        _euis.OpenEui(ui, admin);
 
-        var filter = new LogFilter { Round = round };
-        var ascending = true;
-        var timeRange = await ResolveLokiTimeRange(filter);
-        var batchLimit = 5000;
-        LokiCursor? cursor = null;
-        var count = 0;
-        var requiresMore = true;
+        List<Guid>? userList = null;
+        if (targetPlayer is not null)
+            userList = [targetPlayer.Value];
 
-        while (requiresMore)
-        {
-            var query = BuildLokiQuery(filter, ascending, cursor);
-            var url = BuildLokiQueryUrl(query, batchLimit, timeRange, ascending);
-            var response = await _httpClient.GetAsync(url);
-            if (!response.IsSuccessStatusCode)
-            {
-                var body = await response.Content.ReadAsStringAsync();
-                throw new Exception($"Loki count query failed: {response.StatusCode} {body}");
-            }
-
-            var content = await response.Content.ReadAsStringAsync();
-            var lokiResponse = JsonSerializer.Deserialize<LokiQueryResponse>(content);
-            var rawValueCount = CountLokiValues(lokiResponse);
-            var rawValues = FlattenLokiValues(lokiResponse, ascending, batchLimit);
-            if (rawValues.Count == 0)
-                return count;
-
-            var nextCursor = cursor;
-            foreach (var parsed in rawValues)
-            {
-                if (cursor != null && !IsCursorBefore(parsed, cursor.Value))
-                    continue;
-
-                count++;
-                nextCursor = ToLokiCursor(parsed);
-            }
-
-            if (nextCursor == null || nextCursor == cursor)
-                return count;
-
-            cursor = nextCursor;
-            timeRange = MoveTimeRangeCursorForward(timeRange, cursor.Value, ascending);
-            requiresMore = rawValueCount >= batchLimit;
-        }
-
-        return count;
+        ui.SetLogFilter(search, userList);
     }
-    // Sunrise edit end
 }

@@ -7,9 +7,9 @@ using Robust.Shared.Physics.Events;
 
 namespace Content.Shared.Damage.Systems;
 
-public sealed class RequireProjectileTargetSystem : EntitySystem
+public sealed partial class RequireProjectileTargetSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
 
     public override void Initialize()
     {
@@ -21,35 +21,27 @@ public sealed class RequireProjectileTargetSystem : EntitySystem
     private void PreventCollide(Entity<RequireProjectileTargetComponent> ent, ref PreventCollideEvent args)
     {
         if (args.Cancelled)
-            return;
+          return;
 
         if (!ent.Comp.Active)
             return;
 
         var other = args.OtherEntity;
-        if (TryComp(other, out ProjectileComponent? projectile))
+        if (TryComp(other, out ProjectileComponent? projectile) &&
+            CompOrNull<TargetedProjectileComponent>(other)?.Target != ent)
         {
-            var hasTarget = false;
-            if (TryComp<TargetedProjectileComponent>(other, out var targeted))
-            {
-                hasTarget = targeted.Targets.Contains(ent);
-            }
+            // Prevents shooting out of while inside of crates
+            var shooter = projectile.Shooter;
+            if (!shooter.HasValue)
+                return;
 
-            if (!hasTarget)
-            {
-                // Prevents shooting out of while inside of crates
-                var shooter = projectile.Shooter;
-                if (!shooter.HasValue)
-                    return;
+            // ProjectileGrenades delete the entity that's shooting the projectile,
+            // so it's impossible to check if the entity is in a container
+            if (TerminatingOrDeleted(shooter.Value))
+                return;
 
-                // ProjectileGrenades delete the entity that's shooting the projectile,
-                // so it's impossible to check if the entity is in a container
-                if (TerminatingOrDeleted(shooter.Value))
-                    return;
-
-                if (!_container.IsEntityOrParentInContainer(shooter.Value))
-                    args.Cancelled = true;
-            }
+            if (!_container.IsEntityOrParentInContainer(shooter.Value))
+               args.Cancelled = true;
         }
     }
 

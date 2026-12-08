@@ -3,6 +3,9 @@
   id: CantInteract
 
 - type: Tag
+  id: CannotBeFlatpacked
+
+- type: Tag
   id: Directional
 
 - type: Tag
@@ -15,6 +18,9 @@
   id: NoPaint
 
 - type: Tag
+  id: BigSmallArms
+
+- type: Tag
   id: NoSpinOnThrow
 
 - type: Tag
@@ -22,6 +28,13 @@
 
 - type: Tag
   id: ForceNoTileWalls
+
+# region Hardsuit injection
+- type: Tag
+  id: FitsHardsuit
+
+- type: Tag
+  id: FitsMurmilloHardsuit
 
 # region Uplinks
 - type: Tag
@@ -63,6 +76,10 @@
 - type: Tag
   id: SyndieAgentUplink
 
+# region Ammunition
+- type: Tag
+  id: CartridgeMinigun
+
 # region Species / roles / targets
 - type: Tag
   id: Abductor
@@ -72,6 +89,9 @@
 
 - type: Tag
   id: CarpRiftHealTarget
+
+- type: Tag
+  id: RogueSiliconHealTarget
 
 - type: Tag
   id: Felinid
@@ -120,6 +140,9 @@
 - type: Tag
   id: BorgModuleSecurity
 
+- type: Tag
+  id: BorgModulePirate
+
 # region Tools / devices
 - type: Tag
   id: CreepyLaugh
@@ -140,7 +163,13 @@
   id: PlantAnalyzer
 
 - type: Tag
+  id: RadarConsoleCircuitboard
+
+- type: Tag
   id: SunriseBlueprintXenoborg
+
+- type: Tag
+  id: SunriseWallhornElectronics
 
 - type: Tag
   id: TrayScanner
@@ -218,7 +247,10 @@
   id: HeavyAmmoBelt127
 
 - type: Tag
-  id: MagazineACP14
+  id: LightAmmoBelt127
+
+- type: Tag
+  id: CartridgeRifleHeavy127mm
 
 - type: Tag
   id: MagazineAR18
@@ -233,9 +265,6 @@
   id: MagazineBoxL6Cap
 
 - type: Tag
-  id: MagazineBR64
-
-- type: Tag
   id: MagazineCannonBallMini
 
 - type: Tag
@@ -245,31 +274,22 @@
   id: MagazineChainGun
 
 - type: Tag
-  id: MagazineDeagle
-
-- type: Tag
-  id: MagazineDl6902
-
-- type: Tag
   id: MagazineDragunov
 
 - type: Tag
-  id: MagazineGlock22
-
-- type: Tag
-  id: MagazineGlock22Metus
+  id: MagazineGarand
 
 - type: Tag
   id: MagazineHeavyRifle
-
-- type: Tag
-  id: MagazineHIBrowning
 
 - type: Tag
   id: MagazineLightMachineGunMG60
 
 - type: Tag
   id: MagazineLightRiflePan
+
+- type: Tag
+  id: MagazineLightRifleImprovised
 
 - type: Tag
   id: MagazineM28
@@ -281,19 +301,10 @@
   id: MagazineMachineGunMG42
 
 - type: Tag
-  id: MagazineMP5
-
-- type: Tag
   id: MagazineMP7
 
 - type: Tag
-  id: MagazineNewVector
-
-- type: Tag
   id: MagazineP90
-
-- type: Tag
-  id: MagazinePistolCaselessRifleTec9
 
 - type: Tag
   id: MagazinePistolDPSubMachineGun
@@ -303,15 +314,6 @@
 
 - type: Tag
   id: MagazinePistolSubMachineGunCap
-
-- type: Tag
-  id: MagazineRPD
-
-- type: Tag
-  id: MagazineScorpion
-
-- type: Tag
-  id: MagazineVP78
 
 # region Weapons
 
@@ -332,6 +334,9 @@
   id: EnergySword
 
 - type: Tag
+  id: SunriseSyndicateRing
+
+- type: Tag
   id: GorillaUpgradeKit
 
 - type: Tag
@@ -339,6 +344,9 @@
 
 - type: Tag
   id: ModularReceiverAuto
+
+- type: Tag
+  id: ImprovisedModularReceiver
 
 - type: Tag
   id: RiotShield
@@ -457,7 +465,40 @@
 # region TODO: Make medical mech
 
 - type: Tag
-  id: DollHouse
+  id: SunriseBlyashankaArmor
+
+- type: Tag
+  id: SunriseBlyashankaLLeg
+
+- type: Tag
+  id: SunriseBlyashankaLLeg2
+
+- type: Tag
+  id: SunriseBlyashankaRLeg
+
+- type: Tag
+  id: SunriseBlyashankaRLeg2
+
+- type: Tag
+  id: SunriseBlyashankaRpd
+
+- type: Tag
+  id: Kolobok
+
+- type: Tag
+  id: KolobokArmor
+
+- type: Tag
+  id: KolobokLArm
+
+- type: Tag
+  id: KolobokLLeg
+
+- type: Tag
+  id: KolobokRArm
+
+- type: Tag
+  id: KolobokRLeg
 
 - type: Tag
   id: Durand
@@ -576,10 +617,10 @@
 - type: Tag
   id: SpecialMech
 
-# region Misc / fun
 - type: Tag
-  id: BluespaceBox
+  id: SunriseRoverArmor
 
+# region Misc / fun
 - type: Tag
   id: ClownKudzu
 
@@ -698,6 +739,21 @@
 - type: Tag
   id: SunriseSyndicateBaseGeneral
 
+- type: Tag
+  id: BoxMaint5x5
+
+- type: Tag
+  id: BoxMaint3x3
+
+- type: Tag
+  id: BoxMaint4x4
+
+- type: Tag
+  id: BoxMaint13x10
+
+- type: Tag
+  id: BoxMaints
+
 # region INTERACTION TAG
 # Как одежда закрывает/не закрывает ту или иную область тела
 - type: Tag
@@ -765,3 +821,12 @@
 # region Medicine
 - type: Tag
   id: AutoMender  # Используется для whitelist у ClothingBeltMedical =3
+
+- type: Tag
+  id: MedipenCase # Используется для whitelist у ClothingBeltMedical
+
+- type: Tag
+  id: SunriseDiseaseVaccine # Используется для whitelist у многоразового вакцинного инжектора
+
+- type: Tag
+  id: SunriseDiseaseSerum # Используется в заданиях карго на сыворотку

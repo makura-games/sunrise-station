@@ -66,4 +66,32 @@ public sealed partial class AntagPrototype : IPrototype
 
     [DataField]
     public SpriteSpecifier PreviewIcon = new SpriteSpecifier.Rsi(new ResPath("/Textures/_Sunrise/Interface/Misc/antag_preview.rsi"), "test");
+
+    // Sunrise-Edit
+    /// <summary>
+    ///     How much stress this antagonist adds to the storyteller.
+    /// </summary>
+    [DataField]
+    public float StorytellerStress = 1f;
+
+    /// <summary>
+    /// The tags of this antagonist.
+    /// Can be used to specify the type of gameplay loop they follow.
+    /// Used for filtering purposes.
+    /// </summary>
+    [DataField]
+    public HashSet<ProtoId<AntagTagPrototype>> Tags = [];
+}
+
+/// <summary>
+/// Used to describe the type of gameplay loop some antagonists follow.
+/// Such as whether they are on-station antags or off-station.
+/// </summary>
+[Prototype]
+public sealed partial class AntagTagPrototype : IPrototype
+{
+    [IdDataField]
+    public string ID { get; private set; } = default!;
+
+    // Can potentially be expanded in the future to show up in things like guidebooks etc.
 }

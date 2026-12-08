@@ -1,11 +1,13 @@
 using Content.Server._Sunrise.AssaultOps.Icarus;
 using Content.Server.Antag;
-using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Mind;
 using Content.Server.Revolutionary.Components;
-using Content.Server.RoundEnd;
+using Content.Server.Explosion.EntitySystems;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 using Content.Server.Station.Components;
 using Content.Server.Store.Systems;
 using Content.Server.Traitor.Uplink;
@@ -16,7 +18,6 @@ using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
-using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Components;
@@ -30,25 +31,22 @@ using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.AssaultOps;
 
-public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponent>
+public sealed partial class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponent>
 {
-    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
-    [Dependency] private readonly RoundEndSystem _roundEndSystem = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly SharedSubdermalImplantSystem _subdermalImplant = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly UplinkSystem _uplinkSystem = default!;
-    [Dependency] private readonly AntagSelectionSystem _antag = default!;
-    [Dependency] private readonly StoreSystem _store = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private SharedSubdermalImplantSystem _subdermalImplant = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private UplinkSystem _uplinkSystem = default!;
+    [Dependency] private AntagSelectionSystem _antag = default!;
+    [Dependency] private StoreSystem _store = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private ExplosionSystem _explosions = default!;
+    [Dependency] private SharedTransformSystem _transformSystem = default!;
+    private static readonly ProtoId<TagPrototype> UplinkTagPrototype = "AssaultOpsUplink";
+    private static readonly ProtoId<AntagPrototype> CommanderAntagProto = "AssaultCommander";
 
-    [ValidatePrototypeId<TagPrototype>]
-    private const string UplinkTagPrototype = "AssaultOpsUplink";
-
-    [ValidatePrototypeId<AntagPrototype>]
-    private const string CommanderAntagProto = "AssaultCommander";
-
-    [ValidatePrototypeId<CurrencyPrototype>]
-    private const string TelecrystalCurrencyPrototype = "Telecrystal";
+    private static readonly ProtoId<CurrencyPrototype> TelecrystalCurrencyPrototype = "Telecrystal";
 
     public override void Initialize()
     {
@@ -91,27 +89,11 @@ public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponen
 
     protected override void Ended(EntityUid uid, AssaultOpsRuleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)
     {
-        var assaultOperativesQuery = EntityQueryEnumerator<AssaultOperativeComponent>();
-        while (assaultOperativesQuery.MoveNext(out var operativeUid, out _))
-        {
-            QueueDel(operativeUid);
-        }
-
         var icarusKeysQuery = EntityQueryEnumerator<IcarusKeyComponent>();
         while (icarusKeysQuery.MoveNext(out var icarusKeyUid, out _))
         {
             QueueDel(icarusKeyUid);
         }
-
-        var assaultOpsShuttlequery = EntityQueryEnumerator<AssaultOpsShuttleComponent>();
-        while (assaultOpsShuttlequery.MoveNext(out var assaultOpsShuttleUid, out var shuttle))
-        {
-            if (shuttle.AssociatedRule == uid)
-            {
-                QueueDel(assaultOpsShuttleUid);
-            }
-        }
-        QueueDel(uid);
     }
 
     private void OnRuleLoadedGrids(Entity<AssaultOpsRuleComponent> ent, ref RuleLoadedGridsEvent args)
@@ -136,7 +118,7 @@ public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponen
                 ("station", target),
                 ("name", Name(ent))),
             Color.Red,
-            ent.Comp.GreetSoundNotification);
+            ent.Comp.GreetingSound);
 
         ent.Comp.RoundstartOperatives += 1;
 
@@ -148,20 +130,26 @@ public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponen
             if (uplink == null)
                 return;
 
-            var totalTc = ent.Comp.TCAmountPerOperative * ent.Comp.RoundstartOperatives;
+            var totalTc = ent.Comp.TcAmountPerOperative * ent.Comp.RoundstartOperatives;
             var store = EnsureComp<StoreComponent>(uplink.Value);
             _store.TryAddCurrency(
-                new Dictionary<string, FixedPoint2> { { TelecrystalCurrencyPrototype, totalTc } },
+                new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>
+                {
+                    { TelecrystalCurrencyPrototype, totalTc },
+                },
                 uplink.Value,
                 store);
         }
 
         else if (ent.Comp.UplinkEnt != null)
         {
-            var giveTcCount = ent.Comp.TCAmountPerOperative;
+            var giveTcCount = ent.Comp.TcAmountPerOperative;
             var store = EnsureComp<StoreComponent>(ent.Comp.UplinkEnt.Value);
             _store.TryAddCurrency(
-                new Dictionary<string, FixedPoint2> { { TelecrystalCurrencyPrototype, giveTcCount } },
+                new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>
+                {
+                    { TelecrystalCurrencyPrototype, giveTcCount },
+                },
                 ent.Comp.UplinkEnt.Value,
                 store);
         }
@@ -173,7 +161,7 @@ public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponen
         if (uplink == null)
             return null;
 
-        _uplinkSystem.SetUplink(user, uplink.Value, 0, true);
+        _uplinkSystem.SetSunriseUplink(user, uplink.Value, 0, true);
         return uplink;
     }
 
@@ -199,7 +187,7 @@ public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponen
         }
     }
 
-    private bool InsertKey(EntityUid uid, string icarusKeyImplant)
+    private bool InsertKey(EntityUid uid, EntProtoId icarusKeyImplant)
     {
         var ownedCoords = Transform(uid).Coordinates;
         var implant = Spawn(icarusKeyImplant, ownedCoords);
@@ -343,7 +331,30 @@ public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponen
             if (operativesAlive)
                 continue;
 
-            _roundEndSystem.EndRound();
+            assaultops.WinType = WinType.CrewMajor;
+            assaultops.WinConditions.Add(WinCondition.AllOpsDead);
+
+            var shuttle = GetShuttle(uid);
+            if (shuttle != null)
+            {
+                if (TryComp<MapGridComponent>(shuttle.Value, out var grid))
+                {
+                    var centerLocal = grid.LocalAABB.Center;
+                    var epicenter = _transformSystem.ToMapCoordinates(new EntityCoordinates(shuttle.Value, centerLocal));
+                    _explosions.QueueExplosion(epicenter, "DemolitionCharge", 30000f, 5f, 100f, cause: shuttle.Value);
+                }
+                else
+                {
+                    _explosions.QueueExplosion(shuttle.Value, "DemolitionCharge", 30000f, 5f, 100f);
+                }
+            }
+
+            if (TryComp<RuleGridsComponent>(uid, out var ruleGrids) && ruleGrids.Map != null)
+            {
+                _mapSystem.DeleteMap(ruleGrids.Map.Value);
+            }
+
+            GameTicker.EndGameRule(uid);
         }
     }
 
@@ -369,5 +380,16 @@ public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponen
         {
             args.AddLine(Loc.GetString("assaultops-list-name", ("name", name), ("user", sessionData.UserName)));
         }
+    }
+
+    private EntityUid? GetShuttle(EntityUid ruleUid)
+    {
+        var query = EntityQueryEnumerator<AssaultOpsShuttleComponent>();
+        while (query.MoveNext(out var uid, out var shuttle))
+        {
+            if (shuttle.AssociatedRule == ruleUid)
+                return uid;
+        }
+        return null;
     }
 }
