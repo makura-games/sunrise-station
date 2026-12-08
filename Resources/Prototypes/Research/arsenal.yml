@@ -83,6 +83,7 @@
   - WeaponMechCombatDisabler
   - MagazinePistolSubMachineGunTopMountedRubber
   - MagazinePistolSubMachineGunRubber
+  - SpeedLoaderShotgunBeanbag
   # Sunrise-End
   radioChannels: # Sunrise-Add
   - Security

@@ -1,0 +1,12 @@
+- type: entity
+  id: SpeedLoaderShellShotgun
+  parent: SpeedLoaderShotgunBuck
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  id: SpeedLoaderShotgunEmpty
+  parent: SpeedLoaderShotgunBuck
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BallisticAmmoProvider
+    proto: null

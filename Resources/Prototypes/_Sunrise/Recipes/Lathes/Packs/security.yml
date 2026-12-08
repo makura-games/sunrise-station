@@ -58,12 +58,6 @@
     # Rifle Heavy
     - MagazineRifleHeavySP
     - MagazineRifleHeavyEmpty
-    # Shotgun Speedloader
-    - SpeedLoaderShellShotgun
-    - SpeedLoaderShotgunBirdshot
-    - SpeedLoaderShotgunEmpty
-    - SpeedLoaderShotgunSlug
-    - SpeedLoaderShotgunBeanbag
 ####################################################
 
 - type: latheRecipePack
