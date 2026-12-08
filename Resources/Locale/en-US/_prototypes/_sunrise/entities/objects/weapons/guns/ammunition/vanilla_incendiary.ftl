@@ -28,8 +28,8 @@ ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = ancient ince
     .desc = { ent-SunriseVanillaMagazinePistol.desc }
     .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
-ent-SunriseVanillaSpeedLoaderMagnumIncendiary = ancient incendiary magazine (magnum)
-    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+ent-SunriseVanillaSpeedLoaderMagnumIncendiary = ancient incendiary speedloader (magnum)
+    .desc = An ancient speedloader from the era of the Wizards' Federation, still stocked with old munitions.
     .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazineLightRifleIncendiary = ancient incendiary magazine (light rifle)

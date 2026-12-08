@@ -144,6 +144,7 @@
 - type: entity
   parent: WeaponRevolverMateba
   id: WeaponRevolverMatebaNew
+  name: Requiem
   components:
   - type: RevolverAmmoProvider
     proto: CartridgeRifleHeavy13mm

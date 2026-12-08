@@ -85,7 +85,7 @@
   suffix: Filled
   parent: CrateSyndicate
   name: Kord weapon crate
-  description: Contains a mounted Kord machine gun and two spare 12.7mm ammunition belts.
+  description: Contains a mounted Kord machine gun and two spare 13mm ammunition belts.
   components:
   - type: EntityTableContainerFill
     containers:

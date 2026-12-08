@@ -97,8 +97,8 @@
 - type: entity
   id: SunriseVanillaSpeedLoaderMagnumIncendiary
   parent: SpeedLoaderMagnumIncendiary
-  name: ancient magnum incendiary magazine
-  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  name: ancient incendiary speedloader (magnum)
+  description: An ancient speedloader from the era of the Wizards' Federation, still stocked with old munitions.
   suffix: Ancient
   components:
   - type: BallisticAmmoProvider

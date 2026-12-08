@@ -28,8 +28,8 @@ ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = древни
     .desc = { ent-SunriseVanillaMagazinePistol.desc }
     .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
-ent-SunriseVanillaSpeedLoaderMagnumIncendiary = древний зажигательный магазин (magnum)
-    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+ent-SunriseVanillaSpeedLoaderMagnumIncendiary = древний зажигательный спидлоадер (magnum)
+    .desc = Древний спидлоадер времён Федерации Волшебников, всё ещё снаряжённый старыми боеприпасами.
     .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazineLightRifleIncendiary = древний зажигательный магазин (light rifle)

@@ -132,8 +132,8 @@
 - type: entity
   parent: GlockBox
   id: MatebaNewBox
-  name: mateba new box
-  description: It contains a Mateba revolver and a 13mm ammunition blueprint.
+  name: Requiem box
+  description: It contains a Requiem revolver and a 13mm ammunition blueprint.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite

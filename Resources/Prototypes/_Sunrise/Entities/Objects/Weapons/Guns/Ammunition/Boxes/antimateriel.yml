@@ -243,7 +243,7 @@
 # region 13mm
 - type: entity
   id: BaseMagazineBoxBeltLight127
-  name: 13mm ammo belt
+  name: 13mm ammunition belt
   parent: [ BaseItem, BaseSovietContraband ]
   abstract: true
   components:
@@ -290,7 +290,7 @@
 
 - type: entity
   id: MagazineBoxBeltLight127Empty
-  name: 13mm ammo belt
+  name: 13mm ammunition belt
   suffix: empty
   parent: BaseMagazineBoxBeltLight127
   components:
@@ -305,7 +305,7 @@
 
 - type: entity
   id: MagazineBoxBeltLight127
-  name: 13mm ammo belt
+  name: 13mm ammunition belt
   parent: BaseMagazineBoxBeltLight127
   components:
   - type: BallisticAmmoProvider

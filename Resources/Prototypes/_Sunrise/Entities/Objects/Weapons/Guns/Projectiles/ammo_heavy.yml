@@ -12,7 +12,7 @@
 
 - type: entity
   id: PelletGrapeshotHeavySpread
-  parent: PelletGrapeshotSpread
+  parent: PelletGrapeshotHeavy
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
