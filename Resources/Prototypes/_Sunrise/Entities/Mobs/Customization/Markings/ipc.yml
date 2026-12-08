@@ -266,3 +266,405 @@
   sprites:
     - sprite: _Sunrise/Mobs/Customization/IPC/ipc_arm.rsi
       state: l_hand_h
+
+# Monitors
+#
+- type: marking
+  id: SynthMonitorBlue
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: blue_s
+
+- type: marking
+  id: SynthMonitorBreakout
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: breakout_s
+
+- type: marking
+  id: SynthMonitorConsole
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: console_s
+
+- type: marking
+  id: SynthMonitorCrt
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: ipc_crt
+
+- type: marking
+  id: SynthMonitorDatabase
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: ipc_database
+
+- type: marking
+  id: SynthMonitorEight
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: eight_s
+
+- type: marking
+  id: SynthMonitorFrowny
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: ipc_frowny
+
+- type: marking
+  id: SynthMonitorGoggles
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: goggles_s
+
+- type: marking
+  id: SynthMonitorGreen
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: green_s
+
+- type: marking
+  id: SynthMonitorHeart
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: heart_s
+
+- type: marking
+  id: SynthMonitorMonoeye
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: monoeye_s
+
+- type: marking
+  id: SynthMonitorNature
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: nature_s
+
+- type: marking
+  id: SynthMonitorNo
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: ipc_no
+
+- type: marking
+  id: SynthMonitorOrange
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: orange_s
+
+- type: marking
+  id: SynthMonitorPink
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: pink_s
+
+- type: marking
+  id: SynthMonitorPurple
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: purple_s
+
+- type: marking
+  id: SynthMonitorRed
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: red_s
+
+- type: marking
+  id: SynthMonitorRgb
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: rgb_s
+
+- type: marking
+  id: SynthMonitorScroll
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: scroll_s
+
+- type: marking
+  id: SynthMonitorShower
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: shower_s
+
+- type: marking
+  id: SynthMonitorSmiley
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: ipc_smiley
+
+- type: marking
+  id: SynthMonitorStars
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: ipc_stars
+
+- type: marking
+  id: SynthMonitorYellow
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: yellow_s
+
+- type: marking
+  id: SynthMonitorYes
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: ipc_yes
+
+- type: marking
+  id: SynthMonitorLumiEyes
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: lumi_eyes_s
+
+- type: marking
+  id: SynthMonitorLumiMusic
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: lumi_music_s
+
+- type: marking
+  id: SynthMonitorLumiWaiting
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: lumi_waiting_s
+
+- type: marking
+  id: SynthMonitorStatic
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: static_s
+
+- type: marking
+  id: SynthMonitorGolGlider
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: gol_glider_s
+
+- type: marking
+  id: SynthMonitorRainbow
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: rainbow_s
+
+- type: marking
+  id: SynthMonitorLumi_Waiting
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: off_hesp_alt_s
+
+- type: marking
+  id: SynthMonitorPinkHesp
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: pink_hesp_alt_s
+
+- type: marking
+  id: SynthMonitorOrangeHesp
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: orange_hesp_alt_s
+
+- type: marking
+  id: SynthMonitorGogglesHesp
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: goggles_hesp_alt_s
+
+- type: marking
+  id: SynthMonitorScrollHesp
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: scroll_hesp_alt_s
+
+- type: marking
+  id: SynthMonitorRgbHesp
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: rgb_hesp_alt_s
+
+- type: marking
+  id: SynthMonitorRainbowHesp
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: rainbow_hesp_alt_s
+
+- type: marking
+  id: SynthMonitorSmoking
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: smoking_s
+
+- type: marking
+  id: SynthMonitorTest
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: test_s
+
+- type: marking
+  id: SynthMonitorOff
+  bodyPart: Snout
+  markingCategory: Snout
+  speciesRestriction: [ Synth ]
+  forcedColoring: true
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
+    state: ipc_off

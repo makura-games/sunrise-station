@@ -50,7 +50,7 @@
 - type: collectiveMind
   id: BloodCult
   name: collective-mind-blood-cult
-  keycode: 'к'
+  keycode: 'кк'
   color: "#8b0000"
   voiceId: legion_commander_demon_dota_2
 
