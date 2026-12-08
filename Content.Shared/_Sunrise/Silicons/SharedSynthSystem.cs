@@ -11,18 +11,7 @@ public abstract class SharedSynthSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<SynthComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovementSpeedModifiers);
-    }
-
-    private void OnRefreshMovementSpeedModifiers(EntityUid uid, SynthComponent component, RefreshMovementSpeedModifiersEvent args)
-    {
-        if (component.SlowState == SynthComponent.SlowStates.Off)
-            return;
-
-        if (_jetpack.IsUserFlying(uid))
-            return;
-
-        args.ModifySpeed(component.EnergyLowSlowdownModifier, component.EnergyLowSlowdownModifier);
+        SubscribeLocalEvent<SynthComponent, RefreshMovementSpeedModifiersEvent>();
     }
 }
 

@@ -15,8 +15,8 @@
 - type: entity
   parent: BaseAction
   id: SynthChangeScreen
-  name: Сменить экран
-  description: Изменить выражение вашего монитора.
+  name: change head
+  description: Change color your face.
   categories: [ HideSpawnMenu ]
   components:
   - type: Action

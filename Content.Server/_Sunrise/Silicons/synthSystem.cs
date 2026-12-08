@@ -1,4 +1,5 @@
 using Content.Shared.Actions;
+using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -10,11 +11,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Synth;
 
-public sealed class SynthSystem : EntitySystem
+public sealed partial class SynthSystem : EntitySystem
 {
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly HumanoidAppearanceSystem _humanoid = default!;
+    [Dependency] private readonly SunriseHumanoidMarkingSystem _markingSystem = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
     public override void Initialize()
@@ -47,8 +48,7 @@ public sealed class SynthSystem : EntitySystem
     private void OnScreenSelected(EntityUid uid, SynthComponent component, SynthScreenPrototypeSelectedMessage args)
     {
         // Меняем маркировку в слоте Snout (0 - индекс)
-        _humanoid.SetMarkingId(uid, MarkingCategories.Snout, 0, args.SelectedId);
-        UpdateUi(uid); // Обновляем UI, чтобы выделить выбранный экран
+        _markingSystem.SetMarkingId(uid, HumanoidVisualLayers.Snout, 0, args.SelectedId);
     }
 
     private void UpdateUi(EntityUid uid)
@@ -61,7 +61,7 @@ public sealed class SynthSystem : EntitySystem
             if (proto.MarkingCategory != MarkingCategories.Snout)
                 continue;
 
-            if (proto.SpeciesRestrictions == null || !proto.SpeciesRestrictions.Contains("Synth"))
+            if (proto.SpeciesRestrictions == null || !proto.SpeciesRestrictions.Contains("IPC"))
                 continue;
 
             screensList.Add(proto.ID);

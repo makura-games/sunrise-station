@@ -34,14 +34,16 @@
       Acidic: [Touch]
   - type: Bloodstream
     maxBleedAmount: 0
-    chemicalMaxVolume: 0
-    bloodReagent: MotorOil
-    bloodlossDamage: #no bloodloss damage. overriding base components
+    bloodlossDamage:
       types:
         Bloodloss: 0
     bloodlossHealDamage:
       types:
         Bloodloss: 0
+    bloodReferenceSolution: 
+      reagents:
+        - ReagentId: MotorOil
+          Quantity: 200
   - type: WiresPanel
   - type: Synth
   - type: UserInterface

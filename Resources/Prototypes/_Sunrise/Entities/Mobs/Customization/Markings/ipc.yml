@@ -273,7 +273,7 @@
   id: SynthMonitorBlue
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -283,7 +283,7 @@
   id: SynthMonitorBreakout
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -293,7 +293,7 @@
   id: SynthMonitorConsole
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -303,7 +303,7 @@
   id: SynthMonitorCrt
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -313,7 +313,7 @@
   id: SynthMonitorDatabase
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -323,7 +323,7 @@
   id: SynthMonitorEight
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -333,7 +333,7 @@
   id: SynthMonitorFrowny
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -343,7 +343,7 @@
   id: SynthMonitorGoggles
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -353,7 +353,7 @@
   id: SynthMonitorGreen
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -363,7 +363,7 @@
   id: SynthMonitorHeart
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -373,7 +373,7 @@
   id: SynthMonitorMonoeye
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -383,7 +383,7 @@
   id: SynthMonitorNature
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -393,7 +393,7 @@
   id: SynthMonitorNo
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -403,7 +403,7 @@
   id: SynthMonitorOrange
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -413,7 +413,7 @@
   id: SynthMonitorPink
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -423,7 +423,7 @@
   id: SynthMonitorPurple
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -433,7 +433,7 @@
   id: SynthMonitorRed
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -443,7 +443,7 @@
   id: SynthMonitorRgb
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -453,7 +453,7 @@
   id: SynthMonitorScroll
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -463,7 +463,7 @@
   id: SynthMonitorShower
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -473,7 +473,7 @@
   id: SynthMonitorSmiley
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -483,7 +483,7 @@
   id: SynthMonitorStars
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -493,7 +493,7 @@
   id: SynthMonitorYellow
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -503,7 +503,7 @@
   id: SynthMonitorYes
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -513,7 +513,7 @@
   id: SynthMonitorLumiEyes
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -523,7 +523,7 @@
   id: SynthMonitorLumiMusic
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -533,7 +533,7 @@
   id: SynthMonitorLumiWaiting
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -543,7 +543,7 @@
   id: SynthMonitorStatic
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -553,7 +553,7 @@
   id: SynthMonitorGolGlider
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -563,7 +563,7 @@
   id: SynthMonitorRainbow
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -573,7 +573,7 @@
   id: SynthMonitorLumi_Waiting
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -583,7 +583,7 @@
   id: SynthMonitorPinkHesp
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -593,7 +593,7 @@
   id: SynthMonitorOrangeHesp
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -603,7 +603,7 @@
   id: SynthMonitorGogglesHesp
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -613,7 +613,7 @@
   id: SynthMonitorScrollHesp
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -623,7 +623,7 @@
   id: SynthMonitorRgbHesp
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -633,7 +633,7 @@
   id: SynthMonitorRainbowHesp
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -643,7 +643,7 @@
   id: SynthMonitorSmoking
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -653,7 +653,7 @@
   id: SynthMonitorTest
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
@@ -663,7 +663,7 @@
   id: SynthMonitorOff
   bodyPart: Snout
   markingCategory: Snout
-  speciesRestriction: [ Synth ]
+  groupWhitelist: [ IPC ]
   forcedColoring: true
   sprites:
   - sprite: _Sunrise/Mobs/Customization/synth_monitors.rsi
