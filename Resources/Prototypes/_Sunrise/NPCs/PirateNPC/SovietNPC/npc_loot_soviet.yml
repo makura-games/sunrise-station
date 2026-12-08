@@ -1196,12 +1196,12 @@
     # Armor
     - id: SovietSoldierPoolLootSpawner
     # Items
-    - id: MagazineBauer127
+    - id: MagazineAsh13
       prob: 0.7
-    - id: MagazineBauer127Large
+    - id: MagazineAsh13HP
       prob: 0.3
     - id: PirateMedSpawner01
-    - id: MagazineBauer127Penetrator
+    - id: MagazineAsh13AP
       prob: 0.1
     - id: AmmoTechFabCircuitboard
       prob: 0.1
