@@ -1,5 +1,5 @@
 ent-BasePhotograph = Фотография
-    .desc = { ent-BasePaper.desc }
+    .desc = Снимок, на котором что-то запечатлено.
 
 ent-PhotographBlack = { ent-BasePhotograph }
     .desc = { ent-BasePhotograph.desc }
