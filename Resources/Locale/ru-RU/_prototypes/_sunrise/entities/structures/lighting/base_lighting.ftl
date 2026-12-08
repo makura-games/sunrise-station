@@ -1,9 +1,9 @@
 ent-SunrisePoweredLightBroken = { ent-PoweredlightEmpty }
     .desc = { ent-PoweredlightEmpty.desc }
-    .suffix = Сломанная трубка
+    .suffix = Сломанный
 ent-SunrisePoweredSmallLightBroken = { ent-PoweredSmallLightEmpty }
     .desc = { ent-PoweredSmallLightEmpty.desc }
-    .suffix = Сломанная лампочка
+    .suffix = Сломанный
 ent-PoweredlightUV = { ent-Poweredlight }
     .desc = Светильник. Потребляет энергию и производит свет при установке световой трубки.
     .suffix = Ультра фиолет
