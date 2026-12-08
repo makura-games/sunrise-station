@@ -186,6 +186,9 @@
 
 # region Ammo / payloads
 - type: Tag
+  id: ShellShotgunHeavy
+
+- type: Tag
   id: ArtilleryShell
 
 - type: Tag
