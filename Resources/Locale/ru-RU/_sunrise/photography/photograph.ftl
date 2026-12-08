@@ -1,4 +1,4 @@
-ent-BasePhotograph = Фотография
+ent-BasePhotograph = фотография
     .desc = Снимок, на котором что-то запечатлено.
 
 ent-PhotographBlack = { ent-BasePhotograph }
