@@ -1,4 +1,4 @@
-ent-BasePhotograph = Photograph
+ent-BasePhotograph = photograph
     .desc = A photograph with something on it. 
 
 ent-PhotographBlack = { ent-BasePhotograph }
