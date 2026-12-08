@@ -5179,3 +5179,20 @@
     description: Discord_4dJr5PGGXz
   - url: https://github.com/user-attachments/assets/7b934b27-211a-4dd7-b88a-452bbf82e51a
     description: Discord_H635vABCgr
+- author: Matizze & oliavkochka
+  time: '2026-11-29T17:34:05.0000000+00:00'
+  changes:
+  - type: Add
+    message: Кресло деда мороза.
+  - type: Add
+    message: Новые новогодние постеры.
+  - type: Add
+    message: Украшения для камина, наномеда, алкомата, консолей и стальных шкафов.
+  - type: Add
+    message: Новогодние украшения и игрушки.
+  - type: Add
+    message: Новые вариации украшенных новогодних ёлок.
+  - type: Tweak
+    message: Старые постеры разкомментированы.
+  id: 2060
+  url: https://github.com/makura-games/sunrise-station/pull/4911
