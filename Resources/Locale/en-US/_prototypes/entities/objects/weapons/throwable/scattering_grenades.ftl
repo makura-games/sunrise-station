@@ -9,6 +9,7 @@ ent-ClusterGrenade = clustergrenade
     .desc = Why use one grenade when you can use three at once!
 ent-ClusterBananaPeel = banana
     .desc = Rich in potassium.
+    .suffix = cluster explosive, unarmed
 ent-SlipocalypseClusterSoap = slipocalypse clustersoap
     .desc = Spreads small pieces of syndicate soap over an area upon landing on the floor.
 ent-GrenadeFoamDart = foam dart grenade

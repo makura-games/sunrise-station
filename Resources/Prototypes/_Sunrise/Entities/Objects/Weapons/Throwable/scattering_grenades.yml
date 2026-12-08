@@ -1,6 +1,0 @@
-- type: entity
-  parent: ClusterBananaPeel
-  id: ClusterBananaPeel
-  name: banana
-  description: Rich in potassium.
-  suffix: cluster explosive, unarmed
