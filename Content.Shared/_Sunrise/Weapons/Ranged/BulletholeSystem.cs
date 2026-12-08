@@ -5,11 +5,11 @@ using Robust.Shared.Random;
 
 namespace Content.Shared._Sunrise.Weapons.Ranged;
 
-public sealed class BulletholeSystem : EntitySystem
+public sealed partial class BulletholeSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private const int MaxBulletholeState = 10;
     private const int MaxBulletholeCount = 24;
