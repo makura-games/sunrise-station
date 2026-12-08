@@ -7,7 +7,6 @@ public sealed partial class NukeopsRuleSystem
 {
     private const int CommanderBaseTc = 40;
     private const int CommanderTcPerFighter = 5;
-    private const int CommanderWarTcPerOperative = 40;
 
     private static FixedPoint2 GetCommanderTcPerFighter()
     {
@@ -17,10 +16,5 @@ public sealed partial class NukeopsRuleSystem
     private static FixedPoint2 GetCommanderStartupTc(int fightersCount)
     {
         return CommanderBaseTc + CommanderTcPerFighter * fightersCount;
-    }
-
-    private static FixedPoint2 GetCommanderWarBonusTc(int operativesCount)
-    {
-        return CommanderWarTcPerOperative * operativesCount;
     }
 }

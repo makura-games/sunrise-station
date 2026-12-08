@@ -29,7 +29,7 @@ public sealed partial class NukeopsRuleSystem
         if (nukieRule.Comp.RoundstartOperatives == 0)
             return true;
 
-        var bonusTc = GetCommanderWarBonusTc(nukieRule.Comp.RoundstartOperatives);
+        var bonusTc = nukieRule.Comp.WarTcAmountPerNukie * nukieRule.Comp.RoundstartOperatives;
         _store.TryAddCurrency(new() { { TelecrystalCurrencyPrototype, bonusTc } }, commanderUplink, store);
 
         var msg = Loc.GetString("store-currency-war-boost-given", ("target", commanderUplink));
