@@ -55,8 +55,8 @@
     tags:
     - MagazineAsh13Rifle
   - type: Sprite
-    scale: 0.8,0.8
-    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/ash12.rsi
+    #scale: 0.8,0.8
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/ash13.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -76,7 +76,7 @@
       ballistic-ammo: !type:Container
   - type: MagazineVisuals
     magState: mag
-    steps: 9
+    steps: 6
     zeroVisible: false
   - type: Appearance
 
@@ -101,6 +101,14 @@
   components:
   - type: BallisticAmmoProvider
     proto: CartridgeRifleHeavy13mmHP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: stripe
+      color: "#b33220"
 
 - type: entity
   id: MagazineAsh13AP
@@ -109,6 +117,14 @@
   components:
   - type: BallisticAmmoProvider
     proto: CartridgeRifleHeavy13mmAP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: stripe
+      color: "#540000"
 
 # region Bulldog
 - type: entity

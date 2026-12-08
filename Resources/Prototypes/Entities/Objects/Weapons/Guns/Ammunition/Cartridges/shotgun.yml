@@ -55,7 +55,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: PelletShotgunSlugTrace
+    proto: PelletShotgunSlug
     # sunrise-start
   - type: Tag
     tags:

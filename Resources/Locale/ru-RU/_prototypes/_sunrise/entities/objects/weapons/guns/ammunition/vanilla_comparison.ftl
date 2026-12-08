@@ -16,13 +16,7 @@ ent-SunriseVanillaCartridgeCaselessRifle = древний патрон (.25 бе
 ent-SunriseVanillaCartridgeHeavyRifle = древний крупнокалиберный патрон
     .desc = { ent-SunriseVanillaCartridgePistol.desc }
 
-ent-SunriseVanillaCartridgeAntiMateriel = древний патрон (.60 антиматериальный)
-    .desc = { ent-SunriseVanillaCartridgePistol.desc }
-
 ent-SunriseVanillaShellShotgun = древний патрон (12 калибр, картечь)
-    .desc = { ent-SunriseVanillaCartridgePistol.desc }
-
-ent-SunriseVanillaShellShotgunSlug = древний патрон (12 калибр, пуля)
     .desc = { ent-SunriseVanillaCartridgePistol.desc }
 
 ent-SunriseVanillaShellShotgunBeanbag = древний патрон (12 калибр, травматический)
@@ -33,6 +27,10 @@ ent-SunriseVanillaMagazinePistol = древний пистолетный маг�
     .suffix = Древний
 
 ent-SunriseVanillaMagazinePistolSubMachineGun = древний магазин ПП (.35 авто)
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
+
+ent-SunriseVanillaMagazinePistolSubMachineGunTopMounted = древний магазин ВТ550 (.35 авто)
     .desc = { ent-SunriseVanillaMagazinePistol.desc }
     .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
@@ -53,10 +51,6 @@ ent-SunriseVanillaMagazineCaselessRifle = древний магазин (.25 б�
     .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazineHeavyRifle = древний крупнокалиберный магазин
-    .desc = { ent-SunriseVanillaMagazinePistol.desc }
-    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
-
-ent-SunriseVanillaMagazineAntiMateriel = древний антиматериальный магазин
     .desc = { ent-SunriseVanillaMagazinePistol.desc }
     .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
@@ -81,10 +75,6 @@ ent-SunriseVanillaSpeedLoaderLightRifle = древний спидлоадер (.
     .suffix = { ent-SunriseVanillaSpeedLoaderMagnum.suffix }
 
 ent-SunriseVanillaSpeedLoaderShotgun = древний спидлоадер (12 калибр, картечь)
-    .desc = { ent-SunriseVanillaSpeedLoaderMagnum.desc }
-    .suffix = { ent-SunriseVanillaSpeedLoaderMagnum.suffix }
-
-ent-SunriseVanillaSpeedLoaderShotgunSlug = древний спидлоадер (12 калибр, пуля)
     .desc = { ent-SunriseVanillaSpeedLoaderMagnum.desc }
     .suffix = { ent-SunriseVanillaSpeedLoaderMagnum.suffix }
 

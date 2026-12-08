@@ -244,7 +244,8 @@
     maxAngle: 30
     angleIncrease: 2
     angleDecay: 15
-    fireRate: 2.85
+    fireRate: 2.75
+    projectileSpeed: 35
     soundGunshot:
       path: /Audio/_Sunrise/Weapons/Guns/Rifles/ash12/fire.ogg
       params:

@@ -807,24 +807,6 @@
         state: grapeshot
 
 - type: entity
-  id: PelletShotgunSlugTrace
-  parent: [ BulletStoppingPowerStrong, BulletTrace ]
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 40
-        Structural: 15
-  - type: ProjectilePierce
-    chance: 0.08
-  - type: HitscanBasicVisuals
-    bullet:
-      sprite:
-        sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
-        state: slug
-
-- type: entity
   id: PelletShotgunTrace
   parent: [ BulletStoppingPowerWeak, BulletTrace ]
   categories: [ HideSpawnMenu ]
@@ -1156,7 +1138,6 @@
     damage:
       types:
         Piercing: 28
-        Structural: 5
     penetrationThreshold: 150
     penetrationDamageTypeRequirement:
     - Structural
@@ -1197,8 +1178,8 @@
     armorPenetration: 0.25
     damage:
       types:
-        Piercing: 29
-        Structural: 25
+        Piercing: 25
+        Structural: 5
     penetrationThreshold: 360
     penetrationDamageTypeRequirement:
     - Structural

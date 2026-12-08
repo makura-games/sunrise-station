@@ -1108,17 +1108,6 @@
     requireInSpace: true
 
 - type: entity
-  id: BulletAntiMaterielTracked
-  parent: BulletAntiMateriel
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: RadarBlip
-    color: "#FF6A6A"
-    scale: 0.3
-    shape: Triangle
-    requireInSpace: true
-
-- type: entity
   id: BulletAntiMaterielHP
   name: bullet (15mm hollow point)
   parent: [ BulletStoppingPowerAntiMateriel, BaseBullet ]

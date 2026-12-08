@@ -9,19 +9,27 @@
     containers:
       entity_storage: !type:AllSelector
         children:
+        - id: SunriseVanillaMagazineShotgunIncendiary
+        - id: SunriseVanillaSpeedLoaderShotgunIncendiary
+        - id: SunriseVanillaMagazinePistolIncendiary
+        - id: SunriseVanillaMagazinePistolSubMachineGunIncendiary
+        - id: SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary
+        - id: SunriseVanillaSpeedLoaderMagnumIncendiary
+        - id: SunriseVanillaMagazineLightRifleIncendiary
+        - id: SunriseVanillaMagazineRifleIncendiary
+        - id: SunriseVanillaMagazineRifleHeavyIncendiary
+        - id: SunriseVanillaMagazineDragunovIncendiary
         - id: SunriseVanillaMagazinePistol
         - id: SunriseVanillaMagazinePistolSubMachineGun
+        - id: SunriseVanillaMagazinePistolSubMachineGunTopMounted
         - id: SunriseVanillaMagazineMagnum
         - id: SunriseVanillaMagazineLightRifle
         - id: SunriseVanillaMagazineRifle
         - id: SunriseVanillaMagazineCaselessRifle
         - id: SunriseVanillaMagazineHeavyRifle
-        - id: SunriseVanillaMagazineAntiMateriel
         - id: SunriseVanillaMagazineShotgun
-        - id: SunriseVanillaMagazineShotgunSlug
         - id: SunriseVanillaMagazineShotgunBeanbag
         - id: SunriseVanillaSpeedLoaderMagnum
         - id: SunriseVanillaSpeedLoaderLightRifle
         - id: SunriseVanillaSpeedLoaderShotgun
-        - id: SunriseVanillaSpeedLoaderShotgunSlug
         - id: SunriseVanillaSpeedLoaderShotgunBeanbag
