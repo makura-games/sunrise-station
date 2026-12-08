@@ -1,3 +1,22 @@
+# region Basic
+- type: latheRecipe
+  abstract: true
+  id: BaseAPRecipe
+  categories:
+  - Ammo
+  completetime: 15
+
+- type: latheRecipe
+  abstract: true
+  parent: BaseAPRecipe
+  id: BaseAPBoxRecipe
+  categories:
+  - Ammo
+  - Boxes
+  completetime: 20
+
+# region end basic
+
 ## Recipes
 - type: latheRecipe
   id: MagazineBatteryLr30
@@ -50,13 +69,13 @@
     Plasteel: 40
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazinePistol40AP
   result: MagazinePistol40AP
   materials:
-    Steel: 115
-    Plasteel: 55
-    Uranium: 20
+    Steel: 35
+    Plastic: 80
+    Plasteel: 80
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
@@ -82,13 +101,12 @@
     Plastic: 25
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPBoxRecipe
   id: MagazineBoxHeavyRifle13mmAP
   result: MagazineBoxHeavyRifle13mmAP
   materials:
-    Steel: 250
-    Plasteel: 100
-    Uranium: 50
+    Plastic: 200
+    Plasteel: 200
 
 # .40 Pistol (.45 ACP)
 
@@ -116,13 +134,12 @@
     Plasteel: 85
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPBoxRecipe
   id: MagazineBoxPistol40AP
   result: MagazineBoxPistol40AP
   materials:
-    Steel: 200
-    Plasteel: 100
-    Uranium: 35
+    Plastic: 170
+    Plasteel: 170
 
 # .45 Magnum Speedloader
 - type: latheRecipe
@@ -156,13 +173,13 @@
     Plasteel: 50
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: SpeedLoaderMagnumAP
   result: SpeedLoaderMagnumAP
   materials:
-    Steel: 115
-    Plasteel: 55
-    Uranium: 20
+    Steel: 50
+    Plastic: 150
+    Plasteel: 110
 
 # .45 Magnum Box
 - type: latheRecipe
@@ -195,13 +212,12 @@
     Plasteel: 60
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPBoxRecipe
   id: MagazineBoxMagnumAP
   result: MagazineBoxMagnumAP
   materials:
-    Steel: 180
-    Plasteel: 90
-    Uranium: 30
+    Plastic: 240
+    Plasteel: 180
 
 # .45 Magnum Magazine
 - type: latheRecipe
@@ -249,13 +265,13 @@
     Plasteel: 60
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazineMagnumAP
   result: MagazineMagnumAP
   materials:
-    Steel: 180
-    Plasteel: 90
-    Uranium: 30
+    Steel: 50
+    Plastic: 150
+    Plasteel: 110
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
@@ -283,13 +299,13 @@
     Plasteel: 120
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazineRifleAP
   result: MagazineRifleAP
   materials:
-    Steel: 300
-    Plasteel: 150
-    Uranium: 50
+    Steel: 25
+    Plastic: 300
+    Plasteel: 300
 
 # .20 Rifle Box
 - type: latheRecipe
@@ -308,13 +324,12 @@
     Plasteel: 190
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPBoxRecipe
   id: MagazineBoxRifleAP
   result: MagazineBoxRifleAP
   materials:
-    Steel: 540
-    Plasteel: 270
-    Uranium: 90
+    Plastic: 500
+    Plasteel: 500
 
 # .30 Rifle
 - type: latheRecipe
@@ -333,13 +348,13 @@
     Plasteel: 140
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazineLightRifleAP
   result: MagazineLightRifleAP
   materials:
-    Steel: 360
-    Plasteel: 180
-    Uranium: 60
+    Steel: 25
+    Plastic: 360
+    Plasteel: 360
 
 # .30 Rifle Box
 - type: latheRecipe
@@ -358,13 +373,12 @@
     Plasteel: 225
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPBoxRecipe
   id: MagazineBoxLightRifleAP
   result: MagazineBoxLightRifleAP
   materials:
-    Steel: 600
-    Plasteel: 300
-    Uranium: 100
+    Plastic: 600
+    Plasteel: 600
 
 # .35 Auto
 - type: latheRecipe
@@ -398,13 +412,13 @@
     Plasteel: 35
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazinePistolAP
   result: MagazinePistolAP
   materials:
-    Steel: 105
-    Plasteel: 55
-    Uranium: 20
+    Steel: 25
+    Plastic: 65
+    Plasteel: 120
 
 # .35 Auto SMG
 - type: latheRecipe
@@ -445,13 +459,13 @@
     Steel: 500
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazinePistolSubMachineGunAP
   result: MagazinePistolSubMachineGunAP
   materials:
-    Steel: 225
-    Plasteel: 115
-    Uranium: 40
+    Steel: 30
+    Plastic: 250
+    Plasteel: 250
 
 # .40 SMG
 - type: latheRecipe
@@ -500,13 +514,13 @@
     Steel: 300
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazinePistolSubMachineGunTopMountedAP
   result: MagazinePistolSubMachineGunTopMountedAP
   materials:
-    Steel: 225
-    Plasteel: 115
-    Uranium: 40
+    Steel: 30
+    Plastic: 250
+    Plasteel: 250
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
@@ -589,13 +603,13 @@
     Plasteel: 50
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazinePistolHighCapacityAP
   result: MagazinePistolHighCapacityAP
   materials:
-    Steel: 165
-    Plasteel: 85
-    Uranium: 30
+    Steel: 30
+    Plastic: 125
+    Plasteel: 125
 
 # .35 Auto Box
 - type: latheRecipe
@@ -628,13 +642,12 @@
     Plasteel: 150
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPBoxRecipe
   id: MagazineBoxPistolAP
   result: MagazineBoxPistolAP
   materials:
-    Steel: 480
-    Plasteel: 240
-    Uranium: 80
+    Plastic: 300
+    Plasteel: 600
 
 # Heavy .308
 - type: latheRecipe
@@ -685,13 +698,13 @@
     Plasteel: 165
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazineRifleHeavyAP
   result: MagazineRifleHeavyAP
   materials:
-    Steel: 480
-    Plasteel: 240
-    Uranium: 80
+    Steel: 75
+    Plastic: 350
+    Plasteel: 350
 
 ## Heavy rifle Box
 - type: latheRecipe
@@ -726,13 +739,12 @@
     Plasteel: 200
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPBoxRecipe
   id: MagazineBoxHeavyRifleAP
   result: MagazineBoxHeavyRifleAP
   materials:
-    Steel: 600
-    Plasteel: 300
-    Uranium: 100
+    Plastic: 350
+    Plasteel: 350
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
@@ -834,13 +846,13 @@
     Plasma: 875
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: RifleHeavyMagazineAP
   result: RifleHeavyMagazineAP
   materials:
-    Steel: 1600
-    Plasteel: 750
-    Uranium: 250
+    Steel: 100
+    Plastic: 875
+    Plasteel: 875
 
 ## 15мм/.60
 - type: latheRecipe
@@ -965,13 +977,13 @@
     Plastic: 1310
 
 - type: latheRecipe
-  parent: BaseAmmoRecipe
+  parent: BaseAPRecipe
   id: MagazineLightRifleBeltBoxAP
   result: MagazineLightRifleBeltBoxAP
   materials:
-    Steel: 845
-    Plasteel: 425
-    Uranium: 140
+    Steel: 100
+    Plastic: 700
+    Plasteel: 700
 
 #Box .50 Shotgun
 - type: latheRecipe
@@ -994,16 +1006,9 @@
 
 #Speedloaders .50 Shotgun
 - type: latheRecipe
-  parent: BaseEmptyAmmoRecipe
-  id: SpeedLoaderShotgunEmpty
-  result: SpeedLoaderShotgunEmpty
-  materials:
-    Steel: 30
-
-- type: latheRecipe
   parent: BaseAmmoRecipe
-  id: SpeedLoaderShellShotgun
-  result: SpeedLoaderShellShotgun
+  id: SpeedLoaderShotgunBuck
+  result: SpeedLoaderShotgunBuck
   materials:
     Steel: 85
 

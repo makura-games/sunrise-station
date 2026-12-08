@@ -126,6 +126,16 @@
 # region security
 - type: entity
   parent: BaseBlueprintSecurity
+  id: BlueprintMagazineBoxRifleAuto
+  name: P-90 ammunition blueprint
+  description: A blueprint for producing boxes of P-90 cartridges in an autolathe or security fabricator.
+  components:
+  - type: Blueprint
+    providedRecipes:
+    - MagazineBoxRifleAuto
+
+- type: entity
+  parent: BaseBlueprintSecurity
   id: BlueprintAmmo13mm
   name: 13mm ammunition blueprint
   description: A blueprint for an ASH-13 magazine and three types of 13x55 mm ammunition boxes. It can be inserted into an autolathe and security fabricator.

@@ -217,9 +217,25 @@
       params:
         volume: 15
         pitch: 1.9
-  - type: BatteryAmmoProvider
-    proto: CartridgeRifleHeavy13mm
-    fireCost: 25
+  - type: MagazineAmmoProvider
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineBoxBeltLight127
+        name: Magazine
+        priority: 2
+        whitelist:
+          tags:
+          - LightAmmoBelt127
+        insertSound:
+          path: /Audio/Weapons/Guns/Bolt/lmg_bolt_closed.ogg
+          params:
+            pitch: 1.2
+            variation: 0.08
+        ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
   - type: Appearance
   - type: AmmoCounter
   - type: StaticPrice

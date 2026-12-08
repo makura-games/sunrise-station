@@ -19,3 +19,17 @@
         - id: SunriseVanillaMagazineRifleIncendiary
         - id: SunriseVanillaMagazineRifleHeavyIncendiary
         - id: SunriseVanillaMagazineDragunovIncendiary
+        - id: SunriseVanillaMagazinePistol
+        - id: SunriseVanillaMagazinePistolSubMachineGun
+        - id: SunriseVanillaMagazinePistolSubMachineGunTopMounted
+        - id: SunriseVanillaMagazineMagnum
+        - id: SunriseVanillaMagazineLightRifle
+        - id: SunriseVanillaMagazineRifle
+        - id: SunriseVanillaMagazineCaselessRifle
+        - id: SunriseVanillaMagazineHeavyRifle
+        - id: SunriseVanillaMagazineShotgun
+        - id: SunriseVanillaMagazineShotgunBeanbag
+        - id: SunriseVanillaSpeedLoaderMagnum
+        - id: SunriseVanillaSpeedLoaderLightRifle
+        - id: SunriseVanillaSpeedLoaderShotgun
+        - id: SunriseVanillaSpeedLoaderShotgunBeanbag

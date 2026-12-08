@@ -374,6 +374,8 @@
   loots:
     - !type:RandomSpawnsLoot
       entries:
+        - proto: SunriseRandomAncientMagazineSpawner
+          prob: 0.1
         - proto: AmmoTechFabCircuitboard
           prob: 0.25
           cost: 15
@@ -544,6 +546,8 @@
   loots:
     - !type:RandomSpawnsLoot
       entries:
+        - proto: SunriseRandomAncientMagazineSpawner
+          prob: 0.1
         - proto: AmmoTechFabCircuitboard
           prob: 0.25
           cost: 15

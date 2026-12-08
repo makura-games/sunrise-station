@@ -139,9 +139,8 @@
     - MagazineRifleHeavySP
     - MagazineRifleHeavyEmpty
     # Shotgun Speedloader
-    - SpeedLoaderShellShotgun
+    - SpeedLoaderShotgunBuck
     - SpeedLoaderShotgunBirdshot
-    - SpeedLoaderShotgunEmpty
     - SpeedLoaderShotgunSlug
     - SpeedLoaderShotgunBeanbag
     # Pirate cannon
@@ -295,6 +294,7 @@
     - RifleHeavyMagazineIncendiary
     - RifleHeavyMagazineUranium
   # Shotgun
+    - SpeedLoaderShotgunBeanbag
     - SpeedLoaderShotgunIncendiary
     - SpeedLoaderShotgunUranium
     - SpeedLoaderShotgunFlechette
@@ -357,7 +357,7 @@
     - MagazineRifleSP
     - MagazineRifleFMJ
     # Shotgun Speedloader
-    - SpeedLoaderShellShotgun
+    - SpeedLoaderShotgunBuck
     - SpeedLoaderShotgunBirdshot
     - SpeedLoaderShotgunSlug
     # Shuttle stuff

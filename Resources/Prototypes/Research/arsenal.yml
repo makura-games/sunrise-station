@@ -79,6 +79,7 @@
   - BoxShellTranquilizer
   - BoxBeanbag
   - WeaponDisabler
+  - WeaponDisablerSMG
   # Sunrise-Start
   - WeaponMechCombatDisabler
   - MagazinePistolSubMachineGunTopMountedRubber
@@ -119,28 +120,6 @@
   - Security
 
 - type: technology
-  id: AdvancedRiotControl
-  name: research-technology-advanced-riot-control
-  icon:
-    sprite: Objects/Weapons/Melee/truncheon.rsi
-    state: icon
-  discipline: Arsenal
-  tier: 1
-  cost: 8000
-  recipeUnlocks:
-  - Truncheon
-  - EnergyBola # Sunrise-Add
-  - TelescopicShield
-  - HoloprojectorSecurity
-  - WeaponDisablerSMG
-  - FlareGunSecurityUpgrade # Sunrise-Add
-  - VestSecUpgradePlate # Sunrise-Add
-  - VestSecUpgradeStab # Sunrise-Add
-  - VestSecUpgradeHeat # Sunrise-Add
-  radioChannels: # Sunrise-Add
-  - Security
-
-- type: technology
   id: ExplosiveTechnology
   name: research-technology-explosive-technology
   icon:
@@ -173,6 +152,31 @@
   - ClothingBackpackElectropack
 
 # Tier 2
+
+- type: technology
+  id: AdvancedRiotControl
+  name: research-technology-advanced-riot-control
+  icon:
+    sprite: Objects/Weapons/Melee/truncheon.rsi
+    state: icon
+  discipline: Arsenal
+  tier: 2
+  cost: 10000 # Sunrise-Edit
+  recipeUnlocks:
+  - Truncheon
+  - TelescopicShield
+  - HoloprojectorSecurity
+  # Sunrise-Start
+  - EnergyBola
+  - BoxShotgunHeavy
+  - BoxShotgunBirdshotHeavy
+  - FlareGunSecurityUpgrade
+  - VestSecUpgradePlate
+  - VestSecUpgradeStab
+  - VestSecUpgradeHeat
+  radioChannels:
+  - Security
+  # Sunrise-End
 
 - type: technology
   id: ConcentratedLaserWeaponry

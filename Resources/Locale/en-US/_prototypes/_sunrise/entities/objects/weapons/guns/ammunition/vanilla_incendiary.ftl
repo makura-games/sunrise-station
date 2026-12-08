@@ -1,58 +1,58 @@
 ent-SunriseVanillaCartridgePistolIncendiary = ancient incendiary cartridge (Pistol)
-    .desc = Old ammunition from the era of the Wizards' Federation.
+    .desc = { ent-SunriseVanillaCartridgePistol.desc }
 
 ent-SunriseVanillaCartridgeMagnumIncendiary = ancient incendiary cartridge (Magnum)
-    .desc = Old ammunition from the era of the Wizards' Federation.
+    .desc = { ent-SunriseVanillaCartridgePistol.desc }
 
 ent-SunriseVanillaCartridgeLightRifleIncendiary = ancient incendiary cartridge (LightRifle)
-    .desc = Old ammunition from the era of the Wizards' Federation.
+    .desc = { ent-SunriseVanillaCartridgePistol.desc }
 
 ent-SunriseVanillaCartridgeRifleIncendiary = ancient incendiary cartridge (Rifle)
-    .desc = Old ammunition from the era of the Wizards' Federation.
+    .desc = { ent-SunriseVanillaCartridgePistol.desc }
 
 ent-SunriseVanillaCartridgeRifleHeavyIncendiary = ancient incendiary cartridge (RifleHeavy)
-    .desc = Old ammunition from the era of the Wizards' Federation.
+    .desc = { ent-SunriseVanillaCartridgePistol.desc }
 
 ent-SunriseVanillaCartridgeHeavyRifleRIncendiary = ancient incendiary cartridge (HeavyRifleR)
-    .desc = Old ammunition from the era of the Wizards' Federation.
+    .desc = { ent-SunriseVanillaCartridgePistol.desc }
 
 ent-SunriseVanillaMagazinePistolIncendiary = ancient incendiary magazine (pistol)
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazinePistolSubMachineGunIncendiary = ancient incendiary magazine (SMG)
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = ancient incendiary magazine (WT550)
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaSpeedLoaderMagnumIncendiary = ancient incendiary magazine (magnum)
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazineLightRifleIncendiary = ancient incendiary magazine (light rifle)
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazineRifleIncendiary = ancient incendiary magazine (rifle)
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazineRifleHeavyIncendiary = ancient incendiary magazine (heavy rifle)
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 
 ent-SunriseVanillaMagazineDragunovIncendiary = ancient incendiary magazine (Dragunov)
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 ent-SunriseVanillaShellShotgunIncendiary = ancient incendiary shotgun shell
-    .desc = Old ammunition from the era of the Wizards' Federation.
+    .desc = { ent-SunriseVanillaCartridgePistol.desc }
 ent-SunriseVanillaMagazineShotgunIncendiary = ancient incendiary shotgun drum
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaMagazinePistol.desc }
+    .suffix = { ent-SunriseVanillaMagazinePistol.suffix }
 ent-SunriseVanillaSpeedLoaderShotgunIncendiary = ancient incendiary shotgun speedloader
-    .desc = Old ammunition from the era of the Wizards' Federation.
-    .suffix = Ancient
+    .desc = { ent-SunriseVanillaSpeedLoaderMagnum.desc }
+    .suffix = { ent-SunriseVanillaSpeedLoaderMagnum.suffix }
 
