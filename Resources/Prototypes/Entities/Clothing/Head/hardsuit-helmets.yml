@@ -160,7 +160,7 @@
   - type: Tag
     tags:
     - WhitelistChameleon
-    - NoPaint
+    - NoPaint # Sunrise-Edit
 
 #Brigmedic Hardsuit
 - type: entity
