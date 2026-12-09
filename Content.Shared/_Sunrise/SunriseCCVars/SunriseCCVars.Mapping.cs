@@ -37,7 +37,7 @@ public sealed partial class SunriseCCVars
     /// <summary>
     /// Предотвращает подмену игровых карт из ресурсов сборки файлами из UserData.
     /// Если настройка включена, перед загрузкой сервер переименовывает совпадающие файлы в UserData,
-    /// добавляя суффикс <c>.shadowed</c>.
+    /// временно добавляя суффикс <c>.shadowed</c>.
     /// </summary>
     public static readonly CVarDef<bool> PreventGameMapShadowing =
         CVarDef.Create("mapping.prevent_game_map_shadowing", true, CVar.SERVERONLY | CVar.ARCHIVE);
