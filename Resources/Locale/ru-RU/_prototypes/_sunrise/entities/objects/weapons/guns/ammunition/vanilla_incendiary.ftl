@@ -1,58 +1,61 @@
-ent-SunriseVanillaCartridgePistolIncendiary = древний зажигательный патрон (Pistol)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaCartridgePistolIncendiary = .35 авто зажигательный
+    .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeMagnumIncendiary = древний зажигательный патрон (Magnum)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaCartridgeMagnumIncendiary = .45 магнум зажигательный
+    .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeLightRifleIncendiary = древний зажигательный патрон (LightRifle)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaCartridgeLightRifleIncendiary = 7,62 мм зажигательный
+    .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeRifleIncendiary = древний зажигательный патрон (Rifle)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaCartridgeRifleIncendiary = 5,56 мм зажигательный
+    .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeRifleHeavyIncendiary = древний зажигательный патрон (RifleHeavy)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaCartridgeRifleHeavyIncendiary = .308 зажигательный
+    .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeHeavyRifleRIncendiary = древний зажигательный патрон (HeavyRifleR)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaCartridgeHeavyRifleRIncendiary = 7,62mmR зажигательный
+    .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaMagazinePistolIncendiary = древний зажигательный магазин (pistol)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaMagazinePistolIncendiary = магазин .35 авто
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazinePistolSubMachineGunIncendiary = древний зажигательный магазин (SMG)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaMagazinePistolSubMachineGunIncendiary = магазин ПП .35
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = древний зажигательный магазин (WT550)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = WT550 .35 авто
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaSpeedLoaderMagnumIncendiary = древний зажигательный магазин (magnum)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaSpeedLoaderMagnumIncendiary = спидлоадер .45 магнум
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineLightRifleIncendiary = древний зажигательный магазин (light rifle)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaMagazineLightRifleIncendiary = магазин 7,62 мм
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineRifleIncendiary = древний зажигательный магазин (rifle)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaMagazineRifleIncendiary = магазин 5,56 мм
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineRifleHeavyIncendiary = древний зажигательный магазин (heavy rifle)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaMagazineRifleHeavyIncendiary = магазин .308
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineDragunovIncendiary = древний зажигательный магазин (Dragunov)
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+ent-SunriseVanillaMagazineDragunovIncendiary = магазин 7,62mmR
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
-ent-SunriseVanillaShellShotgunIncendiary = древний зажигательный патрон 12 калибра
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
-ent-SunriseVanillaMagazineShotgunIncendiary = древний барабан зажигательных патронов 12 калибра
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+
+ent-SunriseVanillaShellShotgunIncendiary = патрон 12 калибра
+    .desc = Старые боеприпасы эпохи Федерации магов.
+
+ent-SunriseVanillaMagazineShotgunIncendiary = барабан 12 калибра
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
-ent-SunriseVanillaSpeedLoaderShotgunIncendiary = древний спидлоадер зажигательных патронов 12 калибра
-    .desc = Старые боеприпасы эпохи Федерации Волшебников.
+
+ent-SunriseVanillaSpeedLoaderShotgunIncendiary = спидлоадер 12 калибра
+    .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
