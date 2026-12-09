@@ -24,7 +24,7 @@ ent-SunriseVanillaMagazinePistolSubMachineGunIncendiary = магазин ПП .3
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = WT550 .35 авто
+ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = магазин WT550 .35 авто
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
