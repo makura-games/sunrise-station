@@ -1,4 +1,3 @@
-using System.IO;
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Shared.Configuration;
