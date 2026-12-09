@@ -569,7 +569,7 @@
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
   - type: BatteryAmmoProvider
-    proto: CartridgeRifleHeavy13mm
+    proto: CartridgeRifleHeavy13mm # Sunrise-Edit
     fireCost: 1
   - type: Battery
     maxCharge: 80

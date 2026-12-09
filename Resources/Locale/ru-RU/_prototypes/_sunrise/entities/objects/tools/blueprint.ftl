@@ -1,7 +1,5 @@
 ent-TechnologyDiskBlueprint = технологический диск
     .desc = Диск для сервера РНД, содержащий исследованную технологию.
-ent-BlueprintMagAsh12Basic = чертёж магазинов для АШ-12
-    .desc = Чертёж со схемой магазина АШ-12 с базовыми вариантами. Его можно вставить в автолат и охранный ТехФаб.
 ent-BlueprintMagazineGarand = чертёж обоймы гаранд
     .desc = Чертёж для производства снаряжённых обойм Гаранд калибра .308 в автолате.
 ent-BlueprintImplanterExtractor = { ent-TechnologyDiskBlueprint }
