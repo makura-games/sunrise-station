@@ -253,3 +253,43 @@
   parent: BaseConcreteTileRecipe
   id: FloorTileItemOrnate
   result: FloorTileItemOrnate
+
+- type: latheRecipe
+  parent: BaseConcreteTileRecipe
+  id: SunriseFloorTileItemConcreteIronsand
+  result: SunriseFloorTileItemConcreteIronsand
+
+- type: latheRecipe
+  parent: BaseConcreteTileRecipe
+  id: SunriseFloorTileItemConcreteSmoothIronsand
+  result: SunriseFloorTileItemConcreteSmoothIronsand
+
+- type: latheRecipe
+  parent: BaseConcreteTileRecipe
+  id: SunriseFloorTileItemConcreteDark
+  result: SunriseFloorTileItemConcreteDark
+
+- type: latheRecipe
+  parent: BaseConcreteTileRecipe
+  id: SunriseFloorTileItemConcreteSmoothDark
+  result: SunriseFloorTileItemConcreteSmoothDark
+
+- type: latheRecipe
+  parent: BaseConcreteTileRecipe
+  id: SunriseFloorTileItemConcreteGray
+  result: SunriseFloorTileItemConcreteGray
+
+- type: latheRecipe
+  parent: BaseConcreteTileRecipe
+  id: SunriseFloorTileItemConcreteSmoothGray
+  result: SunriseFloorTileItemConcreteSmoothGray
+
+- type: latheRecipe
+  parent: BaseConcreteTileRecipe
+  id: SunriseFloorTileItemConcreteWhite
+  result: SunriseFloorTileItemConcreteWhite
+
+- type: latheRecipe
+  parent: BaseConcreteTileRecipe
+  id: SunriseFloorTileItemConcreteSmoothWhite
+  result: SunriseFloorTileItemConcreteSmoothWhite
