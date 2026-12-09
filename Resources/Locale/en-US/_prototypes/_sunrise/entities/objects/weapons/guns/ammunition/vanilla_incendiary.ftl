@@ -1,58 +1,58 @@
-ent-SunriseVanillaCartridgePistolIncendiary = ancient incendiary cartridge (Pistol)
+ent-SunriseVanillaCartridgePistolIncendiary = .35 auto incendiary
     .desc = Old ammunition from the era of the Wizards' Federation.
 
-ent-SunriseVanillaCartridgeMagnumIncendiary = ancient incendiary cartridge (Magnum)
+ent-SunriseVanillaCartridgeMagnumIncendiary = .45 magnum incendiary
     .desc = Old ammunition from the era of the Wizards' Federation.
 
-ent-SunriseVanillaCartridgeLightRifleIncendiary = ancient incendiary cartridge (LightRifle)
+ent-SunriseVanillaCartridgeLightRifleIncendiary = 7.62mm incendiary
     .desc = Old ammunition from the era of the Wizards' Federation.
 
-ent-SunriseVanillaCartridgeRifleIncendiary = ancient incendiary cartridge (Rifle)
+ent-SunriseVanillaCartridgeRifleIncendiary = 5.56mm incendiary
     .desc = Old ammunition from the era of the Wizards' Federation.
 
-ent-SunriseVanillaCartridgeRifleHeavyIncendiary = ancient incendiary cartridge (RifleHeavy)
+ent-SunriseVanillaCartridgeRifleHeavyIncendiary = .308 incendiary
     .desc = Old ammunition from the era of the Wizards' Federation.
 
-ent-SunriseVanillaCartridgeHeavyRifleRIncendiary = ancient incendiary cartridge (HeavyRifleR)
+ent-SunriseVanillaCartridgeHeavyRifleRIncendiary = 7.62mmR incendiary
     .desc = Old ammunition from the era of the Wizards' Federation.
 
-ent-SunriseVanillaMagazinePistolIncendiary = ancient incendiary magazine (pistol)
+ent-SunriseVanillaMagazinePistolIncendiary = .35 auto magazine
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
 
-ent-SunriseVanillaMagazinePistolSubMachineGunIncendiary = ancient incendiary magazine (SMG)
+ent-SunriseVanillaMagazinePistolSubMachineGunIncendiary = .35 auto mag
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
 
-ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = ancient incendiary magazine (WT550)
+ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = .35 auto WT550
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
 
-ent-SunriseVanillaSpeedLoaderMagnumIncendiary = ancient incendiary magazine (magnum)
+ent-SunriseVanillaSpeedLoaderMagnumIncendiary = .45 magnum loader
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
 
-ent-SunriseVanillaMagazineLightRifleIncendiary = ancient incendiary magazine (light rifle)
+ent-SunriseVanillaMagazineLightRifleIncendiary = 7.62mm magazine
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
 
-ent-SunriseVanillaMagazineRifleIncendiary = ancient incendiary magazine (rifle)
+ent-SunriseVanillaMagazineRifleIncendiary = 5.56mm magazine
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
 
-ent-SunriseVanillaMagazineRifleHeavyIncendiary = ancient incendiary magazine (heavy rifle)
+ent-SunriseVanillaMagazineRifleHeavyIncendiary = .308 magazine
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
 
-ent-SunriseVanillaMagazineDragunovIncendiary = ancient incendiary magazine (Dragunov)
+ent-SunriseVanillaMagazineDragunovIncendiary = 7.62mmR magazine
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
-ent-SunriseVanillaShellShotgunIncendiary = ancient incendiary shotgun shell
+ent-SunriseVanillaShellShotgunIncendiary = 12 gauge shell
     .desc = Old ammunition from the era of the Wizards' Federation.
-ent-SunriseVanillaMagazineShotgunIncendiary = ancient incendiary shotgun drum
+ent-SunriseVanillaMagazineShotgunIncendiary = 12 gauge drum
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
-ent-SunriseVanillaSpeedLoaderShotgunIncendiary = ancient incendiary shotgun speedloader
+ent-SunriseVanillaSpeedLoaderShotgunIncendiary = 12 gauge loader
     .desc = Old ammunition from the era of the Wizards' Federation.
     .suffix = Ancient
 

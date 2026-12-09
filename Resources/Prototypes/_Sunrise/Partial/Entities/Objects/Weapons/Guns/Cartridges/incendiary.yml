@@ -2,40 +2,28 @@
   id: CartridgePistolIncendiary
   components:
   - type: CartridgeAmmo
-    proto: BulletPistolSunriseIncendiary
+    proto: SunriseBulletPistolIncendiary
 
 - type: !PartialOnly entity
   id: CartridgeMagnumIncendiary
   components:
   - type: CartridgeAmmo
-    proto: BulletMagnumSunriseIncendiary
+    proto: SunriseBulletMagnumIncendiary
 
 - type: !PartialOnly entity
   id: CartridgeLightRifleIncendiary
   components:
   - type: CartridgeAmmo
-    proto: BulletLightRifleSunriseIncendiary
+    proto: SunriseBulletLightRifleIncendiary
 
 - type: !PartialOnly entity
   id: CartridgeRifleIncendiary
   components:
   - type: CartridgeAmmo
-    proto: BulletRifleSunriseIncendiary
-
-- type: !PartialOnly entity
-  id: CartridgeRifleHeavyIncendiary
-  components:
-  - type: CartridgeAmmo
-    proto: BulletRifleHeavySunriseIncendiary
-
-- type: !PartialOnly entity
-  id: CartridgeHeavyRifleRIncendiary
-  components:
-  - type: CartridgeAmmo
-    proto: BulletRifleHeavySunriseIncendiary
+    proto: SunriseBulletRifleIncendiary
 
 - type: !PartialOnly entity
   id: ShellShotgunIncendiary
   components:
   - type: CartridgeAmmo
-    proto: PelletShotgunSunriseIncendiarySpread
+    proto: SunrisePelletShotgunIncendiarySpread

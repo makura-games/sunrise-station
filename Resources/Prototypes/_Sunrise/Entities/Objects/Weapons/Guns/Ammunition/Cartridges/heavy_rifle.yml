@@ -113,7 +113,7 @@
   parent: BaseCartridgeRifleHeavy
   components:
   - type: CartridgeAmmo
-    proto: BulletRifleHeavyIncendiary
+    proto: SunriseBulletRifleHeavyIncendiary
   - type: Sprite
     layers:
       - state: base
@@ -225,7 +225,7 @@
   parent: BaseCartridgeHeavyRifleR
   components:
   - type: CartridgeAmmo
-    proto: BulletRifleHeavyIncendiary
+    proto: SunriseBulletRifleHeavyIncendiary
   - type: Sprite
     layers:
       - state: base
