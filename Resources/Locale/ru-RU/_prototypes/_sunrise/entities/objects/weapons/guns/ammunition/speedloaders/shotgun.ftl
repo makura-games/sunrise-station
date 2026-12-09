@@ -1,6 +1,6 @@
 ent-BaseSpeedLoaderShotgun = спидлоадер 12 калибра
     .desc = { ent-BaseItem.desc }
-ent-SpeedLoaderShotgunBuck = спидлоадер дроби 12 калибра
+ent-SpeedLoaderShellShotgun = спидлоадер дроби 12 калибра
     .desc = { ent-BaseSpeedLoaderShotgun.desc }
 ent-SpeedLoaderShotgunBirdshot = спидлоадер мелкой дроби 12 калибра
     .desc = { ent-BaseSpeedLoaderShotgun.desc }

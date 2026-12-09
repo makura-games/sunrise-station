@@ -994,13 +994,6 @@
 
 #Speedloaders .50 Shotgun
 - type: latheRecipe
-  parent: BaseEmptyAmmoRecipe
-  id: SpeedLoaderShotgunEmpty
-  result: SpeedLoaderShotgunEmpty
-  materials:
-    Steel: 30
-
-- type: latheRecipe
   parent: BaseAmmoRecipe
   id: SpeedLoaderShellShotgun
   result: SpeedLoaderShellShotgun

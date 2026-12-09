@@ -141,7 +141,6 @@
     # Shotgun Speedloader
     - SpeedLoaderShellShotgun
     - SpeedLoaderShotgunBirdshot
-    - SpeedLoaderShotgunEmpty
     - SpeedLoaderShotgunSlug
     - SpeedLoaderShotgunBeanbag
     # Pirate cannon
@@ -295,6 +294,10 @@
     - RifleHeavyMagazineIncendiary
     - RifleHeavyMagazineUranium
   # Shotgun
+    - SpeedLoaderShellShotgun
+    - SpeedLoaderShotgunBirdshot
+    - SpeedLoaderShotgunSlug
+    - SpeedLoaderShotgunBeanbag
     - SpeedLoaderShotgunIncendiary
     - SpeedLoaderShotgunUranium
     - SpeedLoaderShotgunFlechette
