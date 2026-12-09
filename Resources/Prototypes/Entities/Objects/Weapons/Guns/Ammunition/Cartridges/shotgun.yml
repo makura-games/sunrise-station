@@ -38,7 +38,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: PelletShotgunBeanbagTrace
+    proto: PelletShotgunBeanbag
 
 - type: entity
   id: ShellShotgunSlug
@@ -101,7 +101,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: PelletShotgunTraceSpread
+    proto: SunrisePelletShotgunTraceSpread # Sunrise edit
 
 - type: entity
   id: ShellShotgunIncendiary
@@ -134,7 +134,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: PelletShotgunTracePracticeSpread
+    proto: PelletShotgunPracticeSpread
 
 - type: entity
   parent: [ SolutionAmmo, SolutionToolVeryTiny, BaseShellShotgun, BaseSecurityContraband ]
@@ -205,4 +205,4 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: PelletShotgunTraceUraniumSpread
+    proto: SunrisePelletShotgunTraceUraniumSpread # Sunrise edit
