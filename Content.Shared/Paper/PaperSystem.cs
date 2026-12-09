@@ -152,7 +152,7 @@ public sealed partial class PaperSystem : EntitySystem
             }
             else if (hasSignatures)
             {
-                // Lust edit - сообщение о блокировки редактирования
+                // Sunrise edit - сообщение о блокировки редактирования
                 _popupSystem.PopupEntity(Loc.GetString("paper-signed-write-blocked"), entity, args.User);
             }
             args.Handled = true;
