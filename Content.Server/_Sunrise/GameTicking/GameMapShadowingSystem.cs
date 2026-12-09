@@ -50,14 +50,7 @@ public sealed partial class GameMapShadowingSystem : EntitySystem
             return;
         }
 
-        try
-        {
-            userData.Rename(shadowedPath, path);
-            Log.Info($"Restored game map '{path}' in UserData.");
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Warning($"Failed to restore game map '{shadowedPath}' to '{path}' in UserData: {ex.Message}");
-        }
+        userData.Rename(shadowedPath, path);
+        Log.Info($"Restored game map '{path}' in UserData.");
     }
 }
