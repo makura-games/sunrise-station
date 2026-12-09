@@ -338,15 +338,6 @@ uplink-grenade-launcher-blast-ammo-desc = Картридж на 5 выстрел
 uplink-grenade-launcher-emp-ammo-name = Картридж ЭМИ
 uplink-grenade-launcher-emp-ammo-desc = Картридж на 5 выстрелов ЭМИ. Совместим только со стационарными пушками «Френдшип» и «Дастер».
 
-uplink-ammo-lmgkit-name = Набор боеприпасов ЛМГ
-uplink-ammo-lmgkit-desc = Перезарядка! Содержит 8 магазинов для L6 SAW.
-
-uplink-ammo-lmgincendiarykit-name = Набор зажигательных боеприпасов ЛМГ
-uplink-ammo-lmgincendiarykit-desc = Перезарядка! Содержит 8 зажигательных магазинов для L6 SAW.
-
-uplink-ammo-lmguraniumkit-name = Набор урановых боеприпасов ЛМГ
-uplink-ammo-lmguraniumkit-desc = Перезарядка! Содержит 8 урановых магазинов для L6 SAW.
-
 uplink-marriage-axe-name = Свадебный топор
 uplink-marriage-axe-desc = Обворожительный, утончённый инструмент хаоса — идеален для тех случаев, когда дипломатия не помогает. Кричит, как банши, режет, как демон, и превращает людей в печальные воспоминания. Обращайся с энтузиазмом.
 uplink-magillitis-serum-implanter-name = Имплантер сыворотки магиллитиса
