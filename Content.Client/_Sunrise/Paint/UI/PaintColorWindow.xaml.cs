@@ -24,15 +24,20 @@ public sealed partial class PaintColorWindow : FancyWindow
         };
     }
 
+    /// <summary>
+    ///     Устанавливает альфу в 1 и обновляет подтверждённый цвет. Заполняет селектор только при первой загрузке.
+    /// </summary>
     public void SetAppliedColor(Color color)
     {
         color = color.WithAlpha(1f);
         if (_appliedColor == color)
             return;
 
+        if (_appliedColor == null)
+            ColorSelector.Color = color;
+
         _appliedColor = color;
-        ColorSelector.Color = color;
-        OnColorChanged(color);
+        OnColorChanged(ColorSelector.Color);
     }
 
     private void OnColorChanged(Color color)
