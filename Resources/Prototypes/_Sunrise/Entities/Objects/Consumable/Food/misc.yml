@@ -1,0 +1,61 @@
+﻿- type: entity
+  parent: [ FoodBase, SolutionSmall ]
+  id: SunriseFoodOpenSandwichSausage
+  name: sausage open sandwich
+  description: Open sandwich with sausage
+  components:
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,1,0
+  - type: FlavorProfile
+    flavors:
+    - bread
+    - meaty
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/misc.rsi
+    state: opensandwich_sausage
+    scale: 0.7,0.7
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 20
+
+- type: entity
+  parent: SunriseFoodOpenSandwichSausage
+  id: SunriseFoodOpenSandwichCaviar
+  name: caviar open sandwich
+  description: An open sandwich with caviar.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bread
+    - Caviar
+  - type: Sprite
+    state: opensandwich_caviar
+    scale: 0.7,0.7
+
+- type: entity
+  parent: [ FoodBase, SolutionSmall ]
+  id: SunriseFoodPineconeJam
+  name: pinecone jam
+  description: Pine cone jam.
+  components:
+  - type: Item
+    size: Small
+  - type: FlavorProfile
+    flavors:
+    - Jam
+    - Pinecone
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/misc.rsi
+    state: pinecone_jam
+    scale: 0.7,0.7
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Sugar
+        Quantity: 20
+      - ReagentId: Vitamin
+        Quantity: 20

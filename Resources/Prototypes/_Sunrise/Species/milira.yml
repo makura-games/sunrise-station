@@ -8,6 +8,13 @@
   - MiliraNormal
   dollPrototype: MobMiliraDummy
   skinColoration: MiliraLightTones
+  defaultSoundsBySex:
+  - MaleHuman
+  - FemaleHuman
+  - MaleHuman
+  voices:
+  - MaleHuman
+  - FemaleHuman
   youngAge: 18
   oldAge: 100
   maxAge: 300
@@ -90,6 +97,10 @@
       required: true
       default: [ MiliraWingBasic ]
     enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
+      required: true
+      default: [ SunriseMiliraHalo ]
+    enum.HumanoidVisualLayers.HeadSide:
       limit: 1
       required: true
       default: [ MiliraEars ]
