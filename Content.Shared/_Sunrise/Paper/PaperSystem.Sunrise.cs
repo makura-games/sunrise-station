@@ -41,7 +41,7 @@ public sealed partial class PaperSystem
             return false;
         }
 
-        // Lust edit - запрещаем редактировать подписанный лист обычной ручкой
+        // Sunrise edit - запрещаем редактировать подписанный лист обычной ручкой
         if (TryComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(paper, out var signComp)
             && signComp.SignedBy.Count > 0
             && !_tagSystem.HasTag(used, WriteIgnoreStampsTag))
