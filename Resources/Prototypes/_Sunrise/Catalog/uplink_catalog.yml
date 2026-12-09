@@ -2357,7 +2357,7 @@
       - AssaultOpsUplink
 
 - type: listing
-  id: UplinkEnergyDomeBackpackSyndie
+  id: UplinkEnergyDomeGrenadeSyndie
   name: uplink-energy-dome-grenade-name
   description: uplink-energy-dome-grenade-desc
   productEntity: SunriseEnergyDomeGrenadeSyndie
@@ -2374,6 +2374,9 @@
       tags:
       - NukeOpsUplink
       - LoneOpsUplink
+    blacklist:
+      components:
+      - SurplusBundle
 
 - type: listing
   id: UplinkSurplusBundleNuke

@@ -1277,11 +1277,6 @@ MagazineBoxHeavyRifleHP: MagazineBoxHeavyRifleSP
 RifleHeavyMagazineHP: RifleHeavyMagazineSP
 MagazineDragunovHP: MagazineDragunovSP
 MagazineBoxRifleMachineHP: MagazineBoxRifleMachineSP
-# 2026-08-22
-EnergyDomeGeneratorBackpackSyndie: SunriseEnergyDomeGrenadeSyndie
-EnergyDomeGeneratorBackpackSyndieBiocode: SunriseEnergyDomeGrenadeSyndie
-EnergyDomeGeneratorBackpackNT: SunriseEnergyDomeGrenadeERT
-EnergyDomeGeneratorPersonalSyndieBiocode: EnergyDomeGeneratorPersonalSyndie
 # 2026-09-06
 MechDollHouse: MechKolobok
 MechDollHouseBattery: MechKolobokBattery
@@ -1339,7 +1334,6 @@ DrinkDarkRedRumBottleFull: DrinkRedRumBottleFull
 ClothingOuterArmorBlueShield: null
 
 WallRiveted: WallReinforced
-EnergyShieldBiocode: SunriseEnergyShield
 # 2026-11-07
 BluespaceBox: null
 ClothingOuterSuitCargo: null
@@ -1643,3 +1637,10 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
+
+# 2026-12-09
+EnergyDomeGeneratorBackpackSyndie: SunriseEnergyDomeGrenadeSyndie
+EnergyDomeGeneratorBackpackSyndieBiocode: SunriseEnergyDomeGrenadeSyndie
+EnergyDomeGeneratorBackpackNT: SunriseEnergyDomeGrenadeERT
+EnergyDomeGeneratorPersonalSyndieBiocode: EnergyDomeGeneratorPersonalSyndie
+EnergyShieldBiocode: SunriseEnergyShield

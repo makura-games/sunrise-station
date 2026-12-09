@@ -18,27 +18,7 @@
   - type: InteractionOutline
   - type: EnergyDomeGenerator
     canInteractUse: false
-    canDeviceNetworkUse: true
-  - type: DeviceLinkSink
-    ports:
-    - On
-  - type: DeviceLinkSource
-    range: 0.1
-    ports:
-    - On
-  - type: AutoLinkReceiver
-    channel: SunriseEnergyDomeGrenade
-  - type: AutoLinkTransmitter
-    channel: SunriseEnergyDomeGrenade
-  - type: TriggerOnSpawn
-  - type: TimerTrigger
-    delay: 0.1
-    popup: null
-    examinable: false
-  - type: SignalOnTrigger
-    keysIn:
-    - timer
-    port: On
+    startEnabled: true
   - type: TimedDespawn
     lifetime: 180
   - type: Battery
@@ -97,7 +77,7 @@
     damageEnergyDraw: 5
     domePrototype: EnergyDomeSmallRed
   - type: PowerCellDraw
-    drawRate: 0
+    drawRate: 1
     useCharge: 0
   - type: UseDelay
     delay: 10.0
@@ -221,7 +201,7 @@
     damageEnergyDraw: 5
     domePrototype: EnergyDomeSmallBlue
   - type: PowerCellDraw
-    drawRate: 0
+    drawRate: 1
     useCharge: 0
   - type: UseDelay
     delay: 10.0
