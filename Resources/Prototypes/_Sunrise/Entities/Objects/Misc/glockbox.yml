@@ -125,7 +125,7 @@
     items:
       - id: WeaponRifleAsh13
       - id: MagazineAsh13
-      - id: BlueprintAmmo13mm
+      - id: SunriseBlueprintAmmo13mm
     sound:
       path: /Audio/Effects/unwrap.ogg
 
@@ -143,6 +143,6 @@
   - type: SpawnItemsOnUse
     items:
     - id: WeaponRevolverMatebaNew
-    - id: BlueprintAmmo13mm
+    - id: SunriseBlueprintAmmo13mm
     sound:
       path: /Audio/Effects/unwrap.ogg

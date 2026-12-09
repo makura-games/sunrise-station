@@ -1217,7 +1217,7 @@ GunSafeEnergyPistolDominator: GunSafeEnergyGunMini
 GunSafeSubMachineGunSkorpion: GunSafeSubMachineGunWt550
 WeaponSubMachineGunSkorpion: WeaponSubMachineGunWt550
 MagazineScorpion: MagazinePistolSubMachineGunTopMounted
-BlueprintMagAsh12Slug: BlueprintAmmo13mm
+BlueprintMagAsh12Slug: SunriseBlueprintAmmo13mm
 BlueprintMagAsh12Beanbag: null
 BlueprintMagAsh12Flare: null
 ClothingBackpackDuffelWeaponRifleAsh12: Ash13Box
@@ -1640,7 +1640,7 @@ DrinkWaterJug: JugWater
 AsimovCircuitBoard: CrewsimovCircuitBoard
 WeaponRifleAsh12: WeaponRifleAsh13
 CartridgeRifleHeavy127mm: CartridgeRifleHeavy13mm
-BlueprintMagAsh12Basic: BlueprintAmmo13mm
+BlueprintMagAsh12Basic: SunriseBlueprintAmmo13mm
 MagazineAsh12Slug: null
 MagazineAsh12Beanbag: null
 MagazineAsh12Flare: null
