@@ -12,14 +12,15 @@ internal sealed class TemporalAnomalySnapshot
     public required EntityCoordinates Coordinates;
     public bool Anchored;
     public MobState? MobState;
+    public bool Damageable;
     public DamageSpecifier? Damage;
     public float? Temperature;
     public float? BloodLevel;
     public float? Bleeding;
     public float? Hunger;
     public float? Thirst;
-    public readonly Dictionary<EntProtoId, TemporalStatusSnapshot> Statuses = new();
-    public readonly Dictionary<string, TemporalLegacyStatusSnapshot> LegacyStatuses = new();
+    public Dictionary<EntProtoId, TemporalStatusSnapshot>? Statuses;
+    public Dictionary<string, TemporalLegacyStatusSnapshot>? LegacyStatuses;
 }
 
 internal readonly record struct TemporalStatusSnapshot(

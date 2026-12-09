@@ -276,7 +276,7 @@ public sealed partial class IntegrationCogSystem : EntitySystem
                     netBattery!.CanCharge = false;
 
                 if (rule != null)
-                    _powerPulse.QueuePower(cog.PowerPerPulse);
+                    _powerPulse.QueuePower(cog.PowerPerPulse, apcUid);
 
                 _battery.UseCharge((apcUid, battery), cog.EnergyDrain);
 

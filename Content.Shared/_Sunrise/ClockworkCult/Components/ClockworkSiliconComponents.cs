@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Turrets;
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Tag;
 using Content.Shared.Chat.TypingIndicator;
@@ -95,6 +96,10 @@ public sealed partial class ClockworkBorgComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class ClockworkConvertedAiCoreComponent : Component
 {
+    /// <summary>Профиль турелей, действующий при наличии обращённого ИИ в ядре.</summary>
+    [DataField]
+    public ProtoId<TurretControlPrototype> TurretControl = "SunriseClockworkTurretControl";
+
     [DataField, AutoNetworkedField]
     public ResPath OverlayRsiPath = new("/Textures/_Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi");
 

@@ -48,6 +48,8 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
     {
         base.Initialize();
 
+        InitializeHandling();
+
         // Ограничения на использование экипировки (без побочных эффектов в CanPickup/CanEquip для контекстного меню).
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, BeforeGettingEquippedHandEvent>(OnBeforePickup);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, BeingEquippedAttemptEvent>(OnEquippedAttempt);
@@ -146,6 +148,7 @@ public sealed partial class FactionEquipmentSystem : EntitySystem
 
     private void OnUnpaused(Entity<RestrictedFactionEquipmentComponent> ent, ref EntityUnpausedEvent args)
     {
+        ent.Comp.NextPullPenaltyTime += args.PausedTime;
         _unpauseBuffer.Clear();
         foreach (var user in ent.Comp.UserPenaltyCooldowns.Keys)
             _unpauseBuffer.Add(user);

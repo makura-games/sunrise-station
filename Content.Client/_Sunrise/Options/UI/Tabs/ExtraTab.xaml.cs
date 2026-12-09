@@ -91,9 +91,9 @@ public sealed partial class ExtraTab : Control
 
         Control.AddOptionPercentSlider(SunriseCCVars.LobbyOpacity, LobbyOpacitySlider);
         Control.AddOptionCheckBox(SunriseCCVars.LobbyUnloadResources, LobbyUnloadResourcesCheckBox);
-        Control.AddOptionCheckBox(SunriseCCVars.DamageOverlayEnable, DamageOverlayEnableCheckBox);
-        Control.AddOptionCheckBox(SunriseCCVars.DamageOverlaySelf, DamageOverlaySelfCheckBox);
-        Control.AddOptionCheckBox(SunriseCCVars.DamageOverlayStructures, DamageOverlayStructuresCheckBox);
+        Control.AddOptionCheckBox(SunriseCCVars.DamagePopupsEnable, DamageOverlayEnableCheckBox);
+        Control.AddOptionCheckBox(SunriseCCVars.DamagePopupsSelf, DamageOverlaySelfCheckBox);
+        Control.AddOptionCheckBox(SunriseCCVars.DamagePopupsStructures, DamageOverlayStructuresCheckBox);
 
         Control.AddOptionCheckBox(SunriseCCVars.ChatIconsEnabled, ChatIconsEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.ChatPointingVisualsEnabled, ChatPointingVisualsEnableCheckBox);

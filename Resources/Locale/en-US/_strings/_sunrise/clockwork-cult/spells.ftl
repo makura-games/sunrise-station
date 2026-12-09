@@ -36,7 +36,7 @@ clockwork-shard-crush = You crush the strange shard in your hand, unleashing its
 
 # Slab Enchants
 clockwork-enchant-slab-stun = Stun
-clockwork-enchant-slab-stun-desc = Knocks down non-cultists, silences them, inflicts Ratvarian speech and triggers a heavy EMP on cyborgs.
+clockwork-enchant-slab-stun-desc = Paralyzes non-cultists for 5 seconds and deals 55 stamina damage, then drains 10 stamina per second until stamina critical, for at most 13 seconds. Silences them, inflicts Ratvarian speech and triggers a heavy EMP on cyborgs.
 clockwork-enchant-slab-knock = Force Passage
 clockwork-enchant-slab-knock-desc = Removes bolts and welds from airlocks, unlocks containers, and removes cuffs.
 clockwork-enchant-slab-reform = Terraform

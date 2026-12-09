@@ -105,18 +105,29 @@ public sealed partial class TemporalAnomalySystem
             _recalledTargets.Clear();
             foreach (var (target, snapshot) in temporal.RecallSnapshots)
             {
-                if (!Exists(target) || !snapshot.Coordinates.IsValid(EntityManager))
-                {
-                    _recalledTargets.Add(target);
-                    continue;
-                }
-
-                var point = _transform.ToMapCoordinates(snapshot.Coordinates);
+                // На одном гриде достаточно локальных координат, даже если сам грид переместился или повернулся.
                 // Сравниваем с первым местом попадания, даже если цель вышла из волны или попала в контейнер.
-                if (point.MapId == center.MapId &&
-                    Vector2.DistanceSquared(point.Position, center.Position) < radius * radius &&
-                    radius > temporal.RecallMinimumRadius)
-                    continue;
+                if (radius > temporal.RecallMinimumRadius)
+                {
+                    if (snapshot.Coordinates.EntityId == transform.ParentUid)
+                    {
+                        if (Vector2.DistanceSquared(snapshot.Coordinates.Position, transform.LocalPosition) < radius * radius)
+                            continue;
+                    }
+                    else
+                    {
+                        if (!snapshot.Coordinates.IsValid(EntityManager))
+                        {
+                            _recalledTargets.Add(target);
+                            continue;
+                        }
+
+                        var point = _transform.ToMapCoordinates(snapshot.Coordinates);
+                        if (point.MapId == center.MapId &&
+                            Vector2.DistanceSquared(point.Position, center.Position) < radius * radius)
+                            continue;
+                    }
+                }
 
                 RestoreRecallTarget(target, snapshot);
                 _recalledTargets.Add(target);
@@ -137,7 +148,14 @@ public sealed partial class TemporalAnomalySystem
             return;
 
         _recallCandidates.Clear();
-        _recallLookup.GetEntitiesInRange(center.MapId, center.Position, radius, _recallCandidates, LookupFlags.All);
+        if (field.Comp.UseComponentLookup && radius >= 10f)
+        {
+            // Для станционного радиуса обход компонентов дешевле повторного обхода всех деревьев гридов.
+            CollectRecallCandidates<PhysicsComponent>(ent.Comp, center.MapId);
+            CollectRecallCandidates<DamageableComponent>(ent.Comp, center.MapId);
+        }
+        else
+            _recallLookup.GetEntitiesInRange(center.MapId, center.Position, radius, _recallCandidates, LookupFlags.All);
         foreach (var target in _recallCandidates)
         {
             if (ent.Comp.RecallSeen.Contains(target) || target == field.Comp.ImmuneEntity ||
@@ -159,6 +177,16 @@ public sealed partial class TemporalAnomalySystem
         }
     }
 
+    private void CollectRecallCandidates<T>(TemporalAnomalyFieldComponent field, MapId map) where T : Component
+    {
+        var query = AllEntityQuery<T, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var transform))
+        {
+            if (transform.MapID == map && !field.RecallSeen.Contains(uid))
+                _recallCandidates.Add(uid);
+        }
+    }
+
     private void FinishRecall(TemporalAnomalyFieldComponent field)
     {
         if (!field.RecallActive)
@@ -177,7 +205,10 @@ public sealed partial class TemporalAnomalySystem
         if (TryComp<MobStateComponent>(target, out var mobState))
             snapshot.MobState = mobState.CurrentState;
         if (_recallDamageQuery.TryComp(target, out var damage))
-            snapshot.Damage = _recallDamage.GetPositiveDamage((target, damage));
+        {
+            snapshot.Damageable = true;
+            snapshot.Damage = _recallDamage.CaptureDamageSnapshot((target, damage));
+        }
         if (TryComp<TemperatureComponent>(target, out var temperature))
             snapshot.Temperature = temperature.Temperature;
         if (TryComp<BloodstreamComponent>(target, out var blood))
@@ -228,8 +259,8 @@ public sealed partial class TemporalAnomalySystem
             _recallPhysics.SetAngularVelocity(target, 0f, body: physics);
         }
 
-        if (snapshot.Damage is { } damage)
-            _recallDamage.SetDamage(target, damage);
+        if (snapshot.Damageable && _recallDamageQuery.TryComp(target, out var damage))
+            _recallDamage.RestoreDamageSnapshot((target, damage), snapshot.Damage);
         if (snapshot.Temperature is { } savedTemperature &&
             TryComp<TemperatureComponent>(target, out var temperature) &&
             temperature.HeatCapacity > 0f)

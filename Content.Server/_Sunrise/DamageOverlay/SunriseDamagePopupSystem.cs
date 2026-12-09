@@ -1,52 +1,51 @@
-using Content.Server.Popups;
+using Content.Server.Destructible;
+using Content.Server._Sunrise.Popups;
 using Content.Shared._Sunrise.DamageOverlay;
-using Content.Shared._Sunrise.Helpers;
+using Content.Shared._Sunrise.Popups;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
-using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.DamageOverlay;
 
-// TODO: Рефактор попапов, с целью поддержки передачи цвета, размера и иконок в сам попап, не клепая 999 енумов
-// Возможно стоит создать прототипы попапов
-
+/// <summary>
+/// Отправляет фактически нанесённый урон по типам и суммарное лечение одной группой плашек.
+/// </summary>
 public sealed partial class SunriseDamagePopupSystem : EntitySystem
 {
-    [Dependency] private PopupSystem _popupSystem = default!;
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SunriseFloatingPopupSystem _popups = default!;
+    [Dependency] private SunriseFloatingPopupStyleSystem _styles = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
 
-    private static readonly HashSet<ICommonSession> DisabledSessions = [];
-    private readonly Dictionary<ICommonSession, DamageOverlaySettings> _playerSettings = new ();
+    private readonly HashSet<ICommonSession> _disabledSessions = [];
+    private readonly Dictionary<ICommonSession, DamageOverlaySettings> _playerSettings = new();
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<SunriseDamagePopupComponent, DamageChangedEvent>(OnDamageChange);
-
+        SubscribeLocalEvent<SunriseDamagePopupComponent, DamageChangedEvent>(OnDamageChange,
+            before: [typeof(DestructibleSystem)]);
         SubscribeNetworkEvent<DamageOverlayOptionEvent>(OnDamageOverlayOption);
-
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => CleanUp());
     }
 
     private void CleanUp()
     {
-        DisabledSessions.Clear();
+        _disabledSessions.Clear();
         _playerSettings.Clear();
     }
 
-    private async void OnDamageOverlayOption(DamageOverlayOptionEvent ev, EntitySessionEventArgs args)
+    private void OnDamageOverlayOption(DamageOverlayOptionEvent ev, EntitySessionEventArgs args)
     {
         if (ev.Enabled)
-            DisabledSessions.Remove(args.SenderSession);
+            _disabledSessions.Remove(args.SenderSession);
         else
-            DisabledSessions.Add(args.SenderSession);
+            _disabledSessions.Add(args.SenderSession);
 
-        _playerSettings.TryAdd(args.SenderSession, new DamageOverlaySettings(ev.SelfEnabled, ev.StructuresEnabled));
+        _playerSettings[args.SenderSession] = new DamageOverlaySettings(ev.SelfEnabled, ev.StructuresEnabled);
     }
 
     private void OnDamageChange(Entity<SunriseDamagePopupComponent> ent, ref DamageChangedEvent args)
@@ -54,67 +53,52 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
         if (args.DamageDelta is not { } damageDelta)
             return;
 
-        var damageTotal = damageDelta.GetTotal();
-        var coords = Transform(ent).Coordinates.GetRandomInRadius(ent.Comp.Radius, _random);
-
-        // Идея в том, что попапы должны разделяться на две большие категории: без отправителя и с ним
-        // В итоге должен быть только один попап, либо тот, либо этот
-        // Поэтому сначала проверяется, является ли попап из категории "без отправителя", и если да - отправляется он, а другой нет
-
-        // Для урона, получаемого от окружения
-        // Пример: Космос, огонь и т.д.
-
-
+        // Сессия цели имеет прежний приоритет: одно событие не рассылается также атакующему.
         if (_player.TryGetSessionByEntity(ent, out var targetSession))
         {
-            // Специально скрыл попапы с пассивной регенерацией, они скорее мешают
-            TryCreatePopup(ent, damageTotal, coords, targetSession);
-
+            ShowPopup(ent, damageDelta, targetSession);
             return;
         }
 
-        // Для урона, имеющего отправителя
-        // Пример: Удары игрока, моба и т.д.
-
-        if (args.Origin == null)
+        if (args.Origin is not { } origin)
             return;
 
-        if (!_player.TryGetSessionByEntity(args.Origin.Value, out var originSession))
+        if (!_player.TryGetSessionByEntity(origin, out var originSession))
         {
-            // Случай если используется оружие дальнего боя
-            if (!_player.TryGetSessionByEntity(Transform(args.Origin.Value).ParentUid, out originSession))
+            // Для оружия получателем остаётся игрок, которому принадлежит родительская сущность.
+            if (!_player.TryGetSessionByEntity(Transform(origin).ParentUid, out originSession))
                 return;
         }
 
-        TryCreatePopup(ent, damageTotal, coords, originSession);
+        ShowPopup(ent, damageDelta, originSession);
     }
 
-    private bool TryCreatePopup(Entity<SunriseDamagePopupComponent> ent,
-        FixedPoint2 damageDelta,
-        EntityCoordinates coords,
-        ICommonSession session,
-        bool showHealPopup = true)
+    private void ShowPopup(Entity<SunriseDamagePopupComponent> ent, DamageSpecifier damageDelta, ICommonSession session)
     {
         if (IsDisabledByClient(session, ent))
-            return false;
+            return;
 
-        if (damageDelta > 0)
+        var entries = new List<SunriseFloatingPopupEntry>(damageDelta.DamageDict.Count + 1);
+        var healing = FixedPoint2.Zero;
+        foreach (var (type, amount) in damageDelta.DamageDict)
         {
-            _popupSystem.PopupCoordinates($"-{damageDelta}", coords, session, ent.Comp.DamagePopupType);
-        }
-        else if (showHealPopup)
-        {
-            // Лечение меньше 1 это пасивный реген, его показывать не нужно.
-            if (damageDelta < -1)
-                _popupSystem.PopupCoordinates($"+{FixedPoint2.Abs(damageDelta)}", coords, session, ent.Comp.HealPopupType);
+            if (amount > FixedPoint2.Zero)
+                entries.Add(new SunriseFloatingPopupEntry(_styles.GetDamageStyle(type).ID, -amount, type));
+            else if (amount < FixedPoint2.Zero)
+                healing -= amount;
         }
 
-        return true;
+        // Мелкая регенерация скрывается отдельно, не поглощая урон других типов.
+        if (healing > 1)
+            entries.Add(new SunriseFloatingPopupEntry("SunriseFloatingPopupHealing", healing));
+
+        if (entries.Count > 0)
+            _popups.Show(ent, entries.ToArray(), Filter.SinglePlayer(session));
     }
 
     private bool IsDisabledByClient(ICommonSession session, Entity<SunriseDamagePopupComponent> target)
     {
-        if (DisabledSessions.Contains(session))
+        if (_disabledSessions.Contains(session))
             return true;
 
         if (_playerSettings.TryGetValue(session, out var playerSettings))
@@ -129,9 +113,5 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
         return false;
     }
 
-    private struct DamageOverlaySettings(bool selfEnabled, bool structuresEnabled)
-    {
-        public readonly bool SelfDamage = selfEnabled;
-        public readonly bool StructureDamage = structuresEnabled;
-    }
+    private readonly record struct DamageOverlaySettings(bool SelfDamage, bool StructureDamage);
 }

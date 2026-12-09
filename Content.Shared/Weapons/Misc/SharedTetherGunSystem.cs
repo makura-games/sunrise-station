@@ -163,8 +163,17 @@ public abstract partial class SharedTetherGunSystem : EntitySystem
 
     public bool TryTether(EntityUid gun, EntityUid target, EntityUid? user, BaseForceGunComponent? component = null)
     {
-        if (!Resolve(gun, ref component))
-            return false;
+        // Sunrise edit start - абстрактный BaseForceGun нельзя разрешать через Resolve
+        if (component == null)
+        {
+            if (TryComp<ForceGunComponent>(gun, out var force))
+                component = force;
+            else if (TryComp<TetherGunComponent>(gun, out var tether))
+                component = tether;
+            else
+                return false;
+        }
+        // Sunrise edit end
 
         if (!CanTether(gun, component, target, user))
             return false;
@@ -175,6 +184,13 @@ public abstract partial class SharedTetherGunSystem : EntitySystem
 
     protected virtual bool CanTether(EntityUid uid, BaseForceGunComponent component, EntityUid target, EntityUid? user)
     {
+        // Sunrise added start - учитываем запрет захвата у цели
+        var attempt = new TetherAttemptEvent(user);
+        RaiseLocalEvent(target, attempt);
+        if (attempt.Cancelled)
+            return false;
+        // Sunrise added end
+
         if (HasComp<TetheredComponent>(target) || !TryComp<PhysicsComponent>(target, out var physics))
             return false;
 

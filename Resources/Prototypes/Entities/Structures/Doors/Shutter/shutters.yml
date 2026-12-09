@@ -118,6 +118,10 @@
         !type:DamageTrigger
         damage: 100
       behaviors:
+      # Sunrise added start - разрушение ставен при достижении порога урона
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      # Sunrise added end
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
@@ -206,6 +210,10 @@
         !type:DamageTrigger
         damage: 100
       behaviors:
+      # Sunrise added start - разрушение оконных ставен при достижении порога урона
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      # Sunrise added end
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak

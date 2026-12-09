@@ -34,6 +34,34 @@ public sealed partial class RestrictedFactionEquipmentComponent : Component
     [DataField(required: true)]
     public EntityWhitelist AllowedUsers = new();
 
+    /// <summary>Проверять допуск пользователя при перетаскивании.</summary>
+    [DataField]
+    public bool RestrictPulling;
+
+    /// <summary>Проверять допуск пользователя при захвате гравитационным оружием.</summary>
+    [DataField]
+    public bool RestrictTethering;
+
+    /// <summary>Ограничивать помещение в контейнеры, включая руки.</summary>
+    [DataField]
+    public bool RestrictContainers;
+
+    /// <summary>Допустимые владельцы контейнеров; при включённом ограничении пустой список запрещает все контейнеры.</summary>
+    [DataField]
+    public EntityWhitelist? AllowedContainers;
+
+    /// <summary>Сообщение при отказе поместить предмет в закрываемый ящик или шкаф.</summary>
+    [DataField]
+    public LocId? ContainerRejectionPopup;
+
+    /// <summary>Общий для предмета интервал штрафного урона при попытках перетаскивания.</summary>
+    [DataField]
+    public TimeSpan PullPenaltyCooldown = TimeSpan.FromSeconds(1.5);
+
+    /// <summary>Серверное время следующего штрафа за перетаскивание.</summary>
+    [ViewVariables]
+    public TimeSpan NextPullPenaltyTime;
+
     /// <summary>
     /// Враждебные пользователи, например другой культ, с усиленными штрафами.
     /// </summary>

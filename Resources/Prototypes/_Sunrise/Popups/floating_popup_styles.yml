@@ -1,0 +1,172 @@
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupUnknown
+  accentColor: "#C2CAD6"
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageBlunt
+  damageType: Blunt
+  accentColor: "#EAA15B"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: blunt
+  glyph: Impact
+  order: 10
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageSlash
+  damageType: Slash
+  accentColor: "#EF6B73"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: slash
+  glyph: Slash
+  order: 20
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamagePiercing
+  damageType: Piercing
+  accentColor: "#F3B1BB"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: piercing
+  glyph: Pierce
+  order: 30
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageHeat
+  damageType: Heat
+  accentColor: "#FFB547"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: heat
+  glyph: Flame
+  order: 40
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageCold
+  damageType: Cold
+  accentColor: "#7EDAF2"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: cold
+  glyph: Snowflake
+  order: 50
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageShock
+  damageType: Shock
+  accentColor: "#F6E66A"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: shock
+  glyph: Lightning
+  order: 60
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamagePoison
+  damageType: Poison
+  accentColor: "#BC8AE8"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: poison
+  glyph: Poison
+  order: 70
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageRadiation
+  damageType: Radiation
+  accentColor: "#C4DC65"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: radiation
+  glyph: Radiation
+  order: 80
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageAsphyxiation
+  damageType: Asphyxiation
+  accentColor: "#8EA9ED"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: asphyxiation
+  glyph: Breathing
+  order: 90
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageBloodloss
+  damageType: Bloodloss
+  accentColor: "#E37D97"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: bloodloss
+  glyph: Blood
+  order: 100
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageCellular
+  damageType: Cellular
+  accentColor: "#DA91D8"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: cellular
+  glyph: Cell
+  order: 110
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageCaustic
+  damageType: Caustic
+  accentColor: "#92D6A3"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: caustic
+  glyph: Acid
+  order: 120
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageStructural
+  damageType: Structural
+  accentColor: "#C2CAD6"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: structural
+  glyph: Crack
+  order: 130
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageHoly
+  damageType: Holy
+  accentColor: "#EFE1A5"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: holy
+  glyph: Star
+  order: 140
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageMangleness
+  damageType: Mangleness
+  accentColor: "#DE9C91"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: mangleness
+  glyph: Wound
+  order: 150
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupHealing
+  accentColor: "#8FE0A0"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: healing
+  glyph: Cross
+  showPlusSign: false
+  order: 200
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupClockworkPower
+  accentColor: "#FFD166"
+  icon:
+    sprite: _Sunrise/Interface/Popups/floating_popup_icons.rsi
+    state: clockwork_power
+  glyph: Gear
+  order: 300

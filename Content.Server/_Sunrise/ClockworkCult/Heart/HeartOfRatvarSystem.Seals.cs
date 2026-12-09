@@ -17,6 +17,8 @@ namespace Content.Server._Sunrise.ClockworkCult.Heart;
 
 public sealed partial class HeartOfRatvarSystem
 {
+    private readonly HashSet<ClockworkPartType> _presentPartTypes = new();
+
     private void InitializeSeals()
     {
         SubscribeLocalEvent<HeartOfRatvarComponent, DragDropTargetEvent>(OnHeartDragDropTarget);
@@ -94,12 +96,13 @@ public sealed partial class HeartOfRatvarSystem
     }
 
     /// <summary>
-    /// Возвращает неустановленные небесные детали на случайный WarpPoint станции, если они покинули грид (космос/nullspace).
+    /// Возвращает потерянные детали на станцию и восстанавливает удалённые детали оставшихся печатей.
     /// </summary>
     public void CheckPartsStationBounds()
     {
         var anyParts = EntityQueryEnumerator<ClockworkPartComponent>();
-        if (!anyParts.MoveNext(out _, out _))
+        if (!anyParts.MoveNext(out _, out _) &&
+            _ruleSystem.GetRule() is not { Stage: ClockworkCultStage.BreakSeals, ActiveHeart: not null })
             return;
 
         _stationGridsBuffer.Clear();
@@ -119,7 +122,7 @@ public sealed partial class HeartOfRatvarSystem
         if (_stationGridsBuffer.Count == 0)
             return;
 
-        var returnedAny = false;
+        var returnedAny = RestoreMissingCelestialParts();
         var partQuery = EntityQueryEnumerator<ClockworkPartComponent, TransformComponent>();
         while (partQuery.MoveNext(out var uid, out _, out var xform))
         {
@@ -152,6 +155,45 @@ public sealed partial class HeartOfRatvarSystem
 
         if (returnedAny)
             UpdateAllPinpointers();
+    }
+
+    private bool RestoreMissingCelestialParts()
+    {
+        var rule = _ruleSystem.GetRule();
+        if (rule is not { Stage: ClockworkCultStage.BreakSeals, ActiveHeart: { } heartUid } ||
+            IsRitualUnavailable(heartUid) || Paused(heartUid) ||
+            !_heartQuery.TryComp(heartUid, out var heart))
+            return false;
+
+        _presentPartTypes.Clear();
+        var query = EntityQueryEnumerator<ClockworkPartComponent>();
+        while (query.MoveNext(out _, out var part))
+            _presentPartTypes.Add(part.PartType);
+
+        var restoredAny = false;
+        foreach (var type in ClockworkParts.Types)
+        {
+            var required = type switch
+            {
+                ClockworkPartType.Dial => heart.CurseDial,
+                ClockworkPartType.Upper => heart.CurseUpper,
+                ClockworkPartType.Lower => heart.CurseLower,
+                _ => false,
+            };
+            if (!required || _presentPartTypes.Contains(type) || !TryPickStationReturnCoords(out var coords))
+                continue;
+
+            var prototype = type switch
+            {
+                ClockworkPartType.Dial => heart.SealDialPrototype,
+                ClockworkPartType.Upper => heart.SealUpperPrototype,
+                ClockworkPartType.Lower => heart.SealLowerPrototype,
+                _ => throw new ArgumentOutOfRangeException(nameof(type)),
+            };
+            Spawn(prototype, coords);
+            restoredAny = true;
+        }
+        return restoredAny;
     }
 
     private bool TryPickStationReturnCoords(out EntityCoordinates coords)

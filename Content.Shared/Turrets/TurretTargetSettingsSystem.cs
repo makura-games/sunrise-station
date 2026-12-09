@@ -119,6 +119,11 @@ public sealed partial class TurretTargetSettingsSystem : EntitySystem
     [PublicAPI]
     public bool EntityIsTargetForTurret(Entity<TurretTargetSettingsComponent> ent, EntityUid target)
     {
+        // Sunrise added start - профиль перехвата переопределяет обычные настройки доступа
+        if (TryGetControlTarget(ent, target, out var allowed))
+            return allowed;
+        // Sunrise added end
+
         var accessLevels = _accessReader.FindAccessTags(target);
 
         if (accessLevels.Contains(_accessLevelBorg))

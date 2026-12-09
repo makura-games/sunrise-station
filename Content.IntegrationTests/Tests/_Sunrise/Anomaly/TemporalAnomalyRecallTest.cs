@@ -277,9 +277,11 @@ public sealed class TemporalAnomalyRecallTest
         await pair.CleanReturnAsync();
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task ShrinkingWaveRecallsFirstPositionAndDamage(bool aftermath)
+    [TestCase(false, 0)]
+    [TestCase(true, 0)]
+    [TestCase(false, 5)]
+    [TestCase(true, 5)]
+    public async Task ShrinkingWaveRecallsFirstPositionAndDamage(bool aftermath, int initialDamage)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -294,6 +296,7 @@ public sealed class TemporalAnomalyRecallTest
         await server.WaitPost(() =>
         {
             target = entities.SpawnEntity("CrateGenericSteel", entry);
+            damage.SetDamage(target, new DamageSpecifier { DamageDict = { ["Blunt"] = initialDamage } });
             if (aftermath)
             {
                 var wave = entities.SpawnEntity("SunriseTemporalAnomalyAftermath", map.GridCoords);
@@ -334,7 +337,7 @@ public sealed class TemporalAnomalyRecallTest
             Assert.That(transform.GetWorldPosition(target), Is.EqualTo(transform.ToMapCoordinates(entry).Position));
             Assert.That(
                 damage.GetPositiveDamage((target, entities.GetComponent<DamageableComponent>(target))).GetTotal(),
-                Is.EqualTo(FixedPoint2.Zero));
+                Is.EqualTo(FixedPoint2.New(initialDamage)));
         });
         await pair.CleanReturnAsync();
     }

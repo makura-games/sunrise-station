@@ -4,6 +4,10 @@
   name: altar of credence
   description: A massive brass altar intricately detailed with brass gears and humming with divine power.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkProgression
+    - SunriseClockworkCult
   - type: Sprite
     noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
@@ -101,6 +105,10 @@
   name: herald's beacon
   description: A towering brass beacon that resonates with the celestial energy of the Justiciar.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
@@ -176,6 +184,10 @@
   name: workshop of ratvar
   description: A divine forge and assembly station dedicated to the crafting of Ratvarian armaments and mechanisms.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
@@ -282,6 +294,10 @@
   name: the heart of ratvar
   description: A colossal mechanism of pulsing celestial brass resembling an anatomical heart. Its rhythmic ticking echoes through reality itself.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
   - type: Sprite
     noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/clockheart.rsi
@@ -393,6 +409,10 @@
   name: ark of the clockwork justiciar
   description: A towering, roaring amalgamation of brass gears and celestial spires anchoring a massive gateway into Reebe.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Structures/clockheart.rsi
     layers:
@@ -466,11 +486,15 @@
     color: "#ffaa00"
 
 - type: entity
-  parent: BaseStructure
+  parent: [BaseStructure, SunriseBaseClockworkPart]
   id: SunriseClockworkSealDial
   name: big brass dial
   description: A massive brass dial inscribed with celestial runes. Must be dragged to the Heart of Ratvar to break its primary seal.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: ratvarpart1
@@ -494,16 +518,17 @@
   - type: InteractionOutline
   - type: ClockworkPart
     partType: Dial
-  - type: FactionMember
-    factions:
-    - ClockworkCult
 
 - type: entity
-  parent: BaseItem
+  parent: [BaseItem, SunriseBaseClockworkPart]
   id: SunriseClockworkSealUpper
   name: upper brass mechanism
   description: An intricate brass escapement and crown gear, pulsating with holy energy. Must be installed into the Heart of Ratvar after the dial.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: ratvarpart3
@@ -515,24 +540,17 @@
   - type: RestrictedFactionEquipment
     hostileFactions: [BloodCult]
     igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Heat: 35
-    dropOnFail: true
-    penaltyPopup: clockwork-part-non-cultist-burn
-  - type: FactionMember
-    factions:
-    - ClockworkCult
 
 - type: entity
-  parent: BaseItem
+  parent: [BaseItem, SunriseBaseClockworkPart]
   id: SunriseClockworkSealLower
   name: lower brass mechanism
   description: A dense cluster of planetary gearsets and brass counterweights. Must be installed into the Heart of Ratvar after the dial.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: ratvarpart2
@@ -544,17 +562,6 @@
   - type: RestrictedFactionEquipment
     hostileFactions: [BloodCult]
     igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Heat: 35
-    dropOnFail: true
-    penaltyPopup: clockwork-part-non-cultist-burn
-  - type: FactionMember
-    factions:
-    - ClockworkCult
 
 - type: entity
   parent: [BaseStructure, BaseStructureHealth]
@@ -562,6 +569,10 @@
   name: cogscarab fabricator
   description: A whirring mechanical vat designed to forge and assemble cogscarab scout drones for the Ratvarian host.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     noRot: true
     sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
@@ -643,6 +654,10 @@
   name: massive gear
   description: A massive brass gear embedded into the structure. Effectively serves as a girder for celestial architecture.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     noRot: true
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
@@ -697,6 +712,10 @@
   name: clockwork window
   description: A reinforced window framed with intricate brass and etched with celestial geometry.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Construction
     graph: SunriseWindowClockwork
     node: completed
@@ -710,6 +729,10 @@
   name: directional clockwork window
   description: A directional reinforced window framed with celestial brass.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/Structures/Windows/directional.rsi
     state: clock_window
@@ -727,6 +750,10 @@
   suffix: Corner
   description: A corner directional reinforced window framed with celestial brass.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     sprite: Structures/Windows/directional.rsi
     state: clock_window_corner
@@ -743,6 +770,10 @@
   name: clockwork wall
   description: A resilient wall forged of brass gears and celestial metal.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Construction
     graph: SunriseWallGear
     node: wallClock
@@ -769,6 +800,10 @@
   name: reinforced clockwork wall
   description: A heavily reinforced brass wall interlaced with spinning celestial mechanisms.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Damageable
     damageModifierSet: Metallic
 
@@ -778,6 +813,10 @@
   name: clockwork wall
   description: A resilient wall forged of brass gears and celestial metal.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Transform
     anchored: true
   - type: Sprite
@@ -858,6 +897,10 @@
   id: SunriseWallSolidFalse
   name: solid wall
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: InteractionPopup
     interactSuccessString: wall-knock
     interactSuccessSound:

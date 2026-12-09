@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Server._Sunrise.Turrets;
 using Content.Shared.Chat;
 using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs.Components;
@@ -26,6 +27,7 @@ public sealed partial class ClockworkBorgUpgradeSystem
             return false;
 
         var overlay = EnsureComp<ClockworkConvertedAiCoreComponent>(core.Owner);
+        EnsureComp<StationAiTurretControllerComponent>(core.Owner).Profile = overlay.TurretControl;
         EnsureComp<Content.Shared.Silicons.Laws.Components.SiliconLawProviderComponent>(core.Owner);
         _siliconLaw.SetLaws(_siliconLaw.GetLawset(lawsetId).Laws, core.Owner);
         EnsureComp<Content.Server._Sunrise.Silicons.Laws.Components.BlockLawChangeComponent>(core.Owner);

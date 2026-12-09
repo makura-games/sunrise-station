@@ -6,3 +6,5 @@
   objective: roles-antag-clockwork-cultist-objective
   playTimeTracker: AntagClockworkCultist
   storytellerStress: 1
+  guides:
+  - SunriseClockworkCult

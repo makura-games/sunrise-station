@@ -1,0 +1,21 @@
+- type: entity
+  id: SunriseBaseClockworkPart
+  abstract: true
+  components:
+  - type: ClockworkPart
+  - type: RestrictedFactionEquipment
+    allowedUsers:
+      components: [ClockworkCultist]
+    restrictPulling: true
+    restrictTethering: true
+    restrictContainers: true
+    allowedContainers:
+      components: [Hands, Storage, EntityStorage]
+    containerRejectionPopup: clockwork-part-non-cultist-container-blocked
+    penaltyDamage:
+      types:
+        Heat: 35
+    penaltyPopup: clockwork-part-non-cultist-burn
+  - type: FactionMember
+    factions:
+    - ClockworkCult

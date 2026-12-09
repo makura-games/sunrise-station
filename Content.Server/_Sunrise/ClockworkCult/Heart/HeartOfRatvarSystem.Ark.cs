@@ -162,7 +162,7 @@ public sealed partial class HeartOfRatvarSystem
             if (curTime >= ark.NextEffectTick)
             {
                 ark.NextEffectTick = curTime + ark.EffectTickInterval;
-                _powerPulse.QueuePower(ark.PowerPerTick);
+                _powerPulse.QueuePower(ark.PowerPerTick, arkUid);
                 _effects.TryApplyEffects(arkUid, ark.ClearanceEffects, user: arkUid);
             }
 

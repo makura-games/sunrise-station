@@ -12,6 +12,7 @@ namespace Content.Server._Sunrise.ClockworkCult;
 public sealed partial class ClockworkPowerPulseSystem : EntitySystem
 {
     [Dependency] private ClockworkCultRuleSystem _rule = default!;
+    [Dependency] private ClockworkPowerPopupSystem _powerPopup = default!;
     private ClockworkCultRuleComponent? _pendingRule;
     private int _pendingPower;
 
@@ -24,7 +25,7 @@ public sealed partial class ClockworkPowerPulseSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => Clear());
     }
 
-    public void QueuePower(int amount)
+    public void QueuePower(int amount, EntityUid source)
     {
         var rule = _rule.GetRule();
         if (rule == null)
@@ -35,6 +36,7 @@ public sealed partial class ClockworkPowerPulseSystem : EntitySystem
             _pendingRule = rule;
         }
         _pendingPower += amount;
+        _powerPopup.QueuePopup(source, amount, rule);
     }
 
     public override void Update(float frameTime)

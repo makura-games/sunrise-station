@@ -4,6 +4,10 @@
   name: ratvarian spear
   description: An ornate brass-tipped spear, forged to pierce through heretical armor.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
     layers:
@@ -139,6 +143,10 @@
   name: clockwork gladius
   description: A clockwork sword issued to the marauder.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
     state: clock_sword
@@ -197,6 +205,10 @@
   name: marauder's clockwork shield
   description: A clockwork shield issued to the marauder.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     state: ratvarian-icon
   - type: Item
@@ -239,6 +251,10 @@
   name: clockwork hammer
   description: A massive brass warhammer with interlocking gears that deliver crushing kinetic blows.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
     layers:
@@ -344,6 +360,10 @@
   name: rustless sword
   description: A masterwork blade of polished, untarnished brass that hums with precision.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
     state: clock_sword
@@ -422,6 +442,10 @@
   name: brass buckler
   description: A sturdy brass shield reinforced with celestial gears, capable of deflecting blows and lasers.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
     state: brass_buckler

@@ -4,6 +4,10 @@
   name: clockwork robe
   description: An ornate robe made from woven golden silks and brass threads, worn by servants of Ratvar.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: AllowSuitStorage
     whitelist:
       components:
@@ -92,6 +96,10 @@
   name: clockwork cuirass
   description: A masterwork breastplate crafted from thick brass plates and whirling gears that absorb and deflect kinetic impact.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: AllowSuitStorage
     whitelist:
       components:
@@ -178,6 +186,10 @@
   name: clockwork helmet
   description: A solid brass helmet crowned with rotating clockwork gears, offering robust head protection.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_helmet
@@ -228,6 +240,10 @@
   name: clockwork treads
   description: Heavy boots forged of interconnected brass treads that anchor the wearer firmly to the deck.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_treads
@@ -289,6 +305,10 @@
   name: clockwork gauntlets
   description: Articulated brass gauntlets that insulate against electrical discharge and enhance the user's striking power.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockwork_gauntlets
@@ -355,6 +375,10 @@
   name: clockwork hood
   description: A consecrated hood of woven brass mesh, protecting the head and hiding the face of Ratvar's devout.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
     state: clockhood
@@ -400,6 +424,10 @@
   name: judicial visor
   description: A brass ocular visor with clockwork lenses that shield the eyes from flashes and enhance perception.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
     layers:

@@ -1,6 +1,11 @@
 - type: !PartialOnly entity
   id: SheetBrass
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+    - ExpandingRepairingStation
   - type: Tag
     tags:
     - Sheet

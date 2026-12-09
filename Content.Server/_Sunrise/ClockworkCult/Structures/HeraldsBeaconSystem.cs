@@ -133,7 +133,7 @@ public sealed partial class HeraldsBeaconSystem : EntitySystem
             if (curTime >= beacon.NextPulse)
             {
                 beacon.NextPulse = curTime + beacon.PulseInterval;
-                _powerPulse.QueuePower(beacon.PowerPerPulse);
+                _powerPulse.QueuePower(beacon.PowerPerPulse, uid);
             }
 
             if (curTime < beacon.NextHealPulse)

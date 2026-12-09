@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created for Sunrise Station",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "blunt"
+    },
+    {
+      "name": "slash"
+    },
+    {
+      "name": "piercing"
+    },
+    {
+      "name": "heat"
+    },
+    {
+      "name": "cold"
+    },
+    {
+      "name": "shock"
+    },
+    {
+      "name": "poison"
+    },
+    {
+      "name": "radiation"
+    },
+    {
+      "name": "asphyxiation"
+    },
+    {
+      "name": "bloodloss"
+    },
+    {
+      "name": "cellular"
+    },
+    {
+      "name": "caustic"
+    },
+    {
+      "name": "structural"
+    },
+    {
+      "name": "holy"
+    },
+    {
+      "name": "mangleness"
+    },
+    {
+      "name": "healing"
+    },
+    {
+      "name": "clockwork_power"
+    }
+  ]
+}

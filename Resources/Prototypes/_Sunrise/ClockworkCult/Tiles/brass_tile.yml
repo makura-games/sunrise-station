@@ -16,6 +16,11 @@
   id: SunriseFloorTileItemBrass
   name: brass floor tile
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+    - ExpandingRepairingStation
   - type: Sprite
     state: brass
   - type: Item

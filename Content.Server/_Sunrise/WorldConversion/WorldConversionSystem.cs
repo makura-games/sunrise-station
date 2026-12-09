@@ -93,6 +93,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
     private readonly HashSet<string> _mapConvertedTargetsCache = new();
     private readonly HashSet<NetUserId> _waveHitSessions = new();
     private readonly List<(Vector2i GridIndices, Tile Tile)> _waveTileBatch = new();
+    private readonly List<(Vector2i GridIndices, Tile Tile)> _areaTileBatch = new();
+    private readonly HashSet<EntityUid> _areaEntitiesBuffer = new();
     private double _waveTileMillisecondsPerTile = 0.025;
     private readonly List<EntityUid> _prepGrids = new();
     private readonly HashSet<(EntityUid Grid, Vector2i Indices)> _conversionTileWrites = new();
@@ -117,7 +119,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
     private const int WaveTileBatchSize = 256;
     private const double WaveTileBatchMilliseconds = 2;
-    private const double WaveTickMilliseconds = 20;
+    private const double WaveTickMilliseconds = 12;
     private const int MinimumWaveWorkSteps = 2048;
     private const int MaximumWaveWorkSteps = 262144;
     private const int WaveWorkStepsPerTile = 64;
@@ -1245,6 +1247,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
         {
             var centerTile = _maps.CoordinatesToTile(gridUid, grid, center);
             var intRadius = (int)Math.Ceiling(radius);
+            _areaTileBatch.Clear();
 
             for (var x = -intRadius; x <= intRadius; x++)
             {
@@ -1259,57 +1262,47 @@ public sealed partial class WorldConversionSystem : EntitySystem
                     if (tileRef.Tile.IsEmpty)
                         continue;
 
-                    var currentDef = (ContentTileDefinition)_tileDef[tileRef.Tile.TypeId];
-                    if (mapProto.TileConversions.TryGetValue(currentDef.ID, out var targetTileId))
+                    if (ResolveTileTarget(tileRef.Tile.TypeId, mapProto) is not { } targetTile)
+                        continue;
+
+                    if (!ignoreChance && mapProto.FloorConversionChance < 1f &&
+                        !_random.Prob(mapProto.FloorConversionChance))
+                        continue;
+
+                    _areaTileBatch.Add((indices, targetTile));
+                    if (playEffect && spawnedEffects < MaxEffectsPerAreaConversion &&
+                        mapProto.FloorConvertEffect is { } floorEffect)
                     {
-                        var targetDef = (ContentTileDefinition)_tileDef[targetTileId];
-                        if (targetDef.TileId == tileRef.Tile.TypeId)
-                            continue;
-
-                        if (!ignoreChance && mapProto.FloorConversionChance < 1f &&
-                            !_random.Prob(mapProto.FloorConversionChance))
-                            continue;
-
-                        SetConvertedTile(gridUid,
-                            grid,
-                            indices,
-                            new Tile(targetDef.TileId),
-                            mapProto.ClearDecalsOnFloorConvert);
-                        if (playEffect && spawnedEffects < MaxEffectsPerAreaConversion &&
-                            mapProto.FloorConvertEffect is { } floorEffect)
-                        {
-                            Spawn(floorEffect, _maps.GridTileToLocal(gridUid, grid, indices));
-                            spawnedEffects++;
-                        }
+                        Spawn(floorEffect, _maps.GridTileToLocal(gridUid, grid, indices));
+                        spawnedEffects++;
                     }
-                    else if (mapProto.DefaultFloorTile != null && currentDef.ID != mapProto.DefaultFloorTile.Value)
-                    {
-                        var defaultDef = (ContentTileDefinition)_tileDef[mapProto.DefaultFloorTile.Value];
-                        if (defaultDef.TileId == tileRef.Tile.TypeId)
-                            continue;
+                }
+            }
 
-                        if (!ignoreChance && mapProto.FloorConversionChance < 1f &&
-                            !_random.Prob(mapProto.FloorConversionChance))
-                            continue;
+            if (_areaTileBatch.Count > 0)
+            {
+                if (mapProto.ClearDecalsOnFloorConvert)
+                {
+                    foreach (var (indices, _) in _areaTileBatch)
+                        _conversionTileWrites.Add((gridUid, indices));
+                }
 
-                        SetConvertedTile(gridUid,
-                            grid,
-                            indices,
-                            new Tile(defaultDef.TileId),
-                            mapProto.ClearDecalsOnFloorConvert);
-                        if (playEffect && spawnedEffects < MaxEffectsPerAreaConversion &&
-                            mapProto.FloorConvertEffect is { } floorEffect)
-                        {
-                            Spawn(floorEffect, _maps.GridTileToLocal(gridUid, grid, indices));
-                            spawnedEffects++;
-                        }
-                    }
+                try
+                {
+                    _maps.SetTiles(gridUid, grid, _areaTileBatch);
+                }
+                finally
+                {
+                    if (mapProto.ClearDecalsOnFloorConvert)
+                        _conversionTileWrites.Clear();
+                    _areaTileBatch.Clear();
                 }
             }
         }
 
-        var entities = _lookup.GetEntitiesInRange(mapCoords, radius);
-        foreach (var ent in entities)
+        _areaEntitiesBuffer.Clear();
+        _lookup.GetEntitiesInRange(center, radius, _areaEntitiesBuffer);
+        foreach (var ent in _areaEntitiesBuffer)
         {
             if (TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent))
                 continue;

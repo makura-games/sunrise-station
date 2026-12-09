@@ -18,9 +18,9 @@ public sealed partial class DamageOverlaySystem : EntitySystem
     {
         base.Initialize();
 
-        _cfg.OnValueChanged(SunriseCCVars.DamageOverlayEnable, OnDamageOverlayEnableChanged, true);
-        _cfg.OnValueChanged(SunriseCCVars.DamageOverlaySelf, OnDamageOverlaySelfChanged, true);
-        _cfg.OnValueChanged(SunriseCCVars.DamageOverlayStructures, OnDamageOverlayStructuresChanged, true);
+        _cfg.OnValueChanged(SunriseCCVars.DamagePopupsEnable, OnDamageOverlayEnableChanged, true);
+        _cfg.OnValueChanged(SunriseCCVars.DamagePopupsSelf, OnDamageOverlaySelfChanged, true);
+        _cfg.OnValueChanged(SunriseCCVars.DamagePopupsStructures, OnDamageOverlayStructuresChanged, true);
 
         _netManager.Connected += OnConnected;
     }
@@ -29,9 +29,9 @@ public sealed partial class DamageOverlaySystem : EntitySystem
     {
         base.Shutdown();
 
-        _cfg.UnsubValueChanged(SunriseCCVars.DamageOverlayEnable, OnDamageOverlayEnableChanged);
-        _cfg.UnsubValueChanged(SunriseCCVars.DamageOverlaySelf, OnDamageOverlaySelfChanged);
-        _cfg.UnsubValueChanged(SunriseCCVars.DamageOverlayStructures, OnDamageOverlayStructuresChanged);
+        _cfg.UnsubValueChanged(SunriseCCVars.DamagePopupsEnable, OnDamageOverlayEnableChanged);
+        _cfg.UnsubValueChanged(SunriseCCVars.DamagePopupsSelf, OnDamageOverlaySelfChanged);
+        _cfg.UnsubValueChanged(SunriseCCVars.DamagePopupsStructures, OnDamageOverlayStructuresChanged);
         _netManager.Connected -= OnConnected;
     }
 

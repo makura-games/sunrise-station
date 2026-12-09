@@ -41,6 +41,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
+    [Dependency] private ClockworkPowerPopupSystem _powerPopup = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
     [Dependency] private HeartOfRatvarSystem _heartSystem = default!;
 
@@ -128,6 +129,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                 _buckle.TryUnbuckle(victim, victim);
 
                 _ruleSystem.AdjustClockworkPower(altar.ConvertPower, rule);
+                _powerPopup.ShowPopup(altarUid, altar.ConvertPower);
 
                 if (altar.ConvertSound != null)
                     _audio.PlayPvs(altar.ConvertSound, altarUid);
@@ -184,6 +186,7 @@ public sealed partial class ClockworkAltarSystem : EntitySystem
                     _audio.PlayPvs(altar.SoulExtractSound, coords);
 
                 _ruleSystem.AdjustClockworkPower(altar.SoulExtractPower, rule);
+                _powerPopup.ShowPopup(altarUid, altar.SoulExtractPower);
                 altar.RitualSeconds = 0;
                 _appearance.SetData(altarUid, ClockworkAltarVisuals.State, ClockworkAltarVisualState.Idle);
             }

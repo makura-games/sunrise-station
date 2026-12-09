@@ -4,6 +4,13 @@
   name: pinion airlock
   description: A reinforced brass airlock adorned with clockwork gears and sacred iconography.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+    - Airlocks
+    - WirePanels
+    - Networking
   - type: RCDDeconstructable
     cost: 12
     delay: 5
@@ -52,6 +59,13 @@
   name: glass pinion airlock
   description: A reinforced glass airlock framed with rotating celestial gears and brass filigree.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+    - Airlocks
+    - WirePanels
+    - Networking
   - type: RCDDeconstructable
     cost: 12
     delay: 5
@@ -100,6 +114,10 @@
   name: pinion airlock assembly
   description: The integrated brass mechanisms of a pinion airlock.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
     state: assembly
@@ -115,6 +133,10 @@
   name: glass pinion airlock assembly
   description: The integrated brass mechanisms of a glass pinion airlock.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
     state: assembly

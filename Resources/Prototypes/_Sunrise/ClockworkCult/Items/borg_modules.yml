@@ -5,6 +5,10 @@
   description: A self-fueling brass welding tool forged for Ratvar's mechanical servants.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     layers:
@@ -21,6 +25,10 @@
   description: A gilded brass prybar forged for Ratvar's mechanical servants.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: crowbar_brass
@@ -32,6 +40,11 @@
   description: A heavy brass wrench balanced for rapid clockwork assembly.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
+    - Construction
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: wrench_brass
@@ -43,6 +56,10 @@
   description: A finely machined brass screwdriver tuned for celestial mechanisms.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: screwdriver_brass
@@ -54,6 +71,10 @@
   description: Razor-edged brass wirecutters fitted into a clockwork chassis.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: cutters_brass
@@ -65,6 +86,14 @@
   description: A brass diagnostic instrument pulsing with Ratvar's current.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
+    - Networking
+    - WirePanels
+    - Airlocks
+    - InspectingPower
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     layers:
@@ -77,6 +106,10 @@
   description: A pressurized brass extinguisher integrated into a clockwork chassis.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     layers:
@@ -98,6 +131,10 @@
   name: clockwork gripper
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: clock_gripper
@@ -109,6 +146,12 @@
   description: An integrated brass module containing seven clockwork engineering tools and an extinguisher.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
+    - Cyborgs
+    - Robotics
   - type: Tag
     tags:
     - SunriseBorgModuleClockwork
@@ -136,6 +179,12 @@
   description: An integrated brassmaking melter and brass sheet manipulator.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
+    - Cyborgs
+    - Robotics
   - type: Tag
     tags:
     - SunriseBorgModuleClockwork
@@ -163,6 +212,12 @@
   description: A trio of precision clockwork grippers for hauling sheets, rods, cables, tiles, electronics, and cult relics.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
+    - Cyborgs
+    - Robotics
   - type: Tag
     tags:
     - SunriseBorgModuleClockwork
@@ -234,6 +289,10 @@
   description: A brass spear integrated directly into a clocked cyborg chassis.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
     state: ratvarian_spear0
@@ -284,6 +343,12 @@
   description: An integrated brass module containing a clockwork slab and a Ratvarian spear.
   categories: [ HideSpawnMenu ]
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkConstructs
+    - SunriseClockworkCult
+    - Cyborgs
+    - Robotics
   - type: Tag
     tags:
     - SunriseBorgModuleClockwork

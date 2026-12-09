@@ -75,6 +75,9 @@ public sealed partial class DeployableTurretSystem : SharedDeployableTurretSyste
     [SubscribeLocalEvent]
     private void OnSetArmament(Entity<DeployableTurretComponent> ent, ref DeviceNetworkPacketEvent<TurretControllerSetArmamentPayload> args)
     {
+        if (HasComp<Content.Shared._Sunrise.Turrets.TurretControlComponent>(ent)) // Sunrise added - панель не управляет захваченной турелью
+            return;
+
         if (TryComp<BatteryWeaponFireModesComponent>(ent, out var batteryWeaponFireModes))
             _fireModes.TrySetFireMode((ent.Owner, batteryWeaponFireModes), args.Data.ArmamentState);
 
@@ -84,6 +87,9 @@ public sealed partial class DeployableTurretSystem : SharedDeployableTurretSyste
     [SubscribeLocalEvent]
     private void OnSetAccess(Entity<DeployableTurretComponent> ent, ref DeviceNetworkPacketEvent<TurretControllerSetAccessPayload> args)
     {
+        if (HasComp<Content.Shared._Sunrise.Turrets.TurretControlComponent>(ent)) // Sunrise added - сохраняем прежние настройки доступа до освобождения
+            return;
+
         if (!TryComp<TurretTargetSettingsComponent>(ent, out var targetSettings))
             return;
 

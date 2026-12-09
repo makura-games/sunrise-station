@@ -116,10 +116,18 @@ public sealed partial class ClockworkSlabComponent : Component
     public float BlinkMaxRange = 7.0f;
 
     /// <summary>
-    /// Длительность сбивания с ног чарами оглушения.
+    /// Длительность обездвиживания, оставляющая время для надевания наручников.
     /// </summary>
     [DataField]
-    public TimeSpan StunKnockdownDuration = TimeSpan.FromSeconds(3);
+    public TimeSpan StunParalyzeDuration = TimeSpan.FromSeconds(5);
+
+    /// <summary>Продолжающееся истощение выносливости после удара.</summary>
+    [DataField]
+    public EntProtoId StaminaDrainEffect = "SunriseStatusEffectStaminaDrain";
+
+    /// <summary>Максимальная длительность истощения при недостижении стамина-крита.</summary>
+    [DataField]
+    public TimeSpan StaminaDrainDuration = TimeSpan.FromSeconds(13);
 
     /// <summary>
     /// Урон выносливости от чар оглушения.

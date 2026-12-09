@@ -92,7 +92,7 @@ public sealed partial class StationAiOverlay : Overlay
             {
                 _accumulator = MathF.Max(0f, _accumulator + _updateRate);
                 _visibleTiles.Clear();
-                _entManager.System<StationAiVisionSystem>().GetView((gridUid, broadphase, grid), worldBounds, _visibleTiles);
+                _entManager.System<StationAiVisionSystem>().GetView((gridUid, broadphase, grid), worldBounds, _visibleTiles, viewer: _player.LocalEntity); // Sunrise edit - культовые камеры видны только ИИ культа
             }
 
             var gridMatrix = xforms.GetWorldMatrix(gridUid);

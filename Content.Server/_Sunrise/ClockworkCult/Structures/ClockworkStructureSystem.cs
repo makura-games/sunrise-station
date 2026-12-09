@@ -23,9 +23,30 @@ public sealed partial class ClockworkStructureSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ClockworkStructureComponent, ComponentInit>(OnVisionInit);
+        SubscribeLocalEvent<ClockworkStructureComponent, ComponentShutdown>(OnVisionShutdown);
+
         SubscribeLocalEvent<ClockworkStructureComponent, AnchorAttemptEvent>(OnAnchorAttempt);
         SubscribeLocalEvent<ClockworkStructureComponent, UnanchorAttemptEvent>(OnUnanchorAttempt);
         SubscribeLocalEvent<BibleTileHitEvent>(OnBibleTileHit);
+    }
+
+    private void OnVisionInit(Entity<ClockworkStructureComponent> ent, ref ComponentInit args)
+    {
+        if (HasComp<Content.Shared.StationAi.StationAiVisionComponent>(ent))
+            return;
+
+        EnsureComp<ClockworkAiVisionComponent>(ent);
+        EnsureComp<Content.Shared.StationAi.StationAiVisionComponent>(ent);
+    }
+
+    private void OnVisionShutdown(Entity<ClockworkStructureComponent> ent, ref ComponentShutdown args)
+    {
+        if (TerminatingOrDeleted(ent) || !HasComp<ClockworkAiVisionComponent>(ent))
+            return;
+
+        RemComp<Content.Shared.StationAi.StationAiVisionComponent>(ent);
+        RemComp<ClockworkAiVisionComponent>(ent);
     }
 
     private void OnBibleTileHit(ref BibleTileHitEvent args)

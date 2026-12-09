@@ -23,6 +23,8 @@ public sealed partial class RatvarJusticiarSystem : EntitySystem
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
 
+    private readonly HashSet<EntityUid> _areaTargetsBuffer = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -70,12 +72,14 @@ public sealed partial class RatvarJusticiarSystem : EntitySystem
             if (now >= comp.NextMesmerize)
             {
                 comp.NextMesmerize = now + comp.MesmerizeInterval;
-                _areaEffects.ApplyInRange(xform.Coordinates, comp.MesmerizeTargets, comp.MesmerizeEffects, uid);
+                _areaEffects.ApplyInRange(xform.Coordinates, comp.MesmerizeTargets, comp.MesmerizeEffects, uid, buffer: _areaTargetsBuffer);
+                _areaTargetsBuffer.Clear();
             }
             if (now >= comp.NextConsume)
             {
                 comp.NextConsume = now + comp.ConsumeInterval;
-                _areaEffects.ApplyInRange(xform.Coordinates, comp.ConsumeTargets, comp.ConsumeEffects, uid);
+                _areaEffects.ApplyInRange(xform.Coordinates, comp.ConsumeTargets, comp.ConsumeEffects, uid, buffer: _areaTargetsBuffer);
+                _areaTargetsBuffer.Clear();
             }
             if (now < comp.NextConversion)
                 continue;

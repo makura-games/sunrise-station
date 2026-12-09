@@ -33,7 +33,7 @@ public sealed partial class TemporalAnomalySystem
                 Vector2? friction = TryComp<FrictionStatusEffectComponent>(effect, out var drag)
                     ? new Vector2(drag.FrictionModifier, drag.AccelerationModifier)
                     : null;
-                snapshot.Statuses[prototype.ID] =
+                (snapshot.Statuses ??= new())[prototype.ID] =
                     new TemporalStatusSnapshot(end - start, start - _timing.CurTime, movement, friction);
             }
         }
@@ -44,7 +44,7 @@ public sealed partial class TemporalAnomalySystem
         {
             var remaining = status.Cooldown.Item2 - _timing.CurTime;
             if (remaining > TimeSpan.Zero && status.Cooldown.Item2 != TimeSpan.MaxValue)
-                snapshot.LegacyStatuses[id] =
+                (snapshot.LegacyStatuses ??= new())[id] =
                     new TemporalLegacyStatusSnapshot(remaining, status.CooldownRefresh, status.RelevantComponent);
         }
     }
@@ -62,23 +62,27 @@ public sealed partial class TemporalAnomalySystem
             }
         }
 
-        foreach (var (prototype, status) in snapshot.Statuses)
-        {
-            if (!_recallStatuses.TrySetStatusEffectDuration(target,
-                    prototype,
-                    out var restored,
-                    status.Duration,
-                    status.Delay))
-                continue;
-            if (status.Movement is { } movement)
-                _recallMovementStatuses.TryUpdateMovementStatus(target, restored.Value, movement.X, movement.Y);
-            if (status.Friction is { } friction)
+        if (snapshot.Statuses != null)
+            foreach (var (prototype, status) in snapshot.Statuses)
             {
-                _recallMovementStatuses.TryUpdateFrictionModDuration(target, status.Duration, friction.X, friction.Y);
-                // API модификаторов обновляет длительность; восстанавливаем также исходную задержку применения.
-                _recallStatuses.TrySetStatusEffectDuration(target, prototype, status.Duration, status.Delay);
+                if (!_recallStatuses.TrySetStatusEffectDuration(target,
+                        prototype,
+                        out var restored,
+                        status.Duration,
+                        status.Delay))
+                    continue;
+                if (status.Movement is { } movement)
+                    _recallMovementStatuses.TryUpdateMovementStatus(target, restored.Value, movement.X, movement.Y);
+                if (status.Friction is { } friction)
+                {
+                    _recallMovementStatuses.TryUpdateFrictionModDuration(target,
+                        status.Duration,
+                        friction.X,
+                        friction.Y);
+                    // API модификаторов обновляет длительность; восстанавливаем также исходную задержку применения.
+                    _recallStatuses.TrySetStatusEffectDuration(target, prototype, status.Duration, status.Delay);
+                }
             }
-        }
 
         if (!TryComp<StatusEffectsComponent>(target, out var legacy))
             return;
@@ -88,18 +92,19 @@ public sealed partial class TemporalAnomalySystem
                 _recallLegacyStatuses.TryRemoveStatusEffect(target, id, legacy);
         }
 
-        foreach (var (id, status) in snapshot.LegacyStatuses)
-        {
-            if (status.Component is { } component)
-                _recallLegacyStatuses.TryAddStatusEffect(target,
-                    id,
-                    status.Duration,
-                    status.Refresh,
-                    component,
-                    legacy);
-            else
-                _recallLegacyStatuses.TryAddStatusEffect(target, id, status.Duration, status.Refresh, legacy);
-        }
+        if (snapshot.LegacyStatuses != null)
+            foreach (var (id, status) in snapshot.LegacyStatuses)
+            {
+                if (status.Component is { } component)
+                    _recallLegacyStatuses.TryAddStatusEffect(target,
+                        id,
+                        status.Duration,
+                        status.Refresh,
+                        component,
+                        legacy);
+                else
+                    _recallLegacyStatuses.TryAddStatusEffect(target, id, status.Duration, status.Refresh, legacy);
+            }
     }
 #pragma warning restore CS0618
 }

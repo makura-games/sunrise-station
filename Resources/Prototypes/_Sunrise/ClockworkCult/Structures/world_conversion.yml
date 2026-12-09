@@ -5,6 +5,10 @@
   parent: Windoor
   abstract: true
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: RCDDeconstructable
     deconstructable: false
   - type: AccessReader
@@ -104,6 +108,10 @@
   id: SunriseClockworkGrille
   name: Латунная решётка
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     color: "#D6B85C"
 
@@ -111,6 +119,10 @@
   parent: GrilleBroken
   id: SunriseClockworkGrilleBroken
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     color: "#D6B85C"
 
@@ -119,6 +131,10 @@
   id: SunriseClockworkCatwalk
   name: Латунный мостик
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
   - type: Sprite
     color: "#D6B85C"
 

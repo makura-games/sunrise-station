@@ -4,6 +4,10 @@
   name: champion scarab
   description: The best use for a clockwork scarab.
   components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
   - type: Solution
     solution:
       reagents:
