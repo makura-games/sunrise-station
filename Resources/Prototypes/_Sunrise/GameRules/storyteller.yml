@@ -15,6 +15,7 @@
   - type: GameRule
   - type: StorytellerRule
     storyTellerType: Classic
+    roundstartSecretChance: 0.8
 
 - type: entity
   parent: BaseGameRule
@@ -28,3 +29,15 @@
 - type: entity
   parent: StorytellerClassicRule
   id: StorytellerRule
+
+- type: entity
+  parent: BaseGameRule
+  id: SunriseCultWarRule
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: GameRule
+    minPlayers: 40
+  - type: CompositeGameRule
+    rules:
+    - BloodCult
+    - ClockworkCult

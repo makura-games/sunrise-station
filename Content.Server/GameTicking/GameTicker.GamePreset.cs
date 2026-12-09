@@ -39,6 +39,7 @@ public sealed partial class GameTicker
     // Sunrise-Start
     private readonly HashSet<string> _excludedPresets = new();
     public IEnumerable<string> ExcludedPresets => _excludedPresets;
+    public string? LastPresetId { get; private set; }
     public void AddExcludedPreset(string presetId) => _excludedPresets.Add(presetId);
     public void ClearExcludedPresets() => _excludedPresets.Clear();
     // Sunrise-End

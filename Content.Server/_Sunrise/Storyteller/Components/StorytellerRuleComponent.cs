@@ -17,6 +17,18 @@ public sealed partial class StorytellerRuleComponent : Component
     public ProtoId<DepartmentPrototype> ErtDepartment = "SpecialOperations";
 
     /// <summary>
+    /// Вероятность (0..1) запуска правила Secret на старте раунда.
+    /// </summary>
+    [DataField]
+    public float RoundstartSecretChance = 0f;
+
+    /// <summary>
+    /// Прототип правила Secret, запускаемого при старте раунда.
+    /// </summary>
+    [DataField]
+    public EntProtoId RoundstartSecretRule = "Secret";
+
+    /// <summary>
     /// The current stress rating of the crew (0 to 100).
     /// </summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]

@@ -20,7 +20,7 @@
     clockworkFactionId: ClockworkCult
     nanoTrasenFactionId: NanoTrasen
   - type: AntagSelection
-    selectionTime: JobsAssigned
+    selectionTime: RuleStarted
     lateJoinAdditional: true
     antags:
     - !type:LinearAntagCount

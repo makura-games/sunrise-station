@@ -205,30 +205,6 @@
   maxStress: 80
 
 - type: storytellerMetadata
-  id: ParadoxCloneSpawn
-  threatType: MinorCalm
-  threatCost: 15
-  maxStress: 90
-
-- type: storytellerMetadata
-  id: SpaceDustMinor
-  threatType: MinorCalm
-  threatCost: 5
-  maxStress: 80
-
-- type: storytellerMetadata
-  id: SpaceDustMajor
-  threatType: MinorCalm
-  threatCost: 10
-  maxStress: 80
-
-- type: storytellerMetadata
-  id: MeteorSwarmSmall
-  threatType: MinorCalm
-  threatCost: 20
-  maxStress: 70
-
-- type: storytellerMetadata
   id: SolarFlare
   threatType: MinorCalm
   threatCost: 20
@@ -275,27 +251,6 @@
   minStationStrength: 20
   maxStress: 80
 
-- type: storytellerMetadata
-  id: DerelictSyndicateSaboteurCyborgSpawn
-  threatType: MinorCalm
-  threatCost: 25
-  minStationStrength: 30
-  maxStress: 75
-
-- type: storytellerMetadata
-  id: DerelictSyndicateMedicalCyborgSpawn
-  threatType: MinorCalm
-  threatCost: 25
-  minStationStrength: 30
-  maxStress: 75
-
-- type: storytellerMetadata
-  id: DerelictSyndicateAssaultCyborgSpawn
-  threatType: MinorCalm
-  threatCost: 25
-  minStationStrength: 30
-  maxStress: 75
-
 # =============================================================================
 # 🟠 MAJOR CALM / SEVERE CRISES
 # =============================================================================
@@ -312,21 +267,6 @@
   threatCost: 80
   minStationStrength: 15
   maxStress: 70
-
-- type: storytellerMetadata
-  id: MeteorSwarmMedium
-  threatType: MajorCalm
-  threatCost: 90
-  minStationStrength: 10
-  maxStress: 80
-
-- type: storytellerMetadata
-  id: MeteorSwarmLarge
-  threatType: MajorCalm
-  threatCost: 110
-  minStationStrength: 15
-  maxStress: 75
-
 
 # =============================================================================
 # 🟣 MINOR ANTAGONISTS / THREATS
@@ -407,6 +347,33 @@
   maxStress: 75
   weightModifier: 5.0
 
+- type: storytellerMetadata
+  id: ParadoxCloneSpawn
+  threatType: MinorAntag
+  threatCost: 35
+  maxStress: 90
+
+- type: storytellerMetadata
+  id: DerelictSyndicateSaboteurCyborgSpawn
+  threatType: MinorAntag
+  threatCost: 25
+  minStationStrength: 30
+  maxStress: 75
+
+- type: storytellerMetadata
+  id: DerelictSyndicateMedicalCyborgSpawn
+  threatType: MinorAntag
+  threatCost: 25
+  minStationStrength: 30
+  maxStress: 75
+
+- type: storytellerMetadata
+  id: DerelictSyndicateAssaultCyborgSpawn
+  threatType: MinorAntag
+  threatCost: 25
+  minStationStrength: 30
+  maxStress: 75
+
 # =============================================================================
 # 🔴 MAJOR ANTAGONISTS / GAME MODES
 # =============================================================================
@@ -452,7 +419,7 @@
   threatCost: 110
   minStationStrength: 15
   maxStress: 80
-  weightModifier: 2.0
+  weightModifier: 1.2
 
 - type: storytellerMetadata
   id: Traitor
@@ -460,7 +427,7 @@
   threatCost: 100
   minStationStrength: 10
   maxStress: 85
-  weightModifier: 3.0
+  weightModifier: 1.5
 
 - type: storytellerMetadata
   id: SleeperAgents
@@ -468,7 +435,7 @@
   threatCost: 90
   minStationStrength: 20
   maxStress: 80
-  weightModifier: 5.0
+  weightModifier: 1.5
 
 - type: storytellerMetadata
   id: Nukeops
@@ -476,7 +443,7 @@
   threatCost: 250
   minStationStrength: 30
   maxStress: 85
-  weightModifier: 2.0
+  weightModifier: 1.0
 
 - type: storytellerMetadata
   id: Revolutionary
@@ -484,7 +451,7 @@
   threatCost: 220
   minStationStrength: 25
   maxStress: 85
-  weightModifier: 0.5
+  weightModifier: 0.8
 
 - type: storytellerMetadata
   id: Zombie
@@ -492,7 +459,7 @@
   threatCost: 220
   minStationStrength: 30
   maxStress: 75
-  weightModifier: 0.5
+  weightModifier: 0.8
 
 - type: storytellerMetadata
   id: Wizard
@@ -500,7 +467,7 @@
   threatCost: 140
   minStationStrength: 25
   maxStress: 75
-  weightModifier: 1.0
+  weightModifier: 0.8
 
 - type: storytellerMetadata
   id: PirateMedium
@@ -508,7 +475,7 @@
   threatCost: 100
   minStationStrength: 20
   maxStress: 80
-  weightModifier: 1.5
+  weightModifier: 1.0
 
 - type: storytellerMetadata
   id: BloodCult
@@ -516,7 +483,7 @@
   threatCost: 220
   minStationStrength: 30
   maxStress: 75
-  weightModifier: 1.0
+  weightModifier: 0.8
 
 - type: storytellerMetadata
   id: FleshCult
@@ -524,7 +491,7 @@
   threatCost: 220
   minStationStrength: 30
   maxStress: 75
-  weightModifier: 1.0
+  weightModifier: 0.8
 
 - type: storytellerMetadata
   id: AssaultOps
@@ -541,3 +508,19 @@
   minStationStrength: 20
   maxStress: 75
   weightModifier: 1.0
+
+- type: storytellerMetadata
+  id: ClockworkCult
+  threatType: MajorAntag
+  threatCost: 220
+  minStationStrength: 30
+  maxStress: 75
+  weightModifier: 0.8
+
+- type: storytellerMetadata
+  id: SunriseCultWarRule
+  threatType: MajorAntag
+  threatCost: 260
+  minStationStrength: 40
+  maxStress: 60
+  weightModifier: 0.5

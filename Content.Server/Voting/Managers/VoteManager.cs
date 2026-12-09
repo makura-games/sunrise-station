@@ -418,8 +418,10 @@ namespace Content.Server.Voting.Managers
             // Still allow vote if availbable one is different from current one
             if (voteType == StandardVoteType.Preset)
             {
-                // Sunrise edit start
-                if (!CanCallSunrisePresetVote())
+                // Sunrise edit start - проверка доступных пресетов из пула
+                var presets = GetGamePresetsSunrise(clearExcludedIfEmpty: false);
+                var ticker = _entityManager.EntitySysManager.GetEntitySystem<GameTicker>();
+                if (presets.Count == 0 || (presets.Count == 1 && presets.Keys.First() == ticker.Preset?.ID))
                     return false;
                 // Sunrise edit end
             }

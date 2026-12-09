@@ -4,6 +4,14 @@
   id: Calm
   budgetModifier: 0.5
   maxBudgetModifier: 0.5
+  blockedThreatTypes:
+  - MajorAntag
+  - MinorAntag
+  - MajorCalm
+  allowedEvents:
+  - Fugitive
+  - SiliconLiberation
+  - Thief
   durationMultiplier: 1
   relaxationMinMinutes: 20
   relaxationMaxMinutes: 40
@@ -34,7 +42,8 @@
   strengthArmedCrewCoefficient: 10
   strengthSecurityCoefficient: 15
   globalEventCooldownMinutes: 1
-  majorEventCooldownMinutes: 3
+  majorEventCooldownMinutes: 12
+  maxMajorBudgetCarryover: 60
 
 - type: storytellerType
   id: Insane
@@ -52,4 +61,5 @@
   strengthArmedCrewCoefficient: 12
   strengthSecurityCoefficient: 18
   globalEventCooldownMinutes: 1
-  majorEventCooldownMinutes: 1
+  majorEventCooldownMinutes: 7
+  maxMajorBudgetCarryover: 100

@@ -449,8 +449,13 @@ namespace Content.Server.GameTicking
             }
 
             // Sunrise-Start
-            if (_cfg.GetCVar(SunriseCCVars.ExcludePresets) && CurrentPreset != null)
-                AddExcludedPreset(CurrentPreset.ID);
+            if (CurrentPreset != null)
+            {
+                LastPresetId = CurrentPreset.ID;
+
+                if (_cfg.GetCVar(SunriseCCVars.ExcludePresets))
+                    AddExcludedPreset(CurrentPreset.ID);
+            }
             // Sunrise-End
 
             // MapInitialize *before* spawning players, our codebase is too shit to do it afterwards...

@@ -34,7 +34,7 @@ public sealed partial class SecretRuleSystem : GameRuleSystem<SecretRuleComponen
 
         if (!TryPickPreset(weights, out var preset))
         {
-            Log.Error($"{ToPrettyString(uid)} failed to pick any preset. Removing rule.");
+            Log.Warning($"{ToPrettyString(uid)} failed to pick any preset. Removing rule."); // Sunrise-Edit - не считать ошибкой нехватку онлайна для пресетов Secret
             Del(uid);
             return;
         }
@@ -42,10 +42,11 @@ public sealed partial class SecretRuleSystem : GameRuleSystem<SecretRuleComponen
         Log.Info($"Selected {preset.ID} as the secret preset.");
         _adminLogger.Add(LogType.EventStarted, $"Selected {preset.ID} as the secret preset.");
         TrackSunriseSecretPreset(preset); // Sunrise-Edit
+        ApplySunriseStorytellerCredit(preset); // Sunrise-Edit - кредит бюджета угроз Рассказчика на стартовый режим Secret
 
         foreach (var rule in preset.Rules)
         {
-            if (GameTicker.IsIgnored(rule))
+            if (GameTicker.IsIgnored(rule) || ShouldSkipSunriseRule(rule)) // Sunrise-Edit
                 continue;
 
             EntityUid ruleEnt;

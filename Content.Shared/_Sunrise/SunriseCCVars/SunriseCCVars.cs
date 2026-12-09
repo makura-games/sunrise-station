@@ -298,7 +298,7 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<bool> ExcludeMaps = CVarDef.Create("vote.exclude_maps", true, CVar.SERVERONLY);
 
     public static readonly CVarDef<bool> ExcludePresets =
-        CVarDef.Create("vote.exclude_presets", true, CVar.SERVERONLY);
+        CVarDef.Create("vote.exclude_presets", false, CVar.SERVERONLY);
 
     /*
      * Preset
@@ -308,7 +308,7 @@ public sealed partial class SunriseCCVars : CVars
         CVarDef.Create("game.reset_preset_after_restart", false);
 
     public static readonly CVarDef<string> GamePresetPool =
-        CVarDef.Create("game.preset_pool", "DefaultHighPopPresetPool", CVar.SERVERONLY);
+        CVarDef.Create("game.preset_pool", "StorytellerPresetPool", CVar.SERVERONLY);
 
     /*
      * Ban links.
