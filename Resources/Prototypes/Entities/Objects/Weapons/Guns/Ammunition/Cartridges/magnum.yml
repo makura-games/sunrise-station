@@ -108,7 +108,7 @@
   parent: BaseCartridgeMagnum
   components:
   - type: CartridgeAmmo
-    proto: BulletMagnumTracePractice
+    proto: BulletMagnumPractice
   - type: Sprite
     layers:
       - state: base
