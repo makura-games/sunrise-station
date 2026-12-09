@@ -30,6 +30,10 @@
     state: full
   - type: PlacementReplacement
     key: walls
+  # Sunrise added start - отображение следов попаданий на стенах
+  - type: Appearance
+  - type: Bullethole
+  # Sunrise added end
   - type: Physics
     bodyType: Static
   - type: Fixtures

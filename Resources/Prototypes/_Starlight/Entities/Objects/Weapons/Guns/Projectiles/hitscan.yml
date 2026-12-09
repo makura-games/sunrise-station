@@ -4,6 +4,8 @@
   abstract: true
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    rsiPath: /Textures/_Sunrise/Effects/bulletholes.rsi
   - type: HitscanBasicVisuals
     muzzleFlash:
       sprite: _Starlight/Objects/Weapons/Guns/Projectiles/projectiles.rsi
