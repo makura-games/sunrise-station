@@ -50079,14 +50079,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 10.795036,9.616074
-- proto: ClothingOuterSuitCargo
-  entities:
-  - uid: 5700
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 36.14423,-30.639763
 - proto: ClothingOuterVestWebBlue
   entities:
   - uid: 5701

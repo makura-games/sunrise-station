@@ -492,7 +492,7 @@ public sealed partial class ShuttleSystem
         QueueDel(entity.Comp1.VisualizerEntity);
         entity.Comp1.VisualizerEntity = null;
 
-        if (!Exists(entity.Comp1.TargetCoordinates.EntityId))
+        if (IsInvalidSunriseFtlTarget(uid, target)) // Sunrise edit - запрещаем завершение FTL на себя или на FTL-карту
         {
             // Sunrise edit start - при неудачном БСС пытаемся вернуть шаттл на прошлую карту
             if (!TryRestoreSunriseFtlOrigin(uid, comp, out mapId))
@@ -581,7 +581,7 @@ public sealed partial class ShuttleSystem
         }
 
         comp.State = FTLState.Cooldown;
-        var cooldown = entity.Comp2.FTLCooldownOverride ?? (HasComp<ArrivalsShuttleComponent>(uid)
+        var cooldown = entity.Comp2.FTLCooldownOverride ?? (HasComp<ArrivalsShuttleComponent>(uid) || IsSunriseArrivalsShuttle(uid) // Sunrise edit - применяем кулдаун прибытия к шаттлам Sunrise
                 ? ArrivalsFTLCooldown
                 : FTLCooldown);
         comp.StateTime = StartEndTime.FromCurTime(_gameTiming, cooldown);
