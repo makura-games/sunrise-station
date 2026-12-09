@@ -503,7 +503,7 @@ entities:
       canCollide: False
     - type: InsideEntityStorage
       storage: 100
-- proto: BriefcaseWeaponDragunovFilled
+- proto: WeaponSniperDragunov
   entities:
   - uid: 166
     components:
