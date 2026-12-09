@@ -1341,6 +1341,14 @@ ClothingOuterSuitCargo: null
 # 2026-11-21 - машины системы болезней
 DiseaseDiagnoser: SunriseDiseaseDiagnoser
 Vaccinator: SunriseVaccinator
+
+# 2026-12-09
+EnergyDomeGeneratorBackpackSyndie: SunriseEnergyDomeGrenadeSyndie
+EnergyDomeGeneratorBackpackSyndieBiocode: SunriseEnergyDomeGrenadeSyndie
+EnergyDomeGeneratorBackpackNT: SunriseEnergyDomeGrenadeERT
+EnergyDomeGeneratorPersonalSyndieBiocode: EnergyDomeGeneratorPersonalSyndie
+EnergyShieldBiocode: SunriseEnergyShield
+
 # region Sunrise-End
 
 # 2026-07-16
@@ -1637,10 +1645,3 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
-
-# 2026-12-09
-EnergyDomeGeneratorBackpackSyndie: SunriseEnergyDomeGrenadeSyndie
-EnergyDomeGeneratorBackpackSyndieBiocode: SunriseEnergyDomeGrenadeSyndie
-EnergyDomeGeneratorBackpackNT: SunriseEnergyDomeGrenadeERT
-EnergyDomeGeneratorPersonalSyndieBiocode: EnergyDomeGeneratorPersonalSyndie
-EnergyShieldBiocode: SunriseEnergyShield

@@ -77,6 +77,7 @@
     damageEnergyDraw: 5
     domePrototype: EnergyDomeSmallRed
   - type: PowerCellDraw
+    enabled: false
     drawRate: 1
     useCharge: 0
   - type: UseDelay
@@ -130,7 +131,8 @@
     canInteractUse: true
     canDeviceNetworkUse: true
   - type: PowerCellDraw
-    drawRate: 0
+    enabled: false
+    drawRate: 1
     useCharge: 0
   - type: UseDelay
     delay: 10.0
@@ -201,6 +203,7 @@
     damageEnergyDraw: 5
     domePrototype: EnergyDomeSmallBlue
   - type: PowerCellDraw
+    enabled: false
     drawRate: 1
     useCharge: 0
   - type: UseDelay
