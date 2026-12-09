@@ -55,7 +55,6 @@
     tags:
     - MagazineAsh13Rifle
   - type: Sprite
-    #scale: 0.8,0.8
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/ash13.rsi
     layers:
     - state: base

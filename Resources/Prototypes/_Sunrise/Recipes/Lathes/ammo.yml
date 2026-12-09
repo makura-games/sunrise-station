@@ -19,7 +19,8 @@
     Plasma: 50
     Gold: 50
 
-# Blueprints
+# region Blueprints
+# region .40 Pistol (.45ACP)
 - type: latheRecipe
   parent: BaseEmptyAmmoRecipe
   id: MagazinePistol40Empty
@@ -58,6 +59,7 @@
     Plasteel: 55
     Uranium: 20
 
+# region 13mm
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazineAsh13
@@ -90,9 +92,7 @@
     Plasteel: 100
     Uranium: 50
 
-# .40 Pistol (.45 ACP)
-
-# .40 Pistol Box
+# region .40 Pistol Box
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazineBoxPistol40SP
@@ -124,7 +124,7 @@
     Plasteel: 100
     Uranium: 35
 
-# .45 Magnum Speedloader
+# region .45 Magnum
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: SpeedLoaderMagnumRubber
@@ -203,7 +203,7 @@
     Plasteel: 90
     Uranium: 30
 
-# .45 Magnum Magazine
+# region .45 Magnum Mag
 - type: latheRecipe
   parent: BaseEmptyAmmoRecipe
   id: MagazineMagnumEmpty
@@ -316,7 +316,7 @@
     Plasteel: 270
     Uranium: 90
 
-# .30 Rifle
+# region.30 Rifle
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazineLightRifleSP
@@ -366,7 +366,7 @@
     Plasteel: 300
     Uranium: 100
 
-# .35 Auto
+# region.35 Auto
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazinePistolRubber
@@ -406,7 +406,7 @@
     Plasteel: 55
     Uranium: 20
 
-# .35 Auto SMG
+# region.35 Auto SMG
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazinePistolSubMachineGunRubber
@@ -453,7 +453,7 @@
     Plasteel: 115
     Uranium: 40
 
-# .40 SMG
+# region.40 SMG
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazinePistol40SubMachineGunSP
@@ -476,7 +476,7 @@
     Steel: 225
     Plasteel: 75
 
-# .35 Auto WT550
+# region WT550
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazinePistolSubMachineGunTopMountedRubber
@@ -597,7 +597,7 @@
     Plasteel: 85
     Uranium: 30
 
-# .35 Auto Box
+# region.35 Auto Box
 - type: latheRecipe
   parent: BaseAmmoBoxRecipe
   id: MagazineBoxPistolRubber
@@ -636,7 +636,7 @@
     Plasteel: 240
     Uranium: 80
 
-# Heavy .308
+# region Heavy .308
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazineGarand
@@ -741,7 +741,7 @@
   materials:
     Steel: 300
 
-# Non Stationary Ammunition
+# region Non Stationary Ammunition
 - type: latheRecipe
   id: MagazineLightMachineGunMG60
   result: MagazineLightMachineGunMG60
@@ -791,8 +791,9 @@
   completetime: 5
   materials:
     Steel: 200
+
 # RifleHeavyMagazine .308 belt box
-# 7.62 light Rifle Magazines
+# region 7.62 LR Mag
 - type: latheRecipe
   parent: BaseEmptyAmmoRecipe
   id: RifleHeavyMagazineEmpty
@@ -842,7 +843,7 @@
     Plasteel: 750
     Uranium: 250
 
-## 15мм/.60
+# region 15мм/.60
 - type: latheRecipe
   parent: BaseAmmoRecipe
   id: MagazineBauer127Penetrator
@@ -924,7 +925,7 @@
 # Moved from ammo.yml
 # Base prototypes
 
-# 7.62 light Rifle Magazines
+# region 7.62 LR Mag
 - type: latheRecipe
   parent: BaseEmptyAmmoRecipe
   id: MagazineLightRifleBeltBoxEmpty
@@ -973,7 +974,7 @@
     Plasteel: 425
     Uranium: 140
 
-#Box .50 Shotgun
+# region 12g Shotgun
 - type: latheRecipe
   parent: BaseAmmoBoxRecipe
   id: BoxShotgunBreaching
@@ -1095,7 +1096,7 @@
     Steel: 600
     Plasteel: 200
 
-#
+# region stale shit
 #- type: latheRecipe  # Отдельной технологией
 #  id: BaseMagazinePistolCaselessRifleExtended
 #  result: BaseMagazinePistolCaselessRifleExtended
@@ -1150,7 +1151,7 @@
 #  completetime: 12
 #  materials:
 #    Steel: 650
-### Artillery Shells
+# region Artillery Shells
 - type: latheRecipe
   id: ShellEMPArtillery
   result: ShellEMPArtillery
@@ -1187,7 +1188,7 @@
     Plastic: 150
     Gold: 50
 
-### Grenades
+# region Grenades
 - type: latheRecipe
   id: GrenadeEMP
   result: GrenadeEMP
@@ -1215,7 +1216,7 @@
     Plastic: 150
     Gold: 50
 
-# Pirate cannon (PirateTechFab)
+# region Pirate cannon
 # NOTE: PirateTechFab has materialUseMultiplier: 0.6, and lathe recipes apply discount by default.
 - type: latheRecipe
   parent: BaseAmmoRecipe

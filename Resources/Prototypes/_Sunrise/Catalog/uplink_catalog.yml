@@ -2196,27 +2196,11 @@
   id: UplinkWeaponMechCombatKord
   name: uplink-mech-equipment-kord-name
   description: uplink-mech-equipment-kord-desc
-  productEntity: SunriseCrateSyndicateKordBundle
+  productEntity: WeaponMechCombatKord
   cost:
-    Telecrystal: 12
+    Telecrystal: 15
   categories:
   - UplinkMechs
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-    blacklist:
-      components:
-      - SurplusBundle
-
-- type: listing
-  id: UplinkMechKordAmmo
-  productEntity: MagazineBoxBeltLight127
-  cost:
-    Telecrystal: 2
-  categories:
-  - UplinkAmmo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:

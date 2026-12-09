@@ -1,11 +1,3 @@
-ent-BaseMagazineAsh12 = ash-12 magazine (.50 slug)
-    .desc = { ent-BaseItem.desc }
-ent-MagazineAsh12Slug = { ent-BaseMagazineAsh12 }
-    .desc = { ent-BaseMagazineAsh12.desc }
-ent-MagazineAsh12Beanbag = ash-12 magazine beanbag
-    .desc = { ent-BaseMagazineAsh12.desc }
-ent-MagazineAsh12Flare = ash-12 magazine flare
-    .desc = { ent-BaseMagazineAsh12.desc }
 ent-BaseMagazineShotgunXL = xL ammo drum (.50 shells)
     .desc = { ent-BaseItem.desc }
 ent-MagazineShotgunUranium = ammo drum (.50 Uranium)
