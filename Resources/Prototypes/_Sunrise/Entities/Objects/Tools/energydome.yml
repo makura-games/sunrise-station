@@ -3,6 +3,18 @@
   parent: BaseStructureDynamic
   abstract: true
   components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
   - type: InteractionOutline
   - type: EnergyDomeGenerator
     canInteractUse: false
