@@ -126,7 +126,7 @@
 # region security
 - type: entity
   parent: BaseBlueprintSecurity
-  id: BlueprintAmmo13mm
+  id: SunriseBlueprintAmmo13mm
   name: 13mm ammunition blueprint
   description: A blueprint for an ASH-13 magazine and three types of 13x55 mm ammunition boxes. It can be inserted into an autolathe and security fabricator.
   components:
