@@ -404,7 +404,7 @@ public sealed partial class FaxSystem : EntitySystem
 
         var name = Loc.GetString("fax-machine-printed-paper-name");
 
-        var printout = CreateSunriseFilePrintout(args, name, prototype); // Sunrise-Edit — печатаем изображения из файлов.
+        var printout = CreateSunriseFilePrintout(args, name, prototype); // Sunrise edit — печатаем изображения из файлов.
         component.PrintingQueue.Enqueue(printout);
         component.SendTimeoutRemaining += component.SendTimeout;
 
@@ -443,7 +443,7 @@ public sealed partial class FaxSystem : EntitySystem
         TryComp<NameModifierComponent>(sendEntity, out var nameMod);
 
         // TODO: See comment in 'Send()' about not being able to copy whole entities
-        var printout = CreateSunriseCopyPrintout( // Sunrise-Edit — копируем изображение бумаги.
+        var printout = CreateSunriseCopyPrintout( // Sunrise edit — копируем изображение бумаги.
             sendEntity.Value,
             paper,
             metadata,
@@ -530,7 +530,7 @@ public sealed partial class FaxSystem : EntitySystem
                 component.FaxName,
                 paper.ImageContent,
                 paper.ImageScale,
-                GetSunrisePaperSignatures(sendEntity.Value)), // Sunrise-Edit — сохраняем отправителя, изображение и подписи.
+                GetSunrisePaperSignatures(sendEntity.Value)), // Sunrise edit — сохраняем отправителя, изображение и подписи.
         };
 
         _deviceNetworkSystem.SendPacket(uid, component.DestinationFaxAddress, ref payload);
@@ -566,7 +566,7 @@ public sealed partial class FaxSystem : EntitySystem
         if (component.NotifyAdmins)
         {
             NotifyAdmins(faxName);
-            NotifySunriseGhostAdmins(printout); // Sunrise-Edit — выдаём копию активным администраторам-призракам.
+            NotifySunriseGhostAdmins(printout); // Sunrise edit — выдаём копию активным администраторам-призракам.
         }
 
         component.PrintingQueue.Enqueue(printout);
@@ -581,12 +581,12 @@ public sealed partial class FaxSystem : EntitySystem
 
         var entityToSpawn = ProtoMan.HasIndex(printout.PrototypeId) ? printout.PrototypeId : component.PrintPaperId;
         var printed = Spawn(entityToSpawn, Transform(uid).Coordinates);
-        PlaceSunrisePortableFaxPrintout(uid, printed); // Sunrise-Edit — корректно размещаем бумагу от переносного факса.
+        PlaceSunrisePortableFaxPrintout(uid, printed); // Sunrise edit — корректно размещаем бумагу от переносного факса.
 
         if (TryComp<PaperComponent>(printed, out var paper))
         {
             _paperSystem.SetContent((printed, paper), printout.Content);
-            ApplySunriseFaxImage((printed, paper), printout); // Sunrise-Edit
+            ApplySunriseFaxImage((printed, paper), printout); // Sunrise edit
 
             // Apply stamps
             if (printout.StampState != null)
@@ -597,10 +597,10 @@ public sealed partial class FaxSystem : EntitySystem
                 }
             }
 
-            ApplySunriseFaxSignatures(printed, printout); // Sunrise-Edit — восстанавливаем подписи.
+            ApplySunriseFaxSignatures(printed, printout); // Sunrise edit — восстанавливаем подписи.
 
             paper.EditingDisabled = printout.Locked;
-            // Lust edit - восстанавливаем подписи на распечатанном по факсу листе
+            // Sunrise edit - восстанавливаем подписи на распечатанном по факсу листе
             if (printout.SignedBy.Count > 0)
             {
                 var printedSignComp = EnsureComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(printed);
