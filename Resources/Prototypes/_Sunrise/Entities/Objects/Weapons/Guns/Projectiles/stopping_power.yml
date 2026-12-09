@@ -1,6 +1,7 @@
+# Уровни используют общий TaserSlowdown: повторные попадания могут перезаписать параметры замедления и длительность.
 - type: entity
   # .10, .25 caseless, 5.56 и картечь 12 калибра.
-  id: BulletStoppingPowerWeak
+  id: SunriseBulletStoppingPowerWeak
   abstract: true
   components:
   - type: StunOnCollide
@@ -9,8 +10,8 @@
     sprintSpeedModifier: 0.9
 
 - type: entity
-  # .30, .35 Auto и базовые резиновые.
-  id: BulletStoppingPowerSmall
+  # .30 и .35 Auto.
+  id: SunriseBulletStoppingPowerSmall
   abstract: true
   components:
   - type: StunOnCollide
@@ -20,7 +21,7 @@
 
 - type: entity
   # Резиновые .35 Auto.
-  id: BulletStoppingPowerMedium
+  id: SunriseBulletStoppingPowerMedium
   abstract: true
   components:
   - type: StunOnCollide
@@ -31,8 +32,8 @@
     damage: 3
 
 - type: entity
-  # .45 Magnum, .40 SP и HP., .308/7.62mmR, пули, Beanbag и картечь 12 калибра, артиллерийские снаряды.
-  id: BulletStoppingPowerStrong
+  # .45 Magnum, .40 SP и HP, .308/7.62mmR и артиллерийские снаряды.
+  id: SunriseBulletStoppingPowerStrong
   abstract: true
   components:
   - type: StunOnCollide
@@ -43,8 +44,8 @@
     damage: 5
 
 - type: entity
-  # Резиновые .45 Magnum и 12.7 мм.
-  id: BulletStoppingPowerMagnum
+  # Резиновые .45 Magnum.
+  id: SunriseBulletStoppingPowerMagnum
   abstract: true
   components:
   - type: StunOnCollide
@@ -56,7 +57,7 @@
 
 - type: entity
   # .60 (15 мм) AP и HP.
-  id: BulletStoppingPowerAntiMateriel
+  id: SunriseBulletStoppingPowerAntiMateriel
   abstract: true
   components:
   - type: StunOnCollide
