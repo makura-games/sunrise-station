@@ -1,4 +1,4 @@
-meta:
+imeta:
   format: 7
   category: Map
   engineVersion: 289.0.3
@@ -96128,10 +96128,6 @@ entities:
       parent: 2
       pos: 31.5,35.5
       anchored: True
-    - type: UserInterface
-      actors:
-        enum.StrippingUiKey.Key:
-        - invalid
     - type: ContainerContainer
       containers:
         jumpsuit: !type:ContainerSlot

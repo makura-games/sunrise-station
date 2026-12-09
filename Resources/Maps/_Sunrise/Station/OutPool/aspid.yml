@@ -84009,13 +84009,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 26.351677,-13.233653
-- proto: HandheldCrewMonitor
-  entities:
-  - uid: 8490
-    components:
-    - type: Transform
-      parent: 1
-      pos: 16.562784,32.85037
 - proto: HandheldGPSBasic
   entities:
   - uid: 4126

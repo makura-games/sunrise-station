@@ -4903,8 +4903,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 184
-      configurators:
-      - invalid
   - uid: 398
     components:
     - type: Transform
@@ -58405,8 +58403,6 @@ entities:
       deviceLists:
       - 164
       - 184
-      configurators:
-      - invalid
   - uid: 7071
     components:
     - type: Transform
@@ -58416,8 +58412,6 @@ entities:
       deviceLists:
       - 164
       - 184
-      configurators:
-      - invalid
   - uid: 7072
     components:
     - type: Transform
@@ -59331,8 +59325,6 @@ entities:
       deviceLists:
       - 164
       - 184
-      configurators:
-      - invalid
 - proto: Fireplace
   entities:
   - uid: 4623

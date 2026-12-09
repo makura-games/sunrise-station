@@ -4190,13 +4190,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 5.5,7.5
-- proto: StationAnchorDespawn
-  entities:
-  - uid: 705
-    components:
-    - type: Transform
-      parent: 2
-      pos: -5.5,11.5
 - proto: StimpackNT
   entities:
   - uid: 416

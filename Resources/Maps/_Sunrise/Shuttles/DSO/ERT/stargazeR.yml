@@ -4662,13 +4662,6 @@ entities:
       canCollide: False
     - type: InsideEntityStorage
       storage: 268
-- proto: StationAnchorDespawn
-  entities:
-  - uid: 362
-    components:
-    - type: Transform
-      parent: 1
-      pos: 6.5,-7.5
 - proto: SubstationExtended
   entities:
   - uid: 13

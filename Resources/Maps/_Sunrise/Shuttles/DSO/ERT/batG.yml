@@ -4237,14 +4237,6 @@ entities:
       canCollide: False
     - type: InsideEntityStorage
       storage: 307
-- proto: StationAnchorDespawn
-  entities:
-  - uid: 730
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 0.5,20.5
 - proto: StimpackNT
   entities:
   - uid: 701
