@@ -1,61 +1,61 @@
-ent-SunriseVanillaCartridgePistolIncendiary = .35 авто зажигательный
+ent-SunriseVanillaCartridgePistolIncendiary = { ent-CartridgePistolIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeMagnumIncendiary = .45 магнум зажигательный
+ent-SunriseVanillaCartridgeMagnumIncendiary = { ent-CartridgeMagnumIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeLightRifleIncendiary = 7,62 мм зажигательный
+ent-SunriseVanillaCartridgeLightRifleIncendiary = { ent-CartridgeLightRifleIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeRifleIncendiary = 5,56 мм зажигательный
+ent-SunriseVanillaCartridgeRifleIncendiary = { ent-CartridgeRifleIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeRifleHeavyIncendiary = .308 зажигательный
+ent-SunriseVanillaCartridgeRifleHeavyIncendiary = { ent-CartridgeRifleHeavyIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaCartridgeHeavyRifleRIncendiary = 7,62mmR зажигательный
+ent-SunriseVanillaCartridgeHeavyRifleRIncendiary = { ent-CartridgeHeavyRifleRIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
 
-ent-SunriseVanillaMagazinePistolIncendiary = магазин .35 авто
-    .desc = Старые боеприпасы эпохи Федерации магов.
-    .suffix = Древний
-
-ent-SunriseVanillaMagazinePistolSubMachineGunIncendiary = магазин ПП .35
+ent-SunriseVanillaMagazinePistolIncendiary = { ent-MagazinePistolIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = WT550 .35 авто
+ent-SunriseVanillaMagazinePistolSubMachineGunIncendiary = { ent-MagazinePistolSubMachineGunIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaSpeedLoaderMagnumIncendiary = спидлоадер .45 магнум
+ent-SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary = { ent-MagazinePistolSubMachineGunTopMountedIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineLightRifleIncendiary = магазин 7,62 мм
+ent-SunriseVanillaSpeedLoaderMagnumIncendiary = { ent-SpeedLoaderMagnumIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineRifleIncendiary = магазин 5,56 мм
+ent-SunriseVanillaMagazineLightRifleIncendiary = { ent-MagazineLightRifleIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineRifleHeavyIncendiary = магазин .308
+ent-SunriseVanillaMagazineRifleIncendiary = { ent-MagazineRifleIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineDragunovIncendiary = магазин 7,62mmR
+ent-SunriseVanillaMagazineRifleHeavyIncendiary = { ent-MagazineRifleHeavyIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaShellShotgunIncendiary = патрон 12 калибра
-    .desc = Старые боеприпасы эпохи Федерации магов.
-
-ent-SunriseVanillaMagazineShotgunIncendiary = барабан 12 калибра
+ent-SunriseVanillaMagazineDragunovIncendiary = { ent-MagazineDragunovIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaSpeedLoaderShotgunIncendiary = спидлоадер 12 калибра
+ent-SunriseVanillaShellShotgunIncendiary = { ent-ShellShotgunIncendiary }
+    .desc = Старые боеприпасы эпохи Федерации магов.
+
+ent-SunriseVanillaMagazineShotgunIncendiary = { ent-MagazineShotgunIncendiary }
+    .desc = Старые боеприпасы эпохи Федерации магов.
+    .suffix = Древний
+
+ent-SunriseVanillaSpeedLoaderShotgunIncendiary = { ent-SpeedLoaderShotgunIncendiary }
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
