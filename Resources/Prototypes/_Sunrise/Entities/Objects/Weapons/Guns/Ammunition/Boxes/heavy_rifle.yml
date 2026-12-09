@@ -139,6 +139,50 @@
       map: ["enum.GunVisualLayers.Mag"]
     - state: uranium
 
+- type: entity
+  parent: BaseMagazineBoxHeavyRifle
+  id: MagazineBoxHeavyRifle13mm
+  name: ammunition box (13mm)
+  components:
+  - type: BallisticAmmoProvider
+    capacity: 14
+    proto: CartridgeRifleHeavy13mm
+    whitelist:
+      tags:
+      - CartridgeRifleHeavy13mm
+  - type: Item
+    storedRotation: 180
+    size: Normal
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Boxes/anti_materiel.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: 13mm
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: mag
+    steps: 4
+    zeroVisible: false
+  - type: Appearance
+
+- type: entity
+  parent: MagazineBoxHeavyRifle13mm
+  id: MagazineBoxHeavyRifle13mmHP
+  name: ammunition box (13mm HP)
+  components:
+  - type: BallisticAmmoProvider
+    proto: CartridgeRifleHeavy13mmHP
+
+- type: entity
+  parent: MagazineBoxHeavyRifle13mm
+  id: MagazineBoxHeavyRifle13mmAP
+  name: ammunition box (13mm AP)
+  components:
+  - type: BallisticAmmoProvider
+    proto: CartridgeRifleHeavy13mmAP
+
 # 7.62mmR RifleMachine
 - type: entity
   abstract: true

@@ -338,6 +338,15 @@
     proto: CartridgeRifleFMJ
 
 - type: entity
+  id: MagazineRifleBoxAP
+  name: "L6 SAW magazine box (.20 rifle AP)"
+  parent: MagazineRifleBoxSP
+  description: Box containing a 200-round belt of linked .20 rifle rounds, used by light machine guns such as the L6. Intended to hold AP kinetic ammunition.
+  components:
+  - type: BallisticAmmoProvider
+    proto: CartridgeRifleAP
+
+- type: entity
   id: MagazineRifleBoxImprovised
   name: "L6 SAW magazine box (5.56mm improvised)"
   parent: MagazineRifleBoxSP
