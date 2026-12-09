@@ -3,25 +3,25 @@ namespace Content.Shared._Sunrise.Paint;
 public sealed partial class PaintConfigurationSystem : EntitySystem
 {
     [SubscribeLocalEvent]
-    private void OnSetColor(Entity<PaintComponent> ent, ref PaintSetColorMessage args)
+    private void OnSetColor(EntityUid uid, PaintComponent comp, PaintSetColorMessage args)
     {
         if (!args.UiKey.Equals(PaintUiKey.Key))
             return;
 
-        TrySetColor(ent.AsNullable(), args.Color);
+        TrySetColor(uid, comp, args.Color);
     }
 
-    public bool TrySetColor(Entity<PaintComponent?> ent, Color color)
+    public bool TrySetColor(EntityUid uid, PaintComponent comp, Color color)
     {
-        if (!Resolve(ent, ref ent.Comp) || !CanSetColor(color))
+        if (!CanSetColor(color))
             return false;
 
         color = color.WithAlpha(1f);
-        if (ent.Comp.Color == color)
+        if (comp.Color == color)
             return true;
 
-        ent.Comp.Color = color;
-        Dirty(ent);
+        comp.Color = color;
+        Dirty(uid, comp);
         return true;
     }
 
