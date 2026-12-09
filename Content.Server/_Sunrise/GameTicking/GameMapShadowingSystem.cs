@@ -1,3 +1,4 @@
+using System.IO;
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Shared.Configuration;
@@ -6,6 +7,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._Sunrise.GameTicking;
 
+/// <summary>
+/// При включённой защите временно переименовывает одноимённый файл в UserData, чтобы загрузить карту из ресурсов.
+/// После успешной загрузки пытается вернуть файлу исходное имя.
+/// </summary>
 public sealed partial class GameMapShadowingSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -30,7 +35,9 @@ public sealed partial class GameMapShadowingSystem : EntitySystem
             shadowedPath = new ResPath($"{path}.{index}.shadowed");
         }
 
-        userData.Rename(path, shadowedPath);
+        if (!TryRename(path, shadowedPath))
+            return;
+
         _shadowedPaths[path] = shadowedPath;
         Log.Warning($"Renamed game map '{path}' in UserData to '{shadowedPath}' because {SunriseCCVars.PreventGameMapShadowing.Name} is enabled.");
     }
@@ -49,7 +56,21 @@ public sealed partial class GameMapShadowingSystem : EntitySystem
             return;
         }
 
-        userData.Rename(shadowedPath, path);
-        Log.Info($"Restored game map '{path}' in UserData.");
+        if (TryRename(shadowedPath, path))
+            Log.Info($"Restored game map '{path}' in UserData.");
+    }
+
+    private bool TryRename(ResPath oldPath, ResPath newPath)
+    {
+        try
+        {
+            _resourceManager.UserData.Rename(oldPath, newPath);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Log.Warning($"Failed to rename game map '{oldPath}' to '{newPath}' in UserData: {ex.Message}");
+            return false;
+        }
     }
 }
