@@ -1,5 +1,5 @@
-- type: guideEntry
-  id: SunriseAmmunition
-  name: guide-entry-ammunition
-  text: "/ServerInfo/Guidebook/_Sunrise/Ammunition.xml"
-  priority: 6
+# - type: guideEntry # Sunrise-TODO: Удалить текущую систему описания эффектов пуль и вернуть прежний механизм отображения пробития препятствий и брони.
+#   id: SunriseAmmunition
+#   name: guide-entry-ammunition
+#   text: "/ServerInfo/Guidebook/_Sunrise/Ammunition.xml"
+#   priority: 6
