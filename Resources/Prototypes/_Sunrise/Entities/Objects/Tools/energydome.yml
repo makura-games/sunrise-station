@@ -168,7 +168,7 @@
     layers:
       - state: icon
   - type: EnergyDomeGenerator
-    # Купол выдерживает примерно 1300 урона до разрядки батареи.
+    # Купол выдерживает примерно 1333 урона до разрядки батареи.
     damageEnergyDraw: 75
     domePrototype: EnergyDomeMediumBlue
   - type: BatterySelfRecharger
