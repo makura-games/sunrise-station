@@ -59,7 +59,7 @@ namespace Content.Client.Paper.UI
                 UpdateFillState();
             }
         }
-        // Lust edit
+        // Sunrise edit
 
         public PaperWindow()
         {
@@ -269,7 +269,7 @@ namespace Content.Client.Paper.UI
                 Input.InsertAtCursor(state.Text);
             }
 
-            // Lust edit - учитываем количество подписей для отступа текста снизу
+            // Sunrise edit - учитываем количество подписей для отступа текста снизу
             var signCount = 0;
             if (IoCManager.Resolve<IEntityManager>().TryGetComponent<Content.Shared._Sunrise.Paper.PaperSignComponent>(PaperEntity, out var signComp))
                 signCount = signComp.SignedBy.Count;
@@ -294,7 +294,7 @@ namespace Content.Client.Paper.UI
                 StampDisplay.AddStamp(new StampWidget { StampInfo = stamper });
             }
 
-            // Lust edit - рисуем UI-плашки подписей после очистки StampDisplay
+            // Sunrise edit - рисуем UI-плашки подписей после очистки StampDisplay
             PopulateSignatures(PaperEntity);
         }
 
