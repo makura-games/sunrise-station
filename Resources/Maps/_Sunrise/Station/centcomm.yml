@@ -56640,25 +56640,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -44.5,2.5
-  - uid: 9
-    components:
-    - type: Transform
-      parent: 2
-      pos: -79.71284,-8.415064
-    - type: ContainerContainer
-      containers:
-        cell_slot: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
-        actions: !type:Container
-          ents:
-          - 10
-          showEnts: False
-          occludes: True
-    - type: EnergyDomeGenerator
-      toggleActionEntity: 10
-    - type: ActionsContainer
 - proto: EnergyDomeGeneratorPersonalNT
   entities:
   - uid: 11
