@@ -240,9 +240,6 @@
   id: ShellShotgunEmpty
 
 - type: Tag
-  id: ShotgunSlug
-
-- type: Tag
   id: SpeedLoaderRifle
 
 - type: Tag

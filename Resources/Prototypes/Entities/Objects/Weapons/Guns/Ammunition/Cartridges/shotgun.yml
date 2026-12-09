@@ -27,7 +27,6 @@
     tags:
     - ShellShotgun
     - ShellShotgunLight
-    - ShotgunSlug # sunrise-add
   - type: Sprite
     layers:
       - state: base
@@ -56,12 +55,6 @@
     soundEject:
       collection: ShellEject
     proto: PelletShotgunSlug
-    # sunrise-start
-  - type: Tag
-    tags:
-    - ShotgunSlug
-    - ShellShotgun
-    # sunrise-end
 
 - type: entity
   id: ShellShotgunFlare
@@ -72,7 +65,6 @@
     tags:
     - ShellShotgun
     - ShellShotgunLight
-    - ShotgunSlug # sunrise-add
   - type: Sprite
     layers:
       - state: base
