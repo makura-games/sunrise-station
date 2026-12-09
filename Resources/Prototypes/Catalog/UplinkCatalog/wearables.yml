@@ -38,8 +38,10 @@
   id: UplinkClothingNoSlipsShoes
   name: uplink-clothing-no-slips-shoes-name
   description: uplink-clothing-no-slips-shoes-desc
-  icon: { sprite: /Textures/Clothing/Shoes/color.rsi, state: icon } # Sunrise-Edit
-  productEntity: BoxShoesChameleonNoSlips # Sunrise-Edit
+  # Sunrise-Start
+  icon: { sprite: /Textures/Clothing/Shoes/color.rsi, state: icon }
+  productEntity: BoxShoesChameleonNoSlips
+  # Sunrise-End
   discountCategory: veryRareDiscounts
   discountDownTo:
     Telecrystal: 1

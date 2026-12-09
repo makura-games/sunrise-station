@@ -65,7 +65,7 @@
   categories:
   - UplinkAmmo
 
-# For the mosin
+# For the Mosin
 - type: listing
   id: UplinkMosinAmmo
   name: uplink-mosin-ammo-name
@@ -94,7 +94,7 @@
   categories:
   - UplinkAmmo
 
-# for the hristov
+# For the Hristov
 - type: listing
   id: UplinkHristovAmmo
   name: uplink-sniper-ammo-name
@@ -141,7 +141,7 @@
   cost:
     Telecrystal: 3
   categories:
-  - UplinkAmmo
+    - UplinkAmmo
 
 - type: listing
   id: GrenadeBlast
