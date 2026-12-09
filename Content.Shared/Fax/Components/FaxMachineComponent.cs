@@ -194,7 +194,7 @@ public sealed partial class FaxPrintout
     [DataField]
     public Vector2? ImageScale { get; set; }
     // Sunrise-End
-     // Lust edit
+     // Sunrise edit
     [DataField]
     public List<string> SignedBy { get; private set; } = new();
 
@@ -215,8 +215,7 @@ public sealed partial class FaxPrintout
         // Sunrise-Start
         ImageContent = imageContent;
         ImageScale = imageScale;
-        // Sunrise-End
-        // Lust edit
         SignedBy = signedBy ?? new List<string>();
+        // Sunrise-End
     }
 }
