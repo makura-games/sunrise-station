@@ -256,7 +256,7 @@ public sealed partial class SunrisePoweredLightSparksSystem : VisualizerSystem<S
 
     private bool TrySetState(Layer layer, string state, RSI? baseRsi)
     {
-        // У напольных, абдукторских и праздничных светильников есть собственные состояния искр.
+        // Сначала проверяем базовый RSI, затем RSI слоя: состояния искр могут храниться в любом из них.
         if (baseRsi?.TryGetState(state, out _) == true)
         {
             SpriteSystem.LayerSetRsi(layer, (RSI?) null, state);
