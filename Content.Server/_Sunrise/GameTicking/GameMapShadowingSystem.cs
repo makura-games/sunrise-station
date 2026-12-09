@@ -36,7 +36,7 @@ public sealed partial class GameMapShadowingSystem : EntitySystem
         }
 
         if (!TryRename(path, shadowedPath))
-            return;
+            throw new IOException($"Game map '{path}' could not be renamed in UserData, loading aborted.");
 
         _shadowedPaths[path] = shadowedPath;
         Log.Warning($"Renamed game map '{path}' in UserData to '{shadowedPath}' because {SunriseCCVars.PreventGameMapShadowing.Name} is enabled.");
