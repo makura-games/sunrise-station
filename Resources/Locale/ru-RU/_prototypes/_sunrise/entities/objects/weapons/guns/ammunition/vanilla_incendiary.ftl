@@ -44,7 +44,7 @@ ent-SunriseVanillaMagazineRifleHeavyIncendiary = магазин .308
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
-ent-SunriseVanillaMagazineDragunovIncendiary = магазин 7,62mmR
+ent-SunriseVanillaMagazineDragunovIncendiary = магазин 7,62к
     .desc = Старые боеприпасы эпохи Федерации магов.
     .suffix = Древний
 
