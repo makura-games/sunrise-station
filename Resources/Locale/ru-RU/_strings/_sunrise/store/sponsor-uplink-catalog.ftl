@@ -261,7 +261,7 @@ uplink-sunrise-tape-player-name = Магнитофон
 
 ## Paint
 
-uplink-sunrise-spray-paint-name = настраиваемый баллончик краски
+uplink-sunrise-spray-paint-name = Баллончик краски с настраиваемым цветом
 uplink-sunrise-spray-paint-desc = Баллончик аэрозольной краски с настраиваемым цветом.
 
 uplink-sunrise-box-arbiter-bundle-name = Набор Арбитра

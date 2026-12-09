@@ -261,7 +261,7 @@ uplink-sunrise-tape-player-name = Tape player
 
 ## Paint
 
-uplink-sunrise-spray-paint-name = configurable spray paint
+uplink-sunrise-spray-paint-name = Configurable spray paint can
 uplink-sunrise-spray-paint-desc = A spray paint can with an adjustable color.
 uplink-sunrise-box-arbiter-bundle-name = Arbiter set
 uplink-sunrise-box-redmist-bundle-name = Red Mist set
