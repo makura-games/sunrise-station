@@ -70,12 +70,6 @@ public sealed partial class WingToggleSystem : SharedWingFlightSystem
         if (TryComp<WingFlightComponent>(ent, out var wingFlight) && wingFlight.InertiaActive && !forceClose)
             return false;
 
-        if ((!forceClose || !ent.Comp.WingsOpened) && !CanOpenWings(ent))
-        {
-            _popup.PopupEntity(Loc.GetString("wing-toggle-open-blocked"), ent, ent, PopupType.Medium);
-            return false;
-        }
-
         var openTarget = !ent.Comp.WingsOpened;
         var suffix = ent.Comp.Suffix;
         var changed = false;
@@ -126,9 +120,6 @@ public sealed partial class WingToggleSystem : SharedWingFlightSystem
         {
             if (!_inventory.TryGetSlotEntity(ent.Owner, slot, out var equippedEntity))
                 continue;
-
-            if (ent.Comp.AllowedTag == null || !_tagSystem.HasTag(equippedEntity.Value, ent.Comp.AllowedTag.Value))
-                return false;
         }
 
         return true;
