@@ -4,6 +4,10 @@ using Robust.Shared.Utility;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Paper;
+[Serializable, NetSerializable]
+    public sealed class PaperSaveRejectedMessage : BoundUserInterfaceMessage
+    {
+    }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class PaperSignComponent : Component
@@ -25,8 +29,4 @@ public sealed partial class PaperSignComponent : Component
     /// </summary>
     [DataField]
     public Color SignColor = Color.FromHex("#1A237E");
-    [Serializable, NetSerializable]
-    public sealed class PaperSaveRejectedMessage : BoundUserInterfaceMessage
-    {
-    }
 }
