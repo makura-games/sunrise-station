@@ -47,4 +47,16 @@ public static class SunriseStyleClass
     public const string SponsorInventoryPaletteItem = "SponsorInventoryPaletteItem";
     public const string SponsorInventoryPaletteItemSelected = "SponsorInventoryPaletteItemSelected";
     public const string SponsorInventoryPaletteItemUnavailable = "SponsorInventoryPaletteItemUnavailable";
+    public const string SponsorInventoryEntryPanel = "SponsorInventoryEntryPanel";
+    public const string SponsorInventoryStatePositive = "SponsorInventoryStatePositive";
+    public const string SponsorInventoryStateWarning = "SponsorInventoryStateWarning";
+
+    public const string SponsorInventoryKindBadge = "SponsorInventoryKindBadge";
+
+    // Редкость: класс полосы сочетается с одним из классов редкости, подпись берёт только класс редкости.
+    public const string SponsorInventoryRarityStripe = "SponsorInventoryRarityStripe";
+    public const string SponsorInventoryRarityStandard = "SponsorInventoryRarityStandard";
+    public const string SponsorInventoryRarityRare = "SponsorInventoryRarityRare";
+    public const string SponsorInventoryRarityMythic = "SponsorInventoryRarityMythic";
+    public const string SponsorInventoryRarityLegendary = "SponsorInventoryRarityLegendary";
 }

@@ -1,7 +1,5 @@
-using System;
 using System.Numerics;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.Sponsor;
@@ -40,6 +38,7 @@ public sealed partial class SponsorWindow
     {
         base.FrameUpdate(args);
         ProcessSponsorTierDetailsBuild();
+        ProcessStoreCatalogBuild();
         UpdateSponsorTierPreviewDirections(args.DeltaSeconds);
 
         if (_openAnimationQueued)

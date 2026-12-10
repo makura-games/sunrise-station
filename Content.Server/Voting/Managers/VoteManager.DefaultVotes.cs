@@ -12,6 +12,7 @@ using Content.Server.GameTicking.Presets;
 using Content.Server.Roles;
 using Content.Server.RoundEnd;
 using Content.Shared.Destructible.Thresholds;
+using Content.Shared._Sunrise.Administration; // Sunrise-Edit
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
@@ -605,6 +606,7 @@ namespace Content.Server.Voting.Managers
                         banInfo.AddHWId(targetHWid);
                         banInfo.AddAddress(targetIP);
                         banInfo.WithSeverity(severity);
+                        banInfo.WithViolationCategory(BanViolationCategories.Automatic); // Sunrise-Edit
                         if (minutes > 0)
                             banInfo.WithMinutes(minutes);
 

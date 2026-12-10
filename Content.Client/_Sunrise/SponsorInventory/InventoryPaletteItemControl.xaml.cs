@@ -1,4 +1,5 @@
 using Content.Client._Sunrise.Sheetlets;
+using Content.Client._Sunrise.Sponsor;
 using Content.Client._Sunrise.UserInterface.RichText;
 using Content.Client.Stylesheets;
 using Content.Shared._Sunrise.Helpers;
@@ -11,7 +12,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._Sunrise.SponsorInventory;
 
 /// <summary>
-/// Palette card used for both regular loadouts and sponsor inventory items.
+/// Карточка палитры, общая для обычного лодаута и спонсорского инвентаря.
 /// </summary>
 [GenerateTypedNameReferences]
 internal sealed partial class InventoryPaletteItemControl : ContainerButton
@@ -19,7 +20,7 @@ internal sealed partial class InventoryPaletteItemControl : ContainerButton
     private const int MaxLabelLineLength = 9;
     private const int MaxLabelLines = 2;
 
-    // Keep this tag list in sync with InventoryWindow.BuildPaletteTooltip markup.
+    // Список тегов должен совпадать с разметкой InventoryWindow.BuildPaletteTooltip.
     private static readonly Type[] TooltipTags =
     [
         typeof(BoldItalicTag),
@@ -31,9 +32,6 @@ internal sealed partial class InventoryPaletteItemControl : ContainerButton
         typeof(SponsorInventoryStatusTag),
     ];
 
-    /// <summary>
-    /// Source entry represented by this card.
-    /// </summary>
     public InventoryPaletteEntry Entry { get; }
 
     public InventoryPaletteItemControl(InventoryPaletteEntry entry, bool selected, FormattedMessage tooltip)
@@ -54,9 +52,16 @@ internal sealed partial class InventoryPaletteItemControl : ContainerButton
             AddStyleClass(SunriseStyleClass.SponsorInventoryPaletteItemUnavailable);
 
         ItemPreview.SetPrototype(entry.IconPrototype);
+
+        // Название редкости показывает подсказка карточки, здесь только полоса цвета.
+        if (entry.Rarity is { } rarity)
+            SponsorStoreUiText.ApplyRarity(RarityStripe, rarity);
+        else
+            RarityStripe.Visible = false;
+
         ItemName.Text = entry.Name.WrapText(MaxLabelLineLength, MaxLabelLines);
 
-        // Tooltips are created lazily so rebuilt palette grids do not allocate rich text controls for every hidden card.
+        // Подсказка создаётся лениво, чтобы пересборка палитры не плодила rich text для каждой карточки.
         TooltipSupplier = _ => new InventoryPaletteItemTooltip(tooltip, TooltipTags);
     }
 }

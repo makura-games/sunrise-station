@@ -16,6 +16,7 @@ public abstract partial class ServerDbContext
     public DbSet<MentorHelpMessage> MentorHelpMessages { get; set; } = default!;
     public DbSet<UiLike> UiLikes { get; set; } = default!;
     public DbSet<TutorialCompletion> TutorialCompletions { get; set; } = default!;
+    public DbSet<BanViolationCategory> BanViolationCategories { get; set; } = default!;
 
     private static void ConfigureSunriseModel(ModelBuilder modelBuilder)
     {
@@ -29,6 +30,25 @@ public abstract partial class ServerDbContext
         modelBuilder.Entity<JobAlternativeTitle>()
             .HasIndex(job => new { job.ProfileId, job.JobName })
             .IsUnique();
+
+        // Имена таблицы и колонок заданы явно: по ним справочник читает сайт.
+        modelBuilder.Entity<BanViolationCategory>(entity =>
+        {
+            entity.ToTable("ban_violation_category");
+            entity.HasKey(category => category.Id);
+            entity.Property(category => category.Id).HasColumnName("ban_violation_category_id");
+            entity.Property(category => category.Title).HasColumnName("title");
+            entity.Property(category => category.SortOrder).HasColumnName("sort_order");
+            entity.Property(category => category.Selectable).HasColumnName("selectable");
+        });
+
+        modelBuilder.Entity<BanCategory>()
+            .HasIndex(category => new { category.BanId, category.ViolationCategory })
+            .IsUnique();
+
+        // Сайт фильтрует баны по категории.
+        modelBuilder.Entity<BanCategory>()
+            .HasIndex(category => category.ViolationCategory);
     }
 }
 
@@ -229,4 +249,39 @@ public sealed class SponsorInventoryProfile
     public required string Revision { get; set; } = string.Empty;
 
     public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Строка справочника категорий нарушения: копия прототипов сервера, которую читает сайт.
+/// </summary>
+public sealed class BanViolationCategory
+{
+    public string Id { get; set; } = string.Empty;
+
+    [Required]
+    public string Title { get; set; } = string.Empty;
+
+    public int SortOrder { get; set; }
+
+    public bool Selectable { get; set; }
+}
+
+/// <summary>
+/// Категория нарушения бана. Без строк — бан выдан до появления категорий.
+/// </summary>
+public sealed class BanCategory
+{
+    public int Id { get; set; }
+
+    [ForeignKey(nameof(Ban))]
+    public int BanId { get; set; }
+
+    public Ban? Ban { get; set; }
+
+    /// <summary>
+    /// Идентификатор прототипа категории. Внешней связи со справочником нет: старые баны хранят категории,
+    /// которых в прототипах может уже не быть.
+    /// </summary>
+    [MaxLength(64)]
+    public required string ViolationCategory { get; set; }
 }

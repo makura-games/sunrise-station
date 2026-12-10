@@ -1,19 +1,18 @@
 <ContainerButton xmlns="https://spacestation14.io"
                  SetWidth="96"
-                 SetHeight="120"
-                 MinSize="96 120"
+                 SetHeight="136"
+                 MinSize="96 136"
                  RectClipContent="True"
                  StyleClasses="button ButtonSquare SponsorInventoryPaletteItem">
-    <!-- Fixed card size keeps InventoryWindow palette grids stable during hover, selection, and drag/drop. -->
+    <!-- Фиксированный размер карточки не даёт сетке палитры прыгать при наведении, выборе и перетаскивании. -->
 
     <BoxContainer
         HorizontalExpand="True"
         Orientation="Vertical"
         VerticalExpand="True">
-        <!-- The prototype is supplied from code-behind through SetPrototype; XAML only defines the stable preview area. -->
         <Control
             HorizontalExpand="True"
-            SetHeight="72">
+            SetHeight="88">
             <EntityPrototypeView
                 Name="ItemPreview"
                 HorizontalAlignment="Center"
@@ -23,7 +22,7 @@
                 VerticalAlignment="Center" />
         </Control>
 
-        <!-- The label is clipped to prevent long localized names from resizing InventoryWindow palette cards. -->
+        <!-- Обрезка не даёт длинным локализованным названиям растягивать карточку. -->
         <Control
             HorizontalAlignment="Center"
             MaxHeight="36"
@@ -44,4 +43,11 @@
                 VAlign="Top" />
         </Control>
     </BoxContainer>
+    <PanelContainer
+        Name="RarityStripe"
+        HorizontalExpand="True"
+        MouseFilter="Ignore"
+        SetHeight="3"
+        StyleClasses="SponsorInventoryRarityStripe"
+        VerticalAlignment="Bottom" />
 </ContainerButton>

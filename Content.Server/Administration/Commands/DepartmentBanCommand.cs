@@ -1,4 +1,5 @@
 using Content.Server.Administration.Managers;
+using Content.Server._Sunrise.Administration.Commands; // Sunrise-Edit
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
@@ -36,6 +37,11 @@ public sealed partial class DepartmentBanCommand : IConsoleCommand
             _sawmill.Warning("Department ban severity could not be parsed from config! Defaulting to medium.");
             severity = NoteSeverity.Medium;
         }
+
+        // Sunrise added start - необязательные категории нарушения последним аргументом
+        if (!BanViolationCategoryArgs.TryExtract(shell, ref args, 5, out var violationCategories))
+            return;
+        // Sunrise added end
 
         switch (args.Length)
         {
@@ -103,6 +109,7 @@ public sealed partial class DepartmentBanCommand : IConsoleCommand
         banInfo.WithBanningAdmin(shell.Player?.UserId);
         banInfo.AddHWId(targetHWid);
         banInfo.WithSeverity(severity);
+        banInfo.WithViolationCategories(violationCategories); // Sunrise-Edit
 
         foreach (var job in departmentProto.Roles)
         {
@@ -141,6 +148,7 @@ public sealed partial class DepartmentBanCommand : IConsoleCommand
             3 => CompletionResult.FromHint(Loc.GetString("cmd-roleban-hint-3")),
             4 => CompletionResult.FromHintOptions(durOpts, Loc.GetString("cmd-roleban-hint-4")),
             5 => CompletionResult.FromHintOptions(severities, Loc.GetString("cmd-roleban-hint-5")),
+            6 => BanViolationCategoryArgs.GetCompletion(args[^1]), // Sunrise-Edit
             _ => CompletionResult.Empty
         };
     }

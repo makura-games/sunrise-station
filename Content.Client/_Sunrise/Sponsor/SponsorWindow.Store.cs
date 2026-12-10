@@ -1,13 +1,11 @@
-using System.Collections.Generic;
 using Content.Client._Sunrise.Sheetlets.SciFiStyle;
 using Content.Client._Sunrise.SponsorInventory;
 using Content.Shared._Sunrise.Helpers;
+using Content.Shared._Sunrise.SponsorInventory;
 using Content.Sunrise.Interfaces.Shared;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.GameObjects;
-using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Sponsor;
 
@@ -17,11 +15,19 @@ public sealed partial class SponsorWindow
     [Dependency] private IPrototypeManager _prototype = default!;
 
     private readonly List<SponsorStoreEntry> _storeEntries = new();
-    private readonly Dictionary<StoreCatalogCategory, Button> _storeCategoryButtons = new();
-    private readonly Dictionary<StoreCatalogFilter, Button> _storeFilterButtons = new();
+    private readonly List<(SponsorStoreEntry Entry, Control Card)> _storeCards = new();
+    private readonly Queue<SponsorStoreEntry> _storeCardBuildQueue = new();
+    private bool _storeCatalogDirty = true;
+    private readonly Dictionary<SponsorStoreCategory, Button> _storeCategoryButtons = new();
+    private readonly Dictionary<SponsorStoreFilter, Button> _storeFilterButtons = new();
+
+    // Система пересоздаётся при каждом подключении, поэтому ссылка обновляется при каждом открытии окна.
     private SunriseInventorySystem _sponsorInventory = default!;
-    private StoreCatalogCategory _storeCategory = StoreCatalogCategory.Items;
-    private StoreCatalogFilter _storeFilter = StoreCatalogFilter.All;
+    private SponsorInventoryItemVisuals _itemVisuals = default!;
+    private ISponsorStoreTextSource _storeText = default!;
+    private SponsorStoreCategory _storeCategory = SponsorStoreCategory.Items;
+    private SponsorStoreFilter _storeFilter = SponsorStoreFilter.All;
+    private SponsorInventoryItemKind? _storeItemKind;
     private SponsorStoreEntry? _selectedStoreEntry;
     private SponsorStoreEntry? _pendingPurchaseEntry;
     private DonationTerminalTab _purchaseReturnTab = DonationTerminalTab.Shop;
@@ -29,6 +35,8 @@ public sealed partial class SponsorWindow
     private void InitializeSponsorShopUi()
     {
         _sponsorInventory = _entity.System<SunriseInventorySystem>();
+        _itemVisuals = new SponsorInventoryItemVisuals(_prototype, IoCManager.Resolve<ILocalizationManager>());
+        _storeText = new StoreTextSource(_itemVisuals);
 
         StoreSearch.OnTextChanged += _ => RefreshStoreCatalog();
         StoreDetailsBuyButton.OnPressed += _ =>
@@ -38,14 +46,28 @@ public sealed partial class SponsorWindow
         };
         PurchaseCancelButton.OnPressed += _ => HidePurchaseConfirmation();
         PurchaseConfirmButton.OnPressed += _ => ConfirmPendingPurchase();
+        PurchaseResultBackButton.OnPressed += _ => SelectTab(_purchaseReturnTab);
+        PurchaseResultBackButton.TextAlign = Label.AlignMode.Center;
         StoreDetailsBuyButton.TextAlign = Label.AlignMode.Center;
 
+        PopulateStoreKindFilter();
         PopulateStoreCategories();
         PopulateStoreFilters();
     }
 
     private void SubscribeSponsorShopUi()
     {
+        var sponsorInventory = _entity.System<SunriseInventorySystem>();
+        if (!ReferenceEquals(sponsorInventory, _sponsorInventory))
+        {
+            // Окно пережило переподключение: выбранные позиции относятся к каталогу прежнего сервера.
+            _sponsorInventory = sponsorInventory;
+            _selectedStoreEntry = null;
+            _pendingPurchaseEntry = null;
+            if (PurchaseConfirmationContent.Visible || PurchaseResultContent.Visible)
+                SelectTab(_purchaseReturnTab);
+        }
+
         _sponsorInventory.InventoryDataChanged += OnSponsorInventoryDataChanged;
         _sponsorInventory.InventoryPurchaseResultReceived += OnSponsorInventoryPurchaseResult;
     }
@@ -60,7 +82,13 @@ public sealed partial class SponsorWindow
     {
         RefreshBalance();
         RefreshStoreCatalog();
+        RefreshPurchaseConfirmation();
         RefreshSubscriptionCards();
+
+        // Ответ на покупку мог прийти, пока окно было закрыто: состояние уже применено, остаётся показать итог.
+        if (_sponsorInventory.TryTakeUnseenPurchaseResult(out var result))
+            OnSponsorInventoryPurchaseResult(result);
+
         _sponsorInventory.RequestInitialData();
     }
 
@@ -74,26 +102,62 @@ public sealed partial class SponsorWindow
 
     private void OnSponsorInventoryPurchaseResult(SponsorInventoryPurchaseResult result)
     {
-        var text = result.Success
-            ? Loc.GetString("donation-terminal-inventory-purchase-success")
-            : Loc.GetString(
-                "donation-terminal-inventory-purchase-failed",
-                ("reason", result.Error ?? Loc.GetString("donation-terminal-unavailable")));
+        var outcomeUnknown = !result.Success && SunriseInventoryPurchaseErrors.IsOutcomeUnknown(result.Error);
 
-        var color = result.Success ? SciFiPalette.Accent : Color.Red;
-        StoreStatusLabel.FontColorOverride = color;
-        StoreStatusLabel.Text = text.WrapText(StoreStatusLineLength, StoreStatusLines);
-        StoreStatusLabel.ToolTip = text;
+        string text;
+        if (result.Success)
+        {
+            text = Loc.GetString("donation-terminal-inventory-purchase-success");
+        }
+        else if (outcomeUnknown)
+        {
+            text = Loc.GetString(SunriseInventoryPurchaseErrors.GetMessage(result.Error));
+        }
+        else
+        {
+            text = Loc.GetString(
+                "donation-terminal-inventory-purchase-failed",
+                ("reason", Loc.GetString(SunriseInventoryPurchaseErrors.GetMessage(result.Error))));
+        }
+
+        // Игрок дождался ответа на экране подтверждения: вместо строки статуса показываем экран итога.
+        if (result.Success && PurchaseConfirmationContent.Visible && _pendingPurchaseEntry != null)
+        {
+            StoreStatusLabel.Text = string.Empty;
+            ShowPurchaseResult(_pendingPurchaseEntry);
+            return;
+        }
+
+        var color = result.Success
+            ? SciFiPalette.Accent
+            : outcomeUnknown
+                ? SciFiPalette.TextMuted
+                : Color.Red;
+        SetStoreStatus(text, color);
         SetPurchaseStatus(text, color);
 
         if (!result.Success)
         {
+            // После определённого отказа система выдаёт новый ключ, при неизвестном исходе вернёт прежний.
+            if (PurchaseConfirmationContent.Visible && _pendingPurchaseEntry != null)
+                _sponsorInventory.GetPurchaseKey(_pendingPurchaseEntry.ItemId, _pendingPurchaseEntry.PackId);
+
             PurchaseConfirmButton.Disabled = _pendingPurchaseEntry == null || !CanBuyStoreEntry(_pendingPurchaseEntry);
             return;
         }
 
-        _pendingPurchaseEntry = null;
-        SelectTab(_purchaseReturnTab);
+        // Ответ мог прийти, когда игрок уже ушёл с экрана подтверждения: тогда вкладку не трогаем.
+        if (PurchaseConfirmationContent.Visible)
+            SelectTab(_purchaseReturnTab);
+        else
+            _pendingPurchaseEntry = null;
+    }
+
+    private void SetStoreStatus(string text, Color color)
+    {
+        StoreStatusLabel.FontColorOverride = color;
+        StoreStatusLabel.Text = text.WrapText(StoreStatusLineLength, StoreStatusLines);
+        StoreStatusLabel.ToolTip = text;
     }
 
     private void RefreshBalance()

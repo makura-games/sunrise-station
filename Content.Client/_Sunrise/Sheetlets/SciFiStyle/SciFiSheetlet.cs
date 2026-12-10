@@ -572,8 +572,9 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
             BorderThickness = new Thickness(2),
             ContentMarginLeftOverride = 6,
             ContentMarginRightOverride = 6,
-            ContentMarginTopOverride = 6,
-            ContentMarginBottomOverride = 6
+            // Строчные буквы шрифта сидят ниже центра строки, поэтому текст поднят на 2px.
+            ContentMarginTopOverride = 4,
+            ContentMarginBottomOverride = 8
         };
     }
 }

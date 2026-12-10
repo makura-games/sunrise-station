@@ -11,16 +11,12 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.SponsorInventory;
 
 public sealed partial class InventoryWindow
 {
-    /*
-     * Palette building, filtering, activation, and drag/drop behavior for loadout and sponsor entries.
-     */
     private void BuildPaletteEntries(RoleLoadout roleLoadout)
     {
         _paletteEntries.Clear();
@@ -41,12 +37,9 @@ public sealed partial class InventoryWindow
 
         var loadoutSystem = _entManager.System<LoadoutSystem>();
         var collection = IoCManager.Instance!;
-        var sponsorConfig = _sponsorInventory.GetSponsorInventoryConfig();
-        var purchasedSponsorItems = _sponsorInventory.GetPurchasedInventoryItems().ToHashSet();
-        var sponsorTier = _sponsorInventory.GetSponsorTier();
-        var sponsorEntitlements = _sponsorInventory.GetSponsorInventoryEntitlements().ToHashSet();
+        var ownership = _sponsorInventory.Ownership;
 
-        // Group metadata is copied onto each entry so the palette can sort and show limits without re-reading prototypes.
+        // Данные группы копируются в каждую запись, чтобы палитра сортировала и показывала лимиты без повторного чтения прототипов.
         for (var groupOrder = 0; groupOrder < roleLoadoutProto.Groups.Count; groupOrder++)
         {
             var groupId = roleLoadoutProto.Groups[groupOrder];
@@ -77,13 +70,7 @@ public sealed partial class InventoryWindow
                     out reason);
 
                 // Sunrise-Edit: проверяем UI по актуальному снимку каталога и владения из SunriseInventorySystem.
-                if (enabled && !SunriseInventoryValidation.CanUseLoadout(
-                        loadout,
-                        _prototype,
-                        sponsorConfig,
-                        purchasedSponsorItems,
-                        sponsorTier,
-                        sponsorEntitlements))
+                if (enabled && !SunriseInventoryValidation.CanUseLoadout(loadout, _prototype, ownership))
                 {
                     enabled = false;
                     reason = FormattedMessage.FromUnformatted(
@@ -124,26 +111,17 @@ public sealed partial class InventoryWindow
 
     private void AddSponsorPaletteEntries()
     {
-        var config = _sponsorInventory.GetSponsorInventoryConfig();
-
         var selection = GetSponsorSelectionSnapshot();
         var slotCache = new Dictionary<string, HashSet<string>>();
         var bagFitCache = new Dictionary<string, bool>();
 
-        // Slot and bag-fit checks spawn probe entities, so cache by prototype/item for this palette rebuild.
+        // Проверки слота и сумки спавнят пробные сущности, поэтому результаты кешируются на время пересборки.
         var sponsorItems = new List<SponsorInventoryItemInfo>();
-        foreach (var sponsorItem in config.Items)
+        foreach (var sponsorItem in _sponsorInventory.Catalog.Items)
         {
-            if (string.IsNullOrWhiteSpace(sponsorItem.Id))
-                continue;
-
-            if (string.IsNullOrWhiteSpace(sponsorItem.EntityPrototype))
-                continue;
-
-            if (!_prototype.HasIndex<EntityPrototype>(sponsorItem.EntityPrototype))
-                continue;
-
-            sponsorItems.Add(sponsorItem);
+            // В раскладку кладётся только экипировка; предметы без прототипа отсеяны при сборке каталога.
+            if (sponsorItem.Kind == SponsorInventoryItemKind.Equipment)
+                sponsorItems.Add(sponsorItem);
         }
 
         sponsorItems.Sort((left, right) => string.Compare(
@@ -155,10 +133,10 @@ public sealed partial class InventoryWindow
         {
             var canUse = _sponsorInventory.CanUseItem(sponsorItem.Id, CurrentJobId);
 
-            if (!slotCache.TryGetValue(sponsorItem.EntityPrototype, out var targetSlots))
+            if (!slotCache.TryGetValue(sponsorItem.Prototype, out var targetSlots))
             {
-                targetSlots = GetValidSlotsForEntityPrototype(sponsorItem.EntityPrototype);
-                slotCache[sponsorItem.EntityPrototype] = targetSlots;
+                targetSlots = GetValidSlotsForEntityPrototype(sponsorItem.Prototype);
+                slotCache[sponsorItem.Prototype] = targetSlots;
             }
 
             var selected = IsSponsorItemSelected(selection, sponsorItem.Id);
@@ -182,11 +160,11 @@ public sealed partial class InventoryWindow
                 InventoryPaletteEntrySource.Sponsor,
                 sponsorItem.Id,
                 GetSponsorItemName(sponsorItem),
-                sponsorItem.EntityPrototype,
-                GetEntityDescription(sponsorItem.EntityPrototype),
+                sponsorItem.Prototype,
+                sponsorItem.Description ?? GetEntityDescription(sponsorItem.Prototype),
                 GetSponsorRequirements(sponsorItem, reason, canUse && !enabled),
                 targetSlots,
-                new List<string> { sponsorItem.EntityPrototype },
+                new List<string> { sponsorItem.Prototype }, // Не [x]: компилятор вызовет CollectionsMarshal.SetCount, а песочница его запрещает.
                 canPlaceInBag,
                 null,
                 null,
@@ -198,7 +176,9 @@ public sealed partial class InventoryWindow
                 sponsorItem.Id,
                 true,
                 enabled,
-                selected));
+                selected,
+                sponsorItem.Rarity,
+                GetSponsorOwnershipInfo(sponsorItem)));
         }
     }
 
@@ -208,7 +188,7 @@ public sealed partial class InventoryWindow
         PlacementFilter.Clear();
         _placementOptions.Clear();
 
-        // The bag editor forces a synthetic placement filter because only backpack-compatible entries are actionable there.
+        // В редакторе сумки фильтр размещения фиксирован: там применимы только предметы для рюкзака.
         if (_bagEditorOpen)
         {
             AddPlacementOption(Loc.GetString("sunrise-inventory-filter-placement-bag"), PlacementFilterBag);
@@ -219,7 +199,6 @@ public sealed partial class InventoryWindow
 
         AddPlacementOption(Loc.GetString("sunrise-inventory-filter-placement-slot"), PlacementFilterAnySlot);
 
-        // Specific slot filters share the same option list as synthetic filters, so the backing value is the slot id.
         foreach (var slot in slots)
         {
             AddPlacementOption(
@@ -284,7 +263,7 @@ public sealed partial class InventoryWindow
 
         RefreshPaletteStatus();
 
-        // Enabled entries stay first, then mode-specific placement/source ordering keeps likely actions near the top.
+        // Сначала доступные записи, затем порядок по режиму, чтобы вероятные действия были наверху.
         var entries = _paletteEntries
             .Where(e => filter == InventoryPaletteSourceFilter.All ||
                         filter == InventoryPaletteSourceFilter.Loadout && e.Source == InventoryPaletteEntrySource.Loadout ||
@@ -359,7 +338,7 @@ public sealed partial class InventoryWindow
             .Where(e => e.Source == InventoryPaletteEntrySource.Sponsor)
             .ToList();
 
-        // Bag editor groups loadout entries by loadout group so group min/max limits stay visible while packing storage.
+        // Записи лодаута сгруппированы, чтобы лимиты групп были видны при укладке сумки.
         if (sponsorsFirst && sponsorEntries.Count > 0)
             AddBackpackPaletteGroup(Loc.GetString("sunrise-inventory-bag-group-sponsor"), sponsorEntries);
 
@@ -422,7 +401,7 @@ public sealed partial class InventoryWindow
         var selected = IsEntrySelectedInCurrentContext(entry);
         var control = new InventoryPaletteItemControl(entry, selected, BuildPaletteTooltip(entry));
 
-        // Mouse down/up are used for drag detection, while OnPressed keeps normal click activation working.
+        // Нажатие и отпускание ловят перетаскивание, а OnPressed сохраняет обычный клик.
         control.OnKeyBindDown += args => OnPaletteKeyDown(args, control);
         control.OnKeyBindUp += args => OnPaletteKeyUp(args, control);
         control.OnPressed += _ => ActivateInventoryPaletteEntry(control.Entry);
@@ -600,7 +579,7 @@ public sealed partial class InventoryWindow
             return false;
 
         ClearDragGhost();
-        // The drag preview lives in PopupRoot so it can follow the cursor outside the palette scroll container.
+        // Превью перетаскивания живёт в PopupRoot, чтобы следовать за курсором за пределами прокрутки палитры.
         _dragGhost = new EntityPrototypeView
         {
             SetSize = new Vector2(64, 64),
@@ -640,7 +619,7 @@ public sealed partial class InventoryWindow
     {
         var target = _ui.MouseGetControl(pointer);
 
-        // Drop targets are resolved by walking the UI parent chain, so children still count as their slot or bag.
+        // Цель ищется вверх по родителям, поэтому дочерние контролы считаются своим слотом или сумкой.
         if (TryFindParentSlot(target, out var slot))
         {
             ApplyInventoryPaletteEntryToSlot(entry, slot);
@@ -761,7 +740,7 @@ public sealed partial class InventoryWindow
         if (sponsorSlotToClear != null)
             RemoveSponsorSlotSelection(sponsorSlotToClear);
 
-        // Rebuild after every successful mutation because slot contents, bag fit, and palette availability are interdependent.
+        // Пересборка после каждого изменения: содержимое слотов, вместимость сумки и доступность палитры взаимозависимы.
         _characterProfile = _characterProfile.WithLoadout(roleLoadout);
         RefreshEquipment();
         return true;
@@ -772,7 +751,7 @@ public sealed partial class InventoryWindow
         if (_bagEditorOpen)
             return null;
 
-        // A single-slot loadout can replace its current occupant without forcing the user to select the slot first.
+        // Лодаут с одним слотом заменяет текущий предмет, не требуя сначала выбрать слот.
         if (_selectedEquipmentSlot != null && entry.TargetSlots.Contains(_selectedEquipmentSlot))
             return _selectedEquipmentSlot;
 
@@ -807,7 +786,7 @@ public sealed partial class InventoryWindow
                     return false;
                 }
 
-                // Loadout equipment is exclusive per slot in this UI, so conflicting selected loadouts are removed first.
+                // Слот здесь занимает только один лодаут, поэтому конфликтующие снимаются.
                 selectedLoadouts.RemoveAt(i);
             }
         }

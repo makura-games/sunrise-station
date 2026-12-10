@@ -60,8 +60,10 @@ public sealed partial class HumanoidProfileEditor
         JobOverride = jobProto;
         var session = _playerManager.LocalSession;
 
-        _loadoutWindow = CreateSunriseLoadoutWindow(Profile, roleLoadout, roleLoadoutProto, session, collection); // Sunrise-Edit — спонсорские лодауты
-        _loadoutWindow.Title = Loc.GetString("loadout-window-title-loadout", ("job", $"{jobProto?.LocalizedName}"));
+        _loadoutWindow = new LoadoutWindow(Profile, roleLoadout, roleLoadoutProto, _playerManager.LocalSession, collection)
+        {
+            Title = Loc.GetString("loadout-window-title-loadout", ("job", $"{jobProto?.LocalizedName}")),
+        };
 
         // Refresh the buttons etc.
         _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
@@ -278,7 +280,7 @@ public sealed partial class HumanoidProfileEditor
                         if (loadout == null)
                         {
                             loadout = new RoleLoadout(jobLoadoutId); // Sunrise-Edit
-                            SetSunriseDefaultLoadout(loadout); // Sunrise-Edit — спонсорский набор по умолчанию
+                            loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
                         }
 
                         OpenLoadout(job, loadout, roleLoadoutProto);
@@ -288,7 +290,7 @@ public sealed partial class HumanoidProfileEditor
                 _jobPriorities.Add((job.ID, selector));
                 jobContainer.AddChild(selector);
                 SetupSunriseAlternativeJobTitles(job, selector); // Sunrise-Edit — альтернативные названия должностей
-                jobContainer.AddChild(loadoutWindowBtn);
+                // jobContainer.AddChild(loadoutWindowBtn); // Sunrise-Edit - лодауты настраиваются в спонсорском инвентаре
                 category.AddChild(jobContainer);
             }
         }

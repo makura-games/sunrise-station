@@ -204,6 +204,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         PreviewPanel.SetSummaryText(humanoid.Summary);
     }
 
+    // Sunrise-Start - питомец и спонсорский инвентарь на превью лобби
     private void RefreshPetPreview()
     {
         if (PreviewPanel == null)
@@ -233,6 +234,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     {
         return _playerCache.TryGetCachedPet(out var pet) ? pet : null;
     }
+    // Sunrise-End
 
     private void RefreshProfileEditor()
     {

@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.SponsorInventory;
@@ -42,45 +41,6 @@ public sealed partial class SunriseInventoryProfile : IEquatable<SunriseInventor
     }
 
     /// <summary>
-    /// Converts the profile to the external sponsor API DTO.
-    /// </summary>
-    public SponsorInventoryProfileInfo ToInfo()
-    {
-        var info = new SponsorInventoryProfileInfo
-        {
-            Global = Global.ToInfo(),
-        };
-
-        foreach (var (job, selection) in Jobs)
-        {
-            info.Jobs[job] = selection.ToInfo();
-        }
-
-        return info;
-    }
-
-    /// <summary>
-    /// Converts an external sponsor API DTO into the shared runtime profile format.
-    /// </summary>
-    public static SunriseInventoryProfile FromInfo(SponsorInventoryProfileInfo? info)
-    {
-        if (info == null)
-            return new SunriseInventoryProfile();
-
-        var profile = new SunriseInventoryProfile
-        {
-            Global = SunriseInventorySelection.FromInfo(info.Global),
-        };
-
-        foreach (var (job, selection) in info.Jobs ?? new Dictionary<string, SponsorInventorySelectionInfo>())
-        {
-            profile.Jobs[job] = SunriseInventorySelection.FromInfo(selection);
-        }
-
-        return profile;
-    }
-
-    /// <summary>
     /// Returns true when the profile contains no global or job-specific sponsor inventory selections.
     /// </summary>
     public bool IsEmpty()
@@ -93,7 +53,7 @@ public sealed partial class SunriseInventoryProfile : IEquatable<SunriseInventor
     /// </summary>
     public bool Equals(SunriseInventoryProfile? other)
     {
-        if (ReferenceEquals(null, other))
+        if (other is null)
             return false;
 
         if (ReferenceEquals(this, other))
@@ -168,27 +128,6 @@ public sealed partial class SunriseInventorySelection : IEquatable<SunriseInvent
         };
     }
 
-    public SponsorInventorySelectionInfo ToInfo()
-    {
-        return new SponsorInventorySelectionInfo
-        {
-            SlotItems = new Dictionary<string, string>(SlotItems),
-            BagItems = new List<string>(BagItems),
-        };
-    }
-
-    public static SunriseInventorySelection FromInfo(SponsorInventorySelectionInfo? info)
-    {
-        if (info == null)
-            return new SunriseInventorySelection();
-
-        return new SunriseInventorySelection
-        {
-            SlotItems = new Dictionary<string, string>(info.SlotItems ?? new Dictionary<string, string>()),
-            BagItems = new List<string>(info.BagItems ?? new List<string>()),
-        };
-    }
-
     public bool IsEmpty()
     {
         return SlotItems.Count == 0 && BagItems.Count == 0;
@@ -196,7 +135,7 @@ public sealed partial class SunriseInventorySelection : IEquatable<SunriseInvent
 
     public bool Equals(SunriseInventorySelection? other)
     {
-        if (ReferenceEquals(null, other))
+        if (other is null)
             return false;
 
         if (ReferenceEquals(this, other))

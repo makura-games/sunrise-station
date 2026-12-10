@@ -1,34 +1,45 @@
-using System;
-using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using Content.Client._Sunrise.Sheetlets;
 using Content.Client._Sunrise.Sheetlets.SciFiStyle;
-using Content.Shared._Sunrise.Helpers;
-using Content.Shared._Sunrise.SponsorInventory;
+using Content.Client._Sunrise.SponsorInventory;
 using Content.Shared.Roles;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.GameObjects;
-using Robust.Shared.Maths;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Sponsor;
 
 public sealed partial class SponsorWindow
 {
+    // Витрина магазина: отбор, карточки и панель подробностей. Сами позиции собирает SponsorStoreCatalog.
+    private const int StoreKindFilterAll = 0;
+    private const float StorePackContentPreviewSize = 50f;
+    private const float StorePreviewPixelsPerUnit = 32f;
+    private static readonly TimeSpan StoreCatalogBuildFrameBudget = TimeSpan.FromMilliseconds(3);
+
+    private static readonly SponsorInventoryItemKind[] StoreItemKinds =
+    [
+        SponsorInventoryItemKind.Equipment,
+        SponsorInventoryItemKind.Species,
+        SponsorInventoryItemKind.Marking,
+        SponsorInventoryItemKind.Voice,
+        SponsorInventoryItemKind.GhostTheme,
+        SponsorInventoryItemKind.Pet,
+    ];
+
     private void PopulateStoreCategories()
     {
         StoreCategoryList.RemoveAllChildren();
         _storeCategoryButtons.Clear();
 
-        AddStoreCategoryButton(StoreCatalogCategory.Items, "donation-terminal-shop-category-items");
-        AddStoreCategoryButton(StoreCatalogCategory.Packs, "donation-terminal-shop-category-packs");
+        AddStoreCategoryButton(SponsorStoreCategory.Items, "donation-terminal-shop-category-items");
+        AddStoreCategoryButton(SponsorStoreCategory.Packs, "donation-terminal-shop-category-packs");
         UpdateStoreCategoryButtons();
     }
 
-    private void AddStoreCategoryButton(StoreCatalogCategory category, string locKey)
+    private void AddStoreCategoryButton(SponsorStoreCategory category, string locKey)
     {
         var button = new Button
         {
@@ -62,6 +73,9 @@ public sealed partial class SponsorWindow
             else
                 button.RemoveStyleClass(SunriseStyleClass.StyleClassSciFiPanelButtonActive);
         }
+
+        // Вид есть только у предметов: наборы по нему не отбираются.
+        StoreKindFilter.Visible = _storeCategory == SponsorStoreCategory.Items;
     }
 
     private void PopulateStoreFilters()
@@ -69,13 +83,13 @@ public sealed partial class SponsorWindow
         StoreFilterList.RemoveAllChildren();
         _storeFilterButtons.Clear();
 
-        AddStoreFilterButton(StoreCatalogFilter.All, "donation-terminal-shop-filter-all");
-        AddStoreFilterButton(StoreCatalogFilter.Purchasable, "donation-terminal-shop-filter-purchasable");
-        AddStoreFilterButton(StoreCatalogFilter.Owned, "donation-terminal-shop-filter-owned");
+        AddStoreFilterButton(SponsorStoreFilter.All, "donation-terminal-shop-filter-all");
+        AddStoreFilterButton(SponsorStoreFilter.Purchasable, "donation-terminal-shop-filter-purchasable");
+        AddStoreFilterButton(SponsorStoreFilter.Owned, "donation-terminal-shop-filter-owned");
         UpdateStoreFilterButtons();
     }
 
-    private void AddStoreFilterButton(StoreCatalogFilter filter, string locKey)
+    private void AddStoreFilterButton(SponsorStoreFilter filter, string locKey)
     {
         var button = new Button
         {
@@ -100,9 +114,9 @@ public sealed partial class SponsorWindow
 
     private void UpdateStoreFilterButtons()
     {
-        if (_storeFilterButtons.TryGetValue(StoreCatalogFilter.All, out var allButton))
+        if (_storeFilterButtons.TryGetValue(SponsorStoreFilter.All, out var allButton))
         {
-            allButton.Text = Loc.GetString(_storeCategory == StoreCatalogCategory.Packs
+            allButton.Text = Loc.GetString(_storeCategory == SponsorStoreCategory.Packs
                 ? "donation-terminal-shop-filter-all-packs"
                 : "donation-terminal-shop-filter-all");
         }
@@ -116,311 +130,282 @@ public sealed partial class SponsorWindow
         }
     }
 
+    private void PopulateStoreKindFilter()
+    {
+        StoreKindFilter.AddItem(Loc.GetString("donation-terminal-shop-kind-all"), StoreKindFilterAll);
+        for (var i = 0; i < StoreItemKinds.Length; i++)
+        {
+            StoreKindFilter.AddItem(SponsorInventoryUiText.GetKindName(StoreItemKinds[i]), i + 1);
+        }
+
+        StoreKindFilter.SelectId(StoreKindFilterAll);
+        StoreKindFilter.OnItemSelected += args =>
+        {
+            StoreKindFilter.SelectId(args.Id);
+            _storeItemKind = args.Id == StoreKindFilterAll
+                ? null
+                : StoreItemKinds[args.Id - 1];
+            RefreshStoreCatalog();
+        };
+    }
+
     private void RefreshStoreCatalog()
     {
-        _storeEntries.Clear();
+        // Карточки спавнят сущности предпросмотра, поэтому вне вкладки магазина сборка откладывается до её показа.
+        if (!ShopContent.Visible)
+        {
+            _storeCatalogDirty = true;
+            return;
+        }
+
+        _storeCatalogDirty = false;
         StoreCatalogGrid.RemoveAllChildren();
-        var previousSelectedKey = _selectedStoreEntry?.Key;
+        _storeCards.Clear();
+        _storeCardBuildQueue.Clear();
+        var previous = _selectedStoreEntry;
 
-        var config = _sponsorInventory.GetSponsorInventoryConfig();
-        var purchasedItems = new HashSet<string>(_sponsorInventory.GetPurchasedInventoryItems());
-        var sponsorTier = _sponsorInventory.GetSponsorTier();
-        var entitlements = new HashSet<string>(_sponsorInventory.GetSponsorInventoryEntitlements());
-        var itemsById = BuildStoreItemsById(config);
+        _storeEntries.Clear();
+        _storeEntries.AddRange(SponsorStoreCatalog.Build(
+            _sponsorInventory.Catalog,
+            _sponsorInventory.Ownership,
+            _storeText,
+            new SponsorStoreQuery(
+                _storeCategory,
+                _storeFilter,
+                StoreSearch.Text,
+                _storeItemKind,
+                _sponsorInventory.GetBalance())));
 
-        if (_storeCategory == StoreCatalogCategory.Items)
+        _selectedStoreEntry = GetVisibleStoreEntry(previous);
+
+        foreach (var entry in _storeEntries)
         {
-            foreach (var item in config.Items ?? [])
-            {
-                var entry = BuildStoreEntry(item, purchasedItems, sponsorTier, entitlements);
-                AddVisibleStoreEntry(entry);
-            }
-        }
-        else
-        {
-            foreach (var pack in config.Packs ?? [])
-            {
-                var entry = BuildStorePackEntry(pack, itemsById, purchasedItems, sponsorTier, entitlements);
-                AddVisibleStoreEntry(entry);
-            }
+            _storeCardBuildQueue.Enqueue(entry);
         }
 
-        _storeEntries.Sort(CompareStoreEntries);
-        _selectedStoreEntry = GetVisibleStoreEntry(previousSelectedKey);
-
-        for (var i = 0; i < _storeEntries.Count; i++)
-        {
-            var card = CreateStoreCard(_storeEntries[i]);
-            StoreCatalogGrid.AddChild(card);
-        }
+        ProcessStoreCatalogBuild();
 
         StoreEmptyLabel.Visible = _storeEntries.Count == 0;
-        StoreEmptyLabel.Text = Loc.GetString(_storeCategory == StoreCatalogCategory.Packs
-            ? "donation-terminal-shop-empty-packs"
-            : "donation-terminal-shop-empty");
-        StoreCatalogTitleLabel.Text = Loc.GetString(_storeCategory == StoreCatalogCategory.Packs
+        StoreEmptyLabel.Text = Loc.GetString(GetStoreEmptyTextKey());
+        StoreCatalogTitleLabel.Text = Loc.GetString(_storeCategory == SponsorStoreCategory.Packs
             ? "donation-terminal-shop-catalog-packs"
             : "donation-terminal-shop-catalog");
         StoreCatalogCountLabel.Text = Loc.GetString("donation-terminal-inventory-count", ("count", _storeEntries.Count));
         RefreshStoreDetails();
     }
 
-    private Dictionary<string, SponsorInventoryItemInfo> BuildStoreItemsById(SponsorInventoryConfig config)
+    private void ProcessStoreCatalogBuild()
     {
-        var itemsById = new Dictionary<string, SponsorInventoryItemInfo>();
-        foreach (var item in config.Items ?? [])
+        if (!ShopContent.Visible || _storeCardBuildQueue.Count == 0)
+            return;
+
+        // Цена карточки сильно зависит от предпросмотра, поэтому ограничиваем время кадра, а не число карточек.
+        var start = Stopwatch.GetTimestamp();
+        while (_storeCardBuildQueue.TryDequeue(out var entry))
         {
-            if (item == null || string.IsNullOrWhiteSpace(item.Id))
-                continue;
+            var card = CreateStoreCard(entry);
+            _storeCards.Add((entry, card));
+            StoreCatalogGrid.AddChild(card);
 
-            itemsById[item.Id] = item;
+            if (Stopwatch.GetElapsedTime(start) >= StoreCatalogBuildFrameBudget)
+                break;
         }
-
-        return itemsById;
     }
 
-    private void AddVisibleStoreEntry(SponsorStoreEntry? entry)
+    private string GetStoreEmptyTextKey()
     {
+        if (_sponsorInventory.InventoryUnavailable)
+            return "donation-terminal-shop-unavailable";
+
+        if (_sponsorInventory.HasInventoryData)
+            return "donation-terminal-shop-empty-filtered";
+
+        return _storeCategory == SponsorStoreCategory.Packs
+            ? "donation-terminal-shop-empty-packs"
+            : "donation-terminal-shop-empty";
+    }
+
+    private Control CreateStoreCard(SponsorStoreEntry entry)
+    {
+        var selected = IsSameStoreEntry(_selectedStoreEntry, entry);
+        var buyText = Loc.GetString(entry.Owned
+            ? "donation-terminal-owned-short"
+            : "donation-terminal-buy");
+        var buyDisabled = !CanBuyStoreEntry(entry);
+
+        if (entry.Kind == SponsorStoreEntryKind.Pack)
+        {
+            // У набора с обложкой показывается она, иначе предметы сменяют друг друга.
+            var previewItems = entry.PreviewItem != null
+                ? new SponsorInventoryItemInfo[] { entry.PreviewItem }
+                : entry.Items;
+            var visuals = new SponsorInventoryItemVisual[previewItems.Length];
+            var placeholders = new string[previewItems.Length];
+            for (var i = 0; i < previewItems.Length; i++)
+            {
+                visuals[i] = _itemVisuals.GetVisual(previewItems[i]);
+                placeholders[i] = SponsorInventoryUiText.GetKindName(previewItems[i].Kind);
+            }
+
+            var packCard = new SponsorStorePackCard(entry, visuals, placeholders, buyText, buyDisabled, selected);
+            packCard.OnSelected += () => SelectStoreEntry(entry);
+            packCard.OnBuyPressed += () => ShowPurchaseConfirmation(entry);
+            return packCard;
+        }
+
+        var item = entry.Items[0];
+        var card = new SponsorStoreItemCard(
+            entry,
+            _itemVisuals.GetVisual(item),
+            SponsorInventoryUiText.GetKindName(item.Kind),
+            buyText,
+            buyDisabled,
+            selected,
+            _sponsorInventory.PlaytimeProgress);
+        card.OnSelected += () => SelectStoreEntry(entry);
+        card.OnBuyPressed += () => ShowPurchaseConfirmation(entry);
+        return card;
+    }
+
+    private static bool IsSameStoreEntry(SponsorStoreEntry? left, SponsorStoreEntry? right)
+    {
+        return left != null &&
+               right != null &&
+               left.Kind == right.Kind &&
+               left.Id == right.Id;
+    }
+
+    private SponsorStoreEntry? GetVisibleStoreEntry(SponsorStoreEntry? previous)
+    {
+        if (_storeEntries.Count == 0)
+            return null;
+
+        foreach (var entry in _storeEntries)
+        {
+            if (IsSameStoreEntry(entry, previous))
+                return entry;
+        }
+
+        return _storeEntries[0];
+    }
+
+    private void SelectStoreEntry(SponsorStoreEntry entry)
+    {
+        if (IsSameStoreEntry(_selectedStoreEntry, entry))
+            return;
+
+        _selectedStoreEntry = entry;
+
+        // Сетку не пересобираем: в ней куклы и сущности предпросмотра, их пересоздание заметно подтормаживает.
+        foreach (var (cardEntry, card) in _storeCards)
+        {
+            var selected = IsSameStoreEntry(cardEntry, entry);
+            switch (card)
+            {
+                case SponsorStoreItemCard itemCard:
+                    itemCard.SetSelected(selected);
+                    break;
+                case SponsorStorePackCard packCard:
+                    packCard.SetSelected(selected);
+                    break;
+            }
+        }
+
+        RefreshStoreDetails();
+    }
+
+    /// <summary>
+    /// Пересобирает позицию по текущим каталогу и владению; null — позиции больше нет в продаже.
+    /// </summary>
+    private SponsorStoreEntry? RebuildStoreEntry(SponsorStoreEntry entry)
+    {
+        var catalog = _sponsorInventory.Catalog;
+        var ownership = _sponsorInventory.Ownership;
+
+        if (entry.Kind == SponsorStoreEntryKind.Pack)
+        {
+            return catalog.TryGetPack(entry.Id, out var pack)
+                ? SponsorStoreCatalog.CreatePackEntry(pack, catalog, ownership, _storeText)
+                : null;
+        }
+
+        return catalog.TryGetItem(entry.Id, out var item)
+            ? SponsorStoreCatalog.CreateItemEntry(item, ownership, _storeText)
+            : null;
+    }
+
+    private void RefreshStoreDetails()
+    {
+        StoreDetailsPreviewHost.RemoveAllChildren();
+        StoreDetailsTitleLabel.Text = Loc.GetString(_storeCategory == SponsorStoreCategory.Packs
+            ? "donation-terminal-shop-details-pack-title"
+            : "donation-terminal-shop-details-title");
+        StoreDetailsEmptyLabel.Text = Loc.GetString(_storeCategory == SponsorStoreCategory.Packs
+            ? "donation-terminal-shop-details-pack-placeholder"
+            : "donation-terminal-shop-details-placeholder");
+
+        var entry = _selectedStoreEntry;
         if (entry == null)
+        {
+            StoreDetailsContent.Visible = false;
+            StoreDetailsEmptyLabel.Visible = true;
+            StoreDetailsBuyButton.Disabled = true;
             return;
-
-        if (!EntryMatchesSearch(entry, StoreSearch.Text) ||
-            !EntryMatchesFilter(entry))
-        {
-            return;
         }
 
-        _storeEntries.Add(entry);
+        StoreDetailsEmptyLabel.Visible = false;
+        StoreDetailsContent.Visible = true;
+        StoreDetailsNameLabel.SetMessage(FormattedMessage.FromUnformatted(entry.Name), SciFiPalette.Text);
+        StoreDetailsNameLabel.ToolTip = entry.Name;
+        SetCurrencyPriceRow(StoreDetailsPriceLabel, StoreDetailsPriceIcon, StoreDetailsPriceValueLabel, entry.Price);
+        StoreDetailsKindBadge.Visible = entry.Kind == SponsorStoreEntryKind.Item;
+        if (entry.Kind == SponsorStoreEntryKind.Item)
+            StoreDetailsKindLabel.Text = SponsorInventoryUiText.GetKindName(entry.Items[0].Kind);
+
+        StoreDetailsRarityLabel.Text = SponsorInventoryUiText.GetRarityName(entry.Rarity);
+        SponsorStoreUiText.ApplyRarity(StoreDetailsRarityLabel, entry.Rarity);
+        SponsorStoreUiText.ApplyState(StoreDetailsStateLabel, entry, _sponsorInventory.PlaytimeProgress);
+        StoreDetailsScopeValue.Text = SponsorInventoryUiText.GetScopeText(entry.Network);
+        StoreDetailsTierValue.SetMessage(
+            FormattedMessage.FromUnformatted(GetStoreRequiredLevelText(entry)),
+            SciFiPalette.Text);
+        StoreDetailsDescriptionLabel.SetMessage(
+            FormattedMessage.FromUnformatted(BuildStoreDetailsText(entry)),
+            SciFiPalette.TextMuted);
+        StoreDetailsBuyButton.Text = Loc.GetString(entry.Owned
+            ? "donation-terminal-owned"
+            : "donation-terminal-buy");
+        StoreDetailsBuyButton.Disabled = !CanBuyStoreEntry(entry);
+
+        AddStoreEntryPreview(StoreDetailsPreviewHost, entry, StoreDetailsPreviewSize);
     }
 
-    private SponsorStoreEntry? BuildStoreEntry(
-        SponsorInventoryItemInfo? item,
-        HashSet<string> purchasedItems,
-        int sponsorTier,
-        HashSet<string> entitlements)
-    {
-        if (item == null)
-            return null;
-
-        if (!item.Purchasable)
-            return null;
-
-        if (string.IsNullOrWhiteSpace(item.Id) || string.IsNullOrWhiteSpace(item.EntityPrototype))
-            return null;
-
-        if (!_prototype.TryIndex<EntityPrototype>(item.EntityPrototype, out var entityPrototype))
-            return null;
-
-        var owned = purchasedItems.Contains(item.Id);
-        var temporaryAccessGranted = SunriseInventoryValidation.HasSponsorAccess(
-            item,
-            sponsorTier,
-            entitlements);
-        var requiresSpecialAccess = item.Access.Entitlements is { Length: > 0 };
-        var details = BuildStoreDetails(item, entityPrototype, owned, temporaryAccessGranted);
-
-        return new SponsorStoreEntry(
-            SponsorStoreEntryKind.Item,
-            item.Id,
-            null,
-            entityPrototype.Name,
-            entityPrototype.Description,
-            item.EntityPrototype,
-            [item.EntityPrototype],
-            item.Access.Tier?.Value,
-            item.Access.Tier != null,
-            item.Access.Tier?.Inherit ?? true,
-            item.Price,
-            owned,
-            requiresSpecialAccess,
-            details,
-            owned ? 1 : 0,
-            1);
-    }
-
-    private SponsorStoreEntry? BuildStorePackEntry(
-        SponsorInventoryPackInfo? pack,
-        Dictionary<string, SponsorInventoryItemInfo> itemsById,
-        HashSet<string> purchasedItems,
-        int sponsorTier,
-        HashSet<string> entitlements)
-    {
-        var packItemIds = pack?.InventoryItemIds;
-        if (pack == null)
-            return null;
-
-        if (string.IsNullOrWhiteSpace(pack.Id))
-            return null;
-
-        if (packItemIds is not { Length: > 0 })
-            return null;
-
-        var itemNames = new List<string>();
-        var previewPrototypes = new List<string>();
-        var uniqueItemIds = new HashSet<string>();
-        int? minimumTier = null;
-        int? exactTier = null;
-        var exactTierConflict = false;
-        var ownedCount = 0;
-        var temporaryAccessGranted = true;
-        var requiresSpecialAccess = false;
-
-        foreach (var itemId in packItemIds)
-        {
-            if (string.IsNullOrWhiteSpace(itemId) || !uniqueItemIds.Add(itemId))
-                continue;
-
-            if (!itemsById.TryGetValue(itemId, out var item))
-                return null;
-
-            if (!item.Purchasable)
-                return null;
-
-            if (item.Access.Tier is { } tierAccess)
-            {
-                if (tierAccess.Inherit)
-                {
-                    minimumTier = Math.Max(minimumTier ?? 0, tierAccess.Value);
-                }
-                else if (exactTier == null)
-                {
-                    exactTier = tierAccess.Value;
-                }
-                else if (exactTier != tierAccess.Value)
-                {
-                    exactTierConflict = true;
-                }
-            }
-
-            if (!SunriseInventoryValidation.HasSponsorAccess(item, sponsorTier, entitlements))
-                temporaryAccessGranted = false;
-
-            requiresSpecialAccess |= item.Access.Entitlements is { Length: > 0 };
-
-            if (purchasedItems.Contains(itemId))
-                ownedCount++;
-
-            if (_prototype.TryIndex<EntityPrototype>(item.EntityPrototype, out var entityPrototype))
-            {
-                itemNames.Add(entityPrototype.Name);
-                previewPrototypes.Add(item.EntityPrototype);
-            }
-            else
-            {
-                itemNames.Add(itemId);
-            }
-        }
-
-        var totalItemCount = uniqueItemIds.Count;
-        if (totalItemCount == 0 || previewPrototypes.Count == 0)
-            return null;
-
-        var previewPrototype = GetValidPreviewPrototype(pack.PreviewEntityPrototype);
-        var name = string.IsNullOrWhiteSpace(pack.Name)
-            ? Loc.GetString("donation-terminal-inventory-pack-name", ("pack", FormatPackId(pack.Id)))
-            : pack.Name;
-        var description = string.IsNullOrWhiteSpace(pack.Description)
-            ? Loc.GetString("donation-terminal-inventory-pack-description", ("count", totalItemCount))
-            : pack.Description;
-        var packDescriptionLines = new string[]
-        {
-            description,
-            Loc.GetString(
-                "donation-terminal-inventory-pack-owned",
-                ("owned", ownedCount),
-                ("total", totalItemCount)),
-            Loc.GetString("donation-terminal-inventory-pack-items", ("items", string.Join(", ", itemNames))),
-        };
-        var packDescription = string.Join("\n", packDescriptionLines);
-        var owned = ownedCount >= totalItemCount;
-        var requiresTierAccess = minimumTier != null || exactTier != null;
-        int? requiredTier = null;
-        var requiredTierInherited = true;
-        if (!exactTierConflict)
-        {
-            if (exactTier is { } exactTierValue && exactTierValue >= (minimumTier ?? 0))
-            {
-                requiredTier = exactTierValue;
-                requiredTierInherited = false;
-            }
-            else if (exactTier == null)
-            {
-                requiredTier = minimumTier;
-            }
-        }
-
-        var details = BuildStorePackDetails(
-            pack,
-            description,
-            itemNames,
-            requiredTier,
-            requiresTierAccess,
-            requiredTierInherited,
-            ownedCount,
-            totalItemCount,
-            owned,
-            temporaryAccessGranted,
-            requiresSpecialAccess);
-
-        return new SponsorStoreEntry(
-            SponsorStoreEntryKind.Pack,
-            null,
-            pack.Id,
-            name,
-            packDescription,
-            previewPrototype,
-            previewPrototypes.ToArray(),
-            requiredTier,
-            requiresTierAccess,
-            requiredTierInherited,
-            pack.Price,
-            owned,
-            requiresSpecialAccess,
-            details,
-            ownedCount,
-            totalItemCount);
-    }
-
-    private string BuildStoreDetails(
-        SponsorInventoryItemInfo item,
-        EntityPrototype entityPrototype,
-        bool owned,
-        bool temporaryAccessGranted)
+    private string BuildStoreDetailsText(SponsorStoreEntry entry)
     {
         var lines = new List<string>();
 
-        if (!string.IsNullOrWhiteSpace(entityPrototype.Description))
-            lines.Add(entityPrototype.Description);
+        if (!string.IsNullOrWhiteSpace(entry.Description))
+            lines.Add(entry.Description);
 
-        lines.Add(GetPriceText(item.Price));
-
-        if (item.Access.Tier is { } tierAccess)
+        if (entry.Kind == SponsorStoreEntryKind.Pack)
         {
+            lines.Add(GetPackOwnedText(entry));
             lines.Add(Loc.GetString(
-                tierAccess.Inherit
-                    ? "donation-terminal-inventory-tier"
-                    : "donation-terminal-inventory-tier-exact",
-                ("tier", tierAccess.Value)));
+                "donation-terminal-inventory-pack-items",
+                ("items", string.Join(", ", entry.ItemNames))));
+
+            if (entry.PartiallyOwned)
+                lines.Add(Loc.GetString("donation-terminal-inventory-pack-price-not-reduced"));
+
+            return string.Join("\n", lines);
         }
 
-        if (item.Access.Entitlements is { Length: > 0 })
-            lines.Add(Loc.GetString("donation-terminal-inventory-special-access"));
-
-        if (!owned &&
-            (item.Access.Tier != null || item.Access.Entitlements is { Length: > 0 }) &&
-            !temporaryAccessGranted)
-        {
-            lines.Add(Loc.GetString("donation-terminal-inventory-temporary-access-unavailable"));
-        }
-
-        var usageJobs = item.Usage?.Jobs ?? [];
-        var usageDepartments = item.Usage?.Departments ?? [];
-        var excludedUsageJobs = item.Usage?.ExcludeJobs ?? [];
-        var jobs = GetJobListText(usageJobs);
+        var item = entry.Items[0];
+        var jobs = GetJobListText(item.Usage.Jobs);
         if (!string.IsNullOrWhiteSpace(jobs))
             lines.Add(Loc.GetString("donation-terminal-inventory-jobs", ("jobs", jobs)));
 
-        var departments = GetDepartmentListText(usageDepartments);
+        var departments = GetDepartmentListText(item.Usage.Departments);
         if (!string.IsNullOrWhiteSpace(departments))
         {
             lines.Add(Loc.GetString(
@@ -428,7 +413,7 @@ public sealed partial class SponsorWindow
                 ("departments", departments)));
         }
 
-        var excludedJobs = GetJobListText(excludedUsageJobs);
+        var excludedJobs = GetJobListText(item.Usage.ExcludeJobs);
         if (!string.IsNullOrWhiteSpace(excludedJobs))
         {
             lines.Add(Loc.GetString(
@@ -436,92 +421,80 @@ public sealed partial class SponsorWindow
                 ("jobs", excludedJobs)));
         }
 
-        if (owned)
-            lines.Add(Loc.GetString("donation-terminal-owned"));
-
         return string.Join("\n", lines);
     }
 
-    private string BuildStorePackDetails(
-        SponsorInventoryPackInfo pack,
-        string description,
-        List<string> itemNames,
-        int? accessTier,
-        bool requiresTierAccess,
-        bool accessTierInherited,
-        int ownedCount,
-        int totalItemCount,
-        bool owned,
-        bool temporaryAccessGranted,
-        bool requiresSpecialAccess)
+    private static string GetPackOwnedText(SponsorStoreEntry entry)
     {
-        var lines = new List<string>
-        {
-            description,
-            GetPriceText(pack.Price),
-            Loc.GetString(
-                "donation-terminal-inventory-pack-owned",
-                ("owned", ownedCount),
-                ("total", totalItemCount)),
-            Loc.GetString("donation-terminal-inventory-pack-items", ("items", string.Join(", ", itemNames))),
-        };
-
-        if (accessTier != null)
-        {
-            lines.Add(Loc.GetString(
-                accessTierInherited
-                    ? "donation-terminal-inventory-tier"
-                    : "donation-terminal-inventory-tier-exact",
-                ("tier", accessTier.Value)));
-        }
-        else if (requiresTierAccess)
-        {
-            lines.Add(Loc.GetString("donation-terminal-inventory-tier-specific"));
-        }
-
-        if (requiresSpecialAccess)
-            lines.Add(Loc.GetString("donation-terminal-inventory-special-access"));
-
-        if (!owned &&
-            (requiresTierAccess || requiresSpecialAccess) &&
-            !temporaryAccessGranted)
-        {
-            lines.Add(Loc.GetString("donation-terminal-inventory-temporary-access-unavailable"));
-        }
-
-        if (owned)
-            lines.Add(Loc.GetString("donation-terminal-owned"));
-
-        return string.Join("\n", lines);
+        return Loc.GetString(
+            "donation-terminal-inventory-pack-owned",
+            ("owned", entry.OwnedItemCount),
+            ("total", entry.TotalItemCount));
     }
 
-    private string? GetValidPreviewPrototype(string? prototype)
+    private void AddStoreEntryPreview(Control host, SponsorStoreEntry entry, int previewSize)
     {
-        if (string.IsNullOrWhiteSpace(prototype) ||
-            !_prototype.HasIndex<EntityPrototype>(prototype))
+        if (entry.Kind == SponsorStoreEntryKind.Pack && entry.Items.Length > 1)
         {
-            return null;
+            var grid = new GridContainer
+            {
+                Columns = 2,
+                HSeparationOverride = 4,
+                VSeparationOverride = 4,
+                HorizontalAlignment = HAlignment.Center,
+                VerticalAlignment = VAlignment.Center,
+            };
+
+            foreach (var packItem in entry.Items)
+            {
+                grid.AddChild(CreateStoreItemPreview(packItem, StorePackContentPreviewSize));
+            }
+
+            host.AddChild(new ScrollContainer
+            {
+                SetSize = new Vector2(previewSize, previewSize),
+                HScrollEnabled = false,
+                VScrollEnabled = true,
+                Children =
+                {
+                    grid,
+                },
+            });
+            return;
         }
 
-        return prototype;
+        host.AddChild(CreateStoreItemPreview(entry.PreviewItem ?? entry.Items[0], previewSize));
     }
 
-    private static string FormatPackId(string packId)
+    private SponsorInventoryItemPreview CreateStoreItemPreview(SponsorInventoryItemInfo item, float size)
     {
-        if (string.IsNullOrWhiteSpace(packId))
-            return packId;
+        return new SponsorInventoryItemPreview(
+            _itemVisuals.GetVisual(item),
+            SponsorInventoryUiText.GetKindName(item.Kind),
+            size,
+            size / StorePreviewPixelsPerUnit);
+    }
 
-        var words = packId.Replace('_', '-').Split('-', StringSplitOptions.RemoveEmptyEntries);
-        for (var i = 0; i < words.Length; i++)
+    private string GetStoreRequiredLevelText(SponsorStoreEntry entry)
+    {
+        if (entry.IncludedInTiers.Length == 0)
+            return Loc.GetString("donation-terminal-shop-details-no-level");
+
+        var tierNames = new List<string>();
+        foreach (var tier in entry.IncludedInTiers)
         {
-            var word = words[i];
-            if (word.Length == 0)
-                continue;
-
-            words[i] = string.Concat(char.ToUpperInvariant(word[0]).ToString(), word.Substring(1));
+            var tierInfo = GetSponsorTier(tier);
+            tierNames.Add(tierInfo == null
+                ? Loc.GetString("donation-terminal-sponsor-tier", ("tier", tier))
+                : GetSponsorTierName(tierInfo));
         }
 
-        return string.Join(" ", words);
+        return string.Join(", ", tierNames);
+    }
+
+    private bool CanBuyStoreEntry(SponsorStoreEntry entry)
+    {
+        return SponsorStoreCatalog.CanBuy(entry, _sponsorInventory.GetBalance());
     }
 
     private string GetJobListText(string[]? jobIds)
@@ -566,264 +539,53 @@ public sealed partial class SponsorWindow
         return string.Join(", ", departmentNames);
     }
 
-    private bool EntryMatchesSearch(SponsorStoreEntry entry, string? search)
+    /// <summary>
+    /// Названия и описания позиций витрины: текст сайта, иначе текст прототипа или запасная строка.
+    /// </summary>
+    private sealed class StoreTextSource(SponsorInventoryItemVisuals visuals) : ISponsorStoreTextSource
     {
-        if (string.IsNullOrWhiteSpace(search))
-            return true;
+        private readonly SponsorInventoryItemVisuals _visuals = visuals;
 
-        return entry.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-               entry.Description.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-               entry.DetailsText.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-               entry.Key.Contains(search, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private bool EntryMatchesFilter(SponsorStoreEntry entry)
-    {
-        return _storeFilter switch
+        public string GetItemName(SponsorInventoryItemInfo item)
         {
-            StoreCatalogFilter.Purchasable => CanBuyStoreEntry(entry),
-            StoreCatalogFilter.Owned => entry.Owned,
-            _ => true,
-        };
-    }
-
-    private int CompareStoreEntries(SponsorStoreEntry left, SponsorStoreEntry right)
-    {
-        var comparison = left.Owned.CompareTo(right.Owned);
-        if (comparison != 0)
-            return comparison;
-
-        comparison = left.Price.CompareTo(right.Price);
-        if (comparison != 0)
-            return comparison;
-
-        return string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private Control CreateStoreCard(SponsorStoreEntry entry)
-    {
-        var selected = _selectedStoreEntry?.Kind == entry.Kind &&
-                       _selectedStoreEntry?.Key == entry.Key;
-        var buyText = entry.Owned
-            ? Loc.GetString("donation-terminal-owned-short")
-            : GetStoreBuyButtonText();
-
-        if (entry.Kind == SponsorStoreEntryKind.Pack)
-        {
-            var packCard = new SponsorStorePackCard(
-                entry.PreviewPrototype,
-                entry.ContentPreviewPrototypes,
-                entry.Name,
-                entry.Price,
-                buyText,
-                !CanBuyStoreEntry(entry),
-                selected,
-                entry.Owned,
-                entry.OwnedItemCount,
-                entry.TotalItemCount);
-            packCard.OnSelected += () => SelectStoreEntry(entry);
-            packCard.OnBuyPressed += () => ShowPurchaseConfirmation(entry);
-            return packCard;
+            return _visuals.GetName(item);
         }
 
-        var itemPreviewPrototype = entry.PreviewPrototype;
-        if (string.IsNullOrWhiteSpace(itemPreviewPrototype) && entry.ContentPreviewPrototypes.Length > 0)
-            itemPreviewPrototype = entry.ContentPreviewPrototypes[0];
-
-        if (string.IsNullOrWhiteSpace(itemPreviewPrototype))
-            return new Control();
-
-        var card = new SponsorStoreItemCard(
-            itemPreviewPrototype,
-            entry.Name,
-            entry.Price,
-            buyText,
-            !CanBuyStoreEntry(entry),
-            selected,
-            entry.Owned);
-        card.OnSelected += () => SelectStoreEntry(entry);
-        card.OnBuyPressed += () => ShowPurchaseConfirmation(entry);
-        return card;
-    }
-
-    private SponsorStoreEntry? GetVisibleStoreEntry(string? key)
-    {
-        if (_storeEntries.Count == 0)
-            return null;
-
-        if (!string.IsNullOrWhiteSpace(key))
+        public string GetItemDescription(SponsorInventoryItemInfo item)
         {
-            foreach (var entry in _storeEntries)
+            return _visuals.GetDescription(item);
+        }
+
+        public string GetPackName(SponsorInventoryPackInfo pack)
+        {
+            return string.IsNullOrWhiteSpace(pack.Name)
+                ? Loc.GetString("donation-terminal-inventory-pack-name", ("pack", FormatPackId(pack.Id)))
+                : SponsorInventoryUiText.CapitalizeName(pack.Name);
+        }
+
+        public string GetPackDescription(SponsorInventoryPackInfo pack, int itemCount)
+        {
+            return string.IsNullOrWhiteSpace(pack.Description)
+                ? Loc.GetString("donation-terminal-inventory-pack-description", ("count", itemCount))
+                : pack.Description;
+        }
+
+        private static string FormatPackId(string packId)
+        {
+            if (string.IsNullOrWhiteSpace(packId))
+                return packId;
+
+            var words = packId.Replace('_', '-').Split('-', StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i < words.Length; i++)
             {
-                if (entry.Key == key)
-                    return entry;
-            }
-        }
+                var word = words[i];
+                if (word.Length == 0)
+                    continue;
 
-        return _storeEntries[0];
-    }
-
-    private void SelectStoreEntry(SponsorStoreEntry entry)
-    {
-        if (_selectedStoreEntry?.Kind == entry.Kind &&
-            _selectedStoreEntry?.Key == entry.Key)
-        {
-            return;
-        }
-
-        _selectedStoreEntry = entry;
-        RefreshStoreCatalog();
-    }
-
-    private void RefreshStoreDetails()
-    {
-        StoreDetailsPreviewHost.RemoveAllChildren();
-        StoreDetailsTitleLabel.Text = Loc.GetString(_storeCategory == StoreCatalogCategory.Packs
-            ? "donation-terminal-shop-details-pack-title"
-            : "donation-terminal-shop-details-title");
-        StoreDetailsEmptyLabel.Text = Loc.GetString(_storeCategory == StoreCatalogCategory.Packs
-            ? "donation-terminal-shop-details-pack-placeholder"
-            : "donation-terminal-shop-details-placeholder");
-
-        var entry = _selectedStoreEntry;
-        if (entry == null)
-        {
-            StoreDetailsContent.Visible = false;
-            StoreDetailsEmptyLabel.Visible = true;
-            StoreDetailsBuyButton.Disabled = true;
-            return;
-        }
-
-        StoreDetailsEmptyLabel.Visible = false;
-        StoreDetailsContent.Visible = true;
-        StoreDetailsNameLabel.SetMessage(FormattedMessage.FromUnformatted(entry.Name), SciFiPalette.Text);
-        StoreDetailsNameLabel.ToolTip = entry.Name;
-        SetCurrencyPriceRow(StoreDetailsPriceLabel, StoreDetailsPriceIcon, StoreDetailsPriceValueLabel, entry.Price);
-        StoreDetailsTierValue.Text = GetStoreRequiredLevelText(entry)
-            .WrapText(StoreDetailsTierLineLength, StoreDetailsTierLines);
-        StoreDetailsTierValue.ToolTip = StoreDetailsTierValue.Text;
-        StoreDetailsDescriptionLabel.SetMessage(
-            FormattedMessage.FromUnformatted(string.IsNullOrWhiteSpace(entry.Description)
-                ? Loc.GetString("donation-terminal-unavailable")
-                : entry.Description),
-            SciFiPalette.TextMuted);
-        StoreDetailsBuyButton.Text = entry.Owned
-            ? Loc.GetString("donation-terminal-owned")
-            : GetStoreBuyButtonText();
-        StoreDetailsBuyButton.Disabled = !CanBuyStoreEntry(entry);
-
-        AddStoreEntryPreview(StoreDetailsPreviewHost, entry, StoreDetailsPreviewSize, 4f, true);
-    }
-
-    private void AddStoreEntryPreview(
-        Control host,
-        SponsorStoreEntry entry,
-        int previewSize,
-        float scale,
-        bool showPackContents)
-    {
-        if (entry.Kind == SponsorStoreEntryKind.Pack &&
-            showPackContents &&
-            entry.ContentPreviewPrototypes.Length > 1)
-        {
-            var grid = new GridContainer
-            {
-                Columns = 2,
-                HSeparationOverride = 4,
-                VSeparationOverride = 4,
-                HorizontalAlignment = HAlignment.Center,
-                VerticalAlignment = VAlignment.Center,
-            };
-
-            foreach (var prototype in entry.ContentPreviewPrototypes)
-            {
-                var itemPreview = new EntityPrototypeView
-                {
-                    SetSize = new Vector2(50, 50),
-                    Scale = new Vector2(2, 2),
-                    OverrideDirection = Direction.South,
-                    HorizontalAlignment = HAlignment.Center,
-                    VerticalAlignment = VAlignment.Center,
-                };
-                itemPreview.SetPrototype(prototype);
-                grid.AddChild(itemPreview);
+                words[i] = string.Concat(char.ToUpperInvariant(word[0]).ToString(), word.Substring(1));
             }
 
-            host.AddChild(new ScrollContainer
-            {
-                SetSize = new Vector2(previewSize, previewSize),
-                HScrollEnabled = false,
-                VScrollEnabled = true,
-                Children =
-                {
-                    grid,
-                },
-            });
-            return;
+            return string.Join(" ", words);
         }
-
-        var previewPrototype = entry.PreviewPrototype;
-        if (string.IsNullOrWhiteSpace(previewPrototype) && entry.ContentPreviewPrototypes.Length > 0)
-            previewPrototype = entry.ContentPreviewPrototypes[0];
-
-        if (string.IsNullOrWhiteSpace(previewPrototype))
-            return;
-
-        var preview = new EntityPrototypeView
-        {
-            SetSize = new Vector2(previewSize, previewSize),
-            Scale = new Vector2(scale, scale),
-            OverrideDirection = Direction.South,
-            HorizontalAlignment = HAlignment.Center,
-            VerticalAlignment = VAlignment.Center,
-        };
-        preview.SetPrototype(previewPrototype);
-        host.AddChild(preview);
-    }
-
-    private string GetStoreRequiredLevelText(SponsorStoreEntry entry)
-    {
-        if (entry.AccessTier == null)
-        {
-            if (entry.RequiresTierAccess)
-            {
-                return entry.RequiresSpecialAccess
-                    ? Loc.GetString("donation-terminal-inventory-tier-specific-or-special-access")
-                    : Loc.GetString("donation-terminal-inventory-tier-specific");
-            }
-
-            return entry.RequiresSpecialAccess
-                ? Loc.GetString("donation-terminal-inventory-special-access")
-                : Loc.GetString("donation-terminal-shop-details-no-level");
-        }
-
-        var tierInfo = GetSponsorTier(entry.AccessTier.Value);
-        var tierText = tierInfo == null
-            ? Loc.GetString("donation-terminal-sponsor-tier", ("tier", entry.AccessTier.Value))
-            : GetSponsorTierName(tierInfo);
-        if (!entry.RequiresSpecialAccess)
-            return entry.AccessTierInherited
-                ? tierText
-                : Loc.GetString("donation-terminal-inventory-tier-exact-short", ("tier", tierText));
-
-        return Loc.GetString(
-            entry.AccessTierInherited
-                ? "donation-terminal-inventory-tier-or-special-access"
-                : "donation-terminal-inventory-tier-exact-or-special-access",
-            ("tier", tierText));
-    }
-
-    private string GetStoreBuyButtonText()
-    {
-        return Loc.GetString("donation-terminal-buy");
-    }
-
-    private bool CanBuyStoreEntry(SponsorStoreEntry entry)
-    {
-        if (entry.Owned)
-            return false;
-
-        var balance = _sponsorInventory.GetBalance();
-        return balance != null && balance.Value >= entry.Price;
     }
 }

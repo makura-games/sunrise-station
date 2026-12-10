@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Client._Sunrise.Humanoid;
+using Content.Client._Sunrise.SponsorInventory;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Clothing;
 using Content.Shared.Humanoid;
@@ -12,6 +13,20 @@ namespace Content.Client.Lobby.UI.ProfileEditorControls;
 
 public sealed partial class ProfilePreviewSpriteView
 {
+    /// <summary>
+    /// Слот персонажа, раскладка спонсорского инвентаря которого надевается на куклу; null — выбранный персонаж.
+    /// </summary>
+    public int? SunriseInventorySlot { get; set; }
+
+    private void ApplySunriseInventoryToPreview(JobPrototype job)
+    {
+        var slot = SunriseInventorySlot ?? IoCManager.Resolve<IClientPreferencesManager>().Preferences?.SelectedCharacterIndex;
+        if (slot == null || !EntMan.EntitySysManager.TryGetEntitySystem<SunriseInventorySystem>(out var inventory))
+            return;
+
+        inventory.ApplyInventoryToPreview(PreviewDummy, slot.Value, job.ID);
+    }
+
     private void ApplySunriseProfileToPreview(HumanoidCharacterProfile profile)
     {
         EntMan.System<HumanoidProfileSystem>().ApplyProfileTo(PreviewDummy, profile);

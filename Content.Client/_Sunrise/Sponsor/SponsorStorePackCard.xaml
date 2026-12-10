@@ -1,29 +1,32 @@
 <ContainerButton xmlns="https://spacestation14.io"
                  xmlns:sf="clr-namespace:Content.Client._Sunrise.Sheetlets.SciFiStyle"
-                 xmlns:system="clr-namespace:System;assembly=System.Runtime"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 MaxHeight="220"
+                 MaxHeight="256"
                  RectClipContent="True"
                  MaxWidth="150"
-                 MinHeight="220"
+                 MinHeight="256"
                  MinWidth="150">
     <BoxContainer
         HorizontalExpand="True"
         Margin="6"
         Orientation="Vertical"
-        SeparationOverride="5"
+        SeparationOverride="4"
         VerticalExpand="True">
         <Control
-            HorizontalExpand="True"
-            MaxHeight="70"
-            MinHeight="68">
-            <EntityPrototypeView
-                Name="PackPreview"
+            HorizontalAlignment="Center"
+            Margin="0 4 0 0"
+            SetSize="76 76">
+            <Control
+                Name="PreviewHost"
                 HorizontalAlignment="Center"
-                OverrideDirection="South"
-                Scale="2.45 2.45"
-                SetSize="68 68" />
+                VerticalAlignment="Center" />
         </Control>
+
+        <Label
+            Name="PackRarity"
+            Align="Center"
+            HorizontalAlignment="Center"
+            StyleClasses="font-small" />
 
         <Label
             Name="PackName"
@@ -36,6 +39,7 @@
             MinHeight="36"
             VAlign="Center" />
 
+        <!-- PackProgress показывает, сколько предметов набора игрок уже купил. -->
         <BoxContainer
             HorizontalExpand="True"
             Orientation="Horizontal">
@@ -85,4 +89,11 @@
                 StyleClasses="SciFiBuyButton"/>
         </BoxContainer>
     </BoxContainer>
+    <PanelContainer
+        Name="RarityStripe"
+        HorizontalExpand="True"
+        MouseFilter="Ignore"
+        SetHeight="3"
+        StyleClasses="SponsorInventoryRarityStripe"
+        VerticalAlignment="Bottom" />
 </ContainerButton>

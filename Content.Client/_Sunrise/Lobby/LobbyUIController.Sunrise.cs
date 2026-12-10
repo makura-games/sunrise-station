@@ -8,13 +8,10 @@ using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Clothing;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
-using Content.Shared.Humanoid.Prototypes;
-using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface;
-using Robust.Client.UserInterface.Controllers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
@@ -29,6 +26,16 @@ public sealed partial class LobbyUIController
     [UISystemDependency] private readonly SunriseHumanoidProfileSystem _sunriseProfile = default!;
     [UISystemDependency] private readonly SunriseHumanoidProfileVisualSystem _sunriseProfileVisual = default!;
     [UISystemDependency] private readonly StationSpawningSystem _spawn = default!;
+
+    /// <summary>
+    /// Перерисовывает предпросмотр в лобби и в редакторе после прихода данных спонсорского инвентаря.
+    /// </summary>
+    public void RefreshSponsorInventoryPreviews()
+    {
+        RefreshLobbyPreview();
+        _profileEditor?.ReloadSunriseInventoryPreview();
+    }
+
     /// <summary>
     /// Applies the highest priority job's clothes to the dummy.
     /// </summary>

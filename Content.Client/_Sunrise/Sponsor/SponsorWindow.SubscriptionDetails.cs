@@ -1,17 +1,12 @@
-using System.Collections.Generic;
 using System.Numerics;
 using Content.Client._Sunrise.Sheetlets;
 using Content.Client._Sunrise.Sheetlets.SciFiStyle;
+using Content.Client._Sunrise.SponsorInventory;
 using Content.Client._Sunrise.TTS;
-using Content.Client.Humanoid;
 using Content.Client.Lobby;
 using Content.Shared._Sunrise.GhostTheme;
-using Content.Shared._Sunrise.Helpers;
-using Content.Shared._Sunrise.Humanoid;
 using Content.Shared._Sunrise.TTS;
-using Content.Shared.Body;
 using Content.Shared.Ghost.Roles;
-using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
@@ -22,7 +17,6 @@ using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Map;
-using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -30,14 +24,12 @@ namespace Content.Client._Sunrise.Sponsor;
 
 public sealed partial class SponsorWindow
 {
-    // Внутренний экран подробностей спонсорских подписок и построение списков преимуществ.
     [Dependency] private IClientPreferencesManager _preferences = default!;
-    [Dependency] private MarkingManager _markingManager = default!;
 
     private const int SponsorTierDetailsBuildBudget = 10;
-    private const int SponsorTierVoiceNameMaxLength = 22;
     private const float SponsorTierVoiceButtonHeight = 40f;
-    private const float SponsorTierVoiceButtonWidth = 180f;
+    private const float SponsorTierVoiceButtonMinWidth = 140f;
+    private const float SponsorTierVisualPanelSize = 200f;
     private static readonly StyleBoxFlat SponsorTierVisualPanelStyle = new()
     {
         BackgroundColor = SciFiPalette.PanelBackgroundDark,
@@ -81,6 +73,7 @@ public sealed partial class SponsorWindow
         ShopContent.Visible = false;
         SubscriptionsContent.Visible = false;
         PurchaseConfirmationContent.Visible = false;
+        PurchaseResultContent.Visible = false;
         SubscriptionDetailsContent.Visible = true;
         Footer.Text = Loc.GetString("donation-terminal-footer-subscription-details");
 
@@ -316,7 +309,6 @@ public sealed partial class SponsorWindow
             entriesContainer = new WrapContainer
             {
                 CrossSeparationOverride = 8,
-                EqualSize = true,
                 HorizontalExpand = true,
                 Justification = WrapContainer.ItemJustification.Center,
                 LayoutAxis = Axis.Horizontal,
@@ -418,7 +410,7 @@ public sealed partial class SponsorWindow
         {
             return new PanelContainer
             {
-                SetSize = new Vector2(SponsorTierVoiceButtonWidth, SponsorTierVoiceButtonHeight),
+                MinSize = new Vector2(SponsorTierVoiceButtonMinWidth, SponsorTierVoiceButtonHeight),
             };
         }
 
@@ -550,18 +542,13 @@ public sealed partial class SponsorWindow
 
         var voiceId = prototypeId;
         var voiceName = Loc.GetString(prototype.Name);
+        // Кнопка растёт по названию голоса, перенос делает WrapContainer.
         var button = new Button
         {
-            ClipText = true,
-            MaxHeight = SponsorTierVoiceButtonHeight,
-            MaxWidth = SponsorTierVoiceButtonWidth,
             MinHeight = SponsorTierVoiceButtonHeight,
-            MinWidth = SponsorTierVoiceButtonWidth,
-            SetHeight = SponsorTierVoiceButtonHeight,
-            SetWidth = SponsorTierVoiceButtonWidth,
-            Text = voiceName.TruncateWithEllipsis(SponsorTierVoiceNameMaxLength),
+            MinWidth = SponsorTierVoiceButtonMinWidth,
+            Text = voiceName,
             TextAlign = Label.AlignMode.Center,
-            ToolTip = voiceName,
             StyleClasses =
             {
                 SunriseStyleClass.StyleClassSciFiDonateButton,
@@ -635,7 +622,9 @@ public sealed partial class SponsorWindow
         return new PanelContainer
         {
             Margin = new Thickness(5),
-            SetSize = new Vector2(200, 200),
+            // Высота не фиксирована: длинное название переносится, а не обрезается рамкой.
+            MinHeight = SponsorTierVisualPanelSize,
+            SetWidth = SponsorTierVisualPanelSize,
             PanelOverride = SponsorTierVisualPanelStyle,
         };
     }
@@ -703,60 +692,11 @@ public sealed partial class SponsorWindow
 
     private SpriteView? CreateSponsorTierMarkingPreview(MarkingPrototype marking)
     {
-        // Маркинги привязаны к группам на органах, поэтому ищем первый вид, чья кукла может принять маркинг.
-        foreach (var species in GetSponsorTierMarkingPreviewSpecies())
-        {
-            var dummy = _entity.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
-            if (!TryApplySponsorTierPreviewMarking(dummy, marking))
-            {
-                _entity.DeleteEntity(dummy);
-                continue;
-            }
+        if (!_entity.System<SponsorInventoryMarkingDummySystem>().TrySpawnDummy(marking, out var dummy))
+            return null;
 
-            _sponsorTierPreviewEntities.Add(dummy);
-            return CreateSponsorTierSpriteView(dummy);
-        }
-
-        return null;
-    }
-
-    private IEnumerable<SpeciesPrototype> GetSponsorTierMarkingPreviewSpecies()
-    {
-        if (_prototype.TryIndex(HumanoidCharacterProfile.DefaultSpecies, out var defaultSpecies))
-            yield return defaultSpecies;
-
-        foreach (var species in _prototype.EnumeratePrototypes<SpeciesPrototype>())
-        {
-            if (species.RoundStart && species.ID != HumanoidCharacterProfile.DefaultSpecies)
-                yield return species;
-        }
-    }
-
-    private bool TryApplySponsorTierPreviewMarking(EntityUid dummy, MarkingPrototype marking)
-    {
-        var visualBody = _entity.System<SharedVisualBodySystem>();
-        if (!visualBody.TryGatherMarkingsData(dummy, null, out _, out var organMarkings, out _))
-            return false;
-
-        var sex = marking.SexRestriction ?? Sex.Male;
-        foreach (var (organ, markingData) in organMarkings)
-        {
-            if (!markingData.Layers.Contains(marking.BodyPart) ||
-                !_markingManager.CanBeApplied(markingData.Group, sex, marking))
-            {
-                continue;
-            }
-
-            visualBody.ApplyMarkings(dummy,
-                new()
-                {
-                    // Collection expression для List компилируется в CollectionsMarshal.SetCount, а он запрещён песочницей.
-                    [organ] = new() { [marking.BodyPart] = new List<Marking> { marking.AsMarking() } },
-                });
-            return true;
-        }
-
-        return false;
+        _sponsorTierPreviewEntities.Add(dummy.Value);
+        return CreateSponsorTierSpriteView(dummy.Value);
     }
 
     private SpriteView CreateSponsorTierSpriteView(EntityUid dummy)
@@ -780,7 +720,7 @@ public sealed partial class SponsorWindow
             return;
 
         _sponsorTierPreviewTime += frameTime;
-        var direction = (Direction)((int)_sponsorTierPreviewTime % 4 * 2);
+        var direction = SponsorInventoryMarkingDummySystem.GetDirection(_sponsorTierPreviewTime);
         if (direction == _sponsorTierPreviewDirection)
             return;
 

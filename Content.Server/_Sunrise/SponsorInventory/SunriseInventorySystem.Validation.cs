@@ -15,13 +15,11 @@ namespace Content.Server._Sunrise.SponsorInventory;
 
 public sealed partial class SunriseInventorySystem
 {
-    /*
-     * Validates profiles against a concrete character through a temporary dummy mob.
-     */
     private SunriseInventoryProfile EnsureValidForCharacter(
         ICommonSession session,
         int slot,
-        SunriseInventoryProfile profile)
+        SunriseInventoryProfile profile,
+        SponsorInventoryCatalog catalog)
     {
         if (!_preferences.TryGetCachedPreferences(session.UserId, out var preferences) ||
             !preferences.Characters.TryGetValue(slot, out var character) ||
@@ -36,14 +34,13 @@ public sealed partial class SunriseInventorySystem
 
         try
         {
-            var items = BuildSponsorItemLookup(_sponsors?.GetSponsorInventoryConfig() ?? new SponsorInventoryConfig());
             var valid = new SunriseInventoryProfile
             {
                 Global = EnsureValidSelectionForCharacter(
                     dummy.Value,
                     profile.Global,
                     validateBag: false,
-                    items: items),
+                    catalog: catalog),
             };
 
             foreach (var (jobId, selection) in profile.Jobs)
@@ -64,7 +61,7 @@ public sealed partial class SunriseInventorySystem
                     dummy.Value,
                     effectiveSelection,
                     validateBag: true,
-                    items: items);
+                    catalog: catalog);
                 var validSelection = GetJobSpecificSelection(selection, validEffectiveSelection);
                 if (!validSelection.IsEmpty())
                     valid.Jobs[jobId] = validSelection;
@@ -82,7 +79,7 @@ public sealed partial class SunriseInventorySystem
         EntityUid dummy,
         SunriseInventorySelection selection,
         bool validateBag,
-        IReadOnlyDictionary<string, SponsorInventoryItemInfo> items)
+        SponsorInventoryCatalog catalog)
     {
         var valid = new SunriseInventorySelection();
         var usedItems = new HashSet<string>();
@@ -90,7 +87,7 @@ public sealed partial class SunriseInventorySystem
         foreach (var (slot, itemId) in selection.SlotItems)
         {
             if (!usedItems.Add(itemId) ||
-                !items.TryGetValue(itemId, out var item))
+                !catalog.TryGetItem(itemId, out var item))
                 continue;
 
             if (!TryEquipSponsorItem(dummy, slot, item))
@@ -103,7 +100,7 @@ public sealed partial class SunriseInventorySystem
         }
 
         if (!validateBag ||
-            !_inventory.TryGetSlotEntity(dummy, "back", out var backEntity) ||
+            !Inventory.TryGetSlotEntity(dummy, SunriseInventoryConstants.BackSlot, out var backEntity) ||
             !TryComp<StorageComponent>(backEntity, out var storage))
         {
             return valid;
@@ -112,7 +109,7 @@ public sealed partial class SunriseInventorySystem
         foreach (var itemId in selection.BagItems)
         {
             if (!usedItems.Add(itemId) ||
-                !items.TryGetValue(itemId, out var item))
+                !catalog.TryGetItem(itemId, out var item))
                 continue;
 
             if (!TryStoreSponsorItem(backEntity.Value, storage, item))
@@ -174,20 +171,17 @@ public sealed partial class SunriseInventorySystem
     {
         if (TryComp<InventoryComponent>(dummy, out var inventory))
         {
-            var slots = _inventory.GetSlotEnumerator((dummy, inventory));
-            while (slots.NextItem(out _, out var slot))
+            // Удаление вместо TryUnequip: снятие роняет зависимые слоты, а в nullspace они остались бы сиротами.
+            var equipped = new List<EntityUid>();
+            var slots = Inventory.GetSlotEnumerator((dummy, inventory));
+            while (slots.NextItem(out var item))
             {
-                if (_inventory.TryUnequip(
-                        dummy,
-                        slot.Name,
-                        out var removed,
-                        silent: true,
-                        force: true,
-                        inventory: inventory,
-                        reparent: false))
-                {
-                    QueueDel(removed.Value);
-                }
+                equipped.Add(item);
+            }
+
+            foreach (var item in equipped)
+            {
+                Del(item);
             }
         }
 
@@ -196,12 +190,12 @@ public sealed partial class SunriseInventorySystem
 
         foreach (var handId in hands.Hands.Keys)
         {
-            if (!_container.TryGetContainer(dummy, handId, out var container))
+            if (!Container.TryGetContainer(dummy, handId, out var container))
                 continue;
 
             foreach (var held in container.ContainedEntities.ToArray())
             {
-                if (!_container.Remove(held, container, reparent: false, force: true))
+                if (!Container.Remove(held, container, reparent: false, force: true))
                     continue;
 
                 QueueDel(held);

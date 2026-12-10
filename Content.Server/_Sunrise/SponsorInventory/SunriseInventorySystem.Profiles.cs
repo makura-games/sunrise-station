@@ -1,4 +1,4 @@
-using System.Linq;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Content.Shared._Sunrise.PlayerCache;
 using Content.Shared._Sunrise.SponsorInventory;
@@ -10,24 +10,19 @@ namespace Content.Server._Sunrise.SponsorInventory;
 
 public sealed partial class SunriseInventorySystem
 {
-    /*
-     * Loads, persists, and caches selected sponsor inventory profiles.
-     */
-
     /// <summary>
-    /// Validates and persists a sponsor inventory profile for one character slot.
+    /// Проверяет и сохраняет раскладку спонсорского инвентаря для слота персонажа.
     /// </summary>
     public async Task<bool> TrySetInventoryProfileAsync(ICommonSession session, int slot, SunriseInventoryProfile profile)
     {
-        if (_sponsors == null || !CanSetInventoryProfile(session, slot))
+        if (!CanSetInventoryProfile(session, slot, out var ownership))
             return false;
 
-        await SetInventoryProfile(session, slot, profile);
-        return true;
+        return await SetInventoryProfileAsync(session, slot, profile, ownership);
     }
 
     /// <summary>
-    /// Saves the selected sponsor pet if the player is allowed to use it.
+    /// Сохраняет выбранного спонсорского питомца, если он доступен игроку.
     /// </summary>
     public bool TrySetPetSelection(NetUserId userId, string? petSelection)
     {
@@ -54,133 +49,181 @@ public sealed partial class SunriseInventorySystem
         _playerCache.SetCache(userId, cache);
     }
 
-    private bool CanSetInventoryProfile(ICommonSession session, int slot)
+    private bool CanSetInventoryProfile(
+        ICommonSession session,
+        int slot,
+        [NotNullWhen(true)] out SponsorInventoryOwnership? ownership)
     {
-        return slot >= 0 &&
+        ownership = null;
+
+        // Без снимка владения раскладка не нормализуется и не сохраняется: иначе из неё пропали бы предметы игрока.
+        return _manager != null &&
+               slot is >= 0 and <= MaxInventoryProfileSlot &&
+               _manager.TryGetOwnership(session.UserId, out ownership) &&
                _preferences.TryGetCachedPreferences(session.UserId, out var preferences) &&
                preferences.Characters.ContainsKey(slot);
     }
 
-    private async Task SendInitialData(
+    private async Task<bool> SetInventoryProfileAsync(
         ICommonSession session,
-        SponsorInventoryInitialData? cachedInitialData = null)
+        int slot,
+        SunriseInventoryProfile profile,
+        SponsorInventoryOwnership ownership)
     {
-        var initialData = cachedInitialData ?? (_sponsors != null
-            ? await _sponsors.GetSponsorInventoryInitialDataAsync(session.UserId)
-            : new SponsorInventoryInitialData());
+        var validProfile = NormalizeProfile(session, slot, profile, ownership);
 
-        var profiles = new Dictionary<int, SunriseInventoryProfile>();
-        if (_preferences.TryGetCachedPreferences(session.UserId, out var preferences))
+        var stored = await GetStoredProfilesAsync(session);
+        if (stored == null)
+            return false;
+
+        var storedProfile = validProfile.Clone();
+        if (stored.TryGetValue(slot, out var previous))
+            KeepSuspendedItems(storedProfile, previous, ownership);
+
+        if (storedProfile.IsEmpty())
         {
-            var profileTasks = new Dictionary<int, Task<SunriseInventoryProfile>>(preferences.Characters.Count);
-            foreach (var slot in preferences.Characters.Keys)
+            await _db.DeleteSponsorInventoryProfileAsync(session.UserId, slot);
+        }
+        else
+        {
+            await _db.SaveSponsorInventoryProfileAsync(
+                session.UserId,
+                slot,
+                SunriseInventoryProfileJson.Serialize(storedProfile),
+                Guid.NewGuid().ToString("N"),
+                DateTimeOffset.UtcNow);
+        }
+
+        // Кэш вышедшего игрока уже очищен, записывать в него нельзя.
+        if (!IsConnected(session))
+            return true;
+
+        if (storedProfile.IsEmpty())
+            stored.Remove(slot);
+        else
+            stored[slot] = storedProfile;
+
+        _normalizedProfiles.Remove(session.UserId);
+
+        RaiseNetworkEvent(new SunriseInventoryProfileSyncedEvent(slot, validProfile), session);
+        return true;
+    }
+
+    /// <summary>
+    /// Убирает из раскладки предметы без действующей записи владения и те, что персонаж не может надеть.
+    /// Возвращает копию: исходная раскладка не меняется.
+    /// </summary>
+    private SunriseInventoryProfile NormalizeProfile(
+        ICommonSession session,
+        int slot,
+        SunriseInventoryProfile profile,
+        SponsorInventoryOwnership ownership)
+    {
+        var validProfile = SunriseInventoryValidation.EnsureValid(profile, _prototype, ownership);
+        return EnsureValidForCharacter(session, slot, validProfile, ownership.Catalog);
+    }
+
+    /// <summary>
+    /// Возвращает в раскладку предметы прежней версии с приостановленной записью: клиент их не видит
+    /// и при сохранении стёр бы, а после продления подписки или набора времени игры они снова нужны.
+    /// </summary>
+    private static void KeepSuspendedItems(
+        SunriseInventoryProfile target,
+        SunriseInventoryProfile previous,
+        SponsorInventoryOwnership ownership)
+    {
+        KeepSuspendedItems(target.Global, previous.Global, ownership);
+
+        foreach (var (jobId, previousSelection) in previous.Jobs)
+        {
+            var selection = target.Jobs.GetValueOrDefault(jobId) ?? new SunriseInventorySelection();
+            KeepSuspendedItems(selection, previousSelection, ownership);
+            if (!selection.IsEmpty())
+                target.Jobs[jobId] = selection;
+        }
+    }
+
+    private static void KeepSuspendedItems(
+        SunriseInventorySelection target,
+        SunriseInventorySelection previous,
+        SponsorInventoryOwnership ownership)
+    {
+        foreach (var (slot, itemId) in previous.SlotItems)
+        {
+            if (!target.SlotItems.ContainsKey(slot) &&
+                !target.SlotItems.ContainsValue(itemId) &&
+                IsSuspended(itemId, ownership))
             {
-                profileTasks[slot] = GetInventoryProfileAsync(session.UserId, slot, initialData).AsTask();
-            }
-
-            await Task.WhenAll(profileTasks.Values);
-            foreach (var (slot, profileTask) in profileTasks)
-            {
-                var profile = await profileTask;
-                var validProfile = _sponsors != null
-                    ? SunriseInventoryValidation.EnsureValid(profile, session, _prototype, _sponsors)
-                    : new SunriseInventoryProfile();
-                validProfile = EnsureValidForCharacter(session, slot, validProfile);
-
-                if (!validProfile.IsEmpty())
-                    profiles[slot] = validProfile;
-
-                SetInventoryProfileCache(session.UserId, slot, validProfile);
+                target.SlotItems[slot] = itemId;
             }
         }
 
-        var config = _sponsors?.GetSponsorInventoryConfig() ?? new SponsorInventoryConfig();
-        var catalogVersion = string.IsNullOrWhiteSpace(initialData.CatalogVersion)
-            ? config.Version
-            : initialData.CatalogVersion;
-
-        var ev = new SunriseInventoryInitialDataEvent(
-            config,
-            catalogVersion,
-            initialData.SponsorTier,
-            initialData.Entitlements.ToList(),
-            initialData.OwnedItemIds.ToList(),
-            profiles,
-            initialData.Balance,
-            initialData.Revision);
-
-        RaiseNetworkEvent(ev, session);
+        foreach (var itemId in previous.BagItems)
+        {
+            if (!target.BagItems.Contains(itemId) && IsSuspended(itemId, ownership))
+                target.BagItems.Add(itemId);
+        }
     }
 
-    private async Task SetInventoryProfile(ICommonSession session, int slot, SunriseInventoryProfile profile)
+    private static bool IsSuspended(string itemId, SponsorInventoryOwnership ownership)
     {
-        if (_sponsors == null)
+        if (!ownership.Catalog.TryGetItem(itemId, out _) || ownership.IsItemAvailable(itemId))
+            return false;
+
+        foreach (var entry in ownership.GetEntries(itemId))
+        {
+            if (entry.Status == SponsorInventoryEntryStatus.Suspended)
+                return true;
+        }
+
+        return false;
+    }
+
+    private async Task ApplySelectedInventoryAsync(EntityUid mob, string? jobId, ICommonSession session)
+    {
+        var preferences = _preferences.GetPreferencesOrNull(session.UserId);
+        if (preferences == null)
             return;
 
-        var validProfile = SunriseInventoryValidation.EnsureValid(
-            profile,
-            session,
-            _prototype,
-            _sponsors);
-        validProfile = EnsureValidForCharacter(session, slot, validProfile);
+        var slot = preferences.SelectedCharacterIndex;
+        var stored = await GetStoredProfilesAsync(session);
+        if (stored == null || !stored.TryGetValue(slot, out var profile) || TerminatingOrDeleted(mob))
+            return;
 
-        var saved = await _sponsors.SaveSponsorInventoryProfileAsync(session.UserId, slot, validProfile.ToInfo());
-        var savedProfile = SunriseInventoryProfile.FromInfo(saved.Profile);
-        var syncedProfile = SunriseInventoryValidation.EnsureValid(
-            savedProfile,
-            session,
-            _prototype,
-            _sponsors);
-        syncedProfile = EnsureValidForCharacter(session, slot, syncedProfile);
-
-        SetInventoryProfileCache(session.UserId, slot, syncedProfile);
-        RaiseNetworkEvent(new SunriseInventoryProfileSyncedEvent(slot, syncedProfile, saved.Revision), session);
+        TryApplyInventory(mob, profile, jobId, session);
     }
 
-    private async ValueTask<SunriseInventoryProfile> GetSelectedInventoryProfileAsync(NetUserId userId)
+    /// <summary>
+    /// Возвращает раскладки игрока из кэша или базы данных; null, если игрок вышел, пока шёл запрос.
+    /// </summary>
+    private async Task<Dictionary<int, SunriseInventoryProfile>?> GetStoredProfilesAsync(ICommonSession session)
     {
-        var preferences = _preferences.GetPreferencesOrNull(userId);
-        if (preferences == null)
-            return new SunriseInventoryProfile();
+        var userId = session.UserId;
+        if (_profiles.TryGetValue(userId, out var cached))
+            return cached;
 
-        return await GetInventoryProfileAsync(userId, preferences.SelectedCharacterIndex);
-    }
+        var records = await _db.GetSponsorInventoryProfilesAsync(userId);
+        if (!IsConnected(session))
+            return null;
 
-    private async ValueTask<SunriseInventoryProfile> GetInventoryProfileAsync(
-        NetUserId userId,
-        int slot,
-        SponsorInventoryInitialData? initialData = null)
-    {
-        if (initialData != null &&
-            initialData.Profiles.TryGetValue(slot, out var initialDataProfile))
+        // Параллельный запрос того же игрока мог заполнить кэш раньше.
+        if (_profiles.TryGetValue(userId, out cached))
+            return cached;
+
+        var profiles = new Dictionary<int, SunriseInventoryProfile>();
+        foreach (var (slot, record) in records)
         {
-            return SunriseInventoryProfile.FromInfo(initialDataProfile);
+            if (!SunriseInventoryProfileJson.TryDeserialize(record.ProfileJson, out var profile))
+            {
+                Log.Warning($"Stored sponsor inventory profile for {userId} slot {slot} is malformed and was ignored");
+                continue;
+            }
+
+            if (!profile.IsEmpty())
+                profiles[slot] = profile;
         }
 
-        if (_profiles.TryGetValue(userId, out var profiles) &&
-            profiles.TryGetValue(slot, out var profile))
-            return profile.Clone();
-
-        if (_sponsors == null)
-            return new SunriseInventoryProfile();
-
-        return SunriseInventoryProfile.FromInfo(await _sponsors.GetSponsorInventoryProfileAsync(userId, slot));
-    }
-
-    private void SetInventoryProfileCache(NetUserId userId, int slot, SunriseInventoryProfile profile)
-    {
-        if (!_profiles.TryGetValue(userId, out var profiles))
-        {
-            profiles = new Dictionary<int, SunriseInventoryProfile>();
-            _profiles[userId] = profiles;
-        }
-
-        if (profile.IsEmpty())
-            profiles.Remove(slot);
-        else
-            profiles[slot] = profile.Clone();
-
-        if (profiles.Count == 0)
-            _profiles.Remove(userId);
+        _profiles[userId] = profiles;
+        return profiles;
     }
 }

@@ -373,6 +373,7 @@ namespace Content.Client.Lobby.UI
         {
             Profile = profile?.Clone();
             CharacterSlot = slot;
+            SpriteView.SunriseInventorySlot = slot; // Sunrise-Edit
             IsDirty = false;
             JobOverride = null;
 
@@ -422,10 +423,9 @@ namespace Content.Client.Lobby.UI
             base.Dispose(disposing);
             if (!disposing)
                 return;
-            // Sunrise edit start - отключаем лодаут окно в пользу инвентаря
-            // _loadoutWindow?.Dispose();
-            // _loadoutWindow = null;
-            // Sunrise edit end
+
+            _loadoutWindow?.Dispose();
+            _loadoutWindow = null;
         }
 
         protected override void EnteredTree()

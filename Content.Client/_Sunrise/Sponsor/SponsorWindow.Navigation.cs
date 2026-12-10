@@ -1,7 +1,5 @@
-using System;
 using Content.Client._Sunrise.Sheetlets;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Sponsor;
 
@@ -89,6 +87,9 @@ public sealed partial class SponsorWindow
             ClearSponsorTierDetailsPreviews();
         }
 
+        if (PurchaseConfirmationContent.Visible)
+            LeavePurchaseConfirmation();
+
         _selectedTab = tab;
 
         MainContent.Visible = tab == DonationTerminalTab.Main;
@@ -96,6 +97,7 @@ public sealed partial class SponsorWindow
         SubscriptionsContent.Visible = tab == DonationTerminalTab.Subscriptions;
         SubscriptionDetailsContent.Visible = false;
         PurchaseConfirmationContent.Visible = false;
+        PurchaseResultContent.Visible = false;
 
         switch (tab)
         {
@@ -109,6 +111,9 @@ public sealed partial class SponsorWindow
                 Footer.Text = Loc.GetString("donation-terminal-footer-subs");
                 break;
         }
+
+        if (tab == DonationTerminalTab.Shop && _storeCatalogDirty)
+            RefreshStoreCatalog();
 
         SetTabActive(MainTabButton, tab == DonationTerminalTab.Main);
         SetTabActive(ShopTabButton, tab == DonationTerminalTab.Shop);

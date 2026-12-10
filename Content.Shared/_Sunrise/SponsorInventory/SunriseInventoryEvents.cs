@@ -4,7 +4,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.SponsorInventory;
 
 /// <summary>
-/// Client request to update the selected sponsor pet.
+/// Клиентский ивент когда выбирается пет.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SunriseInventoryPetSelectedEvent(string? selectedPetSelection) : EntityEventArgs
@@ -13,7 +13,7 @@ public sealed class SunriseInventoryPetSelectedEvent(string? selectedPetSelectio
 }
 
 /// <summary>
-/// Client request for the initial sponsor inventory snapshot.
+/// Клиенсткий ивент для запроса начальной информации для инвентаря.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SunriseInventoryInitialDataRequestEvent : EntityEventArgs
@@ -21,31 +21,41 @@ public sealed class SunriseInventoryInitialDataRequestEvent : EntityEventArgs
 }
 
 /// <summary>
-/// Server response containing the sponsor inventory catalog, ownership, and saved profiles.
+/// Каталог, записи владения игрока. Отправляется по запросу клиента и при смене версии каталога.
 /// </summary>
+/// <param name="data">Данные сайта или null, если инвентарь недоступен и владение неизвестно.</param>
+/// <param name="serverUtcNow">Часы сервера в UTC: по ним клиент сверяет сроки записей.</param>
 [Serializable, NetSerializable]
 public sealed class SunriseInventoryInitialDataEvent(
-    SponsorInventoryConfig config,
-    string catalogVersion,
-    int sponsorTier,
-    List<string> entitlements,
-    List<string> ownedItemIds,
+    SponsorInventoryInitialData? data,
     Dictionary<int, SunriseInventoryProfile> profiles,
-    int? balance,
-    string revision) : EntityEventArgs
+    DateTime serverUtcNow) : EntityEventArgs
 {
-    public SponsorInventoryConfig Config = config;
-    public string CatalogVersion = catalogVersion;
-    public int SponsorTier = sponsorTier;
-    public List<string> Entitlements = entitlements;
-    public List<string> OwnedItemIds = ownedItemIds;
+    public SponsorInventoryInitialData? Data = data;
     public Dictionary<int, SunriseInventoryProfile> Profiles = profiles;
-    public int? Balance = balance;
-    public string Revision = revision;
+    public DateTime ServerUtcNow = serverUtcNow;
 }
 
 /// <summary>
-/// Client request to save one character slot's sponsor inventory profile.
+/// Записи владения игрока изменились при прежней версии каталога.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class SunriseInventoryEntriesChangedEvent(
+    SponsorInventoryEntry[] entries,
+    int sponsorTier,
+    int balance,
+    string revision,
+    DateTime serverUtcNow) : EntityEventArgs
+{
+    public SponsorInventoryEntry[] Entries = entries;
+    public int SponsorTier = sponsorTier;
+    public int Balance = balance;
+    public string Revision = revision;
+    public DateTime ServerUtcNow = serverUtcNow;
+}
+
+/// <summary>
+/// Клиентский ивент вызывающийся при сохранении спонсор предмета в слоте.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SunriseInventoryProfileChangedEvent(int slot, SunriseInventoryProfile profile) : EntityEventArgs
@@ -58,16 +68,18 @@ public sealed class SunriseInventoryProfileChangedEvent(int slot, SunriseInvento
 /// Server response with the persisted sponsor inventory profile.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class SunriseInventoryProfileSyncedEvent(int slot, SunriseInventoryProfile profile, string revision) : EntityEventArgs
+public sealed class SunriseInventoryProfileSyncedEvent(int slot, SunriseInventoryProfile profile) : EntityEventArgs
 {
     public int Slot = slot;
     public SunriseInventoryProfile Profile = profile;
-    public string Revision = revision;
 }
 
 /// <summary>
-/// Client request to purchase exactly one sponsor inventory item or pack.
+/// Запрос покупки ровно одного предмета или набора.
 /// </summary>
+/// <param name="idempotencyKey">
+/// Ключ создаётся клиентом при открытии подтверждения покупки и не меняется при повторной отправке.
+/// </param>
 [Serializable, NetSerializable]
 public sealed class SunriseInventoryPurchaseRequestEvent(
     string? itemId,
@@ -80,7 +92,7 @@ public sealed class SunriseInventoryPurchaseRequestEvent(
 }
 
 /// <summary>
-/// Server response for a sponsor inventory purchase attempt.
+/// Итог покупки: при успехе несёт только новые записи владения, баланс и ревизию.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SunriseInventoryPurchaseResultEvent(SponsorInventoryPurchaseResult result) : EntityEventArgs

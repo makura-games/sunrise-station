@@ -528,6 +528,10 @@
                             Name="StoreFilterList"
                             Orientation="Vertical"
                             SeparationOverride="5" />
+                        <OptionButton
+                            Access="Public"
+                            HorizontalExpand="True"
+                            Name="StoreKindFilter" />
                         <LineEdit
                             Access="Public"
                             HorizontalExpand="True"
@@ -645,6 +649,28 @@
                                             MinHeight="48"
                                             Name="StoreDetailsNameLabel"
                                             StyleClasses="SciFiDetailsTitle" />
+                                        <!-- Вид предмета выделен плашкой рядом с редкостью; у набора вида нет. -->
+                                        <BoxContainer
+                                            HorizontalExpand="True"
+                                            Orientation="Horizontal"
+                                            SeparationOverride="8">
+                                            <PanelContainer
+                                                Access="Public"
+                                                Name="StoreDetailsKindBadge"
+                                                StyleClasses="SponsorInventoryKindBadge"
+                                                VerticalAlignment="Center">
+                                                <Label
+                                                    Access="Public"
+                                                    Margin="6 1 6 1"
+                                                    Name="StoreDetailsKindLabel"
+                                                    Text="" />
+                                            </PanelContainer>
+                                            <Label
+                                                Access="Public"
+                                                Name="StoreDetailsRarityLabel"
+                                                Text=""
+                                                VAlign="Center" />
+                                        </BoxContainer>
                                         <BoxContainer
                                             HorizontalExpand="True"
                                             Orientation="Horizontal"
@@ -670,42 +696,68 @@
                                                 Text=""
                                                 VAlign="Center" />
                                         </BoxContainer>
+                                        <Label
+                                            Access="Public"
+                                            ClipText="True"
+                                            MaxWidth="210"
+                                            Name="StoreDetailsStateLabel"
+                                            Text=""
+                                            Visible="False" />
                                     </BoxContainer>
                                 </BoxContainer>
                                 <controls:HLine
                                     Color="{x:Static sf:SciFiPalette.BorderDim}"
                                     Thickness="1" />
-                                <BoxContainer
-                                    HorizontalExpand="True"
-                                    Orientation="Vertical"
-                                    SeparationOverride="4">
-                                    <Label
-                                        FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
-                                        Text="{Loc 'donation-terminal-shop-details-level'}" />
-                                    <Label
-                                        Access="Public"
-                                        FontColorOverride="{x:Static sf:SciFiPalette.Text}"
-                                        MaxHeight="58"
-                                        MinHeight="32"
-                                        Name="StoreDetailsTierValue"
-                                        Text="" />
-                                </BoxContainer>
-                                <controls:HLine
-                                    Color="{x:Static sf:SciFiPalette.BorderDim}"
-                                    Thickness="1" />
-                                <Label
-                                    FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
-                                    Text="{Loc 'donation-terminal-shop-details-description'}" />
+                                <!-- Всё ниже шапки прокручивается, чтобы длинный список подписок не выталкивал кнопку покупки. -->
                                 <ScrollContainer
                                     HScrollEnabled="False"
                                     HorizontalExpand="True"
                                     VerticalExpand="True"
                                     VScrollEnabled="True">
-                                    <RichTextLabel
-                                        Access="Public"
+                                    <BoxContainer
                                         HorizontalExpand="True"
-                                        MaxWidth="320"
-                                        Name="StoreDetailsDescriptionLabel" />
+                                        Orientation="Vertical"
+                                        SeparationOverride="10">
+                                        <BoxContainer
+                                            HorizontalExpand="True"
+                                            Orientation="Vertical"
+                                            SeparationOverride="2">
+                                            <Label
+                                                FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
+                                                Text="{Loc 'donation-terminal-shop-details-scope'}" />
+                                            <Label
+                                                Access="Public"
+                                                FontColorOverride="{x:Static sf:SciFiPalette.Text}"
+                                                Name="StoreDetailsScopeValue"
+                                                Text="" />
+                                        </BoxContainer>
+                                        <BoxContainer
+                                            HorizontalExpand="True"
+                                            Orientation="Vertical"
+                                            SeparationOverride="2">
+                                            <Label
+                                                FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
+                                                Text="{Loc 'donation-terminal-shop-details-level'}" />
+                                            <RichTextLabel
+                                                Access="Public"
+                                                HorizontalExpand="True"
+                                                MaxWidth="320"
+                                                Name="StoreDetailsTierValue" />
+                                        </BoxContainer>
+                                        <BoxContainer
+                                            HorizontalExpand="True"
+                                            Orientation="Vertical"
+                                            SeparationOverride="2">
+                                            <Label
+                                                FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
+                                                Text="{Loc 'donation-terminal-shop-details-description'}" />
+                                            <RichTextLabel
+                                                Access="Public"
+                                                HorizontalExpand="True"
+                                                MaxWidth="320"
+                                                Name="StoreDetailsDescriptionLabel" />
+                                        </BoxContainer>
+                                    </BoxContainer>
                                 </ScrollContainer>
                                 <Button
                                     Access="Public"
@@ -814,6 +866,7 @@
                             VerticalAlignment="Center">
                             <BoxContainer
                                 HorizontalExpand="True"
+                                MaxWidth="650"
                                 MinWidth="520"
                                 Orientation="Vertical"
                                 SeparationOverride="8">
@@ -874,6 +927,11 @@
                                         HorizontalExpand="True"
                                         StyleClasses="LabelSubText"
                                         Text="{Loc 'donation-terminal-purchase-warning'}" />
+                                    <RichTextLabel
+                                        Access="Public"
+                                        HorizontalExpand="True"
+                                        Name="PurchasePackWarningLabel"
+                                        Visible="False" />
                             </BoxContainer>
 
                             <PanelContainer StyleClasses="SciFiDivider" />
@@ -946,6 +1004,75 @@
                                             StyleClasses="SciFiButton"
                                             Text="{Loc 'donation-terminal-confirm'}" />
                                     </BoxContainer>
+                            </BoxContainer>
+                        </BoxContainer>
+                    </ScrollContainer>
+                </BoxContainer>
+
+                <BoxContainer
+                    Access="Public"
+                    HorizontalExpand="True"
+                    Name="PurchaseResultContent"
+                    Orientation="Vertical"
+                    SeparationOverride="12"
+                    VerticalExpand="True"
+                    Visible="False">
+                    <Label
+                        FontColorOverride="{x:Static sf:SciFiPalette.Accent}"
+                        StyleClasses="LabelHeading"
+                        Text="{Loc 'donation-terminal-purchase-result-title'}" />
+                    <ScrollContainer
+                        HScrollEnabled="False"
+                        HorizontalExpand="True"
+                        VerticalExpand="True"
+                        VScrollEnabled="True">
+                        <BoxContainer
+                            HorizontalAlignment="Center"
+                            HorizontalExpand="True"
+                            MaxWidth="650"
+                            MinWidth="520"
+                            Orientation="Horizontal"
+                            SeparationOverride="14"
+                            VerticalAlignment="Center">
+                            <Control
+                                Access="Public"
+                                HorizontalAlignment="Center"
+                                MinHeight="180"
+                                MinWidth="180"
+                                Name="PurchaseResultPreviewHost"
+                                VerticalAlignment="Center" />
+                            <BoxContainer
+                                HorizontalExpand="True"
+                                Orientation="Vertical"
+                                SeparationOverride="8"
+                                VerticalAlignment="Center">
+                                <Label
+                                    FontColorOverride="{x:Static sf:SciFiPalette.Accent}"
+                                    StyleClasses="LabelHeadingBigger"
+                                    Text="{Loc 'donation-terminal-purchase-result-thanks'}" />
+                                <Label
+                                    Access="Public"
+                                    FontColorOverride="{x:Static sf:SciFiPalette.Text}"
+                                    MaxHeight="58"
+                                    Name="PurchaseResultNameLabel"
+                                    StyleClasses="LabelHeading"
+                                    Text="" />
+                                <controls:HLine
+                                    Color="{x:Static sf:SciFiPalette.BorderDim}"
+                                    Thickness="1" />
+                                <RichTextLabel
+                                    Access="Public"
+                                    HorizontalExpand="True"
+                                    Name="PurchaseResultDescriptionLabel" />
+                                <Button
+                                    Access="Public"
+                                    HorizontalAlignment="Left"
+                                    Margin="0 8 0 0"
+                                    MinHeight="32"
+                                    MinWidth="220"
+                                    Name="PurchaseResultBackButton"
+                                    StyleClasses="SciFiButton"
+                                    Text="{Loc 'donation-terminal-purchase-result-back'}" />
                             </BoxContainer>
                         </BoxContainer>
                     </ScrollContainer>

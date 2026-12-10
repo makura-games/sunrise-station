@@ -121,10 +121,8 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             // Set to default if not present
             if (loadout == null)
             {
-                var session = _actors.GetSession(entity);
-
                 loadout = new RoleLoadout(jobLoadout);
-                loadout.SetDefault(profile, session, ProtoMan);
+                loadout.SetDefault(profile, _actors.GetSession(entity), ProtoMan);
             }
         }
 

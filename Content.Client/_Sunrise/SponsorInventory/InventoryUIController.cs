@@ -7,7 +7,7 @@ using Robust.Client.UserInterface.Controllers;
 namespace Content.Client._Sunrise.SponsorInventory;
 
 /// <summary>
-/// UI controller that owns the lobby sponsor inventory window lifecycle.
+/// Управляет окном спонсорского инвентаря в лобби.
 /// </summary>
 public sealed partial class InventoryUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
 {
@@ -18,7 +18,7 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
     private InventoryWindow? _window;
 
     /// <summary>
-    /// Opens the sponsor inventory window for the currently selected lobby character.
+    /// Открывает инвентарь для выбранного в лобби персонажа.
     /// </summary>
     public void Open()
     {
@@ -34,12 +34,19 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
 
     public void OnStateEntered(LobbyState state)
     {
+        _sponsorInventory.InventoryDataChanged += OnInventoryDataChanged;
         _sponsorInventory.RequestInitialData();
     }
 
     public void OnStateExited(LobbyState state)
     {
+        _sponsorInventory.InventoryDataChanged -= OnInventoryDataChanged;
         CloseWindow();
+    }
+
+    private void OnInventoryDataChanged()
+    {
+        UIManager.GetUIController<LobbyUIController>().RefreshSponsorInventoryPreviews();
     }
 
     private void EnsureWindow()
@@ -67,9 +74,29 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
     private void SaveProfile(HumanoidCharacterProfile profile, int slot, SunriseInventoryProfile inventoryProfile)
     {
         _sponsorInventory.SetInventoryProfile(slot, inventoryProfile);
-        _preferences.UpdateCharacter(profile, slot);
+        _preferences.UpdateCharacter(MergeLoadouts(profile, slot), slot);
         UIManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
         RefreshWindow();
+    }
+
+    /// <summary>
+    /// Переносит role loadouts из окна в актуальный профиль слота: окно держит клон с момента открытия,
+    /// и сохранение целиком откатило бы правки, сделанные за это время в редакторе персонажа.
+    /// </summary>
+    private HumanoidCharacterProfile MergeLoadouts(HumanoidCharacterProfile edited, int slot)
+    {
+        if (_preferences.Preferences?.Characters.TryGetValue(slot, out var current) != true ||
+            current is not HumanoidCharacterProfile merged)
+        {
+            return edited;
+        }
+
+        foreach (var loadout in edited.Loadouts.Values)
+        {
+            merged = merged.WithLoadout(loadout);
+        }
+
+        return merged;
     }
 
     private void SelectPet(string? petSelection)

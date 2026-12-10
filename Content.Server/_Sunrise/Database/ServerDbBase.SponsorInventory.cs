@@ -124,4 +124,18 @@ public abstract partial class ServerDbBase
         await db.DbContext.SaveChangesAsync(cancel);
         return true;
     }
+
+    /// <summary>
+    /// Помечает к удалению раскладку слота в общей транзакции удаления персонажа.
+    /// </summary>
+    private static async Task DeleteSponsorInventoryProfileSlot(ServerDbContext db, Guid player, int slot)
+    {
+        var profile = await db.SponsorInventoryProfiles
+            .Where(entry => entry.PlayerUserId == player)
+            .Where(entry => entry.Slot == slot)
+            .SingleOrDefaultAsync();
+
+        if (profile != null)
+            db.SponsorInventoryProfiles.Remove(profile);
+    }
 }

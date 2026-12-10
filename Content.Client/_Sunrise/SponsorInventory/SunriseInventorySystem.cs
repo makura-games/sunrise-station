@@ -1,141 +1,206 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Sunrise.Interfaces.Shared;
-using Robust.Client;
 using Robust.Client.Player;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.SponsorInventory;
 
 /// <summary>
-/// Client-side cache and network bridge for sponsor inventory data used by lobby UI.
+/// Клиентский кеш спонсорского инвентаря для лобби и сетевой мост к серверу.
 /// </summary>
-public sealed partial class SunriseInventorySystem : EntitySystem
+public sealed partial class SunriseInventorySystem : SharedSunriseInventorySystem
 {
-    [Dependency] private IBaseClient _baseClient = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly Dictionary<int, SunriseInventoryProfile> _profiles = new();
-    private readonly HashSet<string> _ownedItemIds = new();
-    private readonly HashSet<string> _entitlements = new();
-    private SponsorInventoryConfig _config = new();
+    private SponsorInventoryCatalog _catalog = SponsorInventoryCatalog.Empty;
+    private SponsorInventoryOwnership _ownership = new(SponsorInventoryCatalog.Empty, []);
+    private SponsorInventoryItemInfo[] _receivedItems = [];
     private int _sponsorTier;
     private int? _balance;
-    private string _revision = string.Empty;
-    private bool _hasInitialData;
-    private ISharedSponsorsManager? _sponsors;
+    private bool _hasInventoryData;
+    private bool _inventoryUnavailable;
+    private bool _purchaseInFlight;
 
-    /// <summary>
-    /// Raised after cached sponsor inventory data changes.
-    /// </summary>
+    // Попытка покупки живёт в системе, а не в окне: ответ сервера может прийти, когда окно уже закрыто.
+    private PurchaseAttempt? _purchaseAttempt;
+    private SponsorInventoryPurchaseResult? _unseenPurchaseResult;
+    private TimeSpan? _nextExpiryRealTime;
+    private DateTime _serverUtcAtSync = DateTime.UtcNow;
+    private TimeSpan _realTimeAtSync;
+    private ISharedSponsorsManager? _sponsors;
+    private IClientSponsorInventoryManager? _manager;
+
     public event Action? InventoryDataChanged;
 
-    /// <summary>
-    /// Raised after the server answers a sponsor inventory purchase request.
-    /// </summary>
     public event Action<SponsorInventoryPurchaseResult>? InventoryPurchaseResultReceived;
+
+    /// <summary>
+    /// Каталог с индексами поиска; пересобирается только при смене версии каталога.
+    /// </summary>
+    public SponsorInventoryCatalog Catalog => _catalog;
+
+    /// <summary>
+    /// Снимок владения локального игрока. Сроки записей сверяются с синхронизированным временем сервера.
+    /// </summary>
+    public SponsorInventoryOwnership Ownership => _ownership;
+
+    /// <summary>
+    /// Предметы каталога, как их прислал сервер: включая те, для которых в этой сборке нет прототипа.
+    /// </summary>
+    public IReadOnlyList<SponsorInventoryItemInfo> ReceivedItems => _receivedItems;
+
+    public bool HasInventoryData => _hasInventoryData;
+
+    /// <summary>
+    /// Сервер ответил, что данных инвентаря нет: сайт недоступен или инвентарь выключен.
+    /// </summary>
+    public bool InventoryUnavailable => _inventoryUnavailable;
+
+    public bool PurchaseInFlight => _purchaseInFlight;
+
+    /// <summary>
+    /// Наигранное и требуемое время для записей, закрытых требованием наигранного времени; null, если числа неизвестны.
+    /// </summary>
+    public SponsorPlaytimeProgress? PlaytimeProgress => _manager?.PlaytimeProgress;
 
     public override void Initialize()
     {
         base.Initialize();
 
         IoCManager.Instance!.TryResolveType(out _sponsors);
-        SubscribeNetworkEvent<SunriseInventoryInitialDataEvent>(OnInitialData);
-        SubscribeNetworkEvent<SunriseInventoryProfileSyncedEvent>(OnProfileSynced);
-        SubscribeNetworkEvent<SunriseInventoryPurchaseResultEvent>(OnPurchaseResult);
-        _baseClient.RunLevelChanged += OnRunLevelChanged;
+        IoCManager.Instance!.TryResolveType(out _manager);
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
 
-        _baseClient.RunLevelChanged -= OnRunLevelChanged;
+        _profiles.Clear();
+        ResetInventoryData();
+        _inventoryUnavailable = false;
+        _purchaseInFlight = false;
+        _purchaseAttempt = null;
+        _unseenPurchaseResult = null;
     }
 
-    private void OnRunLevelChanged(object? sender, RunLevelChangedEventArgs e)
+    public override void FrameUpdate(float frameTime)
     {
-        if (e.NewLevel != ClientRunLevel.Initialize)
+        base.FrameUpdate(frameTime);
+
+        if (_nextExpiryRealTime is not { } nextExpiry || _timing.RealTime < nextExpiry)
             return;
 
-        _profiles.Clear();
-        _ownedItemIds.Clear();
-        _entitlements.Clear();
-        _config = new SponsorInventoryConfig();
-        _sponsorTier = 0;
-        _balance = null;
-        _revision = string.Empty;
-        _hasInitialData = false;
+        // Сервер о наступлении срока не сообщает: раскладки и интерфейс обновляются по часам клиента.
+        RevalidateProfiles();
+        PushLocalInventory();
+        ScheduleNextExpiry();
         InventoryDataChanged?.Invoke();
     }
 
+    [SubscribeNetworkEvent]
     private void OnInitialData(SunriseInventoryInitialDataEvent ev)
     {
-        _config = ev.Config;
-
-        if (string.IsNullOrWhiteSpace(_config.Version))
-            _config.Version = ev.CatalogVersion;
-
-        _sponsorTier = ev.SponsorTier;
-        _balance = ev.Balance;
-        _revision = ev.Revision;
-        _hasInitialData = true;
-
-        _entitlements.Clear();
-        foreach (var entitlement in ev.Entitlements)
-        {
-            if (!string.IsNullOrWhiteSpace(entitlement))
-                _entitlements.Add(entitlement);
-        }
-
-        _ownedItemIds.Clear();
-        foreach (var item in ev.OwnedItemIds)
-        {
-            if (!string.IsNullOrWhiteSpace(item))
-                _ownedItemIds.Add(item);
-        }
-
+        SyncServerClock(ev.ServerUtcNow);
         _profiles.Clear();
+
+        if (ev.Data is not { } data)
+        {
+            ResetInventoryData();
+            _inventoryUnavailable = true;
+            InventoryDataChanged?.Invoke();
+            return;
+        }
+
+        _catalog = SunriseInventoryCatalogFactory.GetOrCreateCatalog(_catalog, data, _prototype, Log);
+        _ownership = new SponsorInventoryOwnership(_catalog, data.Entries, GetServerUtcNow);
+        _receivedItems = data.Items;
+        _sponsorTier = data.SponsorTier;
+        _balance = data.Balance;
+        _hasInventoryData = true;
+        _inventoryUnavailable = false;
+
         foreach (var (slot, profile) in ev.Profiles)
         {
             _profiles[slot] = profile.Clone();
         }
 
+        PushLocalInventory();
+        ScheduleNextExpiry();
         InventoryDataChanged?.Invoke();
     }
 
+    [SubscribeNetworkEvent]
+    private void OnEntriesChanged(SunriseInventoryEntriesChangedEvent ev)
+    {
+        if (!_hasInventoryData)
+            return;
+
+        SyncServerClock(ev.ServerUtcNow);
+        _ownership = new SponsorInventoryOwnership(_catalog, ev.Entries, GetServerUtcNow);
+        _sponsorTier = ev.SponsorTier;
+        _balance = ev.Balance;
+
+        RevalidateProfiles();
+        PushLocalInventory();
+        ScheduleNextExpiry();
+        InventoryDataChanged?.Invoke();
+    }
+
+    [SubscribeNetworkEvent]
     private void OnProfileSynced(SunriseInventoryProfileSyncedEvent ev)
     {
         ApplyInventoryProfile(ev.Slot, ev.Profile);
-        _revision = ev.Revision;
         InventoryDataChanged?.Invoke();
     }
 
+    [SubscribeNetworkEvent]
     private void OnPurchaseResult(SunriseInventoryPurchaseResultEvent ev)
     {
-        InventoryPurchaseResultReceived?.Invoke(ev.Result);
+        var result = ev.Result;
+        var changed = false;
+        _purchaseInFlight = false;
 
-        if (!ev.Result.Success)
-            return;
-
-        _ownedItemIds.Clear();
-        foreach (var item in ev.Result.OwnedItemIds)
+        if (result.Balance is { } balance && balance != _balance)
         {
-            if (!string.IsNullOrWhiteSpace(item))
-                _ownedItemIds.Add(item);
+            _balance = balance;
+            changed = true;
         }
 
-        _balance = ev.Result.Balance;
-        _revision = ev.Result.Revision;
-        InventoryDataChanged?.Invoke();
+        if (result.Success && _hasInventoryData)
+        {
+            // Покупка приносит только новые записи: каталог и раскладки остаются прежними.
+            _ownership = _ownership.WithEntries(result.Entries);
+            PushLocalInventory();
+            ScheduleNextExpiry();
+            changed = true;
+        }
+
+        // Определённый ответ завершает попытку: следующей нужен новый ключ, иначе сайт вернёт прежний ответ.
+        if (result.Success || !SunriseInventoryPurchaseErrors.KeepsIdempotencyKey(result.Error))
+            _purchaseAttempt = null;
+
+        // Без открытого окна результат ждёт его следующего открытия.
+        if (InventoryPurchaseResultReceived is { } handler)
+            handler(result);
+        else
+            _unseenPurchaseResult = result;
+
+        if (changed)
+            InventoryDataChanged?.Invoke();
     }
 
     /// <summary>
-    /// Returns a cloned sponsor inventory profile for the character slot.
+    /// Копия раскладки слота персонажа; пустая, если раскладки нет.
     /// </summary>
     public SunriseInventoryProfile GetInventoryProfile(int slot)
     {
@@ -145,20 +210,14 @@ public sealed partial class SunriseInventorySystem : EntitySystem
     }
 
     /// <summary>
-    /// Validates, stores, and sends a sponsor inventory profile update for a character slot.
+    /// Раскладка очищается от недоступных предметов, сохраняется и отправляется на сервер.
     /// </summary>
     public void SetInventoryProfile(int slot, SunriseInventoryProfile profile)
     {
-        if (_player.LocalSession == null)
+        if (_player.LocalSession == null || !_hasInventoryData)
             return;
 
-        var validProfile = SunriseInventoryValidation.EnsureValid(
-            profile,
-            _prototype,
-            GetSponsorInventoryConfig(),
-            GetPurchasedInventoryItems(),
-            GetSponsorTier(),
-            GetSponsorInventoryEntitlements());
+        var validProfile = SunriseInventoryValidation.EnsureValid(profile, _prototype, _ownership);
 
         ApplyInventoryProfile(slot, validProfile);
         InventoryDataChanged?.Invoke();
@@ -166,8 +225,27 @@ public sealed partial class SunriseInventorySystem : EntitySystem
     }
 
     /// <summary>
-    /// Requests the authoritative sponsor inventory snapshot from the server.
+    /// Надевает на куклу предпросмотра вещи из раскладки слота персонажа для указанной должности.
     /// </summary>
+    public void ApplyInventoryToPreview(EntityUid dummy, int slot, string? jobId)
+    {
+        if (!_hasInventoryData || !_profiles.TryGetValue(slot, out var profile))
+            return;
+
+        var validProfile = SunriseInventoryValidation.EnsureValid(profile, _prototype, _ownership);
+        var selection = SunriseInventoryValidation.GetEffectiveSelection(validProfile, jobId);
+        var usedItems = new HashSet<string>();
+        foreach (var (slotName, itemId) in selection.SlotItems)
+        {
+            if (!usedItems.Add(itemId) || !_catalog.TryGetItem(itemId, out var item))
+                continue;
+
+            var spawned = Spawn(item.Prototype, MapCoordinates.Nullspace);
+            if (!TryReplaceSlotItem(dummy, slotName, spawned, force: true) && Exists(spawned))
+                Del(spawned);
+        }
+    }
+
     public void RequestInitialData()
     {
         if (_player.LocalSession == null)
@@ -176,45 +254,15 @@ public sealed partial class SunriseInventorySystem : EntitySystem
         RaiseNetworkEvent(new SunriseInventoryInitialDataRequestEvent());
     }
 
-    /// <summary>
-    /// Returns the latest known sponsor inventory catalog.
-    /// </summary>
-    public SponsorInventoryConfig GetSponsorInventoryConfig()
-    {
-        var config = _hasInitialData
-            ? _config
-            : _sponsors?.GetSponsorInventoryConfig() ?? new SponsorInventoryConfig();
-
-        return CloneSponsorInventoryConfig(config);
-    }
-
-    /// <summary>
-    /// Returns sponsor inventory item ids currently owned by the local player.
-    /// </summary>
-    public IReadOnlyCollection<string> GetPurchasedInventoryItems()
-    {
-        if (_hasInitialData)
-            return _ownedItemIds.ToArray();
-
-        return _sponsors?.GetClientPurchasedInventoryItems().ToArray() ?? [];
-    }
-
     public int GetSponsorTier()
     {
-        if (_hasInitialData)
+        if (_hasInventoryData)
             return _sponsorTier;
 
-        return _sponsors?.GetClientSponsorInventoryInitialData().SponsorTier ?? 0;
-    }
-
-    public IReadOnlyCollection<string> GetSponsorInventoryEntitlements()
-    {
-        if (_hasInitialData)
-            return _entitlements.ToArray();
-
-        return _player.LocalSession == null
-            ? []
-            : _sponsors?.GetSponsorInventoryEntitlements(_player.LocalSession.UserId).ToArray() ?? [];
+        // До прихода данных инвентаря тир берётся из привилегий спонсора, если клиентский менеджер его знает.
+        return _player.LocalSession is { } session
+            ? _sponsors?.GetSponsorTier(session.UserId) ?? 0
+            : 0;
     }
 
     public int? GetBalance()
@@ -222,42 +270,82 @@ public sealed partial class SunriseInventorySystem : EntitySystem
         return _balance;
     }
 
-    public string GetRevision()
+    /// <summary>
+    /// Текущее время сервера в UTC, восстановленное по последней синхронизации.
+    /// </summary>
+    public DateTime GetServerUtcNow()
     {
-        return _revision;
+        return _serverUtcAtSync + (_timing.RealTime - _realTimeAtSync);
     }
 
-    /// <summary>
-    /// Returns whether the local player may use the sponsor inventory item for the selected job.
-    /// </summary>
     public bool CanUseItem(string itemId, string? jobId)
     {
-        return SunriseInventoryValidation.CanUseItem(
-            itemId,
-            jobId,
-            _prototype,
-            GetSponsorInventoryConfig(),
-            GetPurchasedInventoryItems(),
-            GetSponsorTier(),
-            GetSponsorInventoryEntitlements());
+        return SunriseInventoryValidation.CanUseItem(itemId, jobId, _prototype, _ownership);
     }
 
     /// <summary>
-    /// Sends a purchase request for one sponsor inventory item or pack.
+    /// Создаёт ключ идемпотентности для одной попытки покупки.
+    /// Ключ берётся при открытии подтверждения и передаётся в каждую повторную отправку этой попытки.
     /// </summary>
-    public void PurchaseInventoryItem(string? itemId, string? packId)
+    public static string CreatePurchaseKey()
+    {
+        return Guid.NewGuid().ToString();
+    }
+
+    /// <summary>
+    /// Возвращает ключ идемпотентности попытки покупки позиции. Вызывается при открытии подтверждения:
+    /// попытка этой же позиции, не получившая определённого ответа, продолжается с прежним ключом.
+    /// </summary>
+    public string GetPurchaseKey(string? itemId, string? packId)
+    {
+        if (_purchaseAttempt is { } attempt && attempt.ItemId == itemId && attempt.PackId == packId)
+            return attempt.Key;
+
+        var key = CreatePurchaseKey();
+        _purchaseAttempt = new PurchaseAttempt(itemId, packId, key, false);
+        return key;
+    }
+
+    /// <summary>
+    /// Есть ли отправленная покупка этой позиции, на которую ещё нет определённого ответа.
+    /// </summary>
+    public bool HasUnresolvedPurchase(string? itemId, string? packId)
+    {
+        return _purchaseAttempt is { Sent: true } attempt && attempt.ItemId == itemId && attempt.PackId == packId;
+    }
+
+    /// <summary>
+    /// Отменяет попытку покупки, если её запрос ещё не уходил на сервер.
+    /// </summary>
+    public void CancelPurchaseAttempt()
+    {
+        if (_purchaseAttempt is { Sent: false })
+            _purchaseAttempt = null;
+    }
+
+    /// <summary>
+    /// Отдаёт результат покупки, пришедший, пока его никто не слушал. Повторный вызов вернёт false.
+    /// </summary>
+    public bool TryTakeUnseenPurchaseResult([NotNullWhen(true)] out SponsorInventoryPurchaseResult? result)
+    {
+        result = _unseenPurchaseResult;
+        _unseenPurchaseResult = null;
+        return result != null;
+    }
+
+    public void PurchaseInventoryItem(string? itemId, string? packId, string idempotencyKey)
     {
         if (_player.LocalSession == null)
             return;
 
-        RaiseNetworkEvent(new SunriseInventoryPurchaseRequestEvent(
-            itemId,
-            packId,
-            Guid.NewGuid().ToString("N")));
+        _purchaseInFlight = true;
+        _purchaseAttempt = new PurchaseAttempt(itemId, packId, idempotencyKey, true);
+        _unseenPurchaseResult = null;
+        RaiseNetworkEvent(new SunriseInventoryPurchaseRequestEvent(itemId, packId, idempotencyKey));
     }
 
     /// <summary>
-    /// Saves the local pet selection CVar and mirrors the change to the server cache.
+    /// Сохраняет выбор питомца в CVar и дублирует его в кеш сервера.
     /// </summary>
     public void SelectPet(string? petSelection)
     {
@@ -273,48 +361,59 @@ public sealed partial class SunriseInventorySystem : EntitySystem
             _profiles[slot] = profile.Clone();
     }
 
-    private static SponsorInventoryConfig CloneSponsorInventoryConfig(SponsorInventoryConfig config)
+    private void ResetInventoryData()
     {
-        return new SponsorInventoryConfig
-        {
-            Version = config.Version,
-            Items = config.Items
-                .Select(item => new SponsorInventoryItemInfo
-                {
-                    Id = item.Id,
-                    EntityPrototype = item.EntityPrototype,
-                    Usage = new SponsorInventoryUsageInfo
-                    {
-                        Jobs = item.Usage.Jobs.ToArray(),
-                        Departments = item.Usage.Departments.ToArray(),
-                        ExcludeJobs = item.Usage.ExcludeJobs.ToArray(),
-                    },
-                    Access = new SponsorInventoryAccessInfo
-                    {
-                        Tier = item.Access.Tier == null
-                            ? null
-                            : new SponsorInventoryTierAccessInfo
-                            {
-                                Value = item.Access.Tier.Value,
-                                Inherit = item.Access.Tier.Inherit,
-                            },
-                        Entitlements = item.Access.Entitlements.ToArray(),
-                    },
-                    Purchasable = item.Purchasable,
-                    Price = item.Price,
-                })
-                .ToArray(),
-            Packs = config.Packs
-                .Select(pack => new SponsorInventoryPackInfo
-                {
-                    Id = pack.Id,
-                    Name = pack.Name,
-                    Description = pack.Description,
-                    PreviewEntityPrototype = pack.PreviewEntityPrototype,
-                    InventoryItemIds = pack.InventoryItemIds.ToArray(),
-                    Price = pack.Price,
-                })
-                .ToArray(),
-        };
+        _catalog = SponsorInventoryCatalog.Empty;
+        _ownership = new SponsorInventoryOwnership(_catalog, [], GetServerUtcNow);
+        _receivedItems = [];
+        _sponsorTier = 0;
+        _balance = null;
+        _hasInventoryData = false;
+        _nextExpiryRealTime = null;
+        _manager?.SetLocalInventory(_catalog, null);
     }
+
+    // Сервер пересылает раскладки при смене записей, только когда предмет из них снова стал доступен:
+    // предметы без действующей записи убираются на месте.
+    private void RevalidateProfiles()
+    {
+        foreach (var slot in _profiles.Keys.ToArray())
+        {
+            ApplyInventoryProfile(slot, SunriseInventoryValidation.EnsureValid(_profiles[slot], _prototype, _ownership));
+        }
+    }
+
+    // Запоминает момент ближайшего истечения срока, чтобы не опрашивать записи каждый кадр.
+    private void ScheduleNextExpiry()
+    {
+        _nextExpiryRealTime = null;
+        if (!_hasInventoryData)
+            return;
+
+        DateTime? nearest = null;
+        foreach (var entry in _ownership.Entries)
+        {
+            if (entry.ExpiresAt is not { } expiresAt || !_ownership.IsEntryActive(entry))
+                continue;
+
+            if (nearest == null || expiresAt < nearest)
+                nearest = expiresAt;
+        }
+
+        if (nearest is { } value)
+            _nextExpiryRealTime = _realTimeAtSync + (value - _serverUtcAtSync);
+    }
+
+    private void PushLocalInventory()
+    {
+        _manager?.SetLocalInventory(_catalog, _ownership);
+    }
+
+    private void SyncServerClock(DateTime serverUtcNow)
+    {
+        _serverUtcAtSync = serverUtcNow;
+        _realTimeAtSync = _timing.RealTime;
+    }
+
+    private sealed record PurchaseAttempt(string? ItemId, string? PackId, string Key, bool Sent);
 }

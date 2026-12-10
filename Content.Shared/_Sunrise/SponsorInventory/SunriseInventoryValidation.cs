@@ -2,13 +2,13 @@ using System.Linq;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Sunrise.Interfaces.Shared;
-using Robust.Shared.Player;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.SponsorInventory;
 
 /// <summary>
-/// Shared validation for sponsor inventory profile data received from clients or external sponsor services.
+/// Shared validation for sponsor inventory profile data received from clients.
 /// </summary>
 public static class SunriseInventoryValidation
 {
@@ -19,73 +19,19 @@ public static class SunriseInventoryValidation
     private const int MaxSlotIdLength = 64;
 
     /// <summary>
-    /// Validates a sponsor inventory profile against server-side sponsor ownership data for a session.
-    /// </summary>
-    public static SunriseInventoryProfile EnsureValid(
-        SunriseInventoryProfile profile,
-        ICommonSession session,
-        IPrototypeManager prototype,
-        ISharedSponsorsManager? sponsors)
-    {
-        if (sponsors == null)
-            return new SunriseInventoryProfile();
-
-        var config = sponsors.GetSponsorInventoryConfig();
-        if (config.Items.Length == 0)
-            return new SunriseInventoryProfile();
-
-        var purchasedItems = GetPurchasedItems(session, sponsors);
-        var sponsorTier = sponsors.GetSponsorTier(session.UserId);
-        var entitlements = sponsors.GetSponsorInventoryEntitlements(session.UserId);
-
-        return EnsureValid(profile, prototype, config, purchasedItems, sponsorTier, entitlements);
-    }
-
-    /// <summary>
-    /// Validates a sponsor inventory profile against an already loaded catalog and ownership snapshot.
+    /// Нормализует раскладку по снимку владения: предметы без действующей записи и чужие профессии отбрасываются.
     /// </summary>
     public static SunriseInventoryProfile EnsureValid(
         SunriseInventoryProfile profile,
         IPrototypeManager prototype,
-        SponsorInventoryConfig config,
-        IEnumerable<string> purchasedItems,
-        int sponsorTier,
-        IEnumerable<string> entitlements)
+        SponsorInventoryOwnership ownership)
     {
-        if (config.Items.Length == 0)
+        if (ownership.Catalog.Items.Count == 0)
             return new SunriseInventoryProfile();
-
-        var items = new Dictionary<string, SponsorInventoryItemInfo>();
-        foreach (var item in config.Items)
-        {
-            if (!IsReasonableId(item.Id, MaxPrototypeIdLength))
-                continue;
-
-            items[item.Id] = item;
-        }
-
-        if (items.Count == 0)
-            return new SunriseInventoryProfile();
-
-        var purchased = new HashSet<string>();
-        foreach (var purchasedItem in purchasedItems)
-        {
-            if (IsReasonableId(purchasedItem, MaxPrototypeIdLength))
-                purchased.Add(purchasedItem);
-        }
-
-        var entitlementSet = GetValidEntitlements(entitlements);
 
         var valid = new SunriseInventoryProfile
         {
-            Global = EnsureValidSelection(
-                profile.Global,
-                null,
-                items,
-                purchased,
-                sponsorTier,
-                entitlementSet,
-                prototype),
+            Global = EnsureValidSelection(profile.Global, null, ownership, prototype),
         };
 
         var checkedJobs = 0;
@@ -97,14 +43,7 @@ public static class SunriseInventoryValidation
             if (!IsReasonableId(jobId, MaxPrototypeIdLength) || !prototype.HasIndex<JobPrototype>(jobId))
                 continue;
 
-            var validSelection = EnsureValidSelection(
-                selection,
-                jobId,
-                items,
-                purchased,
-                sponsorTier,
-                entitlementSet,
-                prototype);
+            var validSelection = EnsureValidSelection(selection, jobId, ownership, prototype);
 
             if (!validSelection.IsEmpty())
                 valid.Jobs[jobId] = validSelection;
@@ -114,111 +53,80 @@ public static class SunriseInventoryValidation
     }
 
     /// <summary>
-    /// Returns whether a sponsor inventory item may be used by a session for the selected job.
+    /// Может ли игрок использовать предмет каталога при выбранной профессией.
     /// </summary>
     public static bool CanUseItem(
         string inventoryItemId,
         string? jobId,
-        ICommonSession session,
         IPrototypeManager prototype,
-        ISharedSponsorsManager? sponsors)
+        SponsorInventoryOwnership ownership)
     {
-        if (sponsors == null || !IsReasonableId(inventoryItemId, MaxPrototypeIdLength))
-            return false;
-
-        var item = FindItem(sponsors.GetSponsorInventoryConfig(), inventoryItemId);
-        if (item == null)
-            return false;
-
-        return CanUseItem(
-            item,
-            jobId,
-            GetPurchasedItems(session, sponsors),
-            sponsors.GetSponsorTier(session.UserId),
-            GetValidEntitlements(sponsors.GetSponsorInventoryEntitlements(session.UserId)),
-            prototype);
+        return IsReasonableId(inventoryItemId, MaxPrototypeIdLength) &&
+               ownership.Catalog.TryGetItem(inventoryItemId, out var item) &&
+               CanUseItem(item, jobId, ownership, prototype);
     }
 
     /// <summary>
-    /// Returns whether a sponsor inventory item may be used with a preloaded catalog and ownership snapshot.
+    /// Проверяет обычный loadout на наличие предметов каталога, которыми игрок не владеет.
     /// </summary>
-    public static bool CanUseItem(
-        string inventoryItemId,
-        string? jobId,
+    public static bool CanUseLoadout(
+        LoadoutPrototype loadout,
         IPrototypeManager prototype,
-        SponsorInventoryConfig config,
-        IEnumerable<string> purchasedItems,
-        int sponsorTier,
-        IEnumerable<string> entitlements)
+        SponsorInventoryOwnership ownership)
     {
-        if (!IsReasonableId(inventoryItemId, MaxPrototypeIdLength))
-            return false;
+        return CanUseLoadout(loadout, prototype, ownership.Catalog, ownership);
+    }
 
-        var item = FindItem(config, inventoryItemId);
+    /// <summary>
+    /// Проверяет обычный loadout для игрока. Пока владение неизвестно, предметы каталога считаются недоступными.
+    /// </summary>
+    public static bool CanUseLoadout(
+        LoadoutPrototype loadout,
+        IPrototypeManager prototype,
+        ISponsorInventoryManager inventory,
+        NetUserId userId)
+    {
+        inventory.TryGetOwnership(userId, out var ownership);
+        return CanUseLoadout(loadout, prototype, ownership?.Catalog ?? inventory.Catalog, ownership);
+    }
 
-        var purchased = new HashSet<string>();
-        foreach (var purchasedItem in purchasedItems)
+    /// <summary>
+    /// Добавляет прототипы предметов каталога из loadout, недоступные игроку. Пока владение неизвестно, недоступны все.
+    /// </summary>
+    public static void AddUnavailableLoadoutPrototypes(
+        LoadoutPrototype loadout,
+        IPrototypeManager prototype,
+        ISponsorInventoryManager inventory,
+        NetUserId userId,
+        ISet<string> target)
+    {
+        inventory.TryGetOwnership(userId, out var ownership);
+        var catalog = ownership?.Catalog ?? inventory.Catalog;
+        foreach (var entityPrototype in GetLoadoutEntityPrototypes(loadout, prototype))
         {
-            if (IsReasonableId(purchasedItem, MaxPrototypeIdLength))
-                purchased.Add(purchasedItem);
+            if (catalog.TryGetEquipment(entityPrototype, out var item) &&
+                (ownership == null || !ownership.IsItemAvailable(item.Id)))
+            {
+                target.Add(entityPrototype);
+            }
         }
-
-        return item != null &&
-               CanUseItem(item, jobId, purchased, sponsorTier, GetValidEntitlements(entitlements), prototype);
     }
 
-    /// <summary>
-    /// Проверяет обычный loadout на наличие предметов каталога, требующих владения или наградного доступа.
-    /// </summary>
-    public static bool CanUseLoadout(
-        LoadoutPrototype loadout,
-        ICommonSession session,
-        IPrototypeManager prototype,
-        ISharedSponsorsManager sponsors)
-    {
-        var config = sponsors.GetSponsorInventoryConfig();
-        return CanUseLoadout(
-            loadout,
-            prototype,
-            config,
-            GetPurchasedItems(session, sponsors),
-            sponsors.GetSponsorTier(session.UserId),
-            GetValidEntitlements(sponsors.GetSponsorInventoryEntitlements(session.UserId)));
-    }
-
-    /// <summary>
-    /// Проверяет обычный loadout по уже загруженному снимку спонсорского инвентаря.
-    /// </summary>
-    public static bool CanUseLoadout(
+    private static bool CanUseLoadout(
         LoadoutPrototype loadout,
         IPrototypeManager prototype,
-        SponsorInventoryConfig config,
-        IReadOnlySet<string> purchasedItems,
-        int sponsorTier,
-        IReadOnlySet<string> entitlements)
+        SponsorInventoryCatalog catalog,
+        SponsorInventoryOwnership? ownership)
     {
-        if (config.Items.Length == 0)
+        if (catalog.Items.Count == 0)
             return true;
 
         foreach (var entityPrototype in GetLoadoutEntityPrototypes(loadout, prototype))
         {
-            var catalogItemFound = false;
-            var catalogItemAllowed = false;
+            if (!catalog.TryGetEquipment(entityPrototype, out var item))
+                continue;
 
-            foreach (var item in config.Items)
-            {
-                if (item.EntityPrototype != entityPrototype)
-                    continue;
-
-                catalogItemFound = true;
-                if (!CanUseForOwnershipOrSponsorAccess(item, purchasedItems, sponsorTier, entitlements))
-                    continue;
-
-                catalogItemAllowed = true;
-                break;
-            }
-
-            if (catalogItemFound && !catalogItemAllowed)
+            if (ownership == null || !ownership.IsItemAvailable(item.Id))
                 return false;
         }
 
@@ -243,10 +151,7 @@ public static class SunriseInventoryValidation
     private static SunriseInventorySelection EnsureValidSelection(
         SunriseInventorySelection selection,
         string? jobId,
-        Dictionary<string, SponsorInventoryItemInfo> items,
-        HashSet<string> purchasedItems,
-        int sponsorTier,
-        HashSet<string> entitlements,
+        SponsorInventoryOwnership ownership,
         IPrototypeManager prototype)
     {
         var valid = new SunriseInventorySelection();
@@ -261,8 +166,8 @@ public static class SunriseInventoryValidation
             if (!IsReasonableId(slot, MaxSlotIdLength) ||
                 !IsReasonableId(itemId, MaxPrototypeIdLength) ||
                 usedItems.Contains(itemId) ||
-                !items.TryGetValue(itemId, out var item) ||
-                !CanUseItem(item, jobId, purchasedItems, sponsorTier, entitlements, prototype))
+                !ownership.Catalog.TryGetItem(itemId, out var item) ||
+                !CanUseItem(item, jobId, ownership, prototype))
             {
                 continue;
             }
@@ -279,8 +184,8 @@ public static class SunriseInventoryValidation
 
             if (!IsReasonableId(itemId, MaxPrototypeIdLength) ||
                 usedItems.Contains(itemId) ||
-                !items.TryGetValue(itemId, out var item) ||
-                !CanUseItem(item, jobId, purchasedItems, sponsorTier, entitlements, prototype))
+                !ownership.Catalog.TryGetItem(itemId, out var item) ||
+                !CanUseItem(item, jobId, ownership, prototype))
             {
                 continue;
             }
@@ -332,14 +237,13 @@ public static class SunriseInventoryValidation
     private static bool CanUseItem(
         SponsorInventoryItemInfo item,
         string? jobId,
-        HashSet<string> purchasedItems,
-        int sponsorTier,
-        HashSet<string> entitlements,
+        SponsorInventoryOwnership ownership,
         IPrototypeManager prototype)
     {
-        if (!IsReasonableId(item.Id, MaxPrototypeIdLength) ||
-            !IsReasonableId(item.EntityPrototype, MaxPrototypeIdLength) ||
-            !prototype.HasIndex<EntityPrototype>(item.EntityPrototype))
+        // В раскладку попадает только экипировка: остальные виды применяются своими системами.
+        if (item.Kind != SponsorInventoryItemKind.Equipment ||
+            !IsReasonableId(item.Prototype, MaxPrototypeIdLength) ||
+            !prototype.HasIndex<EntityPrototype>(item.Prototype))
         {
             return false;
         }
@@ -347,50 +251,7 @@ public static class SunriseInventoryValidation
         if (!IsUsageAllowed(item, jobId, prototype))
             return false;
 
-        return CanUseForOwnershipOrSponsorAccess(item, purchasedItems, sponsorTier, entitlements);
-    }
-
-    /// <summary>
-    /// Возвращает, выдаёт ли активная подписка или entitlement временный доступ к предмету без покупки.
-    /// </summary>
-    public static bool HasSponsorAccess(
-        SponsorInventoryItemInfo item,
-        int sponsorTier,
-        IReadOnlySet<string> entitlements)
-    {
-        if (item.Access.Tier is { } tierAccess)
-        {
-            if (tierAccess.Inherit && sponsorTier >= tierAccess.Value ||
-                !tierAccess.Inherit && sponsorTier == tierAccess.Value)
-            {
-                return true;
-            }
-        }
-
-        if (item.Access.Entitlements.Length > 0)
-        {
-            foreach (var entitlement in item.Access.Entitlements)
-            {
-                if (!IsReasonableId(entitlement, MaxPrototypeIdLength) || !entitlements.Contains(entitlement))
-                    return false;
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    private static bool CanUseForOwnershipOrSponsorAccess(
-        SponsorInventoryItemInfo item,
-        IReadOnlySet<string> purchasedItems,
-        int sponsorTier,
-        IReadOnlySet<string> entitlements)
-    {
-        if (purchasedItems.Contains(item.Id))
-            return true;
-
-        return HasSponsorAccess(item, sponsorTier, entitlements);
+        return ownership.IsItemAvailable(item.Id);
     }
 
     private static IEnumerable<string> GetLoadoutEntityPrototypes(
@@ -461,36 +322,5 @@ public static class SunriseInventoryValidation
         }
 
         return !hasAllowedJobs && !hasAllowedDepartments;
-    }
-
-    private static HashSet<string> GetPurchasedItems(ICommonSession session, ISharedSponsorsManager sponsors)
-    {
-        if (sponsors.TryGetPurchasedInventoryItems(session.UserId, out var serverItems))
-            return serverItems.ToHashSet();
-
-        return sponsors.GetClientPurchasedInventoryItems().ToHashSet();
-    }
-
-    private static SponsorInventoryItemInfo? FindItem(SponsorInventoryConfig config, string inventoryItemId)
-    {
-        foreach (var item in config.Items)
-        {
-            if (item.Id == inventoryItemId)
-                return item;
-        }
-
-        return null;
-    }
-
-    private static HashSet<string> GetValidEntitlements(IEnumerable<string> entitlements)
-    {
-        var result = new HashSet<string>();
-        foreach (var entitlement in entitlements)
-        {
-            if (IsReasonableId(entitlement, MaxPrototypeIdLength))
-                result.Add(entitlement);
-        }
-
-        return result;
     }
 }

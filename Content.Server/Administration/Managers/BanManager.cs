@@ -305,7 +305,7 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
             GetSeverityForServerBan(banInfo, CCVars.ServerBanDefaultSeverity),
             banInfo.BanningAdmin,
             null,
-            roles: roleBans), expires);
+            roles: roleBans) { ViolationCategories = ResolveSunriseViolationCategories(banInfo) }, expires); // Sunrise-Edit - категории нарушения
     }
 
     private async Task<TimeSpan> GetPlayTime(CreateBanInfo banInfo)

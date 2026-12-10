@@ -1,9 +1,7 @@
-using Content.Client._Sunrise.Sheetlets.SciFiStyle;
 using Content.Client.Resources;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Sponsor;
 
@@ -11,8 +9,6 @@ public sealed partial class SponsorWindow
 {
     [Dependency] private IResourceCache _resource = default!;
     private const int StoreDetailsPreviewSize = 112;
-    private const int StoreDetailsTierLineLength = 32;
-    private const int StoreDetailsTierLines = 2;
     private const int PurchasePreviewSize = 112;
     private const int SubscriptionCardMinHeight = 360;
     private const int AccountValueLines = 2;
@@ -23,14 +19,6 @@ public sealed partial class SponsorWindow
     private const int BenefitMarkerFontSize = 14;
 
     private Font? _benefitMarkerFont;
-
-    private string GetPriceText(int price)
-    {
-        if (price <= 0)
-            return Loc.GetString("donation-terminal-inventory-free");
-
-        return Loc.GetString("donation-terminal-inventory-price", ("price", price));
-    }
 
     private void SetCurrencyPriceRow(Label label, TextureRect icon, Label valueLabel, int price)
     {

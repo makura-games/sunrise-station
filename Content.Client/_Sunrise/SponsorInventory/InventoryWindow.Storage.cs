@@ -19,9 +19,6 @@ namespace Content.Client._Sunrise.SponsorInventory;
 
 public sealed partial class InventoryWindow
 {
-    /*
-     * Preview entity equipment and bag storage rendering for selected loadout and sponsor items.
-     */
     private const int BagTitleMaxLength = 36;
     private static readonly Color BagGridTileModulate = Color.FromHex("#C8C8D0");
 
@@ -32,45 +29,12 @@ public sealed partial class InventoryWindow
             if (!TryGetSponsorItem(itemId, out var item))
                 continue;
 
-            // Replacing a storage item must preserve its contents or restore the previous item if the sponsor item cannot fit.
-            var spawned = _entManager.SpawnEntity(item.EntityPrototype, MapCoordinates.Nullspace);
-            List<EntityUid>? previousStorageItems = null;
-            EntityUid? previousItem = null;
-
-            if (_inventory.TryGetSlotEntity(dummy, slot, out var existing))
+            var spawned = _entManager.SpawnEntity(item.Prototype, MapCoordinates.Nullspace);
+            if (!_sponsorInventory.TryReplaceSlotItem(dummy, slot, spawned, force: true) &&
+                _entManager.EntityExists(spawned))
             {
-                previousItem = existing.Value;
-                previousStorageItems = TakeStorageItems(previousItem.Value);
-
-                if (!_inventory.TryUnequip(dummy, slot, out _, silent: true, force: true, reparent: false))
-                {
-                    MoveStorageItemsOrDelete(previousItem.Value, previousStorageItems);
-                    _entManager.DeleteEntity(spawned);
-                    continue;
-                }
-            }
-
-            if (_inventory.TryEquip(dummy, spawned, slot, silent: true, force: true) &&
-                (previousStorageItems == null || TryMoveStorageItems(spawned, previousStorageItems)))
-            {
-                if (previousItem != null)
-                    _entManager.DeleteEntity(previousItem.Value);
-
-                continue;
-            }
-
-            _inventory.TryUnequip(dummy, slot, out _, silent: true, force: true, reparent: false);
-
-            if (previousItem != null)
-            {
-                _inventory.TryEquip(dummy, previousItem.Value, slot, silent: true, force: true);
-
-                if (previousStorageItems != null)
-                    MoveStorageItemsOrDelete(previousItem.Value, previousStorageItems);
-            }
-
-            if (_entManager.EntityExists(spawned))
                 _entManager.DeleteEntity(spawned);
+            }
         }
     }
 
@@ -88,7 +52,7 @@ public sealed partial class InventoryWindow
             var existingCounts = CountStoragePrototypes(storage);
             foreach (var prototype in prototypes)
             {
-                // Only add missing instances; LoadProfileEntity may already have placed the starting gear storage contents.
+                // Добавляются только недостающие экземпляры: LoadProfileEntity мог уже положить содержимое стартового снаряжения.
                 var id = prototype.Id;
                 if (existingCounts.TryGetValue(id, out var existingCount) && existingCount > 0)
                 {
@@ -162,8 +126,8 @@ public sealed partial class InventoryWindow
             if (!TryGetSponsorItem(itemId, out var item))
                 continue;
 
-            // The spawned entity id is kept only for this preview rebuild so bag remove buttons can map back to sponsor item ids.
-            var spawned = _entManager.SpawnEntity(item.EntityPrototype, MapCoordinates.Nullspace);
+            // Id сущности живёт только до пересборки предпросмотра: по нему кнопки удаления в сумке находят спонсорский предмет.
+            var spawned = _entManager.SpawnEntity(item.Prototype, MapCoordinates.Nullspace);
             if (!_entManager.TryGetComponent<ItemComponent>(spawned, out var itemComp) ||
                 !_storage.CanInsert(back, spawned, out _, storageComp: storage, item: itemComp) ||
                 !_storage.TryGetAvailableGridSpace((back, storage), (spawned, itemComp), out var location) ||
@@ -190,7 +154,7 @@ public sealed partial class InventoryWindow
         BagGridHost.SetWidth = width;
         BagGridHost.SetHeight = height;
 
-        // The bag grid is rendered from the preview storage component, so loadout and sponsor items share one view.
+        // Сетка строится по хранилищу предпросмотра, поэтому предметы лодаута и спонсорские показаны вместе.
         var bagTitle = Loc.GetString("sunrise-inventory-bag-title-named", ("bag", GetEntityName(back)));
         BagTitle.Text = bagTitle.TruncateWithEllipsis(BagTitleMaxLength);
         BagTitle.ToolTip = bagTitle;
@@ -339,7 +303,7 @@ public sealed partial class InventoryWindow
         if (_previewDummy == null)
             return false;
 
-        if (!_inventory.TryGetSlotEntity(_previewDummy.Value, "back", out var backEntity))
+        if (!_inventory.TryGetSlotEntity(_previewDummy.Value, SunriseInventoryConstants.BackSlot, out var backEntity))
             return false;
 
         if (!_entManager.TryGetComponent<StorageComponent>(backEntity.Value, out var storageComp))
@@ -389,7 +353,7 @@ public sealed partial class InventoryWindow
         if (slot.DependsOn != null && !_inventory.TryGetSlotEntity(target, slot.DependsOn, out dependency))
             return false;
 
-        // Some slots are only valid when another equipped item exposes the matching dependency component.
+        // Часть слотов доступна только при надетом предмете с нужным компонентом-зависимостью.
         if (slot.DependsOnComponents is { } componentRegistry && dependency is { } dependencyUid)
         {
             foreach (var (_, entry) in componentRegistry)
@@ -408,7 +372,7 @@ public sealed partial class InventoryWindow
         _entManager.TryGetComponent<ClothingComponent>(itemUid, out var clothing);
         _entManager.TryGetComponent<ItemComponent>(itemUid, out var item);
 
-        // Pocket slots accept small non-clothing items, while normal equipment slots require matching ClothingComponent flags.
+        // Карманы принимают мелкие предметы без одежды, обычные слоты требуют подходящих флагов ClothingComponent.
         var fitsPocket = slot.SlotFlags.HasFlag(SlotFlags.POCKET) &&
                          item != null &&
                          _item.GetSizePrototype(item.Size) <= _item.GetSizePrototype(PocketableItemSize);
@@ -431,7 +395,7 @@ public sealed partial class InventoryWindow
         if (!TryGetPreviewBackStorage(out var back, out var storage))
             return false;
 
-        var spawned = _entManager.SpawnEntity(item.EntityPrototype, MapCoordinates.Nullspace);
+        var spawned = _entManager.SpawnEntity(item.Prototype, MapCoordinates.Nullspace);
         var canInsert = _entManager.TryGetComponent<ItemComponent>(spawned, out var itemComp) &&
                         _storage.CanInsert(back, spawned, out _, storageComp: storage, item: itemComp);
         _entManager.DeleteEntity(spawned);

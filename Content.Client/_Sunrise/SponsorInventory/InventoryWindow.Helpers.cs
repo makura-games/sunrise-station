@@ -1,9 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Client._Sunrise.Sheetlets;
 using Content.Client.Stylesheets;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared.Inventory;
-using Content.Shared.Item;
-using Content.Shared.Storage;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Player;
@@ -25,9 +25,6 @@ public sealed partial class InventoryWindow
     private const string TooltipBadStatus = "bad";
     private const string TooltipWarningStatus = "warning";
 
-    /*
-     * Small formatting, localization, lookup, and cleanup helpers used across the inventory window partials.
-     */
     private string? GetSlotPrototype(string slot)
     {
         if (_previewDummy == null)
@@ -84,7 +81,7 @@ public sealed partial class InventoryWindow
 
     private void SetPreviewRotation(Direction direction)
     {
-        // SpriteView only uses even facings for cardinal directions, while the stored preview rotation uses Direction turns.
+        // SpriteView берёт для сторон света только чётные направления, а поворот предпросмотра хранится шагами Direction.
         CharacterPreview.OverrideDirection = (Direction)((int)direction % 4 * 2);
     }
 
@@ -115,8 +112,14 @@ public sealed partial class InventoryWindow
         var message = new FormattedMessage();
         AddTooltipColoredText(message, entry.Name, TooltipHeadingColor, bold: true);
 
-        // Tooltips are rich text because requirements can include validation markup and custom status icons.
+        // Подсказка в rich text: в требованиях бывает разметка проверок и иконки статуса.
         AddTooltipMetaLine(message, entry);
+
+        if (!string.IsNullOrWhiteSpace(entry.OwnershipInfo))
+        {
+            message.PushNewline();
+            message.AddMarkupPermissive(entry.OwnershipInfo);
+        }
 
         if (entry.GroupMaxLimit != null)
         {
@@ -221,19 +224,10 @@ public sealed partial class InventoryWindow
             : $"Slots/{textureName}";
     }
 
-    private bool TryGetSponsorItem(string itemId, out SponsorInventoryItemInfo item)
+    private bool TryGetSponsorItem(string itemId, [NotNullWhen(true)] out SponsorInventoryItemInfo? item)
     {
-        foreach (var sponsorItem in _sponsorInventory.GetSponsorInventoryConfig().Items)
-        {
-            if (sponsorItem.Id != itemId)
-                continue;
-
-            item = sponsorItem;
-            return true;
-        }
-
-        item = default!;
-        return false;
+        return _sponsorInventory.Catalog.TryGetItem(itemId, out item) &&
+               item.Kind == SponsorInventoryItemKind.Equipment;
     }
 
     private HashSet<string> GetAvailablePets(ICommonSession? localSession)
@@ -250,7 +244,7 @@ public sealed partial class InventoryWindow
 
     private string GetSponsorItemName(SponsorInventoryItemInfo item)
     {
-        return GetEntityName(item.EntityPrototype, item.Id);
+        return item.Name ?? GetEntityName(item.Prototype, item.Id);
     }
 
     private string GetEntityDescription(string entityPrototype)
@@ -284,39 +278,15 @@ public sealed partial class InventoryWindow
     private string GetSponsorRequirements(SponsorInventoryItemInfo item, string? reason, bool placementUnavailable)
     {
         var lines = new List<string>();
-        var purchased = _sponsorInventory.GetPurchasedInventoryItems().Contains(item.Id);
-        var sponsorTier = _sponsorInventory.GetSponsorTier();
-        var hasFailedRequirement = false;
-        var accessTierMet = false;
-        var entitlementsMet = false;
 
-        if (purchased)
-            lines.Add(GetTooltipRequirementLine(Loc.GetString("sunrise-inventory-requirement-owned"), enabled: true));
-
-        if (!purchased && item.Access.Tier is { } tierAccess)
-        {
-            var accessTierRequirement = Loc.GetString(
-                tierAccess.Inherit
-                    ? "sunrise-inventory-requirement-sponsor-tier"
-                    : "sunrise-inventory-requirement-sponsor-tier-exact",
-                ("level", tierAccess.Value));
-            accessTierMet = tierAccess.Inherit
-                ? sponsorTier >= tierAccess.Value
-                : sponsorTier == tierAccess.Value;
-            lines.Add(GetTooltipRequirementLine(accessTierRequirement, accessTierMet));
-        }
-
-        if (!purchased && item.Access.Entitlements.Length > 0)
-        {
-            var entitlements = _sponsorInventory.GetSponsorInventoryEntitlements();
-            entitlementsMet = item.Access.Entitlements.All(entitlements.Contains);
-            lines.Add(GetTooltipRequirementLine(
-                Loc.GetString("sunrise-inventory-requirement-special-access"),
-                entitlementsMet));
-        }
-
-        if (!purchased && (item.Access.Tier != null || item.Access.Entitlements.Length > 0))
-            hasFailedRequirement = !accessTierMet && !entitlementsMet;
+        // Доступ к предмету даёт только действующая запись владения, каким бы способом она ни была получена.
+        var available = _sponsorInventory.Ownership.IsItemAvailable(item.Id);
+        var hasFailedRequirement = !available;
+        lines.Add(GetTooltipRequirementLine(
+            Loc.GetString(available
+                ? "sunrise-inventory-requirement-available"
+                : "sunrise-inventory-requirement-not-available"),
+            available));
 
         if (HasSponsorItemUsageRestrictions(item))
         {
@@ -334,9 +304,38 @@ public sealed partial class InventoryWindow
                 Loc.GetString("sunrise-inventory-requirement-unavailable", ("reason", reason)),
                 enabled: false));
 
-        return lines.Count == 0
-            ? GetTooltipRequirementLine(Loc.GetString("sunrise-inventory-requirement-none"), enabled: true)
-            : string.Join("\n", lines);
+        return string.Join("\n", lines);
+    }
+
+    // Строки подсказки спонсорского предмета: редкость с областью действия и по строке на каждую запись владения.
+    private string GetSponsorOwnershipInfo(SponsorInventoryItemInfo item)
+    {
+        var rarityColor = SponsorInventoryPalette.GetRarityColor(item.Rarity).ToHex();
+        var rarity = FormattedMessage.EscapeText(SponsorInventoryUiText.GetRarityName(item.Rarity));
+        var scope = FormattedMessage.EscapeText(SponsorInventoryUiText.GetScopeText(item.Network));
+        var lines = new List<string>
+        {
+            $"[color={rarityColor}]{rarity}[/color][color={TooltipTextMutedColor}]{TooltipSeparator}{scope}[/color]",
+        };
+
+        var ownership = _sponsorInventory.Ownership;
+        foreach (var entry in ownership.GetEntries(item.Id))
+        {
+            var suspended = entry.Status == SponsorInventoryEntryStatus.Suspended;
+            if (!suspended && !ownership.IsEntryActive(entry))
+                continue;
+
+            var text = Loc.GetString(
+                "sunrise-inventory-tooltip-entry",
+                ("source", SponsorInventoryUiText.GetSourceName(entry.Source)),
+                ("ownership", suspended
+                    ? SponsorInventoryUiText.GetSuspendedText(entry.PlaytimeLocked, _sponsorInventory.PlaytimeProgress)
+                    : SponsorInventoryUiText.GetOwnershipText(entry)));
+            var color = suspended ? TooltipWarningColor : TooltipTextMutedColor;
+            lines.Add($"[color={color}]{FormattedMessage.EscapeText(text)}[/color]");
+        }
+
+        return string.Join("\n", lines);
     }
 
     private static bool HasSponsorItemUsageRestrictions(SponsorInventoryItemInfo item)
@@ -344,62 +343,6 @@ public sealed partial class InventoryWindow
         return item.Usage.Jobs.Length > 0 ||
                item.Usage.Departments.Length > 0 ||
                item.Usage.ExcludeJobs.Length > 0;
-    }
-
-    private List<EntityUid> TakeStorageItems(EntityUid storageEntity)
-    {
-        var items = new List<EntityUid>();
-        if (!_entManager.TryGetComponent<StorageComponent>(storageEntity, out var storage))
-            return items;
-
-        // Temporarily detach contained entities so replacing a backpack does not delete its contents before the new fit is known.
-        foreach (var contained in storage.Container.ContainedEntities.ToArray())
-        {
-            if (!_container.Remove(contained, storage.Container, reparent: false, force: true))
-                continue;
-
-            items.Add(contained);
-        }
-
-        return items;
-    }
-
-    private bool TryMoveStorageItems(EntityUid storageEntity, List<EntityUid> items)
-    {
-        if (!_entManager.TryGetComponent<StorageComponent>(storageEntity, out var storage))
-            return items.Count == 0;
-
-        var inserted = new List<EntityUid>();
-        foreach (var item in items)
-        {
-            if (!_entManager.TryGetComponent<ItemComponent>(item, out var itemComp) ||
-                !_storage.TryGetAvailableGridSpace((storageEntity, storage), (item, itemComp), out var location) ||
-                !_storage.InsertAt((storageEntity, storage), (item, itemComp), location.Value, out _, playSound: false, stackAutomatically: false))
-            {
-                // Treat storage transfer as all-or-nothing so partially moved contents do not survive a failed replacement.
-                foreach (var insertedItem in inserted)
-                {
-                    _container.Remove(insertedItem, storage.Container, reparent: false, force: true);
-                }
-
-                return false;
-            }
-
-            inserted.Add(item);
-        }
-
-        return true;
-    }
-
-    private void MoveStorageItemsOrDelete(EntityUid storageEntity, List<EntityUid> items)
-    {
-        if (TryMoveStorageItems(storageEntity, items))
-            return;
-
-        foreach (var item in items)
-        {
-            _entManager.DeleteEntity(item);
-        }
     }
 
     private void AddPaletteInfo(string locId)

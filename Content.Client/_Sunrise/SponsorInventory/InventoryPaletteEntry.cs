@@ -1,7 +1,9 @@
+using Content.Sunrise.Interfaces.Shared;
+
 namespace Content.Client._Sunrise.SponsorInventory;
 
 /// <summary>
-/// Identifies which profile layer an inventory palette entry mutates.
+/// Слой профиля, который меняет запись палитры.
 /// </summary>
 internal enum InventoryPaletteEntrySource : byte
 {
@@ -10,12 +12,11 @@ internal enum InventoryPaletteEntrySource : byte
 }
 
 /// <summary>
-/// Immutable view model for a selectable loadout or sponsor inventory item in the palette.
+/// Запись палитры: предмет лодаута или спонсорского инвентаря.
 /// </summary>
-/// <param name="Id">Stable UI identity from the source collection. This is not an authorization token.</param>
-/// <param name="GroupId">Loadout group id for loadout entries.</param>
-/// <param name="LoadoutId">Loadout prototype id for loadout entries.</param>
-/// <param name="SponsorItemId">Sponsor inventory item id for sponsor entries.</param>
+/// <param name="Id">Стабильный идентификатор для UI, а не токен авторизации.</param>
+/// <param name="Rarity">Редкость спонсорского предмета; у предметов лодаута её нет.</param>
+/// <param name="OwnershipInfo">Разметка подсказки: редкость, область действия и записи владения спонсорского предмета.</param>
 internal sealed record InventoryPaletteEntry(
     InventoryPaletteEntrySource Source,
     string Id,
@@ -36,4 +37,6 @@ internal sealed record InventoryPaletteEntry(
     string? SponsorItemId,
     bool CanRemove,
     bool Enabled,
-    bool Selected);
+    bool Selected,
+    SponsorInventoryRarity? Rarity = null,
+    string? OwnershipInfo = null);

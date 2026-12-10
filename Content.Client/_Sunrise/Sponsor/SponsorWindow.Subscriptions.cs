@@ -1,10 +1,7 @@
-using System.Collections.Generic;
 using Content.Client._Sunrise.Sheetlets;
 using Content.Client._Sunrise.Sheetlets.SciFiStyle;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.Maths;
-using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Sponsor;
 

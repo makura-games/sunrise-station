@@ -28,6 +28,11 @@ server-time-ban-string =
     
     > **Причина:** { $reason }
     
+    > **{ $categoryCount ->
+        [one] Категория
+       *[other] Категории
+    }:** { $category }
+    
     > **Уровень тяжести:** { $severity }
 server-ban-footer = { $server } | Раунд: #{ $round }
 server-perma-ban-string =
@@ -42,6 +47,11 @@ server-perma-ban-string =
     > **Выдан:** { $TimeNow }
     
     > **Причина:** { $reason }
+    
+    > **{ $categoryCount ->
+        [one] Категория
+       *[other] Категории
+    }:** { $category }
     
     > **Уровень тяжести:** { $severity }
 server-role-ban-string =
@@ -60,6 +70,11 @@ server-role-ban-string =
     
     > **Причина:** { $reason }
     
+    > **{ $categoryCount ->
+        [one] Категория
+       *[other] Категории
+    }:** { $category }
+    
     > **Уровень тяжести:** { $severity }
 server-perma-role-ban-string =
     > **Нарушитель**
@@ -75,5 +90,10 @@ server-perma-role-ban-string =
     > **Роли:** { $roles }
     
     > **Причина:** { $reason }
+    
+    > **{ $categoryCount ->
+        [one] Категория
+       *[other] Категории
+    }:** { $category }
     
     > **Уровень тяжести:** { $severity }

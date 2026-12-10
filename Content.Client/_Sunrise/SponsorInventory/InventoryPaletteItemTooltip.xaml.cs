@@ -6,7 +6,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._Sunrise.SponsorInventory;
 
 /// <summary>
-/// Rich tooltip container for InventoryWindow palette cards.
+/// Тултип карточки палитры инвентаря.
 /// </summary>
 [GenerateTypedNameReferences]
 internal sealed partial class InventoryPaletteItemTooltip : PanelContainer
@@ -16,7 +16,7 @@ internal sealed partial class InventoryPaletteItemTooltip : PanelContainer
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        // InventoryWindow composes the FormattedMessage; this control only applies the restricted tag set.
+        // Разметку собирает InventoryWindow, здесь только ограничиваем набор тегов.
         TooltipText.SetMessage(tooltip, tooltipTags);
     }
 }

@@ -1,7 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Content.Shared._Sunrise.SponsorInventory;
 using Content.Shared.CCVar;
-using Content.Shared.Clothing;
+using Content.Shared.Clothing; // Sunrise-edit
+using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Random;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.Collections;
 using Robust.Shared.Network;
@@ -10,7 +13,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
-using System.Linq;
+using Robust.Shared.Localization;
 
 namespace Content.Shared.Preferences.Loadouts;
 
@@ -288,9 +291,11 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         }
 
         // Sunrise edit start - не позволяем обычному loadout обходить владение предметом спонсорского каталога.
+        // Пока владение неизвестно, loadout не трогаем: иначе он навсегда пропадёт из префов. Выдачу на спавне фильтрует SunriseInventorySystem.
         if (session != null &&
-            collection.TryResolveType<ISharedSponsorsManager>(out var sponsors) &&
-            !SunriseInventoryValidation.CanUseLoadout(loadoutProto, session, protoManager, sponsors))
+            collection.TryResolveType<ISponsorInventoryManager>(out var sponsorInventory) &&
+            sponsorInventory.TryGetOwnership(session.UserId, out var sponsorOwnership) &&
+            !SunriseInventoryValidation.CanUseLoadout(loadoutProto, protoManager, sponsorOwnership))
         {
             reason = FormattedMessage.FromUnformatted(Loc.GetString("sunrise-inventory-item-unavailable"));
             return false;

@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Content.Client._Sunrise.Sheetlets.SciFiStyle;
 using Content.Client.Resources;
 using Content.Client.Stylesheets;
@@ -9,7 +7,6 @@ using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
-using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Sponsor;

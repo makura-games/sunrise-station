@@ -1,12 +1,8 @@
 using System.Numerics;
 using System.Text;
-using Content.Client.UserInterface.Controls;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.GameObjects;
-using Robust.Shared.IoC;
-using Robust.Shared.Maths;
 
 #pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Client.Lobby.UI;

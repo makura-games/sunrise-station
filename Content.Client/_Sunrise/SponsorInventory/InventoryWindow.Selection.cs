@@ -8,9 +8,6 @@ namespace Content.Client._Sunrise.SponsorInventory;
 
 public sealed partial class InventoryWindow
 {
-    /*
-     * Selection mutation helpers for loadouts, sponsor slots, and job-specific sponsor inventory state.
-     */
     private void RemoveSelectedLoadout(string groupId, string loadoutId)
     {
         if (_characterProfile == null || CurrentJobId == null)
@@ -115,7 +112,7 @@ public sealed partial class InventoryWindow
         if (_characterProfile == null)
             return;
 
-        // Work on a clone so canceling the lobby window can still discard all local sponsor inventory edits.
+        // Работаем с клоном, чтобы отмена в окне лобби отбрасывала все локальные правки.
         var inventory = _editedInventoryProfile.Clone();
 
         if (removeGlobalSlot != null)
@@ -131,7 +128,7 @@ public sealed partial class InventoryWindow
 
         update(selection);
 
-        // Empty job selections collapse back to global-only data instead of leaving no-op per-job records.
+        // Пустой выбор для профессии удаляется, чтобы не оставлять бесполезных записей.
         if (jobId == null)
         {
             inventory.Global = selection;
@@ -163,7 +160,7 @@ public sealed partial class InventoryWindow
             var selection = jobSelection.Clone();
             selection.SlotItems.Remove(slot);
 
-            // Removing a sponsor slot because a loadout took it must clear both global and current job overrides.
+            // Слот занят лоадаутом: чистим и общий выбор, и выбор текущей профессии.
             if (selection.IsEmpty())
                 inventory.Jobs.Remove(jobId);
             else
@@ -178,7 +175,7 @@ public sealed partial class InventoryWindow
         if (_characterProfile == null)
             return new SunriseInventorySelection();
 
-        // Effective selection overlays current job overrides on top of global sponsor inventory picks.
+        // Выбор текущей профессии перекрывает общий.
         return SunriseInventoryValidation.GetEffectiveSelection(_editedInventoryProfile, CurrentJobId);
     }
 
@@ -207,7 +204,7 @@ public sealed partial class InventoryWindow
                 equipment[slot] = prototype;
         }
 
-        // Explicit loadout equipment wins over inherited starting gear for the same slot.
+        // Снаряжение лоадаута важнее стартового в том же слоте.
         foreach (var (slot, prototype) in loadout.Equipment)
             equipment[slot] = prototype;
 
@@ -224,7 +221,7 @@ public sealed partial class InventoryWindow
                 storage[slot] = prototypes.ToList();
         }
 
-        // Storage entries are additive: loadout storage extends starting gear storage instead of replacing it.
+        // Содержимое хранилищ складывается: лоадаут дополняет стартовое снаряжение, а не заменяет его.
         foreach (var (slot, prototypes) in loadout.Storage)
         {
             if (!storage.TryGetValue(slot, out var list))

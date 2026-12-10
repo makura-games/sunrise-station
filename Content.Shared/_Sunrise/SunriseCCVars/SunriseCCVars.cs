@@ -142,6 +142,43 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<int> SponsorMinPlaytimeHours =
         CVarDef.Create("sponsor.min_playtime_hours", 0, CVar.SERVERONLY | CVar.ARCHIVE);
 
+    /// <summary>
+    /// Сколько секунд система ждёт ответа сайта на одну попытку покупки в спонсорском инвентаре.
+    /// Таймаут HTTP-клиента покупки не должен быть меньше этого значения.
+    /// </summary>
+    public static readonly CVarDef<float> SponsorInventoryPurchaseTimeout =
+        CVarDef.Create("sponsor.inventory_purchase_timeout", 15f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Сколько раз покупка повторяется с тем же ключом идемпотентности, если ответ сайта не получен.
+    /// </summary>
+    public static readonly CVarDef<int> SponsorInventoryPurchaseRetries =
+        CVarDef.Create("sponsor.inventory_purchase_retries", 2, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Длина окна rate limit для запросов покупки в спонсорском инвентаре, в секундах.
+    /// </summary>
+    public static readonly CVarDef<float> SponsorInventoryPurchaseRateLimitPeriod =
+        CVarDef.Create("sponsor.inventory_purchase_rate_limit_period", 10f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Максимальное количество запросов покупки за окно rate limit.
+    /// </summary>
+    public static readonly CVarDef<int> SponsorInventoryPurchaseRateLimitCount =
+        CVarDef.Create("sponsor.inventory_purchase_rate_limit_count", 5, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Длина окна rate limit для сохранения раскладок спонсорского инвентаря, в секундах.
+    /// </summary>
+    public static readonly CVarDef<float> SponsorInventoryProfileRateLimitPeriod =
+        CVarDef.Create("sponsor.inventory_profile_rate_limit_period", 10f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Максимальное количество сохранений раскладок за окно rate limit.
+    /// </summary>
+    public static readonly CVarDef<int> SponsorInventoryProfileRateLimitCount =
+        CVarDef.Create("sponsor.inventory_profile_rate_limit_count", 20, CVar.SERVERONLY);
+
     /*
      *  Приветствия
      */

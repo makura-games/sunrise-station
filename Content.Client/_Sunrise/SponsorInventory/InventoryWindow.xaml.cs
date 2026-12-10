@@ -22,21 +22,17 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Client.Utility;
-using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.SponsorInventory;
 
 /// <summary>
-/// Lobby window for editing sponsor inventory items and pet selection on the selected character profile.
+/// Окно лобби для настройки спонсорского инвентаря и питомца выбранного персонажа.
 /// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class InventoryWindow : DefaultWindow
 {
-    /*
-     * Main lifecycle, profile selection, tab state, and job selection for the sponsor inventory window.
-     */
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
@@ -45,14 +41,14 @@ public sealed partial class InventoryWindow : DefaultWindow
     [Dependency] private ILocalizationManager _loc = default!;
 
     private static readonly ProtoId<ItemSizePrototype> PocketableItemSize = "Small";
-    private const string PlacementFilterAll = "";
-    private const string PlacementFilterBag = "__bag";
-    private const string PlacementFilterAnySlot = "__slot";
+    private const string PlacementFilterAll = SunriseInventoryConstants.PlacementFilterAll;
+    private const string PlacementFilterBag = SunriseInventoryConstants.PlacementFilterBag;
+    private const string PlacementFilterAnySlot = SunriseInventoryConstants.PlacementFilterAnySlot;
     private const string StorageTileEmptyTexturePath = "Storage/tile_empty";
     private const string StorageTileBlockedTexturePath = "Storage/tile_blocked";
     private const int BagTileSize = 32;
 
-    // InventoryDisplay uses logical grid coordinates, so Sunrise-only slots get stable positions here instead of relying on prototype order.
+    // InventoryDisplay работает с логической сеткой, поэтому позиции слотов Sunrise заданы явно, а не порядком прототипов.
     private static readonly Dictionary<string, Vector2i> LogicalSlotPositions = new()
     {
         ["head"] = new Vector2i(2, 0),
@@ -73,7 +69,7 @@ public sealed partial class InventoryWindow : DefaultWindow
 
         ["id"] = new Vector2i(0, 4),
         ["belt"] = new Vector2i(1, 4),
-        ["back"] = new Vector2i(2, 4),
+        [SunriseInventoryConstants.BackSlot] = new Vector2i(2, 4),
         ["pocket1"] = new Vector2i(3, 4),
         ["pocket2"] = new Vector2i(4, 4),
         ["suitstorage"] = new Vector2i(5, 4),
@@ -84,7 +80,7 @@ public sealed partial class InventoryWindow : DefaultWindow
 
     private readonly DragDropHelper<InventoryPaletteItemControl> _dragHelper;
 
-    // OptionButton only reports integer ids, so these lists map UI ids back to job ids and placement filter values.
+    // OptionButton отдаёт только числовые id, поэтому списки сопоставляют их с профессиями и фильтрами размещения.
     private readonly List<string?> _jobOptions = new();
     private readonly List<string> _placementOptions = new();
     private readonly Dictionary<SlotControl, string> _slotControls = new();
@@ -94,14 +90,13 @@ public sealed partial class InventoryWindow : DefaultWindow
 
     private ISharedSponsorsManager? _sponsors;
     private SunriseInventorySystem _sponsorInventory = default!;
-    private SharedContainerSystem _container = default!;
     private InventorySystem _inventory = default!;
     private SharedStorageSystem _storage = default!;
     private ItemSystem _item = default!;
     private SpriteSystem _sprite = default!;
     private EntityWhitelistSystem _whitelist = default!;
 
-    // Edited data is cloned into the window first; SaveButton is the only path that publishes it back to the caller.
+    // Окно правит копии данных, наружу их отдаёт только SaveButton.
     private HumanoidCharacterProfile? _characterProfile;
     private SunriseInventoryProfile _editedInventoryProfile = new();
     private int? _characterSlot;
@@ -117,12 +112,12 @@ public sealed partial class InventoryWindow : DefaultWindow
     private bool _externalSubscriptionsDetached;
 
     /// <summary>
-    /// Raised with cloned character and sponsor inventory profiles when the user saves this window.
+    /// Вызывается при сохранении с копиями профиля персонажа и спонсорского инвентаря.
     /// </summary>
     public event Action<HumanoidCharacterProfile, int, SunriseInventoryProfile>? OnSaveRequested;
 
     /// <summary>
-    /// Raised when the selected sponsor pet changes. Null clears the pet selection.
+    /// Вызывается при смене спонсорского питомца; null снимает выбор.
     /// </summary>
     public event Action<string?>? OnPetSelected;
 
@@ -132,21 +127,20 @@ public sealed partial class InventoryWindow : DefaultWindow
         IoCManager.InjectDependencies(this);
         IoCManager.Instance!.TryResolveType(out _sponsors);
 
-        // These style classes are applied here because the panels are shared across tab and editor modes.
         ContentPanel.AddStyleClass(SunriseStyleClass.SponsorInventoryContentPanel);
         BagPanel.AddStyleClass(SunriseStyleClass.SponsorInventoryBagPanel);
         PalettePanel.AddStyleClass(SunriseStyleClass.SponsorInventoryPalettePanel);
         PaletteListPanel.AddStyleClass(SunriseStyleClass.SponsorInventoryPaletteListPanel);
+        InventoryUnavailableLabel.AddStyleClass(SunriseStyleClass.SponsorInventoryStateWarning);
 
         _sponsorInventory = _entManager.System<SunriseInventorySystem>();
-        _container = _entManager.System<SharedContainerSystem>();
         _inventory = _entManager.System<InventorySystem>();
         _storage = _entManager.System<SharedStorageSystem>();
         _item = _entManager.System<ItemSystem>();
         _sprite = _entManager.System<SpriteSystem>();
         _whitelist = _entManager.System<EntityWhitelistSystem>();
 
-        // DragDropHelper owns gesture timing; target resolution stays in this window because it depends on current tab state.
+        // DragDropHelper отвечает за жест, а цель сброса определяет окно: она зависит от текущей вкладки.
         _dragHelper = new DragDropHelper<InventoryPaletteItemControl>(OnBeginDrag, OnContinueDrag, OnEndDrag);
 
         SourceFilter.AddItem(Loc.GetString("sunrise-inventory-filter-all"), (int)InventoryPaletteSourceFilter.All);
@@ -174,7 +168,6 @@ public sealed partial class InventoryWindow : DefaultWindow
         ItemSearch.OnTextChanged += _ => RefreshPalette();
         BagGridHost.MouseFilter = MouseFilterMode.Stop;
 
-        // Changing jobs invalidates the preview dummy, slot layout, bag grid, and palette placement filters.
         JobOption.OnItemSelected += args =>
         {
             JobOption.SelectId(args.Id);
@@ -190,6 +183,8 @@ public sealed partial class InventoryWindow : DefaultWindow
 
         LoadoutTabButton.OnPressed += _ => SelectTab(InventoryTab.Equipment);
         PetsTabButton.OnPressed += _ => SelectTab(InventoryTab.Pets);
+        EntriesTabButton.OnPressed += _ => SelectTab(InventoryTab.Entries);
+        InitializeEntriesTab();
         RotateLeftButton.OnPressed += _ =>
         {
             _previewRotation = _previewRotation.TurnCw();
@@ -218,15 +213,10 @@ public sealed partial class InventoryWindow : DefaultWindow
         _playerCache.CacheChanged += RefreshPets;
         _sponsorInventory.InventoryDataChanged += OnInventoryDataChanged;
 
-        if (_sponsors != null)
-            _sponsors.LoadedSponsorInventoryConfig += OnSponsorInventoryConfigLoaded;
-
         LoadoutTabButton.Pressed = true;
+        RefreshInventoryUnavailable();
     }
 
-    /// <summary>
-    /// Replaces the character and sponsor inventory profile currently edited by this window.
-    /// </summary>
     public void SetProfile(HumanoidCharacterProfile? profile, int? characterSlot, SunriseInventoryProfile sponsorInventory)
     {
         var previousJob = CurrentJobId;
@@ -237,14 +227,10 @@ public sealed partial class InventoryWindow : DefaultWindow
         SaveButton.Disabled = _characterProfile == null || _characterSlot == null;
         ProfileName.Text = _characterProfile?.Name ?? Loc.GetString("sunrise-inventory-no-profile");
 
-        // Keep the previously selected job when possible; otherwise fall back to the profile's preferred job order.
         BuildJobOptions(previousJob);
         RefreshSelectedTab();
     }
 
-    /// <summary>
-    /// Rebuilds the pet list from the currently cached sponsor data.
-    /// </summary>
     public void RefreshPets()
     {
         PetsList.RemoveAllChildren();
@@ -253,7 +239,7 @@ public sealed partial class InventoryWindow : DefaultWindow
         var localSession = _player.LocalSession;
         var availablePets = GetAvailablePets(localSession);
 
-        // Pet selection is saved by the owning lobby/profile flow, so these buttons only raise a selection callback.
+        // Питомца сохраняет лобби, кнопки только сообщают о выборе.
         var clearButton = new Button
         {
             Text = Loc.GetString("sunrise-inventory-pets-clear"),
@@ -289,9 +275,6 @@ public sealed partial class InventoryWindow : DefaultWindow
         }
     }
 
-    /// <summary>
-    /// Detaches event handlers registered against managers and systems outside of the window tree.
-    /// </summary>
     public void DetachExternalSubscriptions()
     {
         if (_externalSubscriptionsDetached)
@@ -302,9 +285,6 @@ public sealed partial class InventoryWindow : DefaultWindow
         _sponsorInventory.InventoryDataChanged -= OnInventoryDataChanged;
         ClearDragGhost();
         ClearPreviewDummy();
-
-        if (_sponsors != null)
-            _sponsors.LoadedSponsorInventoryConfig -= OnSponsorInventoryConfigLoaded;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -313,13 +293,9 @@ public sealed partial class InventoryWindow : DefaultWindow
         _dragHelper.Update(args.DeltaSeconds);
     }
 
-    private void OnSponsorInventoryConfigLoaded(SponsorInventoryConfig config)
-    {
-        RefreshEquipment();
-    }
-
     private void OnInventoryDataChanged()
     {
+        RefreshInventoryUnavailable();
         RefreshSelectedTab();
     }
 
@@ -327,12 +303,13 @@ public sealed partial class InventoryWindow : DefaultWindow
     {
         _selectedTab = tab;
 
-        // Keep both button state and content visibility explicit; the buttons are not a built-in TabContainer.
         LoadoutTabButton.Pressed = tab == InventoryTab.Equipment;
         PetsTabButton.Pressed = tab == InventoryTab.Pets;
+        EntriesTabButton.Pressed = tab == InventoryTab.Entries;
 
         EquipmentContent.Visible = tab == InventoryTab.Equipment;
         PetsContent.Visible = tab == InventoryTab.Pets;
+        EntriesContent.Visible = tab == InventoryTab.Entries;
 
         RefreshSelectedTab();
     }
@@ -346,6 +323,9 @@ public sealed partial class InventoryWindow : DefaultWindow
                 break;
             case InventoryTab.Pets:
                 RefreshPets();
+                break;
+            case InventoryTab.Entries:
+                RefreshEntries();
                 break;
         }
     }
@@ -362,7 +342,7 @@ public sealed partial class InventoryWindow : DefaultWindow
             AddJobOption(job.LocalizedName, job.ID);
         }
 
-        // Option ids are dense list indices, so selectedJob must be resolved after the list has been rebuilt.
+        // Id опций — индексы списка, поэтому выбранная профессия ищется только после его пересборки.
         var selectedJob = IsSelectableJob(previousJob)
             ? previousJob
             : GetPreferredProfileJob();

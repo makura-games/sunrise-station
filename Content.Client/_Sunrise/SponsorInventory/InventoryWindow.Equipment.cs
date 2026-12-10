@@ -26,7 +26,6 @@ public sealed partial class InventoryWindow
         "socks",
     };
 
-    // Equipment slot layout and slot-selection behavior for the sponsor inventory window.
     private void RefreshEquipment()
     {
         ClearPreviewDummy();
@@ -74,7 +73,7 @@ public sealed partial class InventoryWindow
             .LoadProfileEntity(_characterProfile, job, true);
         ApplySpeciesInventoryTemplateToPreview(_previewDummy.Value, job);
 
-        // The preview entity is the canonical temporary model: slot checks, bag fitting, palette filtering, and rendering all use it.
+        // Превью-сущность — единственная модель: по ней проверяются слоты, вместимость сумок и фильтры палитры.
         ApplySponsorSlotsToPreview(_previewDummy.Value, GetSponsorSelectionSnapshot());
         EnsureSelectedLoadoutStorage(_previewDummy.Value, roleLoadout);
         CharacterPreview.SetEntity(_previewDummy);
@@ -98,7 +97,7 @@ public sealed partial class InventoryWindow
         var jobLoadoutId = LoadoutSystem.GetJobPrototype(jobId);
         var roleLoadout = GetRoleLoadout(jobLoadoutId);
 
-        // SetDefault can add required loadouts, so write the normalized loadout back to the cloned profile before rendering.
+        // SetDefault может добавить обязательные лоадауты, поэтому возвращаем нормализованный лоадаут в клон профиля.
         roleLoadout.SetDefault(_characterProfile, _player.LocalSession, _prototype);
         _characterProfile = _characterProfile?.WithLoadout(roleLoadout);
         return roleLoadout;
@@ -203,7 +202,7 @@ public sealed partial class InventoryWindow
         };
         InventoryHost.AddChild(display);
 
-        // Labels are cached by slot id because later palette/status messages only know the string slot name.
+        // Кэш по id слота: сообщения палитры и статуса знают только строковое имя слота.
         var selection = GetSponsorSelectionSnapshot();
         foreach (var slot in slots)
         {
@@ -262,7 +261,7 @@ public sealed partial class InventoryWindow
         if (occupiedPositions.Add(position))
             return position;
 
-        // Custom slots can collide with upstream UIWindowPosition values; walk diagonally until a free display cell is found.
+        // Свои слоты могут совпасть с позициями апстрима, поэтому сдвигаемся по диагонали до свободной ячейки.
         for (var distance = 1; distance < 32; distance++)
         {
             for (var xOffset = 0; xOffset <= distance; xOffset++)
@@ -291,7 +290,7 @@ public sealed partial class InventoryWindow
         _bagEditorOpen = false;
         _selectedEquipmentSlot = slot;
 
-        // Selecting a slot also selects the matching placement filter so search results stay scoped to that slot.
+        // Выбор слота включает фильтр размещения, чтобы поиск оставался в пределах слота.
         var placementIndex = _placementOptions.IndexOf(slot);
         if (placementIndex >= 0)
         {

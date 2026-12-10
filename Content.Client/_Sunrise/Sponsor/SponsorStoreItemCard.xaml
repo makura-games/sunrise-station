@@ -1,30 +1,65 @@
 <ContainerButton xmlns="https://spacestation14.io"
                  xmlns:sf="clr-namespace:Content.Client._Sunrise.Sheetlets.SciFiStyle"
-                 xmlns:system="clr-namespace:System;assembly=System.Runtime"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 MaxHeight="220"
+                 MaxHeight="256"
                  MaxWidth="150"
-                 MinHeight="220"
+                 MinHeight="256"
                  MinWidth="150"
                  RectClipContent="True">
     <BoxContainer
         HorizontalExpand="True"
         Margin="6"
         Orientation="Vertical"
-        SeparationOverride="5"
+        SeparationOverride="4"
         VerticalExpand="True">
         <Control
+            HorizontalAlignment="Center"
+            Margin="0 4 0 0"
+            SetSize="76 76">
+            <Control
+                Name="PreviewHost"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
+        </Control>
+
+        <Label
+            Name="ItemRarity"
+            Align="Center"
+            HorizontalAlignment="Center"
+            StyleClasses="font-small" />
+
+        <Label
+            Name="ItemName"
+            Align="Center"
+            FontColorOverride="{x:Static sf:SciFiPalette.Text}"
+            HorizontalAlignment="Center"
             HorizontalExpand="True"
-            Margin="0 6 0 0"
-            MaxHeight="74"
-            MinHeight="72">
+            MaxHeight="56"
+            MaxWidth="126"
+            MinHeight="36"
+            VAlign="Center" />
+
+        <Label
+            Name="ItemState"
+            Align="Center"
+            ClipText="True"
+            HorizontalAlignment="Center"
+            MaxWidth="138"
+            StyleClasses="font-small"
+            Visible="False" />
+
+        <Control VerticalExpand="True" />
+
+        <BoxContainer
+            HorizontalExpand="True"
+            Orientation="Vertical"
+            SeparationOverride="4">
             <BoxContainer
-                HorizontalAlignment="Left"
-                Margin="0 0 0 0"
+                HorizontalAlignment="Center"
                 MouseFilter="Ignore"
                 Orientation="Horizontal"
                 SeparationOverride="3"
-                VerticalAlignment="Top">
+                VerticalAlignment="Center">
                 <TextureRect
                     SetSize="20 20"
                     Stretch="KeepAspectCentered"
@@ -36,32 +71,7 @@
                     VAlign="Center"
                     StyleClasses="font-small" />
             </BoxContainer>
-            <EntityPrototypeView
-                Name="ItemPreview"
-                HorizontalAlignment="Center"
-                OverrideDirection="South"
-                Scale="2.6 2.6"
-                SetSize="72 72" />
-        </Control>
 
-        <Label
-            Name="ItemName"
-            Align="Center"
-            FontColorOverride="{x:Static sf:SciFiPalette.Text}"
-            HorizontalAlignment="Center"
-            HorizontalExpand="True"
-            Margin="0 3 0 0"
-            MaxHeight="56"
-            MaxWidth="126"
-            MinHeight="42"
-            VAlign="Center" />
-
-        <Control VerticalExpand="True" />
-
-        <BoxContainer
-            HorizontalExpand="True"
-            Orientation="Vertical"
-            SeparationOverride="4">
             <Button
                 Name="BuyButton"
                 HorizontalExpand="True"
@@ -72,4 +82,11 @@
                 StyleClasses="SciFiBuyButton" />
         </BoxContainer>
     </BoxContainer>
+    <PanelContainer
+        Name="RarityStripe"
+        HorizontalExpand="True"
+        MouseFilter="Ignore"
+        SetHeight="3"
+        StyleClasses="SponsorInventoryRarityStripe"
+        VerticalAlignment="Bottom" />
 </ContainerButton>

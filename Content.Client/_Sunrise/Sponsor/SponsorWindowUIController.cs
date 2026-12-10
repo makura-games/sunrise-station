@@ -1,15 +1,25 @@
-using Content.Client._Sunrise.Sponsor;
 using Content.Client.Lobby;
-using Content.Sunrise.Interfaces.Shared;
+using Content.Shared._Sunrise.Pets;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Sponsor;
 
-public sealed partial class SponsorWindowUIController : UIController, IOnStateExited<LobbyState>
+public sealed partial class SponsorWindowUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
 {
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
     private SponsorWindow? _window;
+    private bool _petPreviewWarmedUp;
+
+    public void OnStateEntered(LobbyState state)
+    {
+        WarmUpPetPreview();
+    }
+
     public void OnStateExited(LobbyState state)
     {
         _window?.Close();
@@ -31,6 +41,23 @@ public sealed partial class SponsorWindowUIController : UIController, IOnStateEx
             window.Close();
         else
             OpenWindow();
+    }
+
+    // Первый спавн моба в клиенте стоит сотни миллисекунд, поэтому платим его на загрузке лобби, а не на карточке питомца в магазине.
+    private void WarmUpPetPreview()
+    {
+        if (_petPreviewWarmedUp)
+            return;
+
+        _petPreviewWarmedUp = true;
+        foreach (var pet in _prototype.EnumeratePrototypes<PetSelectionPrototype>())
+        {
+            if (!_prototype.HasIndex(pet.PetEntity))
+                continue;
+
+            _entity.DeleteEntity(_entity.SpawnEntity(pet.PetEntity, MapCoordinates.Nullspace));
+            return;
+        }
     }
 
     private SponsorWindow EnsureWindow()

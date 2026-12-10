@@ -1,4 +1,4 @@
-using Content.Client._Sunrise.SponsorInventory;
+using Content.Client._Sunrise.Sheetlets.SciFiStyle;
 using Content.Client.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -8,7 +8,7 @@ using static Content.Client.Stylesheets.StylesheetHelpers;
 namespace Content.Client._Sunrise.Sheetlets;
 
 /// <summary>
-/// Style rules for the sponsor inventory lobby window.
+/// Стили окна спонсорского инвентаря в лобби.
 /// </summary>
 [CommonSheetlet]
 public sealed class SponsorInventorySheetlet<T> : Sheetlet<T> where T : PalettedStylesheet
@@ -42,24 +42,73 @@ public sealed class SponsorInventorySheetlet<T> : Sheetlet<T> where T : Paletted
                 .Class(SunriseStyleClass.SponsorInventoryPaletteListPanel)
                 .Panel(MakePanel(paletteBackground, borderSoft, 0)),
 
-            E<InventoryPaletteItemControl>()
+            // Карточки палитры и вкладки «Мои предметы» оформлены одинаково.
+            E<ContainerButton>()
                 .Class(SunriseStyleClass.SponsorInventoryPaletteItem)
                 .ParentOf(E())
                 .ParentOf(E<Label>())
                 .FontColor(InventoryTextMuted),
 
-            E<InventoryPaletteItemControl>()
+            E<ContainerButton>()
                 .Class(SunriseStyleClass.SponsorInventoryPaletteItemSelected)
                 .ParentOf(E())
                 .ParentOf(E<Label>())
                 .FontColor(InventoryText),
 
-            E<InventoryPaletteItemControl>()
+            E<ContainerButton>()
                 .Class(SunriseStyleClass.SponsorInventoryPaletteItemUnavailable)
                 .ParentOf(E())
                 .ParentOf(E<Label>())
                 .FontColor(InventoryTextDisabled),
+
+            E<PanelContainer>()
+                .Class(SunriseStyleClass.SponsorInventoryEntryPanel)
+                .Panel(MakePanel(insetBackground, borderSoft, 8)),
+
+            E<PanelContainer>()
+                .Class(SunriseStyleClass.SponsorInventoryKindBadge)
+                .Panel(MakePanel(SciFiPalette.AccentSoft, SciFiPalette.Accent, 0)),
+
+            E<PanelContainer>()
+                .Class(SunriseStyleClass.SponsorInventoryKindBadge)
+                .ParentOf(E<Label>())
+                .FontColor(SciFiPalette.Accent),
+
+            E<Label>()
+                .Class(SunriseStyleClass.SponsorInventoryStatePositive)
+                .FontColor(sheet.PositivePalette.Text),
+
+            E<Label>()
+                .Class(SunriseStyleClass.SponsorInventoryStateWarning)
+                .FontColor(sheet.NegativePalette.Text),
+
+            RarityStripe(SunriseStyleClass.SponsorInventoryRarityStandard, SponsorInventoryPalette.RarityStandard),
+            RarityLabel(SunriseStyleClass.SponsorInventoryRarityStandard, SponsorInventoryPalette.RarityStandard),
+            RarityStripe(SunriseStyleClass.SponsorInventoryRarityRare, SponsorInventoryPalette.RarityRare),
+            RarityLabel(SunriseStyleClass.SponsorInventoryRarityRare, SponsorInventoryPalette.RarityRare),
+            RarityStripe(SunriseStyleClass.SponsorInventoryRarityMythic, SponsorInventoryPalette.RarityMythic),
+            RarityLabel(SunriseStyleClass.SponsorInventoryRarityMythic, SponsorInventoryPalette.RarityMythic),
+            RarityStripe(SunriseStyleClass.SponsorInventoryRarityLegendary, SponsorInventoryPalette.RarityLegendary),
+            RarityLabel(SunriseStyleClass.SponsorInventoryRarityLegendary, SponsorInventoryPalette.RarityLegendary),
         ];
+    }
+
+    private static MutableSelector RarityStripe(string rarityClass, Color color)
+    {
+        return E<PanelContainer>()
+            .Class(SunriseStyleClass.SponsorInventoryRarityStripe)
+            .Class(rarityClass)
+            .Panel(new StyleBoxFlat
+            {
+                BackgroundColor = color,
+            });
+    }
+
+    private static MutableSelector RarityLabel(string rarityClass, Color color)
+    {
+        return E<Label>()
+            .Class(rarityClass)
+            .FontColor(color);
     }
 
     private static StyleBoxFlat MakePanel(Color background, Color? border, float margin, int borderThickness = 1)

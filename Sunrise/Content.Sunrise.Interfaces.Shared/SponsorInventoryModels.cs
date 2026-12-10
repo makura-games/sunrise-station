@@ -4,57 +4,92 @@ using Robust.Shared.Serialization;
 namespace Content.Sunrise.Interfaces.Shared;
 
 /// <summary>
-/// Sponsor inventory catalog sent to clients and used by server validation.
+/// Вид предмета каталога: определяет, прототип какого типа записан в <see cref="SponsorInventoryItemInfo.Prototype"/>.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class SponsorInventoryConfig
+public enum SponsorInventoryItemKind : byte
 {
-    [JsonPropertyName("version")]
-    public string Version { get; set; } = string.Empty;
+    Equipment,
+    Species,
+    Marking,
+    Voice,
+    GhostTheme,
+    Pet,
+}
 
-    [JsonPropertyName("items")]
-    public SponsorInventoryItemInfo[] Items { get; set; } = [];
+[Serializable, NetSerializable]
+public enum SponsorInventoryRarity : byte
+{
+    Standard,
+    Rare,
+    Mythic,
+    Legendary,
+}
 
-    [JsonPropertyName("packs")]
-    public SponsorInventoryPackInfo[] Packs { get; set; } = [];
+[Serializable, NetSerializable]
+public enum SponsorInventoryEntrySource : byte
+{
+    Purchase,
+    Subscription,
+    BattlePass,
+    Compensation,
+    Manual,
+}
+
+[Serializable, NetSerializable]
+public enum SponsorInventoryOwnershipType : byte
+{
+    Permanent,
+    UntilDate,
+    Subscription,
+}
+
+[Serializable, NetSerializable]
+public enum SponsorInventoryEntryStatus : byte
+{
+    Active,
+    Suspended,
+    Expired,
+    Revoked,
+}
+
+[Serializable, NetSerializable]
+public enum SponsorInventoryEntryScope : byte
+{
+    Projects,
+    Network,
 }
 
 /// <summary>
-/// Условие временной выдачи предмета по спонсорскому тиру без покупки.
+/// Код ошибки покупки. Первая группа приходит от сайта, вторая выставляется игрой.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class SponsorInventoryTierAccessInfo
+public enum SponsorInventoryPurchaseError : byte
 {
-    /// <summary>
-    /// Требуемый спонсорский тир.
-    /// </summary>
-    [JsonPropertyName("value")]
-    public int Value { get; set; }
+    None,
+
+    UnknownItem,
+    UnknownPack,
+    ItemNotPurchasable,
+    AlreadyOwned,
+    InsufficientBalance,
+    IdempotencyConflict,
+    InvalidRequest,
 
     /// <summary>
-    /// Получают ли временный доступ более высокие тиры.
+    /// Ответ не получен, исход попытки неизвестен: система повторит запрос с тем же ключом.
     /// </summary>
-    [JsonPropertyName("inherit")]
-    public bool Inherit { get; set; } = true;
-}
-
-/// <summary>
-/// Альтернативные способы временно использовать предмет спонсорского инвентаря без владения.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class SponsorInventoryAccessInfo
-{
-    /// <summary>
-    /// Условие временного доступа по спонсорскому тиру или null, если тир не выдаёт предмет.
-    /// </summary>
-    [JsonPropertyName("tier")]
-    public SponsorInventoryTierAccessInfo? Tier { get; set; }
+    Timeout,
 
     /// <summary>
-    /// Набор прав, которые должны присутствовать одновременно.
+    /// Повторы исчерпаны, исход покупки будет уточнён при следующем обновлении инвентаря.
     /// </summary>
-    [JsonPropertyName("entitlements")]
-    public string[] Entitlements { get; set; } = [];
+    OutcomeUnknown,
+
+    Busy,
+    RateLimited,
+    Unavailable,
+    Unknown,
 }
 
 /// <summary>
@@ -67,20 +102,17 @@ public sealed class SponsorInventoryUsageInfo
     /// Профессии, которым разрешено использовать предмет.
     /// Объединяются с <see cref="Departments"/> по OR.
     /// </summary>
-    [JsonPropertyName("jobs")]
     public string[] Jobs { get; set; } = [];
 
     /// <summary>
     /// Отделы, профессиям которых разрешено использовать предмет.
     /// Если профессии и отделы не заданы, предмет разрешён всем профессиям вне исключений.
     /// </summary>
-    [JsonPropertyName("departments")]
     public string[] Departments { get; set; } = [];
 
     /// <summary>
     /// Профессии, которым запрещено использовать предмет независимо от разрешающих условий.
     /// </summary>
-    [JsonPropertyName("excludeJobs")]
     public string[] ExcludeJobs { get; set; } = [];
 }
 
@@ -90,291 +122,161 @@ public sealed class SponsorInventoryUsageInfo
 [Serializable, NetSerializable]
 public sealed class SponsorInventoryItemInfo
 {
-    [JsonPropertyName("id")]
     public string Id { get; set; } = string.Empty;
 
-    [JsonPropertyName("entityPrototype")]
-    public string EntityPrototype { get; set; } = string.Empty;
+    public SponsorInventoryItemKind Kind { get; set; }
+
+    /// <summary>
+    /// Идентификатор прототипа, тип которого задаёт <see cref="Kind"/>.
+    /// </summary>
+    public string Prototype { get; set; } = string.Empty;
+
+    public SponsorInventoryRarity Rarity { get; set; }
+
+    public bool Network { get; set; }
+
+    /// <summary>
+    /// Название с сайта; при null игра берёт название прототипа.
+    /// </summary>
+    public string? Name { get; set; }
+
+    public string? Description { get; set; }
 
     /// <summary>
     /// Ограничения использования предмета выбранной профессией. Не влияют на покупку.
     /// </summary>
-    [JsonPropertyName("usage")]
     public SponsorInventoryUsageInfo Usage { get; set; } = new();
 
-    /// <summary>
-    /// Условия временного доступа без владения: достаточный тир или одновременно все перечисленные права.
-    /// </summary>
-    [JsonPropertyName("access")]
-    public SponsorInventoryAccessInfo Access { get; set; } = new();
+    public bool Purchasable { get; set; }
 
-    /// <summary>
-    /// Можно ли купить предмет и отображать его в спонсорском магазине. Не зависит от <see cref="Access"/>.
-    /// </summary>
-    [JsonPropertyName("purchasable")]
-    public bool Purchasable { get; set; } = true;
-
-    [JsonPropertyName("price")]
     public int Price { get; set; }
+
+    /// <summary>
+    /// Поле для интерфейса: доступность определяют только записи владения.
+    /// </summary>
+    public int[] IncludedInTiers { get; set; } = [];
 }
 
 /// <summary>
-/// Catalog entry for a purchasable sponsor inventory pack.
+/// Набор предметов каталога, покупаемый одной операцией.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SponsorInventoryPackInfo
 {
-    [JsonPropertyName("id")]
     public string Id { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Optional display name supplied by the external sponsor service.
-    /// </summary>
-    [JsonPropertyName("name")]
     public string? Name { get; set; }
 
-    /// <summary>
-    /// Optional display description supplied by the external sponsor service.
-    /// </summary>
-    [JsonPropertyName("description")]
     public string? Description { get; set; }
 
-    /// <summary>
-    /// Optional entity prototype used to preview the pack in the UI.
-    /// </summary>
-    [JsonPropertyName("previewEntityPrototype")]
-    public string? PreviewEntityPrototype { get; set; }
+    public string? PreviewItemId { get; set; }
 
-    [JsonPropertyName("inventoryItemIds")]
-    public string[] InventoryItemIds { get; set; } = [];
+    public string[] ItemIds { get; set; } = [];
 
-    [JsonPropertyName("price")]
     public int Price { get; set; }
 }
 
 /// <summary>
-/// Initial sponsor inventory snapshot for one player session.
+/// Запись владения предметом.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class SponsorInventoryEntry
+{
+    public string Id { get; set; } = string.Empty;
+
+    public string ItemId { get; set; } = string.Empty;
+
+    public SponsorInventoryEntrySource Source { get; set; }
+
+    public SponsorInventoryOwnershipType OwnershipType { get; set; }
+
+    public SponsorInventoryEntryStatus Status { get; set; }
+
+    public SponsorInventoryEntryScope Scope { get; set; }
+
+    /// <summary>
+    /// Момент истечения в UTC или null для бессрочной записи.
+    /// </summary>
+    public DateTime? ExpiresAt { get; set; }
+
+    public string? GrantCode { get; set; }
+
+    /// <summary>
+    /// Момент выдачи в UTC.
+    /// </summary>
+    public DateTime GrantedAt { get; set; }
+
+    /// <summary>
+    /// Запись приостановил игровой сервер из-за требования наигранного времени, а не сайт. В договор с сайтом не входит.
+    /// </summary>
+    public bool PlaytimeLocked { get; set; }
+}
+
+/// <summary>
+/// Каталог и записи владения игрока, полученные одним ответом сайта.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SponsorInventoryInitialData
 {
-    [JsonPropertyName("catalogVersion")]
     public string CatalogVersion { get; set; } = string.Empty;
 
-    [JsonPropertyName("sponsorTier")]
+    public SponsorInventoryItemInfo[] Items { get; set; } = [];
+
+    public SponsorInventoryPackInfo[] Packs { get; set; } = [];
+
+    public SponsorInventoryEntry[] Entries { get; set; } = [];
+
     public int SponsorTier { get; set; }
 
-    [JsonPropertyName("entitlements")]
-    public string[] Entitlements { get; set; } = [];
+    public int Balance { get; set; }
 
-    [JsonPropertyName("ownedItemIds")]
-    public string[] OwnedItemIds { get; set; } = [];
-
-    [JsonPropertyName("profiles")]
-    public Dictionary<int, SponsorInventoryProfileInfo> Profiles { get; set; } = new();
-
-    /// <summary>
-    /// Optional sponsor inventory balance when the backing service exposes one.
-    /// </summary>
-    [JsonPropertyName("balance")]
-    public int? Balance { get; set; }
-
-    [JsonPropertyName("revision")]
     public string Revision { get; set; } = string.Empty;
 }
 
 /// <summary>
-/// Flexible response shape accepted from the external sponsor inventory initial-data endpoint.
-/// </summary>
-[Serializable]
-public sealed class SponsorInventoryInitialDataApiResponse
-{
-    /// <summary>
-    /// Complete catalog object, or null when the API returns catalog parts at the top level.
-    /// </summary>
-    [JsonPropertyName("config")]
-    public SponsorInventoryConfig? Config { get; set; }
-
-    /// <summary>
-    /// Legacy catalog version fallback used when catalogVersion is absent.
-    /// </summary>
-    [JsonPropertyName("version")]
-    public string? Version { get; set; }
-
-    /// <summary>
-    /// Catalog version returned by the external sponsor service.
-    /// </summary>
-    [JsonPropertyName("catalogVersion")]
-    public string? CatalogVersion { get; set; }
-
-    /// <summary>
-    /// Top-level catalog items used when config is absent.
-    /// </summary>
-    [JsonPropertyName("items")]
-    public SponsorInventoryItemInfo[]? Items { get; set; }
-
-    /// <summary>
-    /// Top-level catalog packs used when config is absent.
-    /// </summary>
-    [JsonPropertyName("packs")]
-    public SponsorInventoryPackInfo[]? Packs { get; set; }
-
-    /// <summary>
-    /// Sponsor tier returned by the inventory endpoint, or null to use the fallback sponsor tier.
-    /// </summary>
-    [JsonPropertyName("sponsorTier")]
-    public int? SponsorTier { get; set; }
-
-    /// <summary>
-    /// Итоговые спонсорские права, полученные от внешнего сервиса.
-    /// </summary>
-    [JsonPropertyName("entitlements")]
-    public string[]? Entitlements { get; set; }
-
-    /// <summary>
-    /// Owned sponsor inventory item IDs, or null when the service returns no ownership data.
-    /// </summary>
-    [JsonPropertyName("ownedItemIds")]
-    public string[]? OwnedItemIds { get; set; }
-
-    /// <summary>
-    /// Saved profiles keyed by character slot, or null when no profiles are returned.
-    /// </summary>
-    [JsonPropertyName("profiles")]
-    public Dictionary<int, SponsorInventoryProfileInfo>? Profiles { get; set; }
-
-    /// <summary>
-    /// Optional sponsor inventory balance returned by the backing service.
-    /// </summary>
-    [JsonPropertyName("balance")]
-    public int? Balance { get; set; }
-
-    /// <summary>
-    /// Revision token returned by the backing service, or null when the response is not revisioned.
-    /// </summary>
-    [JsonPropertyName("revision")]
-    public string? Revision { get; set; }
-
-    public SponsorInventoryConfig ToConfig()
-    {
-        var config = Config ?? new SponsorInventoryConfig
-        {
-            Items = Items ?? [],
-            Packs = Packs ?? [],
-        };
-
-        if (string.IsNullOrWhiteSpace(config.Version))
-            config.Version = !string.IsNullOrWhiteSpace(CatalogVersion)
-                ? CatalogVersion
-                : Version ?? string.Empty;
-
-        config.Items ??= [];
-        config.Packs ??= [];
-        return config;
-    }
-
-    public SponsorInventoryInitialData ToInfo(SponsorInventoryConfig config, int fallbackSponsorTier)
-    {
-        return new SponsorInventoryInitialData
-        {
-            CatalogVersion = !string.IsNullOrWhiteSpace(CatalogVersion)
-                ? CatalogVersion
-                : config.Version,
-            SponsorTier = SponsorTier ?? fallbackSponsorTier,
-            Entitlements = Entitlements ?? [],
-            OwnedItemIds = OwnedItemIds ?? [],
-            Profiles = Profiles ?? new Dictionary<int, SponsorInventoryProfileInfo>(),
-            Balance = Balance,
-            Revision = Revision ?? string.Empty,
-        };
-    }
-}
-
-/// <summary>
-/// External sponsor inventory profile DTO.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class SponsorInventoryProfileInfo
-{
-    [JsonPropertyName("global")]
-    public SponsorInventorySelectionInfo Global { get; set; } = new();
-
-    [JsonPropertyName("jobs")]
-    public Dictionary<string, SponsorInventorySelectionInfo> Jobs { get; set; } = new();
-}
-
-/// <summary>
-/// External sponsor inventory selection DTO for one global or job-specific layer.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class SponsorInventorySelectionInfo
-{
-    [JsonPropertyName("slotItems")]
-    public Dictionary<string, string> SlotItems { get; set; } = new();
-
-    [JsonPropertyName("bagItems")]
-    public List<string> BagItems { get; set; } = [];
-}
-
-/// <summary>
-/// Purchase request for exactly one sponsor inventory item or pack.
+/// Запрос покупки одного предмета или одного набора.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SponsorInventoryPurchaseRequest
 {
-    /// <summary>
-    /// Item ID to purchase, or null when the request purchases a pack.
-    /// </summary>
     [JsonPropertyName("itemId")]
     public string? ItemId { get; set; }
 
-    /// <summary>
-    /// Pack ID to purchase, or null when the request purchases a single item.
-    /// </summary>
     [JsonPropertyName("packId")]
     public string? PackId { get; set; }
 
+    /// <summary>
+    /// Ключ идемпотентности: один на попытку покупки, повторы идут с тем же значением.
+    /// </summary>
     [JsonPropertyName("idempotencyKey")]
     public string IdempotencyKey { get; set; } = string.Empty;
 }
 
 /// <summary>
-/// Result returned after saving a sponsor inventory profile.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class SponsorInventoryProfileSaveResult
-{
-    [JsonPropertyName("profile")]
-    public SponsorInventoryProfileInfo Profile { get; set; } = new();
-
-    [JsonPropertyName("revision")]
-    public string Revision { get; set; } = string.Empty;
-}
-
-/// <summary>
-/// Result returned after a sponsor inventory purchase attempt.
+/// Результат покупки: при успехе содержит только новые записи владения.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SponsorInventoryPurchaseResult
 {
-    [JsonPropertyName("success")]
     public bool Success { get; set; }
 
-    [JsonPropertyName("ownedItemIds")]
-    public string[] OwnedItemIds { get; set; } = [];
+    public SponsorInventoryEntry[] Entries { get; set; } = [];
 
-    /// <summary>
-    /// Updated sponsor inventory balance, or null when the backing service does not expose one.
-    /// </summary>
-    [JsonPropertyName("balance")]
+    public string? OperationId { get; set; }
+
     public int? Balance { get; set; }
 
-    [JsonPropertyName("revision")]
-    public string Revision { get; set; } = string.Empty;
+    public string? Revision { get; set; }
 
-    /// <summary>
-    /// Failure reason from the backing sponsor service, or null when the purchase succeeds.
-    /// </summary>
-    [JsonPropertyName("error")]
-    public string? Error { get; set; }
+    public SponsorInventoryPurchaseError Error { get; set; }
+
+    public static SponsorInventoryPurchaseResult Failed(SponsorInventoryPurchaseError error)
+    {
+        return new SponsorInventoryPurchaseResult { Error = error };
+    }
 }
+
+/// <summary>
+/// Данные аккаунта игрока, приходящие вместе с записями владения.
+/// </summary>
+public readonly record struct SponsorInventoryAccount(int SponsorTier, int Balance, string Revision);

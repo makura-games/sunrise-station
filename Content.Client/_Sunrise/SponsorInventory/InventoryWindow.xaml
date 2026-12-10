@@ -5,13 +5,11 @@
                     MinSize="1120 720"
                     SetSize="1150 790"
                     Resizable="True">
-    <!-- Keep this as the single XAML root for InventoryWindow partials; typed Name references are used across InventoryWindow.*.cs files. -->
     <PanelContainer>
         <BoxContainer Orientation="Vertical"
                       SeparationOverride="8"
                       HorizontalExpand="True"
                       VerticalExpand="True">
-            <!-- Header state is profile-driven: BuildJobOptions repopulates JobOption, and RefreshState controls SaveButton availability. -->
             <BoxContainer Orientation="Horizontal"
                           HorizontalExpand="True"
                           SeparationOverride="8">
@@ -29,7 +27,6 @@
                         MinWidth="120"/>
             </BoxContainer>
 
-            <!-- These are toggle-like tab buttons; SelectTab updates their Pressed state and swaps the visible content container below. -->
             <BoxContainer Orientation="Horizontal"
                           SeparationOverride="6">
                 <Button Name="LoadoutTabButton"
@@ -38,12 +35,18 @@
                 <Button Name="PetsTabButton"
                         Text="{Loc 'sunrise-inventory-tab-pets'}"
                         MinWidth="160"/>
+                <Button Name="EntriesTabButton"
+                        Text="{Loc 'sunrise-inventory-tab-entries'}"
+                        MinWidth="160"/>
             </BoxContainer>
+
+            <Label Name="InventoryUnavailableLabel"
+                   Text="{Loc 'sunrise-inventory-unavailable'}"
+                   Visible="False"/>
 
             <PanelContainer Name="ContentPanel"
                             HorizontalExpand="True"
                             VerticalExpand="True">
-                <!-- EquipmentContent is the default tab. Dynamic equipment, bag, and palette children are rebuilt when profile/job/selection changes. -->
                 <BoxContainer Name="EquipmentContent"
                               Orientation="Horizontal"
                               HorizontalExpand="True"
@@ -56,13 +59,11 @@
                         <Label Text="{Loc 'sunrise-inventory-slot-menu-hint'}"
                                StyleClasses="LabelSubText"
                                Margin="0 0 0 2"/>
-                        <!-- The top workspace combines the live character preview with the job-dependent inventory slot layout. -->
                         <BoxContainer Orientation="Horizontal"
                                       HorizontalExpand="True"
                                       VerticalExpand="True"
                                       SeparationOverride="8"
                                       MinHeight="220">
-                            <!-- CharacterPreview renders a temporary profile entity; sponsor selections are applied to this preview before display. -->
                             <BoxContainer Orientation="Vertical"
                                             MinWidth="200"
                                             SetWidth="200"
@@ -73,7 +74,6 @@
                                             Scale="8 8"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center"/>
-                                <!-- Rotation buttons only change SpriteView.OverrideDirection; they do not mutate the saved profile or loadout. -->
                                 <BoxContainer Orientation="Horizontal"
                                                 HorizontalAlignment="Center"
                                                 Margin="0 4 0 0">
@@ -97,14 +97,13 @@
                                              VerticalExpand="True"
                                              HScrollEnabled="True"
                                              VScrollEnabled="True">
-                                <!-- Intentional empty host: BuildInventoryLayout adds InventoryDisplay and SlotButton controls for the selected job. -->
+                                <!-- Слоты выбранной профессии добавляет BuildInventoryLayout. -->
                                 <Control Name="InventoryHost"
                                          HorizontalExpand="True"
                                          VerticalExpand="True"/>
                             </ScrollContainer>
                         </BoxContainer>
 
-                        <!-- BagPanel is both the selected backpack preview and the drop target area when the bag editor is open. -->
                         <PanelContainer Name="BagPanel"
                                         HorizontalExpand="True"
                                         MinHeight="210">
@@ -112,7 +111,6 @@
                                           HorizontalExpand="True"
                                           VerticalExpand="True"
                                           SeparationOverride="6">
-                                <!-- Bag title, capacity, and editor button text are rewritten from storage state in InventoryWindow.Storage/Palette. -->
                                 <BoxContainer Orientation="Horizontal"
                                               HorizontalExpand="True"
                                               SeparationOverride="6">
@@ -129,14 +127,13 @@
                                             Text="{Loc 'sunrise-inventory-bag-edit'}"
                                             MinWidth="150"/>
                                 </BoxContainer>
-                                <!-- BagHint becomes an editor hint only while bag editing is active and a preview storage exists. -->
                                 <Label Name="BagHint"
                                        StyleClasses="LabelSubText"/>
                                 <ScrollContainer HScrollEnabled="True"
                                                  VScrollEnabled="True"
                                                  HorizontalExpand="True"
                                                  VerticalExpand="True">
-                                    <!-- LayoutContainer is required for absolute tile/item placement; RenderBagGrid sets its size and children. -->
+                                    <!-- LayoutContainer нужен для абсолютного размещения клеток и предметов. -->
                                     <LayoutContainer Name="BagGridHost"
                                                      HorizontalExpand="True"
                                                      VerticalExpand="True"/>
@@ -147,7 +144,7 @@
 
                     <cc:VSeparator Margin="8 -8 0 -8"/>
 
-                    <!-- Right rail stays fixed-width so the equipment layout does not shift while filters rebuild the item palette. -->
+                    <!-- Фиксированная ширина не даёт раскладке экипировки сдвигаться при пересборке палитры. -->
                     <PanelContainer Name="PalettePanel"
                                      MinWidth="390"
                                      Margin="0 -8 -8 -8"
@@ -156,7 +153,6 @@
                                       HorizontalExpand="True"
                                       VerticalExpand="True"
                                       SeparationOverride="6">
-                            <!-- PaletteTitle switches between regular item selection and bag-editor wording. -->
                             <Label Name="PaletteTitle"
                                    Text="{Loc 'sunrise-inventory-palette-title'}"
                                    StyleClasses="LabelHeading"
@@ -165,12 +161,11 @@
                                            HorizontalExpand="True"
                                            SeparationOverride="6"
                                            Margin="8 0 8 0">
-                                <!-- Search and filters drive RefreshPalette; placement options are rebuilt from the current job slots. -->
                                 <LineEdit Name="ItemSearch"
                                            PlaceHolder="{Loc 'sunrise-inventory-search'}"
                                            HorizontalExpand="True"
                                            MinWidth="100"/>
-                                <!-- SourceFilter stays available in both modes; this label appears when bag editor hides PlacementFilter. -->
+                                <!-- Подпись видна, когда редактор сумки скрывает PlacementFilter. -->
                                 <Label Name="SourceFilterLabel"
                                        Text="{Loc 'sunrise-inventory-filter-source'}"
                                        StyleClasses="LabelSubText"
@@ -181,18 +176,15 @@
                                 <OptionButton Name="PlacementFilter"
                                               MinWidth="100"/>
                             </BoxContainer>
-                            <!-- StatusLabel is the shared feedback line for slot selection, invalid loadouts, full bags, and drag/drop errors. -->
                             <Label Name="StatusLabel"
                                    StyleClasses="LabelSubText"
                                    Margin="8 0 8 0"/>
-                            <!-- PaletteListPanel receives a runtime style class; the scroll content below is rebuilt rather than incrementally patched. -->
                             <PanelContainer Name="PaletteListPanel"
                                             HorizontalExpand="True"
                                             VerticalExpand="True">
                                 <ScrollContainer VerticalExpand="True"
                                                  HorizontalExpand="True"
                                                  HScrollEnabled="False">
-                                    <!-- RefreshPalette fills ItemPalette: regular mode uses one grid, bag editor mode inserts grouped headings and grids. -->
                                     <BoxContainer Name="ItemPalette"
                                                   Orientation="Vertical"
                                                   HorizontalExpand="True"/>
@@ -202,7 +194,6 @@
                     </PanelContainer>
                 </BoxContainer>
 
-                <!-- PetsContent shares ContentPanel with equipment and is populated from RefreshPets only when pet data is available. -->
                 <BoxContainer Name="PetsContent"
                               Orientation="Vertical"
                               HorizontalExpand="True"
@@ -210,11 +201,115 @@
                               Visible="False">
                     <ScrollContainer VerticalExpand="True"
                                      HScrollEnabled="False">
-                        <!-- PetsList is rebuilt as simple selection buttons; choosing a pet invokes the window callback instead of saving immediately. -->
                         <BoxContainer Name="PetsList"
                                       Orientation="Vertical"
                                       HorizontalExpand="True"/>
                     </ScrollContainer>
+                </BoxContainer>
+
+                <BoxContainer Name="EntriesContent"
+                              Orientation="Vertical"
+                              HorizontalExpand="True"
+                              VerticalExpand="True"
+                              SeparationOverride="6"
+                              Visible="False">
+                    <BoxContainer Orientation="Horizontal"
+                                  HorizontalExpand="True"
+                                  SeparationOverride="6">
+                        <LineEdit Name="EntriesSearch"
+                                  PlaceHolder="{Loc 'sunrise-inventory-search'}"
+                                  HorizontalExpand="True"
+                                  MinWidth="100"/>
+                        <Label Name="EntriesCountLabel"
+                               StyleClasses="LabelSubText"
+                               VerticalAlignment="Center"
+                               MinWidth="110"/>
+                    </BoxContainer>
+                    <BoxContainer Orientation="Horizontal"
+                                  HorizontalExpand="True"
+                                  VerticalExpand="True"
+                                  SeparationOverride="8">
+                        <PanelContainer Name="EntriesKindPanel"
+                                        MinWidth="190"
+                                        SetWidth="190"
+                                        VerticalExpand="True">
+                            <ScrollContainer HScrollEnabled="False"
+                                             VerticalExpand="True">
+                                <BoxContainer Name="EntriesKindList"
+                                              Orientation="Vertical"
+                                              HorizontalExpand="True"
+                                              SeparationOverride="4"/>
+                            </ScrollContainer>
+                        </PanelContainer>
+                        <PanelContainer Name="EntriesGridPanel"
+                                        HorizontalExpand="True"
+                                        VerticalExpand="True">
+                            <ScrollContainer HScrollEnabled="False"
+                                             HorizontalExpand="True"
+                                             VerticalExpand="True">
+                                <!-- Число колонок сетки задаёт код по ширине EntriesGridHost. -->
+                                <BoxContainer Name="EntriesGridHost"
+                                              Orientation="Vertical"
+                                              HorizontalExpand="True">
+                                    <GridContainer Name="EntriesGrid"
+                                                   Columns="1"
+                                                   HSeparationOverride="4"
+                                                   VSeparationOverride="4"/>
+                                    <Label Name="EntriesEmptyLabel"
+                                           StyleClasses="LabelSubText"
+                                           Margin="8"
+                                           Visible="False"/>
+                                </BoxContainer>
+                            </ScrollContainer>
+                        </PanelContainer>
+                        <!-- Прокручивается целиком, чтобы длинный список записей не обрезался. -->
+                        <PanelContainer Name="EntriesDetailsPanel"
+                                        MinWidth="300"
+                                        SetWidth="300"
+                                        VerticalExpand="True">
+                            <ScrollContainer HScrollEnabled="False"
+                                             VerticalExpand="True">
+                                <BoxContainer Orientation="Vertical"
+                                              HorizontalExpand="True"
+                                              SeparationOverride="6">
+                                    <Label Name="EntriesDetailsEmptyLabel"
+                                           Text="{Loc 'sunrise-inventory-entries-details-placeholder'}"
+                                           StyleClasses="LabelSubText"/>
+                                    <BoxContainer Name="EntriesDetails"
+                                                  Orientation="Vertical"
+                                                  HorizontalExpand="True"
+                                                  SeparationOverride="6"
+                                                  Visible="False">
+                                        <Control Name="EntriesDetailsPreviewHost"
+                                                 HorizontalExpand="True"
+                                                 SetHeight="128"/>
+                                        <RichTextLabel Name="EntriesDetailsName"
+                                                       HorizontalExpand="True"
+                                                       MaxWidth="270"/>
+                                        <BoxContainer Orientation="Horizontal"
+                                                      SeparationOverride="8">
+                                            <PanelContainer StyleClasses="SponsorInventoryKindBadge"
+                                                            VerticalAlignment="Center">
+                                                <Label Name="EntriesDetailsKind"
+                                                       Margin="6 1 6 1"/>
+                                            </PanelContainer>
+                                            <Label Name="EntriesDetailsRarity"
+                                                   VAlign="Center"/>
+                                        </BoxContainer>
+                                        <Label Name="EntriesDetailsScope"
+                                               StyleClasses="LabelSubText"/>
+                                        <cc:HSeparator Margin="0 4 0 4"/>
+                                        <Label Text="{Loc 'sunrise-inventory-entries-details-obtained'}"
+                                               StyleClasses="LabelHeading"/>
+                                        <BoxContainer Name="EntriesDetailsOwnership"
+                                                      Orientation="Vertical"
+                                                      HorizontalExpand="True"
+                                                      SeparationOverride="8"/>
+                                    </BoxContainer>
+                                </BoxContainer>
+                            </ScrollContainer>
+                        </PanelContainer>
+                    </BoxContainer>
                 </BoxContainer>
             </PanelContainer>
         </BoxContainer>

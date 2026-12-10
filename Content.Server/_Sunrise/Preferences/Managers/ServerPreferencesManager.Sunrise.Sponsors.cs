@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Sunrise.SponsorInventory;
 using Content.Shared.CCVar;
 using Content.Shared.Preferences;
 using Content.Sunrise.Interfaces.Shared;
@@ -16,6 +17,11 @@ public sealed partial class ServerPreferencesManager
     private void InitializeSunriseSponsors()
     {
         IoCManager.Instance!.TryResolveType(out _sponsors);
+    }
+
+    private void OnSunriseCharacterDeleted(NetUserId userId, int slot)
+    {
+        _dependencies.Resolve<IEntityManager>().System<SunriseInventorySystem>().OnCharacterDeleted(userId, slot);
     }
 
     private string[] GetSunriseSponsorPrototypes(NetUserId userId)
