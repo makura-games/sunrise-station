@@ -484,6 +484,9 @@
         Blunt: 22
         Structural: 10
     bluntStaminaDamageFactor: 1.5
+  - type: Prying
+    speedModifier: 1.5
+    pryPowered: true
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.5
     baseSprintSpeed: 4
