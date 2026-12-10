@@ -113,7 +113,7 @@ ent-ClothingUniformJumpsuitMilirUniform = облегающий комбинез�
 
 ent-SunriseJacketLeather = чёрная кожаная куртка
     .desc = Кожаная куртка с серебристыми вставками.
-ent-SunriseJacketLeatherChain = кожаная куртка с цепью
+ent-SunriseJacketLeatherChain = куртка с цепью
     .desc = Тёмная кожаная куртка с металлической цепью.
 
 ent-SunriseSweaterGreenYellow2 = зелёный двухполосый свитер
