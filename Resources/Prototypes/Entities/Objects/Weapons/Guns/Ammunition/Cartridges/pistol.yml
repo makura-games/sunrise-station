@@ -97,7 +97,7 @@
   parent: BaseCartridgePistol
   components:
   - type: CartridgeAmmo
-    proto: BulletPistolTracePractice
+    proto: BulletPistolPractice
   -  type: Sprite
      layers:
        - state: base
