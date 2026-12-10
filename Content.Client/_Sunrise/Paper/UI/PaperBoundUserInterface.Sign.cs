@@ -1,3 +1,9 @@
+// ReSharper disable once CheckNamespace
+namespace Content.Client.Paper.UI;
+
+/// <summary>
+/// Расширение интерфейса бумаги для обновления подписей и обработки отклонения сохранения текста.
+/// </summary>
 public sealed partial class PaperBoundUserInterface
 {
     /// <summary>
@@ -9,15 +15,10 @@ public sealed partial class PaperBoundUserInterface
     }
 
     /// <summary>
-    /// Обрабатывает сообщения от сервера, связанные с расширенной логикой подписей бумаги.
+    /// Разблокирует кнопку сохранения в открытом окне документа при отказе сервера.
     /// </summary>
-    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    public void HandleSaveRejected()
     {
-        base.ReceiveMessage(message);
-
-        if (message is PaperSaveRejectedMessage)
-        {
-            _window?.OnSaveRejected();
-        }
+        _window?.OnSaveRejected();
     }
 }
