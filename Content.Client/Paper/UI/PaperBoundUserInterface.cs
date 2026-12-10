@@ -4,7 +4,6 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
 using Content.Shared.Paper;
 using static Content.Shared.Paper.PaperComponent;
-using Content.Shared._Sunrise.Paper;
 
 namespace Content.Client.Paper.UI;
 
@@ -16,16 +15,6 @@ public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunr
 
     public PaperBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
-    }
-    // Sunrise edit - разблокируем кнопку Save при отклонении сохранения сервером
-    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
-    {
-        base.ReceiveMessage(message);
-
-        if (message is PaperSaveRejectedMessage)
-        {
-            _window?.OnSaveRejected();
-        }
     }
 
     protected override void Open()
@@ -57,5 +46,4 @@ public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunr
     {
         SendMessage(new PaperInputTextMessage(text));
     }
-
 }
