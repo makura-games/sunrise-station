@@ -23,7 +23,11 @@ public sealed partial class PaperWindow
     private void OnPopulateState(PaperComponent.PaperBoundUserInterfaceState state)
     {
         _lastState = state;
-        _isSaving = false;
+
+        if (_isSaving && Rope.Collapse(Input.TextRope) == state.Text)
+        {
+            _isSaving = false;
+        }
     }
 
     /// <summary>
