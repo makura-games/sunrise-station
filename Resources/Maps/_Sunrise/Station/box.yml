@@ -231942,17 +231942,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -32.46658,-29.490137
-- proto: RubberStampCommanderBlueShield
-  entities:
-  - uid: 41955
-    components:
-    - type: MetaData
-      name: печать офицера «Синий щит»
-    - type: Transform
-      parent: 2
-      pos: -10.7351885,-11.182873
-    - type: Stamp
-      stampedName: офицер «Синий щит»
 - proto: RubberStampDenied
   entities:
   - uid: 28653
