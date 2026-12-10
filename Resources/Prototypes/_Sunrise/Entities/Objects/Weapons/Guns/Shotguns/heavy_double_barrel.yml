@@ -4,6 +4,7 @@
   name: heavy double-barreled shotgun
   description: A heavy double-barreled shotgun chambered for 6-gauge shells.
   components:
+  - !Remove type: Construction
   - type: Sprite
     scale: 1, 1.25
   - type: GunSpreadModifier
