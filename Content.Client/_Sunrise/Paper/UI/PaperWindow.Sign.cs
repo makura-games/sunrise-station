@@ -14,6 +14,7 @@ namespace Content.Client.Paper.UI;
 public sealed partial class PaperWindow
 {
     public EntityUid PaperEntity;
+    private string? _lastServerText;
     private PaperComponent.PaperBoundUserInterfaceState? _lastState;
     private bool _isSaving;
 
@@ -27,7 +28,17 @@ public sealed partial class PaperWindow
         if (_isSaving && state.Mode == PaperComponent.PaperAction.Read)
         {
             _isSaving = false;
+            UpdateFillState();
         }
+    }
+
+    /// <summary>
+    /// Проверяет, есть ли в редакторе несохранённый черновик, который нельзя перезаписывать серверным текстом.
+    /// </summary>
+    private bool HasUnsavedDraft()
+    {
+        var currentInput = Rope.Collapse(Input.TextRope);
+        return currentInput.Length > 0 && currentInput != _lastServerText;
     }
 
     /// <summary>

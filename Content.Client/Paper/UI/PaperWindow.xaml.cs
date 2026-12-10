@@ -21,7 +21,7 @@ namespace Content.Client.Paper.UI
         [Dependency] private IInputManager _inputManager = default!;
         [Dependency] private IResourceCache _resCache = default!;
         [Dependency] private IEntitySystemManager _entitySystemManager = default!;
-        
+
         private static Color DefaultTextColor = new(25, 25, 25);
 
         // Default color for text which hasn't been changed using markup
@@ -257,12 +257,14 @@ namespace Content.Client.Paper.UI
             EditButtons.Visible = isEditing;
 
             var shouldCopyText = 0 == Input.TextLength && 0 != state.Text.Length;
-            if (!wasEditing || shouldCopyText)
+            if ((!wasEditing || shouldCopyText) && !HasUnsavedDraft())
             {
                 Input.TextRope = Rope.Leaf.Empty;
                 Input.CursorPosition = new TextEdit.CursorPos();
                 Input.InsertAtCursor(state.Text);
             }
+
+            _lastServerText = state.Text;
 
             UpdateWrittenText(state); // Sunrise edit - расчёт текста и отступа под печати и подписи
 
