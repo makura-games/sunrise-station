@@ -1,5 +1,5 @@
 - type: entity
-  id: PelletGrapeshotHeavy
+  id: SunrisePelletGrapeshotHeavy
   parent: PelletGrapeshot
   categories: [ HideSpawnMenu ]
   components:
@@ -11,18 +11,18 @@
         Structural: 10
 
 - type: entity
-  id: PelletGrapeshotHeavySpread
+  id: SunrisePelletGrapeshotHeavySpread
   parent: PelletGrapeshotSpread
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
-    proto: PelletGrapeshotHeavy
+    proto: SunrisePelletGrapeshotHeavy
     spread: 15
     count: 6
 
 - type: entity
   id: PelletShotgunBirdshotHeavySpread
-  parent: PelletShotgunTraceSpread
+  parent: SunrisePelletShotgunTrace
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
@@ -31,7 +31,7 @@
 
 - type: entity
   id: PelletShotgunFlechetteHeavySpread
-  parent: PelletShotgunTraceFlechetteSpread
+  parent: SunrisePelletShotgunTraceFlechetteSpread
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
