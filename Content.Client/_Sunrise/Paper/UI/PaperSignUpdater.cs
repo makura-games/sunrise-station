@@ -14,8 +14,17 @@ public sealed partial class ClientPaperSignSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<PaperSignComponent, PaperSaveRejectedMessage>(OnSaveRejected);
         SubscribeLocalEvent<PaperSignComponent, AfterAutoHandleStateEvent>(OnAfterState);
         SubscribeLocalEvent<ForgedSignatureComponent, AfterAutoHandleStateEvent>(OnAfterForgedState);
+    }
+
+    private void OnSaveRejected(Entity<PaperSignComponent> ent, ref PaperSaveRejectedMessage args)
+    {
+        if (!_ui.TryGetOpenUi<PaperBoundUserInterface>(ent.Owner, PaperUiKey.Key, out var bui))
+            return;
+
+        bui.HandleSaveRejected();
     }
 
     private void OnAfterState(Entity<PaperSignComponent> ent, ref AfterAutoHandleStateEvent args)
