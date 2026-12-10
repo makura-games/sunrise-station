@@ -76,3 +76,34 @@
     sprite: _Sunrise/Structures/Decoration/decorated_fir_tree.rsi
     layers:
     - state: base_v2
+
+- type: entity
+  parent: DecoratedFirTree
+  id: SunriseDecoratedFirTreeBig
+  suffix: NewYear
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/Structures/Decoration/decorated_fir_tree_64x96.rsi
+    layers:
+    - state: base
+
+- type: entity
+  parent: SunriseDecoratedFirTreeBig
+  id: SunriseDecoratedFirTreeBigPowered
+  suffix: NewYear
+  components:
+  - type: Sprite
+    layers:
+    - state: base_powered
+  - type: PointLight
+    color: "#FFD1A3"
+    radius: 12.0
+    energy: 4.5
+    softness: 12
+    enabled: true
+    lightMask: null
+    offset: 0,0
+    curveFactor: 0
+    falloff: 18
+  - type: RgbLightController
