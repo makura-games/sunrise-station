@@ -362,12 +362,12 @@ namespace Content.Client.Paper.UI
                     ("maxLength", MaxInputLength));
 
                 // Disable the save button if we've gone over the limit or waiting for server
-                SaveButton.Disabled = IsSaving || inputLength > MaxInputLength; // Sunrise edit
+                SaveButton.Disabled = _isSaving || inputLength > MaxInputLength; // Sunrise edit
             }
             else
             {
                 FillStatus.Text = "";
-                SaveButton.Disabled = IsSaving; // Sunrise edit
+                SaveButton.Disabled = _isSaving; // Sunrise edit
             }
         }
     }
