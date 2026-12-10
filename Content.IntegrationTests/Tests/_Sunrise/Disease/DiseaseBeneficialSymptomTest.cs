@@ -45,7 +45,12 @@ public sealed class DiseaseBeneficialSymptomTest : GameTest
 
                     // Запасной симптом воздушного пути подставляется в обход пулов стадий,
                     // поэтому его проверяем отдельно.
-                    if (protoMan.TryIndex(disease.DropletFallbackSymptom, out var fallback))
+                    if (!protoMan.TryIndex(disease.DropletFallbackSymptom, out var fallback))
+                    {
+                        Assert.Fail($"Болезнь \"{disease.ID}\" ссылается на несуществующий запасной симптом " +
+                                    $"\"{disease.DropletFallbackSymptom}\".");
+                    }
+                    else
                     {
                         Assert.That(fallback.Beneficial, Is.False,
                             $"Болезнь \"{disease.ID}\" берёт запасным симптомом воздушного пути " +
@@ -57,10 +62,13 @@ public sealed class DiseaseBeneficialSymptomTest : GameTest
                     {
                         foreach (var entry in disease.Stages[i].SymptomPool)
                         {
-                            // Несуществующие идентификаторы ловит линтер прототипов, здесь нас
-                            // интересует только природа найденного симптома.
+                            // Линтер прототипов не проверяет ProtoId внутри пулов, поэтому битую ссылку ловим здесь.
                             if (!protoMan.TryIndex(entry.Symptom, out var symptom))
+                            {
+                                Assert.Fail($"Болезнь \"{disease.ID}\" ссылается на несуществующий симптом " +
+                                            $"\"{entry.Symptom}\" на стадии {i}.");
                                 continue;
+                            }
 
                             Assert.That(symptom.Beneficial, Is.False,
                                 $"Болезнь \"{disease.ID}\" предлагает полезный симптом \"{entry.Symptom}\" " +

@@ -49,6 +49,9 @@ public sealed partial class DiseaseSystem
 
         for (var i = ent.Comp.Diseases.Count - 1; i >= 0; i--)
         {
+            if (i >= ent.Comp.Diseases.Count)
+                continue;
+
             Cure((ent.Owner, ent.Comp), i, reason);
         }
     }
@@ -175,8 +178,7 @@ public sealed partial class DiseaseSystem
     /// Подходит ли болезнь под фильтр лекарства.
     /// </summary>
     /// <remarks>
-    /// Лекарства перечисляют архетипы, а не конкретные штаммы: сыворотка от гриппа действует
-    /// на любой грипп этого раунда, в том числе на выведенный из него штамм.
+    /// Лекарства перечисляют архетипы, а не конкретные штаммы: сравнивается прототип, из которого собран штамм.
     /// </remarks>
     private static bool MatchesFilter(
         EntityUid id,

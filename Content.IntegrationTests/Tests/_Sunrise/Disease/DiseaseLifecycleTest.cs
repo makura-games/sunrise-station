@@ -12,8 +12,8 @@ namespace Content.IntegrationTests.Tests._Sunrise.Disease;
 /// Проводит болезнь по всему кругу: заражение, стадия, лечение, откат, иммунитет, повторное заражение.
 /// </summary>
 /// <remarks>
-/// Цикл ведётся через публичный API, а не через ожидание таймеров: переходы стадий вероятностные,
-/// и тест на ожидании был бы медленным и нестабильным.
+/// Полный круг ведётся через публичный API, а естественный откат проверяется на таймере:
+/// с секундной обработкой и нулевым шансом отката он детерминирован.
 /// </remarks>
 [TestFixture]
 [TestOf(typeof(DiseaseSystem))]
@@ -43,6 +43,48 @@ public sealed class DiseaseLifecycleTest : GameTest
   cureThreshold: 10
   immunity:
     type: Permanent
+  stages:
+  - minSymptoms: 0
+    maxSymptoms: 0
+  - minSymptoms: 1
+    maxSymptoms: 1
+    symptomPool:
+    - symptom: DiseaseTestSymptom
+
+- type: disease
+  id: DiseaseTestTimedRegression
+  name: disease-test-strain-name
+  rollStrain: false
+  routes: [ Contact ]
+  cureThreshold: 10
+  processInterval: 1
+  immunity:
+    type: Permanent
+  regression:
+    minDuration: 0
+    chance: 0
+    maxDuration: 1
+  stages:
+  - minSymptoms: 0
+    maxSymptoms: 0
+  - minSymptoms: 1
+    maxSymptoms: 1
+    symptomPool:
+    - symptom: DiseaseTestSymptom
+
+# Без шанса и потолка откат идёт только через фолбэк ShouldRegress.
+- type: disease
+  id: DiseaseTestStubbornRegression
+  name: disease-test-strain-name
+  rollStrain: false
+  routes: [ Contact ]
+  cureThreshold: 10
+  processInterval: 1
+  immunity:
+    type: Permanent
+  regression:
+    minDuration: 0
+    chance: 0
   stages:
   - minSymptoms: 0
     maxSymptoms: 0
@@ -150,6 +192,54 @@ public sealed class DiseaseLifecycleTest : GameTest
                     "Иммунитет обязан отбивать повторное заражение.");
                 Assert.That(disease.TryInfect(host, strainUid, DiseaseTransmissionRoute.Contact, chance: 1f), Is.False);
                 Assert.That(disease.HasDisease(host, strainUid), Is.False);
+            });
+        });
+    }
+
+    [Test]
+    [TestCase("DiseaseTestTimedRegression")]
+    [TestCase("DiseaseTestStubbornRegression")]
+    [Description("lets a treated disease regress on its own timer down to a cure with immunity")]
+    public async Task NaturalRegression(string strainId)
+    {
+        var server = Pair.Server;
+        var mapData = await Pair.CreateTestMap();
+
+        var disease = SEntMan.System<DiseaseSystem>();
+        EntityUid host = default;
+        EntityUid strainUid = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var registry = SEntMan.System<DiseaseRegistrySystem>();
+
+            host = SSpawnAtPosition("DiseaseTestHost", mapData.GridCoords);
+            var strain = registry.CreateStrain(strainId);
+            Assert.That(strain, Is.Not.Null, "Реестр не выдал штамм по тестовому прототипу.");
+
+            strainUid = strain!.Value;
+
+            Assert.That(disease.Infect(host, strainUid), Is.True, "Заражение не состоялось.");
+            Assert.That(disease.TrySetStage(host, strainUid, 1), Is.True);
+
+            disease.AddCureProgress(host, 10f);
+
+            Assert.That(disease.TryGetDisease(host, strainUid, out var instance), Is.True);
+            Assert.That(instance!.Recovering, Is.True, "На пороге болезнь обязана начать отступать.");
+        });
+
+        await RunSeconds(10);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(disease.HasDisease(host, strainUid), Is.False,
+                    "Отступающая болезнь обязана сама откатиться до излечения.");
+                Assert.That(SEntMan.HasComponent<DiseaseCarrierComponent>(host), Is.False,
+                    "С уходом последней болезни носитель перестаёт быть носителем.");
+                Assert.That(disease.HasImmunity(host, strainUid), Is.True,
+                    "Законченный курс лечения обязан дать иммунитет.");
             });
         });
     }
