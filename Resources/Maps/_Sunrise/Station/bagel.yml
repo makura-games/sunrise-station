@@ -174811,20 +174811,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 20.538784,18.544645
-- proto: ShuttleGunLongbowCircuitboard
-  entities:
-  - uid: 21607
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 23.626528,14.608244
-  - uid: 21609
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 23.511944,14.483243
 - proto: SignAi
   entities:
   - uid: 22923
