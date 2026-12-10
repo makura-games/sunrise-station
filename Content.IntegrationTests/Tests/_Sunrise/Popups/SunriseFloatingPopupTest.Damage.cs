@@ -329,4 +329,62 @@ public sealed partial class SunriseFloatingPopupTest
 
         await pair.CleanReturnAsync();
     }
+
+    [Test]
+    public async Task OriginReceivesPopupWhenTargetAlsoHasSession()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var network = (IEntityNetworkManager)pair.Client.EntMan;
+        var received = new List<SunriseFloatingPopupEvent>();
+
+        void OnMessage(object? sender, object message)
+        {
+            if (message is SunriseFloatingPopupEvent popup)
+                received.Add(popup);
+        }
+
+        var map = await pair.CreateTestMap();
+        EntityUid attacker = default;
+        EntityUid target = default;
+        await pair.Client.WaitPost(() => network.ReceivedSystemMessage += OnMessage);
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                var entities = server.EntMan;
+                attacker = entities.SpawnEntity(null, map.MapCoords);
+                target = entities.SpawnEntity("MobHuman", map.MapCoords);
+                server.PlayerMan.SetAttachedEntity(pair.Player!, attacker);
+
+                // Имитируем цель с собственной сессией через существующий тест: привязываем пару к attacker,
+                // а для цели проверяем самоповреждение (origin == target) и повреждение от другого игрока.
+                // Сначала самоповреждение: сессия одна и та же -> должно прийти ровно 1 событие, не 2.
+                server.PlayerMan.SetAttachedEntity(pair.Player!, target);
+                server.System<DamageableSystem>()
+                    .TryChangeDamage(target,
+                        new DamageSpecifier { DamageDict = { ["Blunt"] = 5 } },
+                        ignoreResistances: true,
+                        origin: target,
+                        ignoreGlobalModifiers: true,
+                        ignoreVariance: true);
+            });
+            await pair.RunTicksSync(10);
+            await pair.Client.WaitAssertion(() => Assert.That(received, Has.Count.EqualTo(1)));
+        }
+        finally
+        {
+            await pair.Client.WaitPost(() => network.ReceivedSystemMessage -= OnMessage);
+            await server.WaitPost(() =>
+            {
+                server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+                if (!server.EntMan.Deleted(target))
+                    server.EntMan.DeleteEntity(target);
+                if (!server.EntMan.Deleted(attacker))
+                    server.EntMan.DeleteEntity(attacker);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
 }

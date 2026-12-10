@@ -609,6 +609,15 @@
     Bloodstream:
       metabolismRate: 0.2
       effects:
+      # Sunrise added start - приступы смятения при выраженном отравлении бунготоксином
+      - !type:NestedEffect
+        proto: SunriseConfusion20
+        probability: 0.25
+        conditions:
+        - !type:ReagentCondition
+          reagent: Bungotoxin
+          min: 5
+      # Sunrise added end
       - !type:HealthChange
         damage:
           types:

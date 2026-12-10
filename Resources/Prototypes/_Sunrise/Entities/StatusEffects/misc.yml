@@ -4,3 +4,11 @@
   name: hallucinations
   components:
   - type: SeeingRainbowsWeakStatusEffect
+
+# Перенаправляет шаги цели; вероятность уменьшается вместе с оставшимся временем.
+- type: entity
+  parent: MobStatusEffectDebuff
+  id: StatusEffectConfusion
+  name: confusion
+  components:
+  - type: ConfusionStatusEffect

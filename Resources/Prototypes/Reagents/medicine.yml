@@ -1566,6 +1566,10 @@
   metabolisms:
     Bloodstream:
       effects:
+      # Sunrise added start - лечение смятения вместе с прочими эффектами наркотиков
+      - !type:NestedEffect
+        proto: SunriseReduceConfusion
+      # Sunrise added end
       - !type:Emote
         emote: Yawn
         probability: 0.1

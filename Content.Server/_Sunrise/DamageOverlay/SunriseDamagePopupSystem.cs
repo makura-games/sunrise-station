@@ -53,31 +53,32 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
         if (args.DamageDelta is not { } damageDelta)
             return;
 
-        // Сессия цели имеет прежний приоритет: одно событие не рассылается также атакующему.
-        if (_player.TryGetSessionByEntity(ent, out var targetSession))
-        {
-            ShowPopup(ent, damageDelta, targetSession);
-            return;
-        }
+        ICommonSession? targetSession = null;
+        _player.TryGetSessionByEntity(ent, out targetSession);
 
-        if (args.Origin is not { } origin)
-            return;
-
-        if (!_player.TryGetSessionByEntity(origin, out var originSession))
+        ICommonSession? originSession = null;
+        if (args.Origin is { } origin && !_player.TryGetSessionByEntity(origin, out originSession))
         {
             // Для оружия получателем остаётся игрок, которому принадлежит родительская сущность.
-            if (!_player.TryGetSessionByEntity(Transform(origin).ParentUid, out originSession))
-                return;
+            _player.TryGetSessionByEntity(Transform(origin).ParentUid, out originSession);
         }
 
-        ShowPopup(ent, damageDelta, originSession);
-    }
-
-    private void ShowPopup(Entity<SunriseDamagePopupComponent> ent, DamageSpecifier damageDelta, ICommonSession session)
-    {
-        if (IsDisabledByClient(session, ent))
+        if (targetSession == null && originSession == null)
             return;
 
+        var recipients = Filter.Empty();
+        if (targetSession != null && !IsDisabledByClient(targetSession, ent))
+            recipients.AddPlayer(targetSession);
+
+        if (originSession != null && originSession != targetSession && !IsDisabledByClient(originSession, ent))
+            recipients.AddPlayer(originSession);
+
+        if (recipients.Count > 0)
+            ShowPopup(ent, damageDelta, recipients);
+    }
+
+    private void ShowPopup(Entity<SunriseDamagePopupComponent> ent, DamageSpecifier damageDelta, Filter recipients)
+    {
         var entries = new List<SunriseFloatingPopupEntry>(damageDelta.DamageDict.Count + 1);
         var healing = FixedPoint2.Zero;
         foreach (var (type, amount) in damageDelta.DamageDict)
@@ -93,7 +94,7 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
             entries.Add(new SunriseFloatingPopupEntry("SunriseFloatingPopupHealing", healing));
 
         if (entries.Count > 0)
-            _popups.Show(ent, entries.ToArray(), Filter.SinglePlayer(session));
+            _popups.Show(ent, entries.ToArray(), recipients);
     }
 
     private bool IsDisabledByClient(ICommonSession session, Entity<SunriseDamagePopupComponent> target)

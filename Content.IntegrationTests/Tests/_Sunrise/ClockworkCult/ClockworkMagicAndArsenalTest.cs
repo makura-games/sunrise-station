@@ -1019,21 +1019,21 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(CountConfuseSounds(), Is.Zero);
             em.EventBus.RaiseLocalEvent(spear, new MeleeHitEvent([victim], cultist, spear, new(), null) { IsHit = false });
             Assert.That(em.GetComponent<ActiveItemEnchantComponent>(spear).RemainingCharges, Is.EqualTo(1));
-            Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectSeeingRainbow", out _), Is.False);
+            Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectConfusion", out _), Is.False);
             em.EventBus.RaiseLocalEvent(spear, new MeleeHitEvent([victim], cultist, spear, new(), null));
             Assert.That(em.GetComponent<ActiveItemEnchantComponent>(spear).RemainingCharges, Is.EqualTo(1));
-            Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectSeeingRainbow", out _), Is.False);
+            Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectConfusion", out _), Is.False);
             Assert.That(wieldSys.TryWield(spear, cultist), Is.True);
             em.EventBus.RaiseLocalEvent(spear, new MeleeHitEvent(new List<EntityUid> { chaplain }, cultist, spear, new(), null));
-            Assert.That(statusSys.TryGetStatusEffect(chaplain, "StatusEffectSeeingRainbow", out _), Is.False);
+            Assert.That(statusSys.TryGetStatusEffect(chaplain, "StatusEffectConfusion", out _), Is.False);
             Assert.That(em.HasComponent<ActiveItemEnchantComponent>(spear), Is.False);
             Assert.That(CountConfuseSounds(), Is.Zero);
 
             Assert.That(enchantSys.TryApplyEnchant(spear, "ClockworkEnchantSpearConfuse", cultist), Is.True);
             var secondVictim = em.SpawnEntity("MobHuman", coords);
             em.EventBus.RaiseLocalEvent(spear, new MeleeHitEvent([ally, borg, victim, secondVictim], cultist, spear, new(), null));
-            Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectSeeingRainbow", out _), Is.True);
-            Assert.That(statusSys.TryGetStatusEffect(secondVictim, "StatusEffectSeeingRainbow", out _), Is.False);
+            Assert.That(statusSys.TryGetStatusEffect(victim, "StatusEffectConfusion", out _), Is.True);
+            Assert.That(statusSys.TryGetStatusEffect(secondVictim, "StatusEffectConfusion", out _), Is.False);
             Assert.That(em.HasComponent<ActiveItemEnchantComponent>(spear), Is.False);
             Assert.That(CountConfuseSounds(), Is.EqualTo(1));
             em.EventBus.RaiseLocalEvent(spear, new MeleeHitEvent([victim, secondVictim], cultist, spear, new(), null));

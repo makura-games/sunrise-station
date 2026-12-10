@@ -13,6 +13,14 @@
     Bloodstream:
       # Main effects
       effects:
+      # Sunrise added start - смятение при передозировке метамфетамина
+      - !type:NestedEffect
+        proto: SunriseConfusion40
+        conditions:
+        - !type:ReagentCondition
+          reagent: Desoxyephedrine
+          min: 16
+      # Sunrise added end
       - !type:HealthChange
         damage:
           types:
@@ -154,6 +162,10 @@
   metabolisms:
     Bloodstream:
       effects:
+      # Sunrise added start - стимуляторы снимают смятение
+      - !type:NestedEffect
+        proto: SunriseClearConfusion
+      # Sunrise added end
       # Main effects
       - !type:MovementSpeedModifier
         walkSpeedModifier: 1.25
@@ -245,6 +257,11 @@
   metabolisms:
     Bloodstream:
       effects:
+      # Sunrise added start - редкие приступы смятения от THC, как в SS13
+      - !type:NestedEffect
+        proto: SunriseConfusion20
+        probability: 0.04
+      # Sunrise added end
       - !type:ModifyStatusEffect
         effectProto: StatusEffectSeeingRainbow
         time: 16
@@ -262,6 +279,14 @@
   metabolisms:
     Bloodstream:
       effects:
+      # Sunrise added start - токсичная доза никотина вызывает смятение
+      - !type:NestedEffect
+        proto: SunriseConfusion30
+        conditions:
+        - !type:ReagentCondition
+          reagent: Nicotine
+          min: 30
+      # Sunrise added end
       - !type:HealthChange
         damage:
           types:

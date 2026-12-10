@@ -533,6 +533,12 @@ public sealed partial class SunriseCCVars : CVars
         CVarDef.Create("shuttle.arrivals_single_shuttle", true, CVar.SERVERONLY);
 
     /// <summary>
+    ///     Игнорировать выбранный игроком в профиле приоритет места спавна (например, криосон).
+    /// </summary>
+    public static readonly CVarDef<bool> ArrivalsIgnoreSpawnPriority =
+        CVarDef.Create("shuttle.arrivals_ignore_spawn_priority", true, CVar.SERVERONLY);
+
+    /// <summary>
     ///     Карта для персонального arrivals shuttle.
     /// </summary>
     public static readonly CVarDef<string> ArrivalsSingleShuttlePath =

@@ -20,16 +20,9 @@
       components: [BibleUser]
   effects:
   - !type:ModifyStatusEffect
-    effectProto: StatusEffectSeeingRainbow
+    effectProto: StatusEffectConfusion
     type: Add
     time: 30
-  - !type:ModifyStatusEffect
-    effectProto: StatusEffectSlurred
-    type: Update
-    time: 25
-  - !type:Jitter
-    time: 12
-    refresh: true
   - !type:SunrisePlaySound
     sound:
       path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
@@ -183,6 +176,10 @@
     drop: true
     force: true
   - !type:ModifyStatusEffect
+    effectProto: StatusEffectConfusion
+    type: Add
+    time: 10
+  - !type:ModifyStatusEffect
     effectProto: StatusEffectSeeingRainbow
     type: Add
     time: 10
@@ -214,5 +211,3 @@
   - !type:PopupMessage
     type: User
     messages: [clockwork-buckler-pushoff]
-
-

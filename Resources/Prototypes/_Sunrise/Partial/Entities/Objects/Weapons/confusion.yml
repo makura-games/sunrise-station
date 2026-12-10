@@ -1,0 +1,9 @@
+- type: !PartialOnly entity
+  id: Stunbaton
+  components:
+  - type: ConfusionOnStaminaDamage
+
+- type: !PartialOnly entity
+  id: Stunprod
+  components:
+  - type: ConfusionOnStaminaDamage
