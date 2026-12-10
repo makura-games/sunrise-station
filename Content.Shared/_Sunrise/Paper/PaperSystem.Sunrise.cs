@@ -13,7 +13,6 @@ public sealed partial class PaperSystem
 {
     [Dependency] private SharedIdCardSystem _idCard = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
 
     private static readonly Vector2 DefaultImageScale = new(1f, 1f);
 
