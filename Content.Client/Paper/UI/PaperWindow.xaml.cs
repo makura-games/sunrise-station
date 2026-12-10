@@ -250,7 +250,7 @@ namespace Content.Client.Paper.UI
         /// </summary>
         public void Populate(PaperComponent.PaperBoundUserInterfaceState state)
         {
-            _lastState = state;
+            OnPopulateState(state); // Sunrise edit - сохраняем стейт и сбрасываем флаг ожидания
             bool isEditing = state.Mode == PaperComponent.PaperAction.Write;
             bool wasEditing = InputContainer.Visible;
             InputContainer.Visible = isEditing;
@@ -264,7 +264,7 @@ namespace Content.Client.Paper.UI
                 Input.InsertAtCursor(state.Text);
             }
 
-            UpdateWrittenText(state);
+            UpdateWrittenText(state); // Sunrise edit - расчёт текста и отступа под печати и подписи
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
             BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;
@@ -346,6 +346,7 @@ namespace Content.Client.Paper.UI
         private void RunOnSaved()
         {
             // Prevent further saving while text processing still in
+            StartSavingState(); // Sunrise edit - фиксируем ожидание ответа сервера
             SaveButton.Disabled = true;
             OnSaved?.Invoke(Rope.Collapse(Input.TextRope));
         }
@@ -360,13 +361,13 @@ namespace Content.Client.Paper.UI
                     ("currentLength", inputLength),
                     ("maxLength", MaxInputLength));
 
-                // Disable the save button if we've gone over the limit
-                SaveButton.Disabled = inputLength > MaxInputLength;
+                // Disable the save button if we've gone over the limit or waiting for server
+                SaveButton.Disabled = IsSaving || inputLength > MaxInputLength; // Sunrise edit
             }
             else
             {
                 FillStatus.Text = "";
-                SaveButton.Disabled = false;
+                SaveButton.Disabled = IsSaving; // Sunrise edit
             }
         }
     }
