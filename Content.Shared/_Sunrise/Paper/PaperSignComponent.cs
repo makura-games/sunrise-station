@@ -24,4 +24,8 @@ public sealed partial class PaperSignComponent : Component
     /// </summary>
     [DataField]
     public Color SignColor = Color.FromHex("#1A237E");
+    [Serializable, NetSerializable]
+    public sealed class PaperSaveRejectedMessage : BoundUserInterfaceMessage
+    {
+    }
 }
