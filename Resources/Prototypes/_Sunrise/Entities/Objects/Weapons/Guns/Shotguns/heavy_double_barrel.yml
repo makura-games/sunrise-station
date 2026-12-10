@@ -6,6 +6,8 @@
   components:
   - type: Sprite
     scale: 1, 1.25
+  - type: GunSpreadModifier
+    spread: 1
   - type: Gun
     fireRate: 2
   - type: RevolverAmmoProvider
@@ -13,35 +15,3 @@
       tags:
       - ShellShotgunHeavy
     proto: ShellShotgunHeavy
-  - type: Construction
-    graph: SunriseShotgunHeavySawn
-    node: start
-
-- type: entity
-  id: WeaponShotgunHeavySawn
-  parent: WeaponShotgunSawn
-  name: heavy sawn-off shotgun
-  description: A sawn-off heavy shotgun chambered for 6-gauge shells.
-  components:
-  - type: Sprite
-    scale: 1, 1.25
-  - type: Gun
-    fireRate: 2
-  - type: RevolverAmmoProvider
-    whitelist:
-      tags:
-      - ShellShotgunHeavy
-    proto: ShellShotgunHeavy
-  - type: Construction
-    graph: SunriseShotgunHeavySawn
-    node: shotgunsawn
-
-- type: entity
-  id: WeaponShotgunHeavySawnEmpty
-  parent: WeaponShotgunHeavySawn
-  suffix: Empty
-  components:
-  - type: RevolverAmmoProvider
-    proto: null
-    chambers: [ null, null ]
-    ammoSlots: [ null, null ]

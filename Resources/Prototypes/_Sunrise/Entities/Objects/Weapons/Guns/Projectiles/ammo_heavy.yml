@@ -21,8 +21,8 @@
     count: 6
 
 - type: entity
-  id: PelletShotgunBirdshotHeavySpread
-  parent: SunrisePelletShotgunTrace
+  id: SunrisePelletShotgunBirdshotHeavySpread
+  parent: SunrisePelletShotgunTraceSpread
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
