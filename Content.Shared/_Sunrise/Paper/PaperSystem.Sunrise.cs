@@ -47,7 +47,7 @@ public sealed partial class PaperSystem
             && !_tagSystem.HasTag(used, WriteIgnoreStampsTag))
         {
             _popupSystem.PopupEntity(Loc.GetString("paper-signed-write-blocked"), paper, user);
-            _uiSystem.ServerSendUiMessage(paper.Owner, PaperUiKey.Key, new PaperComponent.PaperSaveRejectedMessage(), user);
+            _uiSystem.ServerSendUiMessage(paper.Owner, PaperComponent.PaperUiKey.Key, new Content.Shared._Sunrise.Paper.PaperSaveRejectedMessage(), user);
             return false;
         }
 
