@@ -1,5 +1,5 @@
 ent-DoubleBedsheetBase = большое одеяло
-    .desc = Удивительно мягкая льняная одеяло.
+    .desc = Удивительно мягкое льняное одеяло.
 ent-DoubleBedsheetBlack = чёрное одеяло
     .desc = { ent-DoubleBedsheetBase.desc }
 ent-DoubleBedsheetBlue = синее одеяло
@@ -57,4 +57,8 @@ ent-DoubleBedsheetWhite = белое одеяло
 ent-DoubleBedsheetWiz = волшебное одеяло
     .desc = Специальная ткань, зачарованная магией, чтобы у вас была волшебная ночь. Она даже светится!
 ent-DoubleBedsheetYellow = жёлтое одеяло
+    .desc = { ent-DoubleBedsheetBase.desc }
+ent-SunriseBedsheetChristmas = рождественское одеяло
+    .desc = { ent-BedsheetBase.desc }
+ent-SunriseDoubleBedsheetChristmas = рождественское одеяло
     .desc = { ent-DoubleBedsheetBase.desc }
