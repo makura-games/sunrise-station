@@ -1,5 +1,8 @@
 using Content.Server.Antag;
+using Content.Server.Antag.Components;
+using Content.Server.GameTicking;
 using Content.Shared.GameTicking;
+using Content.Shared.GameTicking.Components;
 using Content.Shared.Roles;
 using Content.Sunrise.Interfaces.Shared;
 using Prometheus;
@@ -25,7 +28,7 @@ public sealed partial class MetricsSystem
 
     private static readonly Counter AntagAssignedTotal = Metrics.CreateCounter(
         "ss14_antag_assigned_total",
-        "Players assigned as an antagonist by antag selection, by antagonist and player class.",
+        "Players assigned as an antagonist during round start, by antagonist and player class.",
         new CounterConfiguration { LabelNames = ["antag", "player_class"] });
 
     private ISharedSponsorsManager? _sponsors;
@@ -59,10 +62,41 @@ public sealed partial class MetricsSystem
         }
     }
 
+    /// <summary>
+    /// Убирает спрос по антагонистам, которых нет в активных правилах раунда:
+    /// иначе раунды без роли раздувают её знаменатель.
+    /// </summary>
+    private void RemoveInactiveAntagDemand()
+    {
+        var activeRoles = new HashSet<string>();
+        var query = EntityQueryEnumerator<AntagSelectionComponent, ActiveGameRuleComponent>();
+        while (query.MoveNext(out var selection, out _))
+        {
+            foreach (var selector in selection.Antags)
+            {
+                if (!_proto.Resolve(selector.Proto, out var def))
+                    continue;
+
+                foreach (var role in def.PrefRoles)
+                    activeRoles.Add(role.Id);
+
+                foreach (var role in def.FallbackRoles)
+                    activeRoles.Add(role.Id);
+            }
+        }
+
+        _roundStartSnapshot.RemoveAll(sample =>
+            sample.Counter == AntagCandidatesTotal && !activeRoles.Contains(sample.First));
+    }
+
     [SubscribeLocalEvent]
     private void OnAntagSelected(ref AfterAntagEntitySelectedEvent args)
     {
         if (args.Session is not { } session)
+            return;
+
+        // Спрос снимается только на старте, поэтому мидраунд, гостроли и админскую выдачу не считаем.
+        if (_gameTicker.RunLevel == GameRunLevel.InRound)
             return;
 
         // Метка и класс берутся по той же роли, что и в спросе: по отмеченной игроком роли этого антагониста.
@@ -71,7 +105,7 @@ public sealed partial class MetricsSystem
                     FindPreferredRole(args.Def.FallbackRoles, preferences) ??
                     (args.Def.PrefRoles.Count > 0 ? args.Def.PrefRoles[0].Id : args.Def.ID);
 
-        AntagAssignedTotal.WithLabels(antag, GetAntagPlayerClass(session.UserId, antag)).Inc();
+        _roundStartSnapshot.Add(new RoundStartSample(AntagAssignedTotal, antag, GetAntagPlayerClass(session.UserId, antag)));
     }
 
     private static string? FindPreferredRole(

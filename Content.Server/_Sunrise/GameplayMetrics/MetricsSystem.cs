@@ -24,6 +24,7 @@ using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.GameplayMetrics;
@@ -49,6 +50,7 @@ public sealed partial class MetricsSystem : EntitySystem
     [Dependency] private IServerPreferencesManager _prefs = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private AntagSelectionSystem _antagSelection = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     private static readonly Histogram PlayerDeathsPerRound = Metrics.CreateHistogram(
         "ss14_player_deaths_per_round",
@@ -180,6 +182,8 @@ public sealed partial class MetricsSystem : EntitySystem
     private void OnRoundStarted(RoundStartedEvent ev)
     {
         // Раунд действительно запустился, снимок со старта можно публиковать.
+        RemoveInactiveAntagDemand();
+
         foreach (var sample in _roundStartSnapshot)
         {
             sample.Counter.WithLabels(sample.First, sample.Second).Inc();

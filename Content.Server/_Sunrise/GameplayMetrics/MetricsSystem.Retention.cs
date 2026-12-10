@@ -1,5 +1,6 @@
 using Content.Server.Bed.Cryostorage;
 using Content.Server.GameTicking;
+using Content.Shared._Sunrise.Tutorial.Components;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
@@ -94,6 +95,7 @@ public sealed partial class MetricsSystem
     private const string StageDead = "dead";
     private const string StageGhost = "ghost";
     private const string StagePostRound = "postround";
+    private const string StageTutorial = "tutorial";
 
     private const string CauseQuit = "quit";
     private const string CauseTimeout = "timeout";
@@ -539,13 +541,15 @@ public sealed partial class MetricsSystem
         if (!_gameTicker.UserHasJoinedGame(session.UserId))
             return state.ReachedLobby ? StageLobby : StageJoining;
 
+        var entity = _minds.TryGetMind(session.UserId, out var mind) ? mind.Value.Comp.CurrentEntity : null;
+
+        if (HasComp<TutorialPlayerComponent>(entity))
+            return StageTutorial;
+
         if (_gameTicker.RunLevel == GameRunLevel.PostRound)
             return StagePostRound;
 
-        if (!_minds.TryGetMind(session.UserId, out var mind) || mind.Value.Comp.CurrentEntity is not { } entity)
-            return StageGhost;
-
-        if (HasComp<GhostComponent>(entity))
+        if (entity == null || HasComp<GhostComponent>(entity))
             return StageGhost;
 
         if (!TryComp<MobStateComponent>(entity, out var mobState))
