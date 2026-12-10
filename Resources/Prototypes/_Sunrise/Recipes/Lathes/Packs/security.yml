@@ -138,11 +138,9 @@
     - MagazineRifleHeavyFMJ
     - MagazineRifleHeavySP
     - MagazineRifleHeavyEmpty
-    # Shotgun Speedloader
-    - SpeedLoaderShellShotgun
-    - SpeedLoaderShotgunBirdshot
-    - SpeedLoaderShotgunSlug
-    - SpeedLoaderShotgunBeanbag
+    # Shotgun
+    - BoxShotgunHeavy
+    - BoxShotgunBirdshotHeavy
     # Pirate cannon
     - CannonBallMini
     - CannonBallGrapeshotMini
