@@ -195,6 +195,7 @@ public sealed partial class PaperSystem : EntitySystem
         var ev = new PaperWriteAttemptEvent(entity.Owner);
         RaiseLocalEvent(args.Actor, ref ev);
         if (ev.Cancelled)
+            SendSaveRejected(entity.Owner, args.Actor);
             return;
 
         if (args.Text.Length <= entity.Comp.ContentSize)
