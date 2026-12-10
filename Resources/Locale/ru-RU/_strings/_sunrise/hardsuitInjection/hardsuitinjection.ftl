@@ -8,6 +8,11 @@ hardsuitinjection-closed = Отсек ЭП закрыт
 hardsuitinjection-critical = Организм в критическом состоянии, ввод веществ из отсека экстренной помощи
 ent-Ampula = ампула
     .desc = Ампула, использующаяся в отсеках ЭП скафандров.
+ent-ActionToggleInjection = переключить аварийный отсек
+    .desc = Открывает или закрывает аварийный отсек скафандра.
+
+ent-ActionInjection = инъекция из аварийного отсека
+    .desc = Вводит вещества из ампулы, находящейся в аварийном отсеке.
 hardsuitinjection-toggle = Переключить отсек ЭП
 hardsuitinjection-toggledescription = Переключает отсек экстренной помощи
 hardsuitinjection-injection = Ввод веществ из отсека ЭП
