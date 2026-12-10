@@ -30,9 +30,6 @@
   - type: StaticPrice
     price: 1
   # Sunrise-Start
-  - type: GuideHelp
-    guides:
-    - SunriseAmmunition
   - type: DamageOtherOnHit
     damage:
       types:

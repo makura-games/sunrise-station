@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Server._Sunrise.ImmortalGrid;
 using Content.Server._Sunrise.Shuttles.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Sunrise.SunriseCCVars;
@@ -11,6 +12,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using FTLMapComponent = Content.Shared.Shuttles.Components.FTLMapComponent;
 
 // ReSharper disable once CheckNamespace
 namespace Content.Server.Shuttles.Systems;
@@ -23,6 +25,38 @@ public sealed partial class ShuttleSystem
     private const float SunriseFtlThrowForce = 20f;
     private const float SunriseArrivalsFtlOffset = 10000f;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private EntityQuery<FTLMapComponent> _ftlMapQuery = default!;
+    [Dependency] private EntityQuery<ImmortalGridComponent> _immortalGridQuery = default!;
+    [Dependency] private EntityQuery<SunriseArrivalsShuttleComponent> _sunriseArrivalsQuery = default!;
+
+    /// <summary>
+    /// Проверяет, является ли шаттл персональным шаттлом прибытия Sunrise.
+    /// </summary>
+    private bool IsSunriseArrivalsShuttle(EntityUid shuttleUid)
+    {
+        return _sunriseArrivalsQuery.HasComp(shuttleUid);
+    }
+
+    /// <summary>
+    /// Проверяет, что цель FTL невалидна (удалена, указывает на сам шаттл или на FTL-карту).
+    /// </summary>
+    private bool IsInvalidSunriseFtlTarget(EntityUid shuttleUid, EntityCoordinates target)
+    {
+        return !Exists(target.EntityId) ||
+               target.EntityId == shuttleUid ||
+               _ftlMapQuery.HasComp(target.EntityId) ||
+               (_xformQuery.TryGetComponent(target.EntityId, out var targetXform) &&
+                targetXform.MapUid is { } targetMap &&
+                _ftlMapQuery.HasComp(targetMap));
+    }
+
+    /// <summary>
+    /// Проверяет, защищён ли грид компонентом бессмертия.
+    /// </summary>
+    private bool IsSunriseImmortalGrid(EntityUid gridUid)
+    {
+        return _immortalGridQuery.HasComp(gridUid);
+    }
 
 
     private void ClearSunriseFtlReservations(Entity<FTLComponent> ent)
@@ -32,7 +66,11 @@ public sealed partial class ShuttleSystem
 
         foreach (var dock in arrivals.ReservedDocks)
         {
-            RemCompDeferred<FtlReservationComponent>(dock);
+            if (TryComp<FtlReservationComponent>(dock, out var reservation) &&
+                reservation.ReservedBy == ent.Owner)
+            {
+                RemCompDeferred<FtlReservationComponent>(dock);
+            }
         }
 
         arrivals.ReservedDocks.Clear();
