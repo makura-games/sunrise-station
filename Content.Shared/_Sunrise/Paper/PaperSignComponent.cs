@@ -1,6 +1,7 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Maths;
 using Robust.Shared.Utility;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Paper;
 
