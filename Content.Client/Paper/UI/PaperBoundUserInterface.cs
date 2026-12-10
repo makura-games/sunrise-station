@@ -16,6 +16,16 @@ public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunr
     public PaperBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
     }
+    // Sunrise edit - разблокируем кнопку Save при отклонении сохранения сервером
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+
+        if (message is PaperSaveRejectedMessage)
+        {
+            _window?.OnSaveRejected();
+        }
+    }
 
     protected override void Open()
     {
