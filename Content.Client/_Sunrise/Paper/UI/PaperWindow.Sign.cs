@@ -10,6 +10,10 @@ public sealed partial class PaperWindow
 {
     public void RefreshSignaturesOnly()
     {
+        if (_lastState != null)
+            {
+                UpdateWrittenText(_lastState);
+        }
         if (_lastState == null)
             return;
 
