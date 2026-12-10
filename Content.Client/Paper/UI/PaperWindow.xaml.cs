@@ -258,9 +258,6 @@ namespace Content.Client.Paper.UI
             InputContainer.Visible = isEditing;
             EditButtons.Visible = isEditing;
 
-            var msg = new FormattedMessage();
-            msg.AddMarkupPermissive(GetDisplayText(state, isEditing));
-
             var shouldCopyText = 0 == Input.TextLength && 0 != state.Text.Length;
             if (!wasEditing || shouldCopyText)
             {
@@ -269,23 +266,12 @@ namespace Content.Client.Paper.UI
                 Input.InsertAtCursor(state.Text);
             }
 
-            // Sunrise edit - учитываем количество подписей для отступа текста снизу
-            var signCount = 0;
-            if (IoCManager.Resolve<IEntityManager>().TryGetComponent<Content.Shared._Sunrise.Paper.PaperSignComponent>(PaperEntity, out var signComp))
-                signCount = signComp.SignedBy.Count;
-
-            for (var i = 0; i <= (state.StampedBy.Count + signCount) * 3 + 1; i++)
-            {
-                msg.AddMarkupPermissive("\r\n");
-            }
-
-            WrittenTextLabel.SetMessage(msg, GetAllowedTags(), _writtenTextColor);
+            UpdateWrittenText(state);
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
             BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;
 
             UpdateImageContent(state);
-            RefreshSignaturesOnly();
 
             StampDisplay.RemoveAllChildren();
             StampDisplay.RemoveStamps();
@@ -296,6 +282,31 @@ namespace Content.Client.Paper.UI
 
             // Sunrise edit - рисуем UI-плашки подписей после очистки StampDisplay
             PopulateSignatures(PaperEntity);
+        }
+
+        // Sunrise edit - пересчёт текста и отступа под печати и подписи
+        private void UpdateWrittenText(PaperComponent.PaperBoundUserInterfaceState state)
+        {
+            bool isEditing = state.Mode == PaperComponent.PaperAction.Write;
+            var msg = new FormattedMessage();
+            msg.AddMarkupPermissive(GetDisplayText(state, isEditing));
+
+            var signCount = 0;
+            if (IoCManager.Resolve<IEntityManager>().TryGetComponent<Content.Shared._Sunrise.Paper.PaperSignComponent>(PaperEntity, out var signComp))
+                signCount = signComp.SignedBy.Count;
+
+            for (var i = 0; i <= (state.StampedBy.Count + signCount) * 3 + 1; i++)
+            {
+                msg.AddMarkupPermissive("\r\n");
+            }
+
+            WrittenTextLabel.SetMessage(msg, GetAllowedTags(), _writtenTextColor);
+        }
+
+        // Sunrise edit - разблокировка кнопки Save при отказе сервера
+        public void OnSaveRejected()
+        {
+            UpdateFillState();
         }
 
         /// <summary>
