@@ -13,6 +13,7 @@ ent-ActionToggleInjection = переключить аварийный отсек
 
 ent-ActionInjection = инъекция из аварийного отсека
     .desc = Вводит вещества из ампулы, находящейся в аварийном отсеке.
+
 hardsuitinjection-toggle = Переключить отсек ЭП
 hardsuitinjection-toggledescription = Переключает отсек экстренной помощи
 hardsuitinjection-injection = Ввод веществ из отсека ЭП
