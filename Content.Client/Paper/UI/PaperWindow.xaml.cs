@@ -21,9 +21,7 @@ namespace Content.Client.Paper.UI
         [Dependency] private IInputManager _inputManager = default!;
         [Dependency] private IResourceCache _resCache = default!;
         [Dependency] private IEntitySystemManager _entitySystemManager = default!;
-        public EntityUid PaperEntity;
-        private PaperComponent.PaperBoundUserInterfaceState? _lastState;
-
+        
         private static Color DefaultTextColor = new(25, 25, 25);
 
         // Default color for text which hasn't been changed using markup
