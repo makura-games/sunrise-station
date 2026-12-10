@@ -29,15 +29,21 @@ public sealed partial class UniformOuterClothingVisualsComponent : Component
     /// State, используемый когда сверху пусто.
     /// </summary>
     [DataField]
-    public string UncoveredState = "equipped-INNERCLOTHING";
+    public string? UncoveredState;
 }
 
 [DataDefinition]
 public sealed partial record ClothingCoverRule
 {
+    /// <summary>
+    /// Маска слота инвентаря, который проверяется, чтобы считать вещь прикрытой.
+    /// </summary>
     [DataField(required: true)]
     public SlotFlags Slots = SlotFlags.NONE;
 
+    /// <summary>
+    /// Тег для предмета в проверяемом слоте, если null подходит любая вещь.
+    /// </summary>
     [DataField]
     public ProtoId<TagPrototype>? RequiredTag;
 }

@@ -6,6 +6,9 @@ using Content.Shared.Tag;
 
 namespace Content.Shared._Sunrise.Clothing.EntitySystems;
 
+/// <summary>
+/// Пересчитывает state одетой одежды при изменении инвентаря носителя.
+/// </summary>
 public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;

@@ -111,16 +111,16 @@ ent-ClothingUniformJumpsuitRDClassical = классический костюм �
 ent-ClothingUniformJumpsuitMilirUniform = облегающий комбинезон милир
     .desc = Простой облегающий бодик, адаптированный под анатомию милиров.
 
-ent-JacketLeather = чёрная кожаная куртка
+ent-SunriseJacketLeather = чёрная кожаная куртка
     .desc = Кожаная куртка с серебристыми вставками.
-ent-JacketLeatherChain = кожаная куртка с цепью
+ent-SunriseJacketLeatherChain = кожаная куртка с цепью
     .desc = Тёмная кожаная куртка с металлической цепью.
 
-ent-SweaterGreenYellow2 = зелёный двухполосый свитер
+ent-SunriseSweaterGreenYellow2 = зелёный двухполосый свитер
     .desc = Зелёный свитер с двумя ярко-жёлтыми полосками.
-ent-SweaterGreenYellow1 = зелёный однополосый свитер
+ent-SunriseSweaterGreenYellow1 = зелёный однополосый свитер
     .desc = Зелёный свитер с одной жёлтой полоской.
-ent-SweaterBluePurple2 = синий двухполосый свитер
+ent-SunriseSweaterBluePurple2 = синий двухполосый свитер
     .desc = Синий свитер с двумя фиолетовыми полосками.
-ent-SweaterBlack = тёмно-серый свитер
+ent-SunriseSweaterBlack = тёмно-серый свитер
     .desc = Обычный тёплый свитер с серыми полосками.

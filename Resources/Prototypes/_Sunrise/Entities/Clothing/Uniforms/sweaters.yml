@@ -1,6 +1,6 @@
 ﻿- type: entity
-  parent: [ClothingUniformBase, ClothingTuckableBase]
-  id: SweaterGreenYellow2
+  parent: [ClothingUniformBase, SunriseClothingTuckableBase]
+  id: SunriseSweaterGreenYellow2
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/sweater_green_yellow2.rsi
@@ -8,8 +8,8 @@
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/sweater_green_yellow2.rsi
 
 - type: entity
-  parent: [ClothingUniformBase, ClothingTuckableBase]
-  id: SweaterGreenYellow1
+  parent: [ClothingUniformBase, SunriseClothingTuckableBase]
+  id: SunriseSweaterGreenYellow1
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/sweater_green_yellow1.rsi
@@ -18,7 +18,7 @@
 
 - type: entity
   parent: ClothingUniformBase
-  id: SweaterBluePurple2
+  id: SunriseSweaterBluePurple2
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/sweater_blue_purple2.rsi
@@ -27,7 +27,7 @@
 
 - type: entity
   parent: ClothingUniformBase
-  id: SweaterBlack
+  id: SunriseSweaterBlack
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/sweater_black.rsi

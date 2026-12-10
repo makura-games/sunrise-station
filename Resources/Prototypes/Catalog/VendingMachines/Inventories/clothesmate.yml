@@ -118,9 +118,9 @@
     ClothingNavalJacket: 2
     ClothingOuterLeatherCoat: 1
     ClothingNavalBoots: 2
-    SweaterBlack: 2
-    JacketLeather: 2
-    JacketLeatherChain: 2
+    SunriseSweaterBlack: 2
+    SunriseJacketLeather: 2
+    SunriseJacketLeatherChain: 2
     #Sunrise-end
   contrabandInventory:
     ClothingMaskNeckGaiter: 2

@@ -1,6 +1,6 @@
 - type: entity
   parent: ClothingUniformBase
-  id: JacketLeather
+  id: SunriseJacketLeather
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/jacket_leather.rsi
@@ -8,8 +8,8 @@
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/jacket_leather.rsi
 
 - type: entity
-  parent: [ClothingUniformBase, ClothingTuckableBase]
-  id: JacketLeatherChain
+  parent: [ClothingUniformBase, SunriseClothingTuckableBase]
+  id: SunriseJacketLeatherChain
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/jacket_leather_chain.rsi

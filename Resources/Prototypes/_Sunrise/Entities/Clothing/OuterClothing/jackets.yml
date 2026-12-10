@@ -1,6 +1,6 @@
 ﻿- type: entity
   parent: [ClothingOuterStorageBase, TemperatureProtection]
-  id: JacketFurBrown
+  id: SunriseJacketFurBrown
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/OuterClothing/Misc/jacket_fur_brown.rsi
@@ -17,7 +17,7 @@
 
 - type: entity
   parent: [ClothingOuterBase, TemperatureProtectionMinimal]
-  id: JacketBomberNavy
+  id: SunriseJacketBomberNavy
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/OuterClothing/Misc/jacket_bomber_navy.rsi

@@ -3,6 +3,10 @@ using Content.Shared.Clothing.Components;
 #pragma warning disable IDE0130
 namespace Content.Shared.Clothing.EntitySystems;
 
+/// <summary>
+/// Расширение ClothingSystem добавляет метод для механики
+/// переключение спрайта одежды в зависимости от накрыта ли одежда другой.
+/// </summary>
 public abstract partial class ClothingSystem
 {
     /// <summary>
