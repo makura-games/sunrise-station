@@ -384,8 +384,8 @@ public sealed partial class MetricsSystem
         }
 
         // Разум остался в теле, только если крио разрешает вернуться в него (game.cryo_sleep_rejoining).
-        // Тогда переподключение вернёт игрока в тело, и отложенное участие должно сохраниться.
-        if (comp.HasMind)
+        // HasMind не годится: у возвратного призрака разум числится за телом, хотя сам игрок в призраке.
+        if (_minds.TryGetMind(uid, out _, out var mind, comp) && mind.CurrentEntity == uid)
             return;
 
         // Тело отключившегося игрока ушло в крио: причина ухода — отключение, поэтому исход остаётся left.

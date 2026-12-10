@@ -182,7 +182,7 @@ public sealed partial class MetricsSystem : EntitySystem
     private void OnRoundStarted(RoundStartedEvent ev)
     {
         // Раунд действительно запустился, снимок со старта можно публиковать.
-        RemoveInactiveAntagDemand();
+        FinishRoundStartAntags();
 
         foreach (var sample in _roundStartSnapshot)
         {

@@ -33,6 +33,11 @@ public sealed partial class MetricsSystem
 
     private ISharedSponsorsManager? _sponsors;
 
+    /// <summary>
+    /// Стартовый предвыбор отложенных правил: назначение по нему приходит уже в раунде.
+    /// </summary>
+    private readonly HashSet<(EntityUid Rule, NetUserId User)> _pendingRoundStartAntags = new();
+
     private void InitializeAntag()
     {
         // Менеджер подписок есть только в сборке с приватной частью.
@@ -63,15 +68,30 @@ public sealed partial class MetricsSystem
     }
 
     /// <summary>
-    /// Убирает спрос по антагонистам, которых нет в активных правилах раунда:
-    /// иначе раунды без роли раздувают её знаменатель.
+    /// Убирает спрос по антагонистам, которых не было в стартовом выборе раунда, иначе раунды без роли
+    /// раздувают её знаменатель. Заодно запоминает предвыбор отложенных правил.
     /// </summary>
-    private void RemoveInactiveAntagDemand()
+    private void FinishRoundStartAntags()
     {
+        _pendingRoundStartAntags.Clear();
+
         var activeRoles = new HashSet<string>();
-        var query = EntityQueryEnumerator<AntagSelectionComponent, ActiveGameRuleComponent>();
-        while (query.MoveNext(out var selection, out _))
+        var query = EntityQueryEnumerator<AntagSelectionComponent, GameRuleComponent>();
+        while (query.MoveNext(out var uid, out var selection, out _))
         {
+            // Отложенные правила тоже проходят предвыбор на старте, но активны ещё не стали.
+            if (!selection.PreSelectionsComplete || HasComp<EndedGameRuleComponent>(uid))
+                continue;
+
+            if (!HasComp<ActiveGameRuleComponent>(uid))
+            {
+                foreach (var sessions in selection.PreSelectedSessions.Values)
+                {
+                    foreach (var session in sessions)
+                        _pendingRoundStartAntags.Add((uid, session.UserId));
+                }
+            }
+
             foreach (var selector in selection.Antags)
             {
                 if (!_proto.Resolve(selector.Proto, out var def))
@@ -95,8 +115,10 @@ public sealed partial class MetricsSystem
         if (args.Session is not { } session)
             return;
 
-        // Спрос снимается только на старте, поэтому мидраунд, гостроли и админскую выдачу не считаем.
-        if (_gameTicker.RunLevel == GameRunLevel.InRound)
+        // Спрос снимается только на старте, поэтому из назначений в раунде считаем лишь стартовый предвыбор
+        // отложенных правил, а мидраунд, гостроли и админскую выдачу нет.
+        var inRound = _gameTicker.RunLevel == GameRunLevel.InRound;
+        if (inRound && !_pendingRoundStartAntags.Remove((args.GameRule.Owner, session.UserId)))
             return;
 
         // Метка и класс берутся по той же роли, что и в спросе: по отмеченной игроком роли этого антагониста.
@@ -105,7 +127,13 @@ public sealed partial class MetricsSystem
                     FindPreferredRole(args.Def.FallbackRoles, preferences) ??
                     (args.Def.PrefRoles.Count > 0 ? args.Def.PrefRoles[0].Id : args.Def.ID);
 
-        _roundStartSnapshot.Add(new RoundStartSample(AntagAssignedTotal, antag, GetAntagPlayerClass(session.UserId, antag)));
+        var playerClass = GetAntagPlayerClass(session.UserId, antag);
+
+        // Снимок со старта к этому моменту уже опубликован.
+        if (inRound)
+            AntagAssignedTotal.WithLabels(antag, playerClass).Inc();
+        else
+            _roundStartSnapshot.Add(new RoundStartSample(AntagAssignedTotal, antag, playerClass));
     }
 
     private static string? FindPreferredRole(
