@@ -282,31 +282,6 @@ namespace Content.Client.Paper.UI
             PopulateSignatures(PaperEntity);
         }
 
-        // Sunrise edit - пересчёт текста и отступа под печати и подписи
-        private void UpdateWrittenText(PaperComponent.PaperBoundUserInterfaceState state)
-        {
-            bool isEditing = state.Mode == PaperComponent.PaperAction.Write;
-            var msg = new FormattedMessage();
-            msg.AddMarkupPermissive(GetDisplayText(state, isEditing));
-
-            var signCount = 0;
-            if (IoCManager.Resolve<IEntityManager>().TryGetComponent<Content.Shared._Sunrise.Paper.PaperSignComponent>(PaperEntity, out var signComp))
-                signCount = signComp.SignedBy.Count;
-
-            for (var i = 0; i <= (state.StampedBy.Count + signCount) * 3 + 1; i++)
-            {
-                msg.AddMarkupPermissive("\r\n");
-            }
-
-            WrittenTextLabel.SetMessage(msg, GetAllowedTags(), _writtenTextColor);
-        }
-
-        // Sunrise edit - разблокировка кнопки Save при отказе сервера
-        public void OnSaveRejected()
-        {
-            UpdateFillState();
-        }
-
         /// <summary>
         ///     BaseWindow interface. Allow users to drag UI around by grabbing
         ///     anywhere on the page (like FancyWindow) but try to calculate
