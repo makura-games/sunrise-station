@@ -1,0 +1,5 @@
+- type: !PartialOnly entity
+  id: BasePhotograph
+  components:
+  - type: Item
+    sprite: Objects/Misc/paper.rsi
