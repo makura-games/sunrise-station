@@ -52,7 +52,7 @@
       map: ["enum.AmmoVisualLayers.Tip"]
       color: "#B87333"
   - type: CartridgeAmmo
-    proto: PelletShotgunBirdshotHeavySpread
+    proto: SunrisePelletShotgunBirdshotHeavySpread
 
 - type: entity
   id: ShellShotgunDisablerHeavy
