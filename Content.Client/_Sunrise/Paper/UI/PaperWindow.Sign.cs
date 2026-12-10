@@ -24,7 +24,7 @@ public sealed partial class PaperWindow
     {
         _lastState = state;
 
-        if (_isSaving && Rope.Collapse(Input.TextRope) == state.Text)
+        if (_isSaving && state.Mode == PaperComponent.PaperAction.Read)
         {
             _isSaving = false;
         }
