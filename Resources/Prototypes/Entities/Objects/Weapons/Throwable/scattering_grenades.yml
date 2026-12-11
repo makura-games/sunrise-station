@@ -26,6 +26,15 @@
   - type: Sprite
     sprite: Objects/Weapons/Grenades/clusterbang.rsi
     state: base-0
+  # Sunrise added start - новогодний вариант кластербанга.
+  - type: HolidayVisuals
+    holidays:
+      festive:
+      - FestiveSeason
+  - type: HolidayRsiSwap
+    sprite:
+      festive: _Sunrise/Objects/Weapons/Grenades/Christmas/clusterbang.rsi
+  # Sunrise added end
 
 - type: entity
   parent: ClusterBang

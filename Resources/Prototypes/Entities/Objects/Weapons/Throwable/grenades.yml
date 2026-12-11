@@ -27,6 +27,18 @@
   - type: Tag
     tags:
     - HandGrenadeAmmo #Sunrise-End
+  # Sunrise added start - новогодний вариант гранаты.
+  - type: HolidayVisuals
+    holidays:
+      festive:
+      - FestiveSeason
+  - type: HolidayRsiSwap
+    sprite:
+      festive: _Sunrise/Objects/Weapons/Grenades/Christmas/grenade.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: _Sunrise/Objects/Weapons/Grenades/Christmas/grenade.rsi
+  # Sunrise added end
 
 - type: entity
   name: flashbang
@@ -73,6 +85,18 @@
     proto: BulletGrenadeFlashBang
     deleteOnSpawn: true
   - type: SpentAmmoVisuals #Sunrise-End
+  # Sunrise added start - новогодний вариант флешки.
+  - type: HolidayVisuals
+    holidays:
+      festive:
+      - FestiveSeason
+  - type: HolidayRsiSwap
+    sprite:
+      festive: _Sunrise/Objects/Weapons/Grenades/Christmas/flashbang.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: _Sunrise/Objects/Weapons/Grenades/Christmas/flashbang.rsi
+  # Sunrise added end
 
 - type: entity
   id: GrenadeFlashEffect

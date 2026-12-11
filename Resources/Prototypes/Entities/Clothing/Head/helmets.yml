@@ -66,6 +66,18 @@
   - type: HideLayerClothing
     layers:
       Hair: HEAD
+  # Sunrise added start - новогодний вариант шлема СБ.
+  - type: HolidayVisuals
+    holidays:
+      festive:
+      - FestiveSeason
+  - type: HolidayRsiSwap
+    sprite:
+      festive: _Sunrise/Clothing/Head/Helmets/security_deer.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: _Sunrise/Clothing/Head/Helmets/security_deer.rsi
+  # Sunrise added end
 
 #Mercenary Helmet
 - type: entity
