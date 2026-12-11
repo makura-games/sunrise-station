@@ -7,9 +7,9 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Adds subtle gas and fly ambience to entities that have entered the rotting state.
 /// </summary>
-public sealed class DecompositionParticleSystem : EntitySystem
+public sealed partial class DecompositionParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
 
     private static readonly ProtoId<ParticleOrchestraPrototype> DecompositionOrchestra = "DecompositionAmbient";
 

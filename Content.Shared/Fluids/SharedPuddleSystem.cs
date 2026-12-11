@@ -147,7 +147,7 @@ public abstract partial class SharedPuddleSystem : EntitySystem
             "PuddleFootstep",
             args.User,
             PredictedBy: args.User,
-            ColorOverride: solution.GetColor(_prototypeManager));
+            ColorOverride: solution.GetColor(ProtoMan));
         RaiseLocalEvent(ref particleEvent);
         // Sunrise added end
 

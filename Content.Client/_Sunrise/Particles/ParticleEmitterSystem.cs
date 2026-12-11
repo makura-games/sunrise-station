@@ -8,10 +8,10 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Starts configured orchestras when an entity initializes and stops them when it leaves PVS.
 /// </summary>
-public sealed class ParticleEmitterSystem : EntitySystem
+public sealed partial class ParticleEmitterSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
 
     private readonly Dictionary<EntityUid, List<ActiveParticleOrchestra>> _active = [];
 

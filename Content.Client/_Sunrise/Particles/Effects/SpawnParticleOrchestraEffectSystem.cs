@@ -11,8 +11,8 @@ namespace Content.Client._Sunrise.Particles.Effects;
 public sealed partial class SpawnParticleOrchestraEffectSystem
     : EntityEffectSystem<TransformComponent, SpawnParticleOrchestraEffect>
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     protected override void Effect(
         Entity<TransformComponent> entity,

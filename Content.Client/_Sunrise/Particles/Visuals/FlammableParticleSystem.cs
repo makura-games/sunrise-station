@@ -11,12 +11,12 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Supplies fire intensity and sprite-sized emission geometry to managed particle orchestras.
 /// </summary>
-public sealed class FlammableParticleSystem : EntitySystem
+public sealed partial class FlammableParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly ParticleVisualAnchorSystem _anchors = default!;
-    [Dependency] private readonly AppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
+    [Dependency] private AppearanceSystem _appearance = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private static readonly ProtoId<ParticleOrchestraPrototype> DefaultOrchestra = "FireAmbient";
 

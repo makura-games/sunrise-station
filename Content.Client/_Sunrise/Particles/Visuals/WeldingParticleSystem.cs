@@ -12,13 +12,13 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Directs welding sparks from the contact point toward the welder and adds a compact completion flash.
 /// </summary>
-public sealed class WeldingParticleSystem : EntitySystem
+public sealed partial class WeldingParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly ParticleVisualAnchorSystem _anchors = default!;
-    [Dependency] private readonly SharedToolSystem _tool = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private static readonly ProtoId<ParticleOrchestraPrototype> ContinuousOrchestra = "WeldingContinuous";
     private static readonly ProtoId<ParticleOrchestraPrototype> CompletionOrchestra = "WeldingCompletion";

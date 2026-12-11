@@ -10,7 +10,7 @@ namespace Content.Client._Sunrise.Particles;
 
 public sealed partial class ParticleVisualAnchorSystem
 {
-    [Dependency] private readonly IClickMapManager _clickMap = default!;
+    [Dependency] private IClickMapManager _clickMap = default!;
 
     private const int OpaqueSampleStep = 2;
     private const float PixelsPerSample = 5.5f;

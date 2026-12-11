@@ -9,10 +9,10 @@ namespace Content.Server._Sunrise.Particles;
 /// <summary>
 /// Captures blood color before gib deletion and sends the generic gib particle visual.
 /// </summary>
-public sealed class GibMistParticleSystem : EntitySystem
+public sealed partial class GibMistParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     private static readonly ProtoId<ParticleOrchestraPrototype> GibOrchestra = "GibMist";
 

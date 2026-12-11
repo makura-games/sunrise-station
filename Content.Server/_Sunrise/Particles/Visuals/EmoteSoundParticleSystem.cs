@@ -7,10 +7,10 @@ namespace Content.Server._Sunrise.Particles;
 /// <summary>
 /// Resolves confirmed audible emotes to data-driven particle visuals.
 /// </summary>
-public sealed class EmoteSoundParticleSystem : EntitySystem
+public sealed partial class EmoteSoundParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     private readonly Dictionary<ProtoId<EmotePrototype>, ProtoId<ParticleOrchestraPrototype>> _visuals = [];
 

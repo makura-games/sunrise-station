@@ -8,10 +8,10 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Handles reusable particle-orchestra bindings for thrown entities and fired projectiles.
 /// </summary>
-public sealed class ParticleOnEventSystem : EntitySystem
+public sealed partial class ParticleOnEventSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly Dictionary<EntityUid, List<ActiveParticleOrchestra>> _thrownOrchestras = [];
     private readonly List<EntityUid> _staleThrownOrchestras = [];

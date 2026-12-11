@@ -9,9 +9,9 @@ namespace Content.Server._Sunrise.Particles;
 /// <summary>
 /// Sends compact semantic particle-orchestra events to nearby clients.
 /// </summary>
-public sealed class ParticleOrchestraSystem : EntitySystem
+public sealed partial class ParticleOrchestraSystem : EntitySystem
 {
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {

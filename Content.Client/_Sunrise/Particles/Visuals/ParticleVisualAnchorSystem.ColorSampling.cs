@@ -16,7 +16,7 @@ namespace Content.Client._Sunrise.Particles;
 /// </summary>
 public sealed partial class ParticleVisualAnchorSystem
 {
-    [Dependency] private readonly IResourceManager _resources = default!;
+    [Dependency] private IResourceManager _resources = default!;
 
     private const float MinimumDominantAlpha = 0.18f;
     private const float MinimumDominantLuminance = 0.08f;

@@ -8,9 +8,9 @@ namespace Content.Server._Sunrise.Particles.Visuals;
 /// <summary>
 /// Keeps the managed solution temperature in sync with items heated through <see cref="TemperatureComponent"/>.
 /// </summary>
-public sealed class HotSolutionTemperatureSystem : EntitySystem
+public sealed partial class HotSolutionTemperatureSystem : EntitySystem
 {
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
 
     public override void Initialize()
     {

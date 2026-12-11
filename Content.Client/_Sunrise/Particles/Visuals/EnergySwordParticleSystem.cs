@@ -16,13 +16,13 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Adds blade-tinted ignition effects and a fixed thermal melt mark when an active energy sword strikes a structure.
 /// </summary>
-public sealed class EnergySwordParticleSystem : EntitySystem
+public sealed partial class EnergySwordParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly ParticleVisualAnchorSystem _anchors = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private const int HolderSearchDepth = 4;
     private const int MaxIgnitionSamples = 6;

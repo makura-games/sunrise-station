@@ -11,14 +11,14 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Expands semantic visual events into managed particle layers while applying LOD, anchors, and direction context.
 /// </summary>
-public sealed class ParticleOrchestraSystem : EntitySystem
+public sealed partial class ParticleOrchestraSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleSystem _particles = default!;
-    [Dependency] private readonly ParticleVisualAnchorSystem _anchors = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private ParticleSystem _particles = default!;
+    [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private const float MinimumIntensity = 0.01f;
     private const int MaxPendingLayers = 512;

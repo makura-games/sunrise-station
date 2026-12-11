@@ -7,9 +7,9 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Supplies anomaly severity and light color to data-driven ambient and pulse orchestras.
 /// </summary>
-public sealed class AnomalyParticleSystem : EntitySystem
+public sealed partial class AnomalyParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
 
     private readonly Dictionary<EntityUid, ActiveParticleOrchestra> _active = [];
 

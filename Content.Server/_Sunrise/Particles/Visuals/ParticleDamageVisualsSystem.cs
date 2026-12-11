@@ -16,13 +16,13 @@ namespace Content.Server._Sunrise.Particles.Visuals;
 /// <summary>
 /// Converts configured damage and destruction events into spatial particle orchestras.
 /// </summary>
-public sealed class ParticleDamageVisualsSystem : EntitySystem
+public sealed partial class ParticleDamageVisualsSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private const string HeatDamage = "Heat";
     private const string ShockDamage = "Shock";

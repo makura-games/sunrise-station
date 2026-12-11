@@ -6,10 +6,10 @@ namespace Content.Shared._Sunrise.Particles;
 /// <summary>
 /// Converts matching gameplay triggers into prediction-aware particle visual requests.
 /// </summary>
-public sealed class ParticleOnTriggerSystem : XOnTriggerSystem<ParticleOnTriggerComponent>
+public sealed partial class ParticleOnTriggerSystem : XOnTriggerSystem<ParticleOnTriggerComponent>
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly Dictionary<ProtoId<ParticleOrchestraPrototype>, string?> _validationCache = [];
 

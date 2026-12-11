@@ -7,10 +7,10 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Drives persistent steam from the synchronized volume and temperature of a managed solution.
 /// </summary>
-public sealed class HotSolutionParticleVisualsSystem : EntitySystem
+public sealed partial class HotSolutionParticleVisualsSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
 
     private const float MinimumIntensity = 0.45f;
     private const float IntensityRange = 0.85f;

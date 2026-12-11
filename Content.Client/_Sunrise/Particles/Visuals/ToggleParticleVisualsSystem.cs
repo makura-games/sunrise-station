@@ -14,12 +14,12 @@ namespace Content.Client._Sunrise.Particles;
 /// <summary>
 /// Keeps prototype-configured particle orchestras synchronized with item toggle state.
 /// </summary>
-public sealed class ToggleParticleVisualsSystem : EntitySystem
+public sealed partial class ToggleParticleVisualsSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly ParticleOrchestraSystem _orchestra = default!;
-    [Dependency] private readonly ParticleVisualAnchorSystem _anchors = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
+    [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
 
     private const int MaxLayerSamples = 8;
     private const float FlameTipLift = 0.09375f;

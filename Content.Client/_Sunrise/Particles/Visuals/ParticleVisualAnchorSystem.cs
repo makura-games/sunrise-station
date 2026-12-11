@@ -14,9 +14,9 @@ namespace Content.Client._Sunrise.Particles;
 /// </summary>
 public sealed partial class ParticleVisualAnchorSystem : EntitySystem
 {
-    [Dependency] private readonly IEyeManager _eye = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private const float FallbackHeight = 1f;
     private const float MinimumUsableWidth = 0.05f;

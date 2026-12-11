@@ -5,7 +5,7 @@ namespace Content.Client.Emp;
 
 public sealed partial class EmpSystem
 {
-    [Dependency] private readonly ParticleOrchestraSystem _particleOrchestra = default!;
+    [Dependency] private ParticleOrchestraSystem _particleOrchestra = default!;
 
     /// <summary>
     /// Spawns a local periodic EMP response over the affected entity's visible bounds.
