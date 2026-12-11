@@ -9,7 +9,7 @@ public sealed partial class EntityEffectOnTriggerSystem : XOnTriggerSystem<Entit
 
     protected override void OnTrigger(Entity<EntityEffectOnTriggerComponent> ent, EntityUid target, ref TriggerEvent args)
     {
-        _effects.ApplyEffects(target, ent.Comp.Effects, ent.Comp.Scale, args.User); // Sunrise-Edit - сохраняем инициатора для предсказанных EntityEffect.
+        _effects.ApplyEffects(target, ent.Comp.Effects, ent.Comp.Scale);
         args.Handled = true;
     }
 }

@@ -11,9 +11,7 @@ using Color = Robust.Shared.Maths.Color;
 
 namespace Content.Client._Sunrise.Particles;
 
-/// <summary>
-/// Samples current RSI frames to resolve entity-derived particle tints.
-/// </summary>
+// Преобладающий цвет спрайта для оттенка частиц.
 public sealed partial class ParticleVisualAnchorSystem
 {
     [Dependency] private IResourceManager _resources = default!;
@@ -22,17 +20,20 @@ public sealed partial class ParticleVisualAnchorSystem
     private const float MinimumDominantLuminance = 0.08f;
     private const int DominantColorShift = 4;
 
+    /// <summary>Сколько палитр кадров хранится, прежде чем кэш сбрасывается целиком.</summary>
+    private const int MaxCachedPalettes = 512;
+
     private readonly Dictionary<SpriteFramePaletteKey, SpritePaletteEntry[]?> _spritePaletteCache = [];
     private readonly Dictionary<int, DominantColorBucket> _dominantColorBuckets = [];
 
     /// <summary>
-    /// Returns the most frequent visible color of the entity's current RSI frames.
+    /// Возвращает самый частый видимый цвет текущих кадров спрайта сущности.
     /// </summary>
     public bool TryGetDominantSpriteColor(EntityUid source, out Color color)
     {
         color = default;
         if (TerminatingOrDeleted(source) ||
-            !TryComp<SpriteComponent>(source, out var sprite) ||
+            !_spriteQuery.TryComp(source, out var sprite) ||
             !sprite.Visible)
         {
             return false;
@@ -131,6 +132,9 @@ public sealed partial class ParticleVisualAnchorSystem
         var key = new SpriteFramePaletteKey(state.RSI.Path, stateName, frameIndex);
         if (!_spritePaletteCache.TryGetValue(key, out var cached))
         {
+            if (_spritePaletteCache.Count >= MaxCachedPalettes)
+                _spritePaletteCache.Clear();
+
             cached = LoadFramePalette(state, atlas, frameIndex);
             _spritePaletteCache[key] = cached;
         }
@@ -142,7 +146,21 @@ public sealed partial class ParticleVisualAnchorSystem
         return true;
     }
 
+    // Движок не отдаёт пиксели текстуры без чтения с видеокарты, поэтому кадр декодируется из исходного файла.
     private SpritePaletteEntry[]? LoadFramePalette(RSI.State state, AtlasTexture atlas, int frameIndex)
+    {
+        try
+        {
+            return DecodeFramePalette(state, atlas, frameIndex);
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"Failed to read sprite colors of state '{state.StateId.Name}' in '{state.RSI.Path}': {e.Message}");
+            return null;
+        }
+    }
+
+    private SpritePaletteEntry[]? DecodeFramePalette(RSI.State state, AtlasTexture atlas, int frameIndex)
     {
         var frameSize = state.Size;
         var statePath = state.RSI.Path / $"{state.StateId.Name}.png";
@@ -226,9 +244,7 @@ public sealed partial class ParticleVisualAnchorSystem
         return palette;
     }
 
-    /// <summary>
-    /// Converts the current atlas frame into its source-state image index without reading pixels back from the GPU.
-    /// </summary>
+    // Номер кадра внутри исходного файла состояния восстанавливается по положению кадра в атласе.
     private static bool TryGetRelativeFrameIndex(RSI.State state, AtlasTexture current, out int frameIndex)
     {
         frameIndex = 0;

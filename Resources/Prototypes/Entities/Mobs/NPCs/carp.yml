@@ -97,11 +97,13 @@
     - type: NightVision
       enabled: false
       action: ActionToggleNightVision
-    - type: ParticleDamageVisuals
+    # Sunrise-End
+    # Sunrise added start - частицы при попадании по карпу
+    - type: ParticleOnDamage
       impactOrchestra: CreatureCarpImpact
       minimumImpactDamage: 1
       impactCooldown: 0.1
-    # Sunrise-End
+    # Sunrise added end
 
 - type: entity
   parent: BaseMobCarp

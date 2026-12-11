@@ -28,10 +28,12 @@
           volume: 10
     - type: UseDelay
     - type: ExtinguishableSetCollisionWake
-    - type: FireParticleVisuals # Sunrise-Edit - частицы появляются на фитиле без плотного дыма
+    # Sunrise added start - пламя на фитиле без плотного дыма
+    - type: FireParticleVisuals
       orchestra: CandleFireAmbient
       offset: 0, 0.3
       fillSprite: false
+    # Sunrise added end
     - type: Flammable
       fireSpread: false
       canResistFire: false
@@ -162,9 +164,11 @@
           color: "#e2ca90"
     - type: FireVisuals
       normalState: fire-small
-    - type: FireParticleVisuals # Sunrise-Edit - поправка положения фитиля маленькой свечи
+    # Sunrise added start - пламя на фитиле маленькой свечи
+    - type: FireParticleVisuals
       orchestra: CandleSmallFireAmbient
       offset: 0, 0.24
+    # Sunrise added end
     - type: Flammable
       firestacksOnIgnite: 2.0
 

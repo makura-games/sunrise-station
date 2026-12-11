@@ -5,15 +5,15 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Particles;
 
-/// <summary>Draws all live particles for every active emitter each frame.</summary>
+/// <summary>
+/// Рисует живые частицы всех эмиттеров.
+/// </summary>
 public sealed partial class ParticleOverlay : Overlay
 {
-    [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
     private readonly ParticleSystem _system;
 
-    // Shader cache
     private readonly Dictionary<string, ShaderInstance?> _shaderCache = new();
 
     private readonly List<ActiveEmitter> _sortBuffer = new();
@@ -31,22 +31,23 @@ public sealed partial class ParticleOverlay : Overlay
     {
         var handle = args.WorldHandle;
         var mapId = args.MapId;
-        var eyeAngle = (float)_eye.CurrentEye.Rotation;
+        // Поворот берётся у глаза этого вьюпорта: оверлей рисуется и в дополнительных окнах.
+        var eyeAngle = (float) (args.Viewport.Eye?.Rotation ?? Angle.Zero);
         var cosR = MathF.Cos(-eyeAngle);
         var sinR = MathF.Sin(-eyeAngle);
-        // Симуляция и отрисовка используют одинаковый запас за границей экрана.
         var particleBounds = args.WorldBounds.Enlarged(ParticleSystem.EmitterCullMargin);
 
-        // Sort emitters, lowest layers render first
         _sortBuffer.Clear();
-        foreach (var emitter in _system.GetEmitters())
+        foreach (var emitter in _system.Emitters)
         {
-            if (emitter.MapCoords.MapId != mapId)
+            if (emitter.Suppressed ||
+                emitter.Particles.Count == 0 ||
+                emitter.Frames.Length == 0 ||
+                emitter.MapCoords.MapId != mapId ||
+                !particleBounds.Contains(emitter.MapCoords.Position))
+            {
                 continue;
-            if (!particleBounds.Contains(emitter.MapCoords.Position))
-                continue;
-            if (emitter.Frames.Length == 0)
-                continue;
+            }
 
             _sortBuffer.Add(emitter);
         }
@@ -56,36 +57,20 @@ public sealed partial class ParticleOverlay : Overlay
 
         _sortBuffer.Sort(RenderLayerComparison);
 
-        string? activeShader = null; // track to avoid redundant calls
+        string? activeShader = null;
 
         foreach (var emitter in _sortBuffer)
         {
-
             var proto = emitter.Proto;
             var ovr = emitter.Overrides;
             var tex = emitter.Frames[emitter.AnimFrame];
             var baseHalfSize = (ovr?.ParticleSize ?? proto.ParticleSize) * 0.5f;
 
-            // Resolve shader override takes precedence, then prototype, then null
             var wantedShader = ovr?.Shader ?? (string.IsNullOrEmpty(proto.Shader) ? null : proto.Shader);
 
             if (wantedShader != activeShader)
             {
-                if (wantedShader != null)
-                {
-                    if (!_shaderCache.TryGetValue(wantedShader, out var cached))
-                    {
-                        cached = _proto.TryIndex<ShaderPrototype>(wantedShader, out var shaderProto)
-                            ? shaderProto.Instance()
-                            : null;
-                        _shaderCache[wantedShader] = cached;
-                    }
-                    handle.UseShader(cached);
-                }
-                else
-                {
-                    handle.UseShader(null);
-                }
+                handle.UseShader(wantedShader == null ? null : GetShader(wantedShader));
                 activeShader = wantedShader;
             }
 
@@ -96,30 +81,20 @@ public sealed partial class ParticleOverlay : Overlay
             {
                 var t = particle.AgeRatio;
 
-                // Color: use ColorOverLifetime gradient if available, otherwise lerp StartColor to EndColor
-                Color color;
-                if (emitter.Compiled.ColorOverLifetime is { } colorSamples)
-                    color = CompiledParticleEffect.Sample(colorSamples, t);
-                else
-                {
-                    var startColor = ovr?.StartColor ?? proto.StartColor;
-                    var endColor   = ovr?.EndColor   ?? proto.EndColor;
-                    color = Color.InterpolateBetween(startColor, endColor, t);
-                }
+                var color = emitter.Compiled.ColorOverLifetime is { } colorSamples
+                    ? CompiledParticleEffect.Sample(colorSamples, t)
+                    : Color.InterpolateBetween(ovr?.StartColor ?? proto.StartColor, ovr?.EndColor ?? proto.EndColor, t);
 
-                // ColorOverride tint
                 var tintColor = ovr?.ColorOverride ?? emitter.ColorOverride;
                 if (tintColor is { } tint)
                     color = new Color(color.R * tint.R, color.G * tint.G, color.B * tint.B, color.A * tint.A);
 
-                // AlphaOverLifetime: multiplied on top of color alpha
                 if (emitter.Compiled.AlphaOverLifetime is { } alphaSamples)
                 {
                     var alpha = CompiledParticleEffect.Sample(alphaSamples, t);
                     color = color.WithAlpha(color.A * alpha);
                 }
 
-                // Size: base * intensity * SizeMultiplier * SizeOverLifetime curve
                 var halfSize = baseHalfSize * particle.SpawnIntensity * particle.SizeMultiplier;
                 if (emitter.Compiled.SizeOverLifetime is { } sizeSamples)
                     halfSize *= CompiledParticleEffect.Sample(sizeSamples, t);
@@ -127,7 +102,7 @@ public sealed partial class ParticleOverlay : Overlay
                 var halfWidth = halfSize * particleScale.X;
                 var halfHeight = halfSize * particleScale.Y;
 
-                // Convert screen-space LocalOffset to world offset
+                // Смещение частицы хранится в экранных координатах.
                 var local = particle.LocalOffset;
                 var worldOffset = new Vector2(local.X * cosR - local.Y * sinR,
                                               local.X * sinR + local.Y * cosR);
@@ -135,8 +110,7 @@ public sealed partial class ParticleOverlay : Overlay
                 var origin = proto.WorldSpace ? particle.SpawnOrigin : screenOrigin + spawnOffset;
                 var worldPos = origin + worldOffset;
 
-                // StretchFactor: elongate along velocity direction proportional to speed.
-                // Rotation is derived from the velocity unit vector +precomputed eye cos/sin
+                // Вытягивание вдоль скорости; поворот берётся из единичного вектора скорости.
                 var stretchFactor = ovr?.StretchFactor ?? proto.StretchFactor;
                 if (stretchFactor > 0f)
                 {
@@ -145,10 +119,6 @@ public sealed partial class ParticleOverlay : Overlay
                     {
                         var velLen = MathF.Sqrt(velLenSq);
                         var stretchY = 1f + velLen * stretchFactor;
-                        // Rotate velocity unit vector by -eyeAngle using precomputed cosR/sinR.
-                        // ux = vel.X/velLen,  uy = vel.Y/velLen
-                        // cV = cos(-eye+velAngle) = cosR*uy - sinR*ux
-                        // sV = sin(-eye+velAngle) = sinR*uy + cosR*ux
                         var invLen = 1f / velLen;
                         var ux = particle.Velocity.X * invLen;
                         var uy = particle.Velocity.Y * invLen;
@@ -162,7 +132,6 @@ public sealed partial class ParticleOverlay : Overlay
                     }
                 }
 
-                // AlignToVelocity: rotate sprite to face its velocity direction.
                 if (proto.AlignToVelocity)
                 {
                     var velLenSq = particle.Velocity.LengthSquared();
@@ -179,7 +148,7 @@ public sealed partial class ParticleOverlay : Overlay
                     }
                 }
 
-                // Draw with rotation applied. Rotation is in radians, positive is clockwise, and 0 means "facing up" (aligned with SCREEN/eye/whatever Y axis).
+                // Нулевой поворот частицы направлен вверх по экрану.
                 var totalRotation = -eyeAngle + particle.Rotation;
                 var cosP = MathF.Cos(totalRotation);
                 var sinP = MathF.Sin(totalRotation);
@@ -192,6 +161,25 @@ public sealed partial class ParticleOverlay : Overlay
         handle.UseShader(null);
     }
 
+    /// <summary>
+    /// Сбрасывает кэш шейдеров после перезагрузки прототипов.
+    /// </summary>
+    public void ClearShaderCache()
+        => _shaderCache.Clear();
+
+    private ShaderInstance? GetShader(string id)
+    {
+        if (_shaderCache.TryGetValue(id, out var cached))
+            return cached;
+
+        cached = _proto.TryIndex<ShaderPrototype>(id, out var shaderProto)
+            ? shaderProto.Instance()
+            : null;
+        _shaderCache[id] = cached;
+        return cached;
+    }
+
+    // Порядок: слой отрисовки, затем шейдер и прототип, чтобы реже переключать состояние.
     private static int CompareEmitters(ActiveEmitter left, ActiveEmitter right)
     {
         var layerComparison = (left.Overrides?.RenderLayer ?? left.Proto.RenderLayer)

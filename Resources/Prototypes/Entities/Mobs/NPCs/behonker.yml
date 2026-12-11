@@ -166,7 +166,7 @@
     releaseOnMaxSeverity: true
     spawnRadius: 0
   # Sunrise added start - ледяной бехонкер осыпается кристаллами при получении урона.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     impactOrchestra: CreatureIceImpact
     minimumImpactDamage: 2
     impactCooldown: 0.1

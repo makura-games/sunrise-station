@@ -5,36 +5,35 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Particles;
 
 /// <summary>
-/// Defines how a surface material is visualized when it receives different kinds of damage.
+/// Описывает, как поверхность из материала выглядит при разных видах урона.
 /// </summary>
 [Prototype]
 public sealed partial class ParticleMaterialReactionPrototype : IPrototype
 {
-    /// <inheritdoc />
     [IdDataField]
     public string ID { get; private set; } = default!;
 
-    /// <summary>Physical materials resolved to this reaction when no explicit material is configured.</summary>
+    /// <summary>Физические материалы, по которым реакция подбирается автоматически.</summary>
     [DataField]
     public HashSet<ProtoId<MaterialPrototype>> Materials { get; private set; } = [];
 
-    /// <summary>Damage modifier sets resolved to this reaction when physical composition is unavailable.</summary>
+    /// <summary>Наборы модификаторов урона, по которым реакция подбирается, если состав сущности неизвестен.</summary>
     [DataField]
     public HashSet<ProtoId<DamageModifierSetPrototype>> DamageModifiers { get; private set; } = [];
 
-    /// <summary>Orchestra used for blunt, piercing, slashing, and other mechanical impacts.</summary>
+    /// <summary>Оркестр для механических ударов.</summary>
     [DataField]
     public ProtoId<ParticleOrchestraPrototype>? KineticImpactOrchestra { get; private set; }
 
-    /// <summary>Orchestra used for laser, plasma, and other heat-dominant impacts.</summary>
+    /// <summary>Оркестр для лазеров, плазмы и другого преимущественно теплового урона.</summary>
     [DataField]
     public ProtoId<ParticleOrchestraPrototype>? EnergyImpactOrchestra { get; private set; }
 
-    /// <summary>Orchestra used for electrical damage.</summary>
+    /// <summary>Оркестр для урона электричеством.</summary>
     [DataField]
     public ProtoId<ParticleOrchestraPrototype>? ElectricalImpactOrchestra { get; private set; }
 
-    /// <summary>Orchestra used when an entity made from this material is destroyed.</summary>
+    /// <summary>Оркестр при разрушении сущности из этого материала.</summary>
     [DataField]
     public ProtoId<ParticleOrchestraPrototype>? DestructionOrchestra { get; private set; }
 }

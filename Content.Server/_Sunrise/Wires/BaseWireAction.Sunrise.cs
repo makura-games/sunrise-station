@@ -20,6 +20,6 @@ public abstract partial class BaseWireAction
         if (!door.WireCutSparks)
             return;
 
-        EntityManager.System<ParticleOrchestraSystem>().Send(AirlockHackOrchestra, uid);
+        EntityManager.System<ParticleOrchestraSystem>().Play(AirlockHackOrchestra, uid);
     }
 }

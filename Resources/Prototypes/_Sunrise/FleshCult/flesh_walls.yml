@@ -3,7 +3,7 @@
   id: WallFlesh
   name: flesh wall
   components:
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     material: ParticleMaterialOrganic
     useMaterialDestruction: true
   - type: Appearance

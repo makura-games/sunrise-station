@@ -34,6 +34,7 @@ public abstract partial class SharedEmpSystem : EntitySystem
     }
 
     public static readonly EntProtoId EmpPulseEffectPrototype = "EffectEmpPulse";
+    public static readonly EntProtoId EmpDisabledEffectPrototype = "EffectEmpDisabled";
     public static readonly SoundSpecifier EmpSound = new SoundPathSpecifier("/Audio/Effects/Lightning/lightningbolt.ogg");
 
     /// <summary>
@@ -123,10 +124,13 @@ public abstract partial class SharedEmpSystem : EntitySystem
         var ev = new EmpPulseEvent(energyConsumption * strMultiplier, false, false, duration * durMultiplier, user);
         RaiseLocalEvent(uid, ref ev);
 
-        // Sunrise added start - частицы EMP привязываются к реальной поражённой сущности.
-        if (ev.Affected && _net.IsServer)
-            RaiseEmpParticleVisual(uid);
-        // Sunrise added end
+        // TODO: replace with PredictedSpawn once it works with animated sprites
+        // Sunrise edit start - разряд ЭМИ рисуется частицами на самой поражённой сущности
+        // if (ev.Affected && _net.IsServer)
+        //     Spawn(EmpDisabledEffectPrototype, Transform(uid).Coordinates);
+        if (ev.Affected)
+            PlayEmpParticles(uid);
+        // Sunrise edit end
 
         if (!ev.Disabled)
             return ev.Affected;

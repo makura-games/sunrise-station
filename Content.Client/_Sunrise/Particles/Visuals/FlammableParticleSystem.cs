@@ -9,19 +9,25 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Supplies fire intensity and sprite-sized emission geometry to managed particle orchestras.
+/// Показывает частицы огня на горящих сущностях и на всегда горячих объектах
+/// с <see cref="FireParticleVisualsComponent"/>, подгоняя область эмиссии под спрайт.
 /// </summary>
 public sealed partial class FlammableParticleSystem : EntitySystem
 {
     [Dependency] private ParticleOrchestraSystem _orchestra = default!;
     [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
     [Dependency] private AppearanceSystem _appearance = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityQuery<AlwaysHotComponent> _alwaysHotQuery = default!;
+    [Dependency] private EntityQuery<FireParticleVisualsComponent> _visualsQuery = default!;
 
     private static readonly ProtoId<ParticleOrchestraPrototype> DefaultOrchestra = "FireAmbient";
 
     private const float MaxStacks = 10f;
+    private const float MinFireIntensity = 1f;
+    private const float MaxFireIntensity = 2f;
     private const float AlwaysHotIntensity = 1.25f;
+
+    /// <summary>Доля спрайта, которую занимает область эмиссии огня.</summary>
     private const float FireSourceCoverage = 0.85f;
 
     private readonly Dictionary<EntityUid, FireState> _active = [];
@@ -30,10 +36,11 @@ public sealed partial class FlammableParticleSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+
         SubscribeLocalEvent<FlammableComponent, AppearanceChangeEvent>(OnAppearanceChange);
-        SubscribeLocalEvent<FlammableComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<AlwaysHotComponent, ComponentInit>(OnAlwaysHotInit);
-        SubscribeLocalEvent<AlwaysHotComponent, ComponentShutdown>(OnAlwaysHotShutdown);
+        SubscribeLocalEvent<FlammableComponent, ComponentShutdown>(OnFlammableShutdown);
+        SubscribeLocalEvent<FireParticleVisualsComponent, ComponentStartup>(OnVisualsStartup);
+        SubscribeLocalEvent<FireParticleVisualsComponent, ComponentShutdown>(OnVisualsShutdown);
     }
 
     public override void Shutdown()
@@ -41,9 +48,7 @@ public sealed partial class FlammableParticleSystem : EntitySystem
         base.Shutdown();
 
         foreach (var state in _active.Values)
-        {
-            StopState(state);
-        }
+            _orchestra.Stop(state.Orchestra);
 
         _active.Clear();
         _stale.Clear();
@@ -51,52 +56,43 @@ public sealed partial class FlammableParticleSystem : EntitySystem
 
     private void OnAppearanceChange(Entity<FlammableComponent> ent, ref AppearanceChangeEvent args)
     {
-        if (!_appearance.TryGetData(ent, FireVisuals.OnFire, out bool onFire))
-            onFire = false;
-
-        if (!_appearance.TryGetData(ent, FireVisuals.FireStacks, out float stacks))
-            stacks = 0f;
-
-        if (!onFire)
+        if (!_appearance.TryGetData(ent, FireVisuals.OnFire, out bool onFire, args.Component) || !onFire)
         {
-            if (HasComp<AlwaysHotComponent>(ent))
-                return;
-
-            if (_active.Remove(ent, out var extinguished))
-                StopState(extinguished);
+            if (!IsAlwaysBurning(ent))
+                StopState(ent);
 
             return;
         }
 
-        var state = EnsureState(ent);
-        var intensity = Math.Clamp(stacks / MaxStacks * 2f, 1f, 2f);
-        _orchestra.UpdateIntensity(state.Orchestra, intensity);
+        if (!_appearance.TryGetData(ent, FireVisuals.FireStacks, out float stacks, args.Component))
+            stacks = 0f;
+
+        var intensity = Math.Clamp(stacks / MaxStacks * MaxFireIntensity, MinFireIntensity, MaxFireIntensity);
+        _orchestra.UpdateIntensity(EnsureState(ent).Orchestra, intensity);
     }
 
-    private void OnShutdown(Entity<FlammableComponent> ent, ref ComponentShutdown args)
+    private void OnFlammableShutdown(Entity<FlammableComponent> ent, ref ComponentShutdown args)
     {
-        if (HasComp<AlwaysHotComponent>(ent))
-            return;
-
-        if (_active.Remove(ent, out var state))
-            StopState(state);
+        if (!IsAlwaysBurning(ent))
+            StopState(ent);
     }
 
-    private void OnAlwaysHotInit(Entity<AlwaysHotComponent> ent, ref ComponentInit args)
+    private void OnVisualsStartup(Entity<FireParticleVisualsComponent> ent, ref ComponentStartup args)
     {
-        var state = EnsureState(ent);
-        _orchestra.UpdateIntensity(state.Orchestra, AlwaysHotIntensity);
+        if (_alwaysHotQuery.HasComp(ent))
+            _orchestra.UpdateIntensity(EnsureState(ent).Orchestra, AlwaysHotIntensity);
     }
 
-    private void OnAlwaysHotShutdown(Entity<AlwaysHotComponent> ent, ref ComponentShutdown args)
+    private void OnVisualsShutdown(Entity<FireParticleVisualsComponent> ent, ref ComponentShutdown args)
     {
-        if (_appearance.TryGetData(ent, FireVisuals.OnFire, out bool onFire) && onFire)
-            return;
-
-        if (_active.Remove(ent, out var state))
-            StopState(state);
+        StopState(ent);
     }
 
+    // Всегда горячий объект горит без состояния OnFire, но только если ему явно заданы частицы огня.
+    private bool IsAlwaysBurning(EntityUid uid)
+        => _alwaysHotQuery.HasComp(uid) && _visualsQuery.HasComp(uid);
+
+    // Спрайт горящей сущности может менять размер и поворот, поэтому область эмиссии подгоняется каждый кадр.
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
@@ -105,19 +101,13 @@ public sealed partial class FlammableParticleSystem : EntitySystem
         foreach (var (uid, state) in _active)
         {
             if (TerminatingOrDeleted(uid))
-            {
                 _stale.Add(uid);
-                continue;
-            }
-
-            UpdateGeometry(uid, state);
+            else
+                UpdateGeometry(uid, state);
         }
 
         foreach (var uid in _stale)
-        {
-            StopState(_active[uid]);
-            _active.Remove(uid);
-        }
+            StopState(uid);
     }
 
     private FireState EnsureState(EntityUid uid)
@@ -125,41 +115,13 @@ public sealed partial class FlammableParticleSystem : EntitySystem
         if (_active.TryGetValue(uid, out var state))
             return state;
 
-        var coordinates = _transform.GetMapCoordinates(uid);
-        TryComp<FireParticleVisualsComponent>(uid, out var visuals);
-        var orchestraId = visuals?.Orchestra ?? DefaultOrchestra;
-        var localOffset = visuals?.Offset ?? Vector2.Zero;
-        var fillSprite = visuals?.FillSprite ?? true;
-        var spawnOffset = Vector2.Zero;
-        ParticleRuntimeOverrides? geometryOverrides = null;
-
-        if (fillSprite &&
-            _anchors.TryGetEmissionBox(
-                uid,
-                localOffset,
-                FireSourceCoverage,
-                out var spriteOffset,
-                out var halfExtents))
-        {
-            spawnOffset = spriteOffset;
-            geometryOverrides = CreateBoxOverrides(halfExtents);
-        }
-        else if (visuals != null)
-        {
-            spawnOffset = _anchors.TransformLocalOffset(uid, localOffset);
-        }
-
+        _visualsQuery.TryComp(uid, out var visuals);
         state = new FireState(
-            _orchestra.StartAt(
-                orchestraId,
-                coordinates,
-                uid,
-                runtimeOverrides: geometryOverrides,
-                spawnOffset: spawnOffset),
-            localOffset,
-            fillSprite,
-            geometryOverrides);
+            _orchestra.Start(visuals?.Orchestra ?? DefaultOrchestra, uid),
+            visuals?.Offset ?? Vector2.Zero,
+            visuals?.FillSprite ?? true);
         _active[uid] = state;
+        UpdateGeometry(uid, state);
         return state;
     }
 
@@ -174,40 +136,26 @@ public sealed partial class FlammableParticleSystem : EntitySystem
                 out var halfExtents))
         {
             _orchestra.UpdateSpawnOffset(state.Orchestra, spriteOffset);
-            state.GeometryOverrides ??= CreateBoxOverrides(halfExtents);
+            state.GeometryOverrides ??= new ParticleRuntimeOverrides { EmissionShape = ParticleEmissionShapeType.Box };
             state.GeometryOverrides.EmissionBoxExtents = halfExtents;
             _orchestra.UpdateRuntime(state.Orchestra, state.GeometryOverrides);
             return;
         }
 
-        _orchestra.UpdateSpawnOffset(
-            state.Orchestra,
-            _anchors.TransformLocalOffset(uid, state.LocalOffset));
+        _orchestra.UpdateSpawnOffset(state.Orchestra, _anchors.TransformLocalOffset(uid, state.LocalOffset));
     }
 
-    private static ParticleRuntimeOverrides CreateBoxOverrides(Vector2 halfExtents)
+    private void StopState(EntityUid uid)
     {
-        return new ParticleRuntimeOverrides
-        {
-            EmissionShape = EmissionShapeType.Box,
-            EmissionBoxExtents = halfExtents,
-        };
+        if (_active.Remove(uid, out var state))
+            _orchestra.Stop(state.Orchestra);
     }
 
-    private void StopState(FireState state)
-    {
-        _orchestra.Stop(state.Orchestra);
-    }
-
-    private sealed class FireState(
-        ActiveParticleOrchestra? orchestra,
-        Vector2 localOffset,
-        bool fillSprite,
-        ParticleRuntimeOverrides? geometryOverrides)
+    private sealed class FireState(ActiveParticleOrchestra? orchestra, Vector2 localOffset, bool fillSprite)
     {
         public readonly ActiveParticleOrchestra? Orchestra = orchestra;
         public readonly Vector2 LocalOffset = localOffset;
         public readonly bool FillSprite = fillSprite;
-        public ParticleRuntimeOverrides? GeometryOverrides = geometryOverrides;
+        public ParticleRuntimeOverrides? GeometryOverrides;
     }
 }

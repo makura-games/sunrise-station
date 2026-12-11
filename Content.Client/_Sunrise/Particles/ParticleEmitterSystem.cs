@@ -6,20 +6,22 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Starts configured orchestras when an entity initializes and stops them when it leaves PVS.
+/// Держит оркестры из <see cref="ParticleEmitterComponent"/> включёнными, пока сущность есть на клиенте.
 /// </summary>
 public sealed partial class ParticleEmitterSystem : EntitySystem
 {
     [Dependency] private ParticleOrchestraSystem _orchestra = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
 
     private readonly Dictionary<EntityUid, List<ActiveParticleOrchestra>> _active = [];
 
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ParticleEmitterComponent, ComponentInit>(OnComponentInit);
-        SubscribeLocalEvent<ParticleEmitterComponent, ComponentShutdown>(OnComponentShutdown);
+
+        SubscribeLocalEvent<ParticleEmitterComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<ParticleEmitterComponent, ComponentShutdown>(OnShutdown);
     }
 
     public override void Shutdown()
@@ -29,24 +31,25 @@ public sealed partial class ParticleEmitterSystem : EntitySystem
         foreach (var orchestras in _active.Values)
         {
             foreach (var orchestra in orchestras)
-            {
                 _orchestra.Stop(orchestra);
-            }
         }
 
         _active.Clear();
     }
 
-    private void OnComponentInit(Entity<ParticleEmitterComponent> ent, ref ComponentInit args)
+    private void OnStartup(Entity<ParticleEmitterComponent> ent, ref ComponentStartup args)
     {
         StopOrchestras(ent);
 
-        var movement = GetInitialVelocity(ent);
+        // Снаряд появляется уже со скоростью, и первые частицы должны её унаследовать.
+        var movement = _physicsQuery.TryComp(ent, out var physics)
+            ? _physics.GetMapLinearVelocity(ent, physics)
+            : Vector2.Zero;
+
         List<ActiveParticleOrchestra>? active = null;
         foreach (var specifier in ent.Comp.Orchestras)
         {
-            var orchestra = _orchestra.Start(specifier, ent, movement: movement);
-            if (orchestra == null)
+            if (_orchestra.Start(specifier, ent, movement: movement) is not { } orchestra)
                 continue;
 
             active ??= new List<ActiveParticleOrchestra>(ent.Comp.Orchestras.Count);
@@ -57,7 +60,7 @@ public sealed partial class ParticleEmitterSystem : EntitySystem
             _active[ent] = active;
     }
 
-    private void OnComponentShutdown(Entity<ParticleEmitterComponent> ent, ref ComponentShutdown args)
+    private void OnShutdown(Entity<ParticleEmitterComponent> ent, ref ComponentShutdown args)
     {
         StopOrchestras(ent);
     }
@@ -68,15 +71,6 @@ public sealed partial class ParticleEmitterSystem : EntitySystem
             return;
 
         foreach (var orchestra in orchestras)
-        {
             _orchestra.Stop(orchestra);
-        }
-    }
-
-    private Vector2 GetInitialVelocity(EntityUid uid)
-    {
-        return TryComp<PhysicsComponent>(uid, out var physics)
-            ? _physics.GetMapLinearVelocity(uid, physics)
-            : Vector2.Zero;
     }
 }

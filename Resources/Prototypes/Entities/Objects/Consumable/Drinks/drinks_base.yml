@@ -8,8 +8,7 @@
   components:
   - type: Sprite
     state: icon
-  # Sunrise added start - напитки можно нагревать как предметы, а горячее содержимое создаёт пар.
-  - type: Temperature
+  # Sunrise added start - пар над горячим напитком
   - type: HotSolutionParticleVisuals
     solution: drink
   # Sunrise added end

@@ -519,34 +519,6 @@
     attach: false
 
 - type: particleOrchestra
-  id: IceKineticImpact
-  layers:
-  - effect: IceImpactMist
-    attach: false
-    direction: OppositeMovement
-  - effect: CrystalImpactShards
-    attach: false
-    direction: OppositeMovement
-
-- type: particleOrchestra
-  id: IceEnergyImpact
-  layers:
-  - effect: IceImpactMist
-    attach: false
-    intensity: 1.35
-  - effect: CrystalEnergyShards
-    attach: false
-    direction: OppositeMovement
-
-- type: particleOrchestra
-  id: IceDestruction
-  layers:
-  - effect: IceDestructionMist
-    attach: false
-  - effect: CrystalDestructionShards
-    attach: false
-
-- type: particleOrchestra
   id: EmpDisabledSparks
   layers:
   - effect: EmpSurfaceArcs

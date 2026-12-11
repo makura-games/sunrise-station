@@ -2,7 +2,6 @@ using System.Numerics;
 using Content.Client.Toggleable;
 using Content.Shared._Sunrise.Particles;
 using Content.Shared.Hands;
-using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Toggleable;
@@ -12,7 +11,8 @@ using Robust.Shared.Maths;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Keeps prototype-configured particle orchestras synchronized with item toggle state.
+/// Держит оркестр из <see cref="ToggleParticleVisualsComponent"/> включённым, пока предмет активирован,
+/// и ведёт точку эмиссии за слоем предмета на земле или в руке.
 /// </summary>
 public sealed partial class ToggleParticleVisualsSystem : EntitySystem
 {
@@ -20,10 +20,13 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private ParticleOrchestraSystem _orchestra = default!;
     [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
+    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
+    [Dependency] private EntityQuery<ItemToggleComponent> _toggleQuery = default!;
+    [Dependency] private EntityQuery<ToggleParticleVisualsComponent> _visualsQuery = default!;
+    [Dependency] private EntityQuery<ToggleableVisualsComponent> _toggleVisualsQuery = default!;
 
+    /// <summary>По скольким непрозрачным пикселям слоя усредняется точка эмиссии.</summary>
     private const int MaxLayerSamples = 8;
-    private const float FlameTipLift = 0.09375f;
-    private const string GeneratedToggleLayerMarker = "-toggle";
 
     private readonly Dictionary<EntityUid, ActiveParticleOrchestra> _active = [];
     private readonly Dictionary<EntityUid, HeldParticleVisual> _heldVisuals = [];
@@ -39,7 +42,7 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
         SubscribeLocalEvent<ToggleParticleVisualsComponent, ItemToggledEvent>(OnToggled);
         SubscribeLocalEvent<ToggleParticleVisualsComponent, HeldVisualsUpdatedEvent>(OnHeldVisualsUpdated);
         SubscribeLocalEvent<ToggleParticleVisualsComponent, AppearanceChangeEvent>(OnAppearanceChanged,
-            after: [typeof(ToggleableVisualsSystem), typeof(ToggleableLightVisualsSystem)]);
+            after: [typeof(ToggleableVisualsSystem)]);
     }
 
     public override void Shutdown()
@@ -47,9 +50,7 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
         base.Shutdown();
 
         foreach (var orchestra in _active.Values)
-        {
             _orchestra.Stop(orchestra);
-        }
 
         _active.Clear();
         _heldVisuals.Clear();
@@ -58,9 +59,10 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
         _layerSamples.Clear();
     }
 
-    public override void Update(float frameTime)
+    // Поворот владельца и вращение лежащего предмета не поднимают событий, поэтому точка эмиссии сверяется каждый кадр.
+    public override void FrameUpdate(float frameTime)
     {
-        base.Update(frameTime);
+        base.FrameUpdate(frameTime);
 
         _heldVisualsToRefresh.Clear();
         foreach (var (item, heldVisual) in _heldVisuals)
@@ -73,7 +75,7 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
                 continue;
             }
 
-            if (!TryComp<SpriteComponent>(heldVisual.Holder, out var sprite) ||
+            if (!_spriteQuery.TryComp(heldVisual.Holder, out var sprite) ||
                 _anchors.GetFacingDirection(heldVisual.Holder) != heldVisual.Facing ||
                 sprite.Rotation != heldVisual.SpriteRotation ||
                 sprite.Offset != heldVisual.SpriteOffset)
@@ -92,8 +94,8 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
                 _heldVisuals.Remove(item);
                 Stop(item);
 
-                if (TryComp<ToggleParticleVisualsComponent>(item, out var visuals) &&
-                    TryComp<ItemToggleComponent>(item, out var toggle) &&
+                if (_visualsQuery.TryComp(item, out var visuals) &&
+                    _toggleQuery.TryComp(item, out var toggle) &&
                     toggle.Activated)
                 {
                     SetActive(item, visuals, true);
@@ -110,13 +112,11 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
             }
         }
 
-        // Лежащий предмет может продолжать вращаться после выпадения из руки.
-        // Пересчитываем точку пламени, чтобы эмиттер оставался на конце спрайта.
         foreach (var (item, orchestra) in _active)
         {
             if (_heldVisuals.ContainsKey(item) ||
                 orchestra.Context.Source != item ||
-                !TryComp<ToggleParticleVisualsComponent>(item, out var visuals))
+                !_visualsQuery.TryComp(item, out var visuals))
             {
                 continue;
             }
@@ -127,10 +127,8 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
 
     private void OnStartup(Entity<ToggleParticleVisualsComponent> ent, ref ComponentStartup args)
     {
-        if (!TryComp<ItemToggleComponent>(ent, out var toggle))
-            return;
-
-        SetActive(ent, ent.Comp, toggle.Activated);
+        if (_toggleQuery.TryComp(ent, out var toggle))
+            SetActive(ent, ent.Comp, toggle.Activated);
     }
 
     private void OnShutdown(Entity<ToggleParticleVisualsComponent> ent, ref ComponentShutdown args)
@@ -151,10 +149,8 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
         else
             _heldVisuals.Remove(ent);
 
-        if (!TryComp<ItemToggleComponent>(ent, out var toggle) || !toggle.Activated)
-            return;
-
-        SetActive(ent, ent.Comp, true);
+        if (_toggleQuery.TryComp(ent, out var toggle) && toggle.Activated)
+            SetActive(ent, ent.Comp, true);
     }
 
     private void OnAppearanceChanged(Entity<ToggleParticleVisualsComponent> ent, ref AppearanceChangeEvent args)
@@ -173,6 +169,7 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
             return;
         }
 
+        // Предмет в руке не рисуется сам, поэтому оркестр привязывается к спрайту владельца.
         var source = uid;
         var spawnOffset = GetGroundOffset(uid, component);
         if (_heldVisuals.TryGetValue(uid, out var heldVisual))
@@ -211,24 +208,18 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
         out HeldParticleVisual heldVisual)
     {
         heldVisual = default;
-        if (!TryComp<SpriteComponent>(holder, out var sprite))
-            return false;
-
-        TryComp<ToggleableVisualsComponent>(item, out var visuals);
-        TryComp<ToggleableLightVisualsComponent>(item, out var lightVisuals);
-
-        _heldLayerKeys.Clear();
-        foreach (var key in revealedLayers)
+        if (!_spriteQuery.TryComp(holder, out var sprite) ||
+            !_visualsQuery.TryComp(item, out var component))
         {
-            if (IsToggleLayerKey(visuals, lightVisuals, key))
-                _heldLayerKeys.Add(key);
+            return false;
         }
 
-        if (_heldLayerKeys.Count == 0)
-            return false;
+        _toggleVisualsQuery.TryComp(item, out var visuals);
+        ParticleToggleLayers.CollectToggleLayers(visuals, revealedLayers, _heldLayerKeys);
 
+        // Без слоя включённого состояния точка эмиссии берётся у рук владельца.
         var layerKeys = _heldLayerKeys.ToArray();
-        var spawnOffset = GetHeldSpawnOffset(holder, sprite, layerKeys);
+        var spawnOffset = GetHeldSpawnOffset(holder, sprite, layerKeys, component.Lift);
         heldVisual = new HeldParticleVisual(
             holder,
             layerKeys,
@@ -247,7 +238,8 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
         refreshed = default;
         if (TerminatingOrDeleted(heldVisual.Holder) ||
             !_hands.IsHolding(heldVisual.Holder, item) ||
-            !TryComp<SpriteComponent>(heldVisual.Holder, out var sprite))
+            !_spriteQuery.TryComp(heldVisual.Holder, out var sprite) ||
+            !_visualsQuery.TryComp(item, out var component))
         {
             return false;
         }
@@ -258,14 +250,15 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
             _anchors.GetFacingDirection(heldVisual.Holder),
             sprite.Rotation,
             sprite.Offset,
-            GetHeldSpawnOffset(heldVisual.Holder, sprite, heldVisual.LayerKeys));
+            GetHeldSpawnOffset(heldVisual.Holder, sprite, heldVisual.LayerKeys, component.Lift));
         return true;
     }
 
     private Vector2 GetHeldSpawnOffset(
         EntityUid holder,
         SpriteComponent sprite,
-        IReadOnlyList<string> layerKeys)
+        IReadOnlyList<string> layerKeys,
+        float lift)
     {
         _layerSamples.Clear();
         foreach (var key in layerKeys)
@@ -283,13 +276,13 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
         var spawnOffset = TryGetSampleCenter(out var sampleCenter)
             ? sampleCenter
             : _anchors.GetOffset(holder, ParticleVisualAnchor.Hands);
-        return MoveToFlameTip(spawnOffset);
+        return ApplyLift(spawnOffset, lift);
     }
 
     private Vector2 GetGroundOffset(EntityUid item, ToggleParticleVisualsComponent component)
     {
-        if (component.SpriteLayer == null || !TryComp<SpriteComponent>(item, out var sprite))
-            return MoveToFlameTip(component.FallbackOffset);
+        if (component.SpriteLayer == null || !_spriteQuery.TryComp(item, out var sprite))
+            return ApplyLift(component.FallbackOffset, component.Lift);
 
         _layerSamples.Clear();
         _anchors.AddOpaqueLayerSampleOffsets(
@@ -301,11 +294,11 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
         var spawnOffset = TryGetSampleCenter(out var sampleCenter)
             ? sampleCenter
             : component.FallbackOffset;
-        return MoveToFlameTip(spawnOffset);
+        return ApplyLift(spawnOffset, component.Lift);
     }
 
-    private Vector2 MoveToFlameTip(Vector2 offset)
-        => offset + _anchors.GetScreenUpWorldDirection() * FlameTipLift;
+    private Vector2 ApplyLift(Vector2 offset, float lift)
+        => offset + _anchors.GetScreenUpWorldDirection() * lift;
 
     private bool TryGetSampleCenter(out Vector2 center)
     {
@@ -318,34 +311,6 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
 
         center /= _layerSamples.Count;
         return true;
-    }
-
-    private static bool IsToggleLayerKey(
-        ToggleableVisualsComponent? visuals,
-        ToggleableLightVisualsComponent? lightVisuals,
-        string key)
-    {
-        if (key.Contains(GeneratedToggleLayerMarker, StringComparison.Ordinal))
-            return true;
-
-        return (visuals != null && HasMappedInhandLayer(visuals.InhandVisuals, key)) ||
-               (lightVisuals != null && HasMappedInhandLayer(lightVisuals.InhandVisuals, key));
-    }
-
-    private static bool HasMappedInhandLayer(
-        Dictionary<HandLocation, List<PrototypeLayerData>> inhandVisuals,
-        string key)
-    {
-        foreach (var layers in inhandVisuals.Values)
-        {
-            foreach (var layer in layers)
-            {
-                if (layer.MapKeys?.Contains(key) == true)
-                    return true;
-            }
-        }
-
-        return false;
     }
 
     private readonly record struct HeldParticleVisual(

@@ -3,199 +3,113 @@ using Content.Client.Toggleable;
 using Content.Shared._Sunrise.Particles;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
-using Content.Shared.Item.ItemToggle.Components;
-using Content.Shared.Tag;
+using Content.Shared.Toggleable;
 using Content.Shared.Weapons.Melee.EnergySword;
-using Content.Shared.Weapons.Melee.Events;
 using Robust.Client.GameObjects;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Adds blade-tinted ignition effects and a fixed thermal melt mark when an active energy sword strikes a structure.
+/// Проигрывает вспышку цвета клинка вдоль энергетического меча в момент включения.
 /// </summary>
+/// <remarks>
+/// Включение определяется по смене внешнего вида: её получают все клиенты, а не только владелец меча.
+/// </remarks>
 public sealed partial class EnergySwordParticleSystem : EntitySystem
 {
     [Dependency] private ParticleOrchestraSystem _orchestra = default!;
     [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
-    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private EntityQuery<HandsComponent> _handsQuery = default!;
+    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
+    [Dependency] private EntityQuery<EnergySwordComponent> _swordQuery = default!;
+    [Dependency] private EntityQuery<ToggleableVisualsComponent> _toggleVisualsQuery = default!;
 
+    /// <summary>Сколько уровней вложенности проверяется при поиске держащего меч.</summary>
     private const int HolderSearchDepth = 4;
+
+    /// <summary>Сколько точек вдоль клинка получают свою вспышку.</summary>
     private const int MaxIgnitionSamples = 6;
-    private const string GeneratedToggleLayerMarker = "-toggle";
 
-    private static readonly ProtoId<ParticleOrchestraPrototype> IgnitionOrchestra = "EnergySwordIgnition";
-    private static readonly ProtoId<ParticleOrchestraPrototype> HeatMarkOrchestra = "EnergySwordHeatMark";
-    private static readonly ProtoId<TagPrototype>[] HeatMarkTargetTags =
-        ["Wall", "Airlock", "GlassAirlock", "HighSecDoor", "Window"];
+    private readonly Dictionary<EntityUid, HeldBladeVisual> _heldBlades = [];
 
-    private readonly Dictionary<EntityUid, HeldBladeVisual> _heldBladeVisuals = new();
-    private readonly Dictionary<EntityUid, Color> _pendingIgnitions = new();
+    // Последнее известное состояние клинка: вспышка нужна только при переходе из выключенного во включённое.
+    private readonly Dictionary<EntityUid, bool> _enabled = [];
+    private readonly List<string> _layerKeys = [];
     private readonly List<Vector2> _ignitionOffsets = new(MaxIgnitionSamples);
-    private EntityQuery<HandsComponent> _handsQuery;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        _handsQuery = GetEntityQuery<HandsComponent>();
-
-        SubscribeLocalEvent<EnergySwordComponent, ItemToggledEvent>(OnToggled);
-        SubscribeLocalEvent<EnergySwordComponent, MeleeHitEvent>(OnMeleeHit);
-        SubscribeLocalEvent<EnergySwordComponent, HeldVisualsUpdatedEvent>(OnHeldVisualsUpdated);
-        SubscribeLocalEvent<EnergySwordComponent, AppearanceChangeEvent>(OnAppearanceChanged,
-            after: [typeof(ToggleableVisualsSystem), typeof(ToggleableLightVisualsSystem)]);
-        SubscribeLocalEvent<EnergySwordComponent, ComponentShutdown>(OnComponentShutdown);
+        SubscribeLocalEvent<EnergySwordParticleVisualsComponent, HeldVisualsUpdatedEvent>(OnHeldVisualsUpdated);
+        SubscribeLocalEvent<EnergySwordParticleVisualsComponent, AppearanceChangeEvent>(OnAppearanceChanged,
+            after: [typeof(ToggleableVisualsSystem)]);
+        SubscribeLocalEvent<EnergySwordParticleVisualsComponent, ComponentShutdown>(OnShutdown);
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
-        _heldBladeVisuals.Clear();
-        _pendingIgnitions.Clear();
-        _ignitionOffsets.Clear();
+
+        _heldBlades.Clear();
+        _enabled.Clear();
     }
 
-    private void OnToggled(Entity<EnergySwordComponent> ent, ref ItemToggledEvent args)
+    private void OnHeldVisualsUpdated(Entity<EnergySwordParticleVisualsComponent> ent, ref HeldVisualsUpdatedEvent args)
     {
-        // Непредсказываемые переключения приходят один раз; replay нужен только для predicted-варианта события.
-        if (args.Predicted && !_timing.IsFirstTimePredicted)
-            return;
+        _toggleVisualsQuery.TryComp(ent, out var visuals);
+        ParticleToggleLayers.CollectToggleLayers(visuals, args.RevealedLayers, _layerKeys);
 
-        if (!args.Activated)
-        {
-            _pendingIgnitions.Remove(ent);
-            return;
-        }
-
-        _pendingIgnitions[ent] = ent.Comp.ActivatedColor;
+        if (_layerKeys.Count == 0)
+            _heldBlades.Remove(ent);
+        else
+            _heldBlades[ent] = new HeldBladeVisual(args.User, _layerKeys.ToArray());
     }
 
-    private void OnMeleeHit(Entity<EnergySwordComponent> ent, ref MeleeHitEvent args)
+    private void OnAppearanceChanged(Entity<EnergySwordParticleVisualsComponent> ent, ref AppearanceChangeEvent args)
     {
-        // Попадание — одноразовый визуальный эффект, который нельзя повторять на каждом replay.
-        if (!_timing.IsFirstTimePredicted)
+        if (!_appearance.TryGetData<bool>(ent, ToggleableVisuals.Enabled, out var enabled, args.Component))
             return;
 
-        if (!args.IsHit || args.HitEntities.Count == 0)
-            return;
+        // Первое состояние только запоминается: меч мог войти в зону видимости уже включённым.
+        var known = _enabled.TryGetValue(ent, out var wasEnabled);
+        _enabled[ent] = enabled;
 
-        if (!TryComp<ItemToggleComponent>(ent, out var toggle) || !toggle.Activated)
-            return;
-
-        foreach (var target in args.HitEntities)
-            TrySpawnImpact(target, args.User);
+        if (known && !wasEnabled && enabled)
+            PlayIgnition(ent);
     }
 
-    private void OnHeldVisualsUpdated(Entity<EnergySwordComponent> ent, ref HeldVisualsUpdatedEvent args)
+    private void OnShutdown(Entity<EnergySwordParticleVisualsComponent> ent, ref ComponentShutdown args)
     {
-        TryComp<ToggleableVisualsComponent>(ent, out var visuals);
-        TryComp<ToggleableLightVisualsComponent>(ent, out var lightVisuals);
-        if (args.RevealedLayers.Count == 0 || (visuals == null && lightVisuals == null))
-        {
-            _heldBladeVisuals.Remove(ent);
-            return;
-        }
-
-        var layerCount = 0;
-        foreach (var key in args.RevealedLayers)
-        {
-            if (IsToggleLayerKey(visuals, lightVisuals, key))
-                layerCount++;
-        }
-
-        if (layerCount == 0)
-        {
-            _heldBladeVisuals.Remove(ent);
-            return;
-        }
-
-        var layerKeys = new string[layerCount];
-        var index = 0;
-        foreach (var key in args.RevealedLayers)
-        {
-            if (IsToggleLayerKey(visuals, lightVisuals, key))
-                layerKeys[index++] = key;
-        }
-
-        _heldBladeVisuals[ent] = new HeldBladeVisual(args.User, layerKeys);
+        _heldBlades.Remove(ent);
+        _enabled.Remove(ent);
     }
 
-    private void OnAppearanceChanged(Entity<EnergySwordComponent> ent, ref AppearanceChangeEvent args)
+    private void PlayIgnition(Entity<EnergySwordParticleVisualsComponent> weapon)
     {
-        if (!_pendingIgnitions.Remove(ent, out var color) ||
-            !TryComp<ItemToggleComponent>(ent, out var toggle) ||
-            !toggle.Activated)
-        {
-            return;
-        }
-
-        SpawnIgnition(ent, color);
-    }
-
-    private void OnComponentShutdown(Entity<EnergySwordComponent> ent, ref ComponentShutdown args)
-    {
-        _heldBladeVisuals.Remove(ent);
-        _pendingIgnitions.Remove(ent);
-    }
-
-    private void SpawnIgnition(EntityUid weapon, Color color)
-    {
-        _ignitionOffsets.Clear();
-
         var source = GetVisualSource(weapon);
-        if (source != weapon &&
-            _heldBladeVisuals.TryGetValue(weapon, out var heldVisual) &&
-            heldVisual.Holder == source &&
-            TryComp<SpriteComponent>(source, out var holderSprite))
-        {
-            for (var i = 0; i < heldVisual.LayerKeys.Length; i++)
-            {
-                var remainingSamples = MaxIgnitionSamples - _ignitionOffsets.Count;
-                if (remainingSamples <= 0)
-                    break;
+        var sourceCoordinates = _transform.GetMapCoordinates(source);
+        var tint = ParticleColorHelper.EnsureVisible(
+            _swordQuery.CompOrNull(weapon)?.ActivatedColor ?? Color.White);
 
-                var remainingLayers = heldVisual.LayerKeys.Length - i;
-                var layerSampleLimit = Math.Max(1, remainingSamples / remainingLayers);
-
-                _anchors.AddOpaqueLayerSampleOffsets(
-                    (source, holderSprite),
-                    heldVisual.LayerKeys[i],
-                    _ignitionOffsets,
-                    layerSampleLimit);
-            }
-        }
-        else if (source == weapon &&
-                 TryComp<SpriteComponent>(weapon, out var weaponSprite) &&
-                 TryGetToggleSpriteLayer(weapon, out var spriteLayer))
-        {
-            _anchors.AddOpaqueLayerSampleOffsets(
-                (weapon, weaponSprite),
-                spriteLayer,
-                _ignitionOffsets,
-                MaxIgnitionSamples);
-        }
-
+        CollectBladeOffsets(weapon, source);
         if (_ignitionOffsets.Count == 0)
         {
-            SpawnIgnitionFallback(weapon, source, color);
-            return;
+            // Слой клинка не найден: одна вспышка у рук держащего или в центре лежащего меча.
+            _ignitionOffsets.Add(source == weapon.Owner
+                ? Vector2.Zero
+                : _anchors.GetOffset(source, ParticleVisualAnchor.Hands));
         }
-
-        var tint = ParticleColorHelper.EnsureVisible(color);
-        var sourceCoordinates = _transform.GetMapCoordinates(source);
 
         foreach (var offset in _ignitionOffsets)
         {
             var direction = offset.LengthSquared() > 0.0001f
                 ? offset
                 : _anchors.GetFacingWorldDirection(source);
-            _orchestra.StartAt(
-                IgnitionOrchestra,
+            _orchestra.PlayAt(
+                weapon.Comp.IgnitionOrchestra,
                 sourceCoordinates,
                 source,
                 movement: direction,
@@ -204,60 +118,44 @@ public sealed partial class EnergySwordParticleSystem : EntitySystem
         }
     }
 
-    private void SpawnIgnitionFallback(EntityUid weapon, EntityUid source, Color color)
+    // Точки берутся по непрозрачным пикселям слоя клинка: в руке — на спрайте держащего, на земле — на самом мече.
+    private void CollectBladeOffsets(EntityUid weapon, EntityUid source)
     {
-        var tint = ParticleColorHelper.EnsureVisible(color);
-        var weaponCoordinates = _transform.GetMapCoordinates(weapon);
-        var sourceCoordinates = _transform.GetMapCoordinates(source);
-        if (weaponCoordinates.MapId != sourceCoordinates.MapId)
+        _ignitionOffsets.Clear();
+        if (!_spriteQuery.TryComp(source, out var sprite))
             return;
 
-        var spawnOffset = sourceCoordinates.Position - weaponCoordinates.Position;
-        if (source != weapon)
-            spawnOffset += _anchors.GetOffset(source, ParticleVisualAnchor.Hands);
+        if (source == weapon)
+        {
+            var layer = _toggleVisualsQuery.CompOrNull(weapon)?.SpriteLayer;
+            if (layer != null)
+                _anchors.AddOpaqueLayerSampleOffsets((source, sprite), layer, _ignitionOffsets, MaxIgnitionSamples);
 
-        _orchestra.StartAt(
-            IgnitionOrchestra,
-            weaponCoordinates,
-            source,
-            movement: _anchors.GetFacingWorldDirection(source),
-            colorOverride: tint,
-            spawnOffset: spawnOffset);
-    }
+            return;
+        }
 
-    private bool TrySpawnImpact(EntityUid target, EntityUid user)
-    {
-        if (!CanSpawnImpact(target, user))
-            return false;
+        if (!_heldBlades.TryGetValue(weapon, out var held) || held.Holder != source)
+            return;
 
-        var targetCoordinates = _transform.GetMapCoordinates(target);
-        var userCoordinates = _transform.GetMapCoordinates(user);
-        if (targetCoordinates.MapId != userCoordinates.MapId)
-            return false;
+        for (var index = 0; index < held.LayerKeys.Length; index++)
+        {
+            var remainingSamples = MaxIgnitionSamples - _ignitionOffsets.Count;
+            if (remainingSamples <= 0)
+                break;
 
-        var attackOrigin = userCoordinates.Position + _anchors.GetOffset(user, ParticleVisualAnchor.Hands);
-        var contactOffset = _anchors.GetVisualEdgeOffset(target, attackOrigin, 0.42f);
-
-        _orchestra.StartAt(
-            HeatMarkOrchestra,
-            targetCoordinates,
-            source: target,
-            spawnOffset: contactOffset);
-
-        return true;
-    }
-
-    private bool CanSpawnImpact(EntityUid target, EntityUid user)
-    {
-        return !TerminatingOrDeleted(target) &&
-               !TerminatingOrDeleted(user) &&
-               _tag.HasAnyTag(target, HeatMarkTargetTags);
+            // Оставшиеся точки делятся поровну между оставшимися слоями.
+            _anchors.AddOpaqueLayerSampleOffsets(
+                (source, sprite),
+                held.LayerKeys[index],
+                _ignitionOffsets,
+                Math.Max(1, remainingSamples / (held.LayerKeys.Length - index)));
+        }
     }
 
     private EntityUid GetVisualSource(EntityUid weapon)
     {
         var current = weapon;
-        for (var i = 0; i < HolderSearchDepth; i++)
+        for (var depth = 0; depth < HolderSearchDepth; depth++)
         {
             var parent = _transform.GetParentUid(current);
             if (!parent.IsValid() || parent == current)
@@ -270,54 +168,6 @@ public sealed partial class EnergySwordParticleSystem : EntitySystem
         }
 
         return weapon;
-    }
-
-    private bool TryGetToggleSpriteLayer(EntityUid weapon, out string spriteLayer)
-    {
-        if (TryComp<ToggleableVisualsComponent>(weapon, out var visuals) &&
-            visuals.SpriteLayer is { } layer)
-        {
-            spriteLayer = layer;
-            return true;
-        }
-
-        if (TryComp<ToggleableLightVisualsComponent>(weapon, out var lightVisuals) &&
-            lightVisuals.SpriteLayer is { } lightLayer)
-        {
-            spriteLayer = lightLayer;
-            return true;
-        }
-
-        spriteLayer = string.Empty;
-        return false;
-    }
-
-    private static bool IsToggleLayerKey(
-        ToggleableVisualsComponent? visuals,
-        ToggleableLightVisualsComponent? lightVisuals,
-        string key)
-    {
-        if (key.Contains(GeneratedToggleLayerMarker, StringComparison.Ordinal))
-            return true;
-
-        return (visuals != null && HasMappedInhandLayer(visuals.InhandVisuals, key)) ||
-               (lightVisuals != null && HasMappedInhandLayer(lightVisuals.InhandVisuals, key));
-    }
-
-    private static bool HasMappedInhandLayer(
-        Dictionary<HandLocation, List<PrototypeLayerData>> inhandVisuals,
-        string key)
-    {
-        foreach (var layers in inhandVisuals.Values)
-        {
-            foreach (var layer in layers)
-            {
-                if (layer.MapKeys?.Contains(key) == true)
-                    return true;
-            }
-        }
-
-        return false;
     }
 
     private readonly record struct HeldBladeVisual(EntityUid Holder, string[] LayerKeys);

@@ -1,19 +1,17 @@
 using Content.Shared._Sunrise.Particles;
 using Robust.Shared.Prototypes;
 
-#pragma warning disable IDE0130
+#pragma warning disable IDE0130 // Пространство имён совпадает с расширяемым классом
 namespace Content.Shared.Emp;
 
 public abstract partial class SharedEmpSystem
 {
+    [Dependency] private SharedParticleOrchestraSystem _sharedParticleOrchestra = default!;
+
     protected static readonly ProtoId<ParticleOrchestraPrototype> EmpDisabledParticleOrchestra = "EmpDisabledSparks";
 
-    /// <summary>
-    /// Requests an EMP particle response anchored to the affected entity.
-    /// </summary>
-    private void RaiseEmpParticleVisual(EntityUid target)
+    private void PlayEmpParticles(EntityUid target)
     {
-        var particleEvent = new ParticleVisualRequestEvent(EmpDisabledParticleOrchestra, target);
-        RaiseLocalEvent(ref particleEvent);
+        _sharedParticleOrchestra.PlayPredicted(EmpDisabledParticleOrchestra, target, null);
     }
 }

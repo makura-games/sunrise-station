@@ -84,39 +84,6 @@
     radius: 0.25
 
 - type: particleEffect
-  id: ElectricSparks
-  priority: Ambient
-  sprite:
-    sprite: _Sunrise/Particles/enhanced.rsi
-    state: spark
-  shader: unshaded
-  startColor: "#FFFFFFFF"
-  endColor: "#FFFFFF00"
-  renderLayer: 10
-  sizeOverLifetime:
-  - time: 0
-    value: 1
-  - time: 0.55
-    value: 0.72
-  - time: 1
-    value: 0.08
-  particleSize: 0.22
-  sizeVariance: 0.35
-  stretchFactor: 0.18
-  lifetime: 0.42
-  lifetimeVariance: 0.16
-  speed: 1.7
-  speedVariance: 0.9
-  drag: 1.2
-  emissionRate: 11
-  maxCount: 16
-  spreadAngle: 360
-  worldSpace: true
-  shape:
-    type: CircleFill
-    radius: 0.35
-
-- type: particleEffect
   id: WeldingSparks
   parent: BaseWeldingBurst
   particleSize: 0.16
@@ -787,4 +754,3 @@
   worldSpace: false
   shape:
     type: Point
-

@@ -3,15 +3,14 @@ using Content.Shared._Sunrise.Particles;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Graphics.RSI;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Particles;
 
+// Текстуры эффектов, формы эмиссии и шум.
 public sealed partial class ParticleSystem
 {
-    // Разрешение графических ресурсов, форм эмиссии, кривых и шума.
     private void ResolveFrames(ActiveEmitter emitter)
     {
         var protoId = emitter.Proto.ID;
@@ -23,53 +22,14 @@ public sealed partial class ParticleSystem
             return;
         }
 
+        // Ошибка уже записана в лог при первой попытке.
         if (_frameResolveFailures.Contains(protoId))
             return;
 
-        Texture[] frames = Array.Empty<Texture>();
-        float[] delays = Array.Empty<float>();
-
-        switch (emitter.Proto.Sprite)
+        if (!TryLoadFrames(emitter.Proto, out var frames, out var delays))
         {
-            case SpriteSpecifier.Rsi rsi:
-            {
-                RSI? resource;
-                try
-                {
-                    var path = rsi.RsiPath.IsRooted
-                        ? rsi.RsiPath
-                        : SpriteSpecifierSerializer.TextureRoot / rsi.RsiPath;
-                    resource = _resourceCache.GetResource<RSIResource>(path).RSI;
-                }
-                catch
-                {
-                    _frameResolveFailures.Add(protoId);
-                    return;
-                }
-
-                if (!resource.TryGetState(rsi.RsiState, out var state))
-                {
-                    _frameResolveFailures.Add(protoId);
-                    return;
-                }
-
-                frames = state.GetFrames(RsiDirection.South);
-                delays = state.GetDelays();
-                break;
-            }
-            case SpriteSpecifier.Texture tex:
-            {
-                try { frames = new[] { _spriteSystem.Frame0(tex) }; }
-                catch
-                {
-                    _frameResolveFailures.Add(protoId);
-                    return;
-                }
-                break;
-            }
-            default:
-                _frameResolveFailures.Add(protoId);
-                return;
+            _frameResolveFailures.Add(protoId);
+            return;
         }
 
         _frameCache[protoId] = (frames, delays);
@@ -77,8 +37,50 @@ public sealed partial class ParticleSystem
         emitter.Delays = delays;
     }
 
+    private bool TryLoadFrames(ParticleEffectPrototype proto, out Texture[] frames, out float[] delays)
+    {
+        frames = Array.Empty<Texture>();
+        delays = Array.Empty<float>();
+
+        switch (proto.Sprite)
+        {
+            case SpriteSpecifier.Rsi rsi:
+            {
+                var path = rsi.RsiPath.IsRooted
+                    ? rsi.RsiPath
+                    : SpriteSpecifierSerializer.TextureRoot / rsi.RsiPath;
+
+                if (!_resourceCache.TryGetResource<RSIResource>(path, out var resource) ||
+                    !resource.RSI.TryGetState(rsi.RsiState, out var state))
+                {
+                    Log.Error($"Particle effect '{proto.ID}' uses missing RSI state '{rsi.RsiState}' in '{path}'.");
+                    return false;
+                }
+
+                frames = state.GetFrames(RsiDirection.South);
+                delays = state.GetDelays();
+                return frames.Length > 0;
+            }
+            case SpriteSpecifier.Texture texture:
+            {
+                var path = SpriteSpecifierSerializer.TextureRoot / texture.TexturePath;
+                if (!_resourceCache.TryGetResource<TextureResource>(path, out _))
+                {
+                    Log.Error($"Particle effect '{proto.ID}' uses missing texture '{path}'.");
+                    return false;
+                }
+
+                frames = [_spriteSystem.Frame0(texture)];
+                return true;
+            }
+            default:
+                Log.Error($"Particle effect '{proto.ID}' uses unsupported sprite specifier {proto.Sprite.GetType().Name}.");
+                return false;
+        }
+    }
+
     private Vector2 SampleEmissionShape(
-        EmissionShapeType shape,
+        ParticleEmissionShapeType shape,
         float radius,
         Vector2 boxExtents,
         Vector2 lineStart,
@@ -89,30 +91,29 @@ public sealed partial class ParticleSystem
     {
         switch (shape)
         {
-            case EmissionShapeType.Point:
-                return Vector2.Zero;
-            case EmissionShapeType.CircleEdge:
+            case ParticleEmissionShapeType.CircleEdge:
             {
                 var a = _random.NextFloat(0f, MathF.PI * 2f);
                 return new Vector2(MathF.Cos(a), MathF.Sin(a)) * radius;
             }
-            case EmissionShapeType.CircleFill:
+            case ParticleEmissionShapeType.CircleFill:
             {
                 var a = _random.NextFloat(0f, MathF.PI * 2f);
                 var r = radius * MathF.Sqrt(_random.NextFloat(0f, 1f));
                 return new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
             }
-            case EmissionShapeType.Box:
+            case ParticleEmissionShapeType.Box:
             {
-                return new Vector2(_random.NextFloat(-boxExtents.X, boxExtents.X),
-                                   _random.NextFloat(-boxExtents.Y, boxExtents.Y));
+                return new Vector2(
+                    _random.NextFloat(-boxExtents.X, boxExtents.X),
+                    _random.NextFloat(-boxExtents.Y, boxExtents.Y));
             }
-            case EmissionShapeType.Line:
+            case ParticleEmissionShapeType.Line:
             {
                 var offset = Vector2.Lerp(lineStart, lineEnd, _random.NextFloat(0f, 1f));
                 return RotateEmissionOffset(offset, emitAngle);
             }
-            case EmissionShapeType.Triangle:
+            case ParticleEmissionShapeType.Triangle:
             {
                 var distanceRatio = MathF.Sqrt(_random.NextFloat(0f, 1f));
                 var baseOffset = _random.NextFloat(-MathF.Abs(triangleHalfWidth), MathF.Abs(triangleHalfWidth));
@@ -135,110 +136,20 @@ public sealed partial class ParticleSystem
             -offset.X * sin + offset.Y * cos);
     }
 
-    public static float SampleCurve(List<ParticleCurveKey> curve, float t)
-    {
-        if (curve.Count == 0)
-            return 1f;
-        if (curve.Count == 1)
-            return curve[0].Value;
-
-        ParticleCurveKey? prev = null, next = null;
-        foreach (var key in curve)
-        {
-            if (key.Time <= t)
-                prev = key;
-            else
-            {
-                next = key;
-                break;
-            }
-        }
-        if (prev == null)
-            return curve[0].Value;
-        if (next == null)
-            return prev.Value;
-
-        var span = next.Time - prev.Time;
-        if (span <= 0f)
-            return prev.Value;
-        return prev.Value + (next.Value - prev.Value) * ((t - prev.Time) / span);
-    }
-
-    public static Color SampleColorCurve(List<ColorCurveKey> curve, float t)
-    {
-        if (curve.Count == 0)
-            return Color.White;
-        if (curve.Count == 1)
-            return curve[0].Color;
-
-        ColorCurveKey? prev = null, next = null;
-        foreach (var key in curve)
-        {
-            if (key.Time <= t)
-                prev = key;
-            else
-            {
-                next = key;
-                break;
-            }
-        }
-        if (prev == null)
-            return curve[0].Color;
-        if (next == null)
-            return prev.Color;
-
-        var span = next.Time - prev.Time;
-        if (span <= 0f)
-            return prev.Color;
-        return Color.InterpolateBetween(prev.Color, next.Color, (t - prev.Time) / span);
-    }
-
-    public static Vector2 SampleVector2Curve(List<Vector2CurveKey> curve, float t)
-    {
-        if (curve.Count == 0)
-            return Vector2.Zero;
-        if (curve.Count == 1)
-            return curve[0].Value;
-
-        Vector2CurveKey? prev = null, next = null;
-        foreach (var key in curve)
-        {
-            if (key.Time <= t)
-                prev = key;
-            else
-            {
-                next = key;
-                break;
-            }
-        }
-        if (prev == null)
-            return curve[0].Value;
-        if (next == null)
-            return prev.Value;
-
-        var span = next.Time - prev.Time;
-        if (span <= 0f)
-            return prev.Value;
-        return Vector2.Lerp(prev.Value, next.Value, (t - prev.Time) / span);
-    }
-
-    /// <summary>
-    /// A simple 2D value noise function for particle turbulence. Not Perlin or Simplex, just a grid of random values with smooth interpolation.
-    /// </summary>
+    // Простой value noise: сетка случайных значений со сглаженной интерполяцией.
     private static float ValueNoise(float x, float y)
     {
-        var ix = (int)MathF.Floor(x);
-        var iy = (int)MathF.Floor(y);
+        var ix = (int) MathF.Floor(x);
+        var iy = (int) MathF.Floor(y);
         var fx = x - ix;
         var fy = y - iy;
 
-        // Smooth interpolation
         fx = fx * fx * (3f - 2f * fx);
         fy = fy * fy * (3f - 2f * fy);
 
-        var a = Hash(ix,     iy);
+        var a = Hash(ix, iy);
         var b = Hash(ix + 1, iy);
-        var c = Hash(ix,     iy + 1);
+        var c = Hash(ix, iy + 1);
         var d = Hash(ix + 1, iy + 1);
 
         return a + (b - a) * fx + (c - a) * fy + (d - b - c + a) * fx * fy;

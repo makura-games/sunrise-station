@@ -4,9 +4,9 @@ using Content.Shared.Trigger;
 namespace Content.Shared._Sunrise.Trigger.TriggerOnReflected;
 
 /// <summary>
-/// Bridges reflected attacks into the generic trigger pipeline.
+/// Запускает триггер, когда сущность отражает снаряд или луч.
 /// </summary>
-public sealed class TriggerOnReflectedSystem : TriggerOnXSystem
+public sealed partial class TriggerOnReflectedSystem : TriggerOnXSystem
 {
     public override void Initialize()
     {

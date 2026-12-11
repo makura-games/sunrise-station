@@ -3,32 +3,23 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Particles;
 
 /// <summary>
-/// Configures temperature-driven particle visuals for a managed solution.
+/// Включает пар над сущностью, пока её раствор достаточно горячий.
 /// </summary>
 [RegisterComponent]
 public sealed partial class HotSolutionParticleVisualsComponent : Component
 {
-    /// <summary>
-    /// Managed solution name whose temperature controls the effect.
-    /// </summary>
+    /// <summary>Имя раствора, температура которого управляет эффектом.</summary>
     [DataField(required: true)]
     public string Solution = string.Empty;
 
-    /// <summary>
-    /// Orchestra shown while the solution is hot enough.
-    /// </summary>
     [DataField]
     public ProtoId<ParticleOrchestraPrototype> Orchestra = "HotSolutionSteam";
 
-    /// <summary>
-    /// Temperature in kelvin at which steam first becomes visible.
-    /// </summary>
+    /// <summary>Температура в кельвинах, с которой появляется пар.</summary>
     [DataField]
     public float MinimumTemperature = 315f;
 
-    /// <summary>
-    /// Temperature in kelvin at which the orchestra reaches full intensity.
-    /// </summary>
+    /// <summary>Температура в кельвинах, при которой пар достигает полной интенсивности.</summary>
     [DataField]
     public float FullIntensityTemperature = 365f;
 }

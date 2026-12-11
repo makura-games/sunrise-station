@@ -10,7 +10,7 @@
   id: BaseAsteroidRock
   components:
   # Sunrise added start - каменные стены используют отдельные реакции частиц.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     material: ParticleMaterialStone
     useMaterialDestruction: true
   # Sunrise added end

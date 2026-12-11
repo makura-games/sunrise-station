@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.Particles;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body;
@@ -378,20 +377,7 @@ public sealed partial class IngestionSystem : EntitySystem
         var afterEv = new IngestedEvent(args.User, entity, split, forceFed, beforeEv.Transfer >= beforeEv.Max);
         RaiseLocalEvent(food, ref afterEv);
 
-        // Sunrise added start - крошки после успешного поедания твёрдой пищи.
-        var edible = Comp<EdibleComponent>(food);
-        if (edible.Edible != Drink)
-        {
-            var particleEvent = new ParticleVisualRequestEvent(
-                "IngestionCrumbs",
-                entity,
-                Target: food,
-                PredictedBy: args.User,
-                ColorSource: ParticleVisualColorSource.TargetSpriteDominant,
-                FallbackColor: split.GetColor(ProtoMan));
-            RaiseLocalEvent(ref particleEvent);
-        }
-        // Sunrise added end
+        PlayIngestionParticles(entity, food, args.User, split); // Sunrise added - крошки после успешного укуса
 
         _stomach.TryTransferSolution((stomachToUse.Value, stomachToUse.Value.Comp), split);
 

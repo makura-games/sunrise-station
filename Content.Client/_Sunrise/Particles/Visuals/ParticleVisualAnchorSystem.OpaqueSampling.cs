@@ -8,19 +8,24 @@ using static Robust.Client.GameObjects.SpriteComponent;
 
 namespace Content.Client._Sunrise.Particles;
 
+// Точки на непрозрачной части слоя спрайта: по ним частицы ложатся на клинок или пламя.
 public sealed partial class ParticleVisualAnchorSystem
 {
     [Dependency] private IClickMapManager _clickMap = default!;
 
+    /// <summary>Шаг в пикселях, с которым просматривается кадр.</summary>
     private const int OpaqueSampleStep = 2;
+
+    /// <summary>Длина силуэта в пикселях, на которую приходится одна точка.</summary>
     private const float PixelsPerSample = 5.5f;
     private const float DuplicateSampleDistanceSquared = 0.0004f;
 
     private readonly List<Vector2> _opaqueLayerSamples = new(1024);
 
     /// <summary>
-    /// Adds world-space offsets distributed over the opaque silhouette of the selected sprite layer.
+    /// Добавляет в <paramref name="offsets"/> мировые смещения точек, распределённых вдоль непрозрачной части слоя.
     /// </summary>
+    /// <returns>Число добавленных точек.</returns>
     public int AddOpaqueLayerSampleOffsets(
         Entity<SpriteComponent> source,
         string layerKey,
@@ -132,7 +137,7 @@ public sealed partial class ParticleVisualAnchorSystem
             centroid += point;
         centroid /= _opaqueLayerSamples.Count;
 
-        // Главная ось силуэта даёт устойчивое распределение точек и для прямых, и для изогнутых объектов.
+        // Точки распределяются вдоль главной оси силуэта: так они ровно ложатся и на прямой, и на изогнутый предмет.
         var covarianceX = 0f;
         var covarianceY = 0f;
         var covarianceXY = 0f;

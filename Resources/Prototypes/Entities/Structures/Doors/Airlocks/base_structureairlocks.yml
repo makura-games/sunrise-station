@@ -135,7 +135,7 @@
   - type: Damageable
     damageModifierSet: SteelStaticMod
   # Sunrise added start - попадания по электронике шлюза сопровождаются направленными искрами.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     material: ParticleMaterialMetal
   # Sunrise added end
   - type: Construction

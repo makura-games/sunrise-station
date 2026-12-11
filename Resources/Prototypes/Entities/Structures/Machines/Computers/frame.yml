@@ -33,7 +33,7 @@
   - type: Damageable
     damageModifierSet: GlassReinforcedMod
   # Sunrise added start - искры от попаданий по электронике.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     material: ParticleMaterialMetal
   # Sunrise added end
   - type: Destructible

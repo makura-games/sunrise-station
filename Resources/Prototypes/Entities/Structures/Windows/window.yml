@@ -87,7 +87,7 @@
   - type: Damageable
     damageModifierSet: GlassMod
   # Sunrise added start - окна используют материал-зависимые осколки в точке попадания и при разрушении.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     useMaterialDestruction: true
   # Sunrise added end
   - type: Destructible
@@ -210,7 +210,7 @@
   - type: Damageable
     damageModifierSet: GlassMod
   # Sunrise added start - направленные окна используют материал-зависимые осколки.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     useMaterialDestruction: true
   # Sunrise added end
   - type: Destructible

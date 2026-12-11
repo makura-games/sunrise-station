@@ -23,7 +23,7 @@
     bodyType: Static
   - type: Damageable
     damageModifierSet: HardLightBarrier
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     impactOrchestra: EnergyBarrierImpact
     minimumImpactDamage: 0.1
     impactCooldown: 0.05

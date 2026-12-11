@@ -113,7 +113,7 @@
     interactSuccessSound:
       path: /Audio/Animals/sloth_squeak.ogg
   # Sunrise added start - космическая шерсть распадается светящимися частицами при ударе.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     impactOrchestra: CreatureSpaceBearImpact
     minimumImpactDamage: 2
     impactCooldown: 0.1
@@ -275,7 +275,7 @@
   - type: TypingIndicator
     proto: spider
   # Sunrise added start - попадание выбивает из космического паука светящиеся нити паутины.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     impactOrchestra: CreatureSpaceSpiderImpact
     minimumImpactDamage: 1
     impactCooldown: 0.1

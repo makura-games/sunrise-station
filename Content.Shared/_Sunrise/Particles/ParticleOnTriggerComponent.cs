@@ -4,12 +4,11 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._Sunrise.Particles;
 
 /// <summary>
-/// Starts one or more finite particle orchestras when the entity receives a matching trigger.
+/// Проигрывает одноразовые оркестры частиц, когда сущность получает подходящий триггер.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ParticleOnTriggerComponent : BaseXOnTriggerComponent
 {
-    /// <summary>Particle orchestras started by the trigger.</summary>
     [DataField(required: true), AutoNetworkedField]
     public List<ParticleOrchestraSpecifier> Orchestras = [];
 }

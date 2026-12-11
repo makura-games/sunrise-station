@@ -1,7 +1,7 @@
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Keeps particle tints readable when they are sourced from very dark lights.
+/// Осветляет оттенок частиц, взятый у слишком тёмного источника света.
 /// </summary>
 internal static class ParticleColorHelper
 {

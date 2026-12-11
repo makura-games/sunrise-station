@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Shared._Sunrise.Particles;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
@@ -142,13 +141,8 @@ public abstract partial class SharedPuddleSystem : EntitySystem
                 out var solution))
             return;
 
-        // Sunrise added start - визуальный отклик на настоящий шаг по жидкости.
-        var particleEvent = new ParticleVisualRequestEvent(
-            "PuddleFootstep",
-            args.User,
-            PredictedBy: args.User,
-            ColorOverride: solution.GetColor(ProtoMan));
-        RaiseLocalEvent(ref particleEvent);
+        // Sunrise added start - только событие звука шага сообщает, что по луже действительно наступили
+        PlayFootstepParticles(args.User, solution);
         // Sunrise added end
 
         var reagentId = solution.GetPrimaryReagentId();

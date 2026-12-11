@@ -3,12 +3,12 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Particles;
 
 /// <summary>
-/// Validates particle orchestras used by fire-and-forget gameplay APIs.
+/// Проверяет оркестры, которые запускаются без владельца и должны завершиться сами.
 /// </summary>
 public static class ParticleOrchestraValidator
 {
     /// <summary>
-    /// Verifies that an orchestra and all of its sub-emitters terminate without an external stop signal.
+    /// Проверяет, что оркестр и все его дочерние эмиттеры завершаются без внешней остановки.
     /// </summary>
     public static bool TryValidateOneShot(
         IPrototypeManager prototype,
@@ -50,7 +50,7 @@ public static class ParticleOrchestraValidator
             return false;
         }
 
-        if (!effect.Burst && effect.Duration <= TimeSpan.Zero && effect.EmissionRate > 0f)
+        if (effect.IsPersistent)
         {
             error = $"persistent particle effect '{effectId}' requires an explicit stop lifecycle";
             path.Remove(effectId);

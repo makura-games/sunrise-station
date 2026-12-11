@@ -1,17 +1,14 @@
 using Content.Client._Sunrise.Particles;
 
-#pragma warning disable IDE0130
+#pragma warning disable IDE0130 // Пространство имён совпадает с расширяемым классом
 namespace Content.Client.Emp;
 
 public sealed partial class EmpSystem
 {
     [Dependency] private ParticleOrchestraSystem _particleOrchestra = default!;
 
-    /// <summary>
-    /// Spawns a local periodic EMP response over the affected entity's visible bounds.
-    /// </summary>
-    private void SpawnEmpParticles(EntityUid target)
+    private void PlayDisabledParticles(EntityUid target)
     {
-        _particleOrchestra.Spawn(EmpDisabledParticleOrchestra, target);
+        _particleOrchestra.Play(EmpDisabledParticleOrchestra, target);
     }
 }

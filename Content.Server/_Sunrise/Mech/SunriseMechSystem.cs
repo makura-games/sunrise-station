@@ -49,7 +49,7 @@ public sealed partial class SunriseMechSystem : EntitySystem
 
             emp.NextEffectTime = curTime + emp.EffectInterval;
 
-            _orchestra.Send(comp.EmpParticleOrchestra, uid);
+            _orchestra.Play(comp.EmpParticleOrchestra, uid);
 
             if (curTime > comp.NextPulseTime)
                 RemComp<MechOnEMPPulseComponent>(uid);

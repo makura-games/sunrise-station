@@ -5,7 +5,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototy
 namespace Content.Shared._Sunrise.Particles;
 
 /// <summary>
-/// Selects the world-space direction supplied to a particle layer by an orchestra context.
+/// Какое мировое направление из контекста запуска оркестр передаёт слою.
 /// </summary>
 public enum ParticleOrchestraDirection : byte
 {
@@ -20,78 +20,77 @@ public enum ParticleOrchestraDirection : byte
 }
 
 /// <summary>
-/// One independently scalable layer of a composed particle effect.
+/// Один слой составного эффекта: отдельный эмиттер со своей привязкой и интенсивностью.
 /// </summary>
 [DataDefinition]
 public sealed partial class ParticleOrchestraLayerData
 {
-    /// <summary>Particle effect spawned by this layer.</summary>
     [DataField(required: true)]
     public ProtoId<ParticleEffectPrototype> Effect;
 
-    /// <summary>Delay after the orchestra starts.</summary>
+    /// <summary>Задержка после запуска оркестра.</summary>
     [DataField]
     public TimeSpan Delay;
 
-    /// <summary>Additional LOD threshold applied on top of the particle prototype threshold.</summary>
+    /// <summary>LOD-порог слоя в дополнение к порогу самого эффекта.</summary>
     [DataField]
     public ParticleQualityLevel MinimumQuality;
 
-    /// <summary>Optional semantic anchor on the source entity.</summary>
+    /// <summary>Смысловая точка привязки на сущности-источнике.</summary>
     [DataField]
     public ParticleVisualAnchor? Anchor;
 
-    /// <summary>Whether the emitter follows the source entity after it is created.</summary>
+    /// <summary>Следует ли эмиттер за источником после создания.</summary>
     [DataField]
     public bool Attach = true;
 
-    /// <summary>Whether the emission box should be derived from the source sprite bounds.</summary>
+    /// <summary>Брать ли прямоугольник эмиссии из границ спрайта источника.</summary>
     [DataField]
     public bool FillSourceSprite;
 
-    /// <summary>Fraction of the source sprite bounds covered by a sprite-filling emission box.</summary>
+    /// <summary>Доля границ спрайта, которую покрывает прямоугольник эмиссии.</summary>
     [DataField]
     public float SourceSpriteCoverage = 0.85f;
 
-    /// <summary>Additional world-space offset from the context position or resolved anchor.</summary>
+    /// <summary>Смещение в мировых координатах от позиции запуска или точки привязки.</summary>
     [DataField]
     public Vector2 Offset;
 
-    /// <summary>Horizontal visual-local displacement passed to the semantic anchor.</summary>
+    /// <summary>Боковое смещение в координатах спрайта, передаётся точке привязки.</summary>
     [DataField]
     public float LateralOffset;
 
-    /// <summary>Context direction used to override the effect's emission angle.</summary>
+    /// <summary>Направление из контекста, заменяющее угол эмиссии эффекта.</summary>
     [DataField]
     public ParticleOrchestraDirection Direction;
 
-    /// <summary>Optional emission-cone override for this layer.</summary>
+    /// <summary>Замена раствора конуса эмиссии для этого слоя.</summary>
     [DataField]
     public Angle? SpreadAngle;
 
-    /// <summary>Layer intensity multiplied by the orchestra invocation intensity.</summary>
+    /// <summary>Интенсивность слоя, умножается на интенсивность запуска оркестра.</summary>
     [DataField]
     public float Intensity = 1f;
 
-    /// <summary>Optional tint applied before the orchestra invocation tint.</summary>
+    /// <summary>Оттенок слоя, применяется до оттенка запуска оркестра.</summary>
     [DataField]
     public Color? ColorOverride;
 
-    /// <summary>Optional source of an entity-dependent tint for this layer.</summary>
+    /// <summary>Источник оттенка, зависящего от сущности.</summary>
     [DataField]
     public ParticleVisualColorSource ColorSource;
 
-    /// <summary>Tint used when <see cref="ColorSource"/> cannot be resolved.</summary>
+    /// <summary>Оттенок, если <see cref="ColorSource"/> не удалось получить.</summary>
     [DataField]
     public Color? FallbackColor;
 
-    /// <summary>Optional source-facing directions in which this layer is visible.</summary>
+    /// <summary>Направления взгляда источника, при которых слой виден. Проверяется при запуске слоя.</summary>
     [DataField]
     public HashSet<Direction>? AllowedFacings;
 }
 
 /// <summary>
-/// Describes a semantic visual event composed from independently scalable particle layers.
+/// Составной визуальный эффект из независимо настраиваемых слоёв частиц.
 /// </summary>
 [Prototype]
 public sealed partial class ParticleOrchestraPrototype : IPrototype, IInheritingPrototype
@@ -105,7 +104,6 @@ public sealed partial class ParticleOrchestraPrototype : IPrototype, IInheriting
     [NeverPushInheritance, AbstractDataField]
     public bool Abstract { get; private set; }
 
-    /// <summary>Layers spawned by this visual event.</summary>
     [DataField(required: true)]
     public List<ParticleOrchestraLayerData> Layers { get; private set; } = [];
 }

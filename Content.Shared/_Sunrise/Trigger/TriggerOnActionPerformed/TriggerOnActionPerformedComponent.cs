@@ -4,7 +4,7 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._Sunrise.Trigger.TriggerOnActionPerformed;
 
 /// <summary>
-/// Raises a trigger after the owning action has been performed successfully.
+/// Запускает триггер после успешного выполнения действия, на котором висит компонент.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class TriggerOnActionPerformedComponent : BaseTriggerOnXComponent;

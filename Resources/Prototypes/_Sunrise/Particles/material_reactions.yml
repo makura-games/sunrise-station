@@ -13,7 +13,18 @@
   - StructuralMetallicStrong
   - StrongMetallic
   - Electronic
-  - Silicon
+  - Metallic
+  - FlimsyMetallic
+  - PerforatedMetallic
+  - SteelMod
+  - SteelStaticMod
+  - PlasteelMod
+  - PlasteelStaticMod
+  - PlastitaniumMod
+  - PreciousMetalMod
+  - BrassMod
+  - BananiumMod
+  - RodMetalMod
   kineticImpactOrchestra: MetalKineticImpact
   energyImpactOrchestra: MetalEnergyImpact
   electricalImpactOrchestra: MetalElectricalImpact
@@ -31,6 +42,7 @@
   - RawSalt
   damageModifiers:
   - Rock
+  - RockMod
   kineticImpactOrchestra: StoneKineticImpact
   energyImpactOrchestra: StoneEnergyImpact
   destructionOrchestra: StoneDestruction
@@ -41,6 +53,7 @@
   - Wood
   damageModifiers:
   - Wood
+  - WoodMod
   kineticImpactOrchestra: WoodKineticImpact
   energyImpactOrchestra: WoodEnergyImpact
   destructionOrchestra: WoodDestruction
@@ -54,6 +67,8 @@
   - Bones
   damageModifiers:
   - Web
+  - ThreadMod
+  - DurathreadMod
   kineticImpactOrchestra: OrganicKineticImpact
   energyImpactOrchestra: OrganicEnergyImpact
   destructionOrchestra: OrganicDestruction
@@ -66,6 +81,8 @@
   - Paper
   damageModifiers:
   - Card
+  - CardboardMod
+  - PlasticMod
   kineticImpactOrchestra: PlasticKineticImpact
   energyImpactOrchestra: PlasticEnergyImpact
   destructionOrchestra: PlasticDestruction
@@ -89,12 +106,11 @@
   - Glass
   - FlimsyGlass
   - RGlass
+  - GlassMod
+  - GlassReinforcedMod
+  - GlassPlasmaMod
+  - GlassReinforcedPlasmaMod
+  - PlasmaMod
   kineticImpactOrchestra: CrystalKineticImpact
   energyImpactOrchestra: CrystalEnergyImpact
   destructionOrchestra: CrystalDestruction
-
-- type: particleMaterialReaction
-  id: ParticleMaterialIce
-  kineticImpactOrchestra: IceKineticImpact
-  energyImpactOrchestra: IceEnergyImpact
-  destructionOrchestra: IceDestruction

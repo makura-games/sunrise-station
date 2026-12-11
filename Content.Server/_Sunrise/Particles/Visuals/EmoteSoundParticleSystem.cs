@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Sunrise.Particles;
 
 /// <summary>
-/// Resolves confirmed audible emotes to data-driven particle visuals.
+/// Проигрывает оркестр частиц, назначенный прозвучавшей эмоции.
 /// </summary>
 public sealed partial class EmoteSoundParticleSystem : EntitySystem
 {
@@ -18,20 +18,20 @@ public sealed partial class EmoteSoundParticleSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<EmoteSoundPlayedParticleEvent>(OnEmoteSoundPlayed);
+        SubscribeLocalEvent<EmoteSoundPlayedEvent>(OnEmoteSoundPlayed);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         RebuildVisuals();
     }
 
-    private void OnEmoteSoundPlayed(ref EmoteSoundPlayedParticleEvent args)
+    private void OnEmoteSoundPlayed(ref EmoteSoundPlayedEvent args)
     {
         if (TerminatingOrDeleted(args.Source) ||
-            !_visuals.TryGetValue(new ProtoId<EmotePrototype>(args.EmoteId), out var orchestra))
+            !_visuals.TryGetValue(args.Emote, out var orchestra))
         {
             return;
         }
 
-        _orchestra.Send(orchestra, args.Source);
+        _orchestra.Play(orchestra, args.Source);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)

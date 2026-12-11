@@ -24,8 +24,7 @@
   id: FoodBaseTrash
   components:
   - type: SpaceGarbage
-  # Sunrise added start - еда нагревается на гриле, а горячее содержимое создаёт температурно-зависимый пар.
-  - type: Temperature
+  # Sunrise added start - пар над горячей едой
   - type: HotSolutionParticleVisuals
     solution: food
   # Sunrise added end

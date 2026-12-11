@@ -1,11 +1,13 @@
 namespace Content.Shared._Sunrise.Particles;
 
 /// <summary>
-/// Semantic point on an entity visual used to attach a particle emitter.
+/// Смысловая точка на спрайте сущности, к которой привязывается эмиттер частиц.
 /// </summary>
 public enum ParticleVisualAnchor : byte
 {
     Body,
+
+    /// <summary>Верх спрайта: голова существа или верхний край предмета.</summary>
     Head,
     Eyes,
     Mouth,

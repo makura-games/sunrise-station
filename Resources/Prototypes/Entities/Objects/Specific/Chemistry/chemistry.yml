@@ -3,8 +3,7 @@
   id: BaseBeaker
   abstract: true
   components:
-  # Sunrise added start - нагретое содержимое лабораторной посуды создаёт пар.
-  - type: Temperature
+  # Sunrise added start - пар над нагретым содержимым лабораторной посуды
   - type: HotSolutionParticleVisuals
     solution: beaker
   # Sunrise added end
@@ -105,8 +104,7 @@
   id: BaseBeakerMetallic
   abstract: true
   components:
-  # Sunrise added start - нагретое содержимое металлической лабораторной посуды создаёт пар.
-  - type: Temperature
+  # Sunrise added start - пар над нагретым содержимым металлической посуды
   - type: HotSolutionParticleVisuals
     solution: beaker
   # Sunrise added end

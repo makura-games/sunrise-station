@@ -3,7 +3,7 @@ using Content.Server.Destructible;
 using Content.Server.Effects;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Camera;
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles; // Sunrise added - точка контакта для частиц попадания
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -95,12 +95,11 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         var ev = new ProjectileHitEvent(damageEv.Damage * _damageableSystem.UniversalProjectileDamageModifier, target, component.Shooter);
         RaiseLocalEvent(uid, ref ev);
 
-        // Sunrise added start - передаём системе материалов реальную точку контакта прожектайла.
+        // Sunrise added start - частицам попадания нужна настоящая точка контакта снаряда
         var particleImpactPoint = args.PointCount > 0
             ? args.WorldPoints[0]
             : _transformSystem.GetWorldPosition(uid);
         var particleImpact = new ParticleDamageImpactEvent(
-            ev.Damage,
             component.Shooter ?? uid,
             particleImpactPoint,
             args.OurBody.LinearVelocity);

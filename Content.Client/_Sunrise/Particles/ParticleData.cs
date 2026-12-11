@@ -3,46 +3,50 @@ using System.Numerics;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// A single live particle. Class so it can be pooled in place.
+/// Одна живая частица. Класс, чтобы экземпляры можно было переиспользовать из пула.
 /// </summary>
 public sealed class ParticleData
 {
     /// <summary>
-    /// Screen-space offset from the emitter origin, X = right, Y = up.
-    /// All simulation runs in this space regardless of <see cref="Content.Shared._Sunrise.Particles.ParticleEffectPrototype.WorldSpace"/>.
+    /// Смещение от эмиттера в экранных координатах: X — вправо, Y — вверх.
+    /// Вся симуляция идёт в этом пространстве.
     /// </summary>
     public Vector2 LocalOffset;
 
-    /// <summary>
-    /// World position at spawn time, used for world-space particles.
-    /// Draw position = SpawnOrigin + rotate(LocalOffset, -eyeRot).
-    /// Unused for screen-space particles.
-    /// </summary>
+    /// <summary>Мировая позиция в момент появления, от неё рисуются частицы мирового пространства.</summary>
     public Vector2 SpawnOrigin;
 
-    public Vector2 Velocity;        // current movement vector in screen-space units/sec
-    public TimeSpan Age;            // how long this particle has been alive
-    public TimeSpan Lifetime;       // total lifespan before the particle dies
-    public float SpawnSpeed;        // speed magnitude at spawn, used by SpeedOverLifetime
-    public float SpawnIntensity;    // emitter intensity captured at spawn, used to scale rendered size
-    public float Rotation;          // current rotation in radians
-    public float RotationSpeed;     // spin rate in radians per second
+    /// <summary>Скорость в экранных координатах.</summary>
+    public Vector2 Velocity;
 
-    /// <summary>Size multiplier baked in at spawn from SizeVariance.</summary>
+    /// <summary>Возраст и время жизни в секундах.</summary>
+    public float Age;
+    public float Lifetime = 1f;
+
+    /// <summary>Скорость в момент появления, от неё считается кривая скорости.</summary>
+    public float SpawnSpeed;
+
+    /// <summary>Интенсивность эмиттера в момент появления, масштабирует размер частицы.</summary>
+    public float SpawnIntensity = 1f;
+
+    /// <summary>Поворот и скорость вращения в радианах.</summary>
+    public float Rotation;
+    public float RotationSpeed;
+
     public float SizeMultiplier = 1f;
 
-    /// <summary>Noise seed so each particle gets different turbulence.</summary>
+    /// <summary>Сдвиг в поле шума, чтобы частицы дрожали по-разному.</summary>
     public Vector2 NoiseOffset;
 
-    public float AgeRatio => Lifetime > TimeSpan.Zero ? Math.Clamp((float)(Age.TotalSeconds / Lifetime.TotalSeconds), 0f, 1f) : 1f;
+    public float AgeRatio => Lifetime > 0f ? Math.Clamp(Age / Lifetime, 0f, 1f) : 1f;
 
     public void Reset()
     {
         LocalOffset = default;
         SpawnOrigin = default;
         Velocity = default;
-        Age = TimeSpan.Zero;
-        Lifetime = TimeSpan.FromSeconds(1);
+        Age = 0f;
+        Lifetime = 1f;
         SpawnSpeed = 0f;
         SpawnIntensity = 1f;
         Rotation = 0f;

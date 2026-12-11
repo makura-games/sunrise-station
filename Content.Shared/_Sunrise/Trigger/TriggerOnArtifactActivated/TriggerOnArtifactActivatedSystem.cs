@@ -4,9 +4,9 @@ using Content.Shared.Xenoarchaeology.Artifact;
 namespace Content.Shared._Sunrise.Trigger.TriggerOnArtifactActivated;
 
 /// <summary>
-/// Bridges successful xenoartifact activations into the generic trigger pipeline.
+/// Запускает триггер после успешной активации ксеноартефакта.
 /// </summary>
-public sealed class TriggerOnArtifactActivatedSystem : TriggerOnXSystem
+public sealed partial class TriggerOnArtifactActivatedSystem : TriggerOnXSystem
 {
     public override void Initialize()
     {

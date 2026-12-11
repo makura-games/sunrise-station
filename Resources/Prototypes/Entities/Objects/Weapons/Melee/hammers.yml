@@ -84,7 +84,8 @@
     sprite: Objects/Weapons/Melee/singularityhammer.rsi
     layers:
     - state: icon
-  # Sunrise edit start - способность молота и её частицы переведены на общий Trigger-пайплайн.
+  # Sunrise edit start - способность молота и её частицы переведены на общий Trigger-пайплайн
+  # - type: RepulseAttract
   - type: TriggerOnMeleeSwing
     keyOut: singularity-hammer-pulse
   - type: UseDelayTriggerCondition
@@ -112,6 +113,7 @@
     - singularity-hammer-pulse
   - type: UseDelay
     delay: 10
+  # - type: UseDelayOnMeleeHit
   # Sunrise edit end
   - type: MeleeWeapon
     wideAnimationRotation: -135

@@ -201,7 +201,7 @@ public sealed partial class ReflectSystem : EntitySystem
         else
             _adminLogger.Add(LogType.HitScanHit, LogImpact.Medium, $"{ToPrettyString(user)} reflected hitscan from {ToPrettyString(shotSource)}");
 
-        // Sunrise added start - единое событие отражения требуется визуальным эффектам энергощитов и для hitscan-лучей.
+        // Sunrise added start - отражённый луч поднимает то же событие, что и отражённый снаряд: на него подписаны частицы щитов
         var reflectedEv = new ReflectedEvent(shooter, shotSource, reflectType: hitscanReflectType);
         RaiseLocalEvent(reflector, reflectedEv);
         // Sunrise added end

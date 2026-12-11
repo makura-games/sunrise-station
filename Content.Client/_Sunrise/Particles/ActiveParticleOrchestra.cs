@@ -1,22 +1,26 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Particles;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// A managed group of emitters created by one particle orchestra invocation.
+/// Запущенный оркестр, которым управляет его владелец: группа эмиттеров одного вызова
+/// <see cref="ParticleOrchestraSystem.Start(ParticleOrchestraSpecifier,EntityUid,EntityUid?,Vector2,ParticleRuntimeOverrides?,Vector2)"/>.
 /// </summary>
 public sealed class ActiveParticleOrchestra
 {
-    /// <summary>Whether this orchestra was explicitly stopped.</summary>
+    /// <summary>Оркестр остановлен и больше не обновляется.</summary>
     public bool IsStopped { get; internal set; }
 
+    internal readonly ProtoId<ParticleOrchestraPrototype> Orchestra;
     internal readonly List<ActiveParticleOrchestraEmitter> Emitters = [];
     internal readonly ActiveParticleOrchestraContext Context;
 
-    internal ActiveParticleOrchestra(ActiveParticleOrchestraContext context)
+    internal ActiveParticleOrchestra(ProtoId<ParticleOrchestraPrototype> orchestra, ActiveParticleOrchestraContext context)
     {
+        Orchestra = orchestra;
         Context = context;
     }
 }

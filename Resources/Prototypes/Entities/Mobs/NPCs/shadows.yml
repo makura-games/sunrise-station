@@ -36,13 +36,13 @@
     speedModifierThresholds:
       60: 0.7
       80: 0.5
-  # Sunrise added start - удар ненадолго рассеивает теневое тело.
-  - type: ParticleDamageVisuals
+  # Sunrise added start - удар ненадолго рассеивает теневое тело
+  - type: ParticleOnDamage
     impactOrchestra: CreatureShadowImpact
     minimumImpactDamage: 1
     impactCooldown: 0.1
   # Sunrise added end
-
+      
 - type: entity
   name: shadow cat
   parent: BaseShadowMob

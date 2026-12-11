@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Sunrise.Particles;
 
 /// <summary>
-/// Captures blood color before gib deletion and sends the generic gib particle visual.
+/// Проигрывает кровавый туман цвета крови сущности, пока она ещё не удалена гибом.
 /// </summary>
 public sealed partial class GibMistParticleSystem : EntitySystem
 {
@@ -29,6 +29,6 @@ public sealed partial class GibMistParticleSystem : EntitySystem
         if (contents.Count > 0 && _proto.TryIndex(contents[0].Reagent.Prototype, out ReagentPrototype? reagent))
             color = reagent.SubstanceColor;
 
-        _orchestra.Send(GibOrchestra, ent, colorOverride: color);
+        _orchestra.Play(GibOrchestra, ent, colorOverride: color);
     }
 }

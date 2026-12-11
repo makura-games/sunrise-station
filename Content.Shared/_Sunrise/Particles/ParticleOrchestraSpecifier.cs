@@ -5,7 +5,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.Particles;
 
 /// <summary>
-/// Selects an optional entity visual property used as the orchestra tint.
+/// Свойство сущности, из которого клиент берёт оттенок оркестра.
 /// </summary>
 [Serializable, NetSerializable]
 public enum ParticleVisualColorSource : byte
@@ -16,32 +16,30 @@ public enum ParticleVisualColorSource : byte
 }
 
 /// <summary>
-/// Configures one orchestra invocation without duplicating its particle layers.
+/// Настройки одного запуска оркестра, чтобы не дублировать его слои в прототипах сущностей.
 /// </summary>
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class ParticleOrchestraSpecifier
 {
-    /// <summary>Orchestra prototype to start.</summary>
     [DataField(required: true)]
     public ProtoId<ParticleOrchestraPrototype> Orchestra;
 
-    /// <summary>Optional tint multiplied with a resolved dynamic tint.</summary>
+    /// <summary>Оттенок, умножаемый на вычисленный динамический оттенок.</summary>
     [DataField]
     public Color? ColorOverride;
 
-    /// <summary>Optional source of an entity-dependent tint.</summary>
     [DataField]
     public ParticleVisualColorSource ColorSource;
 
-    /// <summary>Tint used when <see cref="ColorSource"/> cannot be resolved.</summary>
+    /// <summary>Оттенок, если <see cref="ColorSource"/> не удалось получить.</summary>
     [DataField]
     public Color? FallbackColor;
 
-    /// <summary>Global intensity multiplier for all orchestra layers.</summary>
+    /// <summary>Общий множитель интенсивности всех слоёв.</summary>
     [DataField]
     public float Intensity = 1f;
 
-    /// <summary>Additional world-space offset shared by all orchestra layers.</summary>
+    /// <summary>Общее смещение всех слоёв в мировых координатах.</summary>
     [DataField]
     public Vector2 SpawnOffset;
 }

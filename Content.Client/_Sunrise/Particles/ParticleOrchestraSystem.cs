@@ -9,9 +9,13 @@ using Robust.Shared.Timing;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Expands semantic visual events into managed particle layers while applying LOD, anchors, and direction context.
+/// Разворачивает оркестры в эмиттеры частиц с учётом качества, точек привязки и направления.
 /// </summary>
-public sealed partial class ParticleOrchestraSystem : EntitySystem
+/// <remarks>
+/// Одноразовые оркестры запускаются через <c>Play</c> и завершаются сами.
+/// Управляемые запускаются через <c>Start</c>: владелец хранит экземпляр и обязан вызвать <see cref="Stop"/>.
+/// </remarks>
+public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSystem
 {
     [Dependency] private ParticleSystem _particles = default!;
     [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
@@ -23,56 +27,33 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
     private const float MinimumIntensity = 0.01f;
     private const int MaxPendingLayers = 512;
 
+    /// <summary>Как часто проверяются потерянные эмиттеры управляемых оркестров, в секундах.</summary>
+    private const float RestoreInterval = 1f;
+
     private readonly List<PendingLayer> _pendingLayers = [];
+
+    // Управляемые оркестры с постоянными слоями: их эмиттеры восстанавливаются, если пропали.
+    private readonly List<ActiveParticleOrchestra> _managed = [];
+    private float _restoreAccumulator;
 
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ParticleVisualRequestEvent>(OnParticleVisualRequest);
-        SubscribeNetworkEvent<ParticleVisualEvent>(OnParticleVisual);
+
+        SubscribeNetworkEvent<PlayParticleOrchestraEvent>(OnPlayOrchestra);
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
+
         _pendingLayers.Clear();
+        _managed.Clear();
     }
 
-    private void OnParticleVisualRequest(ref ParticleVisualRequestEvent args)
+    private void OnPlayOrchestra(PlayParticleOrchestraEvent args)
     {
-        if (args.PredictedBy is not { } predictedBy)
-            return;
-
-        if (_player.LocalEntity != predictedBy)
-            return;
-
-        // Сервер исключает предсказавшего игрока из рассылки,
-        // поэтому локальный одноразовый эффект создаётся только при первом replay.
-        if (!_timing.IsFirstTimePredicted)
-            return;
-
-        EntityUid? source = TerminatingOrDeleted(args.Source)
-            ? null
-            : args.Source;
-        if (!TryGetCoordinates(source, args.Coordinates, out var coordinates))
-            return;
-
-        StartVisual(
-            args.Orchestra,
-            coordinates,
-            source,
-            args.Target,
-            args.Movement,
-            args.ColorOverride,
-            args.Intensity,
-            args.ColorSource,
-            args.FallbackColor,
-            args.SpawnOffset);
-    }
-
-    private void OnParticleVisual(ParticleVisualEvent args)
-    {
-        StartVisual(
+        PlayResolved(
             args.Orchestra,
             args.Coordinates,
             ResolveNetworkEntity(args.Source),
@@ -85,8 +66,115 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
             args.SpawnOffset);
     }
 
+    // Слои и эффекты могли измениться: эмиттеры создаются заново при ближайшей проверке.
+    protected override void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        base.OnPrototypesReloaded(args);
+
+        if (!args.WasModified<ParticleOrchestraPrototype>() && !args.WasModified<ParticleEffectPrototype>())
+            return;
+
+        for (var index = _managed.Count - 1; index >= 0; index--)
+        {
+            var instance = _managed[index];
+            if (!_proto.HasIndex(instance.Orchestra))
+            {
+                Stop(instance);
+                continue;
+            }
+
+            StopEmitters(instance);
+        }
+
+        _restoreAccumulator = RestoreInterval;
+    }
+
+    public override void PlayPredicted(
+        ProtoId<ParticleOrchestraPrototype> orchestra,
+        EntityUid source,
+        EntityUid? user,
+        EntityUid? target = null,
+        Vector2 movement = default,
+        Color? colorOverride = null,
+        float intensity = 1f,
+        MapCoordinates? coordinates = null,
+        ParticleVisualColorSource colorSource = ParticleVisualColorSource.None,
+        Color? fallbackColor = null,
+        Vector2 spawnOffset = default)
+    {
+        // Сервер не шлёт эффект предсказавшему игроку, а повторы предсказания не должны его дублировать.
+        if (user == null || user != _player.LocalEntity || !_timing.IsFirstTimePredicted)
+            return;
+
+        EntityUid? sourceEntity = TerminatingOrDeleted(source) ? null : source;
+        MapCoordinates resolved;
+        if (coordinates is { } exact)
+            resolved = exact;
+        else if (sourceEntity is { } existing)
+            resolved = _transform.GetMapCoordinates(existing);
+        else
+            return;
+
+        PlayResolved(
+            orchestra,
+            resolved,
+            sourceEntity,
+            target,
+            movement,
+            colorOverride,
+            intensity,
+            colorSource,
+            fallbackColor,
+            spawnOffset);
+    }
+
     /// <summary>
-    /// Starts a configured orchestra using its source entity as the initial position.
+    /// Проигрывает одноразовый оркестр на сущности, только на этом клиенте.
+    /// </summary>
+    public void Play(
+        ProtoId<ParticleOrchestraPrototype> orchestraId,
+        EntityUid source,
+        EntityUid? target = null,
+        Vector2 movement = default,
+        Color? colorOverride = null,
+        float intensity = 1f,
+        Vector2 spawnOffset = default)
+    {
+        if (TerminatingOrDeleted(source))
+            return;
+
+        PlayAt(
+            orchestraId,
+            _transform.GetMapCoordinates(source),
+            source,
+            target,
+            movement,
+            colorOverride,
+            intensity,
+            spawnOffset);
+    }
+
+    /// <summary>
+    /// Проигрывает одноразовый оркестр в точке карты, только на этом клиенте.
+    /// </summary>
+    public void PlayAt(
+        ProtoId<ParticleOrchestraPrototype> orchestraId,
+        MapCoordinates coordinates,
+        EntityUid? source = null,
+        EntityUid? target = null,
+        Vector2 movement = default,
+        Color? colorOverride = null,
+        float intensity = 1f,
+        Vector2 spawnOffset = default)
+    {
+        if (!CanPlayOneShot(orchestraId))
+            return;
+
+        StartAt(orchestraId, coordinates, source, target, movement, colorOverride, intensity, spawnOffset: spawnOffset);
+    }
+
+    /// <summary>
+    /// Запускает управляемый оркестр с настройками из прототипа сущности.
     /// </summary>
     public ActiveParticleOrchestra? Start(
         ParticleOrchestraSpecifier specifier,
@@ -110,8 +198,9 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
     }
 
     /// <summary>
-    /// Starts an orchestra using the source entity as its initial position and optional attachment target.
+    /// Запускает управляемый оркестр на сущности.
     /// </summary>
+    /// <returns>Экземпляр для <see cref="Stop"/> или <c>null</c>, если оркестр не запустился.</returns>
     public ActiveParticleOrchestra? Start(
         ProtoId<ParticleOrchestraPrototype> orchestraId,
         EntityUid source,
@@ -138,8 +227,9 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
     }
 
     /// <summary>
-    /// Starts an orchestra at an exact world position while retaining optional source and target context.
+    /// Запускает управляемый оркестр в точке карты; источник и цель остаются контекстом для слоёв.
     /// </summary>
+    /// <returns>Экземпляр для <see cref="Stop"/> или <c>null</c>, если оркестр не запустился.</returns>
     public ActiveParticleOrchestra? StartAt(
         ProtoId<ParticleOrchestraPrototype> orchestraId,
         MapCoordinates coordinates,
@@ -170,57 +260,27 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
             normalizedIntensity,
             runtimeOverrides == null ? null : new ParticleRuntimeOverrides(runtimeOverrides),
             spawnOffset);
-        var instance = new ActiveParticleOrchestra(context);
+        var instance = new ActiveParticleOrchestra(orchestraId, context);
 
+        var persistent = false;
         foreach (var layer in orchestra.Layers)
         {
-            if (!CanSpawnLayer(layer, context))
-                continue;
+            persistent |= IsRestorable(layer);
 
             if (layer.Delay <= TimeSpan.Zero)
-            {
                 SpawnLayer(layer, instance);
-                continue;
-            }
-
-            if (_pendingLayers.Count < MaxPendingLayers)
-                _pendingLayers.Add(new PendingLayer(layer, instance, layer.Delay));
+            else if (_pendingLayers.Count < MaxPendingLayers)
+                _pendingLayers.Add(new PendingLayer(layer, instance, (float) layer.Delay.TotalSeconds));
         }
+
+        if (persistent)
+            _managed.Add(instance);
 
         return instance;
     }
 
     /// <summary>
-    /// Spawns a fire-and-forget orchestra on an entity.
-    /// </summary>
-    public void Spawn(
-        ProtoId<ParticleOrchestraPrototype> orchestraId,
-        EntityUid source,
-        EntityUid? target = null,
-        Vector2 movement = default,
-        Color? colorOverride = null,
-        float intensity = 1f)
-    {
-        Start(orchestraId, source, target, movement, colorOverride, intensity);
-    }
-
-    /// <summary>
-    /// Spawns a fire-and-forget orchestra at exact map coordinates.
-    /// </summary>
-    public void SpawnAt(
-        ProtoId<ParticleOrchestraPrototype> orchestraId,
-        MapCoordinates coordinates,
-        EntityUid? source = null,
-        EntityUid? target = null,
-        Vector2 movement = default,
-        Color? colorOverride = null,
-        float intensity = 1f)
-    {
-        StartAt(orchestraId, coordinates, source, target, movement, colorOverride, intensity);
-    }
-
-    /// <summary>
-    /// Stops every active and delayed layer owned by an orchestra instance.
+    /// Останавливает все работающие и отложенные слои оркестра.
     /// </summary>
     public void Stop(ActiveParticleOrchestra? instance)
     {
@@ -228,22 +288,18 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
             return;
 
         instance.IsStopped = true;
+        _managed.Remove(instance);
         for (var index = _pendingLayers.Count - 1; index >= 0; index--)
         {
             if (ReferenceEquals(_pendingLayers[index].Instance, instance))
                 _pendingLayers.RemoveAt(index);
         }
 
-        foreach (var active in instance.Emitters)
-        {
-            _particles.RemoveParticle(active.Emitter);
-        }
-
-        instance.Emitters.Clear();
+        StopEmitters(instance);
     }
 
     /// <summary>
-    /// Updates the global intensity multiplier of all active and delayed layers.
+    /// Меняет общий множитель интенсивности всех слоёв.
     /// </summary>
     public void UpdateIntensity(ActiveParticleOrchestra? instance, float intensity)
     {
@@ -260,22 +316,7 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
     }
 
     /// <summary>
-    /// Updates the global tint of all active and delayed layers.
-    /// </summary>
-    public void UpdateColor(ActiveParticleOrchestra? instance, Color? colorOverride)
-    {
-        if (instance == null || instance.IsStopped)
-            return;
-
-        instance.Context.ColorOverride = colorOverride;
-        foreach (var active in instance.Emitters)
-        {
-            active.Emitter.ColorOverride = ResolveColorOverride(active.Layer.ColorOverride, colorOverride);
-        }
-    }
-
-    /// <summary>
-    /// Patches runtime overrides on all active layers and retains them for delayed layers.
+    /// Применяет переопределения ко всем работающим слоям и запоминает их для отложенных.
     /// </summary>
     public void UpdateRuntime(ActiveParticleOrchestra? instance, ParticleRuntimeOverrides runtimeOverrides)
     {
@@ -285,13 +326,11 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
         instance.Context.RuntimeOverrides ??= new ParticleRuntimeOverrides();
         instance.Context.RuntimeOverrides.Merge(runtimeOverrides);
         foreach (var active in instance.Emitters)
-        {
             ParticleSystem.UpdateRuntime(active.Emitter, runtimeOverrides);
-        }
     }
 
     /// <summary>
-    /// Moves the common spawn offset while preserving every layer's own offset and semantic anchor.
+    /// Сдвигает общее смещение оркестра; собственные смещения и точки привязки слоёв сохраняются.
     /// </summary>
     public void UpdateSpawnOffset(ActiveParticleOrchestra? instance, Vector2 spawnOffset)
     {
@@ -300,13 +339,11 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
 
         instance.Context.SpawnOffset = spawnOffset;
         foreach (var active in instance.Emitters)
-        {
             UpdateEmitterOffset(active, instance.Context);
-        }
     }
 
     /// <summary>
-    /// Points every active and delayed layer toward a world position.
+    /// Направляет все слои оркестра на точку в мировых координатах.
     /// </summary>
     public void UpdateTargetPosition(ActiveParticleOrchestra? instance, Vector2 targetPosition)
     {
@@ -315,39 +352,92 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
 
         instance.Context.TargetPosition = targetPosition;
         foreach (var active in instance.Emitters)
-        {
             active.Emitter.TargetPosition = targetPosition;
-        }
     }
 
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
 
-        var elapsed = TimeSpan.FromSeconds(frameTime);
         for (var index = _pendingLayers.Count - 1; index >= 0; index--)
         {
             var pending = _pendingLayers[index];
-            if (pending.Instance.IsStopped)
+            pending.Remaining -= frameTime;
+            if (pending.Remaining > 0f)
+                continue;
+
+            _pendingLayers.RemoveAt(index);
+            SpawnLayer(pending.Layer, pending.Instance);
+        }
+
+        _restoreAccumulator += frameTime;
+        if (_restoreAccumulator < RestoreInterval)
+            return;
+
+        _restoreAccumulator = 0f;
+        RestoreManaged();
+    }
+
+    // Эмиттер постоянного слоя может не создаться из-за предела эмиттеров или пропасть после particlepanic.
+    private void RestoreManaged()
+    {
+        for (var index = _managed.Count - 1; index >= 0; index--)
+        {
+            var instance = _managed[index];
+            if (instance.Context.Source is { } source && Deleted(source) ||
+                !_proto.TryIndex(instance.Orchestra, out var orchestra))
             {
-                _pendingLayers.RemoveAt(index);
+                Stop(instance);
                 continue;
             }
 
-            pending.Remaining -= elapsed;
-            if (pending.Remaining > TimeSpan.Zero)
-                continue;
+            for (var emitterIndex = instance.Emitters.Count - 1; emitterIndex >= 0; emitterIndex--)
+            {
+                if (instance.Emitters[emitterIndex].Emitter.Exhausted)
+                    instance.Emitters.RemoveAt(emitterIndex);
+            }
 
-            SpawnLayer(pending.Layer, pending.Instance);
-            _pendingLayers.RemoveAt(index);
+            foreach (var layer in orchestra.Layers)
+            {
+                if (IsRestorable(layer) && !HasLayer(instance, layer))
+                    SpawnLayer(layer, instance);
+            }
         }
     }
 
-    private bool CanSpawnLayer(
-        ParticleOrchestraLayerData layer,
-        ActiveParticleOrchestraContext context)
+    // Слой с AllowedFacings проверяется только при запуске, поэтому заново не создаётся.
+    private bool IsRestorable(ParticleOrchestraLayerData layer)
+        => layer.AllowedFacings == null && _particles.IsPersistentEffect(layer.Effect);
+
+    private bool HasLayer(ActiveParticleOrchestra instance, ParticleOrchestraLayerData layer)
     {
-        if (!_particles.IsQualityEnabled(layer.MinimumQuality))
+        foreach (var active in instance.Emitters)
+        {
+            if (ReferenceEquals(active.Layer, layer))
+                return true;
+        }
+
+        foreach (var pending in _pendingLayers)
+        {
+            if (ReferenceEquals(pending.Instance, instance) && ReferenceEquals(pending.Layer, layer))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static void StopEmitters(ActiveParticleOrchestra instance)
+    {
+        foreach (var active in instance.Emitters)
+            ParticleSystem.StopEffect(active.Emitter);
+
+        instance.Emitters.Clear();
+    }
+
+    private bool CanSpawnLayer(ParticleOrchestraLayerData layer, ActiveParticleOrchestraContext context)
+    {
+        // Постоянный слой создаётся и при низком качестве: его эмиттер спит, пока качество не повысят.
+        if (!_particles.IsQualityEnabled(layer.MinimumQuality) && !_particles.IsPersistentEffect(layer.Effect))
             return false;
 
         if (layer.AllowedFacings == null)
@@ -361,23 +451,24 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
     private void SpawnLayer(ParticleOrchestraLayerData layer, ActiveParticleOrchestra instance)
     {
         var context = instance.Context;
-        if (!CanSpawnLayer(layer, context))
+        if (instance.IsStopped || !CanSpawnLayer(layer, context))
             return;
 
         var intensity = context.Intensity * Math.Max(0f, layer.Intensity);
         if (intensity < MinimumIntensity)
             return;
 
-        var sourceColor = ResolveColorSource(layer.ColorSource, context.Source, context.Target);
-
-        sourceColor ??= layer.FallbackColor;
+        var sourceColor = ResolveColorSource(layer.ColorSource, context.Source, context.Target) ?? layer.FallbackColor;
         var layerColor = ResolveColorOverride(layer.ColorOverride, sourceColor);
         var colorOverride = ResolveColorOverride(layerColor, context.ColorOverride);
         var overrides = CreateRuntimeOverrides(layer, context);
-        var layerOffset = context.SpawnOffset + layer.Offset;
+        var spawnOffset = context.SpawnOffset + layer.Offset;
+        EntityUid? source = context.Source is { } contextSource && !TerminatingOrDeleted(contextSource)
+            ? contextSource
+            : null;
+
         if (layer.FillSourceSprite &&
-            context.Source is { } boundsSource &&
-            !TerminatingOrDeleted(boundsSource) &&
+            source is { } boundsSource &&
             _anchors.TryGetEmissionBox(
                 boundsSource,
                 Vector2.Zero,
@@ -386,78 +477,51 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
                 out var boundsHalfExtents))
         {
             overrides ??= new ParticleRuntimeOverrides();
-            overrides.EmissionShape = EmissionShapeType.Box;
+            overrides.EmissionShape = ParticleEmissionShapeType.Box;
             overrides.EmissionBoxExtents = boundsHalfExtents;
-            layerOffset += boundsOffset;
+            spawnOffset += boundsOffset;
         }
 
-        Vector2? initialVelocity = context.Movement.LengthSquared() > 0.0001f
-            ? context.Movement
-            : null;
-        ActiveEmitter? emitter;
+        var coordinates = context.Coordinates;
+        EntityUid? attached = null;
+        ParticleVisualAnchor? attachedAnchor = null;
 
-        if (context.Source is not { } sourceEntity || TerminatingOrDeleted(sourceEntity))
+        if (source is not { } sourceEntity)
         {
-            var fallbackOffset = layerOffset;
             if (layer.Anchor is { } fallbackAnchor)
-                fallbackOffset += _anchors.GetFallbackOffset(fallbackAnchor, layer.LateralOffset);
-
-            emitter = _particles.CreateParticle(
-                layer.Effect,
-                context.Coordinates,
-                colorOverride,
-                overrides,
-                initialVelocity: initialVelocity,
-                intensity: intensity,
-                spawnOffset: fallbackOffset);
+                spawnOffset += _anchors.GetFallbackOffset(fallbackAnchor, layer.LateralOffset);
         }
-        else if (layer.Anchor is { } anchor && layer.Attach)
+        else if (layer.Attach)
         {
-            emitter = _particles.CreateParticleAnchored(
-                layer.Effect,
-                sourceEntity,
-                anchor,
-                colorOverride,
-                overrides,
-                initialVelocity,
-                intensity: intensity,
-                anchorOffset: layerOffset,
-                lateralOffset: layer.LateralOffset);
+            coordinates = _transform.GetMapCoordinates(sourceEntity);
+            attached = sourceEntity;
+            // Привязанная точка пересчитывается каждый кадр самим эмиттером.
+            attachedAnchor = layer.Anchor;
         }
-        else
+        else if (layer.Anchor is { } detachedAnchor)
         {
-            var spawnOffset = layerOffset;
-            var spawnCoordinates = context.Coordinates;
-            if (layer.Anchor is { } detachedAnchor)
-            {
-                spawnOffset += _anchors.GetOffset(sourceEntity, detachedAnchor, layer.LateralOffset);
-                spawnCoordinates = _transform.GetMapCoordinates(sourceEntity);
-            }
-
-            emitter = layer.Attach
-                ? _particles.CreateParticle(
-                    layer.Effect,
-                    sourceEntity,
-                    colorOverride,
-                    overrides: overrides,
-                    initialVelocity: initialVelocity,
-                    intensity: intensity,
-                    spawnOffset: spawnOffset)
-                : _particles.CreateParticle(
-                    layer.Effect,
-                    spawnCoordinates,
-                    colorOverride,
-                    overrides,
-                    initialVelocity,
-                    intensity: intensity,
-                    spawnOffset: spawnOffset);
+            coordinates = _transform.GetMapCoordinates(sourceEntity);
+            spawnOffset += _anchors.GetOffset(sourceEntity, detachedAnchor, layer.LateralOffset);
         }
 
-        if (emitter != null)
-        {
-            emitter.TargetPosition = context.TargetPosition;
-            instance.Emitters.Add(new ActiveParticleOrchestraEmitter(emitter, layer));
-        }
+        var emitter = _particles.SpawnEffect(
+            layer.Effect,
+            coordinates,
+            attached,
+            colorOverride,
+            overrides,
+            context.Movement.LengthSquared() > 0.0001f ? context.Movement : null,
+            intensity,
+            spawnOffset,
+            attachedAnchor,
+            layer.LateralOffset,
+            layer.MinimumQuality);
+
+        if (emitter == null)
+            return;
+
+        emitter.TargetPosition = context.TargetPosition;
+        instance.Emitters.Add(new ActiveParticleOrchestraEmitter(emitter, layer));
     }
 
     private ParticleRuntimeOverrides? CreateRuntimeOverrides(
@@ -508,7 +572,7 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
         {
             baseOffset += boundsOffset;
             emitter.Overrides ??= new ParticleRuntimeOverrides();
-            emitter.Overrides.EmissionShape = EmissionShapeType.Box;
+            emitter.Overrides.EmissionShape = ParticleEmissionShapeType.Box;
             emitter.Overrides.EmissionBoxExtents = boundsHalfExtents;
         }
 
@@ -595,26 +659,7 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
             : null;
     }
 
-    private bool TryGetCoordinates(
-        EntityUid? source,
-        MapCoordinates? fallback,
-        out MapCoordinates coordinates)
-    {
-        if (fallback is { } exactCoordinates)
-        {
-            coordinates = exactCoordinates;
-            return true;
-        }
-
-        coordinates = default;
-        if (source is not { } sourceEntity || TerminatingOrDeleted(sourceEntity))
-            return false;
-
-        coordinates = _transform.GetMapCoordinates(sourceEntity);
-        return true;
-    }
-
-    private void StartVisual(
+    private void PlayResolved(
         ProtoId<ParticleOrchestraPrototype> orchestra,
         MapCoordinates coordinates,
         EntityUid? source,
@@ -626,8 +671,10 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
         Color? fallbackColor,
         Vector2 spawnOffset)
     {
-        var sourceColor = ResolveColorSource(colorSource, source, target);
-        sourceColor ??= fallbackColor;
+        if (!CanPlayOneShot(orchestra))
+            return;
+
+        var sourceColor = ResolveColorSource(colorSource, source, target) ?? fallbackColor;
         StartAt(
             orchestra,
             coordinates,
@@ -686,10 +733,10 @@ public sealed partial class ParticleOrchestraSystem : EntitySystem
     private sealed class PendingLayer(
         ParticleOrchestraLayerData layer,
         ActiveParticleOrchestra instance,
-        TimeSpan remaining)
+        float remaining)
     {
         public readonly ParticleOrchestraLayerData Layer = layer;
         public readonly ActiveParticleOrchestra Instance = instance;
-        public TimeSpan Remaining = remaining;
+        public float Remaining = remaining;
     }
 }

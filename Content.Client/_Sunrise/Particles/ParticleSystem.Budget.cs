@@ -3,9 +3,25 @@ using Content.Shared._Sunrise.Particles;
 
 namespace Content.Client._Sunrise.Particles;
 
+// Ограничение нагрузки, переиспользование частиц и очистка эмиттеров.
 public sealed partial class ParticleSystem
 {
-    // Ограничение нагрузки, повторное использование объектов и очистка эмиттеров.
+    private int GetGlobalBudget(ParticleEffectPrototype proto)
+    {
+        var fraction = proto.Priority switch
+        {
+            ParticleEffectPriority.Critical => 1f,
+            ParticleEffectPriority.Decorative => DecorativeBudgetFraction,
+            ParticleEffectPriority.Ambient => AmbientBudgetFraction,
+            ParticleEffectPriority.Interaction => InteractionBudgetFraction,
+            _ => 1f,
+        };
+
+        return proto.Priority == ParticleEffectPriority.Critical
+            ? Math.Max(_globalBudget, CriticalMinimumBudget)
+            : (int) MathF.Floor(_globalBudget * fraction);
+    }
+
     private static bool AllBurstsFired(ActiveEmitter emitter)
     {
         foreach (var fired in emitter.FiredBursts)
@@ -24,30 +40,29 @@ public sealed partial class ParticleSystem
         float intensity)
     {
         var scaled = Math.Min(
-            Math.Max(0, maxCount) * (double)qualityMultiplier * intensity,
+            Math.Max(0, maxCount) * (double) qualityMultiplier * intensity,
             HardMaxParticles);
-        var result = (int)Math.Ceiling(scaled);
+        var result = (int) Math.Ceiling(scaled);
 
-        return GetEffectivePriority(proto) == ParticleEffectPriority.Critical &&
-               _quality < QualityMultipliers.Length - 1
-            ? Math.Min(result, IgnoreQualityMaxParticles)
+        return proto.Priority == ParticleEffectPriority.Critical &&
+               _quality < ParticleQualityLevel.High
+            ? Math.Min(result, CriticalMaxParticles)
             : result;
     }
 
-    private float GetQualityMultiplier(ParticleEffectPrototype proto)
+    private float GetQualityMultiplier(ActiveEmitter emitter)
     {
-        if (GetEffectivePriority(proto) == ParticleEffectPriority.Critical)
+        if (emitter.Proto.Priority == ParticleEffectPriority.Critical)
             return 1f;
 
-        if (!IsQualityEnabled(proto.MinimumQuality))
-            return 0f;
-
-        return QualityMultipliers[Math.Clamp(_quality, 0, QualityMultipliers.Length - 1)];
+        return IsQualityEnabled(emitter.MinimumQuality)
+            ? QualityMultipliers[(int) _quality]
+            : 0f;
     }
 
     private bool TryEmitParticle(ActiveEmitter emitter, float eyeAngle, int globalBudget)
     {
-        if (_liveParticleCount >= globalBudget && !TryEvictLowerPriorityParticle(GetEffectivePriority(emitter.Proto)))
+        if (_liveParticleCount >= globalBudget && !TryEvictLowerPriorityParticle(emitter.Proto.Priority))
             return false;
 
         EmitParticle(emitter, eyeAngle);
@@ -67,7 +82,7 @@ public sealed partial class ParticleSystem
             if (emitter.Particles.Count == 0)
                 continue;
 
-            var priority = GetEffectivePriority(emitter.Proto);
+            var priority = emitter.Proto.Priority;
             if (priority >= selectedPriority)
                 continue;
 
@@ -103,8 +118,8 @@ public sealed partial class ParticleSystem
         for (var emitterIndex = 0; emitterIndex < _emitters.Count; emitterIndex++)
         {
             var emitter = _emitters[emitterIndex];
-            // Внешние визуальные системы хранят прямые ссылки на активные эмиттеры, поэтому вытеснять можно только завершённые.
-            if (!emitter.Exhausted || GetEffectivePriority(emitter.Proto) >= requestedPriority)
+            // Другие системы держат ссылки на работающие эмиттеры, поэтому вытеснять можно только завершённые.
+            if (!emitter.Exhausted || emitter.Proto.Priority >= requestedPriority)
                 continue;
 
             RecycleEmitterAt(emitterIndex);
@@ -113,9 +128,6 @@ public sealed partial class ParticleSystem
 
         return false;
     }
-
-    private static ParticleEffectPriority GetEffectivePriority(ParticleEffectPrototype proto)
-        => proto.IgnoreQualitySettings ? ParticleEffectPriority.Critical : proto.Priority;
 
     internal static Vector2 GetEmitterSpawnOffset(ActiveEmitter emitter)
         => emitter.VisualAnchor.HasValue
@@ -130,31 +142,28 @@ public sealed partial class ParticleSystem
             emitter.Particles[particleIndex] = emitter.Particles[lastIndex];
         emitter.Particles.RemoveAt(lastIndex);
 
-        particle.Reset();
-        if (_particlePool.Count < HardMaxParticles)
-            _particlePool.Push(particle);
-
+        ReturnToPool(particle);
         _liveParticleCount--;
     }
 
     private void ReleaseEmitterParticles(ActiveEmitter emitter)
     {
-        var releasedCount = emitter.Particles.Count;
         foreach (var particle in emitter.Particles)
-        {
-            particle.Reset();
-            if (_particlePool.Count < HardMaxParticles)
-                _particlePool.Push(particle);
-        }
+            ReturnToPool(particle);
 
-        _liveParticleCount -= releasedCount;
+        _liveParticleCount -= emitter.Particles.Count;
         emitter.Particles.Clear();
+    }
+
+    private void ReturnToPool(ParticleData particle)
+    {
+        if (_particlePool.Count < HardMaxParticles)
+            _particlePool.Push(particle);
     }
 
     private void RecycleEmitterAt(int emitterIndex)
     {
-        var emitter = _emitters[emitterIndex];
-        ReleaseEmitterParticles(emitter);
+        ReleaseEmitterParticles(_emitters[emitterIndex]);
         _emitters.RemoveAt(emitterIndex);
     }
 
@@ -169,9 +178,7 @@ public sealed partial class ParticleSystem
             ? Math.Clamp(intensity, 0f, MaxIntensity)
             : 0f;
 
-    private static bool IsPersistentEmitter(
-        ParticleEffectPrototype proto,
-        ParticleRuntimeOverrides? overrides)
+    private static bool IsPersistentEmitter(ParticleEffectPrototype proto, ParticleRuntimeOverrides? overrides)
     {
         var duration = overrides?.Duration ?? proto.Duration;
         var emissionRate = overrides?.EmissionRate ?? proto.EmissionRate;
@@ -182,12 +189,11 @@ public sealed partial class ParticleSystem
     {
         foreach (var emitter in _emitters)
         {
-            if (GetEffectivePriority(emitter.Proto) == ParticleEffectPriority.Critical)
+            if (emitter.Proto.Priority == ParticleEffectPriority.Critical)
                 continue;
 
             ReleaseEmitterParticles(emitter);
             emitter.EmitAccum = 0f;
         }
     }
-
 }

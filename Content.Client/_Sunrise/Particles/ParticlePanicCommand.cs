@@ -4,21 +4,17 @@ using Robust.Shared.Console;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Immediately kills all active particle emitters and their live particles.
-/// Useful for recovering from a malformed or unexpectedly expensive effect.
+/// Немедленно уничтожает все эмиттеры и частицы: аварийный выход при сломанном или слишком тяжёлом эффекте.
 /// </summary>
 [AnyCommand]
-public sealed class ParticlePanicCommand : IConsoleCommand
+public sealed partial class ParticlePanicCommand : LocalizedEntityCommands
 {
-    public string Command => "particlepanic";
-    public string Description => "Kills all active particle emitters and clears every live particle immediately.";
-    public string Help => $"Usage: {Command}";
+    [Dependency] private ParticleSystem _particles = default!;
 
-    public void Execute(IConsoleShell shell, string argStr, string[] args)
+    public override string Command => "particlepanic";
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        var particles = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<ParticleSystem>();
-        var count = particles.KillAll();
-        shell.WriteLine($"Cleared {count} particle emitter(s).");
+        shell.WriteLine(Loc.GetString("cmd-particlepanic-cleared", ("count", _particles.KillAll())));
     }
 }
-

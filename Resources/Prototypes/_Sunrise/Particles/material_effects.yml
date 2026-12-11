@@ -517,29 +517,7 @@
     type: Box
     boxExtents: 0.4, 0.4
 
-- type: particleEffect
-  parent: BaseMaterialDust
-  id: IceImpactMist
-  startColor: "#DDF8FF90"
-  endColor: "#AEE9FF00"
-  particleSize: 0.34
-  gravity: -0.08
-  maxCount: 5
-
-- type: particleEffect
-  parent: IceImpactMist
-  id: IceDestructionMist
-  particleSize: 0.5
-  lifetime: 0.8
-  speed: 0.6
-  maxCount: 14
-  spreadAngle: 360
-  shape:
-    type: Box
-    boxExtents: 0.4, 0.4
-
 # Electrical discharge and EMP
-
 - type: particleEffect
   parent: BaseMaterialSpark
   id: ElectricalArcSparks

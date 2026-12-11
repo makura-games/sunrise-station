@@ -10,7 +10,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Directs welding sparks from the contact point toward the welder and adds a compact completion flash.
+/// Направляет искры сварки от точки контакта к сварщику и добавляет вспышку при завершении.
 /// </summary>
 public sealed partial class WeldingParticleSystem : EntitySystem
 {
@@ -19,6 +19,7 @@ public sealed partial class WeldingParticleSystem : EntitySystem
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private EntityQuery<WelderComponent> _welderQuery = default!;
 
     private static readonly ProtoId<ParticleOrchestraPrototype> ContinuousOrchestra = "WeldingContinuous";
     private static readonly ProtoId<ParticleOrchestraPrototype> CompletionOrchestra = "WeldingCompletion";
@@ -31,23 +32,12 @@ public sealed partial class WeldingParticleSystem : EntitySystem
     private readonly List<DoAfterId> _staleDoAfters = new();
     private readonly List<DoAfterId> _staleCompletions = new();
 
-    private EntityQuery<WelderComponent> _welderQuery;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        _welderQuery = GetEntityQuery<WelderComponent>();
-    }
-
     public override void Shutdown()
     {
         base.Shutdown();
 
         foreach (var state in _activeWelds.Values)
-        {
             _orchestra.Stop(state.Orchestra);
-        }
 
         _activeWelds.Clear();
         _recentCompletions.Clear();
@@ -56,9 +46,11 @@ public sealed partial class WeldingParticleSystem : EntitySystem
         _staleCompletions.Clear();
     }
 
+    // Сварка не поднимает на клиенте событий начала и конца, поэтому активные DoAfter опрашиваются каждый кадр.
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
+
         var curTime = _timing.CurTime;
         _seenDoAfters.Clear();
 
@@ -76,7 +68,7 @@ public sealed partial class WeldingParticleSystem : EntitySystem
                     if (_activeWelds.TryGetValue(id, out var completed) &&
                         !_recentCompletions.ContainsKey(id))
                     {
-                        SpawnWeldingEffects(completed.Target, completed.User);
+                        PlayCompletion(completed.Target, completed.User);
                         _recentCompletions[id] = curTime + CompletionDeduplicationTime;
                     }
 
@@ -130,11 +122,11 @@ public sealed partial class WeldingParticleSystem : EntitySystem
             }
         }
 
-        RemoveStoppedEmitters();
+        StopFinishedWelds();
         RemoveExpiredCompletions(curTime);
     }
 
-    private void SpawnWeldingEffects(EntityUid target, EntityUid user)
+    private void PlayCompletion(EntityUid target, EntityUid user)
     {
         if (TerminatingOrDeleted(target) || TerminatingOrDeleted(user))
             return;
@@ -147,7 +139,7 @@ public sealed partial class WeldingParticleSystem : EntitySystem
         var welderPoint = userCoordinates.Position + _anchors.GetOffset(user, ParticleVisualAnchor.Hands);
         var contactOffset = _anchors.GetVisualEdgeOffset(target, welderPoint);
         var contactPoint = targetCoordinates.Position + contactOffset;
-        _orchestra.SpawnAt(
+        _orchestra.PlayAt(
             CompletionOrchestra,
             new MapCoordinates(contactPoint, targetCoordinates.MapId),
             user,
@@ -155,7 +147,7 @@ public sealed partial class WeldingParticleSystem : EntitySystem
             welderPoint - contactPoint);
     }
 
-    private void RemoveStoppedEmitters()
+    private void StopFinishedWelds()
     {
         _staleDoAfters.Clear();
 
@@ -183,9 +175,7 @@ public sealed partial class WeldingParticleSystem : EntitySystem
         }
 
         foreach (var id in _staleCompletions)
-        {
             _recentCompletions.Remove(id);
-        }
     }
 
     private readonly record struct WeldingState(

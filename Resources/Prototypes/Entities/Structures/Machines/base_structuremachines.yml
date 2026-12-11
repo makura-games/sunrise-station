@@ -25,7 +25,7 @@
         layer:
         - MachineLayer
   # Sunrise added start - искры от попаданий по электронике.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     material: ParticleMaterialMetal
   # Sunrise added end
 

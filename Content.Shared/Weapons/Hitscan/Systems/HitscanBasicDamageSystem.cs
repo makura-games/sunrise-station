@@ -1,5 +1,4 @@
-using Content.Shared._Sunrise.Particles;
-using Content.Shared.Damage;
+using Content.Shared._Sunrise.Particles; // Sunrise added - точка контакта для частиц попадания
 using Content.Shared.Damage.Systems;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Hitscan.Components;
@@ -30,7 +29,7 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
 
         // Sunrise edit start - credit pilot player as origin for damage overlay compatibility
         var origin = args.Data.Shooter ?? args.Data.Gun;
-        RaiseParticleImpact(args.Data.HitEntity.Value, dmg, origin, args.Data);
+        RaiseParticleImpact(args.Data.HitEntity.Value, origin, args.Data);
         if(!_damage.TryChangeDamage(args.Data.HitEntity.Value, dmg, out var damageDealt, origin: origin))
             return;
         // Sunrise edit end
@@ -57,7 +56,7 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
 
         // Sunrise edit start - credit pilot player as origin for damage overlay compatibility
         var origin = args.Data.Shooter ?? args.Data.Gun;
-        RaiseParticleImpact(args.Data.HitEntity.Value, dmg, origin, args.Data);
+        RaiseParticleImpact(args.Data.HitEntity.Value, origin, args.Data);
         if (!_damage.TryChangeDamage(args.Data.HitEntity.Value, dmg, out var damageDealt, origin: origin))
             return;
         // Sunrise edit end
@@ -72,21 +71,13 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
     }
     // Sunrise added end
 
-    // Sunrise added start - единая передача точной raycast-позиции материал-зависимым частицам.
-    private void RaiseParticleImpact(
-        EntityUid target,
-        DamageSpecifier damage,
-        EntityUid origin,
-        HitscanRaycastFiredData data)
+    // Sunrise added start - частицам попадания нужна настоящая точка, в которую пришёл луч
+    private void RaiseParticleImpact(EntityUid target, EntityUid origin, HitscanRaycastFiredData data)
     {
         if (data.HitPosition is not { } hitPosition)
             return;
 
-        var particleImpact = new ParticleDamageImpactEvent(
-            damage,
-            origin,
-            hitPosition,
-            data.ShotDirection);
+        var particleImpact = new ParticleDamageImpactEvent(origin, hitPosition, data.ShotDirection);
         RaiseLocalEvent(target, ref particleImpact);
     }
     // Sunrise added end

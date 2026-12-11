@@ -5,131 +5,218 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Particles;
 
-/// <summary>
-/// API for <see cref="ParticleSystem"/>.
-/// Use these methods to create and remove particle effects from other systems.
-/// </summary>
+// Публичный API: запуск, остановка и настройка эмиттеров из других систем.
 public sealed partial class ParticleSystem
 {
-    /// <summary>
-    /// Spawns a particle effect at the map position of <paramref name="entity"/>,
-    /// optionally attaching it so it follows the entity.
-    /// </summary>
-    /// <param name="effectId">The prototype ID of the effect to spawn.</param>
-    /// <param name="entity">The entity to spawn particles on.</param>
-    /// <param name="colorOverride">Optional color tint.</param>
-    /// <param name="attach">When <c>true</c> (default), the emitter follows <paramref name="entity"/>.</param>
-    /// <param name="overrides">Optional runtime overrides applied before the first burst (if any).</param>
-    /// <param name="initialVelocity">
-    /// Seeds the emitter's velocity before the first tick.
-    /// Required for <see cref="ParticleEffectPrototype.InheritVelocity"/> to work on burst effects,
-    /// since burst particles are emitted before any tick can compute velocity automatically.
-    /// </param>
-    /// <param name="intensity">
-    /// Emission-rate, particle-size, and live-particle-capacity multiplier, clamped to the supported range.
-    /// </param>
-    /// <param name="spawnOffset">Optional world-space offset from the emitter origin.</param>
-    /// <returns>The <see cref="ActiveEmitter"/> handle, or <c>null</c> if the effect could not be spawned.</returns>
-    public ActiveEmitter? CreateParticle(
-        ProtoId<ParticleEffectPrototype> effectId,
-        EntityUid entity,
-        Color? colorOverride = null,
-        bool attach = true,
-        ParticleRuntimeOverrides? overrides = null,
-        Vector2? initialVelocity = null,
-        float intensity = 1f,
-        Vector2? spawnOffset = null)
-    {
-        var coords = _transform.GetMapCoordinates(entity);
-        return SpawnEffect(
-            effectId,
-            coords,
-            attach ? entity : null,
-            colorOverride,
-            overrides,
-            initialVelocity,
-            intensity,
-            spawnOffset);
-    }
+    internal IReadOnlyList<ActiveEmitter> Emitters => _emitters;
 
     /// <summary>
-    /// Creates an attached effect whose semantic visual anchor follows sprite rotation and facing changes.
+    /// Включён ли на текущем качестве слой или эффект с таким LOD-порогом.
     /// </summary>
-    public ActiveEmitter? CreateParticleAnchored(
-        ProtoId<ParticleEffectPrototype> effectId,
-        EntityUid entity,
-        ParticleVisualAnchor visualAnchor,
-        Color? colorOverride = null,
-        ParticleRuntimeOverrides? overrides = null,
-        Vector2? initialVelocity = null,
-        float intensity = 1f,
-        Vector2? anchorOffset = null,
-        float lateralOffset = 0f)
-    {
-        return SpawnEffect(
-            effectId,
-            _transform.GetMapCoordinates(entity),
-            entity,
-            colorOverride,
-            overrides,
-            initialVelocity,
-            intensity,
-            anchorOffset,
-            visualAnchor,
-            lateralOffset);
-    }
+    public bool IsQualityEnabled(ParticleQualityLevel minimumQuality)
+        => _quality >= minimumQuality;
 
     /// <summary>
-    /// Spawns a particle effect at the given map coordinates.
+    /// Запускает эффект частиц в точке карты.
     /// </summary>
-    /// <param name="effectId">The prototype ID of the effect to spawn.</param>
-    /// <param name="coords">World position to spawn at.</param>
-    /// <param name="colorOverride">Optional color tint.</param>
-    /// <param name="overrides">Optional runtime overrides applied before the first burst (if any).</param>
+    /// <param name="effectId">Прототип эффекта.</param>
+    /// <param name="coords">Позиция эмиттера.</param>
+    /// <param name="attachedEntity">Сущность, за которой эмиттер будет следовать.</param>
+    /// <param name="colorOverride">Оттенок, умножаемый на цвет частиц.</param>
+    /// <param name="overrides">Переопределения полей прототипа, применяются до первого всплеска.</param>
     /// <param name="initialVelocity">
-    /// Seeds the emitter's velocity before the first tick.
-    /// Required for <see cref="ParticleEffectPrototype.InheritVelocity"/> to work on burst effects,
-    /// since burst particles are emitted before any tick can compute velocity automatically.
+    /// Начальная скорость эмиттера. Нужна всплескам с <see cref="ParticleEffectPrototype.InheritVelocity"/>:
+    /// они выпускают частицы до первого кадра, когда скорость ещё не измерена.
     /// </param>
-    /// <param name="intensity">
-    /// Emission-rate, particle-size, and live-particle-capacity multiplier, clamped to the supported range.
-    /// </param>
-    /// <param name="spawnOffset">Optional world-space offset from the emitter origin.</param>
-    /// <returns>The <see cref="ActiveEmitter"/> handle, or <c>null</c> if the effect could not be spawned.</returns>
-    public ActiveEmitter? CreateParticle(
+    /// <param name="intensity">Множитель темпа эмиссии, размера и предела числа частиц.</param>
+    /// <param name="spawnOffset">Смещение точки появления частиц в мировых координатах.</param>
+    /// <param name="visualAnchor">Точка привязки на спрайте <paramref name="attachedEntity"/>.</param>
+    /// <param name="visualAnchorLateralOffset">Боковое смещение точки привязки в координатах спрайта.</param>
+    /// <param name="minimumQuality">Дополнительный LOD-порог поверх порога эффекта.</param>
+    /// <returns>Эмиттер или <c>null</c>, если эффект не удалось запустить.</returns>
+    public ActiveEmitter? SpawnEffect(
         ProtoId<ParticleEffectPrototype> effectId,
         MapCoordinates coords,
+        EntityUid? attachedEntity = null,
         Color? colorOverride = null,
         ParticleRuntimeOverrides? overrides = null,
         Vector2? initialVelocity = null,
         float intensity = 1f,
-        Vector2? spawnOffset = null)
+        Vector2? spawnOffset = null,
+        ParticleVisualAnchor? visualAnchor = null,
+        float visualAnchorLateralOffset = 0f,
+        ParticleQualityLevel minimumQuality = ParticleQualityLevel.Off)
     {
         return SpawnEffect(
             effectId,
             coords,
-            null,
+            depth: 0,
+            attachedEntity,
             colorOverride,
             overrides,
             initialVelocity,
             intensity,
-            spawnOffset);
+            spawnOffset,
+            visualAnchor,
+            visualAnchorLateralOffset,
+            minimumQuality);
     }
 
     /// <summary>
-    /// Stops and removes a particle emitter by its <see cref="ActiveEmitter"/> reference. Nullable.
+    /// Останавливает эмиттер: новые частицы не появляются, уже выпущенные доживают свой срок.
     /// </summary>
-    public void RemoveParticle(ActiveEmitter? emitter)
+    public static void StopEffect(ActiveEmitter? emitter)
     {
         if (emitter != null)
-            StopEffect(emitter);
+            emitter.Exhausted = true;
     }
 
     /// <summary>
-    /// Stops and removes a particle emitter by its numeric handle.
+    /// Применяет к работающему эмиттеру заданные поля <paramref name="overrides"/>; остальные не меняются.
     /// </summary>
-    public void RemoveParticle(uint handle)
+    public static void UpdateRuntime(ActiveEmitter emitter, ParticleRuntimeOverrides overrides)
+        => ApplyOverrides(emitter, overrides);
+
+    public static void UpdateIntensity(ActiveEmitter emitter, float intensity)
+        => emitter.Intensity = NormalizeIntensity(intensity);
+
+    /// <summary>
+    /// Немедленно уничтожает все эмиттеры и частицы: аварийный выход при сломанном или слишком тяжёлом эффекте.
+    /// </summary>
+    /// <returns>Число уничтоженных эмиттеров.</returns>
+    public int KillAll()
     {
-        StopEffect(handle);
+        var count = _emitters.Count;
+
+        // По этому флагу владельцы постоянных эффектов узнают, что эмиттер нужно создать заново.
+        foreach (var emitter in _emitters)
+            emitter.Exhausted = true;
+
+        ReleaseAllEmitters();
+        _pendingSubEmitters.Clear();
+        _liveParticleCount = 0;
+        return count;
+    }
+
+    /// <summary>
+    /// Эмиттер без конечной длительности: сам не остановится.
+    /// </summary>
+    public bool IsPersistentEffect(ProtoId<ParticleEffectPrototype> effectId)
+        => _protoManager.TryIndex(effectId, out var proto) && proto.IsPersistent;
+
+    private ActiveEmitter? SpawnEffect(
+        ProtoId<ParticleEffectPrototype> effectId,
+        MapCoordinates coords,
+        int depth,
+        EntityUid? attachedEntity = null,
+        Color? colorOverride = null,
+        ParticleRuntimeOverrides? overrides = null,
+        Vector2? initialVelocity = null,
+        float intensity = 1f,
+        Vector2? spawnOffset = null,
+        ParticleVisualAnchor? visualAnchor = null,
+        float visualAnchorLateralOffset = 0f,
+        ParticleQualityLevel minimumQuality = ParticleQualityLevel.Off)
+    {
+        if (depth > MaxSubEmitterDepth)
+        {
+            Log.Warning($"Sub-emitter depth exceeded {MaxSubEmitterDepth}, dropping '{effectId}'.");
+            return null;
+        }
+
+        if (!_protoManager.TryIndex(effectId, out var proto))
+            return null;
+
+        var priority = proto.Priority;
+        if (minimumQuality < proto.MinimumQuality)
+            minimumQuality = proto.MinimumQuality;
+
+        // Постоянный эмиттер создаётся спящим и проснётся, когда качество повысят.
+        if (priority != ParticleEffectPriority.Critical &&
+            !IsQualityEnabled(minimumQuality) &&
+            !IsPersistentEmitter(proto, overrides))
+        {
+            return null;
+        }
+
+        if (_quality == ParticleQualityLevel.Off &&
+            priority == ParticleEffectPriority.Critical &&
+            CountCriticalEmitters() >= MaxCriticalEmittersWhenOff)
+        {
+            return null;
+        }
+
+        var emitter = CreateEmitter(proto, coords, attachedEntity);
+        if (emitter.Frames.Length == 0)
+            return null;
+
+        if (!TryAdmitEmitter(priority))
+            return null;
+
+        emitter.ColorOverride = colorOverride;
+        emitter.SubEmitterDepth = depth;
+        emitter.Intensity = NormalizeIntensity(intensity);
+        emitter.MinimumQuality = minimumQuality;
+
+        if (spawnOffset.HasValue)
+            emitter.SpawnOffset = spawnOffset.Value;
+
+        if (overrides != null)
+            ApplyOverrides(emitter, overrides);
+
+        if (visualAnchor.HasValue && attachedEntity.HasValue)
+        {
+            emitter.VisualAnchor = visualAnchor;
+            emitter.VisualAnchorOffset = emitter.Overrides?.SpawnOffset ?? spawnOffset ?? proto.SpawnOffset;
+            emitter.VisualAnchorLateralOffset = visualAnchorLateralOffset;
+            emitter.SpawnOffset = _anchors.GetOffset(
+                    attachedEntity.Value,
+                    visualAnchor.Value,
+                    visualAnchorLateralOffset) +
+                emitter.VisualAnchorOffset;
+        }
+
+        if (initialVelocity.HasValue)
+        {
+            emitter.EmitterVelocity = initialVelocity.Value;
+            emitter.PreviousPosition = coords.Position;
+            emitter.PreviousMapId = coords.MapId;
+            emitter.VelocityInitialized = true;
+        }
+
+        // Эмиттер должен быть в списке до всплеска, иначе вытеснение частиц его не увидит.
+        _emitters.Add(emitter);
+
+        if (proto.Burst)
+        {
+            BurstEmit(emitter);
+            emitter.Exhausted = true;
+        }
+
+        return emitter;
+    }
+
+    private int CountCriticalEmitters()
+    {
+        var count = 0;
+        foreach (var emitter in _emitters)
+        {
+            if (emitter.Proto.Priority == ParticleEffectPriority.Critical)
+                count++;
+        }
+
+        return count;
+    }
+
+    private static void ApplyOverrides(ActiveEmitter emitter, ParticleRuntimeOverrides source)
+    {
+        emitter.Overrides ??= new ParticleRuntimeOverrides();
+        emitter.Overrides.Merge(source);
+
+        if (emitter.VisualAnchor.HasValue && source.SpawnOffset is { } anchoredOffset)
+            emitter.VisualAnchorOffset = anchoredOffset;
+
+        if (source.EmitAngle is { } emitAngle && emitter.TargetPosition == null)
+            emitter.EffectiveEmitAngle = (float) emitAngle.Theta;
     }
 }

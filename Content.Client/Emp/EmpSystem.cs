@@ -23,13 +23,16 @@ public sealed partial class EmpSystem : SharedEmpSystem
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<EmpDisabledComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        var query = EntityQueryEnumerator<EmpDisabledComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var comp, out var transform))
         {
             if (Timing.CurTime > comp.TargetTime)
             {
                 comp.TargetTime = Timing.CurTime + _random.NextFloat(0.8f, 1.2f) * comp.EffectCooldown;
-                SpawnEmpParticles(uid); // Sunrise-Edit - рисуем разряды по площади корпуса, а не в центре тайла.
+                // Sunrise edit start - разряды рисуются частицами по площади корпуса, а не сущностью в центре тайла
+                // Spawn(EmpDisabledEffectPrototype, transform.Coordinates);
+                PlayDisabledParticles(uid);
+                // Sunrise edit end
             }
         }
     }

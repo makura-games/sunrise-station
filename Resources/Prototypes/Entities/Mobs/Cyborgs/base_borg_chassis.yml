@@ -16,7 +16,7 @@
     soundHit:
       collection: MetalThud
   # Sunrise added start - искры от попаданий по корпусу киборга.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     material: ParticleMaterialMetal
     minimumImpactDamage: 2
   # Sunrise added end

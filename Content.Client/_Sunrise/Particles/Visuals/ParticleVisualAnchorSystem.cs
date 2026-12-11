@@ -10,18 +10,21 @@ using Robust.Shared.Maths;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Resolves screen-oriented semantic particle anchors and emission geometry on entity sprites.
+/// Вычисляет на спрайтах сущностей точки привязки частиц и геометрию эмиссии с учётом поворота камеры.
 /// </summary>
 public sealed partial class ParticleVisualAnchorSystem : EntitySystem
 {
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
+    /// <summary>Размер условного спрайта, если у сущности его нет.</summary>
     private const float FallbackHeight = 1f;
     private const float MinimumUsableWidth = 0.05f;
     private const float MinimumUsableHeight = 0.05f;
 
+    // Сдвиг точки привязки в сторону взгляда, в долях ширины спрайта.
     private const float HeadForwardFactor = 0.05f;
     private const float EyesSouthForwardFactor = 0.02f;
     private const float EyesSideForwardFactor = 0.07f;
@@ -30,11 +33,13 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     private const float MouthSideForwardFactor = 0.11f;
     private const float MouthNorthForwardFactor = 0.2f;
     private const float HandsForwardFactor = 0.22f;
+
+    // Положение кончика предмета в долях размера спрайта.
     private const float ItemTipHorizontalFactor = 0.859375f;
     private const float ItemTipVerticalFactor = 0.890625f;
 
     /// <summary>
-    /// Returns the center and screen-space half-extents of an emission box matching the current sprite bounds.
+    /// Возвращает прямоугольник эмиссии по границам спрайта: смещение центра в мире и полуразмеры на экране.
     /// </summary>
     public bool TryGetEmissionBox(
         EntityUid source,
@@ -55,7 +60,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
         var halfSize = new Vector2(bounds.Box.Width, bounds.Box.Height) * 0.5f;
         halfSize *= Math.Clamp(coverage, 0.05f, 1f);
 
-        // Частицы симулируются в экранном пространстве, поэтому учитываем также поворот камеры.
+        // Частицы симулируются в экранных координатах, поэтому учитывается и поворот камеры.
         var screenRotation = bounds.Rotation + _eye.CurrentEye.Rotation;
         var cos = MathF.Abs(MathF.Cos((float) screenRotation));
         var sin = MathF.Abs(MathF.Sin((float) screenRotation));
@@ -66,8 +71,9 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Finds a point on the visible sprite edge facing the supplied world position.
+    /// Находит точку на краю спрайта со стороны заданной мировой позиции.
     /// </summary>
+    /// <param name="inset">Положение точки между центром спрайта (0) и его краем (1).</param>
     public Vector2 GetVisualEdgeOffset(EntityUid source, Vector2 towardWorldPosition, float inset = 0.82f)
     {
         if (!TryGetVisualBounds(source, out var coordinates, out var bounds))
@@ -94,7 +100,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Converts a world direction to emitter angle space, where zero points toward the top of the screen.
+    /// Переводит мировое направление в угол эмиссии, где ноль направлен вверх по экрану.
     /// </summary>
     public Angle GetEmitAngle(Vector2 worldDirection)
     {
@@ -106,7 +112,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns an offset from the entity center accounting for sprite size, rotation, and selected RSI direction.
+    /// Возвращает смещение точки привязки от центра сущности с учётом размера, поворота и направления спрайта.
     /// </summary>
     public Vector2 GetOffset(EntityUid source, ParticleVisualAnchor anchor, float lateralOffset = 0f)
     {
@@ -115,7 +121,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
         var left = -FallbackHeight * 0.5f;
         var bottom = -FallbackHeight * 0.5f;
         SpriteComponent? sprite = null;
-        if (!TerminatingOrDeleted(source) && TryComp(source, out sprite))
+        if (!TerminatingOrDeleted(source) && _spriteQuery.TryComp(source, out sprite))
         {
             var bounds = _sprite.GetLocalBounds((source, sprite));
             if (bounds.Width > MinimumUsableWidth)
@@ -147,7 +153,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns a camera-corrected anchor offset when the source entity is not available on the client.
+    /// Возвращает смещение точки привязки для условного спрайта, если сущности нет на клиенте.
     /// </summary>
     public Vector2 GetFallbackOffset(ParticleVisualAnchor anchor, float lateralOffset = 0f)
     {
@@ -172,25 +178,25 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns the RSI frame direction that visually represents the entity facing.
+    /// Возвращает направление кадра RSI, которым сейчас нарисована сущность.
     /// </summary>
     public Direction GetFacingDirection(EntityUid source)
     {
         SpriteComponent? sprite = null;
         if (!TerminatingOrDeleted(source))
-            TryComp(source, out sprite);
+            _spriteQuery.TryComp(source, out sprite);
 
         return GetFacingDirection(source, sprite);
     }
 
     /// <summary>
-    /// Converts a sprite-local offset to world space using the current visual transform.
+    /// Переводит смещение из координат спрайта в мировые.
     /// </summary>
     public Vector2 TransformLocalOffset(EntityUid source, Vector2 localOffset)
     {
         SpriteComponent? sprite = null;
         if (!TerminatingOrDeleted(source))
-            TryComp(source, out sprite);
+            _spriteQuery.TryComp(source, out sprite);
 
         return TransformLocalOffset(source, sprite, localOffset);
     }
@@ -200,7 +206,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
         if (sprite == null)
             return (-_eye.CurrentEye.Rotation).RotateVec(localOffset);
 
-        // SpriteComponent.Rotation используется, в частности, для визуального поворота лежащего персонажа.
+        // SpriteComponent.Rotation поворачивает, например, лежащего персонажа.
         var spriteOffset = sprite.Offset + sprite.Rotation.RotateVec(localOffset);
         var rotation = sprite.NoRotation
             ? -_eye.CurrentEye.Rotation
@@ -209,29 +215,14 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns the entity's visual facing in emitter angle space.
-    /// </summary>
-    public Angle GetFacingEmitAngle(EntityUid source)
-    {
-        if (TerminatingOrDeleted(source))
-            return Angle.Zero;
-
-        TryComp<SpriteComponent>(source, out var sprite);
-        var facing = GetFacingDirection(source, sprite);
-        var screenDirection = GetFacingScreenDirection(facing, sprite);
-
-        return new Angle(MathF.Atan2(screenDirection.X, screenDirection.Y));
-    }
-
-    /// <summary>
-    /// Returns the visual facing direction in world space, including RSI direction, lying rotation, and eye rotation.
+    /// Возвращает направление взгляда сущности в мировых координатах, как оно выглядит на экране.
     /// </summary>
     public Vector2 GetFacingWorldDirection(EntityUid source)
     {
         if (TerminatingOrDeleted(source))
             return Vector2.Zero;
 
-        TryComp<SpriteComponent>(source, out var sprite);
+        _spriteQuery.TryComp(source, out var sprite);
         var facing = GetFacingDirection(source, sprite);
         var screenDirection = GetFacingScreenDirection(facing, sprite);
         return (-_eye.CurrentEye.Rotation).RotateVec(screenDirection);
@@ -262,7 +253,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     {
         var direction = facing.ToVec();
 
-        // Rotation задаёт итоговый поворот лежащего спрайта уже после выбора RSI-кадра.
+        // Поворот спрайта применяется уже после выбора кадра RSI.
         return sprite == null
             ? direction
             : sprite.Rotation.RotateVec(direction);
@@ -338,7 +329,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
                 directionType = RsiDirectionType.Dir4;
         }
 
-        // Однонаправленный слой не отменяет смысловой поворот сущности для привязанных эффектов.
+        // Сущность с одним кадром всё равно куда-то смотрит, и привязанным эффектам это направление нужно.
         return directionType == RsiDirectionType.Dir1
             ? RsiDirectionType.Dir4
             : directionType;
@@ -349,7 +340,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
         coordinates = default;
         bounds = default;
 
-        if (TerminatingOrDeleted(source) || !TryComp<SpriteComponent>(source, out var sprite))
+        if (TerminatingOrDeleted(source) || !_spriteQuery.TryComp(source, out var sprite))
             return false;
 
         coordinates = _transform.GetMapCoordinates(source);

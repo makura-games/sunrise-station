@@ -212,11 +212,13 @@
   - type: InnateItem
     instantActions:
     - HandHeldMassScannerBorg
-  - type: ParticleDamageVisuals
+  # Sunrise-End
+  # Sunrise added start - частицы при попадании по дракону
+  - type: ParticleOnDamage
     impactOrchestra: CreatureDragonImpact
     minimumImpactDamage: 2
     impactCooldown: 0.09
-  # Sunrise-End
+  # Sunrise added end
 
 - type: entity
   parent: BaseMobDragon

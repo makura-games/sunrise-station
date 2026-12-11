@@ -4,7 +4,7 @@ using Content.Shared._Sunrise.Particles;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Immutable lookup tables compiled once from prototype curves for use in per-particle hot paths.
+/// Таблицы, один раз рассчитанные из кривых прототипа, чтобы не интерполировать ключи для каждой частицы.
 /// </summary>
 public sealed class CompiledParticleEffect
 {
@@ -18,15 +18,22 @@ public sealed class CompiledParticleEffect
     public readonly float[]? SpeedOverLifetime;
     public readonly Vector2[]? VelocityOverLifetime;
 
+    /// <summary>Время срабатывания всплесков в секундах.</summary>
+    public readonly float[] BurstTimes;
+
     public CompiledParticleEffect(ParticleEffectPrototype prototype)
     {
-        AlphaOverLifetime = Compile(prototype.AlphaOverLifetime);
-        ColorOverLifetime = Compile(prototype.ColorOverLifetime);
-        EmissionOverTime = Compile(prototype.EmissionOverTime);
-        ForceOverLifetime = Compile(prototype.ForceOverLifetime);
-        SizeOverLifetime = Compile(prototype.SizeOverLifetime);
-        SpeedOverLifetime = Compile(prototype.SpeedOverLifetime);
-        VelocityOverLifetime = Compile(prototype.VelocityOverLifetime);
+        AlphaOverLifetime = Compile<float>(prototype.AlphaOverLifetime, MathHelper.Lerp);
+        ColorOverLifetime = Compile<Color>(prototype.ColorOverLifetime, Color.InterpolateBetween);
+        EmissionOverTime = Compile<float>(prototype.EmissionOverTime, MathHelper.Lerp);
+        ForceOverLifetime = Compile<Vector2>(prototype.ForceOverLifetime, Vector2.Lerp);
+        SizeOverLifetime = Compile<float>(prototype.SizeOverLifetime, MathHelper.Lerp);
+        SpeedOverLifetime = Compile<float>(prototype.SpeedOverLifetime, MathHelper.Lerp);
+        VelocityOverLifetime = Compile<Vector2>(prototype.VelocityOverLifetime, Vector2.Lerp);
+
+        BurstTimes = new float[prototype.Bursts.Count];
+        for (var index = 0; index < BurstTimes.Length; index++)
+            BurstTimes[index] = (float) prototype.Bursts[index].Time.TotalSeconds;
     }
 
     public static float Sample(float[] samples, float time)
@@ -53,36 +60,47 @@ public sealed class CompiledParticleEffect
         return Color.InterpolateBetween(samples[lower], samples[upper], scaled - lower);
     }
 
-    private static float[]? Compile(List<ParticleCurveKey> curve)
+    private static TValue[]? Compile<TValue>(
+        IReadOnlyList<IParticleCurveKey<TValue>> curve,
+        Func<TValue, TValue, float, TValue> lerp)
     {
         if (curve.Count == 0)
             return null;
 
-        var samples = new float[SampleCount];
+        var samples = new TValue[SampleCount];
         for (var index = 0; index < samples.Length; index++)
-            samples[index] = ParticleSystem.SampleCurve(curve, index / (float) (samples.Length - 1));
+            samples[index] = SampleCurve(curve, index / (float) (samples.Length - 1), lerp);
         return samples;
     }
 
-    private static Vector2[]? Compile(List<Vector2CurveKey> curve)
+    // Ключи кривой должны идти по возрастанию времени.
+    private static TValue SampleCurve<TValue>(
+        IReadOnlyList<IParticleCurveKey<TValue>> curve,
+        float time,
+        Func<TValue, TValue, float, TValue> lerp)
     {
-        if (curve.Count == 0)
-            return null;
+        IParticleCurveKey<TValue>? previous = null;
+        IParticleCurveKey<TValue>? next = null;
+        foreach (var key in curve)
+        {
+            if (key.Time > time)
+            {
+                next = key;
+                break;
+            }
 
-        var samples = new Vector2[SampleCount];
-        for (var index = 0; index < samples.Length; index++)
-            samples[index] = ParticleSystem.SampleVector2Curve(curve, index / (float) (samples.Length - 1));
-        return samples;
-    }
+            previous = key;
+        }
 
-    private static Color[]? Compile(List<ColorCurveKey> curve)
-    {
-        if (curve.Count == 0)
-            return null;
+        if (previous == null)
+            return curve[0].Value;
 
-        var samples = new Color[SampleCount];
-        for (var index = 0; index < samples.Length; index++)
-            samples[index] = ParticleSystem.SampleColorCurve(curve, index / (float) (samples.Length - 1));
-        return samples;
+        if (next == null)
+            return previous.Value;
+
+        var span = next.Time - previous.Time;
+        return span <= 0f
+            ? previous.Value
+            : lerp(previous.Value, next.Value, (time - previous.Time) / span);
     }
 }

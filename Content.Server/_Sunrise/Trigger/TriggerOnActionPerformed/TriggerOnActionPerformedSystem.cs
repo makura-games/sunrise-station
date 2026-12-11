@@ -5,9 +5,9 @@ using Content.Shared.Trigger;
 namespace Content.Server._Sunrise.Trigger.TriggerOnActionPerformed;
 
 /// <summary>
-/// Bridges successfully performed actions into the generic trigger pipeline.
+/// Запускает триггер после успешного выполнения действия.
 /// </summary>
-public sealed class TriggerOnActionPerformedSystem : TriggerOnXSystem
+public sealed partial class TriggerOnActionPerformedSystem : TriggerOnXSystem
 {
     public override void Initialize()
     {

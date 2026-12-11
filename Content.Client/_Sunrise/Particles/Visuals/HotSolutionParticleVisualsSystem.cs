@@ -5,7 +5,7 @@ using Content.Shared.Chemistry.EntitySystems;
 namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
-/// Drives persistent steam from the synchronized volume and temperature of a managed solution.
+/// Включает пар над сущностью, пока её раствор достаточно горячий.
 /// </summary>
 public sealed partial class HotSolutionParticleVisualsSystem : EntitySystem
 {
@@ -15,15 +15,19 @@ public sealed partial class HotSolutionParticleVisualsSystem : EntitySystem
     private const float MinimumIntensity = 0.45f;
     private const float IntensityRange = 0.85f;
 
+    /// <summary>Как часто перечитывается температура растворов, в секундах.</summary>
+    private const float RefreshInterval = 1f;
+
     private readonly Dictionary<EntityUid, ActiveParticleOrchestra> _active = [];
+    private float _refreshAccumulator;
 
     public override void Initialize()
     {
         base.Initialize();
+
         SubscribeLocalEvent<HotSolutionParticleVisualsComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<HotSolutionParticleVisualsComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<HotSolutionParticleVisualsComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<HotSolutionParticleVisualsComponent, SolutionContainerChangedEvent>(OnSolutionChanged);
+        SubscribeLocalEvent<HotSolutionParticleVisualsComponent, SolutionChangedEvent>(OnSolutionChanged);
     }
 
     public override void Shutdown()
@@ -31,19 +35,27 @@ public sealed partial class HotSolutionParticleVisualsSystem : EntitySystem
         base.Shutdown();
 
         foreach (var orchestra in _active.Values)
-        {
             _orchestra.Stop(orchestra);
-        }
 
         _active.Clear();
     }
 
-    private void OnStartup(Entity<HotSolutionParticleVisualsComponent> ent, ref ComponentStartup args)
+    // Состояние раствора с сервера не поднимает событие на его владельце, поэтому температура ещё и опрашивается.
+    public override void FrameUpdate(float frameTime)
     {
-        Refresh(ent);
+        base.FrameUpdate(frameTime);
+
+        _refreshAccumulator += frameTime;
+        if (_refreshAccumulator < RefreshInterval)
+            return;
+
+        _refreshAccumulator = 0f;
+        var query = EntityQueryEnumerator<HotSolutionParticleVisualsComponent>();
+        while (query.MoveNext(out var uid, out var visuals))
+            Refresh((uid, visuals));
     }
 
-    private void OnMapInit(Entity<HotSolutionParticleVisualsComponent> ent, ref MapInitEvent args)
+    private void OnStartup(Entity<HotSolutionParticleVisualsComponent> ent, ref ComponentStartup args)
     {
         Refresh(ent);
     }
@@ -53,14 +65,10 @@ public sealed partial class HotSolutionParticleVisualsSystem : EntitySystem
         Stop(ent);
     }
 
-    private void OnSolutionChanged(
-        Entity<HotSolutionParticleVisualsComponent> ent,
-        ref SolutionContainerChangedEvent args)
+    private void OnSolutionChanged(Entity<HotSolutionParticleVisualsComponent> ent, ref SolutionChangedEvent args)
     {
-        if (args.SolutionId != ent.Comp.Solution)
-            return;
-
-        Refresh(ent, args.Solution);
+        if (args.Solution.Comp.Id == ent.Comp.Solution)
+            Refresh(ent, args.Solution.Comp.Solution);
     }
 
     private void Refresh(Entity<HotSolutionParticleVisualsComponent> ent, Solution? solution = null)
@@ -78,9 +86,7 @@ public sealed partial class HotSolutionParticleVisualsSystem : EntitySystem
             return;
         }
 
-        var temperatureRange = Math.Max(
-            0.01f,
-            ent.Comp.FullIntensityTemperature - ent.Comp.MinimumTemperature);
+        var temperatureRange = Math.Max(0.01f, ent.Comp.FullIntensityTemperature - ent.Comp.MinimumTemperature);
         var temperatureFactor = Math.Clamp(
             (solution.Temperature - ent.Comp.MinimumTemperature) / temperatureRange,
             0f,
@@ -99,9 +105,7 @@ public sealed partial class HotSolutionParticleVisualsSystem : EntitySystem
 
     private void Stop(EntityUid uid)
     {
-        if (!_active.Remove(uid, out var orchestra))
-            return;
-
-        _orchestra.Stop(orchestra);
+        if (_active.Remove(uid, out var orchestra))
+            _orchestra.Stop(orchestra);
     }
 }

@@ -63,7 +63,7 @@
   - type: ReplacementAccent
     accent: genericAggressive
   # Sunrise added start - повреждённая аномальная плоть выбрасывает кровь и органические фрагменты.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     impactOrchestra: CreatureFleshImpact
     minimumImpactDamage: 1
     impactCooldown: 0.1
@@ -271,7 +271,7 @@
     accent: genericAggressive
   - type: SalvageMobRestrictions
   # Sunrise added start - повреждённая аномальная плоть выбрасывает кровь и органические фрагменты.
-  - type: ParticleDamageVisuals
+  - type: ParticleOnDamage
     impactOrchestra: CreatureFleshImpact
     minimumImpactDamage: 1
     impactCooldown: 0.1

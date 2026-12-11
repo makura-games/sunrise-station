@@ -1,207 +1,196 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Particles;
 using Robust.Shared.Map;
-using Robust.Shared.Physics.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Particles;
 
+// Симуляция эмиттеров и отдельных частиц.
 public sealed partial class ParticleSystem
 {
-    // Симуляция активных эмиттеров и отдельных частиц.
     private void TickEmitter(ActiveEmitter emitter, float dt, float eyeAngle)
     {
         var proto = emitter.Proto;
+        UpdateEmitAngle(emitter, eyeAngle);
 
-        // Aim-at: recompute emit angle toward target each tick
-        Vector2? targetWorldPos = null;
-        if (emitter.TargetEntity is { } targetEnt)
-        {
-            if (!Deleted(targetEnt))
-                targetWorldPos = _transform.GetMapCoordinates(targetEnt).Position;
-            else
-                emitter.TargetEntity = null; // entity GONE, fall to TargetPosition
-        }
-        if (targetWorldPos == null && emitter.TargetPosition.HasValue)
-            targetWorldPos = emitter.TargetPosition.Value;
-
-        if (targetWorldPos.HasValue)
-        {
-            var spawnOffset = GetEmitterSpawnOffset(emitter);
-            var worldDir = targetWorldPos.Value - (emitter.MapCoords.Position + spawnOffset);
-            if (worldDir.LengthSquared() > 0.0001f)
-            {
-                // Convert world direction to screen-space direction to angle (0 = screen-up)
-                var cosE = MathF.Cos(eyeAngle);
-                var sinE = MathF.Sin(eyeAngle);
-                var sx = worldDir.X * cosE - worldDir.Y * sinE;
-                var sy = worldDir.X * sinE + worldDir.Y * cosE;
-                emitter.EffectiveEmitAngle = MathF.Atan2(sx, sy);
-            }
-        }
-        else if (emitter.Overrides?.EmitAngle is { } overriddenAngle)
-        {
-            emitter.EffectiveEmitAngle = (float) overriddenAngle.Theta;
-        }
-        else if (TryGetVelocityEmitAngle(emitter, eyeAngle, out var velocityAngle))
-        {
-            emitter.EffectiveEmitAngle = velocityAngle;
-        }
-        else
-        {
-            emitter.EffectiveEmitAngle = (float) proto.EmitAngle.Theta;
-        }
-
-        // Resolve overridable scalars once per tick
-        var ovr          = emitter.Overrides;
-        var drag         = ovr?.Drag          ?? proto.Drag;
-        var constForce   = ovr?.ConstantForce ?? proto.ConstantForce;
-        var termSpeed    = ovr?.TerminalSpeed ?? proto.TerminalSpeed;
-        var gravity      = ovr?.Gravity       ?? proto.Gravity;
-        var noiseStr     = ovr?.NoiseStrength ?? proto.NoiseStrength;
-        var noiseFreq    = ovr?.NoiseFrequency ?? proto.NoiseFrequency;
-        var duration     = (float)(ovr?.Duration      ?? proto.Duration).TotalSeconds;
-        var emissionRate = ovr?.EmissionRate  ?? proto.EmissionRate;
-        var maxCount     = ovr?.MaxCount      ?? proto.MaxCount;
-        var intensity    = NormalizeIntensity(emitter.Intensity);
+        var overrides = emitter.Overrides;
+        var drag = overrides?.Drag ?? proto.Drag;
+        var terminalSpeed = overrides?.TerminalSpeed ?? proto.TerminalSpeed;
+        var duration = (float) (overrides?.Duration ?? proto.Duration).TotalSeconds;
+        var emissionRate = overrides?.EmissionRate ?? proto.EmissionRate;
+        var maxCount = overrides?.MaxCount ?? proto.MaxCount;
+        var intensity = NormalizeIntensity(emitter.Intensity);
         emitter.Intensity = intensity;
 
-        // Precompute per-tick constants for SimulateParticle to avoid recomputing per particle.
-        var dragMul     = drag > 0f ? MathF.Exp(-drag * dt) : 1f;
-        var termSpeedSq = termSpeed > 0f ? termSpeed * termSpeed : float.MaxValue;
+        var step = new ParticleStep(
+            dt,
+            drag > 0f ? MathF.Exp(-drag * dt) : 1f,
+            overrides?.ConstantForce ?? proto.ConstantForce,
+            terminalSpeed,
+            overrides?.Gravity ?? proto.Gravity,
+            overrides?.NoiseStrength ?? proto.NoiseStrength,
+            overrides?.NoiseFrequency ?? proto.NoiseFrequency);
 
-        // Advance age and check duration
-        emitter.Age += TimeSpan.FromSeconds(dt);
-        if (!emitter.Exhausted && duration > 0f && emitter.Age.TotalSeconds >= duration)
+        emitter.Age += dt;
+        if (!emitter.Exhausted && duration > 0f && emitter.Age >= duration)
             emitter.Exhausted = true;
 
-        // RSI animation
-        if (emitter.Delays.Length > 0 && emitter.Frames.Length > 0)
-        {
-            emitter.AnimTimer += dt;
-            while (emitter.AnimTimer >= emitter.Delays[emitter.AnimFrame])
-            {
-                var delay = emitter.Delays[emitter.AnimFrame];
-                if (delay <= 0f)
-                    break;
-                emitter.AnimTimer -= delay;
-                emitter.AnimFrame = (emitter.AnimFrame + 1) % emitter.Frames.Length;
-            }
-        }
+        AdvanceAnimation(emitter, dt);
 
-        // Simulate live particles
         for (var particleIndex = emitter.Particles.Count - 1; particleIndex >= 0; particleIndex--)
         {
-            var p = emitter.Particles[particleIndex];
+            var particle = emitter.Particles[particleIndex];
+            particle.Age += dt;
 
-            p.Age += TimeSpan.FromSeconds(dt);
-
-            if (p.Age >= p.Lifetime)
+            if (particle.Age >= particle.Lifetime)
             {
-                if (proto.SubEmitterOnDeath.HasValue)
-                {
-                    var worldPos = ComputeParticleWorldPos(p, emitter, eyeAngle);
-                    _pendingSubEmitters.Add((proto.SubEmitterOnDeath.Value,
-                        new MapCoordinates(worldPos, emitter.MapCoords.MapId),
-                        emitter.SubEmitterDepth + 1));
-                }
+                if (proto.SubEmitterOnDeath is { } onDeath)
+                    QueueSubEmitter(onDeath, particle, emitter, eyeAngle);
 
                 ReleaseParticleAt(emitter, particleIndex);
                 continue;
             }
 
-            SimulateParticle(
-                p,
-                p.AgeRatio,
-                dt,
-                dragMul,
-                constForce,
-                termSpeed,
-                termSpeedSq,
-                gravity,
-                noiseStr,
-                noiseFreq,
-                emitter.Compiled);
+            SimulateParticle(particle, in step, emitter.Compiled);
         }
 
-        // Timed bursts
-        if (!emitter.Exhausted)
-        {
-            for (int b = 0; b < proto.Bursts.Count; b++)
-            {
-                if (emitter.FiredBursts[b])
-                    continue;
-                var burst = proto.Bursts[b];
-                if (emitter.Age < burst.Time)
-                    continue;
+        if (emitter.Exhausted)
+            return;
 
-                // Bypass quality settings for gameplay-critical particles
-                var qualityMult = GetQualityMultiplier(proto);
-                var scaledMax = GetScaledMaxCount(proto, maxCount, qualityMult, intensity);
-                var scaledBurst = Math.Min(Math.Max(0, burst.Count) * (double)qualityMult * intensity, scaledMax);
-                var toEmit = (int)Math.Ceiling(scaledBurst);
-                var globalBudget = GetGlobalBudget(proto);
-                for (int j = 0; j < toEmit && emitter.Particles.Count < scaledMax; j++)
-                {
-                    if (!TryEmitParticle(emitter, eyeAngle, globalBudget))
-                        break;
-                }
-                emitter.FiredBursts[b] = true;
+        var qualityMultiplier = GetQualityMultiplier(emitter);
+        var scaledMax = GetScaledMaxCount(proto, maxCount, qualityMultiplier, intensity);
+        var globalBudget = GetGlobalBudget(proto);
+
+        var burstTimes = emitter.Compiled.BurstTimes;
+        for (var burstIndex = 0; burstIndex < burstTimes.Length; burstIndex++)
+        {
+            if (emitter.FiredBursts[burstIndex] || emitter.Age < burstTimes[burstIndex])
+                continue;
+
+            emitter.FiredBursts[burstIndex] = true;
+            var burstCount = Math.Max(0, proto.Bursts[burstIndex].Count) * (double) qualityMultiplier * intensity;
+            var toEmit = (int) Math.Ceiling(Math.Min(burstCount, scaledMax));
+            for (var emitted = 0; emitted < toEmit && emitter.Particles.Count < scaledMax; emitted++)
+            {
+                if (!TryEmitParticle(emitter, eyeAngle, globalBudget))
+                    break;
             }
         }
 
-        // Continuous emission
-        if (!emitter.Exhausted && !proto.Burst)
-        {
-            var qualityMult = GetQualityMultiplier(proto);
-            // IgnoreQualitySettings emitters are capped at IgnoreQualityMaxParticles unless quality is High.
-            var scaledMax = GetScaledMaxCount(proto, maxCount, qualityMult, intensity);
-            var canEmit = scaledMax - emitter.Particles.Count;
-            if (canEmit > 0)
-            {
-                // EmissionOverTime rate multiplier
-                float emissionMult = 1f;
-                if (emitter.Compiled.EmissionOverTime is { } emissionSamples)
-                {
-                    var t = duration > 0f
-                        ? Math.Clamp((float)(emitter.Age.TotalSeconds / duration), 0f, 1f)
-                        : Math.Clamp((float)emitter.Age.TotalSeconds, 0f, 1f);
-                    emissionMult = CompiledParticleEffect.Sample(emissionSamples, t);
-                }
+        if (!proto.Burst)
+            EmitContinuous(emitter, dt, eyeAngle, duration, emissionRate, scaledMax, globalBudget);
 
-                var emittedThisFrame = emissionRate * emissionMult * dt * intensity;
-                if (float.IsFinite(emittedThisFrame) && emittedThisFrame > 0f)
-                    emitter.EmitAccum = Math.Min(emitter.EmitAccum + emittedThisFrame, HardMaxParticles);
-
-                var toEmit = (int)emitter.EmitAccum;
-                emitter.EmitAccum -= toEmit;
-                toEmit = Math.Min(toEmit, canEmit);
-
-                var globalBudget = GetGlobalBudget(proto);
-                for (int i = 0; i < toEmit; i++)
-                {
-                    if (!TryEmitParticle(emitter, eyeAngle, globalBudget))
-                        break;
-                }
-            }
-        }
-
-        // Burst-only расписание без непрерывной эмиссии завершается само.
-        if (!emitter.Exhausted && duration <= 0f && emissionRate <= 0f && AllBurstsFired(emitter))
+        // Расписание из одних всплесков без непрерывной эмиссии завершается само.
+        if (duration <= 0f && emissionRate <= 0f && AllBurstsFired(emitter))
             emitter.Exhausted = true;
+    }
+
+    private void EmitContinuous(
+        ActiveEmitter emitter,
+        float dt,
+        float eyeAngle,
+        float duration,
+        float emissionRate,
+        int scaledMax,
+        int globalBudget)
+    {
+        var canEmit = scaledMax - emitter.Particles.Count;
+        if (canEmit <= 0)
+            return;
+
+        var emissionMultiplier = 1f;
+        if (emitter.Compiled.EmissionOverTime is { } emissionSamples)
+        {
+            // У бесконечного эмиттера кривая проигрывается за первую секунду.
+            var time = duration > 0f ? emitter.Age / duration : emitter.Age;
+            emissionMultiplier = CompiledParticleEffect.Sample(emissionSamples, time);
+        }
+
+        var emittedThisFrame = emissionRate * emissionMultiplier * dt * emitter.Intensity;
+        if (float.IsFinite(emittedThisFrame) && emittedThisFrame > 0f)
+            emitter.EmitAccum = Math.Min(emitter.EmitAccum + emittedThisFrame, HardMaxParticles);
+
+        var toEmit = (int) emitter.EmitAccum;
+        emitter.EmitAccum -= toEmit;
+        toEmit = Math.Min(toEmit, canEmit);
+
+        for (var emitted = 0; emitted < toEmit; emitted++)
+        {
+            if (!TryEmitParticle(emitter, eyeAngle, globalBudget))
+                break;
+        }
+    }
+
+    private static void UpdateEmitAngle(ActiveEmitter emitter, float eyeAngle)
+    {
+        if (emitter.TargetPosition is { } target)
+        {
+            var worldDirection = target - (emitter.MapCoords.Position + GetEmitterSpawnOffset(emitter));
+            if (worldDirection.LengthSquared() > 0.0001f)
+                emitter.EffectiveEmitAngle = WorldDirectionToEmitAngle(worldDirection, eyeAngle);
+
+            return;
+        }
+
+        if (emitter.Overrides?.EmitAngle is { } overriddenAngle)
+        {
+            emitter.EffectiveEmitAngle = (float) overriddenAngle.Theta;
+            return;
+        }
+
+        var velocityDirection = emitter.Proto.DirectionMode switch
+        {
+            ParticleEmissionDirectionMode.EmitterVelocity => emitter.EmitterVelocity,
+            ParticleEmissionDirectionMode.OppositeEmitterVelocity => -emitter.EmitterVelocity,
+            _ => Vector2.Zero,
+        };
+
+        emitter.EffectiveEmitAngle = velocityDirection.LengthSquared() > 0.0001f
+            ? WorldDirectionToEmitAngle(velocityDirection, eyeAngle)
+            : (float) emitter.Proto.EmitAngle.Theta;
+    }
+
+    // Угол эмиссии отсчитывается от направления «вверх по экрану».
+    private static float WorldDirectionToEmitAngle(Vector2 worldDirection, float eyeAngle)
+    {
+        var screen = WorldToScreen(worldDirection, eyeAngle);
+        return MathF.Atan2(screen.X, screen.Y);
+    }
+
+    private static Vector2 WorldToScreen(Vector2 world, float eyeAngle)
+    {
+        var cos = MathF.Cos(eyeAngle);
+        var sin = MathF.Sin(eyeAngle);
+        return new Vector2(world.X * cos - world.Y * sin, world.X * sin + world.Y * cos);
+    }
+
+    private static void AdvanceAnimation(ActiveEmitter emitter, float dt)
+    {
+        if (emitter.Delays.Length == 0 || emitter.Frames.Length == 0)
+            return;
+
+        emitter.AnimTimer += dt;
+        while (emitter.AnimTimer >= emitter.Delays[emitter.AnimFrame])
+        {
+            var delay = emitter.Delays[emitter.AnimFrame];
+            if (delay <= 0f)
+                break;
+
+            emitter.AnimTimer -= delay;
+            emitter.AnimFrame = (emitter.AnimFrame + 1) % emitter.Frames.Length;
+        }
     }
 
     private void BurstEmit(ActiveEmitter emitter)
     {
         var proto = emitter.Proto;
-        var eyeAngle = (float)_eye.CurrentEye.Rotation;
-        // Bypass quality settings for gameplay-critical particles
-        var qualityMult = GetQualityMultiplier(proto);
+        var eyeAngle = (float) _eye.CurrentEye.Rotation;
         var maxCount = emitter.Overrides?.MaxCount ?? proto.MaxCount;
-        var intensity = NormalizeIntensity(emitter.Intensity);
-        emitter.Intensity = intensity;
-        var count = GetScaledMaxCount(proto, maxCount, qualityMult, intensity);
+        emitter.Intensity = NormalizeIntensity(emitter.Intensity);
+
+        var count = GetScaledMaxCount(proto, maxCount, GetQualityMultiplier(emitter), emitter.Intensity);
         var globalBudget = GetGlobalBudget(proto);
-        for (int i = 0; i < count; i++)
+        for (var emitted = 0; emitted < count; emitted++)
         {
             if (!TryEmitParticle(emitter, eyeAngle, globalBudget))
                 break;
@@ -211,226 +200,150 @@ public sealed partial class ParticleSystem
     private void EmitParticle(ActiveEmitter emitter, float eyeAngle)
     {
         var proto = emitter.Proto;
+        var overrides = emitter.Overrides;
 
-        var p = _particlePool.TryPop(out var pooled) ? pooled : new ParticleData();
-        p.Reset();
-
-        // Resolve spawn time overridable fields
+        var particle = _particlePool.TryPop(out var pooled) ? pooled : new ParticleData();
+        particle.Reset();
         _liveParticleCount++;
-        var ovr = emitter.Overrides;
-        var lifetime        = (float)(ovr?.Lifetime         ?? proto.Lifetime).TotalSeconds;
-        var lifetimeVar     = (float)(ovr?.LifetimeVariance  ?? proto.LifetimeVariance).TotalSeconds;
-        var spreadAngle     = (float)(ovr?.SpreadAngle?.Theta     ?? proto.SpreadAngle.Theta);
-        var speed0          = ovr?.Speed             ?? proto.Speed;
-        var speedVar        = ovr?.SpeedVariance     ?? proto.SpeedVariance;
-        var sizeVar         = ovr?.SizeVariance      ?? proto.SizeVariance;
-        var inheritVel      = ovr?.InheritVelocity   ?? proto.InheritVelocity;
-        var startRot        = (float)(ovr?.StartRotation?.Theta         ?? proto.StartRotation.Theta);
-        var startRotVar     = (float)(ovr?.StartRotationVariance?.Theta ?? proto.StartRotationVariance.Theta);
-        var rotSpeed        = (float)(ovr?.RotationSpeed?.Theta         ?? proto.RotationSpeed.Theta);
-        var rotSpeedVar     = (float)(ovr?.RotationSpeedVariance?.Theta ?? proto.RotationSpeedVariance.Theta);
-        var emissionShape   = ovr?.EmissionShape      ?? proto.Shape.Type;
-        var emissionRadius  = ovr?.EmissionRadius     ?? proto.Shape.Radius;
-        var emissionExtents = ovr?.EmissionBoxExtents ?? proto.Shape.BoxExtents;
-        var emissionLineStart = ovr?.EmissionLineStart ?? proto.Shape.LineStart;
-        var emissionLineEnd = ovr?.EmissionLineEnd ?? proto.Shape.LineEnd;
-        var emissionTriangleLength = ovr?.EmissionTriangleLength ?? proto.Shape.TriangleLength;
-        var emissionTriangleHalfWidth = ovr?.EmissionTriangleHalfWidth ?? proto.Shape.TriangleHalfWidth;
 
-        p.Lifetime = TimeSpan.FromSeconds(lifetime + _random.NextFloat(-lifetimeVar, lifetimeVar));
-        if (p.Lifetime < TimeSpan.FromSeconds(0.05))
-            p.Lifetime = TimeSpan.FromSeconds(0.05);
+        var lifetime = (float) (overrides?.Lifetime ?? proto.Lifetime).TotalSeconds;
+        var lifetimeVariance = (float) (overrides?.LifetimeVariance ?? proto.LifetimeVariance).TotalSeconds;
+        var spreadAngle = (float) (overrides?.SpreadAngle?.Theta ?? proto.SpreadAngle.Theta);
+        var speedVariance = overrides?.SpeedVariance ?? proto.SpeedVariance;
+        var sizeVariance = overrides?.SizeVariance ?? proto.SizeVariance;
+        var inheritVelocity = overrides?.InheritVelocity ?? proto.InheritVelocity;
+        var startRotation = (float) (overrides?.StartRotation?.Theta ?? proto.StartRotation.Theta);
+        var startRotationVariance = (float) (overrides?.StartRotationVariance?.Theta ?? proto.StartRotationVariance.Theta);
+        var rotationSpeed = (float) (overrides?.RotationSpeed?.Theta ?? proto.RotationSpeed.Theta);
+        var rotationSpeedVariance = (float) (overrides?.RotationSpeedVariance?.Theta ?? proto.RotationSpeedVariance.Theta);
 
-        var spreadHalf = spreadAngle * 0.5f;
-        var spreadOffset = _random.NextFloat(-spreadHalf, spreadHalf);
+        particle.Lifetime = MathF.Max(MinParticleLifetime, lifetime + _random.NextFloat(-lifetimeVariance, lifetimeVariance));
+
+        var spreadOffset = _random.NextFloat(-spreadAngle * 0.5f, spreadAngle * 0.5f);
         var angle = emitter.EffectiveEmitAngle + spreadOffset;
+        var speed = MathF.Max(0f, (overrides?.Speed ?? proto.Speed) + _random.NextFloat(-speedVariance, speedVariance));
 
-        var speed = speed0 + _random.NextFloat(-speedVar, speedVar);
-        speed = Math.Max(speed, 0f);
-
-        p.LocalOffset = SampleEmissionShape(
-            emissionShape,
-            emissionRadius,
-            emissionExtents,
-            emissionLineStart,
-            emissionLineEnd,
-            emissionTriangleLength,
-            emissionTriangleHalfWidth,
+        particle.LocalOffset = SampleEmissionShape(
+            overrides?.EmissionShape ?? proto.Shape.Type,
+            overrides?.EmissionRadius ?? proto.Shape.Radius,
+            overrides?.EmissionBoxExtents ?? proto.Shape.BoxExtents,
+            overrides?.EmissionLineStart ?? proto.Shape.LineStart,
+            overrides?.EmissionLineEnd ?? proto.Shape.LineEnd,
+            overrides?.EmissionTriangleLength ?? proto.Shape.TriangleLength,
+            overrides?.EmissionTriangleHalfWidth ?? proto.Shape.TriangleHalfWidth,
             emitter.EffectiveEmitAngle);
 
-        var velocityDirection = new Vector2(MathF.Sin(angle), MathF.Cos(angle));
-        if ((proto.DirectionMode == ParticleEmissionDirectionMode.RadialOutward ||
-             proto.DirectionMode == ParticleEmissionDirectionMode.RadialInward) &&
-            emitter.TargetEntity == null &&
+        var direction = new Vector2(MathF.Sin(angle), MathF.Cos(angle));
+        if (proto.DirectionMode is ParticleEmissionDirectionMode.RadialOutward or ParticleEmissionDirectionMode.RadialInward &&
             emitter.TargetPosition == null &&
-            emitter.Overrides?.EmitAngle == null &&
-            p.LocalOffset.LengthSquared() > 0.0001f)
+            overrides?.EmitAngle == null &&
+            particle.LocalOffset.LengthSquared() > 0.0001f)
         {
-            // Радиальное направление вычисляется после выбора точки на форме эмиссии.
-            var radialDirection = Vector2.Normalize(p.LocalOffset);
+            // Радиальное направление зависит от точки, выбранной на форме эмиссии.
+            var radial = Vector2.Normalize(particle.LocalOffset);
             if (proto.DirectionMode == ParticleEmissionDirectionMode.RadialInward)
-                radialDirection = -radialDirection;
+                radial = -radial;
 
             var spreadCos = MathF.Cos(spreadOffset);
             var spreadSin = MathF.Sin(spreadOffset);
-            velocityDirection = new Vector2(
-                radialDirection.X * spreadCos + radialDirection.Y * spreadSin,
-                radialDirection.Y * spreadCos - radialDirection.X * spreadSin);
+            direction = new Vector2(
+                radial.X * spreadCos + radial.Y * spreadSin,
+                radial.Y * spreadCos - radial.X * spreadSin);
         }
 
-        p.Velocity = velocityDirection * speed;
-
-        // Для world-space смещение задаётся через SpawnOrigin и не применяется второй раз.
-        var spawnOffset = GetEmitterSpawnOffset(emitter);
-
-        // InheritVelocity: convert emitter world velocity to screen space then add
-        if (inheritVel != 0f && emitter.EmitterVelocity != Vector2.Zero)
-        {
-            var cosE = MathF.Cos(eyeAngle);
-            var sinE = MathF.Sin(eyeAngle);
-            var wv = emitter.EmitterVelocity * inheritVel;
-            var screenVel = new Vector2(wv.X * cosE - wv.Y * sinE, wv.X * sinE + wv.Y * cosE);
-            p.Velocity += screenVel;
-        }
+        particle.Velocity = direction * speed;
+        if (inheritVelocity != 0f && emitter.EmitterVelocity != Vector2.Zero)
+            particle.Velocity += WorldToScreen(emitter.EmitterVelocity * inheritVelocity, eyeAngle);
 
         if (proto.WorldSpace)
-            p.SpawnOrigin = emitter.MapCoords.Position + spawnOffset;
+            particle.SpawnOrigin = emitter.MapCoords.Position + GetEmitterSpawnOffset(emitter);
 
-        p.SpawnSpeed = speed;
-        p.SpawnIntensity = emitter.Intensity;
+        particle.SpawnSpeed = speed;
+        particle.SpawnIntensity = emitter.Intensity;
+        particle.SizeMultiplier = sizeVariance > 0f
+            ? 1f + _random.NextFloat(-sizeVariance, sizeVariance)
+            : 1f;
+        particle.Rotation = startRotation + _random.NextFloat(-startRotationVariance, startRotationVariance);
+        particle.RotationSpeed = rotationSpeed + _random.NextFloat(-rotationSpeedVariance, rotationSpeedVariance);
+        particle.NoiseOffset = new Vector2(_random.NextFloat(-100f, 100f), _random.NextFloat(-100f, 100f));
 
-        // SizeVariance
-        if (sizeVar > 0f)
-            p.SizeMultiplier = 1f + _random.NextFloat(-sizeVar, sizeVar);
-        else
-            p.SizeMultiplier = 1f;
+        emitter.Particles.Add(particle);
 
-        p.Rotation = startRot + _random.NextFloat(-startRotVar, startRotVar);
-        p.RotationSpeed = rotSpeed + _random.NextFloat(-rotSpeedVar, rotSpeedVar);
-
-        // Unique noise offset so each particle gets different turbulence
-        p.NoiseOffset = new Vector2(_random.NextFloat(-100f, 100f), _random.NextFloat(-100f, 100f));
-
-        emitter.Particles.Add(p);
-
-        // Sub-emitter on spawn
-        if (proto.SubEmitterOnSpawn.HasValue)
-        {
-            var worldPos = ComputeParticleWorldPos(p, emitter, eyeAngle);
-            _pendingSubEmitters.Add((proto.SubEmitterOnSpawn.Value,
-                new MapCoordinates(worldPos, emitter.MapCoords.MapId),
-                emitter.SubEmitterDepth + 1));
-        }
+        if (proto.SubEmitterOnSpawn is { } onSpawn)
+            QueueSubEmitter(onSpawn, particle, emitter, eyeAngle);
     }
 
-    /// <summary>
-    /// Advances a single live particle's simulation by one step.
-    /// </summary>
-    private static void SimulateParticle(
-        ParticleData p,
-        float ageRatio,
-        float dt,
-        float dragMul,
-        Vector2 constForce,
-        float termSpeed,
-        float termSpeedSq,
-        float gravity,
-        float noiseStr,
-        float noiseFreq,
-        CompiledParticleEffect compiled)
+    private void QueueSubEmitter(
+        ProtoId<ParticleEffectPrototype> effect,
+        ParticleData particle,
+        ActiveEmitter emitter,
+        float eyeAngle)
     {
-        // Drag: dragMul is MathF.Exp(-drag * dt) precomputed per tick
-        if (dragMul < 1f)
-            p.Velocity *= dragMul;
+        var position = ComputeParticleWorldPos(particle, emitter, eyeAngle);
+        _pendingSubEmitters.Add((effect, new MapCoordinates(position, emitter.MapCoords.MapId), emitter.SubEmitterDepth + 1));
+    }
 
-        // ConstantForce
-        if (constForce != Vector2.Zero)
-            p.Velocity += constForce * dt;
+    private static void SimulateParticle(ParticleData particle, in ParticleStep step, CompiledParticleEffect compiled)
+    {
+        var dt = step.DeltaTime;
+        var ageRatio = particle.AgeRatio;
 
-        // ForceOverLifetime
+        if (step.DragMultiplier < 1f)
+            particle.Velocity *= step.DragMultiplier;
+
+        if (step.ConstantForce != Vector2.Zero)
+            particle.Velocity += step.ConstantForce * dt;
+
         if (compiled.ForceOverLifetime is { } forceSamples)
-            p.Velocity += CompiledParticleEffect.Sample(forceSamples, ageRatio) * dt;
+            particle.Velocity += CompiledParticleEffect.Sample(forceSamples, ageRatio) * dt;
 
-        // SpeedOverLifetime: rescale velocity magnitude to the curve-defined speed
+        // Кривая скорости задаёт модуль скорости, направление остаётся прежним.
         if (compiled.SpeedOverLifetime is { } speedSamples)
         {
-            var curveSpeed = CompiledParticleEffect.Sample(speedSamples, ageRatio) * p.SpawnSpeed;
-            var currentSpeed = p.Velocity.Length();
+            var currentSpeed = particle.Velocity.Length();
             if (currentSpeed > 0f)
-                p.Velocity = p.Velocity / currentSpeed * curveSpeed;
+            {
+                var curveSpeed = CompiledParticleEffect.Sample(speedSamples, ageRatio) * particle.SpawnSpeed;
+                particle.Velocity = particle.Velocity / currentSpeed * curveSpeed;
+            }
         }
 
-        // Terminal speed cap: termSpeedSq is termSpeed*termSpeed precomputed per tick
-        if (termSpeedSq < float.MaxValue)
+        if (step.TerminalSpeed > 0f)
         {
-            var speedSq = p.Velocity.LengthSquared();
-            if (speedSq > termSpeedSq)
-                p.Velocity *= termSpeed / MathF.Sqrt(speedSq);
+            var speedSquared = particle.Velocity.LengthSquared();
+            if (speedSquared > step.TerminalSpeed * step.TerminalSpeed)
+                particle.Velocity *= step.TerminalSpeed / MathF.Sqrt(speedSquared);
         }
 
-        // Advance position
-        p.LocalOffset += p.Velocity * dt;
+        particle.LocalOffset += particle.Velocity * dt;
 
-        // VelocityOverLifetime: positional nudge (does not modify velocity)
+        // Кривая сдвигает позицию и не меняет саму скорость.
         if (compiled.VelocityOverLifetime is { } velocitySamples)
-            p.LocalOffset += CompiledParticleEffect.Sample(velocitySamples, ageRatio) * dt;
+            particle.LocalOffset += CompiledParticleEffect.Sample(velocitySamples, ageRatio) * dt;
 
-        // Gravity
-        if (gravity != 0f)
-            p.LocalOffset.Y += -gravity * dt * ageRatio;
+        if (step.Gravity != 0f)
+            particle.LocalOffset.Y -= step.Gravity * dt * ageRatio;
 
-        // Noise
-        if (noiseStr > 0f)
+        if (step.NoiseStrength > 0f)
         {
-            var ageSec = (float)p.Age.TotalSeconds;
-            var nx = ValueNoise(p.NoiseOffset.X + ageSec * noiseFreq, p.NoiseOffset.Y);
-            var ny = ValueNoise(p.NoiseOffset.X, p.NoiseOffset.Y + ageSec * noiseFreq);
-            p.LocalOffset += new Vector2(nx, ny) * noiseStr * dt;
+            var noiseX = ValueNoise(particle.NoiseOffset.X + particle.Age * step.NoiseFrequency, particle.NoiseOffset.Y);
+            var noiseY = ValueNoise(particle.NoiseOffset.X, particle.NoiseOffset.Y + particle.Age * step.NoiseFrequency);
+            particle.LocalOffset += new Vector2(noiseX, noiseY) * step.NoiseStrength * dt;
         }
 
-        // Вращение.
-        if (p.RotationSpeed != 0f)
-            p.Rotation += p.RotationSpeed * dt;
+        if (particle.RotationSpeed != 0f)
+            particle.Rotation += particle.RotationSpeed * dt;
     }
 
-    /// <summary>Converts a particle's screen-space LocalOffset to a world position.</summary>
-    private static Vector2 ComputeParticleWorldPos(ParticleData p, ActiveEmitter emitter, float eyeAngle)
+    private static Vector2 ComputeParticleWorldPos(ParticleData particle, ActiveEmitter emitter, float eyeAngle)
     {
-        var cosR = MathF.Cos(-eyeAngle);
-        var sinR = MathF.Sin(-eyeAngle);
-        var worldOffset = new Vector2(p.LocalOffset.X * cosR - p.LocalOffset.Y * sinR,
-                                      p.LocalOffset.X * sinR + p.LocalOffset.Y * cosR);
-        var spawnOffset = GetEmitterSpawnOffset(emitter);
         var origin = emitter.Proto.WorldSpace
-            ? p.SpawnOrigin
-            : emitter.MapCoords.Position + spawnOffset;
-        return origin + worldOffset;
+            ? particle.SpawnOrigin
+            : emitter.MapCoords.Position + GetEmitterSpawnOffset(emitter);
+        return origin + WorldToScreen(particle.LocalOffset, -eyeAngle);
     }
 
-    private static bool TryGetVelocityEmitAngle(ActiveEmitter emitter, float eyeAngle, out float emitAngle)
-    {
-        emitAngle = 0f;
-        if (emitter.Proto.DirectionMode == ParticleEmissionDirectionMode.Prototype)
-            return false;
-
-        var worldDirection = emitter.Proto.DirectionMode switch
-        {
-            ParticleEmissionDirectionMode.EmitterVelocity => emitter.EmitterVelocity,
-            ParticleEmissionDirectionMode.OppositeEmitterVelocity => -emitter.EmitterVelocity,
-            _ => Vector2.Zero,
-        };
-        if (worldDirection.LengthSquared() <= 0.0001f)
-            return false;
-
-        var cos = MathF.Cos(eyeAngle);
-        var sin = MathF.Sin(eyeAngle);
-        var screenX = worldDirection.X * cos - worldDirection.Y * sin;
-        var screenY = worldDirection.X * sin + worldDirection.Y * cos;
-        emitAngle = MathF.Atan2(screenX, screenY);
-        return true;
-    }
-
-    // Привязанные эмиттеры не должны терять сущность при выходе за границы экрана.
+    // Вызывается и для эмиттеров вне экрана: иначе они теряют сущность и скорость.
     private void UpdateEmitterTransform(ActiveEmitter emitter, float dt)
     {
         var newPosition = emitter.MapCoords.Position;
@@ -445,10 +358,9 @@ public sealed partial class ParticleSystem
             }
             else
             {
-                var attachedCoordinates = _transform.GetMapCoordinates(attached);
-                newPosition = attachedCoordinates.Position;
-                newMapId = attachedCoordinates.MapId;
-                emitter.MapCoords = attachedCoordinates;
+                emitter.MapCoords = _transform.GetMapCoordinates(attached);
+                newPosition = emitter.MapCoords.Position;
+                newMapId = emitter.MapCoords.MapId;
                 attachedEntity = attached;
 
                 if (emitter.VisualAnchor is { } visualAnchor)
@@ -462,9 +374,13 @@ public sealed partial class ParticleSystem
             }
         }
 
-        // Физическая скорость не дрожит между кадрами визуализации и поэтому приоритетнее разницы позиций.
+        emitter.Suppressed = attachedEntity is { } hidden &&
+                             IsPersistentEmitter(emitter.Proto, emitter.Overrides) &&
+                             IsHiddenInContainer(hidden);
+
+        // Скорость из физики не дрожит между кадрами, в отличие от разницы позиций.
         if (attachedEntity is { } physicsEntity &&
-            TryComp<PhysicsComponent>(physicsEntity, out var physics))
+            _physicsQuery.TryComp(physicsEntity, out var physics))
         {
             emitter.EmitterVelocity = _physics.GetMapLinearVelocity(physicsEntity, physics);
             emitter.PreviousPosition = newPosition;
@@ -482,48 +398,69 @@ public sealed partial class ParticleSystem
         }
 
         if (emitter.PreviousMapId != newMapId)
-        {
             emitter.EmitterVelocity = Vector2.Zero;
-        }
         else if (dt > 0f)
-        {
             emitter.EmitterVelocity = (newPosition - emitter.PreviousPosition) / dt;
-        }
 
         emitter.PreviousPosition = newPosition;
         emitter.PreviousMapId = newMapId;
     }
 
-    /// <summary>
-    /// Ages particles on off-screen emitters without running full simulation.
-    /// Kills expired particles and decrements the live count.
-    /// </summary>
-    private void AgeOffScreenParticles(ActiveEmitter emitter, float dt)
+    private bool IsHiddenInContainer(EntityUid uid)
     {
-        emitter.Age += TimeSpan.FromSeconds(dt);
+        if (!_spriteQuery.TryComp(uid, out var sprite) || !sprite.ContainerOccluded)
+            return false;
 
-        // Завершённые вне экрана эффекты не остаются в списке навсегда.
+        // Предмет в руке скрыт как сущность, но виден на спрайте владельца.
+        if (!_container.TryGetContainingContainer((uid, null, null), out var container) ||
+            !_hands.IsHolding(container.Owner, uid))
+        {
+            return true;
+        }
+
+        return _spriteQuery.TryComp(container.Owner, out var holderSprite) && holderSprite.ContainerOccluded;
+    }
+
+    /// <summary>
+    /// Старит эмиттер, который сейчас не симулируется: вне экрана или спрятан в контейнере.
+    /// Новые частицы не появляются, уже выпущенные доживают свой срок без движения.
+    /// </summary>
+    private void AgeIdleEmitter(ActiveEmitter emitter, float dt)
+    {
+        emitter.Age += dt;
+
         var proto = emitter.Proto;
-        var duration = emitter.Overrides?.Duration ?? proto.Duration;
-        if (!emitter.Exhausted && duration > TimeSpan.Zero && emitter.Age >= duration)
+        var duration = (float) (emitter.Overrides?.Duration ?? proto.Duration).TotalSeconds;
+        if (!emitter.Exhausted && duration > 0f && emitter.Age >= duration)
             emitter.Exhausted = true;
 
-        for (var i = 0; i < proto.Bursts.Count; i++)
+        var burstTimes = emitter.Compiled.BurstTimes;
+        for (var burstIndex = 0; burstIndex < burstTimes.Length; burstIndex++)
         {
-            if (!emitter.FiredBursts[i] && emitter.Age >= proto.Bursts[i].Time)
-                emitter.FiredBursts[i] = true;
+            if (emitter.Age >= burstTimes[burstIndex])
+                emitter.FiredBursts[burstIndex] = true;
         }
 
         var emissionRate = emitter.Overrides?.EmissionRate ?? proto.EmissionRate;
-        if (!emitter.Exhausted && duration <= TimeSpan.Zero && emissionRate <= 0f && AllBurstsFired(emitter))
+        if (!emitter.Exhausted && duration <= 0f && emissionRate <= 0f && AllBurstsFired(emitter))
             emitter.Exhausted = true;
 
         for (var particleIndex = emitter.Particles.Count - 1; particleIndex >= 0; particleIndex--)
         {
-            var p = emitter.Particles[particleIndex];
-            p.Age += TimeSpan.FromSeconds(dt);
-            if (p.Age >= p.Lifetime)
+            var particle = emitter.Particles[particleIndex];
+            particle.Age += dt;
+            if (particle.Age >= particle.Lifetime)
                 ReleaseParticleAt(emitter, particleIndex);
         }
     }
+
+    /// <summary>Параметры шага симуляции, общие для всех частиц эмиттера.</summary>
+    private readonly record struct ParticleStep(
+        float DeltaTime,
+        float DragMultiplier,
+        Vector2 ConstantForce,
+        float TerminalSpeed,
+        float Gravity,
+        float NoiseStrength,
+        float NoiseFrequency);
 }

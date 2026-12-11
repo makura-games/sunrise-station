@@ -84,7 +84,7 @@
       color: green
   - type: Solution
     solution:
-      temperature: 343
+      temperature: 343 # Sunrise added - подогретое блюдо для пара
       reagents:
       - ReagentId: Nutriment
         Quantity: 30
@@ -613,7 +613,7 @@
     - state: meatball
   - type: Solution
     solution:
-      temperature: 345
+      temperature: 343 # Sunrise added - подогретое блюдо для пара
       reagents:
       - ReagentId: Nutriment
         Quantity: 20
@@ -807,7 +807,7 @@
     - state: chili-hot
   - type: Solution
     solution:
-      temperature: 348
+      temperature: 343 # Sunrise added - подогретое блюдо для пара
       reagents:
         - ReagentId: Nutriment
           Quantity: 14
@@ -928,7 +928,7 @@
     - state: tomato
   - type: Solution
     solution:
-      temperature: 343
+      temperature: 343 # Sunrise added - подогретое блюдо для пара
       reagents:
       - ReagentId: Nutriment
         Quantity: 14
@@ -988,12 +988,14 @@
     - state: bowl2
     - state: miso
         #rip milo
+  # Sunrise added start - раствор родителя повторён ради подогрева для пара
   - type: Solution
     solution:
-      temperature: 345
+      temperature: 343
       reagents:
       - ReagentId: Nutriment
         Quantity: 30
+  # Sunrise added end
   - type: Tag
     tags:
     - Meat
@@ -1014,7 +1016,7 @@
     - state: mushroom
   - type: Solution
     solution:
-      temperature: 343
+      temperature: 343 # Sunrise added - подогретое блюдо для пара
       reagents:
       - ReagentId: Nutriment
         Quantity: 24
@@ -1064,7 +1066,7 @@
     - state: stew
   - type: Solution
     solution:
-      temperature: 346
+      temperature: 343 # Sunrise added - подогретое блюдо для пара
       reagents: # This loses a lot of reagents because it takes so many ingredients, if you're refactoring cooking, redo these numbers.
         - ReagentId: Nutriment
           Quantity: 30
@@ -1095,12 +1097,14 @@
     layers:
     - state: bowl
     - state: sweetpotato
+  # Sunrise added start - раствор родителя повторён ради подогрева для пара
   - type: Solution
     solution:
       temperature: 343
       reagents:
       - ReagentId: Nutriment
         Quantity: 30
+  # Sunrise added end
 # Tastes like sweet potato.
 
 - type: entity
@@ -1118,7 +1122,7 @@
     - state: onion
   - type: Solution
     solution:
-      temperature: 344
+      temperature: 343 # Sunrise added - подогретое блюдо для пара
       reagents:
       - ReagentId: Nutriment
         Quantity: 20
@@ -1142,7 +1146,7 @@
     - state: bisque
   - type: Solution
     solution:
-      temperature: 344
+      temperature: 343 # Sunrise added - подогретое блюдо для пара
       reagents:
       - ReagentId: Nutriment
         Quantity: 29

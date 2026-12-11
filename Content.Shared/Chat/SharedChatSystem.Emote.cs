@@ -1,5 +1,5 @@
 using System.Collections.Frozen;
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles; // Sunrise added - событие для частиц эмоций
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Speech;
 using Robust.Shared.Audio;
@@ -167,14 +167,15 @@ public abstract partial class SharedChatSystem
         var param = audioParams ?? proto.GeneralParams ?? sound.Params;
 
         if (_net.IsServer) // TODO: replace this call with PlayPredicted when chat is predicted.
-        {
             _audio.PlayPvs(sound, uid, param);
 
-            // Sunrise added start - частицы должны сопровождать только реально проигранный эмоут.
-            var particleEvent = new EmoteSoundPlayedParticleEvent(uid, emoteId);
-            RaiseLocalEvent(ref particleEvent);
-            // Sunrise added end
+        // Sunrise added start - частицы сопровождают только действительно прозвучавшую эмоцию
+        if (_net.IsServer)
+        {
+            var soundPlayedEv = new EmoteSoundPlayedEvent(uid, emoteId);
+            RaiseLocalEvent(ref soundPlayedEv);
         }
+        // Sunrise added end
 
         return true;
     }
