@@ -198,7 +198,7 @@ public sealed partial class PaperSystem : EntitySystem
         RaiseLocalEvent(args.Actor, ref ev);
         if (ev.Cancelled)
         {
-            SendSaveRejected(entity.Owner, args.Actor);
+            SendSaveRejected(entity.Owner, args.Actor); // Sunrise edit - уведомляем клиент об отклонении сохранения
             return;
         }
         if (args.Text.Length <= entity.Comp.ContentSize)

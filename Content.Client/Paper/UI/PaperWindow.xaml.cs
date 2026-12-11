@@ -270,8 +270,6 @@ namespace Content.Client.Paper.UI
                 _lastServerText = state.Text; // Sunrise edit - фиксируем актуальный текст с сервера
             }
 
-            _lastServerText = state.Text;
-
             UpdateWrittenText(state); // Sunrise edit - расчёт текста и отступа под печати и подписи
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
