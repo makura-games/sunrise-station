@@ -1149,7 +1149,7 @@ class ChangelogActionsTests(unittest.TestCase):
                 },
                 {
                     "id": 125,
-                    "event": "pull_request_target",
+                    "event": "push",
                     "created_at": "2026-08-11T12:15:00Z",
                     "run_started_at": "2026-08-11T12:16:00Z",
                 },
@@ -1459,6 +1459,29 @@ class ChangelogActionsTests(unittest.TestCase):
                 checkpoint = changelog_actions.load_checkpoint(repo_root)
 
         self.assertEqual(datetime(2026, 8, 10, 12, tzinfo=timezone.utc), checkpoint)
+
+    def test_push_event_resolves_merged_pull_request_by_commit(self):
+        head = "a" * 40
+        pulls = [
+            {"number": 7, "merged_at": None, "base": {"ref": "master"}},
+            {"number": 8, "merged_at": "2026-08-11T12:00:00Z", "base": {"ref": "stable"}},
+            {"number": 9, "merged_at": "2026-08-11T12:00:00Z", "base": {"ref": "master"}},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            with patch.dict("os.environ", {"GITHUB_REPOSITORY": "makura-games/sunrise-station"}), patch.object(
+                changelog_actions,
+                "github_request",
+                return_value=pulls,
+            ) as request:
+                event_path.write_text(json.dumps({"after": head}), encoding="utf-8")
+                self.assertEqual(9, changelog_actions.load_event_pull_request(event_path, "master")["number"])
+                request.assert_called_once_with(f"/repos/makura-games/sunrise-station/commits/{head}/pulls")
+
+                request.reset_mock()
+                event_path.write_text(json.dumps({"after": "0" * 40 + "; rm"}), encoding="utf-8")
+                self.assertIsNone(changelog_actions.load_event_pull_request(event_path, "master"))
+                request.assert_not_called()
 
     def test_main_resolves_repository_root_after_tool_move(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -2146,14 +2169,13 @@ class ChangelogActionsTests(unittest.TestCase):
 
         self.assertIn("on", document)
         self.assertIn("jobs", document)
-        self.assertIn("pull_request_target:\n    types: [closed]\n    branches: [master]", workflow)
+        self.assertIn("  push:\n    branches: [master]\n    paths-ignore:\n      - 'Resources/Changelog/**'", workflow)
+        self.assertNotIn("pull_request_target", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("changelog:", workflow)
         self.assertIn("type: string", workflow)
         self.assertIn(":ci: Автор", workflow)
         self.assertIn("Много строк — через gh/API", workflow)
-        self.assertIn("if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true", workflow)
-        self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
         self.assertNotIn("PR_NUMBER:", workflow)
         self.assertIn("MANUAL_CHANGELOG: ${{ inputs.changelog }}", workflow)

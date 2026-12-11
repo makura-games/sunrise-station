@@ -1,11 +1,18 @@
 name: "Labels: Branch stable"
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
     branches:
       - 'stable'
+
+# Sunrise-Edit start - pull_request требует явных прав на запись меток
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+# Sunrise-Edit end
 
 jobs:
   add_label:

@@ -87,6 +87,7 @@ CodeRabbit и обязательные проверки с автоматиче�
 
 - `PR: Automatic Draft Management` — читает состояние GitHub, обновляет список и черновик.
 - `PR: Automatic Draft Management - Review Events` — сообщает первому сценарию об изменении ревью; секретов и права записи у него нет.
+- `PR: Automatic Draft Management - PR Events` — так же сообщает об открытии, пуше и смене черновика ПР.
 
 ## Сбои CodeRabbit
 

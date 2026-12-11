@@ -1,39 +1,75 @@
 name: AI Game Design Review
 
 on:
-  pull_request_target:
-    types: [opened, reopened]
+  workflow_run:
+    workflows: [AI Game Design Review - PR Events]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
   ai_review:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
 
     steps:
+      # Данные запуска из форка недоверенные: ПР ищется через API по ветке и коммиту.
+      - name: Find pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh api --method GET "repos/$REPOSITORY/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            | jq -r --arg sha "$HEAD_SHA" 'first(.[] | select(.head.sha == $sha)) | "number=\(.number)\nbase_sha=\(.base.sha)"' \
+            >> "$GITHUB_OUTPUT"
+
       - name: Checkout base branch
+        if: steps.pr.outputs.number != ''
         uses: actions/checkout@v3
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
-      
+          persist-credentials: false
+
       - name: Get diff
+        if: steps.pr.outputs.number != ''
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          BASE_SHA: ${{ steps.pr.outputs.base_sha }}
         run: |
-          git fetch origin pull/${{ github.event.pull_request.number }}/head:pr_branch
-          git diff ${{ github.event.pull_request.base.sha }} pr_branch > diff.txt
+          git fetch origin "pull/$PR_NUMBER/head:pr_branch"
+          git diff "$BASE_SHA" pr_branch > diff.txt
 
       - name: Save PR metadata
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
-          echo "${{ github.event.pull_request.title }}" > pr_title.txt
-          echo "${{ github.event.pull_request.body }}" > pr_body.txt
+          gh pr view "$PR_NUMBER" --repo "$REPOSITORY" --json title --jq .title > pr_title.txt
+          gh pr view "$PR_NUMBER" --repo "$REPOSITORY" --json body --jq .body > pr_body.txt
 
       - name: Setup Python
+        if: steps.pr.outputs.number != ''
         uses: actions/setup-python@v4
         with:
           python-version: '3.12'
 
       - name: Install dependencies
+        if: steps.pr.outputs.number != ''
         run: pip install google-genai
 
       - name: Run AI review
+        if: steps.pr.outputs.number != ''
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
@@ -41,6 +77,8 @@ jobs:
           python3 Tools/_sunrise/ai_review.py
 
       - name: Post PR comment
+        if: steps.pr.outputs.number != ''
         uses: marocchino/sticky-pull-request-comment@v2
         with:
+          number: ${{ steps.pr.outputs.number }}
           path: ai_review.txt
