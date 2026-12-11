@@ -8,9 +8,6 @@ using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-/// <summary>
-/// Управляет подписанием документов игроками, проверкой возможности подписи и подстановкой поддельных имён.
-/// </summary>
 
 namespace Content.Shared._Sunrise.Paper;
 /// <summary>
