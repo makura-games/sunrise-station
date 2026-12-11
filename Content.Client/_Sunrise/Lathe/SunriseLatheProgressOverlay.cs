@@ -14,6 +14,8 @@ public sealed class SunriseLatheProgressOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
     private static readonly ResPath ProgressRsi = new("/Textures/_Sunrise/Interface/Machines/mechanical_progress_bar.rsi");
+    // В кадре 32×64 видимая полоска заканчивается на 15-м пикселе сверху.
+    private const float TransparentPixelsBelowBar = 49f;
     private static readonly string[] ProgressStates =
     [
         "progress_0",
@@ -71,7 +73,7 @@ public sealed class SunriseLatheProgressOverlay : Overlay
     {
         var handle = args.WorldHandle;
         var eyeRotation = args.Viewport.Eye?.Rotation ?? Angle.Zero;
-        var rotation = Matrix3Helpers.CreateRotation(-eyeRotation);
+        var rotationMatrix = Matrix3Helpers.CreateRotation(-eyeRotation);
         var transforms = _entity.GetEntityQuery<TransformComponent>();
         var query = _entity.AllEntityQueryEnumerator<SunriseLatheProgressComponent, SpriteComponent, TransformComponent>();
 
@@ -83,28 +85,29 @@ public sealed class SunriseLatheProgressOverlay : Overlay
                 continue;
 
             var worldPosition = _transform.GetWorldPosition(xform, transforms);
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var barSize = new Vector2(_baseTexture.Width, _baseTexture.Height) / EyeManager.PixelsPerMeter;
-            if (!args.WorldAABB.Enlarged(barSize.Y).Intersects(bounds.Translated(worldPosition)))
+            var localBounds = _sprite.GetLocalBounds((uid, sprite));
+            if (!args.WorldAABB.Enlarged(5f).Contains(worldPosition))
                 continue;
 
-            var offset = new Vector2(sprite.Offset.X, sprite.Offset.Y + bounds.Top + barSize.Y / 2f);
-            var transform = Matrix3x2.Multiply(rotation, Matrix3Helpers.CreateTranslation(worldPosition));
+            var worldMatrix = Matrix3Helpers.CreateTranslation(worldPosition);
+            handle.SetTransform(Matrix3x2.Multiply(rotationMatrix, worldMatrix));
+            var position = new Vector2(
+                sprite.Offset.X - _baseTexture.Width / 2f / EyeManager.PixelsPerMeter,
+                sprite.Offset.Y + localBounds.Height / 2f + 0.05f - TransparentPixelsBelowBar / EyeManager.PixelsPerMeter);
 
-            handle.SetTransform(transform);
             handle.UseShader(_unshadedShader);
 
             if (progress.State == SunriseLatheProgressState.Running)
-                handle.DrawTextureRect(_baseTexture, Box2.CenteredAround(offset, barSize));
+                handle.DrawTexture(_baseTexture, position);
 
             var texture = progress.State == SunriseLatheProgressState.Interrupted
                 ? _sprite.GetFrame(_interruptedSprite, _frameTime)
                 : _progressTextures[GetProgressStep(progress)];
-            handle.DrawTextureRect(texture, Box2.CenteredAround(offset, barSize));
+            handle.DrawTexture(texture, position);
 
             handle.UseShader(null);
-            handle.SetTransform(Matrix3x2.Identity);
         }
+        handle.SetTransform(Matrix3x2.Identity);
     }
 
     private int GetProgressStep(SunriseLatheProgressComponent progress)
