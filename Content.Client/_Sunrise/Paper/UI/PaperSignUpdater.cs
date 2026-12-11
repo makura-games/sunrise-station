@@ -1,7 +1,8 @@
 using Content.Client._Sunrise.Paper.UI;
 using Content.Client.Paper.UI;
-using Content.Shared._Sunrise.Paper;
 using Robust.Client.UserInterface;
+using Content.Shared._Sunrise.Paper;
+using Content.Shared.Paper;
 using Robust.Shared.GameStates;
 using static Content.Shared.Paper.PaperComponent;
 
@@ -14,12 +15,12 @@ public sealed partial class ClientPaperSignSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<PaperSignComponent, PaperSaveRejectedMessage>(OnSaveRejected);
+        SubscribeLocalEvent<PaperComponent, PaperSaveRejectedMessage>(OnSaveRejected);
         SubscribeLocalEvent<PaperSignComponent, AfterAutoHandleStateEvent>(OnAfterState);
         SubscribeLocalEvent<ForgedSignatureComponent, AfterAutoHandleStateEvent>(OnAfterForgedState);
     }
 
-    private void OnSaveRejected(Entity<PaperSignComponent> ent, ref PaperSaveRejectedMessage args)
+    private void OnSaveRejected(Entity<PaperComponent> ent, ref PaperSaveRejectedMessage args)
     {
         if (!_ui.TryGetOpenUi<PaperBoundUserInterface>(ent.Owner, PaperUiKey.Key, out var bui))
             return;

@@ -1,5 +1,5 @@
 - type: !PartialOnly entity
-  id: BaseAdvancedPen
+  id: CyberPen
   components:
   - type: ForgedSignature
   - type: UserInterface

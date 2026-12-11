@@ -14,7 +14,6 @@ using Robust.Shared.Input;
 
 namespace Content.Client.Paper.UI
 {
-
     [GenerateTypedNameReferences]
     public sealed partial class PaperWindow : BaseWindow
     {
@@ -256,9 +255,15 @@ namespace Content.Client.Paper.UI
             InputContainer.Visible = isEditing;
             EditButtons.Visible = isEditing;
 
+            // For premade documents, we want to be able to edit them rather than
+            // replace them.
             var shouldCopyText = 0 == Input.TextLength && 0 != state.Text.Length;
             if ((!wasEditing || shouldCopyText) && !HasUnsavedDraft())
             {
+                // We can get repeated messages with state.Mode == Write if another
+                // player opens the UI for reading. In this case, don't update the
+                // text input, as this player is currently writing new text and we
+                // don't want to lose any text they already input.
                 Input.TextRope = Rope.Leaf.Empty;
                 Input.CursorPosition = new TextEdit.CursorPos();
                 Input.InsertAtCursor(state.Text);
@@ -270,14 +275,13 @@ namespace Content.Client.Paper.UI
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
             BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;
-
             UpdateImageContent(state);
 
             StampDisplay.RemoveAllChildren();
             StampDisplay.RemoveStamps();
-            foreach (var stamper in state.StampedBy)
+            foreach(var stamper in state.StampedBy)
             {
-                StampDisplay.AddStamp(new StampWidget { StampInfo = stamper });
+                StampDisplay.AddStamp(new StampWidget{ StampInfo = stamper });
             }
 
             // Sunrise edit - рисуем UI-плашки подписей после очистки StampDisplay

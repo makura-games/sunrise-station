@@ -57,7 +57,10 @@ public sealed partial class PaperSignSystem : EntitySystem
 
     public bool CanSignPaper(Entity<PaperSignComponent> ent, EntityUid user)
     {
-        if (!HasComp<PaperComponent>(ent))
+        if (!TryComp<PaperComponent>(ent, out var paper))
+            return false;
+
+        if (string.IsNullOrWhiteSpace(paper.Content))
             return false;
 
         if (HasComp<BlockWritingComponent>(user))

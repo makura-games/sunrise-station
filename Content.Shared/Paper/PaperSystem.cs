@@ -116,7 +116,7 @@ public sealed partial class PaperSystem : EntitySystem
                             && signComp.SignedBy.Count > 0;
         var editable = (entity.Comp.StampedBy.Count == 0 && !hasSignatures)
                        || _tagSystem.HasTag(args.Used, WriteIgnoreStampsTag);
-        if(_tagSystem.HasTag(args.Used, WriteTag))
+        if (_tagSystem.HasTag(args.Used, WriteTag))
         {
             if (editable)
             {
@@ -194,7 +194,8 @@ public sealed partial class PaperSystem : EntitySystem
 
         var ev = new PaperWriteAttemptEvent(entity.Owner);
         RaiseLocalEvent(args.Actor, ref ev);
-        if (ev.Cancelled){
+        if (ev.Cancelled)
+        {
             SendSaveRejected(entity.Owner, args.Actor);
             return;
         }

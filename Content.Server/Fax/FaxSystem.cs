@@ -597,17 +597,7 @@ public sealed partial class FaxSystem : EntitySystem
                 }
             }
 
-            ApplySunriseFaxSignatures(printed, printout); // Sunrise edit — восстанавливаем подписи.
-
-            paper.EditingDisabled = printout.Locked;
-            // Sunrise edit - восстанавливаем подписи на распечатанном по факсу листе
-            if (printout.SignedBy.Count > 0)
-            {
-                var printedSignComp = EnsureComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(printed);
-                printedSignComp.SignedBy = new HashSet<string>(printout.SignedBy);
-                Dirty(printed, printedSignComp);
-            }
-
+            ApplySunriseFaxSignatures(printed, printout); // Sunrise edit
             paper.EditingDisabled = printout.Locked;
         }
 
