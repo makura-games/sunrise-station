@@ -227,7 +227,10 @@ def trusted_pull_request(github: GitHub, run: dict, number) -> dict | None:
 
 
 def verify_pull_request_event(github: GitHub, run: dict, payload: dict) -> bool:
-    """Заменяет данные PR, ревью и комментария из артефакта данными API; False — событие не подтверждено."""
+    """Пересобирает событие только из данных API и проверенных полей; False — событие не подтверждено."""
+    action = payload.get("action")
+    if not isinstance(action, str):
+        return False
     pull = trusted_pull_request(
         github, run, (payload.get("pull_request") or {}).get("number")
     )
@@ -238,8 +241,13 @@ def verify_pull_request_event(github: GitHub, run: dict, payload: dict) -> bool:
         pull["merged"] = False
     if (pull.get("closed_at") or "") > run["created_at"]:
         pull["state"] = "open"
-    payload["pull_request"] = pull
-    payload["sender"] = run["actor"]
+    # Остальные поля артефакта fork-запуск может подставить: форматтер берёт comment раньше review и тела PR.
+    verified = {
+        "action": action,
+        "repository": payload.get("repository"),
+        "pull_request": pull,
+        "sender": run["actor"],
+    }
     number = pull["number"]
     if run["event"] == "pull_request_review":
         review_id = (payload.get("review") or {}).get("id")
@@ -250,30 +258,32 @@ def verify_pull_request_event(github: GitHub, run: dict, payload: dict) -> bool:
         )
         if review is None:
             return False
-        payload["review"] = review
+        verified["review"] = review
     elif run["event"] == "pull_request_review_comment":
         comment = payload.get("comment") or {}
         comment_id = comment.get("id")
         if type(comment_id) is not int or comment_id <= 0:
             return False
         trusted = find_object(github, f"{github.root}/pulls/comments/{comment_id}")
-        if payload.get("action") == "deleted":
+        if action == "deleted":
             if trusted is not None:
                 return False
             # Удалённый комментарий не проверить через API: текст из артефакта не показываем.
             reply_to = comment.get("in_reply_to_id")
-            payload["comment"] = {
+            verified["comment"] = {
                 "id": comment_id,
                 "user": run["actor"],
                 "body": "",
                 "in_reply_to_id": reply_to if type(reply_to) is int else None,
             }
-            return True
-        if trusted is None or not str(trusted.get("pull_request_url", "")).endswith(
-            f"/pulls/{number}"
-        ):
+        elif trusted is None or not str(
+            trusted.get("pull_request_url", "")
+        ).endswith(f"/pulls/{number}"):
             return False
-        payload["comment"] = trusted
+        else:
+            verified["comment"] = trusted
+    payload.clear()
+    payload.update(verified)
     return True
 
 

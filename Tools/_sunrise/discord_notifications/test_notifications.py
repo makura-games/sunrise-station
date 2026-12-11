@@ -384,10 +384,16 @@ class DeliveryTests(unittest.TestCase):
         }
         forged_user = {"login": "someone-else"}
 
-        payload = {"pull_request": {"number": 5, "user": forged_user}, "review": {"id": 7, "user": forged_user, "body": "fake"}}
+        payload = {
+            "action": "submitted",
+            "pull_request": {"number": 5, "user": forged_user},
+            "review": {"id": 7, "user": forged_user, "body": "fake"},
+            "comment": {"user": forged_user, "body": "fake"},
+        }
         self.assertTrue(verify_pull_request_event(github, {**run_data, "event": "pull_request_review"}, payload))
         self.assertEqual((pull, review, actor), (payload["pull_request"], payload["review"], payload["sender"]))
-        payload = {"pull_request": {"number": 5}, "review": {"id": 8}}
+        self.assertNotIn("comment", payload)
+        payload = {"action": "submitted", "pull_request": {"number": 5}, "review": {"id": 8}}
         self.assertFalse(verify_pull_request_event(github, {**run_data, "event": "pull_request_review"}, payload))
 
         review_comment = {**run_data, "event": "pull_request_review_comment"}
@@ -422,10 +428,17 @@ class DeliveryTests(unittest.TestCase):
             "actor": {"login": "author"},
             "created_at": "2026-09-12T01:00:00Z",
         }
-        payload = {"action": "opened", "pull_request": {"number": 5}}
+        payload = {
+            "action": "opened",
+            "repository": {"full_name": "example/repository"},
+            "pull_request": {"number": 5},
+            "comment": {"user": {"login": "maintainer"}, "body": "fake"},
+            "review": {"user": {"login": "maintainer"}, "body": "fake"},
+        }
 
         self.assertTrue(verify_pull_request_event(github, run_data, payload))
         self.assertEqual(("open", False), (payload["pull_request"]["state"], payload["pull_request"]["merged"]))
+        self.assertEqual({"action", "repository", "pull_request", "sender"}, set(payload))
 
         pull.update(state="closed", merged=True)
         payload = {"action": "closed", "pull_request": {"number": 5}}
