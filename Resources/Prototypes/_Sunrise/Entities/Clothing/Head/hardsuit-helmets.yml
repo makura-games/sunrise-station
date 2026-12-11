@@ -442,7 +442,7 @@
       - state: equipped-HELMET
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitPirateCapSun
+  parent: [ClothingHeadHelmetHardsuitPirateCapSun, ClothingHeadHelmetPirate]
   id: ClothingHeadHelmetHardsuitPrivateer
   categories: [ HideSpawnMenu ]
   name: freelance hardsuit helmet

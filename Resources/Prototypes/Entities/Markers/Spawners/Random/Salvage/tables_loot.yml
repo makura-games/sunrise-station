@@ -247,10 +247,16 @@
       weight: 0.5
     - id: WeaponCrusher
       weight: 0.5
+    - id: WeaponProtoKineticShotgun # Sunrise added - помещаем объединённый дробовик в редкую добычу.
     - !type:GroupSelector
       children:
       - id: JetpackBlue
       - id: JetpackBlack
+      # Sunrise-start
+      - id: SunrisePKAUpgradeDamageAdv
+      - id: SunrisePKAUpgradeRangeAdv
+      - id: SunrisePKAUpgradeFireRateAdv
+      # Sunrise-end
 
 - type: entityTable
   id: SalvageEquipmentLegendary
@@ -269,10 +275,18 @@
       - id: JetpackBlackFilled
     - !type:GroupSelector
       children:
-      - id: PKAUpgradeDamage
-      - id: PKAUpgradeRange
-      - id: PKAUpgradeFireRate
-
+      # Sunrise-start
+      - id: SunrisePKAUpgradeDamageAdv
+      - id: SunrisePKAUpgradeRangeAdv
+      - id: SunrisePKAUpgradeFireRateAdv
+    - !type:GroupSelector
+      children:
+      - id: SunrisePKAUpgradeDamageExp
+      - id: SunrisePKAUpgradeDamageStruct
+      - id: SunrisePKAUpgradeDamageAcid
+      - id: SunrisePKAUpgradeRangeExp
+      - id: SunrisePKAUpgradeFireRateExp
+      # Sunrise-end
 
 - type: entityTable
   id: RandomGeneratorTable
