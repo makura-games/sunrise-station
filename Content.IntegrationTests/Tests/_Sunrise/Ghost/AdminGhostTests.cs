@@ -33,13 +33,14 @@ public sealed class AdminGhostTests : GameTest
         var serverConsole = server.ResolveDependency<IServerConsoleHost>();
 
         var player = playerMan.Sessions.Single();
+        var testMap = await pair.CreateTestMap();
 
         // У игрока должно быть сознание и тело, иначе команда aghost не сработает.
         await server.WaitAssertion(() =>
         {
             var mindSystem = entMan.System<SharedMindSystem>();
 
-            var body = entMan.SpawnEntity(null, new MapCoordinates());
+            var body = entMan.SpawnEntity(null, testMap.GridCoords);
             entMan.EnsureComponent<MindContainerComponent>(body);
 
             var mind = mindSystem.CreateMind(player.UserId, "Aghost Tester");
