@@ -98,7 +98,7 @@ public sealed class AdminGhostTests : GameTest
             var comp = entMan.GetComponent<AdminGhostComponent>(ghost);
             var actionUid = comp.InteractionToggleActionEntity!.Value;
             var action = new Entity<ActionComponent>(actionUid, entMan.GetComponent<ActionComponent>(actionUid));
-            var performer = new Entity<ActionsComponent>(ghost, entMan.GetComponent<ActionsComponent>(ghost));
+            var performer = new Entity<ActionsComponent?>(ghost, entMan.GetComponent<ActionsComponent>(ghost));
 
             entMan.System<SharedActionsSystem>().PerformAction(performer, action);
 
