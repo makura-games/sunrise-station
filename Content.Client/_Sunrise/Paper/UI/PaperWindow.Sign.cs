@@ -29,6 +29,9 @@ public sealed partial class PaperWindow
         {
             _isSaving = false;
             UpdateFillState();
+
+            if (Rope.Collapse(Input.TextRope) == state.Text)
+                _lastServerText = state.Text;
         }
     }
 
