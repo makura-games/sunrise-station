@@ -25,13 +25,13 @@
   - type: Reactive
   - type: MobMover
   - type: NpcFactionMember
-  - type: VehicleHandBlocker # Sunrise-Edit - блокируем руки пилота при управлении мехом
-    blockedHands: 2
     factions:
     - NanoTrasen
   - type: Mech
   - type: Vehicle
     canAttack: true
+  - type: VehicleHandBlocker
+    blockedHands: 2
   - type: ContainerVehicle
     containerId: mech-pilot-slot
   - type: ContainerVehicleEntry
