@@ -3,6 +3,8 @@
   abstract: true
   categories: [ HideSpawnMenu ]
   components:
+  - type: VehicleHandBlocker # Sunrise-Edit - блокируем руки пилота при управлении мехом
+    blockedHands: 2
   - type: Magboots
   - type: Mech
     equipmentWhitelist:
@@ -21,6 +23,8 @@
   abstract: true
   categories: [ HideSpawnMenu ]
   components:
+  - type: VehicleHandBlocker # Sunrise-Edit - блокируем руки пилота при управлении мехом
+    blockedHands: 2
   - type: Mech
     equipmentWhitelist:
       tags:
@@ -40,6 +44,8 @@
   abstract: true
   categories: [ HideSpawnMenu ]
   components:
+  - type: VehicleHandBlocker # Sunrise-Edit - блокируем руки пилота при управлении мехом
+    blockedHands: 2
   - type: Mech
     equipmentWhitelist:
       tags:
