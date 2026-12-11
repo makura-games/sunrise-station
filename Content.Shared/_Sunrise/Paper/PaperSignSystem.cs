@@ -13,7 +13,9 @@ using Robust.Shared.Utility;
 /// </summary>
 
 namespace Content.Shared._Sunrise.Paper;
-
+/// <summary>
+/// Управляет подписанием документов игроками, проверкой возможности подписи и подстановкой поддельных имён.
+/// </summary>
 public sealed partial class PaperSignSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -61,7 +63,7 @@ public sealed partial class PaperSignSystem : EntitySystem
 
         return SignPaper(ent, user);
     }
-     /// <summary>
+    /// <summary>
     /// Проверяет, может ли пользователь подписать документ (лист не пуст, нет запрета письма, дубликата подписи и в руке есть ручка).
     /// </summary>
     /// <returns>True, если все условия для подписи выполнены; иначе false.</returns>
