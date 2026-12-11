@@ -728,6 +728,9 @@
   - type: BreathMask
   - type: Sprite
     sprite: _Sunrise/Modsuits/Clothing/Head/passenger.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Head/passenger.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.08
     lowPressureMultiplier: 1000
