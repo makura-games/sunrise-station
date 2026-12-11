@@ -77,8 +77,6 @@
   - type: ContainerVehicle
     containerId: "mech-pilot-slot"
   - type: ContainerVehicleEntry
-  - type: VehicleHandBlocker # Sunrise-Edit - блокируем руки пилота при управлении мехом
-    blockedHands: 2
   - type: AirFilter
     # everything except oxygen and nitrogen
     gases:

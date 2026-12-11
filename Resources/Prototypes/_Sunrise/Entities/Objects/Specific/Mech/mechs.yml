@@ -31,7 +31,7 @@
   - type: Vehicle
     canAttack: true
   - type: VehicleHandBlocker
-    blockedHands: 2
+    blockedHands: 1
   - type: ContainerVehicle
     containerId: mech-pilot-slot
   - type: ContainerVehicleEntry
