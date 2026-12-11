@@ -73,6 +73,7 @@
         - RawMaterial
         - Ingot
   - type: OreSiloClient
+  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
 
 - type: entity
   id: AutolathePrisonMetus
@@ -147,6 +148,7 @@
     - SecurityAmmo
     - SecurityWeapons
     - SecurityDynamicSunrise
+  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
 
 - type: entity
   id: PirateTechFabExpedition
@@ -232,4 +234,5 @@
         - RawMaterial
         - Ingot
   - type: OreSiloClient
+  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
   - type: Godmode
