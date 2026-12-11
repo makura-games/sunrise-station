@@ -222,10 +222,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 20 # Sunrise-edit
-        Blunt: 5 # Sunrise-edit
-  - type: StaminaDamageOnCollide # Sunrise-add
-    damage: 15 # Sunrise-add
+        Piercing: 25
 
 - type: entity
   parent: PelletGrapeshot
