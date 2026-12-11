@@ -5,7 +5,7 @@
         "y": 32
     },
     "license": "CC-BY-SA-3.0",
-    "copyright": "Made by olya0523 (discord) https://discord.com/users/848159994511753257",
+    "copyright": "{boozeomat_festive, closet_festive, closet_festive_door, nanomed_festive, console_festive} Made by olya0523 (discord) https://discord.com/users/848159994511753257. {nuke_festive} Made by furacilin.tsem (discord)",
     "states": [
         {
             "name": "boozeomat_festive"
@@ -22,6 +22,9 @@
         {
             "name": "console_festive",
             "directions": 4
+        },
+        {
+            "name": "nuke_festive"
         }
     ]
 }
