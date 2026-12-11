@@ -92,6 +92,18 @@ public sealed partial class ExtraTab : Control
 
         Control.AddOptionCheckBox(SunriseCCVars.ChatIconsEnabled, ChatIconsEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.ChatPointingVisualsEnabled, ChatPointingVisualsEnableCheckBox);
+
+        Control.AddOption(new SunriseOptionDropDownCVar<int>(
+            Control,
+            _cfg,
+            SunriseCCVars.ParticleQuality,
+            DropDownParticleQuality,
+            [
+                new(0, Loc.GetString("ui-options-particles-off")),
+                new(1, Loc.GetString("ui-options-particles-low")),
+                new(2, Loc.GetString("ui-options-particles-medium")),
+                new(3, Loc.GetString("ui-options-particles-high")),
+            ]));
         Control.AddOptionCheckBox(SunriseCCVars.LightBloomEnabled, LightBloomEnabledCheckBox);
         Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider, max: 2f);
 
