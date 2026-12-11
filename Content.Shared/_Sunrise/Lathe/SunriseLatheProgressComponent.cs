@@ -15,6 +15,11 @@ public sealed partial class SunriseLatheProgressComponent : Component
     [AutoNetworkedField]
     public TimeSpan EndTime;
 
+    /// <summary>
+    /// Время, до которого показывается состояние прерывания.
+    /// </summary>
+    public TimeSpan InterruptedUntil;
+
     [AutoNetworkedField]
     public SunriseLatheProgressState State;
 }

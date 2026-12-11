@@ -3,11 +3,16 @@ using Content.Server.Lathe.Components;
 using Content.Shared._Sunrise.Lathe;
 using Content.Shared.Lathe;
 using Content.Shared.Power;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Lathe;
 
-public sealed class SunriseLatheProgressSystem : EntitySystem
+public sealed partial class SunriseLatheProgressSystem : EntitySystem
 {
+    private static readonly TimeSpan InterruptedDisplayDuration = TimeSpan.FromSeconds(2);
+
+    [Dependency] private IGameTiming _timing = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -20,13 +25,22 @@ public sealed class SunriseLatheProgressSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        var currentTime = _timing.CurTime;
         var query = EntityQueryEnumerator<SunriseLatheProgressComponent, LatheComponent>();
         while (query.MoveNext(out var uid, out var progress, out var lathe))
         {
-            if (progress.State == SunriseLatheProgressState.Idle || lathe.CurrentRecipe != null)
+            var shouldReset = progress.State switch
+            {
+                SunriseLatheProgressState.Running => lathe.CurrentRecipe == null,
+                SunriseLatheProgressState.Interrupted => currentTime >= progress.InterruptedUntil,
+                _ => false,
+            };
+
+            if (!shouldReset)
                 continue;
 
             progress.State = SunriseLatheProgressState.Idle;
+            progress.InterruptedUntil = default;
             Dirty(uid, progress);
         }
     }
@@ -38,6 +52,7 @@ public sealed class SunriseLatheProgressSystem : EntitySystem
 
         ent.Comp.StartTime = producing.StartTime;
         ent.Comp.EndTime = producing.StartTime + producing.ProductionLength;
+        ent.Comp.InterruptedUntil = default;
         ent.Comp.State = SunriseLatheProgressState.Running;
         Dirty(ent);
     }
@@ -46,6 +61,7 @@ public sealed class SunriseLatheProgressSystem : EntitySystem
     {
         if (!args.Powered && ent.Comp.State == SunriseLatheProgressState.Running)
         {
+            ent.Comp.InterruptedUntil = _timing.CurTime + InterruptedDisplayDuration;
             ent.Comp.State = SunriseLatheProgressState.Interrupted;
             Dirty(ent);
         }
