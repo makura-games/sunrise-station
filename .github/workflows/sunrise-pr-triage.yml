@@ -1,0 +1,54 @@
+name: PR Triage
+
+# Замена close-master-pr.yml и labeler-stable.yml: запуск из форка получает токен только на чтение.
+on:
+  workflow_run:
+    workflows: [PR Events]
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  triage:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      # Код PR не выполняется: состояние берётся только из GitHub API.
+      - name: Close fork PRs from main branches and label stable PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CLOSE_COMMENT: "Спасибо за ваш вклад! Похоже, вы создали pull request из вашей ветки master, чего следует избегать, поэтому этот pull request был автоматически закрыт.  Мы рекомендуем вам ознакомиться с нашей документацией по использованию git.  Вы можете перенести вашу текущую работу из ветки master в другую ветку, следуя этим командам. После этого вы можете заново создать pull request, используя новую ветку."
+        run: |
+          set -euo pipefail
+          pulls="$(gh api --method GET "repos/$REPOSITORY/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            --jq '.[] | [.number, (.head.repo.full_name != .base.repo.full_name), .head.ref, .base.ref, ([.labels[].name] | index("Branch: Stable") != null)] | @tsv')"
+          if [[ -z "$pulls" ]]; then
+            echo "::notice::Открытый PR для ветки запуска не найден."
+            exit 0
+          fi
+          while IFS=$'\t' read -r number from_fork head_ref base_ref labeled; do
+            case "$head_ref" in
+              master|main|develop|stable|staging) main_branch=true ;;
+              *) main_branch=false ;;
+            esac
+            if [[ "$from_fork" == true && "$main_branch" == true ]]; then
+              gh pr close "$number" --repo "$REPOSITORY" --comment "$CLOSE_COMMENT"
+              echo "PR #$number закрыт: создан из основной ветки форка."
+              continue
+            fi
+            if [[ "$base_ref" == stable && "$labeled" == false ]]; then
+              gh pr edit "$number" --repo "$REPOSITORY" --add-label "Branch: Stable"
+              echo "PR #$number: добавлена метка Branch: Stable."
+            fi
+          done <<< "$pulls"

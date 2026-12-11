@@ -1,8 +1,8 @@
 name: Automatic Changelog
 
 on:
-  pull_request_target:
-    types: [closed]
+  # Коммит чейнджлога содержит [skip ci] и повторный запуск не вызывает.
+  push:
     branches: [master]
   workflow_dispatch:
     inputs:
@@ -20,7 +20,6 @@ concurrency:
 
 jobs:
   update:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,7 +32,6 @@ jobs:
           permission-contents: write
           permission-pull-requests: read
 
-      # pull_request_target требует выполнять только код из доверенной ветки master.
       - name: Checkout master
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
