@@ -56,6 +56,8 @@
   parent: CloudEmoteBase
   categories: [ HideSpawnMenu ]
   components:
+  - type: CloudEmote
+    name: lenny
   - type: CloudEmotePhase
   - type: TimedDespawn
     lifetime: 3
@@ -72,6 +74,8 @@
   parent: CloudEmoteBase
   categories: [ HideSpawnMenu ]
   components:
+  - type: CloudEmote
+    name: mark
   - type: CloudEmotePhase
   - type: TimedDespawn
     lifetime: 3
@@ -88,6 +92,8 @@
   parent: CloudEmoteBase
   categories: [ HideSpawnMenu ]
   components:
+  - type: CloudEmote
+    name: nervous
   - type: CloudEmotePhase
   - type: TimedDespawn
     lifetime: 3
