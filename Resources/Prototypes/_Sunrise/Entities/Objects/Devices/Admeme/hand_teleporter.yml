@@ -61,3 +61,14 @@
     canTeleportToOtherMaps: true
   - type: Visibility
     layer: 2
+
+- type: entity
+  parent: HandTeleporter
+  id: HandTeleporterAAOneWay
+  suffix: Admeme
+  components:
+  - type: HandTeleporter
+    firstPortalPrototype: PortalRedAA
+    secondPortalPrototype: PortalBlueInvisibleAA
+    allowPortalsOnDifferentGrids: true
+    portalCreationDelay: 0

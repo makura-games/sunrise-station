@@ -1,0 +1,47 @@
+using System.Linq;
+using System.Text;
+using Content.Server._Sunrise.Voting.Prototypes;
+using Content.Server._Sunrise.Presets;
+using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets;
+using Content.Shared._Sunrise.SunriseCCVars;
+
+// ReSharper disable once CheckNamespace
+namespace Content.Server.Voting.Managers;
+
+public sealed partial class VoteManager
+{
+    public string GetSunrisePresetVoteStatus()
+    {
+        var builder = new StringBuilder();
+        var votePrototypeId = _cfg.GetCVar(SunriseCCVars.GamePresetPool);
+        var playerCount = _playerManager.PlayerCount;
+        var ticker = _entityManager.System<GameTicker>();
+
+        builder.AppendLine($"Vote prototype: {votePrototypeId}");
+        builder.AppendLine($"Players: {playerCount}");
+        builder.AppendLine($"Selected this cycle: [{string.Join(", ", _presetVoteCycle.SelectedPresetIds.OrderBy(id => id))}]");
+
+        if (_prototypeManager.TryIndex<GameVotingPoolPrototype>(votePrototypeId, out var votePrototype))
+        {
+            var categories = GetPresetCategories(votePrototype);
+            builder.AppendLine($"Available categories: {categories.Count}");
+            foreach (var (category, presets) in categories)
+            {
+                builder.AppendLine($"- {category}: [{string.Join(", ", presets.Select(preset => preset.ID))}]");
+            }
+        }
+        else
+        {
+            builder.AppendLine("Configured vote prototype was not found.");
+        }
+
+        return builder.ToString();
+    }
+
+    public bool StartSunrisePresetVote() =>
+        TryCreateSunrisePresetVote(null);
+
+    public void ResetSunrisePresetVote() =>
+        _presetVoteCycle.Reset();
+}

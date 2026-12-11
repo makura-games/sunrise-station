@@ -4,9 +4,6 @@ using Robust.Shared.Prototypes;
 // ReSharper disable once CheckNamespace
 namespace Content.Server._Sunrise.Voting.Prototypes;
 
-/// <summary>
-/// Конфигурация категорий и этапов предустановленного голосования.
-/// </summary>
 [Prototype]
 public sealed partial class GameVotingPoolPrototype : IPrototype
 {

@@ -26,3 +26,12 @@
     - TeleportScrollWarp
   - type: Sprite
     state: pink
+
+- type: entity
+  id: TeleportMarker
+  parent: MarkerBase
+  name: warp point
+  components:
+  - type: WarpPoint
+  - type: Sprite
+    state: pink
