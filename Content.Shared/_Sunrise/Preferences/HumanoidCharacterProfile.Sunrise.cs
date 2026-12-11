@@ -14,6 +14,7 @@ using Robust.Shared.Localization;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
+// ReSharper disable once CheckNamespace
 namespace Content.Shared.Preferences;
 
 public sealed partial class HumanoidCharacterProfile
@@ -66,6 +67,12 @@ public sealed partial class HumanoidCharacterProfile
     public static bool CanHaveVoice(TTSVoicePrototype voice, Sex sex)
     {
         return voice.RoundStart && (sex == Sex.Unsexed || voice.Sex == sex || voice.Sex == Sex.Unsexed);
+    }
+
+    public static bool CanHaveSpecies(SpeciesPrototype species, bool sponsorsEnabled, IEnumerable<string> sponsorPrototypes)
+    {
+        return species.RoundStart &&
+               (!sponsorsEnabled || !species.SponsorOnly || sponsorPrototypes.Contains(species.ID));
     }
 
     private void AdaptSunriseRandomProfile(SpeciesPrototype species, IPrototypeManager prototype)

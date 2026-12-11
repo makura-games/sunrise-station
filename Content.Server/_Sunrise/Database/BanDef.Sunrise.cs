@@ -1,4 +1,6 @@
-#pragma warning disable IDE0130 // Namespace does not match folder structure
+using Robust.Shared.Localization;
+
+// ReSharper disable once CheckNamespace
 namespace Content.Server.Database;
 
 public sealed partial class BanDef

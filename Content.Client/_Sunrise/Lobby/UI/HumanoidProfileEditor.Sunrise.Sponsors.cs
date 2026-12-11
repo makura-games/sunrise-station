@@ -7,6 +7,7 @@ using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Robust.Shared.Prototypes;
 
+// ReSharper disable once CheckNamespace
 namespace Content.Client.Lobby.UI;
 
 public sealed partial class HumanoidProfileEditor
@@ -16,8 +17,8 @@ public sealed partial class HumanoidProfileEditor
         var sponsorPrototypes = _sponsorsMgr?.GetClientPrototypes() ?? [];
 
         return _prototypeManager.EnumeratePrototypes<SpeciesPrototype>()
-            .Where(species => species.RoundStart &&
-                (!species.SponsorOnly || sponsorPrototypes.Contains(species.ID)));
+            .Where(species =>
+            HumanoidCharacterProfile.CanHaveSpecies(species, _sponsorsMgr is not null, sponsorPrototypes));
     }
 
     private FlavorText.FlavorText CreateSunriseFlavorText()
