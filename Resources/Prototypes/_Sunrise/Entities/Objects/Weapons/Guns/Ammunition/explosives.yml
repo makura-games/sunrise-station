@@ -1,4 +1,4 @@
-﻿# Shells that used for friendship and duster
+# Shells that used for friendship and duster
 
 - type: entity
   id: BaseArtilleryShell
@@ -210,7 +210,7 @@
   parent: BaseCartridge
   components:
   - type: CartridgeAmmo
-    proto: PelletShotgunImprovisedSpreadTraceLarge
+    proto: SunrisePelletShotgunTraceImprovisedSpreadLarge
     deleteOnSpawn: true
   - type: Sprite
     scale: 0.75,0.75
@@ -306,10 +306,10 @@
     - state: casing
   - type: Item
     size: Small
-  - type: SolutionContainerManager
-    solutions:
-      shell:
-        maxVol: 5
+  - type: Solution
+    id: shell
+    solution:
+      maxVol: 5
   - type: MixableSolution
     solution: shell
   - type: FitsInDispenser

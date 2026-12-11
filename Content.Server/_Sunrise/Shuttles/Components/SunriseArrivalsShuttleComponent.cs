@@ -84,7 +84,18 @@ public sealed partial class SunriseArrivalsShuttleComponent : Component
     /// <summary>
     /// Docks, зарезервированные этим шаттлом на целевой станции.
     /// </summary>
-    public List<EntityUid> ReservedDocks = new();
+    public HashSet<EntityUid> ReservedDocks = new();
+
+    /// <summary>
+    /// Выдала ли система прибытия игроку <see cref="Content.Shared.Damage.Components.GodmodeComponent"/> на время полёта.
+    /// </summary>
+    public bool AppliedGodmode;
+
+    /// <summary>
+    /// Время следующей повторной попытки аварийного failsafe, если телепортация не удалась.
+    /// </summary>
+    [AutoPausedField]
+    public TimeSpan NextFailsafeRetryTime;
 }
 
 public enum SunriseArrivalsShuttleState : byte

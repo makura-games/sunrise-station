@@ -1,3 +1,41 @@
+# EVA главы персонала
+- type: entity
+  parent: [ ClothingOuterHardsuitBase, BaseGrandTheftContraband ]
+  id: ClothingOuterEVASuitHop
+  name: head of personnel's EVA suit
+  description: A special suit that protects against hazardous low-pressure environments and paper cuts. Designed for the Head of Personnel.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/hop_softsuit.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/hop_softsuit.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.525
+    lowPressureMultiplier: 1000
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+  - type: Pierceable
+    level: Metal
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.9
+        Piercing: 0.95
+        Heat: 0.9
+        Caustic: 0.9
+  - type: StaminaResistance
+    damageCoefficient: 0.8
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetSoftsuitHop
+  - type: Tag
+    tags:
+    - Hardsuit
+    - CorgiWearable
+    - WhitelistChameleon
+  - type: StealTarget
+    stealGroup: HOPSoftSuit
 
 #CBURN Softsuit
 - type: entity
@@ -127,7 +165,7 @@
   - type: Storage
     grid:
     - 0,0,1,2
-    - 0,3,1,2
+    - 0,2,1,3
     - 3,0,4,2
   - type: HeldSpeedModifier
   - type: Tag
@@ -234,6 +272,73 @@
     - WhitelistChameleon
 
 - type: entity
+  parent: ClothingOuterEVASuitPirate
+  id: ClothingOuterEVASuitPirateDamaged
+  name: damaged boarding EVA suit
+  description: A battered boarding EVA suit with punctured pressure layers. It no longer protects its wearer from space.
+  components:
+  - type: PressureProtection
+    highPressureMultiplier: 1
+    lowPressureMultiplier: 1
+  - type: TemperatureProtection
+    coefficient: 1
+  - type: Tag
+    tags:
+    - MonkeyWearable
+    - FullBodyOuter
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingOuterEVASuitPirateArmored
+  id: ClothingOuterEVASuitPirateArmoredDamaged
+  name: damaged armored boarding EVA suit
+  description: An armored boarding EVA suit with torn seals and punctured pressure layers. It no longer protects its wearer from space.
+  components:
+  - type: PressureProtection
+    highPressureMultiplier: 1
+    lowPressureMultiplier: 1
+  - type: TemperatureProtection
+    coefficient: 1
+  - type: Tag
+    tags:
+    - MonkeyWearable
+    - FullBodyOuter
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingOuterEVASuitPirateArmoredAlt
+  id: ClothingOuterEVASuitPirateArmoredAltDamaged
+  name: damaged armored boarding EVA suit
+  description: An armored boarding EVA suit with a painted skull and enough punctures to ruin the pressure seal. It no longer protects its wearer from space.
+  components:
+  - type: PressureProtection
+    highPressureMultiplier: 1
+    lowPressureMultiplier: 1
+  - type: TemperatureProtection
+    coefficient: 1
+  - type: Tag
+    tags:
+    - MonkeyWearable
+    - FullBodyOuter
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingOuterHardsuitScaf
+  id: ClothingOuterHardsuitScafDamaged
+  name: damaged SCAF EVA suit
+  description: A green-and-brown EVA suit with split seams and punctured pressure layers. It no longer protects its wearer from space.
+  components:
+  - type: PressureProtection
+    highPressureMultiplier: 1
+    lowPressureMultiplier: 1
+  - type: TemperatureProtection
+    coefficient: 1
+  - type: Tag
+    tags:
+    - FullBodyOuter
+    - WhitelistChameleon
+
+- type: entity
   parent: [ClothingOuterEVASuitBase, BaseTSFContraband]
   id: ClothingOuterArmorTSF
   name: Federation marine combat armor
@@ -267,7 +372,7 @@
   - type: HeldSpeedModifier
   - type: EmitSoundOnWearerMove
     sound:
-      collection: FootstepHeavy
+      collection: FootstepBoots
       params:
         volume: -6
         variation: 0.09

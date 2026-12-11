@@ -363,16 +363,16 @@
   components:
   - type: RandomSpawner
     prototypes:
-    - TorsoHuman
-    - HeadHuman
-    - LeftArmHuman
-    - RightArmHuman
-    - LeftHandHuman
-    - RightHandHuman
-    - LeftLegHuman
-    - RightLegHuman
-    - LeftFootHuman
-    - RightFootHuman
+    - OrganHumanTorso
+    - OrganHumanHead
+    - OrganHumanArmLeft
+    - OrganHumanArmRight
+    - OrganHumanHandLeft
+    - OrganHumanHandRight
+    - OrganHumanLegLeft
+    - OrganHumanLegRight
+    - OrganHumanFootLeft
+    - OrganHumanFootRight
     chance: 1.0
     offset: 0.0
 
@@ -851,11 +851,9 @@
       prob: 0.8
     - id: WeaponMechCombatKord
       prob: 0.25
-    - id: MechPaintDollHouseWarboss
-      prob: 0.25
-    - id: EnergyDomeGeneratorBackpackNT
+    - id: SunriseEnergyDomeGrenadeERT
       prob: 0.15
-    - id: EnergyDomeGeneratorBackpackSyndie
+    - id: SunriseEnergyDomeGrenadeSyndie
       prob: 0.15
     - id: RogueAiNode
       prob: 0.1

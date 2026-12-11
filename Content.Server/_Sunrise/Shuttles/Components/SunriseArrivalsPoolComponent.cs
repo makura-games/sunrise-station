@@ -19,7 +19,17 @@ public sealed partial class SunriseArrivalsPoolComponent : Component
     public List<EntityUid> Queue = new();
 
     /// <summary>
+    /// Время следующей проверки очереди на свободные доки
+    /// </summary>
+    public TimeSpan NextDispatchTime;
+
+    /// <summary>
     /// Последнее время, когда станции сообщали о заблокированных доках прибытия.
     /// </summary>
     public TimeSpan LastAlertTime;
+
+    /// <summary>
+    /// Последнее время успешной отправки или стыковки шаттла по каждой станции, чтобы не слать ложные тревоги о блокировке при живой очереди.
+    /// </summary>
+    public Dictionary<EntityUid, TimeSpan> StationLastActivity = new();
 }

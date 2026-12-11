@@ -3,10 +3,9 @@ using Robust.Shared.Random;
 
 namespace Content.Client.Emp;
 
-// Sunrise-Edit - визуальный отклик EMP вынесен в partial-класс.
 public sealed partial class EmpSystem : SharedEmpSystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     public override void Initialize()
     {
