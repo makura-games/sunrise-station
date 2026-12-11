@@ -183,6 +183,16 @@ PULL_REQUEST_EVENTS = {
     "pull_request_review",
     "pull_request_review_comment",
 }
+# Запуск из форка может ждать одобрения мейнтейнера или не прийти вовсе; дольше этого сбор не держим.
+FORK_RUN_WAIT = timedelta(hours=24)
+
+
+def is_fork_run(github: GitHub, run: dict) -> bool:
+    head_repository = (run.get("head_repository") or {}).get("full_name") or ""
+    return (
+        run["event"] in PULL_REQUEST_EVENTS
+        and head_repository.casefold() != github.repository.casefold()
+    )
 
 
 def find_object(github: GitHub, path: str) -> dict | None:
@@ -223,6 +233,11 @@ def verify_pull_request_event(github: GitHub, run: dict, payload: dict) -> bool:
     )
     if pull is None:
         return False
+    # API отдаёт текущее состояние: слияние или закрытие после события не должно попасть в карточку.
+    if (pull.get("merged_at") or "") > run["created_at"]:
+        pull["merged"] = False
+    if (pull.get("closed_at") or "") > run["created_at"]:
+        pull["state"] = "open"
     payload["pull_request"] = pull
     payload["sender"] = run["actor"]
     number = pull["number"]
@@ -267,6 +282,9 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
     cutoff = (datetime.now(UTC) - timedelta(minutes=5)).strftime(
         "%Y-%m-%dT%H:%M:%SZ"
     )
+    fork_deadline = (datetime.now(UTC) - FORK_RUN_WAIT).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
     cursor = state.data["cursor"]
     failures = []
     errors = 0
@@ -298,7 +316,15 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
         key = f"run:{run['id']}"
         if key in state.data["seen"]:
             continue
-        if run["status"] != "completed":
+        fork = is_fork_run(github, run)
+        if run["status"] != "completed" or run["conclusion"] == "action_required":
+            if fork and run["created_at"] < fork_deadline:
+                log(
+                    f"Событие запуска {run['id']} из форка пропущено: "
+                    "запуск не завершился или не был одобрен за сутки."
+                )
+                state.data["seen"][key] = run["created_at"]
+                continue
             failures.append(run["created_at"])
             log(f"Сбор события {run['id']} ещё не завершён; подождём.")
             continue
@@ -332,9 +358,24 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
             for pending_key, pending in state.data["pending"].items():
                 if pending_key == key or pending_key.startswith(key + ":part"):
                     pending["created_at"] = run["created_at"]
-        except (GitHubError, ValueError, KeyError, TypeError) as error:
+        except (
+            GitHubError,
+            ValueError,
+            KeyError,
+            TypeError,
+            AttributeError,
+        ) as error:
+            # Файл события из форка недоверенный: битые данные не повторяем, сбои GitHub ждём ограниченно.
+            if fork and (
+                not isinstance(error, GitHubError)
+                or run["created_at"] < fork_deadline
+            ):
+                log(f"Событие запуска {run['id']} из форка пропущено: {error}.")
+                state.data["seen"][key] = run["created_at"]
+                continue
             failures.append(run["created_at"])
-            errors += 1
+            if not fork:
+                errors += 1
             log(
                 f"Не получено событие запуска {run['id']}: {error}. "
                 "Оно не отмечено доставленным."

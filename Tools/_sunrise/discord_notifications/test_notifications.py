@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -7,7 +8,13 @@ from unittest.mock import Mock, patch
 import requests
 
 from discord_notifications.config import load_config
-from discord_notifications.deliver import deliver_pending, enqueue, trusted_pull_request, verify_pull_request_event
+from discord_notifications.deliver import (
+    collect,
+    deliver_pending,
+    enqueue,
+    trusted_pull_request,
+    verify_pull_request_event,
+)
 from discord_notifications.formatting import format_event
 from discord_notifications.state import (
     ARTIFACTS,
@@ -373,6 +380,7 @@ class DeliveryTests(unittest.TestCase):
             "head_repository": {"full_name": "fork/repository"},
             "head_branch": "feature",
             "actor": actor,
+            "created_at": "2026-09-12T00:00:00Z",
         }
         forged_user = {"login": "someone-else"}
 
@@ -395,6 +403,95 @@ class DeliveryTests(unittest.TestCase):
         comment["pull_request_url"] = f"https://api.github.com{root}/pulls/6"
         payload = {"action": "edited", "pull_request": {"number": 5}, "comment": {"id": 9}}
         self.assertFalse(verify_pull_request_event(github, review_comment, payload))
+
+    def test_pull_request_state_is_taken_at_event_time(self):
+        root = "/repos/example/repository"
+        pull = {
+            "number": 5,
+            "head": {"ref": "feature", "repo": {"full_name": "fork/repository"}},
+            "state": "closed",
+            "merged": True,
+            "merged_at": "2026-09-12T02:00:00Z",
+            "closed_at": "2026-09-12T02:00:00Z",
+        }
+        github = self.api({f"{root}/pulls/5": pull})
+        run_data = {
+            "event": "pull_request",
+            "head_repository": {"full_name": "fork/repository"},
+            "head_branch": "feature",
+            "actor": {"login": "author"},
+            "created_at": "2026-09-12T01:00:00Z",
+        }
+        payload = {"action": "opened", "pull_request": {"number": 5}}
+
+        self.assertTrue(verify_pull_request_event(github, run_data, payload))
+        self.assertEqual(("open", False), (payload["pull_request"]["state"], payload["pull_request"]["merged"]))
+
+        pull.update(state="closed", merged=True)
+        payload = {"action": "closed", "pull_request": {"number": 5}}
+        self.assertTrue(verify_pull_request_event(github, {**run_data, "created_at": "2026-09-12T02:00:05Z"}, payload))
+        self.assertEqual(("closed", True), (payload["pull_request"]["state"], payload["pull_request"]["merged"]))
+
+
+def fork_run(identifier, created_at, conclusion="success", repository="fork/repository"):
+    return {
+        "id": identifier,
+        "created_at": created_at,
+        "status": "completed",
+        "conclusion": conclusion,
+        "run_attempt": 3,
+        "event": "pull_request",
+        "head_repository": {"full_name": repository},
+        "actor": {"login": "author"},
+    }
+
+
+class CollectTests(unittest.TestCase):
+    @staticmethod
+    def collect(runs, payload):
+        github = SimpleNamespace(
+            root="/repos/example/repository",
+            repository="example/repository",
+            pages=Mock(return_value=iter(runs)),
+            event_artifact=Mock(return_value=payload),
+        )
+        state = SimpleNamespace(
+            github=github,
+            data={"cursor": "2026-01-01T00:00:00Z", "seen": {}, "pending": {}, "messages": {}},
+            save=Mock(),
+        )
+        errors = collect(state, CONFIG, Mock(), float("inf"))
+        return state.data["cursor"], errors
+
+    def test_broken_fork_artifact_does_not_block_collection(self):
+        created_at = "2026-01-02T00:00:00Z"
+        payloads = (
+            [],
+            {"sender": {"login": "attacker"}},
+            {"sender": {"login": "author"}, "pull_request": None},
+        )
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                cursor, errors = self.collect([fork_run(1, created_at)], payload)
+                self.assertGreater(cursor, created_at)
+                self.assertEqual(0, errors)
+
+    def test_broken_artifact_from_repository_is_retried(self):
+        created_at = "2026-01-02T00:00:00Z"
+        cursor, errors = self.collect([fork_run(1, created_at, repository="example/repository")], [])
+
+        self.assertEqual(created_at, cursor)
+        self.assertEqual(1, errors)
+
+    def test_unapproved_fork_run_waits_one_day(self):
+        now = datetime.now(UTC)
+        recent = (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        stale = (now - timedelta(hours=25)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        cursor, _ = self.collect([fork_run(1, recent, "action_required")], {})
+        self.assertEqual(recent, cursor)
+        cursor, _ = self.collect([fork_run(1, stale, "action_required")], {})
+        self.assertGreater(cursor, stale)
 
 
 class TransportTests(unittest.TestCase):

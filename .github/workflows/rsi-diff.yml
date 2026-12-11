@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  issues: write # writes comment
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
