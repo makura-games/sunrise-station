@@ -240,7 +240,7 @@
   id: VendorSalvageWeaponLaserSvalinn
   productEntity: WeaponLaserSvalinn
   cost:
-    SalvageTicket: 200
+    SalvageTicket: 250
   categories:
   - SalvageWeapons
 
