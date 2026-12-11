@@ -2169,7 +2169,8 @@ class ChangelogActionsTests(unittest.TestCase):
 
         self.assertIn("on", document)
         self.assertIn("jobs", document)
-        self.assertIn("  push:\n    branches: [master]\n    paths-ignore:\n      - 'Resources/Changelog/**'", workflow)
+        self.assertIn("  push:\n    branches: [master]\n", workflow)
+        self.assertNotIn("paths-ignore", workflow)
         self.assertNotIn("pull_request_target", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("changelog:", workflow)

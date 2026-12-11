@@ -1,10 +1,9 @@
 name: Automatic Changelog
 
 on:
+  # Коммит чейнджлога содержит [skip ci] и повторный запуск не вызывает.
   push:
     branches: [master]
-    paths-ignore:
-      - 'Resources/Changelog/**'
   workflow_dispatch:
     inputs:
       changelog:

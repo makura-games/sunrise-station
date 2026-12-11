@@ -15,7 +15,7 @@ CONFIG_PATH = Path(__file__).with_name("config.toml")
 CONNECTIONS = ("labels", "latestOpinionatedReviews", "reviewThreads")
 SIGNAL_WORKFLOWS = {
     "PR: Automatic Draft Management - Review Events",
-    "PR: Automatic Draft Management - PR Events",
+    "PR Events",
 }
 PULL_REQUEST_QUERY = """
 query($owner: String!, $repo: String!, $number: Int!,

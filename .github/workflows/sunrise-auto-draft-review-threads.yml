@@ -2,7 +2,7 @@ name: "PR: Automatic Draft Management"
 
 on:
   workflow_run:
-    workflows: ["PR: Automatic Draft Management - Review Events", "PR: Automatic Draft Management - PR Events", "Build & Test Debug", "YAML Linter"]
+    workflows: ["PR: Automatic Draft Management - Review Events", "PR Events", "Build & Test Debug", "YAML Linter"]
     types: [completed]
   status:
   issue_comment:

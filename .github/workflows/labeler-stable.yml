@@ -7,15 +7,9 @@ on:
     branches:
       - 'stable'
 
-# Sunrise-Edit start - pull_request требует явных прав на запись меток
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write
-# Sunrise-Edit end
-
 jobs:
   add_label:
+    if: false # Sunrise-Edit - у fork-запуска токен только на чтение; метку ставит sunrise-pr-triage.yml
     runs-on: ubuntu-latest
     steps:
     - uses: actions-ecosystem/action-add-labels@v1

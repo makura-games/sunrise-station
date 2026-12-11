@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 import requests
 
 from discord_notifications.config import load_config
-from discord_notifications.deliver import deliver_pending, enqueue
+from discord_notifications.deliver import deliver_pending, enqueue, trusted_pull_request, verify_pull_request_event
 from discord_notifications.formatting import format_event
 from discord_notifications.state import (
     ARTIFACTS,
@@ -329,6 +329,72 @@ class DeliveryTests(unittest.TestCase):
         )
 
         self.assertNotIn("[repository]", message["embeds"][0]["title"])
+
+
+    @staticmethod
+    def api(objects):
+        def request(_method, path):
+            data = objects.get(path)
+            return SimpleNamespace(status_code=200 if data else 404, json=lambda: data)
+
+        return SimpleNamespace(root="/repos/example/repository", request=Mock(side_effect=request))
+
+    def test_fork_pull_request_comes_from_api_branch_match(self):
+        pull = {
+            "number": 5,
+            "user": {"login": "author"},
+            "head": {"ref": "feature", "repo": {"full_name": "Fork/Repository"}},
+        }
+        github = self.api({"/repos/example/repository/pulls/5": pull})
+        run_data = {"head_repository": {"full_name": "fork/repository"}, "head_branch": "feature"}
+
+        self.assertIs(trusted_pull_request(github, run_data, 5), pull)
+        self.assertIsNone(trusted_pull_request(github, {**run_data, "head_branch": "other"}, 5))
+        self.assertIsNone(
+            trusted_pull_request(github, {**run_data, "head_repository": {"full_name": "attacker/repository"}}, 5)
+        )
+        self.assertIsNone(trusted_pull_request(github, run_data, 6))
+        github.request.reset_mock()
+        self.assertIsNone(trusted_pull_request(github, run_data, "5"))
+        github.request.assert_not_called()
+
+    def test_review_events_take_content_from_api(self):
+        root = "/repos/example/repository"
+        pull = {"number": 5, "head": {"ref": "feature", "repo": {"full_name": "fork/repository"}}}
+        review = {"id": 7, "user": {"login": "maintainer"}, "state": "APPROVED", "body": "ok"}
+        comment = {"id": 9, "user": {"login": "maintainer"}, "body": "real", "pull_request_url": f"https://api.github.com{root}/pulls/5"}
+        github = self.api({
+            f"{root}/pulls/5": pull,
+            f"{root}/pulls/5/reviews/7": review,
+            f"{root}/pulls/comments/9": comment,
+        })
+        actor = {"login": "maintainer", "avatar_url": "https://avatars.githubusercontent.com/u/1"}
+        run_data = {
+            "head_repository": {"full_name": "fork/repository"},
+            "head_branch": "feature",
+            "actor": actor,
+        }
+        forged_user = {"login": "someone-else"}
+
+        payload = {"pull_request": {"number": 5, "user": forged_user}, "review": {"id": 7, "user": forged_user, "body": "fake"}}
+        self.assertTrue(verify_pull_request_event(github, {**run_data, "event": "pull_request_review"}, payload))
+        self.assertEqual((pull, review, actor), (payload["pull_request"], payload["review"], payload["sender"]))
+        payload = {"pull_request": {"number": 5}, "review": {"id": 8}}
+        self.assertFalse(verify_pull_request_event(github, {**run_data, "event": "pull_request_review"}, payload))
+
+        review_comment = {**run_data, "event": "pull_request_review_comment"}
+        payload = {"action": "created", "pull_request": {"number": 5}, "comment": {"id": 9, "body": "fake"}}
+        self.assertTrue(verify_pull_request_event(github, review_comment, payload))
+        self.assertIs(payload["comment"], comment)
+        payload = {"action": "deleted", "pull_request": {"number": 5}, "comment": {"id": 9}}
+        self.assertFalse(verify_pull_request_event(github, review_comment, payload))
+        payload = {"action": "deleted", "pull_request": {"number": 5}, "comment": {"id": 10, "body": "fake", "user": forged_user}}
+        self.assertTrue(verify_pull_request_event(github, review_comment, payload))
+        self.assertEqual({"id": 10, "user": actor, "body": "", "in_reply_to_id": None}, payload["comment"])
+
+        comment["pull_request_url"] = f"https://api.github.com{root}/pulls/6"
+        payload = {"action": "edited", "pull_request": {"number": 5}, "comment": {"id": 9}}
+        self.assertFalse(verify_pull_request_event(github, review_comment, payload))
 
 
 class TransportTests(unittest.TestCase):

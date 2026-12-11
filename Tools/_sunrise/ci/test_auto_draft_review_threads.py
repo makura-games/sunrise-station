@@ -150,7 +150,7 @@ class WorkflowTests(unittest.TestCase):
         cls.disabled_packaging_workflow = (REPO_ROOT / ".github" / "workflows" / "test-packaging.yml").read_text(encoding="utf-8-sig")
         cls.packaging_script = (CI_DIR / "check_packaging_paths.py").read_text(encoding="utf-8")
         cls.signal_workflow = (REPO_ROOT / ".github" / "workflows" / "sunrise-auto-draft-review-state-changed.yml").read_text(encoding="utf-8")
-        cls.pr_signal_workflow = (REPO_ROOT / ".github" / "workflows" / "sunrise-auto-draft-pr-events.yml").read_text(encoding="utf-8")
+        cls.pr_signal_workflow = (REPO_ROOT / ".github" / "workflows" / "sunrise-pr-events.yml").read_text(encoding="utf-8")
         cls.coderabbit = (REPO_ROOT / ".coderabbit.yaml").read_text(encoding="utf-8")
 
     def test_privileged_workflow_runs_python_with_app_token(self):
@@ -181,7 +181,7 @@ class WorkflowTests(unittest.TestCase):
     def test_review_events_and_coderabbit_settings_are_preserved(self):
         self.assertIn("pull_request_review:", self.signal_workflow)
         self.assertNotIn("secrets.", self.signal_workflow)
-        self.assertIn('workflows: ["PR: Automatic Draft Management - Review Events", "PR: Automatic Draft Management - PR Events", "Build & Test Debug", "YAML Linter"]', self.workflow)
+        self.assertIn('workflows: ["PR: Automatic Draft Management - Review Events", "PR Events", "Build & Test Debug", "YAML Linter"]', self.workflow)
         self.assertIn("request_changes_workflow: false", self.coderabbit)
         self.assertIn("fail_commit_status: true", self.coderabbit)
         self.assertIn("drafts: true", self.coderabbit)
@@ -869,7 +869,7 @@ class RuntimeTests(unittest.TestCase):
                     signal = AutoDraft(github=Targets(), context={
                         "owner": "example", "repo": "repo", "event_name": "workflow_run",
                         "payload": {"workflow_run": {
-                            "name": "PR: Automatic Draft Management - PR Events",
+                            "name": "PR Events",
                             "conclusion": conclusion,
                             "pull_requests": [],
                             "head_sha": "sha",
@@ -973,7 +973,7 @@ class RuntimeTests(unittest.TestCase):
             "repo": "repo",
             "event_name": "workflow_run",
             "payload": {"workflow_run": {
-                "name": "PR: Automatic Draft Management - PR Events",
+                "name": "PR Events",
                 "conclusion": "success",
                 "pull_requests": [{"number": 1}],
             }},

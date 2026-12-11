@@ -178,6 +178,90 @@ def enqueue(
     log(f"Сохранено в очередь {operation}: {explanation}.")
 
 
+PULL_REQUEST_EVENTS = {
+    "pull_request",
+    "pull_request_review",
+    "pull_request_review_comment",
+}
+
+
+def find_object(github: GitHub, path: str) -> dict | None:
+    response = github.request("GET", path)
+    if response.status_code == 404:
+        return None
+    if response.status_code != 200:
+        raise GitHubError(
+            f"GitHub HTTP {response.status_code}: "
+            "проверьте доступ и наличие объекта"
+        )
+    return response.json()
+
+
+def trusted_pull_request(github: GitHub, run: dict, number) -> dict | None:
+    """PR из API, если он открыт из ветки запуска: артефакт fork-запуска может быть подменён."""
+    if type(number) is not int or number <= 0:
+        return None
+    pull = find_object(github, f"{github.root}/pulls/{number}")
+    if pull is None:
+        return None
+    head = pull.get("head") or {}
+    head_repository = (head.get("repo") or {}).get("full_name") or ""
+    run_repository = (run.get("head_repository") or {}).get("full_name") or ""
+    if (
+        not head_repository
+        or head_repository.casefold() != run_repository.casefold()
+        or head.get("ref") != run.get("head_branch")
+    ):
+        return None
+    return pull
+
+
+def verify_pull_request_event(github: GitHub, run: dict, payload: dict) -> bool:
+    """Заменяет данные PR, ревью и комментария из артефакта данными API; False — событие не подтверждено."""
+    pull = trusted_pull_request(
+        github, run, (payload.get("pull_request") or {}).get("number")
+    )
+    if pull is None:
+        return False
+    payload["pull_request"] = pull
+    payload["sender"] = run["actor"]
+    number = pull["number"]
+    if run["event"] == "pull_request_review":
+        review_id = (payload.get("review") or {}).get("id")
+        if type(review_id) is not int or review_id <= 0:
+            return False
+        review = find_object(
+            github, f"{github.root}/pulls/{number}/reviews/{review_id}"
+        )
+        if review is None:
+            return False
+        payload["review"] = review
+    elif run["event"] == "pull_request_review_comment":
+        comment = payload.get("comment") or {}
+        comment_id = comment.get("id")
+        if type(comment_id) is not int or comment_id <= 0:
+            return False
+        trusted = find_object(github, f"{github.root}/pulls/comments/{comment_id}")
+        if payload.get("action") == "deleted":
+            if trusted is not None:
+                return False
+            # Удалённый комментарий не проверить через API: текст из артефакта не показываем.
+            reply_to = comment.get("in_reply_to_id")
+            payload["comment"] = {
+                "id": comment_id,
+                "user": run["actor"],
+                "body": "",
+                "in_reply_to_id": reply_to if type(reply_to) is int else None,
+            }
+            return True
+        if trusted is None or not str(trusted.get("pull_request_url", "")).endswith(
+            f"/pulls/{number}"
+        ):
+            return False
+        payload["comment"] = trusted
+    return True
+
+
 def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
     github = state.github
     cutoff = (datetime.now(UTC) - timedelta(minutes=5)).strftime(
@@ -231,6 +315,15 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
             number = payload.get("pull_request", {}).get("number")
             if pull_numbers and number not in pull_numbers:
                 raise ValueError("Номер PR не совпадает с данными запуска")
+            if run["event"] in PULL_REQUEST_EVENTS and not verify_pull_request_event(
+                github, run, payload
+            ):
+                log(
+                    f"Событие запуска {run['id']} пропущено: "
+                    "данные не подтверждены GitHub API."
+                )
+                state.data["seen"][key] = run["created_at"]
+                continue
             payload.pop("_discord_pr_status", None)
             payload.pop("_discord_review_state", None)
             if format_event(run["event"], payload, config)[0] is not None:
