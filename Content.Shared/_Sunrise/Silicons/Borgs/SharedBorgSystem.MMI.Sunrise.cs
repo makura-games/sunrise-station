@@ -125,12 +125,19 @@ public abstract partial class SharedBorgSystem
 
         OnMmiRoleReset(ent);
 
-        _popup.PopupEntity(Loc.GetString("mmi-reset-role-popup"), ent, actor, PopupType.Large);
+        // Попап не повторяем при повторном предсказании на клиенте: PopupEntity с получателем
+        // дополнительно дедуплицируется через PredictionInstance при приходе серверного события.
+        if (_timing.IsFirstTimePredicted)
+            _popup.PopupEntity(Loc.GetString("mmi-reset-role-popup"), ent, actor, PopupType.Large);
     }
 
     private void PopupResetUnavailable(Entity<MMIComponent> ent, EntityUid? user, bool quiet)
     {
         if (quiet || user == null)
+            return;
+
+        // При quiet попап не показываем вообще, а при повторном предсказании на клиенте — не дублируем.
+        if (!_timing.IsFirstTimePredicted)
             return;
 
         _popup.PopupEntity(Loc.GetString("mmi-reset-role-unavailable"), ent, user.Value, PopupType.SmallCaution);

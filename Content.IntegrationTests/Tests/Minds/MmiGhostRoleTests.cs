@@ -55,6 +55,7 @@ public sealed class MmiGhostRoleTests : GameTest
 
         var entMan = server.ResolveDependency<IEntityManager>();
         var sPlayerMan = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
+        var cPlayerMan = client.ResolveDependency<ISharedPlayerManager>();
         var conHost = client.ResolveDependency<IConsoleHost>();
         var mindSystem = entMan.System<SharedMindSystem>();
         var containerSystem = entMan.System<SharedContainerSystem>();
@@ -74,46 +75,62 @@ public sealed class MmiGhostRoleTests : GameTest
             mmi = entMan.SpawnEntity(MmiProtoId, mapData.GridCoords);
             brain = entMan.SpawnEntity(BrainProtoId, mapData.GridCoords);
         });
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () => session.AttachedEntity == originalPlayerMob);
+        // Клиенту нужно применить серверное состояние, чтобы его сессия видела прикреплённую сущность.
+        await PoolManager.WaitUntil(client, () => cPlayerMan.LocalEntity != null);
 
         // Вставляем пустой мозг в ММИ.
+        var hasSlot = false;
+        var inserted = false;
         await server.WaitPost(() =>
         {
             var mmiComp = entMan.GetComponent<MMIComponent>(mmi);
-            Assert.That(containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot), Is.True);
-            Assert.That(containerSystem.Insert(brain, slot!), Is.True);
+            hasSlot = containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot);
+            inserted = hasSlot && containerSystem.Insert(brain, slot!);
         });
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () => entMan.HasComponent<GhostRoleComponent>(brain));
 
-        var brainGhostRole = entMan.GetComponent<GhostRoleComponent>(brain);
-        Assert.Multiple(() =>
+        uint brainGhostRoleIdentifier = 0;
+        await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(brain), Is.True);
-            Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.True);
-            Assert.That(ghostRoleSystem.GhostRoles.Any(r => r.Owner == brain), Is.True);
+            Assert.That(hasSlot, Is.True);
+            Assert.That(inserted, Is.True);
+            brainGhostRoleIdentifier = entMan.GetComponent<GhostRoleComponent>(brain).Identifier;
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(brain), Is.True);
+                Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.True);
+                Assert.That(ghostRoleSystem.GhostRoles.Any(r => r.Owner == brain), Is.True);
+            });
         });
 
         // Игрок становится призраком и занимает гостевую роль мозга.
         conHost.ExecuteCommand("ghost");
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () =>
+            session.AttachedEntity is { } attached && entMan.HasComponent<GhostComponent>(attached));
 
-        await server.WaitPost(() => ghostRoleSystem.Takeover(session, brainGhostRole.Identifier));
-        await pair.RunTicksSync(10);
+        await server.WaitPost(() => ghostRoleSystem.Takeover(session, brainGhostRoleIdentifier));
+        await PoolManager.WaitUntil(server, () => session.AttachedEntity == mmi);
 
-        var mindId = session.ContentData()!.Mind!.Value;
-        var mind = entMan.GetComponent<MindComponent>(mindId);
-        Assert.Multiple(() =>
+        EntityUid mindId = default;
+        MindComponent? mind = null;
+        await server.WaitAssertion(() =>
         {
-            // Разум перенесён с мозга на ММИ и получил роль киборгового мозга.
-            Assert.That(session.AttachedEntity, Is.EqualTo(mmi));
-            Assert.That(mind.OwnedEntity, Is.EqualTo(mmi));
-            Assert.That(roleSystem.MindHasRole<SiliconBrainRoleComponent>(mindId), Is.True);
+            mindId = session.ContentData()!.Mind!.Value;
+            mind = entMan.GetComponent<MindComponent>(mindId);
+            Assert.Multiple(() =>
+            {
+                // Разум перенесён с мозга на ММИ и получил роль киборгового мозга.
+                Assert.That(session.AttachedEntity, Is.EqualTo(mmi));
+                Assert.That(mind.OwnedEntity, Is.EqualTo(mmi));
+                Assert.That(roleSystem.MindHasRole<SiliconBrainRoleComponent>(mindId), Is.True);
 
-            // Гостевая роль системы ММИ снята с мозга при занятии.
-            Assert.That(entMan.HasComponent<GhostRoleComponent>(brain), Is.False);
-            Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(brain), Is.False);
-            Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
-            Assert.That(ghostRoleSystem.GhostRoles.Any(r => r.Owner == brain), Is.False);
+                // Гостевая роль системы ММИ снята с мозга при занятии.
+                Assert.That(entMan.HasComponent<GhostRoleComponent>(brain), Is.False);
+                Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(brain), Is.False);
+                Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
+                Assert.That(ghostRoleSystem.GhostRoles.Any(r => r.Owner == brain), Is.False);
+            });
         });
 
         // Сбрасываем роль: действующего лица без рук достаточно, мозг не должен потеряться.
@@ -123,20 +140,24 @@ public sealed class MmiGhostRoleTests : GameTest
             var mmiComp = entMan.GetComponent<MMIComponent>(mmi);
             resetResult = borgSystem.TryResetMmiRole((mmi, mmiComp), originalPlayerMob);
         });
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () =>
+            session.AttachedEntity is { } attached && entMan.HasComponent<GhostComponent>(attached));
 
-        var mmiAfter = entMan.GetComponent<MMIComponent>(mmi);
-        Assert.Multiple(() =>
+        await server.WaitAssertion(() =>
         {
-            Assert.That(resetResult, Is.True);
-            Assert.That(entMan.Deleted(brain), Is.False);
-            Assert.That(mmiAfter.BrainSlot.Item, Is.Null);
-            Assert.That(entMan.HasComponent<GhostRoleComponent>(brain), Is.False);
-            Assert.That(entMan.HasComponent<GhostRoleComponent>(mmi), Is.False);
-            Assert.That(session.AttachedEntity, Is.Not.EqualTo(mmi));
-            Assert.That(session.AttachedEntity, Is.Not.Null);
-            Assert.That(entMan.HasComponent<GhostComponent>(session.AttachedEntity!.Value), Is.True);
-            Assert.That(mind.OwnedEntity, Is.EqualTo(session.AttachedEntity));
+            var mmiAfter = entMan.GetComponent<MMIComponent>(mmi);
+            Assert.Multiple(() =>
+            {
+                Assert.That(resetResult, Is.True);
+                Assert.That(entMan.Deleted(brain), Is.False);
+                Assert.That(mmiAfter.BrainSlot.Item, Is.Null);
+                Assert.That(entMan.HasComponent<GhostRoleComponent>(brain), Is.False);
+                Assert.That(entMan.HasComponent<GhostRoleComponent>(mmi), Is.False);
+                Assert.That(session.AttachedEntity, Is.Not.EqualTo(mmi));
+                Assert.That(session.AttachedEntity, Is.Not.Null);
+                Assert.That(entMan.HasComponent<GhostComponent>(session.AttachedEntity!.Value), Is.True);
+                Assert.That(mind!.OwnedEntity, Is.EqualTo(session.AttachedEntity));
+            });
         });
     }
 
@@ -170,36 +191,46 @@ public sealed class MmiGhostRoleTests : GameTest
             entMan.EnsureComponent<GhostRoleComponent>(brain);
             entMan.EnsureComponent<GhostTakeoverAvailableComponent>(brain);
         });
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () => entMan.HasComponent<GhostRoleComponent>(brain));
 
         // Пустой мозг с чужой ролью: система ММИ свою роль поверх не создаёт.
+        var hasSlot = false;
+        var inserted = false;
         await server.WaitPost(() =>
         {
             var mmiComp = entMan.GetComponent<MMIComponent>(mmi);
-            Assert.That(containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot), Is.True);
-            Assert.That(containerSystem.Insert(brain, slot!), Is.True);
+            hasSlot = containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot);
+            inserted = hasSlot && containerSystem.Insert(brain, slot!);
         });
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () => entMan.GetComponent<MMIComponent>(mmi).BrainSlot.Item == brain);
 
-        Assert.Multiple(() =>
+        await server.WaitAssertion(() =>
         {
+            Assert.That(hasSlot, Is.True);
+            Assert.That(inserted, Is.True);
             Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
         });
 
         // Извлекаем мозг: чужая гостевая роль должна сохраниться.
+        var removed = false;
         await server.WaitPost(() =>
         {
             var mmiComp = entMan.GetComponent<MMIComponent>(mmi);
-            Assert.That(containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot), Is.True);
-            Assert.That(containerSystem.Remove(brain, slot!), Is.True);
+            hasSlot = containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot);
+            removed = hasSlot && containerSystem.Remove(brain, slot!);
         });
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () => entMan.GetComponent<MMIComponent>(mmi).BrainSlot.Item == null);
 
-        Assert.Multiple(() =>
+        await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.HasComponent<GhostRoleComponent>(brain), Is.True);
-            Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(brain), Is.True);
-            Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
+            Assert.That(hasSlot, Is.True);
+            Assert.That(removed, Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.HasComponent<GhostRoleComponent>(brain), Is.True);
+                Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(brain), Is.True);
+                Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
+            });
         });
 
         // Теперь мозг занят разумом игрока: вставка переносит разум на ММИ без гостевой роли ММИ.
@@ -207,34 +238,45 @@ public sealed class MmiGhostRoleTests : GameTest
         {
             mindSystem.TransferTo(playerMindId, brain, true);
             var mmiComp = entMan.GetComponent<MMIComponent>(mmi);
-            Assert.That(containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot), Is.True);
-            Assert.That(containerSystem.Insert(brain, slot!), Is.True);
+            hasSlot = containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot);
+            inserted = hasSlot && containerSystem.Insert(brain, slot!);
         });
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () => entMan.GetComponent<MindComponent>(playerMindId).OwnedEntity == mmi);
 
-        var mind = entMan.GetComponent<MindComponent>(playerMindId);
-        Assert.Multiple(() =>
+        MindComponent? mind = null;
+        await server.WaitAssertion(() =>
         {
-            Assert.That(mind.OwnedEntity, Is.EqualTo(mmi));
-            Assert.That(roleSystem.MindHasRole<SiliconBrainRoleComponent>(playerMindId), Is.True);
-            Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
+            Assert.That(hasSlot, Is.True);
+            Assert.That(inserted, Is.True);
+            mind = entMan.GetComponent<MindComponent>(playerMindId);
+            Assert.Multiple(() =>
+            {
+                Assert.That(mind.OwnedEntity, Is.EqualTo(mmi));
+                Assert.That(roleSystem.MindHasRole<SiliconBrainRoleComponent>(playerMindId), Is.True);
+                Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
+            });
         });
 
         // Извлечение снова возвращает разум на мозг и не трогает чужую гостевую роль.
         await server.WaitPost(() =>
         {
             var mmiComp = entMan.GetComponent<MMIComponent>(mmi);
-            Assert.That(containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot), Is.True);
-            Assert.That(containerSystem.Remove(brain, slot!), Is.True);
+            hasSlot = containerSystem.TryGetContainer(mmi, mmiComp.BrainSlotId, out var slot);
+            removed = hasSlot && containerSystem.Remove(brain, slot!);
         });
-        await pair.RunTicksSync(10);
+        await PoolManager.WaitUntil(server, () => entMan.GetComponent<MindComponent>(playerMindId).OwnedEntity == brain);
 
-        Assert.Multiple(() =>
+        await server.WaitAssertion(() =>
         {
-            Assert.That(mind.OwnedEntity, Is.EqualTo(brain));
-            Assert.That(roleSystem.MindHasRole<SiliconBrainRoleComponent>(playerMindId), Is.False);
-            Assert.That(entMan.HasComponent<GhostRoleComponent>(brain), Is.True);
-            Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
+            Assert.That(hasSlot, Is.True);
+            Assert.That(removed, Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(mind!.OwnedEntity, Is.EqualTo(brain));
+                Assert.That(roleSystem.MindHasRole<SiliconBrainRoleComponent>(playerMindId), Is.False);
+                Assert.That(entMan.HasComponent<GhostRoleComponent>(brain), Is.True);
+                Assert.That(entMan.HasComponent<MmiGhostRoleComponent>(brain), Is.False);
+            });
         });
     }
 }
