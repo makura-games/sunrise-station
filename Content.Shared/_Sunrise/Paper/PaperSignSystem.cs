@@ -8,6 +8,9 @@ using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+/// <summary>
+/// Управляет подписанием документов игроками, проверкой возможности подписи и подстановкой поддельных имён.
+/// </summary>
 
 namespace Content.Shared._Sunrise.Paper;
 
@@ -46,6 +49,10 @@ public sealed partial class PaperSignSystem : EntitySystem
 
         args.Verbs.Add(verb);
     }
+    /// <summary>
+    /// Пытается подписать документ от имени указанного пользователя.
+    /// </summary>
+    /// <returns>True, если подпись успешно добавлена; иначе false.</returns>
 
     public bool TrySignPaper(Entity<PaperSignComponent> ent, EntityUid user)
     {
@@ -54,6 +61,10 @@ public sealed partial class PaperSignSystem : EntitySystem
 
         return SignPaper(ent, user);
     }
+     /// <summary>
+    /// Проверяет, может ли пользователь подписать документ (лист не пуст, нет запрета письма, дубликата подписи и в руке есть ручка).
+    /// </summary>
+    /// <returns>True, если все условия для подписи выполнены; иначе false.</returns>
 
     public bool CanSignPaper(Entity<PaperSignComponent> ent, EntityUid user)
     {

@@ -258,7 +258,7 @@ namespace Content.Client.Paper.UI
             // For premade documents, we want to be able to edit them rather than
             // replace them.
             var shouldCopyText = 0 == Input.TextLength && 0 != state.Text.Length;
-            if ((!wasEditing || shouldCopyText) && !HasUnsavedDraft())
+            if ((!wasEditing || shouldCopyText) && !HasUnsavedDraft()) // Sunrise edit - не перезаписываем локальный черновик
             {
                 // We can get repeated messages with state.Mode == Write if another
                 // player opens the UI for reading. In this case, don't update the
@@ -267,6 +267,7 @@ namespace Content.Client.Paper.UI
                 Input.TextRope = Rope.Leaf.Empty;
                 Input.CursorPosition = new TextEdit.CursorPos();
                 Input.InsertAtCursor(state.Text);
+                _lastServerText = state.Text; // Sunrise edit - фиксируем актуальный текст с сервера
             }
 
             _lastServerText = state.Text;
