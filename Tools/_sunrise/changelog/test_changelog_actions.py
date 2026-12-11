@@ -1149,7 +1149,7 @@ class ChangelogActionsTests(unittest.TestCase):
                 },
                 {
                     "id": 125,
-                    "event": "pull_request_target",
+                    "event": "push",
                     "created_at": "2026-08-11T12:15:00Z",
                     "run_started_at": "2026-08-11T12:16:00Z",
                 },
@@ -1460,41 +1460,80 @@ class ChangelogActionsTests(unittest.TestCase):
 
         self.assertEqual(datetime(2026, 8, 10, 12, tzinfo=timezone.utc), checkpoint)
 
+    def test_push_event_resolves_merged_pull_request_by_commit(self):
+        head = "a" * 40
+        pulls = [
+            {"number": 7, "merged_at": None, "base": {"ref": "master"}},
+            {"number": 8, "merged_at": "2026-08-11T12:00:00Z", "base": {"ref": "stable"}},
+            {"number": 9, "merged_at": "2026-08-11T12:00:00Z", "base": {"ref": "master"}},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            with patch.dict("os.environ", {"GITHUB_REPOSITORY": "makura-games/sunrise-station"}), patch.object(
+                changelog_actions,
+                "github_request",
+                return_value=pulls,
+            ) as request:
+                event_path.write_text(json.dumps({"after": head}), encoding="utf-8")
+                self.assertEqual(9, changelog_actions.load_event_pull_request(event_path, "master")["number"])
+                request.assert_called_once_with(f"/repos/makura-games/sunrise-station/commits/{head}/pulls")
+
+                request.reset_mock()
+                event_path.write_text(json.dumps({"after": "0" * 40 + "; rm"}), encoding="utf-8")
+                self.assertIsNone(changelog_actions.load_event_pull_request(event_path, "master"))
+                request.assert_not_called()
+
+    @staticmethod
+    def run_main_in_copy(repo_root, pull_requests):
+        changelog_dir = repo_root / changelog_actions.CHANGELOG_PATH
+        updater_path = repo_root / changelog_actions.UPDATER_PATH
+        changelog_dir.mkdir(parents=True)
+        (repo_root / changelog_actions.PARTS_PATH).mkdir(parents=True)
+        updater_path.parent.mkdir(parents=True)
+        updater_path.write_bytes(
+            (REPO_ROOT / changelog_actions.UPDATER_PATH).read_bytes(),
+        )
+        updater_path.with_name("changelog_schema.py").write_bytes(
+            (REPO_ROOT / "Tools/_sunrise/changelog/changelog_schema.py").read_bytes(),
+        )
+        (changelog_dir / "ChangelogSunrise.yml").write_text("Entries: []\n", encoding="utf-8")
+        event_path = repo_root / "event.json"
+        event_path.write_text("{}", encoding="utf-8")
+        script_path = repo_root / "Tools/_sunrise/changelog/changelog_actions.py"
+
+        with patch.object(changelog_actions, "__file__", str(script_path)), patch.object(
+            sys,
+            "argv",
+            ["changelog_actions.py", "--event-path", str(event_path)],
+        ), patch.object(
+            changelog_actions,
+            "load_checkpoint",
+            return_value=datetime(2026, 8, 11, tzinfo=timezone.utc),
+        ), patch.object(changelog_actions, "list_merged_pull_requests", return_value=pull_requests):
+            changelog_actions.main()
+
+        return yaml.safe_load((changelog_dir / "ChangelogSunrise.yml").read_text(encoding="utf-8"))
+
     def test_main_resolves_repository_root_after_tool_move(self):
         with tempfile.TemporaryDirectory() as directory:
-            repo_root = Path(directory)
-            changelog_dir = repo_root / changelog_actions.CHANGELOG_PATH
-            parts_dir = repo_root / changelog_actions.PARTS_PATH
-            updater_path = repo_root / changelog_actions.UPDATER_PATH
-            changelog_dir.mkdir(parents=True)
-            parts_dir.mkdir(parents=True)
-            updater_path.parent.mkdir(parents=True)
-            updater_path.write_bytes(
-                (REPO_ROOT / changelog_actions.UPDATER_PATH).read_bytes(),
-            )
-            updater_path.with_name("changelog_schema.py").write_bytes(
-                (REPO_ROOT / "Tools/_sunrise/changelog/changelog_schema.py").read_bytes(),
-            )
-            (changelog_dir / "ChangelogSunrise.yml").write_text("Entries: []\n", encoding="utf-8")
-            event_path = repo_root / "event.json"
-            event_path.write_text("{}", encoding="utf-8")
-            script_path = repo_root / "Tools/_sunrise/changelog/changelog_actions.py"
+            self.assertEqual({"Entries": []}, self.run_main_in_copy(Path(directory), []))
 
-            with patch.object(changelog_actions, "__file__", str(script_path)), patch.object(
-                sys,
-                "argv",
-                ["changelog_actions.py", "--event-path", str(event_path)],
-            ), patch.object(
-                changelog_actions,
-                "load_checkpoint",
-                return_value=datetime(2026, 8, 11, tzinfo=timezone.utc),
-            ), patch.object(changelog_actions, "list_merged_pull_requests", return_value=[]):
-                changelog_actions.main()
+    def test_push_without_pull_request_skips_malformed_pull_requests(self):
+        malformed = {
+            "number": 123,
+            "merged": True,
+            "merged_at": "2026-08-11T12:00:00Z",
+            "body": ":cl: Tester\n- add:",
+            "html_url": "https://github.com/makura-games/sunrise-station/pull/123",
+            "user": {"login": "Tester"},
+            "base": {"ref": "master"},
+        }
+        output = io.StringIO()
 
-            self.assertEqual(
-                {"Entries": []},
-                yaml.safe_load((changelog_dir / "ChangelogSunrise.yml").read_text(encoding="utf-8")),
-            )
+        with tempfile.TemporaryDirectory() as directory, redirect_stdout(output):
+            self.assertEqual({"Entries": []}, self.run_main_in_copy(Path(directory), [malformed]))
+
+        self.assertIn("::warning::PR #123 пропущен из-за ошибки разбора", output.getvalue())
 
     def test_discord_rate_limit_retries_are_bounded(self):
         response = Mock(status_code=429)
@@ -2146,14 +2185,14 @@ class ChangelogActionsTests(unittest.TestCase):
 
         self.assertIn("on", document)
         self.assertIn("jobs", document)
-        self.assertIn("pull_request_target:\n    types: [closed]\n    branches: [master]", workflow)
+        self.assertIn("  push:\n    branches: [master]\n", workflow)
+        self.assertNotIn("paths-ignore", workflow)
+        self.assertNotIn("pull_request_target", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("changelog:", workflow)
         self.assertIn("type: string", workflow)
         self.assertIn(":ci: Автор", workflow)
         self.assertIn("Много строк — через gh/API", workflow)
-        self.assertIn("if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true", workflow)
-        self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
         self.assertNotIn("PR_NUMBER:", workflow)
         self.assertIn("MANUAL_CHANGELOG: ${{ inputs.changelog }}", workflow)

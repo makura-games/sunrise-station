@@ -178,9 +178,121 @@ def enqueue(
     log(f"Сохранено в очередь {operation}: {explanation}.")
 
 
+PULL_REQUEST_EVENTS = {
+    "pull_request",
+    "pull_request_review",
+    "pull_request_review_comment",
+}
+# Запуск из форка может ждать одобрения мейнтейнера или не прийти вовсе; дольше этого сбор не держим.
+FORK_RUN_WAIT = timedelta(hours=24)
+
+
+def is_fork_run(github: GitHub, run: dict) -> bool:
+    head_repository = (run.get("head_repository") or {}).get("full_name") or ""
+    return (
+        run["event"] in PULL_REQUEST_EVENTS
+        and head_repository.casefold() != github.repository.casefold()
+    )
+
+
+def find_object(github: GitHub, path: str) -> dict | None:
+    response = github.request("GET", path)
+    if response.status_code == 404:
+        return None
+    if response.status_code != 200:
+        raise GitHubError(
+            f"GitHub HTTP {response.status_code}: "
+            "проверьте доступ и наличие объекта"
+        )
+    return response.json()
+
+
+def trusted_pull_request(github: GitHub, run: dict, number) -> dict | None:
+    """PR из API, если он открыт из ветки запуска: артефакт fork-запуска может быть подменён."""
+    if type(number) is not int or number <= 0:
+        return None
+    pull = find_object(github, f"{github.root}/pulls/{number}")
+    if pull is None:
+        return None
+    head = pull.get("head") or {}
+    head_repository = (head.get("repo") or {}).get("full_name") or ""
+    run_repository = (run.get("head_repository") or {}).get("full_name") or ""
+    if (
+        not head_repository
+        or head_repository.casefold() != run_repository.casefold()
+        or head.get("ref") != run.get("head_branch")
+    ):
+        return None
+    return pull
+
+
+def verify_pull_request_event(github: GitHub, run: dict, payload: dict) -> bool:
+    """Пересобирает событие только из данных API и проверенных полей; False — событие не подтверждено."""
+    action = payload.get("action")
+    if not isinstance(action, str):
+        return False
+    pull = trusted_pull_request(
+        github, run, (payload.get("pull_request") or {}).get("number")
+    )
+    if pull is None:
+        return False
+    # API отдаёт текущее состояние: слияние или закрытие после события не должно попасть в карточку.
+    if (pull.get("merged_at") or "") > run["created_at"]:
+        pull["merged"] = False
+    if (pull.get("closed_at") or "") > run["created_at"]:
+        pull["state"] = "open"
+    # Остальные поля артефакта fork-запуск может подставить: форматтер берёт comment раньше review и тела PR.
+    verified = {
+        "action": action,
+        "repository": payload.get("repository"),
+        "pull_request": pull,
+        "sender": run["actor"],
+    }
+    number = pull["number"]
+    if run["event"] == "pull_request_review":
+        review_id = (payload.get("review") or {}).get("id")
+        if type(review_id) is not int or review_id <= 0:
+            return False
+        review = find_object(
+            github, f"{github.root}/pulls/{number}/reviews/{review_id}"
+        )
+        if review is None:
+            return False
+        verified["review"] = review
+    elif run["event"] == "pull_request_review_comment":
+        comment = payload.get("comment") or {}
+        comment_id = comment.get("id")
+        if type(comment_id) is not int or comment_id <= 0:
+            return False
+        trusted = find_object(github, f"{github.root}/pulls/comments/{comment_id}")
+        if action == "deleted":
+            if trusted is not None:
+                return False
+            # Удалённый комментарий не проверить через API: текст из артефакта не показываем.
+            reply_to = comment.get("in_reply_to_id")
+            verified["comment"] = {
+                "id": comment_id,
+                "user": run["actor"],
+                "body": "",
+                "in_reply_to_id": reply_to if type(reply_to) is int else None,
+            }
+        elif trusted is None or not str(
+            trusted.get("pull_request_url", "")
+        ).endswith(f"/pulls/{number}"):
+            return False
+        else:
+            verified["comment"] = trusted
+    payload.clear()
+    payload.update(verified)
+    return True
+
+
 def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
     github = state.github
     cutoff = (datetime.now(UTC) - timedelta(minutes=5)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+    fork_deadline = (datetime.now(UTC) - FORK_RUN_WAIT).strftime(
         "%Y-%m-%dT%H:%M:%SZ"
     )
     cursor = state.data["cursor"]
@@ -214,7 +326,15 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
         key = f"run:{run['id']}"
         if key in state.data["seen"]:
             continue
-        if run["status"] != "completed":
+        fork = is_fork_run(github, run)
+        if run["status"] != "completed" or run["conclusion"] == "action_required":
+            if fork and run["created_at"] < fork_deadline:
+                log(
+                    f"Событие запуска {run['id']} из форка пропущено: "
+                    "запуск не завершился или не был одобрен за сутки."
+                )
+                state.data["seen"][key] = run["created_at"]
+                continue
             failures.append(run["created_at"])
             log(f"Сбор события {run['id']} ещё не завершён; подождём.")
             continue
@@ -231,6 +351,15 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
             number = payload.get("pull_request", {}).get("number")
             if pull_numbers and number not in pull_numbers:
                 raise ValueError("Номер PR не совпадает с данными запуска")
+            if run["event"] in PULL_REQUEST_EVENTS and not verify_pull_request_event(
+                github, run, payload
+            ):
+                log(
+                    f"Событие запуска {run['id']} пропущено: "
+                    "данные не подтверждены GitHub API."
+                )
+                state.data["seen"][key] = run["created_at"]
+                continue
             payload.pop("_discord_pr_status", None)
             payload.pop("_discord_review_state", None)
             if format_event(run["event"], payload, config)[0] is not None:
@@ -239,9 +368,24 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
             for pending_key, pending in state.data["pending"].items():
                 if pending_key == key or pending_key.startswith(key + ":part"):
                     pending["created_at"] = run["created_at"]
-        except (GitHubError, ValueError, KeyError, TypeError) as error:
+        except (
+            GitHubError,
+            ValueError,
+            KeyError,
+            TypeError,
+            AttributeError,
+        ) as error:
+            # Файл события из форка недоверенный: битые данные не повторяем, сбои GitHub ждём ограниченно.
+            if fork and (
+                not isinstance(error, GitHubError)
+                or run["created_at"] < fork_deadline
+            ):
+                log(f"Событие запуска {run['id']} из форка пропущено: {error}.")
+                state.data["seen"][key] = run["created_at"]
+                continue
             failures.append(run["created_at"])
-            errors += 1
+            if not fork:
+                errors += 1
             log(
                 f"Не получено событие запуска {run['id']}: {error}. "
                 "Оно не отмечено доставленным."
