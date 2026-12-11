@@ -9,6 +9,7 @@ namespace Content.Server._Sunrise.Lathe;
 
 public sealed partial class SunriseLatheProgressSystem : EntitySystem
 {
+    // Эта часть системы отслеживает производство и срок отображения прерывания; InterruptedUntil клиенту не передаётся.
     private static readonly TimeSpan InterruptedDisplayDuration = TimeSpan.FromSeconds(2);
 
     [Dependency] private IGameTiming _timing = default!;
