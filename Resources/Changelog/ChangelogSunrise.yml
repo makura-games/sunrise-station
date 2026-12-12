@@ -5196,3 +5196,194 @@
     message: Старые постеры разкомментированы.
   id: 2060
   url: https://github.com/makura-games/sunrise-station/pull/4911
+- author: Fooksy2304
+  time: '2026-12-05T16:48:01.0000000+00:00'
+  changes:
+  - type: Add
+    message: добавлены очень красивые спарки для различных ламп, консолей технического оборудования
+  - type: Tweak
+    message: Трубчатые и малые светильники, а также стробоскопы используют апстримные корпуса.
+  id: 2061
+  url: https://github.com/makura-games/sunrise-station/pull/4586
+- author: Orvex07
+  time: '2026-12-09T22:31:23.0000000+00:00'
+  changes:
+  - type: Add
+    message: Для милир добавлен выбор между нимбом и различными видами рогов.
+  id: 2062
+  url: https://github.com/makura-games/sunrise-station/pull/4765
+  media:
+  - url: https://github.com/user-attachments/assets/05f6b1c7-9840-46f4-8020-5857b9704e5f
+    description: Скриншоты выбора нимба и рогов
+  - url: https://github.com/user-attachments/assets/a02aab04-07c1-44ef-9335-0407f6e3f5ba
+    description: screenshot-2026-07-10_21-04-38
+  - url: https://github.com/user-attachments/assets/e8c63e30-a224-4d30-a354-0f008a2237b9
+    description: screenshot-2026-07-10_21-05-33
+- author: KaiserMaus
+  time: '2026-12-09T18:35:25.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены скафандр сержанта СБ и EVA главы персонала.
+  - type: Remove
+    message: Удалены устаревшие дубли скафандра и хранилища СБ, старые спрайты пилота и лишние варианты спрайтов.
+  - type: Tweak
+    message: Обновлены характеристики и внешний вид скафандров бригмедика и пилота, улучшена поддержка масок-визуала для ксеноморфов.
+  - type: Remove
+    message: Скафандры больше нельзя красить краской, хватит портить свои вещи.
+  id: 2063
+  url: https://github.com/makura-games/sunrise-station/pull/4879
+  media:
+  - url: https://github.com/user-attachments/assets/463aa159-1ae5-4790-abcc-01f33b53eaad
+    description: Старое
+  - url: https://github.com/user-attachments/assets/3cfdef31-5e2c-4c59-8a6e-0f47fc886bc2
+    description: Новое
+- author: KaiserMaus
+  time: '2026-12-09T16:43:55.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Общий бюджет ядерных оперативников из пяти человек изменён с 290 до 220 ТК без войны и с 410 до 420 ТК при объявлении войны.
+  - type: Fix
+    message: 'Спонсоры Синдиката исправили просчёт: теперь при объявлении войны бонус учитывает и командира оперативников.'
+  id: 2064
+  url: https://github.com/makura-games/sunrise-station/pull/4907
+- author: KaiserMaus
+  time: '2026-12-07T21:48:01.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Эффект артефакта позволяющий проходить сквозь стены и удаление колизии теперь наносит пасивный урон клеточным уроном, около 3х единиц в минуту. Удачи.
+  id: 2065
+  url: https://github.com/makura-games/sunrise-station/pull/4915
+- author: VigersRay
+  time: '2026-12-09T19:04:42.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлена ошибка, из-за которой персональные шаттлы прибытия при позднем присоединении могли сталкиваться в FTL и разрушаться.
+  - type: Fix
+    message: Исправлена проблема с пропускной способностью очереди шаттлов прибытия и одновременной стыковкой на смежных доках при массовом заходе игроков.
+  - type: Tweak
+    message: Теперь игроки в позднем присоединении автоматически пристегиваются к креслу перед полетом.
+  id: 2066
+  url: https://github.com/makura-games/sunrise-station/pull/4924
+- author: deumatizze & OVI
+  time: '2026-12-07T20:45:02.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены конфеты, сахарная вата, шоколадное печенье, булочка с корицей, новогодняя пицца, разновидности новогодних подарков и прочее прочее.
+  id: 2067
+  url: https://github.com/makura-games/sunrise-station/pull/4927
+- author: Hexe2014
+  time: '2026-12-09T23:25:40.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлена красная надпись ERROR при взятии фотографий в руки.
+  - type: Tweak
+    message: Добавлен русский перевод для фотографий.
+  id: 2068
+  url: https://github.com/makura-games/sunrise-station/pull/4928
+  media:
+  - url: https://github.com/user-attachments/assets/e57a1479-48d4-46b3-87cc-2c560f036b9d
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/421b573f-6aac-4750-9b8b-7de7f0ddd05f
+    description: 'СТАЛО:'
+- author: Fooksy2304
+  time: '2026-12-08T15:29:06.0000000+00:00'
+  changes:
+  - type: Add
+    message: сломанные лампы для спрайтеров
+  - type: Fix
+    message: выровнено положение искр относительно настенных ламп
+  id: 2069
+  url: https://github.com/makura-games/sunrise-station/pull/4929
+- author: deumatizze & diamuwanderfolt
+  time: '2026-12-07T23:04:36.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены новые разновидности бетонного пола.
+  id: 2070
+  url: https://github.com/makura-games/sunrise-station/pull/4930
+- author: KaiserMaus
+  time: '2026-12-09T23:40:53.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Переработаны баллистические боеприпасы. Обычные и Экспансивные патроны получили выраженное останавливающее действие, тогда как ПП и ББ больше не замедляют цель при попаданиях.
+  - type: Tweak
+    message: Большая часть урона по стамине ( теперь 1-5 урона стамине)  от пуль заменена временным замедлением. Отдельно настроены резиновые. Крупнокалиберные антиматериальные патроны в больше степени остались прежними.
+  - type: Tweak
+    message: Патроны ПП-типа против тяжёлой брони (55%+) показывают результат, близкий к ванильным боеприпасам.
+  - type: Remove
+    message: Кто-то украл устаревшее руководство из гайдбука! Кто же это был?!.
+  id: 2071
+  url: https://github.com/makura-games/sunrise-station/pull/4931
+- author: KaiserMaus
+  time: '2026-12-09T18:49:59.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: 'Зажигательные патроны теперь имеют собственный модификатор урона по броне. Его значение стандартизировано на уровне вдвое ниже, чем у Стандарт-патронов аналогичного калибра. Это устраняет ситуацию, когда зажигательные патроны превосходили даже бронебойные по эффективности против брони, сохраняя при этом их уникальные свойства: поджог, освещение и дополнительный урон от ожогов.'
+  id: 2072
+  url: https://github.com/makura-games/sunrise-station/pull/4932
+- author: Hexe2014
+  time: '2026-12-09T21:27:02.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Переведены кнопки действий аварийного отсека скафандра.
+  id: 2073
+  url: https://github.com/makura-games/sunrise-station/pull/4937
+  media:
+  - url: https://github.com/user-attachments/assets/4ac20c4a-86f5-4c8f-a404-813449f8ecd6
+    description: 'Было:'
+  - url: https://github.com/user-attachments/assets/24ddcddc-a4ce-420b-bc2b-f1fc4f5069dd
+    description: 'Стало:'
+  - url: https://github.com/user-attachments/assets/8fe3b4a7-38fd-4099-a3a8-4b45f1167c43
+    description: image
+- author: Hexe2014
+  time: '2026-12-10T19:13:02.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлено отображение текстур праздничных шлемов РИГ ОБР и скафандров Синдиката при надевании.
+  id: 2074
+  url: https://github.com/makura-games/sunrise-station/pull/4942
+  media:
+  - url: https://github.com/user-attachments/assets/64c32103-ecc8-470b-8ff0-9684839feffa
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/d9051a49-819f-4721-a21f-80fdc342c09b
+    description: 'Стало:'
+  - url: https://github.com/user-attachments/assets/d94421d0-032e-440c-b9f1-574b0a8bb1b5
+    description: Снимок экрана 2026-12-10 213200
+  - url: https://github.com/user-attachments/assets/2c879c4b-ebc3-4e23-ba44-a8197f4f3544
+    description: Снимок экрана 2026-12-10 213643
+- author: Hexe2014
+  time: '2026-12-11T13:04:33.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлены ERROR'ы у шлемов Р.И.Г. и скафандров ОБР.
+  id: 2075
+  url: https://github.com/makura-games/sunrise-station/pull/4954
+  media:
+  - url: https://github.com/user-attachments/assets/36c23ead-31aa-4466-ab43-5ca176e77ecd
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/ff995838-0f3c-4e2f-a807-61c6305b7970
+    description: 'СТАЛО:'
+- author: Hexe2014
+  time: '2026-12-12T09:17:21.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Управление любым мехом теперь занимает обе руки пилота, как и у «Рипли», у подов - одну.
+  id: 2076
+  url: https://github.com/makura-games/sunrise-station/pull/4956
+  media:
+  - url: https://github.com/user-attachments/assets/5d1a2647-9610-4841-8646-4c2fa5f5e265
+    description: image
+- author: Hexe2014
+  time: '2026-12-12T11:19:27.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Переведены непереведённые расовые действия.
+  - type: Tweak
+    message: Исправлен регистр названия действия «инъекция аварийного отсека».
+  id: 2077
+  url: https://github.com/makura-games/sunrise-station/pull/4941
+  media:
+  - url: https://github.com/user-attachments/assets/453e0a60-1e60-41e3-a7e3-c83a05978141
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/723dee09-5dcc-4fe6-85e9-f94199c7e538
+    description: 'СТАЛО:'
