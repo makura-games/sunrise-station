@@ -1,0 +1,771 @@
+- type: entity
+  id: BaseBarricadeCover
+  parent: BaseStructure
+  abstract: true
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    noRot: false
+    drawdepth: Mobs
+    layers:
+    - state: full_0
+  - type: Icon
+    state: full_0
+  - type: IconSmooth
+    mode: Linear
+    base: full_
+  - type: Appearance
+  - type: ProjectileCover
+  - type: InteractionOutline
+  - type: Climbable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,-0.25"
+        density: 60
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+        - LowImpassable
+        - BulletImpassable
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Tag
+    tags:
+    - ForceNoFixRotations
+
+- type: entity
+  id: BaseSteelBarricade
+  parent: BaseBarricadeCover
+  abstract: true
+  name: steel barricade
+  description: Steel plates welded into a waist-high barrier. Stops a good share of the shots crossing it.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Barricades/steel.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Barricades/steel.rsi
+  - type: IconSmooth
+    key: BarricadeSteel
+  - type: SmoothDamageStages
+    thresholds: [ 50, 100, 150 ]
+  - type: ProjectileCover
+    blockChance: 0.75
+  - type: Pierceable
+    level: Metal
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Injurable
+    damageContainer: BarricadeSteel
+  - type: Repairable
+    qualityNeeded: Welding
+    fuelCost: 5
+    damage:
+      types:
+        Blunt: -50
+        Slash: -50
+        Piercing: -50
+        Heat: -50
+        Shock: -50
+        Structural: -50
+        Mangleness: 5
+    doAfterDelay: 2
+
+- type: entity
+  id: BarricadeSteel
+  parent: BaseSteelBarricade
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Construction
+    graph: BarricadeCover
+    node: steel
+
+- type: entity
+  id: BarricadeSteelSandFrame
+  parent: BarricadeSteel
+  name: partially sandbagged steel barricade
+  description: Steel plates with sandbags piled against them.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Barricades/steel_sand.rsi
+    layers:
+    - state: craft_0
+      map: [ "enum.ConstructionVisuals.Layer" ]
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Barricades/steel_sand.rsi
+    state: craft_0
+  - type: IconSmooth
+    enabled: false
+  - type: GenericVisualizer
+    visuals:
+      enum.ConstructionVisuals.Key:
+        enum.ConstructionVisuals.Layer:
+          steelSand1: { state: craft_0 }
+          steelSand2: { state: craft_0_1 }
+          steelSand3: { state: craft_0_2 }
+          steelSand4: { state: craft_0_3 }
+          steelSand5: { state: craft_0_4 }
+  - type: Construction
+    graph: BarricadeCover
+    node: steelSand1
+
+- type: entity
+  id: BarricadeSteelSand
+  parent: BaseSteelBarricade
+  name: sandbagged steel barricade
+  description: Steel plates backed by tightly packed sandbags.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Barricades/steel_sand.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Barricades/steel_sand.rsi
+  - type: IconSmooth
+    key: BarricadeSteelSand
+  - type: SmoothDamageStages
+    thresholds: [ 85, 175, 250 ]
+  - type: ProjectileCover
+    blockChance: 0.90
+  - type: Pierceable
+    level: HardenedMetal
+  - type: Reflect
+    reflectProb: 0.05
+    spread: 360
+    soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
+    reflects:
+    - NonEnergy
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 350
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+          MaterialSandbag1:
+            min: 1
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Repairable
+    damage:
+      types:
+        Blunt: -50
+        Slash: -50
+        Piercing: -50
+        Heat: -50
+        Shock: -50
+        Structural: -50
+        Mangleness: 15
+  - type: Construction
+    graph: BarricadeCover
+    node: steelSand
+- type: damageContainer
+  id: BarricadeSteel
+  supportedGroups:
+  - Brute
+  supportedTypes:
+  - Heat
+  - Shock
+  - Structural
+  - Mangleness
+
+- type: entity
+  id: BarricadeSteelFrame
+  parent: BaseStructure
+  name: unfinished steel barricade
+  description: A partially assembled steel barricade.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Barricades/steel.rsi
+    noRot: false
+    layers:
+    - state: craft_0
+      map: [ "enum.ConstructionVisuals.Layer" ]
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Barricades/steel.rsi
+    state: craft_0
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ConstructionVisuals.Key:
+        enum.ConstructionVisuals.Layer:
+          steelFrame: { state: craft_0 }
+          steelReady: { state: craft_0_1 }
+  - type: InteractionOutline
+  - type: Climbable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,-0.25"
+        density: 60
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+        - LowImpassable
+  - type: Construction
+    graph: BarricadeCover
+    node: steelFrame
+    defaultTarget: steel
+
+- type: entity
+  id: BarricadeWood
+  parent: BaseBarricadeCover
+  name: wooden barricade
+  description: Planks nailed into a waist-high barrier. Better than nothing.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Barricades/wooden.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Barricades/wooden.rsi
+  - type: IconSmooth
+    key: BarricadeWood
+  - type: SmoothDamageStages
+    thresholds: [ 25, 50, 75 ]
+  - type: ProjectileCover
+    blockChance: 0.6
+  - type: Pierceable
+    level: Wood
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 3
+  - type: FireVisuals
+    sprite: Effects/fire.rsi
+    normalState: 1
+  - type: Construction
+    graph: BarricadeCover
+    node: wood
+  - type: Tag
+    tags:
+    - ForceNoFixRotations
+    - Wooden
+
+- type: entity
+  id: BarricadeSandbags
+  parent: BaseBarricadeCover
+  name: sandbag barricade
+  description: A wall of sandbags. Few things you could carry soak up gunfire better.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Barricades/sandbags.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Barricades/sandbags.rsi
+  - type: IconSmooth
+    key: BarricadeSandbags
+  - type: SmoothDamageStages
+    thresholds: [ 35, 70, 105 ]
+  - type: ProjectileCover
+    blockChance: 0.85
+  - type: Pierceable
+    level: Metal
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialSandbag1:
+            min: 1
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Construction
+    graph: BarricadeSandbags
+    node: sandbags
+
+- type: entity
+  id: BarricadeSandbagsFrame
+  parent: BaseStructure
+  name: unfinished sandbag barricade
+  description: A few sandbags on top of each other. Some cover already, and a few more bags would finish it.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Barricades/sandbags.rsi
+    noRot: false
+    layers:
+    - state: building_1
+      map: [ "enum.ConstructionVisuals.Layer" ]
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Barricades/sandbags.rsi
+    state: building_1
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ConstructionVisuals.Key:
+        enum.ConstructionVisuals.Layer:
+          bags1: { state: building_1 }
+          bags2: { state: building_2 }
+          bags3: { state: building_3 }
+          bags4: { state: building_4 }
+          bags5: { state: building_5 }
+  - type: ProjectileCover
+    blockChance: 0.4
+  - type: Pierceable
+    level: Metal
+  - type: InteractionOutline
+  - type: Climbable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.25"
+        density: 60
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+        - LowImpassable
+        - BulletImpassable
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialSandbag1:
+            min: 0
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Construction
+    graph: BarricadeSandbags
+    node: bags1
+  - type: Tag
+    tags:
+    - ForceNoFixRotations
+
+- type: constructionGraph
+  id: BarricadeSandbags
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: bags1
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+
+  - node: bags1
+    entity: BarricadeSandbagsFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: bags2
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: bags2
+    entity: BarricadeSandbagsFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: bags3
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: bags1
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: bags3
+    entity: BarricadeSandbagsFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: bags4
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: bags2
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: bags4
+    entity: BarricadeSandbagsFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: bags5
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: bags3
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: bags5
+    entity: BarricadeSandbagsFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: sandbags
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: bags4
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: sandbags
+    entity: BarricadeSandbags
+    edges:
+    - to: bags5
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+- type: constructionGraph
+  id: BarricadeCover
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: steelFrame
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 2
+    - to: wood
+      steps:
+      - material: WoodPlank
+        amount: 4
+        doAfter: 3
+  - node: steelFrame
+    entity: BarricadeSteelFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: steelReady
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 2
+
+  - node: steelReady
+    entity: BarricadeSteelFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: steel
+      steps:
+      - tool: Welding
+        doAfter: 2
+    - to: steelFrame
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: steel
+    entity: BarricadeSteel
+    edges:
+    - to: steelSand1
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity {}
+      conditions:
+      - !type:EntityAnchored
+        anchored: true
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+      - tool: Welding
+        doAfter: 4
+
+  - node: steelSand1
+    entity: BarricadeSteelSandFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: steelSand2
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: steel
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: steelSand2
+    entity: BarricadeSteelSandFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: steelSand3
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: steelSand1
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: steelSand3
+    entity: BarricadeSteelSandFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: steelSand4
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: steelSand2
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: steelSand4
+    entity: BarricadeSteelSandFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: steelSand5
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: steelSand3
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: steelSand5
+    entity: BarricadeSteelSandFrame
+    actions:
+    - !type:AppearanceChange
+    edges:
+    - to: steelSand
+      steps:
+      - material: Sandbag
+        amount: 1
+        doAfter: 1
+    - to: steelSand4
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: steelSand
+    entity: BarricadeSteelSand
+    edges:
+    - to: steelSand5
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialSandbag1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+  - node: wood
+    entity: BarricadeWood
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 3
+      - !type:DeleteEntity {}
+      conditions:
+      - !type:EntityAnchored
+        anchored: true
+      steps:
+      - tool: Prying
+        doAfter: 4
+
+- type: construction
+  id: BarricadeSteel
+  graph: BarricadeCover
+  startNode: start
+  targetNode: steel
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: true
+  canBuildInImpassable: false
+  conditions:
+    - !type:TileNotBlocked
+
+- type: construction
+  id: BarricadeWood
+  graph: BarricadeCover
+  startNode: start
+  targetNode: wood
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: true
+  canBuildInImpassable: false
+  conditions:
+    - !type:TileNotBlocked
+
+- type: construction
+  id: BarricadeSandbags
+  graph: BarricadeSandbags
+  startNode: start
+  targetNode: sandbags
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: true
+  canBuildInImpassable: false
+  conditions:
+    - !type:TileNotBlocked

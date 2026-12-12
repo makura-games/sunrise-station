@@ -36,6 +36,7 @@
   id: MobFelinidBase
   abstract: true
   components:
+  - type: Unlucky
   - type: Interactions
   - type: MultiHandedItem
   - type: OwOAccent
