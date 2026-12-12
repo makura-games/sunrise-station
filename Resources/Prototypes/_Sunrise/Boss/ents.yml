@@ -232,8 +232,10 @@
       prob: 0.1
     - id: WeaponMeleeMoltenAmputator
       prob: 0.1
-    - id: WeaponProtoKineticHeavy
+    - id: SalvageEquipmentSpawnerValuable
       prob: 0.5
+    - id: SalvageEquipmentSpawnerCommon
+      prob: 0.9
     - id: EnergyShield
       prob: 0.9
     - id: WeaponShotgunCycler

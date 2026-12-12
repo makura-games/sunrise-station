@@ -68,9 +68,9 @@
 # region Sidearm
 - type: entity
   name: proto-kinetic blaster
-  id: WeaponProtoKineticBlaster
+  id: SunriseWeaponProtoKineticBlaster
   parent: [BaseItem, BaseSalvageMiningContraband]
-  description: Fires low-damage kinetic bolts at a shorter range.
+  description: Fires low-damage kinetic bolts at a shorter range. Can be used like price-gun.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_blaster.rsi
@@ -133,7 +133,7 @@
   name: proto-kinetic repeater
   id: WeaponProtoKineticRepeater
   parent: [ BaseItem, BaseSalvageMiningContraband ]
-  description: Fires a barrage of low-damage kinetic bolts at a short range.
+  description: Fires a barrage of low-damage kinetic bolts at a short range. Can be used like price-gun.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_repeater.rsi
@@ -209,7 +209,7 @@
 # region Automatic
 - type: entity
   name: proto-kinetic carbine
-  id: WeaponProtoKineticCarbine
+  id: SunriseWeaponProtoKineticCarbine
   parent: [WeaponProtoKineticAcceleratorBase, BaseSalvageContraband]
   description: Fires a barrage of low-damage kinetic bolts at a short range.
   components:
@@ -269,7 +269,7 @@
 
 - type: entity
   name: proto-kinetic chain accelerator
-  id: WeaponProtoKineticChainAccelerator
+  id: SunriseWeaponProtoKineticChainAccelerator
   parent: [WeaponProtoKineticAcceleratorBase, BaseSalvageContraband]
   description: Fires a steady stream of low-damage kinetic bolts at a short range.
   components:
@@ -341,8 +341,8 @@
 # region Special-Adv
 - type: entity
   name: proto-kinetic disassembler # Auto-shotgun?
-  id: WeaponProtoKineticDisassembler
-  description: Fires lower damage kinetic bolts than a Proto-kinetic Accelerator, but at a more rapid rate. Great for tearing down structures.
+  id: SunriseWeaponProtoKineticDisassembler
+  description: A rapid-firing proto-kinetic weapon that scatters multiple low-damage projectiles with each shot. Its spread makes it less effective at mining, but dangerous at close range.
   parent: [BaseItem, BaseSalvageMiningContraband]
   components:
     - type: Sprite
@@ -393,7 +393,7 @@
 
 - type: entity
   name: proto-kinetic railgun
-  id: WeaponProtoKineticRailgun
+  id: SunriseWeaponProtoKineticRailgun
   description: Fires higher-damage kinetic bolts at a longer range.
   parent: [BaseItem, BaseSalvageMiningContraband]
   components:
