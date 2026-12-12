@@ -553,5 +553,3 @@
     - HighRiskItem
   - type: StealTarget
     stealGroup: BoxFolderQmClipboard
-  - type: AccessReader #Sunrise-edit
-    access: [["CargoPurchaseAccess"]] #Sunrise-edit

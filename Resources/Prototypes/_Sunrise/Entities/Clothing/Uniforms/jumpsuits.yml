@@ -541,6 +541,9 @@
   - type: Clothing
     sprite: _Sunrise/Clothing/Uniforms/undershirt.rsi
     equippedState: equipped-INNERCLOTHING
+  - type: Tag
+    tags:
+    - Underwear
 
 - type: entity
   parent: ClothingUniformBase
