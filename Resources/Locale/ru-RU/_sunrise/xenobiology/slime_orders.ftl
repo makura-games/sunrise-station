@@ -15,6 +15,7 @@ slime-orders-history-empty = Завершённых заказов пока не
 slime-orders-history-entry = Заказ №{ $id } — { $manifest } — { $reward }
 slime-orders-no-offers = В этой категории предложений нет.
 slime-orders-order-id = ID №{ $id }
+slime-orders-order-heading = [color={$tier-color}]{ $tier }[/color]  [color={$id-color}]ID №{ $id }[/color]
 slime-orders-tier-common = Обычный тир
 slime-orders-tier-mid = Средний тир
 slime-orders-tier-rare = Редкий тир

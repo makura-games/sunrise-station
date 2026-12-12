@@ -1,0 +1,112 @@
+- type: extractReaction
+  id: SlimePlasmaReactionOrangeFlash
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:Flash
+      rangePerUnit: 3
+      maxRange: 3
+      duration: 4
+    scalingOffset: 1
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionYellowEmp
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:Emp
+      rangeModifier: 1
+      maxRange: 3
+      energyConsumption: 12500
+      duration: 10
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionSilverJelly
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSilverJelly }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionSepiaTiles
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSepiaTiles }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionSepiaHyperzine
+  requirements:
+    Water: 15
+  outputs:
+    Stimulants: 60
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionPinkPax
+  requirements:
+    Plasma: 15
+  outputs:
+    Pax: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionOilExplosion
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:Explosion
+      explosionType: Default
+      intensityPerUnit: 0.25
+      maxTotalIntensity: 30
+      intensitySlope: 4
+      maxIntensity: 3
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionLightPinkPaxFoam
+  requirements:
+    Water: 15
+  outputs:
+    Pax: 100
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.034
+      prototypeId: Foam
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionBlackUnstableMutagen
+  requirements:
+    Blood: 15
+  outputs:
+    UnstableMutagen: 50
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionBlackStableMutagen
+  requirements:
+    Plasma: 15
+  outputs:
+    StableMutagen: 50
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionBlackDarvinium
+  requirements:
+    Water: 15
+  outputs:
+    Darvinium: 50
+  effects: [ ]
+  shouldDelete: false

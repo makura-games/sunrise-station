@@ -558,7 +558,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeLiquidReactionCapsaicinOil, SlimeGasReactionTearGas ]
+    extractReactions: [ SlimeLiquidReactionCapsaicinOil, SlimeGasReactionTearGas, SlimePlasmaReactionOrangeFlash ]
 
 - type: entity
   id: SunriseSlimeExtractPurple
@@ -610,7 +610,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionSlimeBattery ]
+    extractReactions: [ SlimeItemReactionSlimeBattery, SlimeBloodReactionYellowEmp ]
 
 - type: entity
   id: SunriseSlimeExtractDarkPink
@@ -620,6 +620,10 @@
   - type: Sprite
     layers:
     - state: slime_darkpink_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeItemReactionPlasmaSheets, SlimeItemReactionPlasticSheets ]
 
 - type: entity
   id: SunriseSlimeExtractDarkBlue
@@ -632,6 +636,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
+    # TODO: добавить защиту от огня и пепельных бурь после появления Лаваленда.
     extractReactions: [ SlimeLiquidReactionLeporazine, SlimeGasReactionFrezon ]
 
 - type: entity
@@ -645,7 +650,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionSilverIngots ]
+    extractReactions: [ SlimeItemReactionSilverIngots, SlimeBloodReactionSilverJelly ]
 
 - type: entity
   id: SunriseSlimeExtractBluespace
@@ -668,6 +673,11 @@
   - type: Sprite
     layers:
     - state: slime_sepia_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    # TODO: добавить остановку времени после появления Ратвара.
+    extractReactions: [ SlimeItemReactionSepiaTiles, SlimeLiquidReactionSepiaHyperzine ]
 
 - type: entity
   id: SunriseSlimeExtractAzure
@@ -748,6 +758,10 @@
   - type: Sprite
     layers:
     - state: slime_pink_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionPinkPax ]
 
 - type: entity
   id: SunriseSlimeExtractGold
@@ -775,6 +789,10 @@
   - type: Sprite
     layers:
     - state: slime_oil_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimePlasmaReactionOilExplosion ]
 
 - type: entity
   id: SunriseSlimeExtractLightPink
@@ -787,7 +805,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeLiquidReactionCognizine ]
+    extractReactions: [ SlimeLiquidReactionCognizine, SlimeWaterReactionLightPinkPaxFoam ]
 
 - type: entity
   id: SunriseSlimeExtractBlack
@@ -797,6 +815,10 @@
   - type: Sprite
     layers:
     - state: slime_black_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeBloodReactionBlackUnstableMutagen, SlimePlasmaReactionBlackStableMutagen, SlimeWaterReactionBlackDarvinium ]
 
 - type: entity
   id: SunriseSlimeExtractBananium

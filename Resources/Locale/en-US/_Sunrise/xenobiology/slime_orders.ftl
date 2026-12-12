@@ -15,6 +15,7 @@ slime-orders-history-empty = No completed orders yet.
 slime-orders-history-entry = Order #{ $id } — { $manifest } — { $reward }
 slime-orders-no-offers = No orders are available in this category.
 slime-orders-order-id = ID#{ $id }
+slime-orders-order-heading = [color={$tier-color}]{ $tier }[/color]  [color={$id-color}]ID#{ $id }[/color]
 slime-orders-tier-common = Common tier
 slime-orders-tier-mid = Mid tier
 slime-orders-tier-rare = Rare tier

@@ -154,7 +154,11 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
             };
             var body = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(8) };
             var heading = new RichTextLabel();
-            heading.SetMarkup($"[color={GetTierColor(order.Tier)}]{Loc.GetString(GetTierNameKey(order.Tier))}[/color]  [color=#00f0ff]{Loc.GetString("slime-orders-order-id", ("id", order.OrderId))}[/color]");
+            heading.SetMarkup(Loc.GetString("slime-orders-order-heading",
+                ("tier", Loc.GetString(GetTierNameKey(order.Tier))),
+                ("id", order.OrderId),
+                ("tier-color", GetTierColor(order.Tier)),
+                ("id-color", "#00f0ff")));
             var manifest = new RichTextLabel();
             manifest.SetMarkup(FormatOrder(order));
             var reward = new RichTextLabel();

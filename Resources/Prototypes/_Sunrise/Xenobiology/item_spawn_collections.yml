@@ -70,6 +70,18 @@
     amount: 2
 
 - type: entitySpawnCollection
+  id: SlimeItemSpawnSilverJelly
+  entities:
+  - entity: FoodMeatSlimeJelly
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnSepiaTiles
+  entities:
+  - entity: FloorTileItemSepia
+    amount: 30
+
+- type: entitySpawnCollection
   id: SlimeItemSpawnBluespaceCrystals
   entities:
   - entity: Bluecrystal1

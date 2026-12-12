@@ -61,24 +61,44 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         }
     }
 
-    public bool TryAcceptOrder(EntityUid stationUid, EntityUid consoleUid, string orderId)
+    public bool CanAcceptOrder(EntityUid stationUid, EntityUid consoleUid, string orderId)
     {
         if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
             _station.GetOwningStation(consoleUid) != stationUid)
             return false;
 
         var offer = station.Offers.FirstOrDefault(order => order.OrderId == orderId);
-        if (offer == null || !CanPayOrder(stationUid, consoleUid, offer) ||
-            !SlimeOrderStationSystem.TryAcceptOrder(station, offer, consoleUid, canPay: true))
+        return offer != null && CanPayOrder(stationUid, consoleUid, offer) &&
+            SlimeOrderStationSystem.CanAcceptOrder(station, offer, canPay: true);
+    }
+
+    public bool TryAcceptOrder(EntityUid stationUid, EntityUid consoleUid, string orderId)
+    {
+        if (!CanAcceptOrder(stationUid, consoleUid, orderId) ||
+            !TryComp<SlimeOrderStationComponent>(stationUid, out var station))
+            return false;
+
+        var offer = station.Offers.First(order => order.OrderId == orderId);
+        if (!SlimeOrderStationSystem.TryAcceptOrder(station, offer, consoleUid, canPay: true))
             return false;
 
         UpdateStationUis(stationUid, station);
         return true;
     }
 
-    public bool TrySkipOrder(EntityUid stationUid, string orderId)
+    public bool CanSkipOrder(EntityUid stationUid, EntityUid consoleUid, string orderId)
     {
         if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
+            _station.GetOwningStation(consoleUid) != stationUid)
+            return false;
+
+        return SlimeOrderStationSystem.CanSkipOrder(station, orderId);
+    }
+
+    public bool TrySkipOrder(EntityUid stationUid, EntityUid consoleUid, string orderId)
+    {
+        if (!CanSkipOrder(stationUid, consoleUid, orderId) ||
+            !TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
             !SlimeOrderStationSystem.TrySkipOrder(station, orderId))
             return false;
 
@@ -172,7 +192,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
     private void OnSkip(Entity<SlimeOrderConsoleComponent> ent, ref SlimeOrderSkipMessage args)
     {
         if (_station.GetOwningStation(ent.Owner) is { } stationUid)
-            TrySkipOrder(stationUid, args.OrderId);
+            TrySkipOrder(stationUid, ent.Owner, args.OrderId);
     }
 
     private void OnCancel(Entity<SlimeOrderConsoleComponent> ent, ref SlimeOrderCancelMessage args)
@@ -181,10 +201,19 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             TryCancelOrder(stationUid, ent.Owner);
     }
 
-    public bool TryCancelOrder(EntityUid stationUid, EntityUid consoleUid)
+    public bool CanCancelOrder(EntityUid stationUid, EntityUid consoleUid)
     {
         if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
-            station.ActiveConsole != consoleUid || station.ActiveOrder == null)
+            _station.GetOwningStation(consoleUid) != stationUid)
+            return false;
+
+        return SlimeOrderStationSystem.CanCancelOrder(station, consoleUid);
+    }
+
+    public bool TryCancelOrder(EntityUid stationUid, EntityUid consoleUid)
+    {
+        if (!CanCancelOrder(stationUid, consoleUid) ||
+            !TryComp<SlimeOrderStationComponent>(stationUid, out var station))
             return false;
 
         ReturnSamples(consoleUid);
@@ -197,39 +226,74 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
 
     private void OnInsertSample(Entity<SlimeOrderConsoleComponent> ent, ref InteractUsingEvent args)
     {
-        if (_station.GetOwningStation(ent.Owner) is not { } stationUid ||
-            !TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
-            station.ActiveConsole != ent.Owner || station.ActiveOrder == null)
+        if (_station.GetOwningStation(ent.Owner) is not { } stationUid)
             return;
 
-        if (TryCompleteOrder(stationUid, ent.Owner))
-            return;
+        args.Handled = TryInsertSample(stationUid, ent.Owner, args.User, args.Used);
+    }
 
-        var prototypeId = MetaData(args.Used).EntityPrototype?.ID;
-        if (!HasComp<SlimeExtractComponent>(args.Used) || prototypeId == null ||
-            !CanAcceptSample(ent.Owner, station.ActiveOrder.Manifest, prototypeId))
+    public bool CanInsertSample(EntityUid stationUid, EntityUid consoleUid, EntityUid sampleUid)
+    {
+        if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
+            _station.GetOwningStation(consoleUid) != stationUid || station.ActiveConsole != consoleUid ||
+            station.ActiveOrder == null || !HasComp<SlimeExtractComponent>(sampleUid) ||
+            MetaData(sampleUid).EntityPrototype?.ID is not { } prototypeId ||
+            !CanAcceptSample(consoleUid, station.ActiveOrder.Manifest, prototypeId))
+            return false;
+
+        var stagedCount = 0;
+        for (var i = 0; i < SlimeOrderConsoleComponent.SamplesContainerCount; i++)
         {
-            _popup.PopupEntity(Loc.GetString("slime-orders-sample-unrequested"), ent.Owner, args.User);
-            args.Handled = true;
-            return;
+            if (!_container.TryGetContainer(consoleUid, GetSampleContainerName(i), out var baseContainer) ||
+                baseContainer is not ContainerSlot container)
+                continue;
+
+            if (container.ContainedEntity != null)
+                stagedCount++;
         }
+
+        return stagedCount < SlimeOrderConsoleComponent.SamplesContainerCount;
+    }
+
+    public bool TryInsertSample(EntityUid stationUid, EntityUid consoleUid, EntityUid userUid, EntityUid sampleUid)
+    {
+        if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
+            _station.GetOwningStation(consoleUid) != stationUid || station.ActiveConsole != consoleUid ||
+            station.ActiveOrder == null)
+            return false;
+
+        if (TryCompleteOrder(stationUid, consoleUid))
+            return true;
+
+        var prototypeId = MetaData(sampleUid).EntityPrototype?.ID;
+        if (!HasComp<SlimeExtractComponent>(sampleUid) || prototypeId == null ||
+            !CanAcceptSample(consoleUid, station.ActiveOrder.Manifest, prototypeId))
+        {
+            _popup.PopupEntity(Loc.GetString("slime-orders-sample-unrequested"), consoleUid, userUid);
+            return true;
+        }
+
+        if (!CanInsertSample(stationUid, consoleUid, sampleUid))
+            return true;
 
         for (var i = 0; i < SlimeOrderConsoleComponent.SamplesContainerCount; i++)
         {
-            var container = _container.EnsureContainer<ContainerSlot>(ent.Owner, GetSampleContainerName(i));
+            if (!_container.TryGetContainer(consoleUid, GetSampleContainerName(i), out var baseContainer) ||
+                baseContainer is not ContainerSlot container)
+                continue;
+
             if (container.ContainedEntity != null)
                 continue;
 
-            args.Handled = true;
-            if (_container.Insert(args.Used, container))
-                TryCompleteOrder(stationUid, ent.Owner);
+            if (_container.Insert(sampleUid, container))
+                TryCompleteOrder(stationUid, consoleUid);
             else
-                _popup.PopupEntity(Loc.GetString("slime-orders-sample-insert-failed"), ent.Owner, args.User);
+                _popup.PopupEntity(Loc.GetString("slime-orders-sample-insert-failed"), consoleUid, userUid);
             UpdateStationUis(stationUid, station);
-            return;
+            return true;
         }
 
-        args.Handled = true;
+        return true;
     }
 
     private bool HasResearchServer(EntityUid consoleUid)
@@ -256,7 +320,9 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         SlimeOrderTierPrototype tier)
     {
         var extract = tier.Extracts[_random.Next(tier.Extracts.Count)];
-        var amount = _random.Next(tier.MinExtractAmount, tier.MaxExtractAmount + 1);
+        var minimumAmount = Math.Clamp(tier.MinExtractAmount, 1, SlimeOrderConsoleComponent.SamplesContainerCount);
+        var maximumAmount = Math.Clamp(tier.MaxExtractAmount, minimumAmount, SlimeOrderConsoleComponent.SamplesContainerCount);
+        var amount = _random.Next(minimumAmount, maximumAmount + 1);
         var points = payout == SlimeOrderPayoutType.Credits ? 0 : tier.ResearchPoints;
         var credits = payout == SlimeOrderPayoutType.Points ? 0 : tier.Credits;
         if (payout == SlimeOrderPayoutType.Both)
@@ -307,7 +373,10 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         samples = new List<(EntityUid, ContainerSlot)>();
         for (var i = 0; i < SlimeOrderConsoleComponent.SamplesContainerCount; i++)
         {
-            var container = _container.EnsureContainer<ContainerSlot>(consoleUid, GetSampleContainerName(i));
+            if (!_container.TryGetContainer(consoleUid, GetSampleContainerName(i), out var baseContainer) ||
+                baseContainer is not ContainerSlot container)
+                continue;
+
             if (container.ContainedEntity is { } entity)
                 samples.Add((entity, container));
         }
