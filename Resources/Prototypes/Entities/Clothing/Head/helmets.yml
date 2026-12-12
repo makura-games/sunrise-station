@@ -66,6 +66,18 @@
   - type: HideLayerClothing
     layers:
       Hair: HEAD
+  # Sunrise added start - новогодний вариант шлема СБ.
+  - type: HolidayVisuals
+    holidays:
+      festive:
+      - FestiveSeason
+  - type: HolidayRsiSwap
+    sprite:
+      festive: _Sunrise/Clothing/Head/Helmets/security_deer.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: _Sunrise/Clothing/Head/Helmets/security_deer.rsi
+  # Sunrise added end
 
 #Mercenary Helmet
 - type: entity
@@ -613,6 +625,14 @@
   - type: FoldableClothing
     # Sunrise-Edit - при развёрнутом состоянии сохраняем префикс Justice Helm.
     unfoldedEquippedPrefix: off
+  # Sunrise added start - шлем правосудия не использует новогодний спрайт обычного шлема СБ.
+  - type: HolidayRsiSwap
+    sprite:
+      festive: Clothing/Head/Helmets/justice.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: Clothing/Head/Helmets/justice.rsi
+  # Sunrise added end
   - type: ItemToggleExaminableStatus
   - type: ItemToggle
     predictable: false # issues between ToggleCellDraw and ItemToggleActiveSound
