@@ -1013,7 +1013,7 @@ RandomHumanoidSpawnerERTLeaderGammaVeteran: RandomHumanoidSpawnerERTLeaderGamma
 VendingMachineMayson: null
 DrinkLukin: null
 DrinkFourteenLokoPlusCan: null
-MagazineAsh12: null
+MagazineAsh12: MagazineAsh13
 ClothingHeadHelmetSpaceNinjaBiocode: null
 ClothingHandsGlovesSpaceNinjaBiocode: null
 ClothingOuterSuitSpaceNinjaBiocode: null
@@ -1219,10 +1219,10 @@ GunSafeEnergyPistolDominator: GunSafeEnergyGunMini
 GunSafeSubMachineGunSkorpion: GunSafeSubMachineGunWt550
 WeaponSubMachineGunSkorpion: WeaponSubMachineGunWt550
 MagazineScorpion: MagazinePistolSubMachineGunTopMounted
-BlueprintMagAsh12Slug: BlueprintMagAsh12Basic
+BlueprintMagAsh12Slug: SunriseBlueprintAmmo13mm
 BlueprintMagAsh12Beanbag: null
 BlueprintMagAsh12Flare: null
-ClothingBackpackDuffelWeaponRifleAsh12: Ash12Box
+ClothingBackpackDuffelWeaponRifleAsh12: Ash13Box
 WeaponRifleM90GrenadeLauncherBiocode: WeaponRifleM90GrenadeLauncher
 ClothingOuterEliteHardsuitUSSP: null
 GasMinerPlasma: null
@@ -1348,7 +1348,7 @@ EnergyDomeGeneratorBackpackSyndieBiocode: SunriseEnergyDomeGrenadeSyndie
 EnergyDomeGeneratorBackpackNT: SunriseEnergyDomeGrenadeERT
 EnergyDomeGeneratorPersonalSyndieBiocode: EnergyDomeGeneratorPersonalSyndie
 EnergyShieldBiocode: SunriseEnergyShield
-
+SunriseCrateSyndicateKordBundle: null
 # region Sunrise-End
 
 # 2026-07-16
@@ -1645,3 +1645,10 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
+WeaponRifleAsh12: WeaponRifleAsh13
+CartridgeRifleHeavy127mm: CartridgeRifleHeavy13mm
+BlueprintMagAsh12Basic: SunriseBlueprintAmmo13mm
+MagazineAsh12Slug: null
+MagazineAsh12Beanbag: null
+MagazineAsh12Flare: null
+Ash12Box: Ash13Box
