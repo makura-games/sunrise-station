@@ -1,0 +1,270 @@
+# Плащи ванили считаются покрывающими комбинезон.
+- type: !PartialOnly entity
+  id: ClothingNeckCloakCentcom
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakCap
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakHos
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakCe
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingCloakCmo
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakRd
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakQm
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakHop
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakHerald
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakNanotrasen
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakCapFormal
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakAdmin
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakSalvagerSupreme
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakTrans
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakGoliathCloak
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakPirateCap
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakMoth
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakVoid
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakAce
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakAro
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakAroace
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakBi
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakIntersex
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakLesbian
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakGay
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakEnby
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakPan
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform

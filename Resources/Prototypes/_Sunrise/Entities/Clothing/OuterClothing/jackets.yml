@@ -1,0 +1,33 @@
+﻿- type: entity
+  parent: [ClothingOuterStorageBase, TemperatureProtection]
+  id: SunriseJacketFurBrown
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/OuterClothing/Misc/jacket_fur_brown.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/OuterClothing/Misc/jacket_fur_brown.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.95
+        Heat: 0.90
+    priceMultiplier: 0
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.9
+
+- type: entity
+  parent: [ClothingOuterBase, TemperatureProtectionMinimal]
+  id: SunriseJacketBomberNavy
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/OuterClothing/Misc/jacket_bomber_navy.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/OuterClothing/Misc/jacket_bomber_navy.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.98
+        Heat: 0.95
+    priceMultiplier: 0
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.95

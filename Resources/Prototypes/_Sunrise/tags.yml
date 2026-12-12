@@ -789,6 +789,10 @@
 - type: Tag
   id: OpenNeck
 
+# Покрывает комбинезон сверху (например плащи)
+- type: Tag
+  id: CoversUniform
+
 # gloves
 # Гладкие перчатки (например медицинские)
 - type: Tag
