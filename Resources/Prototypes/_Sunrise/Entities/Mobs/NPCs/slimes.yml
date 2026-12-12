@@ -584,7 +584,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeLiquidReactionStabilizer, SlimeLiquidReactionFrostOil ]
+    extractReactions: [ SlimeLiquidReactionStabilizer, SlimeLiquidReactionFrostOil, SlimeWaterReactionBlueFoam ]
 
 - type: entity
   id: SunriseSlimeExtractIron

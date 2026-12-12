@@ -47,6 +47,19 @@
   shouldDelete: false
 
 - type: extractReaction
+  id: SlimeWaterReactionBlueFoam
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.143
+      prototypeId: Foam
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
   id: SlimeBloodReactionIronSteroid
   requirements:
     Blood: 15
