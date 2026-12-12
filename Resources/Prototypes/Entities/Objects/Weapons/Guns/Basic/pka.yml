@@ -21,3 +21,7 @@
   - type: ContainerContainer
     containers:
       upgrades: !type:Container
+  # Sunrise-Start
+  - type: CanDualWield
+    dualWieldFireRatePenalty: 0.2
+  # Sunrise-Ed
