@@ -14,6 +14,9 @@ public sealed partial class SunriseLatheProgressSystem : EntitySystem
 
     [Dependency] private IGameTiming _timing = default!;
 
+    /// <summary>
+    /// Регистрирует обработчики начала печати и изменения питания принтера.
+    /// </summary>
     public override void Initialize()
     {
         base.Initialize();
@@ -22,6 +25,9 @@ public sealed partial class SunriseLatheProgressSystem : EntitySystem
         SubscribeLocalEvent<SunriseLatheProgressComponent, PowerChangedEvent>(OnPowerChanged, after: [typeof(LatheSystem)]);
     }
 
+    /// <summary>
+    /// Сбрасывает состояние печати, если рецепт завершился, либо истёк срок отображения прерывания.
+    /// </summary>
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
