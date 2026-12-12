@@ -194,12 +194,15 @@ public sealed partial class FaxPrintout
     [DataField]
     public Vector2? ImageScale { get; set; }
     // Sunrise-End
+     // Sunrise edit
+    [DataField]
+    public List<string> SignedBy { get; private set; } = new();
 
     private FaxPrintout()
     {
     }
 
-    public FaxPrintout(string content, string name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null, SpriteSpecifier? imageContent = null, Vector2? imageScale = null)
+    public FaxPrintout(string content, string name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null, SpriteSpecifier? imageContent = null, Vector2? imageScale = null, List<string>? signedBy = null)
     {
         Content = content;
         Name = name;
@@ -212,6 +215,7 @@ public sealed partial class FaxPrintout
         // Sunrise-Start
         ImageContent = imageContent;
         ImageScale = imageScale;
+        SignedBy = signedBy ?? new List<string>();
         // Sunrise-End
     }
 }

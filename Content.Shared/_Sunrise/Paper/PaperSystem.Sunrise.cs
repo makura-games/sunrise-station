@@ -26,22 +26,44 @@ public sealed partial class PaperSystem
         if (_hands.GetActiveItem(user) is not { } used)
         {
             _popupSystem.PopupEntity(Loc.GetString("paper-no-write-tool"), paper, user);
+            SendSaveRejected(paper.Owner, user);
             return false;
         }
 
         if (!_tagSystem.HasTag(used, WriteTag))
         {
             _popupSystem.PopupEntity(Loc.GetString("paper-no-write-tool"), paper, user);
+            SendSaveRejected(paper.Owner, user);
             return false;
         }
 
         if (paper.Comp.StampedBy.Count > 0 && !_tagSystem.HasTag(used, WriteIgnoreStampsTag))
         {
             _popupSystem.PopupEntity(Loc.GetString("paper-stamped-write-blocked"), paper, user);
+            SendSaveRejected(paper.Owner, user);
+            return false;
+        }
+
+        // Sunrise edit - запрещаем редактировать подписанный лист обычной ручкой
+        if (TryComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(paper, out var signComp)
+            && signComp.SignedBy.Count > 0
+            && !_tagSystem.HasTag(used, WriteIgnoreStampsTag))
+        {
+            _popupSystem.PopupEntity(Loc.GetString("paper-signed-write-blocked"), paper, user);
+            SendSaveRejected(paper.Owner, user);
             return false;
         }
 
         return true;
+    }
+
+    private void SendSaveRejected(EntityUid paperUid, EntityUid user)
+    {
+        _uiSystem.ServerSendUiMessage(
+            paperUid,
+            PaperComponent.PaperUiKey.Key,
+            new Content.Shared._Sunrise.Paper.PaperSaveRejectedMessage(),
+            user);
     }
 
     private void OnTemplateRequest(Entity<PaperComponent> entity, ref PaperComponent.PaperTemplateRequestMessage args)
