@@ -186,6 +186,9 @@
 
 # region Ammo / payloads
 - type: Tag
+  id: ShellShotgunHeavy
+
+- type: Tag
   id: ArtilleryShell
 
 - type: Tag
@@ -193,6 +196,9 @@
 
 - type: Tag
   id: CartridgeHeavyRifleR
+
+- type: Tag
+  id: CartridgeRifleHeavy13mm
 
 - type: Tag
   id: FireBomb
@@ -256,7 +262,7 @@
   id: MagazineAR18
 
 - type: Tag
-  id: MagazineAsh12
+  id: MagazineAsh13Rifle
 
 - type: Tag
   id: MagazineBauer127

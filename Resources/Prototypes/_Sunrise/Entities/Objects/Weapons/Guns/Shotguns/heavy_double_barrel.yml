@@ -1,0 +1,17 @@
+- type: entity
+  id: WeaponShotgunDoubleBarreledHeavy
+  parent: WeaponShotgunDoubleBarreled
+  name: heavy double-barreled shotgun
+  description: A heavy double-barreled shotgun chambered for 6-gauge shells.
+  components:
+  - type: Sprite
+    scale: 1, 1.25
+  - type: GunSpreadModifier
+    spread: 1
+  - type: Gun
+    fireRate: 2
+  - type: RevolverAmmoProvider
+    whitelist:
+      tags:
+      - ShellShotgunHeavy
+    proto: ShellShotgunHeavy

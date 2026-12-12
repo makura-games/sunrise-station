@@ -58,12 +58,6 @@
     # Rifle Heavy
     - MagazineRifleHeavySP
     - MagazineRifleHeavyEmpty
-    # Shotgun Speedloader
-    - SpeedLoaderShellShotgun
-    - SpeedLoaderShotgunBirdshot
-    - SpeedLoaderShotgunEmpty
-    - SpeedLoaderShotgunSlug
-    - SpeedLoaderShotgunBeanbag
 ####################################################
 
 - type: latheRecipePack
@@ -144,12 +138,9 @@
     - MagazineRifleHeavyFMJ
     - MagazineRifleHeavySP
     - MagazineRifleHeavyEmpty
-    # Shotgun Speedloader
-    - SpeedLoaderShellShotgun
-    - SpeedLoaderShotgunBirdshot
-    - SpeedLoaderShotgunEmpty
-    - SpeedLoaderShotgunSlug
-    - SpeedLoaderShotgunBeanbag
+    # Shotgun
+    - BoxShotgunHeavy
+    - BoxShotgunBirdshotHeavy
     # Pirate cannon
     - CannonBallMini
     - CannonBallGrapeshotMini
@@ -194,6 +185,12 @@
     - WeaponSunriseLaserPistol
     - FlareGunSecurityUpgrade
     - EnergyBola
+    - BoxShotgunHeavy
+    - BoxShotgunBirdshotHeavy
+    - BoxShotgunFlechetteHeavy
+    - BoxShotgunDisablerHeavy
+    - BoxShotgunLaserHeavy
+    - BoxShotgunIonHeavy
 # Sunrise-TODO: Нужен ребаланс с учетом типов боеприпасов
 #    - BaseMagazinePistolCaselessRifleExtended
 #    - MagazinePPSH41Extended
@@ -295,6 +292,10 @@
     - RifleHeavyMagazineIncendiary
     - RifleHeavyMagazineUranium
   # Shotgun
+    - SpeedLoaderShellShotgun
+    - SpeedLoaderShotgunBirdshot
+    - SpeedLoaderShotgunSlug
+    - SpeedLoaderShotgunBeanbag
     - SpeedLoaderShotgunIncendiary
     - SpeedLoaderShotgunUranium
     - SpeedLoaderShotgunFlechette
