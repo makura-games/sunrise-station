@@ -52,3 +52,4 @@
     targetUser: true
   - type: SpawnOnTrigger
     proto: RedspaceImplantEffect
+  - type: SurviveOnImplantActivate # Sunrise-edit: активация имплантата засчитывает цель «выжить»
