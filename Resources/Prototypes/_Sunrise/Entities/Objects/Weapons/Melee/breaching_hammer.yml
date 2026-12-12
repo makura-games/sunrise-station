@@ -7,6 +7,8 @@
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Melee/breaching_hammer.rsi
     state: icon
+  - type: MeleeWeapon
+    attackRate: 0.75
   - type: Item
     size: Ginormous
   - type: Wieldable
