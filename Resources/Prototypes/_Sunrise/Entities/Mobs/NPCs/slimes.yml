@@ -662,6 +662,9 @@
   - type: Sprite
     layers:
     - state: slime_red_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    extractReactions: [ SlimeItemReactionRedGel ]
 
 - type: entity
   id: SunriseSlimeExtractGreen

@@ -39,6 +39,14 @@
   shouldDelete: false
 
 - type: extractReaction
+  id: SlimeItemReactionRedGel
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnRedGel }
+  shouldDelete: false
+
+- type: extractReaction
   id: SlimeItemReactionPlasmaSheets
   requirements:
     Plasma: 15

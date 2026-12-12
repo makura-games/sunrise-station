@@ -34,6 +34,12 @@
     amount: 1
 
 - type: entitySpawnCollection
+  id: SlimeItemSpawnRedGel
+  entities:
+  - entity: SunriseSlimeRedGel
+    amount: 1
+
+- type: entitySpawnCollection
   id: SlimeItemSpawnPlasmaSheets
   entities:
   - entity: SheetPlasma1

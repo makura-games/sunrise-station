@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseItem
+  id: SunriseSlimeRedGel
+  name: red slime gel
+  description: A sticky gel that cancels equipment movement penalties.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Specific/Xenobiology/red_slime_gel.rsi
+    state: redgele
+  - type: Item
+    size: Tiny
+  - type: SlimeRedGel
