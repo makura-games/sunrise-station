@@ -8,6 +8,8 @@ namespace Content.Client.HealthAnalyzer.UI;
 
 public sealed partial class HealthAnalyzerControl
 {
+    /* Клиентская отрисовка списка медикаментов и посторонних веществ в кровотоке для UI анализатора здоровья. */
+
     /// <summary>
     /// Отрисовывает список посторонних химических веществ в кровотоке с цветными индикаторами реагентов.
     /// </summary>
