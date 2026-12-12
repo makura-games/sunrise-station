@@ -2,6 +2,8 @@ using Content.Shared.Actions;
 using Content.Shared.Hands;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
 
@@ -14,6 +16,7 @@ namespace Content.Shared._Sunrise.Ghost;
 public sealed partial class AdminGhostSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private INetManager _net = default!;
 
@@ -135,6 +138,14 @@ public sealed partial class AdminGhostSystem : EntitySystem
     {
         ent.Comp.InteractionRestricted = value;
         Dirty(ent.Owner, ent.Comp);
+
+        if (value
+            && TryComp<PullerComponent>(ent, out var puller)
+            && puller.Pulling is { } pulled
+            && TryComp<PullableComponent>(pulled, out var pullable))
+        {
+            _pulling.TryStopPull(pulled, pullable, ent.Owner);
+        }
 
         _actions.SetToggled(ent.Comp.InteractionToggleActionEntity, value);
 

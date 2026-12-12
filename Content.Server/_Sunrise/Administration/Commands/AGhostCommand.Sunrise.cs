@@ -6,6 +6,7 @@ namespace Content.Server.Administration.Commands;
 
 public sealed partial class AGhostCommand
 {
+    // Оформляет имя агоста его административной должностью.
     [Dependency] private IAdminManager _admin = default!;
 
     private void ApplyAdminTitle(ICommonSession player, EntityUid ghost, MetaDataSystem metaDataSystem)
