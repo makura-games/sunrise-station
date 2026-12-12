@@ -156,7 +156,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 #Atmospherics hardsuit
@@ -176,7 +175,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 #Security hardsuit
@@ -295,7 +293,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 #Blood-red hardsuit
