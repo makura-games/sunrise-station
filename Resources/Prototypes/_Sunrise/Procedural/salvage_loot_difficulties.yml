@@ -368,6 +368,10 @@
         - proto: EyeImplantSyndie
           prob: 0.1
           cost: 10
+        - proto: SalvageEquipmentSpawnerCommon
+        - proto: SalvageEquipmentSpawnerValuable
+          prob: 0.25
+          cost: 5
 
 - type: salvageLoot
   id: SalvageLootDifficult
@@ -538,6 +542,10 @@
         - proto: PowerCellAntiqueProto
           prob: 0.75
           cost: 5
+        - proto: SalvageEquipmentSpawnerCommon
+        - proto: SalvageEquipmentSpawnerValuable
+          prob: 0.33
+          cost: 3
 
 - type: salvageLoot
   id: SalvageLootImpossible
@@ -709,3 +717,5 @@
         - proto: ChemistryBottleOmnizine
         - proto: PowerCellAntiqueProto
           cost: 5
+        - proto: SalvageEquipmentSpawnerCommon
+        - proto: SalvageEquipmentSpawnerValuable

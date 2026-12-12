@@ -1494,8 +1494,6 @@
       types:
         Blunt: 5
         Structural: 5
-  - type: TimedDespawn
-    lifetime: 0.22 # roughly 5.5 tiles
   - type: GatheringProjectile
     chance: 0.5
   - type: StaminaDamageOnCollide
@@ -1509,12 +1507,14 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 10
-        Structural: 10
+        Blunt: 9
+        Structural: 9
   - type: GatheringProjectile
     chance: 0.2
   - type: StaminaDamageOnCollide
     damage: 3
+  - type: TimedDespawn
+    lifetime: 0.2 # roughly 5.5 tiles
 
 - type: entity
   id: BulletKineticWeakSpread
@@ -1523,9 +1523,26 @@
   components:
   - type: ProjectileSpread
     proto: PelletKineticWeak
-    count: 6
-    spread: 20
+    count: 5
+    spread: 15
+
+- type: entity
+  id: BulletKineticChain
+  parent: BulletKineticWeak
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    scale: 0.9,0.9
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 9
+        Structural: 9
+  - type: TimedDespawn
+    lifetime: 0.5
+
 # end region PKA
+
 # Тяжёлый лазерный снаряд Sunrise, ранее находившийся в vanilla projectiles.yml.
 - type: entity
   id: BulletLaserDestroy

@@ -1,11 +1,14 @@
 using System.Linq;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
+using Content.Shared.DoAfter;
 using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Tag;
+using Content.Shared.Tools.Systems;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Weapons.Ranged.Upgrades.Components;
@@ -22,6 +25,8 @@ public sealed partial class GunUpgradeSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
@@ -30,14 +35,17 @@ public sealed partial class GunUpgradeSystem : EntitySystem
     {
         SubscribeLocalEvent<UpgradeableGunComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<UpgradeableGunComponent, AfterInteractUsingEvent>(OnAfterInteractUsing);
+        // Sunrise added - отвёрткой снимаем модификаторы из контейнера ПКА.
+        SubscribeLocalEvent<UpgradeableGunComponent, InteractUsingEvent>(OnInteractUsing);
+        SubscribeLocalEvent<UpgradeableGunComponent, GunUpgradeRemovalDoAfterEvent>(OnUpgradeRemovalDoAfter);
         SubscribeLocalEvent<UpgradeableGunComponent, ExaminedEvent>(OnExamine);
 
         SubscribeLocalEvent<UpgradeableGunComponent, GunRefreshModifiersEvent>(RelayEvent);
-        SubscribeLocalEvent<UpgradeableGunComponent, GunShotEvent>(RelayEvent);
+        // Sunrise added - упорядоченно применяем прибавки урона и коэффициенты ко всем дробинам выстрела.
+        SubscribeLocalEvent<UpgradeableGunComponent, GunShotEvent>(OnGunShot);
 
         SubscribeLocalEvent<GunUpgradeFireRateComponent, GunRefreshModifiersEvent>(OnFireRateRefresh);
         SubscribeLocalEvent<GunUpgradeSpeedComponent, GunRefreshModifiersEvent>(OnSpeedRefresh);
-        SubscribeLocalEvent<GunUpgradeDamageComponent, GunShotEvent>(OnDamageGunShot);
     }
 
     private void RelayEvent<T>(Entity<UpgradeableGunComponent> ent, ref T args) where T : notnull
@@ -78,11 +86,17 @@ public sealed partial class GunUpgradeSystem : EntitySystem
         if (_entityWhitelist.IsWhitelistFail(ent.Comp.Whitelist, args.Used))
             return;
 
-        if (GetCurrentUpgradeTags(ent).ToHashSet().IsSupersetOf(upgradeComponent.Tags))
+        // Sunrise edit start - разрешаем повтор категорий только у настроенных протокинетов.
+        if (!ent.Comp.AllowDuplicateUpgrades)
         {
-            _popup.PopupEntity(Loc.GetString("upgradeable-gun-popup-already-present"), ent, args.User);
-            return;
+            var currentUpgradeTags = GetCurrentUpgradeTags(ent).ToHashSet();
+            if (upgradeComponent.Tags.Any(currentUpgradeTags.Contains))
+            {
+                _popup.PopupEntity(Loc.GetString("upgradeable-gun-popup-already-present"), ent, args.User);
+                return;
+            }
         }
+        // Sunrise edit end
 
         args.Handled = _container.Insert(args.Used, _container.GetContainer(ent, ent.Comp.UpgradesContainerId));
         _audio.PlayPredicted(ent.Comp.InsertSound, ent, args.User);
@@ -91,6 +105,69 @@ public sealed partial class GunUpgradeSystem : EntitySystem
 
         _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(args.User):player} inserted gun upgrade {ToPrettyString(args.Used)} into {ToPrettyString(ent.Owner)}.");
     }
+
+    // Sunrise added start - извлекаем установленный модификатор с задержкой отвёртки.
+    private void OnInteractUsing(Entity<UpgradeableGunComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = TryDo(ent, args.Used, args.User);
+    }
+
+    public bool TryDo(Entity<UpgradeableGunComponent> ent, EntityUid tool, EntityUid user)
+    {
+        if (!CanDo(ent, tool, user))
+            return false;
+
+        return _tool.UseTool(tool,
+            user,
+            ent,
+            ent.Comp.RemovalTime,
+            ent.Comp.RemovalToolQuality,
+            new GunUpgradeRemovalDoAfterEvent());
+    }
+
+    public bool CanDo(Entity<UpgradeableGunComponent> ent, EntityUid tool, EntityUid user, bool quiet = false)
+    {
+        if (!_tool.HasQuality(tool, ent.Comp.RemovalToolQuality))
+            return false;
+
+        if (GetCurrentUpgrades(ent).Count > 0)
+            return true;
+
+        if (!quiet)
+            _popup.PopupEntity(Loc.GetString("upgradeable-gun-popup-no-upgrades"), ent, user);
+
+        return false;
+    }
+
+    private void OnUpgradeRemovalDoAfter(Entity<UpgradeableGunComponent> ent, ref GunUpgradeRemovalDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Used is not { } tool || !CanDo(ent, tool, args.User, quiet: true))
+            return;
+
+        Do(ent, args.User);
+    }
+
+    public void Do(Entity<UpgradeableGunComponent> ent, EntityUid user)
+    {
+        var container = _container.GetContainer(ent, ent.Comp.UpgradesContainerId);
+        if (container.ContainedEntities.Count == 0)
+            return;
+
+        var upgrade = container.ContainedEntities[0];
+        if (!_container.Remove(upgrade, container, destination: Transform(user).Coordinates))
+            return;
+
+        _hands.PickupOrDrop(user, upgrade, dropNear: true);
+        _audio.PlayPredicted(ent.Comp.InsertSound, ent, user);
+        _popup.PopupEntity(Loc.GetString("gun-upgrade-popup-remove", ("upgrade", upgrade), ("gun", ent.Owner)), user, user);
+        _gun.RefreshModifiers(ent.Owner);
+
+        _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(user):player} removed gun upgrade {ToPrettyString(upgrade)} from {ToPrettyString(ent.Owner)}.");
+    }
+    // Sunrise added end
 
     private void OnFireRateRefresh(Entity<GunUpgradeFireRateComponent> ent, ref GunRefreshModifiersEvent args)
     {
@@ -102,14 +179,39 @@ public sealed partial class GunUpgradeSystem : EntitySystem
         args.ProjectileSpeed *= ent.Comp.Coefficient;
     }
 
-    private void OnDamageGunShot(Entity<GunUpgradeDamageComponent> ent, ref GunShotEvent args)
+    // Sunrise added start - сначала применяем прибавки всех модификаторов, затем их коэффициенты.
+    private void OnGunShot(Entity<UpgradeableGunComponent> ent, ref GunShotEvent args)
     {
+        var upgrades = GetCurrentUpgrades(ent);
+
+        foreach (var upgrade in upgrades)
+            RaiseLocalEvent(upgrade, ref args);
+
         foreach (var (ammo, _) in args.Ammo)
         {
-            if (TryComp<ProjectileComponent>(ammo, out var proj))
-                proj.Damage += ent.Comp.Damage;
+            if (!TryComp<ProjectileComponent>(ammo, out var proj))
+                continue;
+
+            foreach (var upgrade in upgrades)
+            {
+                if (TryComp<GunUpgradeDamageComponent>(upgrade, out var damageUpgrade))
+                    proj.Damage += damageUpgrade.Damage;
+            }
+
+            foreach (var upgrade in upgrades)
+            {
+                if (!TryComp<GunUpgradeDamageComponent>(upgrade, out var damageUpgrade))
+                    continue;
+
+                foreach (var (type, multiplier) in damageUpgrade.DamageMultiplier.DamageDict)
+                {
+                    if (proj.Damage.DamageDict.TryGetValue(type, out var damage))
+                        proj.Damage.DamageDict[type] = damage * multiplier;
+                }
+            }
         }
     }
+    // Sunrise added end
 
     /// <summary>
     /// Gets the entities inside the gun's upgrade container.

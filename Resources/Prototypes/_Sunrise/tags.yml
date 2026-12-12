@@ -830,3 +830,11 @@
 
 - type: Tag
   id: SunriseDiseaseSerum # Используется в заданиях карго на сыворотку
+- type: Tag
+  id: SunriseGunUpgradeDamageExp
+
+- type: Tag
+  id: SunriseGunUpgradeRangeExp
+
+- type: Tag
+  id: SunriseGunUpgradeReloadSpeedExp

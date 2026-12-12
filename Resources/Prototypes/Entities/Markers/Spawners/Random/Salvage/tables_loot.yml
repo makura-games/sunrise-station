@@ -247,10 +247,16 @@
       weight: 0.5
     - id: WeaponCrusher
       weight: 0.5
+    - id: WeaponProtoKineticShotgun # Sunrise added
     - !type:GroupSelector
       children:
       - id: JetpackBlue
       - id: JetpackBlack
+      # Sunrise-start
+      - id: SunrisePKAUpgradeDamageAdv
+      - id: SunrisePKAUpgradeRangeAdv
+      - id: SunrisePKAUpgradeFireRateAdv
+      # Sunrise-end
 
 - type: entityTable
   id: SalvageEquipmentLegendary
@@ -263,6 +269,9 @@
     - id: ClothingOuterHardsuitSalvage
     - id: ChemistryBottleOmnizine
     - id: WeaponProtoKineticHeavy # Sunrise Edit
+    - id: SunriseWeaponProtoKineticRailgun # Sunrise Edit
+    - id: SunriseWeaponProtoKineticDisassembler # Sunrise Edit
+    - id: SunriseWeaponProtoKineticAcceleratorExperimental # Sunrise Edit
     - !type:GroupSelector
       children:
       - id: JetpackBlueFilled
@@ -272,7 +281,18 @@
       - id: PKAUpgradeDamage
       - id: PKAUpgradeRange
       - id: PKAUpgradeFireRate
-
+      # Sunrise-start
+      - id: SunrisePKAUpgradeDamageAdv
+      - id: SunrisePKAUpgradeRangeAdv
+      - id: SunrisePKAUpgradeFireRateAdv
+    - !type:GroupSelector
+      children:
+      - id: SunrisePKAUpgradeDamageExp
+      - id: SunrisePKAUpgradeDamageStruct
+      - id: SunrisePKAUpgradeDamageAcid
+      - id: SunrisePKAUpgradeRangeExp
+      - id: SunrisePKAUpgradeFireRateExp
+      # Sunrise-end
 
 - type: entityTable
   id: RandomGeneratorTable

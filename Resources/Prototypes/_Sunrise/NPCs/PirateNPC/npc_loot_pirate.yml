@@ -2090,6 +2090,8 @@
       prob: 0.65
     - id: SalvageSpawnerEquipment
       prob: 0.6
+    - id: SalvageSpawnerEquipmentValuable
+      prob: 0.45
     - id: SalvageSpawnerTreasureValuable
       prob: 0.55
     - id: LootSpawnerMaterialsHighValueConstruction
@@ -2187,6 +2189,8 @@
       prob: 0.65
     - id: SalvageSpawnerEquipment
       prob: 0.6
+    - id: SalvageSpawnerEquipmentValuable
+      prob: 0.45
     - id: SalvageSpawnerTreasureValuable
       prob: 0.55
     - id: LootSpawnerMaterialsHighValueConstruction
@@ -2274,6 +2278,8 @@
       prob: 0.65
     - id: SalvageSpawnerEquipment
       prob: 0.6
+    - id: SalvageSpawnerEquipmentValuable
+      prob: 0.45
     - id: SalvageSpawnerTreasureValuable
       prob: 0.55
     - id: LootSpawnerMaterialsHighValueConstruction
@@ -2370,6 +2376,8 @@
       prob: 0.6
     - id: ScrapSteel
       prob: 0.5
+    - id: SalvageSpawnerEquipmentValuable
+      prob: 0.6
     - id: LootSpawnerMaterialsHighValueConstruction
       prob: 0.5
     - id: LootSpawnerMaterialsHighValueConstruction
