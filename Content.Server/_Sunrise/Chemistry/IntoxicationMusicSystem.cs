@@ -11,6 +11,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Chemistry;
 
+/// <summary>Связывает музыку реагента с применением и удалением указанного статусного эффекта.</summary>
 public sealed partial class IntoxicationMusicSystem : EntitySystem
 {
     [Dependency] private IComponentFactory _componentFactory = default!;
