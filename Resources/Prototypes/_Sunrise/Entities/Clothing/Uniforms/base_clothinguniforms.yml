@@ -1,5 +1,16 @@
 - type: entity
   abstract: true
+  parent: ClothingUniformBase
+  id: ClothingUniformCommand
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - CommandSuit
+
+- type: entity
+  abstract: true
   id: SunriseClothingUniformMedalsBase
   components:
   - type: ItemSlots
