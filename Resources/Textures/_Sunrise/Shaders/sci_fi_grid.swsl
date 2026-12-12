@@ -1,0 +1,27 @@
+light_mode unshaded;
+
+// Размер области сетки в пикселях.
+uniform highp vec2 size;
+// Шаг сетки в пикселях.
+uniform highp float gridStep;
+// Отступ сетки от краёв области в пикселях.
+uniform highp float inset;
+
+void fragment() {
+    // UV2 растёт снизу вверх, переводим в пиксели с осью Y вниз, как в UI.
+    highp vec2 pixel = vec2(UV2.x, 1.0 - UV2.y) * size;
+    highp vec2 local = pixel - vec2(inset);
+    highp vec2 inner = size - vec2(inset * 2.0);
+
+    if (local.x < 0.0 || local.y < 0.0 || local.x >= inner.x || local.y >= inner.y)
+    {
+        COLOR = vec4(0.0);
+    }
+    else
+    {
+        // Линия занимает первый пиксель каждого шага.
+        highp vec2 cell = mod(local, gridStep);
+        highp float line = max(1.0 - step(1.0, cell.x), 1.0 - step(1.0, cell.y));
+        COLOR = vec4(1.0, 1.0, 1.0, line);
+    }
+}

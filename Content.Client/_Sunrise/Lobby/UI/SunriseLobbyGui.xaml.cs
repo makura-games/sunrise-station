@@ -15,7 +15,6 @@ using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
-using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Lobby.UI;
@@ -241,6 +240,7 @@ public sealed partial class SunriseLobbyGui : UIScreen
     private void SetLobbyOpacity(float opacity)
     {
         _back.Modulate = new Color(37, 37, 42).WithAlpha(opacity);
+        SponsorStrip.BackgroundOpacity = opacity;
     }
 
     #endregion

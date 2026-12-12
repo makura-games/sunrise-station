@@ -1,0 +1,14 @@
+- type: shader
+  id: SunriseSciFiGrid
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/sci_fi_grid.swsl"
+
+- type: shader
+  id: SunriseSponsorButton
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/sponsor_button.swsl"
+
+- type: shader
+  id: SunriseSponsorStrip
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/sponsor_strip.swsl"

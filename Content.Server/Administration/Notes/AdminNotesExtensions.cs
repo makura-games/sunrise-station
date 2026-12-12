@@ -72,6 +72,6 @@ public static class AdminNotesExtensions
             unbannedTime,
             unbannedByName,
             seen
-        );
+        ) { ViolationCategories = (note as BanNoteRecord)?.ViolationCategories ?? [] }; // Sunrise-Edit - категории нарушения
     }
 }

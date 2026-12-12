@@ -1,6 +1,5 @@
 using Content.Shared._Sunrise.GhostTheme;
 using Content.Shared._Sunrise.Pets;
-using Robust.Shared.Prototypes;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.Network;
 
@@ -67,37 +66,9 @@ public sealed partial class SponsorValidationSystem : EntitySystem
         return allowedPets.Contains(petId);
     }
 
-    public List<PetSelectionInfo> GetPetsForPlayer(NetUserId userId)
-    {
-        var pets = new List<PetSelectionInfo>();
-        List<string>? allowedPets = null;
-        _sponsorsManager?.TryGetPets(userId, out allowedPets);
-
-        foreach (var petProto in ProtoMan.EnumeratePrototypes<PetSelectionPrototype>())
-        {
-            var isAvailable = !petProto.SponsorOnly || (allowedPets != null && allowedPets.Contains(petProto.ID));
-            pets.Add(new PetSelectionInfo(petProto.ID, isAvailable));
-        }
-
-        return pets;
-    }
-
     #endregion
 
     #region General Sponsor Validation
-
-    public bool ValidateSponsorAccess(string prototypeId, NetUserId userId, string prototypeType)
-    {
-        switch (prototypeType.ToLowerInvariant())
-        {
-            case "ghosttheme":
-                return ValidateGhostThemeSelection(prototypeId, userId);
-            case "pet":
-                return ValidatePetSelection(prototypeId, userId);
-            default:
-                return false;
-        }
-    }
 
     public bool IsSponsor(NetUserId userId)
     {

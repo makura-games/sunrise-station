@@ -1,17 +1,3 @@
-# Меню выбора питомцев
-
-pet-selection-menu-title = Выбор питомца
-pet-selection-menu-available-pets = Доступные питомцы
-pet-selection-menu-search-placeholder = Поиск питомцев...
-pet-selection-menu-preview = Предварительный просмотр
-pet-selection-menu-select-button = Выбрать
-pet-selection-menu-remove-button = Убрать питомца
-pet-selection-menu-no-select = Питомец не выбран
-pet-selection-menu-no-select-decs = Вы не будете иметь личного питомца
-pet-selection-select-lobby = Изменить питомца
-pet-selection-summary-name = Это { $name }, ваш питомец.
-pet-selection-summary-no-select = Питомец не выбран
-pet-selection-summary-invalid = Неизвестный питомец
 # Названия питомцев
 pet-selection-rabbit-name = Пушистик
 pet-selection-anteater-name = Носатик

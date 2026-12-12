@@ -10,6 +10,10 @@
   tags:
   - OffStation
   - Midround
+  # Sunrise-Edit
+  previewIcon:
+    sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
+    state: space_ninja
 
 - type: antagSpecifier
   parent: RestrictedAntag

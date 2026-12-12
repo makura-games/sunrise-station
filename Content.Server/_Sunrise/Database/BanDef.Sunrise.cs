@@ -5,6 +5,11 @@ namespace Content.Server.Database;
 
 public sealed partial class BanDef
 {
+    /// <summary>
+    /// Идентификаторы категорий нарушения в порядке выбора; пусто у банов, выданных до появления категорий.
+    /// </summary>
+    public string[] ViolationCategories { get; init; } = [];
+
     private string FormatSunriseBanMessage(ILocalizationManager localization, string expires)
     {
         return $"""

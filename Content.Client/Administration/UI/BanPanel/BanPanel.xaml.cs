@@ -154,6 +154,8 @@ public sealed partial class BanPanel : DefaultWindow
         TypeOption.AddItem(Loc.GetString("ban-panel-server"), (int) Types.Server);
         TypeOption.AddItem(Loc.GetString("ban-panel-role"), (int) Types.Role);
 
+        InitializeSunriseViolationCategories(); // Sunrise-Edit
+
 
 
         ReasonTextEdit.Placeholder = new Rope.Leaf(Loc.GetString("ban-panel-reason"));
@@ -624,6 +626,11 @@ public sealed partial class BanPanel : DefaultWindow
             return;
         }
 
+        // Sunrise added start - нужна хотя бы одна категория нарушения
+        if (!TryGetSunriseViolationCategories(out var violationCategories))
+            return;
+        // Sunrise added end
+
         if (ButtonResetOn is null)
         {
             ButtonResetOn = _gameTiming.CurTime.Add(TimeSpan.FromSeconds(3));
@@ -651,7 +658,7 @@ public sealed partial class BanPanel : DefaultWindow
             jobs,
             antags,
             erase
-        );
+        ) { ViolationCategories = violationCategories }; // Sunrise-Edit
 
         BanSubmitted?.Invoke(ban);
     }

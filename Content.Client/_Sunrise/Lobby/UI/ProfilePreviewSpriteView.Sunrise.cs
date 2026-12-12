@@ -1,25 +1,30 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using Content.Client._Sunrise.Humanoid;
+using Content.Client._Sunrise.SponsorInventory;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Clothing;
 using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
-using Content.Sunrise.Interfaces.Shared;
-using Robust.Shared.IoC;
 
 // ReSharper disable once CheckNamespace
 namespace Content.Client.Lobby.UI.ProfileEditorControls;
 
 public sealed partial class ProfilePreviewSpriteView
 {
-    private ISharedSponsorsManager? _sponsorsManager;
+    /// <summary>
+    /// Слот персонажа, раскладка спонсорского инвентаря которого надевается на куклу; null — выбранный персонаж.
+    /// </summary>
+    public int? SunriseInventorySlot { get; set; }
 
-    private void InitializeSunriseProfilePreview()
+    private void ApplySunriseInventoryToPreview(JobPrototype job)
     {
-        IoCManager.Instance!.TryResolveType(out _sponsorsManager);
+        var slot = SunriseInventorySlot ?? IoCManager.Resolve<IClientPreferencesManager>().Preferences?.SelectedCharacterIndex;
+        if (slot == null || !EntMan.EntitySysManager.TryGetEntitySystem<SunriseInventorySystem>(out var inventory))
+            return;
+
+        inventory.ApplyInventoryToPreview(PreviewDummy, slot.Value, job.ID);
     }
 
     private void ApplySunriseProfileToPreview(HumanoidCharacterProfile profile)
@@ -42,14 +47,10 @@ public sealed partial class ProfilePreviewSpriteView
             return false;
         }
 
-        var sponsorPrototypes = _sponsorsManager?.GetClientPrototypes().ToArray() ?? [];
         loadout = profile.GetLoadoutOrDefault(
             jobLoadoutId,
             _playerManager.LocalSession,
-            profile.Species,
-            EntMan,
-            _prototypeManager,
-            sponsorPrototypes);
+            _prototypeManager);
         return true;
     }
 }

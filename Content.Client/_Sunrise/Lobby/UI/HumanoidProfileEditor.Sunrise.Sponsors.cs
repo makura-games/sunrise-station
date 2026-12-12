@@ -1,12 +1,10 @@
 using System.IO;
 using System.Linq;
-using Content.Client.Lobby.UI.Loadouts;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.Clothing;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 // ReSharper disable once CheckNamespace
@@ -36,25 +34,6 @@ public sealed partial class HumanoidProfileEditor
         return HumanoidCharacterProfile.FromStream(
             stream,
             _playerManager.LocalSession!,
-            GetSunriseSponsorPrototypes());
-    }
-
-    private LoadoutWindow CreateSunriseLoadoutWindow(
-        HumanoidCharacterProfile profile,
-        RoleLoadout loadout,
-        RoleLoadoutPrototype prototype,
-        ICommonSession session,
-        IDependencyCollection collection)
-    {
-        return new LoadoutWindow(profile, loadout, prototype, session, collection, _sponsorsMgr);
-    }
-
-    private void SetSunriseDefaultLoadout(RoleLoadout loadout)
-    {
-        loadout.SetDefault(
-            Profile,
-            _playerManager.LocalSession,
-            _prototypeManager,
             GetSunriseSponsorPrototypes());
     }
 

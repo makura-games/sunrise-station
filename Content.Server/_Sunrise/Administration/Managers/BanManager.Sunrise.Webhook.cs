@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
@@ -11,10 +9,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Database;
 using Content.Server.Discord;
+using Content.Shared._Sunrise.Administration;
 using Content.Shared._Sunrise.SunriseCCVars;
-using Content.Shared.Database;
-using Robust.Shared;
-using Robust.Shared.Log;
 using Robust.Shared.Network;
 #if SUNRISE_PRIVATE
 using Content.Server._SunrisePrivate.MakuraAuth;
@@ -128,6 +124,8 @@ public sealed partial class BanManager
                 ("TimeNow", context.TimeNow),
                 ("expiresString", context.Expires),
                 ("reason", ban.Reason),
+                ("category", context.Category),
+                ("categoryCount", context.CategoryCount),
                 ("severity", context.Severity)),
             author,
             temporary ? 0x803045 : 0x8B0000,
@@ -158,6 +156,8 @@ public sealed partial class BanManager
                 ("roles", roles),
                 ("expiresString", context.Expires),
                 ("reason", ban.Reason),
+                ("category", context.Category),
+                ("categoryCount", context.CategoryCount),
                 ("severity", context.Severity)),
             author,
             temporary ? 0x004281 : 0xffb840,
@@ -234,6 +234,9 @@ public sealed partial class BanManager
                 TimeZoneInfo.FindSystemTimeZoneById("Russian Standard Time")).ToString();
         var mentions = await GetSunriseBanWebhookMentions(ban.BanningAdmin, primaryUser);
         var serverName = _sunriseBanServerName[..Math.Min(_sunriseBanServerName.Length, 1500)];
+        var categories = ban.ViolationCategories.Length > 0
+            ? ban.ViolationCategories
+            : [BanViolationCategories.Other];
 
         return new SunriseBanWebhookContext(
             string.Join(", ", targetNames),
@@ -241,6 +244,8 @@ public sealed partial class BanManager
             expires,
             string.Join(", ", ban.RoundIds),
             Loc.GetString($"admin-note-editor-severity-{ban.Severity.ToString().ToLowerInvariant()}"),
+            BanViolationCategories.GetNames(_prototypeManager, _localizationManager, categories),
+            categories.Length,
             serverName,
             TimeZoneInfo.ConvertTimeFromUtc(
                 DateTime.UtcNow,
@@ -314,6 +319,8 @@ public sealed partial class BanManager
         string Expires,
         string Round,
         string Severity,
+        string Category,
+        int CategoryCount,
         string ServerName,
         DateTime TimeNow,
         SunriseBanWebhookMentionData Mentions);
