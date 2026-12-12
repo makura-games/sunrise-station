@@ -1,0 +1,20 @@
+- type: entity
+  parent: HandheldHealthAnalyzer
+  id: HandheldHealthAnalyzerAdvanced
+  name: advanced health analyzer
+  description: An upgraded hand-held body scanner capable of identifying foreign chemical compounds and medications in the subject's bloodstream.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/healthanalyzer.rsi
+    layers:
+    - state: icon
+      color: "#76d7ea"
+    - state: analyzer
+      color: "#48cae4"
+      shader: unshaded
+  - type: HealthAnalyzer
+    showReagents: true
+    scanningEndSound:
+      path: "/Audio/Items/Medical/healthscanner.ogg"
+    damageContainers:
+      - Biological

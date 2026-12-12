@@ -66,6 +66,17 @@
     Plasma: 50
 
 - type: latheRecipe
+  id: HandheldHealthAnalyzerAdvanced
+  result: HandheldHealthAnalyzerAdvanced
+  categories:
+  - Tools
+  completetime: 6
+  materials:
+    Glass: 1000
+    Steel: 1000
+    Silver: 250
+
+- type: latheRecipe
   id: AdvancedDefibrillatorCompact
   result: AdvancedDefibrillatorCompact
   categories:

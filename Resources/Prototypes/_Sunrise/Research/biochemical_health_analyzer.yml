@@ -1,0 +1,11 @@
+- type: technology
+  id: AdvancedHealthAnalyzerTech
+  name: research-technology-advanced-health-analyzer
+  icon:
+    sprite: Objects/Specific/Medical/healthanalyzer.rsi
+    state: icon
+  discipline: Biochemical
+  tier: 1
+  cost: 4000
+  recipeUnlocks:
+    - HandheldHealthAnalyzerAdvanced

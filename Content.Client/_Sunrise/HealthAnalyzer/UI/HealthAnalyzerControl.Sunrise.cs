@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.MedicalScanner;
@@ -11,36 +12,47 @@ public sealed partial class HealthAnalyzerControl
     /* Клиентская отрисовка списка медикаментов и посторонних веществ в кровотоке для UI анализатора здоровья. */
 
     /// <summary>
-    /// Отрисовывает список посторонних химических веществ в кровотоке с цветными индикаторами реагентов.
+    /// Отрисовывает список посторонних химических веществ в кровотоке с цветовыми индикаторами реагентов.
     /// </summary>
     /// <param name="state">Актуальное состояние UI анализатора здоровья.</param>
     private void DrawChemicals(HealthAnalyzerUiState state)
     {
         ChemicalsContainer.RemoveAllChildren();
 
-        if (state.Reagents is not { Count: > 0 } reagents)
+        if (!state.ShowReagents)
         {
             ChemicalsDivider.Visible = false;
+            ChemicalsContainer.Visible = false;
             return;
         }
 
         ChemicalsDivider.Visible = true;
+        ChemicalsContainer.Visible = true;
 
-        var headerContainer = new BoxContainer
+        var headerLabel = CreateDiagnosticItemLabel(Loc.GetString("health-analyzer-window-chemicals-header"));
+        headerLabel.Margin = new Thickness(0, 2, 0, 6);
+        ChemicalsContainer.AddChild(headerLabel);
+
+        if (state.Reagents is not { Count: > 0 } reagents)
         {
-            Margin = new Thickness(0, 4, 0, 2),
-            Orientation = LayoutOrientation.Horizontal,
-        };
-        headerContainer.AddChild(CreateDiagnosticItemLabel(Loc.GetString("health-analyzer-window-chemicals-header")));
-        ChemicalsContainer.AddChild(headerContainer);
+            var emptyLabel = CreateDiagnosticItemLabel(Loc.GetString("health-analyzer-window-chemicals-none"));
+            emptyLabel.StyleClasses.Add("LabelSubText");
+            emptyLabel.Margin = new Thickness(4, 0, 0, 2);
+            ChemicalsContainer.AddChild(emptyLabel);
+            return;
+        }
+
+        var sortedReagents = reagents
+            .OrderByDescending(r => r.Quantity)
+            .ToList();
 
         var totalReagentsVolume = 0f;
-        foreach (var entry in reagents)
+        foreach (var entry in sortedReagents)
         {
             totalReagentsVolume += entry.Quantity.Float();
         }
 
-        foreach (var entry in reagents)
+        foreach (var entry in sortedReagents)
         {
             var reagentId = entry.Reagent.Prototype;
             var reagentName = reagentId;
@@ -59,32 +71,41 @@ public sealed partial class HealthAnalyzerControl
             {
                 Orientation = LayoutOrientation.Horizontal,
                 VerticalAlignment = VAlignment.Center,
-                Margin = new Thickness(6, 1, 0, 1),
+                Margin = new Thickness(4, 2, 4, 2),
             };
 
-            var colorSwatch = new PanelContainer
+            var colorStripe = new PanelContainer
             {
-                MinSize = new Vector2(14, 14),
-                MaxSize = new Vector2(14, 14),
+                MinSize = new Vector2(5, 16),
+                MaxSize = new Vector2(5, 16),
                 VerticalAlignment = VAlignment.Center,
                 Margin = new Thickness(0, 0, 8, 0),
                 PanelOverride = new StyleBoxFlat
                 {
                     BackgroundColor = reagentColor,
-                    BorderColor = Color.FromHex("#222222"),
+                    BorderColor = Color.FromHex("#1A1A1A"),
                     BorderThickness = new Thickness(1),
                 },
             };
 
-            var itemText = Loc.GetString(
-                "health-analyzer-window-chemicals-item",
-                ("reagent", reagentName),
-                ("quantity", qty.ToString("F1")),
-                ("percent", percent.ToString("F1"))
-            );
+            var nameLabel = CreateDiagnosticItemLabel(reagentName);
+            nameLabel.HorizontalExpand = true;
+            nameLabel.ClipText = true;
+            nameLabel.Margin = new Thickness(0, 0, 8, 0);
 
-            rowContainer.AddChild(colorSwatch);
-            rowContainer.AddChild(CreateDiagnosticItemLabel(itemText));
+            var amountLabel = CreateDiagnosticItemLabel(
+                Loc.GetString(
+                    "health-analyzer-window-chemicals-amount",
+                    ("quantity", qty.ToString("F1")),
+                    ("percent", MathF.Round(percent))
+                )
+            );
+            amountLabel.StyleClasses.Add("LabelSubText");
+            amountLabel.HorizontalAlignment = HAlignment.Right;
+
+            rowContainer.AddChild(colorStripe);
+            rowContainer.AddChild(nameLabel);
+            rowContainer.AddChild(amountLabel);
             ChemicalsContainer.AddChild(rowContainer);
         }
     }

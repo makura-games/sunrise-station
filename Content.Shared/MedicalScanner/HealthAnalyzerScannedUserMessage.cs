@@ -31,6 +31,10 @@ public struct HealthAnalyzerUiState
     public bool? Unrevivable;
     // Sunrise-Edit start - add reagents list to UI state
     /// <summary>
+    /// Указывает, поддерживает ли сканер отображение списка реагентов в кровотоке.
+    /// </summary>
+    public bool ShowReagents;
+    /// <summary>
     /// Список посторонних реагентов в кровотоке пациента (исключая эталонный состав крови).
     /// Содержит суммарные объёмы без данных ReagentData.
     /// </summary>
