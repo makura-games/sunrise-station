@@ -118,7 +118,7 @@ public sealed partial class SunriseInventorySystem
 
     private bool TryEquipSponsorItem(EntityUid mob, string slot, SponsorInventoryItemInfo item)
     {
-        var spawned = Spawn(item.Prototype, Transform(mob).Coordinates);
+        var spawned = _spawnGuard.SpawnAllowed(item.Prototype, Transform(mob).Coordinates);
         if (TryReplaceSlotItem(mob, slot, spawned, force: false))
             return true;
 
@@ -128,7 +128,7 @@ public sealed partial class SunriseInventorySystem
 
     private bool TryStoreSponsorItem(EntityUid storageEntity, StorageComponent storage, SponsorInventoryItemInfo item)
     {
-        var spawned = Spawn(item.Prototype, Transform(storageEntity).Coordinates);
+        var spawned = _spawnGuard.SpawnAllowed(item.Prototype, Transform(storageEntity).Coordinates);
         if (!TryComp<ItemComponent>(spawned, out var itemComp))
         {
             QueueDel(spawned);

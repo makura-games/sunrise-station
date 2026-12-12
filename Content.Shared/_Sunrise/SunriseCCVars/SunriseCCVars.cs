@@ -124,6 +124,12 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<string> SponsorInventoryWebhookTrustedProxyCidrs =
         CVarDef.Create("sponsor.inventory_webhook_trusted_proxy_cidrs", "", CVar.SERVERONLY | CVar.ARCHIVE);
 
+    /// <summary>
+    /// Удалять эксклюзивные спонсорские вещи, созданные не спонсорским инвентарём: командами, панелью спавна, клонированием.
+    /// </summary>
+    public static readonly CVarDef<bool> SponsorExclusiveSpawnGuard =
+        CVarDef.Create("sponsor.exclusive_spawn_guard", true, CVar.SERVERONLY);
+
     public static readonly CVarDef<string> SponsorGhostTheme =
         CVarDef.Create("sponsor.ghost_theme", "", CVar.CLIENTONLY | CVar.ARCHIVE);
 

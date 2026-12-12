@@ -111,8 +111,8 @@ public abstract partial class SharedSunriseInventorySystem : EntitySystem
     }
 
     /// <summary>
-    /// Возвращает предметы в зависимые слоты. Не поместившийся предмет падает рядом с носителем,
-    /// а у куклы предпросмотра в nullspace удаляется, чтобы не остаться сиротой.
+    /// Возвращает предметы в зависимые слоты. Не поместившийся предмет кладётся в рюкзак, иначе падает рядом
+    /// с носителем, а у куклы предпросмотра в nullspace удаляется, чтобы не остаться сиротой.
     /// </summary>
     private void ReturnDependentSlotItems(EntityUid wearer, List<(string Slot, EntityUid Item)> items, bool force)
     {
@@ -124,9 +124,18 @@ public abstract partial class SharedSunriseInventorySystem : EntitySystem
 
             if (inNullspace)
                 QueueDel(item);
-            else
+            else if (!TryStoreInBack(wearer, item))
                 _transform.DropNextTo(item, wearer);
         }
+    }
+
+    private bool TryStoreInBack(EntityUid wearer, EntityUid item)
+    {
+        return Inventory.TryGetSlotEntity(wearer, SunriseInventoryConstants.BackSlot, out var back) &&
+               TryComp<StorageComponent>(back, out var storage) &&
+               TryComp<ItemComponent>(item, out var itemComp) &&
+               Storage.TryGetAvailableGridSpace((back.Value, storage), (item, itemComp), out var location) &&
+               Storage.InsertAt((back.Value, storage), (item, itemComp), location.Value, out _, playSound: false, stackAutomatically: false);
     }
 
     private List<EntityUid> TakeStorageItems(EntityUid storageEntity)

@@ -43,6 +43,7 @@ public sealed partial class SunriseInventorySystem : SharedSunriseInventorySyste
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ITaskManager _task = default!;
     [Dependency] private PlayerRateLimitManager _rateLimit = default!;
+    [Dependency] private SponsorExclusiveSpawnGuardSystem _spawnGuard = default!;
 
     private const string PurchaseRateLimitKey = "SponsorInventoryPurchase";
     private const string ProfileRateLimitKey = "SponsorInventoryProfile";
