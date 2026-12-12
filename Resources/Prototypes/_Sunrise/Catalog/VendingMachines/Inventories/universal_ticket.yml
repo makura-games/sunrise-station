@@ -167,7 +167,7 @@
   id: VendorSalvageWeaponGauntletDrill
   productEntity: WeaponGauntletDrill
   cost:
-    SalvageTicket: 525
+    SalvageTicket: 500
   categories:
   - SalvageWeapons
   conditions:
@@ -213,6 +213,14 @@
   - TicketTools
 
 - type: listing
+  id: VendorSalvageSunriseWeaponProtoKineticBlaster
+  productEntity: SunriseWeaponProtoKineticBlaster
+  cost:
+    SalvageTicket: 30
+  categories:
+  - SalvageWeapons
+
+- type: listing
   id: VendorSalvageWeaponProtoKineticAccelerator
   productEntity: WeaponProtoKineticAccelerator
   cost:
@@ -243,7 +251,7 @@
   id: SunriseVendorSalvageWeaponChainAccelerator
   productEntity: SunriseWeaponProtoKineticChainAccelerator
   cost:
-    SalvageTicket: 300
+    SalvageTicket: 275
   categories:
   - SalvageWeapons
   conditions:
