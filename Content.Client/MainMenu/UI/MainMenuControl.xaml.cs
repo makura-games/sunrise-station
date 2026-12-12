@@ -19,22 +19,37 @@ public sealed partial class MainMenuControl : Control
     public const string StyleIdentifierMainMenu = "mainMenu";
     public const string StyleIdentifierMainMenuVBox = "mainMenuVBox";
 
+    // Sunrise edit start - до подключения к серверу сетевых текстур нет, поэтому фон меню выбирается
+    // только из параллаксов, у которых есть процедурные слои: звёздное небо и небесные объекты.
+    // Параллаксы целиком из NetTextures (Wizard, TrainStation) давали чёрный фон.
+    // private static readonly ProtoId<ParallaxPrototype>[] Parallaxes =
+    // [
+    //     "Wizard",
+    //     "TrainStation",
+    //     "PlasmaStation",
+    //     "AmberStation",
+    //     "FastSpace",
+    //     "AspidStation", // Sunrise-Edit — в Sunrise этот параллакс переименован для системы фонов лобби.
+    //     "OriginStation",
+    //     "Default",
+    //     "Sky",
+    //     "KettleStation",
+    //     "BagelStation",
+    //     "ExoStation",
+    //     "SnowballStation"
+    // ];
     private static readonly ProtoId<ParallaxPrototype>[] Parallaxes =
     [
-        "Wizard",
-        "TrainStation",
-        "PlasmaStation",
-        "AmberStation",
         "FastSpace",
-        "AspidStation", // Sunrise-Edit — в Sunrise этот параллакс переименован для системы фонов лобби.
-        "OriginStation",
         "Default",
-        "Sky",
-        "KettleStation",
-        "BagelStation",
-        "ExoStation",
-        "SnowballStation"
+        "SunriseBagelStation",
+        "SunriseBoxStation",
+        "SunriseDeltaStation",
+        "SunriseAspidStation",
+        "SunriseKettleStation",
+        "SunriseAvriteStation",
     ];
+    // Sunrise edit end
 
     public MainMenuControl(IResourceCache resCache, IConfigurationManager configMan)
     {
