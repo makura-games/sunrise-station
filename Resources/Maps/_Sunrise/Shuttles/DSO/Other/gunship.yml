@@ -4,8 +4,8 @@ meta:
   engineVersion: 289.0.3
   forkId: ""
   forkVersion: ""
-  time: 11/15/2026 17:38:47
-  entityCount: 820
+  time: 12/05/2026 12:54:13
+  entityCount: 824
 maps: []
 grids:
 - 1
@@ -41,7 +41,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: QLMX CLG Core Gunship M3
+      name: QLMX CLG Core «Gunship» M3
     - type: Transform
       parent: invalid
       pos: -0.5520833,-0.59375
@@ -459,30 +459,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -1.5,-2.5
-- proto: BigThruster
-  entities:
-  - uid: 51
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: -1.5,-9.5
-  - uid: 52
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 3.5,-9.5
-  - uid: 53
-    components:
-    - type: Transform
-      parent: 1
-      pos: -2.5,-6.5
-  - uid: 54
-    components:
-    - type: Transform
-      parent: 1
-      pos: 2.5,-6.5
 - proto: BlastDoorCentralCommand
   entities:
   - uid: 55
@@ -1398,6 +1374,16 @@ entities:
       pos: 0.5,-4.5
 - proto: Catwalk
   entities:
+  - uid: 53
+    components:
+    - type: Transform
+      parent: 1
+      pos: -5.5,-6.5
+  - uid: 54
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-7.5
   - uid: 235
     components:
     - type: Transform
@@ -1740,6 +1726,26 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -4.5,2.5
+  - uid: 468
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-6.5
+  - uid: 500
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-5.5
+  - uid: 501
+    components:
+    - type: Transform
+      parent: 1
+      pos: -5.5,-5.5
+  - uid: 502
+    components:
+    - type: Transform
+      parent: 1
+      pos: -5.5,-7.5
   - uid: 506
     components:
     - type: Transform
@@ -3242,12 +3248,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,8.5
-  - uid: 468
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -5.5,-6.5
   - uid: 490
     components:
     - type: Transform
@@ -3302,36 +3302,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,-4.5
-  - uid: 500
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 6.5,-5.5
-  - uid: 501
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 6.5,-6.5
-  - uid: 502
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 6.5,-7.5
-  - uid: 503
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -5.5,-7.5
-  - uid: 505
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -5.5,-5.5
   - uid: 507
     components:
     - type: Transform
@@ -3460,6 +3430,11 @@ entities:
       pos: 0.5,-2.5
 - proto: GrilleDiagonal
   entities:
+  - uid: 503
+    components:
+    - type: Transform
+      parent: 1
+      pos: -7.5,2.5
   - uid: 542
     components:
     - type: Transform
@@ -3482,6 +3457,12 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 1.5,18.5
+  - uid: 589
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 8.5,2.5
 - proto: Gyroscope
   entities:
   - uid: 548
@@ -3797,6 +3778,17 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 1.5,18.5
+  - uid: 592
+    components:
+    - type: Transform
+      parent: 1
+      pos: -7.5,2.5
+  - uid: 598
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 8.5,2.5
 - proto: PosterLegitNanotrasenLogo
   entities:
   - uid: 572
@@ -3878,18 +3870,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -7.5,-9.5
-  - uid: 20
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -7.5,1.5
-  - uid: 21
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 8.5,1.5
   - uid: 22
     components:
     - type: Transform
@@ -4500,6 +4480,66 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 5.5,-6.5
+  - uid: 505
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -5.5,-5.5
+  - uid: 591
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -5.5,-6.5
+  - uid: 599
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -5.5,-7.5
+  - uid: 600
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-5.5
+  - uid: 601
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-6.5
+  - uid: 602
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-7.5
+- proto: ThrusterLarge
+  entities:
+  - uid: 20
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-6.5
+  - uid: 21
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-6.5
+  - uid: 51
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 3.5,-9.5
+  - uid: 52
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -1.5,-9.5
 - proto: TurboItemRecharger
   entities:
   - uid: 364
@@ -5652,11 +5692,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 9.5,0.5
-  - uid: 879
-    components:
-    - type: Transform
-      parent: 1
-      pos: -7.5,2.5
   - uid: 880
     components:
     - type: Transform
@@ -5686,12 +5721,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -0.5,-11.5
-  - uid: 885
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 8.5,2.5
   - uid: 886
     components:
     - type: Transform
@@ -5938,12 +5967,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -3.5,2.5
-  - uid: 912
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 8.5,1.5
   - uid: 913
     components:
     - type: Transform
@@ -5966,12 +5989,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -7.5,-0.5
-  - uid: 917
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: -7.5,1.5
   - uid: 918
     components:
     - type: Transform
