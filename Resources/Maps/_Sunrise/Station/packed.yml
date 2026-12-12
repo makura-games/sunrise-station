@@ -105177,7 +105177,7 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 24.5,-19.5
-- proto: SecBreachingHammer
+- proto: GunSafeSuperIonRifle
   entities:
   - uid: 13839
     components:
