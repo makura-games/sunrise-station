@@ -58,3 +58,7 @@ ent-DoubleBedsheetWiz = wizard's bedsheet
     .desc = A special fabric enchanted with magic so you can have an enchanted night. It even glows!
 ent-DoubleBedsheetYellow = yellow bedsheet
     .desc = { ent-DoubleBedsheetBase.desc }
+ent-SunriseBedsheetChristmas = christmas bedsheet
+    .desc = { ent-BedsheetBase.desc }
+ent-SunriseDoubleBedsheetChristmas = christmas bedsheet
+    .desc = { ent-DoubleBedsheetBase.desc }

@@ -2,8 +2,8 @@
 - type: entity
   parent: BaseItem
   id: SunriseFestiveDecor1
-  suffix: NewYear, Decorative
-  name: festive-decoration
+  suffix: New Year, Decorative
+  name: festive decoration
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Fun/festive_decoration.rsi
@@ -13,8 +13,8 @@
 - type: entity
   parent: BaseItem
   id: SunriseFestiveDecor2
-  suffix: NewYear, Decorative
-  name: festive-decoration
+  suffix: New Year, Decorative
+  name: festive decoration
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Fun/festive_decoration.rsi
@@ -25,8 +25,8 @@
 - type: entity
   parent: BaseItem
   id: SunriseFestiveToy1
-  suffix: NewYear, Decorative
-  name: festive-toy
+  suffix: New Year, Decorative
+  name: festive toy
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Fun/festive_decoration.rsi
@@ -47,8 +47,8 @@
 - type: entity
   parent: BaseItem
   id: SunriseFestiveToy2
-  suffix: NewYear, Decorative
-  name: festive-toy
+  suffix: New Year, Decorative
+  name: festive toy
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Fun/festive_decoration.rsi
@@ -62,3 +62,15 @@
     sound: *BasePlushieSound
   - type: EmitSoundOnTrigger
     sound: *BasePlushieSound
+
+- type: entity
+  parent: BaseItem
+  id: SunriseFestiveToySnowball
+  suffix: New Year, Decorative
+  name: snowball
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Fun/festive_decoration.rsi
+    scale: 0.6,0.6
+    layers:
+    - state: snowball
