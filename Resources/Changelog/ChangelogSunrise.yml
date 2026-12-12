@@ -5363,3 +5363,27 @@
     description: 'БЫЛО:'
   - url: https://github.com/user-attachments/assets/ff995838-0f3c-4e2f-a807-61c6305b7970
     description: 'СТАЛО:'
+- author: Hexe2014
+  time: '2026-12-12T09:17:21.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Управление любым мехом теперь занимает обе руки пилота, как и у «Рипли», у подов - одну.
+  id: 2076
+  url: https://github.com/makura-games/sunrise-station/pull/4956
+  media:
+  - url: https://github.com/user-attachments/assets/5d1a2647-9610-4841-8646-4c2fa5f5e265
+    description: image
+- author: Hexe2014
+  time: '2026-12-12T11:19:27.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Переведены непереведённые расовые действия.
+  - type: Tweak
+    message: Исправлен регистр названия действия «инъекция аварийного отсека».
+  id: 2077
+  url: https://github.com/makura-games/sunrise-station/pull/4941
+  media:
+  - url: https://github.com/user-attachments/assets/453e0a60-1e60-41e3-a7e3-c83a05978141
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/723dee09-5dcc-4fe6-85e9-f94199c7e538
+    description: 'СТАЛО:'
