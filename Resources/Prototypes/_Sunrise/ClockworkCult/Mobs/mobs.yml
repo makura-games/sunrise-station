@@ -158,8 +158,16 @@
   - type: Speech
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.5
-    baseSprintSpeed: 5.0
+    baseSprintSpeed: 4.5
   - type: ComplexInteraction
+  - type: BorgVoice
+  - type: UserInterface
+    interfaces:
+      enum.BorgVoiceUiKey.Key:
+        type: BorgVoiceBoundUserInterface
+  - type: ActionGrant
+    actions:
+    - ActionChangeBorgVoice
 
 - type: startingGear
   id: SunriseClockworkMarauderGear
