@@ -1,0 +1,14 @@
+ent-BoxShotgunHeavy = ammunition box (6-gauge buckshot)
+    .desc = { ent-BaseAmmoProvider.desc }
+ent-BoxShotgunHeavyPractice = ammunition box (6-gauge practice)
+    .desc = { ent-BaseAmmoProvider.desc }
+ent-BoxShotgunBirdshotHeavy = ammunition box (6-gauge birdshot)
+    .desc = { ent-BaseAmmoProvider.desc }
+ent-BoxShotgunFlechetteHeavy = ammunition box (6-gauge flechette)
+    .desc = { ent-BaseAmmoProvider.desc }
+ent-BoxShotgunDisablerHeavy = ammunition box (6-gauge disabler)
+    .desc = { ent-BaseAmmoProvider.desc }
+ent-BoxShotgunLaserHeavy = ammunition box (6-gauge laser)
+    .desc = { ent-BaseAmmoProvider.desc }
+ent-BoxShotgunIonHeavy = ammunition box (6-gauge ion)
+    .desc = { ent-BaseAmmoProvider.desc }

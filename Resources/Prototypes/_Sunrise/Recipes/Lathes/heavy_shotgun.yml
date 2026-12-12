@@ -1,0 +1,63 @@
+- type: latheRecipe
+  parent: BaseAmmoBoxRecipe
+  id: BoxShotgunHeavyPractice
+  result: BoxShotgunHeavyPractice
+  materials:
+    Steel: 225
+    Plastic: 50
+
+- type: latheRecipe
+  parent: BaseAmmoBoxRecipe
+  id: BoxShotgunHeavy
+  result: BoxShotgunHeavy
+  materials:
+    Steel: 300
+    Plastic: 50
+
+- type: latheRecipe
+  parent: BaseAmmoBoxRecipe
+  id: BoxShotgunBirdshotHeavy
+  result: BoxShotgunBirdshotHeavy
+  materials:
+    Steel: 300
+    Plastic: 50
+
+- type: latheRecipe
+  parent: BaseAmmoBoxRecipe
+  id: BoxShotgunFlechetteHeavy
+  result: BoxShotgunFlechetteHeavy
+  materials:
+    Steel: 80
+    Plasteel: 300
+    Plastic: 50
+
+- type: latheRecipe
+  parent: BaseAmmoBoxRecipe
+  id: BoxShotgunDisablerHeavy
+  result: BoxShotgunDisablerHeavy
+  materials:
+    Steel: 300
+    Plastic: 100
+    Plasma: 100
+    Gold: 25
+
+- type: latheRecipe
+  parent: BaseAmmoBoxRecipe
+  id: BoxShotgunLaserHeavy
+  result: BoxShotgunLaserHeavy
+  materials:
+    Steel: 400
+    Plastic: 100
+    Plasma: 150
+    Gold: 50
+
+- type: latheRecipe
+  parent: BaseAmmoBoxRecipe
+  id: BoxShotgunIonHeavy
+  result: BoxShotgunIonHeavy
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Gold: 100
+    Uranium: 100
