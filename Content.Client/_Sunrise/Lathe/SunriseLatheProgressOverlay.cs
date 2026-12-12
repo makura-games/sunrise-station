@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Shared._Sunrise.Lathe;
@@ -30,6 +31,8 @@ public sealed class SunriseLatheProgressOverlay : Overlay
         "progress_90",
         "progress_100",
     ];
+    private static readonly TimeSpan FadeDuration = TimeSpan.FromSeconds(0.2f);
+    private static readonly TimeSpan InterruptionTransitionDuration = TimeSpan.FromSeconds(0.2f);
 
     private readonly IEntityManager _entity;
     private readonly IGameTiming _timing;
@@ -39,6 +42,8 @@ public sealed class SunriseLatheProgressOverlay : Overlay
     private readonly Texture _baseTexture;
     private readonly Texture[] _progressTextures;
     private readonly SpriteSpecifier.Rsi _interruptedSprite;
+    private readonly Dictionary<EntityUid, ProgressVisualState> _visualStates = new();
+    private readonly List<EntityUid> _removeVisualStates = new();
     private TimeSpan _frameTime;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
@@ -67,6 +72,54 @@ public sealed class SunriseLatheProgressOverlay : Overlay
     {
         base.FrameUpdate(args);
         _frameTime = _timing.CurTime;
+
+        foreach (var visualState in _visualStates.Values)
+        {
+            visualState.TargetAlpha = 0f;
+            visualState.TargetInterruption = 0f;
+        }
+
+        var query = _entity.AllEntityQueryEnumerator<SunriseLatheProgressComponent>();
+        while (query.MoveNext(out var uid, out var progress))
+        {
+            if (progress.State == SunriseLatheProgressState.Idle && !_visualStates.ContainsKey(uid))
+                continue;
+
+            var visualState = GetVisualState(uid);
+            visualState.TargetAlpha = progress.State == SunriseLatheProgressState.Idle ? 0f : 1f;
+
+            if (progress.State == SunriseLatheProgressState.Interrupted)
+            {
+                visualState.WasInterrupted = true;
+                visualState.TargetInterruption = 1f;
+            }
+
+            if (progress.State == SunriseLatheProgressState.Running)
+            {
+                visualState.WasInterrupted = false;
+                visualState.LastProgressStep = GetProgressStep(progress);
+            }
+
+            if (progress.State == SunriseLatheProgressState.Idle && visualState.WasInterrupted)
+                visualState.TargetInterruption = 1f;
+        }
+
+        var delta = args.DeltaSeconds;
+        _removeVisualStates.Clear();
+        foreach (var (uid, visualState) in _visualStates)
+        {
+            visualState.Alpha = MoveTowards(visualState.Alpha, visualState.TargetAlpha, delta / (float) FadeDuration.TotalSeconds);
+            visualState.Interruption = MoveTowards(
+                visualState.Interruption,
+                visualState.TargetInterruption,
+                delta / (float) InterruptionTransitionDuration.TotalSeconds);
+
+            if (visualState.Alpha <= 0f && visualState.TargetAlpha <= 0f)
+                _removeVisualStates.Add(uid);
+        }
+
+        foreach (var uid in _removeVisualStates)
+            _visualStates.Remove(uid);
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -79,7 +132,7 @@ public sealed class SunriseLatheProgressOverlay : Overlay
 
         while (query.MoveNext(out var uid, out var progress, out var sprite, out var xform))
         {
-            if (progress.State == SunriseLatheProgressState.Idle ||
+            if (!_visualStates.TryGetValue(uid, out var visualState) || visualState.Alpha <= 0f ||
                 xform.MapID != args.MapId ||
                 !sprite.Visible)
                 continue;
@@ -97,13 +150,20 @@ public sealed class SunriseLatheProgressOverlay : Overlay
 
             handle.UseShader(_unshadedShader);
 
-            if (progress.State == SunriseLatheProgressState.Running)
-                handle.DrawTexture(_baseTexture, position);
+            var progressAlpha = visualState.Alpha * (1f - visualState.Interruption);
+            if (progressAlpha > 0f)
+            {
+                var color = Color.White.WithAlpha(progressAlpha);
+                handle.DrawTexture(_baseTexture, position, color);
+                handle.DrawTexture(_progressTextures[visualState.LastProgressStep], position, color);
+            }
 
-            var texture = progress.State == SunriseLatheProgressState.Interrupted
-                ? _sprite.GetFrame(_interruptedSprite, _frameTime)
-                : _progressTextures[GetProgressStep(progress)];
-            handle.DrawTexture(texture, position);
+            var interruptionAlpha = visualState.Alpha * visualState.Interruption;
+            if (interruptionAlpha > 0f)
+            {
+                var texture = _sprite.GetFrame(_interruptedSprite, _frameTime);
+                handle.DrawTexture(texture, position, Color.White.WithAlpha(interruptionAlpha));
+            }
 
             handle.UseShader(null);
         }
@@ -119,5 +179,34 @@ public sealed class SunriseLatheProgressOverlay : Overlay
         var elapsed = _frameTime - progress.StartTime;
         var ratio = Math.Clamp(elapsed.TotalSeconds / duration.TotalSeconds, 0d, 1d);
         return (int) Math.Floor(ratio * (_progressTextures.Length - 1));
+    }
+
+    private ProgressVisualState GetVisualState(EntityUid uid)
+    {
+        if (!_visualStates.TryGetValue(uid, out var visualState))
+        {
+            visualState = new ProgressVisualState();
+            _visualStates.Add(uid, visualState);
+        }
+
+        return visualState;
+    }
+
+    private static float MoveTowards(float current, float target, float amount)
+    {
+        if (Math.Abs(target - current) <= amount)
+            return target;
+
+        return current + Math.Sign(target - current) * amount;
+    }
+
+    private sealed class ProgressVisualState
+    {
+        public float Alpha;
+        public float TargetAlpha;
+        public float Interruption;
+        public float TargetInterruption;
+        public int LastProgressStep;
+        public bool WasInterrupted;
     }
 }
