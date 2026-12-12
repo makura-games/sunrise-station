@@ -14,6 +14,12 @@ public partial class BaseShuttleControl
     private readonly List<(Vector2i Pos, ContentTileDefinition Def)> _gridTileList = new();
     private readonly Dictionary<Vector2i, List<TileEdge>> _gridTileEdges = new();
     private readonly List<(Vector2 Start, Vector2 End)> _edges = new();
+
+    // Рабочие списки, переиспользуемые между перестроениями геометрии, чтобы не аллокировать
+    // новые List на каждый тайл и каждую сторону при каждом DrawGrid.
+    private readonly List<TileEdge> _covered = new();
+    private readonly List<(float Min, float Max)> _subtractResult = new();
+    private readonly Stack<List<TileEdge>> _sidesPool = new();
     // Sunrise added end
 
     /// <summary>
@@ -24,6 +30,10 @@ public partial class BaseShuttleControl
         var tileSize = grid.Comp.TileSize;
         var rator = Maps.GetAllTiles(grid.Owner, grid.Comp);
 
+        // Освобождаем ранее кэшированные списки сторон в пул, чтобы переиспользовать
+        // их при следующем перестроении вместо аллокации новых List.
+        foreach (var sides in _gridTileEdges.Values)
+            _sidesPool.Push(sides);
         _gridTileList.Clear();
         _gridTileEdges.Clear();
         _edges.Clear();
@@ -48,7 +58,8 @@ public partial class BaseShuttleControl
                 prevVert = vert;
             }
 
-            var sides = new List<TileEdge>();
+            var sides = _sidesPool.Count > 0 ? _sidesPool.Pop() : new List<TileEdge>();
+            sides.Clear();
             prevVert = def.Vertices[^1];
             foreach (var vert in def.Vertices)
             {
@@ -80,18 +91,18 @@ public partial class BaseShuttleControl
                     continue;
                 }
 
-                var covered = new List<TileEdge>();
+                _covered.Clear();
                 if (_gridTileEdges.TryGetValue(index + SideOffset(side), out var neighborSides))
                 {
                     var opposite = OppositeSide(side);
                     foreach (var neighborSide in neighborSides)
                     {
                         if (neighborSide.Side == opposite)
-                            covered.Add(neighborSide);
+                            _covered.Add(neighborSide);
                     }
                 }
 
-                foreach (var (start, end) in SubtractInterval(min, max, covered))
+                foreach (var (start, end) in SubtractInterval(min, max, _covered))
                 {
                     Vector2 from;
                     Vector2 to;
@@ -178,27 +189,28 @@ public partial class BaseShuttleControl
     /// <summary>
     ///     Вычитает из отрезка интервалы, покрытые соседом.
     /// </summary>
-    private static List<(float Min, float Max)> SubtractInterval(float min, float max, List<TileEdge> covered)
+    private List<(float Min, float Max)> SubtractInterval(float min, float max, List<TileEdge> covered)
     {
-        var result = new List<(float Min, float Max)> { (min, max) };
+        _subtractResult.Clear();
+        _subtractResult.Add((min, max));
 
         foreach (var cover in covered)
         {
-            for (var i = result.Count - 1; i >= 0; i--)
+            for (var i = _subtractResult.Count - 1; i >= 0; i--)
             {
-                var (start, end) = result[i];
+                var (start, end) = _subtractResult[i];
                 if (cover.Max <= start || cover.Min >= end)
                     continue;
 
-                result.RemoveAt(i);
+                _subtractResult.RemoveAt(i);
                 if (cover.Min > start)
-                    result.Add((start, cover.Min));
+                    _subtractResult.Add((start, cover.Min));
                 if (cover.Max < end)
-                    result.Add((cover.Max, end));
+                    _subtractResult.Add((cover.Max, end));
             }
         }
 
-        return result;
+        return _subtractResult;
     }
 
     private enum TileSide : byte
