@@ -1,0 +1,34 @@
+- type: entity
+  id: SunriseXenobiologyOrdersConsole
+  parent: BaseComputerAiAccess
+  name: xenobiology orders console
+  description: Accepts research contracts for slime extracts.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Machines/slime_console.rsi
+    layers:
+    - state: console
+  - type: ResearchClient
+  - type: Computer
+    board: SunriseXenobiologyOrdersConsoleCircuitboard
+  - type: SlimeOrderConsole
+  - type: ActivatableUI
+    key: enum.SlimeOrderConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.SlimeOrderConsoleUiKey.Key:
+        type: SlimeOrderConsoleBoundUserInterface
+      enum.ResearchClientUiKey.Key:
+        type: ResearchClientBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+      machine_board: !type:Container {}
+      machine_parts: !type:Container {}
+      slime_order_sample_1: !type:ContainerSlot {}
+      slime_order_sample_2: !type:ContainerSlot {}
+      slime_order_sample_3: !type:ContainerSlot {}
+      slime_order_sample_4: !type:ContainerSlot {}
+      slime_order_sample_5: !type:ContainerSlot {}

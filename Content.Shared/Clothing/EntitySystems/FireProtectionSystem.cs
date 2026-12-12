@@ -18,6 +18,13 @@ public sealed partial class FireProtectionSystem : EntitySystem
         SubscribeLocalEvent<FireProtectionComponent, ArmorExamineEvent>(OnArmorExamine);
     }
 
+    // Sunrise-Edit start: управляющее изменение огнезащиты для ксенобиологических зелий.
+    public void SetFireProtection(FireProtectionComponent component, float reduction)
+    {
+        component.Reduction = reduction;
+    }
+    // Sunrise-Edit end
+
     private void OnGetProtection(Entity<FireProtectionComponent> ent, ref InventoryRelayedEvent<GetFireProtectionEvent> args)
     {
         args.Args.Reduce(ent.Comp.Reduction);

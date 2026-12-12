@@ -1,0 +1,124 @@
+- type: entitySpawnCollection
+  id: SlimeItemSpawnMonkeyCubes
+  entities:
+  - entity: MonkeyCube
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnGraySlimes
+  entities:
+  - entity: SunriseSlimeGray
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnSteelAndPlasteel
+  entities:
+  - entity: SheetSteel1
+    amount: 15
+  - entity: SheetPlasteel1
+    amount: 5
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnGlassAndReinforcedGlass
+  entities:
+  - entity: SheetGlass1
+    amount: 15
+  - entity: SheetRGlass1
+    amount: 5
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnArtifactFragments
+  entities:
+  - entity: ArtifactFragment1
+    minAmount: 1
+    maxAmount: 4
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnSlimeBattery
+  entities:
+  - entity: PowerCellSlime
+    amount: 1
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnRedGel
+  entities:
+  - entity: SunriseSlimeRedGel
+    amount: 1
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnPlasmaSheets
+  entities:
+  - entity: SheetPlasma1
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnPlasticSheets
+  entities:
+  - entity: SheetPlastic1
+    amount: 30
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnAdamantineOre
+  entities:
+  - entity: AdamantineOre
+    amount: 1
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnSilverIngots
+  entities:
+  - entity: IngotSilver1
+    amount: 2
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnSilverHoloprojector
+  entities:
+  - entity: Holoprojector
+    amount: 1
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnSilverJelly
+  entities:
+  - entity: FoodMeatSlimeJelly
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnSepiaTiles
+  entities:
+  - entity: FloorTileItemSepia
+    amount: 30
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnBluespaceCrystals
+  entities:
+  - entity: Bluecrystal1
+    amount: 5
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnBluespaceTiles
+  entities:
+  - entity: SunriseSlimeBluespaceFloorTile
+    amount: 30
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnGoldFriendlyMobs
+  entities:
+  - entity: MobCorgi
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnGoldAggressiveMobs
+  entities:
+  - entity: MobAngryBee
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnGoldPassiveMobs
+  entities:
+  - entity: MobChicken
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnDnaScramblerImplanter
+  entities:
+  - entity: DnaScramblerImplanter
+    amount: 1

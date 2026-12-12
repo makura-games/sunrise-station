@@ -1,0 +1,47 @@
+- type: entity
+  id: SunriseSlimeGasExtractBase
+  parent: SunriseSlimeLiquidExtractBase
+  abstract: true
+  name: slime gas extract
+  components:
+  - type: SolutionManager
+    solutions:
+    - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+
+- type: entity
+  id: SunriseSlimeExtractTearGas
+  parent: SunriseSlimeGasExtractBase
+  name: tear gas slime extract
+  components:
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeGasReactionTearGas ]
+
+- type: entity
+  id: SunriseSlimeExtractFrezon
+  parent: SunriseSlimeGasExtractBase
+  name: frezon slime extract
+  components:
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    extractReactions: [ SlimeGasReactionFrezon ]
+
+- type: entity
+  id: SunriseSlimeExtractHealium
+  parent: SunriseSlimeGasExtractBase
+  name: healium slime extract
+  components:
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    extractReactions: [ SlimeGasReactionHealium ]
+
+- type: entity
+  id: SunriseSlimeExtractOxygen
+  parent: SunriseSlimeGasExtractBase
+  name: oxygen slime extract
+  components:
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    extractReactions: [ SlimeGasReactionOxygen ]

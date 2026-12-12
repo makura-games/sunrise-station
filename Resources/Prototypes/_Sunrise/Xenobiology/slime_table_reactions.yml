@@ -1,0 +1,309 @@
+- type: extractReaction
+  id: SlimePlasmaReactionOrangeFlash
+  requirements:
+    Plasma: 15
+  outputs:
+    Phlogiston: 10
+  effects:
+  - effect: !type:Flash
+      rangePerUnit: 3
+      maxRange: 3
+      duration: 4
+    scalingOffset: 1
+  - effect: !type:AreaReactionEffect
+      duration: 4
+      overflowThreshold: 0.334
+      prototypeId: Smoke
+      sound:
+        path: /Audio/Effects/smoke.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionYellowEmp
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:Emp
+      rangeModifier: 1
+      maxRange: 3
+      energyConsumption: 12500
+      duration: 10
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionSilverHoloprojector
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSilverHoloprojector }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionSilverJelly
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSilverJelly }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionBlueFoam
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.143
+      prototypeId: Foam
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionIronSteroid
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeSteroid: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionYellowStabilizer
+  requirements:
+    Water: 15
+  outputs:
+    SunriseSlimeStabilizer: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionDarkPinkBoost
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeBoost: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionBluespaceInvisibility
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimePyriteInvisibilityMedium: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionOilDeslimolizer
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeDeslimolizer: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionRedAggressiveMobs
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldAggressiveMobs }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionAzureExtinguish
+  requirements:
+    Plasma: 15
+  outputs:
+    Water: 100
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.143
+      prototypeId: Foam
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionGoldFriendlyMobs
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldFriendlyMobs }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionGoldAggressiveMobs
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldAggressiveMobs }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionGoldPassiveMobs
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldPassiveMobs }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionOilSmoke
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.334
+      prototypeId: Smoke
+      sound:
+        path: /Audio/Effects/smoke.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionLightPinkDnaScrambler
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnDnaScramblerImplanter }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeItemReactionSepiaTiles
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSepiaTiles }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionSepiaHyperzine
+  requirements:
+    Water: 15
+  outputs:
+    Stimulants: 60
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionPinkPax
+  requirements:
+    Plasma: 15
+  outputs:
+    Pax: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionPinkPlantMutation
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SunriseSlimePlantMutationArea
+      range: 5
+      mutationTable: RandomPlantMutations
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionOilExplosion
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:Explosion
+      explosionType: Default
+      intensityPerUnit: 0.25
+      maxTotalIntensity: 30
+      intensitySlope: 4
+      maxIntensity: 3
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionLightPinkPaxFoam
+  requirements:
+    Water: 15
+  outputs:
+    Pax: 100
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.034
+      prototypeId: Foam
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionBlackUnstableMutagen
+  requirements:
+    Blood: 15
+  outputs:
+    UnstableMutagen: 50
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionBlackStableMutagen
+  requirements:
+    Plasma: 15
+  outputs:
+    StableMutagen: 50
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionBlackDarvinium
+  requirements:
+    Water: 15
+  outputs:
+    Darvinium: 50
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionPyriteInvisibility
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimePyriteInvisibilityShort: 10
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.67
+      prototypeId: SunriseSlimeInvisibilityCloud
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionPyriteSmokeInvisibility
+  requirements:
+    Plasma: 15
+  outputs:
+    SunriseSlimePyriteInvisibilityMedium: 10
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.143
+      prototypeId: Smoke
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionPyriteInvisibility
+  requirements:
+    Water: 15
+  outputs:
+    SunriseSlimePyriteInvisibilityLong: 10
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.084
+      prototypeId: SunriseSlimeInvisibilityCloud
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
