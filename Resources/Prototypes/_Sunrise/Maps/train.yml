@@ -61,8 +61,8 @@
             Psychologist: [ 1, 1 ]
             #science (4)
             SeniorResearcher: [ 1, 1 ]
-            Roboticist: [ 2, 3 ]
-            Scientist: [ 4, 4 ]
+            Roboticist: [ 1, 2 ]
+            Scientist: [ 4, 5 ]
             ResearchAssistant: [ 2, 2 ] #intern, not counted
             #security (9 - 10)
             Warden: [ 1, 1 ]

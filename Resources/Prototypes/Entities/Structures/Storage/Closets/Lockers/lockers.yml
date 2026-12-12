@@ -64,7 +64,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Command
@@ -126,7 +125,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Welding supplies
@@ -147,7 +145,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Atmos tech
@@ -168,7 +165,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Engineer
@@ -189,7 +185,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Evac Repair
@@ -243,7 +238,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Botanist
@@ -264,7 +258,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Medicine
@@ -286,7 +279,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Medical doctor
@@ -307,7 +299,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Paramedic
@@ -328,7 +319,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 
@@ -350,7 +340,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # CMO
@@ -398,7 +387,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # HoS
@@ -447,7 +435,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
 
 # Security Officer
@@ -686,7 +673,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
   - type: EntityStorageVisuals
     stateBaseClosed: clown
@@ -707,7 +693,6 @@
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-      sierra: SierraAlertAccesses
     # Sunrise-end
   - type: EntityStorageVisuals
     stateBaseClosed: mime
