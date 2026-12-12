@@ -1,6 +1,6 @@
 using Content.Server._Sunrise.CryoTeleport;
+using Content.Server._Sunrise.Particles;
 using Content.Shared._Sunrise.Mech;
-using Content.Shared.Coordinates;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
 using Content.Shared.Mech.Components;
@@ -16,6 +16,7 @@ public sealed partial class SunriseMechSystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private VehicleSystem _vehicle = default!;
+    [Dependency] private ParticleOrchestraSystem _orchestra = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -48,7 +49,7 @@ public sealed partial class SunriseMechSystem : EntitySystem
 
             emp.NextEffectTime = curTime + emp.EffectInterval;
 
-            SpawnAttachedTo(comp.EffectEMP, uid.ToCoordinates());
+            _orchestra.Play(comp.EmpParticleOrchestra, uid);
 
             if (curTime > comp.NextPulseTime)
                 RemComp<MechOnEMPPulseComponent>(uid);

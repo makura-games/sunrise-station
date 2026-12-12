@@ -38,6 +38,9 @@
     sound:
       path: /Audio/Ambience/Objects/fireplace.ogg
   - type: AlwaysHot
+  # Sunrise added start - частицы постоянного огня
+  - type: FireParticleVisuals
+  # Sunrise added end
   - type: IgnitionSource
     temperature: 700
     ignited: true

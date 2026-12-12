@@ -50,6 +50,10 @@
     resistance: 2
   - type: BlockWeather
   - type: SunShadowCast
+  # Sunrise added start - частицы от попаданий и разрушения стены
+  - type: ParticleOnDamage
+    useMaterialDestruction: true
+  # Sunrise added end
 
 - type: entity
   abstract: true
@@ -106,6 +110,10 @@
   id: WallBrick
   name: brick wall
   components:
+  # Sunrise added start - частицы камня вместо металлических
+  - type: ParticleOnDamage
+    material: ParticleMaterialStone
+  # Sunrise added end
   - type: Sprite
     sprite: Structures/Walls/brick.rsi
   - type: Icon
@@ -170,6 +178,10 @@
   name: meat wall
   description: Sticky.
   components:
+  # Sunrise added start - частицы органики вместо металлических
+  - type: ParticleOnDamage
+    material: ParticleMaterialOrganic
+  # Sunrise added end
   - type: Tag
     tags:
     - Structure
@@ -267,6 +279,10 @@
   id: WallPlasma
   name: plasma wall
   components:
+  # Sunrise added start - частицы кристалла вместо металлических
+  - type: ParticleOnDamage
+    material: ParticleMaterialCrystal
+  # Sunrise added end
   - type: Sprite
     sprite: Structures/Walls/plasma.rsi
   - type: Icon
@@ -745,6 +761,10 @@
   id: WallSolidChitin
   name: exodermis wall
   components:
+  # Sunrise added start - частицы органики вместо металлических
+  - type: ParticleOnDamage
+    material: ParticleMaterialOrganic
+  # Sunrise added end
   - type: Damageable
     damageModifierSet: SteelStaticMod
   - type: Destructible
@@ -774,6 +794,10 @@
   id: WallReinforcedChitin
   name: reinforced exodermis
   components:
+  # Sunrise added start - частицы органики вместо металлических
+  - type: ParticleOnDamage
+    material: ParticleMaterialOrganic
+  # Sunrise added end
   - type: Sprite
     sprite: Structures/Walls/exo.rsi
   - type: Icon
@@ -884,6 +908,10 @@
   name: wood wall
   description: The traditional greytide defense.
   components:
+  # Sunrise added start - частицы дерева вместо металлических
+  - type: ParticleOnDamage
+    material: ParticleMaterialWood
+  # Sunrise added end
   - type: Sprite
     sprite: Structures/Walls/wood.rsi
   - type: Icon
@@ -1106,6 +1134,11 @@
         - FlimsyLayer
   - type: Damageable
     damageModifierSet: CardboardMod
+  # Sunrise added start - картон без металлических искр
+  - type: ParticleOnDamage
+    material: ParticleMaterialPlastic
+    useMaterialDestruction: true
+  # Sunrise added end
   - type: Destructible
     thresholds:
     - trigger:

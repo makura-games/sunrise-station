@@ -46,6 +46,11 @@
       - !type:PlaySoundBehavior
         sound:
           path: /Audio/Effects/break_stone.ogg
+  # Sunrise added start - компактное пламя в очаге без плотного дыма
+  - type: FireParticleVisuals
+    orchestra: FireAmbientNoSmoke
+    fillSprite: false
+  # Sunrise added end
   - type: AlwaysHot
   - type: IgnitionSource
     temperature: 700

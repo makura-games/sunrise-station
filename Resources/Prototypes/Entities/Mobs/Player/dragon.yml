@@ -213,6 +213,12 @@
     instantActions:
     - HandHeldMassScannerBorg
   # Sunrise-End
+  # Sunrise added start - частицы при попадании по дракону
+  - type: ParticleOnDamage
+    impactOrchestra: CreatureDragonImpact
+    minimumImpactDamage: 2
+    impactCooldown: 0.09
+  # Sunrise added end
 
 - type: entity
   parent: BaseMobDragon

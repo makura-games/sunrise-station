@@ -4,6 +4,12 @@
   categories: [ HideSpawnMenu ]
   name: energy bolt
   components:
+  # Sunrise added start - универсальный след наследуется энергетическими турельными снарядами
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#B7E9FFFF"
+  # Sunrise added end
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
     layers:
@@ -45,6 +51,12 @@
   categories: [ HideSpawnMenu ]
   name: laser bolt
   components:
+  # Sunrise added start - цвет следа соответствует летальному режиму энергетической турели
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#FF7A32FF"
+  # Sunrise added end
   - type: Ammo
     muzzleFlash: MuzzleFlashEffectHeavyLaser
   - type: Sprite
@@ -64,6 +76,12 @@
   categories: [ HideSpawnMenu ]
   name: disabler bolt
   components:
+  # Sunrise added start - цвет следа соответствует оглушающему режиму энергетической турели
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#53D8FFFF"
+  # Sunrise added end
   - type: Ammo
     muzzleFlash: MuzzleFlashEffectOmnilaser
   - type: Sprite
@@ -88,6 +106,11 @@
   categories: [ HideSpawnMenu ]
   name: tesla gun lightning
   components:
+  # Sunrise added start - многослойный след отличает долгоживущий снаряд Теслы
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: TeslaProjectileTrail
+  # Sunrise added end
   - type: TimedDespawn
     lifetime: 5
   - type: Sprite

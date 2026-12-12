@@ -32,6 +32,10 @@
     node: frameUnsecured
   - type: Damageable
     damageModifierSet: GlassReinforcedMod
+  # Sunrise added start - искры от попаданий по электронике.
+  - type: ParticleOnDamage
+    material: ParticleMaterialMetal
+  # Sunrise added end
   - type: Destructible
     thresholds:
     - trigger:

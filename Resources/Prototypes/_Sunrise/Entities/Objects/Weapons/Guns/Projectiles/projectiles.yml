@@ -1256,6 +1256,11 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#E454FFFF"
+      intensity: 1.1
   - type: Sprite
     noRot: false
     sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
@@ -1408,6 +1413,11 @@
   name: energy bolt
   description: This'll hurt.
   components:
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#B987FFFF"
+      intensity: 1.15
   - type: Reflective
     reflective:
     - NonEnergy
@@ -1533,6 +1543,13 @@
   name: destroying bolt
   categories: [ HideSpawnMenu ]
   components:
+  # Sunrise added start - самостоятельный разрушающий лазер получает усиленный треугольный след
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#FF5A24FF"
+      intensity: 1.2
+  # Sunrise added end
   - type: FlyBySound
     sound:
       collection: EnergyMiss

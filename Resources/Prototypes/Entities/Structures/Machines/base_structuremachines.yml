@@ -24,6 +24,10 @@
         - MachineMask
         layer:
         - MachineLayer
+  # Sunrise added start - искры от попаданий по электронике.
+  - type: ParticleOnDamage
+    material: ParticleMaterialMetal
+  # Sunrise added end
 
 - type: entity
   abstract: true

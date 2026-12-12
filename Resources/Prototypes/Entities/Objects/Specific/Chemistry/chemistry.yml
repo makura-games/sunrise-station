@@ -3,6 +3,10 @@
   id: BaseBeaker
   abstract: true
   components:
+  # Sunrise added start - пар над нагретым содержимым лабораторной посуды
+  - type: HotSolutionParticleVisuals
+    solution: beaker
+  # Sunrise added end
   - type: Tag
     tags:
     - GlassBeaker
@@ -100,6 +104,10 @@
   id: BaseBeakerMetallic
   abstract: true
   components:
+  # Sunrise added start - пар над нагретым содержимым металлической посуды
+  - type: HotSolutionParticleVisuals
+    solution: beaker
+  # Sunrise added end
   - type: Tag
     tags:
     - GlassBeaker

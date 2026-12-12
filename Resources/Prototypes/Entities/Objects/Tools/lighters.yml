@@ -29,6 +29,12 @@
   - type: ItemToggleSize
     activatedSize: Small
   - type: ItemToggleHot
+  # Sunrise added start - редкие искры активной зажигалки без постоянного дыма.
+  - type: ToggleParticleVisuals
+    orchestra: LighterAmbient
+    spriteLayer: flame
+    fallbackOffset: 0, 0.22
+  # Sunrise added end
   - type: Appearance
   - type: Item
     size: Tiny
@@ -228,6 +234,12 @@
         shader: unshaded
   - type: PointLight
     radius: 1.5 #slightly stronger than the other lighters
+  # Sunrise added start - редкие искры активной зажигалки без постоянного дыма.
+  - type: ToggleParticleVisuals
+    orchestra: LighterAmbient
+    spriteLayer: flame
+    fallbackOffset: 0, 0.25
+  # Sunrise added end
 
 - type: entity
   parent: BaseBrandedLighter

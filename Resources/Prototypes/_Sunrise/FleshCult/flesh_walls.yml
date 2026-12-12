@@ -3,6 +3,9 @@
   id: WallFlesh
   name: flesh wall
   components:
+  - type: ParticleOnDamage
+    material: ParticleMaterialOrganic
+    useMaterialDestruction: true
   - type: Appearance
   - type: Sprite
     sprite: _Sunrise/FleshCult/flesh_wall.rsi

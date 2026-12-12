@@ -112,6 +112,12 @@
     interactFailureString: petting-failure-bear
     interactSuccessSound:
       path: /Audio/Animals/sloth_squeak.ogg
+  # Sunrise added start - космическая шерсть распадается светящимися частицами при ударе.
+  - type: ParticleOnDamage
+    impactOrchestra: CreatureSpaceBearImpact
+    minimumImpactDamage: 2
+    impactCooldown: 0.1
+  # Sunrise added end
 
 - type: entity
   id: MobBearSpaceSalvage
@@ -268,6 +274,12 @@
     emoteSounds: UnisexArachnid
   - type: TypingIndicator
     proto: spider
+  # Sunrise added start - попадание выбивает из космического паука светящиеся нити паутины.
+  - type: ParticleOnDamage
+    impactOrchestra: CreatureSpaceSpiderImpact
+    minimumImpactDamage: 1
+    impactCooldown: 0.1
+  # Sunrise added end
 
 - type: entity
   parent: [SolutionWeapon, SolutionTiny]

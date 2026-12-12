@@ -9,6 +9,11 @@
   parent: BaseWall
   id: BaseAsteroidRock
   components:
+  # Sunrise added start - каменные стены используют отдельные реакции частиц.
+  - type: ParticleOnDamage
+    material: ParticleMaterialStone
+    useMaterialDestruction: true
+  # Sunrise added end
   - type: Transform
     noRot: true
   - type: IconSmooth

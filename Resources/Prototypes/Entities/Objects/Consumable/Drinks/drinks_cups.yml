@@ -228,6 +228,7 @@
   components:
   - type: Solution
     solution:
+      temperature: 343 # Sunrise added - горячий напиток для пара
       reagents:
       - ReagentId: HotCocoa
         Quantity: 30
@@ -251,6 +252,7 @@
   components:
   - type: Solution
     solution:
+      temperature: 343 # Sunrise added - горячий напиток для пара
       reagents:
       - ReagentId: Coffee
         Quantity: 30
@@ -274,6 +276,7 @@
   components:
   - type: Solution
     solution:
+      temperature: 343 # Sunrise added - горячий напиток для пара
       reagents:
       - ReagentId: CafeLatte
         Quantity: 30
@@ -299,6 +302,7 @@
   components:
   - type: Solution
     solution:
+      temperature: 343 # Sunrise added - горячий напиток для пара
       reagents:
       - ReagentId: Tea
         Quantity: 17
@@ -315,6 +319,7 @@
   components:
   - type: Solution
     solution:
+      temperature: 343 # Sunrise added - горячий напиток для пара
       reagents:
       - ReagentId: GreenTea
         Quantity: 17

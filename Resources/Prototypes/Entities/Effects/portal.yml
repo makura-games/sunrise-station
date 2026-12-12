@@ -41,6 +41,13 @@
     - state: portal-red
   - type: PointLight
     color: OrangeRed
+  # Sunrise added start - пиксельный контур подчёркивает активную поверхность обычного портала
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: PortalAmbient
+      colorSource: SourcePointLight
+      fallbackColor: "#FF4500FF"
+  # Sunrise added end
 
 - type: entity
   parent: BasePortal
@@ -51,6 +58,13 @@
     - state: portal-blue
   - type: PointLight
     color: SkyBlue
+  # Sunrise added start - пиксельный контур подчёркивает активную поверхность обычного портала
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: PortalAmbient
+      colorSource: SourcePointLight
+      fallbackColor: "#87CEFAFF"
+  # Sunrise added end
 
 - type: entity
   parent: BasePortal
@@ -61,6 +75,13 @@
     - state: portal-artifact
   - type: PointLight
     color: "#ed85c2"
+  # Sunrise added start - пиксельный контур подчёркивает активную поверхность обычного портала
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: PortalAmbient
+      colorSource: SourcePointLight
+      fallbackColor: "#ED85C2FF"
+  # Sunrise added end
   - type: TimedDespawn
     lifetime: 1
   - type: Portal
@@ -80,6 +101,13 @@
     color: "#793a80dd"
   - type: PointLight
     color: "#793a80dd"
+  # Sunrise added start - пиксельные частицы сохраняют нестабильный силуэт разлома
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: PortalAmbient
+      colorSource: SourcePointLight
+      fallbackColor: "#793A80DD"
+  # Sunrise added end
   - type: AmbientSound
     range: 6
     volume: -3

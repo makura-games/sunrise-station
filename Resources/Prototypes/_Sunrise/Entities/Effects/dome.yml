@@ -23,6 +23,10 @@
     bodyType: Static
   - type: Damageable
     damageModifierSet: HardLightBarrier
+  - type: ParticleOnDamage
+    impactOrchestra: EnergyBarrierImpact
+    minimumImpactDamage: 0.1
+    impactCooldown: 0.05
   - type: Injurable
     damageContainer: Inorganic
   - type: AmbientSound

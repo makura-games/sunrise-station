@@ -1,0 +1,116 @@
+- type: particleMaterialReaction
+  id: ParticleMaterialMetal
+  materials:
+  - Steel
+  - Gold
+  - Silver
+  - Brass
+  - Plasteel
+  - Uranium
+  - Bananium
+  damageModifiers:
+  - StructuralMetallic
+  - StructuralMetallicStrong
+  - StrongMetallic
+  - Electronic
+  - Metallic
+  - FlimsyMetallic
+  - PerforatedMetallic
+  - SteelMod
+  - SteelStaticMod
+  - PlasteelMod
+  - PlasteelStaticMod
+  - PlastitaniumMod
+  - PreciousMetalMod
+  - BrassMod
+  - BananiumMod
+  - RodMetalMod
+  kineticImpactOrchestra: MetalKineticImpact
+  energyImpactOrchestra: MetalEnergyImpact
+  electricalImpactOrchestra: MetalElectricalImpact
+  destructionOrchestra: MetalDestruction
+
+- type: particleMaterialReaction
+  id: ParticleMaterialStone
+  materials:
+  - Coal
+  - RawIron
+  - RawGold
+  - RawSilver
+  - RawUranium
+  - RawBananium
+  - RawSalt
+  damageModifiers:
+  - Rock
+  - RockMod
+  kineticImpactOrchestra: StoneKineticImpact
+  energyImpactOrchestra: StoneEnergyImpact
+  destructionOrchestra: StoneDestruction
+
+- type: particleMaterialReaction
+  id: ParticleMaterialWood
+  materials:
+  - Wood
+  damageModifiers:
+  - Wood
+  - WoodMod
+  kineticImpactOrchestra: WoodKineticImpact
+  energyImpactOrchestra: WoodEnergyImpact
+  destructionOrchestra: WoodDestruction
+
+- type: particleMaterialReaction
+  id: ParticleMaterialOrganic
+  materials:
+  - Biomass
+  - Meaterial
+  - WebSilk
+  - Bones
+  damageModifiers:
+  - Web
+  - ThreadMod
+  - DurathreadMod
+  kineticImpactOrchestra: OrganicKineticImpact
+  energyImpactOrchestra: OrganicEnergyImpact
+  destructionOrchestra: OrganicDestruction
+
+- type: particleMaterialReaction
+  id: ParticleMaterialPlastic
+  materials:
+  - Plastic
+  - Cardboard
+  - Paper
+  damageModifiers:
+  - Card
+  - CardboardMod
+  - PlasticMod
+  kineticImpactOrchestra: PlasticKineticImpact
+  energyImpactOrchestra: PlasticEnergyImpact
+  destructionOrchestra: PlasticDestruction
+
+- type: particleMaterialReaction
+  id: ParticleMaterialCrystal
+  materials:
+  - Glass
+  - ReinforcedGlass
+  - PlasmaGlass
+  - ReinforcedPlasmaGlass
+  - BrassGlass
+  - UraniumGlass
+  - ReinforcedUraniumGlass
+  - Plasma
+  - Diamond
+  - RawQuartz
+  - RawDiamond
+  - RawPlasma
+  damageModifiers:
+  - Glass
+  - FlimsyGlass
+  - RGlass
+  - GlassMod
+  - GlassReinforcedMod
+  - GlassPlasmaMod
+  - GlassReinforcedPlasmaMod
+  - PlasmaMod
+  kineticImpactOrchestra: CrystalKineticImpact
+  energyImpactOrchestra: CrystalEnergyImpact
+  destructionOrchestra: CrystalDestruction

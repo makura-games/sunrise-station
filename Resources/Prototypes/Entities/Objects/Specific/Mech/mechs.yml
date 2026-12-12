@@ -164,6 +164,11 @@
     damageModifierSet: SteelMod
   - type: Injurable
     damageContainer: Mech
+  # Sunrise added start - искры от попаданий по корпусу меха.
+  - type: ParticleOnDamage
+    material: ParticleMaterialMetal
+    minimumImpactDamage: 2
+  # Sunrise added end
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/mechmove03.ogg

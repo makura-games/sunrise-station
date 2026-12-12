@@ -91,6 +91,12 @@
   categories: [ HideSpawnMenu ]
   name: disabler bolt
   components:
+  # Sunrise added start - короткий след подчёркивает направление энергетического выстрела
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#53D8FFFF"
+  # Sunrise added end
   - type: Reflective
     reflective:
     - Energy
@@ -137,6 +143,13 @@
   categories: [ HideSpawnMenu ]
   name: disabler bolt practice
   components:
+  # Sunrise added start - облегчённый треугольный след сохраняет читаемость тренировочного выстрела
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#71E6FFFF"
+      intensity: 0.6
+  # Sunrise added end
   - type: FlyBySound
     sound:
       collection: EnergyMiss
@@ -178,6 +191,13 @@
   categories: [ HideSpawnMenu ]
   name: disabler smg bolt
   components:
+  # Sunrise added start - короткий след сохраняет читаемость скоростной очереди
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#53D8FFFF"
+      intensity: 0.85
+  # Sunrise added end
   - type: Reflective
     reflective:
     - Energy
@@ -251,6 +271,13 @@
   name: energy bolt
   description: This'll hurt.
   components:
+  # Sunrise added start - энергетический болт оставляет короткий фиолетовый шлейф
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#B987FFFF"
+      intensity: 0.8
+  # Sunrise added end
   - type: Reflective
     reflective:
     - NonEnergy

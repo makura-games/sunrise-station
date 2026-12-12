@@ -141,6 +141,10 @@ public abstract partial class SharedPuddleSystem : EntitySystem
                 out var solution))
             return;
 
+        // Sunrise added start - только событие звука шага сообщает, что по луже действительно наступили
+        PlayFootstepParticles(args.User, solution);
+        // Sunrise added end
+
         var reagentId = solution.GetPrimaryReagentId();
         if (!string.IsNullOrWhiteSpace(reagentId?.Prototype)
             && ProtoMan.TryIndex(reagentId.Value.Prototype, out ReagentPrototype? proto))
