@@ -5,4 +5,4 @@ ent-ToggleableNightVision = переключатель ночного зрени
 ent-SwitchNightVision = переключение ночного видения
     .desc = Переключяет ночное видение.
 ent-ActionToggleNightVision = переключить ночное зрение
-    .desc = Включает и выключает ночное зрение.
+    .desc = Включает и выключает ночное зрение. 
