@@ -142,6 +142,7 @@
 - type: entity
   parent: BaseMagazineBoxHeavyRifle
   id: BaseMagazineBoxHeavyRifle13mm
+  abstract: true
   components:
   - type: BallisticAmmoProvider
     capacity: 10
