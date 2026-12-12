@@ -19,6 +19,9 @@
     time: 5h
   playTimeTracker: AntagSELFAgent
   storytellerStress: 0.5
+  previewIcon:
+    sprite: /Textures/_Sunrise/Interface/Misc/self_icon.rsi
+    state: icon
 
 - type: startingGear
   id: SELFAgentGear
