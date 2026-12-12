@@ -1,0 +1,123 @@
+﻿- type: entity
+  parent: FloorTileItemBase
+  id: SunriseFloorTileItemConcreteIronsand
+  name: ironsand concrete
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Tiles/tile.rsi
+    state: concrete-brown-tile-item
+  - type: Item
+    heldPrefix: generic
+  - type: FloorTile
+    outputs:
+    - Plating
+    - SunriseFloorConcreteIronsand
+  - type: Stack
+    stackType: SunriseFloorTileConcreteIronsand
+
+- type: entity
+  parent: SunriseFloorTileItemConcreteIronsand
+  id: SunriseFloorTileItemConcreteSmoothIronsand
+  name: smooth ironsand concrete
+  components:
+  - type: Sprite
+    state: concrete-brown-slab-item
+  - type: FloorTile
+    outputs:
+    - Plating
+    - SunriseFloorConcreteSmoothIronsand
+  - type: Stack
+    stackType: SunriseFloorTileConcreteSmoothIronsand
+
+- type: entity
+  parent: SunriseFloorTileItemConcreteIronsand
+  id: SunriseFloorTileItemConcreteDark
+  name: dark concrete tile
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Tiles/tile.rsi
+    state: concrete-dark-tile-item
+  - type: Item
+    heldPrefix: generic
+  - type: FloorTile
+    outputs:
+    - Plating
+    - SunriseFloorConcreteDark
+  - type: Stack
+    stackType: SunriseFloorTileConcreteDark
+
+- type: entity
+  parent: SunriseFloorTileItemConcreteIronsand
+  id: SunriseFloorTileItemConcreteSmoothDark
+  name: dark smooth concrete tile
+  components:
+  - type: Sprite
+    state: concrete-dark-slab-item
+  - type: FloorTile
+    outputs:
+    - Plating
+    - SunriseFloorConcreteSmoothDark
+  - type: Stack
+    stackType: SunriseFloorTileConcreteSmoothDark
+
+- type: entity
+  parent: SunriseFloorTileItemConcreteIronsand
+  id: SunriseFloorTileItemConcreteGray
+  name: gray concrete tile
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Tiles/tile.rsi
+    state: concrete-gray-tile-item
+  - type: Item
+    heldPrefix: generic
+  - type: FloorTile
+    outputs:
+    - Plating
+    - SunriseFloorConcreteGray
+  - type: Stack
+    stackType: SunriseFloorTileConcreteGray
+
+- type: entity
+  parent: SunriseFloorTileItemConcreteIronsand
+  id: SunriseFloorTileItemConcreteSmoothGray
+  name: gray smooth concrete tile
+  components:
+  - type: Sprite
+    state: concrete-gray-slab-item
+  - type: FloorTile
+    outputs:
+    - Plating
+    - SunriseFloorConcreteSmoothGray
+  - type: Stack
+    stackType: SunriseFloorTileConcreteSmoothGray
+
+- type: entity
+  parent: SunriseFloorTileItemConcreteIronsand
+  id: SunriseFloorTileItemConcreteWhite
+  name: white concrete tile
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Tiles/tile.rsi
+    state: concrete-white-tile-item
+  - type: Item
+    heldPrefix: generic
+  - type: FloorTile
+    outputs:
+    - Plating
+    - SunriseFloorConcreteWhite
+  - type: Stack
+    stackType: SunriseFloorTileConcreteWhite
+
+- type: entity
+  parent: SunriseFloorTileItemConcreteIronsand
+  id: SunriseFloorTileItemConcreteSmoothWhite
+  name: white smooth concrete tile
+  components:
+  - type: Sprite
+    state: concrete-white-slab-item
+  - type: FloorTile
+    outputs:
+    - Plating
+    - SunriseFloorConcreteSmoothWhite
+  - type: Stack
+    stackType: SunriseFloorTileConcreteSmoothWhite

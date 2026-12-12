@@ -1,0 +1,31 @@
+﻿- type: entity
+  parent: [FoodPizzaBase, BaseSlicingRefinableFood]
+  name: santa pizza
+  id: SunriseFoodSantaPizza
+  description: Very christmas pizza
+  components:
+  - type: FlavorProfile
+    flavors:
+    - Festively
+    - oily
+    - bread
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/Baked/pizza.rsi
+    state: santapizza
+  - type: ToolRefinable
+    refineResult:
+    - id: SunriseFoodSantaPizzaSlice
+      amount: 8
+
+- type: entity
+  parent: FoodPizzaSliceBase
+  id: SunriseFoodSantaPizzaSlice
+  components:
+  - type: FlavorProfile
+    flavors:
+    - Festively
+    - oily
+    - bread
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/Baked/pizza.rsi
+    state: santapizza_slice

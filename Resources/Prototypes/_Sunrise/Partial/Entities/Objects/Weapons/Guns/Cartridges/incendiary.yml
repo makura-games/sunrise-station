@@ -1,0 +1,29 @@
+- type: !PartialOnly entity
+  id: CartridgePistolIncendiary
+  components:
+  - type: CartridgeAmmo
+    proto: SunriseBulletPistolIncendiary
+
+- type: !PartialOnly entity
+  id: CartridgeMagnumIncendiary
+  components:
+  - type: CartridgeAmmo
+    proto: SunriseBulletMagnumIncendiary
+
+- type: !PartialOnly entity
+  id: CartridgeLightRifleIncendiary
+  components:
+  - type: CartridgeAmmo
+    proto: SunriseBulletLightRifleIncendiary
+
+- type: !PartialOnly entity
+  id: CartridgeRifleIncendiary
+  components:
+  - type: CartridgeAmmo
+    proto: SunriseBulletRifleIncendiary
+
+- type: !PartialOnly entity
+  id: ShellShotgunIncendiary
+  components:
+  - type: CartridgeAmmo
+    proto: SunrisePelletShotgunIncendiarySpread
