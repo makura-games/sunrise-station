@@ -650,7 +650,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionSilverIngots, SlimeBloodReactionSilverJelly ]
+    extractReactions: [ SlimeItemReactionSilverIngots, SlimeBloodReactionSilverHoloprojector, SlimeWaterReactionSilverJelly ]
 
 - type: entity
   id: SunriseSlimeExtractBluespace
@@ -700,6 +700,10 @@
   - type: Sprite
     layers:
     - state: slime_pyrite_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeBloodReactionPyriteInvisibility, SlimePlasmaReactionPyriteSmokeInvisibility, SlimeWaterReactionPyriteInvisibility ]
 
 - type: entity
   id: SunriseSlimeExtractQuartz

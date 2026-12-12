@@ -23,9 +23,17 @@
   shouldDelete: false
 
 - type: extractReaction
-  id: SlimeBloodReactionSilverJelly
+  id: SlimeBloodReactionSilverHoloprojector
   requirements:
     Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSilverHoloprojector }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionSilverJelly
+  requirements:
+    Water: 15
   effects:
   - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSilverJelly }
   shouldDelete: false
@@ -109,4 +117,49 @@
   outputs:
     Darvinium: 50
   effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionPyriteInvisibility
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimePyriteInvisibilityShort: 10
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.67
+      prototypeId: SunriseSlimeInvisibilityCloud
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionPyriteSmokeInvisibility
+  requirements:
+    Plasma: 15
+  outputs:
+    SunriseSlimePyriteInvisibilityMedium: 10
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.143
+      prototypeId: Smoke
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionPyriteInvisibility
+  requirements:
+    Water: 15
+  outputs:
+    SunriseSlimePyriteInvisibilityLong: 10
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.084
+      prototypeId: SunriseSlimeInvisibilityCloud
+      sound:
+        path: /Audio/Effects/extinguish.ogg
   shouldDelete: false

@@ -52,3 +52,56 @@
       effects:
       - !type:SlimeBoost
         offspringAmount: 5
+
+- type: reagent
+  id: SunriseSlimePyriteInvisibilityShort
+  name: reagent-name-slime-pyrite-invisibility
+  group: Toxins
+  desc: reagent-desc-slime-pyrite-invisibility
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#C5B76A"
+  reactiveEffects:
+    Acidic:
+      methods: [ Touch ]
+      effects:
+      - !type:GenericStatusEffect
+        key: SunriseSlimePyriteInvisibility
+        component: Stealth
+        time: 120
+        type: Update
+
+- type: reagent
+  id: SunriseSlimePyriteInvisibilityMedium
+  name: reagent-name-slime-pyrite-invisibility
+  group: Toxins
+  desc: reagent-desc-slime-pyrite-invisibility
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#C5B76A"
+  reactiveEffects:
+    Acidic:
+      methods: [ Touch ]
+      effects:
+      - !type:GenericStatusEffect
+        key: SunriseSlimePyriteInvisibility
+        component: Stealth
+        time: 30
+        type: Update
+
+- type: reagent
+  id: SunriseSlimePyriteInvisibilityLong
+  name: reagent-name-slime-pyrite-invisibility
+  group: Toxins
+  desc: reagent-desc-slime-pyrite-invisibility
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#C5B76A"
+  reactiveEffects:
+    Acidic:
+      methods: [ Touch ]
+      effects:
+      - !type:GenericStatusEffect
+        key: SunriseSlimePyriteInvisibility
+        component: Stealth
+        time: 60
+        type: Update
+        # Около 50% суммарного шанса за 10 секунд дыма при проверке каждую секунду.
+        probability: 0.067

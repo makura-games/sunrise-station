@@ -70,6 +70,12 @@
     amount: 2
 
 - type: entitySpawnCollection
+  id: SlimeItemSpawnSilverHoloprojector
+  entities:
+  - entity: Holoprojector
+    amount: 1
+
+- type: entitySpawnCollection
   id: SlimeItemSpawnSilverJelly
   entities:
   - entity: FoodMeatSlimeJelly

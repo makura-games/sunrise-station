@@ -6,6 +6,8 @@ reagent-name-slime-deslimolizer = slime deslimolizer
 reagent-desc-slime-deslimolizer = Increases a slime's mutation chance when it splits.
 reagent-name-slime-boost = slime boost
 reagent-desc-slime-boost = Increases the number of offspring a slime produces when splitting.
+reagent-name-slime-pyrite-invisibility = pyrite slime secretion
+reagent-desc-slime-pyrite-invisibility = A reactive secretion that temporarily conceals organic creatures.
 
 entity-effect-guidebook-slime-steroid = Adds one extract to a slime's yield per unit metabolized.
 entity-effect-guidebook-slime-mutation-chance = Changes a slime's mutation chance by { $amount } percentage points per unit absorbed. The total change is limited to 25 percentage points.
