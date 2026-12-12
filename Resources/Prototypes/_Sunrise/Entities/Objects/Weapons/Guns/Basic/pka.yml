@@ -1,32 +1,4 @@
-- type: entity
-  name: experimental proto-kinetic accelerator
-  id: SunriseWeaponProtoKineticAcceleratorExperimental
-  parent: WeaponProtoKineticAccelerator
-  description: An experimental proto-kinetic accelerator with an expanded housing for four PKA modkits, even from the same category.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Objects/Weapons/Guns/Basic/experimental_kinetic_accelerator.rsi
-    layers:
-    - state: icon
-    - state: animation-icon
-      visible: false
-      map: [ "empty-icon" ]
-  - type: Item
-    sprite: _Sunrise/Objects/Weapons/Guns/Basic/experimental_kinetic_accelerator.rsi
-  - type: Clothing
-    sprite: _Sunrise/Objects/Weapons/Guns/Basic/experimental_kinetic_accelerator.rsi
-  - type: UpgradeableGun
-    allowDuplicateUpgrades: true
-
-- type: entity
-  id: SunriseWeaponProtoKineticAcceleratorAdmeme
-  parent: SunriseWeaponProtoKineticAcceleratorExperimental
-  suffix: admeme
-  components:
-  - type: UpgradeableGun
-    maxUpgradeCount: 5
-    allowDuplicateUpgrades: true
-
+# region Shotgun
 - type: entity
   name: proto-kinetic shotgun
   id: WeaponProtoKineticShotgun
@@ -46,7 +18,7 @@
     proto: BulletKineticWeakSpread
     capacity: 2
   - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 3.75
+    rechargeCooldown: 3.5
     rechargeSound:
       path: /Audio/Weapons/Guns/Bolt/lmg_bolt_closed.ogg
       params:
@@ -93,11 +65,75 @@
     containers:
       upgrades: !type:Container
 
+# region Sidearm
+- type: entity
+  name: proto-kinetic blaster
+  id: WeaponProtoKineticBlaster
+  parent: [BaseItem, BaseSalvageMiningContraband]
+  description: Fires low-damage kinetic bolts at a shorter range.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_blaster.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_blaster.rsi
+    quickEquip: false
+    slots:
+      - suitStorage
+      - Belt
+  - type: Item
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_blaster.rsi
+    size: Small
+    shape:
+      - 0,0,1,0
+      - 0,1,0,1
+  - type: AmmoCounter
+  - type: Appearance
+  - type: Gun
+    fireRate: 1
+    selectedMode: SemiAuto
+    angleDecay: 45
+    minAngle: 14 # Roughly 7x as much minimum spread as a wielded PKA
+    maxAngle: 20 # Roughly 10x as much maximum spread as a wielded PKA
+    availableModes:
+      - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg
+    projectileSpeed: 20 # 4/5 as fast as a standard PKA
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1.35 # Bit over 1/2 as fast as a standard PKA
+    rechargeSound:
+      path: /Audio/Weapons/Guns/MagIn/kinetic_reload.ogg
+  - type: CustomSpriteAmmoCounter
+    loadedAmmoSprite: Interface/ItemStatus/PKA/not_spent.png
+    spentAmmoSprite: Interface/ItemStatus/PKA/spent.png
+  - type: BasicEntityAmmoProvider
+    proto: BulletKineticWeak
+    capacity: 2 # 1 more base ammo
+    count: 2 # 1 more base ammo
+  - type: UpgradeableGun
+    whitelist:
+      tags:
+      - PKAUpgrade
+  - type: ContainerContainer
+    containers:
+      upgrades: !type:Container
+  - type: PriceGun
+  - type: UseDelay
+    delay: 3
+  - type: Tag
+    tags:
+    - AppraisalTool
+    - Sidearm
+  - type: CanDualWield
+    dualWieldInaccuracyPenalty: 50
+
 - type: entity
   name: proto-kinetic repeater
   id: WeaponProtoKineticRepeater
   parent: [ BaseItem, BaseSalvageMiningContraband ]
-  description: Fires a barrage of medium-damage kinetic bolts at a short range.
+  description: Fires a barrage of low-damage kinetic bolts at a short range.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_repeater.rsi
@@ -113,12 +149,11 @@
     - suitStorage
     - Belt
   - type: Gun
-    fireRate: 2.5
-    burstFireRate: 6
+    fireRate: 5
+    burstFireRate: 5
     selectedMode: Burst
     burstCooldown: 1.5
     availableModes:
-    - SemiAuto
     - Burst
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg
@@ -140,6 +175,9 @@
     rechargeCooldown: 0.75
     rechargeSound:
       path: /Audio/Weapons/Guns/MagIn/kinetic_reload.ogg
+  - type: CustomSpriteAmmoCounter
+    loadedAmmoSprite: Interface/ItemStatus/PKA/not_spent.png
+    spentAmmoSprite: Interface/ItemStatus/PKA/spent.png
   - type: BasicEntityAmmoProvider
     proto: BulletKineticWeak
     capacity: 3
@@ -168,82 +206,7 @@
     - AppraisalTool
     - Sidearm
 
-- type: entity
-  name: portable proto-kinetic "Matter Dematerializer"
-  id: WeaponProtoKineticHeavy
-  parent: [ BaseItem, BaseGunWieldable, BaseSalvageMiningContraband ]
-  description: A stationary salvager mining turret converted into a portable variant. Extremely heavy and exceptionally effective at excavating asteroids or the faces of anyone who interferes.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_heavy_big.rsi
-    layers:
-    - state: icon
-    - state: animation-icon
-      visible: false
-      map: [ "empty-icon" ]
-  - type: Item
-    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_heavy.rsi
-    size: Ginormous
-  - type: GunWieldBonus
-    minAngle: -2
-    maxAngle: -16
-  - type: Gun
-    projectileSpeed: 15
-    fireRate: 1.4
-    selectedMode: Burst
-    angleDecay: 45
-    minAngle: 3
-    maxAngle: 18
-    burstFireRate: 4
-    shotsPerBurst: 4
-    burstCooldown: 1.5
-    availableModes:
-    - SemiAuto
-    - Burst
-    soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg
-      params:
-        variation: 0.12
-    bigTrigger: true
-  - type: AmmoCounter
-  - type: Appearance
-  - type: GenericVisualizer
-    visuals:
-      enum.AmmoVisuals.HasAmmo:
-        empty-icon:
-          True: { visible: False }
-          False: { visible: True }
-  - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 2
-    rechargeSound:
-      path: /Audio/Weapons/Guns/Bolt/lmg_bolt_closed.ogg
-      params:
-        pitch: 1.2
-        variation: 0.08
-  - type: HeldSpeedModifier
-    walkModifier: 0.75
-    sprintModifier: 0.75
-  - type: GunRequiresWield
-  - type: KnockbackByUserTag
-    doestContain:
-      Resomi:
-        knockback: 2
-        staminaMultiplier: 15
-      Felinid:
-        knockback: 1.25
-        staminaMultiplier: 15
-  - type: BasicEntityAmmoProvider
-    proto: BulletKineticShuttle
-    capacity: 9
-    count: 9
-  - type: UpgradeableGun
-    whitelist:
-      tags:
-      - PKAUpgrade
-  - type: ContainerContainer
-    containers:
-      upgrades: !type:Container
-
+# region Automatic
 - type: entity
   name: proto-kinetic carbine
   id: WeaponProtoKineticCarbine
@@ -311,19 +274,19 @@
   description: Fires a steady stream of low-damage kinetic bolts at a short range.
   components:
   - type: Sprite
-    sprite: _Sunrise/Objects/Weapons/Guns/Basic/pkmg.rsi
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_chain.rsi
     layers:
     - state: icon
     - state: animation-icon
       visible: false
       map: [ "empty-icon" ]
   - type: Item
-    sprite: _Sunrise/Objects/Weapons/Guns/Basic/pkmg.rsi
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_chain.rsi
     size: Huge
     shape:
     - 0,0,4,3
   - type: Clothing
-    sprite: _Sunrise/Objects/Weapons/Guns/Basic/pkmg.rsi
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_chain.rsi
     quickEquip: false
     slots:
     - suitStorage
@@ -374,3 +337,232 @@
   - type: GunRequiresWield
   - type: UseDelay
     delay: 1
+
+# region Special-Adv
+- type: entity
+  name: proto-kinetic disassembler # Auto-shotgun?
+  id: WeaponProtoKineticDisassembler
+  description: Fires lower damage kinetic bolts than a Proto-kinetic Accelerator, but at a more rapid rate. Great for tearing down structures.
+  parent: [BaseItem, BaseSalvageMiningContraband]
+  components:
+    - type: Sprite
+      sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_disassembler.rsi
+      layers:
+        - state: icon
+    - type: Item
+      sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_disassembler.rsi
+      size: Large
+      shape:
+        - 0,0,3,1
+    - type: Clothing
+      sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_disassembler.rsi
+      quickEquip: false
+      slots:
+        - suitStorage
+        - Belt
+    - type: Wieldable
+    - type: Gun
+      fireRate: 0.5
+      selectedMode: Burst
+      burstFireRate: 5
+      availableModes:
+        - Burst
+      soundGunshot:
+        path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg
+      projectileSpeed: 20
+    - type: AmmoCounter
+    - type: Appearance
+    - type: RechargeBasicEntityAmmo
+      rechargeCooldown: 2.2
+      rechargeSound:
+        path: /Audio/Weapons/Guns/MagIn/kinetic_reload.ogg
+    - type: MeleeRequiresWield
+    - type: BasicEntityAmmoProvider
+      proto: BulletKineticWeakSpread
+      capacity: 3
+      count: 3
+    - type: UseDelay
+      delay: 1
+    - type: ContainerContainer
+      containers:
+        upgrades: !type:Container
+    - type: UpgradeableGun
+      whitelist:
+        tags:
+          - PKAUpgrade
+
+- type: entity
+  name: proto-kinetic railgun
+  id: WeaponProtoKineticRailgun
+  description: Fires higher-damage kinetic bolts at a longer range.
+  parent: [BaseItem, BaseSalvageMiningContraband]
+  components:
+    - type: Sprite
+      sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_railgun.rsi
+      layers:
+        - state: icon
+    - type: Item
+      sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_railgun.rsi
+      size: Large
+      shape:
+        - 0,0,3,1
+    - type: Clothing
+      sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_railgun.rsi
+      quickEquip: false
+      slots:
+        - suitStorage
+        - Belt
+    - type: GunWieldBonus
+      minAngle: -50
+      maxAngle: -55
+    - type: Wieldable
+    - type: MeleeWeapon
+      wideAnimationRotation: 90
+      damage:
+        types:
+          Blunt: 12
+      angle: 0
+      animation: WeaponArcThrust
+      soundHit:
+        collection: MetalThud
+    - type: MeleeRequiresWield
+    - type: AltFireMelee
+    - type: Gun
+      fireRate: 0.35
+      selectedMode: SemiAuto
+      angleDecay: 45
+      minAngle: 50
+      maxAngle: 55
+      availableModes:
+        - SemiAuto
+      soundGunshot:
+        path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg
+      projectileSpeed: 30 # 33% faster speed that normal PKA
+    - type: SpeedModifiedOnWield
+      walkModifier: 0.225
+      sprintModifier: 0.225
+    - type: CursorOffsetRequiresWield
+    - type: EyeCursorOffset
+      maxOffset: 4
+      pvsIncrease: 0.4
+    - type: AmmoCounter
+    - type: Appearance
+    - type: RechargeBasicEntityAmmo
+      rechargeCooldown: 1.6 # Twiceish as long to recharge as the standard PKA
+      rechargeSound:
+        path: /Audio/Weapons/Guns/MagIn/kinetic_reload.ogg
+    - type: BasicEntityAmmoProvider
+      proto: BulletKineticShuttle
+      capacity: 1
+      count: 1
+    - type: UseDelay
+      delay: 1
+    - type: ContainerContainer
+      containers:
+        upgrades: !type:Container
+    - type: UpgradeableGun
+      whitelist:
+        tags:
+          - PKAUpgrade
+
+- type: entity
+  name: portable proto-kinetic "Matter Dematerializer"
+  id: WeaponProtoKineticHeavy
+  parent: [ BaseItem, BaseGunWieldable, BaseSalvageMiningContraband ]
+  description: A stationary salvager mining turret converted into a portable variant. Extremely heavy and exceptionally effective at excavating asteroids or the faces of anyone who interferes.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_heavy_big.rsi
+    layers:
+    - state: icon
+    - state: animation-icon
+      visible: false
+      map: [ "empty-icon" ]
+  - type: Item
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_heavy.rsi
+    size: Ginormous
+  - type: GunWieldBonus
+    minAngle: -2
+    maxAngle: -16
+  - type: Gun
+    projectileSpeed: 20
+    fireRate: 2
+    selectedMode: SemiAuto
+    angleDecay: 45
+    minAngle: 5
+    maxAngle: 15
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg
+      params:
+        variation: 0.12
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 2
+    rechargeSound:
+      path: /Audio/Weapons/Guns/Bolt/lmg_bolt_closed.ogg
+      params:
+        pitch: 1.2
+        variation: 0.08
+  - type: BasicEntityAmmoProvider
+    proto: BulletKineticShuttle
+    capacity: 5
+    count: 5
+    bigTrigger: true
+  - type: AmmoCounter
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.AmmoVisuals.HasAmmo:
+        empty-icon:
+          True: { visible: False }
+          False: { visible: True }
+  - type: HeldSpeedModifier
+    walkModifier: 0.75
+    sprintModifier: 0.75
+  - type: GunRequiresWield
+  - type: KnockbackByUserTag
+    doestContain:
+      Resomi:
+        knockback: 2
+        staminaMultiplier: 15
+      Felinid:
+        knockback: 1.25
+        staminaMultiplier: 15
+  - type: UpgradeableGun
+    whitelist:
+      tags:
+      - PKAUpgrade
+  - type: ContainerContainer
+    containers:
+      upgrades: !type:Container
+
+- type: entity
+  name: experimental proto-kinetic accelerator
+  id: SunriseWeaponProtoKineticAcceleratorExperimental
+  parent: WeaponProtoKineticAccelerator
+  description: An experimental proto-kinetic accelerator with an expanded housing for four PKA modkits, even from the same category.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/experimental_kinetic_accelerator.rsi
+    layers:
+    - state: icon
+    - state: animation-icon
+      visible: false
+      map: [ "empty-icon" ]
+  - type: Item
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/experimental_kinetic_accelerator.rsi
+  - type: Clothing
+    sprite: _Sunrise/Objects/Weapons/Guns/Basic/experimental_kinetic_accelerator.rsi
+  - type: UpgradeableGun
+    allowDuplicateUpgrades: true
+
+# region Admeme
+- type: entity
+  id: SunriseWeaponProtoKineticAcceleratorAdmeme
+  parent: SunriseWeaponProtoKineticAcceleratorExperimental
+  suffix: admeme
+  components:
+  - type: UpgradeableGun
+    maxUpgradeCount: 5
+    allowDuplicateUpgrades: true

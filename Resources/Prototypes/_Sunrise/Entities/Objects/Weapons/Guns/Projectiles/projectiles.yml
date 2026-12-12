@@ -1523,8 +1523,8 @@
   components:
   - type: ProjectileSpread
     proto: PelletKineticWeak
-    count: 6
-    spread: 20
+    count: 5
+    spread: 15
 
 - type: entity
   id: BulletKineticChain

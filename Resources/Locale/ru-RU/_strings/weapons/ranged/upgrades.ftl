@@ -10,7 +10,7 @@ gun-upgrade-examine-text-reload = Этот модификатор увеличи
 # Sunrise added - показываем тип эффекта конкретного модификатора ПКА.
 gun-upgrade-examine-text-damage-sharp = Этот модификатор увеличивает [color=#ec9b2d][bold]рубящий и колющий урон[/bold][/color]. Скорострельность снижена.
 gun-upgrade-examine-text-damage-structural = Этот модификатор увеличивает [color=#ec9b2d][bold]структурный урон[/bold][/color]. Дробящий урон и скорострельность снижены.
-gun-upgrade-examine-text-damage-acid = Этот модификатор увеличивает [color=#408b28][bold]каустический[/bold][/color] и [color=#ec9b2d][bold]структурный урон[/bold][/color]. Дробящий урон, радиус и скорострельность снижены.
+gun-upgrade-examine-text-damage-acid = Этот модификатор увеличивает [color=#408b28][bold]кислотный[/bold][/color] и [color=#ec9b2d][bold]структурный урон[/bold][/color]. Дробящий урон, радиус и скорострельность снижены.
 gun-upgrade-examine-text-damage-advanced = Этот модификатор увеличивает [color=#ec9b2d][bold]урон[/bold][/color].
 gun-upgrade-examine-text-range-experimental = Этот модификатор увеличивает [color=#2decec][bold]радиус[/bold][/color] и дробящий урон. Структурный урон снижен.
 gun-upgrade-examine-text-range-advanced = Радиус [color=#2decec][bold]увеличен[/bold][/color].
