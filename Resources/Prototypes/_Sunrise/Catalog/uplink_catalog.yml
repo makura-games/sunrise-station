@@ -1890,7 +1890,7 @@
 - type: listing
   id: UplinkSyndicateBombEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP # Sunrise-Edit
   cost:
     Telecrystal: 7
   categories:
@@ -1907,7 +1907,7 @@
 - type: listing
   id: UplinkSyndicateBombNukieEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP # Sunrise-Edit
   cost:
     Telecrystal: 9
   categories:
@@ -1934,16 +1934,6 @@
   - !type:ListingLimitedStockCondition
     stock: 1
 
-- type: listing
-  id: UplinkBarberScissors
-  name: uplink-barber-scissors-name
-  description: uplink-barber-scissors-desc
-  productEntity: BarberScissors
-  categories:
-  - UplinkPointless
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
 # region Mechs
 
 - type: listing
