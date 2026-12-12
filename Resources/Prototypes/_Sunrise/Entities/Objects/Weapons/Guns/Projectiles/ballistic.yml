@@ -1027,7 +1027,7 @@
 
 - type: entity
   id: BulletRifleHeavy13mmAP
-  parent: [ BulletStoppingPowerWeak, BulletRifleTraceHeavyFMJ ]
+  parent: [ SunriseBulletStoppingPowerWeak, BulletRifleTraceHeavyFMJ ]
   categories: [ HideSpawnMenu ]
   components:
   - type: RadarBlip
