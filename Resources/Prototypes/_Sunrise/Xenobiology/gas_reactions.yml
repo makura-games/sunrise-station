@@ -18,7 +18,7 @@
   requirements:
     Plasma: 15
   effects:
-  - effect: !type:CreateGas { gas: Frezon, moles: 55 }
+  - effect: !type:CreateGas { gas: Frezon, moles: 35 }
   shouldDelete: false
 
 - type: extractReaction

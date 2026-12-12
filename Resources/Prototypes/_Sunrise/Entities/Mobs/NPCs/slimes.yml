@@ -504,8 +504,35 @@
   - type: SolutionManager
     solutions:
     - SunriseSlimeExtractInputSolution
+    - SunriseSlimeExtractOutputSolution100
+  - type: RefillableSolution
+    solution: slimeExtractInput
+    maxRefill: 15
+  - type: InjectableSolution
+    solution: slimeExtractInput
+  - type: SolutionTransfer
+    transferAmount: 15
+    minTransferAmount: 1
+    maxTransferAmount: 15
+    canChangeTransferAmount: true
+  - type: DrainableSolution
+    solution: slimeExtractOutput
+  - type: DrawableSolution
+    solution: slimeExtractOutput
+  - type: ExaminableSolution
+    solution: slimeExtractOutput
+    exactVolume: true
+  - type: SolutionItemStatus
+    solution: slimeExtractOutput
+  - type: Spillable
+    solution: slimeExtractOutput
+  - type: UserInterface
+    interfaces:
+      enum.TransferAmountUiKey.Key:
+        type: TransferAmountBoundUserInterface
   - type: SlimeExtract
     containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
 
 - type: entity
   id: SunriseSlimeExtractGray
@@ -515,6 +542,10 @@
   - type: Sprite
     layers:
     - state: slime_gray_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeItemReactionMonkeyCubes, SlimeItemReactionGraySlimes, SlimeLiquidReactionGrayEpinephrine ]
 
 - type: entity
   id: SunriseSlimeExtractOrange
@@ -524,6 +555,10 @@
   - type: Sprite
     layers:
     - state: slime_orange_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionCapsaicinOil, SlimeGasReactionTearGas ]
 
 - type: entity
   id: SunriseSlimeExtractPurple
@@ -533,6 +568,10 @@
   - type: Sprite
     layers:
     - state: slime_purple_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionOmnizine, SlimeLiquidReactionSteroid, SlimeItemReactionArtifactFragments ]
 
 - type: entity
   id: SunriseSlimeExtractBlue
@@ -542,6 +581,10 @@
   - type: Sprite
     layers:
     - state: slime_blue_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionStabilizer, SlimeLiquidReactionFrostOil ]
 
 - type: entity
   id: SunriseSlimeExtractIron
@@ -551,6 +594,10 @@
   - type: Sprite
     layers:
     - state: slime_iron_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeItemReactionSteelAndPlasteel, SlimeItemReactionGlassAndReinforcedGlass ]
 
 - type: entity
   id: SunriseSlimeExtractYellow
@@ -562,6 +609,7 @@
     - state: slime_yellow_extract
   - type: SlimeExtract
     containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
     extractReactions: [ SlimeItemReactionSlimeBattery ]
 
 - type: entity
@@ -581,6 +629,10 @@
   - type: Sprite
     layers:
     - state: slime_darkblue_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionLeporazine, SlimeGasReactionFrezon ]
 
 - type: entity
   id: SunriseSlimeExtractSilver
@@ -590,6 +642,10 @@
   - type: Sprite
     layers:
     - state: slime_silver_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeItemReactionSilverIngots ]
 
 - type: entity
   id: SunriseSlimeExtractBluespace
@@ -599,6 +655,10 @@
   - type: Sprite
     layers:
     - state: slime_bluespace_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeItemReactionBluespaceCrystals ]
 
 - type: entity
   id: SunriseSlimeExtractSepia
@@ -617,6 +677,10 @@
   - type: Sprite
     layers:
     - state: slime_azure_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionSlimeBoost, SlimeGasReactionOxygen ]
 
 - type: entity
   id: SunriseSlimeExtractPyrite
@@ -664,7 +728,8 @@
     - state: slime_red_extract
   - type: SlimeExtract
     containerName: slimeExtractInput
-    extractReactions: [ SlimeItemReactionRedGel ]
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeItemReactionRedGel, SlimeLiquidReactionDestabilizer ]
 
 - type: entity
   id: SunriseSlimeExtractGreen
@@ -719,6 +784,10 @@
   - type: Sprite
     layers:
     - state: slime_lightpink_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeLiquidReactionCognizine ]
 
 - type: entity
   id: SunriseSlimeExtractBlack

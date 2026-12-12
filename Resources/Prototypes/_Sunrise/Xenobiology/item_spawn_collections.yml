@@ -5,6 +5,12 @@
     amount: 3
 
 - type: entitySpawnCollection
+  id: SlimeItemSpawnGraySlimes
+  entities:
+  - entity: SunriseSlimeGray
+    amount: 3
+
+- type: entitySpawnCollection
   id: SlimeItemSpawnSteelAndPlasteel
   entities:
   - entity: SheetSteel1

@@ -7,6 +7,14 @@
   shouldDelete: false
 
 - type: extractReaction
+  id: SlimeItemReactionGraySlimes
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGraySlimes }
+  shouldDelete: false
+
+- type: extractReaction
   id: SlimeItemReactionSteelAndPlasteel
   requirements:
     Plasma: 15

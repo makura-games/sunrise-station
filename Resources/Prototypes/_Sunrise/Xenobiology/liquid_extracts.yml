@@ -238,6 +238,15 @@
   shouldDelete: false
 
 - type: extractReaction
+  id: SlimeLiquidReactionGrayEpinephrine
+  requirements:
+    Water: 15
+  outputs:
+    Epinephrine: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
   id: SlimeLiquidReactionCapsaicinOil
   requirements:
     Blood: 15
@@ -315,5 +324,23 @@
     Plasma: 15
   outputs:
     Pax: 100
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionSlimeBoost
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeBoost: 5
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionDestabilizer
+  requirements:
+    Plasma: 15
+  outputs:
+    SunriseSlimeDeslimolizer: 1
   effects: [ ]
   shouldDelete: false
