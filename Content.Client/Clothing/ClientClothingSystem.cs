@@ -112,7 +112,12 @@ public sealed partial class ClientClothingSystem : ClothingSystem
         {
             // No generic data either. Attempt to generate defaults from the item's RSI & item-prefixes
             if (!TryGetDefaultVisuals(ent, args.Slot, inventory.SpeciesId, args.Equipee, out layers))
+            {
+                // Sunrise edit start - медали рисуем, даже если у формы нет собственных визуалов
+                AppendSunriseMedalVisuals(ent.Owner, args.Slot, args.Layers);
+                // Sunrise edit end
                 return;
+            }
         }
 
         // add each layer to the visuals
@@ -134,6 +139,10 @@ public sealed partial class ClientClothingSystem : ClothingSystem
             _seriMan.CopyTo(layer, ref newLayer, notNullableOverride: true);
             args.Layers.Add((key, newLayer));
         }
+
+        // Sunrise edit start - слои медалей, прикреплённых к форме
+        AppendSunriseMedalVisuals(ent.Owner, args.Slot, args.Layers);
+        // Sunrise edit end
     }
 
     [SubscribeLocalEvent]
