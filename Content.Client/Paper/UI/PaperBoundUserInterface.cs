@@ -8,7 +8,7 @@ using static Content.Shared.Paper.PaperComponent;
 namespace Content.Client.Paper.UI;
 
 [UsedImplicitly]
-public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunrise - edit добавлен partial
+public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunrise edit - добавлен partial
 {
     [ViewVariables]
     private PaperWindow? _window;
@@ -21,10 +21,10 @@ public sealed partial class PaperBoundUserInterface : BoundUserInterface // Sunr
     {
         base.Open();
         _window = this.CreateWindow<PaperWindow>();
-        // Sunrise-Edit - передаём сущность бумаги для отображения подписей
+        // Sunrise edit - передаём сущность бумаги для отображения подписей
         _window.PaperEntity = Owner;
         _window.OnSaved += InputOnTextEntered;
-        InitializeTemplateFieldSupport(); // Sunrise - add
+        InitializeTemplateFieldSupport(); // Sunrise add
 
         if (EntMan.TryGetComponent<PaperComponent>(Owner, out var paper))
         {
