@@ -59,12 +59,12 @@
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
-      # Sunrise-start - медали на форме
+      # Sunrise added start - медали на форме
       medal1: !type:ContainerSlot
       medal2: !type:ContainerSlot
       medal3: !type:ContainerSlot
       medal4: !type:ContainerSlot
-      # Sunrise-end
+      # Sunrise added end
 
 - type: entity
   parent: ClothingUniformBase
@@ -83,12 +83,12 @@
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
-      # Sunrise-start - медали на форме
+      # Sunrise added start - медали на форме
       medal1: !type:ContainerSlot
       medal2: !type:ContainerSlot
       medal3: !type:ContainerSlot
       medal4: !type:ContainerSlot
-      # Sunrise-end
+      # Sunrise added end
 
 - type: entity
   parent: ClothingUniformBase

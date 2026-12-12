@@ -1,9 +1,10 @@
 #nullable enable
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._Sunrise.Clothing;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
-using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Clothing;
@@ -27,7 +28,9 @@ public sealed class ClothingMedalsTest : GameTest
 
         await server.WaitAssertion(() =>
         {
-            var containers = entMan.System<SharedContainerSystem>();
+            var hands = entMan.System<SharedHandsSystem>();
+            var itemSlots = entMan.System<ItemSlotsSystem>();
+            var medals = entMan.System<ClothingMedalsSystem>();
             var inventory = entMan.System<InventorySystem>();
             var examine = entMan.System<ExamineSystemShared>();
 
@@ -42,23 +45,25 @@ public sealed class ClothingMedalsTest : GameTest
             // Без медалей строки про них нет.
             Assert.That(examine.GetExamineText(wearer, observer).ToMarkup(), Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
 
-            Assert.That(containers.TryGetContainer(uniform, "medal1", out var slot1));
-            Assert.That(containers.TryGetContainer(uniform, "medal2", out var slot2));
-            Assert.That(containers.Insert(first, slot1!));
-            Assert.That(containers.Insert(second, slot2!));
+            Assert.That(hands.TryPickupAnyHand(wearer, first));
+            Assert.That(medals.TryAttachMedal(uniform, first, wearer));
+            Assert.That(hands.TryPickupAnyHand(wearer, second));
+            Assert.That(medals.TryAttachMedal(uniform, second, wearer));
 
             var text = examine.GetExamineText(wearer, observer).ToMarkup();
             Assert.That(text, Does.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
             Assert.That(text, Does.Contain(entMan.GetComponent<MetaDataComponent>(second).EntityName));
 
             // Последней считается последняя прикреплённая медаль, даже если у неё меньший номер слота.
-            Assert.That(containers.Remove(first, slot1!));
-            Assert.That(containers.Insert(first, slot1!));
+            Assert.That(itemSlots.TryGetSlot(uniform, "medal1", out var slot1));
+            Assert.That(itemSlots.TryGetSlot(uniform, "medal2", out var slot2));
+            Assert.That(medals.TryDetachMedal(uniform, slot1!, wearer));
+            Assert.That(medals.TryAttachMedal(uniform, first, wearer));
             var order = entMan.GetComponent<ClothingMedalsComponent>(uniform).Order;
             Assert.That(order, Is.EqualTo(new[] { second, first }));
 
-            Assert.That(containers.Remove(first, slot1!));
-            Assert.That(containers.Remove(second, slot2!));
+            Assert.That(medals.TryDetachMedal(uniform, slot1!, wearer));
+            Assert.That(medals.TryDetachMedal(uniform, slot2!, wearer));
             var textAfterRemoval = examine.GetExamineText(wearer, observer).ToMarkup();
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(second).EntityName));

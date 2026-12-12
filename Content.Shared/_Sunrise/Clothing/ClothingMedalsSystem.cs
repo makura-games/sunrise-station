@@ -252,7 +252,10 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         return false;
     }
 
-    private bool TryAttachMedal(EntityUid uniform, EntityUid medal, EntityUid user)
+    /// <summary>
+    ///     Пытается прикрепить медаль к первому свободному слоту на форме.
+    /// </summary>
+    public bool TryAttachMedal(EntityUid uniform, EntityUid medal, EntityUid user)
     {
         if (!CanAttachMedal(uniform, medal, user, out var slot) ||
             slot.ContainerSlot == null)
@@ -265,7 +268,10 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         return true;
     }
 
-    private bool CanAttachMedal(EntityUid uniform, EntityUid medal, EntityUid user,
+    /// <summary>
+    ///     Проверяет, можно ли прикрепить указанную медаль к форме, и возвращает первый подходящий слот.
+    /// </summary>
+    public bool CanAttachMedal(EntityUid uniform, EntityUid medal, EntityUid user,
         [NotNullWhen(true)] out ItemSlot? slot)
     {
         slot = null;
@@ -285,7 +291,10 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         return false;
     }
 
-    private bool TryDetachMedal(EntityUid uniform, ItemSlot slot, EntityUid user)
+    /// <summary>
+    ///     Пытается снять медаль из указанного слота формы в руки пользователя.
+    /// </summary>
+    public bool TryDetachMedal(EntityUid uniform, ItemSlot slot, EntityUid user)
     {
         if (!CanDetachMedal(uniform, slot, user))
             return false;
@@ -293,7 +302,10 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         return _itemSlots.TryEjectToHands(uniform, slot, user);
     }
 
-    private bool CanDetachMedal(EntityUid uniform, ItemSlot slot, EntityUid user)
+    /// <summary>
+    ///     Проверяет, можно ли снять медаль из указанного слота формы.
+    /// </summary>
+    public bool CanDetachMedal(EntityUid uniform, ItemSlot slot, EntityUid user)
     {
         return slot.HasItem && _itemSlots.CanEject(uniform, slot, user);
     }

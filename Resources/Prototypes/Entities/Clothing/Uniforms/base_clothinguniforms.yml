@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: [SolutionFood, SolutionToolNormal, Clothing, BaseSlicingRefinable]
+  parent: [SolutionFood, SolutionToolNormal, Clothing, BaseSlicingRefinable, SunriseClothingUniformMedalsBase] # Sunrise edit - медали можно крепить к форме
   id: UnsensoredClothingUniformBase
   components:
   - type: Sprite
@@ -28,52 +28,6 @@
     - ClothMade
     - Recyclable
     - WhitelistChameleon
-  # Sunrise-start - медали можно крепить к форме
-  - type: ItemSlots
-    slots:
-      medal1:
-        whitelist:
-          tags:
-          - Medal
-        swap: false
-        disableEject: true
-        insertSound: null
-        ejectSound: null
-        insertSuccessPopup: clothing-medal-attached
-      medal2:
-        whitelist:
-          tags:
-          - Medal
-        swap: false
-        disableEject: true
-        insertSound: null
-        ejectSound: null
-        insertSuccessPopup: clothing-medal-attached
-      medal3:
-        whitelist:
-          tags:
-          - Medal
-        swap: false
-        disableEject: true
-        insertSound: null
-        ejectSound: null
-        insertSuccessPopup: clothing-medal-attached
-      medal4:
-        whitelist:
-          tags:
-          - Medal
-        swap: false
-        disableEject: true
-        insertSound: null
-        ejectSound: null
-        insertSuccessPopup: clothing-medal-attached
-  - type: ContainerContainer
-    containers:
-      medal1: !type:ContainerSlot
-      medal2: !type:ContainerSlot
-      medal3: !type:ContainerSlot
-      medal4: !type:ContainerSlot
-  # Sunrise-end
 
 - type: entity
   abstract: true
