@@ -278,6 +278,9 @@
       - id: JetpackBlackFilled
     - !type:GroupSelector
       children:
+      - id: PKAUpgradeDamage
+      - id: PKAUpgradeRange
+      - id: PKAUpgradeFireRate
       # Sunrise-start
       - id: SunrisePKAUpgradeDamageAdv
       - id: SunrisePKAUpgradeRangeAdv
