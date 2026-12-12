@@ -1,0 +1,5 @@
+- type: stack
+  parent: BaseTileStack
+  id: SunriseSlimeBluespaceFloorTile
+  name: stack-sunrise-bluespace-floor-tile
+  spawn: SunriseSlimeBluespaceFloorTile

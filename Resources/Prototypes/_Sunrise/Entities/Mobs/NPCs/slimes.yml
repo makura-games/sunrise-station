@@ -663,7 +663,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionBluespaceCrystals ]
+    extractReactions: [ SlimeItemReactionBluespaceCrystals, SlimeWaterReactionBluespaceTiles ]
 
 - type: entity
   id: SunriseSlimeExtractSepia
@@ -690,7 +690,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeLiquidReactionSlimeBoost, SlimeGasReactionOxygen ]
+    extractReactions: [ SlimeLiquidReactionSlimeBoost, SlimeGasReactionOxygen, SlimeWaterReactionAzureExtinguish ]
 
 - type: entity
   id: SunriseSlimeExtractPyrite
@@ -753,6 +753,10 @@
   - type: Sprite
     layers:
     - state: slime_green_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ ]
 
 - type: entity
   id: SunriseSlimeExtractPink
@@ -775,6 +779,10 @@
   - type: Sprite
     layers:
     - state: slime_gold_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeBloodReactionGoldFriendlyMobs, SlimePlasmaReactionGoldAggressiveMobs, SlimeWaterReactionGoldPassiveMobs ]
 
 - type: entity
   id: SunriseSlimeExtractMeat
@@ -796,7 +804,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimePlasmaReactionOilExplosion ]
+    extractReactions: [ SlimePlasmaReactionOilExplosion, SlimeWaterReactionOilSmoke ]
 
 - type: entity
   id: SunriseSlimeExtractLightPink
@@ -809,7 +817,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeLiquidReactionCognizine, SlimeWaterReactionLightPinkPaxFoam ]
+    extractReactions: [ SlimeLiquidReactionCognizine, SlimeWaterReactionLightPinkPaxFoam, SlimeBloodReactionLightPinkDnaScrambler ]
 
 - type: entity
   id: SunriseSlimeExtractBlack

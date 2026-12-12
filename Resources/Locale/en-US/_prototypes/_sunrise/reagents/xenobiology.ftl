@@ -9,6 +9,12 @@ reagent-desc-slime-boost = Increases the number of offspring a slime produces wh
 reagent-name-slime-pyrite-invisibility = pyrite slime secretion
 reagent-desc-slime-pyrite-invisibility = A reactive secretion that temporarily conceals organic creatures.
 
+ent-SunriseSlimeBluespaceFloorEntity = bluespace floor tile
+    .desc = A small patch of bluespace flooring that speeds up anything crossing it.
+ent-SunriseSlimeBluespaceFloorTile = bluespace floor tile
+    .desc = A tile that creates a patch of fast-moving bluespace flooring when placed.
+stack-sunrise-bluespace-floor-tile = bluespace floor tiles
+
 entity-effect-guidebook-slime-steroid = Adds one extract to a slime's yield per unit metabolized.
 entity-effect-guidebook-slime-mutation-chance = Changes a slime's mutation chance by { $amount } percentage points per unit absorbed. The total change is limited to 25 percentage points.
 entity-effect-guidebook-slime-boost = Increases the number of offspring a slime produces when splitting to { $offspringAmount }.

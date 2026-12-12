@@ -2,12 +2,20 @@
   id: SlimePlasmaReactionOrangeFlash
   requirements:
     Plasma: 15
+  outputs:
+    Phlogiston: 10
   effects:
   - effect: !type:Flash
       rangePerUnit: 3
       maxRange: 3
       duration: 4
     scalingOffset: 1
+  - effect: !type:AreaReactionEffect
+      duration: 4
+      overflowThreshold: 0.334
+      prototypeId: Smoke
+      sound:
+        path: /Audio/Effects/smoke.ogg
   shouldDelete: false
 
 - type: extractReaction
@@ -36,6 +44,66 @@
     Water: 15
   effects:
   - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSilverJelly }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionAzureExtinguish
+  requirements:
+    Water: 15
+  outputs:
+    Water: 100
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.143
+      prototypeId: Foam
+      sound:
+        path: /Audio/Effects/extinguish.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionGoldFriendlyMobs
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldFriendlyMobs }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionGoldAggressiveMobs
+  requirements:
+    Plasma: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldAggressiveMobs }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionGoldPassiveMobs
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldPassiveMobs }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionOilSmoke
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:AreaReactionEffect
+      duration: 10
+      overflowThreshold: 0.334
+      prototypeId: Smoke
+      sound:
+        path: /Audio/Effects/smoke.ogg
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionLightPinkDnaScrambler
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnDnaScramblerImplanter }
   shouldDelete: false
 
 - type: extractReaction

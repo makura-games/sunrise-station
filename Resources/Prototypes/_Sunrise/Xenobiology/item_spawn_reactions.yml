@@ -94,3 +94,11 @@
   effects:
   - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnBluespaceCrystals }
   shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionBluespaceTiles
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnBluespaceTiles }
+  shouldDelete: false

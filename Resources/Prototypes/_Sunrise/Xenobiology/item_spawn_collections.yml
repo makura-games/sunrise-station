@@ -92,3 +92,33 @@
   entities:
   - entity: Bluecrystal1
     amount: 5
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnBluespaceTiles
+  entities:
+  - entity: SunriseSlimeBluespaceFloorTile
+    amount: 30
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnGoldFriendlyMobs
+  entities:
+  - entity: MobCorgi
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnGoldAggressiveMobs
+  entities:
+  - entity: MobAngryBee
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnGoldPassiveMobs
+  entities:
+  - entity: MobChicken
+    amount: 3
+
+- type: entitySpawnCollection
+  id: SlimeItemSpawnDnaScramblerImplanter
+  entities:
+  - entity: DnaScramblerImplanter
+    amount: 1

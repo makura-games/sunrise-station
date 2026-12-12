@@ -9,6 +9,12 @@ reagent-desc-slime-boost = Увеличивает количество пото�
 reagent-name-slime-pyrite-invisibility = выделение пиритового слайма
 reagent-desc-slime-pyrite-invisibility = Реактивный секрет, который временно скрывает органические существа.
 
+ent-SunriseSlimeBluespaceFloorEntity = блюспейс-плитка
+    .desc = Небольшой участок блюспейс-пола, ускоряющий тех, кто проходит по нему.
+ent-SunriseSlimeBluespaceFloorTile = блюспейс-плитка
+    .desc = Плитка создаёт небольшой участок ускоряющего блюспейс-пола при установке.
+stack-sunrise-bluespace-floor-tile = блюспейс-плитки
+
 entity-effect-guidebook-slime-steroid = Увеличивает выход экстракта слайма на одну единицу за усвоенную единицу реагента.
 entity-effect-guidebook-slime-mutation-chance = Изменяет шанс мутации слайма на { $amount } процентных пунктов за усвоенную единицу. Суммарное изменение ограничено 25 процентными пунктами.
 entity-effect-guidebook-slime-boost = Увеличивает количество потомков слайма при делении до { $offspringAmount }.
