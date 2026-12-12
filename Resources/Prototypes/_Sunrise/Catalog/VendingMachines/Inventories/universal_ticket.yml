@@ -230,7 +230,7 @@
 
 - type: listing
   id: SunriseVendorSalvageWeaponSPKA
-  productEntity: WeaponProtoKineticCarbine
+  productEntity: SunriseWeaponProtoKineticCarbine
   cost:
     SalvageTicket: 200
   categories:
@@ -241,7 +241,7 @@
 
 - type: listing
   id: SunriseVendorSalvageWeaponChainAccelerator
-  productEntity: WeaponProtoKineticChainAccelerator
+  productEntity: SunriseWeaponProtoKineticChainAccelerator
   cost:
     SalvageTicket: 300
   categories:

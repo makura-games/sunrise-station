@@ -247,7 +247,7 @@
       weight: 0.5
     - id: WeaponCrusher
       weight: 0.5
-    - id: WeaponProtoKineticShotgun # Sunrise added - помещаем объединённый дробовик в редкую добычу.
+    - id: WeaponProtoKineticShotgun # Sunrise added
     - !type:GroupSelector
       children:
       - id: JetpackBlue
@@ -269,6 +269,9 @@
     - id: ClothingOuterHardsuitSalvage
     - id: ChemistryBottleOmnizine
     - id: WeaponProtoKineticHeavy # Sunrise Edit
+    - id: SunriseWeaponProtoKineticRailgun # Sunrise Edit
+    - id: SunriseWeaponProtoKineticDisassembler # Sunrise Edit
+    - id: SunriseWeaponProtoKineticAcceleratorExperimental # Sunrise Edit
     - !type:GroupSelector
       children:
       - id: JetpackBlueFilled
