@@ -1,4 +1,5 @@
 ent-ShellShotgunHeavy = картечь 6-го калибра
+ent-ShellShotgunPracticeHeavy = учебный 6-го калибра
 ent-ShellShotgunFlechetteHeavy = флешетта 6-го калибра
 ent-ShellShotgunBirdshotHeavy = дробь 6-го калибра
 ent-ShellShotgunDisablerHeavy = станнер 6-го калибра

@@ -11,6 +11,16 @@
         Structural: 10
 
 - type: entity
+  parent: PelletShotgunPractice
+  id: SunrisePelletShotgunPracticeBirdshotHeavySpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    proto: PelletShotgunPractice
+    count: 24
+    spread: 30
+
+- type: entity
   id: SunrisePelletGrapeshotHeavySpread
   parent: PelletGrapeshotSpread
   categories: [ HideSpawnMenu ]

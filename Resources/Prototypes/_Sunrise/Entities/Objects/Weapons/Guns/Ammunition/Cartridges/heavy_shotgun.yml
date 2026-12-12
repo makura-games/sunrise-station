@@ -21,6 +21,22 @@
     proto: SunrisePelletGrapeshotHeavySpread
 
 - type: entity
+  id: ShellShotgunPracticeHeavy
+  parent: ShellShotgunHeavy
+  name: heavy shotgun shell (Practice)
+  components:
+  - type: Sprite
+    layers: !Clear
+    - !Index:0
+      state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - !Index:0
+      state: practice
+      map: ["enum.AmmoVisualLayers.Tip"]
+  - type: CartridgeAmmo
+    proto: SunrisePelletShotgunPracticeBirdshotHeavySpread
+
+- type: entity
   id: ShellShotgunFlechetteHeavy
   parent: ShellShotgunHeavy
   name: heavy shotgun shell (flechette)

@@ -1,5 +1,7 @@
 ent-BoxShotgunHeavy = коробка картечи 6 калибра
     .desc = { ent-BaseAmmoProvider.desc }
+ent-BoxShotgunHeavyPractice = коробка учебный 6 калибра
+    .desc = { ent-BaseAmmoProvider.desc }
 ent-BoxShotgunBirdshotHeavy = коробка дроби 6 калибра
     .desc = { ent-BaseAmmoProvider.desc }
 ent-BoxShotgunFlechetteHeavy = коробка флешетт 6 калибра

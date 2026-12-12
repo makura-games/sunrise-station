@@ -27,6 +27,15 @@
 
 - type: entity
   parent: AmmoProviderShotgunShellHeavy
+  id: BoxShotgunHeavyPractice
+  name: ammunition box (6-gauge practice)
+  description: A box of 6-gauge practice shells.
+  components:
+  - type: BallisticAmmoProvider
+    proto: ShellShotgunPracticeHeavy
+
+- type: entity
+  parent: AmmoProviderShotgunShellHeavy
   id: BoxShotgunBirdshotHeavy
   name: ammunition box (6-gauge birdshot)
   description: A box of 6-gauge birdshot shells.
