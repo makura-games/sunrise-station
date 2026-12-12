@@ -26,7 +26,7 @@
   requirements:
     Water: 15
   effects:
-  - effect: !type:CreateGas { gas: Healium, moles: 55 }
+  - effect: !type:CreateGas { gas: Healium, moles: 35 }
   shouldDelete: false
 
 - type: extractReaction

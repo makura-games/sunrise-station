@@ -47,9 +47,62 @@
   shouldDelete: false
 
 - type: extractReaction
-  id: SlimeWaterReactionAzureExtinguish
+  id: SlimeBloodReactionIronSteroid
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeSteroid: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeWaterReactionYellowStabilizer
   requirements:
     Water: 15
+  outputs:
+    SunriseSlimeStabilizer: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionDarkPinkBoost
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeBoost: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionBluespaceInvisibility
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimePyriteInvisibilityMedium: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionOilDeslimolizer
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeDeslimolizer: 1
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeBloodReactionRedAggressiveMobs
+  requirements:
+    Blood: 15
+  effects:
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldAggressiveMobs }
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimePlasmaReactionAzureExtinguish
+  requirements:
+    Plasma: 15
   outputs:
     Water: 100
   effects:

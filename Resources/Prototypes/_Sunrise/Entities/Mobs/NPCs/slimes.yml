@@ -597,7 +597,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionSteelAndPlasteel, SlimeItemReactionGlassAndReinforcedGlass ]
+    extractReactions: [ SlimeItemReactionSteelAndPlasteel, SlimeItemReactionGlassAndReinforcedGlass, SlimeBloodReactionIronSteroid ]
 
 - type: entity
   id: SunriseSlimeExtractYellow
@@ -610,7 +610,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionSlimeBattery, SlimeBloodReactionYellowEmp ]
+    extractReactions: [ SlimeItemReactionSlimeBattery, SlimeBloodReactionYellowEmp, SlimeWaterReactionYellowStabilizer ]
 
 - type: entity
   id: SunriseSlimeExtractDarkPink
@@ -623,7 +623,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionPlasmaSheets, SlimeItemReactionPlasticSheets ]
+    extractReactions: [ SlimeItemReactionPlasmaSheets, SlimeItemReactionPlasticSheets, SlimeBloodReactionDarkPinkBoost ]
 
 - type: entity
   id: SunriseSlimeExtractDarkBlue
@@ -663,7 +663,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionBluespaceCrystals, SlimeWaterReactionBluespaceTiles ]
+    extractReactions: [ SlimeItemReactionBluespaceCrystals, SlimeWaterReactionBluespaceTiles, SlimeBloodReactionBluespaceInvisibility ]
 
 - type: entity
   id: SunriseSlimeExtractSepia
@@ -690,7 +690,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeLiquidReactionSlimeBoost, SlimeGasReactionOxygen, SlimeWaterReactionAzureExtinguish ]
+    extractReactions: [ SlimeLiquidReactionSlimeBoost, SlimePlasmaReactionAzureExtinguish, SlimeGasReactionOxygen ]
 
 - type: entity
   id: SunriseSlimeExtractPyrite
@@ -743,7 +743,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionRedGel, SlimeLiquidReactionDestabilizer ]
+    extractReactions: [ SlimeItemReactionRedGel, SlimeLiquidReactionDestabilizer, SlimeBloodReactionRedAggressiveMobs ]
 
 - type: entity
   id: SunriseSlimeExtractGreen
@@ -804,7 +804,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimePlasmaReactionOilExplosion, SlimeWaterReactionOilSmoke ]
+    extractReactions: [ SlimePlasmaReactionOilExplosion, SlimeWaterReactionOilSmoke, SlimeBloodReactionOilDeslimolizer ]
 
 - type: entity
   id: SunriseSlimeExtractLightPink

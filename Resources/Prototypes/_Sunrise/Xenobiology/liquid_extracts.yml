@@ -332,7 +332,7 @@
   requirements:
     Blood: 15
   outputs:
-    SunriseSlimeBoost: 5
+    SunriseSlimeBoost: 1
   effects: [ ]
   shouldDelete: false
 
