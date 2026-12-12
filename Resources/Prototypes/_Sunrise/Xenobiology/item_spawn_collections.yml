@@ -28,9 +28,9 @@
     maxAmount: 4
 
 - type: entitySpawnCollection
-  id: SlimeItemSpawnMicroreactorBattery
+  id: SlimeItemSpawnSlimeBattery
   entities:
-  - entity: PowerCellMicroreactor
+  - entity: PowerCellSlime
     amount: 1
 
 - type: entitySpawnCollection

@@ -31,11 +31,11 @@
   shouldDelete: false
 
 - type: extractReaction
-  id: SlimeItemReactionMicroreactorBattery
+  id: SlimeItemReactionSlimeBattery
   requirements:
     Plasma: 15
   effects:
-  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnMicroreactorBattery }
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnSlimeBattery }
   shouldDelete: false
 
 - type: extractReaction

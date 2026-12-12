@@ -71,3 +71,26 @@
     maxCharge: 12400
     startingCharge: 12400
   - type: EmpImmune
+
+- type: entity
+  parent: PowerCellMicroreactor
+  id: PowerCellSlime
+  name: slime power cell
+  description: A self-recharging power cell produced from a yellow slime extract.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Power/slime_power_cell.rsi
+    layers:
+    - map: [ "enum.PowerCellVisualLayers.Base" ]
+      state: slimeaccan
+    - map: [ "enum.PowerCellVisualLayers.Unshaded" ]
+      state: slimeaccan22
+      shader: unshaded
+      visible: false
+  - type: GenericVisualizer
+    visuals:
+      enum.BatteryVisuals.State:
+        enum.PowerCellVisualLayers.Unshaded:
+          Full: { visible: true, state: slimeaccan22 }
+          Neither: { visible: true, state: slimeaccan22 }
+          Empty: { visible: false }

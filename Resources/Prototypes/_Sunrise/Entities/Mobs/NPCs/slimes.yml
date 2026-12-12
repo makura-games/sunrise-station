@@ -560,6 +560,9 @@
   - type: Sprite
     layers:
     - state: slime_yellow_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    extractReactions: [ SlimeItemReactionSlimeBattery ]
 
 - type: entity
   id: SunriseSlimeExtractDarkPink
