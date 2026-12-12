@@ -99,9 +99,9 @@ public sealed partial class ParticleVisualAnchorSystem
             if (luminance < MinimumDominantLuminance)
                 continue;
 
-            var red = Math.Clamp((int) (modulated.R * byte.MaxValue), 0, byte.MaxValue);
-            var green = Math.Clamp((int) (modulated.G * byte.MaxValue), 0, byte.MaxValue);
-            var blue = Math.Clamp((int) (modulated.B * byte.MaxValue), 0, byte.MaxValue);
+            var red = Math.Clamp((int)(modulated.R * byte.MaxValue), 0, byte.MaxValue);
+            var green = Math.Clamp((int)(modulated.G * byte.MaxValue), 0, byte.MaxValue);
+            var blue = Math.Clamp((int)(modulated.B * byte.MaxValue), 0, byte.MaxValue);
             var bucketKey = (red >> DominantColorShift) << 8 |
                             (green >> DominantColorShift) << 4 |
                             blue >> DominantColorShift;
@@ -187,7 +187,7 @@ public sealed partial class ParticleVisualAnchorSystem
         using (compiledStream)
         using (var image = Image.Load<Rgba32>(compiledStream))
         {
-            var origin = new Vector2i((int) atlas.SubRegion.Left, (int) atlas.SubRegion.Top);
+            var origin = new Vector2i((int)atlas.SubRegion.Left, (int)atlas.SubRegion.Top);
             return ExtractPalette(image, origin, frameSize);
         }
     }
@@ -216,10 +216,10 @@ public sealed partial class ParticleVisualAnchorSystem
                 if (pixel.A < MinimumDominantAlpha * byte.MaxValue)
                     continue;
 
-                var packed = (uint) pixel.R |
-                             (uint) pixel.G << 8 |
-                             (uint) pixel.B << 16 |
-                             (uint) pixel.A << 24;
+                var packed = pixel.R |
+                             (uint)pixel.G << 8 |
+                             (uint)pixel.B << 16 |
+                             (uint)pixel.A << 24;
                 counts.TryGetValue(packed, out var count);
                 counts[packed] = count + 1;
             }
@@ -234,10 +234,10 @@ public sealed partial class ParticleVisualAnchorSystem
         {
             palette[index++] = new SpritePaletteEntry(
                 new Color(
-                    (byte) packed,
-                    (byte) (packed >> 8),
-                    (byte) (packed >> 16),
-                    (byte) (packed >> 24)),
+                    (byte)packed,
+                    (byte)(packed >> 8),
+                    (byte)(packed >> 16),
+                    (byte)(packed >> 24)),
                 count);
         }
 
@@ -284,8 +284,8 @@ public sealed partial class ParticleVisualAnchorSystem
         if (framesPerRow <= 0)
             return false;
 
-        var column = (int) texture.SubRegion.Left / frameSize.X;
-        var row = (int) texture.SubRegion.Top / frameSize.Y;
+        var column = (int)texture.SubRegion.Left / frameSize.X;
+        var row = (int)texture.SubRegion.Top / frameSize.Y;
         frameIndex = row * framesPerRow + column;
         return true;
     }

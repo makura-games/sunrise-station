@@ -3,6 +3,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Shared._Sunrise.Particles;
 using Content.Shared._Sunrise.Particles.Components;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Particles;
@@ -15,7 +16,7 @@ public sealed class ParticleOnTriggerPrototypeTest : GameTest
     /// </summary>
     [Test]
     [RunOnSide(Side.Server)]
-    public async Task TriggeredOrchestrasTerminateOnTheirOwn()
+    public void TriggeredOrchestrasTerminateOnTheirOwn()
     {
         var factory = SEntMan.ComponentFactory;
         var entities = SProtoMan.EnumeratePrototypes<EntityPrototype>()
@@ -35,6 +36,25 @@ public sealed class ParticleOnTriggerPrototypeTest : GameTest
                         Is.True,
                         $"Orchestra '{specifier.Orchestra}' of entity prototype '{proto.ID}' is invalid: {error}");
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Дочерний эмиттер порождается на каждую частицу, поэтому обязан завершаться сам.
+    /// </summary>
+    [Test]
+    [RunOnSide(Side.Server)]
+    public void SubEmitterChainsAreFinite()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var effect in SProtoMan.EnumeratePrototypes<ParticleEffectPrototype>())
+            {
+                Assert.That(
+                    ParticleOrchestraValidator.TryValidateSubEmitters(SProtoMan, effect.ID, out var error),
+                    Is.True,
+                    $"Sub-emitters of particle effect '{effect.ID}' are invalid: {error}");
             }
         }
     }

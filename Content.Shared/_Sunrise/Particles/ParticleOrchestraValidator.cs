@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Particles;
 
 /// <summary>
-/// Проверяет оркестры, которые запускаются без владельца и должны завершиться сами.
+/// Проверяет, что эффекты частиц завершаются без внешней остановки.
 /// </summary>
 public static class ParticleOrchestraValidator
 {
@@ -23,9 +23,10 @@ public static class ParticleOrchestraValidator
         }
 
         var path = new HashSet<ProtoId<ParticleEffectPrototype>>();
+        var validated = new HashSet<ProtoId<ParticleEffectPrototype>>();
         foreach (var layer in orchestra.Layers)
         {
-            if (!TryValidateEffect(prototype, layer.Effect, path, out error))
+            if (!TryValidateFinite(prototype, layer.Effect, path, validated, out error))
                 return false;
         }
 
@@ -33,12 +34,39 @@ public static class ParticleOrchestraValidator
         return true;
     }
 
-    private static bool TryValidateEffect(
+    /// <summary>
+    /// Проверяет, что цепочка дочерних эмиттеров эффекта конечна. Сам эффект может быть постоянным,
+    /// но дочерний постоянный эмиттер порождался бы на каждую частицу и никогда не останавливался.
+    /// </summary>
+    public static bool TryValidateSubEmitters(
+        IPrototypeManager prototype,
+        ProtoId<ParticleEffectPrototype> effectId,
+        out string? error)
+    {
+        if (!prototype.TryIndex(effectId, out var effect))
+        {
+            error = $"unknown particle effect '{effectId}'";
+            return false;
+        }
+
+        var path = new HashSet<ProtoId<ParticleEffectPrototype>> { effectId };
+        var validated = new HashSet<ProtoId<ParticleEffectPrototype>>();
+        return TryValidateChildren(prototype, effect, path, validated, out error);
+    }
+
+    private static bool TryValidateFinite(
         IPrototypeManager prototype,
         ProtoId<ParticleEffectPrototype> effectId,
         HashSet<ProtoId<ParticleEffectPrototype>> path,
+        HashSet<ProtoId<ParticleEffectPrototype>> validated,
         out string? error)
     {
+        if (validated.Contains(effectId))
+        {
+            error = null;
+            return true;
+        }
+
         if (!prototype.TryIndex(effectId, out var effect))
         {
             error = $"unknown particle effect '{effectId}'";
@@ -51,28 +79,43 @@ public static class ParticleOrchestraValidator
             return false;
         }
 
+        bool valid;
         if (effect.IsPersistent)
         {
             error = $"persistent particle effect '{effectId}' requires an explicit stop lifecycle";
-            path.Remove(effectId);
-            return false;
+            valid = false;
+        }
+        else
+        {
+            valid = TryValidateChildren(prototype, effect, path, validated, out error);
         }
 
+        path.Remove(effectId);
+        if (valid)
+            validated.Add(effectId);
+
+        return valid;
+    }
+
+    private static bool TryValidateChildren(
+        IPrototypeManager prototype,
+        ParticleEffectPrototype effect,
+        HashSet<ProtoId<ParticleEffectPrototype>> path,
+        HashSet<ProtoId<ParticleEffectPrototype>> validated,
+        out string? error)
+    {
         if (effect.SubEmitterOnSpawn is { } spawnEffect &&
-            !TryValidateEffect(prototype, spawnEffect, path, out error))
+            !TryValidateFinite(prototype, spawnEffect, path, validated, out error))
         {
-            path.Remove(effectId);
             return false;
         }
 
         if (effect.SubEmitterOnDeath is { } deathEffect &&
-            !TryValidateEffect(prototype, deathEffect, path, out error))
+            !TryValidateFinite(prototype, deathEffect, path, validated, out error))
         {
-            path.Remove(effectId);
             return false;
         }
 
-        path.Remove(effectId);
         error = null;
         return true;
     }

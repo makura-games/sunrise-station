@@ -15,7 +15,9 @@ public sealed partial class ParticleSystem
     /// Включён ли на текущем качестве слой или эффект с таким LOD-порогом.
     /// </summary>
     public bool IsQualityEnabled(ParticleQualityLevel minimumQuality)
-        => _quality >= minimumQuality;
+    {
+        return _quality >= minimumQuality;
+    }
 
     /// <summary>
     /// Запускает эффект частиц в точке карты.
@@ -30,7 +32,9 @@ public sealed partial class ParticleSystem
     /// они выпускают частицы до первого кадра, когда скорость ещё не измерена.
     /// </param>
     /// <param name="intensity">Множитель темпа эмиссии, размера и предела числа частиц.</param>
-    /// <param name="spawnOffset">Смещение точки появления частиц в мировых координатах.</param>
+    /// <param name="spawnOffset">
+    /// Смещение точки появления частиц в мировых координатах, добавляется к смещению из прототипа.
+    /// </param>
     /// <param name="visualAnchor">Точка привязки на спрайте <paramref name="attachedEntity"/>.</param>
     /// <param name="visualAnchorLateralOffset">Боковое смещение точки привязки в координатах спрайта.</param>
     /// <param name="minimumQuality">Дополнительный LOD-порог поверх порога эффекта.</param>
@@ -68,18 +72,24 @@ public sealed partial class ParticleSystem
     /// </summary>
     public static void StopEffect(ActiveEmitter? emitter)
     {
-        if (emitter != null)
-            emitter.Exhausted = true;
+        emitter?.Exhausted = true;
     }
 
     /// <summary>
     /// Применяет к работающему эмиттеру заданные поля <paramref name="overrides"/>; остальные не меняются.
     /// </summary>
     public static void UpdateRuntime(ActiveEmitter emitter, ParticleRuntimeOverrides overrides)
-        => ApplyOverrides(emitter, overrides);
+    {
+        ApplyOverrides(emitter, overrides);
+    }
 
+    /// <summary>
+    /// Меняет интенсивность работающего эмиттера. Уже выпущенные частицы сохраняют размер, полученный при появлении.
+    /// </summary>
     public static void UpdateIntensity(ActiveEmitter emitter, float intensity)
-        => emitter.Intensity = NormalizeIntensity(intensity);
+    {
+        emitter.Intensity = NormalizeIntensity(intensity);
+    }
 
     /// <summary>
     /// Немедленно уничтожает все эмиттеры и частицы: аварийный выход при сломанном или слишком тяжёлом эффекте.
@@ -103,7 +113,9 @@ public sealed partial class ParticleSystem
     /// Эмиттер без конечной длительности: сам не остановится.
     /// </summary>
     public bool IsPersistentEffect(ProtoId<ParticleEffectPrototype> effectId)
-        => _protoManager.TryIndex(effectId, out var proto) && proto.IsPersistent;
+    {
+        return _protoManager.TryIndex(effectId, out var proto) && proto.IsPersistent;
+    }
 
     private ActiveEmitter? SpawnEffect(
         ProtoId<ParticleEffectPrototype> effectId,
@@ -127,6 +139,15 @@ public sealed partial class ParticleSystem
 
         if (!_protoManager.TryIndex(effectId, out var proto))
             return null;
+
+        // Постоянный дочерний эмиттер порождался бы на каждую частицу и никогда не останавливался.
+        if (depth > 0 && proto.IsPersistent)
+        {
+            if (_persistentSubEmitterWarnings.Add(effectId))
+                Log.Error($"Persistent particle effect '{effectId}' cannot be used as a sub-emitter, dropping it.");
+
+            return null;
+        }
 
         var priority = proto.Priority;
         if (minimumQuality < proto.MinimumQuality)
@@ -160,7 +181,7 @@ public sealed partial class ParticleSystem
         emitter.MinimumQuality = minimumQuality;
 
         if (spawnOffset.HasValue)
-            emitter.SpawnOffset = spawnOffset.Value;
+            emitter.SpawnOffset += spawnOffset.Value;
 
         if (overrides != null)
             ApplyOverrides(emitter, overrides);
@@ -168,7 +189,7 @@ public sealed partial class ParticleSystem
         if (visualAnchor.HasValue && attachedEntity.HasValue)
         {
             emitter.VisualAnchor = visualAnchor;
-            emitter.VisualAnchorOffset = emitter.Overrides?.SpawnOffset ?? spawnOffset ?? proto.SpawnOffset;
+            emitter.VisualAnchorOffset = emitter.Overrides?.SpawnOffset ?? proto.SpawnOffset + (spawnOffset ?? Vector2.Zero);
             emitter.VisualAnchorLateralOffset = visualAnchorLateralOffset;
             emitter.SpawnOffset = _anchors.GetOffset(
                     attachedEntity.Value,
@@ -218,6 +239,6 @@ public sealed partial class ParticleSystem
             emitter.VisualAnchorOffset = anchoredOffset;
 
         if (source.EmitAngle is { } emitAngle && emitter.TargetPosition == null)
-            emitter.EffectiveEmitAngle = (float) emitAngle.Theta;
+            emitter.EffectiveEmitAngle = (float)emitAngle.Theta;
     }
 }

@@ -62,8 +62,8 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
 
         // Частицы симулируются в экранных координатах, поэтому учитывается и поворот камеры.
         var screenRotation = bounds.Rotation + _eye.CurrentEye.Rotation;
-        var cos = MathF.Abs(MathF.Cos((float) screenRotation));
-        var sin = MathF.Abs(MathF.Sin((float) screenRotation));
+        var cos = MathF.Abs(MathF.Cos((float)screenRotation));
+        var sin = MathF.Abs(MathF.Sin((float)screenRotation));
         screenHalfExtents = new Vector2(
             cos * halfSize.X + sin * halfSize.Y,
             sin * halfSize.X + cos * halfSize.Y);
@@ -208,9 +208,14 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
 
         // SpriteComponent.Rotation поворачивает, например, лежащего персонажа.
         var spriteOffset = sprite.Offset + sprite.Rotation.RotateVec(localOffset);
-        var rotation = sprite.NoRotation
-            ? -_eye.CurrentEye.Rotation
-            : _transform.GetWorldRotation(source);
+        if (sprite.NoRotation)
+            return (-_eye.CurrentEye.Rotation).RotateVec(spriteOffset);
+
+        var rotation = _transform.GetWorldRotation(source);
+        // Повторяет SpriteSystem.Render: такой спрайт рисуется повёрнутым к ближайшей стороне света экрана.
+        if (sprite.SnapCardinals)
+            rotation -= (rotation + _eye.CurrentEye.Rotation).Reduced().FlipPositive().RoundToCardinalAngle();
+
         return rotation.RotateVec(spriteOffset);
     }
 
@@ -232,7 +237,9 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     /// Возвращает направление вверх по экрану в мировых координатах.
     /// </summary>
     public Vector2 GetScreenUpWorldDirection()
-        => (-_eye.CurrentEye.Rotation).RotateVec(Vector2.UnitY);
+    {
+        return (-_eye.CurrentEye.Rotation).RotateVec(Vector2.UnitY);
+    }
 
     private Direction GetFacingDirection(EntityUid source, SpriteComponent? sprite)
     {

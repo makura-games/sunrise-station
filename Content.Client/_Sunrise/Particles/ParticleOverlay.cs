@@ -32,7 +32,7 @@ public sealed partial class ParticleOverlay : Overlay
         var handle = args.WorldHandle;
         var mapId = args.MapId;
         // Поворот берётся у глаза этого вьюпорта: оверлей рисуется и в дополнительных окнах.
-        var eyeAngle = (float) (args.Viewport.Eye?.Rotation ?? Angle.Zero);
+        var eyeAngle = (float)(args.Viewport.Eye?.Rotation ?? Angle.Zero);
         var cosR = MathF.Cos(-eyeAngle);
         var sinR = MathF.Sin(-eyeAngle);
         var particleBounds = args.WorldBounds.Enlarged(ParticleSystem.EmitterCullMargin);
@@ -122,8 +122,8 @@ public sealed partial class ParticleOverlay : Overlay
                         var invLen = 1f / velLen;
                         var ux = particle.Velocity.X * invLen;
                         var uy = particle.Velocity.Y * invLen;
-                        var cV = cosR * uy - sinR * ux;
-                        var sV = sinR * uy + cosR * ux;
+                        var cV = cosR * uy + sinR * ux;
+                        var sV = sinR * uy - cosR * ux;
                         handle.SetTransform(new Matrix3x2(cV, sV, -sV, cV, worldPos.X, worldPos.Y));
                         handle.DrawTextureRect(tex,
                             new Box2(-halfWidth, -halfHeight * stretchY, halfWidth, halfHeight * stretchY),
@@ -140,8 +140,8 @@ public sealed partial class ParticleOverlay : Overlay
                         var invLen = 1f / MathF.Sqrt(velLenSq);
                         var ux = particle.Velocity.X * invLen;
                         var uy = particle.Velocity.Y * invLen;
-                        var cos = cosR * uy - sinR * ux;
-                        var sin = sinR * uy + cosR * ux;
+                        var cos = cosR * uy + sinR * ux;
+                        var sin = sinR * uy - cosR * ux;
                         handle.SetTransform(new Matrix3x2(cos, sin, -sin, cos, worldPos.X, worldPos.Y));
                         handle.DrawTextureRect(tex, new Box2(-halfWidth, -halfHeight, halfWidth, halfHeight), color);
                         continue;
@@ -165,7 +165,9 @@ public sealed partial class ParticleOverlay : Overlay
     /// Сбрасывает кэш шейдеров после перезагрузки прототипов.
     /// </summary>
     public void ClearShaderCache()
-        => _shaderCache.Clear();
+    {
+        _shaderCache.Clear();
+    }
 
     private ShaderInstance? GetShader(string id)
     {

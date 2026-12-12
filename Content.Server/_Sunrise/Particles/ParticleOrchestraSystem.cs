@@ -38,10 +38,7 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
         else
             return;
 
-        var recipients = Filter.Pvs(resolved);
-        if (user is { } predictedBy)
-            recipients.RemovePlayerByAttachedEntity(predictedBy);
-
+        // Пользователь не исключается: проиграл ли его клиент эффект, решает сам клиент по PredictedBy.
         PlayAt(
             orchestra,
             resolved,
@@ -53,7 +50,7 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
             colorSource,
             fallbackColor,
             spawnOffset,
-            recipients);
+            predictedBy: user);
     }
 
     /// <summary>
@@ -93,6 +90,7 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
     /// Проигрывает одноразовый оркестр в точке карты; источник и цель остаются контекстом для слоёв.
     /// </summary>
     /// <param name="recipients">Получатели вместо игроков в PVS.</param>
+    /// <param name="predictedBy">Игрок, чей клиент мог проиграть оркестр предсказанием и пропустит эту копию.</param>
     public void PlayAt(
         ProtoId<ParticleOrchestraPrototype> orchestra,
         MapCoordinates coordinates,
@@ -104,7 +102,8 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
         ParticleVisualColorSource colorSource = ParticleVisualColorSource.None,
         Color? fallbackColor = null,
         Vector2 spawnOffset = default,
-        Filter? recipients = null)
+        Filter? recipients = null,
+        EntityUid? predictedBy = null)
     {
         if (!CanPlayOneShot(orchestra))
             return;
@@ -119,7 +118,8 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
             intensity,
             colorSource,
             fallbackColor,
-            spawnOffset);
+            spawnOffset,
+            GetNetEntity(Exists(predictedBy) ? predictedBy : null));
 
         RaiseNetworkEvent(message, recipients ?? Filter.Pvs(coordinates));
     }

@@ -8,6 +8,8 @@ namespace Content.Client._Sunrise.Particles;
 // Симуляция эмиттеров и отдельных частиц.
 public sealed partial class ParticleSystem
 {
+    private const int MaxAnimationStepsPerFrame = 64;
+
     private void TickEmitter(ActiveEmitter emitter, float dt, float eyeAngle)
     {
         var proto = emitter.Proto;
@@ -16,7 +18,7 @@ public sealed partial class ParticleSystem
         var overrides = emitter.Overrides;
         var drag = overrides?.Drag ?? proto.Drag;
         var terminalSpeed = overrides?.TerminalSpeed ?? proto.TerminalSpeed;
-        var duration = (float) (overrides?.Duration ?? proto.Duration).TotalSeconds;
+        var duration = (float)(overrides?.Duration ?? proto.Duration).TotalSeconds;
         var emissionRate = overrides?.EmissionRate ?? proto.EmissionRate;
         var maxCount = overrides?.MaxCount ?? proto.MaxCount;
         var intensity = NormalizeIntensity(emitter.Intensity);
@@ -31,9 +33,9 @@ public sealed partial class ParticleSystem
             overrides?.NoiseStrength ?? proto.NoiseStrength,
             overrides?.NoiseFrequency ?? proto.NoiseFrequency);
 
+        var previousAge = emitter.Age;
         emitter.Age += dt;
-        if (!emitter.Exhausted && duration > 0f && emitter.Age >= duration)
-            emitter.Exhausted = true;
+        var finishing = !emitter.Exhausted && duration > 0f && emitter.Age >= duration;
 
         AdvanceAnimation(emitter, dt);
 
@@ -67,9 +69,13 @@ public sealed partial class ParticleSystem
             if (emitter.FiredBursts[burstIndex] || emitter.Age < burstTimes[burstIndex])
                 continue;
 
+            // Всплеск после конца длительности не срабатывает никогда.
+            if (duration > 0f && burstTimes[burstIndex] > duration)
+                continue;
+
             emitter.FiredBursts[burstIndex] = true;
-            var burstCount = Math.Max(0, proto.Bursts[burstIndex].Count) * (double) qualityMultiplier * intensity;
-            var toEmit = (int) Math.Ceiling(Math.Min(burstCount, scaledMax));
+            var burstCount = Math.Max(0, proto.Bursts[burstIndex].Count) * (double)qualityMultiplier * intensity;
+            var toEmit = (int)Math.Ceiling(Math.Min(burstCount, scaledMax));
             for (var emitted = 0; emitted < toEmit && emitter.Particles.Count < scaledMax; emitted++)
             {
                 if (!TryEmitParticle(emitter, eyeAngle, globalBudget))
@@ -78,7 +84,17 @@ public sealed partial class ParticleSystem
         }
 
         if (!proto.Burst)
-            EmitContinuous(emitter, dt, eyeAngle, duration, emissionRate, scaledMax, globalBudget);
+        {
+            // Последний шаг эмитит только до конца длительности, а не весь dt.
+            var emitDt = finishing ? Math.Max(0f, duration - previousAge) : dt;
+            EmitContinuous(emitter, emitDt, eyeAngle, duration, emissionRate, scaledMax, globalBudget);
+        }
+
+        if (finishing)
+        {
+            emitter.Exhausted = true;
+            return;
+        }
 
         // Расписание из одних всплесков без непрерывной эмиссии завершается само.
         if (duration <= 0f && emissionRate <= 0f && AllBurstsFired(emitter))
@@ -110,7 +126,7 @@ public sealed partial class ParticleSystem
         if (float.IsFinite(emittedThisFrame) && emittedThisFrame > 0f)
             emitter.EmitAccum = Math.Min(emitter.EmitAccum + emittedThisFrame, HardMaxParticles);
 
-        var toEmit = (int) emitter.EmitAccum;
+        var toEmit = (int)emitter.EmitAccum;
         emitter.EmitAccum -= toEmit;
         toEmit = Math.Min(toEmit, canEmit);
 
@@ -134,7 +150,7 @@ public sealed partial class ParticleSystem
 
         if (emitter.Overrides?.EmitAngle is { } overriddenAngle)
         {
-            emitter.EffectiveEmitAngle = (float) overriddenAngle.Theta;
+            emitter.EffectiveEmitAngle = (float)overriddenAngle.Theta;
             return;
         }
 
@@ -147,7 +163,7 @@ public sealed partial class ParticleSystem
 
         emitter.EffectiveEmitAngle = velocityDirection.LengthSquared() > 0.0001f
             ? WorldDirectionToEmitAngle(velocityDirection, eyeAngle)
-            : (float) emitter.Proto.EmitAngle.Theta;
+            : (float)emitter.Proto.EmitAngle.Theta;
     }
 
     // Угол эмиссии отсчитывается от направления «вверх по экрану».
@@ -166,15 +182,19 @@ public sealed partial class ParticleSystem
 
     private static void AdvanceAnimation(ActiveEmitter emitter, float dt)
     {
-        if (emitter.Delays.Length == 0 || emitter.Frames.Length == 0)
+        if (emitter.Delays.Length == 0 || emitter.Frames.Length <= 1)
             return;
 
         emitter.AnimTimer += dt;
-        while (emitter.AnimTimer >= emitter.Delays[emitter.AnimFrame])
+        // Почти нулевые задержки иначе крутят цикл тысячи раз за кадр.
+        for (var steps = 0; emitter.AnimTimer >= emitter.Delays[emitter.AnimFrame]; steps++)
         {
             var delay = emitter.Delays[emitter.AnimFrame];
-            if (delay <= 0f)
+            if (delay <= 0f || steps >= MaxAnimationStepsPerFrame)
+            {
+                emitter.AnimTimer = 0f;
                 break;
+            }
 
             emitter.AnimTimer -= delay;
             emitter.AnimFrame = (emitter.AnimFrame + 1) % emitter.Frames.Length;
@@ -184,7 +204,8 @@ public sealed partial class ParticleSystem
     private void BurstEmit(ActiveEmitter emitter)
     {
         var proto = emitter.Proto;
-        var eyeAngle = (float) _eye.CurrentEye.Rotation;
+        var eyeAngle = (float)_eye.CurrentEye.Rotation;
+        UpdateEmitAngle(emitter, eyeAngle);
         var maxCount = emitter.Overrides?.MaxCount ?? proto.MaxCount;
         emitter.Intensity = NormalizeIntensity(emitter.Intensity);
 
@@ -206,16 +227,16 @@ public sealed partial class ParticleSystem
         particle.Reset();
         _liveParticleCount++;
 
-        var lifetime = (float) (overrides?.Lifetime ?? proto.Lifetime).TotalSeconds;
-        var lifetimeVariance = (float) (overrides?.LifetimeVariance ?? proto.LifetimeVariance).TotalSeconds;
-        var spreadAngle = (float) (overrides?.SpreadAngle?.Theta ?? proto.SpreadAngle.Theta);
+        var lifetime = (float)(overrides?.Lifetime ?? proto.Lifetime).TotalSeconds;
+        var lifetimeVariance = (float)(overrides?.LifetimeVariance ?? proto.LifetimeVariance).TotalSeconds;
+        var spreadAngle = (float)(overrides?.SpreadAngle?.Theta ?? proto.SpreadAngle.Theta);
         var speedVariance = overrides?.SpeedVariance ?? proto.SpeedVariance;
         var sizeVariance = overrides?.SizeVariance ?? proto.SizeVariance;
         var inheritVelocity = overrides?.InheritVelocity ?? proto.InheritVelocity;
-        var startRotation = (float) (overrides?.StartRotation?.Theta ?? proto.StartRotation.Theta);
-        var startRotationVariance = (float) (overrides?.StartRotationVariance?.Theta ?? proto.StartRotationVariance.Theta);
-        var rotationSpeed = (float) (overrides?.RotationSpeed?.Theta ?? proto.RotationSpeed.Theta);
-        var rotationSpeedVariance = (float) (overrides?.RotationSpeedVariance?.Theta ?? proto.RotationSpeedVariance.Theta);
+        var startRotation = (float)(overrides?.StartRotation?.Theta ?? proto.StartRotation.Theta);
+        var startRotationVariance = (float)(overrides?.StartRotationVariance?.Theta ?? proto.StartRotationVariance.Theta);
+        var rotationSpeed = (float)(overrides?.RotationSpeed?.Theta ?? proto.RotationSpeed.Theta);
+        var rotationSpeedVariance = (float)(overrides?.RotationSpeedVariance?.Theta ?? proto.RotationSpeedVariance.Theta);
 
         particle.Lifetime = MathF.Max(MinParticleLifetime, lifetime + _random.NextFloat(-lifetimeVariance, lifetimeVariance));
 
@@ -358,10 +379,15 @@ public sealed partial class ParticleSystem
             }
             else
             {
+                var oldMapId = emitter.MapCoords.MapId;
                 emitter.MapCoords = _transform.GetMapCoordinates(attached);
                 newPosition = emitter.MapCoords.Position;
                 newMapId = emitter.MapCoords.MapId;
                 attachedEntity = attached;
+
+                // Мировые координаты частиц со старой карты на новой не имеют смысла.
+                if (oldMapId != newMapId && emitter.Proto.WorldSpace)
+                    ReleaseEmitterParticles(emitter);
 
                 if (emitter.VisualAnchor is { } visualAnchor)
                 {
@@ -430,7 +456,7 @@ public sealed partial class ParticleSystem
         emitter.Age += dt;
 
         var proto = emitter.Proto;
-        var duration = (float) (emitter.Overrides?.Duration ?? proto.Duration).TotalSeconds;
+        var duration = (float)(emitter.Overrides?.Duration ?? proto.Duration).TotalSeconds;
         if (!emitter.Exhausted && duration > 0f && emitter.Age >= duration)
             emitter.Exhausted = true;
 

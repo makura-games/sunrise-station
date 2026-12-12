@@ -105,7 +105,7 @@ public sealed partial class ParticleOrchestraPrototype : IPrototype, IInheriting
     [NeverPushInheritance, AbstractDataField]
     public bool Abstract { get; private set; }
 
-    /// <summary>Слои оркестр, накладываются друг на друга.</summary>
+    /// <summary>Слои оркестра: каждый запускает свой эффект, все проигрываются одновременно с учётом задержек.</summary>
     [DataField(required: true)]
     public List<ParticleOrchestraLayerData> Layers { get; private set; } = [];
 }

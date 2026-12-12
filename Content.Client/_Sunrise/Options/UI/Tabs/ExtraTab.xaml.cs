@@ -99,10 +99,10 @@ public sealed partial class ExtraTab : Control
             SunriseCCVars.ParticleQuality,
             DropDownParticleQuality,
             [
-                new(0, Loc.GetString("ui-options-particles-off")),
-                new(1, Loc.GetString("ui-options-particles-low")),
-                new(2, Loc.GetString("ui-options-particles-medium")),
-                new(3, Loc.GetString("ui-options-particles-high")),
+                new(0, _loc.GetString("ui-options-particles-off")),
+                new(1, _loc.GetString("ui-options-particles-low")),
+                new(2, _loc.GetString("ui-options-particles-medium")),
+                new(3, _loc.GetString("ui-options-particles-high")),
             ]));
         Control.AddOptionCheckBox(SunriseCCVars.LightBloomEnabled, LightBloomEnabledCheckBox);
         Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider, max: 2f);

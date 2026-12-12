@@ -113,7 +113,7 @@ public sealed partial class ParticleVisualAnchorSystem
 
         var halfWidth = size.X * 0.5f;
         var halfHeight = size.Y * 0.5f;
-        var pixelsPerMeter = (float) EyeManager.PixelsPerMeter;
+        var pixelsPerMeter = (float)EyeManager.PixelsPerMeter;
 
         for (var y = 0; y < size.Y; y += OpaqueSampleStep)
         {
@@ -162,7 +162,7 @@ public sealed partial class ParticleVisualAnchorSystem
 
         var lengthPixels = (maximumProjection - minimumProjection) * pixelsPerMeter;
         var sampleCount = Math.Clamp(
-            (int) MathF.Ceiling(lengthPixels / PixelsPerSample),
+            (int)MathF.Ceiling(lengthPixels / PixelsPerSample),
             1,
             maxSamples);
         var initialOffsetCount = offsets.Count;
@@ -171,7 +171,7 @@ public sealed partial class ParticleVisualAnchorSystem
         {
             var factor = sampleCount == 1
                 ? 0.5f
-                : i / (float) (sampleCount - 1);
+                : i / (float)(sampleCount - 1);
             var targetProjection = MathHelper.Lerp(minimumProjection, maximumProjection, factor);
             var closestPoint = _opaqueLayerSamples[0];
             var closestDistance = float.MaxValue;

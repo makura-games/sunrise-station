@@ -21,8 +21,10 @@ public sealed class PlayParticleOrchestraEvent(
     float intensity = 1f,
     ParticleVisualColorSource colorSource = ParticleVisualColorSource.None,
     Color? fallbackColor = null,
-    Vector2 spawnOffset = default) : EntityEventArgs
+    Vector2 spawnOffset = default,
+    NetEntity? predictedBy = null) : EntityEventArgs
 {
+    /// <summary>Оркестр, который нужно проиграть.</summary>
     public readonly ProtoId<ParticleOrchestraPrototype> Orchestra = orchestra;
 
     /// <summary>Позиция эффекта, если источник недоступен на клиенте или слой не привязан к нему.</summary>
@@ -37,10 +39,13 @@ public sealed class PlayParticleOrchestraEvent(
     /// <summary>Направление движения или удара в мировых координатах.</summary>
     public readonly Vector2 Movement = movement;
 
+    /// <summary>Оттенок, умножаемый на оттенки слоёв.</summary>
     public readonly Color? ColorOverride = colorOverride;
 
+    /// <summary>Общий множитель интенсивности всех слоёв.</summary>
     public readonly float Intensity = intensity;
 
+    /// <summary>Свойство сущности, из которого клиент берёт оттенок оркестра.</summary>
     public readonly ParticleVisualColorSource ColorSource = colorSource;
 
     /// <summary>Оттенок, если <see cref="ColorSource"/> не удалось получить.</summary>
@@ -48,4 +53,9 @@ public sealed class PlayParticleOrchestraEvent(
 
     /// <summary>Общее смещение слоёв в мировых координатах.</summary>
     public readonly Vector2 SpawnOffset = spawnOffset;
+
+    /// <summary>
+    /// Сущность игрока, чей клиент мог уже проиграть оркестр предсказанием; такой клиент пропускает эту копию.
+    /// </summary>
+    public readonly NetEntity? PredictedBy = predictedBy;
 }

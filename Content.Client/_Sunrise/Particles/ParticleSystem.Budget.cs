@@ -20,7 +20,7 @@ public sealed partial class ParticleSystem
 
         return proto.Priority == ParticleEffectPriority.Critical
             ? Math.Max(_globalBudget, CriticalMinimumBudget)
-            : (int) MathF.Floor(_globalBudget * fraction);
+            : (int)MathF.Floor(_globalBudget * fraction);
     }
 
     private static bool AllBurstsFired(ActiveEmitter emitter)
@@ -41,9 +41,9 @@ public sealed partial class ParticleSystem
         float intensity)
     {
         var scaled = Math.Min(
-            Math.Max(0, maxCount) * (double) qualityMultiplier * intensity,
+            Math.Max(0, maxCount) * (double)qualityMultiplier * intensity,
             HardMaxParticles);
-        var result = (int) Math.Ceiling(scaled);
+        var result = (int)Math.Ceiling(scaled);
 
         return proto.Priority == ParticleEffectPriority.Critical &&
                _quality < ParticleQualityLevel.High
@@ -57,13 +57,15 @@ public sealed partial class ParticleSystem
             return 1f;
 
         return IsQualityEnabled(emitter.MinimumQuality)
-            ? QualityMultipliers[(int) _quality]
+            ? QualityMultipliers[(int)_quality]
             : 0f;
     }
 
     private bool TryEmitParticle(ActiveEmitter emitter, float eyeAngle, int globalBudget)
     {
-        if (_liveParticleCount >= globalBudget && !TryEvictLowerPriorityParticle(emitter.Proto.Priority))
+        // При нулевом бюджете вытеснение освободило бы место, которого у приоритета нет вовсе.
+        if (globalBudget <= 0 ||
+            _liveParticleCount >= globalBudget && !TryEvictLowerPriorityParticle(emitter.Proto.Priority))
             return false;
 
         EmitParticle(emitter, eyeAngle);

@@ -75,6 +75,7 @@ public sealed partial class ParticleSystem : EntitySystem
     private readonly Dictionary<string, (Texture[] Frames, float[] Delays)> _frameCache = new();
     private readonly Dictionary<string, CompiledParticleEffect> _compiledEffects = new();
     private readonly HashSet<string> _frameResolveFailures = new();
+    private readonly HashSet<ProtoId<ParticleEffectPrototype>> _persistentSubEmitterWarnings = new();
 
     private ParticleOverlay _overlay = default!;
     private int _liveParticleCount;
@@ -88,8 +89,6 @@ public sealed partial class ParticleSystem : EntitySystem
 
         _overlay = new ParticleOverlay(this);
         _overlayManager.AddOverlay(_overlay);
-
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
 
         Subs.CVar(_cfg, SunriseCCVars.ParticleQuality, OnQualityChanged, true);
         Subs.CVar(_cfg, SunriseCCVars.ParticleGlobalBudget, OnGlobalBudgetChanged, true);
@@ -106,13 +105,14 @@ public sealed partial class ParticleSystem : EntitySystem
         _frameCache.Clear();
         _compiledEffects.Clear();
         _frameResolveFailures.Clear();
+        _persistentSubEmitterWarnings.Clear();
         _liveParticleCount = 0;
     }
 
     public override void FrameUpdate(float frameTime)
     {
         var eye = _eye.CurrentEye;
-        var eyeAngle = (float) eye.Rotation;
+        var eyeAngle = (float)eye.Rotation;
         var viewBounds = _eye.GetWorldViewport().Enlarged(EmitterCullMargin);
         var currentMapId = eye.Position.MapId;
 
@@ -148,8 +148,16 @@ public sealed partial class ParticleSystem : EntitySystem
 
     private void OnQualityChanged(int quality)
     {
+        var clamped = Math.Clamp(quality, (int)ParticleQualityLevel.Off, (int)ParticleQualityLevel.High);
+        // Иначе выпадающий список в настройках показывает значение, которого нет среди вариантов.
+        if (clamped != quality)
+        {
+            _cfg.SetCVar(SunriseCCVars.ParticleQuality, clamped);
+            return;
+        }
+
         var oldQuality = _quality;
-        _quality = (ParticleQualityLevel) Math.Clamp(quality, (int) ParticleQualityLevel.Off, (int) ParticleQualityLevel.High);
+        _quality = (ParticleQualityLevel)clamped;
         RecalculateGlobalBudget();
 
         if (oldQuality != ParticleQualityLevel.Off && _quality == ParticleQualityLevel.Off)
@@ -167,9 +175,10 @@ public sealed partial class ParticleSystem : EntitySystem
     {
         _globalBudget = _quality == ParticleQualityLevel.High
             ? _configuredGlobalBudget
-            : Math.Min(_configuredGlobalBudget, QualityBudgets[(int) _quality]);
+            : Math.Min(_configuredGlobalBudget, QualityBudgets[(int)_quality]);
     }
 
+    [SubscribeLocalEvent]
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
     {
         _overlay.ClearShaderCache();
@@ -180,6 +189,7 @@ public sealed partial class ParticleSystem : EntitySystem
         _frameCache.Clear();
         _compiledEffects.Clear();
         _frameResolveFailures.Clear();
+        _persistentSubEmitterWarnings.Clear();
 
         foreach (var emitter in _emitters)
         {
@@ -212,7 +222,7 @@ public sealed partial class ParticleSystem : EntitySystem
             MapCoords = coords,
             AttachedEntity = attached,
             SpawnOffset = proto.SpawnOffset,
-            EffectiveEmitAngle = (float) proto.EmitAngle.Theta,
+            EffectiveEmitAngle = (float)proto.EmitAngle.Theta,
         };
         ResolveFrames(emitter);
         ResetFiredBursts(emitter);

@@ -24,11 +24,18 @@ public sealed partial class ParticleOnTriggerSystem : XOnTriggerSystem<ParticleO
             ? args.User
             : null;
 
+        var played = false;
         foreach (var specifier in ent.Comp.Orchestras)
         {
+            if (!_orchestra.CanPlayOneShot(specifier.Orchestra))
+                continue;
+
             _orchestra.PlayPredicted(specifier, target, predictedBy, directionTarget, coordinates: coordinates);
+            played = true;
         }
 
-        args.Handled = true;
+        // Отклонённый оркестр не должен глушить другие эффекты того же триггера.
+        if (played)
+            args.Handled = true;
     }
 }

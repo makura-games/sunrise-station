@@ -23,23 +23,23 @@ public sealed class CompiledParticleEffect
 
     public CompiledParticleEffect(ParticleEffectPrototype prototype)
     {
-        AlphaOverLifetime = Compile<float>(prototype.AlphaOverLifetime, MathHelper.Lerp);
-        ColorOverLifetime = Compile<Color>(prototype.ColorOverLifetime, Color.InterpolateBetween);
-        EmissionOverTime = Compile<float>(prototype.EmissionOverTime, MathHelper.Lerp);
-        ForceOverLifetime = Compile<Vector2>(prototype.ForceOverLifetime, Vector2.Lerp);
-        SizeOverLifetime = Compile<float>(prototype.SizeOverLifetime, MathHelper.Lerp);
-        SpeedOverLifetime = Compile<float>(prototype.SpeedOverLifetime, MathHelper.Lerp);
-        VelocityOverLifetime = Compile<Vector2>(prototype.VelocityOverLifetime, Vector2.Lerp);
+        AlphaOverLifetime = Compile(prototype.AlphaOverLifetime, MathHelper.Lerp);
+        ColorOverLifetime = Compile(prototype.ColorOverLifetime, Color.InterpolateBetween);
+        EmissionOverTime = Compile(prototype.EmissionOverTime, MathHelper.Lerp);
+        ForceOverLifetime = Compile(prototype.ForceOverLifetime, Vector2.Lerp);
+        SizeOverLifetime = Compile(prototype.SizeOverLifetime, MathHelper.Lerp);
+        SpeedOverLifetime = Compile(prototype.SpeedOverLifetime, MathHelper.Lerp);
+        VelocityOverLifetime = Compile(prototype.VelocityOverLifetime, Vector2.Lerp);
 
         BurstTimes = new float[prototype.Bursts.Count];
         for (var index = 0; index < BurstTimes.Length; index++)
-            BurstTimes[index] = (float) prototype.Bursts[index].Time.TotalSeconds;
+            BurstTimes[index] = (float)prototype.Bursts[index].Time.TotalSeconds;
     }
 
     public static float Sample(float[] samples, float time)
     {
         var scaled = Math.Clamp(time, 0f, 1f) * (samples.Length - 1);
-        var lower = (int) scaled;
+        var lower = (int)scaled;
         var upper = Math.Min(lower + 1, samples.Length - 1);
         return samples[lower] + (samples[upper] - samples[lower]) * (scaled - lower);
     }
@@ -47,7 +47,7 @@ public sealed class CompiledParticleEffect
     public static Vector2 Sample(Vector2[] samples, float time)
     {
         var scaled = Math.Clamp(time, 0f, 1f) * (samples.Length - 1);
-        var lower = (int) scaled;
+        var lower = (int)scaled;
         var upper = Math.Min(lower + 1, samples.Length - 1);
         return Vector2.Lerp(samples[lower], samples[upper], scaled - lower);
     }
@@ -55,7 +55,7 @@ public sealed class CompiledParticleEffect
     public static Color Sample(Color[] samples, float time)
     {
         var scaled = Math.Clamp(time, 0f, 1f) * (samples.Length - 1);
-        var lower = (int) scaled;
+        var lower = (int)scaled;
         var upper = Math.Min(lower + 1, samples.Length - 1);
         return Color.InterpolateBetween(samples[lower], samples[upper], scaled - lower);
     }
@@ -69,7 +69,7 @@ public sealed class CompiledParticleEffect
 
         var samples = new TValue[SampleCount];
         for (var index = 0; index < samples.Length; index++)
-            samples[index] = SampleCurve(curve, index / (float) (samples.Length - 1), lerp);
+            samples[index] = SampleCurve(curve, index / (float)(samples.Length - 1), lerp);
         return samples;
     }
 

@@ -8,6 +8,7 @@ namespace Content.Shared._Sunrise.Particles.Components;
 [RegisterComponent]
 public sealed partial class ParticleEmitterComponent : Component
 {
+    /// <summary>Управляемые оркестры, которые работают, пока сущность существует.</summary>
     [DataField(required: true)]
     public List<ParticleOrchestraSpecifier> Orchestras = [];
 }

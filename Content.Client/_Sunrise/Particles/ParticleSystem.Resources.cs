@@ -39,8 +39,8 @@ public sealed partial class ParticleSystem
 
     private bool TryLoadFrames(ParticleEffectPrototype proto, out Texture[] frames, out float[] delays)
     {
-        frames = Array.Empty<Texture>();
-        delays = Array.Empty<float>();
+        frames = [];
+        delays = [];
 
         switch (proto.Sprite)
         {
@@ -139,8 +139,8 @@ public sealed partial class ParticleSystem
     // Простой value noise: сетка случайных значений со сглаженной интерполяцией.
     private static float ValueNoise(float x, float y)
     {
-        var ix = (int) MathF.Floor(x);
-        var iy = (int) MathF.Floor(y);
+        var ix = (int)MathF.Floor(x);
+        var iy = (int)MathF.Floor(y);
         var fx = x - ix;
         var fy = y - iy;
 
