@@ -45,3 +45,5 @@ ent-SunriseSlimeExtractOil = oil slime extract
 ent-SunriseSlimeExtractLightPink = light pink slime extract
 ent-SunriseSlimeExtractBlack = black slime extract
 ent-SunriseSlimeExtractBananium = bananium slime extract
+ent-SunriseSlimeExtractAdamantine = adamantine slime extract
+entity-effect-guidebook-slime-plant-mutation-area = Randomly mutates plants within a radius of { $range } tiles.

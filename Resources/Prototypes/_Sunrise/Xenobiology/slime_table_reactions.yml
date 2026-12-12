@@ -186,6 +186,16 @@
   shouldDelete: false
 
 - type: extractReaction
+  id: SlimeWaterReactionPinkPlantMutation
+  requirements:
+    Water: 15
+  effects:
+  - effect: !type:SunriseSlimePlantMutationArea
+      range: 5
+      mutationTable: RandomPlantMutations
+  shouldDelete: false
+
+- type: extractReaction
   id: SlimePlasmaReactionOilExplosion
   requirements:
     Plasma: 15

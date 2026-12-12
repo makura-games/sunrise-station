@@ -344,3 +344,30 @@
     SunriseSlimeDeslimolizer: 1
   effects: [ ]
   shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionGreenVulpkaninMutator
+  requirements:
+    Blood: 15
+  outputs:
+    SunriseSlimeVulpkaninMutator: 75
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionGreenSlimePersonMutator
+  requirements:
+    Plasma: 15
+  outputs:
+    SunriseSlimePersonMutator: 75
+  effects: [ ]
+  shouldDelete: false
+
+- type: extractReaction
+  id: SlimeLiquidReactionGreenFelinidMutator
+  requirements:
+    Water: 15
+  outputs:
+    SunriseSlimeFelinidMutator: 75
+  effects: [ ]
+  shouldDelete: false

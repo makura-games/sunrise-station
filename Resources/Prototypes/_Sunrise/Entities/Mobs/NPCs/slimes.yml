@@ -756,7 +756,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ ]
+    extractReactions: [ SlimeLiquidReactionGreenVulpkaninMutator, SlimeLiquidReactionGreenSlimePersonMutator, SlimeLiquidReactionGreenFelinidMutator ]
 
 - type: entity
   id: SunriseSlimeExtractPink
@@ -769,7 +769,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeLiquidReactionPinkPax ]
+    extractReactions: [ SlimeLiquidReactionPinkPax, SlimeWaterReactionPinkPlantMutation ]
 
 - type: entity
   id: SunriseSlimeExtractGold
@@ -840,3 +840,16 @@
   - type: Sprite
     layers:
     - state: slime_bananium_extract
+
+- type: entity
+  id: SunriseSlimeExtractAdamantine
+  parent: SunriseSlimeExtractBase
+  name: adamantine slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_diamondore_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeItemReactionAdamantineOre, SlimeGasReactionHealium ]

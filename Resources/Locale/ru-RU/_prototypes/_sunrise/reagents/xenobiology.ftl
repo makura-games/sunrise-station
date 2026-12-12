@@ -6,6 +6,10 @@ reagent-name-slime-deslimolizer = деслаймолизатор
 reagent-desc-slime-deslimolizer = Повышает вероятность мутации слайма при делении.
 reagent-name-slime-boost = слаймобуст
 reagent-desc-slime-boost = Увеличивает количество потомков слайма при делении.
+reagent-name-slime-vulpkanin-mutator = мутатор вульпканина
+reagent-name-slime-person-mutator = мутатор слаймолюда
+reagent-name-slime-felinid-mutator = мутатор фелинида
+reagent-desc-slime-species-mutator = Превращает гуманоида в указанный вид после усвоения 5 унций реагента.
 reagent-name-slime-pyrite-invisibility = выделение пиритового слайма
 reagent-desc-slime-pyrite-invisibility = Реактивный секрет, который временно скрывает органические существа.
 

@@ -45,3 +45,5 @@ ent-SunriseSlimeExtractOil = экстракт нефтяного слайма
 ent-SunriseSlimeExtractLightPink = экстракт светло-розового слайма
 ent-SunriseSlimeExtractBlack = экстракт чёрного слайма
 ent-SunriseSlimeExtractBananium = экстракт бананиумного слайма
+ent-SunriseSlimeExtractAdamantine = экстракт адамантинового слайма
+entity-effect-guidebook-slime-plant-mutation-area = Случайно мутирует растения в радиусе { $range } тайлов.

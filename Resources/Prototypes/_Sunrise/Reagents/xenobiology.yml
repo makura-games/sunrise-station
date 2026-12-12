@@ -54,6 +54,51 @@
         offspringAmount: 5
 
 - type: reagent
+  id: SunriseSlimeVulpkaninMutator
+  name: reagent-name-slime-vulpkanin-mutator
+  group: Biological
+  desc: reagent-desc-slime-species-mutator
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#68B94F"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SpeciesMutation
+        species: Vulpkanin
+        requiredAmount: 75
+
+- type: reagent
+  id: SunriseSlimePersonMutator
+  name: reagent-name-slime-person-mutator
+  group: Biological
+  desc: reagent-desc-slime-species-mutator
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#68B94F"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SpeciesMutation
+        species: SlimePerson
+        requiredAmount: 75
+
+- type: reagent
+  id: SunriseSlimeFelinidMutator
+  name: reagent-name-slime-felinid-mutator
+  group: Biological
+  desc: reagent-desc-slime-species-mutator
+  physicalDesc: reagent-physical-desc-viscous
+  color: "#68B94F"
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:SpeciesMutation
+        species: Felinid
+        requiredAmount: 75
+
+- type: reagent
   id: SunriseSlimePyriteInvisibilityShort
   name: reagent-name-slime-pyrite-invisibility
   group: Toxins
