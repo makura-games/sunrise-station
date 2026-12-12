@@ -24,7 +24,7 @@
     context: "aghost"
   - type: Ghost
     canInteract: true
-  - type: AdminGhost # Sunrise-Edit - настройки самозапрета и подписи агоста
+  - type: AdminGhost # Sunrise edit - настройки самозапрета и подписи агоста
   - type: GhostHearing
   - type: Hands
     startingHands:
@@ -132,7 +132,7 @@
     keywords: [ "AI", "console", "interface" ]
     priority: -10
     # Интерфейсы консолей должны открываться даже при включённом самозапрете на взаимодействие.
-    checkCanInteract: false # Sunrise-Edit - кнопки агоста не должны блокироваться его самозапретом
+    checkCanInteract: false # Sunrise edit - кнопки агоста не должны блокироваться его самозапретом
   - type: Sprite
     sprite: Structures/Machines/parts.rsi
     layers:

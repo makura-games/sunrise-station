@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Server.Administration.Managers;
 using Content.Server.GameTicking;
 using Content.Server.Ghost;
 using Content.Server.Mind;
@@ -19,7 +18,6 @@ public sealed partial class AGhostCommand : LocalizedCommands
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private ISharedPlayerManager _playerManager = default!;
-    [Dependency] private IAdminManager _adminManager = default!;
 
     public override string Command => "aghost";
     public override string Help => "aghost";
@@ -122,16 +120,7 @@ public sealed partial class AGhostCommand : LocalizedCommands
             mindSystem.TransferTo(mindId, ghost, mind: mind);
         }
 
-        // Sunrise added start - подписываем агоста его админской должностью, чтобы его было видно среди других призраков
-        if (_adminManager.GetAdminData(player!)?.Title is { } adminTitle
-            && !string.IsNullOrWhiteSpace(adminTitle))
-        {
-            var ghostName = _entities.GetComponent<MetaDataComponent>(ghost).EntityName;
-            metaDataSystem.SetEntityName(ghost, LocalizationManager.GetString("admin-ghost-name-with-title",
-                ("title", adminTitle),
-                ("name", ghostName)));
-        }
-        // Sunrise added end
+        ApplyAdminTitle(player!, ghost, metaDataSystem); // Sunrise added - подписываем агоста его админской должностью, чтобы его было видно среди других призраков
 
         var comp = _entities.GetComponent<GhostComponent>(ghost);
         ghostSystem.SetCanReturnToBody((ghost, comp), canReturn);

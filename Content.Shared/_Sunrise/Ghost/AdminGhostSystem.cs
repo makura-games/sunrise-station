@@ -31,6 +31,7 @@ public sealed partial class AdminGhostSystem : EntitySystem
         SubscribeLocalEvent<AdminGhostComponent, UseAttemptEvent>(OnUseAttempt);
         SubscribeLocalEvent<AdminGhostComponent, PickupAttemptEvent>(OnPickupAttempt);
         SubscribeLocalEvent<AdminGhostComponent, DropAttemptEvent>(OnDropAttempt);
+        SubscribeLocalEvent<AdminGhostComponent, AttackAttemptEvent>(OnAttackAttempt);
     }
 
     private void OnMapInit(Entity<AdminGhostComponent> ent, ref MapInitEvent args)
@@ -92,6 +93,11 @@ public sealed partial class AdminGhostSystem : EntitySystem
         CancelIfRestricted(ent, args);
     }
 
+    private void OnAttackAttempt(Entity<AdminGhostComponent> ent, ref AttackAttemptEvent args)
+    {
+        CancelIfRestricted(ent, args);
+    }
+
     private void CancelIfRestricted(Entity<AdminGhostComponent> ent, CancellableEntityEventArgs args)
     {
         if (ent.Comp.InteractionRestricted)
@@ -103,10 +109,13 @@ public sealed partial class AdminGhostSystem : EntitySystem
     /// </summary>
     public bool TrySetInteractionRestricted(Entity<AdminGhostComponent?> ent, bool value)
     {
+        if (!Resolve(ent, ref ent.Comp))
+            return false;
+
         if (!CanSetInteractionRestricted(ent, value))
             return false;
 
-        SetInteractionRestricted((ent.Owner, ent.Comp!), value);
+        SetInteractionRestricted((ent.Owner, ent.Comp), value);
         return true;
     }
 

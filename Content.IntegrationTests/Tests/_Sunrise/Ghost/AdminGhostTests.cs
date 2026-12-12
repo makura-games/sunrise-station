@@ -91,6 +91,11 @@ public sealed class AdminGhostTests : GameTest
             var worldAttempt = new InteractionAttemptEvent(ghost, entMan.SpawnEntity("ClothingBackpack", MapCoordinates.Nullspace));
             entMan.EventBus.RaiseLocalEvent(ghost, ref worldAttempt);
             Assert.That(worldAttempt.Cancelled, Is.True);
+
+            // Атаки при включённом самозапрете также должны блокироваться.
+            var attackAttempt = new AttackAttemptEvent(ghost);
+            entMan.EventBus.RaiseLocalEvent(ghost, attackAttempt);
+            Assert.That(attackAttempt.Cancelled, Is.True);
         });
 
         // Нажатие переключает состояние сразу, но кнопка уходит в кулдаун.
@@ -108,6 +113,16 @@ public sealed class AdminGhostTests : GameTest
 
             // Кнопка ушла в кулдаун на несколько секунд после нажатия.
             Assert.That(entMan.GetComponent<ActionComponent>(actionUid).Cooldown, Is.Not.Null);
+
+            // При выключенном самозапрете атаки должны быть доступны.
+            var attackAllowed = new AttackAttemptEvent(ghost);
+            entMan.EventBus.RaiseLocalEvent(ghost, attackAllowed);
+            Assert.That(attackAllowed.Cancelled, Is.False);
+
+            // Вызов TrySetInteractionRestricted без заранее заполненного компонента должен корректно разрешать его.
+            var ghostSystem = entMan.System<AdminGhostSystem>();
+            Assert.That(ghostSystem.TrySetInteractionRestricted((ghost, null), true), Is.True);
+            Assert.That(entMan.GetComponent<AdminGhostComponent>(ghost).InteractionRestricted, Is.True);
         });
     }
 }

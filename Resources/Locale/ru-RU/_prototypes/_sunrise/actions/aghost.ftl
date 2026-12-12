@@ -1,2 +1,2 @@
-ent-SunriseActionAghostToggleInteraction = Самозапрет на взаимодействие
+ent-SunriseActionAghostToggleInteraction = переключить запрет взаимодействия
     .desc = Запрещает подбирать, использовать и выбрасывать предметы, чтобы случайно не помешать раунду.
