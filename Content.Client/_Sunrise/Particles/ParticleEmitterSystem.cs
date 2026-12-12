@@ -1,5 +1,5 @@
 using System.Numerics;
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 

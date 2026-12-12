@@ -1,5 +1,8 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Events;
+using Content.Shared._Sunrise.Particles.Prototypes;
+using Content.Shared._Sunrise.Particles.Systems;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Map;

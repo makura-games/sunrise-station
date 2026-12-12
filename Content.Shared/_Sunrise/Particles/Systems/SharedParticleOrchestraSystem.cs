@@ -1,8 +1,10 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
-namespace Content.Shared._Sunrise.Particles;
+namespace Content.Shared._Sunrise.Particles.Systems;
 
 /// <summary>
 /// Общая точка запуска одноразовых оркестров частиц из предсказываемого кода.

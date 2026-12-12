@@ -1,5 +1,5 @@
 using System.Numerics;
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 
 namespace Content.Client._Sunrise.Particles;
 

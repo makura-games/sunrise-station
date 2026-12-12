@@ -1,7 +1,8 @@
 using Content.Shared.Trigger.Components.Effects;
+using Content.Shared._Sunrise.Particles;
 using Robust.Shared.GameStates;
 
-namespace Content.Shared._Sunrise.Particles;
+namespace Content.Shared._Sunrise.Particles.Components;
 
 /// <summary>
 /// Проигрывает одноразовые оркестры частиц, когда сущность получает подходящий триггер.

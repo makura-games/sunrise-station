@@ -1,6 +1,7 @@
 using Content.Shared.Trigger;
+using Content.Shared._Sunrise.Particles.Components;
 
-namespace Content.Shared._Sunrise.Particles;
+namespace Content.Shared._Sunrise.Particles.Systems;
 
 /// <summary>
 /// Проигрывает одноразовые оркестры частиц по триггеру с учётом предсказания.

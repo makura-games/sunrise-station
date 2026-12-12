@@ -1,8 +1,9 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Particles;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
-namespace Content.Shared._Sunrise.Particles;
+namespace Content.Shared._Sunrise.Particles.Prototypes;
 
 /// <summary>
 /// Какое мировое направление из контекста запуска оркестр передаёт слою.
@@ -104,6 +105,7 @@ public sealed partial class ParticleOrchestraPrototype : IPrototype, IInheriting
     [NeverPushInheritance, AbstractDataField]
     public bool Abstract { get; private set; }
 
+    /// <summary>Слои оркестр, накладываются друг на друга.</summary>
     [DataField(required: true)]
     public List<ParticleOrchestraLayerData> Layers { get; private set; } = [];
 }

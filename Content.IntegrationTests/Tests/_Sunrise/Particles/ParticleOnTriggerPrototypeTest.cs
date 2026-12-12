@@ -2,6 +2,7 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Components;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Particles;

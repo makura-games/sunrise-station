@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 

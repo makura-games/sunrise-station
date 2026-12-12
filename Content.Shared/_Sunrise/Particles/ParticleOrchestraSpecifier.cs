@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 

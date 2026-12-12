@@ -1,7 +1,8 @@
 using System.Numerics;
-using Content.Shared._Sunrise.Particles;
-using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
+using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;

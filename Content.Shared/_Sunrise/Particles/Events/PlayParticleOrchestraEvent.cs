@@ -1,9 +1,11 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
-namespace Content.Shared._Sunrise.Particles;
+namespace Content.Shared._Sunrise.Particles.Events;
 
 /// <summary>
 /// Просит клиента проиграть одноразовый оркестр: по сети идёт один вызов, а не отдельные частицы.

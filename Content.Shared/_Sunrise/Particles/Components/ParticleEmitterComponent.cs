@@ -1,4 +1,6 @@
-namespace Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles;
+
+namespace Content.Shared._Sunrise.Particles.Components;
 
 /// <summary>
 /// Держит оркестры частиц включёнными, пока сущность существует на клиенте.
