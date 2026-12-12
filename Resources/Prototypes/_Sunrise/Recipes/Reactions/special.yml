@@ -1,4 +1,16 @@
 - type: reaction
+  id: SunriseCherryBlazer
+  reactants:
+    Uranium:
+      amount: 1
+    Vodka:
+      amount: 2
+    JuiceCherry:
+      amount: 2
+  products:
+    SunriseCherryBlazer: 5
+
+- type: reaction
   id: UE
   impact: High
   minTemp: 600

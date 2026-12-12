@@ -1,0 +1,32 @@
+- type: reagent
+  id: SunriseCherryBlazer
+  name: reagent-name-sunrise-cherry-blazer
+  parent: BaseAlcohol
+  desc: reagent-desc-sunrise-cherry-blazer
+  physicalDesc: reagent-physical-desc-sweet
+  flavor: cherry
+  color: "#E0115F"
+  intoxicationMusic:
+    statusEffect: StatusEffectDrunk
+    musicTape: MusicTape194
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.4
+      effects:
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectSeeingRainbow
+        time: 8
+        conditions:
+        - !type:ReagentCondition
+          reagent: SunriseCherryBlazer
+          min: 2
+      - !type:PopupMessage
+        type: Local
+        messages:
+        - sunrise-cherry-blazer-effect-nostalgia
+        probability: 0.1
+        conditions:
+        - !type:ReagentCondition
+          reagent: SunriseCherryBlazer
+          min: 1
