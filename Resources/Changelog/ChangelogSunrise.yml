@@ -5363,3 +5363,13 @@
     description: 'БЫЛО:'
   - url: https://github.com/user-attachments/assets/ff995838-0f3c-4e2f-a807-61c6305b7970
     description: 'СТАЛО:'
+- author: Hexe2014
+  time: '2026-12-12T09:17:21.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Управление любым мехом теперь занимает обе руки пилота, как и у «Рипли», у подов - одну.
+  id: 2076
+  url: https://github.com/makura-games/sunrise-station/pull/4956
+  media:
+  - url: https://github.com/user-attachments/assets/5d1a2647-9610-4841-8646-4c2fa5f5e265
+    description: image
