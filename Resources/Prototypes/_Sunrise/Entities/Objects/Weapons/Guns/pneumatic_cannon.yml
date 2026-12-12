@@ -104,3 +104,66 @@
     slots:
     - Back
     - suitStorage
+- type: entity
+  parent: BaseMinorContraband
+  id: WeaponXenobiologyCannon
+  name: xenobiology cannon
+  description: A pneumatic cannon adapted to capture slimes and launch creatures hydrated from xenobiology cubes.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Cannons/xenobiology_cannon.rsi
+    layers:
+    - state: icon
+    - state: load_1
+      map: ["load_1"]
+      visible: false
+    - state: load_2
+      map: ["load_2"]
+      visible: false
+    - state: load_3
+      map: ["load_3"]
+      visible: false
+    - state: load_4
+      map: ["load_4"]
+      visible: false
+    - state: load_5
+      map: ["load_5"]
+      visible: false
+  - type: Item
+    size: Huge
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Back
+  - type: Gun
+    fireRate: 1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Effects/thunk.ogg
+    soundEmpty:
+      path: /Audio/Items/hiss.ogg
+    clumsyProof: true
+    bigTrigger: true
+  - type: PneumaticCannon
+    gasUsage: 0
+  - type: ContainerAmmoProvider
+    container: storagebase
+  - type: XenobiologyCannon
+  - type: ItemCounter
+    count:
+      tags: [ XenobiologyFood ]
+      components: [ Slime ]
+    amount: 5
+    composite: true
+    layerStates:
+    - load_1
+    - load_2
+    - load_3
+    - load_4
+    - load_5
+  - type: Appearance
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container {}

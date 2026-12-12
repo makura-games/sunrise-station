@@ -24,6 +24,7 @@ public sealed partial class SlimeFindEdibleTargetOperator : HTNOperator
     private SlimeBrainSystem _slimeBrainSystem = default!;
     private EntityLookupSystem _lookup = default!;
     private TagSystem _tagSystem = default!;
+    private static readonly ProtoId<TagPrototype> XenobiologyFoodTag = "XenobiologyFood";
     
     /// <summary>
     /// The tag an entity must have in order to be considered safe to eat (not desperate).
@@ -49,7 +50,8 @@ public sealed partial class SlimeFindEdibleTargetOperator : HTNOperator
 
         foreach (var entity in _lookup.GetEntitiesInRange(owner, _slimeBrainSystem.FoodSearchRange))
         {
-            if (_tagSystem.HasTag(entity, TargetFoodTag) && _slimeBrainSystem.TryAddTargetFood(entity))
+            if ((_tagSystem.HasTag(entity, TargetFoodTag) || _tagSystem.HasTag(entity, XenobiologyFoodTag)) &&
+                _slimeBrainSystem.TryAddTargetFood(entity))
             {
                 return (true, null);
             }
