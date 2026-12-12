@@ -43,9 +43,11 @@ public sealed partial class AbductorConsoleBui : BoundUserInterface
 
     private void Update(AbductorConsoleBuiState state)
     {
+        var firstOpen = _window == null;
         TryInitWindow();
 
-        View(ViewType.Teleport);
+        if (firstOpen)
+            View(ViewType.Teleport);
 
         RefreshUI();
 
@@ -68,9 +70,9 @@ public sealed partial class AbductorConsoleBui : BoundUserInterface
 
         _window.ShopTabButton.OnPressed += _ => View(ViewType.Shop);
 
+        _window.SelectAppearanceButton.OnPressed += _ => SendMessage(new AbductorOpenAppearanceSelectorMessage());
+
         _window.CombatModeButton.OnPressed += _ => {
-            _window.StealthModeButton.Disabled = false;
-            _window.CombatModeButton.Disabled = true;
             SendMessage(new AbductorVestModeChangeBuiMsg()
             {
                 Mode = AbductorArmorModeType.Combat,
@@ -78,8 +80,6 @@ public sealed partial class AbductorConsoleBui : BoundUserInterface
         };
 
         _window.StealthModeButton.OnPressed += _ => {
-            _window.StealthModeButton.Disabled = true;
-            _window.CombatModeButton.Disabled = false;
             SendMessage(new AbductorVestModeChangeBuiMsg()
             {
                 Mode = AbductorArmorModeType.Stealth,
@@ -207,6 +207,18 @@ public sealed partial class AbductorConsoleBui : BoundUserInterface
         armorDisabled = state.ArmorFound;
 
         armorMode = state.CurrentArmorMode;
+        _window.AppearancePanel.Visible = armorMode == AbductorArmorModeType.Stealth;
+        var names = state.AvailableAppearances.Count == 0
+            ? Loc.GetString("abductor-gizmo-no-saved-appearances")
+            : "\n" + string.Join("\n", state.AvailableAppearances);
+        var listMessage = new FormattedMessage();
+        listMessage.AddText(Loc.GetString("abductor-gizmo-available-appearances", ("names", names)));
+        _window.AppearanceListLabel.SetMessage(listMessage);
+        var selectedMessage = new FormattedMessage();
+        selectedMessage.AddText(Loc.GetString("abductor-gizmo-selected-appearance",
+            ("name", state.SelectedAppearance ?? Loc.GetString("abductor-gizmo-no-selection"))));
+        _window.SelectedAppearanceLabel.SetMessage(selectedMessage);
+        _window.SelectAppearanceButton.Disabled = state.AvailableAppearances.Count == 0;
 
         if (armorMode == AbductorArmorModeType.Combat)
         {

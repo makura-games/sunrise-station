@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Sunrise.Antags.Abductor; // Sunrise added - перенаправление атак с проекции абдуктора
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Components;
@@ -503,6 +504,14 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // If I do not come back later to fix Light Attacks being Heavy Attacks you can throw me in the spider pit -Errant
         var damage = GetDamage(meleeUid, user, component) * GetHeavyDamageModifier(meleeUid, user, component);
         var target = GetEntity(ev.Target);
+        // Sunrise edit start - атаки по проекции применяются к агенту
+        if (target is { } originalTarget && HasComp<AbductorProjectionComponent>(originalTarget))
+        {
+            var redirect = new AbductorMeleeTargetEvent(originalTarget);
+            RaiseLocalEvent(originalTarget, ref redirect);
+            target = redirect.Target;
+        }
+        // Sunrise edit end
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
 
         // For consistency with wide attacks stuff needs damageable.
@@ -884,6 +893,14 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     private bool DoDisarm(EntityUid user, DisarmAttackEvent ev, EntityUid meleeUid, MeleeWeaponComponent component, ICommonSession? session)
     {
         var target = GetEntity(ev.Target);
+        // Sunrise edit start - обезоруживание направляется на владельца проекции
+        if (target is { } originalTarget && HasComp<AbductorProjectionComponent>(originalTarget))
+        {
+            var redirect = new AbductorMeleeTargetEvent(originalTarget);
+            RaiseLocalEvent(originalTarget, ref redirect);
+            target = redirect.Target;
+        }
+        // Sunrise edit end
 
         if (Deleted(target) ||
             user == target)

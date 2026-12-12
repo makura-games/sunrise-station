@@ -12,6 +12,21 @@ public sealed partial class AbductorGizmoComponent : Component
     [AutoNetworkedField]
     public NetEntity? Target;
 
+    [DataField, AutoNetworkedField]
+    public bool ScanMode;
+
+    [DataField]
+    public List<EntityUid> ScannedAppearances = new();
+
+    [DataField]
+    public Dictionary<EntityUid, EntityUid> AppearanceTargets = new();
+
+    [DataField]
+    public EntityUid? ScanMap;
+
+    [DataField]
+    public ulong LastAppearanceScanOrder;
+
     [DataField]
     public ProtoId<TagPrototype> FastMarkTag = "Abductor";
 
@@ -36,6 +51,9 @@ public sealed partial class AbductorVictimComponent : Component
 
     [DataField, AutoNetworkedField]
     public AbductorOrganType Organ = AbductorOrganType.None;
+
+    [DataField, AutoNetworkedField]
+    public bool WasImplanted;
 
     [ViewVariables]
     public TimeSpan TransformationTime = TimeSpan.FromSeconds(180);

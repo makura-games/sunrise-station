@@ -8,11 +8,9 @@
       canRestock:
         - AbductorGlandInventory
     - type: Sprite
+      sprite: _Sunrise/Objects/Storage/boxes_sunrise.rsi
       layers:
-        - state: base
-        - state: green_bit
-          shader: unshaded
-        - state: refill_medical
+        - state: box_of_abduct
 
 - type: entity
   id: AbductorTeleport

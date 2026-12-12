@@ -31,6 +31,11 @@
                     <Button Name="StealthModeButton" Access="Public" Text="{Loc 'abductors-ui-stealth-mode'}" HorizontalExpand="True" StyleClasses="OpenBoth" />
                 </BoxContainer>
                 <Button Name="LockArmorButton" Access="Public" Text="{Loc 'abductors-ui-lock-armor'}" HorizontalExpand="True" StyleClasses="OpenBoth" Margin="0 10 0 0" />
+                <BoxContainer Name="AppearancePanel" Access="Public" Orientation="Vertical" Margin="0 10 0 0">
+                    <RichTextLabel Name="AppearanceListLabel" Access="Public" />
+                    <RichTextLabel Name="SelectedAppearanceLabel" Access="Public" />
+                    <Button Name="SelectAppearanceButton" Access="Public" Text="{Loc 'abductor-gizmo-select-appearance'}" HorizontalExpand="True" StyleClasses="OpenBoth" />
+                </BoxContainer>
             </BoxContainer>
             <BoxContainer Name="ShopTab" Access="Public" Orientation="Vertical" Visible="False">
                 <RichTextLabel Name="BalanceLabel" Access="Public" Margin="0 5 0 5"/>

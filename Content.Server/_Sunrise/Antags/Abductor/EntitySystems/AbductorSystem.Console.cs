@@ -41,6 +41,7 @@ public sealed partial class AbductorSystem
             subs.Event<AbductorVestModeChangeBuiMsg>(OnVestModeChangeBuiMsg);
             subs.Event<AbductorLockBuiMsg>(OnVestLockBuiMsg);
             subs.Event<AbductorItemBuyedBuiMsg>(OnItemBuyedBuiMsg);
+            subs.Event<AbductorOpenAppearanceSelectorMessage>(OnConsoleSelectAppearance);
         });
         SubscribeLocalEvent<AbductorComponent, AbductorAttractDoAfterEvent>(OnDoAfterAttract);
     }
@@ -81,8 +82,21 @@ public sealed partial class AbductorSystem
 
     private void OnVestModeChangeBuiMsg(EntityUid uid, AbductorConsoleComponent component, AbductorVestModeChangeBuiMsg args)
     {
-        if (component.Armor != null)
-            _itemSwitch.Switch(GetEntity(component.Armor.Value), args.Mode.ToString());
+        if ((!HasComp<AbductorScientistComponent>(args.Actor) && !HasComp<AbductorAgentComponent>(args.Actor))
+            || !Enum.IsDefined(args.Mode))
+            return;
+
+        if (TryResolveConsoleVest((uid, component), out var armor))
+        {
+            _itemSwitch.Switch(armor, args.Mode.ToString().ToLowerInvariant());
+            UpdateGui(component.Target, (uid, component));
+        }
+    }
+
+    private void OnConsoleSelectAppearance(Entity<AbductorConsoleComponent> ent, ref AbductorOpenAppearanceSelectorMessage args)
+    {
+        if (ent.Comp.Scientist == args.Actor && TryFindAccessibleGizmo(args.Actor, out var gizmo))
+            TryOpenGizmoDisguises(gizmo, args.Actor);
     }
 
     private void OnItemBuyedBuiMsg(Entity<AbductorConsoleComponent> ent, ref AbductorItemBuyedBuiMsg args)
@@ -97,12 +111,14 @@ public sealed partial class AbductorSystem
 
     private void OnVestLockBuiMsg(Entity<AbductorConsoleComponent> ent, ref AbductorLockBuiMsg args)
     {
-        if (ent.Comp.Armor is not null && GetEntity(ent.Comp.Armor.Value) is EntityUid armor)
+        if (TryResolveConsoleVest(ent, out var armor))
         {
             if (TryComp<UnremoveableComponent>(armor, out var unremoveable))
                 RemComp(armor, unremoveable);
             else
                 AddComp<UnremoveableComponent>(armor);
+
+            UpdateGui(ent.Comp.Target, ent);
         }
     }
 
@@ -233,7 +249,50 @@ public sealed partial class AbductorSystem
 
         _xformSys.SetCoordinates(victim, GetCoordinates(args.TargetCoordinates));
     }
-    private void OnBeforeActivatableUIOpen(Entity<AbductorConsoleComponent> ent, ref BeforeActivatableUIOpenEvent args) => UpdateGui(ent.Comp.Target, ent);
+    private void OnBeforeActivatableUIOpen(Entity<AbductorConsoleComponent> ent, ref BeforeActivatableUIOpenEvent args)
+    {
+        var changed = false;
+        if (HasComp<AbductorScientistComponent>(args.User) && !Exists(ent.Comp.Scientist))
+        {
+            ent.Comp.Scientist = args.User;
+            changed = true;
+        }
+        else if (HasComp<AbductorAgentComponent>(args.User) && !Exists(ent.Comp.Agent))
+        {
+            ent.Comp.Agent = args.User;
+            changed = true;
+        }
+
+        if (changed)
+        {
+            Dirty(ent);
+            SyncAbductors(ent);
+        }
+
+        UpdateGui(ent.Comp.Target, ent);
+    }
+
+    private bool TryResolveConsoleVest(Entity<AbductorConsoleComponent> console, out EntityUid armor)
+    {
+        if (console.Comp.Armor is { } linked && TryGetEntity(linked, out var linkedArmor)
+            && HasComp<AbductorVestComponent>(linkedArmor))
+        {
+            armor = linkedArmor.Value;
+            return true;
+        }
+
+        if (console.Comp.Agent is { } agent && _inv.TryGetSlotEntity(agent, "outerClothing", out var equipped)
+            && TryComp<AbductorVestComponent>(equipped, out _))
+        {
+            armor = equipped.Value;
+            console.Comp.Armor = GetNetEntity(armor);
+            Dirty(console);
+            return true;
+        }
+
+        armor = default;
+        return false;
+    }
 
     public void SyncAbductors(Entity<AbductorConsoleComponent> ent)
     {
@@ -245,6 +304,9 @@ public sealed partial class AbductorSystem
 
         if (TryComp<AbductorAgentComponent>(ent.Comp.Agent, out var agentComp))
             agentComp.Scientist = ent.Comp.Scientist;
+
+        if (ent.Comp.Scientist is { } scientist)
+            UpdateScientistArmorAction(scientist);
     }
 
     protected override void UpdateGui(NetEntity? target, Entity<AbductorConsoleComponent> computer)
@@ -294,16 +356,30 @@ public sealed partial class AbductorSystem
         var armorLock = false;
         var armorMode = AbductorArmorModeType.Stealth;
 
-        if (computer.Comp.Armor != null)
+        var armorFound = TryResolveConsoleVest(computer, out var armorEntity);
+        if (armorFound)
         {
-            if (HasComp<UnremoveableComponent>(GetEntity(computer.Comp.Armor.Value)))
+            if (HasComp<UnremoveableComponent>(armorEntity))
                 armorLock = true;
-            if (TryComp<ItemSwitchComponent>(GetEntity(computer.Comp.Armor.Value), out var switchVest)
+            if (TryComp<ItemSwitchComponent>(armorEntity, out var switchVest)
                 && Enum.TryParse<AbductorArmorModeType>(switchVest.State, ignoreCase: true, out var state))
             {
                 armorMode = state;
             }
         }
+
+        var appearances = new List<string>();
+        string? selectedAppearance = null;
+        if (computer.Comp.Scientist is { } scientist && TryFindAccessibleGizmo(scientist, out var gizmo))
+        {
+            foreach (var snapshot in gizmo.Comp.ScannedAppearances)
+                if (Exists(snapshot))
+                    appearances.Add(Name(snapshot));
+        }
+
+        if (armorFound && TryComp<AbductorVestComponent>(armorEntity, out var vest)
+            && vest.SelectedAppearance is { } selected && Exists(selected))
+            selectedAppearance = Name(selected);
 
         _uiSystem.SetUiState(computer.Owner, AbductorConsoleUIKey.Key, new AbductorConsoleBuiState()
         {
@@ -313,10 +389,12 @@ public sealed partial class AbductorSystem
             AlienPadFound = computer.Comp.AlienPod != default,
             ExperimentatorFound = computer.Comp.Experimentator != default,
             DispencerFound = computer.Comp.Dispencer != default,
-            ArmorFound = computer.Comp.Armor != default,
+            ArmorFound = armorFound,
             ArmorLocked = armorLock,
             CurrentArmorMode = armorMode,
-            CurrentBalance = computer.Comp.Balance
+            CurrentBalance = computer.Comp.Balance,
+            AvailableAppearances = appearances,
+            SelectedAppearance = selectedAppearance,
         });
     }
 }

@@ -7,3 +7,8 @@
   license: "Custom"
   copyright: 'ZAPSPLAT'
   source: "https://www.zapsplat.com/sound-effect-category/rollover/"
+
+- files: ["abductor_telepathic.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made by DarkIcedCoffee (discord), cut by KaiserMaus"
+  source: "https://github.com/space-wizards/space-station-14/pull/40042/"

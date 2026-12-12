@@ -1570,3 +1570,53 @@
     damage:
       types:
         Heat: 50
+
+# region abductor
+- type: entity
+  id: DecloneBolt
+  name: declone bolt
+  parent: BulletLaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    layers:
+    - state: declone
+  - type: PointLight
+    radius: 2
+    energy: 0.33
+    color: "#55FF55"
+  - type: Projectile
+    damage:
+      types:
+        Radiation: 10
+        Cellular: 20
+
+- type: entity
+  id: DesorberBolt
+  name: desorber bolt
+  categories: [ HideSpawnMenu ]
+  parent: BulletLaser
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    layers:
+    - state: cbbolt
+  - type: PointLight
+    radius: 2
+    energy: 0.33
+    color: "#55FF55"
+  - type: Solution
+    id: ammo
+    solution:
+      maxVol: 35
+  - type: RefillableSolution
+    solution: ammo
+  - type: DrainableSolution
+    solution: ammo
+  - type: SolutionInjectOnProjectileHit
+    transferAmount: 35
+    solution: ammo
+  - type: InjectableSolution
+    solution: ammo
+# region end abductor
