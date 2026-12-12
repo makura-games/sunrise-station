@@ -1,34 +1,41 @@
 - type: !PartialOnly tile
   id: FloorShuttleWhite
+  shine: 0.4
   sprite: /Textures/_Sunrise/Tiles/shuttlewhite.png
   variants: 4
 
 - type: !PartialOnly tile
   id: FloorShuttleGrey
+  shine: 0.4
   sprite: /Textures/_Sunrise/Tiles/shuttlegrey.png
   variants: 4
 
 - type: !PartialOnly tile
   id: FloorShuttleBlack
+  shine: 0.4
   sprite: /Textures/_Sunrise/Tiles/shuttleblack.png
   variants: 4
 
 - type: !PartialOnly tile
   id: FloorShuttleBlue
+  shine: 0.4
   sprite: /Textures/_Sunrise/Tiles/shuttleblue.png
   variants: 4
 
 - type: !PartialOnly tile
   id: FloorShuttleOrange
+  shine: 0.4
   sprite: /Textures/_Sunrise/Tiles/shuttleorange.png
   variants: 4
 
 - type: !PartialOnly tile
   id: FloorShuttlePurple
+  shine: 0.4
   sprite: /Textures/_Sunrise/Tiles/shuttlepurple.png
   variants: 4
 
 - type: !PartialOnly tile
   id: FloorShuttleRed
+  shine: 0.4
   sprite: /Textures/_Sunrise/Tiles/shuttlered.png
   variants: 4

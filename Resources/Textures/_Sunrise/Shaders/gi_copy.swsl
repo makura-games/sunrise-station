@@ -1,0 +1,8 @@
+light_mode unshaded;
+blend_mode none;
+
+// Копия по текстурным координатам: переносит отражённый свет прошлого кадра в обзор этого.
+void fragment()
+{
+    COLOR = zTextureSpec(TEXTURE, UV);
+}
