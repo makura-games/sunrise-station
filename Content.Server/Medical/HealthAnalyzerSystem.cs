@@ -23,6 +23,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared._Sunrise.Research.Artifact;
+using Content.Shared.Chemistry.Reagent;
 
 namespace Content.Server.Medical;
 
@@ -241,6 +242,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         var bloodAmount = float.NaN;
         var bleeding = false;
         var unrevivable = false;
+        var reagents = new List<ReagentQuantity>(); // Sunrise edit - реагенты, отличные от базового состава крови
 
         if (TryComp<BloodstreamComponent>(entity, out var bloodstream) &&
             _solutionContainerSystem.ResolveSolution(entity, bloodstream.BloodSolutionName,
@@ -248,6 +250,8 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         {
             bloodAmount = _bloodstreamSystem.GetBloodLevel(entity);
             bleeding = bloodstream.BleedAmount > 0;
+
+            CollectForeignReagents(bloodSolution, bloodstream.BloodReferenceSolution, reagents); // Sunrise edit - сбор препаратов для сканера
         }
 
         if (TryComp<UnrevivableComponent>(entity, out var unrevivableComp) && unrevivableComp.Analyzable)
@@ -285,7 +289,8 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             bleeding,
             unrevivable,
             hungerLevel,
-            thirstLevel
+            thirstLevel,
+            reagents // Sunrise edit - посторонние реагенты в показаниях
         );
         // Sunrise-Edit end
     }

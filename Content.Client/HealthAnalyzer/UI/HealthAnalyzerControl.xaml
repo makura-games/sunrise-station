@@ -55,5 +55,14 @@
         Margin="0 5 0 5"
         Orientation="Vertical">
     </BoxContainer>
+    <!-- Sunrise start -->
+    <PanelContainer Name="ChemicalsDivider" Visible="False" StyleClasses="LowDivider" />
+
+    <BoxContainer
+        Name="ChemicalsContainer"
+        Margin="0 5 0 5"
+        Orientation="Vertical">
+    </BoxContainer>
+    <!-- Sunrise end -->
 
 </BoxContainer>
