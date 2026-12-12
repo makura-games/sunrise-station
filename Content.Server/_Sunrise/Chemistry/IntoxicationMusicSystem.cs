@@ -4,6 +4,7 @@ using Content.Shared.Nutrition;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared._Sunrise.TapePlayer;
+using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -35,7 +36,7 @@ public sealed partial class IntoxicationMusicSystem : EntitySystem
         foreach (var reagent in args.Split.Contents)
         {
             if (!ProtoMan.TryIndex(reagent.Reagent.Prototype, out ReagentPrototype? reagentPrototype)
-                || reagentPrototype?.IntoxicationMusic is not { } reagentMusic)
+                || reagentPrototype?.IntoxicationMusic is not { HasSingleSoundSource: true } reagentMusic)
                 continue;
 
             music = reagentMusic;
@@ -95,21 +96,36 @@ public sealed partial class IntoxicationMusicSystem : EntitySystem
     {
         if (_activeMusic.TryGetValue(target, out var activeMusic)
             && activeMusic.StatusEffect == music.StatusEffect
-            && activeMusic.MusicTape == music.MusicTape)
+            && activeMusic.MusicTape == music.MusicTape
+            && activeMusic.Way == music.Way)
             return;
 
         StopMusic(target);
 
-        if (!ProtoMan.TryIndex(music.MusicTape, out EntityPrototype? tapePrototype)
-            || tapePrototype == null
-            || !tapePrototype.Components.TryGetComponent(_componentFactory, out MusicTapeComponent? tape)
-            || tape == null)
+        SoundSpecifier sound;
+        if (music.MusicTape is { } musicTape)
+        {
+            if (!ProtoMan.TryIndex(musicTape, out EntityPrototype? tapePrototype)
+                || tapePrototype == null
+                || !tapePrototype.Components.TryGetComponent(_componentFactory, out MusicTapeComponent? tape)
+                || tape == null)
+                return;
+
+            sound = tape.Sound;
+        }
+        else if (!string.IsNullOrWhiteSpace(music.Way))
+        {
+            sound = new SoundPathSpecifier(music.Way);
+        }
+        else
+        {
+            return;
+        }
+
+        if (_audio.PlayPvs(sound, target) is not { } audio)
             return;
 
-        if (_audio.PlayPvs(tape.Sound, target) is not { } audio)
-            return;
-
-        _activeMusic[target] = new ActiveIntoxicationMusic(music.StatusEffect, music.MusicTape, audio.Entity);
+        _activeMusic[target] = new ActiveIntoxicationMusic(music.StatusEffect, music.MusicTape, music.Way, audio.Entity);
     }
 
     private void StopMusic(EntityUid target)
@@ -120,5 +136,5 @@ public sealed partial class IntoxicationMusicSystem : EntitySystem
         _audio.Stop(activeMusic.AudioStream);
     }
 
-    private sealed record ActiveIntoxicationMusic(EntProtoId StatusEffect, EntProtoId MusicTape, EntityUid AudioStream);
+    private sealed record ActiveIntoxicationMusic(EntProtoId StatusEffect, string? MusicTape, string? Way, EntityUid AudioStream);
 }
