@@ -20,6 +20,7 @@
           tags:
           - Medal
         swap: false
+        ejectOnBreak: true
         insertSound: null
         ejectSound: null
         insertSuccessPopup: clothing-medal-attached
@@ -28,6 +29,7 @@
           tags:
           - Medal
         swap: false
+        ejectOnBreak: true
         insertSound: null
         ejectSound: null
         insertSuccessPopup: clothing-medal-attached
@@ -36,6 +38,7 @@
           tags:
           - Medal
         swap: false
+        ejectOnBreak: true
         insertSound: null
         ejectSound: null
         insertSuccessPopup: clothing-medal-attached
@@ -44,6 +47,7 @@
           tags:
           - Medal
         swap: false
+        ejectOnBreak: true
         insertSound: null
         ejectSound: null
         insertSuccessPopup: clothing-medal-attached

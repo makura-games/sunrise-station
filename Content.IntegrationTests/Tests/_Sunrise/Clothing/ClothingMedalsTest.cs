@@ -1,6 +1,9 @@
 #nullable enable
+using System.Collections.Generic;
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._Sunrise.Clothing;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -59,11 +62,16 @@ public sealed class ClothingMedalsTest : GameTest
             Assert.That(itemSlots.TryGetSlot(uniform, "medal2", out var slot2));
             Assert.That(medals.TryDetachMedal(uniform, slot1!, wearer));
             Assert.That(medals.TryAttachMedal(uniform, first, wearer));
-            var order = entMan.GetComponent<ClothingMedalsComponent>(uniform).Order;
-            Assert.That(order, Is.EqualTo(new[] { second, first }));
+            var layers = new List<(string, PrototypeLayerData)>();
+            medals.AppendMedalVisuals(uniform, layers);
+            var firstRsi = entMan.GetComponent<ClothingComponent>(first).RsiPath;
+            Assert.That(layers.Select(l => l.Item2.RsiPath), Is.EqualTo(new[] { firstRsi }));
 
             Assert.That(medals.TryDetachMedal(uniform, slot1!, wearer));
             Assert.That(medals.TryDetachMedal(uniform, slot2!, wearer));
+            // Снятые медали попадают в руки — сбрасываем их, чтобы строка "Оно держит ..." не мешала проверке осмотра.
+            Assert.That(hands.TryDrop(wearer, first));
+            Assert.That(hands.TryDrop(wearer, second));
             var textAfterRemoval = examine.GetExamineText(wearer, observer).ToMarkup();
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(second).EntityName));
