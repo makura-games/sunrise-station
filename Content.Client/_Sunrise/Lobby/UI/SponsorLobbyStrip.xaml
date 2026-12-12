@@ -1,0 +1,67 @@
+<ui:SponsorLobbyStrip
+    xmlns="https://spacestation14.io"
+    xmlns:sf="clr-namespace:Content.Client._Sunrise.Sheetlets.SciFiStyle"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="clr-namespace:Content.Client._Sunrise.Lobby.UI"
+    MinHeight="74"
+    RectClipContent="True">
+    <BoxContainer
+        HorizontalExpand="True"
+        Margin="16 8 12 8"
+        Orientation="Horizontal"
+        SeparationOverride="12"
+        VerticalAlignment="Center">
+        <BoxContainer
+            HorizontalExpand="True"
+            Orientation="Vertical"
+            VerticalAlignment="Center">
+            <Label
+                Name="TitleLabel"
+                ClipText="True"
+                FontColorOverride="{x:Static sf:SciFiPalette.Accent}"
+                StyleClasses="SciFiButtonLabel"
+                Text="{Loc 'sponsor-lobby-strip-title'}" />
+            <RichTextLabel
+                Name="SubtitleLabel"
+                HorizontalExpand="True" />
+        </BoxContainer>
+        <BoxContainer
+            Name="BalanceBox"
+            Orientation="Horizontal"
+            SeparationOverride="4"
+            VerticalAlignment="Center"
+            Visible="False">
+            <TextureRect
+                SetSize="20 20"
+                Stretch="KeepAspectCentered"
+                TexturePath="/Textures/_Sunrise/Interface/Sponsor/telecrystal.png" />
+            <Label
+                Name="BalanceLabel"
+                FontColorOverride="{x:Static sf:SciFiPalette.Text}"
+                StyleClasses="SciFiButtonLabel"
+                VAlign="Center" />
+        </BoxContainer>
+        <ui:SponsorLobbyButton
+            Name="OpenButton"
+            MinHeight="40"
+            MinWidth="186"
+            VerticalAlignment="Center">
+            <BoxContainer
+                HorizontalAlignment="Center"
+                Orientation="Horizontal"
+                SeparationOverride="6"
+                VerticalAlignment="Center">
+                <TextureRect
+                    Modulate="{x:Static sf:SciFiPalette.Accent}"
+                    SetSize="20 20"
+                    Stretch="KeepAspectCentered"
+                    TexturePath="/Textures/_Sunrise/Interface/Sponsor/sponsor_logo.png" />
+                <Label
+                    FontColorOverride="{x:Static sf:SciFiPalette.Accent}"
+                    StyleClasses="SciFiButtonLabel"
+                    Text="{Loc 'donation-terminal-lobby-button'}"
+                    VAlign="Center" />
+            </BoxContainer>
+        </ui:SponsorLobbyButton>
+    </BoxContainer>
+</ui:SponsorLobbyStrip>

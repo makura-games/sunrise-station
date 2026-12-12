@@ -76,7 +76,7 @@ public sealed partial class BanListEui : BaseEui
 
     public static void SetData<T>(IBanListLine<T> line, SharedBan ban) where T : SharedBan
     {
-        line.Reason.Text = ban.Reason;
+        line.Reason.Text = FormatSunriseBanReason(ban); // Sunrise-Edit - причина с категорией нарушения
         line.BanTime.Text = FormatDate(ban.BanTime);
         line.Expires.Text = ban.ExpirationTime == null
             ? Loc.GetString("ban-list-permanent")

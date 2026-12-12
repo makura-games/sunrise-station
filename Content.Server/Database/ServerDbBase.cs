@@ -133,6 +133,8 @@ namespace Content.Server.Database
                 .Where(p => p.Preference.UserId == userId.UserId && p.Slot == slot)
                 .SingleOrDefaultAsync();
 
+            await DeleteSponsorInventoryProfileSlot(db, userId.UserId, slot); // Sunrise-Edit - раскладка спонсорского инвентаря удаляется вместе с персонажем
+
             if (profile == null)
             {
                 return;
@@ -449,6 +451,8 @@ namespace Content.Server.Database
 
             if (type != BanType.Server)
                 list.Add(b => b.Roles!);
+
+            list.Add(b => b.Categories!); // Sunrise-Edit - категории нарушения
 
             return list;
         }
@@ -1453,6 +1457,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 .Include(ban => ban.Addresses)
                 .Include(ban => ban.Players)
                 .Include(ban => ban.Roles)
+                .Include(ban => ban.Categories) // Sunrise-Edit - категории нарушения
                 .Include(ban => ban.Hwids)
                 .Include(ban => ban.CreatedBy)
                 .Include(ban => ban.LastEditedBy)
@@ -1485,7 +1490,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                         ban.Unban.UnbanningAdmin.Value,
                         await dbContext.Player.SingleOrDefaultAsync(p => p.UserId == ban.Unban.UnbanningAdmin.Value)),
                 NormalizeDatabaseTime(ban.Unban?.UnbanTime),
-                [..ban.Roles!.Select(br => new BanRoleDef(br.RoleType, br.RoleId))]);
+                [..ban.Roles!.Select(br => new BanRoleDef(br.RoleType, br.RoleId))]) { ViolationCategories = GetSunriseViolationCategories(ban) }; // Sunrise-Edit - категории нарушения
         }
 
         // These two are here because they get converted into notes later

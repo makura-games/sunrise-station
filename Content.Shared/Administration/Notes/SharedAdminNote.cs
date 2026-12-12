@@ -6,7 +6,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.Administration.Notes;
 
 [Serializable, NetSerializable]
-public sealed record SharedAdminNote(
+public sealed partial record SharedAdminNote( // Sunrise-Edit
     int Id, // Id of note, message, watchlist, ban or role ban. Should be paired with NoteType to uniquely identify a shared admin note.
     ImmutableArray<NetUserId> Players, // Notes player
     ImmutableArray<int> Rounds, // Which round was it added in?

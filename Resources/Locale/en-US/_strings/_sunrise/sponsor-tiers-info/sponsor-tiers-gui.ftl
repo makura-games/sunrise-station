@@ -1,0 +1,35 @@
+sponsors-tiers-gui-title = Sponsor tiers
+sponsor-tiers-gui-yes = Yes
+sponsor-tiers-gui-no = No
+sponsor-tiers-gui-entry-info = Information
+sponsor-tiers-gui-tier = Tier:
+sponsor-tiers-gui-extra-slots = Extra character slots:
+sponsor-tiers-gui-ooc-color = OOC color:
+sponsor-tiers-gui-priority-join = Priority join:
+sponsor-tiers-gui-allowed-respawn = New life:
+sponsor-tiers-gui-allowed-flavor = Character description:
+sponsor-tiers-gui-size-flavor = Character description limit:
+sponsor-tiers-gui-allowed-species = Exclusive species
+sponsor-tiers-gui-allowed-species-description = Gives you access to these species.
+sponsor-tiers-gui-priority-antags = Antagonist priority
+sponsor-tiers-gui-priority-antags-description = You get priority for these antagonists at the start of the round.
+sponsor-tiers-gui-open-antags = Unlocked antagonists
+sponsor-tiers-gui-open-antags-description = Lets you bypass playtime requirements for these antagonists.
+sponsor-tiers-gui-priority-roles = Role priority
+sponsor-tiers-gui-priority-roles-description = You get priority for these roles at the start of the round.
+sponsor-tiers-gui-open-roles = Unlocked roles
+sponsor-tiers-gui-open-roles-description = Lets you bypass playtime requirements for these roles.
+sponsor-tiers-gui-allowed-markings = Customization
+sponsor-tiers-gui-allowed-markings-description = Gives you access to these character customizations.
+sponsor-tiers-gui-bypass-roles = Role bypass
+sponsor-tiers-gui-bypass-roles-description = Lets you join these roles past the slot limit.
+sponsor-tiers-gui-ghost-themes = Ghost skins
+sponsor-tiers-gui-ghost-themes-description = As a ghost, you can change your look to one of these.
+sponsor-tiers-gui-priority-ghost-roles = Ghost role priority
+sponsor-tiers-gui-priority-ghost-roles-description = You get priority for these ghost roles in the lottery.
+sponsor-tiers-gui-open-ghost-roles = Unlocked ghost roles
+sponsor-tiers-gui-open-ghost-roles-description = Lets you bypass playtime requirements for these ghost roles.
+sponsor-tiers-gui-tts-voices = Exclusive voices
+sponsor-tiers-gui-tts-voices-description =
+    Lets you use these voices for your characters.
+    Click any voice to hear how it sounds.

@@ -48,6 +48,14 @@ public sealed partial class HumanoidProfileEditor
         WidthResetButton.OnPressed += _ => ResetWidth();
     }
 
+    /// <summary>
+    /// Перерисовывает куклу, когда изменились данные спонсорского инвентаря.
+    /// </summary>
+    public void ReloadSunriseInventoryPreview()
+    {
+        ReloadPreview();
+    }
+
     private void UpdateSunriseControls()
     {
         RefreshBodyTypes();

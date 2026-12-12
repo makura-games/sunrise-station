@@ -6,7 +6,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.Administration.BanList;
 
 [Serializable, NetSerializable]
-public record SharedBan(
+public partial record SharedBan( // Sunrise-Edit
     int? Id,
     BanType Type,
     ImmutableArray<NetUserId> UserIds,

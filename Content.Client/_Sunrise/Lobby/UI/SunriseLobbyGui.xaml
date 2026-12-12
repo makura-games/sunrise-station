@@ -130,6 +130,11 @@
                                         Visible="False" />
                                 </BoxContainer>
                             </PanelContainer>
+                            <ui:SponsorLobbyStrip
+                                Access="Public"
+                                HorizontalExpand="True"
+                                Margin="3,6,3,3"
+                                Name="SponsorStrip" />
                             <BoxContainer
                                 Access="Public"
                                 HorizontalAlignment="Left"

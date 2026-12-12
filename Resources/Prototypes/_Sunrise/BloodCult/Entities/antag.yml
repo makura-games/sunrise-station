@@ -6,3 +6,6 @@
   objective: roles-antag-blood-cultist-objective
   playTimeTracker: AntagBloodCultist
   storytellerStress: 1
+  previewIcon:
+    sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
+    state: blood_cultist

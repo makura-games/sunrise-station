@@ -1,0 +1,67 @@
+# Идентификаторы хранятся в БД и читаются внешними сервисами: существующие не переименовывать.
+
+- type: banViolationCategory
+  id: rp_rules
+  name: ban-violation-category-rp-rules
+  order: 10
+
+- type: banViolationCategory
+  id: metagaming_powergaming
+  name: ban-violation-category-metagaming-powergaming
+  order: 20
+
+- type: banViolationCategory
+  id: minor_grief
+  name: ban-violation-category-minor-grief
+  order: 30
+
+- type: banViolationCategory
+  id: major_grief
+  name: ban-violation-category-major-grief
+  order: 40
+
+- type: banViolationCategory
+  id: cheats_exploits
+  name: ban-violation-category-cheats-exploits
+  order: 50
+
+- type: banViolationCategory
+  id: ban_evasion
+  name: ban-violation-category-ban-evasion
+  order: 60
+
+- type: banViolationCategory
+  id: multiaccount
+  name: ban-violation-category-multiaccount
+  order: 70
+
+- type: banViolationCategory
+  id: harassment
+  name: ban-violation-category-harassment
+  order: 80
+
+- type: banViolationCategory
+  id: discrimination
+  name: ban-violation-category-discrimination
+  order: 90
+
+- type: banViolationCategory
+  id: erp
+  name: ban-violation-category-erp
+  order: 100
+
+- type: banViolationCategory
+  id: payment_fraud
+  name: ban-violation-category-payment-fraud
+  order: 110
+
+- type: banViolationCategory
+  id: automatic
+  name: ban-violation-category-automatic
+  order: 900
+  selectable: false
+
+- type: banViolationCategory
+  id: other
+  name: ban-violation-category-other
+  order: 1000

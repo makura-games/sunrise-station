@@ -23,6 +23,10 @@
     time: 5h
   playTimeTracker: AntagWizard # Sunrise-Edit
   storytellerStress: 5.0 # Sunrise-Edit
+  # Sunrise-Edit
+  previewIcon:
+    sprite: /Textures/Clothing/Head/Hats/wizardhat.rsi
+    state: icon
 
 - type: antagSpecifier
   parent: RestrictedAntag
