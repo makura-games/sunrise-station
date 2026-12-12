@@ -80,7 +80,7 @@
       path: /Audio/_Sunrise/Weapons/Guns/SMGs/mp38/mp38_shot.ogg
   - type: BatteryAmmoProvider
     proto: CartridgeHeavyRifleRSP
-    fireCost: 15
+    fireCost: 5
   - type: Appearance
   - type: AmmoCounter
   - type: StaticPrice
