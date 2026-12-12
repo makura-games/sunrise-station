@@ -102131,11 +102131,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 55.5,25.5
-  - uid: 13432
-    components:
-    - type: Transform
-      parent: 2
-      pos: 39.5,28.5
   - uid: 13434
     components:
     - type: Transform
@@ -106333,7 +106328,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: 40.502605,28.606592
+      pos: 39.5,28.5
 - proto: SecurityTechFab
   entities:
   - uid: 14207
@@ -142113,13 +142108,6 @@ entities:
     - type: DeviceList
       devices:
       - 19654
-- proto: WeaponIonRifle
-  entities:
-  - uid: 19656
-    components:
-    - type: Transform
-      parent: 2
-      pos: 40.5,28.5
 - proto: WeedSpray
   entities:
   - uid: 19657
