@@ -55,26 +55,23 @@ public sealed partial class AdminGhostSystem : EntitySystem
         if (args.Handled)
             return;
 
+        if (!TryToggleInteraction((ent.Owner, ent.Comp)))
+            return;
+
         // Кулдаун кнопки после нажатия: следующее нажатие доступно только через несколько секунд.
         // Задаём именно задержку использования, потому что сам кулдаун действия снимается сразу после выполнения.
         _actions.SetUseDelay(ent.Comp.InteractionToggleActionEntity, ent.Comp.ToggleCooldown);
 
         args.Handled = true;
-
-        // Состояние меняет только сервер, клиент получает его через синхронизацию компонента.
-        if (!_net.IsServer)
-            return;
-
-        // Само переключение происходит сразу, без задержки.
-        TrySetInteractionRestricted((ent.Owner, ent.Comp), !ent.Comp.InteractionRestricted);
     }
 
     private void OnInteractionAttempt(Entity<AdminGhostComponent> ent, ref InteractionAttemptEvent args)
     {
-        // Проверка возможности выполнить собственное действие (Target == null) — это кнопки самого агоста
-        // (переключение самозапрета, интерфейсы консолей). Их запрет блокировать не должен, иначе агост
-        // не сможет снять запрет. Блокируем только взаимодействие с объектами мира.
-        if (args.Target == null)
+        // Взаимодействие с самим собой (Target == ent.Owner, например собственные BUI консолей) запрет блокировать
+        // не должен, иначе агост не сможет пользоваться консолями.
+        // Кнопки агоста (в том числе переключатель самозапрета) используют checkCanInteract: false и сюда не попадают.
+        // Проверку без цели (Target == null) пропускать нельзя: через неё проходит, например, строительство.
+        if (args.Target == ent.Owner)
             return;
 
         if (ent.Comp.InteractionRestricted)
@@ -99,6 +96,29 @@ public sealed partial class AdminGhostSystem : EntitySystem
     private void OnAttackAttempt(Entity<AdminGhostComponent> ent, ref AttackAttemptEvent args)
     {
         CancelIfRestricted(ent, args);
+    }
+
+    /// <summary>
+    /// Tries to toggle the self-restriction on interacting with the world.
+    /// </summary>
+    public bool TryToggleInteraction(Entity<AdminGhostComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp))
+            return false;
+
+        if (!CanToggleInteraction((ent.Owner, ent.Comp)))
+            return false;
+
+        return TrySetInteractionRestricted((ent.Owner, ent.Comp), !ent.Comp.InteractionRestricted);
+    }
+
+    /// <summary>
+    /// Checks whether the self-restriction can be toggled.
+    /// </summary>
+    public bool CanToggleInteraction(Entity<AdminGhostComponent?> ent)
+    {
+        return Resolve(ent, ref ent.Comp)
+               && CanSetInteractionRestricted((ent.Owner, ent.Comp), !ent.Comp.InteractionRestricted);
     }
 
     /// <summary>
@@ -144,6 +164,10 @@ public sealed partial class AdminGhostSystem : EntitySystem
         Dirty(ent.Owner, ent.Comp);
 
         _actions.SetToggled(ent.Comp.InteractionToggleActionEntity, value);
+
+        // Всплывающее сообщение только на сервере, иначе оно задвоится при предсказании на клиенте.
+        if (!_net.IsServer)
+            return;
 
         var message = Loc.GetString(value
             ? "admin-ghost-interaction-restricted-on"

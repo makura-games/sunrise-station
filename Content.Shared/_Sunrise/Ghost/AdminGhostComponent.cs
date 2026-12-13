@@ -18,7 +18,7 @@ public sealed partial class AdminGhostComponent : Component
     [DataField]
     public EntProtoId InteractionToggleAction = "SunriseActionAghostToggleInteraction";
 
-    [DataField, AutoNetworkedField]
+    [AutoNetworkedField]
     public EntityUid? InteractionToggleActionEntity;
 
     /// <summary>
