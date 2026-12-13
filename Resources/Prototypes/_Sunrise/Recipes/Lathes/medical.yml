@@ -66,14 +66,21 @@
     Plasma: 50
 
 - type: latheRecipe
-  id: HealthAnalyzerUpgradeModule
-  result: HealthAnalyzerUpgradeModule
-  categories:
-  - Tools
+  id: HandheldHealthAnalyzerAdvanced
+  result: HandheldHealthAnalyzerAdvanced
   completetime: 4
   materials:
-    Glass: 500
-    Steel: 500
+    Steel: 400
+    Glass: 200
+    Plastic: 100
+
+- type: latheRecipe
+  id: HealthAnalyzerUpgradeModule
+  result: HealthAnalyzerUpgradeModule
+  completetime: 2
+  materials:
+    Steel: 200
+    Glass: 100
 
 - type: latheRecipe
   id: AdvancedDefibrillatorCompact
