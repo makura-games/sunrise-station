@@ -1,3 +1,4 @@
+# region Basic
 - type: entity
   id: BaseShellShotgunHeavy
   parent: [BaseCartridge, BaseSecurityContraband]
