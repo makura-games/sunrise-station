@@ -164,8 +164,6 @@ public sealed partial class ToolRefinableSystem : EntitySystem
 
     private void SpawnRefinement(List<EntitySpawnEntry> spawnList, EntityUid source, IRobustRandom rng)
     {
-        if (EntityManager.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().IsClientSide()) // Sunrise edit - спавн только на сервере, чтобы избежать обрыва звука при удалении предсказанной сущности
-            return;
 
         var spawns = EntitySpawnCollection.GetSpawns(spawnList, rng);
         var spawned = new List<EntityUid>(spawns.Count);

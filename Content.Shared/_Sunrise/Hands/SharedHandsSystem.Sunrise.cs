@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Content.Shared.Hands.Components;
 using Content.Shared.Item;
+using Content.Shared.Sound.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -10,6 +12,16 @@ namespace Content.Shared.Hands.EntitySystems;
 public abstract partial class SharedHandsSystem
 {
     [Dependency] private INetManager _net = default!;
+
+    /// <summary>
+    /// Отключает звук автоподбора на клиенте у предсказанной сущности, чтобы избежать его обрыва при синхронизации с сервером.
+    /// </summary>
+    /// Сущность, помещаемая в руку.</param>
+    private void SuppressClientPickupSound(EntityUid entity)
+    {
+        if (_net.IsClient && TryComp<EmitSoundOnPickupComponent>(entity, out var pickupSound))
+            pickupSound.Sound = null;
+    }
 
     /// <summary>
     /// Подбирает новый предмет в руку, освобождая её от заменяемой сущности, если та находится в руках.
@@ -41,68 +53,43 @@ public abstract partial class SharedHandsSystem
             && ContainerSystem.TryGetContainer(uid, heldHand, out var handContainer)
             && ContainerSystem.Remove(replacedEntity.Value, handContainer, force: true))
         {
-            if (TryPickup(uid, newEntity, heldHand, checkActionBlocker, animateUser, animate, handsComp, item))
+            SuppressClientPickupSound(newEntity);
+
+            if (TryPickup(uid, newEntity, heldHand, checkActionBlocker, animateUser, animate: false, handsComp, item))
                 return true;
         }
 
         return TryPickupAnyHand(uid, newEntity, checkActionBlocker, animateUser, animate, handsComp, item);
     }
-    /// <summary>
-    /// Проверяет, выполняется ли код на стороне клиента.
-    /// </summary>
-    /// <returns>Возвращает true на клиенте и false на сервере.</returns>
-    public bool IsClientSide() => _net.IsClient;
 
     /// <summary>
-    /// Спавнит предмет на сервере в Nullspace и сразу кладёт его в руку вместо заменяемой сущности, предотвращая обрыв звука при удалении предсказанной сущности.
+    /// Предсказанно спавнит предмет и сразу кладёт его в руку вместо заменяемой сущности (или на пол при неудаче).
     /// </summary>
     /// <param name="proto">Прототип спавнимого предмета.</param>
     /// <param name="fallbackPosition">Координаты на карте, куда положить предмет, если он не попал в руки.</param>
     /// <param name="user">Пользователь, в руку которого нужно положить предмет.</param>
     /// <param name="replacedEntity">Заменяемая сущность в руке.</param>
-    /// <param name="shouldPickup">Нужно ли пытаться положить предмет в руку.</param>
     public void SpawnTrashReplacing(
         EntProtoId proto,
         MapCoordinates fallbackPosition,
         EntityUid? user,
         EntityUid? replacedEntity)
     {
-        if (_net.IsClient)
-            return;
-
-        var spawnedTrash = Spawn(proto, MapCoordinates.Nullspace);
-
-        if (user != null && TryPickupReplacing(user.Value, spawnedTrash, replacedEntity))
-            return;
-
-        TransformSystem.SetMapCoordinates(spawnedTrash, fallbackPosition);
-    }
-
-    /// <summary>
-    /// Размещает список распакованных предметов по рукам: основной предмет в руку вместо упаковки, остальные — в свободные руки.
-    /// </summary>
-    /// <param name="uid">Идентификатор сущности с руками.</param>
-    /// <param name="spawnedEntities">Список всех заспавненных из упаковки сущностей.</param>
-    /// <param name="replacedEntity">Исходная упаковка, которая была в руке и удаляется.</param>
-    public void PickupSpawnedItemsReplacing(
-        EntityUid uid,
-        IReadOnlyList<EntityUid> spawnedEntities,
-        EntityUid? replacedEntity)
-    {
-        HandsComponent? handsComp = null;
-        if (spawnedEntities.Count == 0 || !Resolve(uid, ref handsComp, false))
-            return;
-
-        var mainItem = spawnedEntities[^1];
-        TryPickupReplacing(uid, mainItem, replacedEntity, handsComp: handsComp);
-
-        for (var i = 0; i < spawnedEntities.Count - 1; i++)
+        if (user != null)
         {
-            TryPickupAnyHand(uid, spawnedEntities[i], handsComp: handsComp);
+            var spawnedTrash = EntityManager.PredictedSpawn(proto, TransformSystem.GetMapCoordinates(user.Value));
+            if (TryPickupReplacing(user.Value, spawnedTrash, replacedEntity))
+                return;
+
+            TransformSystem.SetMapCoordinates(spawnedTrash, fallbackPosition);
+            return;
         }
+
+        EntityManager.PredictedSpawn(proto, fallbackPosition);
     }
+
     /// <summary>
-    /// Спавнит результат переработки сразу в контейнер (если он указан) или рядом с исходной сущностью, избегая звука падения на пол.
+    /// Спавнит результат переработки сразу в контейнер (если он указан) или рядом с исходной сущностью.
     /// </summary>
     /// <param name="protoId">Прототип спавнимого предмета.</param>
     /// <param name="source">Исходная перерабатываемая сущность.</param>
@@ -111,18 +98,16 @@ public abstract partial class SharedHandsSystem
     public EntityUid SpawnInContainerOrNextTo(
         EntProtoId protoId,
         EntityUid source,
-        Robust.Shared.Containers.BaseContainer? container)
+        BaseContainer? container)
     {
         if (container != null)
         {
-            var spawned = _net.IsServer
-                ? Spawn(protoId, MapCoordinates.Nullspace)
-                : EntityManager.PredictedSpawn(protoId, MapCoordinates.Nullspace);
+            var spawned = EntityManager.PredictedSpawn(protoId, TransformSystem.GetMapCoordinates(container.Owner));
+            SuppressClientPickupSound(spawned);
 
             if (ContainerSystem.Insert(spawned, container))
                 return spawned;
 
-            TransformSystem.SetCoordinates(spawned, Transform(source).Coordinates);
             return spawned;
         }
 
