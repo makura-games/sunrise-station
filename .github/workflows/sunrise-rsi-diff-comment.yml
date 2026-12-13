@@ -1,0 +1,68 @@
+name: Diff RSIs - Comment
+
+# Публикует результат rsi-diff.yml: запуск из форка получает токен только на чтение.
+on:
+  workflow_run:
+    workflows: [Diff RSIs]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  comment:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      # Артефакт из форка недоверенный: он только публикуется как текст в PR, найденный через API по коммиту.
+      - name: Find pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number="$(gh api --method GET "repos/$REPOSITORY/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            | jq -r --arg sha "$HEAD_SHA" 'first(.[] | select(.head.sha == $sha)) | .number')"
+          if [[ -z "$number" ]]; then
+            echo "::notice::Открытый PR с коммитом $HEAD_SHA не найден: дифф устарел, его опубликует следующий запуск."
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Download diff summary
+        if: steps.pr.outputs.number != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: rsi-diff
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/rsi-diff
+
+      - name: Create or update comment
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          body="$RUNNER_TEMP/rsi-diff/body.md"
+          head -c 60000 "$RUNNER_TEMP/rsi-diff/rsi-diff.md" > "$body"
+          comment_id="$(gh api --paginate "repos/$REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("RSI Diff Bot"))) | .id' | sed -n 1p)"
+          if [[ -n "$comment_id" ]]; then
+            printf '\nEdit: diff updated after %s\n' "$HEAD_SHA" >> "$body"
+            jq -Rs '{body: .}' "$body" | gh api --method PATCH "repos/$REPOSITORY/issues/comments/$comment_id" --input - > /dev/null
+          else
+            jq -Rs '{body: .}' "$body" | gh api --method POST "repos/$REPOSITORY/issues/$PR_NUMBER/comments" --input - > /dev/null
+          fi
