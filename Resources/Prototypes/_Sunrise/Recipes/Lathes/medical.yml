@@ -70,21 +70,24 @@
   result: SunriseHandheldHealthAnalyzerAdvanced
   categories:
   - Tools
-  completetime: 4
+  completetime: 5
   materials:
-    Steel: 400
-    Glass: 200
-    Plastic: 100
+    Steel: 600
+    Glass: 500
+    Plastic: 300
+    Gold: 100 #
 
 - type: latheRecipe
   id: SunriseHealthAnalyzerUpgradeModule
   result: SunriseHealthAnalyzerUpgradeModule
   categories:
   - Tools
-  completetime: 2
+  completetime: 3
   materials:
     Steel: 200
-    Glass: 100
+    Glass: 200
+    Plastic: 100
+    Gold: 100
 
 - type: latheRecipe
   id: AdvancedDefibrillatorCompact
