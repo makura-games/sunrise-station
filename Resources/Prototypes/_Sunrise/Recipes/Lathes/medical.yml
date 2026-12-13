@@ -66,8 +66,8 @@
     Plasma: 50
 
 - type: latheRecipe
-  id: HandheldHealthAnalyzerAdvancedSunrise
-  result: HandheldHealthAnalyzerAdvancedSunrise
+  id: SunriseHandheldHealthAnalyzerAdvanced
+  result: SunriseHandheldHealthAnalyzerAdvanced
   categories:
   - Tools
   completetime: 4
@@ -77,8 +77,10 @@
     Plastic: 100
 
 - type: latheRecipe
-  id: HealthAnalyzerUpgradeModuleSunrise
-  result: HealthAnalyzerUpgradeModuleSunrise
+  id: SunriseHealthAnalyzerUpgradeModule
+  result: SunriseHealthAnalyzerUpgradeModule
+  categories:
+  - Tools
   completetime: 2
   materials:
     Steel: 200

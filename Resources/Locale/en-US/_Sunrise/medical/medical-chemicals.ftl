@@ -1,10 +1,10 @@
-ent-HandheldHealthAnalyzerAdvancedSunrise = advanced health analyzer
+ent-SunriseHandheldHealthAnalyzerAdvanced = advanced health analyzer
     .desc = A reinforced hand-held medical scanner fitted with an auxiliary spectrometric sensor and a bright status indicator on the casing.
 
-ent-HealthAnalyzerUpgradeModuleSunrise = bloodstream analyzer upgrade module
+ent-SunriseHealthAnalyzerUpgradeModule = bloodstream analyzer upgrade module
     .desc = A miniature diagnostic microchip with gold-plated contacts and a tiny optical sensor.
 
-ent-MedTekCartridgeAdvancedSunrise = advanced MedTek cartridge
+ent-SunriseMedTekCartridgeAdvanced = advanced MedTek cartridge
     .desc = A green-striped PDA cartridge housing an auxiliary diagnostic controller.
 
 med-tek-advanced-program-name = MedTek+

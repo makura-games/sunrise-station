@@ -7,7 +7,7 @@
         children: !clear
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
-        - id: MedTekCartridgeAdvancedSunrise
+        - id: SunriseMedTekCartridgeAdvanced
 
 - type: !PartialOnly entity
   id: ERTMedicPDA
@@ -20,7 +20,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: MedTekCartridgeAdvancedSunrise
+        - id: SunriseMedTekCartridgeAdvanced
         - id: WantedListCartridge
         - id: LogProbeCartridge
         - id: AstroNavCartridge
@@ -40,7 +40,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: MedTekCartridgeAdvancedSunrise
+        - id: SunriseMedTekCartridgeAdvanced
         - id: WantedListCartridge
         - id: LogProbeCartridge
         - id: AstroNavCartridge

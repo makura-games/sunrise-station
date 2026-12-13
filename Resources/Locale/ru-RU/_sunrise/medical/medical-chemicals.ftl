@@ -1,10 +1,10 @@
-ent-HandheldHealthAnalyzerAdvancedSunrise = продвинутый анализатор здоровья
+ent-SunriseHandheldHealthAnalyzerAdvanced = продвинутый анализатор здоровья
     .desc = Усиленный ручной медицинский сканер с дополнительным спектрометрическим датчиком и ярким индикатором на корпусе.
 
-ent-HealthAnalyzerUpgradeModuleSunrise = модуль химического анализа крови
+ent-SunriseHealthAnalyzerUpgradeModule = модуль химического анализа крови
     .desc = Миниатюрная диагностическая микросхема с позолоченными контактами и крошечным оптическим сенсором.
 
-ent-MedTekCartridgeAdvancedSunrise = продвинутый картридж МедТек
+ent-SunriseMedTekCartridgeAdvanced = продвинутый картридж МедТек
     .desc = Улучшенная медицинская диагностическая программа с поддержкой анализа химических веществ в кровотоке.
 
 med-tek-advanced-program-name = МедТек+

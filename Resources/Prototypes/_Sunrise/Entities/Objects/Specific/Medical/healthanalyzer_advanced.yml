@@ -1,6 +1,6 @@
 - type: entity
   parent: HandheldHealthAnalyzer
-  id: HandheldHealthAnalyzerAdvancedSunrise
+  id: SunriseHandheldHealthAnalyzerAdvanced
   name: advanced health analyzer
   description: An upgraded hand-held body scanner capable of identifying foreign chemical compounds and medications in the subject's bloodstream.
   components:
@@ -23,7 +23,7 @@
 
 - type: entity
   parent: BaseItem
-  id: HealthAnalyzerUpgradeModuleSunrise
+  id: SunriseHealthAnalyzerUpgradeModule
   name: bloodstream analyzer upgrade module
   description: A compact diagnostic firmware chip that upgrades a standard health analyzer or MedTek cartridge to detect foreign chemicals in the bloodstream.
   components:

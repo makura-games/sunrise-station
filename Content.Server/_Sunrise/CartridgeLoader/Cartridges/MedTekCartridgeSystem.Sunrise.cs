@@ -10,6 +10,8 @@ namespace Content.Server.CartridgeLoader.Cartridges;
 /// </summary>
 public sealed partial class MedTekCartridgeSystem
 {
+    /* Расширение системы картриджа MedTek для поддержки химического анализа крови. */
+
     /// <summary>
     /// Проверяет, установлен ли в загрузчике хотя бы один улучшенный картридж MedTek.
     /// </summary>

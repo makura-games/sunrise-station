@@ -28,8 +28,8 @@
   - DefibrillatorCompact
   - AdvancedDefibrillatorCompact
   - DnaInjector
-  - HandheldHealthAnalyzerAdvancedSunrise
-  - HealthAnalyzerUpgradeModuleSunrise
+  - SunriseHandheldHealthAnalyzerAdvanced
+  - SunriseHealthAnalyzerUpgradeModule
 
 - type: latheRecipePack
   id: SurgeryDynamicSunrise
