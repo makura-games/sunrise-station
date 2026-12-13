@@ -28,8 +28,8 @@
   description: A compact diagnostic firmware chip that upgrades a standard health analyzer or MedTek cartridge to detect foreign chemicals in the bloodstream.
   components:
   - type: Sprite
-    sprite: Objects/Devices/circuitboard.rsi
-    state: security
+    sprite: Objects/Misc/module.rsi
+    state: medical
   - type: Item
     size: Tiny
   - type: HealthAnalyzerUpgrade
