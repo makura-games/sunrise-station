@@ -19,7 +19,7 @@
 
 - type: entity
   parent: MedTekCartridge
-  id: MedTekCartridgeAdvanced
+  id: MedTekCartridgeAdvancedSunrise
   name: advanced MedTek cartridge
   description: An upgraded medical diagnostic program capable of analyzing foreign chemical compounds in the bloodstream.
   components:

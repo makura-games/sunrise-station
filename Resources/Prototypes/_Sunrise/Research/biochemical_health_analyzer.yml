@@ -8,5 +8,5 @@
   tier: 1
   cost: 4000
   recipeUnlocks:
-    - HandheldHealthAnalyzerAdvanced
-    - HealthAnalyzerUpgradeModule
+    - HandheldHealthAnalyzerAdvancedSunrise
+    - HealthAnalyzerUpgradeModuleSunrise

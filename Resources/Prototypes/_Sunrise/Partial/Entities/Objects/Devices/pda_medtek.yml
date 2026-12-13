@@ -4,10 +4,10 @@
   - type: EntityTableContainerFill
     containers:
       preinstalled-program-container: !type:AllSelector
-        children:
+        children: !clear
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
-        - id: MedTekCartridgeAdvanced
+        - id: MedTekCartridgeAdvancedSunrise
 
 - type: !PartialOnly entity
   id: ERTMedicPDA
@@ -15,12 +15,12 @@
   - type: EntityTableContainerFill
     containers:
       preinstalled-program-container: !type:AllSelector
-        children:
+        children: !clear
         - id: CrewManifestCartridge
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: MedTekCartridgeAdvanced
+        - id: MedTekCartridgeAdvancedSunrise
         - id: WantedListCartridge
         - id: LogProbeCartridge
         - id: AstroNavCartridge
@@ -35,12 +35,12 @@
   - type: EntityTableContainerFill
     containers:
       preinstalled-program-container: !type:AllSelector
-        children:
+        children: !clear
         - id: CrewManifestCartridge
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: MedTekCartridgeAdvanced
+        - id: MedTekCartridgeAdvancedSunrise
         - id: WantedListCartridge
         - id: LogProbeCartridge
         - id: AstroNavCartridge

@@ -1,10 +1,10 @@
-ent-HandheldHealthAnalyzerAdvanced = продвинутый анализатор здоровья
-    .desc = Улучшенный ручной сканер тела, способный определять посторонние химические вещества и медикаменты в кровотоке пациента.
+ent-HandheldHealthAnalyzerAdvancedSunrise = продвинутый анализатор здоровья
+    .desc = Усиленный ручной медицинский сканер с дополнительным спектрометрическим датчиком и ярким индикатором на корпусе.
 
-ent-HealthAnalyzerUpgradeModule = модуль химического анализа крови
-    .desc = Компактный диагностический чип, позволяющий улучшить обычный анализатор здоровья или картридж МедТек для определения веществ в кровотоке.
+ent-HealthAnalyzerUpgradeModuleSunrise = модуль химического анализа крови
+    .desc = Миниатюрная диагностическая микросхема с позолоченными контактами и крошечным оптическим сенсором.
 
-ent-MedTekCartridgeAdvanced = продвинутый картридж МедТек
+ent-MedTekCartridgeAdvancedSunrise = продвинутый картридж МедТек
     .desc = Улучшенная медицинская диагностическая программа с поддержкой анализа химических веществ в кровотоке.
 
 med-tek-advanced-program-name = МедТек+
@@ -13,7 +13,7 @@ research-technology-advanced-health-analyzer = Продвинутый химич
 
 health-analyzer-upgrade-success = Модуль химического анализа крови успешно установлен.
 health-analyzer-upgrade-already-installed = Устройство уже оснащено модулем химического анализа крови.
-health-analyzer-upgrade-examined = Установлен [color=cyan]модуль химического анализа крови[/color].
+health-analyzer-upgrade-examined = Установлен {"[color=cyan]"}модуль химического анализа крови{"[/color]"}.
 
 health-analyzer-window-chemicals-header = Вещества в кровотоке:
 health-analyzer-window-chemicals-amount = {$quantity} u ({$percent}%)

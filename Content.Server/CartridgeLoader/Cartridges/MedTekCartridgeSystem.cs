@@ -1,4 +1,3 @@
-using Content.Server._Sunrise.Medical.Components; // Sunrise edit - компонент улучшения картриджа
 using Content.Server.Medical; // Sunrise edit - система анализатора здоровья
 using Content.Server.Medical.Components;
 using Content.Shared.CartridgeLoader;
@@ -21,8 +20,7 @@ public sealed partial class MedTekCartridgeSystem : EntitySystem
     private void OnCartridgeAdded(Entity<MedTekCartridgeComponent> ent, ref CartridgeAddedEvent args)
     {
         var analyzer = EnsureComp<HealthAnalyzerComponent>(args.Loader); // Sunrise edit - получить компонент анализатора
-        var hasUpgrade = HasComp<BloodstreamCartridgeUpgradeComponent>(ent); // Sunrise edit - проверить наличие улучшения на картридже
-        _healthAnalyzer.SetShowReagents(args.Loader, hasUpgrade, analyzer); // Sunrise edit - включить или выключить анализ реагентов
+        SyncMedTekShowReagents(args.Loader, analyzer); // Sunrise edit - синхронизировать анализ реагентов по всем картриджам
     }
 
     private void OnCartridgeRemoved(Entity<MedTekCartridgeComponent> ent, ref CartridgeRemovedEvent args)
@@ -31,6 +29,9 @@ public sealed partial class MedTekCartridgeSystem : EntitySystem
         if (!_cartridgeLoaderSystem.HasProgram<MedTekCartridgeComponent>(args.Loader.AsNullable()))
         {
             RemComp<HealthAnalyzerComponent>(args.Loader);
+            return; // Sunrise edit - завершить обработку после удаления анализатора
         }
+
+        SyncMedTekShowReagents(args.Loader, ignoredCartridge: ent.Owner); // Sunrise edit - обновить флаг анализа реагентов по оставшимся картриджам
     }
 }
