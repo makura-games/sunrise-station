@@ -70,7 +70,7 @@
   name: proto-kinetic blaster
   id: SunriseWeaponProtoKineticBlaster
   parent: [BaseItem, BaseSalvageMiningContraband]
-  description: Fires low-damage kinetic bolts at a shorter range. Can be used like price-gun.
+  description: Fires low-damage kinetic bolts at a shorter range. Can be used like a price gun.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_blaster.rsi
@@ -133,7 +133,7 @@
   name: proto-kinetic repeater
   id: WeaponProtoKineticRepeater
   parent: [ BaseWeaponExpeditionFiringPin, BaseItem, BaseSalvageMiningContraband ]
-  description: Fires a barrage of low-damage kinetic bolts at a short range. Can be used like price-gun.
+  description: Fires a barrage of low-damage kinetic bolts at a short range. Can be used like a price gun.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_repeater.rsi
@@ -325,7 +325,7 @@
         pitch: 1.8
         variation: 0.08
   - type: BasicEntityAmmoProvider
-    proto: BulletKineticChain
+    proto: SunriseBulletKineticChain
     capacity: 12
     count: 12
   - type: GunWieldBonus
@@ -484,9 +484,6 @@
   - type: Item
     sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_heavy.rsi
     size: Ginormous
-  - type: GunWieldBonus
-    minAngle: -2
-    maxAngle: -16
   - type: Gun
     projectileSpeed: 20
     fireRate: 2
@@ -496,6 +493,7 @@
     maxAngle: 15
     availableModes:
     - SemiAuto
+    bigTrigger: true
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg
       params:
@@ -511,7 +509,6 @@
     proto: BulletKineticShuttle
     capacity: 5
     count: 5
-    bigTrigger: true
   - type: AmmoCounter
   - type: Appearance
   - type: GenericVisualizer
@@ -544,7 +541,7 @@
   name: experimental proto-kinetic accelerator
   id: SunriseWeaponProtoKineticAcceleratorExperimental
   parent: WeaponProtoKineticAccelerator
-  description: An experimental proto-kinetic accelerator with an expanded housing for four PKA modkits, even from the same category.
+  description: An experimental proto-kinetic accelerator with an expanded housing for three PKA modkits, even from the same category.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Basic/experimental_kinetic_accelerator.rsi

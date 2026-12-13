@@ -1,5 +1,5 @@
 ent-SunriseWeaponProtoKineticAcceleratorExperimental = experimental proto-kinetic accelerator
-    .desc = An experimental proto-kinetic accelerator with an expanded housing for four PKA modkits, even from the same category.
+    .desc = An experimental proto-kinetic accelerator with an expanded housing for three PKA modkits, even from the same category.
 
 ent-SunriseWeaponProtoKineticAcceleratorAdmeme = experimental proto-kinetic accelerator
     .desc = A proto-kinetic accelerator with a housing for ten modkits, including multiple modkits from the same category.
@@ -11,7 +11,7 @@ ent-SunriseWeaponProtoKineticBlaster = proto-kinetic blaster
     .desc = Fires low-damage kinetic bolts at a shorter range. Can be used like a price gun.
 
 ent-WeaponProtoKineticRepeater = proto-kinetic repeater
-    .desc = Fires a barrage of medium-damage kinetic bolts at a short range. Can be used like a price gun.
+    .desc = Fires a barrage of low-damage kinetic bolts at a short range. Can be used like a price gun.
 
 ent-WeaponProtoKineticHeavy = portable "Matter Dematerializer"
     .desc = A stationary salvager mining turret converted into a portable variant. Extremely heavy and exceptionally effective at excavating asteroids or the faces of anyone who interferes.
