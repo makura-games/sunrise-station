@@ -19,9 +19,9 @@ public sealed partial class VoteManager
     {
         Logger.Info($"[LustVote] Starting Lust preset vote. Players: {_playerManager.PlayerCount}; selected this cycle: [{string.Join(", ", _presetVoteCycle.SelectedPresetIds)}].");
 
-        if (!_prototypeManager.TryIndex<GameVotingPoolPrototype>(_cfg.GetCVar(SunriseCCVars.GamePresetPool), out var votePrototype))
+        if (!_prototypeManager.TryIndex<GameVotingPoolPrototype>(_cfg.GetCVar(SunriseCCVars.GameVotingPool), out var votePrototype))
         {
-            Logger.Warning($"[LustVote] Vote prototype '{_cfg.GetCVar(SunriseCCVars.GamePresetPool)}' was not found; no preset vote will be created.");
+            Logger.Warning($"[LustVote] Vote prototype '{_cfg.GetCVar(SunriseCCVars.GameVotingPool)}' was not found; no preset vote will be created.");
             return false;
         }
 
@@ -73,7 +73,7 @@ public sealed partial class VoteManager
     private bool CanCallSunrisePresetVote()
     {
 
-        if (!_prototypeManager.TryIndex<GameVotingPoolPrototype>(_cfg.GetCVar(SunriseCCVars.GamePresetPool), out var votePrototype))
+        if (!_prototypeManager.TryIndex<GameVotingPoolPrototype>(_cfg.GetCVar(SunriseCCVars.GameVotingPool), out var votePrototype))
             return false;
 
         var ticker = _entityManager.System<GameTicker>();
@@ -83,17 +83,6 @@ public sealed partial class VoteManager
             .Select(preset => preset.ID)
             .Distinct()
             .ToList();
-
-        if (presetIds.Count == 0 && categories.Count == 0 &&
-            _prototypeManager.TryIndex<GamePresetPoolPrototype>(_cfg.GetCVar(SunriseCCVars.GamePresetPool), out var specialPool))
-        {
-            presetIds = ticker.GetEligibleVotePresets(
-                    specialPool.Presets,
-                    _playerManager.PlayerCount,
-                    _presetVoteCycle.SelectedPresetIds)
-                .Keys
-                .ToList();
-        }
 
         if (presetIds.Count == 0)
             return _presetVoteCycle.SelectedPresetIds.Count > 0;
@@ -106,7 +95,7 @@ public sealed partial class VoteManager
         var ticker = _entityManager.System<GameTicker>();
         var playerCount = _playerManager.PlayerCount;
         var ignorePlayerLimits = _cfg.GetCVar(SunriseCCVars.IgnorePresetPlayerLimits);
-        var presetPoolId = _cfg.GetCVar(SunriseCCVars.GamePresetPool);
+        var presetPoolId = _cfg.GetCVar(SunriseCCVars.GameVotingPool);
         _prototypeManager.TryIndex<GamePresetPoolPrototype>(presetPoolId, out var presetPool);
         var categories = new Dictionary<string, List<GamePresetPrototype>>();
 

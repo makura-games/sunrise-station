@@ -5,18 +5,19 @@ using Content.Server._Sunrise.Presets;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
 using Content.Shared._Sunrise.SunriseCCVars;
+using JetBrains.Annotations;
 
 // ReSharper disable once CheckNamespace
 namespace Content.Server.Voting.Managers;
 
 public sealed partial class VoteManager
 {
+    [PublicAPI]
     public string GetSunrisePresetVoteStatus()
     {
         var builder = new StringBuilder();
         var votePrototypeId = _cfg.GetCVar(SunriseCCVars.GamePresetPool);
         var playerCount = _playerManager.PlayerCount;
-        var ticker = _entityManager.System<GameTicker>();
 
         builder.AppendLine($"Vote prototype: {votePrototypeId}");
         builder.AppendLine($"Players: {playerCount}");
@@ -39,9 +40,11 @@ public sealed partial class VoteManager
         return builder.ToString();
     }
 
+    [PublicAPI]
     public bool StartSunrisePresetVote() =>
         TryCreateSunrisePresetVote(null);
 
+    [PublicAPI]
     public void ResetSunrisePresetVote() =>
         _presetVoteCycle.Reset();
 }
