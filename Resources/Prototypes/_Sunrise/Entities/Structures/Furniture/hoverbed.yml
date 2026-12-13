@@ -80,6 +80,39 @@
     netsync: false
   - type: StaticPrice
     price: 200
+  - type: Construction
+    graph: SunriseHoverBedHolo
+    node: hoverbed
+    deconstructionTarget: hoverbed
+
+- type: entity
+  parent: SunriseHoverBedHolo
+  id: SunriseHoverBedHoloSmart
+  name: smart holographic hoverbed
+  description: A compact holographic hoverbed with a personal AI. It can follow a person.
+  components:
+  - type: Construction
+    graph: SunriseHoverBedHolo
+    node: smart
+  - type: HoverBedFollow
+  - type: PettableOnInteract
+    allowedOrders:
+    - Follow
+    - Stay
+  - type: InputMover
+  - type: MobMover
+  - type: Physics
+    bodyType: KinematicController
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 4.5
+  - type: HTN
+    enabled: false
+    rootTask:
+      task: PetCompound
+    blackboard:
+      FollowCloseRange: !type:Single 1.25
+      FollowRange: !type:Single 1.5
 
 
 - type: entity
