@@ -3,7 +3,6 @@ using Robust.Shared.Network;
 
 namespace Content.Server.Administration.Managers;
 
-// Sunrise-start - деадмин сохраняется при переподключении
 public sealed partial class AdminManager
 {
     /// <summary>
@@ -33,4 +32,3 @@ public sealed partial class AdminManager
             data.Active = false;
     }
 }
-// Sunrise-end

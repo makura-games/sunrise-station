@@ -104,7 +104,7 @@ namespace Content.Server.Administration.Managers
                 UpdateDatabaseDeadminnedState(session, true);
             // Sunrise edit end
             reg.Data.Active = false;
-            SetDeadminned(session.UserId, true); // Sunrise-Edit - запоминаем deadmin на случай переподключения
+            SetDeadminned(session.UserId, true); // Sunrise added - запоминаем deadmin на случай переподключения
 
             SendPermsChangedEvent(session);
             UpdateAdminStatus(session);
@@ -183,7 +183,7 @@ namespace Content.Server.Administration.Managers
                 UpdateDatabaseDeadminnedState(session, false);
             // Sunrise edit end
             reg.Data.Active = true;
-            SetDeadminned(session.UserId, false); // Sunrise-Edit - readmin снимает сохранённый deadmin
+            SetDeadminned(session.UserId, false); // Sunrise added - readmin снимает сохранённый deadmin
 
             if (!reg.Data.Stealth)
             {
@@ -449,10 +449,10 @@ namespace Content.Server.Administration.Managers
             if (session.Status != SessionStatus.InGame)
                 return null;
 
-            // Sunrise-start - восстанавливаем deadmin после переподключения.
+            // Sunrise added start - восстанавливаем deadmin после переподключения.
             if (result != null)
                 ApplyDeadminned(session.UserId, result.Value.dat);
-            // Sunrise-end
+            // Sunrise added end
 
             return result;
         }
