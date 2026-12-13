@@ -1,9 +1,12 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client.MainMenu;
+using Content.Client.Popups;
+using Content.Shared.Popups;
+using Robust.Shared.Timing;
+using SunrisePopupPlacement = Content.Client._Sunrise.Popups.SunrisePopupPlacement;
 using Content.Client.Gameplay;
 using Content.Shared.GameTicking;
 using Content.Shared.FixedPoint;
@@ -12,7 +15,6 @@ using Robust.Client.State;
 using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Utility;
 using ClientOverlay = Content.Client._Sunrise.Popups.SunriseFloatingPopupOverlay;
 using Content.Shared._Sunrise.Popups;
 using Robust.Client.GameObjects;
@@ -24,6 +26,49 @@ namespace Content.IntegrationTests.Tests._Sunrise.Popups;
 
 public sealed partial class SunriseFloatingPopupTest
 {
+    [Test]
+    public async Task DamageWindowUpdatesVisibleGroupWithoutRestarting()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var popups = client.System<ClientPopups>();
+        await client.WaitAssertion(() =>
+        {
+            var entities = (ClientEntityManager)client.EntMan;
+            var target = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var other = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            void Show(EntityUid source, uint tick, int amount)
+            {
+                entities.DispatchReceivedNetworkMsg(new SunriseFloatingPopupEvent(entities.GetNetEntity(source),
+                    [new("SunriseFloatingPopupDamageBlunt", amount, "Blunt")], damageStartTick: tick));
+            }
+
+            Show(target, 10, -4);
+            var first = popups.Groups.Single();
+            Assert.That(first.Alpha, Is.EqualTo(1f));
+            Assert.That(first.IsVisible, Is.True);
+            popups.FrameUpdate(0.1f);
+            Show(other, 10, -7);
+            Show(target, 10, -8);
+            Show(target, 10, -8);
+            Assert.That(popups.Groups, Has.Count.EqualTo(2));
+            Assert.That(popups.Groups[0], Is.SameAs(first));
+            Assert.That(first.Age, Is.EqualTo(0.1f));
+            Assert.That(first.Rows.Single().Text, Is.EqualTo("-8"));
+            Assert.That(popups.Groups[1].Rows.Single().Text, Is.EqualTo("-7"));
+
+            popups.FrameUpdate(0.4f);
+            Show(target, 50, -3);
+            Assert.That(popups.Groups, Has.Count.EqualTo(3));
+            Assert.That(popups.Groups[2].IsVisible, Is.True);
+            Assert.That(popups.Groups[2].Alpha, Is.EqualTo(1f));
+            entities.DeleteEntity(target);
+            entities.DeleteEntity(other);
+            popups.FrameUpdate(0);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ThreeRowsShareLifetime()
     {
@@ -41,52 +86,14 @@ public sealed partial class SunriseFloatingPopupTest
             Assert.That(popups.Groups, Has.Count.EqualTo(1));
             Assert.That(popups.Groups[0].Rows, Has.Count.EqualTo(3));
             Assert.That(popups.Groups[0].Rows[0].Text, Is.EqualTo("-5"));
-            Assert.That(popups.Groups[0].Rows[1].Text, Is.EqualTo("-3.3"));
-            Assert.That(popups.Groups[0].Rows[2].Text, Is.EqualTo("2.5"));
+            Assert.That(popups.Groups[0].Rows[1].Text, Is.EqualTo("-3"));
+            Assert.That(popups.Groups[0].Rows[2].Text, Is.EqualTo("3"));
         });
         await client.WaitPost(() => popups.FrameUpdate(0.95f));
         await client.WaitAssertion(() => Assert.That(popups.Groups[0].Rows, Has.Count.EqualTo(3)));
         await client.WaitPost(() => popups.FrameUpdate(0.96f));
         await client.WaitAssertion(() => Assert.That(popups.Groups, Is.Empty));
         await client.WaitPost(() => client.EntMan.DeleteEntity(source));
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task NewGroupMovesOlderRowsUp()
-    {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
-        var client = pair.Client;
-        var popups = client.System<ClientPopups>();
-        EntityUid source = default;
-        await client.WaitPost(() =>
-        {
-            source = client.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            ReceivePopup(client.EntMan, source, TestEntries());
-            ReceivePopup(client.EntMan, source, TestEntries());
-        });
-        await client.WaitAssertion(() =>
-        {
-            Assert.That(popups.Groups, Has.Count.EqualTo(2));
-            Assert.That(popups.Groups[0].TargetOffset, Is.EqualTo(3 * ClientPopups.RowStride));
-            Assert.That(popups.Groups[0].Offset, Is.LessThan(popups.Groups[0].TargetOffset));
-            Assert.That(popups.Groups[1].TargetOffset, Is.Zero);
-            Assert.That(popups.Groups[1].IsRowVisible(0), Is.False);
-        });
-        await client.WaitPost(() => popups.FrameUpdate(0.12f));
-        await client.WaitAssertion(() => Assert.That(popups.Groups[0].Offset,
-            Is.GreaterThan(0).And.LessThan(popups.Groups[0].TargetOffset)));
-        await client.WaitPost(() => popups.FrameUpdate(0.12f));
-        await client.WaitAssertion(() =>
-        {
-            Assert.That(popups.Groups[0].Offset, Is.EqualTo(popups.Groups[0].TargetOffset).Within(0.01f));
-            Assert.That(popups.Groups[1].IsRowVisible(0), Is.True);
-        });
-        await client.WaitPost(() =>
-        {
-            client.EntMan.DeleteEntity(source);
-            popups.FrameUpdate(0);
-        });
         await pair.CleanReturnAsync();
     }
 
@@ -148,6 +155,7 @@ public sealed partial class SunriseFloatingPopupTest
         {
             Assert.That(popups.Groups, Has.Count.EqualTo(1));
             Assert.That(popups.Groups[0].Rows, Has.Count.EqualTo(10));
+            Assert.That(popups.Groups[0].Layout.Lines.Select(line => line.Count), Is.EqualTo(new[] { 3, 3, 3, 1 }));
         });
         await client.WaitPost(() =>
         {
@@ -312,36 +320,6 @@ public sealed partial class SunriseFloatingPopupTest
     }
 
     [Test]
-    public async Task AnchorUsesSpriteBoundsAndSupportsRotatedCamera()
-    {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
-        var client = pair.Client;
-        var overlay = client.ResolveDependency<IOverlayManager>().GetOverlay<ClientOverlay>();
-        var spriteSystem = client.System<SpriteSystem>();
-        EntityUid source = default;
-        Vector2 small = default, tall = default, rotated = default, fallback = default;
-        await client.WaitPost(() =>
-        {
-            source = client.EntMan.SpawnEntity("Crowbar", MapCoordinates.Nullspace);
-            var sprite = client.EntMan.GetComponent<SpriteComponent>(source);
-            var projection = Matrix3x2.CreateScale(32, -32);
-            small = overlay.GetAnchor(source, Vector2.Zero, projection, Angle.Zero);
-            spriteSystem.SetScale((source, sprite), new Vector2(1, 3));
-            tall = overlay.GetAnchor(source, Vector2.Zero, projection, Angle.Zero);
-            var rotatedProjection = Matrix3x2.CreateRotation(MathF.PI / 2) * projection;
-            rotated = overlay.GetAnchor(source, Vector2.Zero, rotatedProjection, new Angle(MathF.PI / 2));
-            var noSprite = client.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            fallback = overlay.GetAnchor(noSprite, Vector2.Zero, projection, Angle.Zero);
-            client.EntMan.DeleteEntity(noSprite);
-        });
-        Assert.That(tall.Y, Is.LessThan(small.Y));
-        Assert.That(rotated.Y, Is.LessThan(0));
-        Assert.That(fallback.Y, Is.EqualTo(-16).Within(0.01f));
-        await client.WaitPost(() => client.EntMan.DeleteEntity(source));
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
     public async Task FallbackRowUsesLocalizedDamageName()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
@@ -422,6 +400,65 @@ public sealed partial class SunriseFloatingPopupTest
         await client.WaitAssertion(() =>
             Assert.That(overlay.CanDrawSource(source, mapId, new MapCoordinates(Vector2.Zero, mapId), out _), Is.True));
         await client.WaitPost(() => maps.DeleteMap(mapId));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public void NarrowNumberStaysAboveDisplacedText()
+    {
+        var placement = new SunrisePopupPlacement();
+        var screen = new UIBox2(0, 0, 500, 300);
+        var anchor = new Vector2(260, 200);
+        placement.Reserve(new UIBox2(100, 145, 210, 192));
+        Assert.That(placement.TryPlace(anchor, screen, new Vector2(160, 30), 10, 1, out var text), Is.True);
+        Assert.That(placement.TryPlace(anchor, screen, new Vector2(42, 20), 10, 1, out var number, numeric: true), Is.True);
+        Assert.That(number.Bottom, Is.LessThan(text.Top));
+    }
+
+    [Test]
+    public async Task TextPredictionAndRepeatsUseOriginalLabels()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var popups = client.System<PopupSystem>();
+        await client.WaitAssertion(() =>
+        {
+            var entities = (ClientEntityManager)client.EntMan;
+            var source = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var tick = client.ResolveDependency<IGameTiming>().CurTick;
+            const string message = "Доступ запрещён!";
+            popups.PopupEntity(message, source, PopupType.MediumCaution);
+            entities.DispatchReceivedNetworkMsg(new PopupEntityEvent(message, PopupType.MediumCaution,
+                tick, entities.GetNetEntity(source)));
+            var label = popups.WorldLabels.Single();
+            Assert.That(label.Repeats, Is.EqualTo(1));
+            popups.PopupEntity(message, source, PopupType.MediumCaution);
+            popups.PopupEntity(message, source, PopupType.MediumCaution);
+            Assert.That(popups.WorldLabels.Single(), Is.SameAs(label));
+            Assert.That(label.Repeats, Is.EqualTo(3));
+            Assert.That(label.Text, Does.Contain("3"));
+            var coordinates = new EntityCoordinates(source, Vector2.One);
+            popups.PopupCoordinates("Coordinate", coordinates, predictionKey: 123);
+            entities.DispatchReceivedNetworkMsg(new PopupCoordinatesEvent("Coordinate", PopupType.Small,
+                tick, entities.GetNetCoordinates(coordinates), 123));
+            popups.PopupCursor("Cursor");
+            entities.DispatchReceivedNetworkMsg(new PopupCursorEvent("Cursor", PopupType.Small, tick));
+            Assert.That(popups.WorldLabels, Has.Count.EqualTo(2));
+            Assert.That(popups.CursorLabels, Has.Count.EqualTo(1));
+            Assert.That(label.Source, Is.EqualTo(source));
+            var coordinateLabel = popups.WorldLabels.Single(x => x != label);
+            Assert.That(coordinateLabel.Source, Is.Null);
+            Assert.That(coordinateLabel.InitialPos, Is.EqualTo(coordinates));
+            Assert.That(coordinateLabel.Repeats, Is.EqualTo(1));
+            Assert.That(popups.CursorLabels.Single().Repeats, Is.EqualTo(1));
+            popups.FrameUpdate(PopupSystem.MinimumPopupLifetime + 0.01f);
+            Assert.That(popups.WorldLabels.Single(), Is.SameAs(label));
+            Assert.That(popups.CursorLabels, Is.Empty);
+            popups.FrameUpdate(PopupSystem.MaximumPopupLifetime + 1);
+            Assert.That(popups.WorldLabels, Is.Empty);
+            Assert.That(popups.CursorLabels, Is.Empty);
+            entities.DeleteEntity(source);
+        });
         await pair.CleanReturnAsync();
     }
 

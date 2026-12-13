@@ -23,13 +23,11 @@ public sealed partial class SunriseFloatingPopupStylePrototype : IPrototype
     public Color AccentColor = Color.LightGray;
 
     /// <summary>
-    /// Готовая иконка; при её отсутствии используется геометрический значок.
+    /// Иконка плашки. Если она не задана, перед числом выводится локализованная подпись.
     /// </summary>
     [DataField]
     public SpriteSpecifier? Icon;
 
-    [DataField]
-    public SunriseFloatingPopupGlyph Glyph;
 
     /// <summary>
     /// Показывать ли знак «+» перед положительным значением.
@@ -42,29 +40,4 @@ public sealed partial class SunriseFloatingPopupStylePrototype : IPrototype
     /// </summary>
     [DataField]
     public int Order;
-}
-
-/// <summary>
-/// Статические геометрические значки для плашек без отдельной текстуры.
-/// </summary>
-public enum SunriseFloatingPopupGlyph : byte
-{
-    None,
-    Impact,
-    Slash,
-    Pierce,
-    Flame,
-    Snowflake,
-    Lightning,
-    Poison,
-    Radiation,
-    Breathing,
-    Blood,
-    Cell,
-    Acid,
-    Crack,
-    Star,
-    Wound,
-    Cross,
-    Gear,
 }

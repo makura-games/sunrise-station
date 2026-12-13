@@ -22,8 +22,11 @@ public readonly record struct SunriseFloatingPopupEntry(
 public sealed class SunriseFloatingPopupEvent(
     NetEntity source,
     SunriseFloatingPopupEntry[] entries,
-    MapCoordinates? fallbackPosition = null) : EntityEventArgs
+    MapCoordinates? fallbackPosition = null,
+    uint? damageStartTick = null) : EntityEventArgs
 {
+    // Вместе с целью определяет одну обновляемую плашку. Без тика сообщение самостоятельное.
+    public readonly uint? DamageStartTick = damageStartTick;
     public readonly NetEntity Source = source;
     public readonly SunriseFloatingPopupEntry[] Entries = entries;
     public readonly MapCoordinates? FallbackPosition = fallbackPosition;

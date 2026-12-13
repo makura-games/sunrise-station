@@ -21,6 +21,17 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         if (entries.Length == 0 || Deleted(source))
             return;
 
+        MapCoordinates? fallbackPosition = null;
+        if (_xformQuery.TryGetComponent(source, out var xform) && xform.MapID != MapId.Nullspace)
+            fallbackPosition = _transform.GetMapCoordinates(source, xform);
+
+        Show(GetNetEntity(source), entries, recipients, fallbackPosition);
+    }
+
+    // За время накопления урона цель может быть уничтожена.
+    internal void Show(NetEntity source, SunriseFloatingPopupEntry[] entries, Filter recipients,
+        MapCoordinates? fallbackPosition, uint? damageStartTick = null)
+    {
         var rows = new List<SunriseFloatingPopupEntry>(entries.Length);
         foreach (var entry in entries)
         {
@@ -33,12 +44,8 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         if (rows.Count == 0)
             return;
 
-        MapCoordinates? fallbackPosition = null;
-        if (_xformQuery.TryGetComponent(source, out var xform) && xform.MapID != MapId.Nullspace)
-            fallbackPosition = _transform.GetMapCoordinates(source, xform);
-
         // Собственный массив нужен также для очереди реплея: вызывающий код может переиспользовать исходные строки.
-        var message = new SunriseFloatingPopupEvent(GetNetEntity(source), rows.ToArray(), fallbackPosition);
+        var message = new SunriseFloatingPopupEvent(source, rows.ToArray(), fallbackPosition, damageStartTick);
         RaiseNetworkEvent(message, recipients, recordReplay: false);
     }
 }

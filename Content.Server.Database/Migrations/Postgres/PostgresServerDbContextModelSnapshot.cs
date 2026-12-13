@@ -1632,6 +1632,54 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("server_ban_hit", (string)null);
                 });
 
+            // Sunrise added start - снимки настроек и их нормализованные значения
+            modelBuilder.Entity("Content.Server.Database.SunrisePlayerSetting", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Setting")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("setting");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("value");
+
+                    b.HasKey("UserId", "Setting")
+                        .HasName("PK_sunrise_player_setting");
+
+                    b.HasIndex("Setting", "Value")
+                        .HasDatabaseName("IX_sunrise_player_setting_setting_value");
+
+                    b.ToTable("sunrise_player_setting", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.SunrisePlayerSettingsSnapshot", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTime>("LastSeenUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_utc");
+
+                    b.HasKey("UserId")
+                        .HasName("PK_sunrise_player_settings_snapshot");
+
+                    b.HasIndex("LastSeenUtc")
+                        .HasDatabaseName("IX_sunrise_player_settings_snapshot_last_seen_utc");
+
+                    b.ToTable("sunrise_player_settings_snapshot", (string)null);
+                });
+            // Sunrise added end
+
             modelBuilder.Entity("Content.Server.Database.Trait", b =>
                 {
                     b.Property<int>("Id")
@@ -2383,6 +2431,20 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.Navigation("Connection");
                 });
 
+            // Sunrise added start - связь только между новыми таблицами статистики
+            modelBuilder.Entity("Content.Server.Database.SunrisePlayerSetting", b =>
+                {
+                    b.HasOne("Content.Server.Database.SunrisePlayerSettingsSnapshot", "Snapshot")
+                        .WithMany("Values")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_sunrise_player_setting_sunrise_player_settings_snapshot_use~");
+
+                    b.Navigation("Snapshot");
+                });
+            // Sunrise added end
+
             modelBuilder.Entity("Content.Server.Database.Trait", b =>
                 {
                     b.HasOne("Content.Server.Database.Profile", "Profile")
@@ -2544,6 +2606,13 @@ namespace Content.Server.Database.Migrations.Postgres
 
                     b.Navigation("Rounds");
                 });
+
+            // Sunrise added start - значения сохранённого снимка
+            modelBuilder.Entity("Content.Server.Database.SunrisePlayerSettingsSnapshot", b =>
+                {
+                    b.Navigation("Values");
+                });
+            // Sunrise added end
 #pragma warning restore 612, 618
         }
     }

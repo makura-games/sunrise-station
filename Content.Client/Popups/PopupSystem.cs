@@ -30,6 +30,10 @@ public sealed partial class PopupSystem : SharedPopupSystem
     public IReadOnlyCollection<WorldPopupLabel> WorldLabels => _aliveWorldLabels.Values;
     public IReadOnlyCollection<CursorPopupLabel> CursorLabels => _aliveCursorLabels.Values;
 
+    // Sunrise added start - общий вывод текста и чисел
+    internal _Sunrise.Popups.SunrisePopupPresenter? Presenter { get; set; }
+    // Sunrise added end
+
     private readonly Dictionary<WorldPopupData, WorldPopupLabel> _aliveWorldLabels = new();
     private readonly Dictionary<CursorPopupData, CursorPopupLabel> _aliveCursorLabels = new();
 
@@ -114,6 +118,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
         var label = new WorldPopupLabel(coordinates)
         {
+            Source = entity, // Sunrise added - сохраняем цель для размещения над спрайтом
             Text = message,
             Type = type,
         };
@@ -322,6 +327,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
         if (_aliveWorldLabels.Count == 0 && _aliveCursorLabels.Count == 0)
             return;
 
+        frameTime /= Presenter?.Duration ?? 1f; // Sunrise added - длительность мировых и курсорных сообщений
+
         if (_aliveWorldLabels.Count > 0)
         {
             var aliveWorldToRemove = new ValueList<WorldPopupData>();
@@ -367,6 +374,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
     public sealed class WorldPopupLabel(EntityCoordinates coordinates) : PopupLabel
     {
+        public EntityUid? Source { get; init; } // Sunrise added - у сообщений по координатам цель отсутствует
+
         /// <summary>
         /// The original EntityCoordinates of the label.
         /// </summary>

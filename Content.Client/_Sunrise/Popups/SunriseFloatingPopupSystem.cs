@@ -1,4 +1,6 @@
 using System.Globalization;
+using Content.Client.DoAfter;
+using Content.Client.Popups;
 using Content.Shared._Sunrise.Popups;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
@@ -22,6 +24,7 @@ namespace Content.Client._Sunrise.Popups;
 public sealed partial class SunriseFloatingPopupSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
+    [Dependency] private PopupSystem _popups = default!;
     [Dependency] private IBaseClient _client = default!;
     [Dependency] private IStateManager _state = default!;
     [Dependency] private IReplayPlaybackManager _replay = default!;
@@ -36,14 +39,16 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
     [Dependency] private EntityQuery<MetaDataComponent> _metaQuery = default!;
 
     public const float Lifetime = 1.9f;
-    public const float AppearanceTime = 0.24f;
+    public const float AppearanceTime = 0.14f;
     public const float FadeStart = 1.35f;
-    public const float RowHeight = 26f;
-    public const float RowStride = 30f;
+    public const float RowHeight = 24f;
+    private const float GroupGap = 2f;
     public const int SourceRowLimit = 8;
     public const int GroupLimit = 128;
 
     private readonly List<PopupGroup> _groups = new();
+    private SunriseFloatingPopupOverlay _overlay = default!;
+    private float _layoutScale;
     private readonly Dictionary<EntityUid, float> _stackOffsets = new();
     private readonly Dictionary<EntityUid, PopupGroup> _olderGroups = new();
     private readonly Dictionary<ProtoId<SunriseFloatingPopupStylePrototype>, Texture?> _icons = new();
@@ -53,9 +58,13 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
     /// </summary>
     public IReadOnlyList<PopupGroup> Groups => _groups;
 
+    internal DoAfterOverlay? DoAfterBars =>
+        _overlays.TryGetOverlay<DoAfterOverlay>(out var bars) ? bars : null;
+
     public override void Initialize()
     {
         base.Initialize();
+        InitializeSettings();
         SubscribeNetworkEvent<SunriseFloatingPopupEvent>(OnPopup);
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => Clear());
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
@@ -66,7 +75,9 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         _replay.BeforeSetTick += Clear;
         _replay.AfterSetTick += Clear;
         _replay.ReplayPlaybackStopped += Clear;
-        _overlays.AddOverlay(new SunriseFloatingPopupOverlay(EntityManager, this, _resources, _config, _ui, _player));
+        _overlay = new SunriseFloatingPopupOverlay(EntityManager, this, _resources, _config, _ui, _player);
+        _overlays.AddOverlay(_overlay);
+        _popups.Presenter = Settings.Enhanced ? _overlay.Presenter : null;
     }
 
     public override void Shutdown()
@@ -77,6 +88,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         _replay.BeforeSetTick -= Clear;
         _replay.AfterSetTick -= Clear;
         _replay.ReplayPlaybackStopped -= Clear;
+        _popups.Presenter = null;
         _overlays.RemoveOverlay<SunriseFloatingPopupOverlay>();
         Clear();
         _icons.Clear();
@@ -85,6 +97,9 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
 
     private void OnPopup(SunriseFloatingPopupEvent message)
     {
+        if (!Settings.Enhanced)
+            return;
+
         var hasSource = TryGetEntity(message.Source, out var source) && !TerminatingOrDeleted(source.Value);
         var fallback = message.FallbackPosition is { } pos && pos.MapId != MapId.Nullspace
             ? pos
@@ -103,14 +118,13 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         var rows = new List<PopupRow>(message.Entries.Length);
         foreach (var entry in message.Entries)
         {
-            if (entry.Amount == 0)
+            if (entry.Amount == 0 ||
+                !Settings.Healing && entry.Style.Id == "SunriseFloatingPopupHealing")
                 continue;
 
             var style = _styles.ResolveStyle(entry.Style);
             var icon = ResolveIcon(style);
-            var label = icon == null && style.Glyph == SunriseFloatingPopupGlyph.None
-                ? GetFallbackLabel(entry)
-                : null;
+            var label = icon == null ? GetFallbackLabel(entry) : null;
             var amount = FormatAmount(entry.Amount, style.ShowPlusSign);
             rows.Add(new PopupRow(entry, style, label == null ? amount : label + " " + amount)
             {
@@ -124,12 +138,44 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
             return;
 
         rows.Sort(CompareRows);
-        _groups.Add(new PopupGroup(sourceUid, rows.ToArray(), fallback));
+        UpdateLayoutScale(_overlay.NumberScale);
+        PopupGroup? group = null;
+        if (message.DamageStartTick is { } start)
+        {
+            for (var i = _groups.Count - 1; i >= 0; i--)
+            {
+                if (_groups[i].DamageWindow != (message.Source, start))
+                    continue;
+
+                group = _groups[i];
+                break;
+            }
+        }
+
+        if (group == null)
+        {
+            group = new PopupGroup(sourceUid, rows.ToArray(), fallback)
+            {
+                Animate = Settings.Animations,
+                DamageWindow = message.DamageStartTick is { } tick ? (message.Source, tick) : null,
+            };
+            _groups.Add(group);
+        }
+        else
+        {
+            // Сервер присылает полную сумму. Сохраняем возраст и положение уже видимой плашки.
+            group.Rows = rows.ToArray();
+            group.LastPosition = fallback ?? group.LastPosition;
+            if (sourceUid.IsValid())
+                group.Source = sourceUid;
+        }
+
+        _overlay.Measure(group, _layoutScale);
         if (sourceUid.IsValid())
             TrimSource(sourceUid);
         while (_groups.Count > GroupLimit)
             _groups.RemoveAt(0);
-        Reflow();
+        Reflow(group.DamageWindow != null ? group.Source : null);
     }
 
     private void OnRunLevelChanged(object? sender, RunLevelChangedEventArgs args)
@@ -208,6 +254,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
+        UpdateActions(frameTime);
         if (_groups.Count == 0)
             return;
 
@@ -215,7 +262,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         for (var i = _groups.Count - 1; i >= 0; i--)
         {
             var group = _groups[i];
-            group.Age += frameTime;
+            group.Age += frameTime / Settings.Duration;
             var hasAliveSource = group.Source.IsValid() && !TerminatingOrDeleted(group.Source);
             if (hasAliveSource &&
                 _xformQuery.TryGetComponent(group.Source, out var xform) &&
@@ -245,6 +292,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
 
     private void Clear()
     {
+        _actions.Clear();
         _groups.Clear();
         _stackOffsets.Clear();
         _olderGroups.Clear();
@@ -269,7 +317,18 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         }
     }
 
-    private void Reflow()
+    internal void UpdateLayoutScale(float scale)
+    {
+        if (_layoutScale == scale)
+            return;
+
+        _layoutScale = scale;
+        foreach (var group in _groups)
+            _overlay.Measure(group, scale);
+        Reflow();
+    }
+
+    private void Reflow(EntityUid? immediateSource = null)
     {
         _stackOffsets.Clear();
         for (var i = _groups.Count - 1; i >= 0; i--)
@@ -289,7 +348,13 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
                 group.ShiftAge = 0;
             }
 
-            _stackOffsets[group.Source] = target + group.Rows.Count * RowStride;
+            if (!group.Animate || group.Source == immediateSource)
+            {
+                group.Offset = target;
+                group.ShiftAge = AppearanceTime;
+            }
+
+            _stackOffsets[group.Source] = target + group.Layout.Height + GroupGap;
         }
 
         _olderGroups.Clear();
@@ -329,11 +394,12 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
     /// <summary>
     /// Округляет число до 1 знака после запятой, сохраняя ненулевой минимум 0.1 и управляя знаком «+».
     /// </summary>
-    private static string FormatAmount(FixedPoint2 amount, bool showPlusSign)
+    private string FormatAmount(FixedPoint2 amount, bool showPlusSign)
     {
         var value = amount.Float();
         var abs = MathF.Abs(value);
-        var rounded = abs < 0.05f ? 0.1f : MathF.Round(abs, 1, MidpointRounding.AwayFromZero);
+        var digits = Settings.Fractions || abs < 1 ? 1 : 0;
+        var rounded = abs < 0.05f ? 0.1f : MathF.Round(abs, digits, MidpointRounding.AwayFromZero);
         var formatted = rounded.ToString("0.#", CultureInfo.InvariantCulture);
 
         if (value < 0)
@@ -356,8 +422,10 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
     /// </summary>
     public sealed class PopupGroup(EntityUid source, PopupRow[] rows, MapCoordinates? lastPosition = null)
     {
-        public EntityUid Source { get; } = source;
-        public IReadOnlyList<PopupRow> Rows { get; } = rows;
+        internal (NetEntity Source, uint Tick)? DamageWindow { get; init; }
+        public EntityUid Source { get; internal set; } = source;
+        public IReadOnlyList<PopupRow> Rows { get; internal set; } = rows;
+        internal readonly SunrisePopupLayout Layout = new();
         public MapCoordinates? LastPosition { get; internal set; } = lastPosition;
         public float LastWorldHalfHeight { get; internal set; } = 0.5f;
         public float Age { get; internal set; }
@@ -365,13 +433,14 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         public float TargetOffset { get; internal set; }
         internal float FromOffset;
         internal float ShiftAge;
+        internal bool Animate = true;
         internal PopupGroup? Older;
 
         public float Alpha
         {
             get
             {
-                if (Age < AppearanceTime)
+                if (Animate && DamageWindow == null && Age < AppearanceTime)
                 {
                     var t = Math.Clamp(Age / AppearanceTime, 0, 1);
                     return t * t * (3 - 2 * t);
@@ -385,18 +454,14 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
             }
         }
 
-        public float Scale => Age < AppearanceTime / 2
+        public float Scale => !Animate || DamageWindow != null ? 1f : Age < AppearanceTime / 2
             ? MathHelper.Lerp(0.88f, 1.04f, Age / (AppearanceTime / 2))
             : MathHelper.Lerp(1.04f, 1f, Math.Clamp((Age - AppearanceTime / 2) / (AppearanceTime / 2), 0, 1));
 
         /// <summary>
-        /// При сдвиге старых групп новые строки открываются только в освободившемся месте, без наложения текста.
+        /// Открываем общую рамку целиком, когда предыдущая группа освободила место.
         /// </summary>
-        public bool IsRowVisible(int index)
-        {
-            var available = Older == null ? float.PositiveInfinity : Older.Offset - Offset - 1;
-            return (Rows.Count - 1 - index) * RowStride + RowHeight * Scale <= available;
-        }
+        public bool IsVisible => Older == null || Older.Offset - Offset >= Layout.Height * Scale + 1;
     }
 
     /// <summary>
@@ -406,9 +471,10 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
     {
         public SunriseFloatingPopupEntry Entry { get; } = entry;
         public SunriseFloatingPopupStylePrototype Style { get; } = style;
-        public string Text { get; } = text;
+        public string Text { get; internal set; } = text;
         public string? Label { get; internal init; }
         public Texture? Icon { get; internal init; }
         internal int Sequence;
+        internal float ContentWidth;
     }
 }

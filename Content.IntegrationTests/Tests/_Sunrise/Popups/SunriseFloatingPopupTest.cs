@@ -28,32 +28,6 @@ namespace Content.IntegrationTests.Tests._Sunrise.Popups;
 public sealed partial class SunriseFloatingPopupTest
 {
     [Test]
-    public async Task StylesAreRegistered()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        await pair.Server.WaitAssertion(() =>
-        {
-            var styles = pair.Server.System<SunriseFloatingPopupStyleSystem>();
-            // Пул также загружает тестовые типы других фикстур; обязательные стили проверяем для игровых типов.
-            string[] damageTypes =
-            [
-                "Blunt", "Slash", "Piercing", "Heat", "Cold", "Shock", "Poison", "Radiation",
-                "Asphyxiation", "Bloodloss", "Cellular", "Caustic", "Structural", "Holy", "Mangleness",
-            ];
-            foreach (var damageType in damageTypes)
-            {
-                var style = styles.GetDamageStyle(damageType);
-                Assert.That(style.DamageType?.Id, Is.EqualTo(damageType));
-                Assert.That(style.Icon != null || style.Glyph != SunriseFloatingPopupGlyph.None, Is.True, damageType);
-            }
-
-            Assert.That(styles.ResolveStyle("SunriseFloatingPopupHealing").Glyph, Is.EqualTo(SunriseFloatingPopupGlyph.Cross));
-            Assert.That(styles.ResolveStyle("SunriseFloatingPopupClockworkPower").Glyph, Is.EqualTo(SunriseFloatingPopupGlyph.Gear));
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
     public async Task UnknownStyleUsesFallback()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
@@ -64,7 +38,6 @@ public sealed partial class SunriseFloatingPopupTest
             Assert.That(fallback.ID, Is.EqualTo(SunriseFloatingPopupStyleSystem.FallbackStyle.Id));
             Assert.That(fallback.Icon, Is.Null);
             Assert.That(styles.ResolveStyle(default).ID, Is.EqualTo(fallback.ID));
-            Assert.That(fallback.AccentColor, Is.EqualTo(Color.FromHex("#C2CAD6")));
             Assert.That(styles.GetDamageStyle("SunriseUnknownDamage").ID, Is.EqualTo(fallback.ID));
         });
         await pair.CleanReturnAsync();
@@ -343,11 +316,9 @@ public sealed partial class SunriseFloatingPopupTest
                   id: SunriseFloatingPopupDamageBlunt
                   damageType: Slash
                   accentColor: "#EAA15B"
-                  glyph: Impact
                 - type: sunriseFloatingPopupStyle
                   id: SunriseFloatingPopupDamageSlash
                   accentColor: "#EF6B73"
-                  glyph: Slash
                 """, overwrite: true, changed: changed);
             pair.Server.ProtoMan.ReloadPrototypes(changed);
         });

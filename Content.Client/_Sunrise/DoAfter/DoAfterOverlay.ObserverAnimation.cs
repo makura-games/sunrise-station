@@ -21,10 +21,11 @@ public sealed partial class DoAfterOverlay
         return remaining.TotalSeconds >= (1 - elapsed.TotalSeconds) * doAfter.ProgressSpeed;
     }
 
-    private bool IsGhostWatching(EntityUid? viewer, EntityUid target)
+    private EntityUid? GetObservedTarget(EntityUid? viewer)
         => _entManager.HasComponent<GhostComponent>(viewer)
            && _entManager.TryGetComponent<FollowerComponent>(viewer, out var follower)
-           && follower.Following == target;
+            ? follower.Following
+            : null;
 
     private float DrawObserverAnimation(
         DrawingHandleWorld handle,
@@ -51,6 +52,8 @@ public sealed partial class DoAfterOverlay
         var position = new Vector2(-texture.Width / 2f / EyeManager.PixelsPerMeter, bottom);
         handle.UseShader(_unshadedShader);
         handle.DrawTexture(texture, position, Color.White.WithAlpha(performer.Comp.Color.A * opacity));
+        if (performer.Comp.Color.A > 0)
+            RecordPopupBounds(performer.Owner, handle.GetTransform(), position, texture);
         handle.UseShader(null);
         return texture.Height;
     }

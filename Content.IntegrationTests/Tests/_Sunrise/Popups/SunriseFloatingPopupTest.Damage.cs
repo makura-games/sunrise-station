@@ -3,12 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Server._Sunrise.DamageOverlay;
-using Content.Shared._Sunrise.DamageOverlay;
 using Content.Shared._Sunrise.Popups;
+using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
+using Content.Shared.Popups;
+using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -45,6 +47,7 @@ public sealed partial class SunriseFloatingPopupTest
             isStructure: true
         """;
 
+    [TestCase("Burst")]
     [TestCase("ThreeDamageTypesProduceThreeRows")]
     [TestCase("MixedDamageAndHealingDoNotCancel")]
     [TestCase("ZeroDeltaProducesNoRows")]
@@ -92,6 +95,14 @@ public sealed partial class SunriseFloatingPopupTest
                 EntityUid? origin = player;
                 switch (scenario)
                 {
+                    case "Burst":
+                        delta.DamageDict = new() { ["Blunt"] = 4, ["Heat"] = 2 };
+                        expected =
+                        [
+                            new("SunriseFloatingPopupDamageBlunt", -12, "Blunt"),
+                            new("SunriseFloatingPopupDamageHeat", -6, "Heat")
+                        ];
+                        break;
                     case "ThreeDamageTypesProduceThreeRows":
                         delta.DamageDict = new() { ["Blunt"] = 5, ["Slash"] = 3, ["Heat"] = 2 };
                         expected =
@@ -160,14 +171,45 @@ public sealed partial class SunriseFloatingPopupTest
                         $"Фактически применённый урон {type}");
                 }
             });
-            await pair.RunTicksSync(10);
+            if (scenario == "Burst")
+            {
+                for (var hit = 0; hit < 2; hit++)
+                {
+                    await pair.RunTicksSync(pair.SecondsToTicks(0.08f));
+                    if (hit == 0)
+                    {
+                        await pair.Client.WaitAssertion(() =>
+                        {
+                            Assert.That(received, Has.Count.EqualTo(1));
+                            Assert.That(received[0].DamageStartTick, Is.Not.Null);
+                            Assert.That(received[0].Entries, Is.EquivalentTo(new SunriseFloatingPopupEntry[]
+                            {
+                                new("SunriseFloatingPopupDamageBlunt", -4, "Blunt"),
+                                new("SunriseFloatingPopupDamageHeat", -2, "Heat"),
+                            }));
+                        });
+                    }
+                    await pair.Server.WaitPost(() => pair.Server.System<DamageableSystem>().TryChangeDamage(target,
+                        new DamageSpecifier { DamageDict = { ["Blunt"] = 4, ["Heat"] = 2 } },
+                        ignoreResistances: true, origin: player, ignoreGlobalModifiers: true, ignoreVariance: true));
+                }
+            }
+
+            await pair.RunTicksSync(pair.SecondsToTicks(0.65f));
             await pair.Client.WaitAssertion(() =>
             {
-                Assert.That(received, Has.Count.EqualTo(expected.Length == 0 ? 0 : 1), scenario);
+                if (scenario == "Burst")
+                {
+                    Assert.That(received.Count, Is.InRange(2, 3));
+                    foreach (var update in received)
+                        Assert.That(update.DamageStartTick, Is.EqualTo(received[0].DamageStartTick));
+                }
+                else
+                    Assert.That(received, Has.Count.EqualTo(expected.Length == 0 ? 0 : 1), scenario);
                 if (expected.Length == 0)
                     return;
                 Assert.That(received[0].Source, Is.EqualTo(pair.Server.EntMan.GetNetEntity(target)));
-                Assert.That(received[0].Entries, Is.EquivalentTo(expected));
+                Assert.That(received[^1].Entries, Is.EquivalentTo(expected));
             });
         }
         finally
@@ -187,9 +229,106 @@ public sealed partial class SunriseFloatingPopupTest
     }
 
     [Test]
+    public async Task OriginalDamageUsesOneCoordinatePopupPerChange()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var cfg = pair.Client.ResolveDependency<IConfigurationManager>();
+        var network = (IEntityNetworkManager)pair.Client.EntMan;
+        var received = new List<PopupCoordinatesEvent>();
+        var groups = 0;
+        EntityUid target = default;
+        void OnMessage(object? sender, object message)
+        {
+            if (message is PopupCoordinatesEvent popup)
+                received.Add(popup);
+            if (message is SunriseFloatingPopupEvent)
+                groups++;
+        }
+
+        await pair.Client.WaitPost(() =>
+        {
+            network.ReceivedSystemMessage += OnMessage;
+            cfg.SetCVar(SunriseCCVars.EnhancedPopups, false);
+        });
+        try
+        {
+            await pair.RunTicksSync(10);
+            await pair.Server.WaitPost(() =>
+            {
+                var entities = pair.Server.EntMan;
+                target = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+                pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, target);
+                entities.AddComponent<DamageableComponent>(target);
+                entities.AddComponent<InjurableComponent>(target);
+                entities.AddComponent<SunriseDamagePopupComponent>(target);
+                var damage = pair.Server.System<DamageableSystem>();
+                void Apply(int blunt, int heat) => damage.TryChangeDamage(target,
+                    new DamageSpecifier { DamageDict = { ["Blunt"] = blunt, ["Heat"] = heat } },
+                    ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true);
+
+                Apply(5, 3);
+                Apply(5, 3);
+                Apply(-1, 0);
+                Apply(-3, 1);
+            });
+            await pair.RunTicksSync(10);
+            await pair.Client.WaitAssertion(() =>
+            {
+                Assert.That(groups, Is.Zero);
+                Assert.That(received, Has.Count.EqualTo(3));
+                Assert.That(received[0].Message, Is.EqualTo("-8"));
+                Assert.That(received[0].Type, Is.EqualTo(PopupType.MediumCautionFloating));
+                Assert.That(received[1].Message, Is.EqualTo("-8"));
+                Assert.That(received[1].Coordinates, Is.Not.EqualTo(received[0].Coordinates));
+                Assert.That(received[2].Message, Is.EqualTo("+2"));
+                Assert.That(received[2].Type, Is.EqualTo(PopupType.LargeGreen));
+                received.Clear();
+                cfg.SetCVar(SunriseCCVars.PopupHealing, false);
+                cfg.SetCVar(SunriseCCVars.PopupFractions, false);
+            });
+            await pair.RunTicksSync(10);
+            await pair.Server.WaitPost(() =>
+            {
+                var damage = pair.Server.System<DamageableSystem>();
+                foreach (var amount in new[] { FixedPoint2.New(3.9), FixedPoint2.New(-2) })
+                {
+                    damage.TryChangeDamage(target,
+                        new DamageSpecifier { DamageDict = { ["Blunt"] = amount } },
+                        ignoreResistances: true, ignoreGlobalModifiers: true, ignoreVariance: true);
+                }
+            });
+            await pair.RunTicksSync(10);
+            await pair.Client.WaitAssertion(() =>
+            {
+                Assert.That(received, Has.Count.EqualTo(1));
+                Assert.That(received[0].Message, Is.EqualTo("-4"));
+            });
+        }
+        finally
+        {
+            await pair.Client.WaitPost(() =>
+            {
+                network.ReceivedSystemMessage -= OnMessage;
+                cfg.SetCVar(SunriseCCVars.PopupHealing, true);
+                cfg.SetCVar(SunriseCCVars.PopupFractions, SunriseCCVars.PopupFractions.DefaultValue);
+                cfg.SetCVar(SunriseCCVars.EnhancedPopups, true);
+            });
+            await pair.Server.WaitPost(() =>
+            {
+                pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+                pair.Server.EntMan.DeleteEntity(target);
+            });
+            await pair.RunTicksSync(10);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task DamageOverlaySettingsApplyAfterEveryToggle()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var cfg = pair.Client.ResolveDependency<IConfigurationManager>();
         var network = (IEntityNetworkManager)pair.Client.EntMan;
         var received = new List<SunriseFloatingPopupEvent>();
 
@@ -231,6 +370,8 @@ public sealed partial class SunriseFloatingPopupTest
                          {
                              (true, true, true, true),
                              (false, true, true, false),
+                             (true, true, true, true),
+                             (true, false, true, structure),
                              (true, false, false, false),
                              (true, !structure, structure, true),
                              (true, true, true, true),
@@ -239,7 +380,9 @@ public sealed partial class SunriseFloatingPopupTest
                     await pair.Client.WaitPost(() =>
                     {
                         received.Clear();
-                        network.SendSystemNetworkMessage(new DamageOverlayOptionEvent(enabled, self, structures));
+                        cfg.SetCVar(SunriseCCVars.DamagePopupsEnable, enabled);
+                        cfg.SetCVar(SunriseCCVars.DamagePopupsSelf, self);
+                        cfg.SetCVar(SunriseCCVars.DamagePopupsStructures, structures);
                     });
                     await pair.RunTicksSync(10);
                     await pair.Server.WaitPost(() => pair.Server.System<DamageableSystem>()
@@ -249,7 +392,7 @@ public sealed partial class SunriseFloatingPopupTest
                             origin: structure ? player : null,
                             ignoreGlobalModifiers: true,
                             ignoreVariance: true));
-                    await pair.RunTicksSync(10);
+                    await pair.RunTicksSync(pair.SecondsToTicks(0.65f));
                     await pair.Client.WaitAssertion(() => Assert.That(received,
                         Has.Count.EqualTo(shouldShow ? 1 : 0),
                         $"structure={structure}, enabled={enabled}, self={self}, structures={structures}"));
@@ -300,7 +443,7 @@ public sealed partial class SunriseFloatingPopupTest
                         ignoreGlobalModifiers: true,
                         ignoreVariance: true);
             });
-            await pair.RunTicksSync(10);
+            await pair.RunTicksSync(pair.SecondsToTicks(0.65f));
 
             await pair.Server.WaitAssertion(() => Assert.That(pair.Server.EntMan.Deleted(target), Is.True));
             await pair.Client.WaitAssertion(() =>
@@ -330,10 +473,11 @@ public sealed partial class SunriseFloatingPopupTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task OriginReceivesPopupWhenTargetAlsoHasSession()
+    [TestCase(false, TestName = "SelfDamageProducesOnePopup")]
+    [TestCase(true, TestName = "OriginReceivesPopupWhenTargetAlsoHasSession")]
+    public async Task DamageRecipientWithPlayerTarget(bool separatePlayers)
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Destructive = separatePlayers });
         var server = pair.Server;
         var network = (IEntityNetworkManager)pair.Client.EntMan;
         var received = new List<SunriseFloatingPopupEvent>();
@@ -344,7 +488,8 @@ public sealed partial class SunriseFloatingPopupTest
                 received.Add(popup);
         }
 
-        var map = await pair.CreateTestMap();
+        NetEntity source = default;
+        var victim = separatePlayers ? await server.AddDummySession() : pair.Player!;
         EntityUid attacker = default;
         EntityUid target = default;
         await pair.Client.WaitPost(() => network.ReceivedSystemMessage += OnMessage);
@@ -353,24 +498,33 @@ public sealed partial class SunriseFloatingPopupTest
             await server.WaitPost(() =>
             {
                 var entities = server.EntMan;
-                attacker = entities.SpawnEntity(null, map.MapCoords);
-                target = entities.SpawnEntity("MobHuman", map.MapCoords);
-                server.PlayerMan.SetAttachedEntity(pair.Player!, attacker);
-
-                // Имитируем цель с собственной сессией через существующий тест: привязываем пару к attacker,
-                // а для цели проверяем самоповреждение (origin == target) и повреждение от другого игрока.
-                // Сначала самоповреждение: сессия одна и та же -> должно прийти ровно 1 событие, не 2.
-                server.PlayerMan.SetAttachedEntity(pair.Player!, target);
+                target = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+                source = entities.GetNetEntity(target);
+                entities.AddComponent<DamageableComponent>(target);
+                entities.AddComponent<InjurableComponent>(target);
+                entities.AddComponent<SunriseDamagePopupComponent>(target);
+                attacker = separatePlayers ? entities.SpawnEntity(null, MapCoordinates.Nullspace) : target;
+                server.PlayerMan.SetAttachedEntity(victim, target);
+                if (separatePlayers)
+                    server.PlayerMan.SetAttachedEntity(pair.Player!, attacker);
                 server.System<DamageableSystem>()
                     .TryChangeDamage(target,
                         new DamageSpecifier { DamageDict = { ["Blunt"] = 5 } },
                         ignoreResistances: true,
-                        origin: target,
+                        origin: attacker,
                         ignoreGlobalModifiers: true,
                         ignoreVariance: true);
             });
-            await pair.RunTicksSync(10);
-            await pair.Client.WaitAssertion(() => Assert.That(received, Has.Count.EqualTo(1)));
+            await pair.RunTicksSync(pair.SecondsToTicks(0.65f));
+            await pair.Client.WaitAssertion(() =>
+            {
+                var messages = received.FindAll(message => message.Source == source);
+                Assert.That(messages, Has.Count.EqualTo(1));
+                Assert.That(messages[0].Entries, Is.EqualTo(new SunriseFloatingPopupEntry[]
+                {
+                    new("SunriseFloatingPopupDamageBlunt", -5, "Blunt"),
+                }));
+            });
         }
         finally
         {
@@ -378,11 +532,17 @@ public sealed partial class SunriseFloatingPopupTest
             await server.WaitPost(() =>
             {
                 server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+                if (separatePlayers)
+                {
+                    server.PlayerMan.SetAttachedEntity(victim, null);
+                    server.EntMan.DeleteEntity(attacker);
+                }
+
                 if (!server.EntMan.Deleted(target))
                     server.EntMan.DeleteEntity(target);
-                if (!server.EntMan.Deleted(attacker))
-                    server.EntMan.DeleteEntity(attacker);
             });
+            if (separatePlayers)
+                await server.RemoveDummySession(victim);
         }
 
         await pair.CleanReturnAsync();

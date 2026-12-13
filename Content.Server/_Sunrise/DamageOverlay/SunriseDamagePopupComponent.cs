@@ -6,20 +6,19 @@ namespace Content.Server._Sunrise.DamageOverlay;
 public sealed partial class SunriseDamagePopupComponent : Component
 {
     /// <summary>
-    /// Устаревшее оформление: сохраняется для загрузки существующих прототипов и карт.
-    /// Плашки используют стили типов урона.
+    /// Тип обычного уведомления об уроне.
     /// </summary>
     [DataField]
     public PopupType DamagePopupType = PopupType.MediumCautionFloating;
 
     /// <summary>
-    /// Устаревшее оформление: сохраняется для совместимости данных. Используется стиль лечения.
+    /// Тип обычного уведомления о лечении.
     /// </summary>
     [DataField]
     public PopupType HealPopupType = PopupType.LargeGreen;
 
     /// <summary>
-    /// Устаревший разброс: сохраняется для совместимости данных. Плашки выстраиваются над источником.
+    /// Радиус случайного смещения обычного уведомления.
     /// </summary>
     [DataField]
     public float Radius = 0.5f;

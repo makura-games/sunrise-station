@@ -66,6 +66,7 @@ public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - подд�
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        BeginPopupBounds(args.Viewport); // Sunrise added - собираем границы индикаторов текущей камеры
         var handle = args.WorldHandle;
         var rotation = args.Viewport.Eye?.Rotation ?? Angle.Zero;
         var xformQuery = _entManager.GetEntityQuery<TransformComponent>();
@@ -79,6 +80,7 @@ public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - подд�
 
         var bounds = args.WorldAABB.Enlarged(5f);
         var localEnt = _player.LocalSession?.AttachedEntity;
+        var observed = GetObservedTarget(localEnt); // Sunrise added - определяем цель наблюдения один раз за кадр
 
         var metaQuery = _entManager.GetEntityQuery<MetaDataComponent>();
         var enumerator = _entManager.AllEntityQueryEnumerator<ActiveDoAfterComponent, DoAfterComponent, SpriteComponent, TransformComponent>();
@@ -122,7 +124,10 @@ public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - подд�
                 var privateToCaster = doAfter.Args.Hidden || isInContainer;
                 if (!doAfter.Args.Hidden && doAfter.Args.ObserverAnimation is { } observerAnimation)
                 {
-                    if (uid != localEnt && !IsGhostWatching(localEnt, uid))
+                    // Sunrise edit start - используем цель наблюдения, вычисленную в начале кадра
+                    // if (uid != localEnt && !IsGhostWatching(localEnt, uid))
+                    if (uid != localEnt && uid != observed)
+                    // Sunrise edit end
                     {
                         if (!isInContainer && ShouldShowObserverAnimation(doAfter))
                             offset += DrawObserverAnimation(handle, (uid, sprite), doAfter, observerAnimation, time, offset);
@@ -167,6 +172,10 @@ public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - подд�
 
                 // Draw the underlying bar texture
                 handle.DrawTexture(_barTexture, position, Color.White.WithAlpha(alpha));
+                // Sunrise added start - резервируем место только над видимой полосой
+                if (alpha > 0)
+                    RecordPopupBounds(uid, matty, position, _barTexture);
+                // Sunrise added end
 
                 Color color;
                 var elapsedRatio = SharedDoAfterSystem.GetProgress(doAfter, time); // Sunrise edit - отображаем накопленный прогресс

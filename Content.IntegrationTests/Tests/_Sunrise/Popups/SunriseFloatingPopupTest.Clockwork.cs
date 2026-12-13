@@ -239,14 +239,13 @@ public sealed partial class SunriseFloatingPopupTest
                 var style = pair.Client.System<SunriseFloatingPopupStyleSystem>()
                     .ResolveStyle("SunriseFloatingPopupClockworkPower");
                 Assert.That(style.AccentColor, Is.EqualTo(Color.FromHex("#FFD166")));
-                Assert.That(style.Glyph, Is.EqualTo(SunriseFloatingPopupGlyph.Gear));
                 if (scenario == "ClockworkPowerUsesGoldenPlate")
                 {
                     var row = pair.Client.System<Content.Client._Sunrise.Popups.SunriseFloatingPopupSystem>()
                         .Groups.SelectMany(group => group.Rows)
                         .Single(row => row.Entry.Style.Id == "SunriseFloatingPopupClockworkPower");
                     Assert.That(row.Text, Is.EqualTo("+10"));
-                    Assert.That(row.Label, Is.Null);
+                    Assert.That(row.Icon, Is.Not.Null);
                 }
             });
         }

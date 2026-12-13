@@ -1,8 +1,17 @@
 using Content.Server.Destructible;
+using Content.Server.Popups;
+using Content.Shared._Sunrise.Helpers;
+using Content.Shared._Sunrise.SunriseCCVars;
+using Robust.Shared.Configuration;
+using Robust.Shared.Random;
+using Robust.Shared.Enums;
+using Robust.Shared.Map;
+using Robust.Shared.Timing;
 using Content.Server._Sunrise.Popups;
-using Content.Shared._Sunrise.DamageOverlay;
 using Content.Shared._Sunrise.Popups;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
+using Robust.Shared.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
@@ -15,12 +24,34 @@ namespace Content.Server._Sunrise.DamageOverlay;
 /// </summary>
 public sealed partial class SunriseDamagePopupSystem : EntitySystem
 {
+    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private INetConfigurationManager _config = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private PopupSystem _vanilla = default!;
     [Dependency] private SunriseFloatingPopupSystem _popups = default!;
     [Dependency] private SunriseFloatingPopupStyleSystem _styles = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
 
-    private readonly HashSet<ICommonSession> _disabledSessions = [];
-    private readonly Dictionary<ICommonSession, DamageOverlaySettings> _playerSettings = new();
+    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(0.1);
+    private readonly Dictionary<(EntityUid Target, ICommonSession Recipient), PendingDamage> _pending = new();
+
+    private sealed class PendingDamage(NetEntity source, uint startTick, TimeSpan due, bool structure)
+    {
+        public readonly NetEntity Source = source;
+        public readonly TimeSpan Due = due;
+        public readonly uint StartTick = startTick;
+        public TimeSpan NextRefresh;
+        public bool Dirty;
+        public readonly bool Structure = structure;
+        public readonly Dictionary<ProtoId<DamageTypePrototype>, FixedPoint2> Damage = new();
+        public FixedPoint2 Healing;
+        public MapCoordinates? Position;
+    }
+
+    private readonly List<(EntityUid Target, ICommonSession Recipient)> _expired = new();
 
     public override void Initialize()
     {
@@ -28,24 +59,7 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
 
         SubscribeLocalEvent<SunriseDamagePopupComponent, DamageChangedEvent>(OnDamageChange,
             before: [typeof(DestructibleSystem)]);
-        SubscribeNetworkEvent<DamageOverlayOptionEvent>(OnDamageOverlayOption);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => CleanUp());
-    }
-
-    private void CleanUp()
-    {
-        _disabledSessions.Clear();
-        _playerSettings.Clear();
-    }
-
-    private void OnDamageOverlayOption(DamageOverlayOptionEvent ev, EntitySessionEventArgs args)
-    {
-        if (ev.Enabled)
-            _disabledSessions.Remove(args.SenderSession);
-        else
-            _disabledSessions.Add(args.SenderSession);
-
-        _playerSettings[args.SenderSession] = new DamageOverlaySettings(ev.SelfEnabled, ev.StructuresEnabled);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _pending.Clear());
     }
 
     private void OnDamageChange(Entity<SunriseDamagePopupComponent> ent, ref DamageChangedEvent args)
@@ -57,62 +71,165 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
         _player.TryGetSessionByEntity(ent, out targetSession);
 
         ICommonSession? originSession = null;
-        if (args.Origin is { } origin && !_player.TryGetSessionByEntity(origin, out originSession))
+        if (args.Origin is { } origin && !_player.TryGetSessionByEntity(origin, out originSession) &&
+            _xformQuery.TryGetComponent(origin, out var transform))
         {
             // Для оружия получателем остаётся игрок, которому принадлежит родительская сущность.
-            _player.TryGetSessionByEntity(Transform(origin).ParentUid, out originSession);
+            _player.TryGetSessionByEntity(transform.ParentUid, out originSession);
         }
 
         if (targetSession == null && originSession == null)
             return;
 
-        var recipients = Filter.Empty();
-        if (targetSession != null && !IsDisabledByClient(targetSession, ent))
-            recipients.AddPlayer(targetSession);
+        if (targetSession != null)
+            AddRecipient(targetSession, ent, damageDelta, true);
 
-        if (originSession != null && originSession != targetSession && !IsDisabledByClient(originSession, ent))
-            recipients.AddPlayer(originSession);
-
-        if (recipients.Count > 0)
-            ShowPopup(ent, damageDelta, recipients);
+        if (originSession != null && originSession != targetSession)
+            AddRecipient(originSession, ent, damageDelta, targetSession == null);
     }
 
-    private void ShowPopup(Entity<SunriseDamagePopupComponent> ent, DamageSpecifier damageDelta, Filter recipients)
+    private void AddRecipient(ICommonSession session, Entity<SunriseDamagePopupComponent> ent,
+        DamageSpecifier delta, bool legacyRecipient)
     {
-        var entries = new List<SunriseFloatingPopupEntry>(damageDelta.DamageDict.Count + 1);
+        if (IsDisabledByClient(session, ent, ent.Comp.IsStructure))
+            return;
+
+        if (_config.GetClientCVar(session.Channel, SunriseCCVars.EnhancedPopups))
+        {
+            QueueDamage(session, ent, delta);
+            return;
+        }
+
+        // Раньше при наличии игрока у цели сообщение получала только цель, иначе источник.
+        if (!legacyRecipient)
+            return;
+
+        var total = delta.GetTotal();
+        if (total <= 0 && (total >= -1 || !_config.GetClientCVar(session.Channel, SunriseCCVars.PopupHealing)))
+            return;
+
+        if (!_config.GetClientCVar(session.Channel, SunriseCCVars.PopupFractions) && FixedPoint2.Abs(total) >= 1)
+            total = FixedPoint2.New(MathF.Round(total.Float(), MidpointRounding.AwayFromZero));
+
+        var coords = Transform(ent).Coordinates.GetRandomInRadius(ent.Comp.Radius, _random);
+        if (total > 0)
+            _vanilla.PopupCoordinates($"-{total}", coords, session, ent.Comp.DamagePopupType);
+        else
+            _vanilla.PopupCoordinates($"+{FixedPoint2.Abs(total)}", coords, session, ent.Comp.HealPopupType);
+    }
+
+    private void QueueDamage(ICommonSession session, Entity<SunriseDamagePopupComponent> ent, DamageSpecifier delta)
+    {
+        var key = (ent.Owner, session);
+        if (_pending.TryGetValue(key, out var pending) && pending.Due <= _timing.CurTime)
+        {
+            if (pending.Dirty)
+                Flush(session, pending);
+            _pending.Remove(key);
+            pending = null;
+        }
+
+        // Новые попадания не отодвигают конец окна, даже при непрерывном уроне.
         var healing = FixedPoint2.Zero;
-        foreach (var (type, amount) in damageDelta.DamageDict)
+        foreach (var (type, amount) in delta.DamageDict)
         {
-            if (amount > FixedPoint2.Zero)
-                entries.Add(new SunriseFloatingPopupEntry(_styles.GetDamageStyle(type).ID, -amount, type));
-            else if (amount < FixedPoint2.Zero)
+            if (amount <= 0)
+            {
                 healing -= amount;
+                continue;
+            }
+
+            pending ??= StartWindow(ent);
+            pending.Dirty = true;
+            var totals = pending.Damage;
+            totals[type] = totals.GetValueOrDefault(type) + amount;
         }
 
-        // Мелкая регенерация скрывается отдельно, не поглощая урон других типов.
-        if (healing > 1)
-            entries.Add(new SunriseFloatingPopupEntry("SunriseFloatingPopupHealing", healing));
-
-        if (entries.Count > 0)
-            _popups.Show(ent, entries.ToArray(), recipients);
-    }
-
-    private bool IsDisabledByClient(ICommonSession session, Entity<SunriseDamagePopupComponent> target)
-    {
-        if (_disabledSessions.Contains(session))
-            return true;
-
-        if (_playerSettings.TryGetValue(session, out var playerSettings))
+        // Пассивная регенерация не должна накапливаться до видимого лечения.
+        if (healing > 1 && _config.GetClientCVar(session.Channel, SunriseCCVars.PopupHealing))
         {
-            if (target.Comp.IsStructure && !playerSettings.StructureDamage)
-                return true;
-
-            if (target == session.AttachedEntity && !playerSettings.SelfDamage)
-                return true;
+            pending ??= StartWindow(ent);
+            pending.Dirty = true;
+            pending.Healing += healing;
         }
 
-        return false;
+        if (pending == null || !pending.Dirty)
+            return;
+
+        _pending[key] = pending;
+        var position = _transform.GetMapCoordinates(ent.Owner);
+        if (position.MapId != MapId.Nullspace)
+            pending.Position = position;
+
+        // Первое попадание отправляем сразу. Для очереди показываем промежуточные суммы без продления окна.
+        if (_timing.CurTime >= pending.NextRefresh)
+            Flush(session, pending);
     }
 
-    private readonly record struct DamageOverlaySettings(bool SelfDamage, bool StructureDamage);
+    private PendingDamage StartWindow(Entity<SunriseDamagePopupComponent> ent)
+    {
+        return new PendingDamage(GetNetEntity(ent.Owner), _timing.CurTick.Value,
+            _timing.CurTime + Interval, ent.Comp.IsStructure);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        foreach (var (key, pending) in _pending)
+        {
+            var session = key.Recipient;
+            var expired = pending.Due <= _timing.CurTime;
+            if (session.Status == SessionStatus.Disconnected)
+            {
+                _expired.Add(key);
+                continue;
+            }
+
+            if (!expired && (!pending.Dirty || pending.NextRefresh > _timing.CurTime))
+                continue;
+
+            if (expired)
+                _expired.Add(key);
+
+            if (pending.Dirty && !IsDisabledByClient(session, key.Target, pending.Structure) &&
+                _config.GetClientCVar(session.Channel, SunriseCCVars.EnhancedPopups))
+                Flush(session, pending);
+            else if (!expired)
+                _expired.Add(key);
+        }
+
+        foreach (var key in _expired)
+            _pending.Remove(key);
+        _expired.Clear();
+    }
+
+    private void Flush(ICommonSession session, PendingDamage pending)
+    {
+        if (!_config.GetClientCVar(session.Channel, SunriseCCVars.PopupHealing))
+            pending.Healing = FixedPoint2.Zero;
+
+        var totals = pending.Damage;
+        pending.Dirty = false;
+        if (totals.Count == 0 && pending.Healing == 0)
+            return;
+
+        var entries = new SunriseFloatingPopupEntry[totals.Count + (pending.Healing > 0 ? 1 : 0)];
+        var index = 0;
+        foreach (var (type, amount) in totals)
+            entries[index++] = new SunriseFloatingPopupEntry(_styles.GetDamageStyle(type).ID, -amount, type);
+
+        if (pending.Healing > 0)
+            entries[index] = new SunriseFloatingPopupEntry("SunriseFloatingPopupHealing", pending.Healing);
+
+        pending.NextRefresh = _timing.CurTime + RefreshInterval;
+        _popups.Show(pending.Source, entries, Filter.SinglePlayer(session), pending.Position, pending.StartTick);
+    }
+
+    private bool IsDisabledByClient(ICommonSession session, EntityUid target, bool structure)
+    {
+        return session.Status == SessionStatus.Disconnected ||
+               !_config.GetClientCVar(session.Channel, SunriseCCVars.DamagePopupsEnable) ||
+               structure && !_config.GetClientCVar(session.Channel, SunriseCCVars.DamagePopupsStructures) ||
+               target == session.AttachedEntity && !_config.GetClientCVar(session.Channel, SunriseCCVars.DamagePopupsSelf);
+    }
 }
