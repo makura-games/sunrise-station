@@ -116,8 +116,11 @@ public abstract partial class SharedPettingSystem : EntitySystem
     /// </summary>
     /// <param name="pet">Питомец</param>
     /// <param name="master">Хозяин</param>
-    private void RemoveMaster(Entity<PettableOnInteractComponent> pet, Entity<PetOnInteractComponent> master)
+    public void RemoveMaster(Entity<PettableOnInteractComponent> pet, Entity<PetOnInteractComponent> master)
     {
+        if (pet.Comp.Master != master.Owner)
+            return;
+
         // Заставляем питомца забыть своего хозяина
         pet.Comp.Master = null;
         Dirty(pet);
