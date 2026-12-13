@@ -232,9 +232,9 @@
       prob: 0.1
     - id: WeaponMeleeMoltenAmputator
       prob: 0.1
-    - id: SalvageEquipmentSpawnerValuable
+    - id: SalvageSpawnerEquipmentValuable
       prob: 0.5
-    - id: SalvageEquipmentSpawnerCommon
+    - id: SalvageSpawnerEquipment
       prob: 0.9
     - id: EnergyShield
       prob: 0.9

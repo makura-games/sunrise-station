@@ -442,7 +442,7 @@
       - state: equipped-HELMET
 
 - type: entity
-  parent: [ClothingHeadHelmetHardsuitPirateCapSun, ClothingHeadHelmetPirate]
+  parent: ClothingHeadHelmetHardsuitPirateCapSun
   id: ClothingHeadHelmetHardsuitPrivateer
   categories: [ HideSpawnMenu ]
   name: freelance hardsuit helmet
@@ -461,6 +461,26 @@
   - type: StaticPrice
     price: 1000
   - type: Appearance
+  - type: UseDelay
+    delay: 5.0
+  - type: ToggleClothing
+    action: NVDToggleAction
+    mustEquip: true
+    disableOnUnequip: true
+  - type: NightVision
+    enabled: false
+    relayOverlay: true
+    lightingColor: '#FF983326'
+  - type: ItemToggle
+    predictable: false
+    onUse: false
+    canActivateInhand: false
+    soundActivate:
+      path: /Audio/_Sunrise/Items/Goggles/activate.ogg
+    soundDeactivate:
+      path: /Audio/_Sunrise/Items/Goggles/deactivate.ogg
+    soundFailToActivate:
+      path: /Audio/Machines/button.ogg
 
 - type: entity
   parent: ClothingHeadHelmetHardsuitPrivateer
