@@ -10,7 +10,7 @@ namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
 {
-    [Dependency] private readonly GravitySystem _gravity = default!;
+    [Dependency] private GravitySystem _gravity = default!;
 
     private float GetAcceleration(Entity<MovementSpeedModifierComponent?> ent, bool weightless)
     {
