@@ -8,17 +8,18 @@ hardsuitinjection-closed = Отсек ЭП закрыт
 hardsuitinjection-critical = Организм в критическом состоянии, ввод веществ из отсека экстренной помощи
 ent-Ampula = ампула
     .desc = Ампула, использующаяся в отсеках ЭП скафандров.
+ent-ActionToggleInjection = переключить аварийный отсек
+    .desc = Открывает или закрывает аварийный отсек скафандра.
+
+ent-ActionInjection = инъекция из аварийного отсека
+    .desc = Вводит вещества из ампулы, находящейся в аварийном отсеке.
+
 hardsuitinjection-toggle = Переключить отсек ЭП
 hardsuitinjection-toggledescription = Переключает отсек экстренной помощи
 hardsuitinjection-injection = Ввод веществ из отсека ЭП
 hardsuitinjection-injectiondescription = Вводит вещества из ампулы содержащейся в отсеке экстренной помощи
 hardsuitinjection-nobeaker = Ампула не вставлена в отсек ЭП
 hardsuitinjection-eject = Извлечь ампулу из отсека ЭП
-ent-ActionToggleInjection = Переключить аварийный отсек
-    .desc = Открывает или закрывает аварийный отсек скафандра.
-
-ent-ActionInjection = Инъекция из аварийного отсека
-    .desc = Вводит вещества из ампулы, находящейся в аварийном отсеке.
 ent-AmpulaTric = { ent-Ampula }
     .suffix = Трикордразин
     .desc = { ent-Ampula.desc }
