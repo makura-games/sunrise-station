@@ -164,6 +164,9 @@ public sealed partial class ToolRefinableSystem : EntitySystem
 
     private void SpawnRefinement(List<EntitySpawnEntry> spawnList, EntityUid source, IRobustRandom rng)
     {
+        if (EntityManager.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().IsClientSide()) // Sunrise edit - спавн только на сервере, чтобы избежать обрыва звука при удалении предсказанной сущности
+            return;
+
         var spawns = EntitySpawnCollection.GetSpawns(spawnList, rng);
         var spawned = new List<EntityUid>(spawns.Count);
 
@@ -172,7 +175,8 @@ public sealed partial class ToolRefinableSystem : EntitySystem
 
         foreach (var protoId in spawns)
         {
-            var refineResultUid = PredictedSpawnNextToOrDrop(protoId, source);
+            // var refineResultUid = PredictedSpawnNextToOrDrop(protoId, source);
+            var refineResultUid = EntityManager.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().SpawnInContainerOrNextTo(protoId, source, container); // Sunrise edit - спавн сразу в контейнер руки без касания пола и звука падения
             spawned.Add(refineResultUid);
 
             if (container == null || !_container.Insert(refineResultUid, container))
