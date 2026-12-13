@@ -77,3 +77,4 @@ command-description-dmarena-refill = Toggles ammo refill on kill.
 command-description-dmarena-item = Shows or hides a shop item by gear ID.
 command-description-dmarena-cooldown = Toggles the respawn cooldown for a player.
 command-description-dmarena-rofls = Turns a player into a pig on the arena.
+dm-arena-command-unknown-item = There is no { $item } in the arena shop.

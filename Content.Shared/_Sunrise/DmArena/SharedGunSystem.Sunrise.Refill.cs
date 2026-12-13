@@ -5,9 +5,6 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 
 public abstract partial class SharedGunSystem
 {
-    /// <summary>
-    /// Убирает все патроны и заполняет до вместимости.
-    /// </summary>
     public void RefillBallisticAmmo(Entity<BallisticAmmoProviderComponent> entity)
     {
         if (entity.Comp.Proto == null)
@@ -25,9 +22,6 @@ public abstract partial class SharedGunSystem
         Dirty(entity);
     }
 
-    /// <summary>
-    /// Убирает гильзы и заряжает все камеры барабана.
-    /// </summary>
     public void RefillRevolver(Entity<RevolverAmmoProviderComponent> entity)
     {
         var comp = entity.Comp;

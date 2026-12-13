@@ -1,8 +1,5 @@
 namespace Content.Shared._Sunrise.DmArena;
 
-/// <summary>
-/// Временное тело бойца ДМ арены.
-/// </summary>
 [RegisterComponent]
 public sealed partial class DmArenaFighterComponent : Component
 {

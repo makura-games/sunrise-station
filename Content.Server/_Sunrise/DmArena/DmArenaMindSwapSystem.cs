@@ -11,10 +11,6 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._Sunrise.DmArena;
 
-/// <summary>
-/// Временная подмена разума: настоящий разум игрока откладывается, а в тело арены идёт одноразовый.
-/// После выхода одноразовый разум удаляется, и игрок возвращается к своему прежнему разуму.
-/// </summary>
 public sealed partial class DmArenaMindSwapSystem : EntitySystem
 {
     [Dependency] private MindSystem _mind = default!;

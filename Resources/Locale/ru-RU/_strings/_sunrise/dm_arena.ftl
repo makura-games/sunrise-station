@@ -77,3 +77,4 @@ command-description-dmarena-refill = Включает пополнение па�
 command-description-dmarena-item = Показывает или скрывает товар по ID набора.
 command-description-dmarena-cooldown = Включает кулдаун возрождения для игрока.
 command-description-dmarena-rofls = Превращает игрока на арене в свинью.
+dm-arena-command-unknown-item = В магазине арены нет { $item }.

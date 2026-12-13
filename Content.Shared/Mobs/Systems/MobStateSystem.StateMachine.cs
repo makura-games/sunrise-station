@@ -1,7 +1,7 @@
 ﻿using Content.Shared.Database;
 using Content.Shared.Humanoid;
 using Content.Shared.Mobs.Components;
-using Content.Shared._Sunrise.DmArena;
+using Content.Shared._Sunrise.DmArena; // Sunrise-Edit
 using Robust.Shared.Player;
 
 namespace Content.Shared.Mobs.Systems;
@@ -97,13 +97,13 @@ public partial class MobStateSystem
         var ev = new MobStateChangedEvent(target, component, oldState, newState, origin);
         OnStateChanged(target, component, oldState, newState);
         RaiseLocalEvent(target, ev, true);
-        // Sunrise added start - бои на ДМ арене не засоряют админ-логи
+        // Sunrise-Start
         if (HasComp<DmArenaFighterComponent>(target))
         {
             Dirty(target, component);
             return;
         }
-        // Sunrise added end
+        // Sunrise-End
         if (origin != null && HasComp<ActorComponent>(origin) && HasComp<ActorComponent>(target) && oldState < newState)
             _adminLogger.Add(LogType.Damaged, LogImpact.High, $"{ToPrettyString(origin):player} caused {ToPrettyString(target):player} state to change from {oldState} to {newState}");
         else

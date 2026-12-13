@@ -12,9 +12,6 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.DmArena;
 
-/// <summary>
-/// Магазин арены: конструктор набора, готовые наборы и предпросмотр бойца.
-/// </summary>
 public sealed partial class DmArenaKitWindow : DefaultWindow
 {
     [Dependency] private IPrototypeManager _proto = default!;
@@ -36,10 +33,12 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
     private readonly Button _save = MakeButton("dm-arena-preset-save");
     private readonly Button _load = MakeButton("dm-arena-preset-load");
     private readonly Button _last = MakeButton("dm-arena-preset-last");
-    private readonly Dictionary<int, (Button Buy, Button Remove)> _rows = new();
+    // Строка патронов повторяется под каждым подходящим оружием и видна, пока оно выбрано
+    private readonly List<(int Index, int? Weapon, Control Row, Button Buy, Button Remove)> _rows = new();
 
     private DmArenaKitEuiState? _state;
     private List<int> _selection = new();
+    private List<int>? _previewed;
     private EntityUid? _dummy;
 
     public DmArenaKitWindow()
@@ -88,14 +87,21 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
 
     public void SetState(DmArenaKitEuiState state)
     {
+        var rebuild = _state == null
+                      || _state.Items.Count != state.Items.Count
+                      || state.Items.Keys.Any(index => !_state.Items.ContainsKey(index));
+
         _state = state;
         _players.Text = Loc.GetString("dm-arena-player-count", ("count", state.PlayerCount));
 
-        _selection.RemoveAll(index => !state.Items.ContainsKey(index));
-        DmArenaShop.RemoveOrphanAmmo(state.Items, _selection);
+        if (rebuild)
+        {
+            _selection.RemoveAll(index => !state.Items.ContainsKey(index));
+            DmArenaShop.RemoveOrphanAmmo(state.Items, _selection);
+            BuildShop(state);
+            BuildSets(state);
+        }
 
-        BuildShop(state);
-        BuildSets(state);
         Select(_selection);
     }
 
@@ -104,7 +110,11 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
         _shop.RemoveAllChildren();
         _rows.Clear();
 
-        var groups = state.Items.OrderBy(x => x.Key).GroupBy(x => (x.Value.Category, x.Value.Group));
+        var items = state.Items.OrderBy(x => x.Key).ToList();
+        var ammo = items.Where(x => x.Value.AmmoFor is not (null or "base")).ToLookup(x => x.Value.AmmoFor);
+        var groups = items
+            .Where(x => x.Value.AmmoFor is null or "base")
+            .GroupBy(x => (x.Value.Category, x.Value.Group));
         LocId? category = null;
 
         foreach (var group in groups)
@@ -124,12 +134,22 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
 
             foreach (var (index, item) in group)
             {
-                _shop.AddChild(MakeRow(index, item));
+                _shop.AddChild(MakeRow(index, item, null));
+
+                if (item.AmmoType == null)
+                    continue;
+
+                foreach (var (ammoIndex, ammoItem) in ammo[item.AmmoType])
+                {
+                    var row = MakeRow(ammoIndex, ammoItem, index);
+                    row.Margin = new Thickness(24, 0, 0, 0);
+                    _shop.AddChild(row);
+                }
             }
         }
     }
 
-    private Control MakeRow(int index, DmArenaStoreItem item)
+    private Control MakeRow(int index, DmArenaStoreItem item, int? weapon)
     {
         var icon = new EntityPrototypeView { SetSize = new Vector2(40, 40) };
         icon.SetPrototype(item.Sprite);
@@ -153,7 +173,7 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
         if (item.MaxCount > 1)
             row.AddChild(remove);
 
-        _rows[index] = (buy, remove);
+        _rows.Add((index, weapon, row, buy, remove));
         return row;
     }
 
@@ -197,17 +217,19 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
 
         _selection = selection;
 
-        foreach (var (index, row) in _rows)
+        foreach (var (index, weapon, row, buy, remove) in _rows)
         {
+            row.Visible = weapon is not { } owner || _selection.Contains(owner);
+
             var item = state.Items[index];
             var count = _selection.Count(x => x == index);
             var name = item.MaxCount > 1 && count > 0 ? $"{ItemName(item.Sprite)} ×{count}" : ItemName(item.Sprite);
 
-            row.Buy.Text = Loc.GetString("dm-arena-shop-item", ("name", name), ("cost", item.Cost));
-            row.Buy.Pressed = count > 0;
-            row.Buy.Disabled = count == 0
-                               && DmArenaShop.TryAdd(state.Items, _selection, index, state.Budget, _proto) == null;
-            row.Remove.Disabled = count == 0;
+            buy.Text = Loc.GetString("dm-arena-shop-item", ("name", name), ("cost", item.Cost));
+            buy.Pressed = count > 0;
+            buy.Disabled = count == 0
+                           && DmArenaShop.TryAdd(state.Items, _selection, index, state.Budget, _proto) == null;
+            remove.Disabled = count == 0;
         }
 
         _balance.Text = Loc.GetString(
@@ -248,7 +270,11 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
 
     private void UpdatePreview(DmArenaKitEuiState state)
     {
+        if (_previewed?.SequenceEqual(_selection) == true)
+            return;
+
         DeleteDummy();
+        _previewed = _selection.ToList();
 
         var profile = _prefs.Preferences?.SelectedCharacter as HumanoidCharacterProfile;
         var dummy = UserInterfaceManager.GetUIController<LobbyUIController>().LoadProfileEntity(profile, null, false);
@@ -271,6 +297,7 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
             _entMan.DeleteEntity(dummy);
 
         _dummy = null;
+        _previewed = null;
     }
 
     private static void AddTab(TabContainer tabs, Control content, LocId title)

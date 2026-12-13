@@ -35,7 +35,7 @@ public sealed partial class GhostGui : UIWidget
         GhostRolesButton.OnPressed += _ => GhostRolesButton.StyleClasses.Remove(StyleClass.Negative);
         RespawnButton.OnPressed += _ => RespawnPressed?.Invoke(); // Sunrise-Edit
         ChangeServerButton.OnPressed += _ => ChangeServerPressed?.Invoke();
-        InitializeDmArena(); // Sunrise added - кнопка ДМ арены
+        InitializeDmArena(); // Sunrise-Edit
     }
 
     public void Hide()

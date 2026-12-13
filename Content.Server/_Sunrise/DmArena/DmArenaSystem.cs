@@ -18,9 +18,6 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.DmArena;
 
-/// <summary>
-/// ДМ арена для призраков: состояние, открытие и остановка.
-/// </summary>
 public sealed partial class DmArenaSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -108,6 +105,7 @@ public sealed partial class DmArenaSystem : EntitySystem
         {
             DebugNoCooldown.Remove(args.Session.UserId);
             DebugRofls.Remove(args.Session.UserId);
+            _activeEuis.Remove(args.Session);
         }
         else if (args.NewStatus == SessionStatus.InGame)
         {

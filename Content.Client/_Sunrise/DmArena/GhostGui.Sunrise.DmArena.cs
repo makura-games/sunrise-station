@@ -36,7 +36,6 @@ public sealed partial class GhostGui
             ? TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling((opensAt - _dmArenaTiming.CurTime).TotalSeconds)))
             : null;
 
-        // Текст пересобирается только при изменении, а не каждый кадр
         if (_dmArenaShown == (status, left))
             return;
 

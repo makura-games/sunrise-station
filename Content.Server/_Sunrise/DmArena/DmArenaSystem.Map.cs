@@ -22,7 +22,6 @@ using Robust.Shared.Spawners;
 
 namespace Content.Server._Sunrise.DmArena;
 
-// Карта арены: защита окружения и уборка лута
 public sealed partial class DmArenaSystem
 {
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -53,9 +52,6 @@ public sealed partial class DmArenaSystem
         PrepareMap(args.Map, ent.Comp.LightMultiplier);
     }
 
-    /// <summary>
-    /// Один проход по карте арены: защита, свет, предметы и вода под мостками.
-    /// </summary>
     private void PrepareMap(MapId map, float lightMultiplier)
     {
         if (!_map.TryGetMap(map, out var mapUid))

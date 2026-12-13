@@ -2,9 +2,6 @@ using Content.Shared._Sunrise.DmArena;
 
 namespace Content.Client._Sunrise.DmArena;
 
-/// <summary>
-/// Состояние арены для кнопки призрака и окна предложений.
-/// </summary>
 public sealed partial class DmArenaSystem : EntitySystem
 {
     private DmArenaChoiceWindow? _window;

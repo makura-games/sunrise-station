@@ -3,9 +3,6 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.DmArena;
 
-/// <summary>
-/// Правила покупки, общие для сервера и окна магазина.
-/// </summary>
 public static class DmArenaShop
 {
     private const int MaxHands = 2;

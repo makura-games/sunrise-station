@@ -74,6 +74,12 @@ public sealed partial class DmArenaCommand : ToolshedCommand
     [CommandImplementation("item")]
     public void Item(IInvocationContext ctx, ProtoId<StartingGearPrototype> gear, bool value)
     {
+        if (!Arena.IsShopItem(gear))
+        {
+            ctx.WriteLine(Loc.GetString("dm-arena-command-unknown-item", ("item", gear.Id)));
+            return;
+        }
+
         if (value)
             Arena.DebugDisabledItems.Remove(gear.Id);
         else

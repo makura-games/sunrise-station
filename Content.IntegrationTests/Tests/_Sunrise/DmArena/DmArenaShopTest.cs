@@ -95,6 +95,35 @@ public sealed class DmArenaShopTest : GameTest
         });
     }
 
+    [Test]
+    [Description("adding a weapon replaces the one in its slot and drops ammo that no longer fits")]
+    public async Task AddingItemKeepsSelectionValid()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var (_, shop) = GetShop();
+            const int budget = 1000;
+
+            var weapon = shop.First(x => shop.Values.Any(a => a.AmmoFor == x.Value.AmmoType && a.AmmoFor != null)).Key;
+            var ammo = shop.First(x => x.Value.AmmoFor == shop[weapon].AmmoType).Key;
+            var slots = SProtoMan.Index(shop[weapon].Gear).Equipment.Keys.ToList();
+            var other = shop.First(x => x.Value.AmmoType != null
+                    && x.Value.AmmoType != shop[weapon].AmmoType
+                    && SProtoMan.Index(x.Value.Gear).Equipment.Keys.Any(slots.Contains))
+                .Key;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(DmArenaShop.TryAdd(shop, [weapon], ammo, budget, SProtoMan),
+                    Is.EqualTo(new List<int> { weapon, ammo }), "патроны к оружию");
+                Assert.That(DmArenaShop.TryAdd(shop, [weapon, ammo], other, budget, SProtoMan),
+                    Is.EqualTo(new List<int> { other }), "замена оружия");
+                Assert.That(DmArenaShop.TryAdd(shop, [], ammo, budget, SProtoMan), Is.Null, "патроны без оружия");
+                Assert.That(DmArenaShop.TryAdd(shop, [], weapon, shop[weapon].Cost - 1, SProtoMan), Is.Null, "лимит");
+            }
+        });
+    }
+
     private (DmArenaRuleComponent Rule, Dictionary<int, DmArenaStoreItem> Shop) GetShop()
     {
         Assert.That(

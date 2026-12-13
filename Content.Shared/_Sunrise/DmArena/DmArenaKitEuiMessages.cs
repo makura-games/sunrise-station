@@ -24,9 +24,6 @@ public sealed class DmArenaKitEuiState(
     public readonly ProtoId<StartingGearPrototype> BaseGear = baseGear;
 }
 
-/// <summary>
-/// Выход на арену с набором либо сохранение его в пресет.
-/// </summary>
 [Serializable, NetSerializable]
 public sealed class DmArenaKitMessage(List<int> items, bool save) : EuiMessageBase
 {

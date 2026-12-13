@@ -6,9 +6,6 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.DmArena;
 
-/// <summary>
-/// Настройки и состояние ДМ арены.
-/// </summary>
 [RegisterComponent]
 public sealed partial class DmArenaRuleComponent : Component
 {
@@ -42,9 +39,6 @@ public sealed partial class DmArenaRuleComponent : Component
     [DataField]
     public float HealingDelayMultiplier = 0.5f;
 
-    /// <summary>
-    /// В кого превращается игрок в режиме rofls.
-    /// </summary>
     [DataField]
     public EntProtoId RoflsPrototype = "MobPig";
 
@@ -61,9 +55,6 @@ public sealed partial class DmArenaRuleComponent : Component
     [ViewVariables]
     public HashSet<EntityUid> Players = new();
 
-    /// <summary>
-    /// Нужна ли зачистка лута после боя.
-    /// </summary>
     [ViewVariables]
     public bool NeedsSweep;
 

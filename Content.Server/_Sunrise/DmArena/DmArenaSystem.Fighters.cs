@@ -25,7 +25,6 @@ using Robust.Shared.Player;
 
 namespace Content.Server._Sunrise.DmArena;
 
-// Жизнь бойца: бой, выбывание, выход и возврат в своё тело
 public sealed partial class DmArenaSystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;

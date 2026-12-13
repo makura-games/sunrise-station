@@ -17,7 +17,6 @@ using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.DmArena;
 
-// Магазин: окно выбора, проверка покупки и выдача тела
 public sealed partial class DmArenaSystem
 {
     [Dependency] private IRobustRandom _random = default!;
@@ -57,7 +56,6 @@ public sealed partial class DmArenaSystem
     {
         if (!IsOpen)
         {
-            // Клиент мог не знать актуальное состояние
             if (!quiet)
                 SendStatus(session);
 
@@ -125,6 +123,13 @@ public sealed partial class DmArenaSystem
             Usable(shop, rule.Presets.GetValueOrDefault(userId)),
             Usable(shop, rule.LastLoadouts.GetValueOrDefault(userId)),
             rule.Gear);
+    }
+
+    public bool IsShopItem(ProtoId<StartingGearPrototype> gear)
+    {
+        return _proto.Index(RulePrototype)
+                   .TryGetComponent<DmArenaRuleComponent>(out var rule, EntityManager.ComponentFactory)
+               && rule.ShopItems.Any(item => item.Gear == gear);
     }
 
     public void SavePreset(EntityUid ruleEntity, NetUserId userId, List<int> items)
