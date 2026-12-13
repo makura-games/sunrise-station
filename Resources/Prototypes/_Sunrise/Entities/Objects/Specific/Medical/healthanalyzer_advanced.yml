@@ -2,7 +2,7 @@
   parent: HandheldHealthAnalyzer
   id: SunriseHandheldHealthAnalyzerAdvanced
   name: advanced health analyzer
-  description: An upgraded hand-held body scanner capable of identifying foreign chemical compounds and medications in the subject's bloodstream.
+  description: A reinforced hand-held medical scanner fitted with an auxiliary spectrometric sensor and a bright status indicator on the casing.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Medical/advanced_healthanalyzer.rsi
@@ -25,7 +25,7 @@
   parent: BaseItem
   id: SunriseHealthAnalyzerUpgradeModule
   name: bloodstream analyzer upgrade module
-  description: A compact diagnostic firmware chip that upgrades a standard health analyzer or MedTek cartridge to detect foreign chemicals in the bloodstream.
+  description: A miniature diagnostic microchip with gold-plated contacts and a tiny optical sensor.
   components:
   - type: Sprite
     sprite: Objects/Misc/module.rsi
