@@ -1,11 +1,18 @@
 #nullable enable
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
 using Content.Shared.Mind;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Objectives.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.UnitTesting.Pool;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Objectives;
@@ -15,6 +22,7 @@ public sealed class RedspaceImplantSurviveTest : GameTest
 {
     private const string SurviveObjective = "NinjaSurviveObjective";
     private const string RedspaceImplant = "RedspaceImplant";
+    private static readonly ProtoId<DamageTypePrototype> BluntDamageTypeId = "Blunt";
 
     /// <summary>
     /// Когда игрок сам активирует редспейс-имплант, тело удаляется, но цель «выжить» должна быть выполнена.
@@ -56,22 +64,39 @@ public sealed class RedspaceImplantSurviveTest : GameTest
     }
 
     /// <summary>
-    /// Если тело исчезло без активации импланта, цель «выжить» по-прежнему не выполнена.
+    /// Если владелец погиб без ручной активации импланта (сработал TriggerOnMobstateChange -> DeleteOnTrigger),
+    /// тело удаляется, а цель «выжить» не засчитывается.
     /// </summary>
     [Test]
-    public async Task DeletingBodyWithoutActivationFailsSurviveObjective()
+    public async Task DeathTriggerWithoutActivationFailsSurviveObjective()
     {
         var server = Pair.Server;
         var entMan = server.ResolveDependency<IEntityManager>();
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
         var testMap = await Pair.CreateTestMap();
+
+        EntityUid body = default;
+        Entity<MindComponent> mind = default;
+        EntityUid objective = default;
+
+        await server.WaitPost(() =>
+        {
+            (body, mind, objective, _) = Setup(entMan, testMap);
+            var damageableSystem = entMan.System<DamageableSystem>();
+            var mobThresholdsSystem = entMan.System<MobThresholdSystem>();
+
+            var deathThreshold = mobThresholdsSystem.GetThresholdForState(body, MobState.Dead);
+            var deathDamage = new DamageSpecifier(protoMan.Index(BluntDamageTypeId), deathThreshold);
+            damageableSystem.SetDamage((body, entMan.GetComponent<DamageableComponent>(body)), deathDamage);
+        });
+
+        await server.WaitRunTicks(2);
 
         await server.WaitAssertion(() =>
         {
-            var (body, mind, objective, _) = Setup(entMan, testMap);
             var objectives = entMan.System<SharedObjectivesSystem>();
 
-            entMan.DeleteEntity(body);
-
+            Assert.That(entMan.Deleted(body), Is.True);
             Assert.That(objectives.GetProgress(objective, mind), Is.EqualTo(0f));
         });
     }

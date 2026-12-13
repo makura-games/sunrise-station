@@ -1,9 +1,10 @@
+using Content.Server._Sunrise.Objectives.Components;
 using Content.Shared._Sunrise.Objectives;
 using Content.Shared.Implants.Components;
 using Content.Shared.Mind;
 using Content.Shared.Trigger.Systems;
 
-namespace Content.Server._Sunrise.Objectives;
+namespace Content.Server._Sunrise.Objectives.Systems;
 
 /// <summary>
 /// Засчитывает цель «выжить», когда игрок сам активирует имплантат, удаляющий владельца (например, редспейс-имплант).
