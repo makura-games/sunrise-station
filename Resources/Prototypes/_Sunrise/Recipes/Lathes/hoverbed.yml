@@ -1,0 +1,9 @@
+- type: latheRecipe
+  id: SunriseHoverBedHoloSpawnFolded
+  result: SunriseHoverBedHoloSpawnFolded
+  completetime: 4
+  materials:
+    Steel: 500
+    Glass: 300
+    Plastic: 300
+    Silver: 200
