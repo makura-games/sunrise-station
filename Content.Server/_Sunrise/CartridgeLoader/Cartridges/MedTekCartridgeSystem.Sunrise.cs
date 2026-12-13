@@ -1,16 +1,19 @@
 using Content.Server._Sunrise.Medical.Components;
 using Content.Server.Medical.Components;
 using Content.Shared.CartridgeLoader;
+using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.CartridgeLoader.Cartridges;
 
-/// <summary>
-/// Расширение системы картриджа MedTek для поддержки химического анализа крови.
-/// </summary>
 public sealed partial class MedTekCartridgeSystem
 {
     /* Расширение системы картриджа MedTek для поддержки химического анализа крови. */
+
+    [Dependency] private SharedHandsSystem _hands = default!;
+
+    private static readonly EntProtoId AdvancedCartridgeProto = "SunriseMedTekCartridgeAdvanced";
 
     /// <summary>
     /// Проверяет, установлен ли в загрузчике хотя бы один улучшенный картридж MedTek.
@@ -62,33 +65,26 @@ public sealed partial class MedTekCartridgeSystem
     }
 
     /// <summary>
-    /// Проверяет, является ли сущность картриджем MedTek, и устанавливает на него улучшение анализа крови.
+    /// Проверяет, можно ли улучшить картридж MedTek или КПК с картриджем MedTek.
     /// </summary>
-    /// <param name="target">Целевая сущность (картридж или КПК с картриджами).</param>
-    /// <param name="found">True, если найден хотя бы один картридж MedTek.</param>
-    /// <param name="upgraded">True, если улучшение было успешно установлено хотя бы на один картридж.</param>
-    public void TryUpgradeMedTek(EntityUid target, out bool found, out bool upgraded)
+    /// <param name="target">Целевая сущность (картридж или КПК).</param>
+    /// <param name="found">True, если целевая сущность является картриджем MedTek или содержит его.</param>
+    /// <returns>True, если улучшение возможно и ещё не установлено.</returns>
+    public bool CanUpgradeMedTek(EntityUid target, out bool found)
     {
         found = false;
-        upgraded = false;
 
-        // Если кликнули напрямую по картриджу MedTek
         if (HasComp<MedTekCartridgeComponent>(target))
         {
             found = true;
-            if (!HasComp<BloodstreamCartridgeUpgradeComponent>(target))
-            {
-                EnsureComp<BloodstreamCartridgeUpgradeComponent>(target);
-                upgraded = true;
-            }
-
-            return;
+            return !HasComp<BloodstreamCartridgeUpgradeComponent>(target);
         }
 
-        // Если кликнули по КПК с установленными картриджами
         if (!HasComp<CartridgeLoaderComponent>(target) ||
             !TryComp<ContainerManagerComponent>(target, out var containerManager))
-            return;
+        {
+            return false;
+        }
 
         foreach (var container in containerManager.Containers.Values)
         {
@@ -98,18 +94,57 @@ public sealed partial class MedTekCartridgeSystem
                     continue;
 
                 found = true;
-                if (HasComp<BloodstreamCartridgeUpgradeComponent>(itemUid))
-                    continue;
-
-                EnsureComp<BloodstreamCartridgeUpgradeComponent>(itemUid);
-                upgraded = true;
+                if (!HasComp<BloodstreamCartridgeUpgradeComponent>(itemUid))
+                    return true;
             }
         }
 
-        if (found)
+        return false;
+    }
+
+    /// <summary>
+    /// Выполняет улучшение картриджа MedTek или всех картриджей MedTek внутри КПК.
+    /// </summary>
+    /// <param name="target">Целевая сущность (картридж или КПК).</param>
+    /// <param name="user">Сущность игрока, выполняющего улучшение.</param>
+    /// <returns>Суммарная сущность, на которой было применено улучшение (для уведомлений и звука).</returns>
+    public EntityUid DoUpgradeMedTek(EntityUid target, EntityUid user)
+    {
+        // Если кликнули по физическому картриджу в мире/руке — заменяем его на продвинутый прототип,
+        // чтобы улучшение сохранялось при последующей установке программы в любой КПК.
+        if (HasComp<MedTekCartridgeComponent>(target) && HasComp<CartridgeComponent>(target))
         {
-            var analyzer = EnsureComp<HealthAnalyzerComponent>(target);
-            SyncMedTekShowReagents(target, analyzer);
+            var coords = Transform(target).Coordinates;
+            var isHeld = _hands.IsHolding(user, target, out _);
+            QueueDel(target);
+
+            var upgradedCartridge = Spawn(AdvancedCartridgeProto, coords);
+            if (isHeld)
+                _hands.TryPickupAnyHand(user, upgradedCartridge);
+
+            return upgradedCartridge;
         }
+
+        // Если кликнули по КПК с установленными программами
+        if (!TryComp<ContainerManagerComponent>(target, out var containerManager))
+            return target;
+
+        foreach (var container in containerManager.Containers.Values)
+        {
+            foreach (var itemUid in container.ContainedEntities)
+            {
+                if (!HasComp<MedTekCartridgeComponent>(itemUid) ||
+                    HasComp<BloodstreamCartridgeUpgradeComponent>(itemUid))
+                {
+                    continue;
+                }
+
+                EnsureComp<BloodstreamCartridgeUpgradeComponent>(itemUid);
+            }
+        }
+
+        var analyzer = EnsureComp<HealthAnalyzerComponent>(target);
+        SyncMedTekShowReagents(target, analyzer);
+        return target;
     }
 }

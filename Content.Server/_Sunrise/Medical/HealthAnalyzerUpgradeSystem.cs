@@ -37,43 +37,90 @@ public sealed partial class HealthAnalyzerUpgradeSystem : EntitySystem
         if (args.Handled || !args.CanReach || args.Target is not { } target)
             return;
 
-        // Вариант 1 и 2: картридж MedTek или КПК с установленным картриджем MedTek
-        _medTekSystem.TryUpgradeMedTek(target, out var foundCartridge, out var upgradedCartridge);
-        if (foundCartridge)
-        {
+        if (TryUpgrade(ent, target, args.User))
             args.Handled = true;
-            if (!upgradedCartridge)
-            {
-                _popup.PopupEntity(Loc.GetString("health-analyzer-upgrade-already-installed"), target, args.User);
-                return;
-            }
-
-            CompleteUpgrade(ent, target, args.User);
-            return;
-        }
-
-        // Вариант 3: ручной анализатор здоровья (HandheldHealthAnalyzer)
-        if (TryComp<HealthAnalyzerComponent>(target, out var analyzer))
-        {
-            args.Handled = true;
-            if (analyzer.ShowReagents)
-            {
-                _popup.PopupEntity(Loc.GetString("health-analyzer-upgrade-already-installed"), target, args.User);
-                return;
-            }
-
-            _healthAnalyzer.SetShowReagents(target, true, analyzer);
-            CompleteUpgrade(ent, target, args.User);
-        }
     }
 
     /// <summary>
-    /// Завершает улучшение устройства: проигрывает звук, показывает уведомление и удаляет использованный модуль.
+    /// Проверяет, совместима ли цель с модулем улучшения и доступно ли для неё улучшение.
     /// </summary>
-    private void CompleteUpgrade(Entity<HealthAnalyzerUpgradeComponent> upgrade, EntityUid target, EntityUid user)
+    /// <param name="target">Целевая сущность (анализатор, картридж или КПК).</param>
+    /// <param name="isCompatible">True, если цель является поддерживаемым типом устройства.</param>
+    /// <param name="alreadyInstalled">True, если улучшение уже установлено на цели.</param>
+    /// <returns>True, если цель можно улучшить.</returns>
+    public bool CanUpgrade(EntityUid target, out bool isCompatible, out bool alreadyInstalled)
     {
-        _audio.PlayPvs(upgrade.Comp.UpgradeSound, target);
-        _popup.PopupEntity(Loc.GetString("health-analyzer-upgrade-success"), target, user);
+        isCompatible = false;
+        alreadyInstalled = false;
+
+        if (_medTekSystem.CanUpgradeMedTek(target, out var foundCartridge))
+        {
+            isCompatible = true;
+            return true;
+        }
+
+        if (foundCartridge)
+        {
+            isCompatible = true;
+            alreadyInstalled = true;
+            return false;
+        }
+
+        if (TryComp<HealthAnalyzerComponent>(target, out var analyzer))
+        {
+            isCompatible = true;
+            alreadyInstalled = analyzer.ShowReagents;
+            return !analyzer.ShowReagents;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Пытается применить модуль улучшения на целевое устройство с выводом уведомлений игроку.
+    /// </summary>
+    /// <param name="upgrade">Сущность модуля улучшения.</param>
+    /// <param name="target">Целевая сущность (анализатор, картридж или КПК).</param>
+    /// <param name="user">Сущность игрока, выполняющего действие.</param>
+    /// <returns>True, если цель совместима с модулем (в том числе если улучшение уже было установлено).</returns>
+    public bool TryUpgrade(Entity<HealthAnalyzerUpgradeComponent> upgrade, EntityUid target, EntityUid user)
+    {
+        if (!CanUpgrade(target, out var isCompatible, out var alreadyInstalled))
+        {
+            if (isCompatible && alreadyInstalled)
+            {
+                _popup.PopupEntity(Loc.GetString("health-analyzer-upgrade-already-installed"), target, user);
+                return true;
+            }
+
+            return false;
+        }
+
+        DoUpgrade(upgrade, target, user);
+        return true;
+    }
+
+    /// <summary>
+    /// Выполняет установку модуля улучшения на устройство, проигрывает звук, выводит попап и удаляет использованный чип.
+    /// </summary>
+    /// <param name="upgrade">Сущность модуля улучшения.</param>
+    /// <param name="target">Целевая сущность (анализатор, картридж или КПК).</param>
+    /// <param name="user">Сущность игрока, выполняющего действие.</param>
+    public void DoUpgrade(Entity<HealthAnalyzerUpgradeComponent> upgrade, EntityUid target, EntityUid user)
+    {
+        var feedbackTarget = target;
+
+        if (_medTekSystem.CanUpgradeMedTek(target, out _))
+        {
+            feedbackTarget = _medTekSystem.DoUpgradeMedTek(target, user);
+        }
+        else if (TryComp<HealthAnalyzerComponent>(target, out var analyzer))
+        {
+            _healthAnalyzer.SetShowReagents(target, true, analyzer);
+        }
+
+        _audio.PlayPvs(upgrade.Comp.UpgradeSound, feedbackTarget);
+        _popup.PopupEntity(Loc.GetString("health-analyzer-upgrade-success"), feedbackTarget, user);
         QueueDel(upgrade.Owner);
     }
 

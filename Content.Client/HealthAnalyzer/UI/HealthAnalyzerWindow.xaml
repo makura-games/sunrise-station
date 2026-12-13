@@ -10,6 +10,7 @@
         Margin="5 5 5 5"
         ReturnMeasure="True"
         HorizontalExpand="False"
+        HScrollEnabled="False"
         VerticalExpand="True">
 
         <ui:HealthAnalyzerControl

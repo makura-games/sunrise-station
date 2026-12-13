@@ -1,5 +1,5 @@
 - type: technology
-  id: AdvancedHealthAnalyzerTech
+  id: SunriseAdvancedHealthAnalyzerTech
   name: research-technology-advanced-health-analyzer
   icon:
     sprite: Objects/Specific/Medical/healthanalyzer.rsi
