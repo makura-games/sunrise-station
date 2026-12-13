@@ -97,7 +97,19 @@ public sealed partial class ExtraTab : Control
         Control.AddOptionCheckBox(SunriseCCVars.ChatIconsEnabled, ChatIconsEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.ChatPointingVisualsEnabled, ChatPointingVisualsEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.LightBloomEnabled, LightBloomEnabledCheckBox);
-        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider, max: 2f);
+        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength,
+            LightBloomStrengthSlider,
+            max: ScreenPostProcessOverlay.MaxBloom);
+        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomThreshold, LightBloomThresholdSlider, max: 0.6f);
+        LightBloomRadiusSlider.Slider.Rounded = true;
+        Control.AddOption(new OptionSliderFloatCVar(Control,
+            _cfg,
+            SunriseCCVars.LightBloomRadius,
+            LightBloomRadiusSlider,
+            2f,
+            30f,
+            1f,
+            static (_, value) => value.ToString("0")));
         Control.AddOptionCheckBox(SunriseCCVars.LightTonemap, LightTonemapCheckBox);
         Control.AddOptionPercentSlider(SunriseCCVars.LightBoost,
             LightBoostSlider,
@@ -110,6 +122,11 @@ public sealed partial class ExtraTab : Control
 
         Control.AddOptionCheckBox(SunriseCCVars.GlobalIllumination, GlobalIlluminationCheckBox).ImmediateValueChanged +=
             enabled => GlobalIlluminationOptions.Visible = enabled;
+        GiRaysSlider.Slider.Rounded = true;
+        Control.AddOptionSlider(SunriseCCVars.GlobalIlluminationRays,
+            GiRaysSlider,
+            GlobalIlluminationOverlay.MinRays,
+            GlobalIlluminationOverlay.MaxRays);
         Control.AddOptionCheckBox(SunriseCCVars.GlobalIlluminationEmission, GiEmissionCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.GlobalIlluminationStarlight, GiStarlightCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.GlobalIlluminationSurfaceColor, GiSurfaceColorCheckBox);
@@ -133,8 +150,7 @@ public sealed partial class ExtraTab : Control
 
     private void UpdateLightBloomOptionsVisibility()
     {
-        var enabled = LightBloomEnabledCheckBox.Pressed;
-        LightBloomStrengthSlider.Visible = enabled;
+        LightBloomOptions.Visible = LightBloomEnabledCheckBox.Pressed;
     }
 
     private void AddPostProcessToggle(

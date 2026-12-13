@@ -26,6 +26,7 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
     // Линейная фильтрация, чтобы уменьшенные цели не давали ступенек при чтении в полном размере.
     private static readonly TextureSampleParameters SmoothSampling = new() { Filter = true };
 
+    public const float MaxBloom = 3f;
     public const float MinBrightness = 0.8f;
     public const float MaxBrightness = 1.3f;
 
@@ -89,6 +90,7 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         InitializeWet();
         InitializeEmission();
         InitializeDoAfter();
+        InitializeFov();
     }
 
     public bool AnyEffectEnabled =>
@@ -177,9 +179,11 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         _shader.SetParameter("worldAxisY", topLeft - bottomLeft);
 
         var fov = lit && eye.DrawFov && _lightManager.DrawHardFov;
+        var softFov = fov ? Math.Clamp(SoftFov, 0f, MaxSoftFov) : 0f;
         _shader.SetParameter("FOV_TEXTURE", args.Viewport.FovRenderTarget.Texture);
+        _shader.SetParameter("WALL_TEXTURE", softFov > 0f ? DrawWallMask(args) : ScreenTexture);
         _shader.SetParameter("fovEnabled", fov ? 1f : 0f);
-        _shader.SetParameter("softFov", fov ? Math.Clamp(SoftFov, 0f, MaxSoftFov) : 0f);
+        _shader.SetParameter("softFov", softFov);
         _shader.SetParameter("eyePosition", eye.Position.Position);
 
         var handle = args.WorldHandle;
@@ -267,6 +271,7 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         public IRenderTexture? BloomBlur;
         public IRenderTexture? Heat;
         public IRenderTexture? Wet;
+        public IRenderTexture? Walls;
         public IRenderTexture? Emission;
         public IRenderTexture? Albedo;
         public bool HasAlbedo;
@@ -288,6 +293,8 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
             Heat = null;
             Wet?.Dispose();
             Wet = null;
+            Walls?.Dispose();
+            Walls = null;
             Emission?.Dispose();
             Emission = null;
             Albedo?.Dispose();

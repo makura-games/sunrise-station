@@ -7,6 +7,8 @@ uniform sampler2D BLOOM_TEXTURE;
 uniform sampler2D HEAT_TEXTURE;
 uniform sampler2D WET_TEXTURE;
 uniform sampler2D FOV_TEXTURE;
+// Маска окклюдеров в размере экрана: 1 внутри стены. Нужна только при softFov > 0.
+uniform sampler2D WALL_TEXTURE;
 
 // 1, если LIGHT_TEXTURE содержит карту света этого вьюпорта.
 uniform highp float lightAvailable;
@@ -161,7 +163,8 @@ highp float fovEdgeDistance(highp float angle, highp float spread, highp float t
 }
 
 // Растушёвка края обзора: 0 на границе черноты, 1 на расстоянии softFov тайлов от неё.
-// Расстояние до черноты меряется вдоль луча (дальняя грань стены) и по дуге в обе стороны (тень от угла).
+// Расстояние до черноты меряется только по дуге, то есть до тени от угла. Вдоль луча пол от черноты всегда
+// отделяет стена, а глубина в FOV-текстуре на скользящих углах прыгает между соседними лучами и дала бы полосы.
 highp float softFovVisibility(highp vec2 diff)
 {
     highp float dist = length(diff);
@@ -169,13 +172,9 @@ highp float softFovVisibility(highp vec2 diff)
         return 1.0;
 
     highp float angle = atan(diff.y, -diff.x);
-    highp float u = fract((angle / PI + 1.0) / 2.0);
-    highp float farFace = zClydeShadowDepthUnpack(texture2D(FOV_TEXTURE, vec2(u, 0.75))).x - 0.75 / 32.0;
-    highp float along = clamp((farFace - dist) / softFov, 0.0, 1.0);
-
     highp float spread = min(softFov / dist, 0.6);
     highp float around = min(fovEdgeDistance(angle, spread, dist, 1.0), fovEdgeDistance(angle, spread, dist, -1.0));
-    return smoothstep(0.0, 1.0, min(along, around));
+    return smoothstep(0.0, 1.0, around);
 }
 
 void fragment()
@@ -217,8 +216,9 @@ void fragment()
         color.b = zTextureSpec(SCREEN_TEXTURE, samplePos - shift).b;
     }
 
+    // Стены остаются с жёстким краем движка: он проходит по их дальней грани.
     if (softFov > 0.0 && onScreen > 0.5)
-        color *= softFovVisibility(world - eyePosition);
+        color *= max(softFovVisibility(world - eyePosition), texture2D(WALL_TEXTURE, Pos).r);
 
     if (scotopic > 0.0 && lightAvailable > 0.5)
     {

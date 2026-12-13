@@ -11,7 +11,7 @@ public sealed partial class SunriseCCVars
         CVarDef.Create("sunrise.light_bloom_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
-    /// Сила свечения, от 0 до 2.
+    /// Сила свечения, от 0 до 3. Размытие растягивает свечение тонким слоем, поэтому значения выше 1 полезны.
     /// </summary>
     public static readonly CVarDef<float> LightBloomStrength =
         CVarDef.Create("sunrise.light_bloom_strength", 0.7f, CVar.CLIENTONLY | CVar.ARCHIVE);

@@ -91,7 +91,7 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
 
     private void UpdateStrengths()
     {
-        _postProcess.Bloom = _bloomOn ? Math.Clamp(_bloomStrength, 0f, 2f) : 0f;
+        _postProcess.Bloom = _bloomOn ? Math.Clamp(_bloomStrength, 0f, ScreenPostProcessOverlay.MaxBloom) : 0f;
         _postProcess.Scotopic = _scotopicOn ? Math.Clamp(_scotopicStrength, 0f, 1f) : 0f;
         _postProcess.Vignette = _vignetteOn ? Math.Clamp(_vignetteStrength, 0f, 1f) : 0f;
         _postProcess.Grain = _grainOn ? Math.Clamp(_grainStrength, 0f, 1f) : 0f;

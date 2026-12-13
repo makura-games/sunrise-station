@@ -46,9 +46,17 @@
                 <CheckBox Name="LightBloomEnabledCheckBox"
                           Text="{Loc 'ui-options-light-bloom-enable'}"
                           ToolTip="{Loc 'ui-options-light-bloom-enable-tooltip'}" />
-                <ui:OptionSlider Name="LightBloomStrengthSlider"
-                                 Title="{Loc 'ui-options-light-bloom-strength'}"
-                                 ToolTip="{Loc 'ui-options-light-bloom-strength-tooltip'}" />
+                <BoxContainer Name="LightBloomOptions" Orientation="Vertical" Margin="16 0 0 0">
+                    <ui:OptionSlider Name="LightBloomStrengthSlider"
+                                     Title="{Loc 'ui-options-light-bloom-strength'}"
+                                     ToolTip="{Loc 'ui-options-light-bloom-strength-tooltip'}" />
+                    <ui:OptionSlider Name="LightBloomThresholdSlider"
+                                     Title="{Loc 'ui-options-light-bloom-threshold'}"
+                                     ToolTip="{Loc 'ui-options-light-bloom-threshold-tooltip'}" />
+                    <ui:OptionSlider Name="LightBloomRadiusSlider"
+                                     Title="{Loc 'ui-options-light-bloom-radius'}"
+                                     ToolTip="{Loc 'ui-options-light-bloom-radius-tooltip'}" />
+                </BoxContainer>
                 <CheckBox Name="LightTonemapCheckBox"
                           Text="{Loc 'ui-options-light-tonemap'}"
                           ToolTip="{Loc 'ui-options-light-tonemap-tooltip'}" />
@@ -62,6 +70,9 @@
                           Text="{Loc 'ui-options-global-illumination'}"
                           ToolTip="{Loc 'ui-options-global-illumination-tooltip'}" />
                 <BoxContainer Name="GlobalIlluminationOptions" Orientation="Vertical" Margin="16 0 0 0">
+                    <ui:OptionSlider Name="GiRaysSlider"
+                                     Title="{Loc 'ui-options-gi-rays'}"
+                                     ToolTip="{Loc 'ui-options-gi-rays-tooltip'}" />
                     <CheckBox Name="GiEmissionCheckBox"
                               Text="{Loc 'ui-options-gi-emission'}"
                               ToolTip="{Loc 'ui-options-gi-emission-tooltip'}" />
