@@ -189,7 +189,6 @@ reviews:
       rule_dirs:
         - ".coderabbit/ast-grep/rules"
   auto_apply_labels: true
-  allow_label_editing: true
   labeling_instructions:
     - label: "🗺️ Карты 🗺️"
       instructions: "Применить, когда PR содержит изменения в файлах карт (.yml файлы в папках Resources/Maps/ или Resources/Prototypes/Maps/)"
