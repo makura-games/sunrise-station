@@ -1,0 +1,798 @@
+- type: entity
+  parent: BaseGameRule
+  id: SunriseDmArenaRule
+  suffix: Sunrise
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DmArenaRule
+    gear: SunriseDmArenaBaseGear
+    budget: 100
+    lightMultiplier: 1.15
+    healingDelayMultiplier: 0.5
+    roflsPrototype: MobPig
+    shopItems:
+    - gear: SunriseDmArenaKnife
+      category: dm-arena-category-weapons
+      group: dm-arena-group-melee
+      sprite: CombatKnife
+      cost: 11
+      inHand: true
+    - gear: SunriseDmArenaCleaver
+      category: dm-arena-category-weapons
+      group: dm-arena-group-melee
+      sprite: ButchCleaver
+      cost: 13
+      inHand: true
+    - gear: SunriseDmArenaKatana
+      category: dm-arena-category-weapons
+      group: dm-arena-group-melee
+      sprite: Katana
+      cost: 12
+      inHand: true
+    - gear: SunriseDmArenaSpear
+      category: dm-arena-category-weapons
+      group: dm-arena-group-melee
+      sprite: SpearUranium
+      cost: 15
+      inHand: true
+    - gear: SunriseDmArenaFireaxe
+      category: dm-arena-category-weapons
+      group: dm-arena-group-melee
+      sprite: FireAxe
+      cost: 16
+      inHand: true
+    - gear: SunriseDmArenaSledge
+      category: dm-arena-category-weapons
+      group: dm-arena-group-melee
+      sprite: Sledgehammer
+      cost: 16
+      inHand: true
+    - gear: SunriseDmArenaSabre
+      category: dm-arena-category-weapons
+      group: dm-arena-group-melee
+      sprite: CaptainSabre
+      cost: 18
+      inHand: true
+    - gear: SunriseDmArenaEsword
+      category: dm-arena-category-weapons
+      group: dm-arena-group-melee
+      sprite: EnergySword
+      cost: 30
+    - gear: SunriseDmArenaInspector
+      category: dm-arena-category-weapons
+      group: dm-arena-group-pistols
+      sprite: WeaponRevolverInspector
+      cost: 29
+      ammoType: revolver
+    - gear: SunriseDmArenaVp78
+      category: dm-arena-category-weapons
+      group: dm-arena-group-pistols
+      sprite: WeaponPistolVP78
+      cost: 22
+      ammoType: vp78
+    - gear: SunriseDmArenaCobra
+      category: dm-arena-category-weapons
+      group: dm-arena-group-pistols
+      sprite: WeaponPistolCobra
+      cost: 32
+      ammoType: cobra
+    - gear: SunriseDmArenaN1984
+      category: dm-arena-category-weapons
+      group: dm-arena-group-pistols
+      sprite: SunriseArenaWeaponPistolN1984
+      cost: 32
+      ammoType: n1984
+    - gear: SunriseDmArenaPython
+      category: dm-arena-category-weapons
+      group: dm-arena-group-pistols
+      sprite: WeaponRevolverPython
+      cost: 39
+      ammoType: revolver
+    - gear: SunriseDmArenaViper
+      category: dm-arena-category-weapons
+      group: dm-arena-group-pistols
+      sprite: WeaponPistolViper
+      cost: 40
+      ammoType: viper
+    - gear: SunriseDmArenaDeagle
+      category: dm-arena-category-weapons
+      group: dm-arena-group-pistols
+      sprite: WeaponPistolDeagle
+      cost: 52
+      ammoType: deagle
+    - gear: SunriseDmArenaEnforcer
+      category: dm-arena-category-weapons
+      group: dm-arena-group-shotguns
+      sprite: WeaponShotgunEnforcer
+      cost: 24
+      ammoType: shotgun
+    - gear: SunriseDmArenaKammerer
+      category: dm-arena-category-weapons
+      group: dm-arena-group-shotguns
+      sprite: WeaponShotgunKammerer
+      cost: 24
+      ammoType: shotgun
+    - gear: SunriseDmArenaBulldog
+      category: dm-arena-category-weapons
+      group: dm-arena-group-shotguns
+      sprite: WeaponShotgunBulldog
+      cost: 31
+      ammoType: bulldog
+    - gear: SunriseDmArenaWt550
+      category: dm-arena-category-weapons
+      group: dm-arena-group-shotguns
+      sprite: WeaponSubMachineGunWt550
+      cost: 40
+      ammoType: wt550
+    - gear: SunriseDmArenaDrozd
+      category: dm-arena-category-weapons
+      group: dm-arena-group-shotguns
+      sprite: WeaponSubMachineGunDrozd
+      cost: 58
+      ammoType: drozd
+    - gear: SunriseDmArenaP90
+      category: dm-arena-category-weapons
+      group: dm-arena-group-shotguns
+      sprite: WeaponSubMachineGunP90
+      cost: 70
+      ammoType: p90
+    - gear: SunriseDmArenaSiar
+      category: dm-arena-category-weapons
+      group: dm-arena-group-shotguns
+      sprite: WeaponSIAR52
+      cost: 70
+      ammoType: siar
+    - gear: SunriseDmArenaUzi
+      category: dm-arena-category-weapons
+      group: dm-arena-group-shotguns
+      sprite: SunriseWeaponSubMachineGunUzi
+      cost: 70
+      ammoType: uzi
+    - gear: SunriseDmArenaMosin
+      category: dm-arena-category-weapons
+      group: dm-arena-group-rifles
+      sprite: WeaponSniperMosin
+      cost: 24
+      ammoType: mosin
+    - gear: SunriseDmArenaLasercarbine
+      category: dm-arena-category-weapons
+      group: dm-arena-group-rifles
+      sprite: WeaponLaserCarbine
+      cost: 26
+    - gear: SunriseDmArenaAkms
+      category: dm-arena-category-weapons
+      group: dm-arena-group-rifles
+      sprite: WeaponRifleAk
+      cost: 51
+      ammoType: akms
+    - gear: SunriseDmArenaM16
+      category: dm-arena-category-weapons
+      group: dm-arena-group-rifles
+      sprite: WeaponRifleM16A4
+      cost: 54
+      ammoType: rifle
+    - gear: SunriseDmArenaEstoc
+      category: dm-arena-category-weapons
+      group: dm-arena-group-rifles
+      sprite: WeaponRifleEstoc
+      cost: 55
+      ammoType: rifle
+    - gear: SunriseDmArenaLecter
+      category: dm-arena-category-weapons
+      group: dm-arena-group-rifles
+      sprite: WeaponRifleLecter
+      cost: 60
+      ammoType: rifle
+    - gear: SunriseDmArenaVestRefl
+      category: dm-arena-category-armor
+      group: dm-arena-group-suits
+      sprite: ClothingOuterArmorReflective
+      cost: 10
+      equipFirst: true
+    - gear: SunriseDmArenaVestBp
+      category: dm-arena-category-armor
+      group: dm-arena-group-suits
+      sprite: ClothingOuterArmorBulletproof
+      cost: 14
+      equipFirst: true
+    - gear: SunriseDmArenaVestRiot
+      category: dm-arena-category-armor
+      group: dm-arena-group-suits
+      sprite: ClothingOuterArmorRiot
+      cost: 15
+      equipFirst: true
+    - gear: SunriseDmArenaVestCarapace
+      category: dm-arena-category-armor
+      group: dm-arena-group-suits
+      sprite: ClothingOuterArmorCaptainCarapace
+      cost: 25
+      equipFirst: true
+    - gear: SunriseDmArenaVestElite
+      category: dm-arena-category-armor
+      group: dm-arena-group-suits
+      sprite: ClothingOuterVestWebElite
+      cost: 20
+    - gear: SunriseDmArenaHelmRiot
+      category: dm-arena-category-armor
+      group: dm-arena-group-helmets
+      sprite: ClothingHeadHelmetRiot
+      cost: 8
+      equipFirst: true
+    - gear: SunriseDmArenaHelmSwat
+      category: dm-arena-category-armor
+      group: dm-arena-group-helmets
+      sprite: ClothingHeadHelmetSwat
+      cost: 15
+      equipFirst: true
+    - gear: SunriseDmArenaShield
+      category: dm-arena-category-armor
+      group: dm-arena-group-extras
+      sprite: RiotShield
+      cost: 14
+      inHand: true
+    - gear: SunriseDmArenaShieldLaser
+      category: dm-arena-category-armor
+      group: dm-arena-group-extras
+      sprite: RiotLaserShield
+      cost: 14
+      inHand: true
+    - gear: SunriseDmArenaShieldEnergy
+      category: dm-arena-category-armor
+      group: dm-arena-group-extras
+      sprite: EnergyShield
+      cost: 20
+      inHand: true
+    - gear: SunriseDmArenaShieldBullet
+      category: dm-arena-category-armor
+      group: dm-arena-group-extras
+      sprite: RiotBulletShield
+      cost: 22
+      inHand: true
+    - gear: SunriseDmArenaDomeBelt
+      category: dm-arena-category-armor
+      group: dm-arena-group-extras
+      sprite: SunriseArenaEnergyDomeGenerator
+      cost: 39
+    - gear: SunriseDmArenaAmPistol
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistol
+      cost: 4
+      maxCount: 3
+      ammoFor: base
+    - gear: SunriseDmArenaAmBuckshot
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: BoxLethalshot
+      cost: 5
+      maxCount: 3
+      ammoFor: shotgun
+    - gear: SunriseDmArenaAmSlugs
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: BoxShotgunSlug
+      cost: 5
+      maxCount: 3
+      ammoFor: shotgun
+    - gear: SunriseDmArenaAmN1984
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistol
+      cost: 5
+      maxCount: 3
+      ammoFor: n1984
+    - gear: SunriseDmArenaAmViper
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistolHighCapacity
+      cost: 6
+      maxCount: 3
+      ammoFor: viper
+    - gear: SunriseDmArenaAmCobra
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistolCaselessRifle
+      cost: 6
+      maxCount: 3
+      ammoFor: cobra
+    - gear: SunriseDmArenaAmDeagle
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazineMagnum
+      cost: 7
+      maxCount: 3
+      ammoFor: deagle
+    - gear: SunriseDmArenaAmRevolver
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: SpeedLoaderMagnumSP
+      cost: 7
+      maxCount: 3
+      ammoFor: revolver
+    - gear: SunriseDmArenaAmIncendiary
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazineRifleIncendiary
+      cost: 7
+      maxCount: 2
+      ammoFor: rifle
+    - gear: SunriseDmArenaAmBulldog
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazineShotgun
+      cost: 8
+      maxCount: 3
+      ammoFor: bulldog
+    - gear: SunriseDmArenaAmBulldogSlug
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazineShotgunSlug
+      cost: 8
+      maxCount: 3
+      ammoFor: bulldog
+    - gear: SunriseDmArenaAmDrozd
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistolSubMachineGunSP
+      cost: 8
+      maxCount: 3
+      ammoFor: drozd
+    - gear: SunriseDmArenaAmUzi
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistolSubMachineGun
+      cost: 8
+      maxCount: 3
+      ammoFor: uzi
+    - gear: SunriseDmArenaAmWt550
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistolSubMachineGunTopMountedSP
+      cost: 8
+      maxCount: 3
+      ammoFor: wt550
+    - gear: SunriseDmArenaAmMosin
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: SpeedLoaderHeavyRifleRFMJ
+      cost: 8
+      maxCount: 3
+      ammoFor: mosin
+    - gear: SunriseDmArenaSmoke
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: SmokeGrenade
+      cost: 8
+      maxCount: 2
+    - gear: SunriseDmArenaAmAkms
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazineLightRifleSP
+      cost: 9
+      maxCount: 3
+      ammoFor: akms
+    - gear: SunriseDmArenaAmRifle
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazineRifleSP
+      cost: 9
+      maxCount: 3
+      ammoFor: rifle
+    - gear: SunriseDmArenaAmSiar
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistolSubMachineGunCaselessExtended
+      cost: 10
+      maxCount: 3
+      ammoFor: siar
+    - gear: SunriseDmArenaAmVp78
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazinePistol40FMJ
+      cost: 4
+      maxCount: 3
+      ammoFor: vp78
+    - gear: SunriseDmArenaAmP90
+      category: dm-arena-category-gear
+      group: dm-arena-group-ammo
+      sprite: MagazineP90
+      cost: 8
+      maxCount: 3
+      ammoFor: p90
+    - gear: SunriseDmArenaGauze
+      category: dm-arena-category-medicine
+      group: dm-arena-group-heal
+      sprite: Gauze
+      cost: 3
+      maxCount: 4
+    - gear: SunriseDmArenaBrutepack
+      category: dm-arena-category-medicine
+      group: dm-arena-group-heal
+      sprite: Brutepack
+      cost: 4
+      maxCount: 3
+    - gear: SunriseDmArenaOintment
+      category: dm-arena-category-medicine
+      group: dm-arena-group-heal
+      sprite: Ointment
+      cost: 4
+      maxCount: 3
+    - gear: SunriseDmArenaBlood
+      category: dm-arena-category-medicine
+      group: dm-arena-group-heal
+      sprite: Bloodpack
+      cost: 5
+      maxCount: 3
+    - gear: SunriseDmArenaKitBasic
+      category: dm-arena-category-medicine
+      group: dm-arena-group-kits
+      sprite: MedkitFilled
+      cost: 12
+      maxCount: 2
+    - gear: SunriseDmArenaKitBrute
+      category: dm-arena-category-medicine
+      group: dm-arena-group-kits
+      sprite: MedkitBruteFilled
+      cost: 15
+      maxCount: 2
+    - gear: SunriseDmArenaKitBurn
+      category: dm-arena-category-medicine
+      group: dm-arena-group-kits
+      sprite: MedkitBurnFilled
+      cost: 15
+      maxCount: 2
+    - gear: SunriseDmArenaKitCombat
+      category: dm-arena-category-medicine
+      group: dm-arena-group-kits
+      sprite: MedkitCombatFilled
+      cost: 26
+    - gear: SunriseDmArenaKitUniversal
+      category: dm-arena-category-medicine
+      group: dm-arena-group-kits
+      sprite: MedkitUniversalFilled
+      cost: 36
+    - gear: SunriseDmArenaPenEmergency
+      category: dm-arena-category-medicine
+      group: dm-arena-group-pens
+      sprite: EmergencyMedipen
+      cost: 8
+      maxCount: 3
+    - gear: SunriseDmArenaPenPyra
+      category: dm-arena-category-medicine
+      group: dm-arena-group-pens
+      sprite: PyraAutoInjector
+      cost: 9
+      maxCount: 2
+    - gear: SunriseDmArenaPenPunct
+      category: dm-arena-category-medicine
+      group: dm-arena-group-pens
+      sprite: PunctAutoInjector
+      cost: 9
+      maxCount: 2
+    - gear: SunriseDmArenaMinistim
+      category: dm-arena-category-medicine
+      group: dm-arena-group-pens
+      sprite: StimpackMini
+      cost: 15
+      maxCount: 2
+    - gear: SunriseDmArenaPenCombat
+      category: dm-arena-category-medicine
+      group: dm-arena-group-pens
+      sprite: CombatMedipen
+      cost: 24
+      maxCount: 2
+    - gear: SunriseDmArenaGlow
+      category: dm-arena-category-fun
+      sprite: GlowstickRed
+      cost: 1
+      maxCount: 3
+    - gear: SunriseDmArenaCowboy
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatCowboyBrown
+      cost: 2
+    - gear: SunriseDmArenaSombrero
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatSombrero
+      cost: 2
+    - gear: SunriseDmArenaPirate
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatPirate
+      cost: 2
+    - gear: SunriseDmArenaDuck
+      category: dm-arena-category-fun
+      sprite: ToyRubberDuck
+      cost: 2
+      inHand: true
+    - gear: SunriseDmArenaToysword
+      category: dm-arena-category-fun
+      sprite: ToySword
+      cost: 2
+      inHand: true
+    - gear: SunriseDmArenaBeer
+      category: dm-arena-category-fun
+      sprite: DrinkBeerBottleFull
+      cost: 2
+      maxCount: 3
+    - gear: SunriseDmArenaTophat
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatTophat
+      cost: 2
+    - gear: SunriseDmArenaFez
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatFez
+      cost: 2
+    - gear: SunriseDmArenaWitch
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatWitch
+      cost: 2
+    - gear: SunriseDmArenaPumpkin
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatPumpkin
+      cost: 2
+    - gear: SunriseDmArenaBunny
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatBunny
+      cost: 2
+    - gear: SunriseDmArenaSanta
+      category: dm-arena-category-fun
+      sprite: ClothingHeadHatSantahat
+      cost: 2
+    - gear: SunriseDmArenaLizard
+      category: dm-arena-category-fun
+      sprite: PlushieLizard
+      cost: 2
+      inHand: true
+    - gear: SunriseDmArenaHorn
+      category: dm-arena-category-fun
+      sprite: BikeHorn
+      cost: 2
+      inHand: true
+    - gear: SunriseDmArenaClown
+      category: dm-arena-category-fun
+      sprite: ClothingMaskClown
+      cost: 10
+    sets:
+    - name: dm-arena-set-assault
+      items:
+      - SunriseDmArenaAkms
+      - SunriseDmArenaVestElite
+      - SunriseDmArenaKitBasic
+    - name: dm-arena-set-laser
+      items:
+      - SunriseDmArenaLasercarbine
+      - SunriseDmArenaKnife
+      - SunriseDmArenaVestRefl
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaKitBurn
+      - SunriseDmArenaSmoke
+    - name: dm-arena-set-butcher
+      items:
+      - SunriseDmArenaCleaver
+      - SunriseDmArenaVestRiot
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaShield
+      - SunriseDmArenaKitBrute
+      - SunriseDmArenaPenCombat
+    - name: dm-arena-set-duelist
+      items:
+      - SunriseDmArenaKatana
+      - SunriseDmArenaPython
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaHelmSwat
+      - SunriseDmArenaKitBasic
+      - SunriseDmArenaPenEmergency
+    - name: dm-arena-set-breacher
+      items:
+      - SunriseDmArenaBulldog
+      - SunriseDmArenaKnife
+      - SunriseDmArenaVestRiot
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaKitCombat
+    - name: dm-arena-set-sniper
+      items:
+      - SunriseDmArenaMosin
+      - SunriseDmArenaKnife
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaHelmSwat
+      - SunriseDmArenaKitBasic
+      - SunriseDmArenaAmMosin
+      - SunriseDmArenaSmoke
+    - name: dm-arena-set-blade
+      items:
+      - SunriseDmArenaEsword
+      - SunriseDmArenaVestRefl
+      - SunriseDmArenaHelmSwat
+      - SunriseDmArenaKitCombat
+      - SunriseDmArenaPenEmergency
+    - name: dm-arena-set-joker
+      items:
+      - SunriseDmArenaClown
+      - SunriseDmArenaToysword
+      - SunriseDmArenaDuck
+      - SunriseDmArenaBeer
+      - SunriseDmArenaBeer
+      - SunriseDmArenaBeer
+      - SunriseDmArenaGlow
+      - SunriseDmArenaGlow
+      - SunriseDmArenaGlow
+      - SunriseDmArenaInspector
+      - SunriseDmArenaVestRiot
+      - SunriseDmArenaKitBasic
+    - name: dm-arena-set-knight
+      items:
+      - SunriseDmArenaSabre
+      - SunriseDmArenaShield
+      - SunriseDmArenaVestCarapace
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaKitBrute
+    - name: dm-arena-set-pistolero
+      items:
+      - SunriseDmArenaViper
+      - SunriseDmArenaAmViper
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaHelmSwat
+      - SunriseDmArenaKitBasic
+    - name: dm-arena-set-trooper
+      items:
+      - SunriseDmArenaDrozd
+      - SunriseDmArenaAmDrozd
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaKitBasic
+    - name: dm-arena-set-pirate
+      items:
+      - SunriseDmArenaSabre
+      - SunriseDmArenaInspector
+      - SunriseDmArenaAmRevolver
+      - SunriseDmArenaPirate
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaGauze
+    - name: dm-arena-set-lumberjack
+      items:
+      - SunriseDmArenaFireaxe
+      - SunriseDmArenaVestRiot
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaKitBrute
+      - SunriseDmArenaGauze
+    - name: dm-arena-set-gentleman
+      items:
+      - SunriseDmArenaInspector
+      - SunriseDmArenaKnife
+      - SunriseDmArenaTophat
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaBlood
+      - SunriseDmArenaBrutepack
+    - name: dm-arena-set-raider
+      items:
+      - SunriseDmArenaUzi
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaGauze
+      - SunriseDmArenaBrutepack
+    - name: dm-arena-set-operative
+      items:
+      - SunriseDmArenaSiar
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaGauze
+    - name: dm-arena-set-veteran
+      items:
+      - SunriseDmArenaM16
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaHelmSwat
+      - SunriseDmArenaKitBasic
+    - name: dm-arena-set-cowboy
+      items:
+      - SunriseDmArenaDeagle
+      - SunriseDmArenaCowboy
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaKitBasic
+      - SunriseDmArenaPenEmergency
+    - name: dm-arena-set-guard
+      items:
+      - SunriseDmArenaInspector
+      - SunriseDmArenaShieldBullet
+      - SunriseDmArenaVestRiot
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaKitBrute
+      - SunriseDmArenaGauze
+    - name: dm-arena-set-lightbearer
+      items:
+      - SunriseDmArenaShieldEnergy
+      - SunriseDmArenaLasercarbine
+      - SunriseDmArenaVestRefl
+      - SunriseDmArenaHelmSwat
+      - SunriseDmArenaKitBurn
+      - SunriseDmArenaPenPyra
+    - name: dm-arena-set-elite
+      items:
+      - SunriseDmArenaVestElite
+      - SunriseDmArenaWt550
+      - SunriseDmArenaGauze
+    - name: dm-arena-set-dome
+      items:
+      - SunriseDmArenaDomeBelt
+      - SunriseDmArenaCobra
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaGauze
+      - SunriseDmArenaBrutepack
+    - name: dm-arena-set-agent
+      items:
+      - SunriseDmArenaVp78
+      - SunriseDmArenaAmVp78
+      - SunriseDmArenaKnife
+      - SunriseDmArenaVestRefl
+      - SunriseDmArenaHelmSwat
+      - SunriseDmArenaKitBasic
+    - name: dm-arena-set-paladin
+      items:
+      - SunriseDmArenaEsword
+      - SunriseDmArenaShieldLaser
+      - SunriseDmArenaVestRefl
+      - SunriseDmArenaKitBurn
+      - SunriseDmArenaPenPyra
+    - name: dm-arena-set-gladiator
+      items:
+      - SunriseDmArenaKatana
+      - SunriseDmArenaShield
+      - SunriseDmArenaVestRiot
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaKitBrute
+      - SunriseDmArenaGauze
+    - name: dm-arena-set-bastion
+      items:
+      - SunriseDmArenaDomeBelt
+      - SunriseDmArenaEnforcer
+      - SunriseDmArenaVestBp
+      - SunriseDmArenaHelmRiot
+      - SunriseDmArenaKitBasic
+    - name: dm-arena-set-phantom
+      items:
+      - SunriseDmArenaP90
+      - SunriseDmArenaVestRefl
+      - SunriseDmArenaSmoke
+      - SunriseDmArenaBrutepack
+  - type: LoadMapRule
+    mapPath: /Maps/_Sunrise/Nonstations/dm_arena.yml
+  - type: RuleGrids
+
+- type: entity
+  id: SunriseDmArenaSpawnPoint
+  suffix: Sunrise
+  parent: MarkerBase
+  name: dm arena spawn point
+  description: A fighter appears here when entering the DM arena.
+  components:
+  - type: DmArenaSpawnPoint
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: green
+
+- type: entity
+  id: SunriseArenaWeaponPistolN1984
+  suffix: Sunrise
+  parent: WeaponPistolN1984
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazinePistol
+        whitelist:
+          tags:
+          - MagazinePistol
+      gun_chamber:
+        startingItem: CartridgePistolSP
+        whitelist:
+          tags:
+          - CartridgePistol
+
+- type: entity
+  id: SunriseArenaEnergyDomeGenerator
+  suffix: Sunrise
+  parent: EnergyDomeGeneratorPersonalSyndie
+  components:
+  - type: EnergyDomeGenerator
+    damageEnergyDraw: 10
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        startingItem: PowerCellMicroreactor

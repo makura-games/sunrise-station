@@ -6,6 +6,8 @@
             <Button Name="ReturnToBodyButton" Text="{Loc ghost-gui-return-to-body-button}" />
             <Button Name="GhostWarpButton" Text="{Loc ghost-gui-ghost-warp-button}" />
             <Button Name="GhostRolesButton" />
+            <!-- Sunrise added - кнопка ДМ арены -->
+            <Button Name="DmArenaButton" />
         </BoxContainer>
         <!-- Sunrise-Sponsor-Start -->
         <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center">
