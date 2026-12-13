@@ -12,12 +12,12 @@ namespace Content.Server._Sunrise.Medical;
 /// <summary>
 /// Система установки модуля химического анализа крови на ручные анализаторы здоровья и картриджи MedTek.
 /// </summary>
-public sealed class HealthAnalyzerUpgradeSystem : EntitySystem
+public sealed partial class HealthAnalyzerUpgradeSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly HealthAnalyzerSystem _healthAnalyzer = default!;
-    [Dependency] private readonly MedTekCartridgeSystem _medTekSystem = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private HealthAnalyzerSystem _healthAnalyzer = default!;
+    [Dependency] private MedTekCartridgeSystem _medTekSystem = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
