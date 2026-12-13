@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.Client._Sunrise.Sponsor;
 using Content.Client._Sunrise.SponsorInventory;
+using Content.Shared.Inventory;
 using Content.Sunrise.Interfaces.Shared;
 using NUnit.Framework;
 
@@ -102,6 +103,91 @@ public sealed class SponsorStoreCatalogTests
 
         // Купленный голос уходит в конец, хотя он самый дешёвый; при равной цене порядок задаёт название.
         Assert.That(entries.Select(e => e.Id), Is.EqualTo(new[] { Pet, Cloak, Hat, Voice }));
+    }
+
+    [Test]
+    public void SortKeepsOwnedLastAndOrdersTheRest()
+    {
+        Assert.Multiple(() =>
+        {
+            // При равной редкости раньше идёт дешёвое.
+            Assert.That(
+                Build(Sorted(SponsorStoreSort.Rarity)).Select(e => e.Id),
+                Is.EqualTo(new[] { Cloak, Hat, Voice, Pet }));
+            Assert.That(
+                Build(Sorted(SponsorStoreSort.Rarity), Entry("1", Cloak)).Select(e => e.Id),
+                Is.EqualTo(new[] { Hat, Voice, Pet, Cloak }));
+            Assert.That(
+                Build(Sorted(SponsorStoreSort.PriceDescending)).Select(e => e.Id),
+                Is.EqualTo(new[] { Hat, Pet, Cloak, Voice }));
+            Assert.That(
+                Build(Sorted(SponsorStoreSort.Name)).Select(e => e.Id),
+                Is.EqualTo(new[] { Pet, Cloak, Hat, Voice }));
+        });
+    }
+
+    [Test]
+    public void NotOwnedFilterDropsPermanentlyOwnedItems()
+    {
+        var entries = Build(
+            new SponsorStoreQuery(SponsorStoreCategory.Items, SponsorStoreFilter.NotOwned),
+            Entry("1", Hat),
+            Entry("2", Cloak, ownershipType: SponsorInventoryOwnershipType.Subscription));
+
+        Assert.That(entries.Select(e => e.Id), Is.EquivalentTo(new[] { Cloak, Pet, Voice }));
+    }
+
+    [Test]
+    public void ItemFilterNarrowsItemsButNotPacks()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(
+                Build(new SponsorStoreQuery(SponsorStoreCategory.Items, ItemFilter: item => item.Id == Hat))
+                    .Select(e => e.Id),
+                Is.EqualTo(new[] { Hat }));
+            Assert.That(
+                Build(new SponsorStoreQuery(SponsorStoreCategory.Packs, ItemFilter: _ => false)).Select(e => e.Id),
+                Is.EqualTo(new[] { Wardrobe }));
+        });
+    }
+
+    [Test]
+    public void SectionCountsCoverOnlySellablePositions()
+    {
+        var counts = SponsorStoreCatalog.CountSections(
+            _catalog,
+            item => item.Id == Hat ? SponsorStoreEquipmentGroup.Head : SponsorStoreEquipmentGroup.Other);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(counts.Items, Is.EqualTo(4));
+            Assert.That(counts.Packs, Is.EqualTo(1));
+            Assert.That(counts.Kinds, Is.EquivalentTo(new Dictionary<SponsorInventoryItemKind, int>
+            {
+                { SponsorInventoryItemKind.Equipment, 2 },
+                { SponsorInventoryItemKind.Pet, 1 },
+                { SponsorInventoryItemKind.Voice, 1 },
+            }));
+            Assert.That(counts.EquipmentGroups, Is.EquivalentTo(new Dictionary<SponsorStoreEquipmentGroup, int>
+            {
+                { SponsorStoreEquipmentGroup.Head, 1 },
+                { SponsorStoreEquipmentGroup.Other, 1 },
+            }));
+            Assert.That(SponsorStoreCatalog.CountSections(_catalog).EquipmentGroups, Is.Empty);
+        });
+    }
+
+    [TestCase(SlotFlags.INNERCLOTHING, SponsorStoreEquipmentGroup.Uniform)]
+    [TestCase(SlotFlags.OUTERCLOTHING | SlotFlags.HEAD, SponsorStoreEquipmentGroup.Outer)]
+    [TestCase(SlotFlags.HEAD | SlotFlags.MASK, SponsorStoreEquipmentGroup.Head)]
+    [TestCase(SlotFlags.EYES, SponsorStoreEquipmentGroup.Face)]
+    [TestCase(SlotFlags.FEET, SponsorStoreEquipmentGroup.Shoes)]
+    [TestCase(SlotFlags.POCKET, SponsorStoreEquipmentGroup.Other)]
+    [TestCase(SlotFlags.NONE, SponsorStoreEquipmentGroup.Other)]
+    public void EquipmentGroupFollowsClothingSlots(SlotFlags slots, SponsorStoreEquipmentGroup expected)
+    {
+        Assert.That(SponsorStoreCatalog.GetEquipmentGroup(slots), Is.EqualTo(expected));
     }
 
     [Test]
@@ -353,6 +439,11 @@ public sealed class SponsorStoreCatalogTests
             Assert.That(SponsorStoreCatalog.CanBuy(entry, 99), Is.False);
             Assert.That(SponsorStoreCatalog.CanBuy(entry, 100), Is.True);
         });
+    }
+
+    private static SponsorStoreQuery Sorted(SponsorStoreSort sort)
+    {
+        return new SponsorStoreQuery(SponsorStoreCategory.Items, Sort: sort);
     }
 
     private List<SponsorStoreEntry> Build(

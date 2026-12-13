@@ -36,6 +36,11 @@ public static class SunriseStyleClass
     public const string StyleClassSciFiPanelButtonActive = "SciFiPanelButtonActive";
     public const string StyleClassSciFiBuyButton = "SciFiBuyButton";
     public const string StyleClassSciFiDetailsTitle = "SciFiDetailsTitle";
+
+    // Выпадающий список: класс кнопки, класс её пунктов и класс фона всплывающего списка.
+    public const string StyleClassSciFiOptionButton = "SciFiOptionButton";
+    public const string StyleClassSciFiOptionItem = "SciFiOptionItem";
+    public const string StyleClassSciFiOptionPopup = "SciFiOptionPopup";
     public const string SciFiDivider = "SciFiDivider";
     public const float SciFiFramePatchMargin = 18f;
 

@@ -2,6 +2,7 @@ using Content.Client._Sunrise.Sheetlets;
 using Content.Client._Sunrise.Sheetlets.SciFiStyle;
 using Content.Client._Sunrise.SponsorInventory;
 using Content.Sunrise.Interfaces.Shared;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 
@@ -74,6 +75,25 @@ internal static class SponsorStoreUiText
                 label.AddStyleClass(SunriseStyleClass.SponsorInventoryStatePositive);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Фон карточки витрины: выбор и наведение показываются заливкой, рамка не меняется.
+    /// </summary>
+    public static StyleBoxFlat CreateCardStyle(bool selected, bool hovered)
+    {
+        var background = SciFiPalette.PanelBackgroundDark.WithAlpha(0.6f);
+        if (selected)
+            background = SciFiPalette.AccentSoft;
+        else if (hovered)
+            background = SciFiPalette.SlotBackground;
+
+        return new StyleBoxFlat
+        {
+            BackgroundColor = background,
+            BorderColor = SciFiPalette.BorderDim,
+            BorderThickness = new Thickness(1),
+        };
     }
 
     /// <summary>

@@ -503,41 +503,44 @@
                     VerticalExpand="True"
                     Visible="False">
                     <BoxContainer
-                        MinWidth="210"
+                        MinWidth="190"
                         Orientation="Vertical"
-                        SeparationOverride="10"
+                        SeparationOverride="8"
                         VerticalExpand="True">
                         <Label
                             FontColorOverride="{x:Static sf:SciFiPalette.Accent}"
                             StyleClasses="LabelHeading"
                             Text="{Loc 'donation-terminal-shop-sidebar'}" />
+                        <ScrollContainer
+                            HScrollEnabled="False"
+                            HorizontalExpand="True"
+                            VerticalExpand="True"
+                            VScrollEnabled="True">
+                            <BoxContainer
+                                Access="Public"
+                                HorizontalExpand="True"
+                                Name="StoreSectionList"
+                                Orientation="Vertical"
+                                SeparationOverride="3" />
+                        </ScrollContainer>
+                        <!-- Отбор по отделу касается только предметов: у наборов ограничений по профессиям нет. -->
                         <BoxContainer
                             Access="Public"
-                            Name="StoreCategoryList"
-                            Orientation="Vertical"
-                            SeparationOverride="5" />
-                        <controls:HLine
-                            Color="{x:Static sf:SciFiPalette.BorderDim}"
-                            Thickness="1" />
-                        <Label
-                            FontColorOverride="{x:Static sf:SciFiPalette.Accent}"
-                            StyleClasses="LabelHeading"
-                            Text="{Loc 'donation-terminal-shop-filter-title'}" />
-                        <BoxContainer
-                            Access="Public"
-                            Name="StoreFilterList"
-                            Orientation="Vertical"
-                            SeparationOverride="5" />
-                        <OptionButton
-                            Access="Public"
                             HorizontalExpand="True"
-                            Name="StoreKindFilter" />
-                        <LineEdit
-                            Access="Public"
-                            HorizontalExpand="True"
-                            Name="StoreSearch"
-                            PlaceHolder="{Loc 'donation-terminal-search-placeholder'}"
-                            StyleClasses="SciFiLineEdit" />
+                            Name="StoreDepartmentBlock"
+                            Orientation="Vertical"
+                            SeparationOverride="4">
+                            <controls:HLine
+                                Color="{x:Static sf:SciFiPalette.BorderDim}"
+                                Thickness="1" />
+                            <Label
+                                FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
+                                Text="{Loc 'donation-terminal-shop-department-title'}" />
+                            <OptionButton
+                                Access="Public"
+                                HorizontalExpand="True"
+                                Name="StoreDepartmentFilter" />
+                        </BoxContainer>
                     </BoxContainer>
 
                     <PanelContainer StyleClasses="SciFiDivider" />
@@ -545,18 +548,32 @@
                     <BoxContainer
                         HorizontalExpand="True"
                         Orientation="Vertical"
-                        SeparationOverride="10"
+                        SeparationOverride="8"
                         VerticalExpand="True">
                         <BoxContainer
                             HorizontalExpand="True"
-                            Orientation="Horizontal">
-                            <Label
+                            Orientation="Horizontal"
+                            SeparationOverride="8">
+                            <LineEdit
                                 Access="Public"
-                                FontColorOverride="{x:Static sf:SciFiPalette.Accent}"
-                                Name="StoreCatalogTitleLabel"
-                                StyleClasses="LabelHeading"
-                                Text="{Loc 'donation-terminal-shop-catalog'}"
-                                VAlign="Center" />
+                                HorizontalExpand="True"
+                                Name="StoreSearch"
+                                PlaceHolder="{Loc 'donation-terminal-search-placeholder'}"
+                                StyleClasses="SciFiLineEdit" />
+                            <OptionButton
+                                Access="Public"
+                                MinWidth="170"
+                                Name="StoreSortSelect" />
+                        </BoxContainer>
+                        <BoxContainer
+                            HorizontalExpand="True"
+                            Orientation="Horizontal"
+                            SeparationOverride="8">
+                            <BoxContainer
+                                Access="Public"
+                                Name="StoreFilterList"
+                                Orientation="Horizontal"
+                                SeparationOverride="4" />
                             <Control HorizontalExpand="True" />
                             <Label
                                 Access="Public"
@@ -565,17 +582,19 @@
                                 VAlign="Center" />
                         </BoxContainer>
                         <ScrollContainer
+                            Access="Public"
                             HScrollEnabled="False"
                             HorizontalExpand="True"
+                            Name="StoreCatalogScroll"
                             VerticalExpand="True"
                             VScrollEnabled="True">
                             <GridContainer
                                 Access="Public"
-                                Columns="3"
-                                HSeparationOverride="8"
+                                Columns="5"
+                                HSeparationOverride="6"
                                 HorizontalExpand="True"
                                 Name="StoreCatalogGrid"
-                                VSeparationOverride="8" />
+                                VSeparationOverride="6" />
                         </ScrollContainer>
                         <Label
                             Access="Public"
@@ -583,17 +602,45 @@
                             FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
                             Name="StoreEmptyLabel"
                             Text="{Loc 'donation-terminal-shop-empty'}" />
+                        <BoxContainer
+                            Access="Public"
+                            HorizontalAlignment="Center"
+                            Name="StorePager"
+                            Orientation="Horizontal"
+                            SeparationOverride="10"
+                            Visible="False">
+                            <Button
+                                Access="Public"
+                                MinWidth="34"
+                                Name="StorePagePrevButton"
+                                StyleClasses="SciFiPanelButton"
+                                Text="&lt;"
+                                ToolTip="{Loc 'donation-terminal-shop-page-prev'}" />
+                            <Label
+                                Access="Public"
+                                FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
+                                Name="StorePageLabel"
+                                VAlign="Center" />
+                            <Button
+                                Access="Public"
+                                MinWidth="34"
+                                Name="StorePageNextButton"
+                                StyleClasses="SciFiPanelButton"
+                                Text="&gt;"
+                                ToolTip="{Loc 'donation-terminal-shop-page-next'}" />
+                        </BoxContainer>
                         <Label
                             Access="Public"
                             FontColorOverride="{x:Static sf:SciFiPalette.Accent}"
                             Name="StoreStatusLabel"
-                            Text="" />
+                            Text=""
+                            Visible="False" />
                     </BoxContainer>
 
                     <PanelContainer StyleClasses="SciFiDivider" />
 
                     <PanelContainer
-                        MinWidth="360"
+                        MinWidth="290"
                         VerticalExpand="True">
                         <PanelContainer.PanelOverride>
                             <graphics:StyleBoxFlat
@@ -604,7 +651,7 @@
                         <BoxContainer
                             Margin="12"
                             Orientation="Vertical"
-                            SeparationOverride="10"
+                            SeparationOverride="8"
                             VerticalExpand="True">
                             <Label
                                 Access="Public"
@@ -615,38 +662,40 @@
                             <controls:HLine
                                 Color="{x:Static sf:SciFiPalette.BorderDim}"
                                 Thickness="1" />
-                            <Label
+                            <!-- RichTextLabel переносит подсказку по словам: в узкую панель она одной строкой не помещается. -->
+                            <RichTextLabel
                                 Access="Public"
-                                FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
-                                Name="StoreDetailsEmptyLabel"
-                                Text="{Loc 'donation-terminal-shop-details-placeholder'}" />
+                                HorizontalExpand="True"
+                                MaxWidth="262"
+                                Name="StoreDetailsEmptyLabel" />
                             <BoxContainer
                                 Access="Public"
                                 HorizontalExpand="True"
                                 Name="StoreDetailsContent"
                                 Orientation="Vertical"
-                                SeparationOverride="10"
+                                SeparationOverride="8"
                                 VerticalExpand="True"
                                 Visible="False">
-                                <BoxContainer
+                                <!-- Прокручивается всё, кроме кнопки покупки: длинные списки не должны её выталкивать. -->
+                                <ScrollContainer
+                                    HScrollEnabled="False"
                                     HorizontalExpand="True"
-                                    Orientation="Horizontal"
-                                    SeparationOverride="12">
-                                    <Control
-                                        Access="Public"
-                                        MinHeight="112"
-                                        MinWidth="112"
-                                        Name="StoreDetailsPreviewHost" />
+                                    VerticalExpand="True"
+                                    VScrollEnabled="True">
                                     <BoxContainer
                                         HorizontalExpand="True"
                                         Orientation="Vertical"
-                                        SeparationOverride="6">
+                                        SeparationOverride="8">
+                                        <Control
+                                            Access="Public"
+                                            HorizontalAlignment="Center"
+                                            MinHeight="112"
+                                            MinWidth="112"
+                                            Name="StoreDetailsPreviewHost" />
                                         <RichTextLabel
                                             Access="Public"
                                             HorizontalExpand="True"
-                                            MaxHeight="90"
-                                            MaxWidth="210"
-                                            MinHeight="48"
+                                            MaxWidth="250"
                                             Name="StoreDetailsNameLabel"
                                             StyleClasses="SciFiDetailsTitle" />
                                         <!-- Вид предмета выделен плашкой рядом с редкостью; у набора вида нет. -->
@@ -699,25 +748,29 @@
                                         <Label
                                             Access="Public"
                                             ClipText="True"
-                                            MaxWidth="210"
+                                            HorizontalExpand="True"
                                             Name="StoreDetailsStateLabel"
                                             Text=""
                                             Visible="False" />
-                                    </BoxContainer>
-                                </BoxContainer>
-                                <controls:HLine
-                                    Color="{x:Static sf:SciFiPalette.BorderDim}"
-                                    Thickness="1" />
-                                <!-- Всё ниже шапки прокручивается, чтобы длинный список подписок не выталкивал кнопку покупки. -->
-                                <ScrollContainer
-                                    HScrollEnabled="False"
-                                    HorizontalExpand="True"
-                                    VerticalExpand="True"
-                                    VScrollEnabled="True">
-                                    <BoxContainer
-                                        HorizontalExpand="True"
-                                        Orientation="Vertical"
-                                        SeparationOverride="10">
+                                        <controls:HLine
+                                            Color="{x:Static sf:SciFiPalette.BorderDim}"
+                                            Thickness="1" />
+                                        <!-- Блок есть только у одежды: остальные виды профессией не ограничиваются. -->
+                                        <BoxContainer
+                                            Access="Public"
+                                            HorizontalExpand="True"
+                                            Name="StoreDetailsUsageBlock"
+                                            Orientation="Vertical"
+                                            SeparationOverride="2">
+                                            <Label
+                                                FontColorOverride="{x:Static sf:SciFiPalette.TextMuted}"
+                                                Text="{Loc 'donation-terminal-shop-details-usage'}" />
+                                            <RichTextLabel
+                                                Access="Public"
+                                                HorizontalExpand="True"
+                                                MaxWidth="250"
+                                                Name="StoreDetailsUsageValue" />
+                                        </BoxContainer>
                                         <BoxContainer
                                             HorizontalExpand="True"
                                             Orientation="Vertical"
@@ -741,11 +794,13 @@
                                             <RichTextLabel
                                                 Access="Public"
                                                 HorizontalExpand="True"
-                                                MaxWidth="320"
+                                                MaxWidth="250"
                                                 Name="StoreDetailsTierValue" />
                                         </BoxContainer>
                                         <BoxContainer
+                                            Access="Public"
                                             HorizontalExpand="True"
+                                            Name="StoreDetailsDescriptionBlock"
                                             Orientation="Vertical"
                                             SeparationOverride="2">
                                             <Label
@@ -754,7 +809,7 @@
                                             <RichTextLabel
                                                 Access="Public"
                                                 HorizontalExpand="True"
-                                                MaxWidth="320"
+                                                MaxWidth="250"
                                                 Name="StoreDetailsDescriptionLabel" />
                                         </BoxContainer>
                                     </BoxContainer>

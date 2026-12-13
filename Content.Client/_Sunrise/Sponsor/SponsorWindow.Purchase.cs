@@ -30,7 +30,7 @@ public sealed partial class SponsorWindow
         _sponsorInventory.GetPurchaseKey(entry.ItemId, entry.PackId);
 
         _purchaseReturnTab = _selectedTab;
-        StoreStatusLabel.Text = string.Empty;
+        ClearStoreStatus();
         SetPurchaseStatus(string.Empty, SciFiPalette.Accent);
 
         MainContent.Visible = false;

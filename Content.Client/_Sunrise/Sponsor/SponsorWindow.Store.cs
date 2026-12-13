@@ -2,6 +2,7 @@ using Content.Client._Sunrise.Sheetlets.SciFiStyle;
 using Content.Client._Sunrise.SponsorInventory;
 using Content.Shared._Sunrise.Helpers;
 using Content.Shared._Sunrise.SponsorInventory;
+using Content.Shared.Roles;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -18,16 +19,21 @@ public sealed partial class SponsorWindow
     private readonly List<(SponsorStoreEntry Entry, Control Card)> _storeCards = new();
     private readonly Queue<SponsorStoreEntry> _storeCardBuildQueue = new();
     private bool _storeCatalogDirty = true;
-    private readonly Dictionary<SponsorStoreCategory, Button> _storeCategoryButtons = new();
+    private readonly List<(StoreSection Section, Button Button)> _storeSectionButtons = new();
     private readonly Dictionary<SponsorStoreFilter, Button> _storeFilterButtons = new();
+    private readonly Dictionary<string, SponsorStoreEquipmentGroup> _storeEquipmentGroups = new();
+    private readonly List<DepartmentPrototype> _storeDepartments = new();
 
     // Система пересоздаётся при каждом подключении, поэтому ссылка обновляется при каждом открытии окна.
     private SunriseInventorySystem _sponsorInventory = default!;
     private SponsorInventoryItemVisuals _itemVisuals = default!;
     private ISponsorStoreTextSource _storeText = default!;
-    private SponsorStoreCategory _storeCategory = SponsorStoreCategory.Items;
+    private StoreSection _storeSection = new(SponsorStoreCategory.Items);
     private SponsorStoreFilter _storeFilter = SponsorStoreFilter.All;
-    private SponsorInventoryItemKind? _storeItemKind;
+    private SponsorStoreSort _storeSort = SponsorStoreSort.Rarity;
+    private DepartmentPrototype? _storeDepartment;
+    private int _storePage;
+    private SponsorInventoryCatalog? _storeSectionsCatalog;
     private SponsorStoreEntry? _selectedStoreEntry;
     private SponsorStoreEntry? _pendingPurchaseEntry;
     private DonationTerminalTab _purchaseReturnTab = DonationTerminalTab.Shop;
@@ -38,7 +44,9 @@ public sealed partial class SponsorWindow
         _itemVisuals = new SponsorInventoryItemVisuals(_prototype, IoCManager.Resolve<ILocalizationManager>());
         _storeText = new StoreTextSource(_itemVisuals);
 
-        StoreSearch.OnTextChanged += _ => RefreshStoreCatalog();
+        StoreSearch.OnTextChanged += _ => RefreshStoreCatalogFromStart();
+        StorePagePrevButton.OnPressed += _ => ChangeStorePage(-1);
+        StorePageNextButton.OnPressed += _ => ChangeStorePage(1);
         StoreDetailsBuyButton.OnPressed += _ =>
         {
             if (_selectedStoreEntry != null)
@@ -50,9 +58,9 @@ public sealed partial class SponsorWindow
         PurchaseResultBackButton.TextAlign = Label.AlignMode.Center;
         StoreDetailsBuyButton.TextAlign = Label.AlignMode.Center;
 
-        PopulateStoreKindFilter();
-        PopulateStoreCategories();
         PopulateStoreFilters();
+        PopulateStoreSort();
+        PopulateStoreDepartments();
     }
 
     private void SubscribeSponsorShopUi()
@@ -123,7 +131,7 @@ public sealed partial class SponsorWindow
         // Игрок дождался ответа на экране подтверждения: вместо строки статуса показываем экран итога.
         if (result.Success && PurchaseConfirmationContent.Visible && _pendingPurchaseEntry != null)
         {
-            StoreStatusLabel.Text = string.Empty;
+            ClearStoreStatus();
             ShowPurchaseResult(_pendingPurchaseEntry);
             return;
         }
@@ -158,6 +166,14 @@ public sealed partial class SponsorWindow
         StoreStatusLabel.FontColorOverride = color;
         StoreStatusLabel.Text = text.WrapText(StoreStatusLineLength, StoreStatusLines);
         StoreStatusLabel.ToolTip = text;
+        StoreStatusLabel.Visible = text.Length > 0;
+    }
+
+    // Пустая строка статуса скрыта, чтобы не отнимать высоту у сетки.
+    private void ClearStoreStatus()
+    {
+        StoreStatusLabel.Text = string.Empty;
+        StoreStatusLabel.Visible = false;
     }
 
     private void RefreshBalance()

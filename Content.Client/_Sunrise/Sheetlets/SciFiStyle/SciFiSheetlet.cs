@@ -339,6 +339,81 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
                 .ParentOf(E<Label>())
                 .FontColor(SciFiPalette.TextMuted.WithAlpha(0.65f)),
 
+            E<OptionButton>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionButton)
+                .PseudoNormal()
+                .Modulate(Color.White)
+                .Box(MakeOptionButton()),
+
+            E<OptionButton>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionButton)
+                .PseudoHovered()
+                .Modulate(Color.White)
+                .Box(MakeOptionButton(hovered: true)),
+
+            E<OptionButton>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionButton)
+                .PseudoPressed()
+                .Modulate(Color.White)
+                .Box(MakeOptionButton(pressed: true)),
+
+            E<OptionButton>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionButton)
+                .PseudoDisabled()
+                .Modulate(Color.White)
+                .Box(MakeOptionButton(disabled: true)),
+
+            // Подпись и треугольник лежат во вложенном контейнере кнопки.
+            E<OptionButton>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionButton)
+                .ParentOf(E<BoxContainer>())
+                .ParentOf(E<Label>())
+                .Font(sheet.BaseFont.GetFont(12, FontKind.Regular))
+                .FontColor(SciFiPalette.Text)
+                .AlignMode(Label.AlignMode.Left),
+
+            E<OptionButton>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionButton)
+                .ParentOf(E<BoxContainer>())
+                .ParentOf(E<TextureRect>())
+                .Modulate(SciFiPalette.Accent),
+
+            E<PanelContainer>()
+                .Class(OptionButton.StyleClassOptionsBackground)
+                .Class(SunriseStyleClass.StyleClassSciFiOptionPopup)
+                .Panel(MakeOptionPopup()),
+
+            E<Button>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionItem)
+                .PseudoNormal()
+                .Modulate(Color.White)
+                .Box(MakeOptionItem()),
+
+            E<Button>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionItem)
+                .PseudoHovered()
+                .Modulate(Color.White)
+                .Box(MakeOptionItem(hovered: true)),
+
+            // Нажатым остаётся выбранный пункт списка.
+            E<Button>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionItem)
+                .PseudoPressed()
+                .Modulate(Color.White)
+                .Box(MakeOptionItem(selected: true)),
+
+            E<Button>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionItem)
+                .ParentOf(E<Label>())
+                .Font(sheet.BaseFont.GetFont(12, FontKind.Regular))
+                .FontColor(SciFiPalette.Text),
+
+            E<Button>()
+                .Class(SunriseStyleClass.StyleClassSciFiOptionItem)
+                .PseudoPressed()
+                .ParentOf(E<Label>())
+                .FontColor(SciFiPalette.Accent),
+
             E<RichTextLabel>()
                 .Class(SunriseStyleClass.StyleClassSciFiDetailsTitle)
                 .Prop(Label.StylePropertyFont, sheet.BaseFont.GetFont(16, FontKind.Bold))
@@ -477,6 +552,58 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
             ContentMarginRightOverride = 8,
             ContentMarginTopOverride = 5,
             ContentMarginBottomOverride = 5
+        };
+    }
+
+    private static StyleBoxFlat MakeOptionButton(bool hovered = false, bool pressed = false, bool disabled = false)
+    {
+        var styleBox = MakeLineEdit();
+
+        if (hovered)
+        {
+            styleBox.BackgroundColor = SciFiPalette.PanelBackground.NudgeLightness(0.04f);
+            styleBox.BorderColor = SciFiPalette.AccentDim;
+        }
+
+        if (pressed)
+            styleBox.BorderColor = SciFiPalette.Accent;
+
+        if (disabled)
+        {
+            styleBox.BackgroundColor = SciFiPalette.PanelBackgroundDark.WithAlpha(0.65f);
+            styleBox.BorderColor = SciFiPalette.BorderDim.WithAlpha(0.65f);
+        }
+
+        return styleBox;
+    }
+
+    private static StyleBoxFlat MakeOptionItem(bool hovered = false, bool selected = false)
+    {
+        var background = Color.Transparent;
+
+        if (hovered)
+            background = SciFiPalette.PanelBackground.NudgeLightness(0.06f);
+
+        if (selected)
+            background = SciFiPalette.AccentSoft.WithAlpha(0.95f);
+
+        return new StyleBoxFlat
+        {
+            BackgroundColor = background,
+            ContentMarginLeftOverride = 8,
+            ContentMarginRightOverride = 8,
+            ContentMarginTopOverride = 5,
+            ContentMarginBottomOverride = 5
+        };
+    }
+
+    private static StyleBoxFlat MakeOptionPopup()
+    {
+        return new StyleBoxFlat
+        {
+            BackgroundColor = SciFiPalette.PanelBackgroundDark,
+            BorderColor = SciFiPalette.AccentDim,
+            BorderThickness = new Thickness(1)
         };
     }
 
