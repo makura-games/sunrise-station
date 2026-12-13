@@ -1,4 +1,6 @@
+using Content.Shared.DoAfter;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Clothing;
 
@@ -18,4 +20,18 @@ public sealed partial class ClothingMedalsComponent : Component
     /// </summary>
     [AutoNetworkedField]
     public List<EntityUid> Order = new();
+}
+
+/// <summary>
+///     Событие завершения do-after при снятии медали с чужой надетой формы.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class DetachMedalDoAfterEvent : SimpleDoAfterEvent
+{
+    public string SlotId;
+
+    public DetachMedalDoAfterEvent(string slotId)
+    {
+        SlotId = slotId;
+    }
 }
