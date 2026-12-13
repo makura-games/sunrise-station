@@ -996,9 +996,6 @@
     damage:
       types:
         Piercing: 28
-    penetrationThreshold: 150
-    penetrationDamageTypeRequirement:
-    - Structural
   - type: ProjectilePierce
     chance: 0.5
     deviation: 0.05
