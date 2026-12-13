@@ -1,6 +1,7 @@
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
+using Content.Server.Medical.Components;
 
 namespace Content.Server.Medical;
 
@@ -46,5 +47,18 @@ public sealed partial class HealthAnalyzerSystem
         {
             reagents.Add(new ReagentQuantity(prototype, quantity));
         }
+    }
+    /// <summary>
+    /// Устанавливает флаг отображения посторонних реагентов в кровотоке для указанного анализатора здоровья.
+    /// </summary>
+    /// <param name="uid">Сущность анализатора здоровья.</param>
+    /// <param name="showReagents">Значение флага отображения реагентов.</param>
+    /// <param name="component">Компонент анализатора здоровья (опционально).</param>
+    public void SetShowReagents(EntityUid uid, bool showReagents, HealthAnalyzerComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, false))
+            return;
+
+        component.ShowReagents = showReagents;
     }
 }
