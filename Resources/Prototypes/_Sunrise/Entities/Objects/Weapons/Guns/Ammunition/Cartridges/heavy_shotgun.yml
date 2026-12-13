@@ -24,6 +24,8 @@
   components:
   - type: Sprite
     layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
     - state: tip
       map: ["enum.AmmoVisualLayers.Tip"]
       color: "#F4001F"
@@ -33,10 +35,12 @@
 - type: entity
   id: ShellShotgunPracticeHeavy
   parent: BaseShellShotgunHeavy
-  name: heavy shotgun shell (Practice)
+  name: heavy shotgun shell (practice)
   components:
   - type: Sprite
     layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
     - state: practice
       map: ["enum.AmmoVisualLayers.Tip"]
   - type: CartridgeAmmo
@@ -49,6 +53,8 @@
   components:
   - type: Sprite
     layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
     - state: tip
       map: ["enum.AmmoVisualLayers.Tip"]
       color: "#5da0b5"
@@ -62,6 +68,8 @@
   components:
   - type: Sprite
     layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
     - state: tip
       map: ["enum.AmmoVisualLayers.Tip"]
       color: "#B87333"
@@ -75,6 +83,8 @@
   components:
   - type: Sprite
     layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
     - state: disabler
       map: ["enum.AmmoVisualLayers.Tip"]
   - type: CartridgeAmmo
@@ -87,6 +97,8 @@
   components:
   - type: Sprite
     layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
     - state: laser
       map: ["enum.AmmoVisualLayers.Tip"]
   - type: CartridgeAmmo
@@ -99,6 +111,8 @@
   components:
   - type: Sprite
     layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
     - state: ion
       map: ["enum.AmmoVisualLayers.Tip"]
   - type: CartridgeAmmo
