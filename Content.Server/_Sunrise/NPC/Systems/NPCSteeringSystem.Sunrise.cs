@@ -29,20 +29,6 @@ public sealed partial class NPCSteeringSystem
     }
 
     /// <summary>
-    /// Gets the fraction this value is between min and max.
-    /// </summary>
-    private float MapValue(float value, float minValue, float maxValue)
-    {
-        if (maxValue > minValue)
-        {
-            var mapped = (value - minValue) / (maxValue - minValue);
-            return Math.Clamp(mapped, 0f, 1f);
-        }
-
-        return value >= minValue ? 1f : 0f;
-    }
-
-    /// <summary>
     /// Determines the movement direction taking into account braking and tangential velocity correction.
     /// </summary>
     private void ApplySunriseMovement(

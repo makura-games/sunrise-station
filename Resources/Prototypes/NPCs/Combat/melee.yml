@@ -138,7 +138,7 @@
             shutdownState: PlanFinished
             pathfindInPlanning: true
             removeKeyOnFinish: false
-            brakeMaxVelocity: null # Sunrise: Don't try to brake
+            brakeMaxVelocity: null # Sunrise edit - не тормозим перед атакой
             targetKey: TargetCoordinates
             pathfindKey: TargetPathfind
             rangeKey: MeleeRange
@@ -187,7 +187,7 @@
             shutdownState: PlanFinished
             pathfindInPlanning: true
             removeKeyOnFinish: false
-            brakeMaxVelocity: null # Sunrise: Don't try to brake
+            brakeMaxVelocity: null # Sunrise edit - не тормозим перед атакой
             targetKey: TargetCoordinates
             pathfindKey: TargetPathfind
             rangeKey: MeleeRange

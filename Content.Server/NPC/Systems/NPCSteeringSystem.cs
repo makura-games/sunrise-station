@@ -337,7 +337,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
         // Use rotation relative to parent to rotate our context vectors by.
         var offsetRot = -_mover.GetParentGridAngle(mover);
-        // Sunrise edit start - need body/acceleration/friction for braking logic
+        // Sunrise edit start - параметры торможения в космосе
         _modifierQuery.TryGetComponent(uid, out var modifier);
         var body = _physicsQuery.GetComponent(uid);
         var weightless = _gravity.IsWeightless(uid);
@@ -358,9 +358,9 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         RaiseLocalEvent(uid, ref ev);
         // If seek has arrived at the target node for example then immediately re-steer.
         var forceSteer = true;
-        var moveMultiplier = 1f; // Sunrise-Edit
+        var moveMultiplier = 1f; // Sunrise edit - множитель скорости для движения в космосе
 
-        if (steering.CanSeek && !TrySeek(uid, mover, steering, body, xform, offsetRot, moveSpeed, acceleration, friction, interest, frameTime, ref forceSteer, ref moveMultiplier)) // Sunrise-Edit
+        if (steering.CanSeek && !TrySeek(uid, mover, steering, body, xform, offsetRot, moveSpeed, weightless, acceleration, friction, interest, frameTime, ref forceSteer, ref moveMultiplier)) // Sunrise edit - передаём параметры движения в космосе
         {
             SetDirection(uid, mover, steering, Vector2.Zero);
             return;
@@ -407,7 +407,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
         if (desiredDirection != -1)
         {
-            resultDirection = new Angle(desiredDirection * InterestRadians).ToVec() * moveMultiplier; // Sunrise-Edit
+            resultDirection = new Angle(desiredDirection * InterestRadians).ToVec() * moveMultiplier; // Sunrise edit - применяем множитель скорости
         }
 
         steering.LastSteerDirection = resultDirection;
@@ -449,6 +449,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         }
 
         steering.PathfindToken = new CancellationTokenSource();
+        var pathfindToken = steering.PathfindToken; // Sunrise edit - сохраняем запрос для проверки после ожидания
 
         var flags = _pathfindingSystem.GetFlags(uid);
 
@@ -457,14 +458,26 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             xform.Coordinates,
             steering.Coordinates,
             steering.Range,
-            steering.PathfindToken.Token,
+            pathfindToken.Token, // Sunrise edit - используем токен этого запроса
             flags);
 
+        // Sunrise edit start - отменённый запрос не должен менять новое движение
+        if (pathfindToken.IsCancellationRequested || steering.PathfindToken != pathfindToken)
+            return;
+        // Sunrise edit end
         steering.PathfindToken = null;
 
         if (result.Result == PathResult.NoPath)
         {
             steering.CurrentPath.Clear();
+            // Sunrise edit start - при отсутствии пути между гридами пробуем прямое движение
+            var targetGrid = _transform.GetGrid(steering.Coordinates);
+            if (xform.GridUid == null || targetGrid == null || xform.GridUid != targetGrid)
+            {
+                steering.DirectMove = true;
+                return;
+            }
+            // Sunrise edit end
             steering.FailedPathCount++;
 
             if (steering.FailedPathCount >= NPCSteeringComponent.FailedPathLimit)
