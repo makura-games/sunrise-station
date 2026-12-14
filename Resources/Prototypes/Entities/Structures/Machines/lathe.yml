@@ -349,7 +349,7 @@
   # Sunrise-Start
   - type: EmagLatheRecipes
     emagStaticPacks:
-    - SyndicateBorgModulesEmagSunrise
+    - SunriseSyndicateBorgModulesEmag
   # Sunrise-End
   - type: MaterialStorage
     whitelist: *StandardMaterialWhitelist
@@ -444,7 +444,7 @@
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SyndicateAmmoStatic
-    - SyndicateBorgModulesEmagSecuritySunrise # Sunrise-Edit
+    - SunriseSyndicateBorgModulesEmag  # Sunrise-Edit
   - type: MaterialStorage
     whitelist: *StandardMaterialWhitelist
   - type: OreSiloClient

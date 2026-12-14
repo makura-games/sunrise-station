@@ -64,19 +64,7 @@
   - BorgModuleSurgical
 
 - type: latheRecipePack
-  id: SyndicateBorgModulesEmagSunrise
-  recipes:
-  - BorgModuleMartyr
-  - BorgModuleSyndicateWeapon
-  - BorgModuleC20r
-  - SunriseBorgModuleSyndicateAdvancedChemical
-  - SunriseBorgModuleSyndicateRescue
-  - SunriseBorgModuleSyndicateChameleonProjector
-  - SunriseBorgModuleSyndicateAdvancedTool
-  - SunriseBorgModuleSyndicatePaperwork
-
-- type: latheRecipePack
-  id: SyndicateBorgModulesEmagSecuritySunrise
+  id: SunriseSyndicateBorgModulesEmag
   recipes:
   - BorgModuleMartyr
   - BorgModuleSyndicateWeapon
