@@ -127456,11 +127456,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -10.5,-70.5
-  - uid: 18406
-    components:
-    - type: Transform
-      parent: 2
-      pos: 6.5,-335.5
   - uid: 18516
     components:
     - type: Transform
@@ -132061,13 +132056,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -5.5653863,-307.57385
-- proto: SecBreachingHammer
+- proto: GunSafeSuperIonRifle
   entities:
   - uid: 22053
     components:
     - type: Transform
       parent: 2
-      pos: 6.5900116,-335.3904
+      pos: 6.5,-335.5
 - proto: SecurityTechFab
   entities:
   - uid: 13609
@@ -163565,13 +163560,6 @@ entities:
     - type: DeviceList
       devices:
       - 2596
-- proto: WeaponIonRifle
-  entities:
-  - uid: 21734
-    components:
-    - type: Transform
-      parent: 2
-      pos: 4.5395308,-335.4401
 - proto: WeaponSubMachineGunWt550r
   entities:
   - uid: 21557
