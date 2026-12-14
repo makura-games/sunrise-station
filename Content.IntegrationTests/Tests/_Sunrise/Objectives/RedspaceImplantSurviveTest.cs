@@ -37,17 +37,26 @@ public sealed class RedspaceImplantSurviveTest : GameTest
         EntityUid body = default;
         Entity<MindComponent> mind = default;
         EntityUid objective = default;
+        EntityUid? implant = null;
+
+        await server.WaitPost(() =>
+        {
+            (body, mind, objective, implant) = Setup(entMan, testMap);
+        });
 
         await server.WaitAssertion(() =>
         {
-            (body, mind, objective, var implant) = Setup(entMan, testMap);
             var objectives = entMan.System<SharedObjectivesSystem>();
 
+            Assert.That(implant, Is.Not.Null);
             // Пока персонаж жив, цель выполнена.
             Assert.That(objectives.GetProgress(objective, mind), Is.EqualTo(1f));
+        });
 
+        await server.WaitPost(() =>
+        {
             var activate = new ActivateImplantEvent { Performer = body };
-            entMan.EventBus.RaiseLocalEvent(implant, activate);
+            entMan.EventBus.RaiseLocalEvent(implant!.Value, activate);
         });
 
         // Имплант ставит тело в очередь на удаление, само удаление происходит в конце тика.
@@ -78,10 +87,20 @@ public sealed class RedspaceImplantSurviveTest : GameTest
         EntityUid body = default;
         Entity<MindComponent> mind = default;
         EntityUid objective = default;
+        EntityUid? implant = null;
 
         await server.WaitPost(() =>
         {
-            (body, mind, objective, _) = Setup(entMan, testMap);
+            (body, mind, objective, implant) = Setup(entMan, testMap);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(implant, Is.Not.Null);
+        });
+
+        await server.WaitPost(() =>
+        {
             var damageableSystem = entMan.System<DamageableSystem>();
             var mobThresholdsSystem = entMan.System<MobThresholdSystem>();
 
@@ -104,7 +123,7 @@ public sealed class RedspaceImplantSurviveTest : GameTest
     /// <summary>
     /// Создаёт человека с разумом, цель «выжить» и редспейс-имплант в теле.
     /// </summary>
-    private static (EntityUid Body, Entity<MindComponent> Mind, EntityUid Objective, EntityUid Implant) Setup(
+    private static (EntityUid Body, Entity<MindComponent> Mind, EntityUid Objective, EntityUid? Implant) Setup(
         IEntityManager entMan,
         TestMapData testMap)
     {
@@ -118,8 +137,6 @@ public sealed class RedspaceImplantSurviveTest : GameTest
         var objective = entMan.SpawnEntity(SurviveObjective, MapCoordinates.Nullspace);
 
         var implant = implantSystem.AddImplant(body, RedspaceImplant);
-        Assert.That(implant, Is.Not.Null);
-
-        return (body, mind, objective, implant!.Value);
+        return (body, mind, objective, implant);
     }
 }

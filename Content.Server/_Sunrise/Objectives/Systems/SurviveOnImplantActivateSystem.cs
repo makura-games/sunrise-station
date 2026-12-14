@@ -11,6 +11,7 @@ namespace Content.Server._Sunrise.Objectives.Systems;
 /// </summary>
 public sealed partial class SurviveOnImplantActivateSystem : EntitySystem
 {
+    // Серверная часть: отслеживает ручную активацию имплантата и помечает разум как выживший.
     [Dependency] private SharedMindSystem _mind = default!;
 
     /// <inheritdoc/>
