@@ -7,6 +7,9 @@ public static class DmArenaShop
 {
     private const int MaxHands = 2;
 
+    /// <summary>
+    /// Проверяет бюджет, количество, слоты, руки и патроны.
+    /// </summary>
     public static bool IsValid(
         IReadOnlyDictionary<int, DmArenaStoreItem> shop,
         IReadOnlyCollection<int> selection,
@@ -76,6 +79,9 @@ public static class DmArenaShop
         return IsValid(shop, result, budget, prototype) ? result : null;
     }
 
+    /// <summary>
+    /// Меняет переданный список, убирая патроны без оружия; все номера должны быть в shop.
+    /// </summary>
     public static void RemoveOrphanAmmo(IReadOnlyDictionary<int, DmArenaStoreItem> shop, List<int> selection)
     {
         selection.RemoveAll(index => !HasWeapon(shop, selection, shop[index]));

@@ -1,6 +1,6 @@
 ghost-gui-dm-arena-button = DM Arena ({ $count })
 ghost-gui-dm-arena-button-disabled = DM Arena (disabled)
-ghost-gui-dm-arena-button-countdown = DM Arena ({ $time })
+ghost-gui-dm-arena-button-countdown = DM Arena ({ $minutes }:{ $seconds })
 dm-arena-kit-title = DM Arena
 dm-arena-player-count = Fighters in the arena: { $count }
 dm-arena-to-battle = Drop into the arena
@@ -72,9 +72,15 @@ command-description-dmarena-status = Shows the arena state.
 command-description-dmarena-on = Enables the arena and opens it right away.
 command-description-dmarena-off = Disables the arena and returns all fighters.
 command-description-dmarena-reset = Resets debug settings.
-command-description-dmarena-combatlock = Toggles the ban on leaving during combat.
-command-description-dmarena-refill = Toggles ammo refill on kill.
-command-description-dmarena-item = Shows or hides a shop item by gear ID.
-command-description-dmarena-cooldown = Toggles the respawn cooldown for a player.
+command-description-dmarena-combatlock = Enables or disables the ban on leaving during combat.
+command-description-dmarena-refill = Enables or disables ammo refill on kill.
+command-description-dmarena-item = Shows or hides a shop item by its starting gear ID.
+command-description-dmarena-cooldown = Enables or disables the respawn cooldown for a player.
 command-description-dmarena-rofls = Turns a player into a pig on the arena.
 dm-arena-command-unknown-item = There is no { $item } in the arena shop.
+dm-arena-exit-ghost = Stay a ghost
+dm-arena-fighter-name = { $prefix } { $name }
+dm-arena-item-count = { $name } ×{ $count }
+dm-arena-shop-tooltip =
+    { $description }
+    { $contents }

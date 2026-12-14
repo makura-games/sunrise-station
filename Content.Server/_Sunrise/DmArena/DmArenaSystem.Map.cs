@@ -24,6 +24,8 @@ namespace Content.Server._Sunrise.DmArena;
 
 public sealed partial class DmArenaSystem
 {
+    // Эта часть: подготовка карты, защита объектов и уборка предметов
+
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPointLightSystem _light = default!;
@@ -57,6 +59,8 @@ public sealed partial class DmArenaSystem
         if (!_map.TryGetMap(map, out var mapUid))
             return;
 
+        // Снимок карты сохранён на паузе
+        _map.SetPaused(mapUid.Value, false);
         _walkStack.Push(mapUid.Value);
 
         while (_walkStack.TryPop(out var uid))
@@ -95,7 +99,7 @@ public sealed partial class DmArenaSystem
         var prototype = MetaData(uid).EntityPrototype?.ID;
 
         // Напольные лампы не должны ловить пули
-        if (prototype == FloorLight && TryComp<FixturesComponent>(uid, out var fixtures))
+        if (prototype == FloorLight.Id && TryComp<FixturesComponent>(uid, out var fixtures))
         {
             foreach (var (id, fixture) in fixtures.Fixtures)
             {
@@ -104,7 +108,7 @@ public sealed partial class DmArenaSystem
             }
         }
 
-        if (prototype != FloorWater
+        if (prototype != FloorWater.Id
             || xform.GridUid is not { } grid
             || !_gridQuery.TryComp(grid, out var gridComp))
             return;

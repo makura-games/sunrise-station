@@ -3,8 +3,14 @@ using Robust.Client.UserInterface.CustomControls;
 
 namespace Content.Client._Sunrise.DmArena;
 
+/// <summary>
+/// Окно выбора из двух вариантов.
+/// </summary>
 public sealed class DmArenaChoiceWindow : DefaultWindow
 {
+    /// <summary>
+    /// В onChoice приходит true для accept и false для decline; закрытие крестиком его не вызывает.
+    /// </summary>
     public DmArenaChoiceWindow(LocId title, LocId text, LocId accept, LocId decline, Action<bool> onChoice)
     {
         Title = Loc.GetString(title);

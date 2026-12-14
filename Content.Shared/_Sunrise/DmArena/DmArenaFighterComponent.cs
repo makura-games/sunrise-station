@@ -1,14 +1,26 @@
 namespace Content.Shared._Sunrise.DmArena;
 
+/// <summary>
+/// Временное тело бойца ДМ арены.
+/// </summary>
 [RegisterComponent]
 public sealed partial class DmArenaFighterComponent : Component
 {
+    /// <summary>
+    /// Правило арены бойца.
+    /// </summary>
     [ViewVariables]
     public EntityUid RuleEntity;
 
+    /// <summary>
+    /// Кому засчитать убийство.
+    /// </summary>
     [ViewVariables]
     public EntityUid? LastAttacker;
 
+    /// <summary>
+    /// Время последнего боя.
+    /// </summary>
     [ViewVariables]
     public TimeSpan LastCombat;
 

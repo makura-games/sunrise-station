@@ -228,8 +228,8 @@
   id: SunriseDmArenaAmPistol
   storage:
     back:
-    - MagazinePistol
-    - MagazinePistol
+    - MagazinePistol40FMJ
+    - MagazinePistol40FMJ
 
 - type: startingGear
   id: SunriseDmArenaAmBuckshot

@@ -7,6 +7,8 @@ namespace Content.Client.UserInterface.Systems.Ghost.Widgets;
 
 public sealed partial class GhostGui
 {
+    // Кнопка арены в интерфейсе призрака
+
     [Dependency] private IEntitySystemManager _dmArenaSystems = default!;
     [Dependency] private IGameTiming _dmArenaTiming = default!;
 
@@ -44,8 +46,10 @@ public sealed partial class GhostGui
 
         if (left is { } time)
         {
-            var clock = time.ToString(@"m\:ss");
-            DmArenaButton.Text = Loc.GetString("ghost-gui-dm-arena-button-countdown", ("time", clock));
+            DmArenaButton.Text = Loc.GetString(
+                "ghost-gui-dm-arena-button-countdown",
+                ("minutes", (int) time.TotalMinutes),
+                ("seconds", time.ToString("ss")));
             return;
         }
 

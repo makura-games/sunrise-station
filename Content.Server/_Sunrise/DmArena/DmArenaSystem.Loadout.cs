@@ -8,6 +8,7 @@ using Content.Shared.Medical.Healing;
 using Content.Shared.Mind;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
+using Content.Shared.Stacks;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -19,6 +20,8 @@ namespace Content.Server._Sunrise.DmArena;
 
 public sealed partial class DmArenaSystem
 {
+    // Эта часть: окно выбора, проверка покупки и выдача тела
+
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IServerPreferencesManager _prefs = default!;
     [Dependency] private StationSpawningSystem _stationSpawning = default!;
@@ -35,9 +38,12 @@ public sealed partial class DmArenaSystem
         TryOpenLoadout(args.SenderSession);
     }
 
+    /// <summary>
+    /// Открывает магазин призраку, если это разрешено.
+    /// </summary>
     public bool TryOpenLoadout(ICommonSession session)
     {
-        if (IsOpen)
+        if (IsPreloadDue)
             EnsureRule();
 
         if (!CanOpenLoadout(session))
@@ -52,6 +58,9 @@ public sealed partial class DmArenaSystem
         return true;
     }
 
+    /// <summary>
+    /// Арена открыта, игрок свободный призрак и не на задержке.
+    /// </summary>
     public bool CanOpenLoadout(ICommonSession session, bool quiet = false)
     {
         if (!IsOpen)
@@ -81,6 +90,9 @@ public sealed partial class DmArenaSystem
         return false;
     }
 
+    /// <summary>
+    /// Забывает закрытое окно.
+    /// </summary>
     public void OnEuiClosed(ICommonSession session, DmArenaKitEui eui)
     {
         if (_activeEuis.TryGetValue(session, out var current) && current == eui)
@@ -99,6 +111,9 @@ public sealed partial class DmArenaSystem
         _activeEuis.Clear();
     }
 
+    /// <summary>
+    /// Обновляет открытые окна.
+    /// </summary>
     public void RefreshLoadouts()
     {
         foreach (var eui in _activeEuis.Values)
@@ -107,6 +122,9 @@ public sealed partial class DmArenaSystem
         }
     }
 
+    /// <summary>
+    /// Товары, наборы и сохранённый выбор игрока.
+    /// </summary>
     public DmArenaKitEuiState GetLoadoutState(EntityUid ruleEntity, NetUserId userId)
     {
         var rule = Comp<DmArenaRuleComponent>(ruleEntity);
@@ -125,6 +143,9 @@ public sealed partial class DmArenaSystem
             rule.Gear);
     }
 
+    /// <summary>
+    /// Есть ли такое снаряжение в магазине.
+    /// </summary>
     public bool IsShopItem(ProtoId<StartingGearPrototype> gear)
     {
         return _proto.Index(RulePrototype)
@@ -132,6 +153,9 @@ public sealed partial class DmArenaSystem
                && rule.ShopItems.Any(item => item.Gear == gear);
     }
 
+    /// <summary>
+    /// Сохраняет набор, если его можно купить.
+    /// </summary>
     public void SavePreset(EntityUid ruleEntity, NetUserId userId, List<int> items)
     {
         if (TryComp<DmArenaRuleComponent>(ruleEntity, out var rule)
@@ -139,6 +163,9 @@ public sealed partial class DmArenaSystem
             rule.Presets[userId] = new List<int>(items);
     }
 
+    /// <summary>
+    /// Создаёт бойца с набором и переносит в него игрока. false, если вход невозможен.
+    /// </summary>
     public bool TrySpawnPlayer(ICommonSession session, EntityUid ruleEntity, List<int> items)
     {
         if (!CanOpenLoadout(session, true)
@@ -208,7 +235,7 @@ public sealed partial class DmArenaSystem
             return null;
 
         var prefix = Loc.GetString(_random.Pick(_proto.Index(NamePrefixDataset).Values));
-        return selected.WithName($"{prefix} {selected.Name}");
+        return selected.WithName(Loc.GetString("dm-arena-fighter-name", ("prefix", prefix), ("name", selected.Name)));
     }
 
     private void EquipLoadout(EntityUid mob, DmArenaRuleComponent rule, List<int> items)
@@ -231,6 +258,7 @@ public sealed partial class DmArenaSystem
         {
             healing.Delay *= multiplier;
             Dirty(uid, healing);
+            EnsureComp<DmArenaHealingComponent>(uid);
         }
 
         var children = Transform(uid).ChildEnumerator;
@@ -238,6 +266,18 @@ public sealed partial class DmArenaSystem
         {
             ScaleHealingDelay(child, multiplier);
         }
+    }
+
+    // Отделённая часть стопки создаётся из прототипа и теряет ускорение
+    [SubscribeLocalEvent]
+    private void OnHealingSplit(Entity<DmArenaHealingComponent> ent, ref StackSplitEvent args)
+    {
+        if (!TryComp<HealingComponent>(ent, out var source) || !TryComp<HealingComponent>(args.NewId, out var split))
+            return;
+
+        split.Delay = source.Delay;
+        Dirty(args.NewId, split);
+        EnsureComp<DmArenaHealingComponent>(args.NewId);
     }
 
     private List<(string Slot, EntityUid Item)> ClearReplacedSlots(EntityUid mob, ProtoId<StartingGearPrototype> gear)

@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client.Inventory;
 using Content.Client.Lobby;
 using Content.Client.Station;
 using Content.Client.Stylesheets;
@@ -14,10 +15,15 @@ namespace Content.Client._Sunrise.DmArena;
 
 public sealed partial class DmArenaKitWindow : DefaultWindow
 {
+    // Магазин, наборы и предпросмотр бойца
+
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IClientPreferencesManager _prefs = default!;
 
+    /// <summary>
+    /// Отправка набора: true сохраняет пресет, false выводит на арену.
+    /// </summary>
     public event Action<List<int>, bool>? OnSubmit;
 
     private readonly BoxContainer _shop = Vertical();
@@ -41,6 +47,9 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
     private List<int>? _previewed;
     private EntityUid? _dummy;
 
+    /// <summary>
+    /// Строит пустое окно; товары появляются после SetState.
+    /// </summary>
     public DmArenaKitWindow()
     {
         IoCManager.InjectDependencies(this);
@@ -85,6 +94,9 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
         OnClose += DeleteDummy;
     }
 
+    /// <summary>
+    /// Применяет состояние сервера, сохраняя выбор и убирая недоступные товары.
+    /// </summary>
     public void SetState(DmArenaKitEuiState state)
     {
         var rebuild = _state == null
@@ -184,14 +196,24 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
             .Concat(gear.Inhand)
             .Concat(gear.Storage.Values.SelectMany(x => x))
             .GroupBy(id => id)
-            .Select(x => x.Count() > 1 ? $"{ItemName(x.Key)} ×{x.Count()}" : ItemName(x.Key));
+            .Select(x => CountedName(x.Key, x.Count()));
 
-        return $"{_proto.Index(item.Sprite).Description}\n{string.Join(", ", contents)}";
+        return Loc.GetString(
+            "dm-arena-shop-tooltip",
+            ("description", _proto.Index(item.Sprite).Description),
+            ("contents", string.Join(", ", contents)));
     }
 
     private string ItemName(EntProtoId id)
     {
         return _proto.Index(id).Name;
+    }
+
+    private string CountedName(EntProtoId id, int count)
+    {
+        return count > 1
+            ? Loc.GetString("dm-arena-item-count", ("name", ItemName(id)), ("count", count))
+            : ItemName(id);
     }
 
     private void Toggle(int index)
@@ -223,7 +245,7 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
 
             var item = state.Items[index];
             var count = _selection.Count(x => x == index);
-            var name = item.MaxCount > 1 && count > 0 ? $"{ItemName(item.Sprite)} ×{count}" : ItemName(item.Sprite);
+            var name = CountedName(item.Sprite, item.MaxCount > 1 ? count : 1);
 
             buy.Text = Loc.GetString("dm-arena-shop-item", ("name", name), ("cost", item.Cost));
             buy.Pressed = count > 0;
@@ -280,10 +302,18 @@ public sealed partial class DmArenaKitWindow : DefaultWindow
         var dummy = UserInterfaceManager.GetUIController<LobbyUIController>().LoadProfileEntity(profile, null, false);
         var spawning = _entMan.System<StationSpawningSystem>();
 
+        var inventory = _entMan.System<ClientInventorySystem>();
         spawning.EquipStartingGear(dummy, state.BaseGear);
 
         foreach (var item in _selection.Select(index => state.Items[index]).OrderByDescending(item => item.EquipFirst))
         {
+            // Занятый слот EquipStartingGear не заменяет
+            foreach (var slot in _proto.Index(item.Gear).Equipment.Keys)
+            {
+                if (inventory.TryGetSlotEntity(dummy, slot, out var old))
+                    _entMan.DeleteEntity(old.Value);
+            }
+
             spawning.EquipStartingGear(dummy, item.Gear);
         }
 

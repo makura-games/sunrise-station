@@ -27,6 +27,8 @@ namespace Content.Server._Sunrise.DmArena;
 
 public sealed partial class DmArenaSystem
 {
+    // Эта часть: бой, выбывание, выход и возврат в тело
+
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private GunSystem _gun = default!;
@@ -57,6 +59,9 @@ public sealed partial class DmArenaSystem
             TryLeaveToOriginalBody(ghost);
     }
 
+    /// <summary>
+    /// Возвращает свободного призрака в его тело и удаляет призрака.
+    /// </summary>
     public bool TryLeaveToOriginalBody(EntityUid ghost)
     {
         if (!CanLeaveToOriginalBody(ghost, out var mindId, out var mind))
@@ -67,6 +72,9 @@ public sealed partial class DmArenaSystem
         return true;
     }
 
+    /// <summary>
+    /// Есть ли у призрака тело, в которое можно вернуться.
+    /// </summary>
     public bool CanLeaveToOriginalBody(
         EntityUid ghost,
         out EntityUid mindId,
@@ -85,6 +93,9 @@ public sealed partial class DmArenaSystem
             TryReturnToBody(current);
     }
 
+    /// <summary>
+    /// Переносит бойца в прежнее живое тело и удаляет бойца.
+    /// </summary>
     public bool TryReturnToBody(EntityUid current)
     {
         if (!CanReturnToBody(current, out var originalBody)
@@ -101,6 +112,9 @@ public sealed partial class DmArenaSystem
         return true;
     }
 
+    /// <summary>
+    /// Боец может вернуться, пока прежнее тело не мертво.
+    /// </summary>
     public bool CanReturnToBody(EntityUid current, out EntityUid originalBody)
     {
         originalBody = default;
@@ -120,13 +134,15 @@ public sealed partial class DmArenaSystem
     [SubscribeLocalEvent]
     private void OnFighterDamaged(Entity<DmArenaFighterComponent> ent, ref DamageDealtEvent args)
     {
-        MarkCombat(ent, args.Origin);
+        if (args.Damage.AnyPositive())
+            MarkCombat(ent, args.Origin);
     }
 
     [SubscribeLocalEvent]
     private void OnDomeDamaged(Entity<EnergyDomeComponent> ent, ref DamageDealtEvent args)
     {
-        if (ent.Comp.Generator is { } generator
+        if (args.Damage.AnyPositive()
+            && ent.Comp.Generator is { } generator
             && TryComp<EnergyDomeGeneratorComponent>(generator, out var generatorComp)
             && generatorComp.DomeParentEntity is { } wearer
             && _fighterQuery.TryComp(wearer, out var fighter))
@@ -171,18 +187,6 @@ public sealed partial class DmArenaSystem
         args.Cancel();
     }
 
-    private bool IsInCombat(Entity<DmArenaFighterComponent> ent)
-    {
-        if (!DebugCombatLock
-            || !TryGetFighterRule(ent, out var rule)
-            || _mobState.IsCritical(ent)
-            || _timing.CurTime >= ent.Comp.LastCombat + rule.CombatLock)
-            return false;
-
-        _popup.PopupEntity(Loc.GetString("dm-arena-in-combat"), ent, ent);
-        return true;
-    }
-
     [SubscribeLocalEvent]
     private void OnFighterStateChanged(Entity<DmArenaFighterComponent> ent, ref MobStateChangedEvent args)
     {
@@ -210,12 +214,8 @@ public sealed partial class DmArenaSystem
         if (args.Victim != ent.Owner || !TryGetFighterRule(ent, out var rule))
             return;
 
-        args.Handled = true;
-
-        if (IsInCombat(ent))
-            return;
-
-        Surrender(ent, rule);
+        // Без Handled в бою суицид не наносит урон
+        args.Handled = TrySurrender(ent, rule);
     }
 
     [SubscribeLocalEvent]
@@ -227,19 +227,34 @@ public sealed partial class DmArenaSystem
             return;
 
         args.Handled = true;
-
-        if (IsInCombat((entity, fighter)))
-            return;
-
-        Surrender((entity, fighter), rule);
-        args.Result = true;
+        args.Result = TrySurrender((entity, fighter), rule);
     }
 
-    private void Surrender(Entity<DmArenaFighterComponent> ent, DmArenaRuleComponent rule)
+    /// <summary>
+    /// Выводит бойца с арены по его желанию. В бою отказывает и сообщает об этом.
+    /// </summary>
+    public bool TrySurrender(Entity<DmArenaFighterComponent> ent, DmArenaRuleComponent rule)
     {
+        if (!CanSurrender(ent, rule))
+        {
+            _popup.PopupEntity(Loc.GetString("dm-arena-in-combat"), ent, ent);
+            return false;
+        }
+
         StartRespawnCooldown(ent, rule);
         RewardKill(ent);
         RemoveFromArena(ent, rule);
+        return true;
+    }
+
+    /// <summary>
+    /// Может ли боец уйти: вне боя, в крите или при отключённом запрете.
+    /// </summary>
+    public bool CanSurrender(Entity<DmArenaFighterComponent> ent, DmArenaRuleComponent rule)
+    {
+        return !DebugCombatLock
+               || _mobState.IsCritical(ent)
+               || _timing.CurTime >= ent.Comp.LastCombat + rule.CombatLock;
     }
 
     private void StartRespawnCooldown(EntityUid uid, DmArenaRuleComponent rule)
@@ -262,8 +277,8 @@ public sealed partial class DmArenaSystem
 
         ReleaseFighter(ent, rule);
 
-        if (session != null && _enabled)
-            RaiseNetworkEvent(new DmArenaExitOfferEvent(), session);
+        if (session?.AttachedEntity is { } ghost && _enabled)
+            RaiseNetworkEvent(new DmArenaExitOfferEvent(CanLeaveToOriginalBody(ghost, out _, out _)), session);
     }
 
     private void LeaveArena(EntityUid uid)

@@ -13,6 +13,8 @@ namespace Content.Server._Sunrise.DmArena;
 
 public sealed partial class DmArenaMindSwapSystem : EntitySystem
 {
+    // Временная подмена разума игрока на время боя
+
     [Dependency] private MindSystem _mind = default!;
     [Dependency] private GhostSystem _ghost = default!;
     [Dependency] private MindExamineSystem _mindExamine = default!;
@@ -32,6 +34,9 @@ public sealed partial class DmArenaMindSwapSystem : EntitySystem
         RemComp<DmArenaMindSwapComponent>(ent);
     }
 
+    /// <summary>
+    /// Переносит сессию в новое тело с временным разумом. false, если разум не найден.
+    /// </summary>
     public bool TrySwapTempMind(ICommonSession session, EntityUid newBody)
     {
         if (session.AttachedEntity is not { Valid: true } currentEntity
@@ -87,6 +92,9 @@ public sealed partial class DmArenaMindSwapSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Удаляет временный разум и возвращает игрока призраком. null, если восстановить нечего.
+    /// </summary>
     public EntityUid? TryRestoreAsGhost(EntityUid temporaryBody)
     {
         if (!TryComp<DmArenaMindSwapComponent>(temporaryBody, out var temp)
@@ -125,6 +133,9 @@ public sealed partial class DmArenaMindSwapSystem : EntitySystem
             : null;
     }
 
+    /// <summary>
+    /// Удаляет временный разум и возвращает игрока в прежнее тело.
+    /// </summary>
     public bool TryRestoreToOriginalBody(EntityUid temporaryBody)
     {
         if (!TryComp<DmArenaMindSwapComponent>(temporaryBody, out var temp)

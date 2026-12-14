@@ -1,6 +1,6 @@
 ghost-gui-dm-arena-button = ДМ Арена ({ $count })
 ghost-gui-dm-arena-button-disabled = ДМ Арена (выключена)
-ghost-gui-dm-arena-button-countdown = ДМ Арена ({ $time })
+ghost-gui-dm-arena-button-countdown = ДМ Арена ({ $minutes }:{ $seconds })
 dm-arena-kit-title = ДМ Арена
 dm-arena-player-count = Игроков на арене: { $count }
 dm-arena-to-battle = Зайти на арену
@@ -72,9 +72,15 @@ command-description-dmarena-status = Показывает состояние а�
 command-description-dmarena-on = Включает арену и сразу открывает её.
 command-description-dmarena-off = Выключает арену и возвращает всех бойцов.
 command-description-dmarena-reset = Сбрасывает настройки отладки.
-command-description-dmarena-combatlock = Включает запрет выхода во время боя.
-command-description-dmarena-refill = Включает пополнение патронов за убийство.
-command-description-dmarena-item = Показывает или скрывает товар по ID набора.
-command-description-dmarena-cooldown = Включает кулдаун возрождения для игрока.
+command-description-dmarena-combatlock = Включает или отключает запрет выхода во время боя.
+command-description-dmarena-refill = Включает или отключает пополнение патронов за убийство.
+command-description-dmarena-item = Показывает или скрывает товар по ID снаряжения.
+command-description-dmarena-cooldown = Включает или отключает кулдаун возрождения для игрока.
 command-description-dmarena-rofls = Превращает игрока на арене в свинью.
 dm-arena-command-unknown-item = В магазине арены нет { $item }.
+dm-arena-exit-ghost = Остаться призраком
+dm-arena-fighter-name = { $prefix } { $name }
+dm-arena-item-count = { $name } ×{ $count }
+dm-arena-shop-tooltip =
+    { $description }
+    { $contents }

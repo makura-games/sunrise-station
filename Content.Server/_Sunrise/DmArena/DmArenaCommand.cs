@@ -17,12 +17,17 @@ namespace Content.Server._Sunrise.DmArena;
 [ToolshedCommand(Name = "dmarena"), AdminCommand(AdminFlags.Fun)]
 public sealed partial class DmArenaCommand : ToolshedCommand
 {
+    // Админское управление ареной и отладочными настройками
+
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IPlayerManager _players = default!;
 
     private DmArenaSystem Arena => GetSys<DmArenaSystem>();
 
+    /// <summary>
+    /// Показывает настройки арены.
+    /// </summary>
     [CommandImplementation("status")]
     public string Status()
     {
@@ -34,6 +39,9 @@ public sealed partial class DmArenaCommand : ToolshedCommand
                + $"rofls: {string.Join(", ", Arena.DebugRofls.Select(PlayerName))}";
     }
 
+    /// <summary>
+    /// Включает и сразу открывает арену.
+    /// </summary>
     [CommandImplementation("on")]
     public void On(IInvocationContext ctx)
     {
@@ -42,6 +50,9 @@ public sealed partial class DmArenaCommand : ToolshedCommand
         AdminLog(ctx, "on");
     }
 
+    /// <summary>
+    /// Выключает арену и выводит бойцов.
+    /// </summary>
     [CommandImplementation("off")]
     public void Off(IInvocationContext ctx)
     {
@@ -49,6 +60,9 @@ public sealed partial class DmArenaCommand : ToolshedCommand
         AdminLog(ctx, "off");
     }
 
+    /// <summary>
+    /// Сбрасывает отладочные настройки; CVar не меняет.
+    /// </summary>
     [CommandImplementation("reset")]
     public void Reset(IInvocationContext ctx)
     {
@@ -57,6 +71,9 @@ public sealed partial class DmArenaCommand : ToolshedCommand
         AdminLog(ctx, "reset");
     }
 
+    /// <summary>
+    /// true запрещает выход во время боя, false разрешает.
+    /// </summary>
     [CommandImplementation("combatlock")]
     public void CombatLock(IInvocationContext ctx, bool value)
     {
@@ -64,6 +81,9 @@ public sealed partial class DmArenaCommand : ToolshedCommand
         AdminLog(ctx, $"combatlock {value}");
     }
 
+    /// <summary>
+    /// true включает пополнение патронов за убийство.
+    /// </summary>
     [CommandImplementation("refill")]
     public void Refill(IInvocationContext ctx, bool value)
     {
@@ -71,6 +91,9 @@ public sealed partial class DmArenaCommand : ToolshedCommand
         AdminLog(ctx, $"refill {value}");
     }
 
+    /// <summary>
+    /// true показывает товар в магазине, false скрывает.
+    /// </summary>
     [CommandImplementation("item")]
     public void Item(IInvocationContext ctx, ProtoId<StartingGearPrototype> gear, bool value)
     {
@@ -89,6 +112,9 @@ public sealed partial class DmArenaCommand : ToolshedCommand
         AdminLog(ctx, $"item {gear} {value}");
     }
 
+    /// <summary>
+    /// true включает задержку возрождения игрока, false отключает.
+    /// </summary>
     [CommandImplementation("cooldown")]
     public void Cooldown(IInvocationContext ctx, ICommonSession player, bool value)
     {
@@ -100,6 +126,9 @@ public sealed partial class DmArenaCommand : ToolshedCommand
         AdminLog(ctx, $"cooldown {player.Name} {value}");
     }
 
+    /// <summary>
+    /// true превращает игрока на арене в животное.
+    /// </summary>
     [CommandImplementation("rofls")]
     public void Rofls(IInvocationContext ctx, ICommonSession player, bool value)
     {

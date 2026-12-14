@@ -256,7 +256,7 @@
     - gear: SunriseDmArenaAmPistol
       category: dm-arena-category-gear
       group: dm-arena-group-ammo
-      sprite: MagazinePistol
+      sprite: MagazinePistol40FMJ
       cost: 4
       maxCount: 3
       ammoFor: base

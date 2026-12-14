@@ -20,6 +20,8 @@ namespace Content.Server._Sunrise.DmArena;
 
 public sealed partial class DmArenaSystem : EntitySystem
 {
+    // Эта часть: настройки, статус и жизненный цикл арены
+
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -39,9 +41,24 @@ public sealed partial class DmArenaSystem : EntitySystem
     private static readonly EntProtoId RulePrototype = "SunriseDmArenaRule";
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>
+    /// Запрещать ли выход во время боя.
+    /// </summary>
     public bool DebugCombatLock = true;
+
+    /// <summary>
+    /// Скрытые из магазина снаряжения.
+    /// </summary>
     public readonly HashSet<string> DebugDisabledItems = new();
+
+    /// <summary>
+    /// Игроки без задержки возрождения.
+    /// </summary>
     public readonly HashSet<NetUserId> DebugNoCooldown = new();
+
+    /// <summary>
+    /// Игроки, выходящие на арену животными.
+    /// </summary>
     public readonly HashSet<NetUserId> DebugRofls = new();
 
     private readonly Dictionary<ICommonSession, DmArenaKitEui> _activeEuis = new();
@@ -66,6 +83,7 @@ public sealed partial class DmArenaSystem : EntitySystem
     private TimeSpan PlayerOpenDelay => _playerOpenAfter >= _preloadAfter ? _playerOpenAfter : _preloadAfter;
 
     private bool IsOpen => _enabled
+        && CurrentRule?.ArenaMap != null
         && (_openedManually
             || _ticker.RunLevel == GameRunLevel.InRound && _ticker.RoundDuration() >= PlayerOpenDelay);
 
@@ -182,6 +200,9 @@ public sealed partial class DmArenaSystem : EntitySystem
         SweepLooseItems(rule);
     }
 
+    /// <summary>
+    /// Открывает арену в текущем раунде и разрешает повторную загрузку карты.
+    /// </summary>
     public void OpenManually()
     {
         _openedManually = true;
@@ -193,6 +214,9 @@ public sealed partial class DmArenaSystem : EntitySystem
         BroadcastStatus();
     }
 
+    /// <summary>
+    /// Сбрасывает отладочные настройки; CVar не меняет.
+    /// </summary>
     public void ResetDebug()
     {
         DebugCombatLock = true;
@@ -209,7 +233,8 @@ public sealed partial class DmArenaSystem : EntitySystem
         // Флаг до запуска: после ошибки карта не должна грузиться заново каждую секунду
         _loadFailed = true;
 
-        if (!_ticker.StartGameRule(RulePrototype, out var started))
+        if (!_ticker.StartGameRule(RulePrototype, out var started)
+            || _ruleQuery.CompOrNull(started) is not { ArenaMap: not null })
         {
             Log.Error($"Не удалось запустить правило ДМ арены {RulePrototype}");
             return;

@@ -9,6 +9,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.DmArena;
 
+/// <summary>
+/// Проверки магазина арены.
+/// </summary>
 [TestFixture]
 public sealed class DmArenaShopTest : GameTest
 {
@@ -17,6 +20,9 @@ public sealed class DmArenaShopTest : GameTest
     [SidedDependency(Side.Server)]
     private readonly IComponentFactory _sCompFact = null!;
 
+    /// <summary>
+    /// Каждый товар покупается в пределах лимита.
+    /// </summary>
     [Test]
     [Description("every shop item is affordable and is rejected when the budget is one point short")]
     public async Task EveryItemRespectsBudget()
@@ -46,6 +52,9 @@ public sealed class DmArenaShopTest : GameTest
         });
     }
 
+    /// <summary>
+    /// Каждый набор укладывается в бюджет.
+    /// </summary>
     [Test]
     [Description("every ready-made set can be bought within the budget")]
     public async Task EverySetFitsBudget()
@@ -66,6 +75,9 @@ public sealed class DmArenaShopTest : GameTest
         });
     }
 
+    /// <summary>
+    /// Неверные покупки отклоняются.
+    /// </summary>
     [Test]
     [Description("rejects purchases that break item count, slot, ammo or catalogue limits")]
     public async Task InvalidPurchasesAreRejected()
@@ -95,6 +107,9 @@ public sealed class DmArenaShopTest : GameTest
         });
     }
 
+    /// <summary>
+    /// Добавление товара не ломает выбор.
+    /// </summary>
     [Test]
     [Description("adding a weapon replaces the one in its slot and drops ammo that no longer fits")]
     public async Task AddingItemKeepsSelectionValid()

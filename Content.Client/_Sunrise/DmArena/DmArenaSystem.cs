@@ -4,16 +4,27 @@ namespace Content.Client._Sunrise.DmArena;
 
 public sealed partial class DmArenaSystem : EntitySystem
 {
+    // Клиентская часть: статус арены и окна предложений
+
     private DmArenaChoiceWindow? _window;
 
+    /// <summary>
+    /// Последний статус арены от сервера.
+    /// </summary>
     public DmArenaStatusEvent Status { get; private set; } = new(0, false, null);
 
+    /// <summary>
+    /// Закрывает окно предложения.
+    /// </summary>
     public override void Shutdown()
     {
         base.Shutdown();
         _window?.Close();
     }
 
+    /// <summary>
+    /// Отправляет запрос на вход; решает сервер.
+    /// </summary>
     public void RequestJoin()
     {
         RaiseNetworkEvent(new DmArenaJoinRequestEvent());
@@ -47,7 +58,7 @@ public sealed partial class DmArenaSystem : EntitySystem
             "dm-arena-exit-title",
             "dm-arena-exit-offer",
             "dm-arena-exit-stay",
-            "dm-arena-exit-return",
+            ev.HasBody ? "dm-arena-exit-return" : "dm-arena-exit-ghost",
             stay => RaiseNetworkEvent(new DmArenaExitChoiceEvent(stay)));
     }
 
