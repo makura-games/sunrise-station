@@ -271,7 +271,7 @@
   name: proto-kinetic chain accelerator
   id: SunriseWeaponProtoKineticChainAccelerator
   parent: [WeaponProtoKineticAcceleratorBase, BaseSalvageContraband]
-  description: Fires a steady stream of low-damage kinetic bolts at a short range.
+  description: Fires a steady stream of low-damage kinetic bolts at an extended range.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Basic/kinetic_chain.rsi
