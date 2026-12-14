@@ -1507,8 +1507,8 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 8
-        Structural: 8
+        Blunt: 4
+        Structural: 4
   - type: GatheringProjectile
     chance: 0.2
   - type: TimedDespawn
@@ -1524,7 +1524,7 @@
   - type: ProjectileSpread
     proto: PelletKineticWeak
     count: 5
-    spread: 15
+    spread: 20
 
 - type: entity
   id: SunriseBulletKineticChain
