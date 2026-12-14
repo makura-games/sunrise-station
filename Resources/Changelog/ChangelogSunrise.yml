@@ -5363,3 +5363,72 @@
     description: 'БЫЛО:'
   - url: https://github.com/user-attachments/assets/ff995838-0f3c-4e2f-a807-61c6305b7970
     description: 'СТАЛО:'
+- author: Hexe2014
+  time: '2026-12-12T09:17:21.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Управление любым мехом теперь занимает обе руки пилота, как и у «Рипли», у подов - одну.
+  id: 2076
+  url: https://github.com/makura-games/sunrise-station/pull/4956
+  media:
+  - url: https://github.com/user-attachments/assets/5d1a2647-9610-4841-8646-4c2fa5f5e265
+    description: image
+- author: Hexe2014
+  time: '2026-12-12T11:19:27.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Переведены непереведённые расовые действия.
+  - type: Tweak
+    message: Исправлен регистр названия действия «инъекция аварийного отсека».
+  id: 2077
+  url: https://github.com/makura-games/sunrise-station/pull/4941
+  media:
+  - url: https://github.com/user-attachments/assets/453e0a60-1e60-41e3-a7e3-c83a05978141
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/723dee09-5dcc-4fe6-85e9-f94199c7e538
+    description: 'СТАЛО:'
+- author: KaiserMaus
+  time: '2026-12-12T16:07:05.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: CCCП перестали продавать винтовку мосина и патроны к ней в карго из-за перекупов из НТ.
+  id: 2078
+  url: https://github.com/makura-games/sunrise-station/pull/4959
+- author: privett
+  time: '2026-12-12T20:39:36.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены новые шаттлы ОБР и отряды для самостоятельного выполнения возложенных обязанностей.
+  - type: Add
+    message: Добавлены специализации отрядов инженеров и уборщиков в геймрулы для помощи станции в отдельных ситуациях.
+  - type: Fix
+    message: Пересмотрен состав отрядов. Например уборщики были исключены из боевых отрядов и переведены в специализированные отряды.
+  - type: Fix
+    message: Все игровые карты были адаптированы к Новому году.
+  - type: Remove
+    message: Удалены неиспользуемые в игре шаттлы и отряды.
+  id: 2079
+  url: https://github.com/makura-games/sunrise-station/pull/4926
+  media:
+  - url: https://github.com/user-attachments/assets/c9ba5aa9-1d3b-4b0c-83a0-eade59fc3b25
+    description: Шаттл "Старгейз" в составе департамента обороны и снаряжение отряда "Рэд".
+- author: KrytoiChuvaaak
+  time: '2026-12-13T22:18:09.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Длительность экспедиции теперь зависит от её сложности.
+  id: 2080
+  url: https://github.com/makura-games/sunrise-station/pull/4952
+- author: KaiserMaus
+  time: '2026-12-14T01:29:07.0000000+00:00'
+  changes:
+  - type: Remove
+    message: Молот Синдиката был отправлен на переплавку, он удален.
+  - type: Tweak
+    message: Характеристики Тарана СБ примедены до уровня Кувалды, добавлена возможность открывать запитанные шлюзы.
+  - type: Tweak
+    message: Добавлен doAfter действия на открытие запитанных шлюзов меху Падди.
+  - type: Tweak
+    message: Таран перемещен в сейф Термально-Ионного оружия ( сейф специального вооружения).
+  id: 2081
+  url: https://github.com/makura-games/sunrise-station/pull/4939
