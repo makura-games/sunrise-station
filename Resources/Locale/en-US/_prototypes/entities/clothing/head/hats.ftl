@@ -181,6 +181,6 @@ ent-SunriseClothingHeadSantaCapCargo = brown santa cap
 ent-SunriseClothingHeadSantaCapCommand = blue santa cap
 ent-SunriseClothingHeadSantaCapEngineer1 = orange santa cap
 ent-SunriseClothingHeadSantaCapEngineer2 = yellow santa cap
-ent-SunriseClothingHeadSantaCapMedical = light blue santa cap
+ent-SunriseClothingHeadSantaCapMedical = light-blue santa cap
 ent-SunriseClothingHeadSantaCapScience = purple santa cap
 ent-SunriseClothingHeadSantaCapSecurity = red santa cap
