@@ -7,7 +7,7 @@
     stripTime: 3
     uiWindowPos: 3,2
     strippingWindowPos: 2,1
-    displayName: Bra
+    displayName: Bra 
   - name: pants
     slotTexture: pants
     slotFlags: PANTS
