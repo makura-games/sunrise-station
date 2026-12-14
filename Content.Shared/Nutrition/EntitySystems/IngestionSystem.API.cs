@@ -162,17 +162,30 @@ public sealed partial class IngestionSystem
 
         foreach (var trash in trashes)
         {
-            // If the user is holding the item
+            // Sunrise edit start - спавн мусора в руку взамен съеденного предмета без обрыва звука или на пол, если предмет не в руках
+            // // If the user is holding the item
+            // if (!pickup)
+            // {
+            //     Spawn(trash, position);
+            //     continue;
+            // }
+            //
+            // // Put the trash in the user's hand
+            // // I am 100% confident we don't need this check but rider gets made at me if it's not here.
+            // if (user != null)
+            // {
+            //     var spawnedTrash = Spawn(trash, position);
+            //     _hands.TryPickupAnyHand(user.Value, spawnedTrash);
+            // }
             if (!pickup)
             {
-                EntityManager.PredictedSpawn(trash, position); // Sunrise edit - спавн на пол, если предмет не в руках
+                EntityManager.PredictedSpawn(trash, position);
                 continue;
             }
 
-            // Put the trash in the user's hand
-            // I am 100% confident we don't need this check but rider gets made at me if it's not here.
             if (user != null)
-                _hands.SpawnTrashReplacing(trash, position, user.Value, entity); // Sunrise edit - спавн мусора на сервере с переносом в руку без обрыва звука
+                _hands.SpawnTrashReplacing(trash, position, user.Value, entity);
+            // Sunrise edit end
         }
     }
 
