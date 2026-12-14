@@ -253,16 +253,13 @@
 # SL
 - type: entity
   parent: SovietLightWebbingBox
-  id: ClothingBeltWebbingSovietTier1SKM24SL
+  id: ClothingBeltWebbingSovietTier1AKMSL
   categories: [ HideSpawnMenu ]
   components:
   - type: SpawnItemsOnUse
     items:
-    - id: WeaponRifleSKM24
-      prob: 0.1
-      orGroup: WeaponPool
-    - id: WeaponRifleSKM24Worn
-      orGroup: WeaponPool
+    - id: WeaponRifleAk
+      prob: 0.25
     - id: MagazineLightRifleEmpty
       prob: 0.8
     - id: MagazineLightRifleEmpty

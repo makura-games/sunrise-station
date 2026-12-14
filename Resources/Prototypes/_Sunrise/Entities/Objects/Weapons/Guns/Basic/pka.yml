@@ -498,6 +498,9 @@
       path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg
       params:
         variation: 0.12
+  - type: GunWieldBonus
+    minAngle: 0
+    maxAngle: 0
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 2
     rechargeSound:

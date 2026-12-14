@@ -252,11 +252,11 @@
       children:
       - id: JetpackBlue
       - id: JetpackBlack
-      # Sunrise-start
+      # Sunrise edit start
       - id: SunrisePKAUpgradeDamageAdv
       - id: SunrisePKAUpgradeRangeAdv
       - id: SunrisePKAUpgradeFireRateAdv
-      # Sunrise-end
+      # Sunrise edit end
 
 - type: entityTable
   id: SalvageEquipmentLegendary
@@ -268,10 +268,12 @@
     - id: WeaponCrusherGlaive
     - id: ClothingOuterHardsuitSalvage
     - id: ChemistryBottleOmnizine
-    - id: WeaponProtoKineticHeavy # Sunrise Edit
-    - id: SunriseWeaponProtoKineticRailgun # Sunrise Edit
-    - id: SunriseWeaponProtoKineticDisassembler # Sunrise Edit
-    - id: SunriseWeaponProtoKineticAcceleratorExperimental # Sunrise Edit
+    # Sunrise edit
+    - id: WeaponProtoKineticHeavy
+    - id: SunriseWeaponProtoKineticRailgun
+    - id: SunriseWeaponProtoKineticDisassembler
+    - id: SunriseWeaponProtoKineticAcceleratorExperimental
+    # Sunrise edit end
     - !type:GroupSelector
       children:
       - id: JetpackBlueFilled
@@ -281,7 +283,7 @@
       - id: PKAUpgradeDamage
       - id: PKAUpgradeRange
       - id: PKAUpgradeFireRate
-      # Sunrise-start
+      # Sunrise edit start
       - id: SunrisePKAUpgradeDamageAdv
       - id: SunrisePKAUpgradeRangeAdv
       - id: SunrisePKAUpgradeFireRateAdv
@@ -292,7 +294,7 @@
       - id: SunrisePKAUpgradeDamageAcid
       - id: SunrisePKAUpgradeRangeExp
       - id: SunrisePKAUpgradeFireRateExp
-      # Sunrise-end
+      # Sunrise edit end
 
 - type: entityTable
   id: RandomGeneratorTable
