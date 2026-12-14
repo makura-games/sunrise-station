@@ -24,12 +24,10 @@ public sealed partial class HoverBedFollowSystem : EntitySystem
 
     private void OnGetVerbs(EntityUid uid, HoverBedFollowComponent component, GetVerbsEvent<Verb> args)
     {
-        if (!args.CanAccess || !args.CanInteract || _foldable.IsFolded(uid) ||
-            !TryComp<PettableOnInteractComponent>(uid, out var pet))
+        if (!TryGetFollowingState(uid, args.CanAccess, args.CanInteract, out var following))
             return;
 
         var user = args.User;
-        var following = pet.Master != null;
         args.Verbs.Add(new Verb
         {
             Text = Loc.GetString(following ? "hoverbed-stop-following-verb" : "hoverbed-follow-verb"),
@@ -43,12 +41,10 @@ public sealed partial class HoverBedFollowSystem : EntitySystem
     private void OnGetRadials(EntityUid uid, HoverBedFollowComponent component, GetRadialsEvent<InteractionRadial> args)
     {
         var ent = (uid, component);
-        if (!args.CanAccess || !args.CanInteract || _foldable.IsFolded(uid) ||
-            !TryComp<PettableOnInteractComponent>(uid, out var pet))
+        if (!TryGetFollowingState(uid, args.CanAccess, args.CanInteract, out var following))
             return;
 
         var user = args.User;
-        var following = pet.Master != null;
         args.Radials.Add(new InteractionRadial
         {
             Text = Loc.GetString(following ? "hoverbed-stop-following-verb" : "hoverbed-follow-verb"),
@@ -58,6 +54,17 @@ public sealed partial class HoverBedFollowSystem : EntitySystem
             DoContactInteraction = false,
             Act = () => TrySetFollowing(ent, following ? null : user),
         });
+    }
+
+    private bool TryGetFollowingState(EntityUid uid, bool canAccess, bool canInteract, out bool following)
+    {
+        following = false;
+        if (!canAccess || !canInteract || _foldable.IsFolded(uid) ||
+            !TryComp<PettableOnInteractComponent>(uid, out var pet))
+            return false;
+
+        following = pet.Master != null;
+        return true;
     }
 
     private void OnFolded(Entity<HoverBedFollowComponent> ent, ref FoldedEvent args)
