@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client._Sunrise.Surveys.UI;
 using Content.Client.Lobby;
+using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.Info;
 using Content.Shared._Sunrise.Surveys;
 using Robust.Client.UserInterface.Controllers;
@@ -97,8 +98,14 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
     {
         if (_lobby == null)
             return;
-        _lobby.SurveysButton.Visible = _enabled;
-        _lobby.SurveysButton.Text = _forms.Length == 0
+        var button = _lobby.SurveysButton;
+        button.Visible = _enabled;
+        if (_forms.Length > 0)
+            button.AddStyleClass(StyleClass.Negative);
+        else
+            button.RemoveStyleClass(StyleClass.Negative);
+
+        button.Text = _forms.Length == 0
             ? Loc.GetString("sunrise-surveys-title")
             : Loc.GetString("sunrise-surveys-button", ("count", _forms.Length));
     }

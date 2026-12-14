@@ -4,6 +4,7 @@ using System.Linq;
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client._Sunrise.Surveys;
 using Content.Client._Sunrise.Surveys.UI;
+using Content.Client.Stylesheets;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.Surveys;
 using Robust.Client.UserInterface;
@@ -101,6 +102,7 @@ public sealed class SurveyWindowTest
         {
             var lobby = (SunriseLobbyGui) ui.ActiveScreen!;
             Assert.That(lobby.SurveysButton.Visible, Is.True);
+            Assert.That(lobby.SurveysButton.HasStyleClass(StyleClass.Negative), Is.False);
             Assert.That(lobby.SurveysButton.Parent, Is.TypeOf<Content.Client.Info.LinkBanner>());
             Assert.That(Window(), Is.Null);
         });
@@ -108,6 +110,8 @@ public sealed class SurveyWindowTest
         var catalog = new AvailableSurveysEvent([form], true, SurveyResult.Success);
         await server.WaitPost(() => network.SendSystemNetworkMessage(catalog));
         await pair.RunTicksSync(10);
+        var surveysButton = ((SunriseLobbyGui) ui.ActiveScreen!).SurveysButton;
+        Assert.That(surveysButton.HasStyleClass(StyleClass.Negative), Is.True);
         var active = Window()!;
         Assert.That(active, Is.Not.Null);
         var catalogBody = active.FindControl<BoxContainer>("Body");
@@ -166,6 +170,7 @@ public sealed class SurveyWindowTest
         await server.WaitPost(() => network.SendSystemNetworkMessage(
             new SurveySubmissionResultEvent(form.Id, SurveyResult.Success, [])));
         await pair.RunTicksSync(5);
+        Assert.That(surveysButton.HasStyleClass(StyleClass.Negative), Is.False);
         Assert.That(submit.Visible, Is.False);
         Assert.That(active.Visible, Is.False);
         Assert.That(active.FindControl<Label>("Heading").Text, Is.Not.EqualTo(form.Title));
