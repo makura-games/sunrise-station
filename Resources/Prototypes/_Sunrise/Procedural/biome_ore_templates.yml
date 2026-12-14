@@ -118,6 +118,7 @@
   id: OreBluecrystal
   entityMask:
     AsteroidRock: AsteroidRockBluecrystal
+    IronRock: IronRockBluecrystal
     WallRock: WallRockBluecrystal
     WallRockChromite: WallRockChromiteBluecrystal
     WallRockSand: WallRockSandBluecrystal

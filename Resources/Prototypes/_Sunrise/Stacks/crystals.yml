@@ -1,4 +1,5 @@
 - type: stack
+  parent: BaseMediumStack
   id: BluecrystalOre
   name: stack-rough-bluecrystal
   icon: { sprite: _Sunrise/Objects/Materials/ore.rsi, state: bluespace }

@@ -18,6 +18,10 @@
   parent: [ BaseSunriseVeinBluecrystal, AsteroidRock ]
 
 - type: entity
+  id: IronRockBluecrystal
+  parent: [ BaseSunriseVeinBluecrystal, IronRock ]
+
+- type: entity
   id: WallRockBluecrystal
   parent: [ BaseSunriseVeinBluecrystal, WallRock ]
 
