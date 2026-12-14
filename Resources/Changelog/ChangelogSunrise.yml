@@ -5444,3 +5444,17 @@
     description: dotnet_y9e6E2mDVt
   - url: https://github.com/user-attachments/assets/e09e4b8b-3598-4ef7-8cc2-c12656473244
     description: Photos_z0YkggSoPS
+- author: KaiserMaus
+  time: '2026-12-14T22:27:05.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Многие обманные предметы, используемые синдикатами для скрытного перемещения, теперь изначально находятся в распадающемся коробке-обётке.
+  id: 2083
+  url: https://github.com/makura-games/sunrise-station/pull/4846
+  media:
+  - url: https://github.com/user-attachments/assets/a118e3b2-0b80-4f8c-b38f-0df6f555704d
+    description: image
+  - url: https://github.com/user-attachments/assets/eb1dc8dd-8fe0-40d4-a265-da314ff957af
+    description: chrome_7hsgHRR6LA
+  - url: https://github.com/user-attachments/assets/42b988b7-efe6-4503-bcf3-33972fa1d1ee
+    description: chrome_yBqdcbrViK
