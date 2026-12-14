@@ -268,7 +268,7 @@
     - id: WeaponCrusherGlaive
     - id: ClothingOuterHardsuitSalvage
     - id: ChemistryBottleOmnizine
-    # Sunrise edit
+    # Sunrise edit start
     - id: WeaponProtoKineticHeavy
     - id: SunriseWeaponProtoKineticRailgun
     - id: SunriseWeaponProtoKineticDisassembler
