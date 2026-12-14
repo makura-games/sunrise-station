@@ -10,8 +10,15 @@ namespace Content.Client._Sunrise.Paper;
 
 public sealed partial class ClientPaperSignSystem : EntitySystem
 {
+    ///<summary>
+    ///Обновляет открытые интерфейсы после сетевых изменений и отказа сохранения
+    ///</summary
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
-
+    
+    /// <summary>
+    /// Подписывается на сетевые события отклонения сохранения и обновления состояний
+    /// подписей (обычной и поддельной) для синхронизации интерфейса.
+    /// </summary>
     public override void Initialize()
     {
         base.Initialize();
