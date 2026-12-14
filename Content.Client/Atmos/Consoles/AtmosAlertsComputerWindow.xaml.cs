@@ -37,6 +37,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
     public event Action<NetEntity?>? SendFocusChangeMessageAction;
     public event Action<NetEntity, bool>? SendDeviceSilencedMessageAction;
+    public event Action<EntityCoordinates>? MapClicked; // Sunrise-add перейти к месту клика для ИИ
 
     private bool _autoScrollActive = false;
     private bool _autoScrollAwaitsUpdate = false;
@@ -95,6 +96,7 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
 
         // Set trackable entity selected action
         NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
+        NavMap.MapClickedAction += OnNavMapClicked; // Sunrise-add перейти к месту клика для ИИ
 
         // Update nav map
         NavMap.ForceNavMapUpdate();
@@ -113,7 +115,15 @@ public sealed partial class AtmosAlertsComputerWindow : FancyWindow
         // Set atmos monitoring message action
         SendFocusChangeMessageAction += userInterface.SendFocusChangeMessage;
         SendDeviceSilencedMessageAction += userInterface.SendDeviceSilencedMessage;
+        MapClicked += userInterface.SendMapClicked; // Sunrise-add перейти к месту клика для ИИ
     }
+
+    // Sunrise-start перейти к месту клика для ИИ
+    private void OnNavMapClicked(EntityCoordinates coordinates)
+    {
+        MapClicked?.Invoke(coordinates);
+    }
+    // Sunrise-end
 
     #region Toggle handling
 

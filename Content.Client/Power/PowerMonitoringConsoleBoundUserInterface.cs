@@ -1,14 +1,27 @@
 using Content.Shared.Power;
+// Sunrise-start перейти к месту клика для ИИ
 using Robust.Client.UserInterface;
+using Content.Shared.Medical.CrewMonitoring;
+using Content.Shared.Silicons.StationAi;
+using Robust.Shared.Map;
+using Robust.Shared.Player;
+// Sunrise-end
 
 namespace Content.Client.Power;
 
 public sealed class PowerMonitoringConsoleBoundUserInterface : BoundUserInterface
 {
+    [Dependency] private ISharedPlayerManager _playerManager = default!; // Sunrise-add перейти к месту клика для ИИ
+
     [ViewVariables]
     private PowerMonitoringWindow? _menu;
 
-    public PowerMonitoringConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey) { }
+    // Sunrise-start перейти к месту клика для ИИ   
+    public PowerMonitoringConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
+    {
+        IoCManager.InjectDependencies(this);
+    }
+    // Sunrise-end
 
     protected override void Open()
     {
@@ -17,6 +30,7 @@ public sealed class PowerMonitoringConsoleBoundUserInterface : BoundUserInterfac
         _menu = this.CreateWindow<PowerMonitoringWindow>();
         _menu.SetEntity(Owner);
         _menu.SendPowerMonitoringConsoleMessageAction += SendPowerMonitoringConsoleMessage;
+        _menu.MapClicked += SendMapClicked; // Sunrise-add перейти к месту клика для ИИ
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -40,4 +54,15 @@ public sealed class PowerMonitoringConsoleBoundUserInterface : BoundUserInterfac
     {
         SendMessage(new PowerMonitoringConsoleMessage(netEntity, group));
     }
+
+    // Sunrise-start перейти к месту клика для ИИ
+    private void SendMapClicked(EntityCoordinates coordinates)
+    {
+        var local = _playerManager.LocalEntity;
+        if (local is null || !EntMan.HasComponent<StationAiHeldComponent>(local.Value))
+            return;
+
+        SendMessage(new CrewMonitoringWarpRequestMessage(EntMan.GetNetCoordinates(coordinates)));
+    }
+    // Sunrise-end
 }
