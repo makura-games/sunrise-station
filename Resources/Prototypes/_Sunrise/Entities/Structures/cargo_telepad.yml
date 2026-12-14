@@ -33,9 +33,6 @@
   - type: NameIdentifier
     group: CargoTelepads
 
-- type: Tag
-  id: SunriseCargoTelepadBoard
-
 - type: constructionGraph
   id: SunriseCargoTelepad
   start: start
