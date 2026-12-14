@@ -5412,3 +5412,23 @@
   media:
   - url: https://github.com/user-attachments/assets/c9ba5aa9-1d3b-4b0c-83a0-eade59fc3b25
     description: Шаттл "Старгейз" в составе департамента обороны и снаряжение отряда "Рэд".
+- author: KrytoiChuvaaak
+  time: '2026-12-13T22:18:09.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Длительность экспедиции теперь зависит от её сложности.
+  id: 2080
+  url: https://github.com/makura-games/sunrise-station/pull/4952
+- author: KaiserMaus
+  time: '2026-12-14T01:29:07.0000000+00:00'
+  changes:
+  - type: Remove
+    message: Молот Синдиката был отправлен на переплавку, он удален.
+  - type: Tweak
+    message: Характеристики Тарана СБ примедены до уровня Кувалды, добавлена возможность открывать запитанные шлюзы.
+  - type: Tweak
+    message: Добавлен doAfter действия на открытие запитанных шлюзов меху Падди.
+  - type: Tweak
+    message: Таран перемещен в сейф Термально-Ионного оружия ( сейф специального вооружения).
+  id: 2081
+  url: https://github.com/makura-games/sunrise-station/pull/4939
