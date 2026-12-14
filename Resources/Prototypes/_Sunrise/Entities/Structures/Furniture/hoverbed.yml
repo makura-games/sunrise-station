@@ -6,6 +6,13 @@
   components:
   - type: Item
     size: Small
+    sprite: _Sunrise/Structures/Furniture/hoverbed.rsi
+    heldPrefix: null
+    storedSprite:
+      sprite: _Sunrise/Structures/Furniture/hoverbed.rsi
+      state: storage
+    storedOffset: 2, 0
+    storedRotation: 90
   - type: Sprite
     sprite: _Sunrise/Structures/Furniture/hoverbed.rsi
     noRot: true

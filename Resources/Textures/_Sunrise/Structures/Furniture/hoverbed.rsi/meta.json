@@ -1,12 +1,23 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Holographic rollerbed sprites taken from Paradise Station at https://github.com/S34NW/Paradise/blob/76a9423a993ed0920e3f969fcbe086bc49c028bc/icons/obj/rollerbed.dmi, Holographic Hoverbed Sprites animated by SirWarock on Github",
+    "copyright": "Holographic rollerbed sprites taken from Paradise Station at https://github.com/S34NW/Paradise/blob/76a9423a993ed0920e3f969fcbe086bc49c028bc/icons/obj/rollerbed.dmi, Holographic Hoverbed Sprites animated by SirWarock on Github, Storage and Inhand sprite by olya0523 (discord)",
     "size": {
         "x": 32,
         "y": 32
     },
     "states": [
+        {
+            "name": "storage"
+        },
+        {
+            "name": "inhand-left",
+            "directions": 4
+        },
+        {
+            "name": "inhand-right",
+            "directions": 4
+        },
         {
             "name": "holographic_hoverbed_shaded"
         },
