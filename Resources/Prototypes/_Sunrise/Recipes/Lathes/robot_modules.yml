@@ -54,16 +54,6 @@
     Plasma: 75
 
 - type: latheRecipe
-  id: SunriseBorgModuleL6M
-  result: SunriseBorgModuleL6M
-  categories:
-  - Modules
-  materials:
-    Steel: 2050
-    Plastic: 500
-    Plasma: 500
-
-- type: latheRecipe
   id: SunriseBorgModuleSyndicateAdvancedChemical
   result: SunriseBorgModuleSyndicateAdvancedChemical
   categories:

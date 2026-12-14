@@ -157,7 +157,6 @@
     hands:
     - item: Truncheon
     - item: WeaponRifleLecterB
-    - item: WeaponHeavyLaserBorg
     - item: HoloprojectorSecurityBorg
     - item: SunriseEnergyDomeDirectionalTurtleBorg
 
@@ -773,30 +772,6 @@
 # Syndi modules wich unloks with EMAG-iteration Lathe
 
 - type: entity
-  id: SunriseBorgModuleL6M
-  parent: [ BaseBorgModule, BaseProviderBorgModule, BaseSyndicateContraband ]
-  name: L6M COW module
-  description: COW stands for "Cyborg-Operated Weapon". A universally compatible module containing an L6M COW and one spare magazine box.
-  components:
-  - type: Sprite
-    layers:
-    - state: syndicate
-    - state: icon-syndicate
-  - type: ItemBorgModule
-    hands:
-    - item: SunriseWeaponLightMachineGunL6M
-    - item: MagazineRifleBoxSP
-      hand:
-        emptyRepresentative: MagazineRifleBoxSP
-        emptyLabel: borg-slot-light-box-empty
-        whitelist:
-          tags:
-          - MagazineLightRifleBox
-    - item: PinpointerSyndicateNuclear
-  - type: BorgModuleIcon
-    icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-l6c-module }
-
-- type: entity
   id: BaseSunriseBorgModuleSyndicateStealth
   parent: BaseBorgModule
   abstract: true
@@ -807,6 +782,7 @@
   - type: Tag
     tags:
     - SunriseBorgModuleSyndicateStealth
+    - BorgModuleGeneric
 
 - type: entity
   id: SunriseBorgModuleSyndicateAdvancedTool

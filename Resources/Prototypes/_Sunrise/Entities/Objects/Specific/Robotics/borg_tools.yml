@@ -56,8 +56,8 @@
   - type: Item
     size: Large
   - type: HeldSpeedModifier
-    walkModifier: 0.9
-    sprintModifier: 0.9
+    walkModifier: 0.85
+    sprintModifier: 0.85
   - type: ContainerContainer
     containers:
       cell_slot: !type:ContainerSlot
@@ -100,7 +100,7 @@
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
   - type: BatteryAmmoProvider
-    proto: RedMediumLaser
+    proto: RedLaser
     fireCost: 100
   - type: BatterySelfRecharger
     autoRechargeRate: 20
@@ -822,24 +822,6 @@
         Quantity: 0.1
   - type: ExaminableSolution
     solution: hypospray
-
-- type: entity
-  name: Borg heavy laser cannon
-  parent: WeaponLaserCannon
-  id: WeaponHeavyLaserBorg
-  description: Borg Heavy Laser Gun is a high-output directed-energy system built for sustained combat operations. Its capacitors deliver concentrated thermal pulses capable of breaching reinforced materials, while the internal cooling assembly allows continuous firing without performance decay. The weapon integrates directly with borg power systems, removing the need for traditional ammunition and ensuring uninterrupted operational efficiency.
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: BatterySelfRecharger
-    autoRechargeRate: 30
-  # "remove" wield bonus and penalty so borgs can use it
-  - type: GunWieldBonus
-    minAngle: 0
-    maxAngle: 0
-  - type: Gun
-    fireRate: 2
-    minAngle: 1
-    maxAngle: 2
 
 - type: entity
   name: Lecter-B
