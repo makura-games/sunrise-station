@@ -413,6 +413,7 @@
     placementOffset: 0,0
     leftBareFootState: [ footprint-tracked-heavy ]
     rightBareFootState: [ footprint-tracked-heavy ]
+    animateTracksOnMove: true # Sunrise edit - анимация гусениц проигрывается только при движении меха
   # Sunrise-End
 
 - type: entity
