@@ -90,6 +90,7 @@
     targetUser: true
     teleportRadius: 10, 20
     teleportTargetEffect: TeleportEffectTarget
+    failurePopup: bluecrystal-teleport-no-space
   - type: PhysicalComposition
     materialComposition:
       Bluecrystal: 100
@@ -183,6 +184,7 @@
     targetUser: true
     teleportRadius: 5, 10
     teleportTargetEffect: TeleportEffectTarget
+    failurePopup: bluecrystal-teleport-no-space
   - type: PhysicalComposition
     materialComposition:
       Bluecrystal: 100
