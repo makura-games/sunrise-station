@@ -19,7 +19,11 @@ public sealed partial class SettingsMetricsSystem
     private readonly CancellationTokenSource _stop = new();
 
     private static readonly HashSet<(string Setting, string Value)> KnownValues = SettingsMetricsCatalog.Settings
+        .Where(setting => setting.KeyFunction == null)
         .SelectMany(setting => setting.Labels.Select(value => (setting.Name, value))).ToHashSet();
+
+    private static readonly HashSet<string> BindingSettings = SettingsMetricsCatalog.Settings
+        .Where(setting => setting.KeyFunction != null).Select(setting => setting.Name).ToHashSet();
 
     private readonly Dictionary<Guid, UserState> _users = new();
     private HashSet<(string Population, string Setting, string Value)> _storedSeries = new();
@@ -30,7 +34,7 @@ public sealed partial class SettingsMetricsSystem
     private TimeSpan _nextScan;
     private bool _stopped;
 
-    private void QueueSnapshot(Guid userId, byte[] values)
+    private void QueueSnapshot(Guid userId, ushort[] values)
     {
         if (!_users.TryGetValue(userId, out var user))
             _users.Add(userId, user = new UserState(userId));
@@ -213,7 +217,7 @@ public sealed partial class SettingsMetricsSystem
         }
     }
 
-    private static PlayerSettingValue[] ToStoredValues(byte[] values)
+    private static PlayerSettingValue[] ToStoredValues(ushort[] values)
     {
         return values.Select((value, index) =>
         {
@@ -231,7 +235,8 @@ public sealed partial class SettingsMetricsSystem
             foreach (var count in population.Counts)
             {
                 // Старые версии каталога не создают неизвестные или неограниченные метки.
-                if (!KnownValues.Contains((count.Setting, count.Value)))
+                if (!KnownValues.Contains((count.Setting, count.Value)) &&
+                    !(BindingSettings.Contains(count.Setting) && SettingsKeyBindingEncoding.IsKnownLabel(count.Value)))
                     continue;
                 Players.WithLabels(population.Population, count.Setting, count.Value).Set(count.Count);
                 current.Add((population.Population, count.Setting, count.Value));
@@ -253,7 +258,7 @@ public sealed partial class SettingsMetricsSystem
         Respondents.WithLabels("active_30d").Set(0);
     }
 
-    private sealed record Snapshot(DateTime SeenUtc, byte[] Values);
+    private sealed record Snapshot(DateTime SeenUtc, ushort[] Values);
 
     private sealed class UserState(Guid id)
     {

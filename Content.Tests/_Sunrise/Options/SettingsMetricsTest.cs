@@ -18,7 +18,7 @@ public sealed class SettingsMetricsTest
         {
             Assert.That(setting.Name.Length, Is.InRange(1, 160));
             Assert.That(setting.Labels.Select(label => label.Length), Is.All.InRange(1, 128));
-            Assert.That(setting.Labels.Length, Is.InRange(2, 255), setting.Name);
+            Assert.That(setting.Labels.Length, Is.InRange(2, setting.KeyFunction == null ? 255 : ushort.MaxValue), setting.Name);
             Assert.That(setting.Labels.Distinct().Count(), Is.EqualTo(setting.Labels.Length), setting.Name);
             if (setting.CVar != null)
                 Assert.That(setting.Encode(setting.CVar.DefaultValue), Is.GreaterThan(0), setting.Name);
@@ -28,12 +28,36 @@ public sealed class SettingsMetricsTest
     [Test]
     public void SnapshotRejectsMalformedValues()
     {
-        var values = new byte[SettingsMetricsCatalog.Settings.Length];
+        var values = new ushort[SettingsMetricsCatalog.Settings.Length];
         Assert.That(SettingsMetricsCatalog.IsValid(values), Is.True);
         Assert.That(SettingsMetricsCatalog.IsValid(null), Is.False);
-        Assert.That(SettingsMetricsCatalog.IsValid(new byte[values.Length - 1]), Is.False);
-        Assert.That(SettingsMetricsCatalog.IsValid(new byte[values.Length + 1]), Is.False);
-        values[0] = byte.MaxValue;
+        Assert.That(SettingsMetricsCatalog.IsValid(new ushort[values.Length - 1]), Is.False);
+        Assert.That(SettingsMetricsCatalog.IsValid(new ushort[values.Length + 1]), Is.False);
+        values[0] = ushort.MaxValue;
+        Assert.That(SettingsMetricsCatalog.IsValid(values), Is.False);
+    }
+
+    [Test]
+    public void KeyCombinationsAreCanonicalBoundedAndDoNotContainArbitraryText()
+    {
+        var plain = SettingsKeyBindingEncoding.Encode("W");
+        Assert.That(plain, Is.GreaterThan(byte.MaxValue));
+        Assert.That(SettingsKeyBindingEncoding.Labels[plain], Is.EqualTo("W"));
+        var chord = SettingsKeyBindingEncoding.Encode("K", "Shift", "Control", "Alt");
+        Assert.That(SettingsKeyBindingEncoding.Labels[chord], Is.EqualTo("Ctrl+Alt+Shift+K"));
+        Assert.That(chord, Is.EqualTo(SettingsKeyBindingEncoding.Encode("K", "Alt", "Shift", "Control")));
+        Assert.That(SettingsKeyBindingEncoding.Encode("K", "LSystem"),
+            Is.EqualTo(SettingsKeyBindingEncoding.Encode("K", "RSystem")));
+        Assert.That(SettingsKeyBindingEncoding.Labels[SettingsKeyBindingEncoding.Encode(null)], Is.EqualTo("unbound"));
+        Assert.That(SettingsKeyBindingEncoding.Labels[SettingsKeyBindingEncoding.Encode("private macro text")], Is.EqualTo("other"));
+        Assert.That(SettingsKeyBindingEncoding.Labels[SettingsKeyBindingEncoding.Encode("K", "Q")], Is.EqualTo("other"));
+        Assert.That(SettingsKeyBindingEncoding.IsKnownLabel("Ctrl+private macro text"), Is.False);
+
+        var values = new ushort[SettingsMetricsCatalog.Settings.Length];
+        var index = System.Array.FindIndex(SettingsMetricsCatalog.Settings, setting => setting.KeyFunction != null);
+        values[index] = chord;
+        Assert.That(SettingsMetricsCatalog.IsValid(values), Is.True);
+        values[index] = (ushort) SettingsKeyBindingEncoding.Labels.Length;
         Assert.That(SettingsMetricsCatalog.IsValid(values), Is.False);
     }
 

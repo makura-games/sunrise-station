@@ -73,7 +73,7 @@ public sealed class SettingsMetricDefinition
     {
         Name = "input.binding." + function.FunctionName;
         KeyFunction = function;
-        Labels = ["unknown", "default", "custom"];
+        Labels = SettingsKeyBindingEncoding.Labels;
     }
 
     public byte Encode(object? value)

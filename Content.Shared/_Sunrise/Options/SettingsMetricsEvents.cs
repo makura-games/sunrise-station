@@ -9,9 +9,9 @@ public sealed class SettingsMetricsRequestEvent(int requestId) : EntityEventArgs
 }
 
 [Serializable, NetSerializable]
-public sealed class SettingsMetricsResponseEvent(int requestId, int version, byte[] values) : EntityEventArgs
+public sealed class SettingsMetricsResponseEvent(int requestId, int version, ushort[] values) : EntityEventArgs
 {
     public readonly int RequestId = requestId;
     public readonly int Version = version;
-    public readonly byte[] Values = values;
+    public readonly ushort[] Values = values;
 }

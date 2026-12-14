@@ -28,7 +28,7 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
         "Players with a valid settings snapshot by population.",
         new GaugeConfiguration { LabelNames = ["population"] });
 
-    private readonly Dictionary<ICommonSession, byte[]> _snapshots = new();
+    private readonly Dictionary<ICommonSession, ushort[]> _snapshots = new();
     private readonly Dictionary<ICommonSession, int> _requests = new();
     private TimeSpan _nextPoll;
     private int _requestId;
@@ -119,7 +119,7 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
         RaiseNetworkEvent(new SettingsMetricsRequestEvent(requestId), session.Channel);
     }
 
-    private static void Adjust(byte[] values, int change, byte[]? other = null)
+    private static void Adjust(ushort[] values, int change, ushort[]? other = null)
     {
         for (var i = 0; i < values.Length; i++)
         {

@@ -14,7 +14,7 @@ namespace Content.Shared._Sunrise.Options;
 /// </summary>
 public static class SettingsMetricsCatalog
 {
-    public const int Version = 3;
+    public const int Version = 4;
 
     private static readonly CVarDef[] CVarsToCollect =
     [
@@ -283,7 +283,7 @@ public static class SettingsMetricsCatalog
         .Concat(ContentKeyFunctions.GetHotbarBoundKeys().Select(function => new SettingsMetricDefinition(function)))
         .ToArray();
 
-    public static bool IsValid(byte[]? values)
+    public static bool IsValid(ushort[]? values)
     {
         if (values == null || values.Length != Settings.Length)
             return false;

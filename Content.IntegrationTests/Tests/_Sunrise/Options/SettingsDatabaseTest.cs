@@ -39,6 +39,7 @@ public sealed class SettingsDatabaseTest
         }
         Assert.That(snapshot, Is.Not.Null);
         Assert.That(snapshot!.Values.Count, Is.EqualTo(Content.Shared._Sunrise.Options.SettingsMetricsCatalog.Settings.Length));
+        Assert.That(snapshot.Values.Single(value => value.Setting == "input.binding.MoveUp").Value, Is.EqualTo("W"));
 
         await pair.Client.WaitPost(() => pair.Client.ResolveDependency<IClientNetManager>().ClientDisconnect("Settings test"));
         await pair.RunTicksSync(20);

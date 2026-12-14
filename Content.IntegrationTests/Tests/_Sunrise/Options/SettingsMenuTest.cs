@@ -43,7 +43,7 @@ public sealed class SettingsMenuTest
         {
             network.SendSystemNetworkMessage(new SettingsMetricsResponseEvent(-1, SettingsMetricsCatalog.Version, []));
             network.SendSystemNetworkMessage(new SettingsMetricsResponseEvent(-1, SettingsMetricsCatalog.Version,
-                new byte[SettingsMetricsCatalog.Settings.Length]));
+                new ushort[SettingsMetricsCatalog.Settings.Length]));
         });
         await pair.RunTicksSync(5);
         using var stream = new MemoryStream();
@@ -52,6 +52,7 @@ public sealed class SettingsMenuTest
         Assert.That(await ReadOnlineRespondents(), Is.EqualTo(before + 1));
         Assert.That(metrics, Does.Contain("setting=\"" + SunriseCCVars.TTSClientEnabled.Name + "\""));
         Assert.That(metrics, Does.Contain("setting=\"" + SettingsMetricsCatalog.Settings[0].Name + "\""));
+        Assert.That(metrics, Does.Contain("setting=\"input.binding.MoveUp\",value=\"W\""));
         await pair.Client.WaitPost(() => pair.Client.ResolveDependency<Robust.Shared.Network.IClientNetManager>()
             .ClientDisconnect("Settings metrics test"));
         await pair.RunTicksSync(10);
