@@ -137,8 +137,10 @@ public sealed partial class ParcelWrappingSystem
     /// </returns>
     private EntityUid? UnwrapInternal(EntityUid? user, Entity<WrappedParcelComponent> parcel)
     {
-        var parcelTransform = Transform(parcel);
-        _audio.PlayPredicted(parcel.Comp.UnwrapSound, parcelTransform.Coordinates, user);
+         var parcelTransform = Transform(parcel);
+        // Sunrise edit - сохраняем координаты посылки до отсоединения, чтобы при занятых руках обёртка не попала в nullspace
+        var parcelCoords = parcelTransform.Coordinates;
+        _audio.PlayPredicted(parcel.Comp.UnwrapSound, parcelCoords, user);
 
         var containedEntity = parcel.Comp.Contents.ContainedEntity;
         if (containedEntity is { } parcelContents)
@@ -148,7 +150,7 @@ public sealed partial class ParcelWrappingSystem
                 parcel.Comp.Contents,
                 true,
                 true,
-                parcelTransform.Coordinates
+                parcelCoords
             );
 
             // If the parcel is in a container, try to put the unwrapped contents in that container.
@@ -156,7 +158,7 @@ public sealed partial class ParcelWrappingSystem
             {
                 // Make space in the container for the parcel contents.
                 _container.Remove((parcel, null, null), outerContainer, force: true);
-                // Sunrise added start - перенос удаляемой посылки в nullspace, чтобы при сбросе предсказания она не конфликтовала со слотом руки
+                // Sunrise added start - перенос удаляемой посылки в nullspace для защиты предсказания слота руки
                 _transform.DetachEntity(parcel, parcelTransform);
                 // Sunrise added end
                 _container.InsertOrDrop((parcelContents, null, null), outerContainer);
@@ -166,11 +168,12 @@ public sealed partial class ParcelWrappingSystem
         // Spawn unwrap trash.
         if (parcel.Comp.UnwrapTrash is { } trashProto)
         {
-            var trash = PredictedSpawnAtPosition(trashProto, parcelTransform.Coordinates);
-            // Sunrise added start - подбор обёртки посылки во вторую свободную руку вместо выброса на пол
+            // Sunrise added start - спавн обёртки по сохранённым координатам и подбор во вторую руку при наличии места
+            // var trash = PredictedSpawnAtPosition(trashProto, parcelTransform.Coordinates);
             // _transform.DropNextTo((trash, null), (parcel, parcelTransform));
+            var trash = PredictedSpawnAtPosition(trashProto, parcelCoords);
             if (user == null || !_handsSystem.TryPickupAnyHand(user.Value, trash))
-                _transform.DropNextTo((trash, null), (parcel, parcelTransform));
+                _transform.SetCoordinates(trash, parcelCoords);
             // Sunrise added end
         }
 
