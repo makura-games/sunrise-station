@@ -141,8 +141,6 @@ uplink-uzi-name = Uzi Submachine Gun
 uplink-uzi-desc = A lightweight and iconic submachine gun with a large magazine and high rate of fire.
 uplink-stechkin-aps-name = Stechkin APS
 uplink-stechkin-aps-desc = A high-quality firearm in a powerful caliber, created for truly special agents.
-uplink-SyndieBreachingHammer-name = breaching hammer
-uplink-SyndieBreachingHammer-desc = A big, heavy hammer with a long handle. For rocks, skulls, walls, bones — no difference. The last thing you'll hear is a crunch or a grind. Opens airlocks better than SB's ram. Competitors have crash tests and certificates. We have a low-budget snuff parody of American Psycho.
 uplink-goldendeagle-name = Golden Desert Eagle
 uplink-goldendeagle-desc = Uses .45 magnum rounds. Engraved: "All I have left of him in my memory are two gold-plated Desert Eagle .45s."
 uplink-cornivoregloves-name = Cornivore Crimson Harvest Gloves
@@ -299,6 +297,10 @@ uplink-ammo-lmguraniumkit-desc = Reloading! Contains 8 uranium magazines for the
 
 uplink-energy-dome-name = Personal energy dome
 uplink-energy-dome-desc = A personal shield generator that protects the wearer from lasers and bullets but prevents from using ranged weapons himself. Comes with a small power cell.
+uplink-energy-dome-personal-name = Personal energy dome
+uplink-energy-dome-personal-desc = A small shield generator that protects its wearer from lasers and bullets but prevents them from using ranged weapons. It uses a power cell and is not bound to an operator, so anyone can pick it up and activate it.
+uplink-energy-dome-grenade-name = Deployable portable shield generator
+uplink-energy-dome-grenade-desc = A deployable portable generator that creates a temporary Syndicate energy shield.
 
 uplink-syndicate-teleporter-name = Hand syndicate teleporter
 uplink-syndicate-teleporter-desc = An experimental hand teleporting device. Teleports its owner forward in a small area. Be careful not to end up in the wall.

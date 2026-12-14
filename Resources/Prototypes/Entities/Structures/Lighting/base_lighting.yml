@@ -146,7 +146,6 @@
     - spark-light4
     sparkStates:
     - spark-sparks1
-    - spark-sparks2
   # Sunrise edit end
   - type: PointLight
     enabled: false
@@ -374,7 +373,6 @@
     - spark-light1
     sparkStates:
     - spark-sparks1
-    - spark-sparks2
   # Sunrise edit end
   - type: AmbientSound
     enabled: false
