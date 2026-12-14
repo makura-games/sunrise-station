@@ -4,10 +4,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Weapons.Ranged;
 
-public sealed class BulletholeVisualizerSystem : EntitySystem
+public sealed partial class BulletholeVisualizerSystem : EntitySystem
 {
     private const string DefaultBulletholeRsiPath = "/Textures/_Sunrise/Effects/bulletholes.rsi";
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {
@@ -20,7 +20,7 @@ public sealed class BulletholeVisualizerSystem : EntitySystem
         if (args.Sprite is not { } sprite)
             return;
 
-        if (!AppearanceSystem.TryGetData<string>(uid, BulletholeVisuals.State, out var state, args.Component))
+        if (!args.TryGetData<string>(BulletholeVisuals.State, out var state))
             return;
 
         if (!_sprite.LayerMapTryGet((uid, sprite), BulletholeVisualsLayers.Bullethole, out _, false))
