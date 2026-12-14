@@ -7,10 +7,13 @@ namespace Content.Tests._Sunrise.Voting;
 [TestFixture]
 public sealed class PresetVoteCycleTest
 {
+    /// <summary>
+    /// Проверяет дублирование.
+    /// </summary>
     [Test]
     public void MarkSelected_TracksPresetAndDoesNotDuplicateIt()
     {
-        var cycle = new LustPresetVoteCycle();
+        var cycle = new PresetVoteCycle();
 
         cycle.MarkSelected("ModeA");
         cycle.MarkSelected("ModeA");
@@ -20,10 +23,13 @@ public sealed class PresetVoteCycleTest
         Assert.That(cycle.IsSelected("ModeA"), Is.True);
     }
 
+    /// <summary>
+    /// Проверяет не паоадает ли уже выбранный режим в следующий пул
+    /// </summary>
     [Test]
     public void IsSelected_KeepsPreviouslySelectedModesUnavailableUntilReset()
     {
-        var cycle = new LustPresetVoteCycle();
+        var cycle = new PresetVoteCycle();
         cycle.MarkSelected("ModeA");
         cycle.MarkSelected("ModeB");
 
@@ -32,10 +38,13 @@ public sealed class PresetVoteCycleTest
         Assert.That(cycle.IsSelected("ModeC"), Is.False);
     }
 
+    /// <summary>
+    /// Проверяет возвращает ли Н-ное значение при пустой категории
+    /// </summary>
     [Test]
     public void GetAvailablePresetIds_ReturnsNoModesForAnExhaustedCategory()
     {
-        var cycle = new LustPresetVoteCycle();
+        var cycle = new PresetVoteCycle();
         cycle.MarkSelected("ModeA");
         cycle.MarkSelected("ModeB");
 
@@ -44,10 +53,13 @@ public sealed class PresetVoteCycleTest
         Assert.That(availablePresetIds, Is.Empty);
     }
 
+    /// <summary>
+    /// Что то проверяет
+    /// </summary>
     [Test]
     public void GetAvailablePresetIds_FiltersSelectedModesFromMixedCategory()
     {
-        var cycle = new LustPresetVoteCycle();
+        var cycle = new PresetVoteCycle();
         cycle.MarkSelected("ModeA");
 
         var availablePresetIds = cycle.GetAvailablePresetIds(["ModeA", "ModeB"]);
@@ -55,10 +67,13 @@ public sealed class PresetVoteCycleTest
         Assert.That(availablePresetIds, Is.EqualTo(new[] { "ModeB" }));
     }
 
+    /// <summary>
+    /// Проверяет сброс цикла голосования
+    /// </summary>
     [Test]
     public void Reset_ClearsHistoryAndAllowsModesAgain()
     {
-        var cycle = new LustPresetVoteCycle();
+        var cycle = new PresetVoteCycle();
         cycle.MarkSelected("ModeA");
         cycle.MarkSelected("ModeB");
 

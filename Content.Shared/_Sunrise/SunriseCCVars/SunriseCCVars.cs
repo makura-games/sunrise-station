@@ -311,6 +311,9 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<string> GamePresetPool =
         CVarDef.Create("game.preset_pool", "DefaultHighPopPresetPool", CVar.SERVERONLY);
 
+    /// <summary>
+    /// Значение должно содержать ID прототипа из GameVotingPoolPrototype
+    /// </summary>
     public static readonly CVarDef<string> GameVotingPool =
         CVarDef.Create("game.voting_pool", "SunriseDefaultVotingPool", CVar.SERVERONLY);
 

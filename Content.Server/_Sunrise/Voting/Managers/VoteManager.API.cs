@@ -12,11 +12,16 @@ namespace Content.Server.Voting.Managers;
 
 public sealed partial class VoteManager
 {
+    /// <summary>
+    /// Возвращает информацию о текущем статусе цикла и голосования в целом.
+    /// Текущий выбранный прототип цикла, количество игроков, выбранный цикл и доступные категории.
+    /// </summary>
+    /// <returns></returns>
     [PublicAPI]
     public string GetSunrisePresetVoteStatus()
     {
         var builder = new StringBuilder();
-        var votePrototypeId = _cfg.GetCVar(SunriseCCVars.GamePresetPool);
+        var votePrototypeId = _cfg.GetCVar(SunriseCCVars.GameVotingPool);
         var playerCount = _playerManager.PlayerCount;
 
         builder.AppendLine($"Vote prototype: {votePrototypeId}");
@@ -40,10 +45,17 @@ public sealed partial class VoteManager
         return builder.ToString();
     }
 
+    /// <summary>
+    /// Создаёт голосование.
+    /// </summary>
+    /// <returns></returns>
     [PublicAPI]
     public bool StartSunrisePresetVote() =>
         TryCreateSunrisePresetVote(null);
 
+    /// <summary>
+    /// Перезапускает цикл.
+    /// </summary>
     [PublicAPI]
     public void ResetSunrisePresetVote() =>
         _presetVoteCycle.Reset();

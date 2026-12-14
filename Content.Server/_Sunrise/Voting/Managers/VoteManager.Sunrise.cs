@@ -11,6 +11,9 @@ using Robust.Shared.Random;
 // ReSharper disable once CheckNamespace
 namespace Content.Server.Voting.Managers;
 
+/// <summary>
+/// Часть реализует категории, цикл выбора пресетов и переход к голосованию за карту.
+/// </summary>
 public sealed partial class VoteManager
 {
     private readonly PresetVoteCycle _presetVoteCycle = new();
@@ -44,7 +47,7 @@ public sealed partial class VoteManager
         {
             case 0:
                 Logger.Warning("[LustVote] No eligible Lust vote categories remain; no preset vote will be created.");
-                return false;
+                return true;
             case 1:
                 Logger.Info($"[LustVote] Automatically selecting the only available category '{categories.First().Key}'.");
                 _chatManager.DispatchServerAnnouncement(Loc.GetString(
@@ -204,6 +207,7 @@ public sealed partial class VoteManager
         {
             Title = title,
             Duration = TimeSpan.FromSeconds(_cfg.GetCVar(alone ? CCVars.VoteTimerAlone : CCVars.VoteTimerPreset)),
+            DisplayVotes = _cfg.GetCVar(SunriseCCVars.ShowPresetVotes)
         };
 
         WirePresetVoteInitiator(options, initiator);
