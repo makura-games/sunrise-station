@@ -4,6 +4,7 @@
   abstract: true
   name: lathe
   components:
+  - type: SunriseLatheProgress # Sunrise added - отображаем прогресс производства
   - type: Appearance
   - type: WiresVisuals
   - type: Fixtures
@@ -124,7 +125,6 @@
         - RawMaterial
         - Ingot
   - type: OreSiloClient
-  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
   - type: Lathe
     idleState: icon
     runningState: building
@@ -199,7 +199,6 @@
   - type: MaterialStorage
     whitelist: *StandardMaterialWhitelist
   - type: OreSiloClient
-  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
   - type: Lathe
     idleState: icon
     runningState: building
@@ -303,7 +302,6 @@
     whitelist: *StandardMaterialWhitelist
   - type: OreSiloClient
   - type: RequireProjectileTarget
-  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
 
 - type: entity
   id: CircuitImprinterHyperConvection
@@ -358,7 +356,6 @@
   - type: GuideHelp
     guides:
     - Robotics
-  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
 
 - type: entity
   id: Biofabricator
@@ -465,7 +462,6 @@
   - type: EmptyOnMachineDeconstruct
     containers:
     - blueprint
-  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
   # sunrise-end
 
 - type: entity
@@ -503,7 +499,6 @@
     - type: MaterialStorage
       whitelist: *StandardMaterialWhitelist
     - type: OreSiloClient
-    - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
 
 - type: entity
   id: MedicalTechFab
@@ -558,7 +553,6 @@
   - type: LatheAnnouncing
     channels: [Medical]
   - type: AmbientMusicMarkerMedical
-  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
 
 - type: entity
   parent: BaseLathe
@@ -603,7 +597,6 @@
   - type: MaterialStorage
     whitelist: *StandardMaterialWhitelist
   - type: OreSiloClient
-  - type: SunriseLatheProgress # Sunrise added - показываем прогресс печати
 
 - type: entity
   id: Biogenerator

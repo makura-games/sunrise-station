@@ -130,6 +130,7 @@ public sealed class SunriseLatheProgressOverlay : Overlay
         var transforms = _entity.GetEntityQuery<TransformComponent>();
         var query = _entity.AllEntityQueryEnumerator<SunriseLatheProgressComponent, SpriteComponent, TransformComponent>();
 
+        handle.UseShader(_unshadedShader);
         while (query.MoveNext(out var uid, out var progress, out var sprite, out var xform))
         {
             if (!_visualStates.TryGetValue(uid, out var visualState) || visualState.Alpha <= 0f ||
@@ -138,17 +139,15 @@ public sealed class SunriseLatheProgressOverlay : Overlay
                 continue;
 
             var worldPosition = _transform.GetWorldPosition(xform, transforms);
-            var localBounds = _sprite.GetLocalBounds((uid, sprite));
             if (!args.WorldAABB.Enlarged(5f).Contains(worldPosition))
                 continue;
 
+            var localBounds = _sprite.GetLocalBounds((uid, sprite));
             var worldMatrix = Matrix3Helpers.CreateTranslation(worldPosition);
             handle.SetTransform(Matrix3x2.Multiply(rotationMatrix, worldMatrix));
             var position = new Vector2(
                 sprite.Offset.X - _baseTexture.Width / 2f / EyeManager.PixelsPerMeter,
                 sprite.Offset.Y + localBounds.Height / 2f + 0.05f - TransparentPixelsBelowBar / EyeManager.PixelsPerMeter);
-
-            handle.UseShader(_unshadedShader);
 
             var progressAlpha = visualState.Alpha * (1f - visualState.Interruption);
             if (progressAlpha > 0f)
@@ -165,8 +164,8 @@ public sealed class SunriseLatheProgressOverlay : Overlay
                 handle.DrawTexture(texture, position, Color.White.WithAlpha(interruptionAlpha));
             }
 
-            handle.UseShader(null);
         }
+        handle.UseShader(null);
         handle.SetTransform(Matrix3x2.Identity);
     }
 
