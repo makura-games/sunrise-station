@@ -106,10 +106,10 @@
   id: MobSovietGearSKM24SL
   equipment:
     id: USSPDogtagRed
-    gloves: ClothingHandsSKM24BMerc
+    gloves: ClothingHandsAKMerc
     pocket1: PouchAmmoFilledLightRifle
     pocket2: MedkitCombatFilled
-    belt: ClothingBeltWebbingSovietTier1SKM24SL
+    belt: ClothingBeltWebbingSovietTier1AKMSL
     shoes: ClothingShoesBootsUSSPFilled
 
 - type: startingGear
@@ -145,7 +145,7 @@
   id: MobSovietGearRangedRifleSKM24Green
   equipment:
     id: USSPDogtagGreen
-    gloves: ClothingHandsSKM24GSovietNoOuter
+    gloves: ClothingHandsAKMerc
     shoes: ClothingShoesBootsUSSPFilled
     pocket1: MagazineLightRifleEmpty
     belt: TrashBagAmmo
@@ -154,7 +154,7 @@
   id: MobSovietGearRangedRifleSKM24W
   equipment:
     id: USSPDogtagGreen
-    gloves: ClothingHandsSKM24BSovietWinter
+    gloves: ClothingHandsAKMerc
     shoes: ClothingShoesBootsUSSPFilled
     pocket1: PouchAmmoFilledLightRifle
     pocket2: MedkitCombatFilled

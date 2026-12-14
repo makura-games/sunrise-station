@@ -13,6 +13,12 @@
         },
         {
             "name": "animation-icon",
+            "delays": [
+                [
+                    0.2,
+                    0.2
+                ]
+            ],
             "copyright": "By Swonkus (GitHub)"
         },
         {

@@ -605,6 +605,18 @@
         state: wielded-inhand-right
 
 - type: entity
+  parent: BaseSunriseHandsNoGlovesPirateEva
+  id: ClothingHandsAKWield
+  suffix: AK-wield
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    clothingVisuals:
+      gloves:
+      - sprite: Objects/Weapons/Guns/Rifles/ak.rsi
+        state: wielded-inhand-right
+
+- type: entity
   parent: BaseSunriseHandsNoGlovesPirateScaf
   id: ClothingHandsSKM24B
   suffix: skm24
@@ -1314,6 +1326,11 @@
 - type: entity
   parent: [SovietArmorMerc, ClothingHandsSKM24B, SovietMeleeNoArc]
   id: ClothingHandsSKM24BMerc
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorMerc, ClothingHandsAKWield, SovietMeleeNoArc]
+  id: ClothingHandsAKMerc
   categories: [ HideSpawnMenu ]
 
 - type: entity

@@ -2,7 +2,7 @@ ent-SunriseWeaponProtoKineticAcceleratorExperimental = experimental proto-kineti
     .desc = An experimental proto-kinetic accelerator with an expanded housing for three PKA modkits, even from the same category.
 
 ent-SunriseWeaponProtoKineticAcceleratorAdmeme = experimental proto-kinetic accelerator
-    .desc = A proto-kinetic accelerator with a housing for ten modkits, including multiple modkits from the same category.
+    .desc = A proto-kinetic accelerator with a housing for five modkits, including multiple modkits from the same category.
 
 ent-WeaponProtoKineticShotgun = proto-kinetic shotgun
     .desc = A close-range proto-kinetic shotgun fitted with a crusher blade for stabbing and prying. Its spread is less effective for mining.
@@ -20,7 +20,7 @@ ent-SunriseWeaponProtoKineticCarbine = proto-kinetic carbine
     .desc = Fires a barrage of low-damage kinetic bolts at a short range.
 
 ent-SunriseWeaponProtoKineticChainAccelerator = proto-kinetic chain accelerator
-    .desc = Fires a steady stream of low-damage kinetic bolts at a short range.
+    .desc = Fires a steady stream of low-damage kinetic bolts at an extended range.
 
 ent-SunriseWeaponProtoKineticDisassembler = proto-kinetic disassembler
     .desc = A rapid-firing proto-kinetic weapon that scatters multiple low-damage projectiles with each shot. Its spread makes it less effective at mining, but dangerous at close range.

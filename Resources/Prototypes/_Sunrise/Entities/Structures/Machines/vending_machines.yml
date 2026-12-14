@@ -220,7 +220,6 @@
     - TicketTools
     - SalvageWeapons
     - TicketConsumeables
-    - SalvageAmmo
     currencyWhitelist:
     - SalvageTicket
 
@@ -251,7 +250,6 @@
     categories:
     - MiningEquipment
     - TicketTools
-    - SalvageWeapons
     - MiningMech
     - TicketConsumeables
     currencyWhitelist:
