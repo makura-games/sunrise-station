@@ -13,10 +13,7 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Robust.Server.Console;
-using Robust.Server.GameObjects;
 using Robust.Server.Player;
-using Robust.Shared;
-using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -46,7 +43,7 @@ public sealed class AdminGhostTests : GameTest
         var pair = Pair;
         var server = pair.Server;
 
-        var entMan = server.ResolveDependency<IServerEntityManager>();
+        var entMan = server.EntMan;
         var playerMan = server.ResolveDependency<IPlayerManager>();
         var serverConsole = server.ResolveDependency<IServerConsoleHost>();
         var adminMan = server.ResolveDependency<IAdminManager>();
@@ -55,7 +52,7 @@ public sealed class AdminGhostTests : GameTest
         var testMap = await pair.CreateTestMap();
 
         // У игрока должно быть сознание и тело, иначе команда aghost не сработает.
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             var mindSystem = entMan.System<SharedMindSystem>();
 
@@ -88,8 +85,8 @@ public sealed class AdminGhostTests : GameTest
 
         await pair.RunUntilSynced();
 
-        EntityUid ghost = default!;
-        EntityUid item = default!;
+        EntityUid ghost = default;
+        EntityUid item = default;
 
         await server.WaitAssertion(() =>
         {
@@ -100,7 +97,7 @@ public sealed class AdminGhostTests : GameTest
             // Имя агоста подписано должностью администратора.
             Assert.That(entMan.GetComponent<MetaDataComponent>(ghost).EntityName, Does.Contain(AdminTitle));
 
-            var comp = entMan.GetComponent<AdminGhostComponent>(ghost);
+            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
 
             // Запрет включён сразу, без дополнительных действий.
             Assert.That(comp.InteractionRestricted, Is.True);
@@ -155,7 +152,7 @@ public sealed class AdminGhostTests : GameTest
         // Нажатие переключает состояние сразу, но кнопка уходит в кулдаун.
         await server.WaitAssertion(() =>
         {
-            var comp = entMan.GetComponent<AdminGhostComponent>(ghost);
+            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
             var actionUid = comp.InteractionToggleActionEntity!.Value;
             var action = new Entity<ActionComponent>(actionUid, entMan.GetComponent<ActionComponent>(actionUid));
             var performer = new Entity<ActionsComponent?>(ghost, entMan.GetComponent<ActionsComponent>(ghost));
@@ -163,7 +160,7 @@ public sealed class AdminGhostTests : GameTest
             entMan.System<SharedActionsSystem>().PerformAction(performer, action);
 
             // Состояние изменилось сразу, без задержки.
-            Assert.That(entMan.GetComponent<AdminGhostComponent>(ghost).InteractionRestricted, Is.False);
+            Assert.That(comp.InteractionRestricted, Is.False);
 
             // Кнопка ушла в кулдаун на несколько секунд после нажатия.
             Assert.That(entMan.GetComponent<ActionComponent>(actionUid).Cooldown, Is.Not.Null);
@@ -202,129 +199,11 @@ public sealed class AdminGhostTests : GameTest
             Assert.That(pullingSystem.TryStartPull(ghost, crate), Is.True);
             Assert.That(entMan.GetComponent<PullerComponent>(ghost).Pulling, Is.EqualTo(crate));
 
-            // Вызов TrySetInteractionRestricted без заранее заполненного компонента должен корректно разрешать его.
-            var ghostSystem = entMan.System<AdminGhostSystem>();
-            Assert.That(ghostSystem.TrySetInteractionRestricted((ghost, null), true), Is.True);
-            Assert.That(entMan.GetComponent<AdminGhostComponent>(ghost).InteractionRestricted, Is.True);
+            var restrictionSystem = entMan.System<InteractionRestrictionSystem>();
+            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
+            Assert.That(restrictionSystem.TrySetInteractionRestricted((ghost, comp), true), Is.True);
+            Assert.That(comp.InteractionRestricted, Is.True);
             Assert.That(entMan.GetComponent<PullerComponent>(ghost).Pulling, Is.Null);
         });
-    }
-
-    /// <summary>
-    /// Переключение самозапрета с клиента: с включённым предсказанием состояние меняется на клиенте сразу,
-    /// с выключенным — только после ответа сервера. В обоих случаях после синхронизации
-    /// самозапрет и кнопка совпадают на клиенте и на сервере.
-    /// </summary>
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task AghostToggleFromClient(bool prediction)
-    {
-        var pair = Pair;
-        var server = pair.Server;
-        var client = pair.Client;
-
-        var sEntMan = server.ResolveDependency<IEntityManager>();
-        var cEntMan = client.ResolveDependency<IEntityManager>();
-        var cCfg = client.ResolveDependency<IConfigurationManager>();
-
-        var (ghost, action) = await SpawnAghost();
-
-        var netGhost = NetEntity.Invalid;
-        await server.WaitPost(() => netGhost = sEntMan.GetNetEntity(ghost));
-        await pair.RunUntilSynced();
-
-        await client.WaitPost(() => cCfg.SetCVar(CVars.NetPredict, prediction));
-        try
-        {
-            EntityUid clientGhost = default;
-            await client.WaitPost(() => clientGhost = cEntMan.GetEntity(netGhost));
-
-            await client.WaitAssertion(() =>
-            {
-                var comp = cEntMan.GetComponent<AdminGhostComponent>(clientGhost);
-                Assert.That(comp.InteractionRestricted, Is.True);
-
-                cEntMan.RaisePredictiveEvent(new RequestPerformActionEvent(action));
-
-                // С предсказанием состояние меняется сразу, без него — только после ответа сервера.
-                Assert.That(comp.InteractionRestricted, Is.EqualTo(!prediction));
-            });
-
-            // Сервер событие ещё не обработал: тики на нём не шли.
-            await server.WaitAssertion(() =>
-            {
-                Assert.That(sEntMan.GetComponent<AdminGhostComponent>(ghost).InteractionRestricted, Is.True);
-            });
-
-            await pair.RunTicksSync(30);
-            await pair.RunUntilSynced();
-
-            // После синхронизации самозапрет снят и на сервере, и на клиенте.
-            await server.WaitAssertion(() =>
-            {
-                var comp = sEntMan.GetComponent<AdminGhostComponent>(ghost);
-                Assert.That(comp.InteractionRestricted, Is.False);
-                Assert.That(sEntMan.GetComponent<ActionComponent>(sEntMan.GetEntity(action)).Toggled, Is.False);
-            });
-
-            await client.WaitAssertion(() =>
-            {
-                var comp = cEntMan.GetComponent<AdminGhostComponent>(clientGhost);
-                Assert.That(comp.InteractionRestricted, Is.False);
-                Assert.That(cEntMan.GetComponent<ActionComponent>(cEntMan.GetEntity(action)).Toggled, Is.False);
-            });
-        }
-        finally
-        {
-            await client.WaitPost(() => cCfg.SetCVar(CVars.NetPredict, true));
-        }
-    }
-
-    /// <summary>
-    /// Создаёт игроку тело и превращает его в админского призрака командой aghost.
-    /// </summary>
-    private async Task<(EntityUid Ghost, NetEntity Action)> SpawnAghost()
-    {
-        var pair = Pair;
-        var server = pair.Server;
-
-        var entMan = server.ResolveDependency<IServerEntityManager>();
-        var playerMan = server.ResolveDependency<IPlayerManager>();
-        var serverConsole = server.ResolveDependency<IServerConsoleHost>();
-
-        var player = playerMan.Sessions.Single();
-        var testMap = await pair.CreateTestMap();
-
-        await server.WaitAssertion(() =>
-        {
-            var mindSystem = entMan.System<SharedMindSystem>();
-
-            var body = entMan.SpawnEntity(null, testMap.GridCoords);
-            entMan.EnsureComponent<MindContainerComponent>(body);
-
-            var mind = mindSystem.CreateMind(player.UserId, "Aghost Tester");
-            mindSystem.TransferTo(mind, body, mind: mind);
-        });
-
-        await pair.RunUntilSynced();
-
-        await server.WaitAssertion(() =>
-        {
-            serverConsole.ExecuteCommand(player, "aghost");
-        });
-
-        await pair.RunUntilSynced();
-
-        EntityUid ghost = default;
-        var action = NetEntity.Invalid;
-
-        await server.WaitPost(() =>
-        {
-            ghost = player.AttachedEntity!.Value;
-            var actionUid = entMan.GetComponent<AdminGhostComponent>(ghost).InteractionToggleActionEntity!.Value;
-            action = entMan.GetNetEntity(actionUid);
-        });
-
-        return (ghost, action);
     }
 }

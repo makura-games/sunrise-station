@@ -6,11 +6,7 @@
   description: Blocks picking up, using and dropping objects so you don't accidentally interfere with the round.
   categories: [ HideSpawnMenu ]
   components:
-  # Иконки action-сущностей задаются через Sprite: базовый слой и слой включённого состояния.
-  - type: Action
-    checkCanInteract: false
-    checkConsciousness: false
-  - type: Sprite
+  - type: Sprite # Иконки action-сущностей задаются через Sprite: базовый слой и слой включённого состояния.
     layers:
     - texture: Interface/VerbIcons/pickup.svg.192dpi.png
       map: ["enum.ActionVisuals.Icon"]
@@ -18,4 +14,4 @@
       map: ["enum.ActionVisuals.IconToggled"]
       visible: false
   - type: InstantAction
-    event: !type:ToggleAdminGhostInteractionActionEvent
+    event: !type:ToggleInteractionRestrictionActionEvent
