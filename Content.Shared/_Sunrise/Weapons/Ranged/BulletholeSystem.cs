@@ -43,7 +43,9 @@ public sealed partial class BulletholeSystem : EntitySystem
 
     private void TryApplyBullethole(EntityUid target)
     {
-        var bullethole = EnsureComp<BulletholeComponent>(target);
+        if (!TryComp<BulletholeComponent>(target, out var bullethole))
+            return;
+
         var appearance = EnsureComp<AppearanceComponent>(target);
 
         bullethole.BulletholeCount++;
