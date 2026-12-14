@@ -1,77 +1,94 @@
+using System.Linq;
 using Content.Client.Mech;
+using Content.Shared._Sunrise.Mech;
 using Content.Shared.Mech;
-using Content.Shared.Mech.Components;
 using Robust.Client.GameObjects;
 using Robust.Shared.Physics.Components;
 
 namespace Content.Client._Sunrise.Mech;
 
 /// <summary>
-/// Управляет проигрыванием анимации гусениц меха в зависимости от его скорости движения.
+/// Управляет проигрыванием анимации гусениц меха в зависимости от его движения.
 /// </summary>
 public sealed partial class MechTrackAnimationSystem : EntitySystem
 {
-    [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+
+    private readonly HashSet<EntityUid> _movingMechs = new();
+    private float _checkTimer;
 
     /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<MechComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<MechComponent, AppearanceChangeEvent>(OnAppearanceChange, after: [typeof(MechSystem)]);
+        SubscribeLocalEvent<MechTrackAnimationComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<MechTrackAnimationComponent, MoveEvent>(OnMove);
+        SubscribeLocalEvent<MechTrackAnimationComponent, AppearanceChangeEvent>(OnAppearanceChange, after: [typeof(MechSystem)]);
     }
 
-    private void OnStartup(Entity<MechComponent> ent, ref ComponentStartup args)
+    private void OnStartup(Entity<MechTrackAnimationComponent> ent, ref ComponentStartup args)
     {
-        if (!ent.Comp.AnimateTracksOnMove)
-            return;
-
         UpdateTrackAnimation(ent, false);
     }
 
-    private void OnAppearanceChange(Entity<MechComponent> ent, ref AppearanceChangeEvent args)
+    private void OnMove(Entity<MechTrackAnimationComponent> ent, ref MoveEvent args)
     {
-        if (!ent.Comp.AnimateTracksOnMove || args.Sprite == null)
+        if (_movingMechs.Add(ent))
+            UpdateTrackAnimation(ent, true);
+    }
+
+    private void OnAppearanceChange(Entity<MechTrackAnimationComponent> ent, ref AppearanceChangeEvent args)
+    {
+        if (args.Sprite == null)
             return;
 
-        var isMoving = TryComp<PhysicsComponent>(ent, out var physics)
-            && physics.LinearVelocity.LengthSquared() > ent.Comp.TrackAnimationMinSpeed * ent.Comp.TrackAnimationMinSpeed;
-
-        UpdateTrackAnimation(ent, isMoving, args.Sprite);
+        UpdateTrackAnimation(ent, _movingMechs.Contains(ent), args.Sprite);
     }
 
     /// <inheritdoc/>
-    public override void FrameUpdate(float frameTime)
+    public override void Update(float frameTime)
     {
-        base.FrameUpdate(frameTime);
+        base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<MechComponent, SpriteComponent, PhysicsComponent>();
-        while (query.MoveNext(out var uid, out var comp, out var sprite, out var physics))
+        if (_movingMechs.Count == 0)
+            return;
+
+        _checkTimer += frameTime;
+        if (_checkTimer < 0.1f)
+            return;
+
+        _checkTimer = 0f;
+
+        foreach (var uid in _movingMechs.ToArray())
         {
-            if (!comp.AnimateTracksOnMove)
+            if (!TryComp<MechTrackAnimationComponent>(uid, out var comp) || !TryComp<PhysicsComponent>(uid, out var physics))
+            {
+                _movingMechs.Remove(uid);
                 continue;
+            }
 
-            var isMoving = physics.LinearVelocity.LengthSquared() > comp.TrackAnimationMinSpeed * comp.TrackAnimationMinSpeed;
-            UpdateTrackAnimation((uid, comp), isMoving, sprite);
+            if (physics.LinearVelocity.LengthSquared() <= comp.MinSpeed * comp.MinSpeed)
+            {
+                _movingMechs.Remove(uid);
+                UpdateTrackAnimation((uid, comp), false);
+            }
         }
     }
 
-    private void UpdateTrackAnimation(Entity<MechComponent> ent, bool isMoving, SpriteComponent? sprite = null)
+    private void UpdateTrackAnimation(Entity<MechTrackAnimationComponent> ent, bool isMoving, SpriteComponent? sprite = null)
     {
         if (!Resolve(ent, ref sprite, false))
             return;
 
-        if (!_sprite.LayerMapTryGet((ent, sprite), MechVisualLayers.Base, out var layerIndex, false))
+        if (!_sprite.LayerMapTryGet((ent, sprite), ent.Comp.Layer, out var layerIndex, false))
             return;
 
         var isOpenOrBroken = (_appearance.TryGetData<bool>(ent, MechVisuals.Open, out var open) && open)
             || (_appearance.TryGetData<bool>(ent, MechVisuals.Broken, out var broken) && broken);
 
         var shouldAnimate = isMoving && !isOpenOrBroken;
-
-        if (_sprite.TryGetLayer((ent, sprite), layerIndex, out var layer, false) && layer.AutoAnimated != shouldAnimate)
-            _sprite.LayerSetAutoAnimated((ent, sprite), layerIndex, shouldAnimate);
+        _sprite.LayerSetAutoAnimated((ent, sprite), layerIndex, shouldAnimate);
     }
 }
