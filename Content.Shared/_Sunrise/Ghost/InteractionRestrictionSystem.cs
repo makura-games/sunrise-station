@@ -15,6 +15,7 @@ namespace Content.Shared._Sunrise.Ghost;
 /// </summary>
 public sealed partial class InteractionRestrictionSystem : EntitySystem
 {
+    // Базовая логика самозапрета на взаимодействие и обработка попыток действий.
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
