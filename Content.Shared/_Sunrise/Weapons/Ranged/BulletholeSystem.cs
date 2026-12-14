@@ -27,7 +27,7 @@ public sealed partial class BulletholeSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
-        TryApplyBullethole(args.Target, ent.Comp.RsiPath);
+        TryApplyBullethole(args.Target);
     }
 
     private void OnHitscanHit(Entity<BulletholeGeneratorComponent> ent, ref HitscanRaycastFiredEvent args)
@@ -38,18 +38,15 @@ public sealed partial class BulletholeSystem : EntitySystem
         if (args.Data.HitEntity is not { } target)
             return;
 
-        TryApplyBullethole(target, ent.Comp.RsiPath);
+        TryApplyBullethole(target);
     }
 
-    private void TryApplyBullethole(EntityUid target, string rsiPath)
+    private void TryApplyBullethole(EntityUid target)
     {
-        if (!TryComp<BulletholeComponent>(target, out var bullethole))
-            return;
+        var bullethole = EnsureComp<BulletholeComponent>(target);
+        var appearance = EnsureComp<AppearanceComponent>(target);
 
         bullethole.BulletholeCount++;
-
-        if (!TryComp<AppearanceComponent>(target, out var appearance))
-            return;
 
         if (bullethole.BulletholeState < 1 || bullethole.BulletholeState > MaxBulletholeState)
             bullethole.BulletholeState = _random.Next(1, MaxBulletholeState + 1);
@@ -58,8 +55,6 @@ public sealed partial class BulletholeSystem : EntitySystem
         var displayCount = Math.Min(bullethole.BulletholeCount, MaxBulletholeCount);
         var state = $"bhole_{displayState}_{displayCount}";
 
-        Dirty(target, bullethole);
-        _appearance.SetData(target, BulletholeVisuals.RsiPath, rsiPath, appearance);
         _appearance.SetData(target, BulletholeVisuals.State, state, appearance);
     }
 }
