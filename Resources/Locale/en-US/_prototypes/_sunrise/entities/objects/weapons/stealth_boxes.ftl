@@ -7,9 +7,6 @@ ent-BoxGlovesConducting = conducting gloves box
 ent-BoxBoxingGlovesRigged = rigged boxing gloves box
     .desc = A box containing a pair of rigged boxing gloves. Packaging disintegrates when opened, leaving no evidence behind.
 
-ent-BoxMaskGasVoiceChameleon = chameleon voice mask box
-    .desc = A box containing a chameleon voice mask. Packaging disintegrates when opened, leaving no evidence behind.
-
 ent-BoxShoesChameleonNoSlips = no-slip shoes box
     .desc = A box containing a pair of no-slip shoes. Packaging disintegrates when opened, leaving no evidence behind.
 
@@ -18,12 +15,6 @@ ent-BoxCapGunFake = lethal cap gun box
 
 ent-BoxNukeDiskFake = decoy nuclear authentication disk box
     .desc = A box containing a decoy nuclear authentication disk. Packaging disintegrates when opened, leaving no evidence behind.
-
-ent-BoxLanternFlash = extra-bright lantern box
-    .desc = A box containing an extra-bright lantern. Packaging disintegrates when opened, leaving no evidence behind.
-
-ent-BoxBananaPeelExplosiveUnarmed = explosive banana box
-    .desc = A box containing an unarmed explosive banana. Packaging disintegrates when opened, leaving no evidence behind.
 
 ent-BoxWeaponTurretSyndicateDisposable = disposable ballistic turret box
     .desc = A box containing a ballistic turret disguised as a toolbox. Packaging disintegrates when opened, leaving no evidence behind.

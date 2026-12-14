@@ -1923,7 +1923,7 @@
 - type: listing
   id: UplinkSyndicateBombEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: BoxSyndicateBombEMP # Sunrise-Edit
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 7
   categories:
@@ -1940,7 +1940,7 @@
 - type: listing
   id: UplinkSyndicateBombNukieEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: BoxSyndicateBombEMP # Sunrise-Edit
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 9
   categories:
@@ -1977,7 +1977,6 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
-
 # region Mechs
 
 - type: listing
