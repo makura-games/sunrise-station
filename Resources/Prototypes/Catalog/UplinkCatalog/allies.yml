@@ -54,7 +54,7 @@
       tags:
       - NukeOpsUplink
 
-# Move to _Sunrise
+# Sunrise edit start - листинг перенесён в каталог Sunrise
 #- type: listing
 #  id: UplinkReinforcementRadioSyndicateCyborgAssault
 #  name:  uplink-reinforcement-radio-cyborg-assault-name
@@ -70,6 +70,7 @@
 #      whitelist:
 #        tags:
 #          - NukeOpsUplink
+# Sunrise edit end
 
 - type: listing
   id: UplinkReinforcementRadioSyndicateAncestor

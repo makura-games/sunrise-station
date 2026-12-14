@@ -117,10 +117,8 @@
   parent: BaseItem
   id: TrashBananaPeelExplosiveUnarmed
   name: banana
-  # Sunrise edit start
-  suffix: explosive, unarmed 
-  description: Rich in potassium.
-  # Sunrise edit end
+  suffix: Unarmed
+  description: There's something unusual about this banana.
   components:
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/banana.rsi

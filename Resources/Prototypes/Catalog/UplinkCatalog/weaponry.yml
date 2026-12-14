@@ -1,5 +1,4 @@
-# TODO: make more categories
-# Guns
+# Weaponry
 
 - type: listing
   id: UplinkPistolViper
@@ -15,6 +14,7 @@
   - UplinkWeaponry
 
 # Inbuilt suppressor so it's sneaky + more expensive.
+
 - type: listing
   id: UplinkPistolCobra
   name: uplink-pistol-cobra-name
@@ -29,6 +29,7 @@
   - UplinkWeaponry
 
 # Poor accuracy, slow to fire, cheap option
+
 - type: listing
   id: UplinkRifleMosin
   name: uplink-rifle-mosin-name
@@ -38,13 +39,13 @@
     Telecrystal: 1
   categories:
   - UplinkWeaponry
-  #Sunrise-start
+  # Sunrise added start - исключаем оружие из аплинка штурмовых оперативников
   conditions:
   - !type:StoreWhitelistCondition
     blacklist:
       tags:
       - AssaultOpsUplink
-  #Sunrise-end
+  # Sunrise added end
 
 - type: listing
   id: UplinkEsword
@@ -78,17 +79,11 @@
   id: UplinkEnergyCrossbow
   name: uplink-energycrossbow-name
   description: uplink-energycrossbow-desc
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 3
   productEntity: WeaponEnergyCrossbow
   cost:
     Telecrystal: 5
   categories:
   - UplinkWeaponry
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
 
 - type: listing
   id: UplinkThrowingKnivesKit
@@ -137,7 +132,7 @@
 #   name: uplink-experimental-eshield-name
 #   description: uplink-experimental-eshield-desc
 #   icon: { sprite: /Textures/Objects/Weapons/Melee/e_shield.rsi, state: eshield-on }
-#   productEntity: EnergyShieldBiocode
+#   productEntity: EnergyShield
 #   discountCategory: veryRareDiscounts
 #   discountDownTo:
 #     Telecrystal: 4
@@ -356,10 +351,10 @@
     Telecrystal: 25 # Sunrise-Edit
   categories:
   - UplinkWeaponry
-#Sunrise-start
+  # Sunrise added start - исключаем набор из аплинка штурмовых оперативников
   conditions:
   - !type:StoreWhitelistCondition
     blacklist:
       tags:
       - AssaultOpsUplink
-#Sunrise-end
+  # Sunrise added end

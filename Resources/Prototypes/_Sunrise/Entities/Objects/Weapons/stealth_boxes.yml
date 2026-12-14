@@ -55,21 +55,6 @@
 
 - type: entity
   parent: [BaseItem, BaseSyndicateContraband]
-  id: BoxMaskGasVoiceChameleon
-  name: chameleon voice mask box
-  description: A box containing a chameleon voice mask. Packaging disintegrates when opened, leaving no evidence behind.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Objects/Storage/boxicons.rsi
-    state: gasmaskfake
-  - type: SpawnItemsOnUse
-    items:
-    - id: ClothingMaskGasVoiceChameleon
-    sound:
-      path: /Audio/Effects/unwrap.ogg
-
-- type: entity
-  parent: [BaseItem, BaseSyndicateContraband]
   id: BoxShoesChameleonNoSlips
   name: no-slip shoes box
   description: A box containing a pair of no-slip shoes. Packaging disintegrates when opened, leaving no evidence behind.
@@ -110,36 +95,6 @@
   - type: SpawnItemsOnUse
     items:
     - id: NukeDiskFake
-    sound:
-      path: /Audio/Effects/unwrap.ogg
-
-- type: entity
-  parent: [BaseItem, BaseSyndicateContraband]
-  id: BoxLanternFlash
-  name: extra-bright lantern
-  description: A box containing an extra-bright lantern. Packaging disintegrates when opened, leaving no evidence behind.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Objects/Storage/boxicons.rsi
-    state: lanternflash
-  - type: SpawnItemsOnUse
-    items:
-    - id: LanternFlash
-    sound:
-      path: /Audio/Effects/unwrap.ogg
-
-- type: entity
-  parent: [BaseItem, BaseSyndicateContraband]
-  id: BoxBananaPeelExplosiveUnarmed
-  name: explosive banana box
-  description: A box containing an unarmed explosive banana. Packaging disintegrates when opened, leaving no evidence behind.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Objects/Storage/boxicons.rsi
-    state: bananafake
-  - type: SpawnItemsOnUse
-    items:
-    - id: TrashBananaPeelExplosiveUnarmed
     sound:
       path: /Audio/Effects/unwrap.ogg
 

@@ -27,6 +27,13 @@
     Telecrystal: 1
   categories:
   - UplinkExplosives
+  # Sunrise added start - исключаем товар из аплинка штурмовых оперативников
+  conditions:
+  - !type:StoreWhitelistCondition
+    blacklist:
+      tags:
+      - AssaultOpsUplink
+  # Sunrise added end
 
 - type: listing
   id: UplinkSyndieMiniBomb
@@ -58,13 +65,13 @@
     Telecrystal: 4
   categories:
     - UplinkExplosives
-  #Sunrise-start
+  # Sunrise added start - исключаем товар из аплинка штурмовых оперативников
   conditions:
   - !type:StoreWhitelistCondition
     blacklist:
       tags:
       - AssaultOpsUplink
-  #Sunrise-end
+  # Sunrise added end
 
 - type: listing
   id: UplinkC4
@@ -185,13 +192,13 @@
     Telecrystal: 4
   categories:
   - UplinkExplosives
-  #Sunrise-start
+  # Sunrise added start - исключаем товар из аплинка штурмовых оперативников
   conditions:
   - !type:StoreWhitelistCondition
     blacklist:
       tags:
       - AssaultOpsUplink
-  #Sunrise-end
+  # Sunrise added end
 
 - type: listing
   id: UplinkGrenadeIncendiary
@@ -205,13 +212,6 @@
     Telecrystal: 4
   categories:
   - UplinkExplosives
-  #Sunrise-start
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - AssaultOpsUplink
-  #Sunrise-end
 
 - type: listing
   id: UplinkPowerSink
