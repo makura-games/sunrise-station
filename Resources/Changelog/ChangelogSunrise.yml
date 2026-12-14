@@ -5394,3 +5394,53 @@
     message: CCCП перестали продавать винтовку мосина и патроны к ней в карго из-за перекупов из НТ.
   id: 2078
   url: https://github.com/makura-games/sunrise-station/pull/4959
+- author: privett
+  time: '2026-12-12T20:39:36.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены новые шаттлы ОБР и отряды для самостоятельного выполнения возложенных обязанностей.
+  - type: Add
+    message: Добавлены специализации отрядов инженеров и уборщиков в геймрулы для помощи станции в отдельных ситуациях.
+  - type: Fix
+    message: Пересмотрен состав отрядов. Например уборщики были исключены из боевых отрядов и переведены в специализированные отряды.
+  - type: Fix
+    message: Все игровые карты были адаптированы к Новому году.
+  - type: Remove
+    message: Удалены неиспользуемые в игре шаттлы и отряды.
+  id: 2079
+  url: https://github.com/makura-games/sunrise-station/pull/4926
+  media:
+  - url: https://github.com/user-attachments/assets/c9ba5aa9-1d3b-4b0c-83a0-eade59fc3b25
+    description: Шаттл "Старгейз" в составе департамента обороны и снаряжение отряда "Рэд".
+- author: KrytoiChuvaaak
+  time: '2026-12-13T22:18:09.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Длительность экспедиции теперь зависит от её сложности.
+  id: 2080
+  url: https://github.com/makura-games/sunrise-station/pull/4952
+- author: KaiserMaus
+  time: '2026-12-14T01:29:07.0000000+00:00'
+  changes:
+  - type: Remove
+    message: Молот Синдиката был отправлен на переплавку, он удален.
+  - type: Tweak
+    message: Характеристики Тарана СБ примедены до уровня Кувалды, добавлена возможность открывать запитанные шлюзы.
+  - type: Tweak
+    message: Добавлен doAfter действия на открытие запитанных шлюзов меху Падди.
+  - type: Tweak
+    message: Таран перемещен в сейф Термально-Ионного оружия ( сейф специального вооружения).
+  id: 2081
+  url: https://github.com/makura-games/sunrise-station/pull/4939
+- author: KaiserMaus
+  time: '2026-12-14T13:56:45.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлена возможность создания МЕХ-рельсотрона с помощью кожурки от банана.
+  id: 2082
+  url: https://github.com/makura-games/sunrise-station/pull/4968
+  media:
+  - url: https://github.com/user-attachments/assets/75458430-f71d-449a-83b5-21e97b0e289d
+    description: dotnet_y9e6E2mDVt
+  - url: https://github.com/user-attachments/assets/e09e4b8b-3598-4ef7-8cc2-c12656473244
+    description: Photos_z0YkggSoPS
