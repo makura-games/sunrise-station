@@ -1,5 +1,6 @@
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Materials;
@@ -15,6 +16,7 @@ namespace Content.Shared.ParcelWrap.Systems;
 public sealed partial class ParcelWrappingSystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedHandsSystem _handsSystem = default!; // Sunrise edit - зависимость для подбора обёртки посылки в руку
 
     private void InitializeWrappedParcel()
     {
@@ -154,6 +156,9 @@ public sealed partial class ParcelWrappingSystem
             {
                 // Make space in the container for the parcel contents.
                 _container.Remove((parcel, null, null), outerContainer, force: true);
+                // Sunrise added start - перенос удаляемой посылки в nullspace, чтобы при сбросе предсказания она не конфликтовала со слотом руки
+                _transform.DetachEntity(parcel, parcelTransform);
+                // Sunrise added end
                 _container.InsertOrDrop((parcelContents, null, null), outerContainer);
             }
         }
@@ -162,7 +167,11 @@ public sealed partial class ParcelWrappingSystem
         if (parcel.Comp.UnwrapTrash is { } trashProto)
         {
             var trash = PredictedSpawnAtPosition(trashProto, parcelTransform.Coordinates);
-            _transform.DropNextTo((trash, null), (parcel, parcelTransform));
+            // Sunrise added start - подбор обёртки посылки во вторую свободную руку вместо выброса на пол
+            // _transform.DropNextTo((trash, null), (parcel, parcelTransform));
+            if (user == null || !_handsSystem.TryPickupAnyHand(user.Value, trash))
+                _transform.DropNextTo((trash, null), (parcel, parcelTransform));
+            // Sunrise added end
         }
 
         PredictedQueueDel(parcel);

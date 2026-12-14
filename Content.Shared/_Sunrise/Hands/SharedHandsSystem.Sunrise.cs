@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Content.Shared.Hands.Components;
 using Content.Shared.Item;
 using Content.Shared.Sound.Components;
@@ -11,19 +10,50 @@ namespace Content.Shared.Hands.EntitySystems;
 
 public abstract partial class SharedHandsSystem
 {
-    /// <summary>
-    /// Отвечает за замену удерживаемых в руках предметов и размещение результатов
-    /// </summary>
+    // Отвечает за замену удерживаемых в руках предметов и размещение результатов переработки.
+
     [Dependency] private INetManager _net = default!;
 
     /// <summary>
     /// Отключает звук автоподбора на клиенте у предсказанной сущности, чтобы избежать его обрыва при синхронизации с сервером.
     /// </summary>
-    /// <param name="entity">Сущность, помещаемая в руку.</param>
+    /// Сущность, помещаемая в руку.</param>
     private void SuppressClientPickupSound(EntityUid entity)
     {
         if (_net.IsClient && TryComp<EmitSoundOnPickupComponent>(entity, out var pickupSound))
             pickupSound.Sound = null;
+    }
+
+    /// <summary>
+    /// Проверяет без изменения состояния руки, можно ли подобрать новый предмет на место заменяемой сущности или в любую свободную руку.
+    /// </summary>
+    /// <param name="uid">Идентификатор сущности с руками.</param>
+    /// <param name="newEntity">Новый предмет, который планируется положить в руку.</param>
+    /// <param name="replacedEntity">Старый предмет, который может быть удалён из руки.</param>
+    /// <param name="checkActionBlocker">Проверять ли блокировщики действий.</param>
+    /// <param name="handsComp">Компонент рук.</param>
+    /// <param name="item">Компонент подбираемого предмета.</param>
+    /// <returns>Возвращает true, если предмет можно положить в руку.</returns>
+    public bool CanPickupReplacing(
+        EntityUid uid,
+        EntityUid newEntity,
+        EntityUid? replacedEntity,
+        bool checkActionBlocker = true,
+        HandsComponent? handsComp = null,
+        ItemComponent? item = null)
+    {
+        if (!Resolve(uid, ref handsComp, false) || !Resolve(newEntity, ref item, false))
+            return false;
+
+        if (replacedEntity != null
+            && IsHolding((uid, handsComp), replacedEntity.Value, out var heldHand)
+            && ContainerSystem.TryGetContainer(uid, heldHand, out var handContainer)
+            && ContainerSystem.CanRemove(replacedEntity.Value, handContainer))
+        {
+            return true;
+        }
+
+        return CanPickupAnyHand(uid, newEntity, checkActionBlocker, handsComp: handsComp, item: item);
     }
 
     /// <summary>
@@ -48,18 +78,24 @@ public abstract partial class SharedHandsSystem
         HandsComponent? handsComp = null,
         ItemComponent? item = null)
     {
-        if (!Resolve(uid, ref handsComp, false))
+        if (!Resolve(uid, ref handsComp, false) || !Resolve(newEntity, ref item, false))
             return false;
 
         if (replacedEntity != null
             && IsHolding((uid, handsComp), replacedEntity.Value, out var heldHand)
             && ContainerSystem.TryGetContainer(uid, heldHand, out var handContainer)
-            && ContainerSystem.Remove(replacedEntity.Value, handContainer, force: true))
+            && ContainerSystem.CanRemove(replacedEntity.Value, handContainer))
         {
-            SuppressClientPickupSound(newEntity);
+            if (ContainerSystem.Remove(replacedEntity.Value, handContainer, force: true))
+            {
+                SuppressClientPickupSound(newEntity);
 
-            if (TryPickup(uid, newEntity, heldHand, checkActionBlocker, animateUser, animate: false, handsComp, item))
-                return true;
+                if (TryPickup(uid, newEntity, heldHand, checkActionBlocker, animateUser, animate: false, handsComp, item))
+                    return true;
+
+                // Откат: возвращаем старый предмет в руку, если подобрать новый не удалось.
+                ContainerSystem.Insert(replacedEntity.Value, handContainer, force: true);
+            }
         }
 
         return TryPickupAnyHand(uid, newEntity, checkActionBlocker, animateUser, animate, handsComp, item);
@@ -78,12 +114,17 @@ public abstract partial class SharedHandsSystem
         EntityUid? user,
         EntityUid? replacedEntity)
     {
-        if (user != null)
+        HandsComponent? handsComp = null;
+        if (user != null && Resolve(user.Value, ref handsComp, false))
         {
             var spawnedTrash = EntityManager.PredictedSpawn(proto, TransformSystem.GetMapCoordinates(user.Value));
-            if (TryPickupReplacing(user.Value, spawnedTrash, replacedEntity))
+            if (CanPickupReplacing(user.Value, spawnedTrash, replacedEntity, handsComp: handsComp)
+                && TryPickupReplacing(user.Value, spawnedTrash, replacedEntity, handsComp: handsComp))
+            {
                 return;
+            }
 
+            // Откат размещения: если положить в руку не удалось, переносим мусор в точку отката.
             TransformSystem.SetMapCoordinates(spawnedTrash, fallbackPosition);
             return;
         }
@@ -92,7 +133,7 @@ public abstract partial class SharedHandsSystem
     }
 
     /// <summary>
-    /// Спавнит результат переработки сразу в контейнер (если он указан) или рядом с исходной сущностью.
+    /// Спавнит результат переработки сразу в контейнер (если он указан и принимает сущность) или рядом с исходной сущностью.
     /// </summary>
     /// <param name="protoId">Прототип спавнимого предмета.</param>
     /// <param name="source">Исходная перерабатываемая сущность.</param>
@@ -108,9 +149,8 @@ public abstract partial class SharedHandsSystem
             var spawned = EntityManager.PredictedSpawn(protoId, TransformSystem.GetMapCoordinates(container.Owner));
             SuppressClientPickupSound(spawned);
 
-            if (ContainerSystem.Insert(spawned, container))
-                return spawned;
-
+            // Если вставка не удалась, сущность остаётся на координатах владельца контейнера (откат в мир).
+            ContainerSystem.Insert(spawned, container);
             return spawned;
         }
 

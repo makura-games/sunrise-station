@@ -60,7 +60,12 @@ public sealed partial class ThiefUndeterminedBackpackSystem : EntitySystem
         }
 
         if (spawnedStorage != null)
-            _hands.TryPickupAnyHand(args.Actor, spawnedStorage.Value);
+        {
+            // Sunrise added start - подбор выбранного хранилища в ту же руку вместо заменяемого набора вора
+            // _hands.TryPickupAnyHand(args.Actor, spawnedStorage.Value);
+            _hands.TryPickupReplacing(args.Actor, spawnedStorage.Value, backpack.Owner);
+            // Sunrise added end
+        }
 
         // Play the sound on coordinates of the backpack/toolbox. The reason being, since we immediately delete it, the sound gets deleted alongside it.
         _audio.PlayPvs(backpack.Comp.ApproveSound, Transform(backpack.Owner).Coordinates);

@@ -73,10 +73,15 @@ namespace Content.Server.Storage.EntitySystems
             var xform = Transform(args.User);
             var spawnEntities = GetSpawns(component.Items, _random);
             EntityUid? entityToPlaceInHands = null;
+            // Sunrise added start - сохранение всех заспавненных сущностей для подбора в свободные руки
+            var spawnedItems = new EntityUid[spawnEntities.Count];
+            var spawnIndex = 0;
+            // Sunrise added end
 
             foreach (var proto in spawnEntities)
             {
                 entityToPlaceInHands = SpawnAtPosition(proto, xform.Coordinates); // Sunrise-Edit: создаём спавнер сразу на карте, чтобы его содержимое не попадало в nullspace.
+                spawnedItems[spawnIndex++] = entityToPlaceInHands.Value; // Sunrise edit - запоминаем каждый заспавненный предмет
                 _transform.PlaceNextTo(entityToPlaceInHands.Value, (args.User, xform)); // Sunrise-Edit: учитываем контейнер, в котором находится пользователь.
                 _adminLogger.Add(LogType.EntitySpawn, LogImpact.Low, $"{ToPrettyString(args.User)} used {ToPrettyString(uid)} which spawned {ToPrettyString(entityToPlaceInHands.Value)}");
             }
@@ -96,14 +101,21 @@ namespace Content.Server.Storage.EntitySystems
                 QueueDel(uid);
             }
 
-            if (entityToPlaceInHands != null)
+            // Sunrise added start - подбор всех заспавненных предметов в руки в обратном порядке (сначала основной предмет, затем обёртка)
+            // if (entityToPlaceInHands != null)
+            // {
+            //     _hands.TryPickupAnyHand(args.User, entityToPlaceInHands.Value);
+            //     _audio.PlayPvs(component.Sound, entityToPlaceInHands.Value);  // Sunrise-edit
+            // }
+            System.Array.Reverse(spawnedItems);
+            foreach (var spawnedItem in spawnedItems)
             {
-                _hands.TryPickupAnyHand(args.User, entityToPlaceInHands.Value);
-                _audio.PlayPvs(component.Sound, entityToPlaceInHands.Value);  // Sunrise-edit
+                if (_hands.TryPickupAnyHand(args.User, spawnedItem))
+                    _audio.PlayPvs(component.Sound, spawnedItem);
             }
+            // Sunrise added end
 
             args.Handled = true;
-
         }
     }
 }
