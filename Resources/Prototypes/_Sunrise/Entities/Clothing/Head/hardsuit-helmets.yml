@@ -461,8 +461,6 @@
   - type: StaticPrice
     price: 1000
   - type: Appearance
-  - type: UseDelay
-    delay: 5.0
   - type: ToggleClothing
     action: NVDToggleAction
     mustEquip: true
