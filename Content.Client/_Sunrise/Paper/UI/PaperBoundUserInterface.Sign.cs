@@ -1,11 +1,13 @@
 // ReSharper disable once CheckNamespace
 namespace Content.Client.Paper.UI;
 
-/// <summary>
-/// Расширение интерфейса бумаги для обновления подписей и обработки отклонения сохранения текста.
-/// </summary>
+
 public sealed partial class PaperBoundUserInterface
 {
+    /// <summary>
+    /// Расширение интерфейса бумаги для обновления подписей и обработки отклонения сохранения текста.
+    /// </summary>
+    
     /// <summary>
     /// Обновляет отображение подписей в открытом окне документа.
     /// </summary>
