@@ -1,141 +1,105 @@
-using Content.Shared.Chemistry.Reagent;
+using Content.Shared._Sunrise.Chemistry;
 using Content.Shared.Body;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Nutrition;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
-using Content.Shared._Sunrise.TapePlayer;
-using Robust.Shared.Audio;
-using Robust.Shared.Audio.Systems;
-using Robust.Shared.GameObjects;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Player;
 
 namespace Content.Server._Sunrise.Chemistry;
 
-/// <summary>Связывает музыку реагента с применением и удалением указанного статусного эффекта.</summary>
 public sealed partial class IntoxicationMusicSystem : EntitySystem
 {
-    [Dependency] private IComponentFactory _componentFactory = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
-
-    private readonly Dictionary<EntityUid, ReagentIntoxicationMusic> _pendingMusic = [];
-    private readonly Dictionary<EntityUid, ActiveIntoxicationMusic> _activeMusic = [];
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<BodyComponent, IngestingEvent>(OnIngesting);
-        SubscribeLocalEvent<StatusEffectComponent, StatusEffectAppliedEvent>(OnStatusEffectApplied);
-        SubscribeLocalEvent<StatusEffectComponent, StatusEffectRemovedEvent>(OnStatusEffectRemoved);
-        SubscribeLocalEvent<MetaDataComponent, ComponentShutdown>(OnEntityShutdown);
+        SubscribeLocalEvent<StatusEffectComponent, StatusEffectAppliedEvent>(OnApplied);
+        SubscribeLocalEvent<StatusEffectComponent, StatusEffectRemovedEvent>(OnRemoved);
+        SubscribeLocalEvent<IntoxicationMusicComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<IntoxicationMusicComponent, PlayerAttachedEvent>(OnAttached);
     }
 
     private void OnIngesting(Entity<BodyComponent> drinker, ref IngestingEvent args)
     {
         ReagentIntoxicationMusic? music = null;
-
         foreach (var reagent in args.Split.Contents)
         {
-            if (!ProtoMan.TryIndex(reagent.Reagent.Prototype, out ReagentPrototype? reagentPrototype)
-                || reagentPrototype?.IntoxicationMusic is not { HasSingleSoundSource: true } reagentMusic)
+            if (!ProtoMan.TryIndex(reagent.Reagent.Prototype, out ReagentPrototype? prototype)
+                || prototype?.IntoxicationMusic is not { } candidate)
                 continue;
 
-            music = reagentMusic;
+            if (!candidate.HasSingleSoundSource)
+            {
+                Log.Error($"Invalid intoxication music configuration for {reagent.Reagent.Prototype}: specify exactly one sound or music tape.");
+                continue;
+            }
+            music = candidate;
         }
 
         if (music == null)
             return;
 
-        var target = drinker.Owner;
-        _pendingMusic[target] = music;
-
-        if (_statusEffects.TryGetStatusEffect(target, music.StatusEffect, out var statusEffect)
-            && TryComp(statusEffect, out StatusEffectComponent? status)
-            && status.Applied)
-        {
-            StartMusic(target, music);
-        }
+        var state = EnsureComp<IntoxicationMusicComponent>(drinker);
+        state.Pending = music;
+        if (_statusEffects.TryGetStatusEffect(drinker, music.StatusEffect, out var effect)
+            && TryComp(effect, out StatusEffectComponent? status) && status.Applied)
+            StartMusic(drinker, state, music);
         else
-        {
-            StopMusic(target);
-        }
+            StopMusic(drinker, state);
     }
 
-    private void OnStatusEffectApplied(Entity<StatusEffectComponent> statusEffect, ref StatusEffectAppliedEvent args)
+    private void OnApplied(Entity<StatusEffectComponent> effect, ref StatusEffectAppliedEvent args)
     {
-        if (!_pendingMusic.TryGetValue(args.Target, out var music)
-            || MetaData(statusEffect).EntityPrototype?.ID != music.StatusEffect.Id)
+        if (TryComp(args.Target, out IntoxicationMusicComponent? state)
+            && state.Pending is { } music
+            && MetaData(effect).EntityPrototype?.ID == music.StatusEffect.Id)
+            StartMusic(args.Target, state, music);
+    }
+
+    private void OnRemoved(Entity<StatusEffectComponent> effect, ref StatusEffectRemovedEvent args)
+    {
+        if (!TryComp(args.Target, out IntoxicationMusicComponent? state))
             return;
 
-        StartMusic(args.Target, music);
+        var id = MetaData(effect).EntityPrototype?.ID;
+        if (state.Pending?.StatusEffect.Id == id)
+            state.Pending = null;
+        if (state.Active?.StatusEffect.Id == id)
+            StopMusic(args.Target, state);
+        if (state.Pending == null && state.Active == null)
+            RemComp<IntoxicationMusicComponent>(args.Target);
     }
 
-    private void OnStatusEffectRemoved(Entity<StatusEffectComponent> statusEffect, ref StatusEffectRemovedEvent args)
+    private void OnShutdown(Entity<IntoxicationMusicComponent> entity, ref ComponentShutdown args)
     {
-        var statusEffectId = MetaData(statusEffect).EntityPrototype?.ID;
-
-        if (_pendingMusic.TryGetValue(args.Target, out var pendingMusic)
-            && pendingMusic.StatusEffect.Id == statusEffectId)
-        {
-            _pendingMusic.Remove(args.Target);
-        }
-
-        if (_activeMusic.TryGetValue(args.Target, out var activeMusic)
-            && activeMusic.StatusEffect.Id == statusEffectId)
-        {
-            StopMusic(args.Target);
-        }
+        StopMusic(entity, entity.Comp);
     }
 
-    private void OnEntityShutdown(Entity<MetaDataComponent> entity, ref ComponentShutdown args)
+    private void OnAttached(Entity<IntoxicationMusicComponent> entity, ref PlayerAttachedEvent args)
     {
-        _pendingMusic.Remove(entity.Owner);
-        StopMusic(entity.Owner);
+        if (entity.Comp.Active is { } music)
+            RaiseNetworkEvent(new IntoxicationMusicEvent(music.MusicTape, music.Sound), args.Player);
     }
 
-    private void StartMusic(EntityUid target, ReagentIntoxicationMusic music)
+    private void StartMusic(EntityUid target, IntoxicationMusicComponent state, ReagentIntoxicationMusic music)
     {
-        if (_activeMusic.TryGetValue(target, out var activeMusic)
-            && activeMusic.StatusEffect == music.StatusEffect
-            && activeMusic.MusicTape == music.MusicTape
-            && activeMusic.Way == music.Way)
+        if (state.Active == music)
             return;
 
-        StopMusic(target);
-
-        SoundSpecifier sound;
-        if (music.MusicTape is { } musicTape)
-        {
-            if (!ProtoMan.TryIndex(musicTape, out EntityPrototype? tapePrototype)
-                || tapePrototype == null
-                || !tapePrototype.Components.TryGetComponent(_componentFactory, out MusicTapeComponent? tape)
-                || tape == null)
-                return;
-
-            sound = tape.Sound;
-        }
-        else if (!string.IsNullOrWhiteSpace(music.Way))
-        {
-            sound = new SoundPathSpecifier(music.Way);
-        }
-        else
-        {
-            return;
-        }
-
-        if (_audio.PlayPvs(sound, target) is not { } audio)
-            return;
-
-        _activeMusic[target] = new ActiveIntoxicationMusic(music.StatusEffect, music.MusicTape, music.Way, audio.Entity);
+        state.Active = music;
+        if (TryComp(target, out ActorComponent? actor))
+            RaiseNetworkEvent(new IntoxicationMusicEvent(music.MusicTape, music.Sound), actor.PlayerSession);
     }
 
-    private void StopMusic(EntityUid target)
+    private void StopMusic(EntityUid target, IntoxicationMusicComponent state)
     {
-        if (!_activeMusic.Remove(target, out var activeMusic))
+        if (state.Active == null)
             return;
-
-        _audio.Stop(activeMusic.AudioStream);
+        state.Active = null;
+        if (TryComp(target, out ActorComponent? actor))
+            RaiseNetworkEvent(new IntoxicationMusicEvent(null, null), actor.PlayerSession);
     }
-
-    private sealed record ActiveIntoxicationMusic(EntProtoId StatusEffect, string? MusicTape, string? Way, EntityUid AudioStream);
 }
