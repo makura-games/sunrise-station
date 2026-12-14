@@ -151,7 +151,7 @@
       tags:
       - CartridgePistol
     capacity: 10
-    proto: CartridgePistolSP # Sunrise-Edit
+    proto: CartridgePistolSP # Sunrise-Edit - синтезируемый боеприпас для пистолета синдиката.
     cycleable: false # No synthesizing ammo for your syndicate masters.
   - type: BallisticAmmoSelfRefiller
     autoRefillRate: 2s

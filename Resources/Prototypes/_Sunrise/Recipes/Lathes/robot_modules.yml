@@ -2,8 +2,8 @@
 
 - type: latheRecipe
   parent: BaseGoldBorgModuleRecipe
-  id: BorgModuleAdvancedCombat
-  result: BorgModuleAdvancedCombat
+  id: BorgModuleCombatAdvanced
+  result: BorgModuleCombatAdvanced
 
 # Cargo Modules
 

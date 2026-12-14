@@ -144,7 +144,7 @@
     - item: WeaponDisablerSMGBorg
 
 - type: entity
-  id: BorgModuleAdvancedCombat
+  id: BorgModuleCombatAdvanced
   parent: [ BaseBorgModuleSecurity, BaseProviderBorgModule ]
   name: combat cyborg module
   components:
@@ -772,19 +772,6 @@
 # Syndi modules wich unloks with EMAG-iteration Lathe
 
 - type: entity
-  id: BaseSunriseBorgModuleSyndicateStealth
-  parent: BaseBorgModule
-  abstract: true
-  components:
-  - type: BorgModule
-    borgFitTypes:
-    - borg-type-syndicate
-  - type: Tag
-    tags:
-    - SunriseBorgModuleSyndicateStealth
-    - BorgModuleGeneric
-
-- type: entity
   id: SunriseBorgModuleSyndicateAdvancedTool
   parent: [ BaseBorgModuleEngineering, BaseProviderBorgModule, BaseSyndicateContraband ]
   name: syndicate tool module
@@ -881,7 +868,7 @@
 
 - type: entity
   id: SunriseBorgModuleSyndicateChameleonProjector
-  parent: [ BaseSunriseBorgModuleSyndicateStealth, BaseProviderBorgModule, BaseSyndicateContraband ]
+  parent: [ BaseBorgModule, BaseProviderBorgModule, BaseSyndicateContraband ]
   name: syndicate projector module
   description: Contains an adaptation of the chameleon projector for a Syndicate saboteur cyborg.
   components:

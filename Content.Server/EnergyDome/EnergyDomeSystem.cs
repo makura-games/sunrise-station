@@ -318,8 +318,7 @@ public sealed partial class EnergyDomeSystem : EntitySystem
         generator.Comp.DomeParentEntity = protectedEntity;
         _transform.SetParent(newDome, protectedEntity);
 
-        // Sunrise-Edit - направленный купол должен смотреть вместе с защищаемой сущностью.
-        if (generator.Comp.DomePrototype == "SunriseEnergyDomeSecurityBorg")
+        if (generator.Comp.RotateWithParent)
             _transform.SetLocalRotation(newDome, Angle.Zero);
 
         if (TryComp<EnergyDomeComponent>(newDome, out var domeComp))

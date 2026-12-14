@@ -38,6 +38,9 @@ public sealed partial class EnergyDomeGeneratorComponent : Component
     public EntProtoId DomePrototype = "EnergyDomeSmallRed";
 
     [DataField]
+    public bool RotateWithParent; // Sunrise-Edit - задаёт прототипу ориентацию купола относительно родителя.
+
+    [DataField]
     public EntityUid? SpawnedDome;
 
     /// <summary>

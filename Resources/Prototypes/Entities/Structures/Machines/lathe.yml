@@ -346,7 +346,7 @@
     - MedicalCyberlimbDynamic
     - MedicalCyberOrgansDynamic
     # Sunrise-end
-  # Sunrise-Start
+  # Sunrise-Start - добавляем выпуск синдикатных модулей боргов через emag.
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SunriseSyndicateBorgModulesEmag
@@ -444,7 +444,7 @@
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SyndicateAmmoStatic
-    - SunriseSyndicateBorgModulesEmag  # Sunrise-Edit
+    - SunriseSyndicateBorgModulesEmag # Sunrise-Edit - добавляет синдикатный набор модулей боргов.
   - type: MaterialStorage
     whitelist: *StandardMaterialWhitelist
   - type: OreSiloClient

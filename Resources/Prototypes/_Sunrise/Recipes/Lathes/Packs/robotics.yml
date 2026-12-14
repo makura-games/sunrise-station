@@ -58,7 +58,7 @@
   recipes:
   - BorgModuleJetpack
   - BorgModuleMiningCombat
-  - BorgModuleAdvancedCombat
+  - BorgModuleCombatAdvanced
   - BorgModuleAdvancedChemical # Sunrise-Edit
   - BorgModuleRobotics
   - BorgModuleSurgical
