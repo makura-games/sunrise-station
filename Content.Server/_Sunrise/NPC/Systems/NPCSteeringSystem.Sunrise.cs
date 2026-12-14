@@ -5,7 +5,6 @@ using Content.Shared.Movement.Components;
 using Robust.Shared.Physics.Components;
 
 // ReSharper disable once CheckNamespace
-#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
@@ -29,7 +28,7 @@ public sealed partial class NPCSteeringSystem
     }
 
     /// <summary>
-    /// Determines the movement direction taking into account braking and tangential velocity correction.
+    /// Определяет направление движения с учётом торможения и коррекции тангенциальной скорости.
     /// </summary>
     private void ApplySunriseMovement(
         Span<float> interest,
@@ -51,16 +50,16 @@ public sealed partial class NPCSteeringSystem
         var realAccel = acceleration * moveSpeed;
         var frameAccel = realAccel * frameTime;
 
-        // check our tangential velocity
+        // Вычисляем тангенциальную скорость.
         var normVel = direction * Vector2.Dot(body.LinearVelocity, direction) / direction.LengthSquared();
         var tgVel = body.LinearVelocity - normVel;
 
         var moveType = SunriseMovementType.MovingToTarget;
 
-        // we're near final node but haven't braked, do so
+        // Тормозим, если достигли конечной точки, но ещё не остановились.
         if (haveToBrake)
         {
-            // how much distance we'll pass before hitting our desired max speed
+            // Расстояние до снижения скорости до нужного значения.
             var brakePath = (velLen - steering.InRangeMaxSpeed ?? 0f) / friction;
             var hardBrake = brakePath > MathF.Min(0.5f, steering.Range);
 
