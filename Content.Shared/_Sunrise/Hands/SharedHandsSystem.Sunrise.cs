@@ -11,12 +11,15 @@ namespace Content.Shared.Hands.EntitySystems;
 
 public abstract partial class SharedHandsSystem
 {
+    /// <summary>
+    /// Отвечает за замену удерживаемых в руках предметов и размещение результатов
+    /// </summary>
     [Dependency] private INetManager _net = default!;
 
     /// <summary>
     /// Отключает звук автоподбора на клиенте у предсказанной сущности, чтобы избежать его обрыва при синхронизации с сервером.
     /// </summary>
-    /// Сущность, помещаемая в руку.</param>
+    /// <param name="entity">Сущность, помещаемая в руку.</param>
     private void SuppressClientPickupSound(EntityUid entity)
     {
         if (_net.IsClient && TryComp<EmitSoundOnPickupComponent>(entity, out var pickupSound))
