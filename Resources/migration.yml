@@ -1348,6 +1348,10 @@ EnergyDomeGeneratorBackpackSyndieBiocode: SunriseEnergyDomeGrenadeSyndie
 EnergyDomeGeneratorBackpackNT: SunriseEnergyDomeGrenadeERT
 EnergyDomeGeneratorPersonalSyndieBiocode: EnergyDomeGeneratorPersonalSyndie
 EnergyShieldBiocode: SunriseEnergyShield
+
+# 2026-12-10
+SyndieBreachingHammer: null
+SecBreachingHammer: null
 SunriseCrateSyndicateKordBundle: null
 # region Sunrise-End
 
