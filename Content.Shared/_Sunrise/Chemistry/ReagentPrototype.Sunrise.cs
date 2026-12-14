@@ -26,5 +26,6 @@ public sealed partial class ReagentIntoxicationMusic
     [DataField]
     public SoundSpecifier? Sound;
 
+    /// <summary>Проверяет, что выбран ровно один источник звука, не проверяя существование прототипа или аудиофайла.</summary>
     public bool HasSingleSoundSource => (MusicTape is not null) ^ (Sound is not null);
 }
