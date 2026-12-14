@@ -12,6 +12,9 @@
         Shock: 0.75
         Cold: 0.75
         Caustic: 0.75
+  - type: MovementModStatusEffect
+    walkSpeedModifier: 0.75
+    sprintSpeedModifier: 0.75
 
 - type: entity
   parent: [ StatusEffectClumsyAll, MobStatusEffectBase ]

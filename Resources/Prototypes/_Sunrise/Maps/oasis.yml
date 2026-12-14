@@ -56,9 +56,9 @@
             #science
             ResearchDirector: [ 1, 1 ]
             SeniorResearcher: [ 1, 1 ]
-            Scientist: [ 5, 5 ]
+            Scientist: [ 5, 6 ]
             ResearchAssistant: [ 5, 5 ]
-            Roboticist: [ 4, 4 ]
+            Roboticist: [ 1, 2 ]
             #security
             HeadOfSecurity: [ 1, 1 ]
             Warden: [ 1, 2 ]
@@ -71,7 +71,7 @@
             #supply
             Quartermaster: [ 1, 1 ]
             SalvageSpecialist: [ 3, 3 ]
-            MiningSpecialist: [ 1, 2 ]
+            MiningSpecialist: [ 1, 1 ]
             CargoTechnician: [ 3, 3 ]
             MailCarrier: [ 1, 2 ]
             #civilian
@@ -95,7 +95,7 @@
             ClownBorg: [ 1, 1 ]
             PeaceBorg: [ 1, 1 ]
             MedicalBorg: [ 1, 1 ]
-            SecurityBorg: [ 1, 1 ]
+            SecurityBorg: [ 1, 2 ]
         - type: StationGoal
           goals:
           - Shuttle
