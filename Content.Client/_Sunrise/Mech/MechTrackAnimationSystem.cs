@@ -15,8 +15,8 @@ public sealed partial class MechTrackAnimationSystem : EntitySystem
     /// <summary>
     /// Отвечает за включение и остановку анимации слоя гусениц на клиенте при изменении скорости и внешнего вида меха.
     /// </summary>
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     private readonly HashSet<EntityUid> _movingMechs = new();
     private float _checkTimer;
