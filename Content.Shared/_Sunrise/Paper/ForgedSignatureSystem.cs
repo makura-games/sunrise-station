@@ -122,8 +122,17 @@ public sealed partial class ForgedSignatureSystem : EntitySystem
     private void SetSignature(Entity<ForgedSignatureComponent> ent, string signature, EntityUid? user = null)
     {
         var text = signature.Trim();
-        if (text.Length > ent.Comp.MaxLength)
-            text = text[..ent.Comp.MaxLength];
+        var maxLength = ent.Comp.MaxLength;
+
+        if (maxLength <= 0)
+        {
+            text = string.Empty;
+        }
+        else if (text.Length > maxLength)
+        {
+            var cutLength = char.IsHighSurrogate(text[maxLength - 1]) ? maxLength - 1 : maxLength;
+            text = text[..cutLength].TrimEnd();
+        }
 
         var changed = ent.Comp.ForgedName != text;
         ent.Comp.ForgedName = text;
