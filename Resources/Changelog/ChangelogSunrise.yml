@@ -5432,3 +5432,15 @@
     message: Таран перемещен в сейф Термально-Ионного оружия ( сейф специального вооружения).
   id: 2081
   url: https://github.com/makura-games/sunrise-station/pull/4939
+- author: KaiserMaus
+  time: '2026-12-14T13:56:45.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлена возможность создания МЕХ-рельсотрона с помощью кожурки от банана.
+  id: 2082
+  url: https://github.com/makura-games/sunrise-station/pull/4968
+  media:
+  - url: https://github.com/user-attachments/assets/75458430-f71d-449a-83b5-21e97b0e289d
+    description: dotnet_y9e6E2mDVt
+  - url: https://github.com/user-attachments/assets/e09e4b8b-3598-4ef7-8cc2-c12656473244
+    description: Photos_z0YkggSoPS
