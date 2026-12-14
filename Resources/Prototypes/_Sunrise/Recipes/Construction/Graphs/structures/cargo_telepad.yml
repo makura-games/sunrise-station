@@ -8,7 +8,7 @@
     - to: telepad
       steps:
       - tag: SunriseCargoTelepadBoard
-        name: ent-CargoTelepadMachineCircuitboard
+        name: construction-graph-tag-cargo-telepad-board
         store: machine_board
         doAfter: 2
   - node: telepad
