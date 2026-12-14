@@ -12,9 +12,8 @@ namespace Content.Client._Sunrise.Mech;
 /// </summary>
 public sealed partial class MechTrackAnimationSystem : EntitySystem
 {
-    /// <summary>
-    /// Отвечает за включение и остановку анимации слоя гусениц на клиенте при изменении скорости и внешнего вида меха.
-    /// </summary>
+    // Отвечает за включение и остановку анимации слоя гусениц на клиенте при изменении скорости и внешнего вида меха.
+
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
 
@@ -38,6 +37,9 @@ public sealed partial class MechTrackAnimationSystem : EntitySystem
 
     private void OnMove(Entity<MechTrackAnimationComponent> ent, ref MoveEvent args)
     {
+        if (!IsAboveMinSpeed(ent))
+            return;
+
         if (_movingMechs.Add(ent))
             UpdateTrackAnimation(ent, true);
     }
@@ -66,18 +68,26 @@ public sealed partial class MechTrackAnimationSystem : EntitySystem
 
         foreach (var uid in _movingMechs.ToArray())
         {
-            if (!TryComp<MechTrackAnimationComponent>(uid, out var comp) || !TryComp<PhysicsComponent>(uid, out var physics))
+            if (!TryComp<MechTrackAnimationComponent>(uid, out var comp))
             {
                 _movingMechs.Remove(uid);
                 continue;
             }
 
-            if (physics.LinearVelocity.LengthSquared() <= comp.MinSpeed * comp.MinSpeed)
+            if (!IsAboveMinSpeed((uid, comp)))
             {
                 _movingMechs.Remove(uid);
                 UpdateTrackAnimation((uid, comp), false);
             }
         }
+    }
+
+    private bool IsAboveMinSpeed(Entity<MechTrackAnimationComponent> ent, PhysicsComponent? physics = null)
+    {
+        if (!Resolve(ent, ref physics, false))
+            return false;
+
+        return physics.LinearVelocity.LengthSquared() > ent.Comp.MinSpeed * ent.Comp.MinSpeed;
     }
 
     private void UpdateTrackAnimation(Entity<MechTrackAnimationComponent> ent, bool isMoving, SpriteComponent? sprite = null)
