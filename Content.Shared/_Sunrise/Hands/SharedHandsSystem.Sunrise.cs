@@ -11,6 +11,9 @@ namespace Content.Shared.Hands.EntitySystems;
 
 public abstract partial class SharedHandsSystem
 {
+    /// <summary>
+    /// Отвечает за замену удерживаемых в руках предметов и размещение результатов
+    /// </summary>
     [Dependency] private INetManager _net = default!;
 
     /// <summary>
