@@ -191,10 +191,16 @@ public abstract partial class SharedDeliverySystem : EntitySystem
         return true;
     }
 
-    private void OpenDelivery(Entity<DeliveryComponent> ent, EntityUid user, bool attemptPickup = true, bool force = false)
+     private void OpenDelivery(Entity<DeliveryComponent> ent, EntityUid user, bool attemptPickup = true, bool force = false)
     {
         var deliveryName = _nameModifier.GetBaseName(ent.Owner);
-        // Sunrise added start - размещение содержимого письма в основной руке и пустой обёртки в соседней свободной руке
+
+        _audio.PlayPredicted(ent.Comp.OpenSound, user, user);
+
+        var ev = new DeliveryOpenedEvent(user);
+        RaiseLocalEvent(ent, ref ev);
+
+        // Sunrise added start - откладываем сброс обёртки, если отправление находится в руке игрока
         // if (attemptPickup)
         //     _hands.TryDrop(user, ent);
         var wasHeld = attemptPickup && _hands.IsHolding(user, ent, out _);
@@ -221,45 +227,18 @@ public abstract partial class SharedDeliverySystem : EntitySystem
 
         if (attemptPickup)
         {
-            // Sunrise added start - замена обёртки письмом в основной руке и подбор пустой обёртки в свободную вторую руку
+            // Sunrise added start - замена обёртки письмом в основной руке и подбор пустой обёртки в соседнюю руку
             // foreach (var entity in container.ContainedEntities.ToArray())
             // {
             //     _hands.PickupOrDrop(user, entity);
             // }
-            var contents = container.ContainedEntities.ToArray();
-            if (contents.Length == 0)
-            {
-                if (wasHeld)
-                    _hands.TryDrop(user, ent);
-            }
-            else
-            {
-                for (var i = 0; i != contents.Length; i++)
-                {
-                    if (i == 0 && wasHeld)
-                    {
-                        if (!_hands.TryPickupReplacing(user, contents[i], ent))
-                        {
-                            _hands.TryDrop(user, ent);
-                            _hands.PickupOrDrop(user, contents[i]);
-                        }
-                    }
-                    else
-                    {
-                        _hands.PickupOrDrop(user, contents[i]);
-                    }
-                }
-
-                if (wasHeld)
-                    _hands.TryPickupAnyHand(user, ent);
-            }
+            EjectOpenedDeliveryToHands(ent, user, container, wasHeld);
             // Sunrise added end
         }
         else
         {
             _container.EmptyContainer(container, true);
         }
-
     }
 
     #region Visual Updates

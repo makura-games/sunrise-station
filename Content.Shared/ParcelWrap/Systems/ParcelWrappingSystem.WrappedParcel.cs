@@ -1,6 +1,5 @@
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
-using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Materials;
@@ -16,7 +15,6 @@ namespace Content.Shared.ParcelWrap.Systems;
 public sealed partial class ParcelWrappingSystem
 {
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedHandsSystem _handsSystem = default!; // Sunrise edit - зависимость для подбора обёртки посылки в руку
 
     private void InitializeWrappedParcel()
     {
@@ -137,9 +135,8 @@ public sealed partial class ParcelWrappingSystem
     /// </returns>
     private EntityUid? UnwrapInternal(EntityUid? user, Entity<WrappedParcelComponent> parcel)
     {
-         var parcelTransform = Transform(parcel);
-        // Sunrise edit - сохраняем координаты посылки до отсоединения, чтобы при занятых руках обёртка не попала в nullspace
-        var parcelCoords = parcelTransform.Coordinates;
+        var parcelTransform = Transform(parcel);
+        var parcelCoords = parcelTransform.Coordinates; // Sunrise edit - сохранение координат посылки до отсоединения
         _audio.PlayPredicted(parcel.Comp.UnwrapSound, parcelCoords, user);
 
         var containedEntity = parcel.Comp.Contents.ContainedEntity;
@@ -158,9 +155,7 @@ public sealed partial class ParcelWrappingSystem
             {
                 // Make space in the container for the parcel contents.
                 _container.Remove((parcel, null, null), outerContainer, force: true);
-                // Sunrise added start - перенос удаляемой посылки в nullspace для защиты предсказания слота руки
-                _transform.DetachEntity(parcel, parcelTransform);
-                // Sunrise added end
+                _transform.DetachEntity(parcel, parcelTransform); // Sunrise edit - перенос посылки в nullspace для защиты предсказания слота руки
                 _container.InsertOrDrop((parcelContents, null, null), outerContainer);
             }
         }
@@ -168,12 +163,10 @@ public sealed partial class ParcelWrappingSystem
         // Spawn unwrap trash.
         if (parcel.Comp.UnwrapTrash is { } trashProto)
         {
-            // Sunrise added start - спавн обёртки по сохранённым координатам и подбор во вторую руку при наличии места
+            // Sunrise added start - спавн обёртки в свободную руку или на пол с привязкой к сетке
             // var trash = PredictedSpawnAtPosition(trashProto, parcelTransform.Coordinates);
             // _transform.DropNextTo((trash, null), (parcel, parcelTransform));
-            var trash = PredictedSpawnAtPosition(trashProto, parcelCoords);
-            if (user == null || !_handsSystem.TryPickupAnyHand(user.Value, trash))
-                _transform.SetCoordinates(trash, parcelCoords);
+            SpawnUnwrapTrashInHandOrDrop(user, trashProto, parcelCoords);
             // Sunrise added end
         }
 
