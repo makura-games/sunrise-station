@@ -19,6 +19,11 @@ knowledge_base:
 
 reviews:
   profile: assertive
+  request_changes_workflow: false
+  fail_commit_status: true
+  auto_review:
+    drafts: true
+    auto_pause_after_reviewed_commits: 0
   path_instructions:
     - path: "**/*"
       instructions: |
@@ -184,7 +189,6 @@ reviews:
       rule_dirs:
         - ".coderabbit/ast-grep/rules"
   auto_apply_labels: true
-  allow_label_editing: true
   labeling_instructions:
     - label: "🗺️ Карты 🗺️"
       instructions: "Применить, когда PR содержит изменения в файлах карт (.yml файлы в папках Resources/Maps/ или Resources/Prototypes/Maps/)"

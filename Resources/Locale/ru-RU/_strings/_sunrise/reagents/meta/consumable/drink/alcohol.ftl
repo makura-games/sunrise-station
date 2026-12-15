@@ -70,6 +70,10 @@ reagent-desc-the-sun-also-rises = Крепкий коктейль мутного
 reagent-name-whiskey-sour = виски сауэр
 reagent-desc-whiskey-sour = В чём секретный ингредиент? Яйца. Это яйца.
 
+reagent-name-vodkizine = водкизин
+reagent-desc-vodkizine = Лечебное средство на основе водки, рецепт которого строго засекречен.
+reagent-name-redrum = янзер
+reagent-desc-redrum = Лечебное средство на основе рома, приготовленное по пиратскому секретному рецепту, вкусивший сего рома или заработает на последующее лечение или умрет в бою.
 reagent-name-yorsh = ёрш
 reagent-desc-yorsh = Вкус беззаботного детства.
 
@@ -95,19 +99,9 @@ reagent-name-bramble = брамбл
 reagent-desc-bramble = Ягодки, джин, и довольно стрёмный вид.
 
 reagent-name-maiTai = май тай
-reagent-desc-maiTai = Первый человек, попробовавший этот коктейль, воскликнул: ”Mai tai — roa ae!”. Что в переводе с тайского означает... Да откуда мне знать? Звучит круто!
-
+reagent-desc-maiTai = Первый человек, попробовавший этот коктейль, воскликнул: «Май Тай — роа ай». Что в переводе с тайского означает... Да откуда мне знать? Звучит круто!
 reagent-name-paloma = палома
 reagent-desc-paloma = Сверху ковбои. Снизу маракасы. Что же выбрать?
 
 reagent-name-boyarsky = боярский
 reagent-desc-boyarsky = Что делать, если ты устал от жизни? СМЕШИВАТЬ ВОДКУ!
-
-reagent-name-vodkizine = водкизин
-reagent-desc-vodkizine = Лечебное средство на основе водки, рецепт которого строго засекречен.
-reagent-name-redrum = янзер
-reagent-desc-redrum = Лечебное средство на основе рома, приготовленное по пиратскому секретному рецепту.
-
-reagent-name-dark-red-rum = ятсащ янзер
-
-reagent-desc-dark-red-rum = Неразбавленный янзер двойной дистиляции, вкусивший сего рома или заработает на последующе лечение или умрет в бою.

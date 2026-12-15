@@ -1,3 +1,59 @@
+- type: antagSpecifier
+  parent: BaseAntagSpecifier
+  id: SunrisePirateCaptain
+  prefRoles: [ PirateCaptain ]
+  fallbackRoles: [ PirateCrew ]
+  spawnerPrototype: SpawnPointPirateCaptain
+  pickPlayer: false
+  briefing:
+    text: pirate-role-greeting
+    color: "#a15608"
+    sound:
+      path: "/Audio/Ambience/Antag/pirate_start.ogg"
+      params:
+        volume: -12
+  components:
+  - type: PirateAccent
+  - type: PirateIcon
+  - type: RandomMetadata
+    nameSegments:
+    - NamesDeathCommandoFirst
+    - NamesDeathCommandoLast
+    nameFormat: name-format-pirate-captain
+  - type: NpcFactionMember
+    factions:
+    - Pirate
+  mindRoles:
+  - MindRolePirateCaptain
+
+- type: antagSpecifier
+  parent: BaseAntagSpecifier
+  id: SunrisePirateCrew
+  prefRoles: [ PirateCrew ]
+  fallbackRoles: [ PirateCaptain ]
+  spawnerPrototype: SpawnPointPirateCrew
+  pickPlayer: false
+  briefing:
+    text: pirate-role-greeting
+    color: "#a15608"
+    sound:
+      path: "/Audio/Ambience/Antag/pirate_start.ogg"
+      params:
+        volume: -12
+  components:
+  - type: PirateAccent
+  - type: PirateIcon
+  - type: RandomMetadata
+    nameSegments:
+    - NamesDeathCommandoFirst
+    - NamesDeathCommandoLast
+    nameFormat: name-format-pirate-crew
+  - type: NpcFactionMember
+    factions:
+    - Pirate
+  mindRoles:
+  - MindRolePirate
+
 - type: entity
   abstract: true
   parent: BaseGameRule
@@ -27,84 +83,17 @@
     startAnnouncement: null
     maxOccurrences: 1
   - type: AntagSelection
-    definitions:
-    - prefRoles: [ PirateCaptain ]
-      fallbackRoles: [ PirateCrew ]
-      spawnerPrototype: SpawnPointPirateCaptain
-      pickPlayer: false
-      min: 1
-      max: 1
-      briefing:
-        text: pirate-role-greeting
-        color: "#a15608"
-        sound:
-          path: "/Audio/Ambience/Antag/pirate_start.ogg"
-          params:
-            volume: -12
-      components:
-      - type: PirateAccent
-      - type: PirateIcon
-      - type: RandomMetadata
-        nameSegments:
-        - NamesDeathCommando
-        nameFormat: name-format-pirate-captain
-      - type: NpcFactionMember
-        factions:
-        - Pirate
-      mindRoles:
-      - MindRolePirateCaptain
-    - prefRoles: [ PirateCrew ]
-      fallbackRoles: [ PirateCaptain ]
-      spawnerPrototype: SpawnPointPirateCrew
-      pickPlayer: false
-      min: 2
-      max: 8
+    antags:
+    - !type:FixedAntagCount
+      proto: SunrisePirateCaptain
+    - !type:LinearAntagCount
+      proto: SunrisePirateCrew
       playerRatio: 10
-      briefing:
-        text: pirate-role-greeting
-        color: "#a15608"
-        sound:
-          path: "/Audio/Ambience/Antag/pirate_start.ogg"
-          params:
-            volume: -12
-      components:
-      - type: PirateAccent
-      - type: PirateIcon
-      - type: RandomMetadata
-        nameSegments:
-        - NamesDeathCommando
-        nameFormat: name-format-pirate-crew
-      - type: NpcFactionMember
-        factions:
-        - Pirate
-      mindRoles:
-      - MindRolePirate
-    - prefRoles: [ PirateCrew ]
-      fallbackRoles: [ PirateCaptain ]
-      spawnerPrototype: SpawnPointPirateCrew
-      pickPlayer: false
-      min: 0
-      max: 1
+      range: { min: 2, max: 8 }
+    - !type:LinearAntagCount
+      proto: SunrisePirateCrew
       playerRatio: 80
-      briefing:
-        text: pirate-role-greeting
-        color: "#a15608"
-        sound:
-          path: "/Audio/Ambience/Antag/pirate_start.ogg"
-          params:
-            volume: -12
-      components:
-      - type: PirateAccent
-      - type: PirateIcon
-      - type: RandomMetadata
-        nameSegments:
-        - NamesDeathCommando
-        nameFormat: name-format-pirate-crew
-      - type: NpcFactionMember
-        factions:
-        - Pirate
-      mindRoles:
-      - MindRolePirate
+      range: { min: 0, max: 1 }
 
 - type: entity
   parent: BasePiratesRule
@@ -114,56 +103,12 @@
   - type: GameRule
     minPlayers: 40
   - type: AntagSelection
-    definitions:
-    - prefRoles: [ PirateCrew ]
-      fallbackRoles: [ PirateCaptain ]
-      spawnerPrototype: SpawnPointPirateCrew
-      pickPlayer: false
-      min: 2
-      max: 8
+    antags:
+    - !type:LinearAntagCount
+      proto: SunrisePirateCrew
       playerRatio: 10
-      briefing:
-        text: pirate-role-greeting
-        color: "#a15608"
-        sound:
-          path: "/Audio/Ambience/Antag/pirate_start.ogg"
-          params:
-            volume: -12
-      components:
-      - type: PirateAccent
-      - type: PirateIcon
-      - type: RandomMetadata
-        nameSegments:
-        - NamesDeathCommando
-        nameFormat: name-format-pirate-crew
-      - type: NpcFactionMember
-        factions:
-        - Pirate
-      mindRoles:
-      - MindRolePirate
-    - prefRoles: [ PirateCrew ]
-      fallbackRoles: [ PirateCaptain ]
-      spawnerPrototype: SpawnPointPirateCrew
-      pickPlayer: false
-      min: 0
-      max: 1
+      range: { min: 2, max: 8 }
+    - !type:LinearAntagCount
+      proto: SunrisePirateCrew
       playerRatio: 80
-      briefing:
-        text: pirate-role-greeting
-        color: "#a15608"
-        sound:
-          path: "/Audio/Ambience/Antag/pirate_start.ogg"
-          params:
-            volume: -12
-      components:
-      - type: PirateAccent
-      - type: PirateIcon
-      - type: RandomMetadata
-        nameSegments:
-        - NamesDeathCommando
-        nameFormat: name-format-pirate-crew
-      - type: NpcFactionMember
-        factions:
-        - Pirate
-      mindRoles:
-      - MindRolePirate
+      range: { min: 0, max: 1 }

@@ -4,6 +4,7 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.Pirate;
+using Content.Shared.Cargo.Components;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Station.Components;
 

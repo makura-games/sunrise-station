@@ -15,11 +15,14 @@ pirate-list-start = Пиратами были:
 pirate-list-name-user = - {$name} ({$user})
 pirate-briefing = Вы пират, которому отчаянно нужны деньги. Грабьте станцию и продавайте её имущество, чтобы заработать как можно больше.
 
-name-format-pirate-captain = Капитан {$part0}
-name-format-pirate-crew = {$part0}
+name-format-pirate-captain = Капитан {$part0} {$part1}
+name-format-pirate-crew = {$part0} {$part1}
 
 cargo-account-pirate-name = Сокровищница космических пиратов
 cargo-account-pirate-code = SPH
+
+uplink-pirate-radio-implanter-name = пиратский радиоимплантер
+uplink-pirate-radio-implanter-desc = Вживляет доступ к пиратскому радиоканалу, позволяя скрытно общаться без гарнитуры.
 pirateproduct-category-name-weapons = Оружие
 pirateproduct-category-name-armor = Броня
 pirateproduct-category-name-ammo = Боеприпасы

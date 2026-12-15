@@ -1,19 +1,15 @@
 ent-CrateFunSprayPaints = ящик с краской
     .desc = Ящик, содержащий несколько баллончиков с краской.
     .suffix = Аэрозольная краска
-
 ent-CrateGreytide = ящик грейтайда
     .desc = Ящик с вещичками для самых юных грейтайдов.
     .suffix = Дебаг
-
-ent-CrateGreytideMakeshiftWeapons = ящик грейтайда с самодельным оружием
+ent-CrateGreytideMakeshiftWeapons = грейтайд ящик самоделок
     .desc = Ящик грейтайда с несколькими случайными образцами самодельного оружия.
     .suffix = Самодельное оружие
-
-ent-CrateGreytideImprovisedWeapons = ящик грейтайда с импровизированным оружием
+ent-CrateGreytideImprovisedWeapons = грейтайд ящик импровизированного оружия
     .desc = Ящик грейтайда с несколькими случайными образцами импровизированного оружия.
     .suffix = Импровизированное оружие
-
-ent-CrateGreytideForgedWeapons = ящик грейтайда с кованым оружием
+ent-CrateGreytideForgedWeapons = грейтайд ящик кованого оружия
     .desc = Ящик грейтайда с несколькими случайными образцами кованого оружия.
     .suffix = Кованое оружие

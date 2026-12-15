@@ -8,13 +8,13 @@ using Content.Server.RandomMetadata;
 using Content.Server.Roles;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.Pirate;
+using Content.Shared.Antag;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Clothing;
 using Content.Shared.Dataset;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
-using Robust.Server.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Pirates.GameTicking;
@@ -24,7 +24,6 @@ public sealed class PiratesRuleSystem : GameRuleSystem<PiratesRuleComponent>
     [Dependency] private readonly AntagSelectionSystem _antag = default!;
     [Dependency] private readonly LoadoutSystem _loadout = default!;
     [Dependency] private readonly MetaDataSystem _meta = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly RandomMetadataSystem _randomMetadata = default!;
     [Dependency] private readonly StationSystem _station = default!;
 
@@ -34,9 +33,10 @@ public sealed class PiratesRuleSystem : GameRuleSystem<PiratesRuleComponent>
     private const string PirateCaptainNameFormat = "name-format-pirate-captain";
     private const string PirateCrewNameFormat = "name-format-pirate-crew";
 
-    private static readonly ProtoId<LocalizedDatasetPrototype> PirateNameDataset = "NamesDeathCommando";
+    private static readonly ProtoId<LocalizedDatasetPrototype> PirateFirstNameDataset = "NamesDeathCommandoFirst";
+    private static readonly ProtoId<LocalizedDatasetPrototype> PirateLastNameDataset = "NamesDeathCommandoLast";
 
-    private static readonly List<ProtoId<LocalizedDatasetPrototype>> PirateNameSegments = [PirateNameDataset];
+    private static readonly List<ProtoId<LocalizedDatasetPrototype>> PirateNameSegments = [PirateFirstNameDataset, PirateLastNameDataset];
     private static readonly List<ProtoId<RoleLoadoutPrototype>> PirateRoleLoadout = ["RoleSurvivalEVA"];
 
     private static readonly List<ProtoId<StartingGearPrototype>> ScoonerCrewGear =
@@ -110,7 +110,7 @@ public sealed class PiratesRuleSystem : GameRuleSystem<PiratesRuleComponent>
 
     private void OnAfterAntagEntitySelected(Entity<PiratesRuleComponent> ent, ref AfterAntagEntitySelectedEvent args)
     {
-        var playerCount = _antag.GetTotalPlayerCount(_player.Sessions);
+        var playerCount = _antag.GetActivePlayers().Count();
         var isCaptain = HasMindRole(args.Def, PirateCaptainMindRole);
 
         _loadout.Equip(args.EntityUid, GetGear(playerCount, isCaptain), PirateRoleLoadout);
@@ -118,13 +118,6 @@ public sealed class PiratesRuleSystem : GameRuleSystem<PiratesRuleComponent>
         var name = GenerateRandomPirateName(isCaptain);
         _meta.SetEntityName(args.EntityUid, name, MetaData(args.EntityUid));
 
-        var assignedMinds = args.GameRule.Comp.AssignedMinds;
-        if (assignedMinds.Count != 0)
-        {
-            var lastIndex = assignedMinds.Count - 1;
-            var (mind, _) = assignedMinds[lastIndex];
-            assignedMinds[lastIndex] = (mind, name);
-        }
     }
 
     private void OnRuleLoadedGrids(Entity<PiratesRuleComponent> ent, ref RuleLoadedGridsEvent args)
@@ -193,7 +186,7 @@ public sealed class PiratesRuleSystem : GameRuleSystem<PiratesRuleComponent>
         return _randomMetadata.GetRandomFromSegments(PirateNameSegments, loc);
     }
 
-    private static bool HasMindRole(AntagSelectionDefinition def, string roleId)
+    private static bool HasMindRole(AntagSpecifierPrototype def, string roleId)
     {
         if (def.MindRoles == null)
             return false;

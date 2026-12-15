@@ -89,9 +89,6 @@
   - type: Speech
     speechSounds: Parrot
     speechVerb: Parrot
-  - type: Vocal
-    sounds:
-      Unsexed: Parrot
   - type: ActiveListener
   - type: Vocalizer
   - type: RadioVocalizer
@@ -113,6 +110,8 @@
       components:
       - SecretStash
       - WrappedParcel
+  - type: Vocal
+    emoteSounds: UnisexSilicon
   - type: Tag
     tags:
     - SiliconEmotes

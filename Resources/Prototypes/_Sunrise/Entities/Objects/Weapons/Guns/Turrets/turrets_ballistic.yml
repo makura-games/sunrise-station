@@ -155,6 +155,7 @@
     - state: panel
       renderingStrategy: NoRotation
   - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
   - type: Destructible
     thresholds:
@@ -825,7 +826,6 @@
     - !type:GroupSelector
       weight: 5
       children:
-      - id: MagazineBoxBelt127Blast
       - id: MagazineBoxBelt127Frag
 
 - type: entity

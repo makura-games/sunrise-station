@@ -39,6 +39,7 @@ uplink-grenade-launcher-emp-extended-ammo-desc = An extended 15-shell EMP cartri
 uplink-magazine-siar52-name = SMG Magazine (.25 caseless)
 uplink-pistol-stechkin-magazine-name = Pistol Magazine .40
 uplink-pistol-stechkin-magazine-desc = A 10-round pistol magazine, compatible with Stechkin series pistols.
+uplink-pistol-magazine-vector-super-desc = A 24-round SMG magazine. Compatible with the Vector Super.
 uplink-magazine-siar52-desc = A 30-round SMG magazine. Compatible with SIAR-52.
 uplink-magazine-bulldog-uraniumslug-desc = Shotgun magazine with 8 shells filled with uranium slugs. Compatible with the Bulldog.
 uplink-magazine-bulldog-uranium-desc = Shotgun magazine with 8 shells filled with uranium pellet. Compatible with the Bulldog.
@@ -59,7 +60,6 @@ uplink-pirate-ammo-magnum-ap-name = Bulk speedloaders (.45 magnum AP)
 uplink-pirate-ammo-hristov-name = Bulk ammunition boxes (15mm)
 uplink-pirate-ammo-hristov-ap-name = Bulk ammunition boxes (15mm AP)
 uplink-pirate-ammo-hristov-frag-name = Bulk ammunition boxes (15mm frag)
-uplink-pirate-ammo-hristov-blast-name = Bulk ammunition boxes (15mm blast)
 uplink-pirate-ammo-improvised-rifle-name = Bulk ammunition boxes (7.62 improvised)
 uplink-pirate-ammo-improvised-shotgun-name = Bulk ammunition boxes (12 gauge improvised)
 uplink-pirate-ammo-improvised-pistol-name = Bulk ammunition boxes (.35 auto improvised)
@@ -87,6 +87,13 @@ uplink-pirate-ammo-308-mixed-name = Bulk basic magazines (.308)
 
 uplink-magazine-127hp-desc = A Bauer SR-127 magazine with 7 hollow point rounds. Trades almost all breaching power for massive personnel damage.
 uplink-sniper-ammo-hp-desc = A box of 14 hollow point cartridges for the Hristov sniper rifle or SR-127. Trades almost all breaching power for massive personnel damage.
+
+## Weapons (Sunrise)
+
+uplink-vector-super-bundle-name = Vector Super Bundle
+uplink-vector-super-bundle-desc = The iconic Vector Super submachine gun bundled with 12 assorted magazines.
+uplink-vector-super-name = Vector Super
+uplink-vector-super-desc = The iconic Vector Super submachine gun bundled with a box of standard .40-caliber ammunition.
 
 ## Misc
 
@@ -134,8 +141,6 @@ uplink-uzi-name = Uzi Submachine Gun
 uplink-uzi-desc = A lightweight and iconic submachine gun with a large magazine and high rate of fire.
 uplink-stechkin-aps-name = Stechkin APS
 uplink-stechkin-aps-desc = A high-quality firearm in a powerful caliber, created for truly special agents.
-uplink-SyndieBreachingHammer-name = breaching hammer
-uplink-SyndieBreachingHammer-desc = A big, heavy hammer with a long handle. For rocks, skulls, walls, bones — no difference. The last thing you'll hear is a crunch or a grind. Opens airlocks better than SB's ram. Competitors have crash tests and certificates. We have a low-budget snuff parody of American Psycho.
 uplink-goldendeagle-name = Golden Desert Eagle
 uplink-goldendeagle-desc = Uses .45 magnum rounds. Engraved: "All I have left of him in my memory are two gold-plated Desert Eagle .45s."
 uplink-cornivoregloves-name = Cornivore Crimson Harvest Gloves
@@ -166,6 +171,8 @@ uplink-pirate-borg-random-desc = Calls in a random derelict cyborg with pirate l
 
 ## Equipment
 
+uplink-experimental-eshield-name = Experimental Energy Shield
+uplink-experimental-eshield-desc = An even more exotic energy shield that reflects nearly all laser beams and provides some protection against bullets and other physical attacks. It has a built-in self-recharging battery, but its frame can still fail after several cycles of active charging and discharging.
 uplink-hypo-name = Gorlax Hypospray
 uplink-hypo-desc = A chemical hypospray manufactured by the Syndicate, capable of instantly injecting up to 20u of reagents. Starts empty.
 uplink-polytrinic-acid-chemistry-bottle-name = Polytrinic Acid
@@ -213,6 +220,8 @@ uplink-mech-teleporter-death-desc = Contains a Death Ripley MK-II and a syndicat
 
 uplink-mech-teleporter-assault-name = Assault Mech teleporter
 uplink-mech-teleporter-assault-desc = Contains a Cybersun Dark Gygax light combat mech, a syndicate repair toolbox, and a toy Gygax. The mech arrives with its current integrated equipment.
+uplink-rover-assembly-crate-name = Rover assembly crate
+uplink-rover-assembly-crate-desc = Contains a Durand chassis, Rover armor plates, control electronics, an advanced signaler, and a Syndicate repair toolbox. Other common mech parts must be obtained separately.
 
 ## Mechs equipment
 
@@ -230,8 +239,8 @@ uplink-mech-equipment-ion-name = Mk.IV Ion Heavy Cannon
 uplink-mech-equipment-ion-desc = Mounted ion cannon with a high energy cost. Extremely effective against synthetics, robots, and other mechs.
 uplink-mech-equipment-chain-sword-name = exosuit chainsword
 uplink-mech-equipment-chain-sword-desc = A brutal melee attachment for cutting through targets that get too close to the mech.
-uplink-mech-equipment-kord-name = mounted "Kord"
-uplink-mech-equipment-kord-desc = Heavy 12.7 x 108 mm machine gun with high recoil and strong sustained fire.
+uplink-mech-equipment-kord-name = Kord weapon crate
+uplink-mech-equipment-kord-desc = A crate containing a mounted 12.7 x 108 mm Kord machine gun and two spare ammunition belts.
 uplink-mech-equipment-amlg90-name = AMLG90
 uplink-mech-equipment-amlg90-desc = Burst-fire laser machine gun for combat mechs.
 uplink-mech-equipment-vindictor-name = mounted MG-100 Vindicator minigun
@@ -288,6 +297,10 @@ uplink-ammo-lmguraniumkit-desc = Reloading! Contains 8 uranium magazines for the
 
 uplink-energy-dome-name = Personal energy dome
 uplink-energy-dome-desc = A personal shield generator that protects the wearer from lasers and bullets but prevents from using ranged weapons himself. Comes with a small power cell.
+uplink-energy-dome-personal-name = Personal energy dome
+uplink-energy-dome-personal-desc = A small shield generator that protects its wearer from lasers and bullets but prevents them from using ranged weapons. It uses a power cell and is not bound to an operator, so anyone can pick it up and activate it.
+uplink-energy-dome-grenade-name = Deployable portable shield generator
+uplink-energy-dome-grenade-desc = A deployable portable generator that creates a temporary Syndicate energy shield.
 
 uplink-syndicate-teleporter-name = Hand syndicate teleporter
 uplink-syndicate-teleporter-desc = An experimental hand teleporting device. Teleports its owner forward in a small area. Be careful not to end up in the wall.
@@ -307,10 +320,8 @@ uplink-x4-name = Composition X-4
 uplink-x4-desc = Used to put even bigger holes in areas you really hate.
 uplink-x4-bundle-name = X-4 Bundle
 uplink-x4-bundle-desc = A bundle of eight X-4. You must really want to blow the hell out of something.
-uplink-shuttle-board-name = Syndicate shuttle console board
-uplink-shuttle-board-desc = A computer printed circuit board for a syndicate shuttle console.
 uplink-shuttle-bundle-name = Syndicate shuttle crate
-uplink-shuttle-bundle-desc = Everything but the shuttle board. It's a shuttle in a crate* (Some assembly required).
+uplink-shuttle-bundle-desc = A bundle with everything needed to assemble a Syndicate shuttle. (Some assembly required).
 uplink-friendship-bundle-name = Friendship bundle
 uplink-lube-grenade-name = Lube Grenade
 uplink-lube-grenade-desc = A grenade that spreads a slippery cloud of lube around the detonation area.
