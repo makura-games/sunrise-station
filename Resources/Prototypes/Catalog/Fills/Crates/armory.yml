@@ -40,7 +40,7 @@
         children:
         - id: WeaponSniperMosin
           amount: 3
-        - id: SpeedLoaderLightRifle
+        - id: SpeedLoaderHeavyRifleRFMJ # Sunrise-Edit #Mosin uses 7.62x54mmR ammo
           amount: 12
 
 - type: entity
