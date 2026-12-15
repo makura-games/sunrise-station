@@ -1606,6 +1606,10 @@
     radius: 2
     energy: 0.33
     color: "#55FF55"
+  - type: Projectile
+    damage:
+      types:
+        Heat: 0
   - type: Solution
     id: ammo
     solution:

@@ -4,8 +4,8 @@ meta:
   engineVersion: 289.0.3
   forkId: ""
   forkVersion: ""
-  time: 12/01/2026 01:29:54
-  entityCount: 360
+  time: 12/15/2026 15:40:52
+  entityCount: 346
 maps: []
 grids:
 - 2
@@ -240,13 +240,6 @@ entities:
       devices:
       - 120
       - 284
-- proto: BluespaceImplanter
-  entities:
-  - uid: 208
-    components:
-    - type: Transform
-      parent: 2
-      pos: 2.4783566,0.71347153
 - proto: BoxAbductorHandcuffs
   entities:
   - uid: 287
@@ -685,14 +678,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 0.5,6.5
-- proto: DeathAcidifierImplant
-  entities:
-  - uid: 301
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 2.5977695,0.41837662
 - proto: DebugAPCRecharging
   entities:
   - uid: 8
@@ -727,38 +712,6 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 2.4935508,0.5434637
-- proto: EyeImplantMedical
-  entities:
-  - uid: 348
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 3.170971,0.5643117
-- proto: EyeImplantSecurity
-  entities:
-  - uid: 324
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 3.4106724,0.53304005
-- proto: EyeImplantSyndie
-  entities:
-  - uid: 317
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 3.6816406,0.5434637
-- proto: EyeImplantWelding
-  entities:
-  - uid: 318
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 3.4002507,0.6789745
 - proto: FatExtractor
   entities:
   - uid: 203
@@ -1188,13 +1141,20 @@ entities:
       fingerprints: []
       fibers: []
       dNAs: []
-- proto: ImplanterAdmeme
+- proto: Implanter
   entities:
   - uid: 91
     components:
     - type: Transform
       parent: 2
       pos: 2.3377316,0.86972153
+- proto: ImplantExtractor
+  entities:
+  - uid: 160
+    components:
+    - type: Transform
+      parent: 2
+      pos: 4.5,3.5
 - proto: LightImplant
   entities:
   - uid: 300
@@ -1203,21 +1163,6 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 2.5665042,0.5434637
-- proto: MacroBombImplant
-  entities:
-  - uid: 276
-    components:
-    - type: Transform
-      parent: 2
-      pos: 2.7853622,0.6515989
-- proto: MicroBombImplant
-  entities:
-  - uid: 315
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 2.4935508,0.5226158
 - proto: NitrousOxideTankFilled
   entities:
   - uid: 11
@@ -1255,38 +1200,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 4.5,-1.5
-- proto: RandomImplantCaseSpawner
-  entities:
-  - uid: 355
-    components:
-    - type: Transform
-      parent: 2
-      pos: 3.5,0.5
-  - uid: 356
-    components:
-    - type: Transform
-      parent: 2
-      pos: 2.5,0.5
-  - uid: 357
-    components:
-    - type: Transform
-      parent: 2
-      pos: 3.5,0.5
-  - uid: 358
-    components:
-    - type: Transform
-      parent: 2
-      pos: 2.5,0.5
-  - uid: 359
-    components:
-    - type: Transform
-      parent: 2
-      pos: 3.5,0.5
-  - uid: 360
-    components:
-    - type: Transform
-      parent: 2
-      pos: 2.5,0.5
 - proto: SignalButton
   entities:
   - uid: 67
@@ -1354,12 +1267,6 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -0.5,-1.5
-  - uid: 160
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: 4.5,3.5
   - uid: 161
     components:
     - type: Transform
@@ -1386,12 +1293,11 @@ entities:
       pos: 2.154114,8.243802
 - proto: TurboItemRecharger
   entities:
-  - uid: 346
+  - uid: 208
     components:
     - type: Transform
       parent: 2
-      rot: 1.5707963267948966 rad
-      pos: 4.5,3.5
+      pos: 3.5,0.5
 - proto: VendingMachineAbductorDispenser
   entities:
   - uid: 213
