@@ -1866,7 +1866,7 @@
 - type: listing
   id: UplinkSyndicateBombEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 7
   categories:
@@ -1883,7 +1883,7 @@
 - type: listing
   id: UplinkSyndicateBombNukieEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 9
   categories:
