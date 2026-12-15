@@ -5474,3 +5474,10 @@
   url: https://github.com/makura-games/sunrise-station/pull/4773
   media:
   - url: https://github.com/user-attachments/assets/c146c617-857f-4603-a8ed-4b577807daf0
+- author: Fooksy2304
+  time: '2026-12-15T11:52:23.0000000+00:00'
+  changes:
+  - type: Add
+    message: добавлена индикация длительности  процесса крафта
+  id: 2086
+  url: https://github.com/makura-games/sunrise-station/pull/4955
