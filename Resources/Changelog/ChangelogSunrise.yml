@@ -5481,3 +5481,15 @@
     message: добавлена индикация длительности  процесса крафта
   id: 2086
   url: https://github.com/makura-games/sunrise-station/pull/4955
+- author: KaiserMaus
+  time: '2026-12-15T18:00:08.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлено визуализация попаданий по стенам из огнестрела.
+  id: 2087
+  url: https://github.com/makura-games/sunrise-station/pull/4327
+  media:
+  - url: https://github.com/user-attachments/assets/77364e1f-0612-4a88-bbed-7431040cf7ec
+    description: image
+  - url: https://github.com/user-attachments/assets/75db7d1d-4f1c-4e35-8e82-3b40e43283a5
+    description: dotnet_6RX8TWF3wg
