@@ -13,9 +13,7 @@ public sealed partial class BulletholeComponent : Component
 
 [RegisterComponent]
 [Access(typeof(BulletholeSystem))]
-public sealed partial class BulletholeGeneratorComponent : Component
-{
-}
+public sealed partial class BulletholeGeneratorComponent : Component;
 
 [Serializable, NetSerializable]
 public enum BulletholeVisuals : byte
