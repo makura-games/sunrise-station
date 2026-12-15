@@ -424,15 +424,8 @@ public sealed partial class MoodSystem : EntitySystem
             session.Channel);
     }
 
-    public void UpdateAppearance(EntityUid uid, MoodComponent? component = null, AppearanceComponent? appearance = null)
+    public void UpdateAppearance(EntityUid uid, MoodComponent component, AppearanceComponent? appearance = null)
     {
-        if (!Resolve(uid, ref component))
-            return;
-
-        if (!HasComp<MoodVisualsComponent>(uid))
-            return;
-
-        appearance ??= EnsureComp<AppearanceComponent>(uid);
         _appearance.SetData(uid, MoodVisuals.CurrentMoodThreshold, component.CurrentMoodThreshold, appearance);
     }
 }
