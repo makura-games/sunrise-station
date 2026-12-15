@@ -2,14 +2,7 @@ ent-AsteroidRockBluecrystal = { ent-AsteroidRock }
     .desc = Жила, богатая блюспейс-кристаллами.
     .suffix = Блюспейс-кристалл
 
-ent-MeteorRockBluecrystal = { ent-MeteorRock }
-    .desc = Метеоритная жила, богатая блюспейс-кристаллами.
-    .suffix = Блюспейс-кристалл
-
 ent-WallRockBluecrystal = { ent-WallRock }
-    .desc = Жила, богатая блюспейс-кристаллами.
-    .suffix = Блюспейс-кристалл
-ent-WallRockBasaltBluecrystal = { ent-WallRockBasalt }
     .desc = Жила, богатая блюспейс-кристаллами.
     .suffix = Блюспейс-кристалл
 ent-WallRockChromiteBluecrystal = { ent-WallRockChromite }

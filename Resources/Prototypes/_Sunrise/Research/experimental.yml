@@ -1,5 +1,7 @@
 # Tier 2
 
+
+# Tier 3
 - type: technology
   id: ArtificialBluecrystal
   name: research-technology-artificial-bluecrystal
@@ -14,8 +16,6 @@
   technologyPrerequisites:
   - BluespaceTimeManipulation
 
-
-# Tier 3
 - type: technology
   id: IndustrialRobotic
   name: research-technology-industrial-robotics
