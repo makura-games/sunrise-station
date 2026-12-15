@@ -27,7 +27,7 @@ public sealed partial class JobEntry : BoxContainer
                 ("item", Loc.GetString(entry.Name))));
         }
         ManifestLabel.SetMarkup(Loc.GetString("job-board-ui-label-items", ("item", string.Join(", ", items))));
-        RewardLabel.SetMarkup(Loc.GetString("bounty-console-reward-label", ("reward", job.Reward)));
+        RewardLabel.SetMarkup(Loc.GetString("salvage-job-reward-label", ("reward", job.Reward), ("tickets", job.Tickets))); // Sunrise edit - показываем обе награды
         DescriptionLabel.SetMarkup(Loc.GetString(job.Description));
 
         if (job.Sprite != null)

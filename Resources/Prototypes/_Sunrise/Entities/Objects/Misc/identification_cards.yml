@@ -648,6 +648,8 @@
   - type: IdCard
     nameLocId: name-ussp-dogtag
     fullNameLocId: name-format-ussp-dogtag
+  - type: Tag
+    tags: [ SovietDamagedIDCardExped, CommieDT ]
   - type: EmitSoundOnPickup
     sound:
       path: /Audio/_Sunrise/Items/Handling/metalchain_pickup.ogg
@@ -694,6 +696,7 @@
     tags:
     - SovietDamagedIDCardExped
     - SovietDamagedIDCardsOfficerExped
+    - CommieDT
   - type: StaticPrice
     price: 1000
 
@@ -750,6 +753,7 @@
     tags:
     - SovietDamagedIDCardExped
     - SovietDamagedIDCardsOfficerExped
+    - CommieDT
   - type: StaticPrice
     price: 2500
   - type: RandomSprite

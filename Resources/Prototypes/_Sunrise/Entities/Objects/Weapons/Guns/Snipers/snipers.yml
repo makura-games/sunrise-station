@@ -325,6 +325,8 @@
   id: WeaponRifleType88AMR
   description: The standard issue AMR of the USSP, the Type 88 typically loaded with armor-piercing 15mm rounds in a 7 round magazine.
   components:
+  - type: Tag
+    tags: [ SunriseUSSPModernWeapon ]
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi
     layers:

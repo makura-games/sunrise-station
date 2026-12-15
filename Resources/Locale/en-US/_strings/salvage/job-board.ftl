@@ -13,7 +13,7 @@ job-board-label-text = [head=2]Salvage Job Shipment[/head]
     {"[italic]For use only on official off-station salvage shipments.[/italic]"}
 
     {"[bold]Target:[/bold]"} {$target}
-    {"[bold]Reward:[/bold]"} ${$reward}
+    {"[bold]Reward:[/bold]"} ${$reward} + {$tickets} tickets
 
 
     {"[italic]Shipments are subject to inspection by the Donk corporation[/italic]"}
@@ -47,3 +47,5 @@ bounty-description-salvage-ore-bananium = We have an ongoing project to decode t
 bounty-description-remains = We need you to get a sample of a few Hivelord cores. Be aware that Hivelords can replicate infinitely if the core is not destroyed. Take care not to get overwhelmed.
 bounty-description-plates = We need you to get a couple sheets of Goliath hide. These guys are pretty slow, but be careful about the tentacles: they'll grab you and pull you to the ground. You don't want to know what happens next.
 bounty-description-diamond = We need you to acquire a few diamonds for some advanced fabrication. These can either be found in the mining asteroid nearby or cut out of the basilisk creature. Whichever way you want to do it, get us some.
+
+salvage-job-reward-label = Reward: { $reward } credits and { $tickets } tickets

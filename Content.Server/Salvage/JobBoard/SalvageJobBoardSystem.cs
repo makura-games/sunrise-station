@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
 using Content.Server.Radio.EntitySystems;
+using Content.Server.Stack; // Sunrise added - выдача тикетов за задания
 using Content.Server.Station.Systems;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
@@ -10,6 +11,7 @@ using Content.Shared.Labels.EntitySystems;
 using Content.Shared.Paper;
 using Content.Shared.Radio;
 using Content.Shared.Salvage.JobBoard;
+using Content.Shared.Stacks; // Sunrise added - тип стопки тикетов
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -27,6 +29,7 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
     [Dependency] private PaperSystem _paper = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private StationSystem _station = default!;
+    [Dependency] private StackSystem _stack = default!; // Sunrise added - выдача тикетов за задания
     [Dependency] private UserInterfaceSystem _ui = default!;
 
     /// <summary>
@@ -55,7 +58,10 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
         {
             if (!FulfillsSalvageJob(sold, (args.Station, salvageJobsData), out var jobId))
                 continue;
-            TryCompleteSalvageJob((args.Station, salvageJobsData), jobId.Value);
+            // Sunrise added start - выдаём тикеты рядом с проданным грузом
+            if (TryCompleteSalvageJob((args.Station, salvageJobsData), jobId.Value) && ProtoMan.Index(jobId.Value).Tickets is > 0 and var tickets)
+                _stack.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("SalvageTicket"), tickets, Transform(sold).Coordinates);
+            // Sunrise added end
         }
     }
 
@@ -276,7 +282,7 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
                 ("amount", entry.Amount),
                 ("item", Loc.GetString(entry.Name))));
         }
-        _paper.SetContent(label, Loc.GetString("job-board-label-text", ("target", string.Join(',', target)), ("reward", job.Reward)));
+        _paper.SetContent(label, Loc.GetString("job-board-label-text", ("target", string.Join(',', target)), ("reward", job.Reward), ("tickets", job.Tickets)));
 
         ent.Comp.NextPrintTime = _timing.CurTime + ent.Comp.PrintDelay;
     }
