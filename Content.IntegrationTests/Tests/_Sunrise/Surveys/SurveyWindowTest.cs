@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Linq;
+using System.Numerics;
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client._Sunrise.Surveys;
 using Content.Client._Sunrise.Surveys.UI;
@@ -13,6 +14,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Surveys;
 
@@ -49,7 +51,12 @@ public sealed class SurveyWindowTest
                     Type = SurveyQuestionType.Scale,
                     Required = true,
                     VisibleIf = new SurveyCondition { Question = "used", Operator = SurveyOperator.Eq, Value = "true" },
-                    Options = [new SurveyOption { Key = "ok", Label = "Норм" }, new SurveyOption { Key = "bad", Label = "Плохо" }],
+                    Options =
+                    [
+                        new SurveyOption { Key = "ok", Label = "Полностью не заметен" },
+                        new SurveyOption { Key = "mixed", Label = "Относительно скрытный" },
+                        new SurveyOption { Key = "bad", Label = "Раскрывается с первых минут" },
+                    ],
                 },
                 new SurveyQuestion
                 {
@@ -153,7 +160,22 @@ public sealed class SurveyWindowTest
         var yesNo = rows[0].Children.OfType<BoxContainer>().Single().Children.OfType<Button>().ToArray();
         await Click(yesNo[0]);
         Assert.That(rows[1].Visible, Is.True);
-        await Click(rows[1].Children.OfType<BoxContainer>().Single().Children.OfType<Button>().Last());
+        await client.WaitAssertion(() =>
+        {
+            // Узкая область воспроизводит обрезание длинных подписей в горизонтальной шкале.
+            var scale = rows[1];
+            scale.Measure(new Vector2(420, float.PositiveInfinity));
+            scale.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(420, scale.DesiredSize.Y)));
+            var options = scale.Children.OfType<Container>().Single().Children.OfType<Button>().ToArray();
+            Assert.That(options.Select(option => option.Position.Y).Distinct().Count(), Is.GreaterThan(1));
+            foreach (var option in options)
+            {
+                Assert.That(option.Label.Size.X, Is.GreaterThanOrEqualTo(option.Label.DesiredSize.X));
+                Assert.That(option.Position.X + option.Size.X, Is.LessThanOrEqualTo(420));
+            }
+        });
+        await pair.RunTicksSync(1);
+        await Click(rows[1].Children.OfType<Container>().Single().Children.OfType<Button>().Last());
         Assert.That(rows[2].Children.OfType<PanelContainer>().Single().Children.OfType<TextEdit>().Single().Editable, Is.True);
         await Click(yesNo[1]);
         Assert.That(rows[1].Visible, Is.False);

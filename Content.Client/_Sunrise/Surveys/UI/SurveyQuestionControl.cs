@@ -67,11 +67,19 @@ public sealed class SurveyQuestionControl : BoxContainer
         var multi = _question.Type == SurveyQuestionType.MultiChoice;
         var horizontal = _question.Type is SurveyQuestionType.Scale or SurveyQuestionType.Bool;
         var group = multi ? null : new ButtonGroup();
-        var choices = new BoxContainer
-        {
-            Orientation = horizontal ? LayoutOrientation.Horizontal : LayoutOrientation.Vertical,
-            SeparationOverride = 7,
-        };
+        // Шкала учитывает полную ширину подписей и переносит кнопки, которые не помещаются в строку.
+        Container choices = _question.Type == SurveyQuestionType.Scale
+            ? new WrapContainer
+            {
+                SeparationOverride = 7,
+                CrossSeparationOverride = 7,
+                HorizontalExpand = true,
+            }
+            : new BoxContainer
+            {
+                Orientation = horizontal ? LayoutOrientation.Horizontal : LayoutOrientation.Vertical,
+                SeparationOverride = 7,
+            };
         if (multi)
         {
             AddChild(Plain(Loc.GetString("sunrise-surveys-range",
@@ -97,26 +105,13 @@ public sealed class SurveyQuestionControl : BoxContainer
             BaseButton button;
             if (horizontal)
             {
-                button = new Button { Text = label, ClipText = true, ToolTip = label, MinHeight = 48 };
+                button = new Button { Text = label, ToolTip = label, MinHeight = 48 };
             }
             else
             {
                 // При ClipText минимальная ширина подписи равна нулю. Отдаём ей место рядом с флажком.
                 var check = new CheckBox { MinHeight = 36, Text = label, ClipText = true, ToolTip = label };
                 check.Label.HorizontalExpand = true;
-                var glyph = check.TextureRect;
-                var row = glyph.Parent!;
-                glyph.Orphan();
-                glyph.Margin = new Thickness(3);
-                var frame = new PanelContainer
-                {
-                    PanelOverride = SurveyWindow.Frame(SurveyWindow.Field, SurveyWindow.Outline),
-                    VerticalAlignment = VAlignment.Center,
-                    MouseFilter = MouseFilterMode.Ignore,
-                };
-                frame.AddChild(glyph);
-                row.AddChild(frame);
-                frame.SetPositionFirst();
                 button = check;
             }
 
