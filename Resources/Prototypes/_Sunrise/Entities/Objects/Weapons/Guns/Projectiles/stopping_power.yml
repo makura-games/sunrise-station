@@ -1,0 +1,62 @@
+# Уровни используют общий TaserSlowdown: повторные попадания могут перезаписать параметры замедления и длительность.
+- type: entity
+  id: SunriseBulletStoppingPowerWeak   # .10, .25 caseless, 5.56 и картечь 12 калибра.
+  abstract: true
+  components:
+  - type: StunOnCollide
+    slowdownAmount: 1
+    walkSpeedModifier: 0.9
+    sprintSpeedModifier: 0.9
+
+- type: entity
+  id: SunriseBulletStoppingPowerSmall  # .30 и .35 Auto.
+  abstract: true
+  components:
+  - type: StunOnCollide
+    slowdownAmount: 2
+    walkSpeedModifier: 0.8
+    sprintSpeedModifier: 0.8
+
+- type: entity
+  id: SunriseBulletStoppingPowerMedium  # Резиновые .35 Auto.
+  abstract: true
+  components:
+  - type: StunOnCollide
+    slowdownAmount: 3
+    walkSpeedModifier: 0.75
+    sprintSpeedModifier: 0.75
+  - type: StaminaDamageOnCollide
+    damage: 3
+
+- type: entity
+  id: SunriseBulletStoppingPowerStrong  # .45 Magnum, .40 SP и HP, .308/7.62mmR и артиллерийские снаряды.
+  abstract: true
+  components:
+  - type: StunOnCollide
+    slowdownAmount: 3.5
+    walkSpeedModifier: 0.7
+    sprintSpeedModifier: 0.7
+  - type: StaminaDamageOnCollide
+    damage: 5
+
+- type: entity
+  id: SunriseBulletStoppingPowerMagnum  # Резиновые .45 Magnum.
+  abstract: true
+  components:
+  - type: StunOnCollide
+    slowdownAmount: 4
+    walkSpeedModifier: 0.6
+    sprintSpeedModifier: 0.6
+  - type: StaminaDamageOnCollide
+    damage: 15
+
+- type: entity
+  id: SunriseBulletStoppingPowerAntiMateriel  # .60 (15 мм) AP и HP.
+  abstract: true
+  components:
+  - type: StunOnCollide
+    slowdownAmount: 5
+    walkSpeedModifier: 0.5
+    sprintSpeedModifier: 0.5
+  - type: StaminaDamageOnCollide
+    damage: 50
