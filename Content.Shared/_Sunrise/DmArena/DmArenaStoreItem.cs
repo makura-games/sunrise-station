@@ -10,6 +10,8 @@ namespace Content.Shared._Sunrise.DmArena;
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class DmArenaStoreItem
 {
+    // Данные товара; правила покупки в DmArenaShop
+
     /// <summary>
     /// Что выдаётся при покупке.
     /// </summary>

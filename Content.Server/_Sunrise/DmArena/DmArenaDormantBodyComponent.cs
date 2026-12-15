@@ -8,6 +8,8 @@ namespace Content.Server._Sunrise.DmArena;
 [RegisterComponent]
 public sealed partial class DmArenaDormantBodyComponent : Component
 {
+    // Данные прежнего тела; логика в DmArenaSystem
+
     /// <summary>
     /// Игрок, управляющий временным бойцом вместо этого тела.
     /// </summary>

@@ -6,6 +6,8 @@ namespace Content.Shared._Sunrise.DmArena;
 [RegisterComponent]
 public sealed partial class DmArenaFighterComponent : Component
 {
+    // Данные боя; логика в DmArenaSystem.Fighters
+
     /// <summary>
     /// Правило арены бойца.
     /// </summary>

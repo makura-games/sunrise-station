@@ -9,6 +9,8 @@ namespace Content.Server._Sunrise.DmArena;
 /// </summary>
 public sealed partial class DmArenaKitEui(DmArenaSystem arena, EntityUid ruleEntity) : BaseEui
 {
+    // Серверная часть окна магазина; решения принимает DmArenaSystem
+
     /// <summary>
     /// Состояние магазина для игрока.
     /// </summary>

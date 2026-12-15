@@ -4,4 +4,7 @@ namespace Content.Server._Sunrise.DmArena;
 /// Неразрушимый объект арены.
 /// </summary>
 [RegisterComponent]
-public sealed partial class DmArenaShieldedComponent : Component;
+public sealed partial class DmArenaShieldedComponent : Component
+{
+    // Метка неразрушимого объекта; логика в DmArenaSystem.Map
+}

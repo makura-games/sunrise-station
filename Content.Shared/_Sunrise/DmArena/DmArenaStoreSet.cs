@@ -10,6 +10,8 @@ namespace Content.Shared._Sunrise.DmArena;
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class DmArenaStoreSet
 {
+    // Данные готового набора товаров
+
     /// <summary>
     /// Название набора.
     /// </summary>

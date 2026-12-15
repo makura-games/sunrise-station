@@ -5,6 +5,8 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 
 public abstract partial class SharedGunSystem
 {
+    // Пополнение патронов для ДМ арены
+
     /// <summary>
     /// Заменяет патроны магазина на полный запас. Ничего не делает без Proto.
     /// </summary>

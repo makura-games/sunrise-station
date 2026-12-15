@@ -6,6 +6,8 @@ namespace Content.Server._Sunrise.DmArena;
 [RegisterComponent]
 public sealed partial class DmArenaMindSwapComponent : Component
 {
+    // Ссылки на разумы игрока; логика в DmArenaMindSwapSystem
+
     /// <summary>
     /// Отложенный разум игрока, восстанавливается после арены.
     /// </summary>

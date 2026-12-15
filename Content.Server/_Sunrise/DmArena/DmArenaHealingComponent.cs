@@ -4,4 +4,7 @@ namespace Content.Server._Sunrise.DmArena;
 /// Лечащий предмет с ускоренным на арене применением.
 /// </summary>
 [RegisterComponent]
-public sealed partial class DmArenaHealingComponent : Component;
+public sealed partial class DmArenaHealingComponent : Component
+{
+    // Метка ускоренного лечения; логика в DmArenaSystem.Loadout
+}

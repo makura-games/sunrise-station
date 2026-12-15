@@ -4,4 +4,7 @@ namespace Content.Server._Sunrise.DmArena;
 /// Предмет карты, который нельзя брать и убирать.
 /// </summary>
 [RegisterComponent]
-public sealed partial class DmArenaMapItemComponent : Component;
+public sealed partial class DmArenaMapItemComponent : Component
+{
+    // Метка предмета карты; логика в DmArenaSystem.Map
+}
