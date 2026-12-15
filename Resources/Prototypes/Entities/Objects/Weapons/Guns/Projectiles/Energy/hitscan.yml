@@ -22,8 +22,7 @@
   categories: [ HideSpawnMenu ]
   parent: BasicHitscanNoBeam
   components:
-  # Sunrise added - следы попаданий луча на стенах
-  - type: BulletholeGenerator
+  - type: BulletholeGenerator # Sunrise added - следы попаданий луча на стенах
   # - type: HitscanAmmo
   # - type: HitscanBasicRaycast
   - type: HitscanBasicVisuals
