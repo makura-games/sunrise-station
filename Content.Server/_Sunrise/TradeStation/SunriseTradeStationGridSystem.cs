@@ -5,7 +5,7 @@ using Robust.Shared.Map;
 
 namespace Content.Server._Sunrise.TradeStation;
 
-public sealed class SunriseTradeStationGridSystem : EntitySystem
+public sealed partial class SunriseTradeStationGridSystem : EntitySystem
 {
     [Dependency] private StationSystem _station = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

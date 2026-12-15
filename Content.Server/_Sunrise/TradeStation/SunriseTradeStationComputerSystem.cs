@@ -4,7 +4,7 @@ using Robust.Shared.Containers;
 
 namespace Content.Server._Sunrise.TradeStation;
 
-public sealed class SunriseTradeStationComputerSystem : EntitySystem
+public sealed partial class SunriseTradeStationComputerSystem : EntitySystem
 {
     [Dependency] private ConstructionSystem _construction = default!;
     [Dependency] private DamageableSystem _damageable = default!;
