@@ -21,6 +21,9 @@ namespace Content.IntegrationTests.Tests._Sunrise.TradeStation;
 [TestFixture]
 public sealed class TradeStationAccountTest : GameTest
 {
+    private static readonly EntProtoId StandardStation = "StandardNanotrasenStation";
+    private static readonly EntProtoId TestStation = "SunriseTestTradeStationHost";
+
     [TestPrototypes]
     private const string HostPrototype = @"
 - type: entity
@@ -69,8 +72,8 @@ public sealed class TradeStationAccountTest : GameTest
 
         await server.WaitAssertion(() =>
         {
-            var production = (GridSpawnComponent) server.ProtoMan.Index<EntityPrototype>("StandardNanotrasenStation").Components["GridSpawn"].Component;
-            var test = (GridSpawnComponent) server.ProtoMan.Index<EntityPrototype>("SunriseTestTradeStationHost").Components["GridSpawn"].Component;
+            var production = (GridSpawnComponent) server.ProtoMan.Index(StandardStation).Components["GridSpawn"].Component;
+            var test = (GridSpawnComponent) server.ProtoMan.Index(TestStation).Components["GridSpawn"].Component;
             var productionGroup = (GridSpawnGroup) production.Groups["trade"];
             var testGroup = (GridSpawnGroup) test.Groups["trade"];
             Assert.That(productionGroup.Paths, Is.EquivalentTo(testGroup.Paths));
