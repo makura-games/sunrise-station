@@ -96,7 +96,7 @@
   description: shipyard-vessel-security-avangard-description
   price: 45000
   group: security
-  gridPath: /Maps/_Sunrise/Shuttles/Security/avangard.yml
+  gridPath: /Maps/_Sunrise/Shuttles/Security/vanguard.yml
   spawnOffset: 32,0
 
 - type: shipyardVessel

@@ -165,10 +165,12 @@
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]
-      state: rusted
+      sprite: _Sunrise/Structures/Machines/computers.rsi
+      state: goldrustcomputer
     - map: ["computerLayerKeyboard"]
       state: null
     - map: ["computerLayerScreen"]
+      sprite: _Sunrise/Structures/Machines/computers.rsi
       state: pirate
     - map: ["computerLayerKeys"]
       state: security_key
@@ -217,10 +219,12 @@
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]
-      state: rusted
+      sprite: _Sunrise/Structures/Machines/computers.rsi
+      state: goldrustcomputer
     - map: ["computerLayerKeyboard"]
       state: null
     - map: ["computerLayerScreen"]
+      sprite: _Sunrise/Structures/Machines/computers.rsi
       state: contraband_sell
     - map: ["computerLayerKeys"]
       state: security_key

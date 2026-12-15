@@ -289,16 +289,6 @@
   group: pirateMarket
 
 - type: cargoProduct
-  id: PirateMarketHristovAmmoBlast
-  icon:
-    sprite: Structures/Storage/Crates/piratechest.rsi
-    state: crate_icon
-  product: CratePirateMagazineBoxAntiMaterielBlast
-  cost: 3000
-  category: pirateproduct-category-name-weapons
-  group: pirateMarket
-
-- type: cargoProduct
   id: PirateMarket40MagAP
   icon:
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/pistol_mag.rsi, state: red-icon }
@@ -1237,7 +1227,7 @@
   icon:
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
-  product: CratePirateMechDollHouseBundle
+  product: CratePirateMechKolobokBundle
   cost: 50000
   category: pirateproduct-category-name-armor
   group: pirateMarketFreelance

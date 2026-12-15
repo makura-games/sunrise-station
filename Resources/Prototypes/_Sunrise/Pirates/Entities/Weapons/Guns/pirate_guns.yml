@@ -253,6 +253,8 @@
   description: Heavy ammo drum for belt-fed chaingun.
   parent: BaseItem
   components:
+  - type: StaticPrice
+    price: 250
   - type: Tag
     tags:
     - MagazineChainGun

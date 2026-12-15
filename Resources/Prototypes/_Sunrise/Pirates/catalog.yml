@@ -293,7 +293,7 @@
 - type: cargoProduct
   id: PirateMarketRogueHardsuit
   icon:
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/rogue.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/rogue.rsi
     state: icon
   product: SunriseClothingOuterHardsuitRogue
   cost: 4000
