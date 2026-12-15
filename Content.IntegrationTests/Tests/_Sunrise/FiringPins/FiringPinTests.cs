@@ -23,6 +23,7 @@ namespace Content.IntegrationTests.Tests._Sunrise.FiringPins;
 public sealed class FiringPinTests : InteractionTest
 {
     private static readonly ProtoId<NpcFactionPrototype> Syndicate = "Syndicate";
+    private static readonly ProtoId<WeightedRandomPrototype> ThiefObjectiveGroupItem = "ThiefObjectiveGroupItem";
 
     [TestPrototypes]
     private const string Prototypes = @"
@@ -126,7 +127,7 @@ public sealed class FiringPinTests : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var prototypes = Server.ResolveDependency<IPrototypeManager>();
-            var group = prototypes.Index<WeightedRandomPrototype>("ThiefObjectiveGroupItem");
+            var group = prototypes.Index(ThiefObjectiveGroupItem);
             Assert.That(group.Weights, Does.ContainKey("FiringPinStealObjective"));
             Assert.That(group.Weights, Does.ContainKey("FiringPinAdvancedLaserStealObjective"));
             Assert.That(group.Weights, Does.ContainKey("CaptainSwordStealObjective"));
