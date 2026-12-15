@@ -117,6 +117,7 @@
     FiringPinStealObjective: 0.5
     FiringPinAdvancedLaserStealObjective: 0.5
     # Sunrise-End
+    HOPSoftSuitStealObjective: 1 # Sunrise edit - добавляем цель на кражу скафандра главы персонала.
 
 - type: weightedRandom
   id: ThiefObjectiveGroupStructure

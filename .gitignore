@@ -1,3 +1,6 @@
+# Локальная документация и рабочие заметки
+/docs/
+
 # MSbuild binlog files
 *.binlog
 
