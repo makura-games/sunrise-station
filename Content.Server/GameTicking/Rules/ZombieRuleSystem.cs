@@ -132,7 +132,12 @@ public sealed partial class ZombieRuleSystem : GameRuleSystem<ZombieRuleComponen
             {
                 _chat.DispatchStationAnnouncement(station, Loc.GetString("zombie-shuttle-call"), colorOverride: Color.Crimson);
             }
-            _roundEnd.RequestRoundEnd(checkCooldown: false, cantRecall: true); // Sunrise-Edit No Fun for Pedalka
+            // Sunrise edit start - запрещаем отзыв шаттла при зомби-апокалипсисе
+            if (zombieRuleComponent.ZombieRoundEndBehavior == RoundEndBehavior.ShuttleCall)
+                _roundEnd.RequestRoundEnd(zombieRuleComponent.ZombieEvacShuttleTime, checkCooldown: false, cantRecall: true);
+            else
+                _roundEnd.DoRoundEndBehavior(zombieRuleComponent.ZombieRoundEndBehavior, zombieRuleComponent.ZombieEvacShuttleTime);
+            // Sunrise edit end
         }
 
         // we include dead for this count because we don't want to end the round

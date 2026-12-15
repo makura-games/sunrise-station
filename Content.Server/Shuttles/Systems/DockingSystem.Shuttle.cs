@@ -189,6 +189,18 @@ public sealed partial class DockingSystem
         if (gridDocks.Count <= 0)
             return validDockConfigs.ToList();
 
+        // Sunrise edit start - учитываем площадь летящих к гриду шаттлов до фильтрации по priorityTag
+        var reservedAreas = new List<Box2>();
+        foreach (var dock in gridDocks)
+        {
+            if (TryComp<FtlReservationComponent>(dock.Owner, out var reservation) &&
+                reservation.ReservedBy != shuttleUid)
+            {
+                reservedAreas.Add(reservation.Area);
+            }
+        }
+        // Sunrise edit end
+
         if (!string.IsNullOrEmpty(priorityTag))
         {
             var filteredGridDocks = gridDocks
@@ -210,18 +222,6 @@ public sealed partial class DockingSystem
         var targetGridAngle = _transform.GetWorldRotation(targetGridXform).Reduced();
         var shuttleFixturesComp = Comp<FixturesComponent>(shuttleUid);
         var shuttleAABB = _gridQuery.GetComponent(shuttleUid).LocalAABB;
-
-        // Sunrise edit start - учитываем площадь летящих к гриду шаттлов
-        var reservedAreas = new List<Box2>();
-        foreach (var dock in gridDocks)
-        {
-            if (TryComp<FtlReservationComponent>(dock.Owner, out var reservation) &&
-                reservation.ReservedBy != shuttleUid)
-            {
-                reservedAreas.Add(reservation.Area);
-            }
-        }
-        // Sunrise edit end
 
         var isMap = HasComp<MapComponent>(targetGrid);
 
@@ -277,10 +277,11 @@ public sealed partial class DockingSystem
 
                     // TODO: use tight bounds
                     var targetWorldAngle = (targetGridAngle + cacheTargetAngle).Reduced();
-                    var dockedBounds = new Box2Rotated(shuttleAABB.Translated(spawnPosition.Position), targetWorldAngle, spawnPosition.Position);
+                    var shrunkAABB = shuttleAABB.Enlarged(-PhysicsConstants.PolygonRadius * 2f); // Sunrise edit - компенсируем PolygonRadius для стыковки смежных шаттлов вплотную
+                    var dockedBounds = new Box2Rotated(shrunkAABB.Translated(spawnPosition.Position), targetWorldAngle, spawnPosition.Position);
 
                     var grids = new List<Entity<MapGridComponent>>();
-                    _mapManager.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
+                    _mapSystem.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
                     if (grids.Any(o => o.Owner != targetGrid && o.Owner != targetGridXform.MapUid) && !ignored)
                     {
                         continue;
@@ -437,11 +438,11 @@ public sealed partial class DockingSystem
             // If it's a map check no hard collidable anchored entities overlap
             if (isMap)
             {
-                var localTiles = _mapSystem.GetLocalTilesEnumerator(gridEntity.Owner, gridEntity.Comp, aabb);
+                var localTiles = _mapSystem.GetLocalTilesIntersecting(gridEntity.Owner, gridEntity.Comp, aabb);
 
                 while (localTiles.MoveNext(out var tile))
                 {
-                    var anchoredEnumerator = _mapSystem.GetAnchoredEntitiesEnumerator(gridEntity.Owner, gridEntity.Comp, tile.GridIndices);
+                    var anchoredEnumerator = _mapSystem.GetAnchoredEntities(gridEntity.Owner, gridEntity.Comp, tile.GridIndices);
 
                     while (anchoredEnumerator.MoveNext(out var anc))
                     {
