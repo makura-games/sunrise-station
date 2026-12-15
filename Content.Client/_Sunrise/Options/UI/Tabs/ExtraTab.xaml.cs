@@ -31,6 +31,12 @@ public sealed partial class ExtraTab : Control
     private readonly SunriseOptionDropDownCVar<string> _lobbyArtOption;
     private readonly SunriseOptionDropDownCVar<string> _lobbyAnimationOption;
     private readonly SunriseOptionDropDownCVar<string> _lobbyParallaxOption;
+    private readonly GraphicsPresetOption _graphicsPreset;
+
+    /// <summary>
+    /// Вызывается после применения пресета графики: он меняет и опции других вкладок.
+    /// </summary>
+    public event Action? GraphicsPresetApplied;
 
     public ExtraTab()
     {
@@ -142,7 +148,22 @@ public sealed partial class ExtraTab : Control
 
         LightBloomEnabledCheckBox.OnToggled += _ => UpdateLightBloomOptionsVisibility();
 
+        // Добавляется последним: сохраняется после остальных опций и видит уже загруженные контролы.
+        _graphicsPreset = Control.AddOption(new GraphicsPresetOption(Control, _cfg, GraphicsPresetDropDown, _loc));
+        _graphicsPreset.Reloaded += UpdateGraphicsOptionsVisibility;
+        _graphicsPreset.Applied += OnGraphicsPresetApplied;
+
         Control.Initialize();
+    }
+
+    private void OnGraphicsPresetApplied()
+    {
+        Control.ReloadValues();
+        GraphicsPresetApplied?.Invoke();
+    }
+
+    private void UpdateGraphicsOptionsVisibility()
+    {
         UpdateLightBloomOptionsVisibility();
         UpdatePostProcessOptionsVisibility();
         GlobalIlluminationOptions.Visible = GlobalIlluminationCheckBox.Pressed;
@@ -179,6 +200,7 @@ public sealed partial class ExtraTab : Control
 
         _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundType, OnLobbyBackgroundTypeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged, true);
+        _graphicsPreset.Subscribe();
     }
 
     protected override void ExitedTree()
@@ -187,6 +209,7 @@ public sealed partial class ExtraTab : Control
 
         _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundType, OnLobbyBackgroundTypeChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged);
+        _graphicsPreset.Unsubscribe();
     }
 
     private void OnLobbyBackgroundPresetChanged(string presetId)

@@ -14,4 +14,10 @@ public sealed partial class OptionsMenu
         Tabs.SetTabTitle(5, _loc.GetString("ui-options-tab-accessibility"));
         Tabs.SetTabTitle(6, _loc.GetString("ui-options-tab-admin"));
     }
+
+    // Пресет графики меняет и опции вкладки графики, без перезагрузки она сохранила бы старые значения.
+    private void SubscribeGraphicsPreset()
+    {
+        ExtraTab.GraphicsPresetApplied += GraphicsTab.Control.ReloadValues;
+    }
 }

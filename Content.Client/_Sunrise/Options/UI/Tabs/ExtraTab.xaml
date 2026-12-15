@@ -43,6 +43,7 @@
                 <Label Text="{Loc 'ui-options-sunrise-general-graphics'}" StyleClasses="LabelKeyText"/>
                 <CheckBox Name="ChatIconsEnableCheckBox" Text="{Loc 'ui-options-chat-icons-enable'}" />
                 <CheckBox Name="ChatPointingVisualsEnableCheckBox" Text="{Loc 'ui-options-chat-pointing-visuals-enable'}" />
+                <ui:OptionDropDown Name="GraphicsPresetDropDown" Title="{Loc 'ui-options-graphics-preset'}" />
                 <CheckBox Name="LightBloomEnabledCheckBox"
                           Text="{Loc 'ui-options-light-bloom-enable'}"
                           ToolTip="{Loc 'ui-options-light-bloom-enable-tooltip'}" />
