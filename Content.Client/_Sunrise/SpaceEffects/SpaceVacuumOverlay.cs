@@ -9,7 +9,7 @@ namespace Content.Client._Sunrise.SpaceEffects;
 /// <summary>
 /// Оверлей размытия и искажения по краям экрана при нахождении игрока в вакууме.
 /// </summary>
-public sealed class SpaceVacuumOverlay : Overlay
+public sealed partial class SpaceVacuumOverlay : Overlay
 {
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
