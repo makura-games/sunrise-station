@@ -22,9 +22,8 @@ using System.Linq;
 
 namespace Content.Server.GameTicking.Rules;
 
-public sealed partial class ZombieRuleSystem : GameRuleSystem<ZombieRuleComponent> // Sunrise-Edit
+public sealed partial class ZombieRuleSystem : GameRuleSystem<ZombieRuleComponent>
 {
-    // Базовая часть системы содержит основную логику зомби-раунда.
     [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IGameTiming _timing = default!;

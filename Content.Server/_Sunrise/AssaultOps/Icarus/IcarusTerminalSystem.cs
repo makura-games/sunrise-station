@@ -253,17 +253,6 @@ public sealed partial class IcarusTerminalSystem : EntitySystem
         return coords;
     }
 
-    public MapCoordinates FireBeamOnStation(bool announce = false)
-    {
-        if (announce)
-        {
-            AnnounceIcarusFire(TimeSpan.Zero, true);
-            _audio.PlayGlobal(IcarusFireSound, Filter.Broadcast(), false);
-        }
-
-        return FireBeam(GetStationArea());
-    }
-
     public void FireBeamOnStationDelayed(TimeSpan delay)
     {
         AnnounceIcarusFire(delay, true);
