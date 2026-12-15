@@ -2,6 +2,7 @@ using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.BlockedTool;
 using Content.Shared.Damage.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 
 namespace Content.Server._Sunrise.TradeStation;
 
@@ -19,7 +20,7 @@ public sealed partial class SunriseTradeStationGridSystem : EntitySystem
 
     private void OnStartup(Entity<SunriseTradeStationGridComponent> ent, ref ComponentStartup args)
     {
-        if (_station.GetOwningStation(ent) != null)
+        if (!HasComp<MapGridComponent>(ent) || _station.GetOwningStation(ent) != null)
             return;
 
         var station = Spawn("SunriseTradeStationAccount", MapCoordinates.Nullspace);
