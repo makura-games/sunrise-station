@@ -5465,3 +5465,12 @@
     message: НаноТрейзен завершило пробный период эксплуатации телепадов. Теперь отделам предстоит самостоятельно продлить "подписку" своих телепадов, предварительно изучив соответствующую технологию в РнД повторно привязав телепад к консоли.
   id: 2084
   url: https://github.com/makura-games/sunrise-station/pull/4969
+- author: KaiserMaus
+  time: '2026-12-15T00:08:24.0000000+00:00'
+  changes:
+  - type: Add
+    message: Все NPC а так же карпы, клещи и остальные чудеса космоса могут ориентироваться в космосе
+  id: 2085
+  url: https://github.com/makura-games/sunrise-station/pull/4773
+  media:
+  - url: https://github.com/user-attachments/assets/c146c617-857f-4603-a8ed-4b577807daf0
