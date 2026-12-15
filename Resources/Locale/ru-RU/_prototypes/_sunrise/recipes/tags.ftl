@@ -18,3 +18,4 @@ construction-graph-tag-naval-boots = { ent-ClothingNavalBoots }
 construction-graph-tag-naval-jacket-desc = { ent-ClothingNavalJacket.desc }
 construction-graph-tag-naval-boots-desc = { ent-ClothingNavalBoots.desc }
 construction-graph-tag-firebomb-desc = { ent-FireBomb.desc }
+construction-graph-tag-cargo-telepad-board = { ent-CargoTelepadMachineCircuitboard }

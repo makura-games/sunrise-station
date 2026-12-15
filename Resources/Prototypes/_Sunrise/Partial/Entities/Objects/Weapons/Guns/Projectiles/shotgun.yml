@@ -1,0 +1,17 @@
+- type: !PartialOnly entity
+  id: PelletShotgunSlug
+  parent: !Clear
+  - SunriseBulletStoppingPowerStrong
+  - BaseBullet
+
+- type: !PartialOnly entity
+  id: PelletGrapeshot
+  parent: !Clear
+  - SunriseBulletStoppingPowerStrong
+  - BaseBullet
+  components:
+  - type: Projectile
+    damage:
+      types: !Clear
+        Piercing: 20
+        Blunt: 5

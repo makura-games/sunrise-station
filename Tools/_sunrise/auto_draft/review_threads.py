@@ -13,6 +13,10 @@ from report import build_report, publish_report
 
 CONFIG_PATH = Path(__file__).with_name("config.toml")
 CONNECTIONS = ("labels", "latestOpinionatedReviews", "reviewThreads")
+SIGNAL_WORKFLOWS = {
+    "PR: Automatic Draft Management - Review Events",
+    "PR Events",
+}
 PULL_REQUEST_QUERY = """
 query($owner: String!, $repo: String!, $number: Int!,
       $labelsCursor: String, $latestOpinionatedReviewsCursor: String, $reviewThreadsCursor: String,
@@ -478,7 +482,7 @@ class AutoDraft:
             return self.associated_pull_request_numbers(payload.get("sha"))
         if event_name == "workflow_run":
             workflow_run = payload["workflow_run"]
-            if (workflow_run["name"] == "PR: Automatic Draft Management - Review Events"
+            if (workflow_run["name"] in SIGNAL_WORKFLOWS
                     and workflow_run.get("conclusion") != "success"):
                 self.core.info("Сигнальный workflow завершился неуспешно, синхронизация не требуется.")
                 return []
@@ -490,8 +494,6 @@ class AutoDraft:
                 self.core.info("workflow_run не содержит связанного ПР; проверяю открытые ПР.")
                 return self.open_pull_request_numbers()
             return list(dict.fromkeys(numbers))
-        if event_name == "pull_request_target":
-            return [payload["pull_request"]["number"]]
         if event_name == "workflow_dispatch":
             requested = (payload.get("inputs") or {}).get("pr-number")
             if requested in {None, ""}:

@@ -1,0 +1,13 @@
+﻿- files: [
+  "concrete-brown-mono.png",
+  "concrete-brown-tile.png",
+  "concrete-dark-mono.png",
+  "concrete-dark-tile.png",
+  "concrete-gray-mono.png",
+  "concrete-gray-tile.png",
+  "concrete-white-mono.png",
+  "concrete-white-tile.png"
+]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by diamuwanderfolt (discord)"
+  source: "https://github.com/makura-games/sunrise-station"
