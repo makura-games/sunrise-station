@@ -6,16 +6,11 @@ namespace Content.Client._Sunrise.Weapons.Ranged;
 
 public sealed partial class BulletholeVisualizerSystem : EntitySystem
 {
-    private const string DefaultBulletholeRsiPath = "/Textures/_Sunrise/Effects/bulletholes.rsi";
+    private static readonly ResPath DefaultBulletholeRsiPath = new("/Textures/_Sunrise/Effects/bulletholes.rsi");
     [Dependency] private SpriteSystem _sprite = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<AppearanceComponent, AppearanceChangeEvent>(OnAppearanceChange);
-    }
-
-    private void OnAppearanceChange(EntityUid uid, AppearanceComponent component, ref AppearanceChangeEvent args)
+    [SubscribeLocalEvent]
+    private void OnAppearanceChange(Entity<BulletholeComponent> ent, ref AppearanceChangeEvent args)
     {
         if (args.Sprite is not { } sprite)
             return;
@@ -23,16 +18,16 @@ public sealed partial class BulletholeVisualizerSystem : EntitySystem
         if (!args.TryGetData<string>(BulletholeVisuals.State, out var state))
             return;
 
-        if (!_sprite.LayerMapTryGet((uid, sprite), BulletholeVisualsLayers.Bullethole, out _, false))
-            _sprite.LayerMapReserve((uid, sprite), BulletholeVisualsLayers.Bullethole);
+        if (!_sprite.LayerMapTryGet((ent.Owner, sprite), BulletholeVisualsLayers.Bullethole, out _, false))
+            _sprite.LayerMapReserve((ent.Owner, sprite), BulletholeVisualsLayers.Bullethole);
 
         var valid = !string.IsNullOrWhiteSpace(state);
-        _sprite.LayerSetVisible((uid, sprite), BulletholeVisualsLayers.Bullethole, valid);
+        _sprite.LayerSetVisible((ent.Owner, sprite), BulletholeVisualsLayers.Bullethole, valid);
 
         if (!valid)
             return;
 
-        _sprite.LayerSetRsi((uid, sprite), BulletholeVisualsLayers.Bullethole, new ResPath(DefaultBulletholeRsiPath));
-        _sprite.LayerSetRsiState((uid, sprite), BulletholeVisualsLayers.Bullethole, state);
+        _sprite.LayerSetRsi((ent.Owner, sprite), BulletholeVisualsLayers.Bullethole, DefaultBulletholeRsiPath);
+        _sprite.LayerSetRsiState((ent.Owner, sprite), BulletholeVisualsLayers.Bullethole, state);
     }
 }

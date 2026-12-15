@@ -3,7 +3,6 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.Weapons.Ranged;
 
 [RegisterComponent]
-[Access(typeof(BulletholeSystem))]
 public sealed partial class BulletholeComponent : Component
 {
     public int BulletholeCount;
@@ -12,7 +11,6 @@ public sealed partial class BulletholeComponent : Component
 }
 
 [RegisterComponent]
-[Access(typeof(BulletholeSystem))]
 public sealed partial class BulletholeGeneratorComponent : Component;
 
 [Serializable, NetSerializable]

@@ -1,40 +1,27 @@
+using Content.Shared._Sunrise.Weapons.Ranged;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Hitscan.Events;
-using Robust.Shared.Network;
 using Robust.Shared.Random;
 
-namespace Content.Shared._Sunrise.Weapons.Ranged;
+namespace Content.Server._Sunrise.Weapons.Ranged;
 
 public sealed partial class BulletholeSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private INetManager _net = default!;
     [Dependency] private IRobustRandom _random = default!;
 
     private const int MaxBulletholeState = 10;
     private const int MaxBulletholeCount = 24;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<BulletholeGeneratorComponent, ProjectileHitEvent>(OnProjectileHit);
-        SubscribeLocalEvent<BulletholeGeneratorComponent, HitscanRaycastFiredEvent>(OnHitscanHit);
-    }
-
+    [SubscribeLocalEvent]
     private void OnProjectileHit(Entity<BulletholeGeneratorComponent> ent, ref ProjectileHitEvent args)
     {
-        if (!_net.IsServer)
-            return;
-
         TryApplyBullethole(args.Target);
     }
 
+    [SubscribeLocalEvent]
     private void OnHitscanHit(Entity<BulletholeGeneratorComponent> ent, ref HitscanRaycastFiredEvent args)
     {
-        if (!_net.IsServer)
-            return;
-
         if (args.Data.HitEntity is not { } target)
             return;
 
