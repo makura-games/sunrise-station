@@ -134,3 +134,11 @@
   components:
   - type: Implanter
     implant: SELFStorageImplant
+
+- type: entity
+  id: DeathRattleImplanterBlueShield
+  parent: BaseImplantOnlyImplanter
+  name: blueshield death rattle implanter
+  components:
+  - type: Implanter
+    implant: DeathRattleImplantBlueShield

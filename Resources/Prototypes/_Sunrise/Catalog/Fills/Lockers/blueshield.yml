@@ -12,6 +12,8 @@
         - id: ClothingHeadsetAltCommand
         - id: HandheldBSOCrewMonitor
         - id: WeaponMultiphaseGun
+        - id: DeathRattleImplanterBlueShield
+          amount: 7
         - id: MedipenCaseBlueShield
 
 - type: entity
@@ -30,4 +32,6 @@
         - id: WeaponMultiphaseGun
         - id: ClothingOuterHardsuitBlueShield
         - id: OxygenTankFilled
+        - id: DeathRattleImplanterBlueShield
+          amount: 7
         - id: MedipenCaseBlueShield

@@ -31,3 +31,8 @@ ent-RadioImplantFreelance = радиоимплант фриланса
     .desc = Этот имплант предоставляет доступ к каналу Фриланса без гарнитуры.
 ent-DeathRattleImplantFreelance = имплант предсмертного хрипа фриланса
     .desc = Этот имплант сообщит в радиоканал Фриланса, если пользователь окажется в критическом состоянии или умрёт.
+
+ent-FakeMindShieldImplantCommand = { ent-FakeMindShieldImplant }
+    .desc = { ent-FakeMindShieldImplant.desc }
+ent-FakeMindShieldToggleActionCommand = { ent-FakeMindShieldToggleAction }
+    .desc = { ent-FakeMindShieldToggleAction.desc }

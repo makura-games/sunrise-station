@@ -278,3 +278,19 @@
   components:
   - type: RattleOnTrigger
     radioChannel: BlueShield
+
+- type: entity
+  id: FakeMindShieldImplantCommand
+  parent: FakeMindShieldImplant
+  components:
+  - type: SubdermalImplant
+    implantAction: FakeMindShieldToggleActionCommand
+  - type: FakeMindShield
+    isEnabled: true
+
+- type: entity
+  id: FakeMindShieldToggleActionCommand
+  parent: FakeMindShieldToggleAction
+  components:
+  - type: Action
+    toggled: true
