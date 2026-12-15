@@ -85,6 +85,9 @@
   - PinionAirlockGlass
   - SunriseMobClockworkMouse
   - SunriseMobClockworkIan
+  - SunriseClockworkWelder
+  - SunriseClockworkExtinguisher
+  - SunriseCogscarabCrowbarWirecutter
   defaultFloorTile: FloorBrass
   tileConversions:
     Lattice: FloorBrass
@@ -105,6 +108,13 @@
     WallShuttle: WallClockReinforced
     BaseWall: WallClock
   entityConversions:
+    Crowbar: SunriseClockworkCrowbar
+    Wirecutter: SunriseClockworkWirecutter
+    Wrench: SunriseClockworkWrench
+    Screwdriver: SunriseClockworkScrewdriver
+    Multitool: SunriseClockworkMultitool
+    Welder: SunriseClockworkHandWelder
+    FireExtinguisher: SunriseClockworkHandExtinguisher
     BaseWindoor: SunriseClockworkWindoor
     Grille: SunriseClockworkGrille
     GrilleDiagonal: SunriseClockworkGrille
