@@ -5458,3 +5458,10 @@
     description: chrome_7hsgHRR6LA
   - url: https://github.com/user-attachments/assets/42b988b7-efe6-4503-bcf3-33972fa1d1ee
     description: chrome_yBqdcbrViK
+- author: KaiserMaus
+  time: '2026-12-15T00:07:01.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: НаноТрейзен завершило пробный период эксплуатации телепадов. Теперь отделам предстоит самостоятельно продлить "подписку" своих телепадов, предварительно изучив соответствующую технологию в РнД повторно привязав телепад к консоли.
+  id: 2084
+  url: https://github.com/makura-games/sunrise-station/pull/4969
