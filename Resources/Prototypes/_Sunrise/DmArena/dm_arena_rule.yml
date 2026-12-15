@@ -428,19 +428,16 @@
       group: dm-arena-group-kits
       sprite: MedkitFilled
       cost: 12
-      maxCount: 2
     - gear: SunriseDmArenaKitBrute
       category: dm-arena-category-medicine
       group: dm-arena-group-kits
       sprite: MedkitBruteFilled
       cost: 15
-      maxCount: 2
     - gear: SunriseDmArenaKitBurn
       category: dm-arena-category-medicine
       group: dm-arena-group-kits
       sprite: MedkitBurnFilled
       cost: 15
-      maxCount: 2
     - gear: SunriseDmArenaKitCombat
       category: dm-arena-category-medicine
       group: dm-arena-group-kits

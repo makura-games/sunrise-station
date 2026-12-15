@@ -86,9 +86,7 @@ public partial class SharedGunSystem
             ent.Comp.Chambers[i] = state.Chambers[i];
         }
 
-        // Sunrise-Start
-        UpdateAmmoCount(ent, prediction: false);
-        // Sunrise-End
+        UpdateAmmoCount(ent, prediction: false); // Sunrise-Edit
     }
 
     public bool TryRevolverInsert(Entity<RevolverAmmoProviderComponent> ent, EntityUid insertEnt, EntityUid? user)

@@ -76,6 +76,10 @@ public static class DmArenaShop
         result.Add(index);
         RemoveOrphanAmmo(shop, result);
 
+        // Патроны без подходящего оружия убираются вместе с добавляемым предметом
+        if (!result.Contains(index))
+            return null;
+
         return IsValid(shop, result, budget, prototype) ? result : null;
     }
 
