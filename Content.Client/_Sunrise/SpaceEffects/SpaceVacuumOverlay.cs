@@ -1,0 +1,63 @@
+using Content.Shared._Sunrise.SpaceEffects;
+using Robust.Client.Graphics;
+using Robust.Client.Player;
+using Robust.Shared.Enums;
+using Robust.Shared.Prototypes;
+
+namespace Content.Client._Sunrise.SpaceEffects;
+
+/// <summary>
+/// Оверлей размытия и искажения по краям экрана при нахождении игрока в вакууме.
+/// </summary>
+public sealed class SpaceVacuumOverlay : Overlay
+{
+    [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+
+    private static readonly ProtoId<ShaderPrototype> ShaderId = "SunriseVacuumEdgeBlur";
+    private readonly ShaderInstance _shader;
+    private float _currentIntensity;
+
+    /// <inheritdoc/>
+    public override OverlaySpace Space => OverlaySpace.WorldSpace;
+
+    /// <inheritdoc/>
+    public override bool RequestScreenTexture => true;
+
+    /// <summary>
+    /// Создаёт экземпляр оверлея вакуума и загружает шейдер.
+    /// </summary>
+    public SpaceVacuumOverlay()
+    {
+        IoCManager.InjectDependencies(this);
+        _shader = _prototypeManager.Index(ShaderId).InstanceUnique();
+    }
+
+    /// <inheritdoc/>
+    protected override bool BeforeDraw(in OverlayDrawArgs args)
+    {
+        if (!_entityManager.TryGetComponent<SpaceVacuumEffectComponent>(_playerManager.LocalEntity, out var vacuum))
+            return false;
+
+        var target = vacuum.InVacuum ? vacuum.EffectMultiplier : 0f;
+        _currentIntensity = MathHelper.Lerp(_currentIntensity, target, 0.08f);
+
+        return _currentIntensity > 0.01f;
+    }
+
+    /// <inheritdoc/>
+    protected override void Draw(in OverlayDrawArgs args)
+    {
+        if (ScreenTexture == null)
+            return;
+
+        _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+        _shader.SetParameter("Intensity", _currentIntensity);
+
+        var handle = args.WorldHandle;
+        handle.UseShader(_shader);
+        handle.DrawRect(args.WorldBounds, Color.White);
+        handle.UseShader(null);
+    }
+}

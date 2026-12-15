@@ -1,0 +1,14 @@
+- type: audioPreset
+  id: SunriseVacuumMuffle
+  createAuxiliary: true
+  gain: 0.45
+  gainHf: 0.04
+  gainLf: 1.0
+  airAbsorptionGainHf: 0.2
+  density: 0.2
+  diffusion: 0.3
+  decayTime: 0.4
+  decayHfRatio: 0.1
+  reflectionsGain: 0.05
+  lateReverbGain: 0.05
+  roomRolloffFactor: 2.5

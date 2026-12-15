@@ -1,0 +1,19 @@
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitEVA
+  components:
+  - type: WeakSpaceSuit
+
+- type: !PartialOnly entity
+  id: ClothingOuterEVASuitSyndicate
+  components:
+  - type: WeakSpaceSuit
+
+- type: !PartialOnly entity
+  id: ClothingOuterSuitEmergency
+  components:
+  - type: WeakSpaceSuit
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitEVAPrisoner
+  components:
+  - type: WeakSpaceSuit

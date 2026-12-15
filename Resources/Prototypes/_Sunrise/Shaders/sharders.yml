@@ -43,3 +43,8 @@
   params:
     outline_color: "#FFD84DCC"
     outline_fullbright: true
+
+- type: shader
+  id: SunriseVacuumEdgeBlur
+  kind: source
+  path: "/Shaders/_Sunrise/vacuum_edge_blur.swsl"
