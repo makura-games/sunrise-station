@@ -97,7 +97,7 @@ public sealed partial class BanListEui : BaseEui
                     : (await _playerLocator.LookupIdAsync(ban.BanningAdmin.Value))?.Username,
                 unban,
                 ban.Roles
-            ));
+            ) { ViolationCategories = ban.ViolationCategories }); // Sunrise-Edit - категории нарушения
         }
     }
 

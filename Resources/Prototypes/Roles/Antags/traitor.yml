@@ -51,6 +51,10 @@
   - !type:OverallPlaytimeRequirement
     time: 1h
   storytellerStress: 1.0 # Sunrise-Edit
+  # Sunrise-Edit
+  previewIcon:
+    sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
+    state: traitor
 
 - type: antagSpecifier
   parent: BaseTraitor

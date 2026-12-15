@@ -170,6 +170,7 @@ public sealed partial class AdminNotesLine : BoxContainer
                 sb.Append(Loc.GetString("admin-notes-minutes", ("minutes", banLength.TotalMinutes.ToString(".00"))));
         }
 
+        AppendSunriseViolationCategory(sb); // Sunrise-Edit
         sb.Append(" - ");
         sb.Append(Note.Message);
         return sb.ToString();

@@ -352,8 +352,17 @@ public sealed partial class ServerApi : IPostInjectInit
                 return;
             }
 
+            // Sunrise added start - необязательные категории нарушения
+            if (body.Categories is { Length: > 0 } && !_bans.AreKnownViolationCategories(body.Categories, selectableOnly: true))
+            {
+                await RespondBadRequest(context, "Unknown violation category");
+                return;
+            }
+            // Sunrise added end
+
             var reason = body.Reason ?? "No reason supplied";
             var info = new CreateServerBanInfo(reason);
+            info.WithViolationCategories(body.Categories); // Sunrise-Edit
 
             info.AddHWId(located.LastHWId);
             info.AddUser(located.UserId, located.Username);
@@ -698,6 +707,7 @@ public sealed partial class ServerApi : IPostInjectInit
         public string? Reason { get; init; }
         public NoteSeverity Severity { get; init; }
         public uint? Minutes { get; init; }
+        public string[]? Categories { get; init; } // Sunrise-Edit - категории нарушения
     }
 
     private sealed class GameRuleActionBody

@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Administration.Managers;
+using Content.Server._Sunrise.Administration.Commands; // Sunrise-Edit
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
@@ -33,6 +34,11 @@ public sealed partial class BanCommand : LocalizedCommands
                 .Warning("Server ban severity could not be parsed from config! Defaulting to high.");
             severity = NoteSeverity.High;
         }
+
+        // Sunrise added start - необязательные категории нарушения последним аргументом
+        if (!BanViolationCategoryArgs.TryExtract(shell, ref args, 4, out var violationCategories))
+            return;
+        // Sunrise added end
 
         switch (args.Length)
         {
@@ -97,6 +103,7 @@ public sealed partial class BanCommand : LocalizedCommands
         if (minutes > 0)
             banInfo.WithMinutes(minutes);
         banInfo.WithSeverity(severity);
+        banInfo.WithViolationCategories(violationCategories); // Sunrise-Edit
 
         _bans.CreateServerBan(banInfo);
     }
@@ -139,6 +146,11 @@ public sealed partial class BanCommand : LocalizedCommands
 
             return CompletionResult.FromHintOptions(severities, Loc.GetString("cmd-ban-hint-severity"));
         }
+
+        // Sunrise added start
+        if (args.Length == 5)
+            return BanViolationCategoryArgs.GetCompletion(args[^1]);
+        // Sunrise added end
 
         return CompletionResult.Empty;
     }

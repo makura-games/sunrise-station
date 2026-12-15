@@ -345,6 +345,8 @@ namespace Content.Server.Preferences.Managers
                     await _db.SaveCharacterSlotAsync(userId, null, slot);
                 }
             }
+
+            OnSunriseCharacterDeleted(userId, slot); // Sunrise-Edit - сбрасываем раскладку спонсорского инвентаря удалённого слота
         }
 
         private async void HandleUpdateConstructionFavoritesMessage(MsgUpdateConstructionFavorites message)

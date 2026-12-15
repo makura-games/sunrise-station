@@ -14,6 +14,10 @@
     role: JobBorg
     time: 18000  # 5 hrs
   storytellerStress: 5.0 # Sunrise-Edit
+  # Sunrise-Edit
+  previewIcon:
+    sprite: /Textures/Mobs/Silicon/mothership_core.rsi
+    state: core-idle
 
 - type: antagSpecifier
   parent: RestrictedAntag
@@ -39,6 +43,10 @@
     role: JobBorg
     time: 18000  # 5 hrs
   storytellerStress: 0.5 # Sunrise-Edit
+  # Sunrise-Edit
+  previewIcon:
+    sprite: /Textures/Mobs/Silicon/chassis.rsi
+    state: xenoborg_engi
 
 - type: antagSpecifier
   abstract: true

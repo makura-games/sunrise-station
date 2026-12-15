@@ -13,6 +13,10 @@
   requirements:
   - !type:OverallPlaytimeRequirement
     time: 5h
+  # Sunrise-Edit
+  previewIcon:
+    sprite: /Textures/Objects/Weapons/Melee/armblade.rsi
+    state: icon
 
 - type: antagSpecifier
   parent: RestrictedAntag

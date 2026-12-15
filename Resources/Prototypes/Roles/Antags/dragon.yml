@@ -8,6 +8,10 @@
   tags:
   - OffStation
   - Midround
+  # Sunrise-Edit
+  previewIcon:
+    sprite: /Textures/Mobs/Aliens/Carps/dragon.rsi
+    state: alive
 
 - type: antagSpecifier
   parent: RestrictedAntag

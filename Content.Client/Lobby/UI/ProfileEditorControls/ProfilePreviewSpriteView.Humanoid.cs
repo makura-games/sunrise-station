@@ -69,6 +69,8 @@ public sealed partial class ProfilePreviewSpriteView
 
             if (TryGetSunrisePreviewLoadout(humanoid, job, out var loadout)) // Sunrise-Edit
                 GiveDummyLoadout(loadout);
+
+            ApplySunriseInventoryToPreview(job); // Sunrise-Edit - вещи спонсорского инвентаря поверх loadout
         }
     }
 

@@ -317,6 +317,8 @@
     - HideSpawnMenu
     - Debug
     - Spawner
+    - SponsorExclusive
+    - SponsorClassic
 
 - type: entity
   id: SunriseEffectMagnetUltra

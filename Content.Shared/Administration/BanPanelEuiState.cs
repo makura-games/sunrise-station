@@ -85,4 +85,5 @@ public sealed record Ban
     public readonly ProtoId<JobPrototype>[]? BannedJobs;
     public readonly ProtoId<AntagPrototype>[]? BannedAntags;
     public readonly bool Erase;
+    public string[] ViolationCategories = []; // Sunrise-Edit - категории нарушения
 }

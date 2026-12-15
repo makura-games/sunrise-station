@@ -625,6 +625,34 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("ban_address", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.BanCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("ban_category_id");
+
+                    b.Property<int>("BanId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("ban_id");
+
+                    b.Property<string>("ViolationCategory")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("violation_category");
+
+                    b.HasKey("Id")
+                        .HasName("PK_ban_category");
+
+                    b.HasIndex("ViolationCategory");
+
+                    b.HasIndex("BanId", "ViolationCategory")
+                        .IsUnique();
+
+                    b.ToTable("ban_category", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.BanHwid", b =>
                 {
                     b.Property<int>("Id")
@@ -773,6 +801,31 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasName("PK_ban_template");
 
                     b.ToTable("ban_template", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.BanViolationCategory", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("ban_violation_category_id");
+
+                    b.Property<bool>("Selectable")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("selectable");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("PK_ban_violation_category");
+
+                    b.ToTable("ban_violation_category", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.Blacklist", b =>
@@ -1547,6 +1600,40 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("server_ban_hit", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.SponsorInventoryProfile", b =>
+                {
+                    b.Property<Guid>("PlayerUserId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("player_user_id");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("slot");
+
+                    b.Property<string>("ProfileJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("profile_json");
+
+                    b.Property<string>("Revision")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("revision");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("PlayerUserId", "Slot")
+                        .HasName("PK_sponsor_inventory_profile");
+
+                    b.HasIndex("PlayerUserId")
+                        .HasDatabaseName("IX_sponsor_inventory_profile_player_user_id");
+
+                    b.ToTable("sponsor_inventory_profile", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.Trait", b =>
                 {
                     b.Property<int>("Id")
@@ -1974,6 +2061,18 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Navigation("Ban");
                 });
 
+            modelBuilder.Entity("Content.Server.Database.BanCategory", b =>
+                {
+                    b.HasOne("Content.Server.Database.Ban", "Ban")
+                        .WithMany("Categories")
+                        .HasForeignKey("BanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_ban_category_ban_ban_id");
+
+                    b.Navigation("Ban");
+                });
+
             modelBuilder.Entity("Content.Server.Database.BanHwid", b =>
                 {
                     b.HasOne("Content.Server.Database.Ban", "Ban")
@@ -2292,6 +2391,19 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Navigation("Connection");
                 });
 
+            modelBuilder.Entity("Content.Server.Database.SponsorInventoryProfile", b =>
+                {
+                    b.HasOne("Content.Server.Database.Player", "Player")
+                        .WithMany()
+                        .HasForeignKey("PlayerUserId")
+                        .HasPrincipalKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_sponsor_inventory_profile_player_player_id");
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("Content.Server.Database.Trait", b =>
                 {
                     b.HasOne("Content.Server.Database.Profile", "Profile")
@@ -2355,6 +2467,8 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Navigation("Addresses");
 
                     b.Navigation("BanHits");
+
+                    b.Navigation("Categories");
 
                     b.Navigation("Hwids");
 

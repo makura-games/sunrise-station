@@ -1,0 +1,74 @@
+<ContainerButton xmlns="https://spacestation14.io"
+                 xmlns:sf="clr-namespace:Content.Client._Sunrise.Sheetlets.SciFiStyle"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 MaxHeight="124"
+                 MaxWidth="108"
+                 MinHeight="124"
+                 MinWidth="108"
+                 RectClipContent="True">
+    <BoxContainer
+        HorizontalExpand="True"
+        Margin="5 8 5 5"
+        Orientation="Vertical"
+        SeparationOverride="2"
+        VerticalExpand="True">
+        <Control
+            HorizontalAlignment="Center"
+            SetSize="56 56">
+            <Control
+                Name="PreviewHost"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
+        </Control>
+
+        <Label
+            Name="ItemName"
+            Align="Center"
+            FontColorOverride="{x:Static sf:SciFiPalette.Text}"
+            HorizontalAlignment="Center"
+            MaxHeight="30"
+            MaxWidth="98"
+            MinHeight="28"
+            StyleClasses="font-small"
+            VAlign="Center" />
+
+        <Control VerticalExpand="True" />
+
+        <BoxContainer
+            Name="PriceRow"
+            HorizontalAlignment="Center"
+            MouseFilter="Ignore"
+            Orientation="Horizontal"
+            SeparationOverride="3">
+            <TextureRect
+                SetSize="16 16"
+                Stretch="KeepAspectCentered"
+                TexturePath="/Textures/_Sunrise/Interface/Sponsor/telecrystal.png"
+                VerticalAlignment="Center" />
+            <Label
+                Name="ItemPrice"
+                FontColorOverride="{x:Static sf:SciFiPalette.Text}"
+                StyleClasses="font-small"
+                VAlign="Center" />
+        </BoxContainer>
+
+        <!-- У купленного предмета вместо цены стоит отметка. -->
+        <Label
+            Name="OwnedLabel"
+            Align="Center"
+            HorizontalAlignment="Center"
+            MinHeight="16"
+            StyleClasses="font-small SponsorInventoryStatePositive"
+            Text="{Loc 'donation-terminal-owned-short'}"
+            VAlign="Center"
+            Visible="False" />
+    </BoxContainer>
+
+    <PanelContainer
+        Name="RarityStripe"
+        HorizontalExpand="True"
+        MouseFilter="Ignore"
+        SetHeight="3"
+        StyleClasses="SponsorInventoryRarityStripe"
+        VerticalAlignment="Top" />
+</ContainerButton>

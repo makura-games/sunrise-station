@@ -73,12 +73,21 @@ public sealed partial class BanPanelEui : BaseEui
             return;
         }
 
+        // Sunrise added start - бан из панели не создаётся без категорий нарушения
+        if (!_banManager.AreKnownViolationCategories(ban.ViolationCategories, selectableOnly: true))
+        {
+            _chat.DispatchServerMessage(Player, Loc.GetString("ban-panel-violation-category-invalid"));
+            return;
+        }
+        // Sunrise added end
+
         var isRoleBan = ban.BannedJobs?.Length > 0 || ban.BannedAntags?.Length > 0;
 
         CreateBanInfo banInfo = isRoleBan ? new CreateRoleBanInfo(ban.Reason) : new CreateServerBanInfo(ban.Reason);
 
         banInfo.WithBanningAdmin(Player.UserId);
         banInfo.WithSeverity(ban.Severity);
+        banInfo.WithViolationCategories(ban.ViolationCategories); // Sunrise-Edit
         if (ban.BanDurationMinutes > 0)
             banInfo.WithMinutes(ban.BanDurationMinutes);
 

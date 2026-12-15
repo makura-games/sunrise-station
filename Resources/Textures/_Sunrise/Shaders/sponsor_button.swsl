@@ -1,0 +1,91 @@
+light_mode unshaded;
+
+// Размер области отрисовки кнопки в пикселях (вместе с полями под свечение).
+uniform highp vec2 size;
+// Поле под внешнее свечение вокруг капсулы в пикселях.
+uniform highp float glowMargin;
+// Плавные коэффициенты состояний 0..1.
+uniform highp float hover;
+uniform highp float press;
+uniform highp float disabled;
+// Прогресс прохода блеска 0..1; отрицательное значение - блеска нет.
+uniform highp float sweepProgress;
+
+// Полупрозрачная тёмная заливка корпуса; альфа задаёт прозрачность в покое.
+uniform highp vec4 fillColor;
+// Цвет голографического контура, свечения и заливки при наведении.
+uniform highp vec4 accentColor;
+uniform highp vec4 sweepColor;
+
+const highp float RIM_WIDTH = 1.5;
+const highp float SWEEP_SKEW = 0.34;
+const highp float SWEEP_WIDTH = 0.16;
+const highp float SWEEP_EXTENT = 2.7;
+
+highp float roundedBoxDistance(highp vec2 point, highp vec2 halfSize, highp float radius)
+{
+    highp vec2 q = abs(point) - halfSize + vec2(radius);
+    return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
+}
+
+highp float sweepAlpha(highp vec2 bodyPixel, highp vec2 bodySize)
+{
+    if (sweepProgress < 0.0)
+        return 0.0;
+
+    // Наклонная полоса: низ смещён влево, поэтому сдвигаем точку обратно по высоте.
+    highp float skewPixels = bodySize.y * SWEEP_SKEW;
+    highp float u = (bodyPixel.x + skewPixels * bodyPixel.y / bodySize.y) / bodySize.x;
+    highp float reach = SWEEP_EXTENT * SWEEP_WIDTH;
+    highp float center = mix(-reach, 1.0 + skewPixels / bodySize.x + reach, sweepProgress);
+    highp float band = abs(u - center) / SWEEP_WIDTH;
+
+    return (1.0 - smoothstep(1.0, SWEEP_EXTENT, band)) * 0.06
+        + (1.0 - smoothstep(0.25, 1.1, band)) * 0.10
+        + (1.0 - smoothstep(0.0, 0.35, band)) * 0.18;
+}
+
+void fragment() {
+    // UV2 растёт снизу вверх, переводим в пиксели с осью Y вниз, как в UI.
+    highp vec2 pixel = vec2(UV2.x, 1.0 - UV2.y) * size;
+    highp vec2 bodySize = max(size - vec2(glowMargin * 2.0), vec2(1.0));
+    highp vec2 bodyPixel = pixel - vec2(glowMargin);
+    highp float edge = roundedBoxDistance(pixel - size * 0.5, bodySize * 0.5, bodySize.y * 0.5);
+    highp float inside = 1.0 - smoothstep(-0.5, 0.5, edge);
+    highp float t = clamp(bodyPixel.y / bodySize.y, 0.0, 1.0);
+
+    // Тёмная полупрозрачная заливка, при наведении наполняется акцентом.
+    highp vec3 fill = mix(fillColor.rgb, accentColor.rgb, hover * 0.3 + (1.0 - t) * 0.05);
+    fill *= 1.0 - press * 0.3;
+    highp float fillAlpha = fillColor.a + hover * 0.15;
+
+    // Внутреннее свечение вдоль контура.
+    highp float innerGlow = exp(-max(-edge, 0.0) / 3.0) * (0.3 + hover * 0.3);
+    fill = mix(fill, accentColor.rgb, innerGlow * 0.6);
+    fillAlpha = max(fillAlpha, innerGlow);
+
+    // Блеск проходит только по заливке.
+    highp float sweep = sweepAlpha(bodyPixel, bodySize) * (1.0 - press);
+    fill = mix(fill, sweepColor.rgb, clamp(sweep * 2.0, 0.0, 0.7));
+    fillAlpha = max(fillAlpha, sweep);
+
+    // Яркий контур, при наведении светлеет.
+    highp float rim = 1.0 - smoothstep(RIM_WIDTH * 0.5, RIM_WIDTH * 0.5 + 0.75, abs(edge + RIM_WIDTH * 0.5));
+    highp vec3 rimColor = mix(accentColor.rgb, vec3(1.0), hover * 0.35);
+    highp vec3 body = mix(fill, rimColor, rim);
+    highp float bodyAlpha = max(fillAlpha, rim) * inside;
+
+    // Мягкое внешнее свечение: слабое в покое и ярче при наведении.
+    highp float glowAlpha = exp(-max(edge, 0.0) / max(glowMargin * 0.45, 0.5))
+        * step(0.0, edge) * (0.3 + hover * 0.4);
+
+    highp float alpha = bodyAlpha + glowAlpha * (1.0 - bodyAlpha);
+    highp vec3 color = (body * bodyAlpha + accentColor.rgb * glowAlpha * (1.0 - bodyAlpha)) / max(alpha, 0.0001);
+
+    // Серая полупрозрачная кнопка в отключённом состоянии.
+    highp float grey = dot(color, vec3(0.299, 0.587, 0.114));
+    color = mix(color, vec3(grey), disabled * 0.7);
+    alpha *= 1.0 - disabled * 0.5;
+
+    COLOR = vec4(color, alpha);
+}

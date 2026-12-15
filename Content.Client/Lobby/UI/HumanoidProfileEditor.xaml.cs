@@ -373,6 +373,7 @@ namespace Content.Client.Lobby.UI
         {
             Profile = profile?.Clone();
             CharacterSlot = slot;
+            SpriteView.SunriseInventorySlot = slot; // Sunrise-Edit
             IsDirty = false;
             JobOverride = null;
 

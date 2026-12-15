@@ -32,7 +32,7 @@ public interface IAdminRemarksRecord
     public bool Deleted { get; }
 }
 
-public sealed record BanNoteRecord(
+public sealed partial record BanNoteRecord( // Sunrise-Edit
     int Id,
     BanType Type,
     ImmutableArray<RoundRecord> Rounds,

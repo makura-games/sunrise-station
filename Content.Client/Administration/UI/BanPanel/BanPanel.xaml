@@ -36,6 +36,11 @@
                     <Control MinWidth="30" />
                     <Label Text="{Loc ban-panel-severity}" />
                     <OptionButton Name="SeverityOption" />
+                    <!-- Sunrise added start -->
+                    <Control MinWidth="30" />
+                    <Label Text="{Loc ban-panel-violation-category}" />
+                    <BoxContainer Name="ViolationCategoryContainer" />
+                    <!-- Sunrise added end -->
                 </BoxContainer>
                 <cc:HSeparator Margin="1"/>
                 <TextEdit Name="ReasonTextEdit" MinHeight="100" VerticalExpand="True" HorizontalExpand="True" />

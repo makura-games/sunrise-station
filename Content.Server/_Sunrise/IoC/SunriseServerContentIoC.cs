@@ -19,6 +19,8 @@ internal static class SunriseServerContentIoC
 #if SUNRISE_PRIVATE
         IoCManager.Register<ISharedAccountBindingsManager, ServerAccountBindingsManager>();
         IoCManager.Register<ISharedSponsorsManager, ServerSponsorsManager>();
+        IoCManager.Register<ISponsorInventoryManager, ServerSponsorsManager>();
+        IoCManager.Register<IServerSponsorInventoryManager, ServerSponsorsManager>();
         IoCManager.Register<IServerJoinQueueManager, JoinQueueManager>();
         IoCManager.Register<AntiNukeManager>();
         IoCManager.Register<ITrustedProxyService, TrustedProxyService>();

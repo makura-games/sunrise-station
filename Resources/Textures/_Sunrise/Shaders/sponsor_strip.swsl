@@ -1,0 +1,77 @@
+light_mode unshaded;
+
+// Размер плашки в пикселях.
+uniform highp vec2 size;
+// Масштаб UI, чтобы размеры деталей не зависели от разрешения.
+uniform highp float uiScale;
+
+uniform highp vec4 backgroundTop;
+uniform highp vec4 backgroundBottom;
+uniform highp vec4 borderColor;
+uniform highp vec4 accentColor;
+uniform highp vec4 gridColor;
+uniform highp vec4 starColor;
+
+// Размер скоса углов, шаг сетки и ширина свечения верхней кромки в виртуальных пикселях UI.
+const highp float CHAMFER = 12.0;
+const highp float GRID_STEP = 28.0;
+const highp float TOP_GLOW = 10.0;
+
+highp float hash(highp vec2 p)
+{
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Один слой звёзд: каждая ячейка содержит не больше одной звезды, слой медленно дрейфует влево.
+highp float starLayer(highp vec2 point, highp float cell, highp float speed, highp float density, highp float seed)
+{
+    highp vec2 p = point + vec2(TIME * speed, 0.0);
+    highp vec2 id = floor(p / cell);
+    highp vec2 local = fract(p / cell);
+
+    highp float present = step(1.0 - density, hash(id + seed));
+    highp vec2 starPos = vec2(hash(id + seed + 1.7), hash(id + seed + 4.3)) * 0.8 + 0.1;
+    highp float starSize = mix(0.5, 1.3, hash(id + seed + 9.1));
+    highp float dist = length((local - starPos) * cell);
+    highp float twinkle = 0.65 + 0.35 * sin(TIME * (0.8 + hash(id + seed + 2.9) * 1.6) + hash(id) * 6.2831);
+
+    return present * (1.0 - smoothstep(starSize * 0.4, starSize, dist)) * twinkle;
+}
+
+void fragment() {
+    // UV2 растёт снизу вверх, переводим в пиксели с осью Y вниз, как в UI.
+    highp vec2 pixel = vec2(UV2.x, 1.0 - UV2.y) * size;
+    highp vec2 virtualPixel = pixel / uiScale;
+    highp float chamfer = CHAMFER * uiScale;
+
+    // Прямоугольник со скошенными правым верхним и левым нижним углами. Внутри расстояние отрицательное.
+    highp float boxDistance = max(max(-pixel.x, pixel.x - size.x), max(-pixel.y, pixel.y - size.y));
+    highp float topRight = (chamfer - ((size.x - pixel.x) + pixel.y)) * 0.70710678;
+    highp float bottomLeft = (chamfer - (pixel.x + (size.y - pixel.y))) * 0.70710678;
+    highp float edge = max(boxDistance, max(topRight, bottomLeft));
+    highp float mask = 1.0 - smoothstep(-0.5, 0.5, edge);
+
+    highp float t = clamp(pixel.y / size.y, 0.0, 1.0);
+    highp vec3 color = mix(backgroundTop.rgb, backgroundBottom.rgb, t);
+
+    // Сетка в стиле окна спонсора.
+    highp vec2 cell = mod(virtualPixel, GRID_STEP);
+    highp float grid = max(1.0 - step(1.0 / uiScale, cell.x), 1.0 - step(1.0 / uiScale, cell.y));
+    color = mix(color, gridColor.rgb, grid * gridColor.a);
+
+    // Два слоя звёзд с разной скоростью дают лёгкий параллакс.
+    highp float stars = starLayer(virtualPixel, 19.0, 3.0, 0.45, 0.0)
+        + starLayer(virtualPixel, 37.0, 7.0, 0.35, 31.0) * 1.3;
+    color = mix(color, starColor.rgb, clamp(stars, 0.0, 1.0));
+
+    // Свечение верхней кромки акцентным цветом.
+    highp float topGlow = exp(-pixel.y / (TOP_GLOW * uiScale)) * 0.22;
+    color = mix(color, accentColor.rgb, topGlow);
+
+    // Обводка: тусклая по бокам и снизу, акцентная сверху.
+    highp float border = 1.0 - smoothstep(0.0, 1.2, abs(edge + 0.6));
+    highp float topEdge = 1.0 - smoothstep(0.0, 3.0 * uiScale, pixel.y);
+    color = mix(color, mix(borderColor.rgb, accentColor.rgb, topEdge), border);
+
+    COLOR = vec4(color, mask);
+}

@@ -16,6 +16,8 @@ internal static class SunriseClientContentIoC
         var collection = IoCManager.Instance!;
         collection.Register<ISharedAccountBindingsManager, ClientAccountBindingsManager>();
         collection.Register<ISharedSponsorsManager, ClientSponsorsManager>();
+        collection.Register<ISponsorInventoryManager, ClientSponsorsManager>();
+        collection.Register<IClientSponsorInventoryManager, ClientSponsorsManager>();
         collection.Register<IClientJoinQueueManager, JoinQueueManager>();
 #endif
     }

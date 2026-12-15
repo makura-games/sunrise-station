@@ -1,7 +1,8 @@
 ### Localization for role ban command
 
 cmd-roleban-desc = Запрещает пользователю играть на роли
-cmd-roleban-help = Использование: roleban <name or user ID> <job> <reason> [продолжительность в минутах, не указывать или 0 для навсегда]
+# Sunrise-Edit - тяжесть и категории нарушения
+cmd-roleban-help = Использование: roleban <name or user ID> <job> <reason> [продолжительность в минутах, не указывать или 0 для навсегда] [тяжесть] [категории нарушения через запятую]
 
 ## Completion result hints
 
@@ -48,5 +49,6 @@ cmd-roleban-inf = навсегда
 cmd-roleban-until = до { $expires }
 # Department bans
 cmd-departmentban-desc = Запрещает пользователю играть на ролях, входящих в отдел
-cmd-departmentban-help = Использование: departmentban <name or user ID> <department> <reason> [продолжительность в минутах, не указывать или 0 для навсегда]
+# Sunrise-Edit - тяжесть и категории нарушения
+cmd-departmentban-help = Использование: departmentban <name or user ID> <department> <reason> [продолжительность в минутах, не указывать или 0 для навсегда] [тяжесть] [категории нарушения через запятую]
 cmd-roleban-existing = { $target } уже имеет запрет на роль { $role }.

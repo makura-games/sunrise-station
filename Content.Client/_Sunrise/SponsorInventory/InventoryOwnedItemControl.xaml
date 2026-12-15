@@ -1,0 +1,45 @@
+<ContainerButton xmlns="https://spacestation14.io"
+                 SetWidth="96"
+                 SetHeight="136"
+                 MinSize="96 136"
+                 RectClipContent="True"
+                 StyleClasses="button ButtonSquare SponsorInventoryPaletteItem">
+    <!-- Размеры и оформление совпадают с карточкой палитры InventoryPaletteItemControl. -->
+    <BoxContainer
+        HorizontalExpand="True"
+        Orientation="Vertical"
+        VerticalExpand="True">
+        <!-- Предпросмотр добавляется из кода: у рас, голосов и питомцев нет прототипа сущности для EntityPrototypeView. -->
+        <Control
+            Name="PreviewHost"
+            HorizontalExpand="True"
+            SetHeight="88" />
+
+        <Control
+            HorizontalAlignment="Center"
+            MaxHeight="36"
+            MaxWidth="86"
+            RectClipContent="True"
+            SetHeight="36"
+            SetWidth="86">
+            <Label
+                Name="ItemName"
+                Align="Center"
+                ClipText="True"
+                HorizontalAlignment="Center"
+                MaxHeight="36"
+                MaxWidth="86"
+                SetHeight="36"
+                SetWidth="86"
+                StyleClasses="LabelSubText"
+                VAlign="Top" />
+        </Control>
+    </BoxContainer>
+    <PanelContainer
+        Name="RarityStripe"
+        HorizontalExpand="True"
+        MouseFilter="Ignore"
+        SetHeight="3"
+        StyleClasses="SponsorInventoryRarityStripe"
+        VerticalAlignment="Bottom" />
+</ContainerButton>

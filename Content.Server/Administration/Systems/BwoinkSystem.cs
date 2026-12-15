@@ -26,6 +26,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Sunrise.Interfaces.Shared; // Sunrise-Sponsors
+using Content.Shared._Sunrise.Administration; // Sunrise-Edit
 using Content.Shared.Database; // Sunrise-Ahelp-Antispam, based on Starlight Build: https://github.com/ss14Starlight/space-station-14/pull/85
 
 
@@ -854,7 +855,14 @@ namespace Content.Server.Administration.Systems
             }
 
             if (IsSpam(message.UserId, message.Text))
-                _banManager.CreateServerBan(senderSession.UserId, senderSession.Name, null, null, null, 180, NoteSeverity.High, Loc.GetString("ahelp-antispam-ban-reason"));
+            {
+                var banInfo = new CreateServerBanInfo(Loc.GetString("ahelp-antispam-ban-reason"));
+                banInfo.AddUser(senderSession.UserId, senderSession.Name);
+                banInfo.WithMinutes(180);
+                banInfo.WithSeverity(NoteSeverity.High);
+                banInfo.WithViolationCategory(BanViolationCategories.Automatic);
+                _banManager.CreateServerBan(banInfo);
+            }
 
             AddToRecentMessages(message.UserId, message.Text, currentTime);
             // Sunrise-Ahelp-Antispam-End

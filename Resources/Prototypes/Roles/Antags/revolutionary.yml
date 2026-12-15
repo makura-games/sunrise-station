@@ -80,6 +80,10 @@
   tags:
   - OnStation
   - Converted
+  # Sunrise-Edit
+  previewIcon:
+    sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
+    state: head_rev
 
 - type: startingGear
   id: HeadRevGear

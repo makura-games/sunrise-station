@@ -100,6 +100,36 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<string> SponsorApiToken =
         CVarDef.Create("sponsor.api_token", "", CVar.SERVERONLY | CVar.CONFIDENTIAL);
 
+    /// <summary>
+    /// Shared bearer token used to authenticate sponsor inventory webhook requests.
+    /// </summary>
+    public static readonly CVarDef<string> SponsorInventoryWebhookToken =
+        CVarDef.Create("sponsor.inventory_webhook_token", "", CVar.SERVERONLY | CVar.CONFIDENTIAL);
+
+    /// <summary>
+    /// Controls whether sponsor inventory webhook requests are restricted by client IP address.
+    /// </summary>
+    public static readonly CVarDef<bool> SponsorInventoryWebhookIpAllowlistEnabled =
+        CVarDef.Create("sponsor.inventory_webhook_ip_allowlist_enabled", false, CVar.SERVERONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Comma-separated IP addresses or CIDR ranges allowed to call the sponsor inventory webhook.
+    /// </summary>
+    public static readonly CVarDef<string> SponsorInventoryWebhookIpAllowlist =
+        CVarDef.Create("sponsor.inventory_webhook_ip_allowlist", "", CVar.SERVERONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Comma-separated proxy CIDR ranges whose forwarded client IP headers may be trusted.
+    /// </summary>
+    public static readonly CVarDef<string> SponsorInventoryWebhookTrustedProxyCidrs =
+        CVarDef.Create("sponsor.inventory_webhook_trusted_proxy_cidrs", "", CVar.SERVERONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Удалять эксклюзивные спонсорские вещи, созданные не спонсорским инвентарём: командами, панелью спавна, клонированием.
+    /// </summary>
+    public static readonly CVarDef<bool> SponsorExclusiveSpawnGuard =
+        CVarDef.Create("sponsor.exclusive_spawn_guard", true, CVar.SERVERONLY);
+
     public static readonly CVarDef<string> SponsorGhostTheme =
         CVarDef.Create("sponsor.ghost_theme", "", CVar.CLIENTONLY | CVar.ARCHIVE);
 
@@ -109,8 +139,51 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<string> SponsorProjectName =
         CVarDef.Create("sponsor.project_name", string.Empty, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Template for the sponsor donation page URL. Use %project% as the escaped sponsor project name.
+    /// </summary>
+    public static readonly CVarDef<string> SponsorDonateUrlTemplate =
+        CVarDef.Create("sponsor.donate_url_template", "https://stellarstories.ru/projects/%project%/donate", CVar.SERVER | CVar.REPLICATED);
+
     public static readonly CVarDef<int> SponsorMinPlaytimeHours =
         CVarDef.Create("sponsor.min_playtime_hours", 0, CVar.SERVERONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Сколько секунд система ждёт ответа сайта на одну попытку покупки в спонсорском инвентаре.
+    /// Таймаут HTTP-клиента покупки не должен быть меньше этого значения.
+    /// </summary>
+    public static readonly CVarDef<float> SponsorInventoryPurchaseTimeout =
+        CVarDef.Create("sponsor.inventory_purchase_timeout", 15f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Сколько раз покупка повторяется с тем же ключом идемпотентности, если ответ сайта не получен.
+    /// </summary>
+    public static readonly CVarDef<int> SponsorInventoryPurchaseRetries =
+        CVarDef.Create("sponsor.inventory_purchase_retries", 2, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Длина окна rate limit для запросов покупки в спонсорском инвентаре, в секундах.
+    /// </summary>
+    public static readonly CVarDef<float> SponsorInventoryPurchaseRateLimitPeriod =
+        CVarDef.Create("sponsor.inventory_purchase_rate_limit_period", 10f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Максимальное количество запросов покупки за окно rate limit.
+    /// </summary>
+    public static readonly CVarDef<int> SponsorInventoryPurchaseRateLimitCount =
+        CVarDef.Create("sponsor.inventory_purchase_rate_limit_count", 5, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Длина окна rate limit для сохранения раскладок спонсорского инвентаря, в секундах.
+    /// </summary>
+    public static readonly CVarDef<float> SponsorInventoryProfileRateLimitPeriod =
+        CVarDef.Create("sponsor.inventory_profile_rate_limit_period", 10f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Максимальное количество сохранений раскладок за окно rate limit.
+    /// </summary>
+    public static readonly CVarDef<int> SponsorInventoryProfileRateLimitCount =
+        CVarDef.Create("sponsor.inventory_profile_rate_limit_count", 20, CVar.SERVERONLY);
 
     /*
      *  Приветствия
@@ -584,4 +657,6 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<bool> TutorialPromptSeen =
         CVarDef.Create("tutorial.prompt_seen", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<string> AccountFundsLink =
+        CVarDef.Create("infolinks.payment", "https://ss14.org/payments", CVar.SERVER | CVar.REPLICATED);
 }
