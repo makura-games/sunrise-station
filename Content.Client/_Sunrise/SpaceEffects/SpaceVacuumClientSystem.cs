@@ -13,7 +13,7 @@ namespace Content.Client._Sunrise.SpaceEffects;
 /// <summary>
 /// Клиентская система управления визуальным оверлеем вакуума, глухим звучанием и звуком выхода в космос.
 /// </summary>
-public sealed class SpaceVacuumClientSystem : EntitySystem
+public sealed partial class SpaceVacuumClientSystem : EntitySystem
 {
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IOverlayManager _overlayManager = default!;
