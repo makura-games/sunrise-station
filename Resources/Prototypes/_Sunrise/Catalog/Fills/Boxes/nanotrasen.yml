@@ -1,4 +1,22 @@
 - type: entity
+  id: BoxBlueShieldDeathRattleImplants
+  parent: BoxCardboard
+  name: blueshield death rattle implant box
+  description: Seven blueshield death rattle implants and an implanter.
+  components:
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: syringe
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: DeathRattleImplantBlueShield
+          amount: 7
+        - id: Implanter
+
+- type: entity
   name: ERT death tracking implant box
   parent: [BoxCardboard, BaseCentcommContraband]
   id: BoxErtImplants

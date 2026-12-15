@@ -9,11 +9,9 @@
         children:
         - id: CigarGoldCase
           prob: 0.25
-        - id: ClothingHeadsetAltCommand
         - id: HandheldBSOCrewMonitor
         - id: WeaponMultiphaseGun
-        - id: DeathRattleImplanterBlueShield
-          amount: 7
+        - id: BoxBlueShieldDeathRattleImplants
         - id: MedipenCaseBlueShield
 
 - type: entity
@@ -27,11 +25,9 @@
         children:
         - id: CigarGoldCase
           prob: 0.25
-        - id: ClothingHeadsetAltCommand
         - id: HandheldBSOCrewMonitor
         - id: WeaponMultiphaseGun
         - id: ClothingOuterHardsuitBlueShield
         - id: OxygenTankFilled
-        - id: DeathRattleImplanterBlueShield
-          amount: 7
+        - id: BoxBlueShieldDeathRattleImplants
         - id: MedipenCaseBlueShield
