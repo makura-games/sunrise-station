@@ -482,6 +482,10 @@
     Acidic:
       methods: [ Touch ]
       effects:
+      # Sunrise added start - смятение при контакте с содержимым перцового баллончика
+      - !type:NestedEffect
+        proto: SunriseConfusion12
+      # Sunrise added end
       - !type:GenericStatusEffect
         key: TemporaryBlindness
         component: TemporaryBlindness

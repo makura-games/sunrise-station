@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
+using Content.Shared._Sunrise.Confusion;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.StatusEffectNew;
@@ -21,7 +23,9 @@ public sealed class ConfusionTest
         var mover = server.System<SharedMoverController>();
         var status = server.System<StatusEffectsSystem>();
         EntityUid target = default;
-        var redirected = false;
+        var turns = new HashSet<int>();
+        var nextStep = TimeSpan.Zero;
+        int? previous = null;
 
         await server.WaitPost(() =>
         {
@@ -33,20 +37,27 @@ public sealed class ConfusionTest
                 true);
         });
 
-        for (var i = 0; i < 12; i++)
+        for (var i = 0; i < 120; i++)
         {
-            await pair.RunTicksSync(10);
+            await pair.RunTicksSync(2);
             await server.WaitAssertion(() =>
             {
                 var wish = mover.GetWishDir(target);
                 Assert.That(wish.Length(), Is.GreaterThan(0));
-                redirected |= Math.Abs(wish.X) > 0.01f || wish.Y < 0;
+                var step = entities.GetComponent<ConfusedComponent>(target).NextDirectionChange;
+                if (step == nextStep)
+                    return;
+
+                nextStep = step;
+                var direction = (int) Math.Round(Math.Atan2(wish.Y, wish.X) * 4 / Math.PI);
+                if (previous is { } last)
+                    turns.Add((direction - last + 8) % 8);
+                previous = direction;
             });
         }
 
-        Assert.That(redirected,
-            Is.True,
-            "Confusion must redirect intended movement, rather than push the body sideways.");
+        // При линейном изменении зерна каждый шаг поворачивал на один из двух соседних углов.
+        Assert.That(turns.Count, Is.GreaterThan(2), "Held input must not produce a regular circle.");
 
         await server.WaitPost(() => status.TryRemoveStatusEffect(target, "StatusEffectConfusion"));
         await pair.RunTicksSync(2);

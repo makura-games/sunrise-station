@@ -27,6 +27,10 @@ public sealed partial class ConfusedComponent : Component
     [DataField, AutoNetworkedField]
     public Angle Rotation;
 
+    /// <summary>При сильном смятении угол задаёт направление шага независимо от ввода.</summary>
+    [DataField, AutoNetworkedField]
+    public bool AbsoluteDirection;
+
     /// <summary>Время следующего шага; один шаг соответствует одному тайлу при текущей скорости.</summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan NextDirectionChange;

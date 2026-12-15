@@ -1,6 +1,7 @@
 using System;
 using Content.Shared._Sunrise.Confusion;
 using Content.Shared.Body.Systems;
+using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Flash;
 using Content.Shared.Flash.Components;
@@ -22,11 +23,12 @@ public sealed class ConfusionSourcesTest
         var server = pair.Server;
         var em = server.EntMan;
         var map = await pair.CreateTestMap();
+        EntityUid target = default;
+        var status = server.System<StatusEffectsSystem>();
+        var confusion = server.System<ConfusionSystem>();
         await server.WaitAssertion(() =>
         {
-            var target = em.SpawnEntity("MobHuman", map.GridCoords);
-            var status = server.System<StatusEffectsSystem>();
-            var confusion = server.System<ConfusionSystem>();
+            target = em.SpawnEntity("MobHuman", map.GridCoords);
             status.TrySetStatusEffectDuration(target, "StatusEffectDrunk", TimeSpan.FromSeconds(30));
             Assert.That(confusion.GetStrength(target), Is.Zero);
             status.TrySetStatusEffectDuration(target, "StatusEffectDrunk", TimeSpan.FromSeconds(120));
@@ -37,8 +39,17 @@ public sealed class ConfusionSourcesTest
 
             status.TrySetStatusEffectDuration(target, "StatusEffectBloodloss");
             status.TryRemoveStatusEffect(target, "StatusEffectConfusion");
+        });
+        // TryRemoveStatusEffect ставит сущность в очередь на удаление в конце тика.
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
             Assert.That(confusion.GetStrength(target), Is.EqualTo(12));
             status.TryRemoveStatusEffect(target, "StatusEffectBloodloss");
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
             Assert.That(confusion.GetStrength(target), Is.Zero);
             Assert.That(em.HasComponent<ConfusedComponent>(target), Is.False);
             em.DeleteEntity(target);
@@ -121,6 +132,22 @@ public sealed class ConfusionSourcesTest
             em.DeleteEntity(user);
             em.DeleteEntity(target);
             em.DeleteEntity(baton);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TearGasConfusesOnContact()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var target = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            server.System<ReactiveSystem>().DoEntityReaction(target, new Solution("TearGas", 1), ReactionMethod.Touch);
+            Assert.That(server.System<ConfusionSystem>().GetStrength(target), Is.EqualTo(12).Within(0.01));
+            server.EntMan.DeleteEntity(target);
         });
         await pair.CleanReturnAsync();
     }

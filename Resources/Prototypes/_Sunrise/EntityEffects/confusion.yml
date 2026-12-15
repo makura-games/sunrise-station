@@ -1,5 +1,13 @@
 # Повторные циклы метаболизма обновляют смятение, не накапливая минуты случайного движения.
 - type: entityEffect
+  id: SunriseConfusion12
+  effects:
+  - !type:ModifyStatusEffect
+    effectProto: StatusEffectConfusion
+    type: Update
+    time: 12
+
+- type: entityEffect
   id: SunriseConfusion20
   effects:
   - !type:ModifyStatusEffect
