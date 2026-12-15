@@ -5387,3 +5387,109 @@
     description: 'БЫЛО:'
   - url: https://github.com/user-attachments/assets/723dee09-5dcc-4fe6-85e9-f94199c7e538
     description: 'СТАЛО:'
+- author: KaiserMaus
+  time: '2026-12-12T16:07:05.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: CCCП перестали продавать винтовку мосина и патроны к ней в карго из-за перекупов из НТ.
+  id: 2078
+  url: https://github.com/makura-games/sunrise-station/pull/4959
+- author: privett
+  time: '2026-12-12T20:39:36.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены новые шаттлы ОБР и отряды для самостоятельного выполнения возложенных обязанностей.
+  - type: Add
+    message: Добавлены специализации отрядов инженеров и уборщиков в геймрулы для помощи станции в отдельных ситуациях.
+  - type: Fix
+    message: Пересмотрен состав отрядов. Например уборщики были исключены из боевых отрядов и переведены в специализированные отряды.
+  - type: Fix
+    message: Все игровые карты были адаптированы к Новому году.
+  - type: Remove
+    message: Удалены неиспользуемые в игре шаттлы и отряды.
+  id: 2079
+  url: https://github.com/makura-games/sunrise-station/pull/4926
+  media:
+  - url: https://github.com/user-attachments/assets/c9ba5aa9-1d3b-4b0c-83a0-eade59fc3b25
+    description: Шаттл "Старгейз" в составе департамента обороны и снаряжение отряда "Рэд".
+- author: KrytoiChuvaaak
+  time: '2026-12-13T22:18:09.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Длительность экспедиции теперь зависит от её сложности.
+  id: 2080
+  url: https://github.com/makura-games/sunrise-station/pull/4952
+- author: KaiserMaus
+  time: '2026-12-14T01:29:07.0000000+00:00'
+  changes:
+  - type: Remove
+    message: Молот Синдиката был отправлен на переплавку, он удален.
+  - type: Tweak
+    message: Характеристики Тарана СБ примедены до уровня Кувалды, добавлена возможность открывать запитанные шлюзы.
+  - type: Tweak
+    message: Добавлен doAfter действия на открытие запитанных шлюзов меху Падди.
+  - type: Tweak
+    message: Таран перемещен в сейф Термально-Ионного оружия ( сейф специального вооружения).
+  id: 2081
+  url: https://github.com/makura-games/sunrise-station/pull/4939
+- author: KaiserMaus
+  time: '2026-12-14T13:56:45.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлена возможность создания МЕХ-рельсотрона с помощью кожурки от банана.
+  id: 2082
+  url: https://github.com/makura-games/sunrise-station/pull/4968
+  media:
+  - url: https://github.com/user-attachments/assets/75458430-f71d-449a-83b5-21e97b0e289d
+    description: dotnet_y9e6E2mDVt
+  - url: https://github.com/user-attachments/assets/e09e4b8b-3598-4ef7-8cc2-c12656473244
+    description: Photos_z0YkggSoPS
+- author: KaiserMaus
+  time: '2026-12-14T22:27:05.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Многие обманные предметы, используемые синдикатами для скрытного перемещения, теперь изначально находятся в распадающемся коробке-обётке.
+  id: 2083
+  url: https://github.com/makura-games/sunrise-station/pull/4846
+  media:
+  - url: https://github.com/user-attachments/assets/a118e3b2-0b80-4f8c-b38f-0df6f555704d
+    description: image
+  - url: https://github.com/user-attachments/assets/eb1dc8dd-8fe0-40d4-a265-da314ff957af
+    description: chrome_7hsgHRR6LA
+  - url: https://github.com/user-attachments/assets/42b988b7-efe6-4503-bcf3-33972fa1d1ee
+    description: chrome_yBqdcbrViK
+- author: KaiserMaus
+  time: '2026-12-15T00:07:01.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: НаноТрейзен завершило пробный период эксплуатации телепадов. Теперь отделам предстоит самостоятельно продлить "подписку" своих телепадов, предварительно изучив соответствующую технологию в РнД повторно привязав телепад к консоли.
+  id: 2084
+  url: https://github.com/makura-games/sunrise-station/pull/4969
+- author: KaiserMaus
+  time: '2026-12-15T00:08:24.0000000+00:00'
+  changes:
+  - type: Add
+    message: Все NPC а так же карпы, клещи и остальные чудеса космоса могут ориентироваться в космосе
+  id: 2085
+  url: https://github.com/makura-games/sunrise-station/pull/4773
+  media:
+  - url: https://github.com/user-attachments/assets/c146c617-857f-4603-a8ed-4b577807daf0
+- author: Fooksy2304
+  time: '2026-12-15T11:52:23.0000000+00:00'
+  changes:
+  - type: Add
+    message: добавлена индикация длительности  процесса крафта
+  id: 2086
+  url: https://github.com/makura-games/sunrise-station/pull/4955
+- author: KaiserMaus
+  time: '2026-12-15T18:00:08.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлено визуализация попаданий по стенам из огнестрела.
+  id: 2087
+  url: https://github.com/makura-games/sunrise-station/pull/4327
+  media:
+  - url: https://github.com/user-attachments/assets/77364e1f-0612-4a88-bbed-7431040cf7ec
+    description: image
+  - url: https://github.com/user-attachments/assets/75db7d1d-4f1c-4e35-8e82-3b40e43283a5
+    description: dotnet_6RX8TWF3wg
