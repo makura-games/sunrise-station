@@ -33,7 +33,6 @@
 # This version is for the autolathe
 - type: latheRecipe
   id: SheetRGlass
-  printTicket: true # Sunrise edit
   result: SheetRGlass1
   applyMaterialDiscount: false # obvious dupe capabilities
   completetime: 0.15  # Sunrise edit
@@ -45,7 +44,6 @@
 - type: latheRecipe
   id: SheetRGlassRaw
   printTicket: true # Sunrise edit
-  ticketProtoId: SalvageTicket2 # Sunrise edit
   result: SheetRGlass1
   completetime: 0.15  # Sunrise edit
   materials:
@@ -83,7 +81,7 @@
 - type: latheRecipe
   id: SheetRPGlass1
   printTicket: true # Sunrise edit
-  ticketProtoId: SalvageTicket3 # Sunrise edit
+  ticketProtoId: SalvageTicket2 # Sunrise edit
   result: SheetRPGlass1
   completetime: 0.15  # Sunrise edit
   materials:
@@ -165,7 +163,7 @@
 - type: latheRecipe
   id: SheetRUGlass1
   printTicket: true # Sunrise edit
-  ticketProtoId: SalvageTicket4 # Sunrise edit
+  ticketProtoId: SalvageTicket3 # Sunrise edit
   result: SheetRUGlass1
   completetime: 0.15  # Sunrise edit
   materials:
