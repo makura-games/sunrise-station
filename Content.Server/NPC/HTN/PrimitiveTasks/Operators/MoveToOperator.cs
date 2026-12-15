@@ -4,7 +4,6 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
 using Content.Server.NPC.Systems;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 
 namespace Content.Server.NPC.HTN.PrimitiveTasks.Operators;
@@ -85,11 +84,11 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
             !_entManager.TryGetComponent<PhysicsComponent>(owner, out var body))
             return (false, null);
 
-        if (!_entManager.TryGetComponent<MapGridComponent>(xform.GridUid, out var ownerGrid) ||
-            !_entManager.TryGetComponent<MapGridComponent>(_transform.GetGrid(targetCoordinates), out var targetGrid))
-        {
-            return (false, null);
-        }
+        // Sunrise edit start - проверяем наличие гридов для выбора способа движения
+        var ownerGrid = xform.GridUid;
+        var targetGrid = _transform.GetGrid(targetCoordinates);
+        var doDirectMove = ownerGrid == null || targetGrid == null;
+        // Sunrise edit end
 
         var range = blackboard.GetValueOrDefault<float>(RangeKey, _entManager);
 
@@ -110,25 +109,36 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
             });
         }
 
-        var path = await _pathfind.GetPath(
-            blackboard.GetValue<EntityUid>(NPCBlackboard.Owner),
-            xform.Coordinates,
-                targetCoordinates,
-            range,
-            cancelToken,
-            _pathfind.GetFlags(blackboard));
-
-        if (path.Result != PathResult.Path)
+        // Sunrise edit start - сначала ищем путь через стыковки между гридами
+        if (!doDirectMove)
         {
-            return (false, null);
+            var path = await _pathfind.GetPath(
+                blackboard.GetValue<EntityUid>(NPCBlackboard.Owner),
+                xform.Coordinates,
+                    targetCoordinates,
+                range,
+                cancelToken,
+                _pathfind.GetFlags(blackboard));
+
+            if (path.Result == PathResult.Path)
+            {
+                return (true, new Dictionary<string, object>()
+                {
+                    {NPCBlackboard.OwnerCoordinates, targetCoordinates},
+                    {PathfindKey, path}
+                });
+            }
+
+            if (ownerGrid == targetGrid || cancelToken.IsCancellationRequested)
+                return (false, null);
         }
 
         return (true, new Dictionary<string, object>()
         {
             {NPCBlackboard.OwnerCoordinates, targetCoordinates},
-            {PathfindKey, path}
+            {DirectMoveTargetKey, true}
         });
-
+        // Sunrise edit end
     }
 
     // Given steering is complicated we'll hand it off to a dedicated system rather than this singleton operator.
@@ -145,13 +155,22 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
         // Re-use the path we may have if applicable.
         var comp = _steering.Register(uid, targetCoordinates);
         comp.ArriveOnLineOfSight = StopOnLineOfSight;
+        comp.DirectMove = false; // Sunrise edit - сбрасываем состояние предыдущего движения
 
         if (blackboard.TryGetValue<float>(RangeKey, out var range, _entManager))
         {
             comp.Range = range;
         }
 
-        if (blackboard.TryGetValue<PathResultEvent>(PathfindKey, out var result, _entManager))
+        // Sunrise edit start - выбираем прямое движение или найденный путь
+        if (blackboard.TryGetValue<bool>(DirectMoveTargetKey, out var doDirectMove, _entManager) && doDirectMove ||
+            !PathfindInPlanning && (_transform.GetGrid(targetCoordinates) == null || _entManager.GetComponent<TransformComponent>(uid).GridUid == null))
+        {
+            comp.Coordinates = targetCoordinates;
+            comp.DirectMove = true;
+        }
+        else if (blackboard.TryGetValue<PathResultEvent>(PathfindKey, out var result, _entManager))
+        // Sunrise edit end
         {
             if (blackboard.TryGetValue<EntityCoordinates>(NPCBlackboard.OwnerCoordinates, out var coordinates, _entManager))
             {
@@ -161,6 +180,7 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
 
             comp.CurrentPath = new Queue<PathPoly>(result.Path);
         }
+        comp.InRangeMaxSpeed = BrakeMaxVelocity; // Sunrise edit - задаём скорость завершения движения
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
@@ -196,6 +216,7 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
 
         // OwnerCoordinates is only used in planning so dump it.
         blackboard.Remove<PathResultEvent>(PathfindKey);
+        blackboard.Remove<bool>(DirectMoveTargetKey); // Sunrise edit - очищаем признак прямого движения
 
         if (RemoveKeyOnFinish)
         {
