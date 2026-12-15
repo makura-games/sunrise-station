@@ -1227,7 +1227,7 @@
   icon:
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
-  product: CratePirateMechDollHouseBundle
+  product: CratePirateMechKolobokBundle
   cost: 50000
   category: pirateproduct-category-name-armor
   group: pirateMarketFreelance
