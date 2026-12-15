@@ -18,7 +18,7 @@ public sealed partial class ZombieRuleComponent
     /// The CBURN shuttle game rule that is started when <see cref="ZombieCburnCallPercentage"/> is reached.
     /// </summary>
     [DataField]
-    public EntProtoId ZombieCburnGameRule = "ERTShuttleCBURNSmall";
+    public EntProtoId ZombieCburnGameRule = "ERTShuttleCBURN";
 
     /// <summary>
     /// After this amount of the crew become zombies, the Icarus beam will be fired at the station.
