@@ -8,6 +8,7 @@ namespace Content.Server.GameTicking.Rules;
 
 public sealed partial class TraitorRuleSystem
 {
+    // Заменяет настоящий имплант защиты разума у глав-предателей.
     [Dependency] private SubdermalImplantSystem _implants = default!;
 
     private void ReplaceCommandMindShield(EntityUid traitor)
@@ -26,6 +27,6 @@ public sealed partial class TraitorRuleSystem
         }
 
         if (replaced)
-            _implants.AddImplant(traitor, "FakeMindShieldImplantCommand");
+            _implants.AddImplant(traitor, "SunriseFakeMindShieldImplantCommand");
     }
 }

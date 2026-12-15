@@ -11,7 +11,7 @@
           prob: 0.25
         - id: HandheldBSOCrewMonitor
         - id: WeaponMultiphaseGun
-        - id: BoxBlueShieldDeathRattleImplants
+        - id: SunriseBoxBlueShieldDeathRattleImplants
         - id: MedipenCaseBlueShield
 
 - type: entity
@@ -29,5 +29,5 @@
         - id: WeaponMultiphaseGun
         - id: ClothingOuterHardsuitBlueShield
         - id: OxygenTankFilled
-        - id: BoxBlueShieldDeathRattleImplants
+        - id: SunriseBoxBlueShieldDeathRattleImplants
         - id: MedipenCaseBlueShield

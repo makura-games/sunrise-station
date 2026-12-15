@@ -2,6 +2,7 @@
 using Content.Shared.Actions.Components;
 using Content.Shared.Clothing;
 using Content.Shared.Implants;
+using Content.Shared.Implants.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Mindshield.Components;
 using Content.Shared.Popups;
@@ -91,8 +92,21 @@ public sealed partial class FakeMindShieldSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnFakeMindshieldImplanted(Entity<FakeMindShieldComponent> ent, ref ImplantImplantedEvent args)
     {
+        // Sunrise edit start - синхронизируем новое действие с состоянием импланта
+        if (TryComp<SubdermalImplantComponent>(ent, out var implant) && implant.Action is { } action)
+            _actions.SetToggled(action, ent.Comp.IsEnabled);
+        // Sunrise edit end
         _mindShields.RefreshMindshieldStatus(args.Implanted);
     }
+
+    // Sunrise added start - одинаковые действия имплантов не должны управлять друг другом
+    public bool HaveSameActionTag(EntityUid first, EntityUid second)
+    {
+        return TryComp<FakeMindShieldComponent>(first, out var firstShield)
+            && TryComp<FakeMindShieldComponent>(second, out var secondShield)
+            && firstShield.ActionTag == secondShield.ActionTag;
+    }
+    // Sunrise added end
 
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<FakeMindShieldComponent> ent, ref MapInitEvent args)

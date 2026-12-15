@@ -1,5 +1,5 @@
 - type: entity
-  id: BoxBlueShieldDeathRattleImplants
+  id: SunriseBoxBlueShieldDeathRattleImplants
   parent: BoxCardboard
   name: blueshield death rattle implant box
   description: Seven blueshield death rattle implants and an implanter.
