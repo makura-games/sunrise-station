@@ -1,0 +1,35 @@
+﻿{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Created by diamuwanderfolt (discord)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "concrete-brown-slab-item"
+        },
+        {
+            "name": "concrete-brown-tile-item"
+        },
+        {
+            "name": "concrete-dark-slab-item"
+        },
+        {
+            "name": "concrete-dark-tile-item"
+        },
+        {
+            "name": "concrete-gray-slab-item"
+        },
+        {
+            "name": "concrete-gray-tile-item"
+        },
+        {
+            "name": "concrete-white-slab-item"
+        },
+        {
+            "name": "concrete-white-tile-item"
+        }
+    ]
+}
