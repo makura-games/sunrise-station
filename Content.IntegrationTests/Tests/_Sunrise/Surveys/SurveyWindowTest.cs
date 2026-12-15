@@ -10,7 +10,7 @@ using Content.Shared._Sunrise.Surveys;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
-using Robust.Shared.GameObjects;
+using Robust.Shared.Network;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
 
@@ -32,7 +32,7 @@ public sealed class SurveyWindowTest
         var client = pair.Client;
         var ui = client.ResolveDependency<IUserInterfaceManager>();
         var server = pair.Server;
-        var network = (IEntityNetworkManager) server.EntMan;
+        var network = server.ResolveDependency<IServerNetManager>();
         var form = new SurveyDefinition
         {
             Id = Guid.NewGuid(),
@@ -96,7 +96,8 @@ public sealed class SurveyWindowTest
         });
         await server.WaitPost(() => server.ResolveDependency<IConfigurationManager>().SetCVar(SunriseCCVars.SurveysEnabled, true));
         await pair.RunTicksSync(10);
-        await server.WaitPost(() => network.SendSystemNetworkMessage(new AvailableSurveysEvent([], true, SurveyResult.Success)));
+        await server.WaitPost(() => network.ServerSendToAll(new MsgSurveyCatalog
+            { Data = new AvailableSurveysEvent([], true, SurveyResult.Success) }));
         await pair.RunTicksSync(5);
         await client.WaitAssertion(() =>
         {
@@ -108,7 +109,7 @@ public sealed class SurveyWindowTest
         });
 
         var catalog = new AvailableSurveysEvent([form], true, SurveyResult.Success);
-        await server.WaitPost(() => network.SendSystemNetworkMessage(catalog));
+        await server.WaitPost(() => network.ServerSendToAll(new MsgSurveyCatalog { Data = catalog }));
         await pair.RunTicksSync(10);
         var surveysButton = ((SunriseLobbyGui) ui.ActiveScreen!).SurveysButton;
         Assert.That(surveysButton.HasStyleClass(StyleClass.Negative), Is.True);
@@ -161,14 +162,14 @@ public sealed class SurveyWindowTest
         Assert.That(submit.Disabled, Is.False);
         await Click(submit);
         Assert.That(submit.Disabled, Is.True);
-        await server.WaitPost(() => network.SendSystemNetworkMessage(
-            new SurveySubmissionResultEvent(form.Id, SurveyResult.Unavailable, [])));
+        await server.WaitPost(() => network.ServerSendToAll(new MsgSurveySubmission
+            { Data = new SurveySubmissionResultEvent(form.Id, SurveyResult.Unavailable, []) }));
         await pair.RunTicksSync(5);
         Assert.That(submit.Disabled, Is.False);
         Assert.That(yesNo[1].Pressed, Is.True);
         await Click(submit);
-        await server.WaitPost(() => network.SendSystemNetworkMessage(
-            new SurveySubmissionResultEvent(form.Id, SurveyResult.Success, [])));
+        await server.WaitPost(() => network.ServerSendToAll(new MsgSurveySubmission
+            { Data = new SurveySubmissionResultEvent(form.Id, SurveyResult.Success, []) }));
         await pair.RunTicksSync(5);
         Assert.That(surveysButton.HasStyleClass(StyleClass.Negative), Is.False);
         Assert.That(submit.Visible, Is.False);
@@ -215,7 +216,7 @@ public sealed class SurveyWindowTest
         Assert.That(active.FindControl<TabContainer>("Navigation").CurrentTab, Is.EqualTo(1));
         Assert.That(catalogBody.Children.OfType<PanelContainer>().Count(), Is.EqualTo(1));
         await client.WaitPost(active.Close);
-        await server.WaitPost(() => network.SendSystemNetworkMessage(catalog));
+        await server.WaitPost(() => network.ServerSendToAll(new MsgSurveyCatalog { Data = catalog }));
         await pair.RunTicksSync(5);
         Assert.That(Window(), Is.Null);
         await Click(((SunriseLobbyGui) ui.ActiveScreen!).SurveysButton);

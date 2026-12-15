@@ -79,21 +79,20 @@ public sealed partial class SurveySystem
 
         if (visit.PetitionPending || visit.Sending || visit.NextPetition > Now + TimeSpan.FromMilliseconds(600) || _pending >= Capacity)
         {
-            RaiseNetworkEvent(new PetitionResponseEvent(SurveyResult.RateLimited), session);
+            Send(new PetitionResponseEvent(SurveyResult.RateLimited), session);
             return;
         }
 
-        // Разрешаем три быстрых действия подряд, затем восстанавливаем по одному каждые 300 мс.
         visit.NextPetition = (visit.NextPetition > Now ? visit.NextPetition : Now) + TimeSpan.FromMilliseconds(300);
         if (!ValidPetition(msg))
         {
-            RaiseNetworkEvent(new PetitionResponseEvent(SurveyResult.Invalid), session);
+            Send(new PetitionResponseEvent(SurveyResult.Invalid), session);
             return;
         }
 
         if (_api is not { } client || visit.State is not { } state || !TrySeconds(session, out var seconds))
         {
-            RaiseNetworkEvent(new PetitionResponseEvent(SurveyResult.Unavailable), session);
+            Send(new PetitionResponseEvent(SurveyResult.Unavailable), session);
             return;
         }
 
@@ -106,7 +105,7 @@ public sealed partial class SurveySystem
             visit.PetitionPending = false;
             if (response is not { Result: SurveyResult.Success })
             {
-                RaiseNetworkEvent(new PetitionResponseEvent(response?.Result ?? SurveyResult.Unavailable), session);
+                Send(new PetitionResponseEvent(response?.Result ?? SurveyResult.Unavailable), session);
                 return;
             }
 
@@ -141,7 +140,7 @@ public sealed partial class SurveySystem
     private void SendPetitions(Visit visit, int page)
     {
         var data = BuildPetitionPage(visit, page);
-        RaiseNetworkEvent(new PetitionResponseEvent(data == null ? SurveyResult.Unavailable : SurveyResult.Success, data), visit.Session);
+        Send(new PetitionResponseEvent(data == null ? SurveyResult.Unavailable : SurveyResult.Success, data), visit.Session);
     }
 
     private PetitionPage? BuildPetitionPage(Visit visit, int page)

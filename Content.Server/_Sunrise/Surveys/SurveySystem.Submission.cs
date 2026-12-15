@@ -14,7 +14,7 @@ public sealed partial class SurveySystem
 
         void Reply(SurveyResult result, string[]? fields = null)
         {
-            RaiseNetworkEvent(new SurveySubmissionResultEvent(msg.SurveyId, result, fields ?? []), session);
+            Send(new SurveySubmissionResultEvent(msg.SurveyId, result, fields ?? []), session);
         }
 
         if (visit.Sending)

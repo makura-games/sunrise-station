@@ -48,6 +48,7 @@ public sealed partial class SurveySystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeMessages();
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnJoinedLobby);
         SubscribeNetworkEvent<RequestSurveysEvent>(OnRequest);
         SubscribeNetworkEvent<PetitionRequestEvent>(OnPetition);

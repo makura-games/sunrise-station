@@ -1,8 +1,12 @@
+﻿#nullable enable
 using System;
-using System.IO;
-using Content.Server._Sunrise.Surveys;
+using System.Collections.Generic;
+using Content.Client._Sunrise.Surveys;
 using Content.Shared._Sunrise.Surveys;
-using Robust.Shared.Serialization;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Network;
+using Robust.Shared.Network.Messages;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Surveys;
 
@@ -11,63 +15,78 @@ namespace Content.IntegrationTests.Tests._Sunrise.Surveys;
 public sealed class SurveyNetworkTest
 {
     [Test]
-    public async Task ServerAndClientReadSurveyEvents()
+    public async Task LobbyResponsesDoNotWaitForWorldTicks()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
-        var id = Guid.NewGuid();
-        using var buffer = new MemoryStream();
-        await pair.Server.WaitAssertion(() =>
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
-            Assert.That(pair.Server.System<SurveySystem>().RequestRefresh(), Is.False);
-            var form = new SurveyDefinition
-            {
-                Id = id,
-                Revision = 1,
-                Kind = "playtest",
-                Title = "Плейтест",
-                Questions =
-                [
-                    new SurveyQuestion { Key = "used", Type = SurveyQuestionType.Bool, Label = "Пробовали?" },
-                    new SurveyQuestion
-                    {
-                        Key = "score",
-                        Type = SurveyQuestionType.Scale,
-                        Label = "Оценка",
-                        Options =
-                        [
-                            new SurveyOption { Key = "ok", Label = "Норм", NumericValue = 0 },
-                            new SurveyOption { Key = "good", Label = "Хорошо", NumericValue = 1 },
-                        ],
-                        VisibleIf = new SurveyCondition { Question = "used", Operator = SurveyOperator.Eq, Value = "true" },
-                    },
-                ],
-            };
-            var serializer = pair.Server.ResolveDependency<IRobustSerializer>();
-            serializer.Serialize(buffer, new AvailableSurveysEvent([form], true, SurveyResult.Success));
-            serializer.Serialize(buffer, new SurveySubmissionResultEvent(id, SurveyResult.Invalid, ["score"]));
+            InLobby = true,
+            Fresh = true,
+            Destructive = true,
         });
+        var id = Guid.NewGuid();
+        var catalog = new AvailableSurveysEvent([new SurveyDefinition
+        {
+            Id = id,
+            Revision = 1,
+            Kind = "playtest",
+            Title = "Опрос",
+            Questions = [new SurveyQuestion { Key = "used", Type = SurveyQuestionType.Bool, Label = "Пробовали?" }],
+        }], false, SurveyResult.Success);
+        AvailableSurveysEvent? receivedCatalog = null;
+        var libraries = new List<SurveyLibraryEvent>();
+        PetitionResponseEvent? petitions = null;
+        SurveySubmissionResultEvent? receipt = null;
+        var legacyReceived = false;
+        var futureTick = GameTick.Zero;
+        void OnEntityMessage(object? sender, object message)
+        {
+            if (message is AvailableSurveysEvent)
+                legacyReceived = true;
+        }
 
+        await pair.Client.WaitPost(() =>
+        {
+            var surveys = pair.Client.System<SurveySystem>();
+            surveys.CatalogReceived += data => receivedCatalog = data;
+            surveys.LibraryReceived += libraries.Add;
+            surveys.PetitionsReceived += data => petitions = data;
+            surveys.ResultReceived += data => receipt = data;
+            ((IEntityNetworkManager) pair.Client.EntMan).ReceivedSystemMessage += OnEntityMessage;
+            futureTick = pair.Client.ResolveDependency<IGameTiming>().CurTick + 1000;
+        });
+        await pair.Server.WaitPost(() =>
+        {
+            var network = pair.Server.ResolveDependency<IServerNetManager>();
+            // Старая доставка ожидает тик мира. Новые ответы должны прийти раньше него, в том числе в лобби.
+            network.ServerSendToAll(new MsgEntity
+            {
+                Type = EntityMessageType.SystemMessage,
+                SourceTick = futureTick,
+                SystemMessage = catalog,
+            });
+            network.ServerSendToAll(new MsgSurveyCatalog { Data = catalog });
+            network.ServerSendToAll(new MsgSurveyLibrary
+                { Data = new SurveyLibraryEvent([new SurveyLibraryItem(id, "История", true, null)], null) });
+            network.ServerSendToAll(new MsgSurveyLibrary
+                { Data = new SurveyLibraryEvent(null, new SurveyReport("Отчёт", 1, 5, [])) });
+            network.ServerSendToAll(new MsgSurveyPetitions
+                { Data = new PetitionResponseEvent(SurveyResult.Success, new PetitionPage([], false, false)) });
+            network.ServerSendToAll(new MsgSurveySubmission
+                { Data = new SurveySubmissionResultEvent(id, SurveyResult.Invalid, ["used"]) });
+        });
+        await pair.RunTicksSync(5);
         await pair.Client.WaitAssertion(() =>
         {
-            buffer.Position = 0;
-            var serializer = pair.Client.ResolveDependency<IRobustSerializer>();
-            var catalog = serializer.Deserialize<AvailableSurveysEvent>(buffer);
-            Assert.That(catalog.Surveys[0].Id, Is.EqualTo(id));
-            Assert.That(catalog.Surveys[0].Questions[1].Options[1].NumericValue, Is.EqualTo(1));
-            Assert.That(catalog.Surveys[0].Questions[1].VisibleIf?.Question, Is.EqualTo("used"));
-            Assert.That(serializer.Deserialize<SurveySubmissionResultEvent>(buffer).Fields[0], Is.EqualTo("score"));
-            buffer.SetLength(0);
-            serializer.Serialize(buffer, new RequestSurveysEvent());
-            serializer.Serialize(buffer, new SubmitSurveyEvent(id, 1, [new SurveyAnswer("used", ["false"])]));
-        });
-
-        await pair.Server.WaitAssertion(() =>
-        {
-            buffer.Position = 0;
-            var serializer = pair.Server.ResolveDependency<IRobustSerializer>();
-            Assert.That(serializer.Deserialize(buffer), Is.TypeOf<RequestSurveysEvent>());
-            var submission = serializer.Deserialize<SubmitSurveyEvent>(buffer);
-            Assert.That(submission.Answers[0].Values[0], Is.EqualTo("false"));
+            Assert.That(pair.Client.ResolveDependency<IGameTiming>().CurTick, Is.LessThan(futureTick));
+            Assert.That(legacyReceived, Is.False);
+            Assert.That(receivedCatalog?.Surveys[0].Id, Is.EqualTo(id));
+            Assert.That(receivedCatalog?.Surveys[0].Questions[0].Label, Is.EqualTo("Пробовали?"));
+            Assert.That(libraries, Has.Count.EqualTo(2));
+            Assert.That(libraries[0].Items?[0].Id, Is.EqualTo(id));
+            Assert.That(libraries[1].Report?.Total, Is.EqualTo(5));
+            Assert.That(petitions?.Data, Is.Not.Null);
+            Assert.That(receipt?.Fields, Is.EqualTo(new[] { "used" }));
+            ((IEntityNetworkManager) pair.Client.EntMan).ReceivedSystemMessage -= OnEntityMessage;
         });
         await pair.CleanReturnAsync();
     }

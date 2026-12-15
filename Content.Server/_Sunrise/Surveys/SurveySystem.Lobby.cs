@@ -62,7 +62,7 @@ public sealed partial class SurveySystem
 
         if (_api == null)
         {
-            RaiseNetworkEvent(new AvailableSurveysEvent([], false, SurveyResult.Unavailable), session);
+            Send(new AvailableSurveysEvent([], false, SurveyResult.Unavailable), session);
             return;
         }
 
@@ -76,7 +76,7 @@ public sealed partial class SurveySystem
         {
             if (visit.NextRequest > Now || visit.Sending || visit.PetitionPending)
             {
-                RaiseNetworkEvent(new AvailableSurveysEvent([], false, SurveyResult.RateLimited), session);
+                Send(new AvailableSurveysEvent([], false, SurveyResult.RateLimited), session);
                 return;
             }
 
@@ -132,7 +132,7 @@ public sealed partial class SurveySystem
             var result = msg.Id is { } id
                 ? new SurveyLibraryEvent(null, library?.Reports.GetValueOrDefault(id))
                 : new SurveyLibraryEvent(library?.Items, null);
-            RaiseNetworkEvent(result, visit.Session);
+            Send(result, visit.Session);
         }
 
         if (visit.PetitionPage is { } page)
@@ -255,7 +255,7 @@ public sealed partial class SurveySystem
 
         if (!visit.Auto || forms.Any(f => f.AutoOpen) && _cfg.GetCVar(Vars.SurveysAutoOpen))
         {
-            RaiseNetworkEvent(new AvailableSurveysEvent(forms, visit.Auto, result)
+            Send(new AvailableSurveysEvent(forms, visit.Auto, result)
             {
                 Petitions = result == SurveyResult.Success ? BuildPetitionPage(visit, 0) : null,
             }, visit.Session);

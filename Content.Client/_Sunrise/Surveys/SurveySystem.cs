@@ -9,14 +9,10 @@ public sealed class SurveySystem : EntitySystem
     public event Action<AvailableSurveysEvent>? CatalogReceived;
     public event Action<SurveySubmissionResultEvent>? ResultReceived;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeNetworkEvent<PetitionResponseEvent>(message => PetitionsReceived?.Invoke(message));
-        SubscribeNetworkEvent<SurveyLibraryEvent>(message => LibraryReceived?.Invoke(message));
-        SubscribeNetworkEvent<AvailableSurveysEvent>(message => CatalogReceived?.Invoke(message));
-        SubscribeNetworkEvent<SurveySubmissionResultEvent>(message => ResultReceived?.Invoke(message));
-    }
+    internal void Receive(PetitionResponseEvent message) => PetitionsReceived?.Invoke(message);
+    internal void Receive(SurveyLibraryEvent message) => LibraryReceived?.Invoke(message);
+    internal void Receive(AvailableSurveysEvent message) => CatalogReceived?.Invoke(message);
+    internal void Receive(SurveySubmissionResultEvent message) => ResultReceived?.Invoke(message);
 
     public void Petitions(PetitionRequestEvent request) => RaiseNetworkEvent(request);
 

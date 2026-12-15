@@ -8,6 +8,7 @@ using Content.Shared._Sunrise.Surveys;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
+using Robust.Shared.Network;
 using Robust.Shared.Timing;
 using Vars = Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars;
 
@@ -19,6 +20,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private InfoUIController _info = default!;
+    [Dependency] private IClientNetManager _net = default!;
 
     private SurveySystem? _system;
     private SunriseLobbyGui? _lobby;
@@ -33,6 +35,15 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
     private Guid? _sending;
     private TimeSpan _deadline;
     private TimeSpan _nextRequest;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        _net.RegisterNetMessage<MsgSurveyCatalog>(message => _system?.Receive(message.Data), NetMessageAccept.Client);
+        _net.RegisterNetMessage<MsgSurveyLibrary>(message => _system?.Receive(message.Data), NetMessageAccept.Client);
+        _net.RegisterNetMessage<MsgSurveyPetitions>(message => _system?.Receive(message.Data), NetMessageAccept.Client);
+        _net.RegisterNetMessage<MsgSurveySubmission>(message => _system?.Receive(message.Data), NetMessageAccept.Client);
+    }
 
     public void OnSystemLoaded(SurveySystem system)
     {
