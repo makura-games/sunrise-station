@@ -40,10 +40,10 @@ public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTrigg
 
         var targetCoords = SelectRandomTileInRange(target, ent.Comp.TeleportRadius);
 
-        // Sunrise added - сообщаем о неудачной телепортации.
+        // Sunrise-Start сообщаем о неудачной телепортации.
         if (targetCoords == null)
             PopupTeleportFailure(ent, target);
-
+        // Sunrise-End
         if (targetCoords != null)
         {
             _transform.SetCoordinates(target, targetCoords.Value);
