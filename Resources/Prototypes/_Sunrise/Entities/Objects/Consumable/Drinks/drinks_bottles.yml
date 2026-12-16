@@ -56,7 +56,7 @@
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
-  id: DrinkCherryBlazerBottleFull
+  id: SunriseDrinkCherryBlazerBottleFull
   name: Cherry Blazer bottle
   description: A bottle of sweet cherry-flavored alcohol.
   components:
@@ -69,7 +69,7 @@
   - type: Label
     localizedLabel: reagent-name-sunrise-cherry-blazer
   - type: Sprite
-    sprite: Objects/Consumable/Drinks/cherry_blazer.rsi
+    sprite: _Sunrise/Objects/Consumable/Drinks/cherry_blazer.rsi
   - type: SolutionContainerVisuals
     maxFillLevels: 5
     fillBaseName: fill-
