@@ -9,16 +9,3 @@
     size: Tiny
   - type: Sprite
     sprite: _Sunrise/Objects/Devices/tapes.rsi
-
-- type: entity
-  parent: BaseMusicTape
-  id: MusicTape194
-  name: cassette tape (Stigmata - September is burning)
-  description: A music cassette with the song September is burning by Stigmata.
-  components:
-  - type: Sprite
-    state: tape40
-  - type: MusicTape
-    sound:
-      path: /Audio/_Sunrise/TapePlayer/Tracks/Stigmata-September-is-burning_1.ogg
-    songName: Stigmata - September is burning
