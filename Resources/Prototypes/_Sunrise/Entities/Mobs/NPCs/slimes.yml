@@ -574,6 +574,19 @@
     extractReactions: [ SlimeLiquidReactionOmnizine, SlimeLiquidReactionSteroid, SlimeItemReactionArtifactFragments ]
 
 - type: entity
+  id: SunriseSlimeExtractDarkPurple
+  parent: SunriseSlimeExtractBase
+  name: dark purple slime extract
+  components:
+  - type: Sprite
+    layers:
+    - state: slime_purple_extract
+  - type: SlimeExtract
+    containerName: slimeExtractInput
+    outputContainerName: slimeExtractOutput
+    extractReactions: [ SlimeItemReactionPlasmaSheets, SlimeItemReactionPlasticSheets ]
+
+- type: entity
   id: SunriseSlimeExtractBlue
   parent: SunriseSlimeExtractBase
   name: blue slime extract

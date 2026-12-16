@@ -23,6 +23,7 @@ ent-SunriseSlimeBananium = бананиумный слайм
 ent-SunriseSlimeExtractGray = экстракт серого слайма
 ent-SunriseSlimeExtractOrange = экстракт оранжевого слайма
 ent-SunriseSlimeExtractPurple = экстракт фиолетового слайма
+ent-SunriseSlimeExtractDarkPurple = экстракт тёмно-фиолетового слайма
 ent-SunriseSlimeExtractBlue = экстракт синего слайма
 ent-SunriseSlimeExtractIron = экстракт металлического слайма
 ent-SunriseSlimeExtractYellow = экстракт жёлтого слайма

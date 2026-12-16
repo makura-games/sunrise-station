@@ -23,6 +23,7 @@ ent-SunriseSlimeBananium = bananium slime
 ent-SunriseSlimeExtractGray = gray slime extract
 ent-SunriseSlimeExtractOrange = orange slime extract
 ent-SunriseSlimeExtractPurple = purple slime extract
+ent-SunriseSlimeExtractDarkPurple = dark purple slime extract
 ent-SunriseSlimeExtractBlue = blue slime extract
 ent-SunriseSlimeExtractIron = iron slime extract
 ent-SunriseSlimeExtractYellow = yellow slime extract
