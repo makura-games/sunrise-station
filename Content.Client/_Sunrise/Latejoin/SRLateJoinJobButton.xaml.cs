@@ -51,7 +51,10 @@ public sealed partial class SRLateJoinJobButton : Button
         JobIcon.Texture = jobIcon.Icon.Frame0();
 
         var displayName = _alternativeTitle ?? prototype.LocalizedName;
-        JobText.Text = $"{displayName} ({obj[_station][_jobId]?.ToString() ?? Loc.GetString("late-join-gui-unlimited")})";
+        var slots = obj[_station][_jobId];
+        JobText.Text = slots != null
+            ? Loc.GetString("late-join-gui-job-slot-capped", ("jobName", (object) displayName), ("amount", slots.Value))
+            : Loc.GetString("late-join-gui-job-slot-uncapped", ("jobName", (object) displayName));
 
         Disabled = obj[_station][_jobId] == 0;
     }
