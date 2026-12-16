@@ -3,9 +3,6 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared._Sunrise.SpaceEffects;
 
-/// <summary>
-/// Компонент, отслеживающий нахождение сущности в вакууме, стадии замерзания и параметры штрафов и эффектов.
-/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class SpaceVacuumEffectComponent : Component
 {
@@ -22,10 +19,9 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public int FreezeStage;
+    
+    // Относительный прогресс (0.0 .. 1.0) перехода к следующей (или предыдущей при отогреве) стадии.
 
-    /// <summary>
-    /// Относительный прогресс (0.0 .. 1.0) перехода к следующей (или предыдущей при отогреве) стадии.
-    /// </summary>
     [DataField]
     public float StageProgress;
 
