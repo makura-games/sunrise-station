@@ -424,6 +424,9 @@
   id: Board
 
 - type: Tag
+  id: SunriseCargoTelepadBoard
+
+- type: Tag
   id: MicroManipulatorStockPart
 
 - type: Tag
@@ -757,7 +760,7 @@
 - type: Tag
   id: BoxMaints
 
-# region INTERACTION TAG
+# region INTERACTIONS
 # Как одежда закрывает/не закрывает ту или иную область тела
 - type: Tag
   id: CommandSuit
