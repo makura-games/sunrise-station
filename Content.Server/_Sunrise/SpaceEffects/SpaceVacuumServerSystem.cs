@@ -1,27 +1,37 @@
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Body.Systems;
+using Content.Server.Temperature.Systems;
 using Content.Shared._Sunrise.SpaceEffects;
-using Content.Shared.Ghost;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
+using Content.Shared.Temperature.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server._Sunrise.SpaceEffects;
 
 /// <summary>
-/// Серверная система проверки давления и герметичности скафандра со шлемом для игроков в вакууме.
+/// Серверная система проверки давления, герметичности скафандра, дыхания, стадий переохлаждения и снижения температуры тела.
 /// </summary>
 public sealed partial class SpaceVacuumServerSystem : EntitySystem
 {
+    /// <summary>
+    /// Серверная часть системы вакуума: расчёт давления, трёх стадий холода, охлаждения тела, урона и интерналов.
+    /// </summary>
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private InternalsSystem _internals = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SpaceVacuumSlowdownSystem _vacuumSlowdown = default!;
+    [Dependency] private TemperatureSystem _temperature = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
+        SubscribeLocalEvent<SpaceVacuumEffectComponent, DidUnequipEvent>(OnDidUnequip);
     }
 
     private void OnPlayerAttached(PlayerAttachedEvent args)
@@ -32,47 +42,28 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
         EnsureComp<SpaceVacuumEffectComponent>(args.Entity);
     }
 
-    /// <inheritdoc/>
-    public override void Update(float frameTime)
+    private void OnDidUnequip(Entity<SpaceVacuumEffectComponent> ent, ref DidUnequipEvent args)
     {
-        base.Update(frameTime);
+        if (args.Slot is not ("outerClothing" or "head"))
+            return;
 
-        var query = EntityQueryEnumerator<SpaceVacuumEffectComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var vacuum, out var xform))
+        if (ent.Comp.IsBreathingInSuit && !HasActiveSuitInternals(ent.Owner))
         {
-            if (HasComp<SpaceVacuumImmuneComponent>(uid))
-            {
-                _vacuumSlowdown.TrySetVacuumState(
-                    uid,
-                    vacuum,
-                    false,
-                    false,
-                    vacuum.FullSuitEffectMultiplier,
-                    vacuum.UnprotectedAudioMultiplier);
-                continue;
-            }
-            vacuum.Accumulator += frameTime;
-            if (vacuum.Accumulator < vacuum.UpdateInterval)
-                continue;
-
-            vacuum.Accumulator = 0f;
-
-            var mixture = _atmos.GetContainingMixture((uid, xform), false, true);
-            var pressure = mixture?.Pressure ?? 0f;
-            var inVacuum = pressure < vacuum.VacuumPressureThreshold;
-
-            var multiplier = inVacuum ? GetSpaceEffectMultiplier(uid, vacuum) : vacuum.FullSuitEffectMultiplier;
-            var audioMultiplier = inVacuum ? GetSpaceAudioMultiplier(uid, vacuum) : vacuum.UnprotectedAudioMultiplier;
-            var isSlowed = inVacuum && !HasFullSpaceSuitProtection(uid);
-
-            _vacuumSlowdown.TrySetVacuumState(uid, vacuum, inVacuum, isSlowed, multiplier, audioMultiplier);
+            _vacuumSlowdown.TrySetVacuumState(
+                ent.Owner,
+                ent.Comp,
+                ent.Comp.InVacuum,
+                ent.Comp.FreezeStage,
+                false,
+                ent.Comp.EffectMultiplier,
+                ent.Comp.AudioEffectMultiplier);
         }
     }
 
     /// <summary>
     /// Возвращает множитель интенсивности визуальных эффектов вакуума в зависимости от надетой экипировки.
     /// </summary>
-    /// <returns>0.0 для полного скафандра, 1.4 для EVA со шлемом, 2.0 без защиты.</returns>
+    /// <returns>0.0 для полного скафандра и EVA, 2.0 без защиты.</returns>
     public float GetSpaceEffectMultiplier(EntityUid uid, SpaceVacuumEffectComponent vacuum)
     {
         if (HasFullSpaceSuitProtection(uid))
@@ -97,6 +88,21 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
             return vacuum.WeakSuitAudioMultiplier;
 
         return vacuum.UnprotectedAudioMultiplier;
+    }
+
+    /// <summary>
+    /// Возвращает длительность следующей стадии замерзания (в секундах) для текущей стадии и экипировки.
+    /// </summary>
+    /// <returns>Длительность стадии в секундах.</returns>
+    public float GetCurrentStageDuration(EntityUid uid, SpaceVacuumEffectComponent vacuum, int stage)
+    {
+        var isEva = HasAnySpaceSuitAndHelmet(uid);
+        return stage switch
+        {
+            0 => isEva ? vacuum.WeakSuitStageOneDuration : vacuum.StageOneDuration,
+            1 => isEva ? vacuum.WeakSuitStageTwoDuration : vacuum.StageTwoDuration,
+            _ => isEva ? vacuum.WeakSuitStageThreeDuration : vacuum.StageThreeDuration
+        };
     }
 
     /// <summary>
@@ -144,5 +150,167 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
             return false;
 
         return !HasComp<WeakSpaceSuitComponent>(itemUid);
+    }
+
+    /// <summary>
+    /// Проверяет, надеты ли на сущность скафандр со шлемом и работают ли интерналы (дыхание из баллона).
+    /// </summary>
+    /// <returns>True, если персонаж дышит из баллона в скафандре со шлемом.</returns>
+    public bool HasActiveSuitInternals(EntityUid uid)
+    {
+        if (!HasAnySpaceSuitAndHelmet(uid))
+            return false;
+
+        return _internals.AreInternalsWorking(uid);
+    }
+
+    private void UpdateFreezeProgress(EntityUid uid, SpaceVacuumEffectComponent vacuum, bool isFreezing, float dt)
+    {
+        var stage = vacuum.FreezeStage;
+
+        if (isFreezing)
+        {
+            if (stage >= 3)
+            {
+                vacuum.StageProgress = 1f;
+                return;
+            }
+
+            var duration = MathF.Max(0.1f, GetCurrentStageDuration(uid, vacuum, stage));
+            vacuum.StageProgress += dt / duration;
+
+            while (vacuum.StageProgress >= 1f && stage < 3)
+            {
+                vacuum.StageProgress -= 1f;
+                stage++;
+                if (stage < 3)
+                    duration = MathF.Max(0.1f, GetCurrentStageDuration(uid, vacuum, stage));
+            }
+
+            if (stage >= 3)
+                vacuum.StageProgress = 1f;
+
+            vacuum.FreezeStage = stage;
+        }
+        else if (stage > 0 || vacuum.StageProgress > 0f)
+        {
+            var stageWarmup = MathF.Max(0.1f, vacuum.WarmupDuration / 3f);
+            vacuum.StageProgress -= dt / stageWarmup;
+
+            while (vacuum.StageProgress < 0f && stage > 0)
+            {
+                stage--;
+                vacuum.StageProgress += 1f;
+            }
+
+            if (stage == 0 && vacuum.StageProgress < 0f)
+                vacuum.StageProgress = 0f;
+
+            vacuum.FreezeStage = stage;
+        }
+    }
+
+
+    private void ApplyBodyCooling(EntityUid uid, SpaceVacuumEffectComponent vacuum, float dt)
+    {
+        if (vacuum.FreezeStage <= 0)
+        {
+            vacuum.CoolingAccumulator = 0f;
+            return;
+        }
+
+        var (interval, tempDrop) = vacuum.FreezeStage switch
+        {
+            1 => (vacuum.StageOneCoolingInterval, vacuum.StageOneTempDrop),
+            2 => (vacuum.StageTwoCoolingInterval, vacuum.StageTwoTempDrop),
+            _ => (vacuum.StageThreeCoolingInterval, vacuum.StageThreeTempDrop)
+        };
+
+        vacuum.CoolingAccumulator += dt;
+        if (vacuum.CoolingAccumulator < interval)
+            return;
+
+        vacuum.CoolingAccumulator -= interval;
+
+        if (TryComp<TemperatureComponent>(uid, out var temp) && temp.Temperature > vacuum.MinBodyTemperature)
+        {
+            var actualDrop = MathF.Min(tempDrop, temp.Temperature - vacuum.MinBodyTemperature);
+            var capacity = temp.HeatCapacity > 0f ? temp.HeatCapacity : temp.SpecificHeat;
+            var heatLoss = actualDrop * capacity;
+            _temperature.ChangeHeat((uid, temp), -heatLoss, ignoreHeatResistance: true);
+        }
+    }
+    /// <inheritdoc/>
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var query = EntityQueryEnumerator<SpaceVacuumEffectComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var vacuum, out var xform))
+        {
+            if (HasComp<SpaceVacuumImmuneComponent>(uid))
+            {
+                vacuum.FreezeStage = 0;
+                vacuum.StageProgress = 0f;
+                vacuum.CoolingAccumulator = 0f;
+                _vacuumSlowdown.TrySetVacuumState(
+                    uid,
+                    vacuum,
+                    false,
+                    0,
+                    false,
+                    vacuum.FullSuitEffectMultiplier,
+                    vacuum.UnprotectedAudioMultiplier);
+                continue;
+            }
+
+            var isBreathingInSuit = HasActiveSuitInternals(uid);
+            if (vacuum.IsBreathingInSuit != isBreathingInSuit)
+            {
+                _vacuumSlowdown.TrySetVacuumState(
+                    uid,
+                    vacuum,
+                    vacuum.InVacuum,
+                    vacuum.FreezeStage,
+                    isBreathingInSuit,
+                    vacuum.EffectMultiplier,
+                    vacuum.AudioEffectMultiplier);
+            }
+
+            vacuum.Accumulator += frameTime;
+            if (vacuum.Accumulator < vacuum.UpdateInterval)
+                continue;
+
+            var dt = vacuum.Accumulator;
+            vacuum.Accumulator = 0f;
+
+            var mixture = _atmos.GetContainingMixture((uid, xform), false, true);
+            var pressure = mixture?.Pressure ?? 0f;
+            var inVacuum = pressure < vacuum.VacuumPressureThreshold;
+            var isFreezing = inVacuum && !HasFullSpaceSuitProtection(uid);
+
+            UpdateFreezeProgress(uid, vacuum, isFreezing, dt);
+
+            if (isFreezing)
+            {
+                ApplyBodyCooling(uid, vacuum, dt);
+            }
+            else
+            {
+                vacuum.CoolingAccumulator = 0f;
+            }
+
+            var multiplier = inVacuum ? GetSpaceEffectMultiplier(uid, vacuum) : vacuum.FullSuitEffectMultiplier;
+            var audioMultiplier = inVacuum ? GetSpaceAudioMultiplier(uid, vacuum) : vacuum.UnprotectedAudioMultiplier;
+
+            _vacuumSlowdown.TrySetVacuumState(
+                uid,
+                vacuum,
+                inVacuum,
+                vacuum.FreezeStage,
+                isBreathingInSuit,
+                multiplier,
+                audioMultiplier);
+        }
     }
 }
