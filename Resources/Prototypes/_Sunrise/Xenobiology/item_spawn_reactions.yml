@@ -71,15 +71,6 @@
   shouldDelete: false
 
 - type: extractReaction
-  id: SlimeItemReactionAdamantineOre
-  # Адамантиновая руда намеренно не переплавляется в печи.
-  requirements:
-    Plasma: 15
-  effects:
-  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnAdamantineOre }
-  shouldDelete: false
-
-- type: extractReaction
   id: SlimeItemReactionSilverIngots
   requirements:
     Plasma: 15

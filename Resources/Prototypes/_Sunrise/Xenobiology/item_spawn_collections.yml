@@ -58,12 +58,6 @@
     amount: 30
 
 - type: entitySpawnCollection
-  id: SlimeItemSpawnAdamantineOre
-  entities:
-  - entity: AdamantineOre
-    amount: 1
-
-- type: entitySpawnCollection
   id: SlimeItemSpawnSilverIngots
   entities:
   - entity: IngotSilver1
