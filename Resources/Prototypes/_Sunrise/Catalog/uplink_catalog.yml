@@ -1676,7 +1676,7 @@
 - type: listing
   id: UplinkSyndicateBombEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 7
   categories:
@@ -1693,7 +1693,7 @@
 - type: listing
   id: UplinkSyndicateBombNukieEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 9
   categories:
@@ -2127,7 +2127,7 @@
   id: UplinkEnergyDomePersonalSyndie
   name: uplink-energy-dome-personal-name
   description: uplink-energy-dome-personal-desc
-  productEntity: EnergyDomeGeneratorPersonalSyndieBiocode
+  productEntity: EnergyDomeGeneratorPersonalSyndie
   discountCategory: rareDiscounts
   discountDownTo:
     Telecrystal: 5
@@ -2142,15 +2142,15 @@
       - AssaultOpsUplink
 
 - type: listing
-  id: UplinkEnergyDomeBackpackSyndie
-  name: uplink-energy-dome-backpack-name
-  description: uplink-energy-dome-backpack-desc
-  productEntity: EnergyDomeGeneratorBackpackSyndieBiocode
+  id: UplinkEnergyDomeGrenadeSyndie
+  name: uplink-energy-dome-grenade-name
+  description: uplink-energy-dome-grenade-desc
+  productEntity: SunriseEnergyDomeGrenadeSyndie
   discountCategory: rareDiscounts
   discountDownTo:
-    Telecrystal: 5
+    Telecrystal: 2
   cost:
-    Telecrystal: 6
+    Telecrystal: 5
   categories:
   - UplinkDisruption
   conditions:

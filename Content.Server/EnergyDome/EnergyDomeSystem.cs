@@ -68,6 +68,10 @@ public sealed partial class EnergyDomeSystem : EntitySystem
 
     private void OnInit(Entity<EnergyDomeGeneratorComponent> generator, ref MapInitEvent args)
     {
+        // Sunrise edit — включаем генератор по настройке прототипа при инициализации.
+        if (generator.Comp.StartEnabled)
+            AttemptToggle(generator, true);
+
         if (generator.Comp.CanDeviceNetworkUse)
             _signalSystem.EnsureSinkPorts(generator, generator.Comp.TogglePort, generator.Comp.OnPort, generator.Comp.OffPort);
     }

@@ -34,3 +34,4 @@ construction-graph-tag-leikha-conversion-base = { ent-WeaponRifleLecter }
 construction-graph-tag-drozd-base = { ent-WeaponSubMachineGunDrozd }
 construction-graph-tag-security-grenade-launcher = { ent-WeaponGrenadeLauncherSecurity }
 construction-graph-tag-security-flare-gun = сигнальный пистолет СБ
+construction-graph-tag-cargo-telepad-board = { ent-CargoTelepadMachineCircuitboard }

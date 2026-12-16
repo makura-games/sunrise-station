@@ -69,6 +69,7 @@
         children:
         - id: WeaponIonRifle
         - id: WeaponTemperatureGun
+        - id: SecBreachingHammer
 
 - type: entity
   parent: GunSafeSuperweaponBaseSecure
