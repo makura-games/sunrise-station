@@ -12,6 +12,7 @@ namespace Content.Client._Sunrise.SpaceEffects;
 public sealed partial class SpaceVacuumOverlay : Overlay
 {
     // Экранный оверлей кругового размытия по краям экрана в вакууме.
+
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -19,6 +20,7 @@ public sealed partial class SpaceVacuumOverlay : Overlay
     private static readonly ProtoId<ShaderPrototype> ShaderId = "SunriseVacuumEdgeBlur";
     private readonly ShaderInstance _shader;
     private float _currentIntensity;
+    private EntityUid? _lastEntity;
 
     /// <inheritdoc/>
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
@@ -38,8 +40,19 @@ public sealed partial class SpaceVacuumOverlay : Overlay
     /// <inheritdoc/>
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        if (!_entityManager.TryGetComponent<SpaceVacuumEffectComponent>(_playerManager.LocalEntity, out var vacuum))
+        var localEntity = _playerManager.LocalEntity;
+        if (localEntity != _lastEntity)
+        {
+            _lastEntity = localEntity;
+            _currentIntensity = 0f;
+        }
+
+        if (localEntity == null ||
+            !_entityManager.TryGetComponent<SpaceVacuumEffectComponent>(localEntity, out var vacuum))
+        {
+            _currentIntensity = 0f;
             return false;
+        }
 
         var target = vacuum.InVacuum ? vacuum.EffectMultiplier : 0f;
         _currentIntensity = MathHelper.Lerp(_currentIntensity, target, 0.08f);

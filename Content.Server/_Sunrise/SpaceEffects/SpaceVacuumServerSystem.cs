@@ -115,7 +115,7 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
     /// <summary>
     /// Проверяет, надеты ли на сущность полноценный скафандр и герметичный шлем (исключая облегчённые EVA).
     /// </summary>
-    /// <returns>True, если надеты и костюм, и шлем с полной защитой от давления.</returns>
+    /// <returns>True, если надеты и костюм, и шлем с полной защитой от низкого давления.</returns>
     public bool HasFullSpaceSuitProtection(EntityUid uid)
     {
         if (!IsSlotPressureProtected(uid, "outerClothing"))
@@ -128,32 +128,32 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Проверяет, надеты ли на сущность хотя бы облегчённый EVA-скафандр и шлем с защитой от давления.
+    /// Проверяет, надеты ли на сущность хотя бы облегчённый EVA-скафандр и шлем с защитой от низкого давления.
     /// </summary>
-    /// <returns>True, если надеты и костюм, и шлем с PressureProtectionComponent.</returns>
+    /// <returns>True, если надеты и костюм, и шлем с защитой от низкого давления.</returns>
     public bool HasAnySpaceSuitAndHelmet(EntityUid uid)
     {
         if (!_inventory.TryGetSlotEntity(uid, "outerClothing", out var outerUid) ||
-            !_pressureProtQuery.HasComp(outerUid))
+            !HasLowPressureProtection(outerUid))
             return false;
 
         if (!_inventory.TryGetSlotEntity(uid, "head", out var headUid) ||
-            !_pressureProtQuery.HasComp(headUid))
+            !HasLowPressureProtection(headUid))
             return false;
 
         return true;
     }
 
     /// <summary>
-    /// Проверяет, надет ли в указанном слоте предмет с полной защитой от давления.
+    /// Проверяет, надет ли в указанном слоте предмет с полной защитой от низкого давления.
     /// </summary>
-    /// <returns>True, если предмет существует, защищает от давления и не помечен как слабый EVA.</returns>
+    /// <returns>True, если предмет существует, защищает от низкого давления и не помечен как слабый EVA.</returns>
     public bool IsSlotPressureProtected(EntityUid uid, string slotName)
     {
         if (!_inventory.TryGetSlotEntity(uid, slotName, out var itemUid))
             return false;
 
-        if (!_pressureProtQuery.HasComp(itemUid))
+        if (!HasLowPressureProtection(itemUid))
             return false;
 
         return !_weakSuitQuery.HasComp(itemUid);
@@ -169,6 +169,11 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
             return false;
 
         return _internals.AreInternalsWorking(uid);
+    }
+
+    private bool HasLowPressureProtection(EntityUid? itemUid)
+    {
+        return _pressureProtQuery.TryComp(itemUid, out var prot) && prot.LowPressureMultiplier < 1f;
     }
 
     /// <inheritdoc/>
@@ -296,7 +301,7 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
                     if (stage > 0)
                     {
                         stage--;
-                        vacuum.StageProgress = 1f;
+                        vacuum.StageProgress = stage > 0 ? 1f : 0f;
                     }
                     else
                     {

@@ -207,7 +207,7 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public SoundSpecifier VacuumEnterSound = new SoundPathSpecifier("/Audio/Effects/Footsteps/largethud.ogg")
     {
         Params = AudioParams.Default
-            .WithVolume(-4.8f)
+            .WithVolume(-5.8f)
             .WithPitchScale(0.30f)
     };
 
