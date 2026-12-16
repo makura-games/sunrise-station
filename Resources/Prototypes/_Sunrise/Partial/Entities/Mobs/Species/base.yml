@@ -1,7 +1,0 @@
-- type: !PartialOnly entity
-  id: BaseMobSpeciesOrganic
-  components:
-  - type: ThermalRegulator
-    implicitHeatRegulation: 12000
-    sweatHeatRegulation: 720000
-    shiveringHeatRegulation: 16000
