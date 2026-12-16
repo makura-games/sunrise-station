@@ -3,7 +3,7 @@ using Content.Server.Body.Components;
 using Content.Server.Temperature.Systems;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Bed.Cryostorage;
-using Content.Shared.Medical.Cryogenics;
+using Content.Shared.Medical.Cryogenics; 
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature.Components;
 
