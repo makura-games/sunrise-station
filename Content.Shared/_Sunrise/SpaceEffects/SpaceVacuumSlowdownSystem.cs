@@ -7,9 +7,7 @@ namespace Content.Shared._Sunrise.SpaceEffects;
 /// </summary>
 public sealed partial class SpaceVacuumSlowdownSystem : EntitySystem
 {
-    /// <summary>
-    /// Общая часть системы эффектов вакуума и трёх стадий переохлаждения.
-    /// </summary>
+    // Общая часть системы эффектов вакуума и трёх стадий переохлаждения.
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
 
     /// <inheritdoc/>

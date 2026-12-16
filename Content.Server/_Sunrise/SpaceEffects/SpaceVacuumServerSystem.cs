@@ -3,7 +3,6 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Temperature.Systems;
 using Content.Shared._Sunrise.SpaceEffects;
-using Content.Shared.Damage.Systems;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -17,26 +16,34 @@ namespace Content.Server._Sunrise.SpaceEffects;
 /// </summary>
 public sealed partial class SpaceVacuumServerSystem : EntitySystem
 {
-    /// <summary>
-    /// Серверная часть системы вакуума: расчёт давления, трёх стадий холода, охлаждения тела, урона и интерналов.
-    /// </summary>
+    // Серверная часть системы вакуума: расчёт давления, трёх стадий холода, охлаждения тела и интерналов.
+
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private InternalsSystem _internals = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SpaceVacuumSlowdownSystem _vacuumSlowdown = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
 
+    private EntityQuery<SpaceVacuumImmuneComponent> _immuneQuery;
+    private EntityQuery<PressureProtectionComponent> _pressureProtQuery;
+    private EntityQuery<WeakSpaceSuitComponent> _weakSuitQuery;
+
     /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
+
+        _immuneQuery = GetEntityQuery<SpaceVacuumImmuneComponent>();
+        _pressureProtQuery = GetEntityQuery<PressureProtectionComponent>();
+        _weakSuitQuery = GetEntityQuery<WeakSpaceSuitComponent>();
+
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<SpaceVacuumEffectComponent, DidUnequipEvent>(OnDidUnequip);
     }
 
     private void OnPlayerAttached(PlayerAttachedEvent args)
     {
-        if (HasComp<GhostComponent>(args.Entity) || HasComp<SpaceVacuumImmuneComponent>(args.Entity))
+        if (HasComp<GhostComponent>(args.Entity) || _immuneQuery.HasComp(args.Entity))
             return;
 
         EnsureComp<SpaceVacuumEffectComponent>(args.Entity);
@@ -127,11 +134,11 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
     public bool HasAnySpaceSuitAndHelmet(EntityUid uid)
     {
         if (!_inventory.TryGetSlotEntity(uid, "outerClothing", out var outerUid) ||
-            !HasComp<PressureProtectionComponent>(outerUid))
+            !_pressureProtQuery.HasComp(outerUid))
             return false;
 
         if (!_inventory.TryGetSlotEntity(uid, "head", out var headUid) ||
-            !HasComp<PressureProtectionComponent>(headUid))
+            !_pressureProtQuery.HasComp(headUid))
             return false;
 
         return true;
@@ -146,10 +153,10 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
         if (!_inventory.TryGetSlotEntity(uid, slotName, out var itemUid))
             return false;
 
-        if (!HasComp<PressureProtectionComponent>(itemUid))
+        if (!_pressureProtQuery.HasComp(itemUid))
             return false;
 
-        return !HasComp<WeakSpaceSuitComponent>(itemUid);
+        return !_weakSuitQuery.HasComp(itemUid);
     }
 
     /// <summary>
@@ -164,82 +171,6 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
         return _internals.AreInternalsWorking(uid);
     }
 
-    private void UpdateFreezeProgress(EntityUid uid, SpaceVacuumEffectComponent vacuum, bool isFreezing, float dt)
-    {
-        var stage = vacuum.FreezeStage;
-
-        if (isFreezing)
-        {
-            if (stage >= 3)
-            {
-                vacuum.StageProgress = 1f;
-                return;
-            }
-
-            var duration = MathF.Max(0.1f, GetCurrentStageDuration(uid, vacuum, stage));
-            vacuum.StageProgress += dt / duration;
-
-            while (vacuum.StageProgress >= 1f && stage < 3)
-            {
-                vacuum.StageProgress -= 1f;
-                stage++;
-                if (stage < 3)
-                    duration = MathF.Max(0.1f, GetCurrentStageDuration(uid, vacuum, stage));
-            }
-
-            if (stage >= 3)
-                vacuum.StageProgress = 1f;
-
-            vacuum.FreezeStage = stage;
-        }
-        else if (stage > 0 || vacuum.StageProgress > 0f)
-        {
-            var stageWarmup = MathF.Max(0.1f, vacuum.WarmupDuration / 3f);
-            vacuum.StageProgress -= dt / stageWarmup;
-
-            while (vacuum.StageProgress < 0f && stage > 0)
-            {
-                stage--;
-                vacuum.StageProgress += 1f;
-            }
-
-            if (stage == 0 && vacuum.StageProgress < 0f)
-                vacuum.StageProgress = 0f;
-
-            vacuum.FreezeStage = stage;
-        }
-    }
-
-
-    private void ApplyBodyCooling(EntityUid uid, SpaceVacuumEffectComponent vacuum, float dt)
-    {
-        if (vacuum.FreezeStage <= 0)
-        {
-            vacuum.CoolingAccumulator = 0f;
-            return;
-        }
-
-        var (interval, tempDrop) = vacuum.FreezeStage switch
-        {
-            1 => (vacuum.StageOneCoolingInterval, vacuum.StageOneTempDrop),
-            2 => (vacuum.StageTwoCoolingInterval, vacuum.StageTwoTempDrop),
-            _ => (vacuum.StageThreeCoolingInterval, vacuum.StageThreeTempDrop)
-        };
-
-        vacuum.CoolingAccumulator += dt;
-        if (vacuum.CoolingAccumulator < interval)
-            return;
-
-        vacuum.CoolingAccumulator -= interval;
-
-        if (TryComp<TemperatureComponent>(uid, out var temp) && temp.Temperature > vacuum.MinBodyTemperature)
-        {
-            var actualDrop = MathF.Min(tempDrop, temp.Temperature - vacuum.MinBodyTemperature);
-            var capacity = temp.HeatCapacity > 0f ? temp.HeatCapacity : temp.SpecificHeat;
-            var heatLoss = actualDrop * capacity;
-            _temperature.ChangeHeat((uid, temp), -heatLoss, ignoreHeatResistance: true);
-        }
-    }
     /// <inheritdoc/>
     public override void Update(float frameTime)
     {
@@ -248,9 +179,8 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
         var query = EntityQueryEnumerator<SpaceVacuumEffectComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var vacuum, out var xform))
         {
-            if (HasComp<SpaceVacuumImmuneComponent>(uid))
+            if (_immuneQuery.HasComp(uid))
             {
-                vacuum.FreezeStage = 0;
                 vacuum.StageProgress = 0f;
                 vacuum.CoolingAccumulator = 0f;
                 _vacuumSlowdown.TrySetVacuumState(
@@ -289,11 +219,11 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
             var inVacuum = pressure < vacuum.VacuumPressureThreshold;
             var isFreezing = inVacuum && !HasFullSpaceSuitProtection(uid);
 
-            UpdateFreezeProgress(uid, vacuum, isFreezing, dt);
+            var nextStage = CalculateNextFreezeStage(uid, vacuum, isFreezing, dt);
 
             if (isFreezing)
             {
-                ApplyBodyCooling(uid, vacuum, dt);
+                ApplyBodyCooling(uid, vacuum, nextStage, dt);
             }
             else
             {
@@ -307,10 +237,113 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
                 uid,
                 vacuum,
                 inVacuum,
-                vacuum.FreezeStage,
+                nextStage,
                 isBreathingInSuit,
                 multiplier,
                 audioMultiplier);
+        }
+    }
+
+    private int CalculateNextFreezeStage(EntityUid uid, SpaceVacuumEffectComponent vacuum, bool isFreezing, float dt)
+    {
+        var stage = vacuum.FreezeStage;
+
+        if (isFreezing)
+        {
+            if (stage >= 3)
+            {
+                vacuum.StageProgress = 1f;
+                return 3;
+            }
+
+            var remainingDt = dt;
+            while (remainingDt > 0f && stage < 3)
+            {
+                var duration = MathF.Max(0.1f, GetCurrentStageDuration(uid, vacuum, stage));
+                var remainingStageTime = (1f - vacuum.StageProgress) * duration;
+
+                if (remainingDt >= remainingStageTime)
+                {
+                    remainingDt -= remainingStageTime;
+                    vacuum.StageProgress = 0f;
+                    stage++;
+                }
+                else
+                {
+                    vacuum.StageProgress += remainingDt / duration;
+                    remainingDt = 0f;
+                }
+            }
+
+            if (stage >= 3)
+                vacuum.StageProgress = 1f;
+
+            return stage;
+        }
+
+        if (stage > 0 || vacuum.StageProgress > 0f)
+        {
+            var stageWarmup = MathF.Max(0.1f, vacuum.WarmupDuration / 3f);
+            var remainingDt = dt;
+
+            while (remainingDt > 0f && (stage > 0 || vacuum.StageProgress > 0f))
+            {
+                var remainingWarmupTime = vacuum.StageProgress * stageWarmup;
+
+                if (remainingDt >= remainingWarmupTime)
+                {
+                    remainingDt -= remainingWarmupTime;
+                    if (stage > 0)
+                    {
+                        stage--;
+                        vacuum.StageProgress = 1f;
+                    }
+                    else
+                    {
+                        vacuum.StageProgress = 0f;
+                    }
+                }
+                else
+                {
+                    vacuum.StageProgress -= remainingDt / stageWarmup;
+                    remainingDt = 0f;
+                }
+            }
+
+            if (stage == 0 && vacuum.StageProgress < 0f)
+                vacuum.StageProgress = 0f;
+        }
+
+        return stage;
+    }
+
+    private void ApplyBodyCooling(EntityUid uid, SpaceVacuumEffectComponent vacuum, int currentStage, float dt)
+    {
+        if (currentStage <= 0)
+        {
+            vacuum.CoolingAccumulator = 0f;
+            return;
+        }
+
+        var (interval, tempDrop) = currentStage switch
+        {
+            1 => (vacuum.StageOneCoolingInterval, vacuum.StageOneTempDrop),
+            2 => (vacuum.StageTwoCoolingInterval, vacuum.StageTwoTempDrop),
+            _ => (vacuum.StageThreeCoolingInterval, vacuum.StageThreeTempDrop)
+        };
+
+        vacuum.CoolingAccumulator += dt;
+        if (vacuum.CoolingAccumulator < interval)
+            return;
+
+        vacuum.CoolingAccumulator -= interval;
+
+        if (TryComp<TemperatureComponent>(uid, out var temp) && temp.Temperature > vacuum.MinBodyTemperature)
+        {
+            var actualDrop = MathF.Min(tempDrop, temp.Temperature - vacuum.MinBodyTemperature);
+            var capacity = temp.HeatCapacity > 0f ? temp.HeatCapacity : temp.SpecificHeat;
+            var heatLoss = actualDrop * capacity;
+            _temperature.ChangeHeat((uid, temp), -heatLoss, ignoreHeatResistance: true);
         }
     }
 }

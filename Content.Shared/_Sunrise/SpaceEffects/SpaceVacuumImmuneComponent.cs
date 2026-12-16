@@ -7,4 +7,5 @@ namespace Content.Shared._Sunrise.SpaceEffects;
 [RegisterComponent]
 public sealed partial class SpaceVacuumImmuneComponent : Component
 {
+    // Маркерный компонент иммунитета к эффектам вакуума и переохлаждению в космосе.
 }

@@ -9,12 +9,12 @@ void fragment() {
     highp float edgeMask = smoothstep(0.28, 0.75, dist) * Intensity;
 
     if (edgeMask <= 0.001) {
-        COLOR = texture2D(SCREEN_TEXTURE, uv);
+        COLOR = zTextureSpec(SCREEN_TEXTURE, uv);
     } else {
         highp vec2 baseUv = uv - centered * (edgeMask * 0.025);
         highp float maxRadius = clamp(edgeMask * 0.015, 0.0, 0.035);
 
-        highp vec4 acc = texture2D(SCREEN_TEXTURE, clamp(baseUv, vec2(0.001), vec2(0.999))) * 1.5;
+        highp vec4 acc = zTextureSpec(SCREEN_TEXTURE, clamp(baseUv, vec2(0.001), vec2(0.999))) * 1.5;
         highp float totalWeight = 1.5;
 
         const int SAMPLES = 24;
@@ -29,7 +29,7 @@ void fragment() {
             highp vec2 offset = vec2(cos(theta), sin(theta)) * r;
             highp float weight = 1.0 - norm * 0.5;
 
-            acc += texture2D(SCREEN_TEXTURE, clamp(baseUv + offset, vec2(0.001), vec2(0.999))) * weight;
+            acc += zTextureSpec(SCREEN_TEXTURE, clamp(baseUv + offset, vec2(0.001), vec2(0.999))) * weight;
             totalWeight += weight;
         }
 

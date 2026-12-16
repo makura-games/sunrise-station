@@ -11,6 +11,7 @@ namespace Content.Client._Sunrise.SpaceEffects;
 /// </summary>
 public sealed partial class SpaceVacuumOverlay : Overlay
 {
+    // Экранный оверлей кругового размытия по краям экрана в вакууме.
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;

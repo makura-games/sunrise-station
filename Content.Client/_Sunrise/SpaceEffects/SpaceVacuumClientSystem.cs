@@ -23,9 +23,7 @@ namespace Content.Client._Sunrise.SpaceEffects;
 /// </summary>
 public sealed partial class SpaceVacuumClientSystem : EntitySystem
 {
-    /// <summary>
     /// Клиентская часть системы эффектов вакуума: оверлей, окклюзия звука, предикт интерналов и аудио-события.
-    /// </summary>
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private InternalsSystem _internals = default!;
