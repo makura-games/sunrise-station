@@ -140,6 +140,79 @@ public sealed class PiratesRuleTest
     }
 
     [Test]
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task PiratesUseOrCreatePirateBase(bool createBaseFirst)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Connected = true,
+            Dirty = true,
+            DummyTicker = false,
+            InLobby = true,
+        });
+
+        var server = pair.Server;
+        var ticker = server.System<GameTicker>();
+        EntityUid originalRule = default;
+        EntityUid reinforcementRule = default;
+        EntityUid originalStation = default;
+
+        await server.WaitPost(() =>
+        {
+            ticker.ToggleReadyAll(true);
+            ticker.StartRound();
+        });
+        await pair.RunTicksSync(10);
+
+        if (createBaseFirst)
+        {
+            await server.WaitPost(() => ticker.StartGameRule(PiratesRulePrototype, out originalRule));
+            await pair.RunTicksSync(10);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(server.EntMan.TryGetComponent<PiratesRuleComponent>(originalRule, out var pirateRule), Is.True);
+                originalStation = pirateRule!.AssociatedStation;
+                Assert.That(originalStation, Is.Not.EqualTo(EntityUid.Invalid));
+            });
+        }
+
+        await server.WaitPost(() => ticker.StartGameRule(PiratesRulePrototype, out reinforcementRule));
+        await pair.RunTicksSync(10);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.EntMan.TryGetComponent<PiratesRuleComponent>(reinforcementRule, out var pirateRule), Is.True);
+            Assert.That(pirateRule!.AssociatedStation, Is.Not.EqualTo(EntityUid.Invalid));
+            if (createBaseFirst)
+                Assert.That(pirateRule.AssociatedStation, Is.EqualTo(originalStation));
+
+            var bases = server.EntMan.EntityQueryEnumerator<PirateBaseComponent>();
+            var baseCount = 0;
+            while (bases.MoveNext(out _, out _))
+                baseCount++;
+
+            Assert.That(baseCount, Is.EqualTo(1));
+
+            var captainSpawners = 0;
+            var crewSpawners = 0;
+            var entities = server.EntMan.EntityQueryEnumerator<MetaDataComponent>();
+            while (entities.MoveNext(out _, out var meta))
+            {
+                if (meta.EntityPrototype?.ID == PirateCaptainSpawnerPrototype)
+                    captainSpawners++;
+                else if (meta.EntityPrototype?.ID == PirateCrewSpawnerPrototype)
+                    crewSpawners++;
+            }
+
+            Assert.That(captainSpawners, Is.EqualTo(createBaseFirst ? 2 : 1));
+            Assert.That(crewSpawners, Is.GreaterThanOrEqualTo(createBaseFirst ? 4 : 2));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task PirateMarketPricesPreventResaleArbitrage()
     {
         await using var pair = await PoolManager.GetServerClient();

@@ -254,7 +254,7 @@
   parent: BaseItem
   components:
   - type: StaticPrice
-    price: 250
+    price: 25
   - type: Tag
     tags:
     - MagazineChainGun

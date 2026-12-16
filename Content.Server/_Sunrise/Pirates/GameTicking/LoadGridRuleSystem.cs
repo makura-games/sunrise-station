@@ -40,50 +40,47 @@ public sealed class LoadGridRuleSystem : EntitySystem
         if (!TryComp<GameRuleComponent>(ent, out var gameRule))
             return;
 
-        LoadGrid(ent, gameRule, args.RuleId);
+        if (!TryLoadGrid(ent.Owner, ent.Comp, args.RuleId))
+            ForceEndSelf(ent, gameRule);
     }
 
-    private void LoadGrid(Entity<LoadGridRuleComponent> ent, GameRuleComponent gameRule, string ruleId)
+    public bool TryLoadGrid(EntityUid rule, LoadGridRuleComponent component, string ruleId)
     {
         if (!_helpers.TryGetRandomStation(out var station) ||
             !TryComp<StationDataComponent>(station, out _))
         {
             Log.Warning("Unable to find a valid station for game rule {RuleId}", ruleId);
-            ForceEndSelf(ent, gameRule);
-            return;
+            return false;
         }
 
         if (_station.GetLargestGrid(station.Value) is not { } largestGrid)
         {
             Log.Warning("Unable to find a station grid for game rule {RuleId}", ruleId);
-            ForceEndSelf(ent, gameRule);
-            return;
+            return false;
         }
 
         var mapId = Transform(largestGrid).MapID;
         if (mapId == MapId.Nullspace)
         {
             Log.Warning("Attempted to load grid into nullspace for game rule {RuleId}", ruleId);
-            ForceEndSelf(ent, gameRule);
-            return;
+            return false;
         }
 
-        if (!TryFindFreeOffset(mapId, largestGrid, ent.Comp, out var offset))
+        if (!TryFindFreeOffset(mapId, largestGrid, component, out var offset))
         {
             Log.Warning("Unable to find unobstructed location for game rule {RuleId}", ruleId);
-            ForceEndSelf(ent, gameRule);
-            return;
+            return false;
         }
 
-        if (!_mapLoader.TryLoadGrid(mapId, ent.Comp.GridPath, out var spawnedGrid, null, offset))
+        if (!_mapLoader.TryLoadGrid(mapId, component.GridPath, out var spawnedGrid, null, offset))
         {
-            Log.Warning("Unable to load grid {GridPath} for game rule {RuleId}", ent.Comp.GridPath, ruleId);
-            ForceEndSelf(ent, gameRule);
-            return;
+            Log.Warning("Unable to load grid {GridPath} for game rule {RuleId}", component.GridPath, ruleId);
+            return false;
         }
 
         var ev = new RuleLoadedGridsEvent(mapId, [spawnedGrid.Value.Owner]);
-        RaiseLocalEvent(ent, ref ev);
+        RaiseLocalEvent(rule, ref ev);
+        return true;
     }
 
     private bool TryFindFreeOffset(

@@ -130,7 +130,8 @@ public sealed class PiratesRuleSystem : GameRuleSystem<PiratesRuleComponent>
             pirateBase.AssociatedRule = ent.Owner;
             Dirty(grid, pirateBase);
 
-            ent.Comp.AssociatedStation = _station.InitializeNewStation(ent.Comp.StationConfig, [grid]);
+            if (ent.Comp.AssociatedStation == EntityUid.Invalid)
+                ent.Comp.AssociatedStation = _station.InitializeNewStation(ent.Comp.StationConfig, [grid]);
             if (TryComp<PirateStationComponent>(ent.Comp.AssociatedStation, out var pirateStation))
             {
                 pirateStation.AssociatedRule = GetNetEntity(ent.Owner);

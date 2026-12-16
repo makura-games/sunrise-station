@@ -57,22 +57,6 @@
           conditions:
           - !type:HasBudgetCondition
           - !type:MaxRuleOccurenceCondition
-        # Sunrise-Start
-        - id: PirateSmall
-          prob: 0.2
-          conditions:
-          - !type:HasBudgetCondition
-          - !type:MaxRuleOccurenceCondition
-          - !type:PlayerCountCondition
-            min: 20
-        - id: SubXenoborgs
-          prob: 0.05
-          conditions:
-          - !type:HasBudgetCondition
-          - !type:MaxRuleOccurenceCondition
-          - !type:PlayerCountCondition
-            min: 30
-        # Sunrise-End
         - id: Changeling
           prob: 0.25
           conditions:
@@ -131,23 +115,3 @@
             min: 20
           - !type:RoundDurationCondition
             min: 2100 # 35 minutes
-        # Sunrise-Start
-        - id: PirateMedium
-          weight: 5
-          conditions:
-          - !type:HasBudgetCondition
-          - !type:MaxRuleOccurenceCondition
-          - !type:PlayerCountCondition
-            min: 20
-          - !type:RoundDurationCondition
-            min: 2100 # 35 minutes
-        - id: AbductorsSpawn
-          weight: 15
-          conditions:
-          - !type:HasBudgetCondition
-          - !type:MaxRuleOccurenceCondition
-          - !type:PlayerCountCondition
-            min: 15
-          - !type:RoundDurationCondition
-            min: 900 # 15 minutes
-        # Sunrise-End

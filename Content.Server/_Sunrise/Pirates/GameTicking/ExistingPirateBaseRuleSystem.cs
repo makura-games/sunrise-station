@@ -14,6 +14,7 @@ public sealed class ExistingPirateBaseRuleSystem : EntitySystem
 {
     [Dependency] private readonly GameTicker _gameTicker = default!;
     [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly LoadGridRuleSystem _loadGrid = default!;
 
     public override void Initialize()
     {
@@ -37,8 +38,9 @@ public sealed class ExistingPirateBaseRuleSystem : EntitySystem
 
         if (!TryFindPirateBase(out var pirateBaseUid, out var pirateBase))
         {
-            Log.Warning("Unable to find an existing pirate base for game rule {RuleId}", args.RuleId);
-            ForceEndSelf(ent, gameRule);
+            var fallback = new LoadGridRuleComponent { GridPath = ent.Comp.FallbackGridPath };
+            if (!_loadGrid.TryLoadGrid(ent.Owner, fallback, args.RuleId))
+                ForceEndSelf(ent, gameRule);
             return;
         }
 
@@ -74,7 +76,8 @@ public sealed class ExistingPirateBaseRuleSystem : EntitySystem
         PiratesRuleComponent piratesRule,
         Entity<PirateBaseComponent> pirateBase)
     {
-        if (TryGetExistingPirateStation(pirateBase.Comp.AssociatedRule, out var stationUid))
+        if (_station.GetOwningStation(pirateBase.Owner) is { } stationUid &&
+            HasComp<PirateStationComponent>(stationUid))
         {
             piratesRule.AssociatedStation = stationUid;
         }
@@ -91,24 +94,6 @@ public sealed class ExistingPirateBaseRuleSystem : EntitySystem
         pirateBase.Comp.AssociatedRule = rule.Owner;
         Dirty(pirateBase);
         EnsureComp<TradeStationComponent>(pirateBase);
-    }
-
-    private bool TryGetExistingPirateStation(
-        EntityUid ruleUid,
-        out EntityUid stationUid)
-    {
-        stationUid = EntityUid.Invalid;
-
-        if (!Exists(ruleUid) ||
-            !TryComp<PiratesRuleComponent>(ruleUid, out var piratesRule) ||
-            piratesRule.AssociatedStation == EntityUid.Invalid ||
-            !HasComp<PirateStationComponent>(piratesRule.AssociatedStation))
-        {
-            return false;
-        }
-
-        stationUid = piratesRule.AssociatedStation;
-        return true;
     }
 
     private void ForceEndSelf(EntityUid uid, GameRuleComponent gameRule)

@@ -71,39 +71,19 @@
   parent: BasePiratesRule
   id: Pirates
   components:
-  - type: LoadGridRule
-    gridPath: /Maps/_Sunrise/Nonstations/pirate_cove.yml
+  - type: ExistingPirateBaseRule
   - type: GameRule
-    minPlayers: 20
+    minPlayers: 15
   - type: StationEvent
-    earliestStart: 10
-    minimumPlayers: 20
+    earliestStart: 0
+    minimumPlayers: 15
     duration: null
-    reoccurrenceDelay: 60
+    reoccurrenceDelay: 30
     startAnnouncement: null
-    maxOccurrences: 1
   - type: AntagSelection
     antags:
     - !type:FixedAntagCount
       proto: SunrisePirateCaptain
-    - !type:LinearAntagCount
-      proto: SunrisePirateCrew
-      playerRatio: 10
-      range: { min: 2, max: 8 }
-    - !type:LinearAntagCount
-      proto: SunrisePirateCrew
-      playerRatio: 80
-      range: { min: 0, max: 1 }
-
-- type: entity
-  parent: BasePiratesRule
-  id: PirateReinforce
-  components:
-  - type: ExistingPirateBaseRule
-  - type: GameRule
-    minPlayers: 40
-  - type: AntagSelection
-    antags:
     - !type:LinearAntagCount
       proto: SunrisePirateCrew
       playerRatio: 10
