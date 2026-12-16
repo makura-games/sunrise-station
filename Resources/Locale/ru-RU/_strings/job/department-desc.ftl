@@ -9,3 +9,4 @@ department-Science-description = Изучайте артефакты и аном
 department-Silicon-description = Соблюдайте свои законы и служите экипажу.
 department-Specific-description = Должности, которые есть не на всех станциях.
 department-Service-description = Обеспечивайте основные физические и психологические потребности экипажа.
+department-BlueShield-description = Защита командного состава станции.
