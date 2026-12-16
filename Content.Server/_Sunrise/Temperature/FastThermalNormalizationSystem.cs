@@ -2,6 +2,8 @@ using Content.Server.Atmos.Components;
 using Content.Server.Body.Components;
 using Content.Server.Temperature.Systems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Bed.Cryostorage;
+using Content.Shared.Medical.Cryogenics;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature.Components;
 
@@ -12,24 +14,19 @@ namespace Content.Server._Sunrise.Temperature;
 /// </summary>
 public sealed partial class FastThermalNormalizationSystem : EntitySystem
 {
-    // Ускоряет остывание после перегрева (в 5 раз медленнее отогрева и не мешает горению) и отогрев после холода.
+    // Ускоряет остывание после перегрева и отогрев после холода (исключая пациентов внутри криокапсулы).
 
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private TemperatureSystem _tempSys = default!;
+    [Dependency] private TemperatureSystem _temperature = default!;
+
+    [Dependency] private EntityQuery<FlammableComponent> _flammableQuery = default!;
+    [Dependency] private EntityQuery<InsideCryoPodComponent> _cryoPodQuery = default!;
 
     private const float UpdateInterval = 1f;
-    private const float ExtraWarmingJoules = 10000000f; // Скорость нагрева
-    private const float ExtraCoolingJoules = 82250f; // Скорость охлаждения
+    private const float ExtraWarmingJoules = 10000000f;
+    private const float ExtraCoolingJoules = 82250f;
 
-    private EntityQuery<FlammableComponent> _flammableQuery;
     private float _accumulator;
-
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        base.Initialize();
-        _flammableQuery = GetEntityQuery<FlammableComponent>();
-    }
 
     /// <inheritdoc/>
     public override void Update(float frameTime)
@@ -57,17 +54,20 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
 
             if (diff > 0f)
             {
-                // Не охлаждаем персонажа, пока он активно горит
                 if (_flammableQuery.TryComp(uid, out var flammable) && flammable.OnFire)
                     continue;
 
                 var cooling = MathF.Min(targetHeat, ExtraCoolingJoules * dt);
-                _tempSys.ChangeHeat((uid, temp), -cooling, ignoreHeatResistance: true);
+                _temperature.ChangeHeat((uid, temp), -cooling, ignoreHeatResistance: true);
             }
             else
             {
+                // Не отогреваем пациента внутри криокапсулы, чтобы не мешать лечению криоксадоном
+                if (_cryoPodQuery.HasComp(uid))
+                    continue;
+
                 var warming = MathF.Min(targetHeat, ExtraWarmingJoules * dt);
-                _tempSys.ChangeHeat((uid, temp), warming, ignoreHeatResistance: true);
+                _temperature.ChangeHeat((uid, temp), warming, ignoreHeatResistance: true);
             }
         }
     }
