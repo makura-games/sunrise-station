@@ -1,6 +1,7 @@
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
@@ -46,6 +47,8 @@ public enum SlimeMood
 
 public sealed partial class SlimeBrainSystem : EntitySystem
 {
+    private static readonly ReagentId HaloperidolReagent = new("Haloperidol", null);
+
     [Dependency] private SlimeSystem _slimes = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private PullingSystem _pull = default!;
@@ -114,7 +117,7 @@ public sealed partial class SlimeBrainSystem : EntitySystem
 
         SlimeSuccessfulEat(slime.Owner);
         var dose = new Solution();
-        dose.AddReagent("Haloperidol", 1);
+        dose.AddReagent(HaloperidolReagent, 1);
         _blood.TryAddToBloodstream(target, dose);
         if (attaching)
         {

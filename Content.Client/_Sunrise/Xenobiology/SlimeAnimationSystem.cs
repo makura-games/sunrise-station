@@ -2,11 +2,14 @@ using System.Numerics;
 using Content.Shared._Sunrise.Xenobiology;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Xenobiology;
 
 public sealed partial class SlimeAnimationSystem : EntitySystem
 {
+    private static readonly ProtoId<Robust.Client.Graphics.ShaderPrototype> SelectionOutlineShader = "SelectionOutlineInrange";
+
     [Dependency] private SpriteSystem _sprites = default!;
     [Dependency] private AnimationPlayerSystem _animation = default!;
     
@@ -25,7 +28,7 @@ public sealed partial class SlimeAnimationSystem : EntitySystem
         if (!TryComp<SpriteComponent>(ent, out var sprite))
             return;
 
-        var shader = ProtoMan.Index<Robust.Client.Graphics.ShaderPrototype>("SelectionOutlineInrange").InstanceUnique();
+        var shader = ProtoMan.Index<Robust.Client.Graphics.ShaderPrototype>(SelectionOutlineShader).InstanceUnique();
         shader.SetParameter("outline_color", Color.Red);
         shader.SetParameter("outline_width", 1f);
         _sprites.SetPostShader((ent.Owner, sprite), new SpriteComponent.PostShaderArgs("SunriseRedGel", shader));
