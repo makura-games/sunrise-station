@@ -5444,3 +5444,52 @@
     description: dotnet_y9e6E2mDVt
   - url: https://github.com/user-attachments/assets/e09e4b8b-3598-4ef7-8cc2-c12656473244
     description: Photos_z0YkggSoPS
+- author: KaiserMaus
+  time: '2026-12-14T22:27:05.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Многие обманные предметы, используемые синдикатами для скрытного перемещения, теперь изначально находятся в распадающемся коробке-обётке.
+  id: 2083
+  url: https://github.com/makura-games/sunrise-station/pull/4846
+  media:
+  - url: https://github.com/user-attachments/assets/a118e3b2-0b80-4f8c-b38f-0df6f555704d
+    description: image
+  - url: https://github.com/user-attachments/assets/eb1dc8dd-8fe0-40d4-a265-da314ff957af
+    description: chrome_7hsgHRR6LA
+  - url: https://github.com/user-attachments/assets/42b988b7-efe6-4503-bcf3-33972fa1d1ee
+    description: chrome_yBqdcbrViK
+- author: KaiserMaus
+  time: '2026-12-15T00:07:01.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: НаноТрейзен завершило пробный период эксплуатации телепадов. Теперь отделам предстоит самостоятельно продлить "подписку" своих телепадов, предварительно изучив соответствующую технологию в РнД повторно привязав телепад к консоли.
+  id: 2084
+  url: https://github.com/makura-games/sunrise-station/pull/4969
+- author: KaiserMaus
+  time: '2026-12-15T00:08:24.0000000+00:00'
+  changes:
+  - type: Add
+    message: Все NPC а так же карпы, клещи и остальные чудеса космоса могут ориентироваться в космосе
+  id: 2085
+  url: https://github.com/makura-games/sunrise-station/pull/4773
+  media:
+  - url: https://github.com/user-attachments/assets/c146c617-857f-4603-a8ed-4b577807daf0
+- author: Fooksy2304
+  time: '2026-12-15T11:52:23.0000000+00:00'
+  changes:
+  - type: Add
+    message: добавлена индикация длительности  процесса крафта
+  id: 2086
+  url: https://github.com/makura-games/sunrise-station/pull/4955
+- author: KaiserMaus
+  time: '2026-12-15T18:00:08.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлено визуализация попаданий по стенам из огнестрела.
+  id: 2087
+  url: https://github.com/makura-games/sunrise-station/pull/4327
+  media:
+  - url: https://github.com/user-attachments/assets/77364e1f-0612-4a88-bbed-7431040cf7ec
+    description: image
+  - url: https://github.com/user-attachments/assets/75db7d1d-4f1c-4e35-8e82-3b40e43283a5
+    description: dotnet_6RX8TWF3wg

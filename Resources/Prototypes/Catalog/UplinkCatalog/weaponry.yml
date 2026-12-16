@@ -39,13 +39,13 @@
     Telecrystal: 1
   categories:
   - UplinkWeaponry
-  #Sunrise-start
+  # Sunrise added start - исключаем оружие из аплинка штурмовых оперативников
   conditions:
   - !type:StoreWhitelistCondition
     blacklist:
       tags:
       - AssaultOpsUplink
-  #Sunrise-end
+  # Sunrise added end
 
 - type: listing
   id: UplinkEsword
@@ -153,7 +153,7 @@
   name: uplink-rigged-boxing-gloves-name
   description: uplink-rigged-boxing-gloves-desc
   icon: { sprite: Clothing/Hands/Gloves/Boxing/boxingblue.rsi, state: icon }
-  productEntity: ClothingHandsGlovesBoxingRiggedBlue # TODO Replace this with the random spawner when it's not bugged
+  productEntity: BoxBoxingGlovesRigged # Sunrise-Edit
   discountCategory: veryRareDiscounts
   discountDownTo:
     Telecrystal: 8
