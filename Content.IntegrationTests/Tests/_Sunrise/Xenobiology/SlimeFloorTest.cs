@@ -50,7 +50,7 @@ public sealed class SlimeFloorTest : GameTest
             CheckSpeed(1.25f);
             transform.SetLocalPosition(human, new Vector2(3.5f, 0.5f));
             CheckSpeed(0.45f);
-            var uniform = em.SpawnEntity("ClothingUniformJumpsuitColorGrey", position);
+            var uniform = em.SpawnEntity("ClothingUniformJumpsuitColorGrey", em.GetComponent<TransformComponent>(human).Coordinates);
             Assert.That(inventory.TryEquip(human, uniform, "jumpsuit"));
             CheckSpeed(0.45f);
             em.EnsureComponent<SlimeRedGelCoatedComponent>(uniform);

@@ -26,7 +26,7 @@ public sealed partial class SlimeFloorSystem : EntitySystem
         SubscribeLocalEvent<MovementSpeedModifierComponent, MoveEvent>(OnMove);
         SubscribeLocalEvent<MovementSpeedModifierComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
-        SubscribeLocalEvent<SlimeRedGelCoatedComponent, ComponentStartup>(OnCoated);
+        SubscribeLocalEvent<SlimeRedGelCoatedComponent, ComponentInit>(OnCoated);
     }
 
     private void OnMove(Entity<MovementSpeedModifierComponent> ent, ref MoveEvent args)
@@ -62,23 +62,23 @@ public sealed partial class SlimeFloorSystem : EntitySystem
         }
     }
 
-    private void OnCoated(Entity<SlimeRedGelCoatedComponent> ent, ref ComponentStartup args)
+    private void OnCoated(Entity<SlimeRedGelCoatedComponent> ent, ref ComponentInit args)
     {
         if (_containers.TryGetContainingContainer((ent.Owner, null, null), out var container))
             _movement.RefreshMovementSpeedModifiers(container.Owner);
     }
 
-    private void OnRefreshSpeed(Entity<MovementSpeedModifierComponent> ent, RefreshMovementSpeedModifiersEvent args)
+    private void OnRefreshSpeed(EntityUid uid, MovementSpeedModifierComponent component, RefreshMovementSpeedModifiersEvent args)
     {
-        var transform = Transform(ent.Owner);
+        var transform = Transform(uid);
         if (!TryComp<MapGridComponent>(transform.GridUid, out var grid) ||
             !_map.TryGetTileRef(transform.GridUid.Value, grid, transform.Coordinates, out var tile))
             return;
 
         var modifier = Modifier(tile.Tile);
-        if (modifier < 1f && HasComp<InventoryComponent>(ent.Owner))
+        if (modifier < 1f && HasComp<InventoryComponent>(uid))
         {
-            var slots = _inventory.GetSlotEnumerator(ent.Owner, SlotFlags.WITHOUT_POCKET);
+            var slots = _inventory.GetSlotEnumerator(uid, SlotFlags.WITHOUT_POCKET);
             while (slots.NextItem(out var item, out _))
             {
                 if (HasComp<SlimeRedGelCoatedComponent>(item))
