@@ -21,7 +21,6 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public int FreezeStage;
     
     // Относительный прогресс (0.0 .. 1.0) перехода к следующей (или предыдущей при отогреве) стадии.
-
     [DataField]
     public float StageProgress;
 
