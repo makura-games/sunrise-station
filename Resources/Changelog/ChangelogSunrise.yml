@@ -5387,3 +5387,10 @@
     description: 'БЫЛО:'
   - url: https://github.com/user-attachments/assets/723dee09-5dcc-4fe6-85e9-f94199c7e538
     description: 'СТАЛО:'
+- author: KaiserMaus
+  time: '2026-12-12T16:07:05.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: CCCП перестали продавать винтовку мосина и патроны к ней в карго из-за перекупов из НТ.
+  id: 2078
+  url: https://github.com/makura-games/sunrise-station/pull/4959
