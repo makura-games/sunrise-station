@@ -9,8 +9,10 @@ namespace Content.Shared._Sunrise.SpaceEffects;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class SpaceVacuumEffectComponent : Component
 {
+    // Сетевой компонент состояния вакуума, стадий переохлаждения и звуковых эффектов скафандра.
+
     /// <summary>
-    /// Компонент состояния вакуума, стадий переохлаждения, снижения температуры тела и звуковых эффектов скафандра.
+    /// Находится ли сущность в зоне низкого давления в данный момент.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool InVacuum;
