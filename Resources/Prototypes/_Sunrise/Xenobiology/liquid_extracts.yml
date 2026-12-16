@@ -9,6 +9,17 @@
       maxVol: 15
 
 - type: entity
+  id: SunriseSlimeExtractOutputSolutionEmpty
+  parent: Solution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    id: slimeExtractOutput
+    solution:
+      maxVol: 0
+      canReact: false
+
+- type: entity
   id: SunriseSlimeExtractOutputSolution1
   parent: Solution
   categories: [ HideSpawnMenu ]
@@ -350,7 +361,7 @@
   requirements:
     Blood: 15
   outputs:
-    SunriseSlimeVulpkaninMutator: 75
+    SunriseSlimeVulpkaninMutator: 5
   effects: [ ]
   shouldDelete: false
 
@@ -359,7 +370,7 @@
   requirements:
     Plasma: 15
   outputs:
-    SunriseSlimePersonMutator: 75
+    SunriseSlimePersonMutator: 5
   effects: [ ]
   shouldDelete: false
 
@@ -368,6 +379,6 @@
   requirements:
     Water: 15
   outputs:
-    SunriseSlimeFelinidMutator: 75
+    SunriseSlimeFelinidMutator: 5
   effects: [ ]
   shouldDelete: false

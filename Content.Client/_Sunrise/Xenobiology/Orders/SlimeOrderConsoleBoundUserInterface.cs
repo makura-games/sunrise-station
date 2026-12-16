@@ -18,6 +18,7 @@ public sealed class SlimeOrderConsoleBoundUserInterface : BoundUserInterface
         _menu = this.CreateWindow<XenobiologyOrdersMenu>();
         _menu.OnAccept += id => SendMessage(new SlimeOrderAcceptMessage(id));
         _menu.OnSkip += id => SendMessage(new SlimeOrderSkipMessage(id));
+        _menu.OnServer += () => SendMessage(new Content.Shared.Research.Components.ConsoleServerSelectionMessage());
         _menu.OnCancel += () => SendMessage(new SlimeOrderCancelMessage());
     }
 

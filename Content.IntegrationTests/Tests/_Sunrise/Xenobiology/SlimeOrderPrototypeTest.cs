@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._Sunrise.Xenobiology.Orders;
 using Robust.Shared.GameObjects;
@@ -44,8 +45,22 @@ public sealed class SlimeOrderPrototypeTest : GameTest
                 {
                     var tier = tiers.Single(candidate => candidate.ID == offer.Tier);
                     Assert.That(offer.Manifest.Single().Amount, Is.InRange(tier.MinExtractAmount, tier.MaxExtractAmount));
+                    var entry = offer.Manifest.Single();
+                    var points = entry.Amount switch
+                    {
+                        1 => tier.PointOverrides.GetValueOrDefault(entry.ExtractPrototype, tier.ResearchPoints),
+                        3 => entry.ExtractPrototype == "slime-orders-any" ? tier.AnyGroupPoints : tier.GroupPoints,
+                        5 => tier.BulkPoints[entry.ExtractPrototype],
+                        _ => -1,
+                    };
+                    Assert.That(points, Is.Positive);
+                    if (entry.Amount == 3)
+                    {
+                        Assert.That(entry.Alternatives, Is.Not.Empty);
+                        Assert.That(SlimeOrderManifest.MatchesExactly(offer.Manifest, entry.Alternatives!.Take(3)));
+                    }
                     Assert.That(offer.ResearchPoints, Is.EqualTo(payout == SlimeOrderPayoutType.Credits ? 0 :
-                        payout == SlimeOrderPayoutType.Both ? tier.ResearchPoints / 2 : tier.ResearchPoints));
+                        payout == SlimeOrderPayoutType.Both ? points / 2 : points));
                     Assert.That(offer.Credits, Is.EqualTo(payout == SlimeOrderPayoutType.Points ? 0 :
                         payout == SlimeOrderPayoutType.Both ? tier.Credits / 2 : tier.Credits));
                 }

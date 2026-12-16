@@ -28,6 +28,18 @@ public sealed partial class SlimeOrderTierPrototype : IPrototype
     public int ResearchPoints;
 
     [DataField]
+    public Dictionary<EntProtoId, int> PointOverrides = new();
+
+    [DataField]
+    public int GroupPoints;
+
+    [DataField]
+    public Dictionary<EntProtoId, int> BulkPoints = new();
+
+    [DataField]
+    public int AnyGroupPoints;
+
+    [DataField]
     public int Credits;
 }
 
@@ -44,6 +56,7 @@ public sealed class SlimeOrderManifestEntry
 {
     public string ExtractPrototype;
     public int Amount;
+    public string[]? Alternatives;
 
     public SlimeOrderManifestEntry(string extractPrototype, int amount)
     {
@@ -56,6 +69,12 @@ public static class SlimeOrderManifest
 {
     public static bool MatchesExactly(IReadOnlyList<SlimeOrderManifestEntry> manifest, IEnumerable<string> actualPrototypeIds)
     {
+        if (manifest.Count == 1 && manifest[0].Alternatives is { } allowed)
+        {
+            var samples = actualPrototypeIds.ToArray();
+            return manifest[0].Amount > 0 && samples.Length == manifest[0].Amount && samples.All(id => allowed.Contains(id));
+        }
+
         var required = new Dictionary<string, int>();
         foreach (var entry in manifest)
         {

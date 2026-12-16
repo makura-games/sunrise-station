@@ -57,7 +57,7 @@ public sealed partial class SlimeSystem : EntitySystem
         if (!_damageableSystem.TryChangeDamage(target, slime.Comp.DamageOnEat, out var returnDamage, ignoreResistances: true)) return false;
         _audioSystem.PlayPredicted(new SoundPathSpecifier("/Audio/Effects/bite.ogg"), slime.Owner, null, AudioParams.Default.WithVariation(0.05F));
 
-        var vector = (Transform(target).LocalPosition - Transform(slime.Owner).LocalPosition).Normalized();
+        var vector = Transform(target).LocalPosition - Transform(slime.Owner).LocalPosition;
         RaiseNetworkEvent(new SlimeBiteAnimationMessage()
         {
             Entity = GetNetEntity(slime.Owner, MetaData(slime.Owner)),

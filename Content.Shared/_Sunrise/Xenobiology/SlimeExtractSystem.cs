@@ -17,7 +17,10 @@ namespace Content.Shared._Sunrise.Xenobiology;
 /// </summary>
 public sealed partial class SlimeExtractSystem : EntitySystem
 {
-    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private Robust.Shared.Network.INetManager _net = default!;
+    [Dependency] private Robust.Shared.Random.IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.Popups.SharedPopupSystem _popup = default!;
+    [Dependency] private Content.Shared.Jittering.SharedJitteringSystem _jitter = default!;
     [Dependency] private SharedEntityEffectsSystem _entityEffectsSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
@@ -57,38 +60,25 @@ public sealed partial class SlimeExtractSystem : EntitySystem
 
     private void OnSolutionChanged(Entity<SlimeExtractComponent> entity, ref SolutionChangedEvent args)
     {
-        if (TerminatingOrDeleted(entity.Owner) ||
-            entity.Comp.RemainingUses <= 0 ||
-            args.Solution.Comp.Id != entity.Comp.ContainerName)
+        if (_net.IsClient || TerminatingOrDeleted(entity.Owner))
             return;
-        _entityManager.EnsureComponent<SlimeExtractActiveReactionComponent>(entity.Owner,
-            out var activeReactionComponent);
-        foreach (var extractReactionProto in entity.Comp.ExtractReactions)
-        {
-            var reaction = _prototypeManager.Index<ExtractReactionPrototype>(extractReactionProto);
-            if (IsSolutionRequirementFulfilled(reaction.Requirements, args.Solution.Comp.Solution))
-            {
-                if (!activeReactionComponent.ActiveReactions.ContainsKey(extractReactionProto))
-                    activeReactionComponent.ActiveReactions[extractReactionProto] = _gameTiming.CurTime + reaction.Delay;
-            }
-            else
-            {
-                activeReactionComponent.ActiveReactions.Remove(extractReactionProto);
-            }
-        }
 
-        if (activeReactionComponent.ActiveReactions.Count == 0)
-            _entityManager.RemoveComponent(entity.Owner, activeReactionComponent);
+        if (args.Solution.Comp.Id == entity.Comp.ContainerName)
+            RefreshReactions(entity.Owner);
+        else if (entity.Comp.RemainingUses <= 0 && args.Solution.Comp.Id == entity.Comp.OutputContainerName &&
+                 args.Solution.Comp.Solution.Volume < args.Solution.Comp.Solution.MaxVolume)
+            _solutionContainerSystem.SetCapacity(args.Solution, args.Solution.Comp.Solution.Volume);
     }
 
     public void RefreshReactions(EntityUid uid)
     {
-        if (!TryComp<SlimeExtractComponent>(uid, out var extract) ||
+        if (_net.IsClient || !TryComp<SlimeExtractComponent>(uid, out var extract) ||
             extract.RemainingUses <= 0 ||
             !_solutionContainerSystem.TryGetSolution(uid, extract.ContainerName, out _, out var solution))
             return;
 
         var active = EnsureComp<SlimeExtractActiveReactionComponent>(uid);
+        var starting = active.ActiveReactions.Count == 0;
         foreach (var reactionId in extract.ExtractReactions)
         {
             var reaction = _prototypeManager.Index<ExtractReactionPrototype>(reactionId);
@@ -104,12 +94,21 @@ public sealed partial class SlimeExtractSystem : EntitySystem
         }
 
         if (active.ActiveReactions.Count == 0)
+        {
             RemComp<SlimeExtractActiveReactionComponent>(uid);
+            RemCompDeferred<Content.Shared.Jittering.JitteringComponent>(uid);
+        }
+        else if (starting)
+        {
+            _jitter.AddJitter(uid, 5, 8);
+            _popup.PopupEntity(Loc.GetString($"slime-extract-reaction-{_random.Next(1, 4)}"), uid);
+        }
     }
 
     public override void Update(float frameTime)
     {
-        base.Update(frameTime);
+        if (_net.IsClient)
+            return;
         var query = EntityQueryEnumerator<SlimeExtractComponent, SlimeExtractActiveReactionComponent>();
         while (query.MoveNext(out var uid, out var slimeExtractComponent, out var activeReactionComponent))
         {
@@ -146,6 +145,9 @@ public sealed partial class SlimeExtractSystem : EntitySystem
                             foreach (var requirement in reaction.Requirements)
                                 freedOutputVolume += requirement.Value * minimumScalingFactor;
                         }
+
+                        if (outputSolutionEntity.Value != solutionComponent && outputSolution.MaxVolume == 0 && outputVolume > 0)
+                            _solutionContainerSystem.SetCapacity(outputSolutionEntity.Value, outputVolume);
 
                         if (outputVolume > outputSolution.AvailableVolume + freedOutputVolume)
                             continue;
@@ -204,17 +206,14 @@ public sealed partial class SlimeExtractSystem : EntitySystem
                 }
             }
 
-            if (changedSolution is { } solution)
-                _solutionContainerSystem.UpdateChemicals(solution);
-            if (changedOutputSolution is { } changedOutput)
-                _solutionContainerSystem.UpdateChemicals(changedOutput);
-
             if (wasActivated)
             {
                 slimeExtractComponent.RemainingUses -= 1;
                 Dirty(uid, slimeExtractComponent);
 
-                if (slimeExtractComponent.OutputContainerName is not null)
+                RemCompDeferred<Content.Shared.Jittering.JitteringComponent>(uid);
+                RemCompDeferred<SlimeExtractActiveReactionComponent>(uid);
+                if (slimeExtractComponent.RemainingUses <= 0 && slimeExtractComponent.OutputContainerName is not null)
                 {
                     RemComp<RefillableSolutionComponent>(uid);
                     RemComp<InjectableSolutionComponent>(uid);
@@ -226,6 +225,11 @@ public sealed partial class SlimeExtractSystem : EntitySystem
                     }
                 }
             }
+            if (changedSolution is { } input)
+                _solutionContainerSystem.UpdateChemicals(input);
+            if (changedOutputSolution is { } outputEntity && outputEntity != changedSolution)
+                _solutionContainerSystem.SetCapacity(outputEntity, outputEntity.Comp.Solution.Volume);
+
             if (shouldDelete && slimeExtractComponent.RemainingUses <= 0)
             {
                 PredictedQueueDel(uid);

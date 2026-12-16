@@ -1,4 +1,4 @@
-﻿using System.Threading;
+using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._Sunrise.Xenobiology;
 using Content.Server.NPC;
@@ -66,6 +66,7 @@ public sealed partial class SlimeTargetKnownEdibleTargetOperator : HTNOperator
             {
                 {TargetKey, entity},
                 {TargetMoveKey, targetTransform.Coordinates},
+                {"SlimeEatRange", SlimeSystem.EatRange},
                 {NPCBlackboard.PathfindKey, path},
             });
         }

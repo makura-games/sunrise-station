@@ -102,7 +102,7 @@
 - type: entitySpawnCollection
   id: SlimeItemSpawnGoldAggressiveMobs
   entities:
-  - entity: MobAngryBee
+  - entity: SunriseSlimeHostileSpawner
     amount: 3
 
 - type: entitySpawnCollection
@@ -116,3 +116,11 @@
   entities:
   - entity: DnaScramblerImplanter
     amount: 1
+
+- type: entity
+  id: SunriseSlimeHostileSpawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RandomSpawner
+    chance: 1
+    prototypes: [ MobCarp, MobSpiderSpace, MobTick, MobAngryBee ]

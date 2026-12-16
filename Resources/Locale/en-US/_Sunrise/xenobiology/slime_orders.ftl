@@ -47,3 +47,6 @@ xenobiology-cannon-mode-discharge = Discharge mode
 xenobiology-cannon-examine = Loaded: { $count }/{ $capacity } • { $mode }
 ent-WeaponXenobiologyCannon = xenobiology cannon
     .desc = A pneumatic cannon adapted to capture slimes and launch creatures hydrated from xenobiology cubes.
+
+slime-orders-any = any extract
+slime-orders-same-tier = any extract of this tier (except gray)

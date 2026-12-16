@@ -1,4 +1,4 @@
-﻿using System.Threading;
+using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._Sunrise.Xenobiology;
 using Content.Server.NPC;
@@ -50,7 +50,8 @@ public sealed partial class SlimeFindEdibleTargetOperator : HTNOperator
 
         foreach (var entity in _lookup.GetEntitiesInRange(owner, _slimeBrainSystem.FoodSearchRange))
         {
-            if ((_tagSystem.HasTag(entity, TargetFoodTag) || _tagSystem.HasTag(entity, XenobiologyFoodTag)) &&
+            if ((_entManager.HasComponent<Content.Shared.Humanoid.HumanoidProfileComponent>(entity) ||
+                 _tagSystem.HasTag(entity, TargetFoodTag) || _tagSystem.HasTag(entity, XenobiologyFoodTag)) &&
                 _slimeBrainSystem.TryAddTargetFood(entity))
             {
                 return (true, null);

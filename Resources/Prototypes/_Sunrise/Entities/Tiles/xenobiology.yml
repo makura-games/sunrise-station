@@ -1,53 +1,13 @@
-- type: entity
-  id: SunriseSlimeBluespaceFloorEntity
-  name: bluespace floor tile
-  description: A small patch of bluespace flooring that speeds up anything crossing it.
-  categories: [ HideSpawnMenu ]
-  placement:
-    mode: SnapgridCenter
-    snap:
-    - Wall
-  components:
-  - type: FloorOccluder
-  - type: Transform
-    anchored: true
-  - type: SyncSprite
-  - type: Clickable
-  - type: Sprite
-    sprite: /Textures/_Starlight/Tiles/Xenobiology/bluespace.rsi
-    state: bluespace
-    drawdepth: BelowFloor
-  - type: Icon
-    sprite: /Textures/_Starlight/Tiles/Xenobiology/bluespace.rsi
-    state: bluespace
-  - type: Physics
-    bodyType: Static
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,0.5,0.5"
-        layer:
-        - SlipLayer
-        mask:
-        - ItemMask
-        density: 1000
-        hard: false
-  - type: StepTrigger
-    requiredTriggeredSpeed: 0
-    intersectRatio: 0.1
-    blacklist:
-      tags:
-      - Catwalk
-  - type: SpeedModifierContacts
-    walkSpeedModifier: 1.25
-    sprintSpeedModifier: 1.25
-  - type: PlacementReplacement
-    key: tileOverlay
-  - type: Tag
-    tags:
-    - HideContextMenu
+- type: tile
+  id: SunriseFloorBluespace
+  name: ent-SunriseSlimeBluespaceFloorTile
+  sprite: /Textures/_Starlight/Tiles/Xenobiology/bluespace.rsi/bluespace.png
+  baseTurf: Plating
+  deconstructTools: [ Prying ]
+  footstepSounds:
+    collection: FootstepFloor
+  itemDrop: SunriseSlimeBluespaceFloorTile
+  heatCapacity: 10000
 
 - type: entity
   id: SunriseSlimeBluespaceFloorTile
@@ -58,7 +18,7 @@
   - type: Sprite
     sprite: /Textures/_Starlight/Tiles/Xenobiology/bluespace.rsi
     state: bluespace
-  - type: XenobiologyFloorTile
-    entity: SunriseSlimeBluespaceFloorEntity
+  - type: FloorTile
+    outputs: [ Plating, SunriseFloorBluespace ]
   - type: Stack
     stackType: SunriseSlimeBluespaceFloorTile

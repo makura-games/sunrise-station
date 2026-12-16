@@ -60,51 +60,6 @@
   shouldDelete: false
 
 - type: extractReaction
-  id: SlimeBloodReactionIronSteroid
-  requirements:
-    Blood: 15
-  outputs:
-    SunriseSlimeSteroid: 1
-  effects: [ ]
-  shouldDelete: false
-
-- type: extractReaction
-  id: SlimeWaterReactionYellowStabilizer
-  requirements:
-    Water: 15
-  outputs:
-    SunriseSlimeStabilizer: 1
-  effects: [ ]
-  shouldDelete: false
-
-- type: extractReaction
-  id: SlimeBloodReactionDarkPinkBoost
-  requirements:
-    Blood: 15
-  outputs:
-    SunriseSlimeBoost: 1
-  effects: [ ]
-  shouldDelete: false
-
-- type: extractReaction
-  id: SlimeBloodReactionBluespaceInvisibility
-  requirements:
-    Blood: 15
-  outputs:
-    SunriseSlimePyriteInvisibilityMedium: 1
-  effects: [ ]
-  shouldDelete: false
-
-- type: extractReaction
-  id: SlimeBloodReactionOilDeslimolizer
-  requirements:
-    Blood: 15
-  outputs:
-    SunriseSlimeDeslimolizer: 1
-  effects: [ ]
-  shouldDelete: false
-
-- type: extractReaction
   id: SlimeBloodReactionRedAggressiveMobs
   requirements:
     Blood: 15
@@ -214,11 +169,11 @@
     Plasma: 15
   effects:
   - effect: !type:Explosion
-      explosionType: Default
-      intensityPerUnit: 0.25
-      maxTotalIntensity: 30
-      intensitySlope: 4
-      maxIntensity: 3
+      explosionType: MicroBomb
+      intensityPerUnit: 120
+      maxTotalIntensity: 120
+      intensitySlope: 5
+      maxIntensity: 30
   shouldDelete: false
 
 - type: extractReaction
@@ -267,43 +222,35 @@
   id: SlimeBloodReactionPyriteInvisibility
   requirements:
     Blood: 15
-  outputs:
-    SunriseSlimePyriteInvisibilityShort: 10
   effects:
-  - effect: !type:AreaReactionEffect
-      duration: 10
-      overflowThreshold: 0.67
-      prototypeId: SunriseSlimeInvisibilityCloud
-      sound:
-        path: /Audio/Effects/extinguish.ogg
+  - effect: !type:SlimeCloak
+      range: 1.5
+      duration: 120
   shouldDelete: false
 
 - type: extractReaction
   id: SlimePlasmaReactionPyriteSmokeInvisibility
   requirements:
     Plasma: 15
-  outputs:
-    SunriseSlimePyriteInvisibilityMedium: 10
   effects:
+  - effect: !type:SlimeCloak
+      range: 7
+      duration: 30
   - effect: !type:AreaReactionEffect
       duration: 10
       overflowThreshold: 0.143
       prototypeId: Smoke
       sound:
-        path: /Audio/Effects/extinguish.ogg
+        path: /Audio/Effects/smoke.ogg
   shouldDelete: false
 
 - type: extractReaction
   id: SlimeWaterReactionPyriteInvisibility
   requirements:
     Water: 15
-  outputs:
-    SunriseSlimePyriteInvisibilityLong: 10
   effects:
-  - effect: !type:AreaReactionEffect
-      duration: 10
-      overflowThreshold: 0.084
-      prototypeId: SunriseSlimeInvisibilityCloud
-      sound:
-        path: /Audio/Effects/extinguish.ogg
+  - effect: !type:SlimeCloak
+      range: 12
+      duration: 60
+      chance: 0.5
   shouldDelete: false

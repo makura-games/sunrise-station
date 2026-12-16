@@ -1,4 +1,4 @@
-﻿using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
@@ -43,7 +43,7 @@ public sealed partial class ExtractReactionPrototype : IPrototype
     /// If nonzero, how long until the effect actually occurs.
     /// </summary>
     [DataField("delay")]
-    public TimeSpan Delay = TimeSpan.Zero;
+    public TimeSpan Delay = TimeSpan.FromSeconds(2.5);
 }
 
 /// <summary>
@@ -79,4 +79,3 @@ public sealed partial class ScaledEntityEffect
     [DataField("scalingOffset")]
     public FixedPoint2 ScalingOffset = 1;
 }
-

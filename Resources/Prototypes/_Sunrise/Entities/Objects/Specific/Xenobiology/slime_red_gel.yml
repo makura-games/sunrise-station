@@ -9,4 +9,7 @@
     state: redgele
   - type: Item
     size: Tiny
+  - type: EmitSoundOnPickup
+    sound:
+      collection: Squishes
   - type: SlimeRedGel

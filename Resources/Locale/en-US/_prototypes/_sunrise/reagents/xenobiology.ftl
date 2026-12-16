@@ -10,8 +10,8 @@ reagent-name-slime-vulpkanin-mutator = vulpkanin mutator
 reagent-name-slime-person-mutator = slime person mutator
 reagent-name-slime-felinid-mutator = felinid mutator
 reagent-desc-slime-species-mutator = Transforms the humanoid into the configured species after 5 ounces are metabolized.
-reagent-name-slime-pyrite-invisibility = pyrite slime secretion
-reagent-desc-slime-pyrite-invisibility = A reactive secretion that temporarily conceals organic creatures.
+reagent-name-slime-pyrite-invisibility = pyrite camouflage
+reagent-desc-slime-pyrite-invisibility = Temporarily conceals creatures on contact.
 
 ent-SunriseSlimeBluespaceFloorEntity = bluespace floor tile
     .desc = A small patch of bluespace flooring that speeds up anything crossing it.

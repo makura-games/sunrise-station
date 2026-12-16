@@ -1,3 +1,14 @@
+using Content.Shared.Bed.Sleep;
+using Content.Shared.Body.Systems;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
+using Content.Shared.Inventory;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.Storage;
+using Robust.Shared.Random;
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.NPC.Pathfinding;
 using Content.Shared._Sunrise.Xenobiology;
@@ -35,6 +46,15 @@ public enum SlimeMood
 
 public sealed partial class SlimeBrainSystem : EntitySystem
 {
+    [Dependency] private SlimeSystem _slimes = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private PullingSystem _pull = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private BloodstreamSystem _blood = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Robust.Shared.Containers.SharedContainerSystem _containers = default!;
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -68,10 +88,78 @@ public sealed partial class SlimeBrainSystem : EntitySystem
 
         if (!_entManager.TryGetComponent<DamageableComponent>(entity, out var damage)) return false;
         
-        if (!_entManager.HasComponent<MobStateComponent>(entity))
+        if (!_entManager.TryGetComponent<MobStateComponent>(entity, out var state) ||
+            state.CurrentState == Content.Shared.Mobs.MobState.Dead ||
+            _containers.IsEntityOrParentInContainer(entity))
             return false;
 
         return _damageableSystem.GetTotalDamage((entity, damage)) < TargetDamageThreshold;
+    }
+
+    public bool CanFeed(EntityUid owner, EntityUid target) =>
+        IsEdibleBySlimeTest(target) &&
+        _interaction.InRangeUnobstructed(owner, target, range: SlimeSystem.EatRange);
+
+    public bool TryFeed(Entity<SlimeComponent> slime, EntityUid target)
+    {
+        if (!CanFeed(slime, target) || !TryComp<PullableComponent>(target, out var victim))
+            return false;
+
+        var attaching = victim.Puller != slime.Owner;
+        if (attaching && (victim.BeingPulled || !_pull.TryStartPull(slime.Owner, target)))
+            return false;
+
+        if (!_slimes.TryEat(slime.AsNullable(), target))
+            return false;
+
+        SlimeSuccessfulEat(slime.Owner);
+        var dose = new Solution();
+        dose.AddReagent("Haloperidol", 1);
+        _blood.TryAddToBloodstream(target, dose);
+        if (attaching)
+        {
+            _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(4));
+            if (_random.Prob(0.1f))
+                DissolveItem(target);
+        }
+
+        return true;
+    }
+
+    public void Release(EntityUid owner, EntityUid target)
+    {
+        if (TryComp<PullableComponent>(target, out var victim) && victim.Puller == owner)
+            _pull.TryStopPull(target, victim, owner);
+    }
+
+    private void DissolveItem(EntityUid target)
+    {
+        var items = new List<EntityUid>();
+        if (HasComp<InventoryComponent>(target))
+        {
+            var slots = _inventory.GetSlotEnumerator(target);
+            while (slots.NextItem(out var item, out _))
+            {
+                items.Add(item);
+                if (TryComp<StorageComponent>(item, out var storage))
+                    items.AddRange(storage.StoredItems.Keys);
+            }
+        }
+
+        if (HasComp<Content.Shared.Hands.Components.HandsComponent>(target))
+            items.AddRange(_hands.EnumerateHeld(target));
+
+        if (items.Count == 0)
+            return;
+
+        var selected = items[_random.Next(items.Count)];
+        if (TryComp<StorageComponent>(selected, out var bag))
+        {
+            foreach (var content in new List<EntityUid>(bag.StoredItems.Keys))
+                _containers.Remove(content, bag.Container);
+        }
+
+        QueueDel(selected);
     }
 
     public bool TryAddTargetFood(EntityUid entity)

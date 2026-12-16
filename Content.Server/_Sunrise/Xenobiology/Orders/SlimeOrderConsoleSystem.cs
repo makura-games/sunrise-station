@@ -42,6 +42,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         SubscribeLocalEvent<SlimeOrderStationComponent, ComponentInit>(OnStationInit);
         SubscribeLocalEvent<SlimeOrderConsoleComponent, ComponentInit>(OnConsoleInit);
         SubscribeLocalEvent<SlimeOrderConsoleComponent, ComponentShutdown>(OnConsoleShutdown);
+        SubscribeLocalEvent<SlimeOrderConsoleComponent, ResearchRegistrationChangedEvent>(OnRegistrationChanged);
         SubscribeLocalEvent<SlimeOrderConsoleComponent, BoundUIOpenedEvent>(OnUiOpened);
         SubscribeLocalEvent<SlimeOrderConsoleComponent, SlimeOrderAcceptMessage>(OnAccept);
         SubscribeLocalEvent<SlimeOrderConsoleComponent, SlimeOrderSkipMessage>(OnSkip);
@@ -172,6 +173,18 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         UpdateStationUis(stationUid.Value, station);
     }
 
+    private void OnRegistrationChanged(Entity<SlimeOrderConsoleComponent> ent, ref ResearchRegistrationChangedEvent args)
+    {
+        if (TerminatingOrDeleted(ent.Owner) || _station.GetOwningStation(ent.Owner) is not { } uid ||
+            !TryComp<SlimeOrderStationComponent>(uid, out var station))
+            return;
+
+        if (args.Server != null && station.ActiveConsole == ent.Owner)
+            TryCompleteOrder(uid, ent.Owner);
+
+        UpdateConsoleUi(ent.Owner, uid, station);
+    }
+
     private void OnUiOpened(Entity<SlimeOrderConsoleComponent> ent, ref BoundUIOpenedEvent args)
     {
         if (_station.GetOwningStation(ent.Owner) is not { } stationUid || !TryComp<SlimeOrderStationComponent>(stationUid, out var station))
@@ -236,7 +249,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
     {
         if (!TryComp<SlimeOrderStationComponent>(stationUid, out var station) ||
             _station.GetOwningStation(consoleUid) != stationUid || station.ActiveConsole != consoleUid ||
-            station.ActiveOrder == null || !HasComp<SlimeExtractComponent>(sampleUid) ||
+            station.ActiveOrder == null || !IsUnusedExtract(sampleUid) ||
             MetaData(sampleUid).EntityPrototype?.ID is not { } prototypeId ||
             !CanAcceptSample(consoleUid, station.ActiveOrder.Manifest, prototypeId))
             return false;
@@ -266,7 +279,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             return true;
 
         var prototypeId = MetaData(sampleUid).EntityPrototype?.ID;
-        if (!HasComp<SlimeExtractComponent>(sampleUid) || prototypeId == null ||
+        if (!IsUnusedExtract(sampleUid) || prototypeId == null ||
             !CanAcceptSample(consoleUid, station.ActiveOrder.Manifest, prototypeId))
         {
             _popup.PopupEntity(Loc.GetString("slime-orders-sample-unrequested"), consoleUid, userUid);
@@ -322,8 +335,30 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
         var extract = tier.Extracts[_random.Next(tier.Extracts.Count)];
         var minimumAmount = Math.Clamp(tier.MinExtractAmount, 1, SlimeOrderConsoleComponent.SamplesContainerCount);
         var maximumAmount = Math.Clamp(tier.MaxExtractAmount, minimumAmount, SlimeOrderConsoleComponent.SamplesContainerCount);
-        var amount = _random.Next(minimumAmount, maximumAmount + 1);
-        var points = payout == SlimeOrderPayoutType.Credits ? 0 : tier.ResearchPoints;
+        var amount = tier.GroupPoints > 0 ? minimumAmount : _random.Next(minimumAmount, maximumAmount + 1);
+        var points = payout == SlimeOrderPayoutType.Credits ? 0 : tier.PointOverrides.GetValueOrDefault(extract, tier.ResearchPoints);
+        var entry = new SlimeOrderManifestEntry(extract, amount);
+        if (payout != SlimeOrderPayoutType.Credits && _random.Prob(0.25f))
+        {
+            if (tier.BulkPoints.TryGetValue(extract, out var bulkPoints) && maximumAmount >= 5)
+            {
+                entry.Amount = 5;
+                points = bulkPoints;
+            }
+            else if (tier.GroupPoints > 0 && minimumAmount <= 3 && maximumAmount >= 3)
+            {
+                var anyTier = tier.AnyGroupPoints > 0 && _random.Prob(0.33f);
+                var allowed = anyTier
+                    ? _tiers.SelectMany(candidate => candidate.Extracts)
+                    : tier.Extracts.Where(id => !tier.BulkPoints.ContainsKey(id));
+                entry = new SlimeOrderManifestEntry(anyTier ? "slime-orders-any" : "slime-orders-same-tier", 3)
+                {
+                    Alternatives = allowed.Select(id => id.ToString()).ToArray(),
+                };
+                points = anyTier ? tier.AnyGroupPoints : tier.GroupPoints;
+            }
+        }
+
         var credits = payout == SlimeOrderPayoutType.Points ? 0 : tier.Credits;
         if (payout == SlimeOrderPayoutType.Both)
         {
@@ -337,7 +372,7 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             id = $"XB{_random.Next(0, 100000):D5}";
         } while (currentOffers.Any(order => order.OrderId == id));
 
-        return new SlimeOrderOfferData(id, tier.ID, payout, [new SlimeOrderManifestEntry(extract, amount)], points, credits);
+        return new SlimeOrderOfferData(id, tier.ID, payout, [entry], points, credits);
     }
 
     private bool CanPayOrder(EntityUid stationUid, EntityUid consoleUid, SlimeOrderOfferData order)
@@ -358,10 +393,17 @@ public sealed partial class SlimeOrderConsoleSystem : EntitySystem
             _cargo.UpdateBankAccount((stationUid, bank), order.Credits, "Science");
     }
 
+    private bool IsUnusedExtract(EntityUid sample) =>
+        TryComp<SlimeExtractComponent>(sample, out var extract) && extract.RemainingUses > 0 &&
+        !HasComp<SlimeExtractActiveReactionComponent>(sample);
+
     private bool CanAcceptSample(EntityUid consoleUid, List<SlimeOrderManifestEntry> manifest, string prototypeId)
     {
         if (!TryGetStagedSamples(consoleUid, out var staged))
             return false;
+
+        if (manifest.Count == 1 && manifest[0].Alternatives is { } allowed)
+            return staged.Count < manifest[0].Amount && allowed.Contains(prototypeId);
 
         var required = manifest.Where(entry => entry.ExtractPrototype == prototypeId).Sum(entry => entry.Amount);
         var deposited = staged.Count(entry => MetaData(entry.Entity).EntityPrototype?.ID == prototypeId);

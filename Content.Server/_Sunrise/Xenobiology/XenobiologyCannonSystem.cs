@@ -15,6 +15,13 @@ namespace Content.Server._Sunrise.Xenobiology;
 
 public sealed partial class XenobiologyCannonSystem : EntitySystem
 {
+    private static readonly HashSet<string> FoodPrototypes =
+    [
+        "MobMonkey", "MobKobold", "MobCow", "MobGoat", "MobMothroach", "MobMoproach",
+        "MobMouse", "MobCockroach", "MobCarp", "MobTick", "MobAbomination", "MobPig",
+        "MobChicken", "MobInferiorVulpkanin", "MobFelinidRandomization", "MobBasePirateMonkey",
+    ];
+
     private const int Capacity = 5;
     private const string AmmoContainer = "storagebase";
     private static readonly ProtoId<TagPrototype> XenobiologyFoodTag = "XenobiologyFood";
@@ -50,13 +57,15 @@ public sealed partial class XenobiologyCannonSystem : EntitySystem
 
     private void OnGotRehydrated(Entity<RehydratableComponent> entity, ref GotRehydratedEvent args)
     {
-        _tag.AddTag(args.Target, XenobiologyFoodTag);
+        if (HasComp<Content.Shared.Mobs.Components.MobStateComponent>(args.Target))
+            _tag.AddTag(args.Target, XenobiologyFoodTag);
     }
 
     private void OnAfterInteract(Entity<XenobiologyCannonComponent> cannon, ref AfterInteractEvent args)
     {
         if (cannon.Comp.Discharging || args.Handled || !args.CanReach || args.Target is not { } target ||
-            (!HasComp<SlimeComponent>(target) && !_tag.HasTag(target, XenobiologyFoodTag)) ||
+            (!HasComp<SlimeComponent>(target) && !_tag.HasTag(target, XenobiologyFoodTag) &&
+             !FoodPrototypes.Contains(MetaData(target).EntityPrototype?.ID ?? string.Empty)) ||
             !_container.TryGetContainer(cannon.Owner, AmmoContainer, out var storage))
             return;
 

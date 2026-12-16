@@ -1,4 +1,3 @@
-using Content.Server.Polymorph.Components;
 using Content.Server.Polymorph.Systems;
 using Content.Shared._Sunrise.Xenobiology.EntityEffects;
 using Content.Shared.EntityEffects;
@@ -12,6 +11,8 @@ namespace Content.Server._Sunrise.Xenobiology;
 public sealed partial class SpeciesMutationEntityEffectSystem : EntityEffectSystem<HumanoidProfileComponent, SpeciesMutation>
 {
     [Dependency] private PolymorphSystem _polymorph = default!;
+
+    private readonly Dictionary<EntityUid, ProtoId<SpeciesPrototype>> _pending = new();
 
     protected override void Effect(Entity<HumanoidProfileComponent> entity, ref EntityEffectEvent<SpeciesMutation> args)
     {
@@ -34,24 +35,34 @@ public sealed partial class SpeciesMutationEntityEffectSystem : EntityEffectSyst
         if (doses.Count == 0)
             RemComp<SpeciesMutationDoseComponent>(entity);
 
-        if (!ProtoMan.TryIndex(targetSpecies, out SpeciesPrototype? species) ||
-            !HasComp<PolymorphableComponent>(entity))
-            return;
+        // Создание нового тела меняет коллекцию, которую обходит система метаболизма.
+        _pending.TryAdd(entity.Owner, targetSpecies);
+    }
 
-        _polymorph.PolymorphEntity(entity, new PolymorphConfiguration
+    public override void Update(float frameTime)
+    {
+        foreach (var (entity, targetSpecies) in _pending)
         {
-            Entity = species.Prototype,
-            Forced = true,
-            TransferDamage = true,
-            TransferName = true,
-            TransferHumanoidAppearance = true,
-            Inventory = PolymorphInventoryChange.Transfer,
-            IgnoreAllowRepeatedMorphs = true,
-            RevertOnCrit = false,
-            RevertOnDeath = false,
-            RevertOnDelete = false,
-            PolymorphPopup = null,
-        });
+            if (TerminatingOrDeleted(entity) || !ProtoMan.TryIndex(targetSpecies, out SpeciesPrototype? species))
+                continue;
+
+            _polymorph.PolymorphEntity(entity, new PolymorphConfiguration
+            {
+                Entity = species.Prototype,
+                Forced = true,
+                TransferDamage = true,
+                TransferName = true,
+                TransferHumanoidAppearance = false,
+                Inventory = PolymorphInventoryChange.Transfer,
+                IgnoreAllowRepeatedMorphs = true,
+                RevertOnCrit = false,
+                RevertOnDeath = false,
+                RevertOnDelete = false,
+                PolymorphPopup = null,
+            });
+        }
+
+        _pending.Clear();
     }
 }
 

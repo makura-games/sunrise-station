@@ -47,3 +47,6 @@ xenobiology-cannon-mode-discharge = Режим сброса
 xenobiology-cannon-examine = Загружено: { $count }/{ $capacity } • { $mode }
 ent-WeaponXenobiologyCannon = ксенопушка
     .desc = Пневматическая пушка для захвата слаймов и существ, полученных из ксенобиологических кубиков.
+
+slime-orders-any = любой экстракт
+slime-orders-same-tier = любой экстракт указанного тира (кроме серого)

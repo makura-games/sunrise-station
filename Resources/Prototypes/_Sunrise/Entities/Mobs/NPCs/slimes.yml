@@ -2,6 +2,8 @@
   id: SunriseSlimeXenobiology
   abstract: true
   components:
+  - type: Puller
+    needsHands: false
   - type: Slime
     damageOnEat:
       types:
@@ -18,6 +20,11 @@
   parent: MobAdultSlimes
   abstract: true
   components:
+  - type: SlimeSocial
+  - type: CanJump
+    isOnlyEmotion: true
+  - type: TTS
+    voice: Neco
   - type: Sprite
     drawdepth: Mobs
     sprite: _Sunrise/Mobs/Xenobiology/slimes.rsi
@@ -504,7 +511,7 @@
   - type: SolutionManager
     solutions:
     - SunriseSlimeExtractInputSolution
-    - SunriseSlimeExtractOutputSolution100
+    - SunriseSlimeExtractOutputSolutionEmpty
   - type: RefillableSolution
     solution: slimeExtractInput
     maxRefill: 15
@@ -580,7 +587,8 @@
   components:
   - type: Sprite
     layers:
-    - state: slime_purple_extract
+    - state: slime_purple_extract_variant_0
+      color: "#9656C8"
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
@@ -610,7 +618,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionSteelAndPlasteel, SlimeItemReactionGlassAndReinforcedGlass, SlimeBloodReactionIronSteroid ]
+    extractReactions: [ SlimeItemReactionSteelAndPlasteel, SlimeItemReactionGlassAndReinforcedGlass ]
 
 - type: entity
   id: SunriseSlimeExtractYellow
@@ -623,7 +631,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionSlimeBattery, SlimeBloodReactionYellowEmp, SlimeWaterReactionYellowStabilizer ]
+    extractReactions: [ SlimeItemReactionSlimeBattery, SlimeBloodReactionYellowEmp ]
 
 - type: entity
   id: SunriseSlimeExtractDarkPink
@@ -636,7 +644,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionPlasmaSheets, SlimeItemReactionPlasticSheets, SlimeBloodReactionDarkPinkBoost ]
+    extractReactions: [ SlimeItemReactionPlasmaSheets, SlimeItemReactionPlasticSheets ]
 
 - type: entity
   id: SunriseSlimeExtractDarkBlue
@@ -676,7 +684,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimeItemReactionBluespaceCrystals, SlimeWaterReactionBluespaceTiles, SlimeBloodReactionBluespaceInvisibility ]
+    extractReactions: [ SlimeItemReactionBluespaceCrystals, SlimeWaterReactionBluespaceTiles ]
 
 - type: entity
   id: SunriseSlimeExtractSepia
@@ -817,7 +825,7 @@
   - type: SlimeExtract
     containerName: slimeExtractInput
     outputContainerName: slimeExtractOutput
-    extractReactions: [ SlimePlasmaReactionOilExplosion, SlimeWaterReactionOilSmoke, SlimeBloodReactionOilDeslimolizer ]
+    extractReactions: [ SlimePlasmaReactionOilExplosion, SlimeWaterReactionOilSmoke ]
 
 - type: entity
   id: SunriseSlimeExtractLightPink

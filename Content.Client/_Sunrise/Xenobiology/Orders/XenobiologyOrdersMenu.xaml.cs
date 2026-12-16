@@ -25,6 +25,7 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
     public Action<string>? OnAccept;
     public Action<string>? OnSkip;
     public Action? OnCancel;
+    public Action? OnServer;
 
     public XenobiologyOrdersMenu()
     {
@@ -39,12 +40,14 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
             _showHistory = true;
             RefreshEntries();
         };
+        ServerButton.OnPressed += _ => OnServer?.Invoke();
         CancelOrderButton.OnPressed += _ => OnCancel?.Invoke();
     }
 
     public void UpdateState(SlimeOrderConsoleBuiState state)
     {
         _state = state;
+        ServerButton.Text = Loc.GetString(state.CanTakeResearchOrders ? "slime-orders-server-linked" : "slime-orders-server-select");
         CycleLabel.SetMarkup($"[color=#00f0ff]{Loc.GetString("slime-orders-cycle", ("remaining", state.RemainingOrders))}[/color]");
         var status = state.IsBusy
             ? Loc.GetString("slime-orders-busy")
@@ -189,7 +192,7 @@ public sealed partial class XenobiologyOrdersMenu : FancyWindow
     {
         return string.Join(", ", entries.Select(entry =>
         {
-            var name = GetExtractName(entry.ExtractPrototype);
+            var name = entry.Alternatives == null ? GetExtractName(entry.ExtractPrototype) : Loc.GetString(entry.ExtractPrototype);
             return Loc.GetString("slime-orders-manifest-entry", ("count", entry.Amount), ("extract", name));
         }));
     }

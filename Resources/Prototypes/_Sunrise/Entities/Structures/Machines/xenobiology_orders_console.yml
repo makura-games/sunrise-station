@@ -5,9 +5,19 @@
   description: Accepts research contracts for slime extracts.
   components:
   - type: Sprite
-    sprite: _Sunrise/Structures/Machines/slime_console.rsi
+    sprite: Structures/Machines/computers.rsi
     layers:
-    - state: console
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _Sunrise/Structures/Machines/slime_console.rsi
+      state: console
+    - map: ["computerLayerKeys"]
+      state: rd_key
+    - map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      state: generic_panel_open
   - type: ResearchClient
   - type: Computer
     board: SunriseXenobiologyOrdersConsoleCircuitboard

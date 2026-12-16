@@ -1,4 +1,4 @@
-﻿using Content.Server._Sunrise.Xenobiology;
+using Content.Server._Sunrise.Xenobiology;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -9,7 +9,7 @@ namespace Content.Server._Sunrise.NPC.HTN.PrimitiveTasks.Operators.Xenobiology;
 public sealed partial class SlimeEatOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entMan = default!;
-    private SlimeSystem _slimeSystem = default!;
+    private const string FeedTimer = "SlimeFeedTimer";
     private SlimeBrainSystem _slimeBrainSystem = default!;
 
     /// <summary>
@@ -21,12 +21,15 @@ public sealed partial class SlimeEatOperator : HTNOperator
     public override void Initialize(IEntitySystemManager sysManager)
     {
         base.Initialize(sysManager);
-        _slimeSystem = sysManager.GetEntitySystem<SlimeSystem>();
         _slimeBrainSystem = sysManager.GetEntitySystem<SlimeBrainSystem>();
     }
     
     public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
     {
+        if (blackboard.TryGetValue<EntityUid>(TargetKey, out var target, _entMan))
+            _slimeBrainSystem.Release(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner), target);
+
+        blackboard.Remove<float>(FeedTimer);
         blackboard.Remove<EntityUid>(TargetKey);
         base.TaskShutdown(blackboard, status);
     }
@@ -41,14 +44,24 @@ public sealed partial class SlimeEatOperator : HTNOperator
         if (!blackboard.TryGetValue<EntityUid>(TargetKey, out var target, _entMan) || _entMan.Deleted(target))
             return HTNOperatorStatus.Failed;
         
-        if (!_slimeBrainSystem.IsEdibleBySlimeTest(target))
+        if (!_slimeBrainSystem.CanFeed(owner, target))
             return HTNOperatorStatus.Failed;
 
-        if (!_slimeSystem.TryEat((owner, slime), target))
+        var first = !blackboard.TryGetValue<float>(FeedTimer, out var remaining, _entMan);
+        if (first)
+            remaining = 3f;
+
+        remaining -= frameTime;
+        blackboard.SetValue(FeedTimer, remaining);
+        if (remaining > 0)
+            return HTNOperatorStatus.Continuing;
+
+        if (!_slimeBrainSystem.TryFeed((owner, slime), target))
             return HTNOperatorStatus.Failed;
-        
-        _slimeBrainSystem.SlimeSuccessfulEat(owner);
-        
-        return HTNOperatorStatus.Finished;
+
+        blackboard.SetValue(FeedTimer, 1f);
+        return slime.CurrentNutrition >= slime.MaxNutrition
+            ? HTNOperatorStatus.Finished
+            : HTNOperatorStatus.Continuing;
     }
 }

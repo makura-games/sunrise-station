@@ -853,6 +853,9 @@
   components:
   - type: Slime
     canSplit: false
+  - type: HTN # Sunrise edit - Смайл не охотится на экипаж.
+    rootTask:
+      task: IdleCompound
   - type: Sprite
     sprite: Mobs/Aliens/slimes.rsi # Sunrise edit - сохраняем штатные спрайты питомца-слайма
     layers:

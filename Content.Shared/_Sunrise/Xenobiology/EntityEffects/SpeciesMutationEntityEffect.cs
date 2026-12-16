@@ -13,5 +13,5 @@ public sealed partial class SpeciesMutation : EntityEffectBase<SpeciesMutation>
     public ProtoId<SpeciesPrototype> Species;
 
     [DataField]
-    public float RequiredAmount = 75f;
+    public float RequiredAmount = 5f;
 }
