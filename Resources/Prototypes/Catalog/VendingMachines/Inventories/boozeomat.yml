@@ -48,6 +48,7 @@
     DrinkSakeBottleFull: 3
     DrinkBeerCan: 9 #Sunrise-Edit
     DrinkWineCan: 5
+    DrinkCherryBlazerBottleFull: 4 # Sunrise added - Добавляем вишневый блейзер
   contrabandInventory:
     ChemistryBottleEthanol: 3
     DrinkBottleOfNothingFull: 1
