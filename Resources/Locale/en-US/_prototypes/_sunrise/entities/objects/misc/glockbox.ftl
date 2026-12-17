@@ -11,5 +11,5 @@ ent-DeagleGoldBox = golden Eagle
 ent-Ash13Box = ASH-13
     .desc = An ASH-13 weapon, magazine, and a blueprint for its ammunition. Did you want something else?
 
-ent-MatebaNewBox = Mateba New box
-    .desc = It contains a Mateba revolver and a 13mm ammunition blueprint.
+ent-MatebaNewBox = Requiem box
+    .desc = It contains a Requiem revolver and a 13mm ammunition blueprint.

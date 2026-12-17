@@ -122,7 +122,6 @@
           - MagazineChainGun
       gun_chamber:
         name: Chamber
-        startingItem: null
         priority: 1
         whitelist:
           tags:
@@ -199,7 +198,6 @@
             - MagazineChainGun
         gun_chamber:
           name: Chamber
-          startingItem: null
           priority: 1
           whitelist:
             tags:

@@ -19,4 +19,6 @@ ent-MagazineP90FMJ = p-90 magazine (FMJ)
 ent-MagazineP90Incendiary = p-90 magazine (incendiary)
     .desc = A 50-round magazine. Uses .35 auto incendiary rounds.
 ent-MagazineP90AP = p-90 magazine (AP)
-    .desc = A 50-round magazine. Uses .35 auto armor-piercing rounds.
+    .desc = A 50-round magazine of .224 auto armor-piercing cartridges for the P-90.
+ent-MagazineP90 = p-90 magazine
+    .desc = A 50-round magazine of .224 auto cartridges for the P-90.

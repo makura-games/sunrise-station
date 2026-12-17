@@ -8,10 +8,10 @@
     - MagazineP90
   - type: BallisticAmmoProvider
     mayTransfer: true
-    proto: CartridgePistolSP
+    proto: CartridgeRifleAuto
     whitelist:
       tags:
-      - CartridgePistol
+      - CartridgeRifleAuto
     capacity: 50
   - type: Item
     size: Small
@@ -73,7 +73,7 @@
   parent: MagazineP90
   components:
   - type: BallisticAmmoProvider
-    proto: CartridgePistolAP
+    proto: CartridgeRifleAutoAP
 
 - type: entity
   id: MagazinePistolSubMachineGunPPSHExtended

@@ -40,7 +40,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkAmmoPouch
@@ -111,7 +110,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkgClothingThievingGloves
@@ -417,7 +415,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineRifleBoxFMJ
@@ -435,7 +432,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 # For the L6 MAX
 - type: listing
@@ -454,7 +450,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkRifleHeavyMagazineFMJ
@@ -472,7 +467,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 # For the SIAR52
 - type: listing
@@ -542,7 +536,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineBauer127Emp
@@ -577,7 +570,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkHristovAmmoAP
@@ -733,7 +725,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkDuffelSurgery
@@ -775,7 +766,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineDragunovUraniumAssaultOps
@@ -819,7 +809,7 @@
   discountDownTo:
     Telecrystal: 18
   cost:
-    Telecrystal: 30
+    Telecrystal: 25
   categories:
   - UplinkAmmo
   conditions:
@@ -827,7 +817,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeExShrapnel
@@ -876,7 +865,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeBlastTimer
@@ -893,7 +881,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeEMPTimer
@@ -910,7 +897,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeBuckshot
@@ -944,7 +930,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineGrenadeBlast
@@ -961,7 +946,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineGrenadeEMP
@@ -978,7 +962,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeFragContact
@@ -995,7 +978,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeBlastContact
@@ -1012,7 +994,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeEMPContact
@@ -1029,7 +1010,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkShotgunBreachingMagazine
@@ -1111,7 +1091,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkShotGunKitLarge
@@ -1130,7 +1109,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkBoomboxBundle
@@ -1173,7 +1151,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkSKM24
@@ -1212,7 +1189,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1233,7 +1209,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkL6SawBundleMax
@@ -1272,7 +1247,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1293,7 +1267,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1312,7 +1285,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 # region Hardsuits
 - type: listing
@@ -1499,7 +1471,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkHypo
@@ -1532,7 +1503,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1552,7 +1522,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1569,7 +1538,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkSyndicateRapier
@@ -1589,7 +1557,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkFireAxeFlaming
@@ -1604,6 +1571,10 @@
     Telecrystal: 8
   categories:
   - UplinkWeaponry
+  conditions:
+  - !type:BuyerJobCondition
+    whitelist:
+    - AtmosphericTechnician
 
 - type: listing
   id: UplinkHomerunBat
@@ -1666,7 +1637,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       components:
       - SurplusBundle
 
@@ -1684,7 +1654,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1700,7 +1669,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1766,6 +1734,8 @@
       tags:
       - NukeOpsUplink
     blacklist:
+      tags:
+      - LoneOpsUplink
       components:
       - SurplusBundle
 
@@ -1830,6 +1800,8 @@
       tags:
       - NukeOpsUplink
     blacklist:
+      tags:
+      - LoneOpsUplink
       components:
       - SurplusBundle
 
@@ -1853,7 +1825,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -1873,7 +1844,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -1896,7 +1866,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -1919,7 +1888,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -1942,7 +1910,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -1965,7 +1932,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -1988,7 +1954,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2029,7 +1994,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2067,7 +2031,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2086,7 +2049,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2139,7 +2101,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2704,7 +2665,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -2725,7 +2685,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -2746,7 +2705,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -2767,7 +2725,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 # Cybernetics
 
@@ -3019,6 +2976,9 @@
       tags:
       - AssaultOpsUplink
       - NukeOpsUplink
+    blacklist:
+      tags:
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
@@ -3055,6 +3015,9 @@
       tags:
       - AssaultOpsUplink
       - NukeOpsUplink
+    blacklist:
+      tags:
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
@@ -3091,6 +3054,9 @@
       tags:
       - AssaultOpsUplink
       - NukeOpsUplink
+    blacklist:
+      tags:
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
@@ -3127,6 +3093,9 @@
       tags:
       - AssaultOpsUplink
       - NukeOpsUplink
+    blacklist:
+      tags:
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
@@ -3292,7 +3261,6 @@
   - !type:StoreWhitelistCondition
     blacklist:
       tags:
-      - LoneOpsUplink
       - NukeOpsUplink
 
 - type: listing
@@ -3308,7 +3276,6 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
-      - LoneOpsUplink
       - NukeOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
@@ -3343,7 +3310,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkClothingOuterElegantArmorRaidNuke
@@ -3359,7 +3325,6 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
-      - LoneOpsUplink
       - NukeOpsUplink
 
 - type: listing

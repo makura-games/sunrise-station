@@ -145,13 +145,14 @@
   abstract: true
   components:
   - type: BallisticAmmoProvider
-    capacity: 10
+    capacity: 14
     proto: CartridgeRifleHeavy13mm
     whitelist:
       tags:
       - CartridgeRifleHeavy13mm
   - type: Item
     storedRotation: 180
+    size: Normal
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Boxes/anti_materiel.rsi
     layers:

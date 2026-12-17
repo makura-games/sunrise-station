@@ -192,6 +192,15 @@
   id: ShellShotgunHeavy
 
 - type: Tag
+  id: CartridgeLightRifleAuto
+
+- type: Tag
+  id: CartridgeRifleAuto
+
+- type: Tag
+  id: MagazinePistolLightRifleAuto
+
+- type: Tag
   id: ArtilleryShell
 
 - type: Tag
@@ -425,6 +434,9 @@
   id: 120mmRocket
 
 # region Clothing / gear
+- type: Tag
+  id: SunriseHeavyShotgunBandolierCompatible
+
 - type: Tag
   id: FullBodyOuter
 

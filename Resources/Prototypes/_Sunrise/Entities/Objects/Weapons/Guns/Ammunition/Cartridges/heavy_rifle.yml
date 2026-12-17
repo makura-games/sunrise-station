@@ -137,6 +137,7 @@
         map: [ "enum.AmmoVisualLayers.Tip" ]
         color: "#65fe08"
 
+# 7.62mmR cartridges
 - type: entity
   id: CartridgeRifleHeavy127mm
   name: cartridge (12,7mm)
