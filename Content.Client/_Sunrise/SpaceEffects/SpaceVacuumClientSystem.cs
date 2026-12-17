@@ -7,7 +7,7 @@ using Robust.Client.Audio;
 using Robust.Client.Graphics; 
 using Robust.Client.Player;
 using Robust.Shared;
-using Robust.Shared.Audio.Components;
+using Robust.Shared.Audio.Components; 
 using Robust.Shared.Configuration;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
