@@ -179,7 +179,7 @@ public sealed partial class FollowerSystem : EntitySystem
     /// </summary>
     /// <param name="follower">The entity that should follow</param>
     /// <param name="entity">The entity to be followed</param>
-    public void StartFollowingEntity(EntityUid follower, EntityUid entity)
+    public void StartFollowingEntity(EntityUid follower, EntityUid entity, bool orbit = true)  // Sunrise-edit перейти к месту клика для ИИ
     {
         if (follower == entity || TerminatingOrDeleted(entity))
             return;
@@ -195,6 +195,7 @@ public sealed partial class FollowerSystem : EntitySystem
         }
 
         // Cleanup old following.
+        bool useOrbit = orbit; // Sunrise-add перейти к месту клика для ИИ
         if (TryComp<FollowerComponent>(follower, out var followerComp))
         {
             // Already following you goob
@@ -202,6 +203,7 @@ public sealed partial class FollowerSystem : EntitySystem
                 return;
 
             StopFollowingEntity(follower, followerComp.Following, deparent: false, removeComp: false);
+            useOrbit = followerComp.Orbit; // Sunrise-add перейти к месту клика для ИИ
         }
         else
         {
@@ -209,6 +211,7 @@ public sealed partial class FollowerSystem : EntitySystem
         }
 
         followerComp.Following = entity;
+        followerComp.Orbit = useOrbit; // Sunrise-add перейти к месту клика для ИИ
 
         var followedComp = EnsureComp<FollowedComponent>(entity);
 
@@ -229,7 +232,18 @@ public sealed partial class FollowerSystem : EntitySystem
 
         _physicsSystem.SetLinearVelocity(follower, Vector2.Zero);
 
-        EnsureComp<OrbitVisualsComponent>(follower);
+        //
+//        EnsureComp<OrbitVisualsComponent>(follower);
+        // Sunrise-start перейти к месту клика для ИИ
+        if (useOrbit)
+        {
+            EnsureComp<OrbitVisualsComponent>(follower);
+        }
+        else if (HasComp<OrbitVisualsComponent>(follower))
+        {
+            RemComp<OrbitVisualsComponent>(follower);
+        }
+         // Sunrise-end
 
         var followerEv = new StartedFollowingEntityEvent(entity, follower);
         var entityEv = new EntityStartedFollowingEvent(entity, follower);
