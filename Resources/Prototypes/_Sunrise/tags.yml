@@ -869,6 +869,8 @@
 
 - type: Tag
   id: WeaponSubMachineGunDrozdUpgradeBase
+
+- type: Tag
   id: SunriseDiseaseVaccine # Используется для whitelist у многоразового вакцинного инжектора
 
 - type: Tag
