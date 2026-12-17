@@ -340,6 +340,7 @@
 - type: latheRecipePack
   id: SecurityDynamicSunriseMech
   recipes:
+    - WeaponMechCombatAMLG90
     - WeaponMechCombatImmolationGun
     - WeaponMechCombatSolarisLaser
     - WeaponMechCombatFiredartLaser

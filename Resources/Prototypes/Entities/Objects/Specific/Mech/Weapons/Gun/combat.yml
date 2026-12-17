@@ -343,16 +343,17 @@
     heldPrefix: amlg90
   # Sunrise-end
   - type: Gun
-    minAngle: -10
-    maxAngle: 10
+    minAngle: 2
+    maxAngle: 30
+    angleIncrease: 3
     fireRate: 5
-    shotsPerBurst: 3
-    burstCooldown: 0.75
+    shotsPerBurst: 5
+    burstCooldown: 0.35
     selectedMode: Burst
     availableModes:
       - Burst
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      path: /Audio/Weapons/Guns/Gunshots/xenofirebeam.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: MechAmmoProvider # Sunrise-Edit — прямой расход энергии реактора меха

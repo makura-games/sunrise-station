@@ -16,9 +16,12 @@
 
 - type: entity
   id: BaseMechPod
+  parent: SunriseTemperatureLow
   save: false
   abstract: true
   components:
+  - type: VehicleHandBlocker
+    blockedHands: 2
   - type: RadarBlip
     color: "#FFD700FF"
     scale: 1.1
@@ -78,12 +81,11 @@
     doAfterDelay: 1
     damage:
       types:
-        Blunt: -25
-        Slash: -25
-        Piercing: -25
-        Caustic: -25
-        Structural: -25
-        Mangleness: 2
+        Blunt: -15
+        Slash: -15
+        Piercing: -15
+        Caustic: -15
+        Mangleness: 5 # Sunrise-Edit
   - type: UserInterface
     interfaces:
       enum.MechUiKey.Key:
@@ -142,6 +144,7 @@
     guides:
     - Robotics
   - type: Destructible
+    generateOverkillThreshold: false
     thresholds:
     - trigger:
         !type:DamageTrigger
@@ -280,7 +283,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      225: Critical
+      250: Critical
     showOverlays: false
     allowRevives: true
   - type: ContainerFill
@@ -327,7 +330,7 @@
 # Ripley MK-II "Death"
 - type: entity
   id: MechRipley2Death
-  parent: [ MechRipley2, IndustrialMech, CombatMech, BaseMajorContraband ]
+  parent: [ SunriseTemperatureHigh , MechRipley2, IndustrialMech, CombatMech, BaseMajorContraband ]
   name: Ripley APLU MK-II
   description: The "MK-II" has a pressurized cabin for space opera....wait!! why is it red? Oh no, it's a Death Ripley!
   components:
@@ -497,7 +500,7 @@
 # region Pirate Yarrk
 - type: entity
   id: MechBigYarrke
-  parent: [ SunriseMechBreakageDefault, BaseMech, IndustrialMech, CombatMech, BaseMajorContraband ]
+  parent: [ SunriseTemperatureHigh , SunriseMechBreakageDefault, BaseMech, IndustrialMech, CombatMech, BaseMajorContraband ]
   name: Big Yarrke
   description: A heavy ancient mech for cold harsh realities of deep space. It has built-in trusts and Mining Industrial Drill.
   components:
@@ -525,14 +528,13 @@
   - type: Vehicle
     transferDamageModifier:
       coefficients:
-        Blunt: 0.05
-        Slash: 0.05
-        Piercing: 0.05
-        Heat: 0.05
-        Shock: 0.05
-        Caustic: 0.05
-        Structural: 0.05
-        Mangleness: 0
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.4
+        Cold: 0.4
+        Heat: 0.4
+        Shock: 0.4
+        Radiation: 0.8
     operatorWhitelist:
       components:
       - HumanoidProfile
@@ -552,8 +554,8 @@
     soundHit:
       path: "/Audio/Items/drill_use.ogg"
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2
-    baseSprintSpeed: 3.6
+    baseWalkSpeed: 1
+    baseSprintSpeed: 2
   - type: CanMoveInAir
   - type: MovementAlwaysTouching
   - type: Reflect
@@ -792,7 +794,15 @@
       - MechReactor
       - SunriseDurandMechReactor
   - type: Vehicle
-    transferDamage: false
+    transferDamageModifier:
+      coefficients:
+        Blunt: 0.15
+        Slash: 0.15
+        Piercing: 0.15
+        Cold: 0.15
+        Heat: 0.15
+        Shock: 0.15
+        Radiation: 0.3
     operatorWhitelist:
       components:
       - HumanoidProfile
@@ -801,8 +811,8 @@
     attackRate: 1
     damage:
       types:
-        Blunt: 45
-        Structural: 300
+        Blunt: 30
+        Structural: 200
     bluntStaminaDamageFactor: 1.5
   - type: MovementSpeedModifier
     baseWalkSpeed: 1.5
@@ -814,7 +824,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
+      400: Critical
   - type: AccessReader
     access: [["NuclearOperative"]]
 
@@ -882,7 +892,15 @@
     airtight: true
     maxEquipmentAmount: 2
   - type: Vehicle
-    transferDamage: false
+    transferDamageModifier:
+      coefficients:
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.2
+        Cold: 0.2
+        Heat: 0.2
+        Shock: 0.2
+        Radiation: 0.4
     operatorWhitelist:
       components:
       - HumanoidProfile

@@ -1719,13 +1719,13 @@
   id: UplinkDarkGygax
   name: uplink-mech-teleporter-assault-name
   description: uplink-mech-teleporter-assault-desc
-  icon: { sprite: Objects/Specific/Mech/gygax.rsi, state: darkgygax }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: darkgygax }
   productEntity: CrateCybersunDarkGygaxBundle
   discountCategory: rareDiscounts
   discountDownTo:
-    Telecrystal: 35
+    Telecrystal: 75
   cost:
-    Telecrystal: 60
+    Telecrystal: 100
   categories:
   - UplinkMechs
   conditions:
@@ -1743,10 +1743,10 @@
   id: UplinkDarkGygaxLoneOps
   name: uplink-mech-teleporter-assault-name
   description: uplink-mech-teleporter-assault-desc
-  icon: { sprite: Objects/Specific/Mech/gygax.rsi, state: darkgygax }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: darkgygax }
   productEntity: CrateCybersunDarkGygaxBundle
   cost:
-    Telecrystal: 40
+    Telecrystal: 30
   categories:
   - UplinkMechs
   conditions:
@@ -1764,7 +1764,7 @@
   id: UplinkMaulerLoneOps
   name: uplink-mech-teleporter-heavy-name
   description: uplink-mech-teleporter-heavy-desc
-  icon: { sprite: Objects/Specific/Mech/mecha.rsi, state: mauler }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: mauler }
   productEntity: CrateCybersunMaulerBundle
   cost:
     Telecrystal: 45
@@ -1785,13 +1785,13 @@
   id: UplinkMauler
   name: uplink-mech-teleporter-heavy-name
   description: uplink-mech-teleporter-heavy-desc
-  icon: { sprite: Objects/Specific/Mech/mecha.rsi, state: mauler }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: mauler }
   productEntity: CrateCybersunMaulerBundle
   discountCategory: usualDiscounts
   discountDownTo:
-    Telecrystal: 60
-  cost:
     Telecrystal: 100
+  cost:
+    Telecrystal: 150
   categories:
   - UplinkMechs
   conditions:
@@ -2593,7 +2593,7 @@
   id: UplinkDarkGygaxRoboticist
   name: uplink-mech-teleporter-assault-name
   description: uplink-mech-teleporter-assault-desc
-  icon: { sprite: Objects/Specific/Mech/gygax.rsi, state: darkgygax }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: darkgygax }
   productEntity: CrateCybersunDarkGygaxBundle
   discountCategory: usualDiscounts
   discountDownTo:
