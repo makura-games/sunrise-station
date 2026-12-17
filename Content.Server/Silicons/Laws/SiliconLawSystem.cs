@@ -117,7 +117,12 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
         TryComp(uid, out IntrinsicRadioTransmitterComponent? intrinsicRadio);
         var radioChannels = intrinsicRadio?.Channels;
 
-        var state = new SiliconLawBuiState(GetLaws(uid).Laws, radioChannels, component.Version);
+        // Sunrise edit start - показываем текущую связь в окне законов борга
+        var state = new SiliconLawBuiState(GetLaws(uid).Laws, radioChannels, component.Version)
+        {
+            ParentAi = GetParentAiName(uid),
+        };
+        // Sunrise edit end
         _userInterface.SetUiState(args.Entity, SiliconLawsUiKey.Key, state);
     }
 

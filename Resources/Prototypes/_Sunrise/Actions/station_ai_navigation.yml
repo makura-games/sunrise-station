@@ -1,0 +1,65 @@
+- type: entity
+  parent: BaseMentalAction
+  id: SunriseActionStationAiNavigation
+  name: Station navigation
+  description: Jump your eye to station beacons.
+  components:
+  - type: Action
+    priority: -8
+    itemIconStyle: BigAction
+  - type: Sprite
+    # TODO: Заменить временный спрайт маяка на отдельную иконку действия.
+    sprite: Objects/Devices/station_beacon.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:ToggleIntrinsicUIEvent { key: enum.StationAiNavigationKey.Key }
+
+- type: entity
+  parent: BaseMentalAction
+  id: SunriseActionStationAiBorgs
+  name: Linked cyborgs
+  description: Manage linked cyborgs, track them and jump to them.
+  components:
+  - type: Action
+    priority: -7
+    itemIconStyle: BigAction
+  - type: Sprite
+    # TODO: Заменить временный спрайт борга на отдельную иконку действия.
+    sprite: Mobs/Silicon/chassis.rsi
+    layers:
+    - state: robot
+  - type: InstantAction
+    event: !type:ToggleIntrinsicUIEvent { key: enum.StationAiBorgsKey.Key }
+
+- type: entity
+  parent: BaseMentalAction
+  id: SunriseActionSiliconGallery
+  name: AI camera
+  description: Take photos at the center of your view and browse the shared album.
+  components:
+  - type: Action
+    priority: -6
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: _Sunrise/Interface/Misc/program_icons.rsi
+    layers:
+    - state: flash_snap
+  - type: InstantAction
+    event: !type:ToggleIntrinsicUIEvent { key: enum.SiliconGalleryKey.Key }
+
+- type: entity
+  parent: BaseMentalAction
+  id: SunriseActionBorgSnapshot
+  name: Camera
+  description: Open the camera and gallery. Photos are shared with your AI.
+  components:
+  - type: Action
+    priority: -6
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: _Sunrise/Interface/Misc/program_icons.rsi
+    layers:
+    - state: flash_snap
+  - type: InstantAction
+    event: !type:ToggleIntrinsicUIEvent { key: enum.SiliconGalleryKey.Key }

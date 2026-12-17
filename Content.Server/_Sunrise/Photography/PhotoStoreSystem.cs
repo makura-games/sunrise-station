@@ -1,7 +1,9 @@
 using System.IO;
 using System.Linq;
+using Content.Server._Sunrise.Silicons;
 using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.Photography;
+using Content.Shared._Sunrise.Silicons;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.GameTicking;
@@ -22,6 +24,7 @@ namespace Content.Server._Sunrise.Photography;
 public enum PhotoSource : byte
 {
     Gallery,
+    Silicon,
     Print,
     Message,
     Article,
@@ -97,6 +100,11 @@ public sealed partial class PhotoStoreSystem : EntitySystem
         while (query.MoveNext(out var uid, out var links))
         {
             links.Links.Clear();
+            if (TryComp<BorgPhotoAlbumComponent>(uid, out var album))
+            {
+                album.Photos.Clear();
+                album.DeletedCopies.Clear();
+            }
         }
         _links.Clear();
         _frames.Clear();
@@ -161,6 +169,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
             PhotoSource.Debug => true,
             PhotoSource.Gallery => HasComp<PhotoCartridgeComponent>(owner) && Count(owner) < GallerySize,
             PhotoSource.Print => HasComp<SunrisePhotographComponent>(owner) && Count(owner) == 0,
+            PhotoSource.Silicon => Count(owner) < SiliconGalleryState.AiCapacity,
             PhotoSource.Article => HasComp<StationNewsComponent>(owner),
             PhotoSource.Message => HasComp<Content.Server._Sunrise.Messenger.MessengerServerComponent>(owner),
             _ => false,
@@ -178,6 +187,10 @@ public sealed partial class PhotoStoreSystem : EntitySystem
             _ui.SetUiState(owner, PaperComponent.PaperUiKey.Key, state);
         }
     }
+
+    internal bool IsSiliconPhoto(EntityUid owner, PhotoLink link) =>
+        _links.TryGetValue(link, out var binding) && binding == (owner, PhotoSource.Silicon) &&
+        _frames.ContainsKey(link.Id);
 
     /// <summary>
     /// Копирование внутри сервера, например при синхронизации борга с ИИ.
@@ -334,6 +347,10 @@ public sealed partial class PhotoStoreSystem : EntitySystem
         return _ui.GetActorUis(user).Any(ui => ui.Key is NewsWriterUiKey.Key);
     }
 
+    private bool CanAccessAlbum(EntityUid user, EntityUid owner, PhotoLink link) =>
+        (owner == user || EntityManager.System<StationAiBorgParentSystem>().SharedAlbum(user) == owner) &&
+        TryComp<BorgPhotoAlbumComponent>(owner, out var album) && album.Photos.Any(p => p.Link == link);
+
     public bool CanUseGallery(EntityUid user, EntityUid program, EntityUid device)
     {
         return HasPda(user, device) &&
@@ -375,6 +392,9 @@ public sealed partial class PhotoStoreSystem : EntitySystem
                 return HasComp<SunrisePhotographComponent>(owner) &&
                        (_hands.IsHolding(user, owner, out _) ||
                         (!forward && _ui.IsUiOpen(owner, PaperComponent.PaperUiKey.Key, user)));
+            case PhotoSource.Silicon:
+                return !forward && CanAccessAlbum(user, owner, link) &&
+                       _ui.IsUiOpen(user, SiliconGalleryKey.Key, user);
             case PhotoSource.Article:
                 return TryComp<StationNewsComponent>(owner, out var news) &&
                        news.Articles.Any(article => article.Photos?.Contains(link) == true);

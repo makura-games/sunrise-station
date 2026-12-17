@@ -1,6 +1,7 @@
 using Content.Server.Administration.Logs;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.Radio.EntitySystems;
+using Content.Shared._Sunrise.Silicons;
 using Content.Shared.Lock;
 using Content.Shared.Database;
 using Content.Shared.Robotics;
@@ -37,6 +38,7 @@ public sealed partial class RoboticsConsoleSystem : SharedRoboticsConsoleSystem
             subs.Event<BoundUIOpenedEvent>(OnOpened);
             subs.Event<RoboticsConsoleDisableMessage>(OnDisable);
             subs.Event<RoboticsConsoleDestroyMessage>(OnDestroy);
+            subs.Event<BorgLockMessage>(OnLockBorg); // Sunrise added - обратимая блокировка шасси
             // TODO: camera stuff
         });
     }
@@ -72,6 +74,10 @@ public sealed partial class RoboticsConsoleSystem : SharedRoboticsConsoleSystem
     private void OnPacketReceived(Entity<RoboticsConsoleComponent> ent, ref DeviceNetworkPacketEvent<RoboticsCyborgDataPayload> args)
     {
         var data = args.Data.Data;
+        // Sunrise added start - источник телеметрии берём из события сети
+        data.Chassis = GetNetEntity(args.Sender.Owner);
+        data.LockedDown = HasComp<Content.Shared._Sunrise.Silicons.BorgLockdownComponent>(args.Sender.Owner);
+        // Sunrise added end
         data.Timeout = _timing.CurTime + ent.Comp.Timeout;
         ent.Comp.Cyborgs[args.SenderAddress] = data;
 
@@ -94,6 +100,11 @@ public sealed partial class RoboticsConsoleSystem : SharedRoboticsConsoleSystem
         if (!ent.Comp.Cyborgs.TryGetValue(args.Address, out var data))
             return;
 
+        // Sunrise added start - ИИ управляет только своими боргами
+        if (!CanCommandBorg(ent.Owner, args.Actor, args.Address, data, out var borg))
+            return;
+        NotifyBorgCommand(borg, "station-ai-link-disable");
+        // Sunrise added end
         var payload = new RoboticsCyborgDisablePayload();
         _deviceNetwork.SendPacket(ent.Owner, args.Address, ref payload);
 
@@ -112,8 +123,13 @@ public sealed partial class RoboticsConsoleSystem : SharedRoboticsConsoleSystem
         if (now < ent.Comp.NextDestroy)
             return;
 
-        if (!ent.Comp.Cyborgs.Remove(args.Address, out var data))
+        // Sunrise edit start - проверяем принадлежность борга до удаления строки
+        if (!ent.Comp.Cyborgs.TryGetValue(args.Address, out var data) ||
+            !CanCommandBorg(ent.Owner, args.Actor, args.Address, data, out var borg))
             return;
+        ent.Comp.Cyborgs.Remove(args.Address);
+        NotifyBorgCommand(borg, "station-ai-link-destroy");
+        // Sunrise edit end
 
         var payload = new RoboticsCyborgDestroyPayload();
         _deviceNetwork.SendPacket(ent.Owner, args.Address, ref payload);

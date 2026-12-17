@@ -28,15 +28,24 @@ public sealed partial class PhotoUiFragment : BoxContainer
 
     private string? _currentViewPhotoId;
     private int _remainingTenths;
+    private string? _cameraCount;
     private string? _albumCount;
     private bool _serverCameraReady = true;
     private TimeSpan? _printReadyAt;
 
     private readonly Robust.Shared.Graphics.Eye _previewEye;
+    private readonly bool _stationAi;
+    private bool _hasSignal = true;
+    private TimeSpan _nextSignalCheck;
+    private Vector2i? _signalTile;
 
     internal bool FlashEnabled => FlashCheckBox.Pressed;
 
-    public PhotoUiFragment()
+    public PhotoUiFragment() : this(false)
+    {
+    }
+
+    internal PhotoUiFragment(bool stationAi)
     {
         IoCManager.InjectDependencies(this);
         RobustXamlLoader.Load(this);
@@ -44,7 +53,10 @@ public sealed partial class PhotoUiFragment : BoxContainer
         HorizontalExpand = true;
         VerticalExpand = true;
 
-        _previewEye = new Robust.Shared.Graphics.Eye();
+        _stationAi = stationAi;
+        _previewEye = stationAi ? new StationAiPhotoEye { DrawFov = false } : new Robust.Shared.Graphics.Eye();
+        ZoomLabel.Visible = ZoomSlider.Visible = !stationAi;
+        _hasSignal = !stationAi;
         var camera = _entityManager.System<PhotoOverlaySystem>();
         ZoomSlider.MinValue = PhotoAim.MinDistance;
         ZoomSlider.MaxValue = PhotoAim.MaxDistance;
@@ -52,7 +64,7 @@ public sealed partial class PhotoUiFragment : BoxContainer
         ZoomSlider.OnValueChanged += args => camera.Distance = args.Value;
         CaptureButton.OnPressed += _ =>
         {
-            if (!_serverCameraReady || !camera.TryBeginCapture())
+            if (!_serverCameraReady || !_hasSignal || !camera.TryBeginCapture())
                 return;
 
             UpdateShutter(camera);
@@ -76,6 +88,7 @@ public sealed partial class PhotoUiFragment : BoxContainer
 
         CameraTabBtn.OnPressed += _ => SwitchTab(CameraTab.Camera);
         GalleryTabBtn.OnPressed += _ => SwitchTab(CameraTab.Gallery);
+        SharedAlbumBtn.OnPressed += _ => SwitchTab(CameraTab.Shared);
         SwitchTab(CameraTab.Camera);
         SetupCameraPreview();
     }
@@ -91,19 +104,24 @@ public sealed partial class PhotoUiFragment : BoxContainer
     {
         Camera,
         Gallery,
+        Shared,
     }
 
     internal void SwitchTab(CameraTab tab)
     {
+        if (tab == CameraTab.Shared && !SharedAlbumBtn.Visible)
+            tab = CameraTab.Gallery;
+
         var showCamera = tab == CameraTab.Camera;
         if (ImageViewOverlay.Visible)
             CloseFullPhoto();
 
         CameraTabBtn.Pressed = showCamera;
         GalleryTabBtn.Pressed = tab == CameraTab.Gallery;
+        SharedAlbumBtn.Pressed = tab == CameraTab.Shared;
 
         CameraView.Visible = showCamera;
-        PhotoCountLabel.Text = _albumCount;
+        PhotoCountLabel.Text = showCamera ? _cameraCount ?? _albumCount : _albumCount;
         GalleryView.Visible = !showCamera;
 
         if (!showCamera)
@@ -163,7 +181,13 @@ public sealed partial class PhotoUiFragment : BoxContainer
             return;
 
         var camera = _entityManager.System<PhotoOverlaySystem>();
-        if (_playerManager.LocalEntity is { } player)
+        if (_previewEye is StationAiPhotoEye aiEye)
+        {
+            _hasSignal = UpdateAiEye(aiEye);
+            CameraPreview.Visible = _hasSignal;
+            NoSignal.Visible = !_hasSignal;
+        }
+        else if (_playerManager.LocalEntity is { } player)
         {
             var position = _entityManager.System<PhotoFraming>().GetCameraPosition(player, camera.Distance);
             _previewEye.Position = new Robust.Shared.Map.MapCoordinates(position, _entityManager.GetComponent<TransformComponent>(player).MapID);
@@ -173,13 +197,33 @@ public sealed partial class PhotoUiFragment : BoxContainer
         UpdateShutter(camera);
     }
 
+    private bool UpdateAiEye(StationAiPhotoEye preview)
+    {
+        var framing = _entityManager.System<PhotoFraming>();
+        if (_playerManager.LocalEntity is not { } brain || !framing.TryGetAiEye(brain, out var eye, out var grid))
+        {
+            _signalTile = null;
+            return false;
+        }
+
+        preview.Target = eye;
+        preview.Position = _entityManager.System<SharedTransformSystem>().GetMapCoordinates(eye);
+        var tile = framing.TileAt(grid, preview.Position.Position);
+        if (_signalTile == tile && _gameTiming.RealTime < _nextSignalCheck)
+            return _hasSignal;
+
+        _signalTile = tile;
+        _nextSignalCheck = _gameTiming.RealTime + TimeSpan.FromMilliseconds(150);
+        return framing.HasAiSignal(brain, grid, tile);
+    }
+
     private void UpdateShutter(PhotoOverlaySystem camera)
     {
         var remaining = camera.Remaining;
         if (_printReadyAt is { } readyAt && readyAt - _gameTiming.CurTime > remaining)
             remaining = readyAt - _gameTiming.CurTime;
         var tenths = (int) Math.Ceiling(Math.Max(0, remaining.TotalSeconds) * 10);
-        CaptureButton.Disabled = !_serverCameraReady || tenths > 0;
+        CaptureButton.Disabled = !_hasSignal || !_serverCameraReady || tenths > 0;
         if (_remainingTenths == tenths)
             return;
 
@@ -214,12 +258,31 @@ public sealed partial class PhotoUiFragment : BoxContainer
         UpdateGallery(state.Photos.Select(p => (p, (string?) null)), state.Photos.Count, state.Capacity);
     }
 
+    internal bool ShowingShared => SharedAlbumBtn.Pressed;
+
+    internal void UpdateSiliconCamera(int count, int capacity, bool connected, bool failed)
+    {
+        if (!_stationAi)
+            GalleryTabBtn.Text = Loc.GetString("photo-cartridge-album-local");
+        SharedAlbumBtn.Visible = connected;
+        if (!connected && ShowingShared)
+        {
+            SharedAlbumBtn.Pressed = false;
+            GalleryTabBtn.Pressed = true;
+        }
+        _cameraCount = Loc.GetString("photo-cartridge-photos-count", ("count", count), ("max", capacity));
+        _serverCameraReady = count < capacity;
+        ErrorMessageLabel.Visible = failed || !_serverCameraReady;
+        ErrorMessageLabel.Text = Loc.GetString(!_serverCameraReady ? "photo-cartridge-limit-reached" :
+            _stationAi ? "station-ai-photo-failed" : "station-ai-camera-unavailable");
+    }
+
     internal void UpdateGallery(IEnumerable<(PhotoEntry Photo, string? Author)> photos, int count, int capacity,
         string? emptyText = null, bool readOnly = false)
     {
         DeleteImageBtn.Visible = !readOnly;
         _albumCount = Loc.GetString("photo-cartridge-photos-count", ("count", count), ("max", capacity));
-        PhotoCountLabel.Text = _albumCount;
+        PhotoCountLabel.Text = CameraView.Visible ? _cameraCount ?? _albumCount : _albumCount;
         EmptyGallery.Text = emptyText;
 
         // Повторный ответ сервера не должен уничтожать уже отрисованные превью.
@@ -230,8 +293,11 @@ public sealed partial class PhotoUiFragment : BoxContainer
             if (!existing.Remove(photo.Link, out var button))
             {
                 var time = PhotoItemControl.FormatTimestamp(photo.Timestamp);
-                var caption = author == null ? time : $"{time} · {author}";
-                button = new PhotoItemControl(photo, caption) { ToolTip = caption };
+                var caption = author == null ? time : $"{author} · {time}";
+                button = new PhotoItemControl(photo, time, author)
+                {
+                    ToolTip = author == null ? time : $"{author}\n{time}",
+                };
                 button.OnPressed += _ => OpenFullPhoto(photo, caption);
                 GalleryContainer.AddChild(button);
             }
@@ -264,7 +330,7 @@ internal sealed class PhotoItemControl : ContainerButton
     {
     }
 
-    public PhotoItemControl(PhotoEntry metadata, string timestamp)
+    public PhotoItemControl(PhotoEntry metadata, string timestamp, string? author = null)
     {
         Link = metadata.Link;
         // При единственном фото грид отдаёт элементу всю ширину строки.
@@ -315,6 +381,17 @@ internal sealed class PhotoItemControl : ContainerButton
                 style.BorderColor = Color.Transparent;
             }
         };
+
+        if (!string.IsNullOrEmpty(author))
+        {
+            vBox.AddChild(new Label
+            {
+                Text = author,
+                Align = Label.AlignMode.Center,
+                StyleClasses = { "LabelSubText" },
+                ClipText = true,
+            });
+        }
 
         var timestampLabel = new Label
         {

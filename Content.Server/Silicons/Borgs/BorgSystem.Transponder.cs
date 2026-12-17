@@ -91,7 +91,7 @@ public sealed partial class BorgSystem
         Destroy(ent.AsNullable());
     }
 
-    private void Disable(Entity<BorgTransponderComponent, BorgChassisComponent?> ent)
+    internal void Disable(Entity<BorgTransponderComponent, BorgChassisComponent?> ent) // Sunrise edit - общая команда для ИИ и консоли
     {
         if (!Resolve(ent, ref ent.Comp2) || ent.Comp2.BrainEntity == null || ent.Comp1.NextDisable != null)
             return;
@@ -168,7 +168,7 @@ public sealed partial class BorgSystem
     /// <summary>
     /// Returns a ratio between 0 and 1, 1 when they have no damage and 0 whenever they are crit (or more damaged)
     /// </summary>
-    private float CalcHP(EntityUid uid)
+    public float CalcHP(EntityUid uid) // Sunrise edit - единый расчёт состояния для ИИ и консоли
     {
         if (!TryComp<DamageableComponent>(uid, out var damageable))
             return 1;

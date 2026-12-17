@@ -20,6 +20,12 @@ public sealed class RoboticsConsoleBoundUserInterface : BoundUserInterface
         _window = this.CreateWindow<RoboticsConsoleWindow>();
         _window.SetEntity(Owner);
 
+        // Sunrise added start - обратимая блокировка шасси
+        _window.OnLockPressed += address =>
+        {
+            SendMessage(new Content.Shared._Sunrise.Silicons.BorgLockMessage(address));
+        };
+        // Sunrise added end
         _window.OnDisablePressed += address =>
         {
             SendMessage(new RoboticsConsoleDisableMessage(address));

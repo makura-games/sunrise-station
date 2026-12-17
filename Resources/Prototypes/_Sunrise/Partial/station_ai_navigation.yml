@@ -1,0 +1,31 @@
+- type: !PartialOnly entity
+  id: AiHeld
+  components:
+  - type: UserInterface
+    interfaces:
+      enum.StationAiNavigationKey.Key:
+        type: StationAiNavigationBoundUserInterface
+      enum.StationAiBorgsKey.Key:
+        type: StationAiBorgsBoundUserInterface
+      enum.SiliconGalleryKey.Key:
+        type: SiliconGalleryBoundUserInterface
+  - type: IntrinsicUI
+    uis:
+      enum.StationAiNavigationKey.Key:
+        toggleAction: SunriseActionStationAiNavigation
+      enum.StationAiBorgsKey.Key:
+        toggleAction: SunriseActionStationAiBorgs
+      enum.SiliconGalleryKey.Key:
+        toggleAction: SunriseActionSiliconGallery
+
+- type: !PartialOnly entity
+  id: BaseBorgChassisNT
+  components:
+  - type: UserInterface
+    interfaces:
+      enum.SiliconGalleryKey.Key:
+        type: SiliconGalleryBoundUserInterface
+  - type: IntrinsicUI
+    uis:
+      enum.SiliconGalleryKey.Key:
+        toggleAction: SunriseActionBorgSnapshot

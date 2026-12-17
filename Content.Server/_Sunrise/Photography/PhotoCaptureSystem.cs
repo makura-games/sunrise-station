@@ -1,3 +1,4 @@
+using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Audio.Systems;
 using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.Photography;
@@ -25,6 +26,7 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private PhotoVisibilitySystem _visibility = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private StationAiVisionSystem _vision = default!;
     [Dependency] private PhotoFraming _framing = default!;
     [Dependency] private PhotoSceneBuilder _builder = default!;
 
@@ -123,6 +125,21 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
 
     private void StartCooldown(ICommonSession session) =>
         _nextCapture[session.UserId] = _timing.RealTime + TimeSpan.FromMilliseconds(Math.Max(1, _cfg.GetCVar(SunriseCCVars.PhotoIntervalMs)));
+
+    internal PhotoSnapshot? CaptureAi(EntityUid brain, Angle rotation, bool flash, out EntityUid source)
+    {
+        source = default;
+        if (!_framing.TryGetAiEye(brain, out var eye, out var grid))
+            return null;
+
+        var visible = new HashSet<Vector2i>();
+        if (!_vision.TryGetPhotoView(brain, grid, _transform.GetWorldPosition(eye), rotation, visible, out source))
+            return null;
+
+        StartCooldown(Comp<ActorComponent>(brain).PlayerSession);
+        _builder.TryBuildAi(eye, grid, source, visible, rotation, flash, out var snapshot);
+        return snapshot;
+    }
 
     internal PhotoSnapshot? Capture(EntityUid user, ICommonSession session, EntityUid? target = null, PhotoAim? aim = null, bool flash = false)
     {

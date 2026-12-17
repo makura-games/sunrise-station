@@ -33,6 +33,9 @@ public sealed class SiliconLawBoundUserInterface : BoundUserInterface
         if (state is not SiliconLawBuiState msg)
             return;
 
+        // Sunrise added - связь с ИИ может измениться при том же наборе законов
+        _menu?.UpdateAiLink(msg.ParentAi);
+
         if (_laws != null && _laws.Count == msg.Laws.Count)
         {
             var isSame = true;

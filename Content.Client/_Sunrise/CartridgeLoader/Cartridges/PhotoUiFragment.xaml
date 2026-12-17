@@ -6,6 +6,7 @@
     <BoxContainer Name="CameraTabs" Orientation="Horizontal" HorizontalExpand="True" Margin="0,0,0,4">
         <Button Name="CameraTabBtn" Text="{Loc 'photo-cartridge-tab-camera'}" HorizontalExpand="True" ToggleMode="True" Pressed="True"/>
         <Button Name="GalleryTabBtn" Text="{Loc 'photo-cartridge-tab-gallery'}" HorizontalExpand="True" ToggleMode="True"/>
+        <Button Name="SharedAlbumBtn" Text="{Loc 'photo-cartridge-album-shared'}" HorizontalExpand="True" ToggleMode="True" Visible="False"/>
     </BoxContainer>
 
     <Label Name="ErrorMessageLabel" Text="" StyleClasses="Danger" Visible="False"/>
@@ -13,6 +14,7 @@
 
     <BoxContainer Name="CameraView" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Visible="True">
         <PanelContainer Name="CameraPreviewContainer" HorizontalExpand="True" VerticalExpand="True" Margin="0,0,0,4">
+            <Label Name="NoSignal" Visible="False" Align="Center" Text="{Loc 'station-ai-photo-no-signal'}"/>
             <viewport:ScalingViewport Name="CameraPreview" HorizontalExpand="True" VerticalExpand="True"/>
         </PanelContainer>
 

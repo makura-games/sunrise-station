@@ -1,0 +1,11 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc 'station-ai-navigation-title'}"
+               MinSize="360 340" SetSize="420 520">
+    <BoxContainer Orientation="Vertical" SeparationOverride="6">
+        <LineEdit Name="Search" PlaceHolder="{Loc 'station-ai-navigation-search'}"/>
+        <Label Name="Empty" Text="{Loc 'station-ai-navigation-empty'}"/>
+        <ScrollContainer Name="BeaconScroll" VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Name="Places" Orientation="Vertical"/>
+        </ScrollContainer>
+    </BoxContainer>
+</DefaultWindow>

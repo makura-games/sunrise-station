@@ -50,6 +50,9 @@ public sealed class PhotoSnapshot
     public readonly byte Size = Side;
     // Сводная маска для проверки непустого кадра. Точные границы видимости строит движок.
     public readonly ushort VisibleMask;
+    // Обзор ИИ задаётся клетками относительно начала единственного грида снимка.
+    // У обычной камеры границы обзора восстанавливает FOV движка.
+    public readonly Vector2i[]? AiTiles;
     public readonly Vector2 ViewerOffset;
     public readonly bool LightingEnabled;
     public readonly Color AmbientLight;
@@ -104,10 +107,11 @@ public sealed class PhotoSnapshot
 
     public PhotoSnapshot(ushort visibleMask, List<PhotoTile> tiles, List<PhotoLayer> layers, GameState? frame = null, List<PhotoDecal>? decals = null,
         bool lightingEnabled = false, Color ambientLight = default, List<PhotoGrid>? grids = null, string? parallax = null,
-        Vector2 viewerOffset = default)
+        Vector2 viewerOffset = default, Vector2i[]? aiTiles = null)
     {
         Grids = grids?.ToArray() ?? Array.Empty<PhotoGrid>();
         ViewerOffset = viewerOffset;
+        AiTiles = aiTiles;
         Parallax = parallax;
         VisibleMask = visibleMask;
         LightingEnabled = lightingEnabled;

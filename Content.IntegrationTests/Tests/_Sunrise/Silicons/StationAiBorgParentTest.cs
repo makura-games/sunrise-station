@@ -303,6 +303,7 @@ public sealed class StationAiBorgParentTest
             Assert.That(parents.IsLinked(borgB, brainB), Is.True);
             var intrinsic = em.GetComponent<IntrinsicUIComponent>(brainA);
             Assert.That(intrinsic.UIs[StationAiNavigationKey.Key].ToggleActionEntity, Is.Not.Null);
+            Assert.That(intrinsic.UIs[StationAiBorgsKey.Key].ToggleActionEntity, Is.Not.Null);
             Assert.That(intrinsic.UIs[SiliconGalleryKey.Key].ToggleActionEntity, Is.Not.Null);
             Assert.That(em.GetComponent<IntrinsicUIComponent>(borgA).UIs[SiliconGalleryKey.Key].ToggleActionEntity, Is.Not.Null);
             Assert.That(server.System<SharedActionsSystem>().GetActions(borgA).Count(action =>
@@ -317,6 +318,7 @@ public sealed class StationAiBorgParentTest
         await server.WaitAssertion(() =>
         {
             Assert.That(server.System<IntrinsicUISystem>().InteractUI(brainA, StationAiNavigationKey.Key), Is.True);
+            Assert.That(server.System<IntrinsicUISystem>().InteractUI(brainA, StationAiBorgsKey.Key), Is.True);
             Assert.That(server.System<IntrinsicUISystem>().InteractUI(brainA, SiliconGalleryKey.Key), Is.True);
         });
         await pair.RunSeconds(0.5f);
@@ -326,36 +328,46 @@ public sealed class StationAiBorgParentTest
             var ui = client.System<SharedUserInterfaceSystem>();
             Assert.That(ui.TryGetOpenUi(brain, StationAiNavigationKey.Key, out var bui), Is.True);
             Assert.That(bui, Is.TypeOf<StationAiNavigationBoundUserInterface>());
-            Assert.That(ui.TryGetUiState<StationAiNavigationState>(brain, StationAiNavigationKey.Key, out var state), Is.True);
-            Assert.That(state!.Destinations, Has.Count.EqualTo(2));
+            Assert.That(ui.TryGetUiState<StationAiNavigationState>(brain, StationAiNavigationKey.Key, out var navState), Is.True);
+            Assert.That(navState!.Destinations, Has.Count.EqualTo(1));
+            Assert.That(ui.TryGetOpenUi(brain, StationAiBorgsKey.Key, out var borgsBui), Is.True);
+            Assert.That(borgsBui, Is.TypeOf<StationAiBorgsBoundUserInterface>());
+            Assert.That(ui.TryGetUiState<StationAiBorgsState>(brain, StationAiBorgsKey.Key, out var borgsState), Is.True);
+            Assert.That(borgsState!.Destinations, Has.Count.EqualTo(1));
             Assert.That(ui.TryGetOpenUi(brain, SiliconGalleryKey.Key, out var album), Is.True);
             Assert.That(album, Is.TypeOf<SiliconGalleryBoundUserInterface>());
             Assert.That(ui.TryGetUiState<SiliconGalleryState>(brain, SiliconGalleryKey.Key, out var photos), Is.True);
             Assert.That(photos!.IsBorg, Is.False);
 
             // Заряд изменился между первым и вторым кликом по команде.
-            using var window = new StationAiNavigationWindow();
-            window.Populate(state);
+            using var navWindow = new StationAiNavigationWindow();
+            navWindow.Populate(navState);
+            using var window = new StationAiBorgsWindow();
+            window.Populate(borgsState);
             var button = FindControls<ConfirmButton>(window).Last();
             button.IsConfirming = true;
-            var changed = new StationAiNavigationState(state.Destinations.Select(d =>
-                d.Status is { } status ? d with { Status = status with { Charge = 43 } } : d).ToList());
+            var changed = new StationAiBorgsState(borgsState.Destinations.Select(d =>
+                d.Status is { } status ? d with { Status = status with { Charge = 43 } } : d).ToList(),
+                borgsState.Tracking, borgsState.DestroyCooldown);
             window.Populate(changed);
             Assert.That(FindControls<ConfirmButton>(window).Last(), Is.SameAs(button));
             Assert.That(button.IsConfirming, Is.True);
         });
         await server.WaitAssertion(() =>
         {
-            var destinations = navigation.GetDestinations(brainA);
-            Assert.That(destinations.Any(d => d.Target == em.GetNetEntity(beacon)), Is.True);
-            Assert.That(destinations.Any(d => d.Target == em.GetNetEntity(borgA)), Is.True);
-            Assert.That(destinations.Any(d => d.Target == em.GetNetEntity(borgB)), Is.False);
+            var beacons = navigation.GetBeacons(brainA);
+            var borgs = navigation.GetBorgs(brainA);
+            Assert.That(beacons.Any(d => d.Target == em.GetNetEntity(beacon)), Is.True);
+            Assert.That(beacons.Any(d => d.IsBorg), Is.False);
+            Assert.That(borgs.Any(d => d.Target == em.GetNetEntity(borgA)), Is.True);
+            Assert.That(borgs.Any(d => d.Target == em.GetNetEntity(borgB)), Is.False);
             var eye = em.GetComponent<StationAiCoreComponent>(coreA).RemoteEntity!.Value;
             Assert.That(navigation.TryTrack((brainA, null), borgA), Is.True);
             Assert.That(navigation.TryJump((brainA, null), beacon), Is.True);
             Assert.That(em.HasComponent<StationAiTrackingComponent>(brainA), Is.False);
             Assert.That(em.GetComponent<TransformComponent>(eye).ParentUid, Is.Not.EqualTo(borgA));
             Assert.That(server.System<SharedUserInterfaceSystem>().IsUiOpen(brainA, StationAiNavigationKey.Key), Is.True);
+            Assert.That(server.System<SharedUserInterfaceSystem>().IsUiOpen(brainA, StationAiBorgsKey.Key), Is.True);
             Assert.That(transform.GetWorldPosition(eye), Is.EqualTo(transform.GetWorldPosition(beacon)));
             transform.Unanchor(beacon, em.GetComponent<TransformComponent>(beacon));
             Assert.That(navigation.CanJump((brainA, null), beacon, quiet: true), Is.False);
@@ -430,13 +442,6 @@ public sealed class StationAiBorgParentTest
             Assert.That(shared.Id, Is.EqualTo(local.Link.Id));
             var store = em.System<PhotoStoreSystem>();
             Assert.That(store.CanRead(em.GetEntity(netBorg), shared), Is.True);
-            Assert.That(store.CanPrint(brainB, shared), Is.True);
-            Assert.That(store.CanPrint(brainA, shared), Is.False);
-            Assert.That(store.CanPrint(borgA, shared), Is.False);
-            Assert.That(store.CanPrint(borgB, shared), Is.True);
-            Assert.That(store.CanPrint(borgB, local.Link), Is.False);
-            Assert.That(store.PrinterGallery(borgB).Single().Link, Is.EqualTo(shared));
-            Assert.That(store.PrinterGallery(em.GetEntity(netBorg)).Single().Link.Id, Is.EqualTo(local.Link.Id));
             Assert.That(em.HasComponent<BorgPhotoAlbumComponent>(brainA), Is.False);
             netBrain = em.GetNetEntity(brainB);
             players.SetAttachedEntity(players.Sessions.First(), brainB);

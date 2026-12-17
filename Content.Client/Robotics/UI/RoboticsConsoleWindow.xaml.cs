@@ -53,6 +53,7 @@ public sealed partial class RoboticsConsoleWindow : FancyWindow
         };
 
         // these won't throw since buttons are only visible if a borg is selected
+        InitializeLockdown(); // Sunrise added - обратимая блокировка шасси
         DisableButton.OnPressed += _ =>
         {
             OnDisablePressed?.Invoke(_selected!);
@@ -118,6 +119,10 @@ public sealed partial class RoboticsConsoleWindow : FancyWindow
         BorgContainer.Visible = true;
 
         var data = _cyborgs[selected];
+        // Sunrise added start - состояние блокировки шасси на консоли управления
+        if (_allowBorgControl)
+            UpdateLockdown(data.LockedDown);
+        // Sunrise added end
         var model = data.ChassisName;
 
         BorgSprite.Texture = _sprite.Frame0(data.ChassisSprite!);
