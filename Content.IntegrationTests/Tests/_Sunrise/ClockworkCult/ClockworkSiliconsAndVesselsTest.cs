@@ -3,14 +3,20 @@ using System.Linq;
 using Content.Shared.Chat.TypingIndicator;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
+using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server.GameTicking;
 using Content.Server._Sunrise.Soul;
 using Content.Server._Sunrise.ClockworkCult.Mobs;
 using Content.Server._Sunrise.ClockworkCult.Silicons;
+using Content.Server._Sunrise.Silicons;
 using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Roles;
 using Content.Server.Silicons.Laws;
+using Content.Server.Station.Systems;
+using Content.Server._Sunrise.Turrets;
+using Content.Shared.Station.Components;
 using Content.Shared._Sunrise.Bible;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
@@ -97,7 +103,8 @@ public sealed class ClockworkSiliconsAndVesselsTest
     }
 
     private static readonly ProtoId<CollectiveMindPrototype> ClockworkMindId = "ClockworkCult";
-    private static readonly EntProtoId RainbowEffectId = "StatusEffectSeeingRainbow";
+    private static readonly EntProtoId RulePrototype = "ClockworkCult";
+    private static readonly EntProtoId ConfusionEffectId = "StatusEffectConfusion";
     [TestPrototypes]
     private const string NeutralSoulVesselPrototype = """
         - type: entity
@@ -147,9 +154,19 @@ public sealed class ClockworkSiliconsAndVesselsTest
         EntityUid cultist = default, nonCultist = default, offlineVessel = default, offlineBrain = default;
         EntityUid bodyVessel = default, victim = default, hat = default, victimMind = default, bible = default;
         EntityUid cancelledTarget = default, cancelledBrain = default, cancelledVessel = default;
+        EntityUid ruleEntity = default;
+        ClockworkCultRuleComponent rule = default!;
+        var initialPower = 0;
 
         await server.WaitAssertion(() =>
         {
+            var ticker = server.System<GameTicker>();
+            ruleEntity = ticker.AddGameRule(RulePrototype);
+            ticker.StartGameRule(ruleEntity);
+            rule = em.GetComponent<ClockworkCultRuleComponent>(ruleEntity);
+            // В этом тесте измеряем начисление до отдельного списания за цель Сердца.
+            rule.NeedHeartPowerCostRatio = 0;
+            initialPower = rule.ClockworkPower;
             cultist = em.SpawnEntity("MobHuman", coords);
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
             nonCultist = em.SpawnEntity("MobHuman", coords.Offset(new Vector2(1, 0)));
@@ -159,15 +176,15 @@ public sealed class ClockworkSiliconsAndVesselsTest
             interactSys.InteractHand(nonCultist, searchVessel);
             Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(searchVessel), Is.False);
 
-            // Культист запускает поиск; в ищущий сосуд нельзя захватывать мозг.
+            // Даже культист не открывает роль без жертвы.
             Assert.That(handsSys.TryPickupAnyHand(cultist, searchVessel), Is.True);
             Assert.That(interactSys.UseInHandInteraction(cultist, searchVessel, checkCanInteract: false), Is.True);
-            Assert.That(entManHasGhost(searchVessel), Is.True);
+            Assert.That(em.HasComponent<GhostRoleComponent>(searchVessel), Is.False);
 
             offlineBrain = em.SpawnEntity("PositronicBrain", coords.Offset(new Vector2(0, 1)));
             var (offMindId, _) = mindSys.CreateMind(null, "Offline Brain");
             mindSys.TransferTo(offMindId, offlineBrain);
-            Assert.That(interactSys.InteractUsing(cultist, searchVessel, offlineBrain, em.GetComponent<TransformComponent>(offlineBrain).Coordinates, checkCanInteract: false), Is.False);
+            Assert.That(server.System<SoulVesselSystem>().TryActivateVessel(searchVessel, cultist), Is.False);
             handsSys.TryDrop(cultist, searchVessel, checkActionBlocker: false);
 
             // Чистый сосуд захватывает оффлайн-мозг с коротким таймером и открывает гост-роль.
@@ -219,8 +236,6 @@ public sealed class ClockworkSiliconsAndVesselsTest
             Assert.That(server.System<SunriseBiblePrayerSystem>().TryStartPrayer(
                 (fadingBible, null), fadingChaplain, cancelledTarget, TimeSpan.FromSeconds(0.2), quiet: true), Is.True);
             em.RemoveComponent<BibleUserComponent>(fadingChaplain);
-
-            bool entManHasGhost(EntityUid uid) => em.HasComponent<GhostTakeoverAvailableComponent>(uid);
         });
 
         await pair.RunSeconds(0.4f);
@@ -233,6 +248,8 @@ public sealed class ClockworkSiliconsAndVesselsTest
             Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(cancelledVessel), Is.False);
             Assert.That(em.Deleted(offlineBrain), Is.True);
             Assert.That(em.TryGetComponent<GhostRoleComponent>(offlineVessel, out var ghostRole), Is.True);
+            Assert.That(ghostRole!.RaffleConfig, Is.Not.Null);
+            Assert.That(rule.ClockworkPower, Is.EqualTo(initialPower));
             var playerSession = playerMan.Sessions.First();
             Assert.That(ghostRoleSys.Takeover(playerSession, ghostRole!.Identifier), Is.True);
             Assert.That(mindSys.TryGetMind(offlineVessel, out _, out _), Is.True);
@@ -264,6 +281,8 @@ public sealed class ClockworkSiliconsAndVesselsTest
             Assert.That(em.Deleted(hat), Is.False);
             Assert.That(mindSys.TryGetMind(bodyVessel, out var currentMind, out _), Is.True);
             Assert.That(currentMind, Is.EqualTo(victimMind));
+            Assert.That(rule.ClockworkPower, Is.EqualTo(initialPower + 200));
+            Assert.That(rule.CountedMinds, Does.Contain(victimMind));
             Assert.That(em.HasComponent<ClockworkCultistComponent>(bodyVessel), Is.True);
             Assert.That(server.System<EntityLookupSystem>().GetEntitiesInRange(coords, 2f)
                 .Any(e => em.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "Ash"), Is.True);
@@ -306,8 +325,135 @@ public sealed class ClockworkSiliconsAndVesselsTest
             Assert.That(neutralBody, Is.Not.Null.And.Not.EqualTo(neutralVessel));
             Assert.That(em.HasComponent<ClockworkCultistComponent>(neutralBody!.Value), Is.False);
             Assert.That(em.IsQueuedForDeletion(neutralVessel), Is.True);
+            Assert.That(rule.ClockworkPower, Is.EqualTo(initialPower + 200));
+            em.DeleteEntity(ruleEntity);
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SoulSearchExpiresAndRequiresAnotherVictim()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false, Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var capture = server.System<SoulCaptureSystem>();
+        var minds = server.System<SharedMindSystem>();
+        EntityUid user = default, vessel = default;
+        await server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<ClockworkCultistComponent>(user);
+            vessel = em.SpawnEntity("SunriseSoulVessel", map.GridCoords);
+            var brain = em.SpawnEntity("PositronicBrain", map.GridCoords);
+            Assert.That(capture.TryCaptureSoul(vessel, user, brain), Is.False);
+            minds.TransferTo(minds.CreateMind(null, "Offline").Owner, brain);
+            Assert.That(capture.TryCaptureSoul(vessel, user, brain), Is.True);
+            var other = em.SpawnEntity("SunriseSoulVessel", map.GridCoords);
+            Assert.That(capture.TryCaptureSoul(other, user, brain), Is.False);
+            Assert.That(em.HasComponent<GhostRoleComponent>(other), Is.False);
+        });
+        await pair.RunSeconds(9);
+        await server.WaitAssertion(() => Assert.That(em.HasComponent<GhostRoleComponent>(vessel), Is.True));
+        await pair.RunSeconds(1.2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<GhostRoleComponent>(vessel), Is.False);
+            Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(vessel), Is.False);
+            Assert.That(server.System<SoulVesselSystem>().TryActivateVessel(vessel, user), Is.False);
+            var next = em.SpawnEntity("PositronicBrain", map.GridCoords);
+            minds.TransferTo(minds.CreateMind(null, "Second").Owner, next);
+            Assert.That(capture.TryCaptureSoul(vessel, user, next), Is.True);
+            Assert.That(em.HasComponent<GhostRoleComponent>(vessel), Is.True);
+        });
+        // Поздняя заявка участвует в оставшихся двух секундах исходного розыгрыша.
+        await pair.RunSeconds(8);
+        await server.WaitAssertion(() =>
+        {
+            var role = em.GetComponent<GhostRoleComponent>(vessel);
+            var session = server.ResolveDependency<IPlayerManager>().Sessions.First();
+            var observer = em.SpawnEntity("MobObserver", map.GridCoords);
+            minds.TransferTo(minds.GetMind(session.UserId)!.Value, observer);
+            Assert.That(session.AttachedEntity, Is.EqualTo(observer));
+            Assert.That(session.Status, Is.EqualTo(Robust.Shared.Enums.SessionStatus.InGame));
+            Assert.That(em.HasComponent<GhostComponent>(observer), Is.True);
+            server.System<GhostRoleSystem>().Request(session, role.Identifier);
+            Assert.That(em.HasComponent<GhostRoleRaffleComponent>(vessel), Is.True);
+        });
+        await pair.RunSeconds(2.2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(minds.TryGetMind(vessel, out _, out _), Is.True);
+            Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(vessel), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SoulCaptureFromDetachedHead()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var capture = server.System<SoulCaptureSystem>();
+        var minds = server.System<SharedMindSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<ClockworkCultistComponent>(user);
+            var vessel = em.SpawnEntity("SunriseSoulVessel", map.GridCoords);
+            var victim = em.SpawnEntity("MobHuman", map.GridCoords);
+            minds.TransferTo(minds.CreateMind(null, "Detached").Owner, victim);
+            var head = server.System<Content.Shared.Body.BodySystem>()
+                .EnumerateOrgans<Content.Shared.Body.DetachableOrganComponent>(victim)
+                .Single(organ => em.GetComponent<MetaDataComponent>(organ.Owner).EntityPrototype?.ID == "OrganHumanHead");
+            var detached = server.System<Content.Shared.Body.DetachableOrganSystem>().Detach(head.Owner);
+            Assert.That(detached, Is.Not.Null);
+            Assert.That(capture.CanCaptureSoul(vessel, user, detached!.Value, out var brain), Is.True);
+            Assert.That(brain, Is.True);
+            Assert.That(capture.TryCaptureSoul(vessel, user, detached.Value), Is.True);
+            Assert.That(em.HasComponent<GhostRoleComponent>(vessel), Is.True);
+            Assert.That(capture.TryCaptureSoul(em.SpawnEntity("SunriseSoulVessel", map.GridCoords), user, victim), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    // Без случайного разброса Metallic и общий множитель дают 3,5 и 2,5 урона за удар.
+    [TestCase("Piercing", 29)]
+    [TestCase("Slash", 40)]
+    public async Task MarauderLifetimeAtTenDamagePerSecond(string type, int lethalHit)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var damage = server.System<DamageableSystem>();
+        EntityUid target = default;
+        var hitDamage = new DamageSpecifier { DamageDict = { [type] = 10 } };
+
+        await server.WaitPost(() =>
+        {
+            target = em.SpawnEntity("SunriseMobClockworkMarauder", map.GridCoords);
+            for (var hit = 1; hit < lethalHit; hit++)
+            {
+                damage.TryChangeDamage(target, hitDamage, ignoreVariance: true);
+            }
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(target), Is.True, $"До смертельного удара {lethalHit}");
+            var total = damage.GetPositiveDamage((target, em.GetComponent<DamageableComponent>(target)))
+                .GetTotal().Float();
+            Assert.That(total, Is.LessThan(100f), $"Урон после {lethalHit - 1} ударов: {total}");
+        });
+
+        await server.WaitPost(() => damage.TryChangeDamage(target, hitDamage, ignoreVariance: true));
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() => Assert.That(em.Deleted(target), Is.True));
         await pair.CleanReturnAsync();
     }
 
@@ -527,17 +673,18 @@ public sealed class ClockworkSiliconsAndVesselsTest
             var combatModule = chassis.ModuleContainer.ContainedEntities
                 .Single(m => em.GetComponent<MetaDataComponent>(m).EntityPrototype?.ID == "SunriseBorgModuleClockworkCombat");
             borgSys.SelectModule((borg, chassis), combatModule);
-            Assert.That(handsSys.TryGetHeldItem(borg, $"{em.GetNetEntity(combatModule)}-hand-1", out var integratedSpear), Is.True);
+            Assert.That(handsSys.TryGetHeldItem(borg, $"{em.GetNetEntity(combatModule)}-hand-2", out var integratedSpear), Is.True);
             spear = integratedSpear!.Value;
             target = em.SpawnEntity("MobHuman", coords.Offset(new Vector2(0.75f, 0)));
             headset = em.SpawnEntity("ClothingHeadsetGrey", coords.Offset(new Vector2(0.75f, 0)));
+            Assert.That(handsSys.TryPickupAnyHand(target, headset), Is.True);
             server.System<SharedCombatModeSystem>().SetInCombatMode(borg, true);
             var enchantSys = server.System<ClockworkItemEnchantSystem>();
             var enchantable = em.GetComponent<EnchantableItemComponent>(spear);
 
             Assert.That(enchantSys.TryApplyEnchant((spear, enchantable), "ClockworkEnchantSpearConfuse", borg), Is.True);
             Assert.That(server.System<SharedMeleeWeaponSystem>().AttemptLightAttack(borg, spear, em.GetComponent<MeleeWeaponComponent>(spear), target), Is.True);
-            Assert.That(server.System<StatusEffectsSystem>().HasStatusEffect(target, RainbowEffectId), Is.True);
+            Assert.That(server.System<StatusEffectsSystem>().HasStatusEffect(target, ConfusionEffectId), Is.True);
             Assert.That(em.HasComponent<ActiveItemEnchantComponent>(spear), Is.False);
         });
 
@@ -552,7 +699,20 @@ public sealed class ClockworkSiliconsAndVesselsTest
             Assert.That(em.HasComponent<EmpDisabledComponent>(headset), Is.True);
             Assert.That(em.HasComponent<ActiveItemEnchantComponent>(spear), Is.False);
 
+            var chassis = em.GetComponent<BorgChassisComponent>(borg);
+            var toolsModule = chassis.ModuleContainer.ContainedEntities
+                .Single(m => em.GetComponent<MetaDataComponent>(m).EntityPrototype?.ID == "SunriseBorgModuleClockworkTools");
+            borgSys.SelectModule((borg, chassis), toolsModule);
+            Assert.That(handsSys.EnumerateHeld(borg).Any(item =>
+                em.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID == "trayScanner"), Is.True);
+
             // 3. Сборка/разборка сосудом, замена MMI на сосуд при полном апгрейде и снятие культа при гибели с обычным мозгом.
+            var ticker = server.System<GameTicker>();
+            var ruleEntity = ticker.AddGameRule(RulePrototype);
+            ticker.StartGameRule(ruleEntity);
+            var rule = em.GetComponent<ClockworkCultRuleComponent>(ruleEntity);
+            rule.NeedHeartPowerCostRatio = 0;
+            var initialPower = rule.ClockworkPower;
             regBorg = em.SpawnEntity("BorgChassisGeneric", coords);
             var regChassis = em.GetComponent<BorgChassisComponent>(regBorg);
             lockSys.Unlock(regBorg, cultist);
@@ -567,6 +727,7 @@ public sealed class ClockworkSiliconsAndVesselsTest
             var replVessel = regChassis.BrainEntity!.Value;
             Assert.That(em.GetComponent<MetaDataComponent>(replVessel).EntityPrototype?.ID, Is.EqualTo("SunriseSoulVessel"));
             Assert.That(rolesSys.MindHasRole<ClockworkCultistRoleComponent>(regMind), Is.True);
+            Assert.That(rule.ClockworkPower, Is.EqualTo(initialPower + 200));
 
             containerSys.Remove(replVessel, regChassis.BrainContainer, force: true);
             var posibrain = em.SpawnEntity("PositronicBrain", coords);
@@ -607,7 +768,10 @@ public sealed class ClockworkSiliconsAndVesselsTest
             borgSys.SelectModule((spillBorg, spillChassis), heldMod);
             Assert.That(handsSys.TryGetActiveItem(spillBorg, out var heldCable), Is.True);
 
+            mindSys.TransferTo(mindSys.CreateMind(null, "Wave"), spillBorg);
             Assert.That(upgradeSys.TryConvertBorgFull((spillBorg, spillChassis)), Is.True);
+            Assert.That(rule.ClockworkPower, Is.EqualTo(initialPower + 200));
+            em.DeleteEntity(ruleEntity);
             Assert.That(containerSys.TryGetContainingContainer(oreBag.Value, out var bagContainer), Is.True);
             Assert.That(bagContainer?.Owner, Is.EqualTo(miningMod));
             Assert.That(slotsSys.GetItemOrNull(projector.Value, "cell_slot"), Is.EqualTo(integratedCell));
@@ -618,6 +782,70 @@ public sealed class ClockworkSiliconsAndVesselsTest
             }
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task EmptyCoreWaitsForLiveAiAndRespectsStationBoundary()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var first = await pair.CreateTestMap();
+        var other = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            // Две независимые станции находятся на одной карте.
+            server.System<SharedTransformSystem>().SetCoordinates(other.Grid,
+                new EntityCoordinates(first.MapUid, 40, 0));
+            foreach (var grid in new[] { first.Grid, other.Grid })
+            {
+                var station = em.SpawnEntity(null, new EntityCoordinates(grid, 0, 0));
+                em.AddComponent<StationDataComponent>(station);
+                server.System<StationSystem>().AddGridToStation(station, grid);
+            }
+
+            ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), first.Grid, first.GridCoords, 5);
+            var core = em.SpawnEntity("PlayerStationAiEmpty", first.GridCoords);
+            var source = em.SpawnEntity("MobHuman", first.GridCoords);
+            em.EnsureComponent<ClockworkCultistComponent>(source);
+            var local = em.SpawnEntity("BorgChassisGeneric", first.GridCoords.Offset(new Vector2(4, 0)));
+            var protectedBorg = em.SpawnEntity("BorgChassisGeneric", first.GridCoords.Offset(new Vector2(4, 1)));
+            em.EnsureComponent<BlockLawChangeComponent>(protectedBorg);
+            var remote = em.SpawnEntity("BorgChassisGeneric", other.GridCoords);
+            var containers = server.System<SharedContainerSystem>();
+            var slot = containers.GetContainer(core, StationAiCoreComponent.Container);
+
+            em.EventBus.RaiseEvent(EventSource.Local, new ClockworkReconstructionEvent(
+                first.GridCoords, 1f, source, "SunriseClockworkReconstructionPenalty"));
+            Assert.That(em.HasComponent<ClockworkPendingAiCoreComponent>(core), Is.True);
+            Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(core), Is.False);
+            Assert.That(em.HasComponent<BlockLawChangeComponent>(core), Is.False);
+            Assert.That(em.HasComponent<StationAiTurretControllerComponent>(core), Is.False);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(local), Is.False);
+
+            var dead = em.SpawnEntity("StationAiBrain", first.GridCoords);
+            em.RemoveComponent<InputMoverComponent>(dead);
+            server.System<MobStateSystem>().ChangeMobState(dead, MobState.Dead);
+            Assert.That(containers.Insert(dead, slot), Is.True);
+            Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(core), Is.False);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(local), Is.False);
+            containers.Remove(dead, slot, force: true);
+
+            var brain = em.SpawnEntity("StationAiBrain", first.GridCoords);
+            em.RemoveComponent<InputMoverComponent>(brain);
+            Assert.That(containers.Insert(brain, slot), Is.True);
+            Assert.That(em.HasComponent<ClockworkPendingAiCoreComponent>(core), Is.False);
+            Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(core), Is.True);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(brain), Is.True);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(local), Is.True);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(protectedBorg), Is.False);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(remote), Is.False);
+        });
+
+        await server.WaitPost(() => em.DeleteEntity(first.MapUid));
         await pair.CleanReturnAsync();
     }
 
@@ -646,12 +874,22 @@ public sealed class ClockworkSiliconsAndVesselsTest
         var coords = map.GridCoords;
 
         EntityUid cultist = default, midasBorg = default, weakBrain = default, borgAura = default;
+        EntityUid ruleEntity = default;
+        ClockworkCultRuleComponent rule = default!;
+        var initialPower = 0;
         EntityUid aiCore = default, aiBrain = default, aiAura = default;
         EntityUid stationBorg = default, deadBorg = default, scarab = default, syndieBorg = default, derelictBorg = default;
         EntityUid cancelledBorg = default;
 
         await server.WaitAssertion(() =>
         {
+            var ticker = server.System<GameTicker>();
+            ruleEntity = ticker.AddGameRule(RulePrototype);
+            ticker.StartGameRule(ruleEntity);
+            rule = em.GetComponent<ClockworkCultRuleComponent>(ruleEntity);
+            // В этом тесте измеряем начисление до отдельного списания за цель Сердца.
+            rule.NeedHeartPowerCostRatio = 0;
+            initialPower = rule.ClockworkPower;
             cultist = em.SpawnEntity("MobHuman", coords);
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
 
@@ -702,6 +940,8 @@ public sealed class ClockworkSiliconsAndVesselsTest
             Assert.That(em.HasComponent<ClockworkCultistComponent>(midasBorg), Is.False);
             Assert.That(em.HasComponent<BlockLawChangeComponent>(midasBorg), Is.False);
 
+            Assert.That(rule.ClockworkPower, Is.EqualTo(initialPower + 400));
+
             // Блокировка обычного выбора типа на BorgChassisSelectable до BorgToggleSelectTypeEvent.
             var unspecBorg = em.SpawnEntity("BorgChassisSelectable", coords);
             var unspecChassis = em.GetComponent<BorgChassisComponent>(unspecBorg);
@@ -750,6 +990,17 @@ public sealed class ClockworkSiliconsAndVesselsTest
             Assert.That(em.IsQueuedForDeletion(aiCore), Is.True);
             Assert.That(em.EntityQuery<MarauderShellComponent>(), Is.Not.Empty);
 
+            // Мидас превращает даже ожидающее ИИ ядро в оболочку без каскада.
+            var empty = em.SpawnEntity("PlayerStationAiEmpty", coords);
+            em.EventBus.RaiseEvent(EventSource.Local, new ConvertSiliconToClockworkEvent(empty, cultist));
+            Assert.That(em.HasComponent<ClockworkPendingAiCoreComponent>(empty), Is.True);
+            var emptyAura = em.SpawnEntity("SunriseTouchSpellMidas", coords);
+            Assert.That(handsSys.TryPickupAnyHand(cultist, emptyAura), Is.True);
+            Assert.That(enchantSys.TryApplyMidasTouch(emptyAura, empty, cultist), Is.True);
+            em.DeleteEntity(emptyAura);
+            Assert.That(em.IsQueuedForDeletion(empty), Is.True);
+            Assert.That(em.HasComponent<ClockworkConvertedAiCoreComponent>(empty), Is.False);
+
             // Отмена Midas Touch по боргу при деконверсии культиста в процессе.
             cancelledBorg = em.SpawnEntity("BorgChassisGeneric", coords.Offset(new Vector2(1, -1)));
             var cancelledAura = em.SpawnEntity("SunriseTouchSpellMidas", coords);
@@ -763,8 +1014,99 @@ public sealed class ClockworkSiliconsAndVesselsTest
         await pair.RunSeconds(0.5f);
 
         await server.WaitAssertion(() =>
-            Assert.That(em.HasComponent<ClockworkCultistComponent>(cancelledBorg), Is.False));
+        {
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(cancelledBorg), Is.False);
+            Assert.That(rule.ClockworkPower, Is.EqualTo(initialPower + 400));
+            em.DeleteEntity(ruleEntity);
+        });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task VesselAcceptsBrainAfterHumanGib()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var minds = server.System<SharedMindSystem>();
+        var capture = server.System<SoulCaptureSystem>();
+        EntityUid brain = default, vessel = default, mind = default;
+
+        await server.WaitPost(() =>
+        {
+            var victim = em.SpawnEntity("MobHuman", map.GridCoords);
+            mind = minds.CreateMind(null, "Жертва").Owner;
+            minds.TransferTo(mind, victim);
+            var giblets = server.System<Content.Shared.Gibbing.GibbingSystem>().Gib(victim);
+            brain = giblets.Single(uid => em.HasComponent<Content.Shared.Body.Components.BrainComponent>(uid));
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(brain));
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<ClockworkCultistComponent>(user);
+            vessel = em.SpawnEntity("SunriseSoulVessel", map.GridCoords);
+            Assert.That(capture.CanCaptureSoul((vessel, null), user, brain, out var isBrain), Is.True);
+            Assert.That(isBrain, Is.True);
+            Assert.That(capture.TryCaptureSoul((vessel, null), user, brain), Is.True);
+            Assert.That(capture.TryCaptureSoul((vessel, null), user, brain), Is.False);
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(brain), Is.True);
+            Assert.That(em.HasComponent<GhostTakeoverAvailableComponent>(vessel), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ConvertSiliconEventPropagatesToParentAiBorgsOnly()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var containers = server.System<SharedContainerSystem>();
+        EntityUid coreA = default, brainA = default, brainB = default, borgA = default, borgB = default;
+
+        await server.WaitPost(() =>
+        {
+            SunriseTestHelpers.EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 7);
+            var station = em.SpawnEntity(null, map.GridCoords);
+            em.AddComponent<StationDataComponent>(station);
+            server.System<StationSystem>().AddGridToStation(station, map.Grid);
+
+            coreA = em.SpawnEntity("PlayerStationAiEmpty", map.GridCoords.Offset(new Vector2(-5, 0)));
+            brainA = em.SpawnEntity("StationAiBrain", map.GridCoords);
+            em.RemoveComponent<InputMoverComponent>(brainA);
+            containers.Insert(brainA, containers.GetContainer(coreA, StationAiCoreComponent.Container));
+
+            var coreB = em.SpawnEntity("PlayerStationAiEmpty", map.GridCoords.Offset(new Vector2(5, 0)));
+            brainB = em.SpawnEntity("StationAiBrain", map.GridCoords);
+            em.RemoveComponent<InputMoverComponent>(brainB);
+            containers.Insert(brainB, containers.GetContainer(coreB, StationAiCoreComponent.Container));
+
+            borgA = em.SpawnEntity("PlayerBorgBattery", map.GridCoords.Offset(new Vector2(-3, 0)));
+            borgB = em.SpawnEntity("BorgChassisGeneric", map.GridCoords.Offset(new Vector2(3, 0)));
+        });
+        await pair.RunTicksSync(3);
+
+        await server.WaitPost(() =>
+            em.EventBus.RaiseEvent(EventSource.Local, new ConvertSiliconToClockworkEvent(coreA, brainA)));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(borgA), Is.True);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(borgB), Is.False);
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(brainB), Is.False);
+            var late = em.SpawnEntity("PlayerBorgBattery", map.GridCoords.Offset(new Vector2(-6, 0)));
+            Assert.That(server.System<StationAiBorgParentSystem>().ResolveParent(late), Is.EqualTo(brainB));
+            Assert.That(em.HasComponent<ClockworkCultistComponent>(late), Is.False);
+        });
         await pair.CleanReturnAsync();
     }
 }

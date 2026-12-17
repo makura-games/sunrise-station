@@ -3,7 +3,7 @@ using Content.Server._Sunrise.ClockworkCult.Silicons;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using NUnit.Framework;
 
-namespace Content.Tests.Shared._Sunrise.ClockworkCult;
+namespace Content.Tests.Server._Sunrise.ClockworkCult;
 
 [TestFixture]
 public sealed class ClockworkBorgPresetTest

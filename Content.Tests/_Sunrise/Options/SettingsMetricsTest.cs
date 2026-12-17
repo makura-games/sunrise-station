@@ -1,4 +1,8 @@
+using System;
 using System.Linq;
+using Content.Client.Administration;
+using Content.Client.Administration.UI.Tabs.PlayerTab;
+using Content.Shared.CCVar;
 using Content.Shared._Sunrise.Options;
 using NUnit.Framework;
 using Robust.Shared.Configuration;
@@ -80,5 +84,24 @@ public sealed class SettingsMetricsTest
         Assert.That(definition.Encode(float.NaN), Is.Zero);
         Assert.That(definition.Encode(float.PositiveInfinity), Is.Zero);
         Assert.That(definition.Encode(float.NegativeInfinity), Is.Zero);
+    }
+
+    [Test]
+    public void AdminChoicesHaveSeparateLabels()
+    {
+        Check<AdminOverlayAntagFormat>(CCVars.AdminOverlayAntagFormat);
+        Check<AdminOverlayAntagSymbolStyle>(CCVars.AdminOverlaySymbolStyle);
+        Check<AdminPlayerTabSymbolOption>(CCVars.AdminPlayerTabSymbolSetting);
+        Check<AdminPlayerTabColorOption>(CCVars.AdminPlayerTabColorSetting);
+        Check<AdminPlayerTabRoleTypeOption>(CCVars.AdminPlayerTabRoleSetting);
+
+        static void Check<T>(CVarDef<string> cvar) where T : struct, Enum
+        {
+            var definition = new SettingsMetricDefinition(cvar);
+            foreach (var name in Enum.GetNames<T>())
+            {
+                Assert.That(definition.Labels[definition.Encode(name)], Is.EqualTo(name));
+            }
+        }
     }
 }

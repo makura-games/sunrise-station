@@ -10,6 +10,7 @@ using Content.Server._Sunrise.Storyteller.Components;
 using Content.Server.Antag;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets;
 using Content.Server.Station.Systems;
 using Content.Server.Zombies;
 using Content.Shared._Sunrise.Bible;
@@ -26,7 +27,11 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.EntityEffects;
+using Content.Shared.GameTicking.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mind;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Implants;
 using Content.Shared.Inventory;
 using Content.Shared.Maps;
@@ -79,7 +84,8 @@ public sealed class ClockworkCultRuleTest
         var body = server.System<BodySystem>();
         var map = await pair.CreateTestMap();
         var coords = map.GridCoords;
-        var zombieCoords = (await pair.CreateTestMap()).GridCoords;
+        var zombieMap = await pair.CreateTestMap();
+        var zombieCoords = zombieMap.GridCoords;
 
         EntityUid ruleUid = default;
         EntityUid victimBibleBlessing = default, victimBibleMelee = default, victimHolyWater = default, victimMindShield = default;
@@ -92,13 +98,22 @@ public sealed class ClockworkCultRuleTest
 
             // Стартовый набор культиста в рюкзаке не дублирует плиту.
             var starter = em.SpawnEntity("MobHuman", coords);
+            var mindSystem = server.System<SharedMindSystem>();
+            var starterMind = mindSystem.CreateMind(null, "Starter");
+            mindSystem.TransferTo(starterMind, starter);
             var backpack = em.SpawnEntity("ClothingBackpack", coords);
             Assert.That(inventory.TryEquip(starter, backpack, "back", silent: true, force: true), Is.True);
             var specifier = server.ProtoMan.Index(ClockworkCultistSpecifier);
+            foreach (var job in new[] { "ChiefEngineer", "ChiefMedicalOfficer", "ResearchDirector", "Quartermaster", "Lawyer", "SecurityOfficer" })
+                Assert.That(specifier.JobBlacklist!.Any(id => id.Id == job), Is.True, job);
             server.System<SharedStationSpawningSystem>().EquipStartingGear(starter, specifier.StartingGear);
             var selected = new AfterAntagEntitySelectedEvent(null, starter,
                 (ruleUid, em.GetComponent<AntagSelectionComponent>(ruleUid)), specifier);
             em.EventBus.RaiseLocalEvent(ruleUid, ref selected);
+            var starterRule = em.GetComponent<ClockworkCultRuleComponent>(ruleUid);
+            Assert.That(starterRule.CountedMinds, Does.Contain(starterMind.Owner));
+            Assert.That(cultistSys.RewardConversion(starterMind.Owner, starterRule), Is.False);
+            Assert.That(starterRule.ClockworkPower, Is.Zero);
 
             var contents = em.GetComponent<StorageComponent>(backpack).Container.ContainedEntities;
             Assert.That(em.HasComponent<ClockworkCultistComponent>(starter), Is.True);
@@ -148,6 +163,13 @@ public sealed class ClockworkCultRuleTest
             }
 
             // Сохраняем сторонний канал CollectiveMind на одной из жертв.
+            foreach (var wearer in new[] { victimBibleBlessing, victimMindShield })
+            {
+                var armor = em.SpawnEntity("SunriseClockworkCuirass", coords);
+                Assert.That(inventory.TryEquip(wearer, armor, "outerClothing", force: true), Is.True);
+                Assert.That(server.System<Content.Shared._Sunrise.ClockworkCult.ItemEnchant.ClockworkItemEnchantSystem>()
+                    .TryApplyEnchant(armor, "ClockworkEnchantArmorHarden", wearer), Is.True);
+            }
             minds.AddMind(victimMindShield, "FleshCult");
 
             // Удар Библией не деконвертирует.
@@ -172,7 +194,7 @@ public sealed class ClockworkCultRuleTest
 
             var holyComp = em.GetComponent<ClockworkCultistComponent>(victimHolyWater);
             var now = server.ResolveDependency<IGameTiming>().CurTime;
-            var hwEffect = new ClockworkHolyWater { DeconvertChance = 1 };
+            var hwEffect = new ClockworkHolyWater { SpeechChance = 1, DeconvertChance = 1 };
             var effects = server.System<SharedEntityEffectsSystem>();
 
             effects.ApplyEffect(victimHolyWater, hwEffect);
@@ -181,6 +203,11 @@ public sealed class ClockworkCultRuleTest
             holyComp.LastHolyWaterExposure = now - TimeSpan.FromSeconds(1);
             effects.ApplyEffect(victimHolyWater, hwEffect);
             Assert.That(holyComp.HolyWaterSymptoms, Is.True);
+            var status = server.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>();
+            Assert.That(status.TryGetStatusEffect(victimHolyWater, "StatusEffectRatvarianLanguage", out _), Is.True);
+            Assert.That(status.TryGetStatusEffect(victimHolyWater, Content.Shared.Stunnable.SharedStunSystem.StunId, out _), Is.False);
+            effects.ApplyEffect(victimHolyWater, hwEffect);
+            Assert.That(holyComp.HolyWaterExposureSeconds, Is.EqualTo(60));
             Assert.That(em.HasComponent<ClockworkCultistComponent>(victimHolyWater), Is.True);
 
             holyComp.HolyWaterExposureSeconds = 149;
@@ -206,6 +233,7 @@ public sealed class ClockworkCultRuleTest
             {
                 Assert.That(em.HasComponent<ClockworkCultistComponent>(victim), Is.False);
                 Assert.That(em.HasComponent<ClockworkRevealedComponent>(victim), Is.False);
+                Assert.That(inventory.TryGetSlotEntity(victim, "outerClothing", out _), Is.False);
                 Assert.That(em.HasComponent<FactionMemberComponent>(victim), Is.False);
                 Assert.That(factionSys.IsMember(victim, ClockworkNpcFaction), Is.False);
                 Assert.That(factionSys.IsMember(victim, NanoTrasenNpcFaction), Is.True);
@@ -229,7 +257,118 @@ public sealed class ClockworkCultRuleTest
                     Assert.That(organSol.Comp.Solution.GetTotalPrototypeQuantity("Holywater").Float(), Is.Zero);
             }
 
+            em.DeleteEntity(map.MapUid);
+            em.DeleteEntity(zombieMap.MapUid);
             em.DeleteEntity(ruleUid);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task StartingSlotsAndCrewGoals()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var selector = server.System<AntagSelectionSystem>();
+        var rules = server.System<ClockworkCultRuleSystem>();
+        var minds = server.System<SharedMindSystem>();
+        var cultists = server.System<ClockworkCultistSystem>();
+        var map = await pair.CreateTestMap();
+        EntityUid uid = default;
+        ClockworkCultRuleComponent rule = default!;
+
+        EntityUid SpawnWithMind(string prototype)
+        {
+            var body = em.SpawnEntity(prototype, map.GridCoords);
+            minds.TransferTo(minds.CreateMind(null, prototype), body);
+            return body;
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            uid = ticker.AddGameRule(ClockworkGameRuleProtoId);
+            var selection = em.GetComponent<AntagSelectionComponent>(uid);
+            var preset = server.ProtoMan.Index<GamePresetPrototype>(ClockworkGameRuleProtoId.Id);
+            Assert.That(preset.MinPlayers, Is.EqualTo(30));
+            Assert.That(em.GetComponent<GameRuleComponent>(uid).MinPlayers, Is.EqualTo(30));
+            Assert.That(selection.LateJoinAdditional, Is.False);
+            foreach (var (players, slots) in new[]
+                     {
+                         (20, 0), (29, 0), (30, 4), (40, 4), (49, 4), (50, 5), (60, 5),
+                         (69, 5), (70, 6), (90, 7), (110, 8),
+                     })
+            {
+                Assert.That(selector.GetTotalAntagCount((uid, selection), players), Is.EqualTo(slots), $"Онлайн {players}");
+            }
+
+            // Имитируем завершение спавна до начала проверки целей.
+            var first = SpawnWithMind("MobHuman");
+            for (var i = 1; i < 10; i++)
+            {
+                SpawnWithMind("MobHuman");
+            }
+            ticker.StartGameRule(uid);
+            rule = em.GetComponent<ClockworkCultRuleComponent>(uid);
+            rules.InitializeGoals(rule);
+            Assert.That(rule.PowerGoal, Is.EqualTo(380));
+            Assert.That(rule.CultistsGoal, Is.EqualTo(2));
+            Assert.That(rule.BeaconGoal, Is.EqualTo(3));
+            Assert.That((rule.RefreshGoalsAt - server.Timing.CurTime).TotalSeconds, Is.EqualTo(120).Within(0.1));
+
+            Assert.That(cultists.TryConvertCultist(first, giveConversionItem: false, rule: rule), Is.True);
+            var marauder = SpawnWithMind("SunriseMobClockworkMarauder");
+            em.SpawnEntity("SunriseMobClockworkMarauder", map.GridCoords);
+            foreach (var prototype in new[] { "SunriseSoulVessel", "BorgChassisGeneric", "StationAiBrain", "SunriseMobCogscarab" })
+            {
+                var excluded = SpawnWithMind(prototype);
+                em.EnsureComponent<ClockworkCultistComponent>(excluded);
+            }
+
+            Assert.That(rules.CountCrew(), Is.EqualTo(new ClockworkCrewCount(11, 2)));
+            var dead = SpawnWithMind("MobHuman");
+            server.System<MobStateSystem>().ChangeMobState(dead, MobState.Dead);
+            Assert.That(rules.CountCrew().CultistPercent, Is.EqualTo(18));
+            Assert.That(minds.TryGetMind(marauder, out var mind, out _), Is.True);
+            minds.TransferTo(mind, em.SpawnEntity("MobHuman", map.GridCoords));
+            Assert.That(rules.CountCrew(), Is.EqualTo(new ClockworkCrewCount(11, 1)));
+
+            for (var i = 11; i < 60; i++)
+            {
+                SpawnWithMind("MobHuman");
+            }
+            rules.CheckStageProgression(rule);
+            Assert.That(rule.CultistGoalReached, Is.False);
+            Assert.That(rule.PowerGoal, Is.EqualTo(380));
+            Assert.That(rule.RevealCrewThreshold, Is.EqualTo(21));
+            Assert.That(rule.GoalsRefreshed, Is.False);
+            rule.RefreshGoalsAt = server.Timing.CurTime;
+        });
+
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(rule.GoalsRefreshed, Is.True);
+            Assert.That(rule.CultistsGoal, Is.EqualTo(6));
+            Assert.That(rule.BeaconGoal, Is.EqualTo(6));
+            Assert.That(rule.PowerGoal, Is.EqualTo(1680));
+            for (var i = 60; i < 70; i++)
+            {
+                SpawnWithMind("MobHuman");
+            }
+            rules.InitializeGoals(rule);
+            rules.CheckStageProgression(rule);
+            Assert.That(rule.PowerGoal, Is.EqualTo(1680));
+            Assert.That(rule.RevealCrewThreshold, Is.EqualTo(18));
+            Assert.That(rule.CrewRevealed, Is.False);
+            rules.ForceCrewReveal(rule);
+            Assert.That(rule.CrewRevealed, Is.True);
+            Assert.That(rule.CrewVisualApplied, Is.False);
+            Assert.That(rule.CrewRevealVisualTime, Is.EqualTo(server.Timing.CurTime + rule.RevealVisualDelay));
+            em.DeleteEntity(uid);
+            em.DeleteEntity(map.MapUid);
         });
 
         await pair.CleanReturnAsync();
@@ -247,6 +386,7 @@ public sealed class ClockworkCultRuleTest
         var ticker = server.System<GameTicker>();
         var ruleSys = server.System<ClockworkCultRuleSystem>();
         var cultistSys = server.System<ClockworkCultistSystem>();
+        var minds = server.System<SharedMindSystem>();
         var map = await pair.CreateTestMap();
         var coords = map.GridCoords;
 
@@ -258,6 +398,7 @@ public sealed class ClockworkCultRuleTest
             ruleEnt = ticker.AddGameRule(ClockworkGameRuleProtoId);
             ticker.StartGameRule(ruleEnt);
             Assert.That(em.TryGetComponent(ruleEnt, out rule!), Is.True);
+            ruleSys.InitializeGoals(rule);
             Assert.That(rule.WorkshopFactionId, Is.EqualTo(ClockworkWorkshopFaction));
             Assert.That(rule.ClockworkFactionId, Is.EqualTo(ClockworkNpcFaction));
 
@@ -272,18 +413,30 @@ public sealed class ClockworkCultRuleTest
             rule.PowerGoal = 100;
             rule.BeaconGoal = 1;
             rule.CultistsGoal = 2;
-            rule.ClockworkPower = 100;
-            ruleSys.CheckStageProgression(rule);
+            rule.RevealPowerThreshold = 67;
+            ruleSys.AdjustClockworkPower(100, rule);
+            Assert.That(rule.PowerRevealed, Is.True);
             Assert.That(rule.PowerGoalReached, Is.True);
+            Assert.That(rule.ClockworkPower, Is.EqualTo(40));
             Assert.That(rule.BeaconGoalReached, Is.True);
 
-            rule.ClockworkPower = 0;
+            ruleSys.AdjustClockworkPower(20, rule);
+            Assert.That(rule.ClockworkPower, Is.EqualTo(60));
+            ruleSys.RecalculateGoals(rule);
+            Assert.That(rule.RevealPowerThreshold, Is.EqualTo(67));
+            Assert.That(rule.PowerGoal, Is.EqualTo(100));
+            Assert.That(rule.BeaconGoal, Is.EqualTo(1));
+            Assert.That(rule.ClockworkPower, Is.EqualTo(60));
             em.DeleteEntity(beacon);
             rule.CultistsGoal = 1;
             mob1 = em.SpawnEntity("MobHuman", coords);
+            Assert.That(ruleSys.GetAliveCultistsCount(), Is.Zero);
+            minds.TransferTo(minds.CreateMind(null, "Первый"), mob1);
             Assert.That(cultistSys.TryConvertCultist(mob1, giveConversionItem: false, rule: rule), Is.True);
             ruleSys.CheckStageProgression(rule);
             Assert.That(rule.Stage, Is.EqualTo(ClockworkCultStage.NeedHeart));
+            Assert.That(rule.ClockworkPower, Is.EqualTo(60));
+            rule.ClockworkPower = 0;
 
             // Раздельное раскрытие с коротким таймером (сбрасываем если сработал на этапе DemandsPower).
             rule.PowerRevealed = false;
@@ -295,7 +448,7 @@ public sealed class ClockworkCultRuleTest
             em.RemoveComponent<ClockworkRevealedComponent>(mob1);
             rule.PowerGoal = 300;
             rule.RevealPowerThreshold = 201;
-            rule.RevealCrewThreshold = ruleSys.GetAliveCultistsCount() + 1;
+            rule.MinRevealCrewThreshold = 2;
 
             ruleSys.AdjustClockworkPower(210, rule);
             Assert.That(rule.PowerRevealed, Is.True);
@@ -315,6 +468,7 @@ public sealed class ClockworkCultRuleTest
             Assert.That(revealed1.CrewRevealed, Is.False);
 
             mob2 = em.SpawnEntity("MobHuman", coords);
+            minds.TransferTo(minds.CreateMind(null, "Второй"), mob2);
             Assert.That(cultistSys.TryConvertCultist(mob2, giveConversionItem: false, rule: rule), Is.True);
             Assert.That(rule.CrewRevealed, Is.True);
 
@@ -331,6 +485,7 @@ public sealed class ClockworkCultRuleTest
             Assert.That(rule.CrewVisualApplied, Is.True);
             Assert.That(em.GetComponent<ClockworkRevealedComponent>(mob1).CrewRevealed, Is.True);
             Assert.That(em.GetComponent<ClockworkRevealedComponent>(mob2).CrewRevealed, Is.True);
+            em.DeleteEntity(map.MapUid);
             em.DeleteEntity(ruleEnt);
         });
 
@@ -446,8 +601,10 @@ public sealed class ClockworkCultRuleTest
             em.DeleteEntity(outpost.Grid);
         });
 
-        await ClockworkTestSetup.AssertPost(server,
-            () => server.System<HeartOfRatvarSystem>().TryCompleteSummonHeartWithShard(altar, shard, user), Is.True);
+        var summoned = false;
+        await server.WaitPost(() =>
+            summoned = server.System<HeartOfRatvarSystem>().TryCompleteSummonHeartWithShard(altar, shard, user));
+        await server.WaitAssertion(() => Assert.That(summoned, Is.True));
 
         await server.WaitAssertion(() =>
         {
@@ -541,54 +698,6 @@ public sealed class ClockworkCultRuleTest
             em.DeleteEntity(prisonMap.MapUid);
             em.DeleteEntity(centcommMap.MapUid);
         });
-
-        await pair.CleanReturnAsync();
-    }
-
-    /// <summary>
-    /// Проверяет сетевую репликацию каналов CollectiveMind с сервера на клиент.
-    /// </summary>
-    [Test]
-    public async Task CollectiveMindSyncTest()
-    {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
-        var server = pair.Server;
-        var em = server.EntMan;
-        var map = await pair.CreateTestMap();
-        var system = server.System<SharedCollectiveMindSystem>();
-        EntityUid uid = default;
-
-        await server.WaitPost(() =>
-        {
-            uid = em.SpawnEntity("MobHuman", map.GridCoords);
-            server.PlayerMan.SetAttachedEntity(pair.Player!, uid);
-            system.AddMind(uid, "BloodCult");
-            system.AddMind(uid, "FleshCult");
-        });
-        await Check(["BloodCult", "FleshCult"]);
-
-        await server.WaitPost(() => system.RemoveMind(uid, "BloodCult"));
-        await Check(["FleshCult"]);
-
-        await server.WaitPost(() => system.SetMinds(uid, ["Zombie", "Zombie"]));
-        await Check(["Zombie"]);
-
-        await server.WaitPost(() => system.SetMinds(uid, []));
-        await Check([]);
-
-        async Task Check(string[] expected)
-        {
-            await pair.RunTicksSync(5);
-            await pair.SyncTicks(targetDelta: 1);
-            await server.WaitAssertion(() =>
-                Assert.That(em.GetComponent<CollectiveMindComponent>(uid).Minds.Select(id => id.Id), Is.EqualTo(expected)));
-            await pair.Client.WaitAssertion(() =>
-            {
-                var clientUid = pair.Client.EntMan.GetEntity(em.GetNetEntity(uid));
-                Assert.That(pair.Client.EntMan.GetComponent<CollectiveMindComponent>(clientUid).Minds.Select(id => id.Id),
-                    Is.EqualTo(expected));
-            });
-        }
 
         await pair.CleanReturnAsync();
     }

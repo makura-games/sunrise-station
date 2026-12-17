@@ -91,6 +91,19 @@ public sealed class ClockworkObjectivesTest
                 secondRule.Stage = ClockworkCultStage.HasRisen;
                 Assert.That(objectives.GetInfo(ratvar, mindId, mind)?.Title,
                     Is.EqualTo(loc.GetString("clockwork-objective-ratvar-risen")));
+                Assert.That(objectives.GetInfo(ratvar, mindId, mind)?.Progress, Is.Zero);
+                secondRule.Stage = ClockworkCultStage.HasFallen;
+                Assert.That(objectives.GetInfo(ratvar, mindId, mind)?.Progress, Is.Zero);
+                Assert.That(objectives.GetInfo(ratvar, mindId, mind)?.Title,
+                    Is.EqualTo(loc.GetString("clockwork-objective-ratvar-fallen")));
+                var rules = server.System<ClockworkCultRuleSystem>();
+                Assert.That(rules.GetStudyVeilReport(secondRule), Is.EqualTo(loc.GetString("clockwork-study-stage-fallen")));
+                secondRule.Stage = ClockworkCultStage.HasRisen;
+                secondRule.VictorySecured = true;
+                Assert.That(objectives.GetInfo(ratvar, mindId, mind)?.Progress, Is.EqualTo(1f));
+                Assert.That(objectives.GetInfo(ratvar, mindId, mind)?.Title,
+                    Is.EqualTo(loc.GetString("clockwork-objective-ratvar-wave")));
+                Assert.That(rules.GetStudyVeilReport(secondRule), Is.EqualTo(loc.GetString("clockwork-study-wave")));
 
                 var golem = em.SpawnEntity("SunriseMobClockworkGolem", map.GridCoords);
                 minds.TransferTo(mindId, golem);
@@ -109,6 +122,10 @@ public sealed class ClockworkObjectivesTest
                 Assert.That(binding, Is.Not.Null);
                 Assert.That(em.GetComponent<ClockworkCultRuleComponent>(binding!.Value), Is.SameAs(defaultRule));
                 Assert.That(lateMind.Objectives, Has.Count.EqualTo(6));
+
+                em.DeleteEntity(map.MapUid);
+                em.DeleteEntity(second);
+                em.DeleteEntity(first);
             }
             finally
             {

@@ -1,3 +1,4 @@
+using System;
 using Content.Server.Body.Components;
 using Content.Shared._Sunrise.TimeDilation;
 using Content.Shared.Body.Components;
@@ -52,7 +53,7 @@ public sealed class TimeDilationPhysiologyTest
             }
         }
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             var uid = entities.SpawnEntity("MobHuman", map.GridCoords);
             human = (uid, entities.GetComponent<SatiationComponent>(uid));
@@ -68,14 +69,12 @@ public sealed class TimeDilationPhysiologyTest
         });
 
         await pair.RunSeconds(0.5f);
-        await server.WaitAssertion(() =>
-        {
-            AssertDeadlineShift(0.5f);
-            dilation.Apply(human, source, timing.CurTime + TimeSpan.FromSeconds(20), new TimeDilationModifiers(1f, 1f, 1f, 0f));
-        });
+        await server.WaitAssertion(() => AssertDeadlineShift(0.5f));
 
+        await server.WaitPost(() =>
+            dilation.Apply(human, source, timing.CurTime + TimeSpan.FromSeconds(20), new TimeDilationModifiers(1f, 1f, 1f, 0f)));
         await pair.RunTicksSync(2);
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             checkpoint = timing.CurTime;
             deadlines = GetDeadlines();
@@ -89,12 +88,14 @@ public sealed class TimeDilationPhysiologyTest
             AssertDeadlineShift(1f);
             Assert.That(satiation.GetValueOrNull(human, SatiationSystem.Hunger), Is.EqualTo(hunger));
             Assert.That(satiation.GetValueOrNull(human, SatiationSystem.Thirst), Is.EqualTo(thirst));
+        });
 
+        await server.WaitPost(() =>
+        {
             dilation.RemoveSource(human, source);
             checkpoint = timing.CurTime;
             deadlines = GetDeadlines();
         });
-
         await pair.RunSeconds(0.15f);
         await server.WaitAssertion(() =>
         {

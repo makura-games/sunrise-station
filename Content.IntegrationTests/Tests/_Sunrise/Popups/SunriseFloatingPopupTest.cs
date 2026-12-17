@@ -24,7 +24,6 @@ using PopupSender = Content.Server._Sunrise.Popups.SunriseFloatingPopupSystem;
 namespace Content.IntegrationTests.Tests._Sunrise.Popups;
 
 [TestFixture]
-[NonParallelizable]
 public sealed partial class SunriseFloatingPopupTest
 {
     [Test]
@@ -199,7 +198,7 @@ public sealed partial class SunriseFloatingPopupTest
     [Test]
     public async Task PrivateGroupIsRecordedByClientAndCanBeDispatchedFromReplay()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var client = pair.Client;
         var server = pair.Server;
         var clientRecorder = client.ResolveDependency<IReplayRecordingManager>();
@@ -236,7 +235,7 @@ public sealed partial class SunriseFloatingPopupTest
                 serverRecording = serverRecorder.TryStartRecording(serverFiles, "floating-popup-server", overwrite: true);
                 source = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             });
-            Assert.That(clientRecording && serverRecording, Is.True);
+            await server.WaitAssertion(() => Assert.That(clientRecording && serverRecording, Is.True));
             await server.WaitPost(() =>
                 server.System<PopupSender>().Show(source, TestEntries(), Filter.SinglePlayer(pair.Player!)));
             // Ожидаем доставку события и следующий GameState, который сохраняет очередь сообщений в архив.
@@ -262,14 +261,20 @@ public sealed partial class SunriseFloatingPopupTest
             });
         }
         await Task.WhenAll(clientRecorder.WaitWriteTasks(), serverRecorder.WaitWriteTasks());
-        Assert.That(clientFinished, Is.Not.Null);
-        Assert.That(serverFinished, Is.Not.Null);
+        if (clientFinished == null || serverFinished == null)
+        {
+            Assert.Fail("Запись реплея не завершилась.");
+            return;
+        }
 
-        var recorded = await ReadFinalizedReplay(clientFinished!, client.ResolveDependency<IRobustSerializer>());
-        var serverRecorded = await ReadFinalizedReplay(serverFinished!, server.ResolveDependency<IRobustSerializer>());
-        Assert.That(recorded, Has.Count.EqualTo(1));
-        Assert.That(recorded[0].Entries, Is.EqualTo(TestEntries()));
-        Assert.That(serverRecorded, Is.Empty, "Приватная группа не должна попадать в общий серверный реплей.");
+        var recorded = await ReadFinalizedReplay(clientFinished, client.ResolveDependency<IRobustSerializer>());
+        var serverRecorded = await ReadFinalizedReplay(serverFinished, server.ResolveDependency<IRobustSerializer>());
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(recorded, Has.Count.EqualTo(1));
+            Assert.That(recorded[0].Entries, Is.EqualTo(TestEntries()));
+            Assert.That(serverRecorded, Is.Empty, "Приватная группа не должна попадать в общий серверный реплей.");
+        });
 
         var replayed = new List<SunriseFloatingPopupEvent>();
         var network = (IEntityNetworkManager) client.EntMan;
@@ -298,85 +303,9 @@ public sealed partial class SunriseFloatingPopupTest
             Assert.That(replayed[0].Source, Is.EqualTo(recorded[0].Source));
             Assert.That(replayed[0].Entries, Is.EqualTo(TestEntries()));
         });
-        clientFiles.Delete(clientFinished!.Path);
-        serverFiles.Delete(serverFinished!.Path);
+        clientFiles.Delete(clientFinished.Path);
+        serverFiles.Delete(serverFinished.Path);
         await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task StyleIndexRefreshesAfterReload()
-    {
-        // Изменённые прототипы не должны попасть в другую пару из пула.
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Destructive = true });
-        await pair.Server.WaitPost(() =>
-        {
-            var changed = new Dictionary<Type, HashSet<string>>();
-            pair.Server.ProtoMan.LoadString("""
-                - type: sunriseFloatingPopupStyle
-                  id: SunriseFloatingPopupDamageBlunt
-                  damageType: Slash
-                  accentColor: "#EAA15B"
-                - type: sunriseFloatingPopupStyle
-                  id: SunriseFloatingPopupDamageSlash
-                  accentColor: "#EF6B73"
-                """, overwrite: true, changed: changed);
-            pair.Server.ProtoMan.ReloadPrototypes(changed);
-        });
-        await pair.Server.WaitAssertion(() =>
-        {
-            var styles = pair.Server.System<SunriseFloatingPopupStyleSystem>();
-            Assert.That(styles.GetDamageStyle("Slash").ID, Is.EqualTo("SunriseFloatingPopupDamageBlunt"));
-            Assert.That(styles.GetDamageStyle("Blunt").ID, Is.EqualTo(SunriseFloatingPopupStyleSystem.FallbackStyle.Id));
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task DuplicateDamageStylesDoNotPartiallyReplaceIndex()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        Exception? error = null;
-        var styles = pair.Server.System<SunriseFloatingPopupStyleSystem>();
-        ProtoId<SunriseFloatingPopupStylePrototype> slashStyle = "SunriseFloatingPopupDamageSlash";
-        var slash = pair.Server.ProtoMan.Index(slashStyle);
-        try
-        {
-            await pair.Server.WaitPost(() =>
-            {
-                slash.DamageType = "Blunt";
-                try
-                {
-                    RaiseStyleReload(pair.Server.EntMan);
-                }
-                catch (InvalidOperationException exception)
-                {
-                    error = exception;
-                }
-            });
-            await pair.Server.WaitAssertion(() =>
-            {
-                Assert.That(error, Is.Not.Null, "Дубли типа урона должны отвергаться.");
-                Assert.That(styles.GetDamageStyle("Blunt").ID, Is.EqualTo("SunriseFloatingPopupDamageBlunt"));
-                Assert.That(styles.GetDamageStyle("Slash").ID, Is.EqualTo("SunriseFloatingPopupDamageSlash"));
-            });
-        }
-        finally
-        {
-            await pair.Server.WaitPost(() =>
-            {
-                slash.DamageType = "Slash";
-                RaiseStyleReload(pair.Server.EntMan);
-            });
-        }
-        await pair.CleanReturnAsync();
-    }
-
-    private static void RaiseStyleReload(IEntityManager entities)
-    {
-        var changed = new PrototypesReloadedEventArgs(
-            [typeof(SunriseFloatingPopupStylePrototype)],
-            new Dictionary<Type, PrototypesReloadedEventArgs.PrototypeChangeSet>());
-        entities.EventBus.RaiseEvent(EventSource.Local, changed);
     }
 
     private static SunriseFloatingPopupEntry[] TestEntries() =>

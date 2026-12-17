@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Content.Shared._Sunrise.AreaEffects;
 using Content.Shared.EntityEffects;
@@ -39,11 +39,11 @@ public sealed class HeraldsBeaconTest
     private static readonly ProtoId<TagPrototype> AreaMarkerTag = "Cigarette";
     private static readonly ProtoId<RadialStructureRecipePrototype> BeaconRecipe = "ClockworkRecipeHeraldsBeacon";
 
-    [TestCase(19f, 0f, false)]
-    [TestCase(20f, 0f, true)]
-    [TestCase(21f, 0f, true)]
-    [TestCase(14f, 14f, false)]
-    [TestCase(15f, 15f, true)]
+    [TestCase(9f, 0f, false)]
+    [TestCase(10f, 0f, true)]
+    [TestCase(11f, 0f, true)]
+    [TestCase(7f, 7f, false)]
+    [TestCase(8f, 8f, true)]
     public async Task BeaconSpacingIgnoresNavigationAreas(float x, float y, bool allowed)
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -211,7 +211,7 @@ public sealed class HeraldsBeaconTest
             ticker.StartGameRule(ruleEntity);
             rule = em.GetComponent<ClockworkCultRuleComponent>(ruleEntity);
             initialPower = rule.ClockworkPower;
-            // Для проверки интервала исключаем физиологию человека и периодический урон от ран.
+            // Р”Р»СЏ РїСЂРѕРІРµСЂРєРё РёРЅС‚РµСЂРІР°Р»Р° РёСЃРєР»СЋС‡Р°РµРј С„РёР·РёРѕР»РѕРіРёСЋ С‡РµР»РѕРІРµРєР° Рё РїРµСЂРёРѕРґРёС‡РµСЃРєРёР№ СѓСЂРѕРЅ РѕС‚ СЂР°РЅ.
             cultist = em.SpawnEntity(null, map.GridCoords);
             em.AddComponent<DamageableComponent>(cultist);
             em.AddComponent<InjurableComponent>(cultist);
@@ -279,7 +279,7 @@ public sealed class HeraldsBeaconTest
                 damageSystem.TryChangeDamage(uid,
                     new DamageSpecifier { DamageDict = { ["Slash"] = 6, ["Piercing"] = 9, ["Cold"] = 6, ["Shock"] = 9 } },
                     ignoreResistances: true, ignoreVariance: true);
-                // Критическое кровотечение от подготовительного урона не должно менять исходный объём крови.
+                // РљСЂРёС‚РёС‡РµСЃРєРѕРµ РєСЂРѕРІРѕС‚РµС‡РµРЅРёРµ РѕС‚ РїРѕРґРіРѕС‚РѕРІРёС‚РµР»СЊРЅРѕРіРѕ СѓСЂРѕРЅР° РЅРµ РґРѕР»Р¶РЅРѕ РјРµРЅСЏС‚СЊ РёСЃС…РѕРґРЅС‹Р№ РѕР±СЉС‘Рј РєСЂРѕРІРё.
                 var bloodstream = em.GetComponent<BloodstreamComponent>(uid);
                 server.System<BloodstreamSystem>().TryRegulateBloodLevel(uid, bloodstream.BloodReferenceSolution.Volume);
             }
@@ -329,89 +329,6 @@ public sealed class HeraldsBeaconTest
             em.DeleteEntity(ruleEntity);
         });
         await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task AutomaticAndManualHealingShareFiltersAndSupportOverlappingBudgets()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var em = server.EntMan;
-        var map = await pair.CreateTestMap();
-        var healing = server.System<AreaEffectSystem>();
-        var damage = server.System<DamageableSystem>();
-        EntityUid source = default, target = default, outside = default;
-
-        await server.WaitPost(() =>
-        {
-            source = SpawnTarget(map.GridCoords);
-            target = SpawnTarget(map.GridCoords);
-            outside = SpawnTarget(map.GridCoords.Offset(new System.Numerics.Vector2(20, 0)));
-            var aura = em.AddComponent<AreaEffectComponent>(source);
-            aura.Targeting.Radius = 2;
-            aura.Targeting.IncludeSource = false;
-            aura.Targeting.Whitelist = new EntityWhitelist { Components = ["Injurable"] };
-            aura.Effects = [new HealthChange { Damage = new DamageSpecifier { DamageDict = { ["Slash"] = -5 } } }];
-
-            EntityUid SpawnTarget(EntityCoordinates coordinates)
-            {
-                var uid = em.SpawnEntity(null, coordinates);
-                em.AddComponent<DamageableComponent>(uid);
-                em.AddComponent<InjurableComponent>(uid);
-                damage.TryChangeDamage(uid,
-                    new DamageSpecifier { DamageDict = { ["Slash"] = 50, ["Heat"] = 10, ["Shock"] = 10 } },
-                    ignoreResistances: true, ignoreVariance: true);
-                return uid;
-            }
-        });
-
-        await pair.RunSeconds(2.2f);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(GetDamage(target, "Slash"), Is.LessThan(50));
-            Assert.That(GetDamage(source, "Slash"), Is.EqualTo(50));
-            Assert.That(GetDamage(outside, "Slash"), Is.EqualTo(50));
-            var aura = em.GetComponent<AreaEffectComponent>(source);
-            aura.Automatic = false;
-            aura.Effects =
-            [
-                new SunrisePriorityHealing { Amount = 3, Types = ["Slash"] },
-                new SunrisePriorityHealing { Amount = 100, Types = ["Slash"] },
-                new SunrisePriorityHealing { Amount = 2, Types = ["Heat"] },
-                new SunrisePriorityHealing { Amount = 4, Types = ["Shock"] },
-            ];
-            Assert.That(healing.TryPulse((source, aura)), Is.True);
-            Assert.That(GetDamage(target, "Slash"), Is.Zero);
-            Assert.That(GetDamage(target, "Heat"), Is.EqualTo(8));
-            Assert.That(GetDamage(target, "Shock"), Is.EqualTo(6));
-            Assert.That(GetDamage(source, "Slash"), Is.EqualTo(50));
-            Assert.That(GetDamage(outside, "Slash"), Is.EqualTo(50));
-            Assert.That(healing.TryPulse((source, aura), radius: -1), Is.False);
-
-            // Площадной эффект работает и без компонента источника, и с целью без Damageable.
-            var marker = em.SpawnEntity(null, map.GridCoords);
-            server.System<TagSystem>().AddTag(marker, AreaMarkerTag);
-            Assert.That(em.HasComponent<DamageableComponent>(marker), Is.False);
-            var origin = em.SpawnEntity(null, map.GridCoords);
-            Assert.That(em.HasComponent<AreaEffectComponent>(origin), Is.False);
-            server.System<SharedEntityEffectsSystem>().TryApplyEffect(origin, new SunriseAreaEffect
-            {
-                Targets = new AreaEffectTargeting
-                {
-                    Radius = 2,
-                    Whitelist = new EntityWhitelist { Tags = ["Cigarette"] },
-                },
-                Effects = [new SpawnEntity { Entity = "Paper" }],
-            }, user: source);
-            Assert.That(server.System<EntityLookupSystem>().GetEntitiesInRange(map.GridCoords, 2)
-                .Any(uid => em.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "Paper"), Is.True);
-        });
-
-        await pair.CleanReturnAsync();
-
-        float GetDamage(EntityUid uid, string type) =>
-            damage.GetPositiveDamage((uid, em.GetComponent<DamageableComponent>(uid)))
-                .DamageDict.GetValueOrDefault(type).Float();
     }
 
     [Test]

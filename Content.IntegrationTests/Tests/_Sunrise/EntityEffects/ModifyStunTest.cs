@@ -13,9 +13,46 @@ namespace Content.IntegrationTests.Tests._Sunrise.EntityEffects;
 [TestFixture]
 public sealed class ModifyStunTest
 {
-    /// <summary>Проверяет замену длительности оглушения без удаления обновляемого эффекта в конце тика.</summary>
+    private static void SetStun(SharedEntityEffectsSystem effects, EntityUid target, TimeSpan? duration)
+    {
+        effects.TryApplyEffects(target,
+            [new SunriseModifyStun { Type = StatusEffectMetabolismType.Set, Time = duration }]);
+    }
+
+    /// <summary>Проверяет перевод конечного оглушения в бессрочное без удаления в конце тика.</summary>
     [Test]
-    public async Task ModifyStunSetDurationTest()
+    public async Task SetNullConvertsFiniteStunToInfinite()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var effects = server.System<SharedEntityEffectsSystem>();
+        var status = server.System<StatusEffectsSystem>();
+        var map = await pair.CreateTestMap();
+        EntityUid target = default;
+
+        await server.WaitPost(() =>
+        {
+            target = em.SpawnEntity("MobHuman", map.GridCoords);
+            server.System<SharedStunSystem>().TryAddStunDuration(target, TimeSpan.FromSeconds(0.1));
+            SetStun(effects, target, null);
+        });
+
+        await pair.RunSeconds(0.25f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(status.TryGetStatusEffect(target, SharedStunSystem.StunId, out var stun), Is.True);
+            Assert.That(em.GetComponent<StatusEffectComponent>(stun!.Value).EndEffectTime, Is.Null);
+            Assert.That(em.HasComponent<StunnedComponent>(target), Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Проверяет сокращение длительного оглушения через Set и его своевременное истечение.</summary>
+    [Test]
+    public async Task SetFiniteShortensLongStunAndExpires()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -26,32 +63,15 @@ public sealed class ModifyStunTest
         var map = await pair.CreateTestMap();
         EntityUid target = default;
 
-        void SetStun(TimeSpan? duration)
-        {
-            effects.TryApplyEffects(target,
-                [new SunriseModifyStun { Type = StatusEffectMetabolismType.Set, Time = duration }]);
-        }
-
         await server.WaitPost(() =>
         {
             target = em.SpawnEntity("MobHuman", map.GridCoords);
-            server.System<SharedStunSystem>().TryAddStunDuration(target, TimeSpan.FromSeconds(0.1));
-            SetStun(null);
-        });
-        await pair.RunSeconds(0.25f);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(status.TryGetStatusEffect(target, SharedStunSystem.StunId, out var stun), Is.True);
-            Assert.That(em.GetComponent<StatusEffectComponent>(stun!.Value).EndEffectTime, Is.Null);
-            Assert.That(em.HasComponent<StunnedComponent>(target), Is.True);
+            SetStun(effects, target, TimeSpan.FromSeconds(10));
+            SetStun(effects, target, TimeSpan.FromSeconds(0.5));
         });
 
-        await server.WaitPost(() =>
-        {
-            SetStun(TimeSpan.FromSeconds(10));
-            SetStun(TimeSpan.FromSeconds(0.5));
-        });
         await pair.RunTicksSync(3);
+
         await server.WaitAssertion(() =>
         {
             Assert.That(status.TryGetStatusEffect(target, SharedStunSystem.StunId, out var stun), Is.True);
@@ -59,24 +79,45 @@ public sealed class ModifyStunTest
             Assert.That(remaining, Is.GreaterThan(TimeSpan.Zero).And.LessThan(TimeSpan.FromSeconds(1)));
             Assert.That(em.HasComponent<StunnedComponent>(target), Is.True);
         });
+
         await pair.RunSeconds(0.75f);
+
         await server.WaitAssertion(() =>
         {
             Assert.That(status.HasStatusEffect(target, SharedStunSystem.StunId), Is.False);
             Assert.That(em.HasComponent<StunnedComponent>(target), Is.False);
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Проверяет немедленное снятие активного оглушения при установке нулевой длительности.</summary>
+    [Test]
+    public async Task SetZeroRemovesActiveStunImmediately()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var effects = server.System<SharedEntityEffectsSystem>();
+        var status = server.System<StatusEffectsSystem>();
+        var map = await pair.CreateTestMap();
+        EntityUid target = default;
+
         await server.WaitPost(() =>
         {
-            SetStun(TimeSpan.FromSeconds(10));
-            SetStun(TimeSpan.Zero);
+            target = em.SpawnEntity("MobHuman", map.GridCoords);
+            SetStun(effects, target, TimeSpan.FromSeconds(10));
+            SetStun(effects, target, TimeSpan.Zero);
         });
+
         await pair.RunTicksSync(3);
+
         await server.WaitAssertion(() =>
         {
             Assert.That(status.HasStatusEffect(target, SharedStunSystem.StunId), Is.False);
             Assert.That(em.HasComponent<StunnedComponent>(target), Is.False);
         });
+
         await pair.CleanReturnAsync();
     }
 }

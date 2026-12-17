@@ -6,6 +6,7 @@ using Content.Shared._Sunrise.TTS;
 using Content.Shared.Chat.TypingIndicator;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult;
+using Content.Server._Sunrise.ClockworkCult.Items;
 using Content.Server._Sunrise.ClockworkCult.Mobs;
 using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Server.Ghost.Roles;
@@ -16,6 +17,10 @@ using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.ItemEnchant;
+using Content.Shared._Sunrise.Hands;
+using Content.Shared.Materials;
+using Content.Shared.Movement.Events;
+using Content.Shared.Silicons.Borgs;
 using Content.Shared._Sunrise.RadialConstruction;
 using Content.Shared._Sunrise.Weapons.Ranged;
 using Content.Shared.StepTrigger.Components;
@@ -73,10 +78,10 @@ public sealed class ClockworkCogscarabAndGolemTest
 
     /// <summary>
     /// Проверяет жизненный цикл когскараба: разрядка/урон при 0с, подзавод у маяка (гаечный ключ не заряжает),
-    /// скрытие, запрет строить фабрикатор, подбор культистом с сохранением пилота/модулей и активация оболочки из руки.
+    /// скрытие, запрет строить фабрикатор, подбор культистом с сохранением пилота/модулей и автоматическая выдача роли фабрикатором.
     /// </summary>
     [Test]
-    public async Task CogscarabLifecyclePickupAndShellActivationTest()
+    public async Task CogscarabLifecyclePickupAndFabricatorTest()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var server = pair.Server;
@@ -101,17 +106,24 @@ public sealed class ClockworkCogscarabAndGolemTest
             AddStationArea(em, map.Grid);
             cultist = em.SpawnEntity("MobHuman", coords);
             Assert.That(cultistSys.TryConvertCultist(cultist, giveConversionItem: false), Is.True);
+            fabricator = em.SpawnEntity("SunriseCogscarabFabricator", coords);
+            var fab = em.GetComponent<CogscarabFabricatorComponent>(fabricator);
+            fab.MaxActiveDrones = 1;
+            Assert.That(em.HasComponent<GhostRoleComponent>(fabricator), Is.False);
+            fab.NextProduction = server.ResolveDependency<IGameTiming>().CurTime;
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
             var nonCultist = em.SpawnEntity("MobHuman", coords);
-
-            // Активация оболочки из руки культиста выгружает когскараба на сетку.
-            var handShell = em.SpawnEntity("SunriseCogscarabShell", coords);
-            Assert.That(hands.TryPickupAnyHand(cultist, handShell), Is.True);
-            Assert.That(interaction.UseInHandInteraction(cultist, handShell, checkCanInteract: false), Is.True);
-            var ghostRole = em.GetComponent<GhostRoleComponent>(handShell);
+            var ghostRole = em.GetComponent<GhostRoleComponent>(fabricator);
             var playerSession = playerMan.Sessions.First();
             Assert.That(ghostRoleSys.Takeover(playerSession, ghostRole.Identifier), Is.True);
             mind = mindSys.GetMind(playerSession.UserId)!.Value;
             scarab = em.GetComponent<MindComponent>(mind).OwnedEntity!.Value;
+            Assert.That(em.HasComponent<GhostRoleComponent>(fabricator), Is.False);
+            Assert.That(ghostRoleSys.Takeover(playerSession, ghostRole.Identifier), Is.False);
+            Assert.That(em.GetComponent<CogscarabFabricatorComponent>(fabricator).ProducedEntities.Single(), Is.EqualTo(scarab));
             Assert.That(em.GetComponent<MetaDataComponent>(scarab).EntityPrototype?.ID, Is.EqualTo("SunriseMobCogscarab"));
             Assert.That(containerSys.IsEntityInContainer(scarab), Is.False);
             Assert.That(em.GetComponent<TransformComponent>(scarab).ParentUid, Is.EqualTo(map.Grid.Owner));
@@ -120,7 +132,7 @@ public sealed class ClockworkCogscarabAndGolemTest
             Assert.That(chassis.Active, Is.True);
             Assert.That(chassis.ModuleContainer.ContainedEntities.Count, Is.EqualTo(3));
             modules = chassis.ModuleContainer.ContainedEntities.ToArray();
-            Assert.That(em.GetComponent<ClockworkCultistComponent>(scarab).PrepareMagicAction, Is.Null);
+            Assert.That(em.GetComponent<ClockworkCultistComponent>(scarab).PrepareMagicAction, Is.Not.Null);
 
             // Иммунитет к EMP.
             em.AddComponent<Content.Shared.Power.Components.BatteryComponent>(scarab);
@@ -158,7 +170,19 @@ public sealed class ClockworkCogscarabAndGolemTest
             var chassis = em.GetComponent<BorgChassisComponent>(scarab);
             Assert.That(chassis.Active, Is.True);
             Assert.That(chassis.ModuleContainer.ContainedEntities, Is.EqualTo(modules));
-            Assert.That(hands.TryDrop(cultist, scarab), Is.True);
+            var move = new MoveInputEvent((scarab, em.GetComponent<InputMoverComponent>(scarab)),
+                default, Direction.North, true);
+            em.EventBus.RaiseLocalEvent(scarab, ref move);
+            Assert.That(em.GetComponent<Content.Server.Resist.CanEscapeInventoryComponent>(scarab).IsEscaping, Is.True);
+        });
+
+        await pair.RunSeconds(5.3f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hands.IsHolding(cultist, scarab), Is.False);
+            Assert.That(containerSys.IsEntityInContainer(scarab), Is.False);
+            Assert.That(pair.Player!.AttachedEntity, Is.EqualTo(scarab));
+            Assert.That(em.GetComponent<BorgChassisComponent>(scarab).ModuleContainer.ContainedEntities, Is.EqualTo(modules));
 
             // При 0 с наносится урон и алерт становится максимальным.
             var scarabComp = em.GetComponent<CogscarabComponent>(scarab);
@@ -180,10 +204,7 @@ public sealed class ClockworkCogscarabAndGolemTest
             if (!bx.Anchored)
                 server.System<SharedTransformSystem>().AnchorEntity(beacon, bx);
 
-            fabricator = em.SpawnEntity("SunriseCogscarabFabricator", coords.Offset(new Vector2(2, 0)));
-            var fabComp = em.GetComponent<CogscarabFabricatorComponent>(fabricator);
-            em.GetComponent<CogscarabComponent>(scarab).Fabricator = fabricator;
-            fabComp.ProducedEntities.Add(scarab);
+            Assert.That(em.GetComponent<CogscarabComponent>(scarab).Fabricator, Is.EqualTo(fabricator));
         });
 
         await pair.RunSeconds(2.2f);
@@ -197,9 +218,152 @@ public sealed class ClockworkCogscarabAndGolemTest
         await server.WaitAssertion(() =>
         {
             Assert.That(em.Deleted(scarab), Is.True);
-            Assert.That(em.GetComponent<CogscarabFabricatorComponent>(fabricator).ProducedEntities.Contains(scarab), Is.False);
+            var fab = em.GetComponent<CogscarabFabricatorComponent>(fabricator);
+            Assert.That(fab.ProducedEntities, Is.Empty);
+            Assert.That(fab.ReadySlots, Is.Zero);
+            Assert.That(fab.NextProduction, Is.GreaterThan(server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromSeconds(119)));
+            fab.NextProduction = server.ResolveDependency<IGameTiming>().CurTime;
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<GhostRoleComponent>(fabricator), Is.True);
+            Assert.That(em.GetComponent<CogscarabFabricatorComponent>(fabricator).ReadySlots, Is.EqualTo(1));
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FabricatorAccumulatesTwoSlotsAndKeepsTheSecondAvailable()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var timing = server.ResolveDependency<IGameTiming>();
+        var map = await pair.CreateTestMap();
+        var roles = server.System<GhostRoleSystem>();
+        EntityUid uid = default;
+        await server.WaitAssertion(() =>
+        {
+            uid = em.SpawnEntity("SunriseCogscarabFabricator", map.GridCoords);
+            var fab = em.GetComponent<CogscarabFabricatorComponent>(uid);
+            Assert.That(fab.NextProduction, Is.EqualTo(timing.CurTime + TimeSpan.FromSeconds(120)));
+            fab.ProductionInterval = 0.1f;
+            fab.NextProduction = timing.CurTime;
+        });
+        await pair.RunSeconds(0.5f);
+        await server.WaitAssertion(() =>
+        {
+            var fab = em.GetComponent<CogscarabFabricatorComponent>(uid);
+            Assert.That(fab.ReadySlots, Is.EqualTo(2));
+            Assert.That(fab.ProducedEntities, Is.Empty);
+            var role = em.GetComponent<GhostRoleComponent>(uid);
+            Assert.That(roles.Takeover(server.ResolveDependency<IPlayerManager>().Sessions.First(), role.Identifier), Is.True);
+            Assert.That(fab.ReadySlots, Is.EqualTo(1));
+            Assert.That(fab.OccupiedSlots, Is.EqualTo(2));
+            Assert.That(roles.GhostRoles.Any(entry => entry.Owner == uid), Is.True);
+            var scarab = fab.ProducedEntities.Single();
+            em.DeleteEntity(uid);
+            Assert.That(roles.GhostRoles.Any(entry => entry.Owner == uid), Is.False);
+            Assert.That(em.GetComponent<CogscarabComponent>(scarab).Fabricator, Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task GripperEnchantRequiresHeldItem()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var hands = server.System<SharedHandsSystem>();
+        var magic = server.System<ClockworkItemEnchantSystem>();
+        var borgs = server.System<SharedBorgSystem>();
+        EntityUid scarab = default, shard = default, gripper = default;
+        await server.WaitAssertion(() =>
+        {
+            scarab = em.SpawnEntity("SunriseMobCogscarab", map.GridCoords);
+            var minds = server.System<SharedMindSystem>();
+            var (mind, _) = minds.CreateMind(null, "Scarab");
+            minds.TransferTo(mind, scarab);
+            var chassis = em.GetComponent<BorgChassisComponent>(scarab);
+            gripper = chassis.ModuleContainer.ContainedEntities.Single(uid =>
+                em.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "SunriseBorgModuleClockworkGripper");
+            borgs.SelectModule(scarab, gripper);
+            var cult = em.GetComponent<ClockworkCultistComponent>(scarab);
+            Assert.That(magic.CanToggleMidasAura(scarab, quiet: true), Is.False);
+            Assert.That(server.System<HandSpellSystem>().CanToggleHandSpell(scarab, cult.MidasSpellPrototype), Is.False);
+            var heart = em.SpawnEntity("SunriseHeartOfRatvar", map.GridCoords);
+            em.GetComponent<HeartOfRatvarComponent>(heart).CurseDial = false;
+            Assert.That(magic.CanPrepareMagic(scarab, quiet: true), Is.False);
+            Assert.That(magic.CanEnchant(heart, "ClockworkEnchantHeartEmp", scarab, quiet: true), Is.False);
+            em.DeleteEntity(heart);
+            shard = em.SpawnEntity("SunriseStrangeShard", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(scarab, shard), Is.True);
+            Assert.That(magic.TryPrepareMagic(scarab, cult.PrepareMagicAction!.Value), Is.True);
+            Assert.That(magic.CanEnchant(shard, "ClockworkEnchantShardEmp", scarab), Is.True);
+            magic.StartEnchantingItem(scarab, shard, "ClockworkEnchantShardEmp");
+            borgs.UnselectModule(scarab);
+            Assert.That(magic.CanEnchant(shard, "ClockworkEnchantShardEmp", scarab, quiet: true), Is.False);
+        });
+
+        await pair.RunSeconds(5.3f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<ActiveItemEnchantComponent>(shard), Is.False);
+            borgs.SelectModule(scarab, gripper);
+            Assert.That(hands.IsHolding(scarab, shard), Is.True);
+            magic.StartEnchantingItem(scarab, shard, "ClockworkEnchantShardEmp");
+        });
+        await pair.RunSeconds(5.3f);
+        await server.WaitAssertion(() => Assert.That(em.HasComponent<ActiveItemEnchantComponent>(shard), Is.True));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FabricatorRestartsIntervalOnReveal()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var disguise = server.System<DisguiseSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var map = await pair.CreateTestMap();
+        EntityUid uid = default;
+        await server.WaitAssertion(() =>
+        {
+            uid = em.SpawnEntity("SunriseCogscarabFabricator", map.GridCoords);
+            var fab = em.GetComponent<CogscarabFabricatorComponent>(uid);
+            fab.MaxActiveDrones = 1;
+            fab.NextProduction = timing.CurTime + TimeSpan.FromSeconds(1);
+            Assert.That(disguise.TryDisguise(uid, "LockerSteel"), Is.True);
+        });
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            var fab = em.GetComponent<CogscarabFabricatorComponent>(uid);
+            Assert.That(fab.ProducedEntities, Is.Empty);
+            Assert.That(disguise.TryRevealDisguise(uid), Is.True);
+            Assert.That(fab.NextProduction, Is.EqualTo(timing.CurTime + TimeSpan.FromSeconds(120)));
+            fab.NextProduction = timing.CurTime;
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            var fab = em.GetComponent<CogscarabFabricatorComponent>(uid);
+            Assert.That(fab.ProducedEntities, Is.Empty);
+            Assert.That(fab.ReadySlots, Is.EqualTo(1));
+            Assert.That(em.HasComponent<GhostRoleComponent>(uid), Is.True);
+            Assert.That(disguise.TryDisguise(uid, "TableWood"), Is.True);
+            Assert.That(em.HasComponent<GhostRoleComponent>(uid), Is.False);
+            fab.NextProduction = timing.CurTime;
+            Assert.That(disguise.TryRevealDisguise(uid), Is.True);
+            Assert.That(fab.NextProduction, Is.EqualTo(timing.CurTime + TimeSpan.FromSeconds(120)));
+            Assert.That(fab.ReadySlots, Is.EqualTo(1));
+            Assert.That(em.HasComponent<GhostRoleComponent>(uid), Is.True);
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -436,6 +600,43 @@ public sealed class ClockworkCogscarabAndGolemTest
         {
             em.DeleteEntity(map.MapUid);
             em.DeleteEntity(otherMap.MapUid);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BrassmakerKeepsRemainderAndFillsHeldStackOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+        var system = server.System<ClockworkBrassmakerSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", coords);
+            Assert.That(server.System<ClockworkCultistSystem>().TryConvertCultist(user, giveConversionItem: false), Is.True);
+            var maker = em.SpawnEntity("SunriseBrassmaker", coords);
+            var comp = em.GetComponent<ClockworkBrassmakerComponent>(maker);
+            var hands = server.System<SharedHandsSystem>();
+            var stack = em.SpawnEntity("SheetBrass1", coords);
+            Assert.That(hands.TryPickupAnyHand(user, maker), Is.True);
+            Assert.That(hands.TryPickupAnyHand(user, stack), Is.True);
+            foreach (var prototype in new[] { "MobMouse", "SunriseClockworkSlab", "SunriseStrangeShard" })
+            {
+                var excluded = em.SpawnEntity(prototype, coords);
+                em.EnsureComponent<PhysicalCompositionComponent>(excluded).MaterialComposition[comp.SteelMaterialId] = 400;
+                Assert.That(system.TryCollect((maker, comp), user, excluded, coords), Is.False);
+            }
+
+            var steel = em.SpawnEntity("SheetSteel1", coords);
+            server.System<SharedStackSystem>().SetCount((steel, null), 9);
+            Assert.That(system.TryCollect((maker, comp), user, steel, coords), Is.True);
+            Assert.That(system.TryProduceBrass((maker, comp), user), Is.True);
+            Assert.That(system.TryProduceBrass((maker, comp), user), Is.False);
+            Assert.That(em.GetComponent<StackComponent>(stack).Count, Is.EqualTo(3));
+            Assert.That(comp.StoredSteel, Is.EqualTo(100));
         });
         await pair.CleanReturnAsync();
     }

@@ -26,20 +26,36 @@ public sealed class MedicAreaEffectTest
         var em = server.EntMan;
         var mobState = server.System<MobStateSystem>();
         var map = await pair.CreateTestMap();
+        var spawned = new (EntProtoId Prototype, EntityUid Uid)[Medics.Length];
 
         await server.WaitAssertion(() =>
         {
             foreach (var prototype in Medics)
-            {
                 Assert.That(server.ProtoMan.HasIndex<EntityPrototype>(prototype.Id), Is.True, prototype.Id);
+        });
 
-                var medic = em.SpawnEntity(prototype.Id, map.GridCoords);
-                Assert.That(em.GetComponent<AreaEffectComponent>(medic).Effects, Is.Not.Empty, prototype.Id);
+        await server.WaitPost(() =>
+        {
+            for (var i = 0; i < Medics.Length; i++)
+                spawned[i] = (Medics[i], em.SpawnEntity(Medics[i].Id, map.GridCoords));
+        });
 
-                mobState.ChangeMobState(medic, MobState.Critical);
-                Assert.That(em.HasComponent<AreaEffectComponent>(medic), Is.False, prototype.Id);
-                em.DeleteEntity(medic);
-            }
+        await server.WaitAssertion(() =>
+        {
+            foreach (var (prototype, uid) in spawned)
+                Assert.That(em.GetComponent<AreaEffectComponent>(uid).Effects, Is.Not.Empty, prototype.Id);
+        });
+
+        await server.WaitPost(() =>
+        {
+            foreach (var (_, uid) in spawned)
+                mobState.ChangeMobState(uid, MobState.Critical);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            foreach (var (prototype, uid) in spawned)
+                Assert.That(em.HasComponent<AreaEffectComponent>(uid), Is.False, prototype.Id);
         });
 
         await pair.CleanReturnAsync();

@@ -37,6 +37,7 @@ public sealed class ConfusionTest
                 true);
         });
 
+        // Наблюдаем за сменами направления в течение 8 секунд (240 тиков), чтобы набрать переходы углов.
         for (var i = 0; i < 120; i++)
         {
             await pair.RunTicksSync(2);
@@ -56,8 +57,11 @@ public sealed class ConfusionTest
             });
         }
 
-        // При линейном изменении зерна каждый шаг поворачивал на один из двух соседних углов.
-        Assert.That(turns.Count, Is.GreaterThan(2), "Held input must not produce a regular circle.");
+        await server.WaitAssertion(() =>
+        {
+            // При линейном изменении зерна каждый шаг поворачивал на один из двух соседних углов.
+            Assert.That(turns.Count, Is.GreaterThan(2), "Held input must not produce a regular circle.");
+        });
 
         await server.WaitPost(() => status.TryRemoveStatusEffect(target, "StatusEffectConfusion"));
         await pair.RunTicksSync(2);
@@ -67,7 +71,7 @@ public sealed class ConfusionTest
             Assert.That(wish.X, Is.Zero.Within(0.001f));
             Assert.That(wish.Y, Is.EqualTo(1f).Within(0.001f));
         });
-        await server.WaitPost(() => entities.DeleteEntity(target));
+
         await pair.CleanReturnAsync();
     }
 }

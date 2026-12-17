@@ -25,7 +25,6 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 
 [TestFixture]
-[NonParallelizable]
 public sealed class ClockworkAiDefenseTest
 {
     [Test]

@@ -1,32 +1,32 @@
+using System;
 using System.Numerics;
-using Content.Server._Sunrise.Anomaly;
+using Content.Server.Atmos.Components;
 using Content.Shared._Sunrise.TimeDilation;
 using Content.Shared.Anomaly.Components;
-using Content.Shared.FixedPoint;
-using Content.Shared.Damage;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Body.Systems;
-using Content.Server.Atmos.Components;
-using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Systems;
+using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Temperature.Components;
 using Content.Shared.Temperature.Systems;
 using Robust.Shared.Containers;
-using Robust.Shared.Timing;
-using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Spawners;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Anomaly;
 
@@ -80,9 +80,11 @@ public sealed class TemporalAnomalyRecallTest
         {
             var effects = entities.EntityQueryEnumerator<TimedDespawnComponent, MetaDataComponent>();
             while (effects.MoveNext(out _, out _, out var metadata))
+            {
                 Assert.That(metadata.EntityPrototype?.ID,
                     Is.Not.EqualTo("EffectDesynchronizer"),
-                    "Recall feedback must disappear promptly even inside a field with 5% timer speed.");
+                    "Эффект десинхронизатора должен исчезать вовремя даже в поле с 5% скоростью таймеров.");
+            }
         });
         await pair.CleanReturnAsync();
     }
@@ -101,6 +103,7 @@ public sealed class TemporalAnomalyRecallTest
             anomaly = entities.SpawnEntity("SunriseTemporalRecallTest", map.GridCoords);
             target = entities.SpawnEntity("CrateGenericSteel", map.GridCoords.Offset(new Vector2(10f, 0f)));
         });
+
         for (var cycle = 0; cycle < 2; cycle++)
         {
             var entry = map.GridCoords.Offset(new Vector2(10f + cycle, 0f));
@@ -142,8 +145,9 @@ public sealed class TemporalAnomalyRecallTest
         var entry = map.GridCoords.Offset(new Vector2(2f, 0f));
         EntityUid target = default;
         float savedTemperature = 0f, savedHunger = 0f, savedThirst = 0f, savedBlood = 0f;
+        bool stunAdded = false, speedAdded = false, frictionAdded = false;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             target = entities.SpawnEntity("MobHuman", entry);
             entities.RemoveComponent<BarotraumaComponent>(target);
@@ -154,17 +158,16 @@ public sealed class TemporalAnomalyRecallTest
             var needs = entities.GetComponent<SatiationComponent>(target);
             savedHunger = satiation.GetValueOrNull((target, needs), SatiationSystem.Hunger)!.Value;
             savedThirst = satiation.GetValueOrNull((target, needs), SatiationSystem.Thirst)!.Value;
-            Assert.That(statuses.TrySetStatusEffectDuration(target, "StatusEffectStunned", TimeSpan.FromSeconds(1.5)),
-                Is.True);
+            stunAdded = statuses.TrySetStatusEffectDuration(target, "StatusEffectStunned", TimeSpan.FromSeconds(1.5));
             var movementStatuses = server.System<MovementModStatusSystem>();
-            Assert.That(movementStatuses.TryAddMovementSpeedModDuration(target,
-                    "TaserSlowdownStatusEffect",
-                    TimeSpan.FromSeconds(1.5),
-                    0.3f,
-                    0.4f),
-                Is.True);
-            Assert.That(movementStatuses.TryAddFrictionModDuration(target, TimeSpan.FromSeconds(1.5), 0.6f, 0.7f),
-                Is.True);
+            speedAdded = movementStatuses.TryAddMovementSpeedModDuration(
+                target,
+                "TaserSlowdownStatusEffect",
+                TimeSpan.FromSeconds(1.5),
+                0.3f,
+                0.4f);
+            frictionAdded = movementStatuses.TryAddFrictionModDuration(target, TimeSpan.FromSeconds(1.5), 0.6f, 0.7f);
+
             var anomaly = entities.SpawnEntity("SunriseTemporalRecallTest", map.GridCoords);
             var pulse = new AnomalyPulseEvent(anomaly, 1f, 1f, 1f);
             entities.EventBus.RaiseLocalEvent(anomaly, ref pulse, true);
@@ -179,10 +182,19 @@ public sealed class TemporalAnomalyRecallTest
             statuses.TrySetStatusEffectDuration(target, "StatusEffectKnockdown", TimeSpan.FromSeconds(30));
             server.System<MobStateSystem>().ChangeMobState(target, MobState.Dead);
         });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(stunAdded, Is.True);
+            Assert.That(speedAdded, Is.True);
+            Assert.That(frictionAdded, Is.True);
+        });
+
         await pair.RunSeconds(2.7f);
         await server.WaitAssertion(() =>
             Assert.That(transform.GetWorldPosition(target),
                 Is.Not.EqualTo(transform.ToMapCoordinates(entry).Position)));
+
         await pair.RunSeconds(0.35f);
         await server.WaitAssertion(() =>
         {
@@ -231,6 +243,7 @@ public sealed class TemporalAnomalyRecallTest
         var outside = map.GridCoords.Offset(new Vector2(20f, 0f));
         EntityUid target = default, holder = default;
         Container container = default;
+        var attached = false;
 
         await server.WaitPost(() =>
         {
@@ -242,22 +255,25 @@ public sealed class TemporalAnomalyRecallTest
             var pulse = new AnomalyPulseEvent(anomaly, 1f, 1f, 1f);
             entities.EventBus.RaiseLocalEvent(anomaly, ref pulse, true);
         });
+
         await pair.RunSeconds(0.7f);
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             transform.SetCoordinates(target, outside);
             if (mode == "container")
             {
                 container = containers.EnsureContainer<Container>(holder, "temporal-test");
-                Assert.That(containers.Insert(target, container), Is.True);
+                attached = containers.Insert(target, container);
             }
             else if (mode == "pulling")
-                Assert.That(pulling.TryStartPull(target, holder), Is.True);
+                attached = pulling.TryStartPull(target, holder);
             else if (mode == "buckled")
-                Assert.That(server.System<SharedBuckleSystem>().TryBuckle(target, target, holder), Is.True);
+                attached = server.System<SharedBuckleSystem>().TryBuckle(target, target, holder);
             else
-                Assert.That(pulling.TryStartPull(holder, target), Is.True);
+                attached = pulling.TryStartPull(holder, target);
         });
+        await server.WaitAssertion(() => Assert.That(attached, Is.True));
+
         await pair.RunSeconds(2f);
         await server.WaitAssertion(() =>
         {
@@ -313,6 +329,7 @@ public sealed class TemporalAnomalyRecallTest
                 entities.EventBus.RaiseLocalEvent(anomaly, ref pulse, true);
             }
         });
+
         await pair.RunSeconds(0.7f);
         await server.WaitPost(() =>
         {

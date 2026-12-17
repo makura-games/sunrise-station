@@ -11,6 +11,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.StatusEffectNew;
+using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -34,7 +35,7 @@ public sealed class ClockworkSlabStunTest
         """;
 
     [Test]
-    public async Task SlabHoldsTargetForCuffingAndDrainsUntilStaminaCrit()
+    public async Task SlabKnocksDownWithoutParalysisAndDrainsUntilStaminaCrit()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -42,7 +43,6 @@ public sealed class ClockworkSlabStunTest
         var map = await pair.CreateTestMap();
         var hands = server.System<SharedHandsSystem>();
         var cuffs = server.System<SharedCuffableSystem>();
-        var blocker = server.System<ActionBlockerSystem>();
         var status = server.System<StatusEffectsSystem>();
         EntityUid user = default, target = default, handcuffs = default, slab = default;
         bool prepared = false, startedCuffing = false;
@@ -64,7 +64,8 @@ public sealed class ClockworkSlabStunTest
         await server.WaitAssertion(() =>
         {
             Assert.That(prepared, Is.True);
-            Assert.That(blocker.CanMove(target), Is.False, "Жертва не должна уползать после первой секунды.");
+            Assert.That(em.HasComponent<KnockedDownComponent>(target), Is.True);
+            Assert.That(em.HasComponent<StunnedComponent>(target), Is.False);
         });
         await server.WaitPost(() => startedCuffing = cuffs.TryCuffing(user, target, handcuffs));
         await pair.RunSeconds(3.6f);
@@ -72,7 +73,7 @@ public sealed class ClockworkSlabStunTest
         {
             Assert.That(startedCuffing, Is.True);
             Assert.That(cuffs.IsCuffed((target, null)), Is.True);
-            Assert.That(blocker.CanMove(target), Is.False);
+            Assert.That(em.HasComponent<KnockedDownComponent>(target), Is.False);
         });
 
         await pair.RunSeconds(1f);

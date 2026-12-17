@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Content.Shared._Sunrise.TimeDilation;
 using Content.Shared.Movement.Components;
@@ -22,6 +23,7 @@ public sealed class TemporalAnomalyPvsTest
         var clientDilation = client.System<SharedTimeDilationSystem>();
         var transform = server.System<SharedTransformSystem>();
         var subscribers = server.System<SharedViewSubscriberSystem>();
+        var visibility = server.System<SharedVisibilitySystem>();
         var station = await pair.CreateTestMap();
         var remote = await pair.CreateTestMap();
         var originalBody = pair.Player!.AttachedEntity;
@@ -29,10 +31,11 @@ public sealed class TemporalAnomalyPvsTest
         var originalBudget = client.CfgMan.GetCVar(CVars.NetPVSEntityBudget);
         EntityUid observer = default, camera = default, field = default;
         NetEntity netField = default;
+        const ushort hiddenLayer = 1 << 8;
 
         try
         {
-            await server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
                 server.CfgMan.SetCVar(CVars.NetPVS, true);
                 observer = entities.SpawnEntity(null, remote.GridCoords);
@@ -53,22 +56,22 @@ public sealed class TemporalAnomalyPvsTest
 
             await client.WaitPost(() => client.CfgMan.SetCVar(CVars.NetPVSEntityBudget, 0));
             await pair.RunTicksSync(8);
-            await server.WaitAssertion(() => subscribers.AddViewSubscriber(camera, pair.Player));
+            await server.WaitPost(() => subscribers.AddViewSubscriber(camera, pair.Player));
             await pair.RunTicksSync(12);
-            await client.WaitAssertion(() => Assert.That(IsPresent(), Is.False, "The field respects the new entity budget."));
+            await client.WaitAssertion(() =>
+                Assert.That(IsPresent(), Is.False, "Поле учитывает уменьшенный лимит сущностей PVS."));
 
-            var visibility = server.System<SharedVisibilitySystem>();
-            const ushort hiddenLayer = 1 << 8;
-            await server.WaitAssertion(() => visibility.AddLayer(field, hiddenLayer));
+            await server.WaitPost(() => visibility.AddLayer(field, hiddenLayer));
             await client.WaitPost(() => client.CfgMan.SetCVar(CVars.NetPVSEntityBudget, originalBudget));
             await pair.RunTicksSync(12);
-            await client.WaitAssertion(() => Assert.That(IsPresent(), Is.False, "The field respects the eye visibility mask."));
+            await client.WaitAssertion(() =>
+                Assert.That(IsPresent(), Is.False, "Поле учитывает маску видимости камеры."));
 
-            await server.WaitAssertion(() => visibility.RemoveLayer(field, hiddenLayer));
+            await server.WaitPost(() => visibility.RemoveLayer(field, hiddenLayer));
             await pair.RunTicksSync(12);
             await client.WaitAssertion(CheckReceived);
 
-            await server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
                 server.System<SharedEyeSystem>().SetPvsScale(camera, 1f);
                 var contentEye = entities.AddComponent<ContentEyeComponent>(camera);
@@ -77,15 +80,15 @@ public sealed class TemporalAnomalyPvsTest
             await pair.RunTicksSync(12);
             await client.WaitAssertion(CheckReceived);
 
-            await server.WaitAssertion(() => subscribers.RemoveViewSubscriber(camera, pair.Player));
+            await server.WaitPost(() => subscribers.RemoveViewSubscriber(camera, pair.Player));
             await pair.RunTicksSync(12);
             await client.WaitAssertion(() => Assert.That(IsPresent(), Is.False));
 
-            await server.WaitAssertion(() => transform.SetCoordinates(observer, station.GridCoords.Offset(Vector2.UnitX * 49f)));
+            await server.WaitPost(() => transform.SetCoordinates(observer, station.GridCoords.Offset(Vector2.UnitX * 49f)));
             await pair.RunTicksSync(12);
             await client.WaitAssertion(CheckReceived);
 
-            await server.WaitAssertion(() => dilation.SetFieldRadius(field, 3f));
+            await server.WaitPost(() => dilation.SetFieldRadius(field, 3f));
             await pair.RunTicksSync(12);
             await client.WaitAssertion(() => Assert.That(IsPresent(), Is.False));
         }
@@ -104,11 +107,11 @@ public sealed class TemporalAnomalyPvsTest
         await pair.CleanReturnAsync();
 
         bool IsPresent() => client.EntMan.TryGetEntity(netField, out var uid) &&
-            (client.EntMan.GetComponent<MetaDataComponent>(uid.Value).Flags & MetaDataFlags.Detached) == 0;
+                            (client.EntMan.GetComponent<MetaDataComponent>(uid.Value).Flags & MetaDataFlags.Detached) == 0;
 
         void CheckReceived()
         {
-            Assert.That(IsPresent(), Is.True, "The circle intersects the view while its center is outside ordinary PVS.");
+            Assert.That(IsPresent(), Is.True, "Поле пересекает область обзора, даже если центр вне PVS.");
             var uid = client.EntMan.GetEntity(netField);
             var comp = client.EntMan.GetComponent<TimeDilationFieldComponent>(uid);
             Assert.That(comp.Shader, Is.EqualTo("SunriseTemporalAnomalyAftermath"));
@@ -119,7 +122,7 @@ public sealed class TemporalAnomalyPvsTest
     [Test]
     public async Task LateConnectionReceivesTheCurrentExpansion()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
         var (server, client) = pair;
         var entities = server.EntMan;
         var fields = server.System<SharedTimeDilationSystem>();
@@ -133,7 +136,7 @@ public sealed class TemporalAnomalyPvsTest
 
         try
         {
-            await server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
                 server.CfgMan.SetCVar(CVars.NetPVS, true);
                 var map = maps.CreateMap(out _);
@@ -146,15 +149,16 @@ public sealed class TemporalAnomalyPvsTest
             await pair.RunSeconds(11.5f);
             await pair.Connect();
             var clientFields = client.System<SharedTimeDilationSystem>();
-            await server.WaitAssertion(() => server.PlayerMan.SetAttachedEntity(pair.Player!, observer));
+            await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, observer));
             await pair.RunTicksSync(14);
 
-            await server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
                 sample = timing.CurTime;
                 radius = fields.GetFieldRadius((field, entities.GetComponent<TimeDilationFieldComponent>(field)), sample);
-                Assert.That(radius, Is.InRange(35f, 49f));
             });
+            await server.WaitAssertion(() => Assert.That(radius, Is.InRange(35f, 49f)));
+
             await client.WaitAssertion(() =>
             {
                 Assert.That(client.EntMan.TryGetEntity(netField, out var uid), Is.True);

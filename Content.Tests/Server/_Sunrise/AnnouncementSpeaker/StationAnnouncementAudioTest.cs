@@ -1,11 +1,11 @@
 using System;
 using System.IO;
-using Content.Shared._Sunrise.AnnouncementSpeaker;
 using Content.Server._Sunrise.AnnouncementSpeaker;
+using Content.Shared._Sunrise.AnnouncementSpeaker;
 using NUnit.Framework;
 using Robust.Shared.Audio;
 
-namespace Content.Tests.Shared._Sunrise.AnnouncementSpeaker;
+namespace Content.Tests.Server._Sunrise.AnnouncementSpeaker;
 
 [TestFixture]
 public sealed class StationAnnouncementAudioTest

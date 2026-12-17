@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Content.Server.Physics.Components;
 using Content.Server.Radiation.Components;
@@ -26,43 +27,51 @@ public sealed class TimeDilationAnomalyEffectsTest
         var map = await pair.CreateTestMap();
         EntityUid source = default, modifier = default, receiver = default;
         TimeSpan remaining = default;
-        var originalInterval = 0f;
+        var originalInterval = radiation.GridcastUpdateRate;
 
-        await server.WaitAssertion(() =>
+        try
         {
-            originalInterval = radiation.GridcastUpdateRate;
-            config.SetCVar(CCVars.RadiationGridcastUpdateRate, 0.1f);
-            source = entities.SpawnEntity("AnomalyGravity", map.GridCoords);
-            radiation.SetIntensity(source, 5f);
-            modifier = entities.SpawnEntity(null, map.GridCoords);
-            receiver = entities.SpawnEntity(null, map.GridCoords.Offset(Vector2.UnitX));
-            radiation.SetCanReceive(receiver, true);
-        });
+            await server.WaitPost(() =>
+            {
+                config.SetCVar(CCVars.RadiationGridcastUpdateRate, 0.1f);
+                source = entities.SpawnEntity("AnomalyGravity", map.GridCoords);
+                radiation.SetIntensity(source, 5f);
+                modifier = entities.SpawnEntity(null, map.GridCoords);
+                receiver = entities.SpawnEntity(null, map.GridCoords.Offset(Vector2.UnitX));
+                radiation.SetCanReceive(receiver, true);
+            });
 
-        await pair.RunSeconds(0.25f);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(entities.GetComponent<RadiationReceiverComponent>(receiver).CurrentRadiation, Is.Positive);
-            remaining = entities.GetComponent<RandomWalkComponent>(source).NextStepTime - timing.CurTime;
-            dilation.Apply(source, modifier, timing.CurTime + TimeSpan.FromSeconds(2), new(1f, 1f, 1f, 0f));
-        });
+            await pair.RunSeconds(0.25f);
+            await server.WaitAssertion(() =>
+                Assert.That(entities.GetComponent<RadiationReceiverComponent>(receiver).CurrentRadiation, Is.Positive));
 
-        await pair.RunSeconds(0.5f);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(entities.GetComponent<RadiationReceiverComponent>(receiver).CurrentRadiation, Is.Zero);
-            var afterFreeze = entities.GetComponent<RandomWalkComponent>(source).NextStepTime - timing.CurTime;
-            Assert.That(afterFreeze.TotalSeconds, Is.EqualTo(remaining.TotalSeconds).Within(timing.TickPeriod.TotalSeconds));
-            dilation.RemoveSource(source, modifier);
-        });
+            await server.WaitPost(() =>
+            {
+                remaining = entities.GetComponent<RandomWalkComponent>(source).NextStepTime - timing.CurTime;
+                dilation.Apply(source, modifier, timing.CurTime + TimeSpan.FromSeconds(2), new(1f, 1f, 1f, 0f));
+            });
 
-        await pair.RunSeconds(0.25f);
-        await server.WaitAssertion(() =>
+            await pair.RunSeconds(0.5f);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(entities.GetComponent<RadiationReceiverComponent>(receiver).CurrentRadiation, Is.Zero);
+                var afterFreeze = entities.GetComponent<RandomWalkComponent>(source).NextStepTime - timing.CurTime;
+                Assert.That(afterFreeze.TotalSeconds, Is.EqualTo(remaining.TotalSeconds).Within(timing.TickPeriod.TotalSeconds));
+            });
+
+            await server.WaitPost(() => dilation.RemoveSource(source, modifier));
+            await pair.RunSeconds(0.25f);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(entities.GetComponent<RadiationReceiverComponent>(receiver).CurrentRadiation, Is.Positive);
+                Assert.That(entities.GetComponent<RandomWalkComponent>(source).NextStepTime - timing.CurTime, Is.LessThan(remaining));
+            });
+        }
+        finally
         {
-            Assert.That(entities.GetComponent<RadiationReceiverComponent>(receiver).CurrentRadiation, Is.Positive);
-            Assert.That(entities.GetComponent<RandomWalkComponent>(source).NextStepTime - timing.CurTime, Is.LessThan(remaining));
-            config.SetCVar(CCVars.RadiationGridcastUpdateRate, originalInterval);
-        });
+            await server.WaitPost(() => config.SetCVar(CCVars.RadiationGridcastUpdateRate, originalInterval));
+        }
+
         await pair.CleanReturnAsync();
     }
 }

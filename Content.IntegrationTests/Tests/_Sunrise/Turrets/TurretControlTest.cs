@@ -8,11 +8,11 @@ using Content.Shared.Turrets;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Turrets;
 
 [TestFixture]
-[NonParallelizable]
 public sealed class TurretControlTest
 {
     [TestPrototypes]
@@ -34,72 +34,138 @@ public sealed class TurretControlTest
           fireMode: BulletEnergyTurretDisabler
         """;
 
+    private static (EntityUid Core, EntityUid Brain) CreateController(
+        IEntityManager em,
+        SharedContainerSystem containers,
+        EntityCoordinates coords,
+        string profile)
+    {
+        var core = em.SpawnEntity("PlayerStationAiEmpty", coords);
+        var brain = em.SpawnEntity("StationAiBrain", coords);
+        em.RemoveComponent<InputMoverComponent>(brain);
+        containers.Insert(brain, containers.GetContainer(core, StationAiCoreComponent.Container));
+        em.AddComponent<StationAiTurretControllerComponent>(core).Profile = profile;
+        return (core, brain);
+    }
+
     [Test]
-    public async Task IndependentControllersSwitchPolicyAndRestoreOriginalState()
+    public async Task HigherPriorityControllerOverridesAndTieKeepsExisting()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var em = server.EntMan;
+        var containers = server.System<SharedContainerSystem>();
+        var control = server.System<TurretControlSystem>();
         var map = await pair.CreateTestMap();
+        EntityUid turret = default;
+        (EntityUid Core, EntityUid Brain) low = default, high = default, equal = default;
+
+        await server.WaitPost(() =>
+        {
+            low = CreateController(em, containers, map.GridCoords, "SunriseTestTurretControlLow");
+            turret = em.SpawnEntity("WeaponEnergyTurretAI", map.GridCoords);
+        });
+
         await server.WaitAssertion(() =>
         {
-            var containers = server.System<SharedContainerSystem>();
-            (EntityUid Core, EntityUid Brain) CreateController(string profile)
-            {
-                var core = em.SpawnEntity("PlayerStationAiEmpty", map.GridCoords);
-                var brain = em.SpawnEntity("StationAiBrain", map.GridCoords);
-                em.RemoveComponent<InputMoverComponent>(brain);
-                containers.Insert(brain, containers.GetContainer(core, StationAiCoreComponent.Container));
-                em.AddComponent<StationAiTurretControllerComponent>(core).Profile = profile;
-                return (core, brain);
-            }
+            Assert.That(em.GetComponent<DeployableTurretComponent>(turret).Enabled, Is.False);
+            Assert.That(em.GetComponent<BatteryWeaponFireModesComponent>(turret).CurrentFireMode, Is.Zero);
+        });
 
-            var low = CreateController("SunriseTestTurretControlLow");
-            var turret = em.SpawnEntity("WeaponEnergyTurretAI", map.GridCoords);
-            var human = em.SpawnEntity("MobHuman", map.GridCoords);
-            var mouse = em.SpawnEntity("MobMouse", map.GridCoords);
-            var pai = em.SpawnEntity("PersonalAI", map.GridCoords);
-            var control = server.System<TurretControlSystem>();
-            var targeting = server.System<SharedTurretControlSystem>();
-            var modes = em.GetComponent<BatteryWeaponFireModesComponent>(turret);
-            var deployable = em.GetComponent<DeployableTurretComponent>(turret);
-            Assert.That(deployable.Enabled, Is.False);
-            Assert.That(modes.CurrentFireMode, Is.Zero);
-
-            control.RefreshControl();
+        await server.WaitPost(() => control.RefreshControl());
+        await server.WaitAssertion(() =>
+        {
             var active = em.GetComponent<TurretControlComponent>(turret);
             Assert.That(active.Controller, Is.EqualTo(low.Core));
-            Assert.That(deployable.Enabled, Is.True);
-            Assert.That(modes.CurrentFireMode, Is.EqualTo(1));
+            Assert.That(em.GetComponent<DeployableTurretComponent>(turret).Enabled, Is.True);
+            Assert.That(em.GetComponent<BatteryWeaponFireModesComponent>(turret).CurrentFireMode, Is.EqualTo(1));
+        });
+
+        await server.WaitPost(() =>
+        {
+            high = CreateController(em, containers, map.GridCoords, "SunriseTestTurretControlHigh");
+            control.RefreshControl();
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<TurretControlComponent>(turret).Controller, Is.EqualTo(high.Core));
+            Assert.That(em.GetComponent<BatteryWeaponFireModesComponent>(turret).CurrentFireMode, Is.Zero);
+        });
+
+        await server.WaitPost(() =>
+        {
+            equal = CreateController(em, containers, map.GridCoords, "SunriseTestTurretControlHigh");
+            control.RefreshControl();
+        });
+        await server.WaitAssertion(() =>
+            Assert.That(em.GetComponent<TurretControlComponent>(turret).Controller, Is.EqualTo(high.Core)));
+
+        await server.WaitPost(() =>
+        {
+            em.RemoveComponent<StationAiTurretControllerComponent>(high.Core);
+            control.RefreshControl();
+        });
+        await server.WaitAssertion(() =>
+            Assert.That(em.GetComponent<TurretControlComponent>(turret).Controller, Is.EqualTo(equal.Core)));
+
+        await server.WaitPost(() =>
+        {
+            em.RemoveComponent<StationAiTurretControllerComponent>(equal.Core);
+            control.RefreshControl();
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<TurretControlComponent>(turret).Controller, Is.EqualTo(low.Core));
+            Assert.That(em.GetComponent<BatteryWeaponFireModesComponent>(turret).CurrentFireMode, Is.EqualTo(1));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ControllerFiltersTargetsAndRestoresOnBrainDeath()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var containers = server.System<SharedContainerSystem>();
+        var control = server.System<TurretControlSystem>();
+        var targeting = server.System<SharedTurretControlSystem>();
+        var map = await pair.CreateTestMap();
+        EntityUid turret = default, human = default, mouse = default, pai = default;
+        (EntityUid Core, EntityUid Brain) controller = default;
+
+        await server.WaitPost(() =>
+        {
+            controller = CreateController(em, containers, map.GridCoords, "SunriseTestTurretControlLow");
+            turret = em.SpawnEntity("WeaponEnergyTurretAI", map.GridCoords);
+            human = em.SpawnEntity("MobHuman", map.GridCoords);
+            mouse = em.SpawnEntity("MobMouse", map.GridCoords);
+            pai = em.SpawnEntity("PersonalAI", map.GridCoords);
+            control.RefreshControl();
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var active = em.GetComponent<TurretControlComponent>(turret);
             Assert.That(targeting.IsValidTarget((turret, active), human), Is.True);
             Assert.That(targeting.IsValidTarget((turret, active), mouse), Is.False);
             Assert.That(targeting.IsValidTarget((turret, active), pai), Is.False);
-
-            var high = CreateController("SunriseTestTurretControlHigh");
-            control.RefreshControl();
-            Assert.That(active.Controller, Is.EqualTo(high.Core));
-            Assert.That(modes.CurrentFireMode, Is.Zero);
-            Assert.That(targeting.IsValidTarget((turret, active), human), Is.False);
-            Assert.That(targeting.IsValidTarget((turret, active), mouse), Is.True);
-            Assert.That(targeting.IsValidTarget((turret, active), pai), Is.False);
-
-            var equal = CreateController("SunriseTestTurretControlHigh");
-            control.RefreshControl();
-            Assert.That(active.Controller, Is.EqualTo(high.Core));
-            em.RemoveComponent<StationAiTurretControllerComponent>(high.Core);
-            control.RefreshControl();
-            Assert.That(active.Controller, Is.EqualTo(equal.Core));
-            em.RemoveComponent<StationAiTurretControllerComponent>(equal.Core);
-            control.RefreshControl();
-            Assert.That(active.Controller, Is.EqualTo(low.Core));
-            Assert.That(modes.CurrentFireMode, Is.EqualTo(1));
-
-            server.System<MobStateSystem>().ChangeMobState(low.Brain, MobState.Dead);
-            control.RefreshControl();
-            Assert.That(em.HasComponent<TurretControlComponent>(turret), Is.False);
-            Assert.That(deployable.Enabled, Is.False);
-            Assert.That(modes.CurrentFireMode, Is.Zero);
         });
+
+        await server.WaitPost(() =>
+        {
+            server.System<MobStateSystem>().ChangeMobState(controller.Brain, MobState.Dead);
+            control.RefreshControl();
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<TurretControlComponent>(turret), Is.False);
+            Assert.That(em.GetComponent<DeployableTurretComponent>(turret).Enabled, Is.False);
+            Assert.That(em.GetComponent<BatteryWeaponFireModesComponent>(turret).CurrentFireMode, Is.Zero);
+        });
+
         await pair.CleanReturnAsync();
     }
 
@@ -109,22 +175,28 @@ public sealed class TurretControlTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var em = server.EntMan;
+        var containers = server.System<SharedContainerSystem>();
         var map = await pair.CreateTestMap();
+        EntityUid turret = default;
+
+        await server.WaitPost(() =>
+        {
+            CreateController(em, containers, map.GridCoords, "SunriseTestTurretControlLow");
+            turret = em.SpawnEntity("WeaponEnergyTurretAI", map.GridCoords);
+            server.System<TurretControlSystem>().RefreshControl();
+        });
+
+        await server.WaitAssertion(() =>
+            Assert.That(em.GetComponent<BatteryWeaponFireModesComponent>(turret).CurrentFireMode, Is.EqualTo(1)));
+
+        await server.WaitPost(() => em.RemoveComponent<TurretControlComponent>(turret));
+
         await server.WaitAssertion(() =>
         {
-            var core = em.SpawnEntity("PlayerStationAiEmpty", map.GridCoords);
-            var brain = em.SpawnEntity("StationAiBrain", map.GridCoords);
-            em.RemoveComponent<InputMoverComponent>(brain);
-            var containers = server.System<SharedContainerSystem>();
-            containers.Insert(brain, containers.GetContainer(core, StationAiCoreComponent.Container));
-            em.AddComponent<StationAiTurretControllerComponent>(core).Profile = "SunriseTestTurretControlLow";
-            var turret = em.SpawnEntity("WeaponEnergyTurretAI", map.GridCoords);
-            server.System<TurretControlSystem>().RefreshControl();
-            Assert.That(em.GetComponent<BatteryWeaponFireModesComponent>(turret).CurrentFireMode, Is.EqualTo(1));
-            em.RemoveComponent<TurretControlComponent>(turret);
             Assert.That(em.GetComponent<BatteryWeaponFireModesComponent>(turret).CurrentFireMode, Is.Zero);
             Assert.That(em.GetComponent<DeployableTurretComponent>(turret).Enabled, Is.False);
         });
+
         await pair.CleanReturnAsync();
     }
 }

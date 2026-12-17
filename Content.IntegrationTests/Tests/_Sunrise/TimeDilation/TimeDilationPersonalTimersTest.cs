@@ -1,6 +1,8 @@
+using System;
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared._Sunrise.TimeDilation;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Atmos.Components;
@@ -28,23 +30,36 @@ public sealed class TimeDilationPersonalTimersTest
         var actions = server.System<SharedActionsSystem>();
         var statuses = server.System<StatusEffectsSystem>();
         var duration = TimeSpan.FromSeconds(0.55);
-        EntityUid dome = default, body = default, action = default, gun = default;
+        EntityUid fieldUid = default, body = default, action = default, gun = default;
+        var addedAction = false;
+        var addedStatus = false;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
-            dome = entities.SpawnEntity("SunriseClockworkTimeStopDome", map.GridCoords);
+            fieldUid = entities.SpawnEntity(null, map.GridCoords);
+            var field = entities.AddComponent<TimeDilationFieldComponent>(fieldUid);
+            field.Radius = 3f;
+            field.MovementSpeedMultiplier = 0.1f;
+            field.ProjectileSpeedMultiplier = 0f;
+            field.ProcessSpeedMultiplier = 0f;
+
             body = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(Vector2.UnitX * 0.6f));
             action = entities.SpawnEntity(null, map.GridCoords);
             var actionComp = entities.AddComponent<ActionComponent>(action);
-            Assert.That(actions.AddActionDirect(body, (action, actionComp)), Is.True);
+            addedAction = actions.AddActionDirect(body, (action, actionComp));
             actions.SetCooldown((action, actionComp), duration);
-            Assert.That(statuses.TryAddStatusEffectDuration(body, Flash, duration), Is.True);
+            addedStatus = statuses.TryAddStatusEffectDuration(body, Flash, duration);
             server.System<FlammableSystem>().AdjustFireStacks(body, -3f);
 
             gun = entities.SpawnEntity("WeaponRifleLecter", map.GridCoords.Offset(Vector2.UnitY * 0.6f));
-            var gunComp = entities.GetComponent<GunComponent>(gun);
-            server.System<GunSystem>().CycleFire(gun, gunComp);
-            Assert.That(gunComp.NextFire, Is.GreaterThan(timing.CurTime));
+            server.System<GunSystem>().CycleFire(gun, entities.GetComponent<GunComponent>(gun));
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(addedAction, Is.True);
+            Assert.That(addedStatus, Is.True);
+            Assert.That(entities.GetComponent<GunComponent>(gun).NextFire, Is.GreaterThan(timing.CurTime));
         });
 
         await pair.RunSeconds(1.05f);
@@ -57,9 +72,9 @@ public sealed class TimeDilationPersonalTimersTest
             Assert.That(time.EndEffectTime - time.StartEffectTime, Is.EqualTo(duration));
             Assert.That(entities.GetComponent<GunComponent>(gun).NextFire, Is.GreaterThan(timing.CurTime));
             Assert.That(entities.GetComponent<FlammableComponent>(body).FireStacks, Is.EqualTo(-3f));
-            entities.DeleteEntity(dome);
         });
 
+        await server.WaitPost(() => entities.DeleteEntity(fieldUid));
         await pair.RunSeconds(0.58f);
         await server.WaitAssertion(() =>
         {
@@ -67,6 +82,7 @@ public sealed class TimeDilationPersonalTimersTest
             Assert.That(statuses.TryGetStatusEffect(body, Flash, out _), Is.False);
             Assert.That(entities.GetComponent<GunComponent>(gun).NextFire, Is.LessThanOrEqualTo(timing.CurTime));
         });
+
         await pair.CleanReturnAsync();
     }
 }

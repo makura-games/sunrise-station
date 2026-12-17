@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Client._Sunrise.Surveys;
 using Content.Server._Sunrise.Surveys;
 using Content.Shared._Sunrise.Surveys;
 using NUnit.Framework;
@@ -176,5 +177,48 @@ public sealed class SurveyTests
         });
         using var client = new SurveyApiClient(new Uri("https://example.org"), "alpha", "test-token", 5, handler);
         Assert.ThrowsAsync<JsonException>(async () => await client.RefreshAsync(current));
+    }
+
+    [Test]
+    public void FormStateClearsHiddenQuestionAnswersOnRefresh()
+    {
+        var form = new SurveyDefinition
+        {
+            Id = Guid.NewGuid(),
+            Kind = "playtest",
+            Title = "Оценка",
+            Revision = 1,
+            Questions =
+            [
+                new SurveyQuestion { Key = "used", Type = SurveyQuestionType.Bool, Required = true, Label = "Пробовали?" },
+                new SurveyQuestion
+                {
+                    Key = "rating",
+                    Label = "Оценка",
+                    Type = SurveyQuestionType.Scale,
+                    Required = true,
+                    VisibleIf = new SurveyCondition { Question = "used", Operator = SurveyOperator.Eq, Value = "true" },
+                    Options = [new SurveyOption { Key = "bad", Label = "Плохо" }],
+                },
+                new SurveyQuestion
+                {
+                    Key = "note",
+                    Label = "Почему?",
+                    Type = SurveyQuestionType.Text,
+                    MaxLength = 100,
+                    EnabledIf = new SurveyCondition { Question = "rating", Operator = SurveyOperator.Eq, Value = "bad" },
+                },
+            ],
+        };
+
+        var state = new SurveyFormState(form);
+        state.Set("used", ["true"]);
+        state.Set("rating", ["bad"]);
+        state.Set("note", ["Текст"]);
+        Assert.That(state.Refresh((_, _, _) => { }), Is.True);
+
+        state.Set("used", ["false"]);
+        Assert.That(state.Refresh((_, _, _) => { }), Is.True);
+        Assert.That(state.Answers().Single().Question, Is.EqualTo("used"));
     }
 }

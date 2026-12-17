@@ -4,6 +4,10 @@ using System.IO;
 using System.Numerics;
 using Content.Client._Sunrise.AnnouncementSpeaker;
 using Content.Client._Sunrise.Audio;
+using Content.Client.Gameplay;
+using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server._Sunrise.ClockworkCult.Heart;
+using Content.Server.GameTicking;
 using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
 using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.ClockworkCult;
@@ -12,6 +16,7 @@ using Content.Shared._Sunrise.TTS;
 using Content.Shared.GameTicking;
 using Robust.Client.Audio;
 using Robust.Client.Graphics;
+using Robust.Client.State;
 using Robust.Shared;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -21,6 +26,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using AudioComponent = Robust.Shared.Audio.Components.AudioComponent;
 
 namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
@@ -28,6 +34,52 @@ namespace Content.IntegrationTests.Tests._Sunrise.ClockworkCult;
 [TestFixture]
 public sealed class ClockworkApocalypseAudioTest
 {
+    private static readonly EntProtoId ClockworkRule = "ClockworkCult";
+
+    [Test]
+    public async Task LateObserverReceivesCurrentSilenceAndCancellation()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var audio = client.System<AudioModifierSystem>();
+        EntityUid ratvar = default;
+        await client.WaitPost(() => client.ResolveDependency<IStateManager>().RequestStateChange<GameplayState>());
+        await pair.RunTicksSync(10);
+        var heart = server.System<HeartOfRatvarSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var id = ticker.AddGameRule(ClockworkRule);
+            ticker.StartGameRule(id);
+            var rule = em.GetComponent<ClockworkCultRuleComponent>(id);
+            rule.Stage = ClockworkCultStage.HasRisen;
+            rule.ApocalypseActive = true;
+            rule.ApocalypseStage = ClockworkApocalypseStage.Delta;
+            rule.ApocalypseStartTime = server.Timing.CurTime - TimeSpan.FromSeconds(rule.ApocalypseClimaxDelay - 0.75f);
+            rule.ApocalypseMapId = map.MapId;
+            ratvar = em.SpawnEntity("SunriseRatvarJusticiar", map.GridCoords);
+            rule.ActiveRatvar = ratvar;
+            Assert.That(heart.BuildCurrentShaderPhaseEvent().Audio, Is.Not.Null);
+            var session = server.PlayerMan.GetSessionById(pair.Player!.UserId);
+            Assert.That(server.PlayerMan.SetAttachedEntity(session, em.SpawnEntity("MobObserver", map.GridCoords)), Is.True);
+        });
+        await pair.RunSeconds(0.5f);
+        await server.WaitAssertion(() => Assert.That(heart.BuildCurrentShaderPhaseEvent().Phase, Is.EqualTo(ClockworkWorldShaderPhase.Presence)));
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(client.ResolveDependency<IStateManager>().CurrentState, Is.TypeOf<GameplayState>());
+            Assert.That(audio.HasModifier("clockwork-apocalypse"), Is.True);
+            Assert.That(audio.CurrentSnapshot.World.Gain, Is.Zero);
+        });
+        await server.WaitPost(() => em.DeleteEntity(ratvar));
+        await pair.RunSeconds(0.5f);
+        await client.WaitAssertion(() => Assert.That(audio.CurrentSnapshot, Is.EqualTo(AudioModifierSnapshot.Identity)));
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase(ClockworkWorldShaderPhase.None)]
     [TestCase(ClockworkWorldShaderPhase.Climax)]
     public async Task SilenceIncludesNewAnnouncementsAndPreservesUserMasterVolume(ClockworkWorldShaderPhase resetPhase)
@@ -53,6 +105,8 @@ public sealed class ClockworkApocalypseAudioTest
 
         await client.WaitPost(() =>
         {
+            // С DummyTicker клиент сам не переходит из меню в игру.
+            client.ResolveDependency<IStateManager>().RequestStateChange<GameplayState>();
             manager = client.ResolveDependency<IAudioManager>();
             config = client.CfgMan;
             modifiers = client.System<AudioModifierSystem>();

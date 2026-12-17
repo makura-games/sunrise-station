@@ -1,3 +1,4 @@
+using System;
 using Content.Shared._Sunrise.TimeDilation;
 using Content.Shared.DoAfter;
 using Content.Shared.Medical;
@@ -24,8 +25,9 @@ public sealed class TimeDilationDoAfterTest
         EntityUid performer = default, source = default;
         DoAfterId? action = null;
         float progress = 0f, frozenProgress = 0f;
+        var started = false;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             performer = entities.SpawnEntity(null, map.GridCoords);
             source = entities.SpawnEntity(null, map.GridCoords);
@@ -35,27 +37,30 @@ public sealed class TimeDilationDoAfterTest
             {
                 RequireCanInteract = false,
             };
-            Assert.That(doAfters.TryStartDoAfter(args, out action));
+            started = doAfters.TryStartDoAfter(args, out action);
         });
+        await server.WaitAssertion(() => Assert.That(started, Is.True));
 
         await pair.RunSeconds(0.6f);
         await server.WaitAssertion(() =>
         {
             progress = SharedDoAfterSystem.GetProgress(completedEvent.DoAfter, timing.CurTime);
             Assert.That(progress, Is.EqualTo(0.15f).Within(0.02f));
-            dilation.Apply(performer, source, timing.CurTime + TimeSpan.FromSeconds(10), new(1f, 1f, 1f, 0.25f));
         });
 
+        await server.WaitPost(() =>
+            dilation.Apply(performer, source, timing.CurTime + TimeSpan.FromSeconds(10), new(1f, 1f, 1f, 0.25f)));
         await pair.RunSeconds(0.8f);
         await server.WaitAssertion(() =>
         {
             var slowedProgress = SharedDoAfterSystem.GetProgress(completedEvent.DoAfter, timing.CurTime);
             Assert.That(slowedProgress - progress, Is.EqualTo(0.05f).Within(0.02f));
-            dilation.Apply(performer, source, timing.CurTime + TimeSpan.FromSeconds(10), new(1f, 1f, 1f, 0f));
         });
 
+        await server.WaitPost(() =>
+            dilation.Apply(performer, source, timing.CurTime + TimeSpan.FromSeconds(10), new(1f, 1f, 1f, 0f)));
         await pair.RunSeconds(0.15f);
-        await server.WaitAssertion(() => frozenProgress = SharedDoAfterSystem.GetProgress(completedEvent.DoAfter, timing.CurTime));
+        await server.WaitPost(() => frozenProgress = SharedDoAfterSystem.GetProgress(completedEvent.DoAfter, timing.CurTime));
 
         await pair.RunSeconds(4f);
         await server.WaitAssertion(() =>
@@ -65,9 +70,9 @@ public sealed class TimeDilationDoAfterTest
                 Assert.That(doAfters.GetStatus(action), Is.EqualTo(DoAfterStatus.Running));
                 Assert.That(SharedDoAfterSystem.GetProgress(completedEvent.DoAfter, timing.CurTime), Is.EqualTo(frozenProgress));
             });
-            dilation.RemoveSource(performer, source);
         });
 
+        await server.WaitPost(() => dilation.RemoveSource(performer, source));
         await pair.RunSeconds(0.6f);
         await server.WaitAssertion(() =>
         {
@@ -75,7 +80,7 @@ public sealed class TimeDilationDoAfterTest
             Assert.That(progress - frozenProgress, Is.EqualTo(0.15f).Within(0.02f));
         });
 
-        await pair.RunSeconds((float)delay.TotalSeconds * (1f - progress) + 0.1f);
+        await pair.RunSeconds((float) delay.TotalSeconds * (1f - progress) + 0.1f);
         await server.WaitAssertion(() => Assert.That(doAfters.GetStatus(action), Is.EqualTo(DoAfterStatus.Finished)));
         await pair.CleanReturnAsync();
     }
