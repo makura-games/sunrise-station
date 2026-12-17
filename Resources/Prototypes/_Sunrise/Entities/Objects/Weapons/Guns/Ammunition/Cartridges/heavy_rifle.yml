@@ -1,4 +1,4 @@
-﻿# region base cartridges
+# region base cartridges
 
 - type: entity
   id: BaseCartridgeRifleHeavy
@@ -266,6 +266,55 @@
       - state: tip
         map: [ "enum.AmmoVisualLayers.Tip" ]
         color: "#65fe08"
+
+- type: entity
+  id: CartridgeRifleHeavy13mm
+  name: cartridge (13mm)
+  parent: BaseCartridgeRifleHeavy
+  components:
+  - type: Tag
+    tags:
+    - CartridgeRifleHeavy13mm
+  - type: CartridgeAmmo
+    proto: BulletRifleHeavy13mm
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Casings/13x55.rsi
+    layers:
+      - state: base
+        map: [ "enum.AmmoVisualLayers.Base" ]
+      - state: tip
+        map: [ "enum.AmmoVisualLayers.Tip" ]
+        color: "#977917"
+
+- type: entity
+  id: CartridgeRifleHeavy13mmHP
+  parent: CartridgeRifleHeavy13mm
+  name: cartridge (13mm HP)
+  components:
+  - type: CartridgeAmmo
+    proto: BulletRifleHeavy13mmHP
+  - type: Sprite
+    layers:
+      - state: base
+        map: [ "enum.AmmoVisualLayers.Base" ]
+      - state: tip
+        map: [ "enum.AmmoVisualLayers.Tip" ]
+        color: "#b33220"
+
+- type: entity
+  id: CartridgeRifleHeavy13mmAP
+  parent: CartridgeRifleHeavy13mm
+  name: cartridge (13mm AP)
+  components:
+  - type: CartridgeAmmo
+    proto: BulletRifleHeavy13mmAP
+  - type: Sprite
+    layers:
+      - state: base
+        map: [ "enum.AmmoVisualLayers.Base" ]
+      - state: tip
+        map: [ "enum.AmmoVisualLayers.Tip" ]
+        color: "#540000"
 
 # region speedloaders
 - type: entity

@@ -1013,7 +1013,7 @@ RandomHumanoidSpawnerERTLeaderGammaVeteran: RandomHumanoidSpawnerERTLeaderGamma
 VendingMachineMayson: null
 DrinkLukin: null
 DrinkFourteenLokoPlusCan: null
-MagazineAsh12: null
+MagazineAsh12: MagazineAsh13
 ClothingHeadHelmetSpaceNinjaBiocode: null
 ClothingHandsGlovesSpaceNinjaBiocode: null
 ClothingOuterSuitSpaceNinjaBiocode: null
@@ -1221,7 +1221,7 @@ GunSafeEnergyPistolDominator: GunSafeEnergyGunMini
 GunSafeSubMachineGunSkorpion: GunSafeSubMachineGunWt550
 WeaponSubMachineGunSkorpion: WeaponSubMachineGunWt550
 MagazineScorpion: MagazinePistolSubMachineGunTopMounted
-BlueprintMagAsh12Slug: BlueprintMagAsh12Basic
+BlueprintMagAsh12Slug: SunriseBlueprintAmmo13mm
 BlueprintMagAsh12Beanbag: null
 BlueprintMagAsh12Flare: null
 ClothingBackpackDuffelWeaponRifleAsh12: Ash12Box
@@ -1392,6 +1392,7 @@ EnergyShieldBiocode: SunriseEnergyShield
 # 2026-12-10
 SyndieBreachingHammer: null
 SecBreachingHammer: null
+SunriseCrateSyndicateKordBundle: null
 WeaponEnergyShotgun: SpawnPointWardenWeapon
 CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
 
