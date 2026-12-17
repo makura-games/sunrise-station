@@ -602,7 +602,6 @@
       prob: 0.3
     - id: MagazineBoxLightRifleAuto
       prob: 0.15
-    - id: SovietDamagedIDCardSpawner
     - id: SovietSmokingSpawner
     sound:
       path: /Audio/Items/jumpsuit_equip.ogg
@@ -957,7 +956,6 @@
       prob: 0.2
     - id: GrenadeFlarelauncher
       prob: 0.2
-    - id: SovietDamagedIDCardSpawner
     - id: SovietSmokingSpawner
     sound:
       path: /Audio/Items/jumpsuit_equip.ogg

@@ -281,7 +281,7 @@
   - type: Item
     size: Tiny
   - type: CartridgeAmmo
-    proto: PelletShotgunImprovisedSpreadTraceLarge
+    proto: SunrisePelletShotgunTraceImprovisedSpreadLarge
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     layers:

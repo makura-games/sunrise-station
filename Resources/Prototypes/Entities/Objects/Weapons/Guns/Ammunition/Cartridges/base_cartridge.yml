@@ -75,9 +75,11 @@
   - type: StaticPrice
     price: 1
   # Sunrise-Start
-  - type: GuideHelp
-    guides:
-    - SunriseAmmunition
+  # Sunrise edit start - раздел справочника о боеприпасах временно отключён
+  # - type: GuideHelp
+  #   guides:
+  #   - SunriseAmmunition
+  # Sunrise edit end
   - type: DamageOtherOnHit
     damage:
       types:
