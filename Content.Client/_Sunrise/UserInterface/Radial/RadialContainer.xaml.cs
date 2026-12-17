@@ -26,10 +26,6 @@ public partial class RadialContainer : Control
     private bool _isAttached;
 
     private bool _isOpened;
-    private IReadOnlyList<Robust.Shared.Utility.MarkupNode>? _cachedLabelNodes;
-    private Font? _cachedLabelFont;
-    private float _cachedLabelScale;
-    private int _cachedLabelWidth;
 
     private Vector2 _focusSize = new (72, 72);
     private Vector2 _normalSize = new (60, 60);
@@ -90,6 +86,18 @@ public partial class RadialContainer : Control
         CloseButton.Tooltip = CloseButton.Content;
         CloseButton.RadialTooltipDelay = 0.15f;
         CloseButton.Controller.OnPressed += _ => Close();
+    }
+
+    protected override Vector2 MeasureOverride(Vector2 availableSize)
+    {
+        // Измеряем детей без ограничения нулевым размером контейнера, чтобы многострочный
+        // текст в ActionLabel корректно переносил строки, но сам контейнер оставался точкой-якорем.
+        foreach (var child in Children)
+        {
+            child.Measure(Vector2Helpers.Infinity);
+        }
+
+        return Vector2.Zero;
     }
 
     public void Open(Vector2 position)
@@ -254,8 +262,9 @@ public partial class RadialContainer : Control
         button.Controller.OnMouseEntered += _ =>
         {
             PlaySizeAnimation(button, isClose ? _closeFocusSize : _focusSize, OutSizeAnimationKey, InSizeAnimationKey);
-            ActionLabel.SetMessage(button.Content ?? string.Empty);
+            ActionLabel.Text = button.Content ?? string.Empty;
             ActionLabelPanel.Visible = isClose || IsAction;
+            UpdateButtonPositions();
         };
         button.Controller.OnMouseExited += _ =>
         {
@@ -382,34 +391,6 @@ public partial class RadialContainer : Control
         screenPos = (screenPos * 2).Rounded() / 2;
 
         LayoutContainer.SetPosition(this, screenPos);
-    }
-
-    private int GetTextWidth(RichTextLabel text)
-    {
-        var font = GetFont(text);
-        var nodes = text.Nodes;
-        if (ReferenceEquals(_cachedLabelNodes, nodes) && ReferenceEquals(_cachedLabelFont, font) && _cachedLabelScale == UIScale)
-            return _cachedLabelWidth;
-
-        var msg = text.GetMessage();
-        if (msg == null)
-            return 0;
-
-        var width = 0;
-
-        foreach (var rune in msg.EnumerateRunes())
-        {
-            var metrics = font.GetCharMetrics(rune, 1);
-
-            if (metrics != null)
-                width += metrics.Value.Advance;
-        }
-
-        _cachedLabelNodes = nodes;
-        _cachedLabelFont = font;
-        _cachedLabelScale = UIScale;
-        _cachedLabelWidth = width;
-        return width;
     }
 
     private void Die()
