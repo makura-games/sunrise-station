@@ -7,6 +7,7 @@
   suffix: Second Hand
   components:
   - type: RandomDefects
+  - type: WeakRecoilSpringDefect
   - type: Gun
     selectedMode: SemiAuto
     availableModes:

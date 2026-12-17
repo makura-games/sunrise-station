@@ -174,7 +174,7 @@
     graph: MakeshiftPistolCraftedGraph
     node: shotgun
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.20
+    dismantleChance: 0.10
     selfDamage:
       types:
         Blunt: 6
@@ -189,6 +189,22 @@
       - id: RifleStock
         launchAngle: 180
         prob: 0.80
+  - type: RandomDefects
+    defectChanceMultiplier: 1.35
+    defectSeverityMultiplier: 1.35
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.03
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 4
+    minAngleMax: 12
+    maxAngleMin: 20
+    maxAngleMax: 35
+  - type: BackfireDefect
+    prob: 0.15
+    backfireChance: 0.01
 
 - type: entity
   name: improvised pistol
@@ -230,7 +246,7 @@
     graph: ImprovisedPistolGraph
     node: shotgun
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.10
+    dismantleChance: 0.05
     selfDamage:
       types:
         Blunt: 6
@@ -254,6 +270,22 @@
       - id: RifleStock
         launchAngle: 180
         prob: 0.80
+  - type: RandomDefects
+    defectChanceMultiplier: 1.15
+    defectSeverityMultiplier: 1.15
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.03
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 3
+    minAngleMax: 8
+    maxAngleMin: 30
+    maxAngleMax: 42
+  - type: BackfireDefect
+    prob: 0.15
+    backfireChance: 0.01
 
 - type: entity
   name: forged pistol
@@ -306,3 +338,19 @@
           tags:
             - CartridgePistol
             - CartridgePistolImprovised
+  - type: RandomDefects
+    defectChanceMultiplier: 0.70
+    defectSeverityMultiplier: 0.75
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.03
+  - type: GunSpreadDefect
+    prob: 0.30
+    minAngleMin: 3
+    minAngleMax: 8
+    maxAngleMin: 22
+    maxAngleMax: 32
+  - type: BackfireDefect
+    prob: 0.10
+    backfireChance: 0.01

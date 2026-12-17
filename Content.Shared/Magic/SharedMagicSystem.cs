@@ -269,7 +269,18 @@ public abstract partial class SharedMagicSystem : EntitySystem
 
         // If applicable, this ensures the projectile is parented to grid on spawn, instead of the map.
         var fromMap = _transform.ToMapCoordinates(fromCoords);
-        var ent = Spawn(ev.Prototype, fromMap);
+        var prototype = ev.Prototype;
+        if (ev.AdditionalPrototypes.Count > 0)
+        {
+            var prototypes = new List<EntProtoId>(ev.AdditionalPrototypes.Count + 1)
+            {
+                ev.Prototype
+            };
+            prototypes.AddRange(ev.AdditionalPrototypes);
+            prototype = _random.Pick(prototypes);
+        }
+
+        var ent = Spawn(prototype, fromMap);
         var direction = _transform.ToMapCoordinates(toCoords).Position -
                          fromMap.Position;
         _gunSystem.ShootProjectile(ent, direction, userVelocity, ev.Performer, ev.Performer, ev.ProjectileSpeed);

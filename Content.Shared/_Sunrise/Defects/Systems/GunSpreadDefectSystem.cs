@@ -17,6 +17,7 @@ public sealed partial class GunSpreadDefectSystem : EntitySystem
 {
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedGunSystem _gunSystem = default!;
+    [Dependency] private DefectSystem _defectSystem = default!;
 
     public override void Initialize()
     {
@@ -30,6 +31,7 @@ public sealed partial class GunSpreadDefectSystem : EntitySystem
     private void OnMapInit(Entity<GunSpreadDefectComponent> ent, ref MapInitEvent args)
     {
         var def = ent.Comp;
+        var severity = _defectSystem.GetDefectSeverityMultiplier(ent.Owner);
 
         if (TryComp<GunComponent>(ent.Owner, out var gun))
         {
@@ -40,14 +42,14 @@ public sealed partial class GunSpreadDefectSystem : EntitySystem
             {
                 var sampled = Angle.FromDegrees(
                     SampleGaussian((float) def.MinAngleMin.Value.Degrees, (float) def.MinAngleMax.Value.Degrees));
-                ent.Comp.MinAngleDelta = sampled - gun.MinAngle;
+                ent.Comp.MinAngleDelta = (sampled - gun.MinAngle) * severity;
             }
 
             if (def.MaxAngleMin.HasValue && def.MaxAngleMax.HasValue)
             {
                 var sampled = Angle.FromDegrees(
                     SampleGaussian((float) def.MaxAngleMin.Value.Degrees, (float) def.MaxAngleMax.Value.Degrees));
-                ent.Comp.MaxAngleDelta = sampled - gun.MaxAngle;
+                ent.Comp.MaxAngleDelta = (sampled - gun.MaxAngle) * severity;
             }
 
             // Trigger RefreshModifiers to apply the deltas immediately.
@@ -61,7 +63,8 @@ public sealed partial class GunSpreadDefectSystem : EntitySystem
         if (def.SpreadMultiplierMin.HasValue && def.SpreadMultiplierMax.HasValue)
         {
             var spreadComp = EnsureComp<GunSpreadModifierComponent>(ent.Owner);
-            spreadComp.Spread = SampleGaussian(def.SpreadMultiplierMin.Value, def.SpreadMultiplierMax.Value);
+            var spread = SampleGaussian(def.SpreadMultiplierMin.Value, def.SpreadMultiplierMax.Value);
+            spreadComp.Spread = 1f + (spread - 1f) * severity;
             Dirty(ent.Owner, spreadComp);
         }
     }

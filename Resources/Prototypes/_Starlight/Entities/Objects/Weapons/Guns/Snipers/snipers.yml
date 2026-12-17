@@ -33,7 +33,7 @@
     capacity: 2
     proto: null
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.40
+    dismantleChance: 0.20
     selfDamage:
       types:
         Blunt: 10
@@ -48,6 +48,22 @@
       - id: RifleStock
         launchAngle: 180
         prob: 0.80
+  - type: RandomDefects
+    defectChanceMultiplier: 1.35
+    defectSeverityMultiplier: 1.35
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.03
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 12
+    minAngleMax: 18
+    maxAngleMin: 20
+    maxAngleMax: 30
+  - type: BackfireDefect
+    prob: 0.15
+    backfireChance: 0.01
   - type: Construction
     graph: MakeshiftSniperGraph
     node: shotgun
@@ -75,8 +91,11 @@
     - SemiAuto
   - type: BallisticAmmoProvider
     capacity: 4
+  - type: RandomDefects
+    defectChanceMultiplier: 1.15
+    defectSeverityMultiplier: 1.15
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.20
+    dismantleChance: 0.10
     items:
       - id: ModularBarrel
         launchAngle: 0
@@ -124,5 +143,8 @@
     - SemiAuto
   - type: BallisticAmmoProvider
     capacity: 8
+  - type: RandomDefects
+    defectChanceMultiplier: 0.70
+    defectSeverityMultiplier: 0.75
   - type: WeaponDismantleOnShoot
     dismantleChance: 0

@@ -12,6 +12,13 @@ public sealed partial class ProjectileSpellEvent : WorldTargetActionEvent
     public EntProtoId Prototype;
 
     /// <summary>
+    /// Дополнительные варианты снаряда, выбираемые случайно вместе с основным.
+    /// </summary>
+    [DataField]
+    public List<EntProtoId> AdditionalPrototypes = new();
+
+    // Sunrise start
+    /// <summary>
     /// How fast the projectile should travel
     /// </summary>
     [DataField]

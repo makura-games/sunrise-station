@@ -1,5 +1,6 @@
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared.Defects.Components;
+using Content.Shared.Defects.Systems;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Random;
 
@@ -14,6 +15,7 @@ public sealed partial class BackfireDefectSystem : EntitySystem
 {
     [Dependency] private ExplosionSystem _explosion = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private DefectSystem _defectSystem = default!;
 
     public override void Initialize()
     {
@@ -24,15 +26,17 @@ public sealed partial class BackfireDefectSystem : EntitySystem
 
     private void OnGunShot(Entity<BackfireDefectComponent> ent, ref GunShotEvent args)
     {
-        if (!_random.Prob(ent.Comp.BackfireChance))
+        var severity = _defectSystem.GetDefectSeverityMultiplier(ent.Owner);
+        var chance = Math.Clamp(ent.Comp.BackfireChance * severity, 0f, 1f);
+        if (!_random.Prob(chance))
             return;
 
         _explosion.QueueExplosion(
             ent.Owner,
             ent.Comp.ExplosionTypeId,
-            ent.Comp.TotalIntensity,
+            ent.Comp.TotalIntensity * severity,
             ent.Comp.IntensitySlope,
-            ent.Comp.MaxIntensity,
+            ent.Comp.MaxIntensity * severity,
             tileBreakScale: 0f,
             maxTileBreak: 0,
             canCreateVacuum: false,

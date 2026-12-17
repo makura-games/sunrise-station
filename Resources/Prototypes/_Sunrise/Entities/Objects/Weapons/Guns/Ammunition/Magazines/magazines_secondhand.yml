@@ -13,6 +13,14 @@
     entries:
       - proto: CartridgePistolSP
         weight: 5
+      - proto: CartridgePistolHP
+        weight: 2
+      - proto: CartridgePistolFMJ
+        weight: 2
+      - proto: CartridgePistolAP
+        weight: 1
+      - proto: CartridgePistolImprovised
+        weight: 2
       - proto: CartridgePistolIncendiary
         weight: 2
       - proto: CartridgePistolUranium
@@ -33,6 +41,14 @@
     entries:
       - proto: CartridgePistolSP
         weight: 5
+      - proto: CartridgePistolHP
+        weight: 2
+      - proto: CartridgePistolFMJ
+        weight: 2
+      - proto: CartridgePistolAP
+        weight: 1
+      - proto: CartridgePistolImprovised
+        weight: 2
       - proto: CartridgePistolIncendiary
         weight: 2
       - proto: CartridgePistolUranium
@@ -79,6 +95,18 @@
         weight: 1
       - proto: ShellShotgunPractice
         weight: 2
+      - proto: ShellShotgunImprovised
+        weight: 2
+      - proto: ShellShotgunImprovisedIncendiary
+        weight: 1
+      - proto: ShellShotgunImprovisedUranium
+        weight: 1
+      - proto: ShellShotgunFlechette
+        weight: 1
+      - proto: ShellShotgunBirdshot
+        weight: 2
+      - proto: ShellShotgunBreaching
+        weight: 1
 
 - type: entity
   parent: MagazineShotgunSlug
@@ -99,6 +127,12 @@
         weight: 2
       - proto: ShellShotgunPractice
         weight: 2
+      - proto: ShellShotgunImprovised
+        weight: 2
+      - proto: ShellShotgunFlechette
+        weight: 1
+      - proto: ShellShotgunBirdshot
+        weight: 2
 
 - type: entity
   parent: MagazineRifle
@@ -111,6 +145,12 @@
     entries:
       - proto: CartridgeRifleSP
         weight: 5
+      - proto: CartridgeRifleFMJ
+        weight: 2
+      - proto: CartridgeRifleAP
+        weight: 1
+      - proto: CartridgeRifleImprovised
+        weight: 2
       - proto: CartridgeRifleIncendiary
         weight: 2
       - proto: CartridgeRifleUranium
@@ -131,6 +171,12 @@
     entries:
       - proto: CartridgeLightRifleSP
         weight: 5
+      - proto: CartridgeLightRifleFMJ
+        weight: 2
+      - proto: CartridgeLightRifleAP
+        weight: 1
+      - proto: CartridgeLightRifleImprovised
+        weight: 2
       - proto: CartridgeLightRifleIncendiary
         weight: 2
       - proto: CartridgeLightRifleUranium
