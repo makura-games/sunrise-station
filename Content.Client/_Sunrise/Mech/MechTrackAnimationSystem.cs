@@ -2,6 +2,8 @@ using System.Linq;
 using Content.Client.Mech;
 using Content.Shared._Sunrise.Mech;
 using Content.Shared.Mech;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Robust.Client.GameObjects;
 using Robust.Shared.Physics.Components;
 
@@ -12,8 +14,6 @@ namespace Content.Client._Sunrise.Mech;
 /// </summary>
 public sealed partial class MechTrackAnimationSystem : EntitySystem
 {
-    // Отвечает за включение и остановку анимации слоя гусениц на клиенте при изменении скорости и внешнего вида меха.
-
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
 
@@ -84,6 +84,13 @@ public sealed partial class MechTrackAnimationSystem : EntitySystem
 
     private bool IsAboveMinSpeed(Entity<MechTrackAnimationComponent> ent, PhysicsComponent? physics = null)
     {
+        // Проверяем, нажата ли хоть одна клавиша направления движения на мехе
+        if (!TryComp<InputMoverComponent>(ent.Owner, out var mover)
+            || (mover.HeldMoveButtons & MoveButtons.AnyDirection) == MoveButtons.None)
+        {
+            return false;
+        }
+
         if (!Resolve(ent, ref physics, false))
             return false;
 
