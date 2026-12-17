@@ -1,5 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 using Content.Server._Sunrise.Presets;
+using Content.Server._Sunrise.Voting.Modules;
 using Robust.Shared.Prototypes;
 
 // ReSharper disable once CheckNamespace
@@ -11,6 +11,9 @@ public sealed partial class GameVotingPoolPrototype : IPrototype
     [IdDataField]
     public string ID { get; private set; } = default!;
 
+    [DataField]
+    public List<GamePresetPoolCondition> Conditions { get; private set; } = new();
+
     /// <summary>
     /// Задаёт категории.
     /// </summary>
@@ -20,19 +23,16 @@ public sealed partial class GameVotingPoolPrototype : IPrototype
     /// <summary>
     /// Задаёт список для голосования. Должен содержать название категории и ID пула.
     /// </summary>
-    //[DataField]
-    //public Dictionary<string, List<ProtoId<GamePresetPoolPrototype>>> PresetPools { get; private set; } = new();
-
     [DataField]
-    public Dictionary<string, List<GamePresetsPool>> Pools { get; private set; } = new();
+    public Dictionary<string, List<GameVotingCategory>> PresetPools { get; private set; } = new();
 }
 
 [DataDefinition]
-public readonly partial record struct GamePresetsPool
+public sealed partial class GameVotingCategory
 {
     [DataField(required: true)]
-    public List<ProtoId<GamePresetPoolPrototype>> Presets { get; } = new();
+    public List<ProtoId<GamePresetPoolPrototype>> Pools { get; private set; } = new();
 
     [DataField]
-    public bool? Required { get; } = null;
+    public List<GamePresetPoolCondition> Conditions { get; private set; } = new();
 }

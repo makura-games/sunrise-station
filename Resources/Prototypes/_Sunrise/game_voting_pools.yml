@@ -1,14 +1,13 @@
-#- type: gameVotingPool
-#  id: SunriseDefaultVotingPool
-#  presetPools:
-#    ui-vote-preset-category-regular:
-#    - DefaultHighPopPresetPool
-#    ui-vote-storyteller-entry:
-#    - StorytellerPresetPool
-
 - type: gameVotingPool
   id: SunriseDefaultVotingPool
-  pools:
+  presetPools:
     ui-vote-preset-category-regular:
-      required: !type:
+    - pools:
       - DefaultHighPopPresetPool
+    ui-vote-storyteller-entry:
+    - pools:
+      - StorytellerPresetPool
+      conditions:
+      - !type:CVarBoolCondition
+        cVar: storyteller.enabled
+        value: true

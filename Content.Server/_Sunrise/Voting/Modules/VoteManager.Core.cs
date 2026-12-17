@@ -2,7 +2,7 @@
 
 using System.Linq;
 
-namespace Content.Server.Voting;
+namespace Content.Server.Voting.Managers;
 
 public sealed partial class VoteManager
 {

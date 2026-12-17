@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Sunrise.Voting.Modules;
 using Content.Server._Sunrise.Voting.Prototypes;
 using Content.Server._Sunrise.Presets;
 using Content.Server.GameTicking;
@@ -51,7 +52,7 @@ public sealed partial class VoteManager
             case 1:
                 Logger.Info($"[LustVote] Automatically selecting the only available category '{categories.First().Key}'.");
                 _chatManager.DispatchServerAnnouncement(Loc.GetString(
-                    "ui-vote-preset-category-only-left",
+                    "ui-vote-preset-category-auto-set",
                     ("category", Loc.GetString(categories.First().Key))));
                 CreateSunrisePresetStage(categories.First().Value, initiator);
                 return true;
@@ -102,6 +103,12 @@ public sealed partial class VoteManager
         _prototypeManager.TryIndex<GamePresetPoolPrototype>(presetPoolId, out var presetPool);
         var categories = new Dictionary<string, List<GamePresetPrototype>>();
 
+        if (!AreConditionsSatisfied(votePrototype.Conditions))
+        {
+            Logger.Debug($"[LustVote] Voting pool '{votePrototype.ID}' is unavailable: conditions are not satisfied.");
+            return categories;
+        }
+
         var categoryIds = votePrototype.Categories.Keys
             .Concat(votePrototype.PresetPools.Keys)
             .Distinct();
@@ -113,21 +120,30 @@ public sealed partial class VoteManager
             if (votePrototype.Categories.TryGetValue(category, out var configuredPresetIds))
                 presetIds.UnionWith(configuredPresetIds);
 
-            if (votePrototype.PresetPools.TryGetValue(category, out var presetPoolIds))
+            if (votePrototype.PresetPools.TryGetValue(category, out var votingCategories))
             {
-                foreach (var categoryPresetPoolId in presetPoolIds)
+                foreach (var votingCategory in votingCategories)
                 {
-                    if (!_prototypeManager.TryIndex(categoryPresetPoolId, out var categoryPool))
+                    if (!AreConditionsSatisfied(votingCategory.Conditions))
                     {
-                        Logger.Warning($"Could not find game preset pool '{categoryPresetPoolId}' for Lust vote category '{category}'.");
+                        Logger.Debug($"[LustVote] Category '{category}' skipped: conditions are not satisfied.");
                         continue;
                     }
 
-                    var poolPresets = ticker.GetEligibleVotePresets(
-                        categoryPool.Presets,
-                        playerCount,
-                        _presetVoteCycle.SelectedPresetIds);
-                    presetIds.UnionWith(poolPresets.Keys);
+                    foreach (var categoryPresetPoolId in votingCategory.Pools)
+                    {
+                        if (!_prototypeManager.TryIndex(categoryPresetPoolId, out var categoryPool))
+                        {
+                            Logger.Warning($"Could not find game preset pool '{categoryPresetPoolId}' for Lust vote category '{category}'.");
+                            continue;
+                        }
+
+                        var poolPresets = ticker.GetEligibleVotePresets(
+                            categoryPool.Presets,
+                            playerCount,
+                            _presetVoteCycle.SelectedPresetIds);
+                        presetIds.UnionWith(poolPresets.Keys);
+                    }
                 }
             }
 
@@ -195,7 +211,7 @@ public sealed partial class VoteManager
         Logger.Info($"[LustVote] Selected mode '{preset.ID}'. Cycle history is now [{string.Join(", ", _presetVoteCycle.SelectedPresetIds)}]. Starting map vote.");
         _entityManager.System<GameTicker>().SetGamePreset(preset);
         _chatManager.DispatchServerAnnouncement(Loc.GetString(
-            "ui-vote-lust-preset-selected",
+            "ui-vote-preset-selected",
             ("preset", Loc.GetString(preset.ModeTitle))));
         CreateStandardVote(initiator, Content.Shared.Voting.StandardVoteType.Map);
     }
@@ -212,5 +228,16 @@ public sealed partial class VoteManager
 
         WirePresetVoteInitiator(options, initiator);
         return options;
+    }
+
+    private bool AreConditionsSatisfied(IEnumerable<GamePresetPoolCondition> conditions)
+    {
+        foreach (var condition in conditions)
+        {
+            if (!condition.IsSatisfied(_cfg))
+                return false;
+        }
+
+        return true;
     }
 }

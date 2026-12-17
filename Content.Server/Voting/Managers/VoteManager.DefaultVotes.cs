@@ -316,6 +316,13 @@ namespace Content.Server.Voting.Managers
                     .ToList();
             }
 
+            if (eligibleMaps.Count == 0)
+            {
+                Logger.Warning("[LustVote] No eligible maps are available for the map vote.");
+                _chatManager.DispatchServerAnnouncement(Loc.GetString("ui-vote-map-no-eligible"));
+                return;
+            }
+
             var selectedMaps = eligibleMaps.OrderBy(_ => _random.Next()).ToList();
             maps.Clear();
             maps.Add(Loc.GetString("ui-vote-secret-map"), _random.Pick(selectedMaps));
