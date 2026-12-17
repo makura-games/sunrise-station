@@ -25,3 +25,5 @@ doc-template-ordering-special-equipment-name = Order: special equipment
 doc-template-ordering-special-equipment-centcom-standard-name = Order: special equipment (CC Standard)
 doc-template-response-provide-cc-report-name = Response: central objective report
 doc-template-response-heads-presence-name = Response: station heads presence
+copy-machine-menu-photo = Photograph
+copy-machine-menu-print-photo = Print photo

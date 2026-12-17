@@ -1,3 +1,5 @@
+using Content.Server._Sunrise.Photography;
+using Content.Shared._Sunrise.Photography;
 using System.Numerics;
 using Content.Shared._Sunrise.CopyMachine;
 using Content.Shared.Labels.Components;
@@ -7,6 +9,26 @@ namespace Content.Server._Sunrise.CopyMachine;
 
 public sealed partial class CopyMachineSystem
 {
+    private bool TryPrintPhoto(Entity<CopyMachineComponent> ent, PhotoLink source)
+    {
+        var sheet = Spawn(ent.Comp.PaperProtoId, Transform(ent).Coordinates);
+        if (TryComp<PaperComponent>(sheet, out var paper) && TrySetPhotoHeader((sheet, paper), source))
+            return true;
+
+        Del(sheet);
+        RefundInkAndPaper(ent);
+        return false;
+    }
+
+    private bool TrySetPhotoHeader(Entity<PaperComponent> paper, PhotoLink source)
+    {
+        if (!_photos.TryLink(source, paper.Owner, PhotoSource.Paper, out var copy))
+            return false;
+
+        _paper.SetPhotoHeader(paper, copy);
+        return true;
+    }
+
     private bool TryCopyFromSlotOrButtScan(Entity<CopyMachineComponent> ent)
     {
         var paperEntity = Spawn(ent.Comp.PaperProtoId, Transform(ent).Coordinates);
@@ -46,6 +68,9 @@ public sealed partial class CopyMachineSystem
 
         var sourcePaperEntity = ent.Comp.CopySlot.Item;
         if (!TryComp<PaperComponent>(sourcePaperEntity, out var sourcePaperComponent))
+            return false;
+
+        if (sourcePaperComponent.PhotoHeader is { } photo && !TrySetPhotoHeader(paper, photo))
             return false;
 
         _paper.SetContent(paper, sourcePaperComponent.Content);

@@ -442,6 +442,13 @@ public sealed class StationAiBorgParentTest
             Assert.That(shared.Id, Is.EqualTo(local.Link.Id));
             var store = em.System<PhotoStoreSystem>();
             Assert.That(store.CanRead(em.GetEntity(netBorg), shared), Is.True);
+            Assert.That(store.CanPrint(brainB, shared), Is.True);
+            Assert.That(store.CanPrint(brainA, shared), Is.False);
+            Assert.That(store.CanPrint(borgA, shared), Is.False);
+            Assert.That(store.CanPrint(borgB, shared), Is.True);
+            Assert.That(store.CanPrint(borgB, local.Link), Is.False);
+            Assert.That(store.PrinterGallery(borgB).Single().Link, Is.EqualTo(shared));
+            Assert.That(store.PrinterGallery(em.GetEntity(netBorg)).Single().Link.Id, Is.EqualTo(local.Link.Id));
             Assert.That(em.HasComponent<BorgPhotoAlbumComponent>(brainA), Is.False);
             netBrain = em.GetNetEntity(brainB);
             players.SetAttachedEntity(players.Sessions.First(), brainB);

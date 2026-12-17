@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Content.Shared.Chemistry.Reagent;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -32,7 +33,8 @@ public sealed partial class CopyMachineComponent : Component
     /// <summary>
     /// Очередь заданий на печать или копирование
     /// </summary>
-    public Queue<(CopyMachineJobType Type, string? TemplateId)> JobQueue = new();
+    public Queue<(CopyMachineJobType Type, string? TemplateId, PhotoLink? Photo)> JobQueue = new();
+    public PhotoLink? CurrentPhoto;
 
     /// <summary>
     /// Идёт ли сейчас выполнение задания

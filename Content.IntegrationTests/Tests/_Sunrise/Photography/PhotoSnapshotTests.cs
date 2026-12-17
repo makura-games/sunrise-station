@@ -6,6 +6,7 @@ using Content.Shared.Interaction;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Holiday;
+using Content.Shared._Sunrise.CopyMachine;
 using Content.Shared.Paper;
 using Content.Server.MassMedia.Components;
 using Content.Server.MassMedia.Systems;
@@ -471,6 +472,87 @@ public sealed class PhotoSnapshotTests
             store.Release(sent);
             Assert.That(store.StoredBytes, Is.Zero);
             Assert.That(store.CanRead(user, entry.Link), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task PrinterKeepsReadOnlyPhotoAfterGalleryDeletion()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var user = EntityUid.Invalid;
+        var printer = EntityUid.Invalid;
+        var original = default(PhotoLink);
+        await server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(server.PlayerMan.GetSessionById(pair.Client.User!.Value), user);
+            var hands = em.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(user, em.SpawnEntity("Pen", map.GridCoords)), Is.True);
+            var pda = em.SpawnEntity("PassengerPDA", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(user, pda), Is.True);
+            var loader = em.GetComponent<CartridgeLoaderComponent>(pda);
+            var programs = em.System<CartridgeLoaderSystem>();
+            if (!programs.HasProgram<PhotoCartridgeComponent>((pda, loader)))
+                programs.InstallProgram((pda, loader), "PhotoCartridge");
+            var program = programs.TryGetProgram<PhotoCartridgeComponent>((pda, loader))!.Value;
+            var store = em.System<PhotoStoreSystem>();
+            var scene = new PhotoSnapshot(1, [new PhotoTile("FloorSteel", Vector2.Zero, 0)], []);
+            Assert.That(store.TryStore(program.Owner, PhotoSource.Gallery, scene, out original), Is.True);
+            printer = em.SpawnEntity("CopyMachineFilled", map.GridCoords);
+            var machine = em.GetComponent<CopyMachineComponent>(printer);
+            machine.JobDuration = 0;
+            var ui = em.System<UserInterfaceSystem>();
+            ui.OpenUi(printer, CopyMachineUiKey.Key, user);
+            Assert.That(store.CanRead(user, original), Is.True);
+            void Print(PhotoLink link) => em.EventBus.RaiseLocalEvent(printer,
+                new CopyMachinePrintPhotoMessage(link) { Actor = user, UiKey = CopyMachineUiKey.Key });
+            Print(original with { Reference = Guid.NewGuid() });
+            Assert.That(machine.JobQueue, Is.Empty);
+            Print(original);
+            Assert.That(store.Count(printer), Is.EqualTo(1));
+            em.EventBus.RaiseLocalEvent(printer,
+                new CopyMachineCancelJobMessage(0) { Actor = user, UiKey = CopyMachineUiKey.Key });
+            Assert.That(store.Count(printer), Is.Zero);
+            Print(original);
+            Assert.That(machine.JobQueue.Count, Is.EqualTo(1));
+            ui.CloseUi(printer, CopyMachineUiKey.Key, user);
+            store.Release(original);
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            var store = em.System<PhotoStoreSystem>();
+            Assert.That(store.Count(printer), Is.Zero);
+            var query = em.EntityQueryEnumerator<PaperComponent>();
+            var sheetId = EntityUid.Invalid;
+            while (query.MoveNext(out var uid, out var paper))
+            {
+                if (paper.PhotoHeader?.Id == original.Id)
+                {
+                    Assert.That(sheetId, Is.EqualTo(EntityUid.Invalid));
+                    sheetId = uid;
+                }
+            }
+
+            Assert.That(sheetId, Is.Not.EqualTo(EntityUid.Invalid));
+            var sheet = em.GetComponent<PaperComponent>(sheetId);
+            var link = sheet.PhotoHeader!.Value;
+            Assert.That(sheet.EditingDisabled, Is.True);
+            var ui = em.System<UserInterfaceSystem>();
+            ui.OpenUi(sheetId, PaperComponent.PaperUiKey.Key, user);
+            Assert.That(store.CanRead(user, link), Is.True);
+            em.EventBus.RaiseLocalEvent(sheetId, new PaperComponent.PaperInputTextMessage("test")
+                { Actor = user, UiKey = PaperComponent.PaperUiKey.Key });
+            Assert.That(sheet.Content, Is.Empty);
+            Assert.That(ui.TryGetUiState<PaperComponent.PaperBoundUserInterfaceState>(sheetId,
+                PaperComponent.PaperUiKey.Key, out var state), Is.True);
+            Assert.That(state!.Photo, Is.EqualTo(link));
+            em.DeleteEntity(sheetId);
+            Assert.That(store.StoredBytes, Is.Zero);
         });
         await pair.CleanReturnAsync();
     }
