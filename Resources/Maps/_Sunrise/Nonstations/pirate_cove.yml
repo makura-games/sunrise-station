@@ -136,6 +136,7 @@ entities:
       bodyStatus: InAir
     - type: Fixtures
       fixtures: {}
+    - type: PirateBase
     - type: OccluderTree
     - type: SpreaderGrid
     - type: Shuttle

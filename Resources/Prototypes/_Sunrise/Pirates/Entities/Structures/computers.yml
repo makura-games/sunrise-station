@@ -14,7 +14,7 @@
 
 - type: entity
   id: ComputerCargoOrdersPirate
-  parent: BaseRustGoldComputer
+  parent: [BaseRustGoldComputer, ComputerCargoOrders]
   components:
   - type: Sprite
     sprite: _Sunrise/Structures/Machines/computers.rsi
@@ -29,6 +29,9 @@
       state: generic_keys
     - map: ["enum.WiresVisualLayers.MaintenancePanel"]
       state: generic_panel_open
+  - type: CargoOrderConsole
+    account: Pirates
+    allowedGroups: [ pirateMarket, pirateMarketPirate, pirateMarketFreelance, pirateMarketBaron ]
   - type: ActiveRadio
     channels:
     - Pirate

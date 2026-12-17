@@ -26,6 +26,12 @@ public sealed partial class StorytellerMetadataPrototype : IPrototype
     [DataField]
     public float WeightModifier = 1f;
 
+    /// <summary>
+    /// Разрешает повторный выбор события, пока предыдущий экземпляр правила активен.
+    /// </summary>
+    [DataField]
+    public bool AllowRepeatWhileActive;
+
     [DataField("descriptionLocKey")]
     public string? DescriptionLocKey = null;
 

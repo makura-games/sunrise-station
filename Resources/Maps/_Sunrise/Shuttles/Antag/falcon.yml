@@ -688,7 +688,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 9.5,-16.5
       parent: 1
-- proto: AirlockHatchSyndicateLocked
+- proto: SunriseAirlockPirateRustyMarked
   entities:
   - uid: 9
     components:

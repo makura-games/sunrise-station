@@ -2,12 +2,24 @@ ent-GunSafeEnergyGunMini = mini energy cannons safe
     .suffix = SUNRISE
     .desc = { ent-GunSafe.desc }
 
+ent-GunSafeEnergyGunPistolSecurity = safe
+    .suffix = Energy Pistol «Judge»
+    .desc = { ent-GunSafe.desc }
+
 ent-GunSafeEnergyPistolDominator = safe
-    .suffix = Mini energy guns
+    .suffix = Energy Pistol «Dominator»
     .desc = { ent-GunSafeBaseSecure.desc }
+
+ent-GunSafeEnergyGun = safe
+    .suffix = Tactical Energy guns
+    .desc = { ent-GunSafe.desc }
 
 ent-GunSafeLaserGunSMG = safe
     .suffix = Laser SMG
+    .desc = { ent-GunSafeBaseSecure.desc }
+
+ent-GunSafeEnergyGunSMG = safe
+    .suffix = Tactical Energy SMG
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafePistolG22 = safe
@@ -38,12 +50,16 @@ ent-GunSafeRifleM52 = safe
     .suffix = M-52, LMG/HAR
     .desc = { ent-GunSafeBaseSecure.desc }
 
-ent-GunSafeRifleSKM24 = safe
-    .suffix = SKM-24
+ent-GunSafeRifleAKMU = safe
+    .suffix = AKMU
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafeRifleLecterMk2 = safe lecter Mk2
     .suffix = Lecter Mk2
+    .desc = { ent-GunSafeBaseSecure.desc }
+
+ent-GunSafeRifleFamas = safe
+    .suffix = Famas
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafeShotgunTrenchgun4034 = safe
@@ -85,3 +101,7 @@ ent-SpawnerSafeSMG = armory Safe Spawner
 ent-SpawnerSafeEnergyGuns = armory Safe Spawner
     .suffix = Armory, Laser/Energy
     .desc = { ent-MarkerBase.desc }
+
+ent-GunSafeRifleSKM24 = safe
+    .suffix = SKM-24
+    .desc = { ent-GunSafeBaseSecure.desc }

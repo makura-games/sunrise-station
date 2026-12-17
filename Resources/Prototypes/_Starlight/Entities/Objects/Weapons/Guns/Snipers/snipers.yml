@@ -1,6 +1,6 @@
 - type: entity
   name: Makeshift Repeater Rifle
-  parent: [BaseWeaponSniper, BaseMinorContraband]
+  parent: [BaseWeaponSniper, BaseMinorContraband, WeaponMakeshift] # Sunrise-Edit
   id: WeaponSniperMakeshift
   description: It'll blow a hole in the guy you point this at, if it doesn't snap your wrist first.
   components:
@@ -81,7 +81,7 @@
 
 - type: entity
   name: Improvised Repeater Rifle
-  parent: WeaponSniperMakeshift
+  parent: [WeaponSniperMakeshift, WeaponImprovised] # Sunrise-Edit
   id: WeaponSniperImprovised
   description: Can ALMOST reliably hit a target!
   components:
@@ -133,7 +133,7 @@
 
 - type: entity
   name: Forged Repeater Rifle
-  parent: WeaponSniperMakeshift
+  parent: [WeaponSniperMakeshift, WeaponImprovised] # Sunrise-Edit
   id: WeaponSniperForged
   description: The best a tider can achive, reliable fire-rate and accuracy with a satisfying lever-action system. What more can you ask for?
   components:

@@ -157,7 +157,7 @@
       Doubloon: 9999
 
 - type: entity
-  parent: [BaseComputerSunriseUniqueFrame, StorePresetPirateUplink]
+  parent: [BaseRustGoldComputer, StorePresetPirateUplink, ComputerCargoOrdersPirate]
   id: ComputerPirateUplink
   name: black market console
   description: An old, rusted console barely held together by loose wiring and luck. The screen flickers, but the black market network still responds to requests.
@@ -165,10 +165,12 @@
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]
-      state: rusted
+      sprite: _Sunrise/Structures/Machines/computers.rsi
+      state: goldrustcomputer
     - map: ["computerLayerKeyboard"]
-      state: generic_keyboard
+      state: null
     - map: ["computerLayerScreen"]
+      sprite: _Sunrise/Structures/Machines/computers.rsi
       state: pirate
     - map: ["computerLayerKeys"]
       state: security_key
@@ -209,18 +211,20 @@
 
 # Exchanger
 - type: entity
-  parent: [BaseComputerSunriseUniqueFrame, StorePresetPirateExchanger]
-  id: ComputerPirateExchanger # Обменник для Пиратской бухты и прочих логовищ
+  parent: [BaseRustGoldComputer, StorePresetPirateExchanger, ComputerCargoOrdersPirate]
+  id: ComputerPirateExchanger
   name: black market exchanger
   description: An old, rusted console barely held together by loose wiring and luck. The screen flickers, but the black market network still responds to requests.
   components:
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]
-      state: rusted
+      sprite: _Sunrise/Structures/Machines/computers.rsi
+      state: goldrustcomputer
     - map: ["computerLayerKeyboard"]
-      state: generic_keyboard
+      state: null
     - map: ["computerLayerScreen"]
+      sprite: _Sunrise/Structures/Machines/computers.rsi
       state: contraband_sell
     - map: ["computerLayerKeys"]
       state: security_key
@@ -228,8 +232,6 @@
     radius: 1.5
     energy: 1.6
     color: "#c96842"
-  - type: AccessReader
-    access: [[ "NuclearOperative" ]]
   - type: UserInterface
     interfaces:
       enum.StoreUiKey.Key:

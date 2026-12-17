@@ -6,7 +6,7 @@ namespace Content.Server.Antag.Components;
 /// <summary>
 /// Ghost role spawner that creates an antag for the associated game rule.
 /// </summary>
-[RegisterComponent, Access(typeof(AntagSelectionSystem))]
+[RegisterComponent, Access(typeof(AntagSelectionSystem), typeof(Content.Server.Ghost.Roles.GhostRoleSystem))]
 public sealed partial class GhostRoleAntagSpawnerComponent : Component
 {
     [DataField]

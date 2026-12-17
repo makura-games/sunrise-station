@@ -1178,7 +1178,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             }
 
             // Prevent already running rules
-            if (GameTicker.IsGameRuleActive(proto.ID))
+            if (!metadata.AllowRepeatWhileActive && GameTicker.IsGameRuleActive(proto.ID))
                 continue;
 
             result.Add(proto, metadata);
@@ -1966,7 +1966,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
                 }
             }
 
-            if (GameTicker.IsGameRuleActive(proto.ID))
+            if (!metadata.AllowRepeatWhileActive && GameTicker.IsGameRuleActive(proto.ID))
             {
                 IncrementReason("GameRuleActive");
             }

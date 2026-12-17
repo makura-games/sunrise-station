@@ -384,14 +384,6 @@
   weightModifier: 4.0
 
 - type: storytellerMetadata
-  id: PirateSmall
-  threatType: MinorAntag
-  threatCost: 60
-  minStationStrength: 10
-  maxStress: 80
-  weightModifier: 2.0
-
-- type: storytellerMetadata
   id: Fugitive
   threatType: MinorAntag
   threatCost: 30
@@ -503,12 +495,13 @@
   weightModifier: 1.0
 
 - type: storytellerMetadata
-  id: PirateMedium
+  id: Pirates
   threatType: MajorAntag
-  threatCost: 100
-  minStationStrength: 20
+  threatCost: 50
+  minStationStrength: 0
   maxStress: 80
-  weightModifier: 1.5
+  weightModifier: 2.0
+  allowRepeatWhileActive: true
 
 - type: storytellerMetadata
   id: BloodCult

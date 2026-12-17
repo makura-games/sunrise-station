@@ -251,7 +251,7 @@
    - type: ToggleableClothing
      clothingPrototype: ClothingHeadHelmetHardsuitEngineeringCompact
 
-#Для ивентов
+# Для ивентов
 
 - type: entity
   parent: ClothingOuterHardsuitBase
