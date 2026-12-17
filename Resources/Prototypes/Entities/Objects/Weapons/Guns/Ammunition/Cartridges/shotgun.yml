@@ -93,7 +93,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: SunrisePelletShotgunTraceSpread # Sunrise edit
+    proto: PelletShotgunTraceSpread # Sunrise edit
 
 - type: entity
   id: ShellShotgunIncendiary

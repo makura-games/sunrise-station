@@ -173,7 +173,7 @@
 
 - type: entity
   id: SunriseVanillaMagazinePistol
-  parent: MagazinePistolSP
+  parent: MagazinePistol
   name: ancient pistol magazine (.35 auto)
   description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
   suffix: Ancient
@@ -185,7 +185,7 @@
 
 - type: entity
   id: SunriseVanillaMagazinePistolSubMachineGun
-  parent: MagazinePistolSubMachineGunSP
+  parent: MagazinePistolSubMachineGun
   name: ancient SMG magazine (.35 auto)
   description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
   suffix: Ancient
@@ -221,7 +221,7 @@
 
 - type: entity
   id: SunriseVanillaMagazineRifle
-  parent: MagazineRifleSP
+  parent: MagazineRifle
   name: ancient magazine (5.56)
   description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
   suffix: Ancient

@@ -180,15 +180,6 @@
     Telecrystal: 6
 
 - type: listing
-  id: UplinkSecondHandSunriseMinotaurWorn
-  name: uplink-second-hand-sunrise-minotaur-name
-  description: uplink-second-hand-sunrise-minotaur-desc
-  productEntity: WeaponShotgunMinotaurWorn
-  secondHandCategory: rareSecondHand
-  cost:
-    Telecrystal: 4
-
-- type: listing
   id: UplinkSecondHandSunriseBauer127Worn
   name: uplink-second-hand-sunrise-bauer127-name
   description: uplink-second-hand-sunrise-bauer127-desc

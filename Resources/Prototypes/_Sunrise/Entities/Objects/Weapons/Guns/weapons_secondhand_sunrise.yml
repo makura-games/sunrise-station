@@ -145,24 +145,6 @@
   - type: BrokenSafetyDefect
 
 - type: entity
-  parent: WeaponShotgunMinotaur
-  id: WeaponShotgunMinotaurWorn
-  suffix: Second Hand
-  components:
-  - type: RandomDefects
-  - type: WeakRecoilSpringDefect
-  - type: GunJamDefect
-    prob: 0.4
-    jamChance: 0.1
-  - type: GunSpreadDefect
-    prob: 0.4
-    minAngleMin: 12
-    minAngleMax: 30
-    maxAngleMin: 30
-    maxAngleMax: 52
-  - type: BrokenSafetyDefect
-
-- type: entity
   parent: WeaponRifleBauer127
   id: WeaponRifleBauer127Worn
   suffix: Second Hand

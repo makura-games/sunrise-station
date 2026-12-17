@@ -15,7 +15,6 @@ uplink-second-hand-sunrise-uzi-name = Worn Uzi
 uplink-second-hand-sunrise-uzi-desc = A compact submachine gun with a loose stock and an erratic selector.
 uplink-second-hand-sunrise-type88-amr-name = Worn Type-88 AMR
 uplink-second-hand-sunrise-type88-amr-desc = An anti-materiel rifle with a battered action and unreliable fire control.
-uplink-second-hand-sunrise-minotaur-name = Worn Minotaur
 uplink-second-hand-sunrise-minotaur-desc = An automatic shotgun with a tired feed mechanism and a temperamental safety.
 uplink-second-hand-sunrise-bauer127-name = Worn Bauer-127
 uplink-second-hand-sunrise-bauer127-desc = A heavy rifle with damaged feed lips and a selector that may shift while firing.

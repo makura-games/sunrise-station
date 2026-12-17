@@ -32,7 +32,7 @@
 
 - type: entity
   id: SunrisePelletShotgunBirdshotHeavySpread
-  parent: SunrisePelletShotgunTraceSpread
+  parent: PelletShotgunTraceSpread
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
@@ -41,7 +41,7 @@
 
 - type: entity
   id: PelletShotgunFlechetteHeavySpread
-  parent: SunrisePelletShotgunTraceFlechetteSpread
+  parent: PelletShotgunTraceFlechetteSpread
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
