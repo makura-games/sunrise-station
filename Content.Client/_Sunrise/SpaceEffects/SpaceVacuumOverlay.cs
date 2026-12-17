@@ -3,6 +3,7 @@ using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.SpaceEffects;
 
@@ -11,8 +12,9 @@ namespace Content.Client._Sunrise.SpaceEffects;
 /// </summary>
 public sealed partial class SpaceVacuumOverlay : Overlay
 {
-    // Экранный оверлей кругового размытия по краям экрана в вакууме.
-
+    /// <summary>
+    /// Зависимости оверлея размытия вакуума.
+    /// </summary>
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -38,8 +40,10 @@ public sealed partial class SpaceVacuumOverlay : Overlay
     }
 
     /// <inheritdoc/>
-    protected override bool BeforeDraw(in OverlayDrawArgs args)
+    protected override void FrameUpdate(FrameEventArgs args)
     {
+        base.FrameUpdate(args);
+
         var localEntity = _playerManager.LocalEntity;
         if (localEntity != _lastEntity)
         {
@@ -51,12 +55,17 @@ public sealed partial class SpaceVacuumOverlay : Overlay
             !_entityManager.TryGetComponent<SpaceVacuumEffectComponent>(localEntity, out var vacuum))
         {
             _currentIntensity = 0f;
-            return false;
+            return;
         }
 
         var target = vacuum.InVacuum ? vacuum.EffectMultiplier : 0f;
-        _currentIntensity = MathHelper.Lerp(_currentIntensity, target, 0.08f);
+        var factor = 1f - MathF.Pow(0.92f, 60f * args.DeltaSeconds);
+        _currentIntensity = MathHelper.Lerp(_currentIntensity, target, factor);
+    }
 
+    /// <inheritdoc/>
+    protected override bool BeforeDraw(in OverlayDrawArgs args)
+    {
         return _currentIntensity > 0.01f;
     }
 

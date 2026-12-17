@@ -1,40 +1,12 @@
-using Content.Shared.Movement.Systems;
-
 namespace Content.Shared._Sunrise.SpaceEffects;
 
 /// <summary>
-/// Общая система применения стадийного замедления от холода в вакууме и синхронизации состояния эффектов.
+/// Общая система синхронизации состояния вакуума, стадий охлаждения и эффектов скафандра.
 /// </summary>
-public sealed partial class SpaceVacuumSlowdownSystem : EntitySystem
+public sealed partial class SpaceVacuumStateSystem : EntitySystem
 {
-    // Общая часть системы эффектов вакуума и трёх стадий переохлаждения.
-    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
-
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<SpaceVacuumEffectComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovementSpeed);
-    }
-
-    private void OnRefreshMovementSpeed(Entity<SpaceVacuumEffectComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
-    {
-        var modifier = ent.Comp.FreezeStage switch
-        {
-            1 => ent.Comp.StageOneSpeedModifier,
-            2 => ent.Comp.StageTwoSpeedModifier,
-            >= 3 => ent.Comp.StageThreeSpeedModifier,
-            _ => 1f
-        };
-
-        if (MathHelper.CloseTo(modifier, 1f))
-            return;
-
-        args.ModifySpeed(modifier, modifier);
-    }
-
     /// <summary>
-    /// Пытается применить новое состояние вакуума, стадии замерзания, дыхания и множителей эффектов.
+    /// Пытается применить новое состояние вакуума, стадии охлаждения, дыхания и множителей эффектов.
     /// </summary>
     /// <returns>True, если состояние успешно обновлено.</returns>
     public bool TrySetVacuumState(
@@ -63,7 +35,7 @@ public sealed partial class SpaceVacuumSlowdownSystem : EntitySystem
     }
 
     /// <summary>
-    /// Обновляет сетевые поля компонента и пересчитывает скорость при смене стадии замерзания.
+    /// Обновляет сетевые поля компонента состояния вакуума при их изменении.
     /// </summary>
     public void DoSetVacuumState(
         EntityUid uid,
@@ -83,15 +55,11 @@ public sealed partial class SpaceVacuumSlowdownSystem : EntitySystem
             MathHelper.CloseTo(component.AudioEffectMultiplier, audioMultiplier, 0.01f))
             return;
 
-        var stageChanged = component.FreezeStage != freezeStage;
         component.InVacuum = inVacuum;
         component.FreezeStage = freezeStage;
         component.IsBreathingInSuit = isBreathingInSuit;
         component.EffectMultiplier = effectMultiplier;
         component.AudioEffectMultiplier = audioMultiplier;
         Dirty(uid, component);
-
-        if (stageChanged)
-            _movementSpeed.RefreshMovementSpeedModifiers(uid);
     }
 }

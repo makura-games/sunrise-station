@@ -1,7 +1,6 @@
 using System.Numerics;
 using Content.Client.Body.Systems;
 using Content.Shared._Sunrise.SpaceEffects;
-using Content.Shared.Body.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Robust.Client.Audio;
@@ -23,7 +22,9 @@ namespace Content.Client._Sunrise.SpaceEffects;
 /// </summary>
 public sealed partial class SpaceVacuumClientSystem : EntitySystem
 {
-    /// Клиентская часть системы эффектов вакуума: оверлей, окклюзия звука, предикт интерналов и аудио-события.
+    /// <summary>
+    /// Зависимости клиентской системы эффектов вакуума.
+    /// </summary>
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private InternalsSystem _internals = default!;
@@ -48,6 +49,8 @@ public sealed partial class SpaceVacuumClientSystem : EntitySystem
         _overlayManager.AddOverlay(new SpaceVacuumOverlay());
         _audio.GetOcclusionOverride += CalculateVacuumOcclusion;
 
+        SubscribeLocalEvent<LocalPlayerAttachedEvent>(OnLocalPlayerAttached);
+        SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnLocalPlayerDetached);
         SubscribeLocalEvent<SpaceVacuumEffectComponent, AfterAutoHandleStateEvent>(OnVacuumStateChanged);
         SubscribeLocalEvent<SpaceVacuumEffectComponent, DidUnequipEvent>(OnClientDidUnequip);
     }
@@ -59,6 +62,20 @@ public sealed partial class SpaceVacuumClientSystem : EntitySystem
 
         _overlayManager.RemoveOverlay<SpaceVacuumOverlay>();
         _audio.GetOcclusionOverride -= CalculateVacuumOcclusion;
+        StopBreathingSound();
+    }
+
+    private void OnLocalPlayerAttached(LocalPlayerAttachedEvent args)
+    {
+        _wasInVacuum = TryComp<SpaceVacuumEffectComponent>(args.Entity, out var vacuum) && vacuum.InVacuum;
+        _breathingAccumulator = 0f;
+        StopBreathingSound();
+    }
+
+    private void OnLocalPlayerDetached(LocalPlayerDetachedEvent args)
+    {
+        _wasInVacuum = false;
+        _breathingAccumulator = 0f;
         StopBreathingSound();
     }
 
@@ -98,32 +115,6 @@ public sealed partial class SpaceVacuumClientSystem : EntitySystem
         _wasInVacuum = ent.Comp.InVacuum;
     }
 
-    /// <inheritdoc/>
-    public override void FrameUpdate(float frameTime)
-    {
-        base.FrameUpdate(frameTime);
-
-        var localEntity = _playerManager.LocalEntity;
-        if (localEntity == null ||
-            !TryComp<SpaceVacuumEffectComponent>(localEntity, out var vacuum) ||
-            !vacuum.IsBreathingInSuit ||
-            !HasPredictedSuitAndHelmet(localEntity.Value) ||
-            !_internals.AreInternalsWorking(localEntity.Value))
-        {
-            _breathingAccumulator = 0f;
-            StopBreathingSound();
-            return;
-        }
-
-        _breathingAccumulator += frameTime;
-        if (_breathingAccumulator >= vacuum.SuitBreathingInterval)
-        {
-            _breathingAccumulator = 0f;
-            StopBreathingSound();
-            _breathingStream = _audio.PlayGlobal(vacuum.SuitBreathingSound, Filter.Local(), false)?.Entity;
-        }
-    }
-
     private bool HasPredictedSuitAndHelmet(EntityUid uid)
     {
         return _inventory.TryGetSlotEntity(uid, "outerClothing", out _) &&
@@ -137,6 +128,9 @@ public sealed partial class SpaceVacuumClientSystem : EntitySystem
 
         var stream = _breathingStream.Value;
         _breathingStream = null;
+
+        if (!Exists(stream))
+            return;
 
         if (TryComp<AudioComponent>(stream, out var audioComp))
         {
@@ -163,5 +157,31 @@ public sealed partial class SpaceVacuumClientSystem : EntitySystem
             return baseOcclusion;
 
         return baseOcclusion + vacuum.VacuumOcclusion * vacuum.AudioEffectMultiplier;
+    }
+
+    /// <inheritdoc/>
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        var localEntity = _playerManager.LocalEntity;
+        if (localEntity == null ||
+            !TryComp<SpaceVacuumEffectComponent>(localEntity, out var vacuum) ||
+            !vacuum.IsBreathingInSuit ||
+            !HasPredictedSuitAndHelmet(localEntity.Value) ||
+            !_internals.AreInternalsWorking(localEntity.Value))
+        {
+            _breathingAccumulator = 0f;
+            StopBreathingSound();
+            return;
+        }
+
+        _breathingAccumulator += frameTime;
+        if (_breathingAccumulator >= vacuum.SuitBreathingInterval)
+        {
+            _breathingAccumulator = 0f;
+            StopBreathingSound();
+            _breathingStream = _audio.PlayGlobal(vacuum.SuitBreathingSound, Filter.Local(), false)?.Entity;
+        }
     }
 }

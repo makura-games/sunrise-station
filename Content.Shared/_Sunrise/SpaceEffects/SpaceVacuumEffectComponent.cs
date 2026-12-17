@@ -3,11 +3,12 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared._Sunrise.SpaceEffects;
 
+/// <summary>
+/// Сетевой компонент состояния вакуума, стадий охлаждения и звуковых эффектов скафандра.
+/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class SpaceVacuumEffectComponent : Component
 {
-    // Сетевой компонент состояния вакуума, стадий переохлаждения и звуковых эффектов скафандра.
-
     /// <summary>
     /// Находится ли сущность в зоне низкого давления в данный момент.
     /// </summary>
@@ -15,12 +16,14 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public bool InVacuum;
 
     /// <summary>
-    /// Текущая стадия замерзания (0 — нет, 1 — лёгкая, 2 — средняя, 3 — сильная).
+    /// Текущая стадия охлаждения в вакууме (0 — нет, 1 — лёгкая, 2 — средняя, 3 — сильная).
     /// </summary>
     [DataField, AutoNetworkedField]
     public int FreezeStage;
-    
-    // Относительный прогресс (0.0 .. 1.0) перехода к следующей (или предыдущей при отогреве) стадии.
+
+    /// <summary>
+    /// Относительный прогресс (0.0 .. 1.0) перехода к следующей (или предыдущей при отогреве) стадии.
+    /// </summary>
     [DataField]
     public float StageProgress;
 
@@ -54,7 +57,7 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public float FullSuitEffectMultiplier = 0f;
 
     /// <summary>
-    /// Множитель визуального эффекта при ношении облегчённого EVA-скафандра (отключён по балансу).
+    /// Множитель визуального эффекта при ношении облегчённого EVA-скафандра.
     /// </summary>
     [DataField]
     public float WeakSuitEffectMultiplier = 0f;
@@ -90,97 +93,79 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public float VacuumPressureThreshold = 5f;
 
     /// <summary>
-    /// Время (в секундах) до наступления 1-й стадии замерзания без скафандра.
+    /// Время (в секундах) до наступления 1-й стадии охлаждения без скафандра.
     /// </summary>
     [DataField]
     public float StageOneDuration = 5f;
 
     /// <summary>
-    /// Длительность (в секундах) перехода от 1-й ко 2-й стадии замерзания без скафандра.
+    /// Длительность (в секундах) перехода от 1-й ко 2-й стадии охлаждения без скафандра.
     /// </summary>
     [DataField]
     public float StageTwoDuration = 10f;
 
     /// <summary>
-    /// Длительность (в секундах) перехода от 2-й к 3-й стадии замерзания без скафандра.
+    /// Длительность (в секундах) перехода от 2-й к 3-й стадии охлаждения без скафандра.
     /// </summary>
     [DataField]
     public float StageThreeDuration = 5f;
 
     /// <summary>
-    /// Время (в секундах) до наступления 1-й стадии замерзания в облегчённом скафандре EVA.
+    /// Время (в секундах) до наступления 1-й стадии охлаждения в облегчённом скафандре EVA.
     /// </summary>
     [DataField]
     public float WeakSuitStageOneDuration = 20f;
 
     /// <summary>
-    /// Длительность (в секундах) перехода от 1-й ко 2-й стадии замерзания в облегчённом скафандре EVA.
+    /// Длительность (в секундах) перехода от 1-й ко 2-й стадии охлаждения в облегчённом скафандре EVA.
     /// </summary>
     [DataField]
     public float WeakSuitStageTwoDuration = 30f;
 
     /// <summary>
-    /// Длительность (в секундах) перехода от 2-й к 3-й стадии замерзания в облегчённом скафандре EVA.
+    /// Длительность (в секундах) перехода от 2-й к 3-й стадии охлаждения в облегчённом скафандре EVA.
     /// </summary>
     [DataField]
     public float WeakSuitStageThreeDuration = 20f;
 
     /// <summary>
-    /// Время (в секундах) полного отогрева с максимальной стадии до 0 при возврате в атмосферу.
+    /// Время (в секундах) полного спада стадий охлаждения при возврате в атмосферу.
     /// </summary>
     [DataField]
     public float WarmupDuration = 12f;
 
     /// <summary>
-    /// Множитель скорости (ходьба и бег) на 1-й стадии замерзания.
-    /// </summary>
-    [DataField]
-    public float StageOneSpeedModifier = 0.85f;
-
-    /// <summary>
-    /// Множитель скорости (ходьба и бег) на 2-й стадии замерзания.
-    /// </summary>
-    [DataField]
-    public float StageTwoSpeedModifier = 0.70f;
-
-    /// <summary>
-    /// Множитель скорости (ходьба и бег) на 3-й стадии замерзания.
-    /// </summary>
-    [DataField]
-    public float StageThreeSpeedModifier = 0.55f;
-
-    /// <summary>
-    /// Интервал снижения температуры тела на 1-й стадии замерзания (в секундах).
+    /// Интервал снижения температуры тела на 1-й стадии охлаждения (в секундах).
     /// </summary>
     [DataField]
     public float StageOneCoolingInterval = 3f;
 
     /// <summary>
-    /// Интервал снижения температуры тела на 2-й стадии замерзания (в секундах).
+    /// Интервал снижения температуры тела на 2-й стадии охлаждения (в секундах).
     /// </summary>
     [DataField]
     public float StageTwoCoolingInterval = 2f;
 
     /// <summary>
-    /// Интервал снижения температуры тела на 3-й стадии замерзания (в секундах).
+    /// Интервал снижения температуры тела на 3-й стадии охлаждения (в секундах).
     /// </summary>
     [DataField]
     public float StageThreeCoolingInterval = 1f;
 
     /// <summary>
-    /// Снижение температуры тела (в Кельвинах) за тик на 1-й стадии замерзания.
+    /// Снижение температуры тела (в Кельвинах) за тик на 1-й стадии охлаждения.
     /// </summary>
     [DataField]
     public float StageOneTempDrop = 4.5f;
 
     /// <summary>
-    /// Снижение температуры тела (в Кельвинах) за тик на 2-й стадии замерзания.
+    /// Снижение температуры тела (в Кельвинах) за тик на 2-й стадии охлаждения.
     /// </summary>
     [DataField]
     public float StageTwoTempDrop = 7.5f;
 
     /// <summary>
-    /// Снижение температуры тела (в Кельвинах) за тик на 3-й стадии замерзания.
+    /// Снижение температуры тела (в Кельвинах) за тик на 3-й стадии охлаждения.
     /// </summary>
     [DataField]
     public float StageThreeTempDrop = 11.0f;
@@ -204,8 +189,8 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public SoundSpecifier VacuumEnterSound = new SoundPathSpecifier("/Audio/Effects/Footsteps/largethud.ogg")
     {
         Params = AudioParams.Default
-            .WithVolume(-5.8f)
-            .WithPitchScale(0.30f)
+            .WithVolume(-5.4f)
+            .WithPitchScale(0.22f)
     };
 
     /// <summary>
@@ -221,7 +206,7 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public SoundSpecifier SuitBreathingSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Breathing/suitbreathing.ogg")
     {
         Params = AudioParams.Default
-            .WithVolume(-15f)
+            .WithVolume(-14f)
             .WithPitchScale(0.35f)
     };
 
