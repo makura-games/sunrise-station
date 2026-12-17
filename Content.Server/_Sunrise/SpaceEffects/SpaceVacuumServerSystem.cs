@@ -17,9 +17,7 @@ namespace Content.Server._Sunrise.SpaceEffects;
 /// </summary>
 public sealed partial class SpaceVacuumServerSystem : EntitySystem
 {
-    /// <summary>
-    /// Зависимости серверной системы вакуума.
-    /// </summary>
+    // Серверная часть системы вакуума: расчёт давления, стадий холода, охлаждения тела и интерналов.
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private InternalsSystem _internals = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -185,10 +183,6 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
         return _internals.AreInternalsWorking(uid);
     }
 
-    private bool HasLowPressureProtection(EntityUid? itemUid)
-    {
-        return _pressureProtQuery.TryComp(itemUid, out var prot) && prot.LowPressureMultiplier > 1f;
-    }
     /// <inheritdoc/>
     public override void Update(float frameTime)
     {
@@ -242,15 +236,6 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
 
             var nextStage = CalculateNextFreezeStage(uid, vacuum, isFreezing, dt);
 
-            if (isFreezing)
-            {
-                ApplyBodyCooling(uid, vacuum, nextStage, dt);
-            }
-            else
-            {
-                vacuum.CoolingAccumulator = 0f;
-            }
-
             var multiplier = inVacuum ? GetSpaceEffectMultiplier(uid, vacuum) : vacuum.FullSuitEffectMultiplier;
             var audioMultiplier = inVacuum ? GetSpaceAudioMultiplier(uid, vacuum) : vacuum.UnprotectedAudioMultiplier;
 
@@ -263,6 +248,11 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
                 multiplier,
                 audioMultiplier);
         }
+    }
+
+    private bool HasLowPressureProtection(EntityUid? itemUid)
+    {
+        return _pressureProtQuery.TryComp(itemUid, out var prot) && prot.LowPressureMultiplier > 1f;
     }
 
     private int CalculateNextFreezeStage(EntityUid uid, SpaceVacuumEffectComponent vacuum, bool isFreezing, float dt)
@@ -320,6 +310,7 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
 
         return stage;
     }
+
     private void ApplyBodyCooling(EntityUid uid, SpaceVacuumEffectComponent vacuum, int currentStage, float dt)
     {
         if (currentStage <= 0)
@@ -351,5 +342,4 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
             }
         }
     }
-
 }
