@@ -126,6 +126,7 @@ namespace Content.Server.Entry
 
             // Sunrise-Edit: Отключаем предупреждения Lidgren (спам "Socket threw exception; would block").
             _cfg.OverrideDefault(Robust.Shared.CVars.NetLidgrenLogWarning, false);
+            _cfg.OverrideDefault(Robust.Shared.CVars.LookupEnableServerLightTree, true); // Sunrise added - освещение снимков до запуска систем
 
             LoadConfigPresets(_cfg, _res, _log.GetSawmill("configpreset"));
 

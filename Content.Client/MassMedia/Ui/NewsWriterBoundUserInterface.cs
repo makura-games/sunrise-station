@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography; // Sunrise added - ссылки на снимки
 using JetBrains.Annotations;
 using Content.Shared.MassMedia.Systems;
 using Content.Shared.MassMedia.Components;
@@ -11,7 +12,7 @@ public sealed class NewsWriterBoundUserInterface : BoundUserInterface
 {
     [ViewVariables]
     private NewsWriterMenu? _menu;
-    private PhotoSelectorWindow? _selector; // Sunrise-Edit
+    private PhotoSelectorWindow? _selector; // Sunrise edit - вложения редактора новостей
 
     public NewsWriterBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -29,7 +30,7 @@ public sealed class NewsWriterBoundUserInterface : BoundUserInterface
 
         _menu.CreateButtonPressed += OnCreateButtonPressed;
         _menu.ArticleEditorPanel.ArticleDraftUpdated += OnArticleDraftUpdated;
-        _menu.ArticleEditorPanel.RequestPhotosPressed += OnRequestPhotosPressed; // Sunrise-Edit
+        _menu.ArticleEditorPanel.RequestPhotosPressed += OnRequestPhotosPressed; // Sunrise edit - вложения редактора новостей
 
         SendMessage(new NewsWriterArticlesRequestMessage());
     }
@@ -37,20 +38,20 @@ public sealed class NewsWriterBoundUserInterface : BoundUserInterface
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);
-        // Sunrise-Start
+        // Sunrise added start - вложения редактора новостей
         if (state is NewsWriterBoundUserInterfaceState cast)
         {
-            _menu?.UpdateUI(cast.Articles, cast.PublishEnabled, cast.NextPublish, cast.DraftTitle, cast.DraftContent, cast.PhotoSendingEnabled);
+            _menu?.UpdateUI(cast.Articles, cast.PublishEnabled, cast.NextPublish, cast.DraftTitle, cast.DraftContent); // Sunrise edit - обновляем доступные данные статьи
             if (_menu != null)
             {
-                _menu.ArticleEditorPanel.PhotoPaths = cast.DraftPhotoPaths != null ? new List<string>(cast.DraftPhotoPaths) : new List<string>();
+                _menu.ArticleEditorPanel.Photos = cast.DraftPhotos != null ? new List<PhotoLink>(cast.DraftPhotos) : new List<PhotoLink>();
                 _menu.ArticleEditorPanel.UpdatePhotosUI();
             }
         }
-        // Sunrise-End
+        // Sunrise added end
     }
 
-    // Sunrise-Start
+    // Sunrise added start - вложения редактора новостей
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
         base.ReceiveMessage(message);
@@ -63,14 +64,14 @@ public sealed class NewsWriterBoundUserInterface : BoundUserInterface
             }
 
             _selector = new PhotoSelectorWindow();
-            _selector.PhotoSelected += path =>
+            _selector.PhotoSelected += link =>
             {
                 if (_menu == null) return;
-                if (!_menu.ArticleEditorPanel.PhotoPaths.Contains(path))
+                if (_menu.ArticleEditorPanel.Photos.Count < 10 && !_menu.ArticleEditorPanel.Photos.Contains(link))
                 {
-                    _menu.ArticleEditorPanel.PhotoPaths.Add(path);
+                    _menu.ArticleEditorPanel.Photos.Add(link);
                     _menu.ArticleEditorPanel.UpdatePhotosUI();
-                    OnArticleDraftUpdated(_menu.ArticleEditorPanel.TitleField.Text, Rope.Collapse(_menu.ArticleEditorPanel.ContentField.TextRope), _menu.ArticleEditorPanel.PhotoPaths);
+                    OnArticleDraftUpdated(_menu.ArticleEditorPanel.TitleField.Text, Rope.Collapse(_menu.ArticleEditorPanel.ContentField.TextRope), _menu.ArticleEditorPanel.Photos);
                 }
             };
             _selector.OnClose += () => _selector = null;
@@ -87,7 +88,7 @@ public sealed class NewsWriterBoundUserInterface : BoundUserInterface
 
         _selector?.Close();
     }
-    // Sunrise-End
+    // Sunrise added end
 
     private void OnPublishButtonPressed()
     {
@@ -109,7 +110,7 @@ public sealed class NewsWriterBoundUserInterface : BoundUserInterface
             : $"{stringContent[..(SharedNewsSystem.MaxContentLength - 3)]}...";
 
 
-        SendMessage(new NewsWriterPublishMessage(name, content, _menu.ArticleEditorPanel.PhotoPaths)); // Sunrise-Edit
+        SendMessage(new NewsWriterPublishMessage(name, content, _menu.ArticleEditorPanel.Photos)); // Sunrise edit - вложения редактора новостей
     }
 
     private void OnDeleteButtonPressed(int articleNum)
@@ -125,15 +126,15 @@ public sealed class NewsWriterBoundUserInterface : BoundUserInterface
         SendMessage(new NewsWriterRequestDraftMessage());
     }
 
-    private void OnArticleDraftUpdated(string title, string content, List<string>? photoPaths) // Sunrise-Edit
+    private void OnArticleDraftUpdated(string title, string content, List<PhotoLink>? photos) // Sunrise edit - вложения редактора новостей
     {
-        SendMessage(new NewsWriterSaveDraftMessage(title, content, photoPaths)); // Sunrise-Edit
+        SendMessage(new NewsWriterSaveDraftMessage(title, content, photos)); // Sunrise edit - вложения редактора новостей
     }
 
-    // Sunrise-Start
+    // Sunrise added start - вложения редактора новостей
     private void OnRequestPhotosPressed()
     {
         SendMessage(new NewsWriterRequestPhotosMessage());
     }
-    // Sunrise-End
+    // Sunrise added end
 }

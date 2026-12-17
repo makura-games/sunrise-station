@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Content.Shared._Sunrise.Messenger;
 using Robust.Shared.Serialization;
 
@@ -67,12 +68,7 @@ public sealed class MessengerUiState : BoundUserInterfaceState
     /// <summary>
     /// Галерея фотографий для выбора (опционально)
     /// </summary>
-    public Dictionary<string, PhotoMetadata>? PhotoGallery { get; }
-
-    /// <summary>
-    /// Разрешена ли отправка фотографий
-    /// </summary>
-    public bool PhotoSendingEnabled { get; }
+    public List<PhotoEntry>? PhotoGallery { get; }
 
     public MessengerUiState(
         bool isRegistered,
@@ -86,8 +82,7 @@ public sealed class MessengerUiState : BoundUserInterfaceState
         Dictionary<string, int> unreadCounts,
         List<MessengerGroupInvite> activeInvites,
         HashSet<string> pinnedChats,
-        Dictionary<string, PhotoMetadata>? photoGallery = null,
-        bool photoSendingEnabled = true)
+        List<PhotoEntry>? photoGallery = null)
     {
         IsRegistered = isRegistered;
         ServerAvailable = serverAvailable;
@@ -101,6 +96,5 @@ public sealed class MessengerUiState : BoundUserInterfaceState
         ActiveInvites = activeInvites;
         PinnedChats = pinnedChats;
         PhotoGallery = photoGallery;
-        PhotoSendingEnabled = photoSendingEnabled;
     }
 }

@@ -1,4 +1,4 @@
-using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
+using Content.Shared._Sunrise.Photography; // Sunrise edit - ссылки на снимки
 using Content.Shared.MassMedia.Systems;
 using Robust.Shared.Serialization;
 
@@ -18,18 +18,16 @@ public sealed class NewsWriterBoundUserInterfaceState : BoundUserInterfaceState
     public readonly TimeSpan NextPublish;
     public readonly string DraftTitle;
     public readonly string DraftContent;
-    public readonly List<string>? DraftPhotoPaths;
-    public readonly bool PhotoSendingEnabled;
+    public readonly List<PhotoLink>? DraftPhotos; // Sunrise edit - ссылки на снимки
 
-    public NewsWriterBoundUserInterfaceState(NewsArticle[] articles, bool publishEnabled, TimeSpan nextPublish, string draftTitle, string draftContent, List<string>? draftPhotoPaths = null, bool photoSendingEnabled = true)
+    public NewsWriterBoundUserInterfaceState(NewsArticle[] articles, bool publishEnabled, TimeSpan nextPublish, string draftTitle, string draftContent, List<PhotoLink>? draftPhotos = null) // Sunrise edit - состояние без переключателя отправки
     {
         Articles = articles;
         PublishEnabled = publishEnabled;
         NextPublish = nextPublish;
         DraftTitle = draftTitle;
         DraftContent = draftContent;
-        DraftPhotoPaths = draftPhotoPaths;
-        PhotoSendingEnabled = photoSendingEnabled;
+        DraftPhotos = draftPhotos; // Sunrise edit - ссылки на снимки
     }
 }
 
@@ -38,14 +36,14 @@ public sealed class NewsWriterPublishMessage : BoundUserInterfaceMessage
 {
     public readonly string Title;
     public readonly string Content;
-    public readonly List<string>? PhotoPaths;
+    public readonly List<PhotoLink>? Photos; // Sunrise edit - ссылки на снимки
 
 
-    public NewsWriterPublishMessage(string title, string content, List<string>? photoPaths = null)
+    public NewsWriterPublishMessage(string title, string content, List<PhotoLink>? photos = null) // Sunrise edit - ссылки на снимки
     {
         Title = title;
         Content = content;
-        PhotoPaths = photoPaths;
+        Photos = photos; // Sunrise edit - ссылки на снимки
     }
 }
 
@@ -70,13 +68,13 @@ public sealed class NewsWriterSaveDraftMessage : BoundUserInterfaceMessage
 {
     public readonly string DraftTitle;
     public readonly string DraftContent;
-    public readonly List<string>? DraftPhotoPaths;
+    public readonly List<PhotoLink>? DraftPhotos; // Sunrise edit - ссылки на снимки
 
-    public NewsWriterSaveDraftMessage(string draftTitle, string draftContent, List<string>? draftPhotoPaths = null)
+    public NewsWriterSaveDraftMessage(string draftTitle, string draftContent, List<PhotoLink>? draftPhotos = null) // Sunrise edit - ссылки на снимки
     {
         DraftTitle = draftTitle;
         DraftContent = draftContent;
-        DraftPhotoPaths = draftPhotoPaths;
+        DraftPhotos = draftPhotos; // Sunrise edit - ссылки на снимки
     }
 }
 
@@ -85,6 +83,7 @@ public sealed class NewsWriterRequestDraftMessage : BoundUserInterfaceMessage
 {
 }
 
+// Sunrise added start - выбор снимков для статьи
 [Serializable, NetSerializable]
 public sealed class NewsWriterRequestPhotosMessage : BoundUserInterfaceMessage
 {
@@ -93,10 +92,11 @@ public sealed class NewsWriterRequestPhotosMessage : BoundUserInterfaceMessage
 [Serializable, NetSerializable]
 public sealed class NewsWriterPhotosMessage : BoundUserInterfaceMessage
 {
-    public readonly List<PhotoMetadata> Photos;
+    public readonly List<PhotoEntry> Photos;
 
-    public NewsWriterPhotosMessage(List<PhotoMetadata> photos)
+    public NewsWriterPhotosMessage(List<PhotoEntry> photos)
     {
         Photos = photos;
     }
 }
+// Sunrise added end

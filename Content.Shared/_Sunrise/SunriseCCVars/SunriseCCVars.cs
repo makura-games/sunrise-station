@@ -556,22 +556,6 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<float> FTLSpeed =
         CVarDef.Create("shuttle.ftl_speed", 100.0f, CVar.SERVERONLY);
 
-    /**
-     * Загрузка фотографий
-     */
-
-    /// <summary>
-    /// Включена ли загрузка изображений в PDA messenger и консоли новостей.
-    /// </summary>
-    public static readonly CVarDef<bool> PhotoUploadEnabled =
-        CVarDef.Create("photo.upload_enabled", false, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
-
-    /// <summary>
-    /// Включена ли съемка фотографий через PDA camera.
-    /// </summary>
-    public static readonly CVarDef<bool> PhotoCaptureEnabled =
-        CVarDef.Create("photo.capture_enabled", true, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
-
     /// <summary>
     /// ID прототипа набора корпоративных законов для PDA-приложения.
     /// </summary>

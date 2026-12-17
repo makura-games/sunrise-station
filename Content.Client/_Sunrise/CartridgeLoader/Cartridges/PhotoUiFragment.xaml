@@ -3,7 +3,7 @@
                             xmlns="https://spacestation14.io" Margin="4"
                             Orientation="Vertical">
 
-    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="0,0,0,4">
+    <BoxContainer Name="CameraTabs" Orientation="Horizontal" HorizontalExpand="True" Margin="0,0,0,4">
         <Button Name="CameraTabBtn" Text="{Loc 'photo-cartridge-tab-camera'}" HorizontalExpand="True" ToggleMode="True" Pressed="True"/>
         <Button Name="GalleryTabBtn" Text="{Loc 'photo-cartridge-tab-gallery'}" HorizontalExpand="True" ToggleMode="True"/>
     </BoxContainer>
@@ -17,8 +17,8 @@
         </PanelContainer>
 
         <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="0,0,0,4">
-            <Label Text="{Loc 'photo-cartridge-zoom-label'}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-            <Slider Name="ZoomSlider" HorizontalExpand="True" MinValue="0" MaxValue="1" Value="0" Margin="0,0,8,0"/>
+            <Label Name="ZoomLabel" Text="{Loc 'photo-cartridge-zoom-label'}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <Slider Name="ZoomSlider" HorizontalExpand="True" Margin="0,0,8,0"/>
             <CheckBox Name="FlashCheckBox" Text="{Loc 'photo-cartridge-flash-label'}" Pressed="True"/>
         </BoxContainer>
 
@@ -30,6 +30,7 @@
     </BoxContainer>
 
     <BoxContainer Name="GalleryView" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Visible="False">
+        <Label Name="EmptyGallery" Align="Center" StyleClasses="LabelSubText" Visible="False"/>
         <ScrollContainer Name="GalleryScroll" HorizontalExpand="True" VerticalExpand="True">
             <GridContainer Name="GalleryContainer" Columns="2" HorizontalExpand="True"/>
         </ScrollContainer>
@@ -42,7 +43,7 @@
             <Button Name="DeleteImageBtn" Text="{Loc 'photo-cartridge-delete-button'}" StyleClasses="Caution" HorizontalAlignment="Right"/>
         </BoxContainer>
         <PanelContainer HorizontalExpand="True" VerticalExpand="True" Margin="0,4,0,0">
-             <TextureRect Name="FullImageRect" HorizontalExpand="True" VerticalExpand="True" Stretch="KeepAspectCentered"/>
+             <PanelContainer Name="FullImageRect" HorizontalExpand="True" VerticalExpand="True"/>
         </PanelContainer>
         <Label Name="FullImageTimestamp" Align="Center" StyleClasses="LabelSubText"/>
     </BoxContainer>
