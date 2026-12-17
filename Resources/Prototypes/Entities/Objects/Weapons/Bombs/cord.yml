@@ -68,6 +68,11 @@
       # tags:
       # - Window
   # - type: StickyVisualizer
+  # Sunrise-Start
+  - type: GuideHelp
+    guides:
+    - SunriseDetonatorTriggers
+  # Sunrise-End
 
 - type: entity
   parent: CableDetStack
