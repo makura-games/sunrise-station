@@ -25,18 +25,14 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
     [Dependency] private SpaceVacuumStateSystem _vacuumState = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
 
-    private EntityQuery<SpaceVacuumImmuneComponent> _immuneQuery;
-    private EntityQuery<PressureProtectionComponent> _pressureProtQuery;
-    private EntityQuery<WeakSpaceSuitComponent> _weakSuitQuery;
+    [Dependency] private EntityQuery<SpaceVacuumImmuneComponent> _immuneQuery = default!;
+    [Dependency] private EntityQuery<PressureProtectionComponent> _pressureProtQuery = default!;
+    [Dependency] private EntityQuery<WeakSpaceSuitComponent> _weakSuitQuery = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
-
-        _immuneQuery = GetEntityQuery<SpaceVacuumImmuneComponent>();
-        _pressureProtQuery = GetEntityQuery<PressureProtectionComponent>();
-        _weakSuitQuery = GetEntityQuery<WeakSpaceSuitComponent>();
 
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<SpaceVacuumEffectComponent, DidUnequipEvent>(OnDidUnequip);
@@ -179,13 +175,13 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
 
     private int CalculateNextFreezeStage(EntityUid uid, SpaceVacuumEffectComponent vacuum, bool isFreezing, float dt)
     {
-        var stage = vacuum.FreezeStage;
+        var stage = Math.Clamp(vacuum.FreezeStage, 0, 3);
 
         if (isFreezing)
         {
             if (stage >= 3)
             {
-                vacuum.StageProgress = 1f;
+                vacuum.StageProgress = 0f;
                 return 3;
             }
 
@@ -209,43 +205,19 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
             }
 
             if (stage >= 3)
-                vacuum.StageProgress = 1f;
+                vacuum.StageProgress = 0f;
 
             return stage;
         }
 
-        if (stage > 0 || vacuum.StageProgress > 0f)
+        var totalProgress = stage + vacuum.StageProgress;
+        if (totalProgress > 0f)
         {
-            var stageWarmup = MathF.Max(0.1f, vacuum.WarmupDuration / 3f);
-            var remainingDt = dt;
+            var warmupRate = 3f / MathF.Max(0.1f, vacuum.WarmupDuration);
+            totalProgress = MathF.Max(0f, totalProgress - warmupRate * dt);
 
-            while (remainingDt > 0f && (stage > 0 || vacuum.StageProgress > 0f))
-            {
-                var remainingWarmupTime = vacuum.StageProgress * stageWarmup;
-
-                if (remainingDt >= remainingWarmupTime)
-                {
-                    remainingDt -= remainingWarmupTime;
-                    if (stage > 0)
-                    {
-                        stage--;
-                        vacuum.StageProgress = 1f;
-                    }
-                    else
-                    {
-                        vacuum.StageProgress = 0f;
-                        remainingDt = 0f;
-                    }
-                }
-                else
-                {
-                    vacuum.StageProgress -= remainingDt / stageWarmup;
-                    remainingDt = 0f;
-                }
-            }
-
-            if (stage == 0 && vacuum.StageProgress < 0f)
-                vacuum.StageProgress = 0f;
+            stage = Math.Clamp((int) MathF.Floor(totalProgress), 0, 3);
+            vacuum.StageProgress = stage >= 3 ? 0f : totalProgress - stage;
         }
 
         return stage;
