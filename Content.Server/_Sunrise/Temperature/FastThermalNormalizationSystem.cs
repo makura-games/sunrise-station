@@ -18,12 +18,12 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
     /// <summary>
     /// Зависимости серверной системы ускоренной терморегуляции.
     /// </summary>
-    [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private AtmosphereSystem _atmosphere = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
 
-    private EntityQuery<FlammableComponent> _flammableQuery;
-    private EntityQuery<InsideCryoPodComponent> _cryoPodQuery;
+    [Dependency] private EntityQuery<FlammableComponent> _flammableQuery = default!;
+    [Dependency] private EntityQuery<InsideCryoPodComponent> _cryoPodQuery = default!;
 
     private const float UpdateInterval = 1f;
     private const float ExtraWarmingJoules = 10000000f;
@@ -31,15 +31,6 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
     private const float MinWarmingAmbientTemp = 290f;
 
     private float _accumulator;
-
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        _flammableQuery = GetEntityQuery<FlammableComponent>();
-        _cryoPodQuery = GetEntityQuery<InsideCryoPodComponent>();
-    }
 
     /// <inheritdoc/>
     public override void Update(float frameTime)
@@ -80,7 +71,7 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
                     continue;
 
                 // Отогреваем только если персонаж находится в тёплой атмосфере (не на морозе и не в вакууме)
-                var mixture = _atmos.GetContainingMixture((uid, xform), false, true);
+                var mixture = _atmosphere.GetContainingMixture((uid, xform), false, true);
                 if (mixture == null || mixture.Temperature < MinWarmingAmbientTemp)
                     continue;
 
