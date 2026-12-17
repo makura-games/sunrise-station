@@ -1,2 +1,2 @@
-ent-CrisisButton = кнопка паники
+ent-SunriseCrisisButton = кнопка паники
     .desc = Используется для вызова помощи в канал связи СБ.
