@@ -1,6 +1,6 @@
 # region LMGs
 - type: entity
-  parent: BaseWeaponLightMachineGun
+  parent: BaseWeaponBeltFedMachineGun
   id: WeaponLightMachineGunPirateCannon
   description: Kaboom!
   components:
@@ -41,9 +41,6 @@
         params:
           volume: -10
           pitch: 0.8
-      soundAutoEject:
-        path: /Audio/Weapons/Guns/MagOut/lmg_magout.ogg
-      autoEject: true
     - type: ItemSlots
       slots:
         gun_magazine:
@@ -83,7 +80,7 @@
 - type: entity
   id: WeaponMachineGunLCG
   name: light chain gun
-  parent: BaseWeaponLightMachineGun
+  parent: BaseWeaponBeltFedMachineGun
   description: Light machine gun with a high rate of fire and low recoil. Effective for firing on the move and suppressing advancing squads. The high rate of fire and heat reduce accuracy, and prolonged firing increases the chance of jamming.
   components:
   - type: Sprite
@@ -144,7 +141,6 @@
     delay: 0.75
   - type: GunRequiresWield
   - type: ChamberMagazineAmmoProvider
-    boltClosed: null
     soundRack:
       path: /Audio/_Sunrise/Weapons/Guns/LMGs/cocked.ogg
   - type: SpeedModifiedOnWield
@@ -169,6 +165,19 @@
     backfireChance: 0.02
     totalIntensity: 0.75
     maxIntensity: 0.5
+  - type: WeaponDismantleOnShoot
+    dismantleChance: 0.002 # 50% chance per 300 shots
+    dismantleDistance: 1
+    items:
+      - id: WeaponMachineGunLCGEmpty
+        launchAngle: 0
+        prob: 1
+      - id: MagazineChainGunRandomSpawner
+        launchAngle: 90
+        prob: 1
+      - id: MagazineChainGunLooseAmmoSpawner
+        launchAngle: -90
+        prob: 1
 
 - type: entity
   id: WeaponMachineGunLCGEmpty

@@ -1,6 +1,18 @@
 - type: entity
-  name: RPD
   parent: BaseWeaponLightMachineGun
+  id: BaseWeaponBeltFedMachineGun
+  abstract: true
+  components:
+  - type: ChamberMagazineAmmoProvider
+    boltOpenOnEmpty: false
+  - type: BeltFeed
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        swap: false
+
+  name: RPD
+  parent: BaseWeaponBeltFedMachineGun
   id: WeaponLightMachineGunRPD
   components:
   - type: Sprite
@@ -33,6 +45,7 @@
       gun_magazine:
         name: Magazine
         startingItem: MagazineLightRifleBeltBox
+        locked: true
         insertSound: /Audio/_Sunrise/Weapons/Guns/LMGs/reload.ogg
         ejectSound: /Audio/_Sunrise/Weapons/Guns/LMGs/unload.ogg
         priority: 2
@@ -41,6 +54,7 @@
           - LightRifleHeavy
       gun_chamber:
         name: Chamber
+        startingItem: null
         priority: 1
         whitelist:
           tags:
@@ -63,6 +77,14 @@
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/_Sunrise/Weapons/Guns/LMGs/cocked.ogg
+  - type: SpeedModifiedOnWield
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: HeldSpeedModifier
+
   - type: ClothingSpeedModifier
     walkModifier: 0.85
     sprintModifier: 0.85
@@ -79,11 +101,11 @@
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
-    - state: mag-3
+    - state: mag-5
       map: ["enum.GunVisualLayers.Mag"]
   - type: MagazineVisuals
     magState: mag
-    steps: 5
+    steps: 6
     zeroVisible: true
   - type: Appearance
   - type: StaticPrice
