@@ -1,9 +1,10 @@
 using Content.Server.Atmos.Components;
 using Content.Server.Body.Components;
 using Content.Server.Temperature.Systems;
+using Content.Shared._Sunrise.SpaceEffects;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Bed.Cryostorage;
-using Content.Shared.Medical.Cryogenics;  
+using Content.Shared.Medical.Cryogenics;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature.Components;
 
@@ -14,19 +15,31 @@ namespace Content.Server._Sunrise.Temperature;
 /// </summary>
 public sealed partial class FastThermalNormalizationSystem : EntitySystem
 {
-    // Ускоряет остывание после перегрева и отогрев после холода (исключая пациентов внутри криокапсулы).
-
+    /// <summary>
+    /// Зависимости серверной системы ускоренной терморегуляции.
+    /// </summary>
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
 
-    [Dependency] private EntityQuery<FlammableComponent> _flammableQuery = default!;
-    [Dependency] private EntityQuery<InsideCryoPodComponent> _cryoPodQuery = default!;
+    private EntityQuery<FlammableComponent> _flammableQuery;
+    private EntityQuery<InsideCryoPodComponent> _cryoPodQuery;
+    private EntityQuery<SpaceVacuumEffectComponent> _vacuumQuery;
 
     private const float UpdateInterval = 1f;
     private const float ExtraWarmingJoules = 10000000f;
     private const float ExtraCoolingJoules = 82250f;
 
     private float _accumulator;
+
+    /// <inheritdoc/>
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        _flammableQuery = GetEntityQuery<FlammableComponent>();
+        _cryoPodQuery = GetEntityQuery<InsideCryoPodComponent>();
+        _vacuumQuery = GetEntityQuery<SpaceVacuumEffectComponent>();
+    }
 
     /// <inheritdoc/>
     public override void Update(float frameTime)
@@ -50,7 +63,8 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
             if (MathF.Abs(diff) <= regulator.ThermalRegulationTemperatureThreshold)
                 continue;
 
-            var targetHeat = MathF.Abs(diff) * temp.HeatCapacity;
+            var capacity = temp.HeatCapacity > 0f ? temp.HeatCapacity : temp.SpecificHeat;
+            var targetHeat = MathF.Abs(diff) * capacity;
 
             if (diff > 0f)
             {
@@ -62,8 +76,10 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
             }
             else
             {
-                // Не отогреваем пациента внутри криокапсулы, чтобы не мешать лечению криоксадоном
                 if (_cryoPodQuery.HasComp(uid))
+                    continue;
+
+                if (_vacuumQuery.TryComp(uid, out var vacuum) && vacuum.InVacuum && vacuum.FreezeStage > 0)
                     continue;
 
                 var warming = MathF.Min(targetHeat, ExtraWarmingJoules * dt);
