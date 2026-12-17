@@ -27,6 +27,7 @@ internal sealed class SunrisePopupPresenter
     private readonly record struct WorldLabel(PopupSystem.WorldPopupLabel Label, Vector2 Anchor,
         float Below, int Priority, int Order, bool Action);
     private static readonly Color Caution = Color.FromHex("#FF8580");
+    private static readonly Color PixelActionColor = Color.FromHex("#D4D4DC");
     private readonly record struct Line(int Start, int Length, float Width);
 
     public bool HasWorldText => _popups.WorldLabels.Count != 0 || _overlay.Actions.Count != 0;
@@ -123,19 +124,20 @@ internal sealed class SunrisePopupPresenter
 
         var minimal = Settings.Theme == SunrisePopupTheme.Minimal;
         var fonts = minimal ? _minimal : _pixel;
-        var font = action && minimal ? _minimalItalic : label.Type switch
+        var italic = action && minimal;
+        var font = italic ? _minimalItalic : label.Type switch
         {
             PopupType.Large or PopupType.LargeGreen or PopupType.LargeCaution => fonts[2],
             PopupType.Medium or PopupType.MediumCaution or PopupType.MediumCautionFloating => fonts[1],
             _ => fonts[0],
         };
         var color = IsCaution(label.Type) ? Caution : label.Type == PopupType.LargeGreen ? Color.LightGreen : Color.White;
+        if (action && !minimal)
+            color = PixelActionColor;
 
         var padding = MathF.Ceiling((minimal ? 3 : 5) * scale);
         var lineHeight = font.GetLineHeight(scale);
-        // У Boxfont нет курсивного начертания. Оставляем место для наклона с обеих сторон строки.
-        var slant = action && !minimal ? 0.16f : 0f;
-        var horizontalPadding = padding + MathF.Ceiling(lineHeight * slant / 2);
+        var horizontalPadding = padding + (italic ? MathF.Ceiling(2 * scale) : 0);
         var maxWidth = MathF.Floor(MathF.Min(screen.Width - 2 * horizontalPadding, 320 * scale));
         if (maxWidth <= 0)
             return;
@@ -150,27 +152,12 @@ internal sealed class SunrisePopupPresenter
         _overlay.DrawFrame(handle, bounds, scale, alpha);
         var outline = TextOutline.Default with { Color = Color.Black.WithAlpha(alpha) };
         var y = bounds.Top + padding;
-        var original = handle.GetTransform();
-        try
+        foreach (var line in _lines)
         {
-            foreach (var line in _lines)
-            {
-                if (slant != 0)
-                {
-                    var center = y + lineHeight / 2f;
-                    handle.SetTransform(new Matrix3x2(1, 0, -slant, 1, slant * center, 0) * original);
-                }
-
-                var x = MathF.Round(bounds.Left + (width - line.Width) / 2);
-                handle.DrawString(font, new Vector2(x, y), label.Text.AsSpan(line.Start, line.Length),
-                    scale, color.WithAlpha(alpha), outline);
-                y += lineHeight;
-            }
-        }
-        finally
-        {
-            if (slant != 0)
-                handle.SetTransform(original);
+            var x = MathF.Round(bounds.Left + (width - line.Width) / 2);
+            handle.DrawString(font, new Vector2(x, y), label.Text.AsSpan(line.Start, line.Length),
+                scale, color.WithAlpha(alpha), outline);
+            y += lineHeight;
         }
     }
 
