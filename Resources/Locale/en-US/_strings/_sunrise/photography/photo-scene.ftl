@@ -4,3 +4,4 @@ photo-scene-capture-failed = Capture failed. Check lighting, grid position and c
 photo-snapshot-preview-title = Photograph
 photo-snapshot-loading = Loading…
 photo-snapshot-unavailable = Photo unavailable
+photo-snapshot-view = View photograph

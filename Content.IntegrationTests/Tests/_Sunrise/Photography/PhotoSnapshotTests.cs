@@ -1,5 +1,12 @@
+using Content.Client.Items;
+using Content.Shared.Charges.Components;
+using Content.Shared.Charges.Systems;
+using Content.Shared.Flash;
+using Content.Shared.Interaction;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Holiday;
+using Content.Shared.Paper;
 using Content.Server.MassMedia.Components;
 using Content.Server.MassMedia.Systems;
 using Content.Server.Station.Systems;
@@ -53,7 +60,7 @@ public sealed class PhotoSnapshotTests
         await other.Connect(server);
         await Sync(30);
         var map = await pair.CreateTestMap();
-        EntityUid a = default, b = default, pda = default;
+        EntityUid a = default, b = default, print = default;
         PhotoLink link = default;
         await server.WaitAssertion(() =>
         {
@@ -61,16 +68,9 @@ public sealed class PhotoSnapshotTests
             b = em.SpawnEntity("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, a);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(x => x != pair.Player), b);
-            pda = em.SpawnEntity("PassengerPDA", map.GridCoords);
-            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(a, pda), Is.True);
-            var loader = em.GetComponent<CartridgeLoaderComponent>(pda);
-            var programs = em.System<CartridgeLoaderSystem>();
-            if (!programs.HasProgram<PhotoCartridgeComponent>((pda, loader)))
-                programs.InstallProgram((pda, loader), "PhotoCartridge");
-            var program = programs.TryGetProgram<PhotoCartridgeComponent>((pda, loader))!.Value;
-            programs.ActivateProgram((pda, loader), program.Owner);
-            em.System<UserInterfaceSystem>().OpenUi(pda, loader.UiKey, a);
-            Assert.That(em.System<PhotoStoreSystem>().TryStore(program.Owner, PhotoSource.Gallery,
+            print = em.SpawnEntity("SunrisePhotograph", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(a, print), Is.True);
+            Assert.That(em.System<PhotoStoreSystem>().TryStore(print, PhotoSource.Print,
                 new PhotoSnapshot(1, [new PhotoTile("FloorSteel", Vector2.Zero, 0)], []), out link), Is.True);
         });
         await Sync(20);
@@ -79,11 +79,8 @@ public sealed class PhotoSnapshotTests
         await server.WaitAssertion(() =>
         {
             var hands = em.System<SharedHandsSystem>();
-            var loader = em.GetComponent<CartridgeLoaderComponent>(pda);
-            em.System<UserInterfaceSystem>().CloseUi(pda, loader.UiKey, a);
-            Assert.That(hands.TryDrop(a, pda), Is.True);
-            Assert.That(hands.TryPickupAnyHand(b, pda), Is.True);
-            em.System<UserInterfaceSystem>().OpenUi(pda, loader.UiKey, b);
+            Assert.That(hands.TryDrop(a, print), Is.True);
+            Assert.That(hands.TryPickupAnyHand(b, print), Is.True);
         });
         await CheckAccess(false);
         await other.WaitPost(() => ((IClientNetManager)other.NetMan).ClientDisconnect("Photo test complete"));
@@ -131,38 +128,23 @@ public sealed class PhotoSnapshotTests
         {
             var cfg = server.Resolve<IConfigurationManager>();
             var store = em.System<PhotoStoreSystem>();
-            var ui = em.System<UserInterfaceSystem>();
-            var programs = em.System<CartridgeLoaderSystem>();
             var a = em.SpawnEntity("MobHuman", map.GridCoords);
             var b = em.SpawnEntity("MobHuman", map.GridCoords);
-            (EntityUid Pda, EntityUid Program, CartridgeLoaderComponent Loader) MakePda()
-            {
-                var pda = em.SpawnEntity("PassengerPDA", map.GridCoords);
-                var loader = em.GetComponent<CartridgeLoaderComponent>(pda);
-                if (!programs.HasProgram<PhotoCartridgeComponent>((pda, loader)))
-                    programs.InstallProgram((pda, loader), "PhotoCartridge");
-                var program = programs.TryGetProgram<PhotoCartridgeComponent>((pda, loader))!.Value;
-                programs.ActivateProgram((pda, loader), program.Owner);
-                return (pda, program.Owner, loader);
-            }
-            var first = MakePda();
-            var secondPda = MakePda();
+            var print = em.SpawnEntity("SunrisePhotograph", map.GridCoords);
+            var copy = em.SpawnEntity("SunrisePhotograph", map.GridCoords);
             var hands = em.System<SharedHandsSystem>();
-            Assert.That(hands.TryPickupAnyHand(a, first.Pda), Is.True);
-            ui.OpenUi(first.Pda, first.Loader.UiKey, a);
+            Assert.That(hands.TryPickupAnyHand(a, print), Is.True);
             var scene = new PhotoSnapshot(1, [new PhotoTile("FloorSteel", Vector2.Zero, 0)], []);
-            Assert.That(store.TryStore(first.Program, PhotoSource.Gallery, scene, out var link), Is.True);
+            Assert.That(store.TryStore(print, PhotoSource.Print, scene, out var link), Is.True);
             var bytes = store.StoredBytes;
             Assert.That(bytes, Is.Positive);
             Assert.That(store.CanRead(a, link), Is.True);
             Assert.That(store.CanRead(b, link), Is.False);
-            ui.CloseUi(first.Pda, first.Loader.UiKey, a);
-            Assert.That(hands.TryDrop(a, first.Pda), Is.True);
-            Assert.That(hands.TryPickupAnyHand(b, first.Pda), Is.True);
-            ui.OpenUi(first.Pda, first.Loader.UiKey, b);
+            Assert.That(hands.TryDrop(a, print), Is.True);
+            Assert.That(hands.TryPickupAnyHand(b, print), Is.True);
             Assert.That(store.CanRead(a, link), Is.False);
             Assert.That(store.CanRead(b, link), Is.True);
-            Assert.That(store.TryLink(link, secondPda.Program, PhotoSource.Gallery, out var second), Is.True);
+            Assert.That(store.TryLink(link, copy, PhotoSource.Print, out var second), Is.True);
             Assert.That(second.Id, Is.EqualTo(link.Id));
             Assert.That(store.StoredBytes, Is.EqualTo(bytes));
             var publisher = em.SpawnEntity(null, map.GridCoords);
@@ -178,18 +160,165 @@ public sealed class PhotoSnapshotTests
             store.Release(article);
             cfg.SetCVar(SunriseCCVars.PhotoRoundBytes, (int) bytes);
             Assert.That(store.TryStore(publisher, PhotoSource.Article, scene, out _), Is.False);
-            em.DeleteEntity(first.Pda);
+            em.DeleteEntity(print);
             Assert.That(store.StoredBytes, Is.EqualTo(bytes));
-            Assert.That(hands.TryPickupAnyHand(a, secondPda.Pda), Is.True);
-            ui.OpenUi(secondPda.Pda, secondPda.Loader.UiKey, a);
+            Assert.That(hands.TryPickupAnyHand(a, copy), Is.True);
             Assert.That(store.CanRead(a, second), Is.True);
             Assert.That(store.CanRead(b, link), Is.False);
             store.Release(second);
             store.Release(second);
             Assert.That(store.StoredBytes, Is.Zero);
             cfg.SetCVar(SunriseCCVars.PhotoFrameBytes, 1);
-            Assert.That(store.TryStore(secondPda.Program, PhotoSource.Gallery, scene, out _), Is.False);
+            Assert.That(store.TryStore(copy, PhotoSource.Print, scene, out _), Is.False);
             Assert.That(store.StoredBytes, Is.Zero);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task InstantCameraPrintsOnceAndOnlyReloadsWhenEmpty()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var userId = pair.Client.User!.Value;
+        await server.WaitAssertion(() =>
+        {
+            em.GetComponent<MapComponent>(map.MapUid).LightingEnabled = false;
+            var user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f)));
+            server.PlayerMan.SetAttachedEntity(server.PlayerMan.GetSessionById(userId), user);
+            var camera = em.SpawnEntity("SunriseInstantCamera", map.GridCoords);
+            var film = em.SpawnEntity("SunriseCameraFilm", map.GridCoords);
+            var hands = em.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(user, camera), Is.True);
+            var ui = em.System<UserInterfaceSystem>();
+            ui.OpenUi(camera, SunriseInstantCameraUiKey.Key, user);
+            var capture = em.System<PhotoCaptureSystem>();
+            var body = em.GetComponent<SunriseInstantCameraComponent>(camera);
+            Assert.That(body.Remaining, Is.EqualTo(10));
+            var aim = new PhotoAim(1, 0);
+            Assert.That(capture.TryTakePhoto(camera, user, aim, true), Is.True);
+            Assert.That(capture.TryTakePhoto(camera, user, aim, true), Is.False);
+            Assert.That(body.Remaining, Is.EqualTo(9));
+            var print = hands.EnumerateHeld(user).Single(uid => em.HasComponent<SunrisePhotographComponent>(uid));
+            Assert.That(em.System<PhotoStoreSystem>().Count(print), Is.EqualTo(1));
+            ui.TryGetUiState<PaperComponent.PaperBoundUserInterfaceState>(print, PaperComponent.PaperUiKey.Key, out var state);
+            Assert.That(state?.Photo, Is.Not.Null);
+            if (state?.Photo is { } link)
+                Assert.That(em.System<PhotoStoreSystem>().CanRead(user, link), Is.True);
+
+            Assert.That(hands.TryDrop(user, print), Is.True);
+            Assert.That(hands.TryPickupAnyHand(user, film), Is.True);
+            Assert.That(capture.TryLoadFilm(camera, user, film), Is.False);
+            body.Remaining = 0;
+            body.ReadyAt = TimeSpan.Zero;
+            Assert.That(capture.TryTakePhoto(camera, user, aim, false), Is.False);
+            Assert.That(capture.TryLoadFilm(camera, user, film), Is.True);
+            Assert.That(body.Remaining, Is.EqualTo(10));
+            Assert.That(hands.IsHolding(user, film, out _), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task InstantCameraOpensUiAndReadsFloorPrint()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var userId = pair.Client.User!.Value;
+        await server.WaitAssertion(() =>
+        {
+            em.GetComponent<MapComponent>(map.MapUid).LightingEnabled = false;
+            var user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f)));
+            server.PlayerMan.SetAttachedEntity(server.PlayerMan.GetSessionById(userId), user);
+
+            var hands = em.System<SharedHandsSystem>();
+            var inv = em.System<InventorySystem>();
+            var interaction = em.System<SharedInteractionSystem>();
+            var ui = em.System<UserInterfaceSystem>();
+            var capture = em.System<PhotoCaptureSystem>();
+            var store = em.System<PhotoStoreSystem>();
+
+            // Камера при активации в руке должна открывать интерфейс, а не надеваться в слот шеи.
+            var camera = em.SpawnEntity("SunriseInstantCamera", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(user, camera), Is.True);
+            Assert.That(interaction.UseInHandInteraction(user, camera), Is.True);
+            Assert.That(inv.TryGetSlotEntity(user, "neck", out _), Is.False);
+            Assert.That(ui.IsUiOpen(camera, SunriseInstantCameraUiKey.Key, user), Is.True);
+
+            var aim = new PhotoAim(1, 0);
+            Assert.That(capture.TryTakePhoto(camera, user, aim, false), Is.True);
+            var print = hands.EnumerateHeld(user).Single(uid => em.HasComponent<SunrisePhotographComponent>(uid));
+            ui.TryGetUiState<PaperComponent.PaperBoundUserInterfaceState>(print, PaperComponent.PaperUiKey.Key, out var state);
+            var link = state!.Photo!.Value;
+
+            // Снимок на полу можно осмотреть через E (ActivateInWorld), пока окно открыто.
+            Assert.That(hands.TryDrop(user, print), Is.True);
+            Assert.That(store.CanRead(user, link), Is.False);
+            Assert.That(interaction.InteractionActivate(user, print), Is.True);
+            Assert.That(ui.IsUiOpen(print, PaperComponent.PaperUiKey.Key, user), Is.True);
+            Assert.That(store.CanRead(user, link), Is.True);
+            Assert.That(store.CanForward(user, link), Is.False);
+            ui.CloseUi(print, PaperComponent.PaperUiKey.Key, user);
+            Assert.That(store.CanRead(user, link), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TravelCameraOpensUiTakesPhotosAndFlashes()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var userId = pair.Client.User!.Value;
+        NetEntity netTravelCamera = default;
+        await server.WaitAssertion(() =>
+        {
+            em.GetComponent<MapComponent>(map.MapUid).LightingEnabled = false;
+            var user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f)));
+            var target = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
+            server.PlayerMan.SetAttachedEntity(server.PlayerMan.GetSessionById(userId), user);
+
+            var hands = em.System<SharedHandsSystem>();
+            var inv = em.System<InventorySystem>();
+            var interaction = em.System<SharedInteractionSystem>();
+            var ui = em.System<UserInterfaceSystem>();
+            var capture = em.System<PhotoCaptureSystem>();
+            var charges = em.System<SharedChargesSystem>();
+            var status = em.System<StatusEffectsSystem>();
+
+            // Версия камеры для аплинка открывает интерфейс в руке, снимает фото и слепит при клике по миру.
+            var travelCamera = em.SpawnEntity("SunriseTravelCamera", map.GridCoords);
+            netTravelCamera = em.GetNetEntity(travelCamera);
+            Assert.That(hands.TryPickupAnyHand(user, travelCamera), Is.True);
+            Assert.That(interaction.UseInHandInteraction(user, travelCamera), Is.True);
+            Assert.That(inv.TryGetSlotEntity(user, "neck", out _), Is.False);
+            Assert.That(ui.IsUiOpen(travelCamera, SunriseInstantCameraUiKey.Key, user), Is.True);
+            Assert.That(status.HasStatusEffect(target, SharedFlashSystem.FlashedKey), Is.False);
+
+            var aim = new PhotoAim(1, 0);
+            Assert.That(capture.TryTakePhoto(travelCamera, user, aim, false), Is.True);
+            Assert.That(em.GetComponent<SunriseInstantCameraComponent>(travelCamera).Remaining, Is.EqualTo(9));
+            Assert.That(charges.GetCurrentCharges(travelCamera), Is.EqualTo(4));
+
+            interaction.InteractUsingRanged(user, travelCamera, target, map.GridCoords.Offset(new Vector2(1.5f, 0.5f)), true);
+            Assert.That(charges.GetCurrentCharges(travelCamera), Is.EqualTo(3));
+            Assert.That(status.HasStatusEffect(target, SharedFlashSystem.FlashedKey), Is.True);
+        });
+        await pair.RunTicksSync(5);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var clientEm = pair.Client.EntMan;
+            var clientCamera = clientEm.GetEntity(netTravelCamera);
+            Assert.That(clientEm.GetComponent<SunriseInstantCameraComponent>(clientCamera).Remaining, Is.EqualTo(9));
+            var statusMsg = new ItemStatusCollectMessage();
+            clientEm.EventBus.RaiseLocalEvent(clientCamera, statusMsg, true);
+            Assert.That(statusMsg.Controls, Has.Count.EqualTo(2));
         });
         await pair.CleanReturnAsync();
     }
@@ -246,7 +375,13 @@ public sealed class PhotoSnapshotTests
             var user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f)));
             server.PlayerMan.SetAttachedEntity(session, user);
             var capture = em.System<PhotoCaptureSystem>();
-            var otherPda = em.SpawnEntity("PassengerPDA", map.GridCoords);
+            var camera = em.SpawnEntity("SunriseInstantCamera", map.GridCoords);
+            var hands = em.System<SharedHandsSystem>();
+            var aimWithoutUi = new PhotoAim(1, 0);
+            Assert.That(capture.TryTakePhoto(camera, user, aimWithoutUi, false), Is.False);
+            Assert.That(hands.TryPickupAnyHand(user, camera), Is.True);
+            Assert.That(capture.TryTakePhoto(camera, user, aimWithoutUi, false), Is.False);
+            Assert.That(em.GetComponent<SunriseInstantCameraComponent>(camera).Remaining, Is.EqualTo(10));
 
             var pda = em.SpawnEntity("PassengerPDA", map.GridCoords);
             Assert.That(em.System<InventorySystem>().TryEquip(user, pda, "belt"), Is.True);
@@ -301,7 +436,7 @@ public sealed class PhotoSnapshotTests
             em.System<UserInterfaceSystem>().CloseUi(pda, loader.UiKey, user);
             Assert.That(store.AttachmentGallery(user, pda).Single().Link, Is.EqualTo(entry.Link));
             Assert.That(store.AttachmentGallery(user).Single().Link, Is.EqualTo(entry.Link));
-            Assert.That(store.CanAttach(user, entry.Link, otherPda), Is.False);
+            Assert.That(store.CanAttach(user, entry.Link, camera), Is.False);
             Assert.That(store.TryPublish(user, station, [entry.Link, entry.Link], out _), Is.False);
             Assert.That(store.TryPublish(user, station, [entry.Link, default], out _), Is.False);
             Assert.That(store.Count(station), Is.Zero);

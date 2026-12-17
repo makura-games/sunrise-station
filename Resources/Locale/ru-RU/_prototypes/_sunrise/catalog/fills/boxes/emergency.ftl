@@ -27,5 +27,14 @@ ent-SunriseBoxSurvivalSyndicateNitrogen = { ent-BoxSurvivalSyndicate }
 ent-BoxSurvivalSyndicateWithoutGas = { ent-BoxSurvival }
     .desc = { ent-BoxSurvival.desc }
     .suffix = Без баллона
+ent-SunriseBoxSurvivalMagistrat = { ent-BoxSurvival }
+    .desc = { ent-BoxSurvival.desc }
+    .suffix = Магистрат, O2
+ent-SunriseBoxSurvivalMagistratNitrogen = { ent-BoxSurvivalNitrogen }
+    .desc = { ent-BoxSurvivalNitrogen.desc }
+    .suffix = Магистрат, N2
+ent-SunriseBoxSurvivalMagistratWithoutGas = { ent-BoxSurvival }
+    .desc = { ent-BoxSurvival.desc }
+    .suffix = Магистрат, без газа
 
 label-box-survival-without-gas = без баллона

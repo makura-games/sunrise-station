@@ -1635,3 +1635,5 @@ SunriseClothingHandsGlovesClockworkGauntlets: SunriseClockworkGauntlets
 SunriseClothingEyesGlassesJudicialVisor: SunriseJudicialVisor
 SunriseRustlessSword: SunriseClockSword
 # Sunrise added end
+
+TravelCamera: SunriseInstantCamera # Sunrise added - замена камеры на старых картах

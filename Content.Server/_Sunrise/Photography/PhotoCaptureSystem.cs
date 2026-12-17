@@ -3,7 +3,7 @@ using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.Photography;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.GameTicking;
-using Content.Shared.Popups;
+using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.Player;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -22,7 +22,7 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PhotoStoreSystem _store = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private PhotoVisibilitySystem _visibility = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private PhotoFraming _framing = default!;
@@ -34,6 +34,7 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeInstantCamera();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
     }
 
@@ -68,12 +69,6 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
     internal bool IsCoolingDown(EntityUid user) =>
         _players.TryGetSessionByEntity(user, out var session) &&
         _nextCapture.TryGetValue(session.UserId, out var next) && next > _timing.RealTime;
-
-    internal void NotifyFailure(EntityUid user)
-    {
-        if (!IsCoolingDown(user))
-            _popup.PopupEntity(Loc.GetString("photo-scene-capture-failed"), user, user);
-    }
 
     internal bool CanStartCapture(EntityUid user) =>
         _players.TryGetSessionByEntity(user, out var session) && session.AttachedEntity == user &&

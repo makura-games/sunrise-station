@@ -1,0 +1,79 @@
+- type: entity
+  parent: BaseItem
+  id: SunriseInstantCamera
+  name: instant camera
+  description: Prints a photograph after every shot. Takes ten shots per film cartridge.
+  components:
+  - type: SunriseInstantCamera
+  - type: Sprite
+    sprite: Objects/Devices/travel_camera.rsi
+    state: icon
+  - type: Clothing
+    slots:
+    - NECK
+    sprite: Objects/Devices/travel_camera.rsi
+    quickEquip: false
+  - type: ActivatableUI
+    key: enum.SunriseInstantCameraUiKey.Key
+    inHandsOnly: true
+    requireActiveHand: false
+  - type: UserInterface
+    interfaces:
+      enum.SunriseInstantCameraUiKey.Key:
+        type: SunriseInstantCameraBoundUserInterface
+  - type: StaticPrice
+    price: 100
+
+- type: entity
+  parent: SunriseInstantCamera
+  id: SunriseTravelCamera
+  suffix: Uplink
+  components:
+  - type: Flash
+    # Отключаем вспышку по кнопке активации в руке, чтобы открывался интерфейс камеры
+    flashOnUse: false
+    flashOnRangedInteract: true
+    sound: !type:SoundPathSpecifier
+      path: /Audio/Misc/camera_snap.ogg
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 0
+  - type: LimitedCharges
+    maxCharges: 4
+  - type: AutoRecharge
+    rechargeDuration: 60
+  - type: UseDelay
+
+- type: entity
+  parent: BaseItem
+  id: SunriseCameraFilm
+  name: instant film cartridge
+  description: Ten exposures. Use it on an empty instant camera.
+  components:
+  - type: SunriseCameraFilm
+  - type: Sprite
+    sprite: Objects/Devices/cartridge.rsi
+    state: cart
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: BasePaper
+  id: SunrisePhotograph
+  name: instant photograph
+  description: A small print from an instant camera.
+  components:
+  - type: SunrisePhotograph
+  - type: Sprite
+    sprite: Objects/Misc/photograph.rsi
+    state: black
+  - type: Item
+    sprite: Objects/Misc/bureaucracy.rsi
+  - type: ActivatableUI
+    key: enum.PaperUiKey.Key
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.PaperUiKey.Key:
+        type: PaperBoundUserInterface
