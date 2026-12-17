@@ -11,6 +11,7 @@
       gun_magazine:
         swap: false
 
+- type: entity
   name: RPD
   parent: BaseWeaponBeltFedMachineGun
   id: WeaponLightMachineGunRPD
