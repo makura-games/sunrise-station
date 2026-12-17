@@ -1363,7 +1363,11 @@ BriefcaseWeaponMinotaurFilled: BriefcaseWeaponBulldogFilled
 ClothingBackpackDuffelSyndicateFilledMinotaurShotgun: ClothingBackpackDuffelSyndicateFilledShotgun
 WeaponMachineGunMG42: null
 MagazineMachineGunMG42: null
-GunSafeSuperweaponRocketLauncher: null
+GunSafeSuperweaponRocketLauncher: GunSafeSuperweaponSmartGun
+SpawnerSafeSuperweapon: GunSafeSuperweaponSmartGun
+GunSafeSuperweaponDisposableRocketLauncher: GunSafeSuperweaponSmartGun
+GunSafeSuperweaponLWAP: GunSafeSuperweaponSmartGun
+GunSafeSuperDMR: GunSafeSuperweaponSmartGun
 WeaponRifleM90GrenadeLauncher: null
 MagazineRifleBoxSP: MagazineLightRifleBox
 MagazineLightRifleSP: MagazineLightRifle
@@ -1382,7 +1386,7 @@ WeaponShotgunRiot: WeaponShotgunEnforcerRubber
 WeaponShotgunRiotSawn: WeaponShotgunTrenchgun4034Sawn
 WeaponShotgunRiotSawnEmpty: WeaponShotgunTrenchgun4034SawnEmpty
 GunSafeShotgunRiot: GunSafeShotgunEnforcer
-GunSafeSuperDMRElite: GunSafeSuperDMR
+GunSafeSuperDMRElite: GunSafeSuperweaponSmartGun
 WeaponRevolverSnubRevolver: WeaponRevolverInspector
 WeaponRifleSKM24Nano: WeaponRifleSKM24
 WeaponRifleSKM24Green: WeaponRifleSKM24
@@ -1405,10 +1409,10 @@ WeaponSubMachineGunVectorBiocode: null
 WeaponEarthGovLaserSniper: null
 WeaponEarthGovXRay: null
 WeaponPistolVP78: WeaponPistolM1911
-GunSafePistolVP78: null
+GunSafePistolVP78: GunSafePistolG22
+GunSafeSnubRevolver: GunSafePistolG22
 VP78Box: null
 WeaponEnergySniper: null
-GunSafeSuperweaponLWAP: null
 WeaponMechCombatUVM31: null
 WeaponSyndieLaserGun: null
 WeaponSyndieLaserGunBiocode: null

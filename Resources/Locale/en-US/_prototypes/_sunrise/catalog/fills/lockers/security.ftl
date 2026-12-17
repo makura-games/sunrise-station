@@ -18,13 +18,6 @@ ent-GunSafePistolM1984 = safe
     .suffix = M1984
     .desc = { ent-GunSafeBaseSecure.desc }
 
-ent-GunSafeSnubRevolver = safe
-    .suffix = Snub Revolver
-    .desc = { ent-GunSafeBaseSecure.desc }
-
-    .suffix = VP-78
-    .desc = { ent-GunSafeBaseSecure.desc }
-
 ent-GunSafeSubMachineGunVector = safe
     .suffix = Vector
     .desc = { ent-GunSafe.desc }
@@ -69,28 +62,9 @@ ent-GunSafeSuperweaponSmartGun = sMART safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
     .suffix = SMART, Gamma
 
-ent-GunSafeSuperweaponLWAP = lWAP safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = LWAP, Gamma
-
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = RPG, Gamma
-
-ent-GunSafeSuperweaponDisposableRocketLauncher = disposable launcher safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = Одноразовые гранатомёты, Гамма
-
 ent-GunSafeSuperIonRifle = ion-Temperature safe
     .desc = { ent-GunSafeSuperweaponBaseSecure.desc }
-    .suffix = Ионно-термальная
-
-ent-GunSafeSuperDMR = larker safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = Ларкер
-
-ent-GunSafeSuperDMRElite = sKM-28 safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = СКМ-28
+    .suffix = Ion-thermal
 
 ent-SpawnerSafeSmallArms = armory Safe Spawner
     .suffix = Armory, Pistols

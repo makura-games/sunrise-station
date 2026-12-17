@@ -26,22 +26,10 @@
             "name": "welded"
         },
         {
-            "name": "rpg"
-        },
-        {
-            "name": "smartgun"
-        },
-        {
-            "name": "lwap"
-        },
-        {
-            "name": "larker"
-        },
-        {
             "name": "temperature"
         },
         {
-            "name": "skm28"
+            "name": "smartgun"
         }
     ]
 }
