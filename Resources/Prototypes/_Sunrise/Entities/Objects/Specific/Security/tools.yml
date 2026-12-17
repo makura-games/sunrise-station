@@ -5,7 +5,7 @@
   description: Used to broadcast an distress call to security comms.
   components:
   - type: Sprite
-    sprite: _Sunrise\Objects\Specific\Security/cris_bit.rsi
+    sprite: _Sunrise/Objects/Specific/Security/cris_bit.rsi
     state: icon
   - type: Item
     size: Tiny

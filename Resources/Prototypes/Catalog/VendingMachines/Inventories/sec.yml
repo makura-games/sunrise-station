@@ -22,7 +22,7 @@
     RadioHandheldSecurity: 5
     EnergyBola: 5
     HandheldCamera: 3 # Sunrise-Edit - камера службы безопасности.
-    CrisisButton: 4 # Sunrise-Edit - кнопка помощи
+    SunriseCrisisButton: 4 # Sunrise-Edit - кнопка помощи
   # security officers need to follow a diet regimen!
   contrabandInventory:
     WeaponMeleeNeedle: 2
