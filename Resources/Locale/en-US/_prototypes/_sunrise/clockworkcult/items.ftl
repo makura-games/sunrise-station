@@ -46,6 +46,9 @@ ent-SunriseClockworkWelder = clockwork welder
 ent-SunriseClockworkExtinguisher = clockwork extinguisher
     .desc = A pressurized brass extinguisher integrated into a clockwork chassis.
 
+ent-SunriseClockworkHandExtinguisher = clockwork fire extinguisher
+    .desc = A brass fire extinguisher forged for Ratvar's servants.
+
 ent-SunriseClockworkGripperPlaceholder = clockwork gripper
     .desc = A precision brass manipulator for carrying materials and cult relics.
 
@@ -60,6 +63,12 @@ ent-SunriseBorgModuleClockworkGripper = clockwork gripper module
 
 ent-SunriseClockworkCrowbar = clockwork crowbar
     .desc = A gilded brass prybar forged for Ratvar's mechanical servants.
+
+ent-SunriseClockworkHandWelder = clockwork welding tool
+    .desc = A brass welding tool forged for Ratvar's servants.
+
+ent-SunriseCogscarabCrowbarWirecutter = clockwork crowbar and wirecutters
+    .desc = A combined brass prying and cutting tool for a cogscarab.
 
 ent-SunriseClockworkWrench = clockwork wrench
     .desc = A heavy brass wrench balanced for rapid clockwork assembly.

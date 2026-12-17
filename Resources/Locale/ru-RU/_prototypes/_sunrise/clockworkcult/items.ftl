@@ -46,6 +46,9 @@ ent-SunriseClockworkWelder = заводной сварочный аппарат
 ent-SunriseClockworkExtinguisher = заводной огнетушитель
     .desc = Латунный огнетушитель высокого давления, встроенный в шасси автоматона.
 
+ent-SunriseClockworkHandExtinguisher = заводной огнетушитель
+    .desc = Латунный огнетушитель, выкованный для слуг Ратвара.
+
 ent-SunriseClockworkGripperPlaceholder = древний захват
     .desc = Прецизионный латунный манипулятор для переноски материалов и реликвий.
 
@@ -60,6 +63,12 @@ ent-SunriseBorgModuleClockworkGripper = модуль древнего захва
 
 ent-SunriseClockworkCrowbar = заводной лом
     .desc = Позолоченный латунный лом, выкованный для механических слуг Ратвара.
+
+ent-SunriseClockworkHandWelder = заводной сварочный аппарат
+    .desc = Латунный сварочный аппарат, выкованный для слуг Ратвара.
+
+ent-SunriseCogscarabCrowbarWirecutter = заводные лом и кусачки
+    .desc = Совмещённый латунный инструмент для вскрытия и резки, созданный для скарабея.
 
 ent-SunriseClockworkWrench = заводной гаечный ключ
     .desc = Тяжелый латунный ключ, сбалансированный для быстрой сборки механизмов.

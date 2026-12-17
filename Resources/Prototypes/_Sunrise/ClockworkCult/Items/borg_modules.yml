@@ -19,6 +19,21 @@
       map: ["enum.ToggleableVisuals.Layer"]
 
 - type: entity
+  parent: Welder
+  id: SunriseClockworkHandWelder
+  name: clockwork welding tool
+  description: A brass welding tool forged for Ratvar's servants.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    layers:
+    - state: brasswelder
+    - state: brasswelder-on
+      visible: false
+      shader: unshaded
+      map: ["enum.ToggleableVisuals.Layer"]
+
+- type: entity
   parent: CrowbarBorg
   id: SunriseClockworkCrowbar
   name: clockwork crowbar
@@ -32,6 +47,37 @@
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     state: crowbar_brass
+
+- type: entity
+  parent: SunriseClockworkCrowbar
+  id: SunriseCogscarabCrowbarWirecutter
+  name: clockwork crowbar and wirecutters
+  description: A combined brass prying and cutting tool for a cogscarab.
+  components:
+  - type: Sprite
+    state: scarab_crowbar_brass
+  - type: Tag
+    tags:
+    - Crowbar
+    - Wirecutter
+  - type: BotanySampleTaker
+  - type: Tool
+    qualities: [ Prying, Cutting ]
+  - type: MultipleTool
+    statusShowBehavior: false
+    entries:
+    - behavior: [ Prying, Cutting ]
+      sprite:
+        sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+        state: scarab_crowbar_brass
+      useSound:
+        path: /Audio/Items/crowbar.ogg
+    - behavior: [ Prying, Cutting ]
+      sprite:
+        sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+        state: scarab_cutters_brass
+      useSound:
+        path: /Audio/Items/crowbar.ogg
 
 - type: entity
   parent: WrenchBorg
@@ -113,11 +159,29 @@
   - type: Sprite
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     layers:
-    - state: brass_extinguisher_closed
+    - state: scarab_brass_extinguisher_closed
       map: ["enum.ToggleableVisuals.Layer"]
   - type: Item
     sprite: _Sunrise/ClockworkCult/Objects/items.rsi
     size: Normal
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: scarab_brass_extinguisher_open }
+          False: { state: scarab_brass_extinguisher_closed }
+
+- type: entity
+  parent: FireExtinguisher
+  id: SunriseClockworkHandExtinguisher
+  name: clockwork fire extinguisher
+  description: A brass fire extinguisher forged for Ratvar's servants.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    layers:
+    - state: brass_extinguisher_closed
+      map: ["enum.ToggleableVisuals.Layer"]
   - type: GenericVisualizer
     visuals:
       enum.ToggleableVisuals.Enabled:
@@ -143,7 +207,7 @@
   id: SunriseBorgModuleClockworkTools
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: clockwork tool module
-  description: An integrated brass module containing seven clockwork engineering tools and an extinguisher.
+  description: An integrated brass module containing clockwork engineering tools and an extinguisher.
   categories: [ HideSpawnMenu ]
   components:
   - type: GuideHelp
@@ -163,8 +227,7 @@
   - type: ItemBorgModule
     hands:
     - item: SunriseClockworkScrewdriver
-    - item: SunriseClockworkWirecutter
-    - item: SunriseClockworkCrowbar
+    - item: SunriseCogscarabCrowbarWirecutter
     - item: SunriseClockworkWrench
     - item: SunriseClockworkWelder
     - item: SunriseClockworkMultitool

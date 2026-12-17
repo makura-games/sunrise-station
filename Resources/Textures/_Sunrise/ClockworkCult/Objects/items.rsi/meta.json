@@ -206,7 +206,19 @@
       "name": "brass_extinguisher_open"
     },
     {
+      "name": "scarab_brass_extinguisher_closed"
+    },
+    {
+      "name": "scarab_brass_extinguisher_open"
+    },
+    {
       "name": "crowbar_brass"
+    },
+    {
+      "name": "scarab_crowbar_brass"
+    },
+    {
+      "name": "scarab_cutters_brass"
     },
     {
       "name": "cutters_brass"
