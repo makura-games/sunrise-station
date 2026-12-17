@@ -6,6 +6,7 @@ using Content.Shared._Sunrise.SpaceEffects;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature.Components;
 using Robust.Shared.Player;
 
@@ -22,6 +23,7 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private InternalsSystem _internals = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SpaceVacuumStateSystem _vacuumState = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
 
@@ -35,6 +37,8 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
+        SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
+        SubscribeLocalEvent<SpaceVacuumEffectComponent, DidEquipEvent>(OnDidEquip);
         SubscribeLocalEvent<SpaceVacuumEffectComponent, DidUnequipEvent>(OnDidUnequip);
     }
 
@@ -46,22 +50,41 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
         EnsureComp<SpaceVacuumEffectComponent>(args.Entity);
     }
 
+    private void OnPlayerDetached(PlayerDetachedEvent args)
+    {
+        RemComp<SpaceVacuumEffectComponent>(args.Entity);
+    }
+
+    private void OnDidEquip(Entity<SpaceVacuumEffectComponent> ent, ref DidEquipEvent args)
+    {
+        if (args.Slot is not ("outerClothing" or "head"))
+            return;
+
+        RefreshEquipmentVacuumState(ent.Owner, ent.Comp);
+    }
+
     private void OnDidUnequip(Entity<SpaceVacuumEffectComponent> ent, ref DidUnequipEvent args)
     {
         if (args.Slot is not ("outerClothing" or "head"))
             return;
 
-        if (ent.Comp.IsBreathingInSuit && !HasActiveSuitInternals(ent.Owner))
-        {
-            _vacuumState.TrySetVacuumState(
-                ent.Owner,
-                ent.Comp,
-                ent.Comp.InVacuum,
-                ent.Comp.FreezeStage,
-                false,
-                ent.Comp.EffectMultiplier,
-                ent.Comp.AudioEffectMultiplier);
-        }
+        RefreshEquipmentVacuumState(ent.Owner, ent.Comp);
+    }
+
+    private void RefreshEquipmentVacuumState(EntityUid uid, SpaceVacuumEffectComponent comp)
+    {
+        var isBreathing = HasActiveSuitInternals(uid);
+        var multiplier = comp.InVacuum ? GetSpaceEffectMultiplier(uid, comp) : comp.FullSuitEffectMultiplier;
+        var audioMultiplier = comp.InVacuum ? GetSpaceAudioMultiplier(uid, comp) : comp.UnprotectedAudioMultiplier;
+
+        _vacuumState.TrySetVacuumState(
+            uid,
+            comp,
+            comp.InVacuum,
+            comp.FreezeStage,
+            isBreathing,
+            multiplier,
+            audioMultiplier);
     }
 
     /// <summary>
@@ -262,7 +285,7 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
         var query = EntityQueryEnumerator<SpaceVacuumEffectComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var vacuum, out var xform))
         {
-            if (_immuneQuery.HasComp(uid))
+            if (_immuneQuery.HasComp(uid) || _mobState.IsDead(uid))
             {
                 vacuum.StageProgress = 0f;
                 vacuum.CoolingAccumulator = 0f;
@@ -299,7 +322,10 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
 
             var mixture = _atmos.GetContainingMixture((uid, xform), false, true);
             var pressure = mixture?.Pressure ?? 0f;
-            var inVacuum = pressure < vacuum.VacuumPressureThreshold;
+            var exitThreshold = MathF.Max(vacuum.VacuumPressureThreshold, vacuum.VacuumExitPressureThreshold);
+            var inVacuum = vacuum.InVacuum
+                ? pressure < exitThreshold
+                : pressure < vacuum.VacuumPressureThreshold;
             var isFreezing = inVacuum && !HasFullSpaceSuitProtection(uid);
 
             var nextStage = CalculateNextFreezeStage(uid, vacuum, isFreezing, dt);

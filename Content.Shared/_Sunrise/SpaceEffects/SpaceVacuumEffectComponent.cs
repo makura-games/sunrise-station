@@ -93,6 +93,12 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public float VacuumPressureThreshold = 5f;
 
     /// <summary>
+    /// Порог давления (в кПа), выше которого происходит выход из состояния вакуума (гистерезис против дребезга на границе шлюза).
+    /// </summary>
+    [DataField]
+    public float VacuumExitPressureThreshold = 6.5f;
+
+    /// <summary>
     /// Время (в секундах) до наступления 1-й стадии охлаждения без скафандра.
     /// </summary>
     [DataField]
@@ -189,7 +195,7 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public SoundSpecifier VacuumEnterSound = new SoundPathSpecifier("/Audio/Effects/Footsteps/largethud.ogg")
     {
         Params = AudioParams.Default
-            .WithVolume(-5.4f)
+            .WithVolume(-5.0f)
             .WithPitchScale(0.22f)
     };
 
