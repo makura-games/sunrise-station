@@ -347,21 +347,7 @@
 - type: listing
   id: UplinkMagazineLightRifleSP
   description: uplink-skm24-ammo-desc
-  productEntity: MagazineLightRifleSP
-  cost:
-    Telecrystal: 2
-  categories:
-  - UplinkAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - AssaultOpsUplink
-
-- type: listing
-  id: UplinkMagazineLightRifleHP
-  description: uplink-skm24-ammo-desc
-  productEntity: MagazineLightRifleSP
+  productEntity: MagazineLightRifle
   cost:
     Telecrystal: 2
   categories:
@@ -418,7 +404,7 @@
 - type: listing
   id: UplinkMagazineLightRifleBox
   icon: { sprite: Objects/Weapons/Guns/Ammunition/Magazine/LightRifle/light_rifle_box.rsi, state: icon }
-  productEntity: MagazineRifleBoxSP
+  productEntity: MagazineLightRifleBox
   discountCategory: usualDiscounts
   discountDownTo:
     Telecrystal: 2
@@ -548,9 +534,9 @@
   productEntity: MagazineBauer127Frag
   discountCategory: usualDiscounts
   discountDownTo:
-    Telecrystal: 1
-  cost:
     Telecrystal: 2
+  cost:
+    Telecrystal: 3
   categories:
   - UplinkAmmo
   conditions:
@@ -615,7 +601,7 @@
   description: uplink-sniper-ammo-frag-desc
   productEntity: MagazineBoxAntiMaterielFrag
   cost:
-    Telecrystal: 3
+    Telecrystal: 5
   categories:
   - UplinkAmmo
   conditions:
@@ -918,6 +904,23 @@
   description: uplink-grenade-emp-timer-desc
   icon: { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   productEntity: MagazineGrenadeEMPTimer
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkAmmo
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+      - LoneOpsUplink
+
+- type: listing
+  id: UplinkGrenadeBuckshot
+  name: uplink-grenade-buckshot-name
+  description: uplink-grenade-buckshot-desc
+  icon: { sprite: /Textures/_Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: buck }
+  productEntity: GrenadeBuckshot
   cost:
     Telecrystal: 1
   categories:
@@ -1245,7 +1248,7 @@
   discountDownTo:
     Telecrystal: 24
   cost:
-    Telecrystal: 30
+    Telecrystal: 28
   categories:
   - UplinkWeaponry
   conditions:
@@ -1612,34 +1615,11 @@
   productEntity: HomerunBat
   discountCategory: veryRareDiscounts
   discountDownTo:
-    Telecrystal: 2
-  cost:
-    Telecrystal: 4
-  categories:
-  - UplinkWeaponry
-
-- type: listing # Starlight
-  id: UplinkWeaponPistolStechkinBundle
-  name: uplink-stechkin-bundle-name
-  description: uplink-stechkin-bundle-desc
-  icon:
-    {
-      sprite: /Textures/_Starlight/Objects/Weapons/Guns/Pistols/aps.rsi,
-      state: icon,
-    }
-  productEntity: BigBoxSyndicateBundle
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 3
+    Telecrystal: 5
   cost:
     Telecrystal: 6
   categories:
-    - UplinkWeaponry
-  conditions:
-    - !type:StoreWhitelistCondition
-      blacklist:
-        tags:
-          - AssaultOpsUplink
+  - UplinkWeaponry
 
 - type: listing
   id: UplinkPolytrinicAcidChemistryBottle
@@ -1750,6 +1730,24 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
+
+- type: listing # Starlight
+  id: UplinkWeaponPistolStechkinBundle
+  name: uplink-stechkin-bundle-name
+  description: uplink-stechkin-bundle-desc
+  icon:
+    {
+      sprite: /Textures/_Starlight/Objects/Weapons/Guns/Pistols/aps.rsi,
+      state: icon,
+    }
+  productEntity: BigBoxSyndicateBundle
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 2
+  cost:
+    Telecrystal: 5
+  categories:
+    - UplinkWeaponry
 # region Mechs
 
 - type: listing
@@ -2681,7 +2679,7 @@
   discountDownTo:
     Telecrystal: 3
   cost:
-    Telecrystal: 5
+    Telecrystal: 6
   categories:
   - UplinkWeaponry
   conditions:
@@ -2733,7 +2731,7 @@
   id: UplinkGrenadeLauncherM79
   name: uplink-grenade-launcher-m79-name
   description: uplink-grenade-launcher-m79-desc
-  icon: { sprite: _RMC14/Objects/Weapons/Guns/Launchers/m79/big.rsi, state: base }
+  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Launchers/m79_x48.rsi, state: icon }
   productEntity: BriefcaseWeaponM79Filled
   discountCategory: veryRareDiscounts
   discountDownTo:
@@ -2754,13 +2752,13 @@
   id: UplinkGrenadeLauncherGL70
   name: uplink-sunrise-grenade-launcher-gl70-name
   description: uplink-sunrise-grenade-launcher-gl70-desc
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/HMGs/gl-64/big.rsi, state: icon }
+  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Launchers/gl70/big.rsi, state: icon }
   productEntity: ClothingBackpackDuffelSyndicateFilledGrenadeLauncherGL70
   discountCategory: veryRareDiscounts
   discountDownTo:
     Telecrystal: 20
   cost:
-    Telecrystal: 30
+    Telecrystal: 28
   categories:
   - UplinkWeaponry
   conditions:

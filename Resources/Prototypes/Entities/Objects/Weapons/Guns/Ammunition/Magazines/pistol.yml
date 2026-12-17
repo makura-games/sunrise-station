@@ -106,7 +106,7 @@
 
 - type: entity
   id: MagazinePistolSubMachineGunTopMounted
-  name: WT550 magazine (.35 auto top-mounted FMJ) # Sunrise-Edit
+  name: WT550 magazine (.35 auto top-mounted)
   parent: [ BaseItem, BaseSecurityContraband ]
   description: Unconventional 30-round top feeding magazine for the WT550 SMG. Intended to hold general-purpose kinetic ammunition.
   components:
@@ -115,12 +115,12 @@
     - MagazinePistolSubMachineGunTopMounted
   - type: BallisticAmmoProvider
     mayTransfer: true
-    proto: CartridgePistolFMJ
+    proto: CartridgePistol
     whitelist:
       tags:
       - CartridgePistol
-  - type: Item  # Sunrise-start
-    storedRotation: -90 # Sunrise-end
+  - type: Item
+    storedRotation: 90
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Magazine/Pistol/smg_mag_top_mounted.rsi
     layers:
@@ -164,7 +164,7 @@
   description: 10-round single-stack magazine for pistols. Intended to hold general-purpose kinetic ammunition.
   components:
   - type: BallisticAmmoProvider
-    proto: CartridgePistolSP # Sunrise-Edit
+    proto: CartridgePistol
   - type: Sprite
     layers:
     - state: base
@@ -288,14 +288,14 @@
 
 
 
-- type: entity #  Sunrise-Edit
+- type: entity
   id: MagazinePistolSubMachineGun
-  name: SMG magazine (.35 auto SP)
+  name: SMG magazine (.35 auto)
   parent: BaseMagazinePistolSubMachineGun
   description: 30-round double-stack magazine for submachine guns. Intended to hold general-purpose kinetic ammunition.
   components:
   - type: BallisticAmmoProvider
-    proto: CartridgePistolSP # Sunrise-Edit
+    proto: CartridgePistol
     whitelist:
       tags:
         - CartridgePistol
@@ -364,11 +364,11 @@
       left:
       - state: inhand-left-mag
       - state: inhand-left-stripe
-        color: "#080706"
+        color: "#B68F0E"
       right:
       - state: inhand-right-mag
       - state: inhand-right-stripe
-        color: "#080706"
+        color: "#B68F0E"
 
 - type: entity
   parent: BaseMagazinePistolHighCapacity
@@ -377,7 +377,7 @@
   description: Custom 15-round double-stack magazine for the Viper pistol. Intended to hold general-purpose kinetic ammunition.
   components:
   - type: BallisticAmmoProvider
-    proto: CartridgePistolAP
+    proto: CartridgePistol
     whitelist:
       tags:
       - CartridgePistol

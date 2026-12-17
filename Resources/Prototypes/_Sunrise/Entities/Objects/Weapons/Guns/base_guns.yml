@@ -37,7 +37,7 @@
   components:
   - type: SpeedModifiedOnWield
     walkModifier: 1
-    sprintModifier: 0.95
+    sprintModifier: 0.9
   - type: HeldSpeedModifier
     walkModifier: 1
     sprintModifier: 0.95

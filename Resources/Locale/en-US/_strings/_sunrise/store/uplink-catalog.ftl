@@ -1,4 +1,4 @@
-﻿uplink-core-extraction-toolbox-name = Core Extraction Toolbox
+uplink-core-extraction-toolbox-name = Core Extraction Toolbox
 uplink-core-extraction-toolbox-desc = A toolbox containing everything you need to remove a nuclear bomb's plutonium core. Instructions not included.
 uplink-exploding-syndicate-empbomb-desc = A big, anchored EMP bomb that cripples electronics if not defused in time. Adjustable timer with a minimum setting of 180 seconds; perfect for knocking out infrastructure.
 
@@ -18,6 +18,8 @@ uplink-grenade-blast-timer-name = Blast timer grenade cartridge
 uplink-grenade-blast-timer-desc = A 5-grenade blast cartridge. Compatible with "China-Lake" and "GL-70". Detonates 2 seconds after launch.
 uplink-grenade-emp-timer-name = EMP timer grenade cartridge
 uplink-grenade-emp-timer-desc = A 5-grenade EMP cartridge. Compatible with "China-Lake" and "GL-70". Detonates 2 seconds after launch.
+uplink-grenade-buckshot-name = Buckshot grenade
+uplink-grenade-buckshot-desc = A compact grenade cartridge that fires a wide spread of improvised buckshot.
 uplink-grenade-frag-contact-name = Frag contact grenade cartridge
 uplink-grenade-frag-contact-desc = A 5-grenade frag cartridge. Compatible with "China-Lake" and "GL-70". Detonates on contact.
 uplink-grenade-blast-contact-name = Blast contact grenade cartridge
@@ -78,7 +80,7 @@ uplink-pirate-ammo-prd-ap-name = Bulk belt boxes (7.62 AP)
 uplink-pirate-ammo-prd-incendiary-name = Bulk belt boxes (7.62 incendiary)
 uplink-pirate-ammo-prd-practice-name = Bulk belt boxes (7.62 practice)
 uplink-pirate-ammo-prd-uranium-name = Bulk belt boxes (7.62 uranium)
-uplink-pirate-ammo-dragunov-sp-name = Bulk Dragunov magazines (7.62R SP)
+uplink-pirate-ammo-dragunov-fmj-name = Bulk Dragunov magazines (7.62R FMJ)
 uplink-pirate-ammo-762r-ap-name = Bulk ammunition boxes (7.62R AP)
 uplink-pirate-ammo-762r-incendiary-name = Bulk ammunition boxes (7.62R incendiary)
 uplink-pirate-ammo-762r-mixed-name = Bulk basic ammunition boxes (7.62R)
@@ -142,8 +144,8 @@ uplink-cornivoregloves-name = Cornivore Crimson Harvest Gloves
 uplink-cornivoregloves-desc = We can't say if you thirst for blood... but these gloves certainly do. Each claw is a surgical tool for bloodletting, filling its target with our signature chemical cocktail. Your victim will bleed and bleed and bleed... while you contemplate the next incision. Remember: red is the new black. And it's always in fashion.
 uplink-l6-sawmax-bundle-name = L6 MAX bundle
 uplink-l6-sawmax-bundle-desc = More dakka: The reinforced L6 MAX machine gun, bundled with four 100-round .308 ammunition boxes: three SP and one FMJ. Its reinforced barrel and powerful cartridge can suppress enemies and tear their cover to splinters, at the cost of bulk and mobility.
-uplink-sunrise-grenade-launcher-gl70-name = GL-70 bundle
-uplink-sunrise-grenade-launcher-gl70-desc = An automatic GL-70 grenade launcher, two pouches with 12 fragmentation grenades, five additional assorted grenades, and a packaged grenade belt.
+uplink-sunrise-grenade-launcher-gl70-name = GL70 Basilisk bundle
+uplink-sunrise-grenade-launcher-gl70-desc = An automatic GL70 Basilisk grenade launcher, two pouches with 12 fragmentation grenades, five additional assorted grenades, and a packaged grenade belt.
 uplink-pizza-bomb-name = Nefarious Pizza bomb
 uplink-pizza-bomb-desc = Originally developed covertly by DONK Co to dissuade the heretics who prefer their pizza not in pocket form. This pizza box is wired, and explodes within moments of being opened.
 
