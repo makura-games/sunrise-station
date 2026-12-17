@@ -149,7 +149,7 @@
   group: Narcotics
   desc: reagent-desc-mute-toxin
   physicalDesc: reagent-physical-desc-syrupy
-  color: "#000000"
+  color: "#4d024d"
   boilingPoint: 255.0
   meltingPoint: 36.0
   metabolisms:
@@ -157,8 +157,9 @@
       effects:
       - !type:ModifyStatusEffect
         effectProto: StatusEffectMuted
-        type: Add
-        time: 30
+        type: Update
+        time: 180
+        scaling: false
 
 - type: reagent
   id: NocturineAbductor

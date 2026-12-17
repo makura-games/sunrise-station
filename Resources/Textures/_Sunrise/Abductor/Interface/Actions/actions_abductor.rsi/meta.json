@@ -26,7 +26,22 @@
 			"name": "implant"
 		},
 		{
+			"name": "scan"
+		},
+		{
 			"name": "send-yourself"
+		},
+		{
+			"name": "abductchameleon"
+		},
+		{
+			"name": "sendmessage"
+		},
+		{
+			"name": "combat_mode"
+		},
+		{
+			"name": "stealth_mode"
 		}
 	]
 }
