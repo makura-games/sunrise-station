@@ -1,5 +1,5 @@
-# Товары пиратского чёрного рынка для карго.
-# Цена: 1 дублон = 250 кредитов.
+# Pirate black market goods for cargo.
+# Price: 1 doubloon = 250 credits.
 
 - type: cargoProduct
   id: PirateMarketMagChestCannonBall
@@ -71,7 +71,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: SunriseCratePirateDravon75mmAmmo
-  cost: 2500
+  cost: 3000
   category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
@@ -91,7 +91,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: SunriseCratePirateAK57090mmAmmo
-  cost: 3500
+  cost: 5000
   category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
@@ -121,7 +121,7 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/120mm_cartridge.rsi
     state: base
   product: SunriseCratePirateMagazine120mmBlast
-  cost: 8000
+  cost: 12000
   category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
@@ -131,7 +131,7 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     state: blast240mm
   product: SunriseCratePirateLeviathan240mmHE
-  cost: 4500
+  cost: 11750
   category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
@@ -190,7 +190,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateMagazineChainGun
-  cost: 12000
+  cost: 7500
   category: pirateproduct-category-name-weapons
   group: pirateMarketPirate
 
@@ -200,7 +200,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateMagazineChainGunImprovised
-  cost: 2000
+  cost: 2500
   category: pirateproduct-category-name-weapons
   group: pirateMarket
 
@@ -284,7 +284,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateMagazineBoxAntiMaterielFrag
-  cost: 2500
+  cost: 3000
   category: pirateproduct-category-name-weapons
   group: pirateMarket
 
@@ -330,7 +330,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateMagazineBoxRifleMixed
-  cost: 500
+  cost: 900
   category: pirateproduct-category-name-weapons
   group: pirateMarketPirate
 
@@ -495,7 +495,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateMagazineBoxRifleMachineMixed
-  cost: 500
+  cost: 800
   category: pirateproduct-category-name-weapons
   group: pirateMarketPirate
 
@@ -554,8 +554,8 @@
   icon:
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
-  product: EmpGrenade
-  cost: 750
+  product: CannonBallEMPshot
+  cost: 900
   category: pirateproduct-category-name-weapons
   group: pirateMarket
 
@@ -1052,7 +1052,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateWebvest
-  cost: 3750
+  cost: 4000
   category: pirateproduct-category-name-armor
   group: pirateMarketFreelance
 
@@ -1238,7 +1238,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateMechGunBundle
-  cost: 15000
+  cost: 22000
   category: pirateproduct-category-name-weapons
   group: pirateMarketPirate
 
@@ -1388,7 +1388,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CrateGreytideMakeshiftWeapons
-  cost: 750
+  cost: 2750
   category: pirateproduct-category-name-weapons
   group: pirateMarket
 
@@ -1398,7 +1398,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CrateGreytideImprovisedWeapons
-  cost: 1500
+  cost: 1750
   category: pirateproduct-category-name-weapons
   group: pirateMarket
 
