@@ -57,6 +57,11 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             : rayCastResults.FirstOrNull(hit => hit.HitEntity == target
                                                 || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true);
 
+        // Sunrise added start - учитываем невысокие укрытия при попадании луча
+        if (!_container.IsEntityOrParentInContainer(shooter))
+            result = FindCoverHit(ent.Owner, shooter, ignored, target, mapCords, args.ShotDirection, result, ent.Comp.MaxDistance);
+        // Sunrise added end
+
         var distanceTried = result?.Distance ?? ent.Comp.MaxDistance;
 
         // Do visuals without an event. They should always happen and putting it on the attempt event is weird!

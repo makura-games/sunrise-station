@@ -208,6 +208,7 @@ public abstract partial class SharedProjectileSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnBeingShot(Entity<ProjectileComponent> entity, ref ProjectileShotEvent args)
     {
+        RememberCoverOrigin(entity); // Sunrise added - сохраняем начало траектории для укрытий
         entity.Comp.WhenToStopIgnoringShooter = _timing.CurTime + entity.Comp.DelayToAcknowledgeShooter;
         // Sunrise-Edit - выполняем совместимость с хитсканами через единственную подписку на MapInitEvent
         ApplyStarlightHitscanCompatibility(entity);

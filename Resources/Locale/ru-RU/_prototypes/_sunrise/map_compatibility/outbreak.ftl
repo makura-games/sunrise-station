@@ -1,0 +1,9 @@
+ent-MaterialSandbag = мешок с песком
+    .desc = Тяжёлый тканевый мешок, набитый песком.
+ent-MaterialSandbag1 = { ent-MaterialSandbag }
+    .desc = { ent-MaterialSandbag.desc }
+    .suffix = Один
+ent-MaterialSandbag12 = { ent-MaterialSandbag }
+    .desc = { ent-MaterialSandbag.desc }
+    .suffix = 12
+stack-sandbag = мешок с песком
