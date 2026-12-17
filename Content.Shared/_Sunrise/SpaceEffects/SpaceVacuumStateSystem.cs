@@ -5,6 +5,8 @@ namespace Content.Shared._Sunrise.SpaceEffects;
 /// </summary>
 public sealed partial class SpaceVacuumStateSystem : EntitySystem
 {
+    // Общая часть системы вакуума: синхронизация состояния, стадий и множителей.
+
     /// <summary>
     /// Пытается применить новое состояние вакуума, стадии охлаждения, дыхания и множителей эффектов.
     /// </summary>

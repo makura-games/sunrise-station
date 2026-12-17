@@ -8,6 +8,8 @@ namespace Content.Shared._Sunrise.Temperature;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class TemperatureSlowdownComponent : Component
 {
+    // Сетевой компонент замедления передвижения при снижении температуры тела.
+    
     /// <summary>
     /// Текущий активный множитель скорости передвижения от переохлаждения.
     /// </summary>

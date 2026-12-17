@@ -7,9 +7,8 @@ namespace Content.Shared._Sunrise.Temperature;
 /// </summary>
 public sealed partial class SharedTemperatureSlowdownSystem : EntitySystem
 {
-    /// <summary>
-    /// Зависимость от системы модификаторов скорости передвижения.
-    /// </summary>
+    // Общая часть системы замедления: расчёт и применение модификатора скорости от температуры.
+
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
 
     /// <inheritdoc/>

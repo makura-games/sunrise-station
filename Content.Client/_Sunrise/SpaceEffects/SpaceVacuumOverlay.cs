@@ -59,6 +59,7 @@ public sealed partial class SpaceVacuumOverlay : Overlay
         }
 
         var target = vacuum.InVacuum ? vacuum.EffectMultiplier : 0f;
+        // Переводим коэффициент сглаживания 0.08 на 60 FPS в шаг, независимый от частоты кадров.
         var factor = 1f - MathF.Pow(0.92f, 60f * args.DeltaSeconds);
         _currentIntensity = MathHelper.Lerp(_currentIntensity, target, factor);
     }

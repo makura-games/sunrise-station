@@ -10,9 +10,7 @@ namespace Content.Server._Sunrise.Temperature;
 /// </summary>
 public sealed partial class TemperatureSlowdownSystem : EntitySystem
 {
-    /// <summary>
-    /// Зависимость от общей системы замедления при переохлаждении.
-    /// </summary>
+    // Серверная часть системы замедления: отслеживание температуры тела и обновление стадий холода.
     [Dependency] private SharedTemperatureSlowdownSystem _sharedSlowdown = default!;
 
     /// <inheritdoc/>
