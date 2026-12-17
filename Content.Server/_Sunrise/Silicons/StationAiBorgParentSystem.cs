@@ -1,3 +1,4 @@
+using Content.Shared.Interaction;
 using Content.Shared.Radio;
 using Content.Shared.Mobs;
 using Content.Shared.Mind.Components;
@@ -32,6 +33,8 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     private static readonly ProtoId<RadioChannelPrototype> BinaryChannel = "Binary";
     [Dependency] private SiliconLawSystem _laws = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    private readonly Dictionary<EntityUid, int> _loadsBuffer = new();
     private TimeSpan _nextCheck;
     private bool _refresh;
 
@@ -137,12 +140,12 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
                 return _mob.IsDead(link.Parent) ? null : link.Parent;
         }
 
-        var loads = new Dictionary<EntityUid, int>();
+        _loadsBuffer.Clear();
         var links = EntityQueryEnumerator<BorgAiParentComponent, BorgTransponderComponent>();
         while (links.MoveNext(out var other, out var existing, out _))
         {
             if (other != borg && IsLinked(other, existing.Parent))
-                loads[existing.Parent] = loads.GetValueOrDefault(existing.Parent) + 1;
+                _loadsBuffer[existing.Parent] = _loadsBuffer.GetValueOrDefault(existing.Parent) + 1;
         }
 
         var minimum = int.MaxValue;
@@ -159,7 +162,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
             var current = Transform(uid).MapID == Transform(borg).MapID
                 ? Vector2.DistanceSquared(position, _transform.GetWorldPosition(uid))
                 : float.PositiveInfinity;
-            var load = loads.GetValueOrDefault(brain.Value);
+            var load = _loadsBuffer.GetValueOrDefault(brain.Value);
             if (load > minimum || load == minimum && closest != null && (current > distance ||
                 current.Equals(distance) && brain.Value.CompareTo(closest.Value) >= 0))
                 continue;
@@ -172,6 +175,20 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         if (closest is { } parent)
             Bind(borg, parent);
         return closest;
+    }
+
+    /// <summary>Возвращает закреплённый за боргом мозг ИИ, включая обращённый в культ Ратвара.</summary>
+    public bool TryGetBoundParent(EntityUid borg, out EntityUid parent)
+    {
+        parent = default;
+        if (!HasComp<BorgChassisComponent>(borg) || !HasComp<BorgTransponderComponent>(borg) ||
+            TerminatingOrDeleted(borg) || !TryComp<BorgAiParentComponent>(borg, out var link) ||
+            TerminatingOrDeleted(link.Parent) || _mob.IsDead(link.Parent) ||
+            !_ai.TryGetCore(link.Parent, out var core) || !SameStation(core.Owner, borg))
+            return false;
+
+        parent = link.Parent;
+        return true;
     }
 
     public bool IsLinked(EntityUid borg, EntityUid brain) =>
@@ -261,14 +278,13 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
 
     public bool CanAssign(Entity<BorgChassisComponent?> borg, EntityUid brain, EntityUid user, bool quiet = false)
     {
-        return Resolve(borg, ref borg.Comp, false) && borg.Comp.BrainEntity == null &&
+        return !TerminatingOrDeleted(borg.Owner) && !TerminatingOrDeleted(brain) && !TerminatingOrDeleted(user) &&
+               Resolve(borg, ref borg.Comp, false) && borg.Comp.BrainEntity == null &&
                HasComp<BorgTransponderComponent>(borg) && _faction.IsMember(borg.Owner, Crew) &&
                !HasComp<BlockLawChangeComponent>(borg) && !HasComp<ClockworkCultistComponent>(brain) &&
                !_mob.IsDead(brain) && _ai.TryGetCore(brain, out var core) && SameStation(core.Owner, borg) &&
                !IsLinked(borg, brain) && _interaction.InRangeUnobstructed(user, borg.Owner);
     }
-
-    [Dependency] private Content.Shared.Interaction.SharedInteractionSystem _interaction = default!;
 
     public bool TryAssign(Entity<BorgChassisComponent?> borg, EntityUid brain, EntityUid user)
     {

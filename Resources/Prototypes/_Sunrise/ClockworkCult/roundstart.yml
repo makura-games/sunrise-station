@@ -4,7 +4,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: GameRule
-    minPlayers: 20
+    minPlayers: 30
   - type: ClockworkCultRule
     basePowerGoal: 120
     powerRevealRatio: 0.67
@@ -21,19 +21,18 @@
     nanoTrasenFactionId: NanoTrasen
   - type: AntagSelection
     selectionTime: RuleStarted
-    lateJoinAdditional: true
+    lateJoinAdditional: false
     antags:
-    - !type:LinearAntagCount
+    - !type:SunriseThresholdAntagCount
+      minimumPlayers: 30
+      initialCount: 4
       proto: SunriseClockworkCultist
-      playerRatio: 15
-      range:
-        min: 1
-        max: 4
+      playerRatio: 20
   - type: DynamicRuleCost
     cost: 150
 
 - type: antagSpecifier
-  parent: BaseAntagSpecifier
+  parent: CommandBlacklistedAntag
   id: SunriseClockworkCultist
   prefRoles: [ ClockworkCultist ]
   briefing:

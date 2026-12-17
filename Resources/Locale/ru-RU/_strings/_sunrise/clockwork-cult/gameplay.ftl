@@ -1,3 +1,10 @@
+# Пробуждение Ратвара
+clockwork-ratvar-marauder-name = Мародёр Ратвара
+clockwork-ratvar-marauder-description = Появитесь рядом с Ратваром в латунном теле. Защитите его до начала финальной волны.
+clockwork-ratvar-marauder-available = Ратвар пробудился! В меню ролей призраков доступен «Мародёр Ратвара». Успейте занять роль до начала финальной волны.
+clockwork-mouse-sparks = Заводная мышь кусает кабель, и во все стороны летят искры!
+clockwork-mouse-chews = Заводная мышь перегрызает кабель!
+
 # Маяк Вестника
 clockwork-beacon-destroyed = Вы чувствуете, что Маяк Вестника в области «{ $area }» разрушен!
 clockwork-cultist-critical-notice = Сеть Иерофанта предупреждает вас: { $name } в критическом состоянии.
@@ -60,7 +67,7 @@ clockwork-altar-confirm-body = Совершив это действие, вы п
 clockwork-altar-confirm-accept = Да воссияет же Ратвар!
 clockwork-altar-confirm-cancel = Нет
 clockwork-altar-confirm-cancelled = Вы решаете подготовиться получше перед тем, как активировать осколок.
-clockwork-heart-summoned-cult-notice = [color=#ffb700]Сердце призвано, теперь необходимо сломать печати. Да воссияет же Ратвар![/color]
+clockwork-heart-summoned-cult-notice = [color=#ffb700]Сердце Ратвара пробудилось! Инициатор ритуала получил компас. Изготовьте дополнительные компасы в латунной мастерской и найдите недостающие детали Ратвара.[/color]
 clockwork-location-unknown = неизвестная локация
 
 # Сердце и печати
@@ -69,7 +76,8 @@ clockwork-heart-destroyed-announcement = Латунное устройство �
 clockwork-pinpointer-no-targets = Компас не принимает сигнал небесных деталей на этой карте.
 clockwork-pinpointer-target-distance = Компас настроен на: { $part }. Расстояние: { $distance } м.
 clockwork-pinpointer-no-current-targets = Сейчас нет целей для поиска. Компас ищет ритуальные зоны до призыва Сердца и небесные детали после его появления.
-clockwork-pinpointer-no-ritual-zones = На этой карте нет доступных ритуальных зон.
+clockwork-pinpointer-no-ritual-zones = На этой карте нет доступной станционной зоны с площадкой 3×3 и выходом. Поиск продолжится автоматически.
+clockwork-ritual-restored = Найдена новая зона для ритуала — { $zone }.
 clockwork-pinpointer-zone = Ритуальная зона: { $zone }. Расстояние: { $distance } м. Следуйте за стрелкой компаса.
 clockwork-pinpointer-zone-inside = Вы внутри ритуальной зоны «{ $zone }».
 
@@ -90,7 +98,7 @@ clockwork-ark-disrupting-warning = Ковчег начинает бесконт�
 clockwork-ark-fallen-rollback = Ковчег пал! Примените Странный осколок на Алтарь Верующих в ритуальной зоне, чтобы призвать новое Сердце.
 clockwork-apocalypse-stage-1-announcement = Обнаружено вторжение внепространственного бога Ратвара. Помощь будет направлена в ближайшее время. Лояльному экипажу — сдерживать угрозу.
 clockwork-apocalypse-stage-2-announcement = Код Дельта! Помощь в пути. Всему лояльному экипажу закрепиться на позициях и ожидать подкрепления.
-clockwork-apocalypse-threat-cleared-announcement = Сенсоры более не фиксируют присутствия Ратвара. Санкционирована экстренная эвакуация.
+clockwork-apocalypse-threat-cleared-announcement = Сингулярность поглотила Ратвара. Финальная волна остановлена. Всем сотрудникам проследовать на эвакуацию.
 location-sunrise-ratvar = Ратвар
 clockwork-part-non-cultist-container-blocked = Небесная деталь обжигает руки и вырывается — вы не можете спрятать её!
 cmd-clockwork_test_ark-desc = Разворачивает тестовый цикл Сердца Ратвара и запускает Ковчег Правосудия.
@@ -111,8 +119,8 @@ cmd-clockwork_test_ark-err-ark-missing = Ковчег Правосудия не 
 cmd-clockwork_test_ark-report = Ковчег Правосудия запущен в зоне «{ $zone }» ({ $x }, { $y }, Map { $map }). Обратный отсчёт: { $countdown } с, прорыв: { $breach } с, апокалипсис: T+{ $stage1 } с / +{ $delta } с / +{ $climax } с (+{ $climaxDuration } с).
 
 # Итоги раунда
-clockwork-round-end-victory = [color=#ffb700]Ратвар восстал! Культ одержал победу![/color]
-clockwork-round-end-defeat = [color=#e23636]Культ Ратвара потерпел поражение.[/color]
+clockwork-round-end-victory = [color=#ffb700]Финальная волна Ратвара началась. Победа Заводного культа![/color]
+clockwork-round-end-draw = [color=#ffb700]Ничья. Сингулярность поглотила Ратвара до начала финальной волны. Станция спасена.[/color]
 clockwork-round-end-halted = Культ Ратвара не завершил ритуал (стадия: { $stage }).
 clockwork-round-end-power-summary = Накоплено энергии: { $power } / { $goal }.
 clockwork-round-end-cultists-header = Праведниками Ратвара были:
@@ -163,7 +171,12 @@ clockwork-midas-whisper = Rqu-en qy'qby!
 
 # Срез 5 - Сердце Ратвара, детали и компас
 clockwork-altar-heart-already-exists = Сердце Ратвара уже призвано!
-clockwork-altar-area-blocked = Вокруг алтаря нужна свободная площадка 3×3 без стен и препятствий!
+clockwork-altar-area-blocked = На площадке 3×3 вокруг алтаря стоит непроходимая конструкция.
+clockwork-altar-humanoid-required = Призвать Сердце может только гуманоид.
+clockwork-altar-missing-floor = Для призыва нужен сплошной пол 3×3 вокруг алтаря. Решётки не подходят.
+clockwork-altar-wall = Стена мешает призыву. Освободите площадку 3×3 вокруг алтаря.
+clockwork-altar-off-station = Алтарь должен находиться на станции.
+clockwork-altar-no-exit = Оставьте свободный выход на пол за границей площадки 3×3.
 clockwork-heart-dial-required = Сначала установите латунный циферблат!
 clockwork-heart-overheated = Сердце перегрелось! Дождитесь обычного пульса, чтобы снова его зачаровать.
 clockwork-heart-install-part-doafter = Вы устанавливаете небесную деталь в Сердце Ратвара...
@@ -185,7 +198,7 @@ clockwork-heart-push-back = Неведомая сила отталкивает �
 clockwork-pinpointer-mode-dial = Компас настроен на: Циферблат. Сигнал недоступен на этой карте.
 clockwork-pinpointer-mode-upper = Компас настроен на: Верхний механизм. Сигнал недоступен на этой карте.
 clockwork-pinpointer-mode-lower = Компас настроен на: Нижний механизм. Сигнал недоступен на этой карте.
-clockwork-beacon-too-close = Маяки Вестника нужно устанавливать на расстоянии не менее 20 тайлов друг от друга.
-clockwork-beacon-nearby-construction = В пределах 20 тайлов уже строят Маяк Вестника.
+clockwork-beacon-too-close = Маяки Вестника нужно устанавливать на расстоянии не менее { $distance } тайлов друг от друга.
+clockwork-beacon-nearby-construction = В пределах { $distance } тайлов уже строят Маяк Вестника.
 clockwork-beacon-invalid-area = Маяк можно построить только на полу станции.
 clockwork-wave-humanoid-converted = Воля Ратвара обращает вас в Заводной культ!

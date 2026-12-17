@@ -1,4 +1,6 @@
+using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared._Sunrise.Soul;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -10,6 +12,9 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class ClockworkAltarComponent : Component
 {
+    [DataField]
+    public HashSet<ProtoId<SpeciesPrototype>> ExcludedSpecies = [];
+
     /// <summary>Радиус поиска сущностей при расчистке.</summary>
     [DataField]
     public float HeartClearanceSearchRange = 2.2f;
@@ -17,10 +22,6 @@ public sealed partial class ClockworkAltarComponent : Component
     /// <summary>Полуразмер освобождаемого квадрата.</summary>
     [DataField]
     public float HeartClearanceHalfExtent = 1.85f;
-
-    /// <summary>Граница перемещения наружу.</summary>
-    [DataField]
-    public float HeartClearanceTargetExtent = 2.05f;
 
     /// <summary>Дальность отбрасывания.</summary>
     [DataField]
@@ -37,10 +38,18 @@ public sealed partial class ClockworkAltarComponent : Component
     /// <summary>Дальность взаимодействия для призыва Сердца.</summary>
     [DataField]
     public float SummonInteractionRange = 2.5f;
-
-    /// <summary>Положительное лечение каждого типа при обращении.</summary>
+    /// <summary>Общий предел лечения отдельно для каждой группы урона.</summary>
     [DataField]
-    public DamageSpecifier ConversionHealing = new() { DamageDict = { ["Blunt"] = 50, ["Heat"] = 50 } };
+    public int ConversionHealingPerGroup = 50;
+
+    [DataField]
+    public List<ProtoId<DamageTypePrototype>> PhysicalDamageTypes = new() { "Blunt", "Slash", "Piercing" };
+
+    [DataField]
+    public List<ProtoId<DamageTypePrototype>> ThermalDamageTypes = new() { "Heat", "Shock", "Cold", "Caustic" };
+
+    [DataField]
+    public TimeSpan ConversionBlindnessDuration = TimeSpan.FromSeconds(10);
 
     /// <summary>Урон шага извлечения души.</summary>
     [DataField]
@@ -109,6 +118,7 @@ public sealed partial class ClockworkAltarComponent : Component
     /// </summary>
     public int RitualSeconds;
     public EntityUid? RitualVictim;
+    public bool ExtractingSoul;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextSecond = TimeSpan.Zero;
@@ -130,12 +140,6 @@ public sealed partial class ClockworkAltarComponent : Component
     /// </summary>
     [DataField]
     public EntProtoId PinpointerPrototype = "SunriseClockworkPinpointer";
-
-    /// <summary>
-    /// Количество указателей, спавнящихся при призыве Сердца.
-    /// </summary>
-    [DataField]
-    public int PinpointerSpawnCount = 3;
 
     /// <summary>
     /// Визуальный эффект реконструкции при призыве Сердца.

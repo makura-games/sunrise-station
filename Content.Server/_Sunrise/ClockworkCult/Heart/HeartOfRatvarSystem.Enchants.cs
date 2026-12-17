@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.EntityEffects.Effects.Damage;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Emp;
@@ -53,7 +54,11 @@ public sealed partial class HeartOfRatvarSystem
     {
         var (uid, heart, xform) = ent;
 
-        _damageable.TryChangeDamage(uid, heart.SelfHealDamage, ignoreResistances: true);
+        _effects.TryApplyEffect(uid, new SunrisePriorityHealing
+        {
+            Amount = heart.SelfHealAmount,
+            IgnoreGlobalModifiers = true,
+        });
 
         heart.PulseCount++;
         var pulseRange = heart.CaptureRange;

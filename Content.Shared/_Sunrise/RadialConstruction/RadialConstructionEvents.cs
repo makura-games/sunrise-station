@@ -16,7 +16,8 @@ public record struct RadialConstructionAttemptEvent(
     RadialConstructionSystem.ConstructionReservation? Reservation = null,
     bool Cancelled = false,
     RadialStructureRecipePrototype? Recipe = null,
-    LocId? Failure = null);
+    LocId? Failure = null,
+    (string, object)[]? FailureArgs = null);
 
 /// <summary>
 /// Событие на пользователе для фильтрации и изменения рецептов радиального меню строительства.

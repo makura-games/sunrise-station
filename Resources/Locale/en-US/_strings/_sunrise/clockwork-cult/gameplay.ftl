@@ -1,3 +1,10 @@
+# Ratvar's awakening
+clockwork-ratvar-marauder-name = Ratvar's Marauder
+clockwork-ratvar-marauder-description = Appear beside Ratvar in a brass body. Defend him until the final wave begins.
+clockwork-ratvar-marauder-available = Ratvar has awakened! Claim Ratvar's Marauder in the ghost roles menu before the final wave begins.
+clockwork-mouse-sparks = A clockwork mouse bites the cable, sending sparks flying!
+clockwork-mouse-chews = A clockwork mouse chews through the cable!
+
 # Altar of Credence
 clockwork-altar-verb-pledge = Pledge Soul to Ratvar
 clockwork-altar-verb-convert = Convert Heathen to Ratvar
@@ -53,7 +60,7 @@ clockwork-altar-confirm-body = By doing this, you will awaken the Heart of Ratva
 clockwork-altar-confirm-accept = Let Ratvar shine!
 clockwork-altar-confirm-cancel = No
 clockwork-altar-confirm-cancelled = You decide to prepare further before activating the shard.
-clockwork-heart-summoned-cult-notice = [color=#ffb700]The Heart has been summoned; now we must break the seals. Let Ratvar shine![/color]
+clockwork-heart-summoned-cult-notice = [color=#ffb700]The Heart of Ratvar has awakened! The initiator received a compass. Craft more compasses at the brass workshop to find Ratvar’s missing parts.[/color]
 clockwork-location-unknown = unknown location
 
 # Heart & seals
@@ -62,7 +69,8 @@ clockwork-heart-destroyed-announcement = The brass device has been destroyed. Th
 clockwork-pinpointer-no-targets = The compass receives no signal from celestial parts on this map.
 clockwork-pinpointer-target-distance = Compass locked onto: { $part }. Distance: { $distance } m.
 clockwork-pinpointer-no-current-targets = There are no targets to seek right now. The compass finds ritual zones before the Heart is summoned and celestial parts afterwards.
-clockwork-pinpointer-no-ritual-zones = There are no available ritual zones on this map.
+clockwork-pinpointer-no-ritual-zones = No station ritual zone with a 3×3 floor and an exit is available on this map. The search will retry automatically.
+clockwork-ritual-restored = A new ritual zone is available in { $zone }.
 clockwork-pinpointer-zone = Ritual zone: { $zone }. Distance: { $distance } m. Follow the compass arrow.
 clockwork-pinpointer-zone-inside = You are inside the ritual zone "{ $zone }".
 
@@ -83,7 +91,7 @@ clockwork-ark-disrupting-warning = The Ark begins to pulse uncontrollably... you
 clockwork-ark-fallen-rollback = The Ark has fallen! Apply a Strange Shard to an Altar of Credence in a ritual zone to summon a new Heart.
 clockwork-apocalypse-stage-1-announcement = Incursion by the extradimensional god Ratvar detected. Assistance is being dispatched shortly. Loyal crew: contain the threat.
 clockwork-apocalypse-stage-2-announcement = Code Delta! Reinforcements inbound. All loyal crew, fortify your positions and await support.
-clockwork-apocalypse-threat-cleared-announcement = Sensors no longer detect Ratvar's presence. Emergency evacuation has been authorized.
+clockwork-apocalypse-threat-cleared-announcement = The singularity consumed Ratvar. The final wave has been averted. All personnel, proceed to evacuation.
 location-sunrise-ratvar = Ratvar
 clockwork-part-non-cultist-container-blocked = The celestial part sears your hands and resists — you cannot stow it away!
 cmd-clockwork_test_ark-desc = Deploys a test Heart of Ratvar cycle and launches the Ark of the Clockwork Justiciar.
@@ -104,8 +112,8 @@ cmd-clockwork_test_ark-err-ark-missing = The Ark of the Clockwork Justiciar was 
 cmd-clockwork_test_ark-report = Ark of the Clockwork Justiciar launched in "{ $zone }" ({ $x }, { $y }, Map { $map }). Countdown: { $countdown }s, breach: { $breach }s, apocalypse: T+{ $stage1 }s / +{ $delta }s / +{ $climax }s (+{ $climaxDuration }s).
 
 # Round end
-clockwork-round-end-victory = [color=#ffb700]Ratvar has risen! The Clockwork Cult is victorious![/color]
-clockwork-round-end-defeat = [color=#e23636]The Clockwork Cult has been defeated.[/color]
+clockwork-round-end-victory = [color=#ffb700]Ratvar’s final wave began. The Clockwork Cult wins![/color]
+clockwork-round-end-draw = [color=#ffb700]Draw. The singularity consumed Ratvar before the final wave. The station was saved.[/color]
 clockwork-round-end-halted = The Clockwork Cult did not complete the ritual (stage: { $stage }).
 clockwork-round-end-power-summary = Power gathered: { $power } / { $goal }.
 clockwork-round-end-cultists-header = The servants of Ratvar were:
@@ -156,7 +164,12 @@ clockwork-midas-whisper = Rqu-en qy'qby!
 
 # Срез 5 - Сердце Ратвара, детали и компас
 clockwork-altar-heart-already-exists = The Heart of Ratvar has already been summoned!
-clockwork-altar-area-blocked = A clear 3x3 area around the altar is required to summon the Heart!
+clockwork-altar-area-blocked = An impassable structure blocks the 3×3 area around the altar.
+clockwork-altar-humanoid-required = Only a humanoid can summon the Heart.
+clockwork-altar-missing-floor = The altar needs a solid 3×3 floor. Lattice does not count.
+clockwork-altar-wall = A wall blocks the 3×3 area around the altar.
+clockwork-altar-off-station = The altar must be on the station.
+clockwork-altar-no-exit = Leave an open exit onto solid floor outside the 3×3 area.
 clockwork-heart-dial-required = The brass dial must be installed first!
 clockwork-heart-overheated = The Heart is overheated! Wait for a regular pulse before enchanting it again.
 clockwork-heart-install-part-doafter = You begin installing the celestial part into the Heart of Ratvar...
@@ -185,7 +198,7 @@ clockwork-cultist-critical-notice = The Hierophant Network warns you that { $nam
 clockwork-cultist-dead-notice = You feel { $name } fall silent in the Hierophant Network.
 clockwork-beacon-holy-water-purged = You feel a terrible liquid disappearing from your body.
 clockwork-beacon-sector = sector ({ $x }, { $y })
-clockwork-beacon-too-close = Herald's Beacons must be placed at least 20 tiles apart.
-clockwork-beacon-nearby-construction = A Herald's Beacon is already being built within 20 tiles.
+clockwork-beacon-too-close = Herald's Beacons must be placed at least { $distance } tiles apart.
+clockwork-beacon-nearby-construction = A Herald's Beacon is already being built within { $distance } tiles.
 clockwork-beacon-invalid-area = The beacon must be built on a station floor.
 clockwork-wave-humanoid-converted = The will of Ratvar converts you to the Clockwork Cult!

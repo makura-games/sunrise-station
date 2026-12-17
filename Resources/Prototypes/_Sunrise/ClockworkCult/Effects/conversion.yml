@@ -7,6 +7,13 @@
   protectionPopup: clockwork-mech-honkmother-protection
   damageModifierSet: SunriseClockworkMechArmor
   repairFraction: 0.5
+  pilotSleep: 2
+  pilotSleepByModel:
+    MechRoverSyndie: 0.1
+    MechNTGygax: 0.1
+    MechGygaxSyndie: 2
+    MechBreakageMarauderFamily: 2
+    CombatMech: 4
   examineText: clockwork-mech-examine
   components:
   - type: ClockworkMech

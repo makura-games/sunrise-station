@@ -19,10 +19,10 @@ public sealed partial class HeartOfRatvarSystem
     /// <summary>
     /// Строит единый снимок текущей фазы для переходов ритуала и подключающихся игроков.
     /// </summary>
-    public ClockworkApocalypseOverlayEvent BuildCurrentShaderPhaseEvent()
+    public ClockworkApocalypseOverlayEvent BuildCurrentShaderPhaseEvent(ClockworkCultRuleComponent? rule = null)
     {
         var curTime = _timing.CurTime;
-        var rule = _ruleSystem.GetRule();
+        rule ??= _ruleSystem.GetRule();
         if (rule != null && rule.Stage == ClockworkCultStage.HasRisen && rule.ApocalypseOutcome != ClockworkApocalypseOutcome.None)
         {
             return rule.ApocalypseOutcome == ClockworkApocalypseOutcome.Completed

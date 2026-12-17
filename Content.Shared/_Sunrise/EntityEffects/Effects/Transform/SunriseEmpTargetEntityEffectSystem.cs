@@ -25,4 +25,12 @@ public sealed partial class SunriseEmpTarget : EntityEffectBase<SunriseEmpTarget
     [DataField]
     public TimeSpan Duration = TimeSpan.FromSeconds(15);
 
+    /// <summary>Затрагивает цель и её содержимое, включая батареи и надетые устройства.</summary>
+    public static SunriseContentsEffect WithContents(float energy, TimeSpan duration)
+    {
+        return new SunriseContentsEffect
+        {
+            Effects = [new SunriseEmpTarget { Energy = energy, Duration = duration }],
+        };
+    }
 }

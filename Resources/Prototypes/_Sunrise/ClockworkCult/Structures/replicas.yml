@@ -1,0 +1,319 @@
+- type: stack
+  id: SunriseTarnishedBrass
+  name: stack-sunrise-tarnished-brass
+  icon: { sprite: /Textures/Objects/Materials/Sheets/metal.rsi, state: brass }
+  spawn: SunriseTarnishedBrass1
+  parent: BaseSheetStack
+
+# Отдельная стопка без состава настоящей латуни и лечебных свойств.
+- type: entity
+  parent: SheetMetalBase
+  id: SunriseTarnishedBrass
+  name: tarnished brass
+  description: Dull sheets for building replicas. Use in hand to choose a replica. Tiles and ashtrays are available in the crafting menu.
+  suffix: 30
+  components:
+  - type: Stack
+    stackType: SunriseTarnishedBrass
+    count: 30
+    baseLayer: base
+    layerStates: [brass, brass_2, brass_3]
+  - type: Sprite
+    layers:
+    - state: brass_3
+      map: ["base"]
+      color: "#bcaa88"
+  - type: Item
+    heldPrefix: brass
+  - type: RadialBuilderMaterial
+    category: SunriseTarnishedBrass
+  - type: UserInterface
+    interfaces:
+      enum.RadialConstructionUiKey.Key:
+        type: RadialConstructionBoundUserInterface
+
+- type: entity
+  parent: SunriseTarnishedBrass
+  id: SunriseTarnishedBrass10
+  suffix: 10
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: SunriseTarnishedBrass
+  id: SunriseTarnishedBrass1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+  - type: Construction
+    graph: SunriseReclaimTarnishedBrass
+    node: sheet
+
+- type: entity
+  abstract: true
+  parent: [BaseStructure, BaseStructureHealth]
+  id: SunriseBrassReplicaBase
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    noRot: true
+  - type: InteractionOutline
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+
+- type: entity
+  parent: SunriseBrassReplicaBase
+  id: SunriseReplicaAltar
+  name: altar of credence
+  description: A replica made of tarnished brass. There is no divine power here.
+  components:
+  - type: Sprite
+    state: altar
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        mask: [None]
+        layer: [None]
+  - type: Construction
+    graph: SunriseReplicaAltar
+    node: completed
+
+- type: entity
+  parent: SunriseBrassReplicaBase
+  id: SunriseReplicaWorkshop
+  name: Ratvar's workshop
+  description: A replica made of tarnished brass. There is no divine power here.
+  components:
+  - type: Sprite
+    state: workshop
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Construction
+    graph: SunriseReplicaWorkshop
+    node: completed
+
+- type: entity
+  parent: SunriseBrassReplicaBase
+  id: SunriseReplicaBeacon
+  name: herald's beacon
+  description: A replica made of tarnished brass. There is no divine power here.
+  components:
+  - type: Sprite
+    state: beacon
+  - type: Construction
+    graph: SunriseReplicaBeacon
+    node: completed
+
+- type: entity
+  parent: SunriseBrassReplicaBase
+  id: SunriseReplicaGear
+  name: wall gear
+  description: A replica made of tarnished brass. There is no divine power here.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: gear
+  - type: FloorMaterialCost
+    material: SunriseTarnishedBrass
+    floor: FloorBrass
+    amount: 1
+  - type: Construction
+    graph: SunriseReplicaGear
+    node: completed
+
+- type: entity
+  parent: [BaseStructure, StructureHealthFurnitureWeak]
+  id: SunriseReplicaTableFrame
+  name: brass table frame
+  description: Made of tarnished brass.
+  components:
+  - type: Sprite
+    sprite: Structures/Furniture/Tables/frame.rsi
+    color: "#dbb56d"
+  - type: Icon
+    sprite: Structures/Furniture/Tables/frame.rsi
+    state: full
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.40,-0.30,0.40,0.45"
+        density: 80
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: IconSmooth
+    key: state
+    base: state_
+  - type: Damageable
+    damageModifierSet: RodMetalMod
+  - type: Construction
+    graph: SunriseReplicaTableFrame
+    node: completed
+
+- type: entity
+  parent: [StoolBase, StructureHealthFurniture]
+  id: SunriseReplicaChair
+  name: brass chair
+  description: Made of tarnished brass.
+  components:
+  - type: Sprite
+    state: brass_chair
+    color: "#dbb56d"
+  - type: Damageable
+    damageModifierSet: BrassMod
+  - type: Construction
+    graph: SunriseReplicaChair
+    node: completed
+
+- type: entity
+  parent: [BaseWindoorGeneric, BaseDeltaPressureGlassQuarter]
+  id: SunriseReplicaWindoor
+  name: brass windoor
+  description: Made of tarnished brass.
+  components:
+  # Не выдаём рабочую электронику из двух листов декора.
+  - type: ContainerFill
+    containers:
+      board: []
+  - type: Tag
+    tags:
+    - Windoor
+    - DoorRemoteWhitelist
+  - type: Sprite
+    sprite: Structures/Doors/Windoors/windoor.rsi
+    color: "#dbb56d"
+  - type: Construction
+    graph: SunriseReplicaWindoor
+    node: completed
+
+- type: entity
+  parent: [BaseDeltaPressureReinforcedGlassQuarter, BaseWindowStructureDirectional, StructureHealthBarrier]
+  id: SunriseReplicaDirectionalWindow
+  name: directional brass window
+  description: Made of tarnished brass.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Windows/directional.rsi
+    state: clock_window
+  - type: Icon
+    sprite: _Sunrise/Structures/Windows/directional.rsi
+    state: clock_window
+  - type: Damageable
+    damageModifierSet: GlassReinforcedMod
+  - type: Appearance
+  - type: DamageVisuals
+    thresholds: [5, 10, 20]
+    damageDivisor: 1.5
+    trackAllDamage: true
+    damageOverlay:
+      sprite: Structures/Windows/cracks_directional.rsi
+  - type: Construction
+    graph: SunriseReplicaDirectionalWindow
+    node: completed
+
+- type: entity
+  parent: [BaseWindowStructure, BaseDeltaPressureReinforcedGlass, StructureHealthBarrier]
+  id: SunriseReplicaWindow
+  name: brass window
+  description: Made of tarnished brass.
+  components:
+  - type: Sprite
+    sprite: Structures/Windows/window-regal.rsi
+    color: "#dbb56d"
+  - type: Icon
+    sprite: Structures/Windows/window-regal.rsi
+    state: full
+  - type: Damageable
+    damageModifierSet: RGlass
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Appearance
+  - type: DamageVisuals
+    thresholds: [5, 10, 20]
+    damageDivisor: 3
+    trackAllDamage: true
+    damageOverlay:
+      sprite: Structures/Windows/cracks.rsi
+  - type: Construction
+    graph: SunriseReplicaWindow
+    node: completed
+
+- type: entity
+  parent: [TableBase, StructureHealthFurniture]
+  id: SunriseReplicaTable
+  name: brass table
+  description: Made of tarnished brass.
+  components:
+  - type: Sprite
+    sprite: Structures/Furniture/Tables/brass.rsi
+    color: "#dbb56d"
+  - type: Icon
+    sprite: Structures/Furniture/Tables/brass.rsi
+  - type: Damageable
+    damageModifierSet: BrassMod
+  - type: IconSmooth
+    key: brasstable
+  - type: Construction
+    graph: SunriseReplicaTableFrame
+    node: finished
+
+- type: entity
+  parent: [BaseWall, BaseStructureHealth]
+  id: SunriseReplicaWall
+  name: brass wall
+  description: Made of tarnished brass.
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/brass.rsi
+  - type: Icon
+    sprite: Structures/Walls/brass.rsi
+  - type: IconSmooth
+    key: walls
+    base: brass
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Construction
+    graph: SunriseReplicaGear
+    node: finished
+
+- type: entity
+  parent: Ashtray
+  id: SunriseReplicaAshtray
+  name: bronze ashtray
+  description: Made of tarnished brass.
+  components:
+  - type: Sprite
+    color: "#dbb56d"
+  - type: PhysicalComposition
+    materialComposition: {}
+  - type: Construction
+    graph: SunriseReplicaAshtray
+    node: completed

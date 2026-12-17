@@ -7,7 +7,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
-/// Фабрикатор, автоматически создающий оболочки когскарабов для культа.
+/// Фабрикатор хранит готовые места и учитывает уже выпущенных скарабеев.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentPause]
 public sealed partial class CogscarabFabricatorComponent : Component
@@ -30,8 +30,17 @@ public sealed partial class CogscarabFabricatorComponent : Component
     [DataField]
     public List<EntityUid> ProducedEntities = new();
 
+    /// <summary>Готовые места, которые ещё не заняли призраки.</summary>
     [DataField]
-    public EntProtoId ShellPrototype = "SunriseCogscarabShell";
+    public int ReadySlots;
+
+    public int OccupiedSlots => ReadySlots + ProducedEntities.Count;
+
+    [DataField]
+    public EntProtoId ScarabPrototype = "SunriseMobCogscarab";
+
+    [DataField]
+    public SoundSpecifier BootSound = new SoundPathSpecifier("/Audio/Machines/twobeep.ogg");
 
     /// <summary>
     /// Необязательный звук производства оболочки (по умолчанию null, как в Paradise DM).

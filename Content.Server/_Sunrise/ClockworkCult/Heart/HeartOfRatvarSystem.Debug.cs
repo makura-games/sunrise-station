@@ -78,6 +78,9 @@ public sealed partial class HeartOfRatvarSystem
             Del(oldRatvar);
 
         StopApocalypseAmbient(rule);
+        RestoreApocalypseEnvironment(rule);
+        rule.VictorySecured = false;
+        rule.ApocalypseOutcome = ClockworkApocalypseOutcome.None;
 
         var oldParts = new List<EntityUid>();
         var partCleanup = EntityQueryEnumerator<ClockworkPartComponent>();
@@ -109,7 +112,7 @@ public sealed partial class HeartOfRatvarSystem
         rule.PowerGoalReached = true;
         rule.BeaconGoalReached = true;
         rule.CultistGoalReached = true;
-        rule.RemainingSeals = PinpointerModes.Length;
+        rule.RemainingSeals = ClockworkParts.Types.Count;
         rule.Stage = ClockworkCultStage.NeedHeart;
 
         var zoneName = Loc.GetString("clockwork-location-unknown");
@@ -124,7 +127,7 @@ public sealed partial class HeartOfRatvarSystem
                 continue;
 
             var preferred = _maps.CoordinatesToTile(zGrid, zGridComp, zCoords);
-            if (TryFindSafe3x3Center(zGrid, zGridComp, preferred, maxRadius: 9, out var safeCenter))
+            if (_placement.TryFindFloorArea(zGrid, zGridComp, preferred, 9, 1, out var safeCenter, interior: true))
             {
                 zoneName = name;
                 zoneCoords = zCoords;
@@ -164,7 +167,7 @@ public sealed partial class HeartOfRatvarSystem
             rule.RitualZones.Add((zoneName, zoneCoords));
             gridUid = pGrid;
             var preferred = _maps.CoordinatesToTile(pGrid, pGridComp, zoneCoords);
-            centerTile = TryFindSafe3x3Center(pGrid, pGridComp, preferred, maxRadius: 9, out var safeCenter)
+            centerTile = _placement.TryFindFloorArea(pGrid, pGridComp, preferred, 9, 1, out var safeCenter, interior: true)
                 ? safeCenter
                 : preferred;
         }
@@ -172,11 +175,9 @@ public sealed partial class HeartOfRatvarSystem
         var grid = _gridQuery.GetComponent(gridUid);
         var centerCoords = _maps.GridTileToLocal(gridUid, grid, centerTile);
 
-        PrepareSafe3x3Area(gridUid, grid, centerTile);
-
-        var playerTile = PickPlayerStandTile(gridUid, grid, centerTile);
-        EnsureInteriorFloorTile(gridUid, grid, playerTile);
-        ClearBlockingAnchoredOnTile(gridUid, grid, playerTile);
+        _placement.PrepareArea(gridUid, grid, centerTile, 1, DebugFloorTile);
+        var playerTile = _placement.PickAdjacentTile(gridUid, grid, centerTile, 2);
+        _placement.PrepareArea(gridUid, grid, playerTile, 0, DebugFloorTile);
         var playerSpot = _maps.GridTileToLocal(gridUid, grid, playerTile);
         _transform.SetCoordinates(playerUid, playerSpot);
 
@@ -196,21 +197,13 @@ public sealed partial class HeartOfRatvarSystem
 
         if (!TryCompleteSummonHeartWithShard(altarUid, shard1, playerUid))
         {
-            // Фолбэк для узких карт, где рядом с зоной осталась стена обшивки или закрыта видимость.
-            if (TryComp<ClockworkAltarComponent>(altarUid, out var altarComp) && rule.Stage == ClockworkCultStage.NeedHeart)
-            {
-                DoSummonHeart((altarUid, altarComp), shard1);
-            }
-            else
-            {
-                if (!TerminatingOrDeleted(altarUid))
-                    Del(altarUid);
-                if (!TerminatingOrDeleted(shard1))
-                    Del(shard1);
+            if (!TerminatingOrDeleted(altarUid))
+                Del(altarUid);
+            if (!TerminatingOrDeleted(shard1))
+                Del(shard1);
 
-                error = Loc.GetString("cmd-clockwork_test_ark-err-summon-heart-failed");
-                return false;
-            }
+            error = Loc.GetString("cmd-clockwork_test_ark-err-summon-heart-failed");
+            return false;
         }
 
         if (rule.ActiveHeart is not { } heartUid || !_heartQuery.TryGetComponent(heartUid, out var heartComp))
@@ -248,7 +241,7 @@ public sealed partial class HeartOfRatvarSystem
             DoInstallPart((heartUid, heartComp), lowerPart.Value, playerUid);
 
         var shard2 = Spawn(TestShardProto, playerSpot);
-        if (!TryActivateArkWithShard((heartUid, heartComp), shard2, playerUid))
+        if (!_hands.TryPickupAnyHand(playerUid, shard2) || !TryActivateArkWithShard((heartUid, heartComp), shard2, playerUid))
         {
             error = Loc.GetString(
                 "cmd-clockwork_test_ark-err-activate-ark-failed",
@@ -309,148 +302,5 @@ public sealed partial class HeartOfRatvarSystem
         return true;
     }
 
-    private bool TryFindSafe3x3Center(EntityUid gridUid, MapGridComponent grid, Vector2i preferred, int maxRadius, out Vector2i safeCenter)
-    {
-        for (var r = 0; r <= maxRadius; r++)
-        {
-            for (var ox = -r; ox <= r; ox++)
-            {
-                for (var oy = -r; oy <= r; oy++)
-                {
-                    if (Math.Max(Math.Abs(ox), Math.Abs(oy)) != r)
-                        continue;
-
-                    var candidate = preferred + new Vector2i(ox, oy);
-                    if (Is3x3InteriorSafe(gridUid, grid, candidate))
-                    {
-                        safeCenter = candidate;
-                        return true;
-                    }
-                }
-            }
-        }
-
-        safeCenter = preferred;
-        return false;
-    }
-
-    private Vector2i PickPlayerStandTile(EntityUid gridUid, MapGridComponent grid, Vector2i center)
-    {
-        ReadOnlySpan<Vector2i> offsets =
-        [
-            new Vector2i(2, 0),
-            new Vector2i(-2, 0),
-            new Vector2i(0, 2),
-            new Vector2i(0, -2),
-        ];
-
-        foreach (var offset in offsets)
-        {
-            var candidate = center + offset;
-            var tileRef = _maps.GetTileRef(gridUid, grid, candidate);
-            if (!tileRef.Tile.IsEmpty &&
-                !((ContentTileDefinition)_tileDefMan[tileRef.Tile.TypeId]).MapAtmosphere &&
-                !IsExteriorWallTile(gridUid, grid, candidate))
-            {
-                return candidate;
-            }
-        }
-
-        return center + new Vector2i(2, 0);
-    }
-
-    private bool Is3x3InteriorSafe(EntityUid gridUid, MapGridComponent grid, Vector2i center)
-    {
-        for (var dx = -1; dx <= 1; dx++)
-        {
-            for (var dy = -1; dy <= 1; dy++)
-            {
-                var tile = center + new Vector2i(dx, dy);
-                var tileRef = _maps.GetTileRef(gridUid, grid, tile);
-                if (tileRef.Tile.IsEmpty ||
-                    ((ContentTileDefinition)_tileDefMan[tileRef.Tile.TypeId]).MapAtmosphere ||
-                    IsExteriorWallTile(gridUid, grid, tile))
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    private void PrepareSafe3x3Area(EntityUid gridUid, MapGridComponent grid, Vector2i center)
-    {
-        for (var dx = -1; dx <= 1; dx++)
-        {
-            for (var dy = -1; dy <= 1; dy++)
-            {
-                var indices = center + new Vector2i(dx, dy);
-                EnsureInteriorFloorTile(gridUid, grid, indices);
-                ClearBlockingAnchoredOnTile(gridUid, grid, indices);
-            }
-        }
-    }
-
-    private void ClearBlockingAnchoredOnTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices)
-    {
-        if (IsExteriorWallTile(gridUid, grid, indices))
-            return;
-
-        var toDelete = new List<EntityUid>();
-        var anchored = _maps.GetAnchoredEntities(gridUid, grid, indices);
-        while (anchored.MoveNext(out var entNullable))
-        {
-            if (entNullable is not { } ent)
-                continue;
-
-            if (TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent) || _godmodeQuery.HasComponent(ent))
-                continue;
-
-            if (_physicsQuery.TryGetComponent(ent, out var phys) && phys.Hard && phys.CanCollide)
-                toDelete.Add(ent);
-        }
-
-        // Удаляем синхронно через Del, чтобы IsAltarAreaClear3x3 в этом же тике не видел препятствия.
-        foreach (var ent in toDelete)
-        {
-            Del(ent);
-        }
-    }
-
-    private bool IsExteriorWallTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices)
-    {
-        ReadOnlySpan<Vector2i> dirs =
-        [
-            new Vector2i(-1, 0),
-            new Vector2i(1, 0),
-            new Vector2i(0, -1),
-            new Vector2i(0, 1),
-        ];
-
-        foreach (var dir in dirs)
-        {
-            var neighbor = _maps.GetTileRef(gridUid, grid, indices + dir);
-            if (neighbor.Tile.IsEmpty)
-                return true;
-
-            var tileDef = (Content.Shared.Maps.ContentTileDefinition)_tileDefMan[neighbor.Tile.TypeId];
-            if (tileDef.MapAtmosphere)
-                return true;
-        }
-
-        return false;
-    }
-
     private static readonly Robust.Shared.Prototypes.ProtoId<ContentTileDefinition> DebugFloorTile = "FloorSteel";
-
-    private void EnsureInteriorFloorTile(EntityUid gridUid, MapGridComponent grid, Vector2i indices)
-    {
-        var tileRef = _maps.GetTileRef(gridUid, grid, indices);
-        if (!tileRef.Tile.IsEmpty && !((ContentTileDefinition)_tileDefMan[tileRef.Tile.TypeId]).MapAtmosphere)
-            return;
-
-        var floorDef = (ContentTileDefinition)_tileDefMan[DebugFloorTile];
-        _maps.SetTile(gridUid, grid, indices, new Tile(floorDef.TileId));
-    }
 }

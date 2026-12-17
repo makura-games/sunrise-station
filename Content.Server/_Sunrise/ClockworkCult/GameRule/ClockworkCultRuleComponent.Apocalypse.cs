@@ -47,6 +47,15 @@ public sealed partial class ClockworkCultRuleComponent
     /// </summary>
     public MapId ApocalypseMapId = MapId.Nullspace;
 
+    /// <summary>Начало финальной волны необратимо фиксирует победу культа.</summary>
+    public bool VictorySecured;
+
+    public readonly Dictionary<EntityUid, ProtoId<AlertLevelPrototype>> ApocalypseAlertOverrides = new();
+    public string? PreviousParallax;
+    public bool ParallaxChanged;
+    public EntityUid? AwakeningStream;
+    public EntityUid? RevealStream;
+
     /// <summary>
     /// Глобальный зацикленный аудиопоток эмбиента Риба на время фазы апокалипсиса.
     /// </summary>

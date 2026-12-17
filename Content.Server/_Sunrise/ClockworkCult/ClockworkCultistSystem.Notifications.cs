@@ -59,9 +59,17 @@ public sealed partial class ClockworkCultistSystem
         }
     }
 
+    /// <summary>
+    /// Оформляет культовое оповещение для чата золотым жирным шрифтом.
+    /// </summary>
+    public static string FormatCultChatMessage(string message)
+    {
+        return $"[bold][color=#FFD700]{FormattedMessage.EscapeText(message)}[/color][/bold]";
+    }
+
     private void SendPrivateMessage(ActorComponent actor, string message)
     {
-        _chatMan.ChatMessageToOne(ChatChannel.Emotes, message, FormattedMessage.EscapeText(message),
-            EntityUid.Invalid, false, actor.PlayerSession.Channel);
+        _chatMan.ChatMessageToOne(ChatChannel.Emotes, message, FormatCultChatMessage(message),
+            EntityUid.Invalid, false, actor.PlayerSession.Channel, colorOverride: Color.Gold);
     }
 }

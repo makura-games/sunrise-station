@@ -130,6 +130,13 @@ public sealed partial class ClockworkCultRuleComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextUpdateTime;
 
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan RefreshGoalsAt;
+
+    public bool GoalsInitialized;
+    public bool GoalsRefreshed;
+    public readonly HashSet<EntityUid> CountedMinds = new();
+
     /// <summary>
     /// Интервал между периодическими проверками прогресса стадий.
     /// </summary>
@@ -232,7 +239,7 @@ public sealed partial class ClockworkCultRuleComponent : Component
     public float PowerRevealRatio = 0.67f;
 
     /// <summary>
-    /// Доля от PowerGoal, списываемая при переходе к стадии NeedHeart.
+    /// Доля от PowerGoal, списываемая однократно при выполнении цели энергии.
     /// </summary>
     [DataField]
     public float NeedHeartPowerCostRatio = 0.6f;
@@ -294,6 +301,12 @@ public sealed partial class ClockworkCultRuleComponent : Component
     public bool IsRevealed => PowerRevealed || CrewRevealed;
 
     public bool HasRisen => Stage == ClockworkCultStage.HasRisen;
+}
+
+/// <summary>Единая выборка живых разумов для целей и объявления ЦК.</summary>
+public readonly record struct ClockworkCrewCount(int Total, int Cultists)
+{
+    public int CultistPercent => Total == 0 ? 0 : (int)Math.Round(100d * Cultists / Total);
 }
 
 public enum ClockworkApocalypseOutcome : byte

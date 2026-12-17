@@ -1,11 +1,12 @@
-using System.Numerics;
+using System.Linq;
+using Content.Server._Sunrise.ClockworkCult.Ratvar;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.AlertLevel;
-using Content.Shared.Parallax;
+using Content.Server.Parallax;
 using Content.Shared.Station.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
@@ -15,6 +16,8 @@ namespace Content.Server._Sunrise.ClockworkCult.Heart;
 
 public sealed partial class HeartOfRatvarSystem
 {
+    [Dependency] private ParallaxSystem _parallax = default!;
+
     private const float AmbientReturnDurationSeconds = 4f;
     private const float MinimumFinalWaveDurationSeconds = 0.25f;
     private const float MaximumFinalWaveDurationSeconds = 19f;
@@ -27,6 +30,7 @@ public sealed partial class HeartOfRatvarSystem
     private void BeginRatvarApocalypse(ClockworkCultRuleComponent rule, MapId mapId)
     {
         rule.ApocalypseOutcome = ClockworkApocalypseOutcome.None;
+        rule.VictorySecured = false;
         rule.ApocalypseConversionStarted = false;
         rule.ApocalypseActive = true;
         rule.ApocalypseStartTime = _timing.CurTime;
@@ -37,35 +41,64 @@ public sealed partial class HeartOfRatvarSystem
         rule.ApocalypseAmbientStream = StartApocalypseAmbientStream(rule, rule.RatvarApocalypseLoopSound);
     }
 
-    private void SwitchMapParallaxToRatvar(MapId mapId, string parallaxId)
+    private void RestoreApocalypseEnvironment(ClockworkCultRuleComponent rule)
     {
-        var mainMapUid = _maps.GetMapOrInvalid(mapId);
-        if (mainMapUid.IsValid() && !TerminatingOrDeleted(mainMapUid))
+        if (rule.ParallaxChanged)
+            _parallax.Restore(rule.ApocalypseMapId, rule.ApocalypseParallax, rule.PreviousParallax);
+        rule.ParallaxChanged = false;
+
+        // Смена уровня вызывает событие синхронно. Сначала снимаем запись о владении блокировкой.
+        var overrides = rule.ApocalypseAlertOverrides;
+        foreach (var (uid, level) in overrides.ToArray())
         {
-            var parallax = EnsureComp<ParallaxComponent>(mainMapUid);
-            parallax.Parallax = parallaxId;
-            Dirty(mainMapUid, parallax);
+            overrides.Remove(uid);
+            if (!TerminatingOrDeleted(uid) && TryComp<AlertLevelComponent>(uid, out var alert) &&
+                alert.IsLevelLocked && alert.CurrentAlertLevel == rule.ApocalypseAlertLevel)
+                _alertLevel.SetLevel((uid, alert), level, playSound: false, announce: false, force: true, locked: false);
         }
+    }
 
-        var stationQuery = EntityQueryEnumerator<StationDataComponent>();
-        while (stationQuery.MoveNext(out _, out var stationData))
+    private void OnApocalypseAlertChanged(ref SunriseAlertLevelChangedEvent args)
+    {
+        var query = EntityQueryEnumerator<ClockworkCultRuleComponent>();
+        while (query.MoveNext(out var rule))
         {
-            foreach (var gridUid in stationData.Grids)
-            {
-                if (!_xformQuery.TryGetComponent(gridUid, out var gridXform))
-                    continue;
+            rule.ApocalypseAlertOverrides.Remove(args.Station);
+        }
+    }
 
-                var stationMapUid = _maps.GetMapOrInvalid(gridXform.MapID);
-                if (!stationMapUid.IsValid() || TerminatingOrDeleted(stationMapUid))
-                    continue;
+    private void OnRatvarConsumed(Entity<RatvarJusticiarComponent> ratvar, ref RatvarConsumedEvent args)
+    {
+        if (_gameTicker.RunLevel != GameRunLevel.InRound)
+            return;
 
-                var parallax = EnsureComp<ParallaxComponent>(stationMapUid);
-                if (parallax.Parallax != parallaxId)
-                {
-                    parallax.Parallax = parallaxId;
-                    Dirty(stationMapUid, parallax);
-                }
-            }
+        var query = EntityQueryEnumerator<ClockworkCultRuleComponent, Content.Shared.GameTicking.Components.ActiveGameRuleComponent>();
+        while (query.MoveNext(out var uid, out var rule, out _))
+        {
+            if (IsRitualUnavailable(uid) || !rule.ApocalypseActive || rule.Stage != ClockworkCultStage.HasRisen ||
+                rule.ActiveRatvar != ratvar.Owner || !TryGetActiveRatvar(rule, out _))
+                continue;
+
+            rule.ActiveRatvar = null;
+            CloseMarauderRole(ratvar.Owner);
+            StopRatvarSpeech(ratvar.Owner);
+            if (rule.VictorySecured || rule.ApocalypseStage >= ClockworkApocalypseStage.Wave)
+                continue;
+
+            rule.Stage = ClockworkCultStage.HasFallen;
+            rule.ApocalypseOutcome = ClockworkApocalypseOutcome.Averted;
+            rule.ApocalypseActive = false;
+            rule.ApocalypseStage = ClockworkApocalypseStage.Finished;
+            StopApocalypseAmbient(rule);
+            RestoreApocalypseEnvironment(rule);
+            RaiseNetworkEvent(new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None));
+            DispatchCentCommAnnouncement(Loc.GetString("clockwork-apocalypse-threat-cleared-announcement"), Color.Gold, playDefaultJingle: true);
+            _ruleSystem.NotifyCultists(Loc.GetString("clockwork-study-stage-fallen"));
+
+            if (!_roundEnd.IsRoundEndRequested())
+                _roundEnd.RequestRoundEnd(rule.PostAwakeningRoundEndDelay, checkCooldown: false, cantRecall: true);
+            else
+                _roundEnd.CantRecall = true;
         }
     }
 
@@ -115,6 +148,15 @@ public sealed partial class HeartOfRatvarSystem
             if (IsRitualUnavailable(ruleUid) || !rule.ApocalypseActive)
                 continue;
 
+            // Удаление и перенос на другую карту не являются игровым падением.
+            if (rule.ApocalypseStage < ClockworkApocalypseStage.Wave && !TryGetActiveRatvar(rule, out _))
+            {
+                CancelRitualSequence(rule);
+                rule.ActiveRatvar = null;
+                rule.ApocalypseStage = ClockworkApocalypseStage.Finished;
+                continue;
+            }
+
             var elapsed = (float)(curTime - rule.ApocalypseStartTime).TotalSeconds;
 
             if (rule.ApocalypseStage == ClockworkApocalypseStage.Presence && elapsed >= rule.ApocalypseStage1Delay)
@@ -127,10 +169,17 @@ public sealed partial class HeartOfRatvarSystem
             {
                 rule.ApocalypseStage = ClockworkApocalypseStage.Delta;
 
-                var alertQuery = EntityQueryEnumerator<AlertLevelComponent>();
-                while (alertQuery.MoveNext(out var stationUid, out var alertComp))
+                var alertQuery = EntityQueryEnumerator<AlertLevelComponent, StationDataComponent>();
+                while (alertQuery.MoveNext(out var stationUid, out var alert, out var station))
                 {
-                    _alertLevel.SetLevel((stationUid, alertComp), rule.ApocalypseAlertLevel, playSound: true, announce: false, force: true, locked: true);
+                    if (alert.IsLevelLocked || alert.CurrentAlertLevel == rule.ApocalypseAlertLevel ||
+                        !HasGridOnMap(station, rule.ApocalypseMapId))
+                        continue;
+
+                    var previous = alert.CurrentAlertLevel;
+                    _alertLevel.SetLevel((stationUid, alert), rule.ApocalypseAlertLevel, playSound: true, announce: false, force: true, locked: true);
+                    if (alert.IsLevelLocked && alert.CurrentAlertLevel == rule.ApocalypseAlertLevel)
+                        rule.ApocalypseAlertOverrides[stationUid] = previous;
                 }
 
                 DispatchCentCommAnnouncement(Loc.GetString("clockwork-apocalypse-stage-2-announcement"), Color.Red, playDefaultJingle: false);
@@ -174,26 +223,9 @@ public sealed partial class HeartOfRatvarSystem
 
             if (rule.ApocalypseStage == ClockworkApocalypseStage.Delta && elapsed >= rule.ApocalypseClimaxDelay)
             {
-                if (!TryGetActiveRatvar(rule, out _, out _))
-                {
-                    rule.ApocalypseActive = false;
-                    rule.ApocalypseStage = ClockworkApocalypseStage.Finished;
-                    rule.ApocalypseOutcome = ClockworkApocalypseOutcome.Averted;
-                    rule.ActiveRatvar = null;
-                    StopApocalypseAmbient(rule);
-
-                    RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
-                    DispatchCentCommAnnouncement(Loc.GetString("clockwork-apocalypse-threat-cleared-announcement"), Color.Gold, playDefaultJingle: true);
-
-                    if (!_roundEnd.IsRoundEndRequested())
-                        _roundEnd.RequestRoundEnd(rule.PostAwakeningRoundEndDelay, checkCooldown: false, cantRecall: true);
-
-                    continue;
-                }
-
                 rule.ApocalypseStage = ClockworkApocalypseStage.Climax;
                 rule.ApocalypseClimaxStartTime = curTime;
-                RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
+                RaiseNetworkEvent(BuildCurrentShaderPhaseEvent(rule));
             }
 
             if (rule.ApocalypseStage >= ClockworkApocalypseStage.Climax && rule.ApocalypseStage < ClockworkApocalypseStage.Finished)
@@ -202,41 +234,22 @@ public sealed partial class HeartOfRatvarSystem
 
                 if (rule.ApocalypseStage == ClockworkApocalypseStage.Climax && climaxElapsed >= rule.ApocalypseClimaxWaveOffset)
                 {
-                    rule.ApocalypseStage = ClockworkApocalypseStage.Wave;
+                    if (!TryGetActiveRatvar(rule, out var ratvarXform))
+                        continue;
 
+                    var epicenter = _transform.ToMapCoordinates(ratvarXform.Coordinates);
+                    var waveDuration = Math.Clamp(rule.ApocalypseClimaxDuration - rule.ApocalypseClimaxWaveOffset - FinalWaveTailDurationSeconds, MinimumFinalWaveDurationSeconds, MaximumFinalWaveDurationSeconds);
+                    if (!_worldConversion.TryStartWaveFromPrototype(epicenter, rule.ConversionWave,
+                            duration: waveDuration, replaceActive: true, globalStartSound: true))
+                        continue;
+
+                    rule.ApocalypseStage = ClockworkApocalypseStage.Wave;
+                    rule.ApocalypseConversionStarted = true;
+                    rule.VictorySecured = true;
+                    if (rule.ActiveRatvar is { } activeRatvar)
+                        CloseMarauderRole(activeRatvar);
                     if (rule.ApocalypseChargeStream != null)
                         rule.ApocalypseChargeStream = _audio.Stop(rule.ApocalypseChargeStream);
-
-                    var waveMapId = MapId.Nullspace;
-                    var waveEpicenter = Vector2.Zero;
-                    if (TryGetActiveRatvar(rule, out _, out var ratvarXform))
-                    {
-                        var ratvarMapCoords = _transform.ToMapCoordinates(ratvarXform.Coordinates);
-                        waveMapId = ratvarMapCoords.MapId;
-                        waveEpicenter = ratvarMapCoords.Position;
-                    }
-                    else
-                    {
-                        var targetGrids = new HashSet<EntityUid>();
-                        _ruleSystem.CollectStationGrids(targetGrids);
-                        foreach (var gridUid in targetGrids)
-                        {
-                            if (_xformQuery.TryGetComponent(gridUid, out var gridXform))
-                            {
-                                var gridMapCoords = _transform.ToMapCoordinates(gridXform.Coordinates);
-                                waveMapId = gridMapCoords.MapId;
-                                waveEpicenter = gridMapCoords.Position;
-                                break;
-                            }
-                        }
-                    }
-
-                    if (waveMapId != MapId.Nullspace)
-                    {
-                        var waveDuration = Math.Clamp(rule.ApocalypseClimaxDuration - rule.ApocalypseClimaxWaveOffset - FinalWaveTailDurationSeconds, MinimumFinalWaveDurationSeconds, MaximumFinalWaveDurationSeconds);
-                        rule.ApocalypseConversionStarted = _worldConversion.TryStartWaveFromPrototype(
-                            new MapCoordinates(waveEpicenter, waveMapId), rule.ConversionWave, duration: waveDuration, replaceActive: true, globalStartSound: true);
-                    }
                 }
 
                 if (rule.ApocalypseStage >= ClockworkApocalypseStage.Wave && rule.ApocalypseClimaxDuration >= AmbientReturnDurationSeconds && climaxElapsed >= rule.ApocalypseAmbientReturnOffset)
@@ -264,7 +277,7 @@ public sealed partial class HeartOfRatvarSystem
                     RaiseNetworkEvent(new Content.Shared._Sunrise.Effects.SunriseCameraShakeEvent(0.55f, 1.6f));
                 }
 
-                if (climaxElapsed >= rule.ApocalypseClimaxDuration &&
+                if (rule.VictorySecured && climaxElapsed >= rule.ApocalypseClimaxDuration &&
                     (!rule.ApocalypseConversionStarted || !_worldConversion.HasPendingConversions))
                 {
                     rule.ApocalypseStage = ClockworkApocalypseStage.Finished;
@@ -278,39 +291,28 @@ public sealed partial class HeartOfRatvarSystem
                         _audio.SetVolume(rule.ApocalypseAmbientStream, AmbientNormalVolume);
 
                     rule.ApocalypseConversionStarted = false;
-                    RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
+                    RaiseNetworkEvent(BuildCurrentShaderPhaseEvent(rule));
                     _roundEnd.EndRound();
                 }
             }
         }
     }
 
-    private bool TryGetActiveRatvar(ClockworkCultRuleComponent rule, out EntityUid ratvarUid, out TransformComponent xform)
+    private bool HasGridOnMap(StationDataComponent station, MapId map)
     {
-        if (rule.ActiveRatvar is { } tracked &&
-            !TerminatingOrDeleted(tracked) &&
-            !EntityManager.IsQueuedForDeletion(tracked) &&
-            _xformQuery.TryGetComponent(tracked, out var trackedXform))
+        foreach (var grid in station.Grids)
         {
-            ratvarUid = tracked;
-            xform = trackedXform;
-            return true;
+            if (!TerminatingOrDeleted(grid) && _xformQuery.TryComp(grid, out var xform) && xform.MapID == map)
+                return true;
         }
-
-        var query = EntityQueryEnumerator<RatvarJusticiarComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var foundXform))
-        {
-            if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
-                continue;
-
-            rule.ActiveRatvar = uid;
-            ratvarUid = uid;
-            xform = foundXform;
-            return true;
-        }
-
-        ratvarUid = default;
-        xform = default!;
         return false;
+    }
+
+    private bool TryGetActiveRatvar(ClockworkCultRuleComponent rule, out TransformComponent xform)
+    {
+        xform = default!;
+        return rule.ActiveRatvar is { } uid && !IsRitualUnavailable(uid) &&
+               _speechRatvarQuery.HasComp(uid) && rule.ApocalypseMapId != MapId.Nullspace &&
+               _xformQuery.TryComp(uid, out xform!) && xform.MapID == rule.ApocalypseMapId;
     }
 }

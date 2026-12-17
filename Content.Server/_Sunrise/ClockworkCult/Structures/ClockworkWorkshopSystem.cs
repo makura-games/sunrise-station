@@ -1,10 +1,8 @@
 using Content.Shared._Sunrise.FactionWorkshop;
-using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.ClockworkCult.Structures.Components;
 using Content.Server.Lathe;
 using Content.Server.Lathe.Components;
 using Content.Server.Materials;
-using Content.Server.Stack;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.Systems;
 using Content.Shared._Sunrise.Disguise;
@@ -13,9 +11,6 @@ using Content.Shared.Destructible;
 using Content.Shared.Interaction;
 using Content.Shared.Lathe;
 using Content.Shared.Materials;
-using Content.Shared.Popups;
-using Content.Shared.Stacks;
-using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -24,24 +19,19 @@ namespace Content.Server._Sunrise.ClockworkCult.Structures;
 
 /// <summary>
 /// Серверная логика <see cref="ClockworkWorkshopComponent"/> поверх <see cref="LatheSystem"/>:
-/// расход ClockworkPower, проверки доступа, закрепления и маскировки, превращение металла в латунь,
+/// расход ClockworkPower, проверки доступа, закрепления и маскировки,
 /// возврат материалов при разрушении, обновление энергии в интерфейсе и визуального состояния.
 /// </summary>
 public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSystem
 {
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private LatheSystem _lathe = default!;
     [Dependency] private MaterialStorageSystem _materialStorage = default!;
-    [Dependency] private StackSystem _stack = default!;
-    [Dependency] private ClockworkCultRuleSystem _ruleSystem = default!;
 
     [Dependency] private EntityQuery<MaterialStorageComponent> _storageQuery = default!;
     [Dependency] private EntityQuery<MaterialComponent> _materialQuery = default!;
-    [Dependency] private EntityQuery<StackComponent> _stackQuery = default!;
     [Dependency] private EntityQuery<PhysicalCompositionComponent> _compositionQuery = default!;
     [Dependency] private EntityQuery<LatheProducingComponent> _producingQuery = default!;
 
@@ -142,28 +132,8 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
 
     private void OnInteractUsing(Entity<ClockworkWorkshopComponent> ent, ref InteractUsingEvent args)
     {
-        if (args.Handled)
-            return;
-
-        var hasStack = _stackQuery.TryGetComponent(args.Used, out var stack);
-        var isConvertible = hasStack && ent.Comp.ConversionRatios.ContainsKey(stack!.StackTypeId);
-        var isInsertableMaterial = IsMaterialInsertable(ent.Owner, args.Used);
-
-        if (!isConvertible && !isInsertableMaterial)
-            return;
-
-        // Запрещаем загрузку любых материалов и конверсию не-культистам, без якоря или в маскировке.
-        if (!CanOperate(ent, args.User))
-        {
+        if (!args.Handled && IsMaterialInsertable(ent.Owner, args.Used) && !CanOperate(ent, args.User))
             args.Handled = true;
-            return;
-        }
-
-        if (!isConvertible)
-            return;
-
-        TryConvertStack(ent, (args.Used, stack!), args.User);
-        args.Handled = true;
     }
 
     private bool IsMaterialInsertable(EntityUid workshopUid, EntityUid used)
@@ -181,88 +151,6 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Пытается превратить совместимую стопку материала в запас латуни мастерской.
-    /// </summary>
-    public bool TryConvertStack(Entity<ClockworkWorkshopComponent> ent, Entity<StackComponent> stack, EntityUid user)
-    {
-        if (!CanConvertStack(ent, stack, user, out var ratio, out var sheetsToConvert, out var storage))
-            return false;
-
-        DoConvertStack(ent, stack, ratio, sheetsToConvert, storage, user);
-        return true;
-    }
-
-    /// <summary>
-    /// Проверяет возможность превращения стопки в запас латуни без изменения состояния.
-    /// </summary>
-    public bool CanConvertStack(
-        Entity<ClockworkWorkshopComponent> ent,
-        Entity<StackComponent> stack,
-        EntityUid user,
-        out int ratio,
-        out int sheetsToConvert,
-        out MaterialStorageComponent storage,
-        bool quiet = false)
-    {
-        ratio = 0;
-        sheetsToConvert = 0;
-        storage = default!;
-
-        if (!CanOperate(ent, user, quiet))
-            return false;
-
-        if (!ent.Comp.ConversionRatios.TryGetValue(stack.Comp.StackTypeId, out ratio) || ratio <= 0)
-            return false;
-
-        if (!_storageQuery.TryGetComponent(ent.Owner, out storage!))
-            return false;
-
-        if (!_materialStorage.IsMaterialWhitelisted((ent.Owner, storage), ent.Comp.ConversionTargetMaterial))
-            return false;
-
-        if (stack.Comp.Count < ratio)
-        {
-            if (!quiet)
-                _popup.PopupEntity(Loc.GetString("clockwork-workshop-need-more-metal", ("required", ratio)), ent.Owner, user);
-            return false;
-        }
-
-        sheetsToConvert = stack.Comp.Count / ratio;
-        var materialToAdd = sheetsToConvert * ent.Comp.UnitsPerSheet;
-
-        if (!_materialStorage.CanChangeMaterialAmount(ent.Owner, ent.Comp.ConversionTargetMaterial, materialToAdd, storage))
-            return false;
-
-        return true;
-    }
-
-    private void DoConvertStack(
-        Entity<ClockworkWorkshopComponent> ent,
-        Entity<StackComponent> stack,
-        int ratio,
-        int sheetsToConvert,
-        MaterialStorageComponent storage,
-        EntityUid user)
-    {
-        var consumed = sheetsToConvert * ratio;
-        var materialToAdd = sheetsToConvert * ent.Comp.UnitsPerSheet;
-
-        if (!_stack.TryUse(stack.AsNullable(), consumed))
-            return;
-
-        _materialStorage.TryChangeMaterialAmount(ent.Owner, ent.Comp.ConversionTargetMaterial, materialToAdd, storage);
-
-        if (ent.Comp.ConvertSound != null)
-            _audio.PlayPvs(ent.Comp.ConvertSound, ent.Owner);
-
-        ent.Comp.InsertingUntil = _timing.CurTime + ent.Comp.InsertingVisualDuration;
-        EnsureComp<ClockworkWorkshopInsertingComponent>(ent);
-        UpdateVisualState(ent);
-
-        _popup.PopupEntity(Loc.GetString("clockwork-workshop-reconstructed-metal", ("sheets", sheetsToConvert)), ent.Owner, user);
     }
 
     protected override int GetAvailablePower(Entity<ClockworkWorkshopComponent> ent)
@@ -313,12 +201,11 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
 
     private void OnDestruction(Entity<ClockworkWorkshopComponent> ent, ref DestructionEventArgs args)
     {
-        if (!_storageQuery.TryGetComponent(ent.Owner, out var storage))
-            return;
-
         _ui.CloseUi(ent.Owner, LatheUiKey.Key);
         _lathe.ClearQueueAndAbortProduction(ent);
-        _materialStorage.EjectAllMaterial(ent, component: storage);
+
+        if (_storageQuery.TryGetComponent(ent.Owner, out var storage))
+            _materialStorage.EjectAllMaterial(ent, component: storage);
     }
 
     private void StopWorkshop(EntityUid uid)

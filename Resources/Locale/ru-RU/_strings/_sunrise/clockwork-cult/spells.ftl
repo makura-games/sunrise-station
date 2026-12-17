@@ -36,9 +36,9 @@ clockwork-shard-crush = Вы с силой раздавливаете стран
 
 # Зачарования Таблички
 clockwork-enchant-slab-stun = Оглушение
-clockwork-enchant-slab-stun-desc = Обездвиживает чужака на 5 секунд и наносит 55 урона выносливости, затем истощает её по 10 в секунду до стамина-крита, не дольше 13 секунд. Лишает дара речи, навязывает язык Ратвара и вызывает сильный ЭМИ по киборгам.
+clockwork-enchant-slab-stun-desc = Сбивает с ног на 3 секунды и наносит 55 урона выносливости. Затем истощает её по 10 в секунду до критического состояния, не дольше 13 секунд. Нарушает речь, а по киборгу бьёт направленным ЭМИ.
 clockwork-enchant-slab-knock = Создание прохода
-clockwork-enchant-slab-knock-desc = Снимает болты и заварку со шлюзов, отпирает замки шкафов и освобождает от наручников.
+clockwork-enchant-slab-knock-desc = Снимает болты шлюзов, отпирает шкафы и снимает наручники. Сварка и максимальная защита шлюза блокируют чары.
 clockwork-enchant-slab-reform = Терраформ
 clockwork-enchant-slab-reform-desc = Превращает обычную стену в фальшивую латунную стену для скрытого прохода.
 clockwork-enchant-slab-teleport = Телепортация
@@ -52,7 +52,7 @@ clockwork-enchant-slab-hide-desc = Маскирует постройку кул�
 clockwork-enchant-shard-emp = Электромагнитный импульс
 clockwork-enchant-shard-emp-desc = При раздавливании осколка вызывает сильный ЭМИ-импульс радиусом 4 тайла и слабый радиусом 6 тайлов.
 clockwork-enchant-shard-time = Остановка времени
-clockwork-enchant-shard-time-desc = Создаёт купол замедления времени, замедляющий передвижение всех некультистов на 85%.
+clockwork-enchant-shard-time-desc = Гуманоид может создать купол времени. Внутри него все, кроме служителей, двигаются на 85% медленнее.
 clockwork-enchant-shard-reconstruct = Реконструкция
 clockwork-enchant-shard-reconstruct-desc = Вызывает волну реконструкции, преобразующую окружение и обращающую силиконов в слуг Ратвара, исцеляющую союзников и вводящую адреналин.
 
@@ -60,19 +60,19 @@ clockwork-enchant-shard-reconstruct-desc = Вызывает волну реко�
 clockwork-enchant-spear-confuse = Смятение
 clockwork-enchant-spear-confuse-desc = При следующем ударе двумя руками по не-культисту вызывает головокружение, галлюцинации и заикание.
 clockwork-enchant-spear-disable = Электрическое касание
-clockwork-enchant-spear-disable-desc = При следующем ударе двумя руками или попадании броском наносит сильный урон стамине или вызывает ЭМИ-импульс у киборгов.
+clockwork-enchant-spear-disable-desc = Направляет ЭМИ в поражённую цель. На кремниевых действует слабее.
 clockwork-enchant-hammer-crush = Сокрушитель
-clockwork-enchant-hammer-crush-desc = При следующем ударе двумя руками сбивает цель с ног и наносит дополнительный дробящий урон.
+clockwork-enchant-hammer-crush-desc = Удар двумя руками повреждает конечность гуманоида, бьёт животное со слабым ЭМИ или отключает активный модуль киборга на 10 секунд.
 clockwork-enchant-hammer-knockoff = Отбрасывание
 clockwork-enchant-hammer-knockoff-desc = При следующем ударе двумя руками отбрасывает цель на 5 тайлов назад.
 clockwork-enchant-sword-bloodshed = Кровопролитие
-clockwork-enchant-sword-bloodshed-desc = При следующем ударе вызывает сильное внутреннее кровотечение и потерю 100 ед. крови.
+clockwork-enchant-sword-bloodshed-desc = Усиливает кровотечение у гуманоида и отнимает до 100 единиц крови. Если кровотечение не усилилось, заряд сохраняется.
 clockwork-enchant-sword-swordsman = Мечник
 clockwork-enchant-sword-swordsman-desc = При активации на 9 секунд удваивает скорость ударов клинком, снижая урон каждого удара.
 clockwork-enchant-buckler-flash = Вспышка
-clockwork-enchant-buckler-flash-desc = При активации ослепляет всех не-культистов в радиусе 3 тайлов священной вспышкой.
+clockwork-enchant-buckler-flash-desc = Ослепляет противников в радиусе 3 клеток. Успешная вспышка вызывает смятение на 10 секунд.
 clockwork-enchant-buckler-pushoff = Отталкивание
-clockwork-enchant-buckler-pushoff-desc = При следующем ударе баклером отталкивает и сбивает врага с ног.
+clockwork-enchant-buckler-pushoff-desc = С шансом 60% оглушает на 2 секунды. В остальных случаях отбрасывает на 2 клетки и вызывает у органических целей смятение на 10 секунд.
 clockwork-enchant-robe-invis = Камуфляж
 clockwork-enchant-robe-invis-desc = При активации дарует невидимость на 10 секунд (прерывается любой атакой).
 clockwork-enchant-robe-speed = Спешка
@@ -86,9 +86,9 @@ clockwork-enchant-armor-harden-desc = При активации повышает
 clockwork-enchant-gloves-fastpunch = Кулак Полярной Звезды
 clockwork-enchant-gloves-fastpunch-desc = При активации утраивает скорость безоружных ударов на 6 секунд.
 clockwork-enchant-gloves-stunhand = Оглушающая длань
-clockwork-enchant-gloves-stunhand-desc = Следующий безоружный удар оглушает еретика и вызывает заикание.
+clockwork-enchant-gloves-stunhand-desc = Следующий безоружный удар оглушает на 1 секунду. У органических целей также вызывает заикание на 2 секунды.
 clockwork-enchant-gloves-fire = Красное пламя
-clockwork-enchant-gloves-fire-desc = При активации каждый безоружный удар поджигает цель на 5 секунд.
+clockwork-enchant-gloves-fire-desc = В течение 5 секунд безоружные удары поджигают органические цели.
 
 # Диалог Сети Иерофанта
 clockwork-hierophant-dialog-title = Сеть Иерофанта
@@ -101,8 +101,9 @@ clockwork-study-stage-2 = [color=#ffb700]Завеса ослаблена! Исп
 clockwork-study-stage-3 = [color=#ffb700]Сердце призвано! Сломайте оставшиеся печати ({$remaining} / {$target}), прикрепив недостающие детали.[/color]
 clockwork-study-stage-4 = [color=#ffb700]Все печати сняты! Пронзите Сердце Ратвара странным осколком, чтобы пробудить Ковчег Правосудия![/color]
 clockwork-study-stage-ark = [color=#ffb700]Ковчег Правосудия пробуждён! Обороняйте врата любой ценой, пока Ратвар не ступит в этот мир![/color]
-clockwork-study-stage-5 = [color=#ffb700]«Я ЗДЕСЬ.» — Ратвар воссиял! Приведите к Нему неочищенных![/color]
-clockwork-study-stage-fallen = [color=#e23636]Ратвар изгнан, Сердце уничтожено! Сражайтесь до последнего вздоха![/color]
+clockwork-study-stage-5 = [color=#ffb700]Ратвар воссиял! Оберегайте Его от сингулярности шестого уровня до начала финальной волны.[/color]
+clockwork-study-wave = [color=#ffb700]Финальная волна началась. Победа Заводного культа обеспечена.[/color]
+clockwork-study-stage-fallen = [color=#e23636]Ратвар пал до начала финальной волны. Ничья. Эвакуируйтесь со станции![/color]
 clockwork-study-stage-asleep = [color=#a0a0a0]Ратвар всё ещё спит...[/color]
 clockwork-zone-unknown = Неизвестный отсек
 
@@ -145,7 +146,9 @@ clockwork-pinion-door-shocked = Шлюз бьёт вас раскаленным 
 clockwork-soul-vessel-not-cultist = Таинственный латунный куб отвергает ваше прикосновение!
 clockwork-soul-vessel-full = «Этот сосуд уже заполнен, брат. Предоставь ему тело.»
 clockwork-soul-vessel-searching-already = «Сосуд уже пытается поймать душу.»
-clockwork-soul-vessel-start-search = Вы активируете сосуд души, шестерня начинает вращаться в поисках разума...
+clockwork-soul-vessel-start-search = Душа покинула тело. Сосуд будет искать добровольца 10 секунд.
+clockwork-soul-vessel-missing-soul = Чтобы наполнить сосуд, найдите тело или мозг с душой.
+clockwork-soul-vessel-search-expired = Никто не откликнулся. Найдите другое тело или мозг.
 clockwork-soul-vessel-installed = Внутри сосуда мерно тикают шестерни разума.
 clockwork-soul-vessel-searching = Сосуд души тихо жужжит, ища заблудшую душу...
 clockwork-soul-vessel-off = Сосуд души пуст и неподвижен.
@@ -164,7 +167,7 @@ clockwork-marauder-shell-no-soul = В этом сосуде души нет ра
 clockwork-marauder-spawned = Скорлупа с лязгом смыкается, багровое пламя оживляет часового мародёра!
 
 # Фабрикатор и Когскарабей
-clockwork-fabricator-produced-scarab = Фабрикатор с металлическим лязгом завершает сборку новой оболочки когскарабея!
+clockwork-fabricator-produced-scarab = Когскарабей готов. Призрак может занять его прямо в фабрикаторе.
 clockwork-cogscarab-shell-not-cultist = Вы возитесь с оболочкой скарабея, но ничего не происходит.
 clockwork-cogscarab-shell-already-searching = Оболочка уже активирована и ожидает вселения души.
 clockwork-cogscarab-shell-booting = Вы запускаете механизмы оболочки, шестерни внутри начинают мерно жужжать...

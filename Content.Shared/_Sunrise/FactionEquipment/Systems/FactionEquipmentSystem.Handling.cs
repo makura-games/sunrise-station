@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Hands;
 using Content.Shared._Sunrise.FactionEquipment.Components;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Hands.Components;
@@ -22,9 +23,16 @@ public sealed partial class FactionEquipmentSystem
 
     private void InitializeHandling()
     {
+        SubscribeLocalEvent<RestrictedFactionEquipmentComponent, HandInsertionRejectedEvent>(OnHandInsertionRejected);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, PullAttemptEvent>(OnRestrictedPull);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, TetherAttemptEvent>(OnRestrictedTether);
         SubscribeLocalEvent<RestrictedFactionEquipmentComponent, ContainerGettingInsertedAttemptEvent>(OnRestrictedInsertion);
+    }
+
+    private void OnHandInsertionRejected(Entity<RestrictedFactionEquipmentComponent> ent, ref HandInsertionRejectedEvent args)
+    {
+        if (ent.Comp.RestrictContainers)
+            TryRejectUse(ent, args.User);
     }
 
     private void OnRestrictedPull(Entity<RestrictedFactionEquipmentComponent> ent, ref PullAttemptEvent args)

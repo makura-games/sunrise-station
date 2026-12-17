@@ -24,6 +24,10 @@ clockwork-midas-success-plasteel = Your hand shines bright, transmuting plasteel
 clockwork-midas-silicon-converted = Your hand touches {$target}, submitting its mechanisms to Ratvar!
 clockwork-midas-fail-target = The spell will not work on this target!
 
-clockwork-goal-power-reached = Praise Ratvar! The required power has been achieved!
+clockwork-chat-invocation = N`i th`e le-ing roc-cus!
+clockwork-chat-gesture = silently moves their lips and forms a cogwheel with their fingers.
+clockwork-chat-automaton = { $channel } · Automaton
+
+clockwork-goal-power-reached = Praise Ratvar! The power goal has been reached! { $cost } units of power have been absorbed to weaken the Veil.
 clockwork-goal-beacons-reached = The Veil weakens! All required beacons are erected!
 clockwork-goal-cultists-reached = The army of Ratvar is assembled! Acolyte goal fulfilled!

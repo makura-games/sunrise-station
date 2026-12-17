@@ -12,6 +12,10 @@ namespace Content.Shared._Sunrise.ClockworkCult.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class RatvarJusticiarComponent : Component
 {
+    /// <summary>Минимальный уровень сингулярности, способной поглотить Ратвара.</summary>
+    [DataField]
+    public int ConsumptionLevel = 6;
+
     /// <summary>Настроенные реплики Ратвара; соседние реплики не повторяются, если вариантов несколько.</summary>
     [DataField]
     public List<LocId> SpeechLines = new()

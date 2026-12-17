@@ -231,7 +231,6 @@
 # Чары Часового Меча (SunriseClockSword / SunriseClockSword)
 - type: itemEnchant
   id: ClockworkEnchantSwordBloodshed
-  consumeOnMeleeEffect: true
   name: clockwork-enchant-sword-bloodshed
   description: clockwork-enchant-sword-bloodshed-desc
   icon:
@@ -243,18 +242,12 @@
   overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
   overlayState: clock_sword_overlay_1
   components:
-  - type: EntityEffectMelee
+  - type: ClockworkBloodshed
+    bleed: 12
+    bloodLoss: 100
     effects:
     - !type:NestedEffect
       proto: SunriseClockworkSwordBloodshed
-  - type: MeleeEffectSettings
-    maxTargets: 1
-    requiresWielding: false
-    targetWhitelist:
-      components: [MobState, Bloodstream]
-      requireAll: true
-    targetBlacklist:
-      components: [ClockworkCultist]
 
 - type: itemEnchant
   id: ClockworkEnchantSwordSwordsman

@@ -92,5 +92,3 @@ lathe-category-clockwork-consumables = Расходники
 clockwork-workshop-disguised = Этот верстак замаскирован. Сначала снимите маскировку заводной плитой!
 clockwork-workshop-not-anchored = Верстак должен быть закреплён для работы!
 clockwork-workshop-whitelist-fail = Вы пытаетесь понять, как устроен этот верстак, но безуспешно.
-clockwork-workshop-need-more-metal = Нужно минимум {$required} листов для переплавки в латунь.
-clockwork-workshop-reconstructed-metal = Переплавлено в {$sheets} лист(ов) латуни.

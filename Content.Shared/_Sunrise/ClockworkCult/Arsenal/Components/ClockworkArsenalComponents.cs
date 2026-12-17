@@ -1,6 +1,7 @@
 using Robust.Shared.Audio;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage;
+using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -162,13 +163,13 @@ public sealed partial class ClockworkBucklerFlashEnchantComponent : Component
 
     /// <summary>Длительность дезориентации.</summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan RainbowDuration = TimeSpan.FromSeconds(10);
+    public TimeSpan ConfusionDuration = TimeSpan.FromSeconds(10);
 
     /// <summary>
     /// Прототип дополнительной дезориентации после вспышки.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public EntProtoId RainbowStatusEffect = "StatusEffectSeeingRainbow";
+    public EntProtoId ConfusionStatusEffect = "StatusEffectConfusion";
 }
 
 /// <summary>
@@ -379,15 +380,11 @@ public sealed partial class ClockworkGlovesStunhandEnchantComponent : Component
 
     /// <summary>Длительность паралича.</summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan ParalyzeDuration = TimeSpan.FromSeconds(5);
-
-    /// <summary>Длительность сбивания.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan KnockdownDuration = TimeSpan.FromSeconds(5);
+    public TimeSpan ParalyzeDuration = TimeSpan.FromSeconds(1);
 
     /// <summary>Длительность заикания.</summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan StutterDuration = TimeSpan.FromSeconds(5);
+    public TimeSpan StutterDuration = TimeSpan.FromSeconds(2);
 }
 
 /// <summary>
@@ -406,7 +403,7 @@ public sealed partial class ClockworkGlovesFireEnchantComponent : Component
 
     /// <summary>Количество огня.</summary>
     [DataField, AutoNetworkedField]
-    public float FireStacks = 1.5f;
+    public float FireStacks = 0.5f;
 }
 
 /// <summary>
@@ -444,6 +441,9 @@ public sealed partial class ClockworkGlovesFastpunchBuffComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkGlovesFireBuffComponent : Component
 {
+    /// <summary>На сервере повторная доставка того же удара не должна усиливать огонь.</summary>
+    public MeleeHitEvent? LastHit;
+
     /// <summary>Была ли блокировка снятия добавлена именно этим эффектом.</summary>
     [AutoNetworkedField]
     public bool AddedUnremoveable;
@@ -468,7 +468,7 @@ public sealed partial class ClockworkGlovesFireBuffComponent : Component
     /// Число стаков огня за безоружную атаку.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float FireStacks = 1.5f;
+    public float FireStacks = 0.5f;
 }
 
 /// <summary>

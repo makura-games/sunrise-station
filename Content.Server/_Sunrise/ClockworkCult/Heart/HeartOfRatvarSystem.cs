@@ -1,9 +1,10 @@
+using Content.Server._Sunrise.Maps;
+using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Sunrise.ClockworkCult.ItemEnchant;
 using Content.Server._Sunrise.AreaEffects;
 using Content.Server._Sunrise.ClockworkCult.Ratvar;
 using Content.Shared.EntityEffects;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
-using Content.Server._Sunrise.TTS;
 using Content.Server._Sunrise.WorldConversion;
 using Content.Server.Chat.Systems;
 using Content.Server.EUI;
@@ -19,7 +20,6 @@ using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.ActionBlocker;
 using Content.Shared.AlertLevel;
-using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -28,19 +28,15 @@ using Content.Shared.Ghost.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Pinpointer;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -73,8 +69,8 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private NavMapSystem _navMap = default!;
-    [Dependency] private SharedPinpointerSystem _pinpointer = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ClockworkPinpointerSystem _pointers = default!;
+    [Dependency] private GridPlacementSystem _placement = default!;
     [Dependency] private ClockworkItemEnchantSystem _itemEnchant = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
@@ -87,7 +83,6 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private AlertLevelSystem _alertLevel = default!;
-    [Dependency] private ITileDefinitionManager _tileDefMan = default!;
     [Dependency] private ClockworkCultistSystem _cultistSystem = default!;
     [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
     [Dependency] private ClockworkWaveSystem _clockworkWave = default!;
@@ -98,23 +93,19 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
     [Dependency] private EntityQuery<ActiveItemEnchantComponent> _activeEnchantQuery = default!;
     [Dependency] private EntityQuery<EnchantableItemComponent> _enchantableQuery = default!;
-    [Dependency] private EntityQuery<PinpointerComponent> _pinpointerQuery = default!;
     [Dependency] private EntityQuery<ClockworkPartComponent> _partQuery = default!;
     [Dependency] private EntityQuery<ClockworkShardComponent> _shardQuery = default!;
     [Dependency] private EntityQuery<HeartOfRatvarComponent> _heartQuery = default!;
     [Dependency] private EntityQuery<ArkOfClockworkJusticarComponent> _arkQuery = default!;
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
-    [Dependency] private EntityQuery<GodmodeComponent> _godmodeQuery = default!;
     [Dependency] private EntityQuery<GhostComponent> _ghostQuery = default!;
 
 
-    private static readonly ClockworkPartType[] PinpointerModes = [.. ClockworkParts.Types];
 
     private static readonly TimeSpan AltarConfirmationCheckInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan PartBoundsCheckInterval = TimeSpan.FromSeconds(2.5);
 
-    private readonly HashSet<EntityUid> _lookupBuffer = new();
     private readonly HashSet<EntityUid> _stationGridsBuffer = new();
     private readonly List<EntityCoordinates> _warpPointsBuffer = new();
     private readonly Dictionary<EntityUid, ConfirmSummonHeartEui> _activeAltarConfirmDialogs = new();
@@ -130,7 +121,10 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         InitializeSeals();
         InitializeEnchants();
         InitializeArk();
+        SubscribeLocalEvent<RatvarJusticiarComponent, TakeGhostRoleEvent>(OnTakeMarauderRole);
         InitializeSpeech();
+        SubscribeLocalEvent<RatvarJusticiarComponent, RatvarConsumedEvent>(OnRatvarConsumed);
+        SubscribeLocalEvent<SunriseAlertLevelChangedEvent>(OnApocalypseAlertChanged);
 
         SubscribeLocalEvent<HeartOfRatvarComponent, ComponentShutdown>(OnHeartShutdown);
         SubscribeLocalEvent<ClockworkCultRuleComponent, ComponentShutdown>(OnRuleShutdown);
@@ -152,19 +146,22 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     private void CancelRitualSequence(ClockworkCultRuleComponent rule)
     {
         StopApocalypseAmbient(rule);
+        RestoreApocalypseEnvironment(rule);
         if (rule.ActiveHeart is { } stoppedHeart)
             MarkRitualStopped(stoppedHeart);
         if (rule.ActiveArk is { } stoppedArk)
             MarkRitualStopped(stoppedArk);
         if (rule.ActiveRatvar is { } stoppedRatvar)
         {
+            CloseMarauderRole(stoppedRatvar);
             StopRatvarSpeech(stoppedRatvar);
 
             MarkRitualStopped(stoppedRatvar);
             _ratvarJusticiar.SetEnabled((stoppedRatvar, null), false);
         }
         rule.ApocalypseActive = false;
-        rule.ApocalypseOutcome = ClockworkApocalypseOutcome.Cancelled;
+        if (rule.ApocalypseOutcome == ClockworkApocalypseOutcome.None)
+            rule.ApocalypseOutcome = ClockworkApocalypseOutcome.Cancelled;
         if (rule.ApocalypseConversionStarted)
         {
             _worldConversion.ClearPendingConversions();
@@ -194,15 +191,30 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
     /// </summary>
     private bool RollbackLostRitual(EntityUid uid)
     {
-        var rule = _ruleSystem.GetRule();
-        if (rule == null || rule.Stage == ClockworkCultStage.HasRisen ||
-            (rule.ActiveHeart != uid && rule.ActiveArk != uid))
+        if (_gameTicker.RunLevel == GameRunLevel.PostRound)
+            return false;
+
+        ClockworkCultRuleComponent? rule = null;
+        var rules = EntityQueryEnumerator<ClockworkCultRuleComponent>();
+        while (rules.MoveNext(out var ruleUid, out var candidate))
+        {
+            if (TerminatingOrDeleted(ruleUid) || EntityManager.IsQueuedForDeletion(ruleUid))
+                continue;
+
+            if (candidate.ActiveHeart == uid || candidate.ActiveArk == uid)
+            {
+                rule = candidate;
+                break;
+            }
+        }
+
+        if (rule == null || rule.Stage == ClockworkCultStage.HasRisen)
             return false;
 
         var wasHeart = rule.ActiveHeart == uid;
         rule.ActiveHeart = null;
         rule.ActiveArk = null;
-        rule.RemainingSeals = PinpointerModes.Length;
+        rule.RemainingSeals = ClockworkParts.Types.Count;
         rule.Stage = ClockworkCultStage.NeedHeart;
         var parts = EntityQueryEnumerator<ClockworkPartComponent>();
         while (parts.MoveNext(out var part, out _))
@@ -212,7 +224,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
             ? "clockwork-heart-destroyed-rollback"
             : "clockwork-ark-fallen-rollback"));
         RaiseNetworkEvent(new ClockworkApocalypseOverlayEvent(ClockworkWorldShaderPhase.None));
-        UpdateAllPinpointers();
+        _pointers.RefreshActive();
         return true;
     }
 
@@ -228,13 +240,14 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         _nextAltarConfirmCheck = TimeSpan.Zero;
         _activeAltarConfirmDialogs.Clear();
         _staleAltarDialogsBuffer.Clear();
-        _lookupBuffer.Clear();
         _stationGridsBuffer.Clear();
         _warpPointsBuffer.Clear();
     }
 
     private void StopApocalypseAmbient(ClockworkCultRuleComponent rule)
     {
+        rule.AwakeningStream = _audio.Stop(rule.AwakeningStream);
+        rule.RevealStream = _audio.Stop(rule.RevealStream);
         if (rule.ApocalypseAmbientStream != null)
             rule.ApocalypseAmbientStream = _audio.Stop(rule.ApocalypseAmbientStream);
 
@@ -263,7 +276,7 @@ public sealed partial class HeartOfRatvarSystem : EntitySystem
         {
             _nextPartBoundsCheck = curTime + PartBoundsCheckInterval;
             CheckPartsStationBounds();
-            UpdateAllPinpointers();
+            _pointers.RefreshActive();
         }
 
         UpdateHearts(curTime);

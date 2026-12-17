@@ -1,14 +1,12 @@
 using System.Linq;
-using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared.Humanoid;
 using Content.Shared.Destructible;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
-using Robust.Shared.Physics;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 
@@ -26,12 +24,6 @@ public sealed partial class HeartOfRatvarSystem
     private void OnAltarInteractUsing(Entity<ClockworkAltarComponent> altar, ref InteractUsingEvent args)
     {
         if (args.Handled)
-            return;
-
-        if (!_shardQuery.HasComponent(args.Used) || _activeEnchantQuery.HasComponent(args.Used))
-            return;
-
-        if (!_cultistQuery.HasComponent(args.User))
             return;
 
         args.Handled = TryRequestSummonHeartOnAltar(altar, args.Used, args.User);
@@ -90,6 +82,12 @@ public sealed partial class HeartOfRatvarSystem
     /// </summary>
     public bool TryRequestSummonHeartOnAltar(Entity<ClockworkAltarComponent> altar, EntityUid shard, EntityUid user)
     {
+        if (!_shardQuery.HasComp(shard) || !_cultistQuery.HasComp(user))
+            return false;
+
+        if (_ruleSystem.GetRule() is { } rule)
+            _ruleSystem.RefreshRitualZones(rule);
+
         if (!CanSummonHeartOnAltar(altar, shard, user))
             return false;
 
@@ -127,13 +125,17 @@ public sealed partial class HeartOfRatvarSystem
         if (!_cultistQuery.HasComponent(user))
             return false;
 
+        if (!HasComp<HumanoidProfileComponent>(user))
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("clockwork-altar-humanoid-required"), altar.Owner, user, PopupType.MediumCaution);
+            return false;
+        }
+
         if (!_mobState.IsAlive(user) || !_actionBlocker.CanInteract(user, altar.Owner))
             return false;
 
-        if (TerminatingOrDeleted(shard) || EntityManager.IsQueuedForDeletion(shard))
-            return false;
-
-        if (!_shardQuery.HasComponent(shard) || _activeEnchantQuery.HasComponent(shard))
+        if (TerminatingOrDeleted(shard) || EntityManager.IsQueuedForDeletion(shard) || !_shardQuery.HasComponent(shard))
             return false;
 
         if (!_hands.IsHolding(user, shard))
@@ -175,61 +177,42 @@ public sealed partial class HeartOfRatvarSystem
             return false;
         }
 
-        var inZone = rule.RitualZones.Count == 0 ||
-                     rule.RitualZones.Any(z => _ruleSystem.IsRitualZoneAvailable(z.Coords, rule) &&
-                         _ruleSystem.IsInRitualZone(z.Coords, altarXform.Coordinates, rule));
-
-        if (!inZone)
+        if (altarXform.GridUid is not { } gridUid || !_ruleSystem.IsRitualGrid(gridUid) ||
+            !_gridQuery.TryComp(gridUid, out var grid))
         {
             if (!quiet)
-            {
-                var zones = string.Join(", ", rule.RitualZones.Select(z => z.Name));
-                _popup.PopupEntity(Loc.GetString("clockwork-altar-not-in-zone", ("zones", zones)), altar.Owner, user, PopupType.MediumCaution);
-            }
+                _popup.PopupEntity(Loc.GetString("clockwork-altar-off-station"), altar.Owner, user, PopupType.MediumCaution);
             return false;
         }
 
-        if (!IsAltarAreaClear3x3(altar.Owner, altarXform))
+        var center = _maps.CoordinatesToTile(gridUid, grid, altarXform.Coordinates);
+        if (_ruleSystem.GetRitualSiteError(gridUid, grid, center) is { } error)
         {
             if (!quiet)
-                _popup.PopupEntity(Loc.GetString("clockwork-altar-area-blocked"), altar.Owner, user, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString(error), altar.Owner, user, PopupType.MediumCaution);
             return false;
         }
 
-        return true;
-    }
-
-    /// <summary>
-    /// Проверяет, что квадрат 3×3 вокруг Алтаря целиком лежит на гриде и не содержит плотных закреплённых препятствий.
-    /// </summary>
-    private bool IsAltarAreaClear3x3(EntityUid altarUid, TransformComponent altarXform)
-    {
-        if (altarXform.GridUid is not { } gridUid || !_gridQuery.TryGetComponent(gridUid, out var grid))
-            return false;
-
-        var centerTile = _maps.CoordinatesToTile(gridUid, grid, altarXform.Coordinates);
-
-        for (var dx = -1; dx <= 1; dx++)
+        List<string>? availableNames = quiet ? null : new List<string>();
+        foreach (var zone in rule.RitualZones)
         {
-            for (var dy = -1; dy <= 1; dy++)
-            {
-                var indices = centerTile + new Vector2i(dx, dy);
-                if (_ruleSystem.IsEmptyOrSpaceTile(gridUid, grid, altarXform.MapUid, indices))
-                    return false;
+            if (!_ruleSystem.IsRitualZoneAvailable(zone.Coords, rule))
+                continue;
 
-                var anchored = _maps.GetAnchoredEntities(gridUid, grid, indices);
-                while (anchored.MoveNext(out var ent))
-                {
-                    if (ent == altarUid)
-                        continue;
+            if (zone.Coords.EntityId == gridUid && _ruleSystem.IsInRitualZone(zone.Coords, altarXform.Coordinates, rule))
+                return true;
 
-                    if (_physicsQuery.TryGetComponent(ent, out var phys) && phys.Hard && phys.CanCollide)
-                        return false;
-                }
-            }
+            availableNames?.Add(zone.Name);
         }
 
-        return true;
+        if (!quiet)
+        {
+            var reason = availableNames!.Count == 0
+                ? Loc.GetString("clockwork-pinpointer-no-ritual-zones")
+                : Loc.GetString("clockwork-altar-not-in-zone", ("zones", string.Join(", ", availableNames)));
+            _popup.PopupEntity(reason, altar.Owner, user, PopupType.MediumCaution);
+        }
+        return false;
     }
 
     /// <summary>
@@ -237,8 +220,10 @@ public sealed partial class HeartOfRatvarSystem
     /// </summary>
     public bool TryCompleteSummonHeartWithShard(EntityUid altarUid, EntityUid shardUid, EntityUid user, ConfirmSummonHeartEui? eui = null)
     {
-        if (eui == null || (_activeAltarConfirmDialogs.TryGetValue(altarUid, out var active) && ReferenceEquals(active, eui)))
-            _activeAltarConfirmDialogs.Remove(altarUid);
+        if (eui != null && (!_activeAltarConfirmDialogs.TryGetValue(altarUid, out var active) ||
+            !ReferenceEquals(active, eui) || eui.UserUid != user || eui.ShardUid != shardUid))
+            return false;
+        _activeAltarConfirmDialogs.Remove(altarUid);
 
         if (!TryComp<ClockworkAltarComponent>(altarUid, out var altar))
             return false;
@@ -249,7 +234,7 @@ public sealed partial class HeartOfRatvarSystem
         if (!CanSummonHeartOnAltar((altarUid, altar), shardUid, user))
             return false;
 
-        DoSummonHeart((altarUid, altar), shardUid);
+        DoSummonHeart((altarUid, altar), shardUid, user);
         return true;
     }
 
@@ -265,7 +250,7 @@ public sealed partial class HeartOfRatvarSystem
             _popup.PopupEntity(Loc.GetString("clockwork-altar-confirm-cancelled"), altarUid, user);
     }
 
-    private void DoSummonHeart(Entity<ClockworkAltarComponent> altar, EntityUid shardUid)
+    private void DoSummonHeart(Entity<ClockworkAltarComponent> altar, EntityUid shardUid, EntityUid user)
     {
         var rule = _ruleSystem.GetRule();
         if (rule == null || rule.Stage != ClockworkCultStage.NeedHeart || HasActiveHeart(rule) || HasActiveArk(rule))
@@ -277,7 +262,6 @@ public sealed partial class HeartOfRatvarSystem
         var coords = Transform(altar.Owner).Coordinates;
         var heartProto = altar.Comp.HeartPrototype;
         var pinpointerProto = altar.Comp.PinpointerPrototype;
-        var pinpointerCount = Math.Max(0, altar.Comp.PinpointerSpawnCount);
 
         Spawn(altar.Comp.ReconstructEffectPrototype, coords);
         if (altar.Comp.SummonHeartSound != null)
@@ -289,18 +273,14 @@ public sealed partial class HeartOfRatvarSystem
 
         var heartUid = Spawn(heartProto, coords);
         rule.ActiveHeart = heartUid;
-        rule.RemainingSeals = PinpointerModes.Length;
+        rule.RemainingSeals = ClockworkParts.Types.Count;
         rule.Stage = ClockworkCultStage.BreakSeals;
 
         if (_heartQuery.TryGetComponent(heartUid, out var heartComp))
             SpawnCelestialParts(coords, heartComp);
 
-        for (var i = 0; i < pinpointerCount; i++)
-        {
-            var angle = MathF.Tau * i / Math.Max(1, pinpointerCount);
-            var offset = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-            Spawn(pinpointerProto, coords.Offset(offset));
-        }
+        var pointer = Spawn(pinpointerProto, Transform(user).Coordinates);
+        _hands.TryPickupAnyHand(user, pointer);
 
         var location = GetLocationOrUnknown(coords);
 
@@ -313,114 +293,22 @@ public sealed partial class HeartOfRatvarSystem
         _ruleSystem.NotifyCultists(Loc.GetString("clockwork-heart-summoned-cult-notice"));
     }
 
-    /// <summary>
-    /// Выталкивает неприкреплённые сущности из 3×3 зоны коллайдера Сердца при его появлении,
-    /// чтобы никто не застрял в <see cref="BodyType.Static"/>, а живые не-культисты были сбиты с ног.
-    /// </summary>
-    private void PushEntitiesOutOfHeartZone(EntityCoordinates heartCoords, EntityUid altarUid, EntityUid shardUid, ClockworkAltarComponent settings)
+    private void PushEntitiesOutOfHeartZone(EntityCoordinates origin, EntityUid altar, EntityUid shard,
+        ClockworkAltarComponent settings)
     {
-        if (!_xformQuery.TryGetComponent(altarUid, out var altarXform))
-            return;
-
-        var altarParent = altarXform.ParentUid;
-        var parentWorldRotation = _transform.GetWorldRotation(altarParent);
-        var gridUid = altarXform.GridUid;
-        MapGridComponent? grid = null;
-        if (gridUid != null)
-            _gridQuery.TryGetComponent(gridUid.Value, out grid);
-
-        _lookupBuffer.Clear();
-        _lookup.GetEntitiesInRange(heartCoords, settings.HeartClearanceSearchRange, _lookupBuffer, LookupFlags.Dynamic | LookupFlags.Sundries);
-
-        foreach (var ent in _lookupBuffer)
-        {
-            if (ent == altarUid || ent == shardUid || TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent))
-                continue;
-
-            if (!_xformQuery.TryGetComponent(ent, out var entXform) || entXform.Anchored || entXform.ParentUid != altarParent)
-                continue;
-
-            if (!_physicsQuery.TryGetComponent(ent, out var entPhys) || entPhys.BodyType == BodyType.Static)
-                continue;
-
-            // Область и смещения считаем в общей локальной системе координат Алтаря и сущности.
-            var delta = entXform.Coordinates.Position - heartCoords.Position;
-            if (MathF.Abs(delta.X) >= settings.HeartClearanceHalfExtent || MathF.Abs(delta.Y) >= settings.HeartClearanceHalfExtent)
-                continue;
-
-            var baseDir = delta.LengthSquared() > 0.001f
-                ? Vector2.Normalize(delta)
-                : new Vector2(0f, -1f);
-
-            var chosenDir = baseDir;
-            var chosenOffset = ScaleToOutsideHeartBox(baseDir, settings.HeartClearanceTargetExtent);
-
-            if (gridUid != null && grid != null)
+        _placement.ClearArea(origin, settings.HeartClearanceSearchRange, settings.HeartClearanceHalfExtent,
+            ClockworkCultRuleSystem.HeartExitOffsets,
+            uid => uid == altar || uid == shard || HasComp<ClockworkStoppedRitualComponent>(uid),
+            (ent, direction) =>
             {
-                for (var step = 0; step < 8; step++)
-                {
-                    var angleOffset = step switch
-                    {
-                        0 => 0f,
-                        1 => MathF.PI / 4f,
-                        2 => -MathF.PI / 4f,
-                        3 => MathF.PI / 2f,
-                        4 => -MathF.PI / 2f,
-                        5 => 3f * MathF.PI / 4f,
-                        6 => -3f * MathF.PI / 4f,
-                        _ => MathF.PI,
-                    };
+                if (!_mobStateQuery.TryComp(ent, out var state) || !_mobState.IsAlive(ent, state) || _cultistQuery.HasComp(ent))
+                    return;
 
-                    var candidateDir = new Angle(angleOffset).RotateVec(baseDir);
-                    var candidateOffset = ScaleToOutsideHeartBox(candidateDir, settings.HeartClearanceTargetExtent);
-                    var candidateTile = _maps.CoordinatesToTile(gridUid.Value, grid, heartCoords.Offset(candidateOffset));
-                    var tileRef = _maps.GetTileRef(gridUid.Value, grid, candidateTile);
-                    if (tileRef.Tile.IsEmpty)
-                        continue;
-
-                    var blocked = false;
-                    var anchored = _maps.GetAnchoredEntities(gridUid.Value, grid, candidateTile);
-                    while (anchored.MoveNext(out var anchoredUid))
-                    {
-                        if (_physicsQuery.TryGetComponent(anchoredUid, out var anchoredPhys) &&
-                            anchoredPhys.Hard &&
-                            anchoredPhys.CanCollide)
-                        {
-                            blocked = true;
-                            break;
-                        }
-                    }
-
-                    if (!blocked)
-                    {
-                        chosenDir = candidateDir;
-                        chosenOffset = candidateOffset;
-                        break;
-                    }
-                }
-            }
-
-            _transform.SetCoordinates(ent, heartCoords.Offset(chosenOffset));
-            _physics.SetLinearVelocity(ent, Vector2.Zero, body: entPhys);
-
-            if (_mobStateQuery.TryGetComponent(ent, out var mobState) &&
-                _mobState.IsAlive(ent, mobState) &&
-                !_cultistQuery.HasComponent(ent))
-            {
-                var worldDirection = parentWorldRotation.RotateVec(chosenDir);
-                _throwing.TryThrow(ent, worldDirection * settings.HeartClearanceThrowDistance, baseThrowSpeed: settings.HeartClearanceThrowSpeed, playSound: false, doSpin: false);
+                _throwing.TryThrow(ent, direction * settings.HeartClearanceThrowDistance,
+                    baseThrowSpeed: settings.HeartClearanceThrowSpeed, playSound: false, doSpin: false);
                 _stun.TryKnockdown(ent, settings.HeartClearanceKnockdownDuration, force: true);
                 _popup.PopupEntity(Loc.GetString("clockwork-heart-push-back"), ent, ent, PopupType.LargeCaution);
-            }
-        }
-    }
-
-    private static Vector2 ScaleToOutsideHeartBox(Vector2 dir, float extent)
-    {
-        var maxAxis = MathF.Max(MathF.Abs(dir.X), MathF.Abs(dir.Y));
-        return maxAxis > 0.001f
-            ? dir * (extent / maxAxis)
-            : new Vector2(0f, -extent);
+            });
     }
 
     private bool HasActiveHeart(ClockworkCultRuleComponent rule)

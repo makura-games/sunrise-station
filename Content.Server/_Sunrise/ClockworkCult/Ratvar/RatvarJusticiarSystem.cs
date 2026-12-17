@@ -1,4 +1,8 @@
 using System.Numerics;
+using Content.Server._Sunrise.ClockworkCult.Heart;
+using Content.Server.Singularity.Events;
+using Content.Shared.Singularity.Components;
+using Robust.Shared.Physics.Events;
 using Content.Server._Sunrise.AreaEffects;
 using Content.Server._Sunrise.WorldConversion;
 using Content.Shared._Sunrise.ClockworkCult.Components;
@@ -28,6 +32,9 @@ public sealed partial class RatvarJusticiarSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesBefore.Add(typeof(HeartOfRatvarSystem));
+        SubscribeLocalEvent<RatvarJusticiarComponent, EventHorizonAttemptConsumeEntityEvent>(OnAttemptConsume);
+        SubscribeLocalEvent<RatvarJusticiarComponent, StartCollideEvent>(OnStartCollide);
         SubscribeLocalEvent<RatvarJusticiarComponent, MapInitEvent>(OnMapInit);
     }
 
@@ -47,6 +54,32 @@ public sealed partial class RatvarJusticiarSystem : EntitySystem
         entity.Comp.Enabled = enabled;
         if (!enabled && _physicsQuery.TryComp(entity, out var body))
             _physics.SetLinearVelocity(entity, Vector2.Zero, body: body);
+    }
+
+    private void OnAttemptConsume(Entity<RatvarJusticiarComponent> ent, ref EventHorizonAttemptConsumeEntityEvent args)
+    {
+        args.Cancelled = true;
+    }
+
+    private void OnStartCollide(Entity<RatvarJusticiarComponent> ratvar, ref StartCollideEvent args)
+    {
+        var source = args.OtherEntity;
+        if (!ratvar.Comp.Enabled || TerminatingOrDeleted(ratvar) || EntityManager.IsQueuedForDeletion(ratvar) ||
+            TerminatingOrDeleted(source) || EntityManager.IsQueuedForDeletion(source) ||
+            !TryComp<SingularityComponent>(source, out var singularity) ||
+            !TryComp<EventHorizonComponent>(source, out var horizon) || horizon.BeingConsumedByAnotherEventHorizon ||
+            horizon.Radius <= 0 || args.OtherFixtureId != horizon.ConsumerFixtureId)
+            return;
+
+        if (singularity.Level < ratvar.Comp.ConsumptionLevel)
+        {
+            QueueDel(source);
+            return;
+        }
+
+        var fallen = new RatvarConsumedEvent();
+        RaiseLocalEvent(ratvar.Owner, ref fallen);
+        QueueDel(ratvar.Owner);
     }
 
     public override void Update(float frameTime)
@@ -89,3 +122,7 @@ public sealed partial class RatvarJusticiarSystem : EntitySystem
         }
     }
 }
+
+/// <summary>Сингулярность шестого уровня поглотила Ратвара в игре.</summary>
+[ByRefEvent]
+public readonly record struct RatvarConsumedEvent;

@@ -163,7 +163,9 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         {
             if (attempt.Failure is { } failure)
             {
-                failureReason = Loc.GetString(failure);
+                failureReason = attempt.FailureArgs is { } args
+                    ? Loc.GetString(failure, args)
+                    : Loc.GetString(failure);
                 if (!quiet)
                     _popup.PopupEntity(failureReason, user, user);
             }

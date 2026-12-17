@@ -27,7 +27,6 @@ public sealed partial class ClockworkItemEnchantSystem
 {
     [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private HandSpellSystem _handSpell = default!;
-    [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
 
 
     private void InitializeMidas()
@@ -121,17 +120,17 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
+        var castSound = ent.Comp.CastSound ?? Comp<ClockworkCultistComponent>(args.Actor).MidasCastSound;
         var spawned = Spawn(selectedProto.Value, targetCoords);
-        _hands.TryPickupAnyHand(args.Actor, spawned);
-        _audio.PlayPvs(ent.Comp.CastSound ?? Comp<ClockworkCultistComponent>(args.Actor).MidasCastSound, targetCoords);
-        _popup.PopupEntity(Loc.GetString("clockwork-midas-brass-crafted", ("item", spawned)), args.Actor, args.Actor);
-
         CompleteMidasCast(ent, args.Actor);
+        _hands.TryPickupAnyHand(args.Actor, spawned);
+        _audio.PlayPvs(castSound, targetCoords);
+        _popup.PopupEntity(Loc.GetString("clockwork-midas-brass-crafted", ("item", spawned)), args.Actor, args.Actor);
     }
 
     private void OnMidasDoAfter(EntityUid uid, ClockworkCultistComponent comp, ClockworkMidasDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled)
+        if (args.Cancelled || args.Handled || !CanUseMidasTouch(uid))
             return;
 
         if (HasPreparedMidasAction(uid))
@@ -455,14 +454,15 @@ public sealed partial class ClockworkItemEnchantSystem
             if (!_stack.TryUse((target, stack), metalConsumed))
                 return false;
 
+            var castSound = comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound;
             var spawned = Spawn(comp.SheetBrassPrototype, targetCoords);
             if (TryComp<StackComponent>(spawned, out var brassStack))
                 _stack.SetCount((spawned, brassStack), brassCount);
 
-            _hands.TryPickupAnyHand(user, spawned);
-            _audio.PlayPvs(comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound, targetCoords);
-            _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-metal"), targetCoords, PopupType.Medium);
             CompleteMidasCast(midasAura, user);
+            _hands.TryPickupAnyHand(user, spawned);
+            _audio.PlayPvs(castSound, targetCoords);
+            _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-metal"), targetCoords, PopupType.Medium);
             return true;
         }
 
@@ -475,14 +475,15 @@ public sealed partial class ClockworkItemEnchantSystem
             if (!_stack.TryUse((target, stack), rodsConsumed))
                 return false;
 
+            var castSound = comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound;
             var spawned = Spawn(comp.SheetBrassPrototype, targetCoords);
             if (TryComp<StackComponent>(spawned, out var brassStack))
                 _stack.SetCount((spawned, brassStack), brassCount);
 
-            _hands.TryPickupAnyHand(user, spawned);
-            _audio.PlayPvs(comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound, targetCoords);
-            _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-metal"), targetCoords, PopupType.Medium);
             CompleteMidasCast(midasAura, user);
+            _hands.TryPickupAnyHand(user, spawned);
+            _audio.PlayPvs(castSound, targetCoords);
+            _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-metal"), targetCoords, PopupType.Medium);
             return true;
         }
 
@@ -493,14 +494,15 @@ public sealed partial class ClockworkItemEnchantSystem
             if (!_stack.TryUse((target, stack), available))
                 return false;
 
+            var castSound = comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound;
             var spawned = Spawn(comp.SheetBrassPrototype, targetCoords);
             if (TryComp<StackComponent>(spawned, out var brassStack))
                 _stack.SetCount((spawned, brassStack), available);
 
-            _hands.TryPickupAnyHand(user, spawned);
-            _audio.PlayPvs(comp.CastSound ?? Comp<ClockworkCultistComponent>(user).MidasCastSound, targetCoords);
-            _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-plasteel"), targetCoords, PopupType.Medium);
             CompleteMidasCast(midasAura, user);
+            _hands.TryPickupAnyHand(user, spawned);
+            _audio.PlayPvs(castSound, targetCoords);
+            _popup.PopupCoordinates(Loc.GetString("clockwork-midas-success-plasteel"), targetCoords, PopupType.Medium);
             return true;
         }
 
@@ -641,6 +643,7 @@ public sealed partial class ClockworkItemEnchantSystem
             RaiseLocalEvent(ref whisperEv);
         }
 
-        QueueDel(ent.Owner);
+        if (!_handSpell.TryDispel(ent.Owner))
+            QueueDel(ent.Owner);
     }
 }

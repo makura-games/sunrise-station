@@ -1,7 +1,9 @@
+using Content.Shared.Roles;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Server._Sunrise.Soul;
 
@@ -9,9 +11,27 @@ namespace Content.Server._Sunrise.Soul;
 /// Допуски к поиску игрока и стиранию разума, а также правила извлечения души из сосуда.
 /// Поиск игрока и отображение заполненности обеспечивает ToggleableGhostRole.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class SoulVesselComponent : Component
 {
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan SearchUntil;
+
+    /// <summary>Если включено, поиск замены возможен только после поглощения источника души.</summary>
+    [DataField]
+    public bool RequireSoulForSearch;
+
+    [DataField]
+    public ProtoId<AntagPrototype>? CaptureRole;
+    [DataField]
+    public LocId? MissingSoulPopup;
+
+    [DataField]
+    public TimeSpan? SearchDuration;
+
+    [DataField]
+    public LocId? SearchExpiredPopup;
+
     [DataField]
     public EntityWhitelist? UserWhitelist;
 

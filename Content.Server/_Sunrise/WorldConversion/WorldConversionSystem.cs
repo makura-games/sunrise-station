@@ -9,6 +9,8 @@ using Content.Server.Atmos.Components;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.WorldConversion;
+using Content.Shared.Anomaly;
+using Content.Shared.Anomaly.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -54,6 +56,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedAnomalySystem _anomaly = default!;
+    [Dependency] private EntityQuery<AnomalyComponent> _anomalyQuery = default!;
     [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!;
     [Dependency] private EntityQuery<SunriseMultiTileAirtightComponent> _multiTileQuery = default!;
     [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
@@ -205,7 +209,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
                     ResolveTileTarget(change.NewTile.TypeId, mapProto) is not { } target)
                     continue;
 
-                // Уже просмотренный сектор мог содержать латунь или пустоту и не иметь отложенной записи.
                 DeferWaveTile(args.Entity, change.GridIndices, target, change.NewTile, distance);
             }
         }
@@ -407,7 +410,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             return MinimumWaveWorkSteps;
 
         var speed = WaveRingStep / _waveStepInterval;
-        // Включаем отставание, чтобы после тяжёлого кольца догнать график в пределах временного бюджета.
         var radialStep = Math.Max(WaveRingStep,
             speed * (frameTime + Math.Min(_waveStepTimer, 4 * _waveStepInterval)));
         var radius = (_waveCurrentRing + 1) * WaveRingStep;
@@ -427,7 +429,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
         }
 
         _waveStepTimer += frameTime;
-        // Время записи тайлов и синхронных обработчиков входит в тот же бюджет, что подготовка и замены.
         var remainingEntityCost = budget.MaxSteps * ExpensiveEntityCost;
         while (budget.TrySpend())
         {
@@ -452,7 +453,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             if (!_waveActive || _waveStepTimer < _waveStepInterval)
                 return;
 
-            // Очереди опустели: подтверждаем кольцо в том же тике и используем остаток бюджета.
             _waveStepTimer -= _waveStepInterval;
             _waveCurrentRing++;
             if (_waveCurrentRing >= _waveRingCount)
@@ -478,7 +478,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             return;
         }
 
-        // Один вызов SetTiles неделим: выбираем размер по фактической стоимости предыдущих пакетов.
         var available = Math.Min(WaveTileBatchMilliseconds, budget.RemainingMilliseconds);
         var batchSize = (int)Math.Clamp(available / _waveTileMillisecondsPerTile, 1, WaveTileBatchSize);
         _waveTileBatch.Clear();
@@ -494,11 +493,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
         if (_waveTileBatch.Count == 0)
             return;
 
-        if (_waveClearDecals)
-        {
-            foreach (var (indices, _) in _waveTileBatch)
-                _conversionTileWrites.Add((first.GridUid, indices));
-        }
+        foreach (var (indices, _) in _waveTileBatch)
+            _conversionTileWrites.Add((first.GridUid, indices));
 
         var started = Stopwatch.GetTimestamp();
         try
@@ -515,7 +511,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             _waveMaxTileBatchMilliseconds = Math.Max(_waveMaxTileBatchMilliseconds, milliseconds);
             LastUpdateTileCount += _waveTileBatch.Count;
             LastUpdateLargestTileBatch = Math.Max(LastUpdateLargestTileBatch, _waveTileBatch.Count);
-            // Удорожание учитываем сразу; оценку снижаем плавно, чтобы не создавать следующий большой выброс.
             _waveTileMillisecondsPerTile = Math.Max(milliseconds / _waveTileBatch.Count,
                 _waveTileMillisecondsPerTile * 0.9);
             _conversionTileWrites.Clear();
@@ -539,7 +534,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             var distance = Vector2.Distance(_transform.GetWorldPosition(xform), _waveEpicenter);
             if (distance > WaveFrontRadius)
             {
-                // Объект мог отойти после постановки в очередь; повторного spatial lookup уже не будет.
                 _waveVisitedEntities.Remove(ent);
                 DeferWaveEntity(ent, distance);
                 continue;
@@ -557,6 +551,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 continue;
 
             var result = GetWaveEntityResult(ent, mapProto);
+            if (!contained && result == WorldConversionEntityResult.NoAnalogue && TryCollapseAnomaly(ent, mapProto))
+            {
+                remainingCost -= ExpensiveEntityCost;
+                continue;
+            }
+
             var replacement = !contained && result == WorldConversionEntityResult.Replaced;
             var heavyCost = GetEntityConversionCost(ent) * ExpensiveEntityCost;
             var reached = new WorldConversionEntityReachedEvent(ent,
@@ -590,6 +590,16 @@ public sealed partial class WorldConversionSystem : EntitySystem
             // Окраска и свет дешевле Spawn; стоимость культовых эффектов сообщает их обработчик.
             remainingCost -= replacement || reached.HasExpensiveEffects ? heavyCost : 1;
         }
+    }
+
+    private bool TryCollapseAnomaly(EntityUid uid, WorldConversionMapPrototype map)
+    {
+        if (!map.CollapseAnomalies || !_anomalyQuery.TryComp(uid, out var anomaly) ||
+            HasComp<GodmodeComponent>(uid) || _container.IsEntityOrParentInContainer(uid))
+            return false;
+
+        _anomaly.EndAnomaly(uid, anomaly, spawnCore: false, logged: true);
+        return true;
     }
 
     private int GetEntityConversionCost(EntityUid ent)
@@ -649,7 +659,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
         var outer = WaveFrontRadius;
         var inner = _waveCurrentRing * WaveRingStep;
         var extent = (int)MathF.Ceiling(outer / WaveSectorSize);
-        // Геометрия кольца не вызывает ECS. Внутренний диск перепрыгиваем сразу.
         for (var x = -extent; x < extent; x++)
         {
             var nearestX = (x < 0 ? -x - 1 : x) * WaveSectorSize;
@@ -688,9 +697,7 @@ public sealed partial class WorldConversionSystem : EntitySystem
             {
                 if (!_gridQuery.TryComp(tile.GridUid, out var grid))
                     continue;
-                // Фронт достиг отложенного тайла; последующее сканирование сектора не должно добавить его повторно.
                 _waveVisitedTiles.Add((tile.GridUid, tile.Indices));
-                // До прихода фронта игроки и взрывы могли изменить отложенный тайл.
                 var current = _maps.GetTileRef(tile.GridUid, grid, tile.Indices).Tile;
                 if (!current.IsEmpty && ResolveTileTarget(current.TypeId, mapProto) is { } target)
                     _pendingWaveTilesQueue.Enqueue((tile.GridUid, tile.Indices, target, current));
@@ -833,7 +840,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 }
 
                 _sectorBox = null;
-                // Очереди применяются после ограниченной партии подготовки в этом же Update.
             }
 
             if (_waveSectorCursor >= _waveRingSectors.Count)
@@ -849,7 +855,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             _sectorBox = box;
             _sectorGridCursor = 0;
             _sectorEntities.Clear();
-            // Каждый сектор запрашивается один раз; дальние результаты ждут своего кольца.
             var lookupStarted = Stopwatch.GetTimestamp();
             _lookup.GetEntitiesIntersecting(_waveMapId, box, _sectorEntities, LookupFlags.All);
             _waveLookupTicks += Stopwatch.GetTimestamp() - lookupStarted;
@@ -949,7 +954,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
         EnsureCacheForMap(map);
         if (_mapConvertedTargetsCache.Contains(id))
             return WorldConversionEntityResult.AlreadyConverted;
-        // Выбор кандидата заполняет кэш: одинаковые предметы не обходят родителей заново ради tint.
         var candidate = TryGetConversionCandidate(uid, map, out _);
         if (_protoInfoCache[id].IsProtectedById || _wallQuery.HasComp(uid) && !_damageableQuery.HasComp(uid) ||
             _tag.HasTag(uid, DiagonalTag))
@@ -1079,7 +1083,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
         try
         {
-            // Сначала создаём и проверяем весь комплект, включая остатки стаков.
             foreach (var location in locations)
             {
                 var replacement = SpawnPrepared(location);
@@ -1123,7 +1126,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 }
             }
 
-            // Органы моба остаются в исходном теле; у машин сохраняем все контейнеры.
             if (!_mobStateQuery.HasComp(oldEnt) && TryComp<ContainerManagerComponent>(oldEnt, out var manager))
             {
                 foreach (var container in _container.GetAllContainers(oldEnt, manager))
@@ -1162,8 +1164,11 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 RaiseLocalEvent(new WorldConversionMindTransferredEvent(first));
             }
 
-            if (prepared.Any(uid => TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid)))
-                return false;
+            foreach (var uid in prepared)
+            {
+                if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
+                    return false;
+            }
 
             newEnt = first;
             QueueDel(oldEnt);
@@ -1193,12 +1198,18 @@ public sealed partial class WorldConversionSystem : EntitySystem
             if (!committed)
             {
                 newEnt = default;
-                if (transferredMind is { } mind)
+                if (transferredMind is { } mind && !TerminatingOrDeleted(oldEnt))
                     _mind.TransferTo(mind, oldEnt);
                 foreach (var (container, items) in contents)
                 {
+                    if (TerminatingOrDeleted(container.Owner))
+                        continue;
+
                     foreach (var item in items)
                     {
+                        if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item))
+                            continue;
+
                         if (!container.ContainedEntities.Contains(item) &&
                             !_container.Insert(item, container, force: true))
                             Log.Error(
@@ -1302,7 +1313,9 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
         _areaEntitiesBuffer.Clear();
         _lookup.GetEntitiesInRange(center, radius, _areaEntitiesBuffer);
-        foreach (var ent in _areaEntitiesBuffer)
+        var areaEntities = new List<EntityUid>(_areaEntitiesBuffer);
+        _areaEntitiesBuffer.Clear();
+        foreach (var ent in areaEntities)
         {
             if (TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent))
                 continue;
@@ -1317,13 +1330,12 @@ public sealed partial class WorldConversionSystem : EntitySystem
                 continue;
 
             var protoId = meta.EntityPrototype.ID;
-            if (IsAlreadyConverted(protoId, mapProto))
+            if (IsAlreadyConverted(protoId, mapProto) || TryCollapseAnomaly(ent, mapProto))
                 continue;
 
             var targetEntityProto = ResolveTargetPrototype(ent, protoId, mapProto, out var isWall);
             if (targetEntityProto != null && targetEntityProto.Value.Id != protoId)
             {
-                // Герметичные стены разрешено заменять только на герметичные стены, чтобы не пробивать обшивку в космос.
                 if (_wallQuery.HasComponent(ent) && _airtightQuery.HasComponent(ent))
                 {
                     if (!_proto.TryIndex<EntityPrototype>(targetEntityProto.Value, out var targetProto) ||
@@ -1348,7 +1360,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
                     ? ResolveConvertEffect(ent, isWall, mapProto)
                     : null;
 
-                // Тройные шлюзы (3x1) заменяются тремя отдельными 1x1 латунными шлюзами по занимаемым тайлам.
                 if (_doorQuery.HasComponent(ent) &&
                     TryConvertMultiTileAirlock(ent,
                         xform,
@@ -1470,7 +1481,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             return null;
         }
 
-        // Буфер копируем: события спавна могут запустить вложенную конверсию.
         var locations = _multiTileBuffer.ToArray();
         if (!TryReplaceEntities(ent, targetProto, locations, rot, true, out _, waveMap))
             return false;
@@ -1496,6 +1506,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
         _mapConvertedTargetsCache.Clear();
         _protoResolveCacheMapId = mapProto.ID;
 
+        foreach (var target in mapProto.ExactEntityConversions.Values)
+            _mapConvertedTargetsCache.Add(target.Id);
         foreach (var target in mapProto.EntityConversions.Values)
             _mapConvertedTargetsCache.Add(target.Id);
         foreach (var target in mapProto.WallConversions.Values)
@@ -1564,7 +1576,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
             return true;
         }
 
-        // Проверяем fallback по тегам конкретной сущности без повторного обхода дерева прототипов.
         if (mapProto.TagConversions.Count > 0 && tagComp != null)
         {
             foreach (var (tag, tagTarget) in mapProto.TagConversions)
@@ -1585,8 +1596,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
         if (_mapConvertedTargetsCache.Contains(protoId))
             return true;
 
-        // Ближайшая явная политика побеждает: разрушаемая ветвь может снять защиту базы,
-        // но более близкий защищённый потомок вновь защищает собственную ветвь.
         var level = new List<string> { protoId };
         var visited = new HashSet<string>();
         while (level.Count > 0)
@@ -1604,7 +1613,6 @@ public sealed partial class WorldConversionSystem : EntitySystem
                     next.AddRange(prototype.Parents);
                 else if (_proto.TryGetMapping<EntityPrototype>(id, out var mapping))
                 {
-                    // Абстрактные родители не имеют экземпляра EntityPrototype, но сохраняют исходную связь наследования.
                     if (mapping.TryGet<ValueDataNode>("parent", out var single))
                         next.Add(single.Value);
                     else if (mapping.TryGet<SequenceDataNode>("parent", out var parents))
@@ -1628,7 +1636,8 @@ public sealed partial class WorldConversionSystem : EntitySystem
 
     private EntProtoId? ResolvePrototypeOnly(string protoId, WorldConversionMapPrototype mapProto, out bool isWall)
     {
-        if (mapProto.EntityConversions.TryGetValue(protoId, out var directTarget))
+        if (mapProto.ExactEntityConversions.TryGetValue(protoId, out var directTarget) ||
+            mapProto.EntityConversions.TryGetValue(protoId, out directTarget))
         {
             isWall = false;
             return directTarget;

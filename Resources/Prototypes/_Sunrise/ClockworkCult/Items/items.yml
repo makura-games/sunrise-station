@@ -58,18 +58,8 @@
       enum.ClockworkMagicUiKey.Disguise:
         type: RadialSelectorBoundUserInterface
         interactionRange: 2.0
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Heat: 25
-        Shock: 20
-    knockdownDuration: 3
-    dropOnFail: true
+  - type: ClockworkOutsiderReaction
+    reaction: Slab
 
 - type: entity
   parent: BaseItem
@@ -88,16 +78,6 @@
   - type: Item
     size: Tiny
   - type: IntegrationCogItem
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Heat: 15
-    dropOnFail: true
 
 - type: entity
   parent: BaseItem
@@ -171,6 +151,11 @@
     notAllowedPopup: clockwork-soul-vessel-not-cultist
     fullPopup: clockwork-soul-vessel-full
     searchingPopup: clockwork-soul-vessel-searching-already
+    requireSoulForSearch: true
+    captureRole: ClockworkCultist
+    missingSoulPopup: clockwork-soul-vessel-missing-soul
+    searchDuration: 10
+    searchExpiredPopup: clockwork-soul-vessel-search-expired
     startSearchPopup: clockwork-soul-vessel-start-search
     releaseToolWhitelist:
       components: [Bible]
@@ -193,11 +178,14 @@
       components: [ClockworkCultist]
     userBlacklist:
       components: [Cogscarab]
+    targetWhitelist:
+      components: [HumanoidProfile, BorgChassis, Brain, BorgBrain]
     targetBlacklist:
-      components: [ClockworkSoulVessel]
+      components: [ClockworkSoulVessel, ClockworkMarauder, Cogscarab]
     brainWhitelist:
       components: [Brain, BorgBrain]
     allowCritical: true
+    allowDetachedBrain: true
     captureBodyTime: 9
     captureBrainTime: 4
     deleteTarget: true
@@ -215,16 +203,6 @@
   - type: FactionMember
     factions:
     - ClockworkCult
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Shock: 20
-    dropOnFail: true
 
 - type: entity
   parent: BaseItem
@@ -264,16 +242,18 @@
       enum.RadialSelectorUiKey.Key:
         type: RadialSelectorBoundUserInterface
         interactionRange: 2.0
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
+  - type: ClockworkOutsiderReaction
+    reaction: Shard
+    damage: 5
+  - type: EmbeddedDamage
+    painDamage:
       types:
-        Heat: 20 # TODO: Застревание осколка в некультистах при попытке взять. Если хирургия позволяет.
-    dropOnFail: true
+        Blunt: 6
+    fallDamage:
+      types:
+        Blunt: 15
+  - type: EmbeddableProjectile
+    embedOnThrow: false
 
 - type: entity
   parent: BaseItem
@@ -422,16 +402,8 @@
           Close: { state: clock_pointer_arrow }
           Medium: { state: clock_pointer_arrow }
           Far: { state: clock_pointer_arrow }
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Shock: 15
-    dropOnFail: true
+  - type: ClockworkOutsiderReaction
+    reaction: Pinpointer
 
 - type: entity
   parent: BaseItem
@@ -454,16 +426,6 @@
     vesselWhitelist:
       components: [ClockworkSoulVessel]
     ghostCheckOverride: true
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Shock: 20
-    dropOnFail: true
 
 - type: entity
   parent: BaseItem
@@ -481,16 +443,6 @@
   - type: Item
     size: Small
   - type: ClockworkBorgUpgrade
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Shock: 20
-    dropOnFail: true
 
 - type: entity
   parent: BaseItem
@@ -538,16 +490,6 @@
     bodyPrototype: SunriseMobCogscarab
     vesselWhitelist:
       components: [CogscarabShell]
-  - type: RestrictedFactionEquipment
-    hostileFactions: [BloodCult]
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    penaltyDamage:
-      types:
-        Shock: 20
-    dropOnFail: true
 
 - type: entity
   parent: BaseItem

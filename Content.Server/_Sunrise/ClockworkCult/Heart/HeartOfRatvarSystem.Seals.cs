@@ -1,13 +1,12 @@
+using System.Linq;
 using System.Numerics;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
-using Content.Server.Pinpointer;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
 using Content.Shared.Interaction;
-using Content.Shared.Pinpointer;
 using Content.Shared.Popups;
 using Content.Shared.Warps;
 using Robust.Shared.Map;
@@ -25,10 +24,6 @@ public sealed partial class HeartOfRatvarSystem
         SubscribeLocalEvent<HeartOfRatvarComponent, InteractUsingEvent>(OnHeartInteractUsing);
         SubscribeLocalEvent<HeartOfRatvarComponent, InstallHeartPartDoAfterEvent>(OnHeartInstallPartDoAfter);
         SubscribeLocalEvent<HeartOfRatvarComponent, DestructionEventArgs>(OnHeartDestruction);
-
-        SubscribeLocalEvent<ClockworkPinpointerComponent, ActivateInWorldEvent>(
-            OnPinpointerActivate,
-            before: new[] { typeof(PinpointerSystem) });
     }
 
     private void SpawnCelestialParts(EntityCoordinates heartCoords, HeartOfRatvarComponent heart)
@@ -52,7 +47,8 @@ public sealed partial class HeartOfRatvarSystem
         var warpQuery = EntityQueryEnumerator<WarpPointComponent, TransformComponent>();
         while (warpQuery.MoveNext(out _, out var warp, out var warpXform))
         {
-            if (!_ruleSystem.IsValidStationRitualPoint(warp, warpXform, stationGrids, out var hasSafeAtmos))
+            if (!_ruleSystem.IsValidStationRitualPoint(warp, warpXform, stationGrids, out var hasSafeAtmos) ||
+                !IsFreePartPoint(warpXform))
                 continue;
 
             var dist = (warpXform.Coordinates.Position - heartCoords.Position).Length();
@@ -86,13 +82,61 @@ public sealed partial class HeartOfRatvarSystem
         if (warpPoints.Count < 3)
             warpPoints.AddRange(fallbackNear);
 
-        var pos1 = warpPoints.Count > 0 ? warpPoints[0] : heartCoords.Offset(new Vector2(-heart.PartSpawnDistance, 0));
-        var pos2 = warpPoints.Count > 1 ? warpPoints[1] : heartCoords.Offset(new Vector2(heart.PartSpawnDistance, 0));
-        var pos3 = warpPoints.Count > 2 ? warpPoints[2] : heartCoords.Offset(new Vector2(0, heart.PartSpawnDistance));
+        if (warpPoints.Count < 3)
+            AddReachablePartPoints(heartCoords, heart.PartSpawnDistance, warpPoints);
 
-        Spawn(heart.SealDialPrototype, pos1);
-        Spawn(heart.SealUpperPrototype, pos2);
-        Spawn(heart.SealLowerPrototype, pos3);
+        if (warpPoints.Count == 0)
+            return;
+
+        Spawn(heart.SealDialPrototype, warpPoints[0]);
+        Spawn(heart.SealUpperPrototype, warpPoints[1 % warpPoints.Count]);
+        Spawn(heart.SealLowerPrototype, warpPoints[2 % warpPoints.Count]);
+    }
+
+    private bool IsFreePartPoint(TransformComponent xform)
+    {
+        return xform.GridUid is { } uid && _gridQuery.TryComp(uid, out var grid) &&
+               _ruleSystem.IsFreeRitualTile(uid, grid, _maps.CoordinatesToTile(uid, grid, xform.Coordinates));
+    }
+
+    /// <summary>Ищет ближайшие к заданным смещениям клетки, до которых есть путь от границы Сердца.</summary>
+    private void AddReachablePartPoints(EntityCoordinates origin, float distance, List<EntityCoordinates> points)
+    {
+        var uid = origin.EntityId;
+        if (!_gridQuery.TryComp(uid, out var grid))
+            return;
+
+        var center = _maps.CoordinatesToTile(uid, grid, origin);
+        var limit = Math.Max(2, (int) MathF.Ceiling(distance / grid.TileSize));
+        var visited = new HashSet<Vector2i>();
+        var queue = new Queue<Vector2i>();
+        var reachable = new List<EntityCoordinates>();
+        foreach (var offset in ClockworkCultRuleSystem.HeartExitOffsets)
+            queue.Enqueue(offset);
+
+        while (queue.TryDequeue(out var offset))
+        {
+            var radius = Math.Max(Math.Abs(offset.X), Math.Abs(offset.Y));
+            if (radius < 2 || radius > limit || !visited.Add(offset) ||
+                !_ruleSystem.IsFreeRitualTile(uid, grid, center + offset))
+                continue;
+
+            reachable.Add(_maps.GridTileToLocal(uid, grid, center + offset));
+            queue.Enqueue(offset + new Vector2i(1, 0));
+            queue.Enqueue(offset + new Vector2i(-1, 0));
+            queue.Enqueue(offset + new Vector2i(0, 1));
+            queue.Enqueue(offset + new Vector2i(0, -1));
+        }
+
+        reachable.RemoveAll(points.Contains);
+        ReadOnlySpan<Vector2> directions = [-Vector2.UnitX, Vector2.UnitX, Vector2.UnitY];
+        while (points.Count < 3 && reachable.Count > 0)
+        {
+            var desired = origin.Position + directions[points.Count] * distance;
+            var best = reachable.MinBy(p => Vector2.DistanceSquared(p.Position, desired));
+            points.Add(best);
+            reachable.Remove(best);
+        }
     }
 
     /// <summary>
@@ -128,9 +172,13 @@ public sealed partial class HeartOfRatvarSystem
         {
             if (Paused(uid) || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
                 continue;
-
-            if (xform.GridUid is { } partGrid && _stationGridsBuffer.Contains(partGrid))
-                continue;
+            if (xform.GridUid is { } partGrid && _stationGridsBuffer.Contains(partGrid) &&
+                _gridQuery.TryComp(partGrid, out var grid))
+            {
+                var coords = _transform.ToCoordinates(partGrid, _transform.GetMapCoordinates(uid, xform));
+                if (!_placement.IsEmptyOrSpaceTile(partGrid, grid, _maps.CoordinatesToTile(partGrid, grid, coords)))
+                    continue;
+            }
 
             if (!TryPickStationReturnCoords(out var returnCoords))
                 continue;
@@ -154,7 +202,7 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         if (returnedAny)
-            UpdateAllPinpointers();
+            _pointers.RefreshActive();
     }
 
     private bool RestoreMissingCelestialParts()
@@ -203,7 +251,8 @@ public sealed partial class HeartOfRatvarSystem
         var warpQuery = EntityQueryEnumerator<WarpPointComponent, TransformComponent>();
         while (warpQuery.MoveNext(out _, out var warp, out var warpXform))
         {
-            if (!_ruleSystem.IsValidStationRitualPoint(warp, warpXform, _stationGridsBuffer, out var hasSafeAtmos))
+            if (!_ruleSystem.IsValidStationRitualPoint(warp, warpXform, _stationGridsBuffer, out var hasSafeAtmos) ||
+                !IsFreePartPoint(warpXform))
                 continue;
 
             if (hasSafeAtmos)
@@ -225,9 +274,16 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         var heartQuery = EntityQueryEnumerator<HeartOfRatvarComponent, TransformComponent>();
-        if (heartQuery.MoveNext(out _, out _, out var heartXform) && heartXform.GridUid != null)
+        while (heartQuery.MoveNext(out _, out var heart, out var heartXform))
         {
-            coords = heartXform.Coordinates;
+            if (heartXform.GridUid is not { } uid || !_stationGridsBuffer.Contains(uid))
+                continue;
+
+            AddReachablePartPoints(heartXform.Coordinates, heart.PartSpawnDistance, _warpPointsBuffer);
+            if (_warpPointsBuffer.Count == 0)
+                continue;
+
+            coords = _random.Pick(_warpPointsBuffer);
             return true;
         }
 
@@ -423,7 +479,7 @@ public sealed partial class HeartOfRatvarSystem
         {
             rule.RemainingSeals = remaining;
             if (partType == ClockworkPartType.Dial)
-                _ruleSystem.CheckCrewReveal(rule, _ruleSystem.GetAliveCultistsCount(), force: true);
+                _ruleSystem.ForceCrewReveal(rule);
         }
 
         if (remaining > 0)
@@ -438,7 +494,7 @@ public sealed partial class HeartOfRatvarSystem
             _ruleSystem.NotifyCultists(Loc.GetString("clockwork-all-seals-broken"));
         }
 
-        UpdateAllPinpointers();
+        _pointers.RefreshActive();
     }
 
     private void OnHeartDestruction(Entity<HeartOfRatvarComponent> ent, ref DestructionEventArgs args)
@@ -454,262 +510,5 @@ public sealed partial class HeartOfRatvarSystem
                 playDefault: true,
                 colorOverride: Color.Gold);
         }
-    }
-
-    private void OnPinpointerActivate(Entity<ClockworkPinpointerComponent> ent, ref ActivateInWorldEvent args)
-    {
-        if (args.Handled || !args.Complex)
-            return;
-
-        // Всегда перехватываем активацию (даже для не-культистов), чтобы клик не проваливался в ванильный PinpointerSystem.
-        args.Handled = true;
-        TryCyclePinpointerMode(ent, args.User);
-    }
-
-    /// <summary>
-    /// Переключает компас на следующую ритуальную зону или оставшуюся небесную печать.
-    /// </summary>
-    public bool TryCyclePinpointerMode(Entity<ClockworkPinpointerComponent> ent, EntityUid user)
-    {
-        if (!CanCyclePinpointerMode(ent, user))
-            return false;
-
-        DoCyclePinpointerMode(ent, user);
-        return true;
-    }
-
-    /// <summary>
-    /// Проверяет, может ли пользователь переключить режим заводного указателя.
-    /// </summary>
-    public bool CanCyclePinpointerMode(Entity<ClockworkPinpointerComponent> ent, EntityUid user, bool quiet = false)
-    {
-        if (!_cultistQuery.HasComponent(user))
-            return false;
-
-        return _pinpointerQuery.HasComponent(ent.Owner);
-    }
-
-    private void DoCyclePinpointerMode(Entity<ClockworkPinpointerComponent> ent, EntityUid user)
-    {
-        if (!_pinpointerQuery.TryGetComponent(ent.Owner, out var pinpointer))
-            return;
-
-        var rule = _ruleSystem.GetRule();
-        if (rule?.Stage == ClockworkCultStage.NeedHeart)
-        {
-            DoCycleRitualZone(ent, pinpointer, user, rule);
-            return;
-        }
-
-        ent.Comp.RitualZoneIndex = -1;
-        ent.Comp.RitualTarget = null;
-        _pinpointer.SetTargetName((ent.Owner, pinpointer), null);
-        if (rule?.Stage != ClockworkCultStage.BreakSeals)
-        {
-            ClearPinpointer(ent, pinpointer);
-            _popup.PopupEntity(Loc.GetString("clockwork-pinpointer-no-current-targets"), ent.Owner, user);
-            return;
-        }
-
-        // Первое нажатие начинает с Dial (индекс 0), последующие циклически переключают Dial -> Upper -> Lower.
-        var startIndex = ent.Comp.ModeInitialized
-            ? (Array.IndexOf(PinpointerModes, ent.Comp.TargetMode) + 1) % PinpointerModes.Length
-            : 0;
-
-        for (var i = 0; i < PinpointerModes.Length; i++)
-        {
-            var candidateMode = PinpointerModes[(startIndex + i) % PinpointerModes.Length];
-            var target = FindPartByType(ent.Owner, candidateMode);
-            if (target == null)
-                continue;
-
-            ent.Comp.TargetMode = candidateMode;
-            ent.Comp.ModeInitialized = true;
-
-            _pinpointer.SetActive((ent.Owner, pinpointer), true);
-            if (pinpointer.Target == target)
-                _pinpointer.SetTarget((ent.Owner, pinpointer), null);
-            _pinpointer.SetTarget((ent.Owner, pinpointer), target);
-            SyncPinpointerAppearance(ent.Owner, pinpointer);
-            var source = _transform.GetMapCoordinates(user);
-            var destination = _transform.GetMapCoordinates(target.Value);
-            var message = source.MapId == destination.MapId
-                ? Loc.GetString("clockwork-pinpointer-target-distance",
-                    ("part", Name(target.Value)),
-                    ("distance", (int) MathF.Round(Vector2.Distance(source.Position, destination.Position))))
-                : Loc.GetString(GetPinpointerModeLocKey(candidateMode));
-            _popup.PopupEntity(message, ent.Owner, user);
-            return;
-        }
-
-        ent.Comp.ModeInitialized = false;
-        _pinpointer.SetTarget((ent.Owner, pinpointer), null);
-        _pinpointer.SetActive((ent.Owner, pinpointer), false);
-        SyncPinpointerAppearance(ent.Owner, pinpointer);
-        _popup.PopupEntity(Loc.GetString("clockwork-pinpointer-no-targets"), ent.Owner, user);
-    }
-
-    private void DoCycleRitualZone(Entity<ClockworkPinpointerComponent> ent, PinpointerComponent pinpointer,
-        EntityUid user, ClockworkCultRuleComponent rule)
-    {
-        _ruleSystem.RefreshRitualZones(rule);
-        ent.Comp.ModeInitialized = false;
-        var source = _transform.GetMapCoordinates(user);
-        var count = rule.RitualZones.Count;
-        for (var step = 1; step <= count; step++)
-        {
-            var index = (ent.Comp.RitualZoneIndex + step) % count;
-            var zone = rule.RitualZones[index];
-            if (!_ruleSystem.IsRitualZoneAvailable(zone.Coords, rule))
-                continue;
-            var target = _transform.ToMapCoordinates(zone.Coords);
-            if (target.MapId != source.MapId)
-                continue;
-
-            ent.Comp.RitualZoneIndex = index;
-            ent.Comp.RitualTarget = zone.Coords;
-            _pinpointer.SetTarget((ent.Owner, pinpointer), null);
-            _pinpointer.SetTargetName((ent.Owner, pinpointer), zone.Name);
-            _pinpointer.SetActive((ent.Owner, pinpointer), true);
-            SyncPinpointerAppearance(ent.Owner, pinpointer);
-            var inside = _ruleSystem.IsInRitualZone(zone.Coords, Transform(user).Coordinates, rule);
-            _popup.PopupEntity(Loc.GetString(inside ? "clockwork-pinpointer-zone-inside" : "clockwork-pinpointer-zone",
-                ("zone", zone.Name), ("distance", (int) MathF.Round(Vector2.Distance(source.Position, target.Position)))),
-                ent.Owner, user);
-            return;
-        }
-
-        ClearPinpointer(ent, pinpointer);
-        _popup.PopupEntity(Loc.GetString("clockwork-pinpointer-no-ritual-zones"), ent.Owner, user);
-    }
-
-    private void ClearPinpointer(Entity<ClockworkPinpointerComponent> ent, PinpointerComponent pinpointer)
-    {
-        ent.Comp.ModeInitialized = false;
-        ent.Comp.RitualZoneIndex = -1;
-        ent.Comp.RitualTarget = null;
-        _pinpointer.SetTargetName((ent.Owner, pinpointer), null);
-        _pinpointer.SetTarget((ent.Owner, pinpointer), null);
-        _pinpointer.SetActive((ent.Owner, pinpointer), false);
-        SyncPinpointerAppearance(ent.Owner, pinpointer);
-    }
-
-    /// <summary>
-    /// Ищет ближайшую небесную деталь заданного типа на той же карте.
-    /// </summary>
-    public EntityUid? FindPartByType(EntityUid sourceUid, ClockworkPartType partType)
-    {
-        if (!_xformQuery.TryGetComponent(sourceUid, out var sourceXform))
-            return null;
-
-        var mapId = sourceXform.MapID;
-        var sourceWorldPos = _transform.GetWorldPosition(sourceXform);
-
-        EntityUid? nearest = null;
-        var nearestDistSq = float.MaxValue;
-
-        var query = EntityQueryEnumerator<ClockworkPartComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var part, out var xform))
-        {
-            if (part.PartType != partType ||
-                xform.MapID != mapId ||
-                TerminatingOrDeleted(uid) ||
-                EntityManager.IsQueuedForDeletion(uid))
-            {
-                continue;
-            }
-
-            var distSq = (_transform.GetWorldPosition(xform) - sourceWorldPos).LengthSquared();
-            if (distSq < nearestDistSq)
-            {
-                nearestDistSq = distSq;
-                nearest = uid;
-            }
-        }
-
-        return nearest;
-    }
-
-    private void UpdateAllPinpointers()
-    {
-        var rule = _ruleSystem.GetRule();
-        var pinpointerQuery = EntityQueryEnumerator<ClockworkPinpointerComponent, PinpointerComponent>();
-        while (pinpointerQuery.MoveNext(out var uid, out var clockPin, out var pinpointer))
-        {
-            if (!pinpointer.IsActive)
-                continue;
-
-            if (rule?.Stage is not (ClockworkCultStage.NeedHeart or ClockworkCultStage.BreakSeals))
-            {
-                ClearPinpointer((uid, clockPin), pinpointer);
-                continue;
-            }
-
-            if (rule.Stage == ClockworkCultStage.NeedHeart)
-            {
-                _ruleSystem.RefreshRitualZones(rule);
-                if (clockPin.RitualTarget != null && clockPin.RitualZoneIndex >= 0 &&
-                    clockPin.RitualZoneIndex < rule.RitualZones.Count)
-                {
-                    var zone = rule.RitualZones[clockPin.RitualZoneIndex];
-                    if (_ruleSystem.IsRitualZoneAvailable(zone.Coords, rule) &&
-                        _transform.ToMapCoordinates(zone.Coords).MapId == Transform(uid).MapID)
-                    {
-                        clockPin.RitualTarget = zone.Coords;
-                        _pinpointer.SetTargetName((uid, pinpointer), zone.Name);
-                        continue;
-                    }
-                }
-                ClearPinpointer((uid, clockPin), pinpointer);
-                continue;
-            }
-
-            if (clockPin.RitualTarget != null)
-            {
-                clockPin.RitualTarget = null;
-                clockPin.RitualZoneIndex = -1;
-                _pinpointer.SetTargetName((uid, pinpointer), null);
-            }
-
-            var target = FindPartByType(uid, clockPin.TargetMode);
-            if (target == null)
-            {
-                foreach (var mode in PinpointerModes)
-                {
-                    target = FindPartByType(uid, mode);
-                    if (target != null)
-                    {
-                        clockPin.TargetMode = mode;
-                        break;
-                    }
-                }
-            }
-
-            if (target == null)
-            {
-                clockPin.ModeInitialized = false;
-                _pinpointer.SetActive((uid, pinpointer), false);
-            }
-
-            _pinpointer.SetTarget((uid, pinpointer), target);
-            SyncPinpointerAppearance(uid, pinpointer);
-        }
-    }
-
-    private void SyncPinpointerAppearance(EntityUid uid, PinpointerComponent pinpointer)
-    {
-        _appearance.SetData(uid, PinpointerVisuals.IsActive, pinpointer.IsActive);
-        _appearance.SetData(uid, PinpointerVisuals.TargetDistance, pinpointer.DistanceToTarget);
-    }
-
-    private static LocId GetPinpointerModeLocKey(ClockworkPartType mode)
-    {
-        return mode switch
-        {
-            ClockworkPartType.Dial => "clockwork-pinpointer-mode-dial",
-            ClockworkPartType.Upper => "clockwork-pinpointer-mode-upper",
-            ClockworkPartType.Lower => "clockwork-pinpointer-mode-lower",
-            _ => "clockwork-pinpointer-mode-dial",
-        };
     }
 }

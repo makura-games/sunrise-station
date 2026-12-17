@@ -135,12 +135,24 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         return true;
     }
 
+    public bool RewardConversion(EntityUid mind, ClockworkCultRuleComponent? rule = null, int amount = 200)
+    {
+        rule ??= _ruleSystem.GetRule();
+        if (rule == null || rule.HasRisen || !HasComp<MindComponent>(mind) ||
+            !_roles.MindHasRole<ClockworkCultistRoleComponent>(mind) || !rule.CountedMinds.Add(mind))
+            return false;
+
+        _ruleSystem.AdjustClockworkPower(amount, rule);
+        return true;
+    }
+
     public bool TryConvertCultist(EntityUid target, bool giveConversionItem = true, ClockworkCultRuleComponent? rule = null, bool silent = false)
     {
         if (!CanConvertToClockwork(target))
             return false;
 
-        rule ??= _ruleSystem.GetRule();
+        var activeRule = _ruleSystem.GetRuleEntity(expected: rule);
+        rule ??= activeRule?.Comp;
 
         if (HasComp<RevolutionaryComponent>(target))
             RemComp<RevolutionaryComponent>(target);
@@ -153,7 +165,6 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
                 _roles.MindRemoveRole<RevolutionaryRoleComponent>(mindId);
         }
 
-        // Базовые компоненты, фракции, CollectiveMind, язык, экшены и синхронизацию Reveal настраивает OnCultistStartup.
         var cultistComp = EnsureComp<ClockworkCultistComponent>(target);
 
         if (_mind.TryGetMind(target, out var targetMindId, out _))
@@ -161,7 +172,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
             _roles.MindAddRole(targetMindId, cultistComp.MindRoleCultistPrototypeId);
         }
 
-        _objectives.Bind(target, rule?.Owner);
+        _objectives.Bind(target, activeRule?.Owner);
         if (rule != null)
         {
             if (!silent && TryComp<ActorComponent>(target, out var actor))
@@ -188,9 +199,7 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
     public void GrantClockworkActions(EntityUid uid, ClockworkCultistComponent comp)
     {
         _actions.AddAction(uid, ref comp.StudyVeilAction, comp.ActionStudyVeilPrototypeId);
-        // Скарабеи и ИИ станции не используют свитки и заклинания Ратвара.
-        if (!_scarabQuery.HasComp(uid)
-            && !_stationAiHeldQuery.HasComp(uid)
+        if (!_stationAiHeldQuery.HasComp(uid)
             && !_stationAiCustomizationQuery.HasComp(uid))
         {
             _actions.AddAction(uid, ref comp.PrepareMagicAction, comp.ActionPrepareMagicPrototypeId);
@@ -234,7 +243,8 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         var nanoTrasenFactionId = cultistComp.NanoTrasenFactionId;
         var collectiveMindId = cultistComp.CollectiveMindId;
 
-        // Снятие экшенов выполняется в OnCultistShutdown без лишнего Dirty на удаляемом компоненте.
+        RemoveCultEquipment(target);
+
         RemComp<ClockworkCultistComponent>(target);
         RemComp<ClockworkRevealedComponent>(target);
 
@@ -352,7 +362,6 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
 
     private void OnContainerInserted(Entity<ClockworkCultistComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
-        // Имплант MindShield помещается в контейнер "implant" моба, а не вешает MindShieldComponent на самого моба.
         if (args.Container.ID != ImplanterComponent.ImplantSlotId)
             return;
 
@@ -377,12 +386,10 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
 
     private void OnHolyWaterDeconvert(Entity<ClockworkCultistComponent> ent, ref TryDeconvertClockworkCultistEvent args)
     {
+        var holyWaterReagent = ent.Comp.HolyWaterReagent;
         if (!TryDeconvertCultist(ent.Owner))
             return;
 
-        ent.Comp.HolyWaterExposureSeconds = 0;
-        ent.Comp.HolyWaterSymptoms = false;
-        ent.Comp.LastHolyWaterExposure = null;
         if (TryComp<SolutionManagerComponent>(ent.Owner, out var manager))
             RemoveHolyWater((ent.Owner, manager));
         foreach (var organ in _body.EnumerateOrgans<SolutionManagerComponent>(ent.Owner))
@@ -392,20 +399,24 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         {
             foreach (var (_, solution) in _solutions.EnumerateSolutions(owner))
             {
-                var quantity = solution.Comp.Solution.GetTotalPrototypeQuantity(ent.Comp.HolyWaterReagent);
+                var quantity = solution.Comp.Solution.GetTotalPrototypeQuantity(holyWaterReagent);
                 if (quantity > 0)
                     _solutions.RemoveReagent(solution, ent.Comp.HolyWaterReagent, quantity);
             }
         }
+    }
 
-        if (_inventorySystem.TryGetContainerSlotEnumerator(ent.Owner, out var slots))
+    private void RemoveCultEquipment(EntityUid target)
+    {
+        if (_inventorySystem.TryGetContainerSlotEnumerator(target, out var slots))
         {
             while (slots.NextItem(out var item, out var slot))
             {
-                if (TryComp<RestrictedFactionEquipmentComponent>(item, out var restricted) &&
+                if (TryComp<ClockworkOutsiderReactionComponent>(item, out var reaction) && reaction.IsWearable ||
+                    TryComp<RestrictedFactionEquipmentComponent>(item, out var restricted) &&
                     restricted.AllowedUsers.Components is { } components &&
                     Array.IndexOf(components, EntityManager.ComponentFactory.GetComponentName<ClockworkCultistComponent>()) >= 0)
-                    _inventorySystem.TryUnequip(ent.Owner, ent.Owner, slot.Name, silent: true, force: true);
+                    _inventorySystem.TryUnequip(target, target, slot.Name, silent: true, force: true);
             }
         }
     }

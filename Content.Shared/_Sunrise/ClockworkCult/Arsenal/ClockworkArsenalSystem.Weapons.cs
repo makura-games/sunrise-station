@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Flash;
 using Content.Shared.Hands;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
@@ -18,12 +19,21 @@ public sealed partial class ClockworkArsenalSystem
     private void InitializeWeapons()
     {
         SubscribeLocalEvent<ClockworkSwordComponent, UseInHandEvent>(OnSwordMenuUseInHand);
+        SubscribeLocalEvent<ClockworkBloodshedComponent, MeleeHitEvent>(OnBloodshed);
         SubscribeLocalEvent<ClockworkSwordsmanBuffComponent, GetMeleeDamageEvent>(OnSwordGetMeleeDamage);
         SubscribeLocalEvent<ClockworkSwordsmanBuffComponent, ComponentShutdown>(OnSwordsmanBuffShutdown);
         SubscribeLocalEvent<ClockworkSwordsmanBuffComponent, GotUnequippedHandEvent>(OnSwordsmanHandUnequipped);
         SubscribeLocalEvent<ClockworkSwordsmanBuffComponent, DroppedEvent>(OnSwordsmanDropped);
 
         SubscribeLocalEvent<ClockworkBucklerComponent, UseInHandEvent>(OnBucklerMenuUseInHand);
+        SubscribeLocalEvent<ClockworkBucklerFlashEnchantComponent, AfterFlashedEvent>(OnBucklerFlashed);
+    }
+
+    private void OnBucklerFlashed(Entity<ClockworkBucklerFlashEnchantComponent> buckler, ref AfterFlashedEvent args)
+    {
+        if (_net.IsServer && args.Used == buckler.Owner && !_cultistQuery.HasComp(args.Target))
+            _statusEffects.TryAddStatusEffectDuration(args.Target,
+                buckler.Comp.ConfusionStatusEffect, buckler.Comp.ConfusionDuration);
     }
 
     #region Общее радиальное меню чар и Часовой Меч
@@ -51,7 +61,6 @@ public sealed partial class ClockworkArsenalSystem
         if (!_cultistQuery.HasComponent(user))
             return false;
 
-        // Активируемая чара (Swordsman / Flash) или идущий транс блокируют открытие меню на Z.
         if (HasComp<ClockworkEnchantActivatableComponent>(weapon) || _swordsmanBuffQuery.HasComponent(weapon))
             return false;
 
@@ -77,6 +86,9 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnSwordsmanBuffShutdown(Entity<ClockworkSwordsmanBuffComponent> ent, ref ComponentShutdown args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         if (ent.Comp.AddedUnremoveable)
             RemComp<UnremoveableComponent>(ent.Owner);
 
@@ -107,7 +119,7 @@ public sealed partial class ClockworkArsenalSystem
         if (!_hands.IsHolding(user, sword.Owner, out _))
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-item-must-hold", ("item", sword.Owner)), user, user);
+                _popup.PopupEntity(Loc.GetString("clockwork-item-must-hold", ("item", sword.Owner)), user, user);
             return false;
         }
 
@@ -145,7 +157,7 @@ public sealed partial class ClockworkArsenalSystem
         Dirty(sword.Owner, buff);
 
         _audio.PlayPredicted(sword.Comp.SparksSound, sword.Owner, user);
-        _popup.PopupClient(Loc.GetString("clockwork-sword-swordsman-active"), user, user);
+        _popup.PopupEntity(Loc.GetString("clockwork-sword-swordsman-active"), user, user);
     }
 
     #endregion
@@ -162,26 +174,17 @@ public sealed partial class ClockworkArsenalSystem
         if (!_hands.IsHolding(user, buckler.Owner, out _))
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-item-must-hold", ("item", buckler.Owner)), user, user);
+                _popup.PopupEntity(Loc.GetString("clockwork-item-must-hold", ("item", buckler.Owner)), user, user);
             return false;
         }
 
         return true;
     }
 
-    public bool TryActivateBucklerFlash(Entity<ClockworkBucklerFlashEnchantComponent> buckler, EntityUid user)
-    {
-        if (!CanActivateBucklerFlash(buckler, user))
-            return false;
-
-        ActivateBucklerFlash(buckler, user);
-        return true;
-    }
-
     private void ActivateBucklerFlash(Entity<ClockworkBucklerFlashEnchantComponent> buckler, EntityUid user)
     {
         _audio.PlayPredicted(buckler.Comp.FlashSound, buckler.Owner, user);
-        _popup.PopupClient(Loc.GetString("clockwork-buckler-flashed"), user, user);
+        _popup.PopupEntity(Loc.GetString("clockwork-buckler-flashed"), user, user);
 
         if (_net.IsServer)
         {
@@ -210,9 +213,6 @@ public sealed partial class ClockworkArsenalSystem
                     continue;
 
                 _flash.Flash(target, user, buckler.Owner, buckler.Comp.FlashDuration, buckler.Comp.FlashStrength);
-                _statusEffects.TryAddStatusEffectDuration(target,
-                    buckler.Comp.RainbowStatusEffect,
-                    buckler.Comp.RainbowDuration);
             }
 
             if (_activeEnchantQuery.TryGetComponent(buckler.Owner, out var active))

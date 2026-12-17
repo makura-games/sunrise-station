@@ -1,5 +1,4 @@
 using Content.Server.Popups;
-using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Pinpointer;
 using Content.Shared.Verbs;
 using Robust.Shared.Map;
@@ -20,10 +19,20 @@ public sealed partial class PinpointerSystem
         SubscribeLocalEvent<PinpointerComponent, GetVerbsEvent<AlternativeVerb>>(AddSwitchVerb);
     }
 
-    private bool TryUpdateClockworkRitualTarget(Entity<PinpointerComponent> ent)
+    public void PointAt(Entity<PinpointerComponent> ent, EntityUid? target, EntityCoordinates? coordinates = null, string? name = null)
     {
-        if (!TryComp<ClockworkPinpointerComponent>(ent, out var clockwork) ||
-            clockwork.RitualTarget is not { } target)
+        ent.Comp.CoordinateTarget = coordinates;
+        SetTarget(ent.AsNullable(), target);
+        if (target == null)
+            SetTargetName(ent.AsNullable(), name);
+        SetActive(ent.AsNullable(), target != null || coordinates != null);
+        UpdateDirectionToTarget(ent.AsNullable());
+        UpdateAppearance(ent.AsNullable());
+    }
+
+    private bool TryUpdateCoordinateTarget(Entity<PinpointerComponent> ent)
+    {
+        if (ent.Comp.CoordinateTarget is not { } target)
             return false;
 
         var distance = Distance.Unknown;
@@ -38,18 +47,16 @@ public sealed partial class PinpointerSystem
                 distance = CalculateDistance(direction, ent.Comp);
             }
         }
+        var oldDistance = ent.Comp.DistanceToTarget;
         SetDistance(ent.AsNullable(), distance);
-        UpdateAppearance(ent.AsNullable());
+        if (oldDistance != ent.Comp.DistanceToTarget)
+            UpdateAppearance(ent.AsNullable());
         return true;
     }
 
     private void AddSwitchVerb(Entity<PinpointerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanInteract || !args.CanAccess)
-            return;
-
-        // Заводной компас переключает цели собственной логикой в HeartOfRatvarSystem.
-        if (HasComp<ClockworkPinpointerComponent>(ent))
+        if (!args.CanInteract || !args.CanAccess || ent.Comp.Component == null)
             return;
 
         var user = args.User;
@@ -73,6 +80,7 @@ public sealed partial class PinpointerSystem
             }
 
             var target = FindNextSunriseTargetFromComponent(ent.Owner, registration.Type, ent.Comp.Target);
+            ent.Comp.CoordinateTarget = null;
             SetTarget(ent.AsNullable(), target);
         }
 

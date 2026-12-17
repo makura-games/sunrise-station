@@ -31,3 +31,6 @@
       - FloorBrass
   - type: Stack
     stackType: SunriseFloorTileBrass
+  - type: Construction
+    graph: SunriseReplicaTiles
+    node: tiles

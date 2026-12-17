@@ -7,6 +7,10 @@ namespace Content.Shared._Sunrise.WorldConversion;
 [Prototype]
 public sealed partial class WorldConversionMapPrototype : IPrototype
 {
+    /// <summary>Схлопывать аномалии без сверхкритического события и выпадения ядра.</summary>
+    [DataField]
+    public bool CollapseAnomalies;
+
     /// <summary>Явные исключения из защиты родителей для разрушаемых вариантов; прямую защиту не отменяют.</summary>
     [DataField]
     public HashSet<EntProtoId> ProtectionExceptions = new();
@@ -14,6 +18,10 @@ public sealed partial class WorldConversionMapPrototype : IPrototype
     /// <summary>Приоритет родителей после прямого сопоставления.</summary>
     [DataField]
     public List<EntProtoId> ParentConversionPriority = new();
+
+    /// <summary>Превращения только указанного прототипа, без его потомков.</summary>
+    [DataField]
+    public Dictionary<EntProtoId, EntProtoId> ExactEntityConversions = new();
 
     /// <summary>
     /// Прототипы и их потомки, исключённые из повторной конверсии.

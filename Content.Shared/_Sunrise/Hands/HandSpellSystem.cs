@@ -91,7 +91,7 @@ public sealed partial class HandSpellSystem : EntitySystem
     public bool CanToggleHandSpell(EntityUid user, EntProtoId prototype, bool dropHeldItem = false,
         LocId? noFreeHandPopup = null, bool quiet = false)
     {
-        if (TerminatingOrDeleted(user) || !HasComp<HandsComponent>(user))
+        if (TerminatingOrDeleted(user) || !HasComp<HandsComponent>(user) || HasComp<BlockHandSpellComponent>(user))
             return false;
 
         if (TryGetHeldSpell(user, prototype, out _) || _hands.TryGetEmptyHand(user, out _) ||
@@ -118,7 +118,8 @@ public sealed partial class HandSpellSystem : EntitySystem
         if (TryGetHeldSpell(user, prototype, out var held))
             return TryDispel(held);
 
-        if (dropHeldItem && _hands.GetActiveItem(user) is { } item &&
+        if (dropHeldItem && !_hands.TryGetEmptyHand(user, out _) &&
+            _hands.GetActiveItem(user) is { } item &&
             !_hands.TryDrop(user, item, checkActionBlocker: false))
             return false;
 
@@ -143,6 +144,7 @@ public sealed partial class HandSpellSystem : EntitySystem
             && !TerminatingOrDeleted(ent.Owner)
             && !EntityManager.IsQueuedForDeletion(ent.Owner)
             && ent.Comp.InitialHolder is { } holder
+            && !HasComp<BlockHandSpellComponent>(holder)
             && _hands.IsHolding(holder, ent.Owner, out var hand)
             && (ent.Comp.PreserveOnReequip || hand == ent.Comp.InitialHand);
     }

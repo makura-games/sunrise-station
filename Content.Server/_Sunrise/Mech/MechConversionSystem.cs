@@ -12,9 +12,10 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.EntitySystems;
 using Content.Shared.Popups;
-using Content.Shared.Vehicle;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Vehicle.Systems;
 using Content.Shared.Whitelist;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Mech;
@@ -29,10 +30,12 @@ public sealed partial class MechConversionSystem : EntitySystem
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private SharedMechSystem _mechs = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<ConvertedMechComponent, ContainerVehicleEntryAttemptEvent>(OnEntry);
+        base.Initialize();
+        SubscribeLocalEvent<ConvertedMechComponent, ContainerIsInsertingAttemptEvent>(OnEntry);
         SubscribeLocalEvent<ConvertedMechComponent, DamageModifyEvent>(OnDamage);
         SubscribeLocalEvent<ConvertedMechComponent, ExaminedEvent>(OnExamined);
     }
@@ -62,9 +65,15 @@ public sealed partial class MechConversionSystem : EntitySystem
             return true;
         }
         if (_vehicles.TryGetOperator(entity.Owner, out var pilot) &&
-            !_whitelist.IsWhitelistPassOrNull(settings.OperatorWhitelist, pilot.Value.Owner) &&
-            !_vehicles.TryExit(entity.Owner))
-            return false;
+            !_whitelist.IsWhitelistPassOrNull(settings.OperatorWhitelist, pilot.Value.Owner))
+        {
+            var occupant = pilot.Value.Owner;
+            if (!_vehicles.TryExit(entity.Owner))
+                return false;
+            var sleep = GetPilotSleep(entity.Owner, settings);
+            if (sleep > TimeSpan.Zero)
+                _status.TryAddStatusEffectDuration(occupant, settings.PilotSleepEffect, sleep);
+        }
         var converted = EnsureComp<ConvertedMechComponent>(entity);
         converted.Profile = profile;
         Dirty(entity, converted);
@@ -83,11 +92,31 @@ public sealed partial class MechConversionSystem : EntitySystem
         return true;
     }
 
-    private void OnEntry(Entity<ConvertedMechComponent> entity, ref ContainerVehicleEntryAttemptEvent args)
+    private TimeSpan GetPilotSleep(EntityUid uid, MechConversionPrototype settings)
     {
+        if (MetaData(uid).EntityPrototype is not { } prototype || settings.PilotSleepByModel.Count == 0)
+            return settings.PilotSleep;
+
+        if (settings.PilotSleepByModel.TryGetValue(prototype.ID, out var direct))
+            return direct;
+
+        foreach (var (id, _) in _prototypes.EnumerateAllParents<EntityPrototype>(prototype.ID))
+        {
+            if (settings.PilotSleepByModel.TryGetValue(id, out var duration))
+                return duration;
+        }
+
+        return settings.PilotSleep;
+    }
+
+    private void OnEntry(Entity<ConvertedMechComponent> entity, ref ContainerIsInsertingAttemptEvent args)
+    {
+        if (args.Cancelled || !_vehicles.TryGetOperatorContainer(entity.Owner, out var seat) || args.Container != seat)
+            return;
+
         if (_prototypes.TryIndex(entity.Comp.Profile, out var settings) &&
-            !_whitelist.IsWhitelistPassOrNull(settings.OperatorWhitelist, args.Entering))
-            args.Cancelled = true;
+            !_whitelist.IsWhitelistPassOrNull(settings.OperatorWhitelist, args.EntityUid))
+            args.Cancel();
     }
 
     private void OnDamage(Entity<ConvertedMechComponent> entity, ref DamageModifyEvent args)

@@ -32,7 +32,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 300
+        damage: 100
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -51,16 +51,18 @@
     delay: 0
   - type: InteractionOutline
   - type: ClockworkStructure
-    castTimeModifier: 0.5
-    bonusRadius: 2.0
+    acceleratesEnchanting: true
     disguiseSound:
       path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
       params:
         maxDistance: 8
   - type: ClockworkAltar
+    excludedSpecies: [HumanoidXeno, Abductor, Predator, Demon, SunriseClockworkGolem]
     soulConsumption:
       deleteTarget: true
       requireMind: false
+      searchForOfflineSoul: true
+      ghostCheckOverride: true
       bodyRemainsPrototype: Ash
       remainsAtVessel: true
     convertPower: 200
@@ -89,15 +91,10 @@
     revealOnUnanchor: false
     revealOnInteractUsing: false
     disguisePrototypes:
-    - TableBrass
-    - TableWood
-    - Rack
-    - Girder
-    - Table
-    - TableReinforced
-    - TableGlass
-    - TableReinforcedGlass
-    - TableFancyBlack
+    - PottedPlant0
+    - Chair
+    - Stool
+    - GrilleBroken
 
 - type: entity
   parent: [BaseStructure, BaseStructureHealth]
@@ -157,8 +154,7 @@
     anchored: true
   - type: InteractionOutline
   - type: ClockworkStructure
-    castTimeModifier: 0.5
-    bonusRadius: 2.0
+    acceleratesEnchanting: true
   - type: AreaEffect
     automatic: false
     radius: 5
@@ -233,7 +229,7 @@
         spawn:
           SheetBrass1:
             min: 3
-            max: 6
+            max: 4
   - type: Transform
     anchored: true
   - type: Anchorable
@@ -241,8 +237,7 @@
     delay: 0
   - type: InteractionOutline
   - type: ClockworkStructure
-    castTimeModifier: 0.5
-    bonusRadius: 2.0
+    acceleratesEnchanting: true
   - type: Lathe
     staticPacks:
     - SunriseClockworkWorkshopStatic
@@ -252,11 +247,6 @@
     whitelist:
       components:
       - ClockworkCultist
-    conversionTargetMaterial: Brass
-    conversionRatios:
-      Steel: 5
-      Glass: 5
-      Plasteel: 2
   - type: Construction
     graph: SunriseRatvarWorkshop
     node: completed
@@ -278,15 +268,12 @@
     revealOnUnanchor: false
     revealOnInteractUsing: false
     disguisePrototypes:
-    - TableBrass
-    - TableWood
     - Rack
-    - Girder
     - Table
-    - TableReinforced
-    - TableGlass
-    - TableReinforcedGlass
-    - TableFancyBlack
+    - TableWood
+    - LockerSteel
+    - Girder
+    - Bookshelf
 
 - type: entity
   parent: [BaseStructure, BaseStructureHealth]
@@ -343,8 +330,7 @@
   - type: Appearance
   - type: InteractionOutline
   - type: ClockworkStructure
-    castTimeModifier: 0.25
-    bonusRadius: 5.0
+    acceleratesEnchanting: true
   - type: WorldConversionPulse
     enabled: true
     automatic: false
@@ -363,7 +349,6 @@
     tickInterval: 4
     captureRange: 3.0
     captureRangeStep: 2.0
-    maxCaptureRange: 15.0
     summonArkPowerCost: 250
   - type: UserInterface
     interfaces:
@@ -442,7 +427,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 800
+        damage: 500
       behaviors:
       - !type:DoActsBehavior
         acts: ["Destruction"]
@@ -450,8 +435,7 @@
     anchored: true
   - type: InteractionOutline
   - type: ClockworkStructure
-    castTimeModifier: 0.2
-    bonusRadius: 8.0
+    acceleratesEnchanting: true
   - type: WorldConversionPulse
     enabled: true
     automatic: false
@@ -605,7 +589,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 250
+        damage: 100
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -624,8 +608,7 @@
     delay: 0
   - type: InteractionOutline
   - type: ClockworkStructure
-    castTimeModifier: 0.5
-    bonusRadius: 2.0
+    acceleratesEnchanting: true
   - type: CogscarabFabricator
   - type: Construction
     graph: SunriseCogscarabFabricator
@@ -638,15 +621,12 @@
     revealOnUnanchor: false
     revealOnInteractUsing: false
     disguisePrototypes:
-    - TableBrass
-    - TableWood
     - Rack
-    - Girder
     - Table
-    - TableReinforced
-    - TableGlass
-    - TableReinforcedGlass
-    - TableFancyBlack
+    - TableWood
+    - LockerSteel
+    - Girder
+    - Bookshelf
 
 - type: entity
   parent: [BaseStructureDynamic, BaseStructureHealth]
@@ -697,11 +677,13 @@
     delay: 0
   - type: InteractionOutline
   - type: ClockworkStructure
-    castTimeModifier: 0.8
-    bonusRadius: 1.0
   - type: Construction
     graph: SunriseWallGear
     node: gear
+  - type: FloorMaterialCost
+    material: Brass
+    floor: FloorBrass
+    amount: 1
   - type: FactionMember
     factions:
     - ClockworkCult
@@ -765,7 +747,8 @@
     - ClockworkCult
 
 - type: entity
-  parent: WallBrass
+  # У WallBrass есть собственное разрушение при 150 урона и переход к обычной балке.
+  parent: [BaseWall, BaseStructureHealth]
   id: WallClock
   name: clockwork wall
   description: A resilient wall forged of brass gears and celestial metal.
@@ -774,6 +757,20 @@
     guides:
     - SunriseClockworkStructures
     - SunriseClockworkCult
+  - type: Sprite
+    sprite: Structures/Walls/brass.rsi
+  - type: Icon
+    sprite: Structures/Walls/brass.rsi
+  - type: IconSmooth
+    key: walls
+    base: brass
+  - type: Damageable
+    damageModifierSet: BrassMod
+  - type: ClockworkCultWall
+  - type: RCDDeconstructable
+    cost: 8
+    delay: 4
+    fx: EffectRCDDeconstruct4
   - type: Construction
     graph: SunriseWallGear
     node: wallClock
@@ -808,7 +805,7 @@
     damageModifierSet: Metallic
 
 - type: entity
-  parent: [BaseWall, StructureHealthWall]
+  parent: [BaseWall, BaseStructureHealth]
   id: WallClockFalse
   name: clockwork wall
   description: A resilient wall forged of brass gears and celestial metal.

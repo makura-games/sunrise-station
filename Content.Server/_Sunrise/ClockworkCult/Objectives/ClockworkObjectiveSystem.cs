@@ -141,7 +141,7 @@ public sealed partial class ClockworkObjectiveSystem : EntitySystem
             ClockworkObjectiveKind.Heart => (0, 1, snapshot.Stage >= ClockworkCultStage.BreakSeals),
             ClockworkObjectiveKind.Seals => (snapshot.TotalSeals - snapshot.RemainingSeals, snapshot.TotalSeals,
                 snapshot.Stage >= ClockworkCultStage.NeedsSummoning),
-            _ => (0, 1, snapshot.Stage == ClockworkCultStage.HasRisen),
+            _ => (0, 1, snapshot.Stage == ClockworkCultStage.HasRisen && rule.VictorySecured),
         };
 
         args.Progress = completed || target <= 0 ? 1f : Math.Clamp((float) current / target, 0f, 1f);
@@ -157,6 +157,7 @@ public sealed partial class ClockworkObjectiveSystem : EntitySystem
             ClockworkObjectiveKind.Ratvar => snapshot.Stage switch
             {
                 ClockworkCultStage.SummoningArk => Loc.GetString("clockwork-objective-ratvar-ark"),
+                ClockworkCultStage.HasRisen when rule.VictorySecured => Loc.GetString("clockwork-objective-ratvar-wave"),
                 ClockworkCultStage.HasRisen => Loc.GetString("clockwork-objective-ratvar-risen"),
                 ClockworkCultStage.HasFallen => Loc.GetString("clockwork-objective-ratvar-fallen"),
                 _ => name,

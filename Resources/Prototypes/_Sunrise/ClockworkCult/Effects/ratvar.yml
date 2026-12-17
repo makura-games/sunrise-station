@@ -94,6 +94,7 @@
     effects:
     - !type:SunriseDismantle
       requireBlocking: true
+      requireStructuralBarrier: true
       suppressExplosions: true
       preserveDrops: true
       effect: SunriseEffectClockworkSteam

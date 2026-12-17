@@ -161,6 +161,7 @@
     baseSprintSpeed: 4.5
   - type: ComplexInteraction
   - type: BorgVoice
+    selectedVoiceId: Sentrybot
   - type: UserInterface
     interfaces:
       enum.BorgVoiceUiKey.Key:
@@ -206,6 +207,10 @@
       movement:
         state: drone
   - type: Item
+  - type: CanEscapeInventory
+  - type: CanBeCarried
+    carrierWhitelist:
+      components: [ClockworkCultist]
   - type: Fixtures
     fixtures:
       fix1:
@@ -264,6 +269,15 @@
     relayOverlay: false
   - type: FlashImmunity
   - type: EmpImmune
+  - type: ShowHealthBars
+    damageContainers:
+    - Biological
+    - Inorganic
+    - Silicon
+    - Mech
+  - type: ShowHealthIcons
+    damageContainers:
+    - Biological
   - type: Alerts
   - type: Speech
     speechVerb: Robotic
@@ -289,6 +303,7 @@
   - type: DeleteOnTrigger
     keysIn: [clockwork-death]
   - type: Cogscarab
+  - type: BlockHandSpell
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.0
     baseSprintSpeed: 4.5
@@ -363,7 +378,7 @@
         restitution: 0.8
         density: 1
         mask:
-        - None
+        - SingularityConsumer
         layer:
         - None
   - type: MovementIgnoreGravity
@@ -673,4 +688,3 @@
       behaviors:
       - !type:GibBehavior
         recursive: false
-

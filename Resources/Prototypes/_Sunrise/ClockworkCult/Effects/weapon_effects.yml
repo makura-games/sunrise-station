@@ -49,34 +49,26 @@
   conditions:
   - !type:SunriseWhitelistCondition
     whitelist:
-      components: [BorgChassis]
+      components: [BorgChassis, SiliconLawBound]
   effects:
-  - !type:Emp
-    useUserAsOrigin: true
-    rangeModifier: 1.5
-    maxRange: 1.5
-    energyConsumption: 1500
-    duration: 10
-  - !type:SunriseEmpWave
-    radius: 1.5
+  - !type:SunriseContentsEffect
+    effects:
+    - !type:SunriseEmpTarget
+      energy: 1500
+      duration: 10
 
 - type: entityEffect
   id: SunriseClockworkSpearDisableOrganic
   conditions:
   - !type:SunriseWhitelistCondition
     blacklist:
-      components: [BorgChassis]
+      components: [BorgChassis, SiliconLawBound]
   effects:
-  - !type:Emp
-    useUserAsOrigin: true
-    rangeModifier: 1.2
-    maxRange: 1.2
-    energyConsumption: 5000
-    duration: 10
-  - !type:SunriseEmpWave
-    radius: 1.2
-  - !type:StaminaDamage
-    damage: 65
+  - !type:SunriseContentsEffect
+    effects:
+    - !type:SunriseEmpTarget
+      energy: 5000
+      duration: 10
 
 - type: entityEffect
   id: SunriseClockworkHammerCrush
@@ -98,22 +90,9 @@
     blacklist:
       components: [BibleUser]
   effects:
-  - !type:ModifyKnockdown
-    type: Update
-    time: 3
-    drop: true
-    force: true
-  - !type:HealthChange
-    ignoreResistances: false
-    interruptsDoAfters: true
-    useUserAsOrigin: true
-    damage:
-      types: { Blunt: 15 }
-  - !type:Emp
-    useUserAsOrigin: true
-    rangeModifier: 0.75
-    maxRange: 0.75
-    energyConsumption: 50
+  - !type:SunriseClockworkCrush
+    damage: 15
+    empEnergy: 50
     duration: 10
   - !type:SunrisePlaySound
     sound:
@@ -153,10 +132,6 @@
 - type: entityEffect
   id: SunriseClockworkSwordBloodshed
   effects:
-  - !type:ModifyBleed
-    amount: 12
-  - !type:SunriseBleedOut
-    amount: 100
   - !type:Emote
     emote: Scream
     showInChat: true
@@ -170,41 +145,14 @@
 - type: entityEffect
   id: SunriseClockworkBucklerPushoff
   effects:
-  - !type:ModifyKnockdown
-    type: Update
-    time: 2
-    drop: true
-    force: true
-  - !type:ModifyStatusEffect
-    effectProto: StatusEffectConfusion
-    type: Add
-    time: 10
-  - !type:ModifyStatusEffect
-    effectProto: StatusEffectSeeingRainbow
-    type: Add
-    time: 10
-    conditions:
-    - !type:SunriseWhitelistCondition
-      blacklist:
-        components: [BorgChassis]
-  - !type:SunriseKnockback
-    distance: 3
-    speed: 8
-    impactEffects:
-    - !type:HealthChange
-      ignoreResistances: false
-      interruptsDoAfters: true
-      useUserAsOrigin: true
-      damage:
-        types: { Blunt: 10 }
-    - !type:ModifyKnockdown
-      type: Update
-      time: 2
-      drop: true
-      force: true
-    - !type:SunrisePlaySound
-      sound:
-        path: /Audio/_Sunrise/ClockworkCult/smash.ogg
+  - !type:SunriseClockworkPushoff
+    stunChance: 0.6
+    stunDuration: 2
+    confusionDuration: 10
+    knockback:
+    - !type:SunriseKnockback
+      distance: 2
+      speed: 8
   - !type:SunrisePlaySound
     sound:
       collection: sparks

@@ -1045,7 +1045,8 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(hands.TryPickupAnyHand(actor1, midas2), Is.True);
             Assert.That(enchant.TryApplyMidasTouch(midas2, plasteel, actor1), Is.True);
             Assert.That(em.IsQueuedForDeletion(midas2), Is.True);
-            hands.TryDrop(actor1, midas2);
+            foreach (var held in hands.EnumerateHeld(actor1).ToArray())
+                hands.TryDrop(actor1, held, checkActionBlocker: false);
             em.DeleteEntity(midas2);
 
             var rods = em.SpawnEntity("PartRodMetal1", coords);
@@ -1055,7 +1056,8 @@ public sealed class ClockworkMagicAndArsenalTest
             Assert.That(hands.TryPickupAnyHand(actor1, rodAura), Is.True);
             Assert.That(enchant.TryApplyMidasTouch(rodAura, rods, actor1), Is.True);
             Assert.That(rodStack.Count, Is.EqualTo(1));
-            hands.TryDrop(actor1, rodAura);
+            foreach (var held in hands.EnumerateHeld(actor1).ToArray())
+                hands.TryDrop(actor1, held, checkActionBlocker: false);
             em.DeleteEntity(rodAura);
 
             var brass = em.SpawnEntity("SheetBrass1", coords);
@@ -1255,6 +1257,10 @@ public sealed class ClockworkMagicAndArsenalTest
             var swap = em.GetComponent<SelectableBorgModuleComponent>(module).ModuleSwapActionEntity;
             Assert.That(actionsSys.IsCooldownActive(em.GetComponent<ActionComponent>(swap!.Value)), Is.True);
             server.System<Robust.Shared.Containers.SharedContainerSystem>().Remove(module, chassis.ModuleContainer);
+            var borgDmgBefore = damageSys.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).GetTotal();
+            Assert.That(enchantSys.TryApplyEnchant(hammer, "ClockworkEnchantHammerCrush", cultist), Is.True);
+            em.EventBus.RaiseLocalEvent(hammer, new MeleeHitEvent([borg], cultist, hammer, new(), null));
+            Assert.That(damageSys.GetPositiveDamage((borg, em.GetComponent<DamageableComponent>(borg))).GetTotal(), Is.GreaterThan(borgDmgBefore));
 
             var throwTarget = em.SpawnEntity("MobHuman", coords.Offset(new Vector2(2, 0)));
             Assert.That(enchantSys.TryApplyEnchant(hammer, "ClockworkEnchantHammerKnockoff", cultist), Is.True);

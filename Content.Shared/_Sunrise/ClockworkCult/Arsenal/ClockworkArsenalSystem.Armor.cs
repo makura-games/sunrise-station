@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._Sunrise.ClockworkCult.Arsenal.Components;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Events;
@@ -34,7 +35,6 @@ public sealed partial class ClockworkArsenalSystem
         SubscribeLocalEvent<ClockworkEnchantActivatableComponent, ClockworkActivateEnchantActionEvent>(OnActivateEnchantAction);
         SubscribeLocalEvent<ClockworkEnchantActivatableComponent, UseInHandEvent>(OnEnchantActivatableUseInHand);
 
-        // Прерывание активных баффов при снятии, сбросе или дизенчанте.
         SubscribeLocalEvent<ClockworkRobeInvisBuffComponent, ComponentShutdown>(OnRobeInvisShutdown);
         SubscribeLocalEvent<ClockworkRobeInvisBuffComponent, GotUnequippedEvent>(OnRobeInvisUnequipped);
         SubscribeLocalEvent<ClockworkRobeInvisBuffComponent, DroppedEvent>(OnRobeInvisDropped);
@@ -63,7 +63,6 @@ public sealed partial class ClockworkArsenalSystem
 
         SubscribeLocalEvent<EnchantableItemComponent, ItemDisenchantedEvent>(OnItemDisenchanted);
 
-        // Кираса: пассивные чары Reflection и Absorb.
         SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, ItemEnchantedEvent>(OnCuirassReflectEnchanted);
         SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, ReflectedEvent>(OnCuirassReflected);
         SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, HitScanReflectAttemptEvent>(
@@ -76,7 +75,6 @@ public sealed partial class ClockworkArsenalSystem
         SubscribeLocalEvent<ClockworkArmorAbsorbEnchantComponent, InventoryRelayedEvent<DamageModifyEvent>>(
             OnCuirassAbsorb, after: [typeof(SharedArmorSystem)]);
 
-        // Перчатки и роба: хуки на носителе-культисте.
         SubscribeLocalEvent<ClockworkCultistComponent, MeleeAttackEvent>(OnCultistMeleeAttack);
         SubscribeLocalEvent<ClockworkCultistComponent, MeleeHitEvent>(OnCultistMeleeHit);
         SubscribeLocalEvent<ClockworkCultistComponent, GetMeleeAttackRateEvent>(OnCultistGetMeleeAttackRate);
@@ -108,8 +106,6 @@ public sealed partial class ClockworkArsenalSystem
         if (!_net.IsServer)
             return;
 
-        // Если предмет уже надет на культиста (или в руках для меча/баклера),
-        // сразу создаём и выдаём действие чары на панель без переэкипировки.
         var parent = Transform(ent.Owner).ParentUid;
         if (!_cultistQuery.HasComponent(parent))
             return;
@@ -136,8 +132,6 @@ public sealed partial class ClockworkArsenalSystem
 
         ent.Comp.ActionEntity = null;
 
-        // Удаление действия и отсоединение от контейнера выполняем только на сервере,
-        // чтобы клиент не дёргал DetachEntity/RemoveAction на сетевой сущности во время ApplyingState.
         if (!_net.IsServer || TerminatingOrDeleted(ent.Owner))
             return;
 
@@ -176,11 +170,10 @@ public sealed partial class ClockworkArsenalSystem
         if (TryComp<ClockworkBucklerFlashEnchantComponent>(ent.Owner, out var flash))
             return CanActivateBucklerFlash((ent.Owner, flash), user, quiet);
 
-        // Чара одежды или перчаток должна быть надета на самого активирующего культиста.
         if (!_clothing.IsEquipped(ent.Owner) || Transform(ent.Owner).ParentUid != user)
         {
             if (!quiet)
-                _popup.PopupClient(Loc.GetString("clockwork-clothing-must-equip", ("item", ent.Owner)), user, user);
+                _popup.PopupEntity(Loc.GetString("clockwork-clothing-must-equip", ("item", ent.Owner)), user, user);
             return false;
         }
 
@@ -245,7 +238,7 @@ public sealed partial class ClockworkArsenalSystem
             Dirty(ent.Owner, buff);
 
             _audio.PlayPredicted(invisSettings.SmokeSound, ent.Owner, user);
-            _popup.PopupClient(Loc.GetString("clockwork-robe-invis-active"), user, user);
+            _popup.PopupEntity(Loc.GetString("clockwork-robe-invis-active"), user, user);
             return true;
         }
 
@@ -263,7 +256,7 @@ public sealed partial class ClockworkArsenalSystem
 
             _movementSpeed.RefreshMovementSpeedModifiers(user);
             _audio.PlayPredicted(speedSettings.SwooshSound, ent.Owner, user);
-            _popup.PopupClient(Loc.GetString("clockwork-robe-speed-active"), user, user);
+            _popup.PopupEntity(Loc.GetString("clockwork-robe-speed-active"), user, user);
             return true;
         }
 
@@ -283,7 +276,7 @@ public sealed partial class ClockworkArsenalSystem
             Dirty(ent.Owner, buff);
 
             _audio.PlayPredicted(hardenSettings.ClashSound, ent.Owner, user);
-            _popup.PopupClient(Loc.GetString("clockwork-cuirass-hardened"), user, user);
+            _popup.PopupEntity(Loc.GetString("clockwork-cuirass-hardened"), user, user);
             return true;
         }
 
@@ -300,7 +293,7 @@ public sealed partial class ClockworkArsenalSystem
             Dirty(ent.Owner, buff);
 
             _audio.PlayPredicted(punchSettings.SmashSound, ent.Owner, user);
-            _popup.PopupClient(Loc.GetString("clockwork-gloves-fastpunch-active"), user, user);
+            _popup.PopupEntity(Loc.GetString("clockwork-gloves-fastpunch-active"), user, user);
             return true;
         }
 
@@ -318,7 +311,7 @@ public sealed partial class ClockworkArsenalSystem
             Dirty(ent.Owner, buff);
 
             _audio.PlayPredicted(fireSettings.SearSound, ent.Owner, user);
-            _popup.PopupClient(Loc.GetString("clockwork-gloves-fire-active"), user, user);
+            _popup.PopupEntity(Loc.GetString("clockwork-gloves-fire-active"), user, user);
             return true;
         }
 
@@ -352,11 +345,11 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnRobeInvisShutdown(Entity<ClockworkRobeInvisBuffComponent> ent, ref ComponentShutdown args)
     {
-        if (ent.Comp.AddedUnremoveable)
-            RemComp<UnremoveableComponent>(ent.Owner);
-
         if (_timing.ApplyingState)
             return;
+
+        if (ent.Comp.AddedUnremoveable)
+            RemComp<UnremoveableComponent>(ent.Owner);
 
         if (ent.Comp.Wearer is { } wearer && Exists(wearer))
         {
@@ -390,7 +383,7 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnRobeSpeedShutdown(Entity<ClockworkRobeSpeedBuffComponent> ent, ref ComponentShutdown args)
     {
-        if (ent.Comp.AddedUnremoveable)
+        if (!_timing.ApplyingState && ent.Comp.AddedUnremoveable)
             RemComp<UnremoveableComponent>(ent.Owner);
 
         if (ent.Comp.Wearer is { } wearer && Exists(wearer))
@@ -421,7 +414,6 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnCuirassReflectEnchanted(Entity<ClockworkArmorReflectEnchantComponent> ent, ref ItemEnchantedEvent args)
     {
-        // Если кираса зачарована прямо на теле культиста, сразу синхронизируем ReflectComponent.InRightPlace.
         if (_reflectQuery.TryGetComponent(ent.Owner, out var reflect))
         {
             reflect.InRightPlace = _clothing.IsEquipped(ent.Owner);
@@ -489,6 +481,9 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnHardenShutdown(Entity<ClockworkCuirassHardenBuffComponent> ent, ref ComponentShutdown args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         if (ent.Comp.AddedUnremoveable)
             RemComp<UnremoveableComponent>(ent.Owner);
         _pointLight.SetEnabled(ent.Owner, false);
@@ -514,8 +509,6 @@ public sealed partial class ClockworkArsenalSystem
         if (!dmg.AnyPositive() || dmg.GetTotal() <= FixedPoint2.Zero)
             return;
 
-        // Поглощаем только реальный внешний удар/выстрел или боевой урон,
-        // чтобы заряд Absorb не сгорал от лечения, удушья, яда или внутреннего кровотечения.
         var hasCombatDamage = false;
         foreach (var type in ent.Comp.CombatDamageTypes)
         {
@@ -548,6 +541,9 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnFastpunchShutdown(Entity<ClockworkGlovesFastpunchBuffComponent> ent, ref ComponentShutdown args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         if (ent.Comp.AddedUnremoveable)
             RemComp<UnremoveableComponent>(ent.Owner);
     }
@@ -564,6 +560,10 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnGlovesFireShutdown(Entity<ClockworkGlovesFireBuffComponent> ent, ref ComponentShutdown args)
     {
+        ent.Comp.LastHit = null;
+        if (_timing.ApplyingState)
+            return;
+
         if (ent.Comp.AddedUnremoveable)
             RemComp<UnremoveableComponent>(ent.Owner);
     }
@@ -602,7 +602,6 @@ public sealed partial class ClockworkArsenalSystem
 
     private void OnCultistMeleeAttack(Entity<ClockworkCultistComponent> cultist, ref MeleeAttackEvent args)
     {
-        // Любая атака ближнего боя (включая удар оружием в руках) прерывает камуфляж робы.
         BreakRobeCamouflage(cultist.Owner);
     }
 
@@ -611,10 +610,8 @@ public sealed partial class ClockworkArsenalSystem
         if (!args.IsHit || args.HitEntities.Count == 0)
             return;
 
-        // Прерываем камуфляж робы при успешном ударе.
         BreakRobeCamouflage(cultist.Owner);
 
-        // Чары перчаток срабатывают только при безоружной атаке руками самого культиста.
         if (args.Weapon != cultist.Owner)
             return;
 
@@ -628,7 +625,9 @@ public sealed partial class ClockworkArsenalSystem
         {
             foreach (var target in args.HitEntities)
             {
-                if (_cultistQuery.HasComponent(target) || !_mobStateQuery.HasComponent(target))
+                var borg = _borgQuery.HasComp(target);
+                if (_cultistQuery.HasComp(target) || !_mobStateQuery.HasComp(target) ||
+                    (!borg && !IsOrganic(target)))
                     continue;
 
                 if (_bibleUserQuery.HasComponent(target))
@@ -637,9 +636,9 @@ public sealed partial class ClockworkArsenalSystem
                 }
                 else
                 {
-                    _stun.TryAddParalyzeDuration(target, stunSettings.ParalyzeDuration, visualized: true);
-                    _stun.TryKnockdown(target, stunSettings.KnockdownDuration, refresh: true, force: true);
-                    _stutter.DoStutter(target, stunSettings.StutterDuration, refresh: true);
+                    _stun.TryUpdateParalyzeDuration(target, stunSettings.ParalyzeDuration, visualized: true);
+                    if (!borg)
+                        _stutter.DoStutter(target, stunSettings.StutterDuration, refresh: true);
 
                     _audio.PlayPvs(stunSettings.EGlovesSound, target);
                     _popup.PopupEntity(Loc.GetString("clockwork-gloves-stunned"), target, args.User);
@@ -652,11 +651,12 @@ public sealed partial class ClockworkArsenalSystem
             }
         }
 
-        if (_fireBuffQuery.TryGetComponent(gloves.Value, out var fireBuff))
+        if (_fireBuffQuery.TryGetComponent(gloves.Value, out var fireBuff) && fireBuff.LastHit != args)
         {
-            foreach (var target in args.HitEntities)
+            fireBuff.LastHit = args;
+            foreach (var target in args.HitEntities.Distinct())
             {
-                if (_cultistQuery.HasComponent(target) || !_mobStateQuery.HasComponent(target))
+                if (_cultistQuery.HasComp(target) || !_mobStateQuery.HasComp(target) || !IsOrganic(target))
                     continue;
 
                 RaiseLocalEvent(new IgniteFactionEquipmentHostileEvent(target, fireBuff.FireStacks, args.User));

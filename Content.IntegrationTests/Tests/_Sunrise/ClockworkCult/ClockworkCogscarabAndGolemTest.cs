@@ -325,7 +325,7 @@ public sealed class ClockworkCogscarabAndGolemTest
     [Test]
     public async Task FabricatorRestartsIntervalOnReveal()
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var em = server.EntMan;
         var disguise = server.System<DisguiseSystem>();
@@ -363,6 +363,14 @@ public sealed class ClockworkCogscarabAndGolemTest
             Assert.That(fab.NextProduction, Is.EqualTo(timing.CurTime + TimeSpan.FromSeconds(120)));
             Assert.That(fab.ReadySlots, Is.EqualTo(1));
             Assert.That(em.HasComponent<GhostRoleComponent>(uid), Is.True);
+
+            var takeRole = new TakeGhostRoleEvent(pair.Player!);
+            em.EventBus.RaiseLocalEvent(uid, ref takeRole);
+            Assert.That(takeRole.TookRole, Is.True);
+            Assert.That(fab.ReadySlots, Is.Zero);
+            Assert.That(fab.ProducedEntities, Has.Count.EqualTo(1));
+            Assert.That(em.HasComponent<CogscarabComponent>(fab.ProducedEntities[0]), Is.True);
+            Assert.That(em.HasComponent<GhostRoleComponent>(uid), Is.False);
         });
         await pair.CleanReturnAsync();
     }

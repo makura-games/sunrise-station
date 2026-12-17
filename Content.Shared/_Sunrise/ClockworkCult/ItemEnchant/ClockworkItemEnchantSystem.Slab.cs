@@ -2,9 +2,12 @@ using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
+using Content.Shared._Sunrise.EntityEffects.Effects.Transform;
 using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared._Sunrise.StatusEffects;
 using Content.Shared.Bible.Components;
+using Content.Shared.Construction;
+using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
@@ -37,7 +40,9 @@ using Content.Shared.Stunnable;
 using Content.Shared.Teleportation.Systems;
 using Content.Shared.Timing.Components;
 using Content.Shared.Tools.Components;
+using Content.Shared.Tools.Systems;
 using Content.Shared.Wall;
+using Content.Shared.Wires;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
@@ -60,6 +65,7 @@ public sealed partial class ClockworkItemEnchantSystem
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private SharedEmpSystem _emp = default!;
     [Dependency] private SharedDoorSystem _door = default!;
+    [Dependency] private WeldableSystem _weldable = default!;
     [Dependency] private LockSystem _lock = default!;
     [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
     [Dependency] private SharedCuffableSystem _cuffable = default!;
@@ -122,8 +128,8 @@ public sealed partial class ClockworkItemEnchantSystem
     {
         SubscribeLocalEvent<ClockworkSlabComponent, AfterInteractEvent>(OnSlabAfterInteract);
         SubscribeLocalEvent<ClockworkStructureComponent, InteractUsingEvent>(OnSlabStructureInteract,
-            before: [typeof(Content.Shared.Construction.SharedConstructionSystem),
-                typeof(Content.Shared.Construction.EntitySystems.AnchorableSystem)]);
+            before: [typeof(SharedConstructionSystem),
+                typeof(AnchorableSystem)]);
 
         SubscribeLocalEvent<ClockworkSlabComponent, UseInHandEvent>(OnSlabUseInHand, before: new[] { typeof(SharedEmitSoundSystem) });
         SubscribeLocalEvent<ClockworkSlabComponent, DisguiseStateChangedEvent>(OnSlabDisguiseStateChanged);
@@ -430,7 +436,6 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!_slabQuery.Resolve(slab, ref slab.Comp, false))
             return false;
 
-        // Замаскированная под плюшку плита не применяет чары.
         if (_disguise.IsDisguised(slab.Owner))
             return false;
 
@@ -443,7 +448,6 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!_activeEnchantQuery.TryGetComponent(slab.Owner, out var activeEnchant))
             return false;
 
-        // Короткий блинк до 7 тайлов работает на расстоянии и должен проверяться до CanReach.
         if (activeEnchant.EnchantId == slab.Comp.TeleportEnchant)
             return CanStartShortTeleport((slab.Owner, slab.Comp), clickLocation, user, quiet);
 
@@ -517,10 +521,7 @@ public sealed partial class ClockworkItemEnchantSystem
         }
 
         if (activeEnchant.EnchantId == slab.Comp.KnockEnchant)
-        {
-            DoSlabKnock(slab, activeEnchant, targetUid, user);
-            return true;
-        }
+            return DoSlabKnock(slab, activeEnchant, targetUid, user);
 
         if (activeEnchant.EnchantId == slab.Comp.HealEnchant)
         {
@@ -672,7 +673,7 @@ public sealed partial class ClockworkItemEnchantSystem
             return;
         }
 
-        _stun.TryUpdateParalyzeDuration(target, slab.Comp.StunParalyzeDuration);
+        _stun.TryKnockdown(target, slab.Comp.StunKnockdownDuration, force: true);
         _stamina.TakeStaminaDamage(target, slab.Comp.StunStaminaDamage, source: user, with: slab.Owner);
         if (TryComp<StaminaComponent>(target, out var stamina) && !stamina.Critical &&
             _statusEffects.TryUpdateStatusEffectDuration(target, slab.Comp.StaminaDrainEffect, out var effect,
@@ -685,9 +686,8 @@ public sealed partial class ClockworkItemEnchantSystem
 
         if (_borgQuery.HasComponent(target))
         {
-            var coords = _transform.GetMapCoordinates(target);
-            TriggerClockworkEmpPulse(coords, slab.Comp.StunBorgEmpRange, slab.Comp.StunBorgEmpEnergy, slab.Comp.StunBorgEmpDuration, user);
-            _expandingWave.SpawnEmpWave(coords, slab.Comp.StunBorgEmpRange);
+            _effects.ApplyEffect(target, SunriseEmpTarget.WithContents(slab.Comp.StunBorgEmpEnergy,
+                slab.Comp.StunBorgEmpDuration), user: user);
         }
         else
         {
@@ -713,14 +713,25 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!_slabQuery.Resolve(slab, ref slab.Comp, false))
             return false;
 
-        var canOpenDoor = _doorQuery.TryGetComponent(target, out var door)
-            && (door.State != DoorState.Open || (_doorBoltQuery.TryGetComponent(target, out var boltCheck) && boltCheck.BoltsDown));
+        if (_weldable.IsWelded(target))
+            return false;
+
+        if (_doorQuery.TryComp(target, out var door))
+        {
+            if (door.State == DoorState.Welded ||
+                TryComp<WiresPanelSecurityComponent>(target, out var panel) && panel.SecurityLevel == "maxSecurity")
+                return false;
+
+            return door.State == DoorState.Closed ||
+                   _doorBoltQuery.TryComp(target, out var bolts) && bolts.BoltsDown;
+        }
+
         var canOpenStorage = _storageQuery.TryGetComponent(target, out var storage)
             && (!storage.Open || (_lockQuery.TryGetComponent(target, out var lockCheck) && lockCheck.Locked));
         var canUncuff = _cuffableQuery.TryGetComponent(target, out var cuffable)
             && _cuffable.TryGetLastCuff((target, cuffable), out _);
 
-        return canOpenDoor || canOpenStorage || canUncuff;
+        return canOpenStorage || canUncuff;
     }
 
     /// <summary>
@@ -738,47 +749,62 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!CanSlabKnock((slab.Owner, slab.Comp), target))
             return false;
 
-        DoSlabKnock((slab.Owner, slab.Comp), activeEnchant, target, user);
-        return true;
+        return DoSlabKnock((slab.Owner, slab.Comp), activeEnchant, target, user);
     }
 
-    private void DoSlabKnock(
+    private bool DoSlabKnock(
         Entity<ClockworkSlabComponent> slab,
         ActiveItemEnchantComponent activeEnchant,
         EntityUid target,
         EntityUid user)
     {
+        if (!_cultistQuery.HasComp(user) || activeEnchant.EnchantId != slab.Comp.KnockEnchant ||
+            activeEnchant.RemainingCharges <= 0 || !_activeEnchantQuery.TryComp(slab, out var current) ||
+            current != activeEnchant)
+            return false;
+
         if (!_net.IsServer)
-            return;
+            return true;
 
-        if (_doorQuery.TryGetComponent(target, out var door)
-            && (door.State != DoorState.Open || (_doorBoltQuery.TryGetComponent(target, out var boltCheck) && boltCheck.BoltsDown)))
+        var changed = false;
+        if (_doorQuery.TryComp(target, out var door))
         {
-            if (_doorBoltQuery.TryGetComponent(target, out var bolt))
-                _door.SetBoltsDown((target, bolt), false, user);
+            if (_doorBoltQuery.TryComp(target, out var bolts) && bolts.BoltsDown)
+            {
+                if (!_door.TrySetBoltDown((target, bolts), false, user))
+                    return false;
 
-            if (door.State == DoorState.Welded)
-                _door.SetState(target, DoorState.Closed, door);
+                changed = !bolts.BoltsDown;
+            }
 
-            _door.StartOpening(target, door, user);
+            if (door.State == DoorState.Closed && _door.TryOpen(target, door, quiet: true))
+                changed |= door.State is DoorState.Opening or DoorState.Open;
         }
-        else if (_storageQuery.TryGetComponent(target, out var storage)
-                 && (!storage.Open || (_lockQuery.TryGetComponent(target, out var lockCheck) && lockCheck.Locked)))
+        else if (_storageQuery.TryComp(target, out var storage))
         {
-            if (_lockQuery.TryGetComponent(target, out var lockComp))
+            if (_lockQuery.TryComp(target, out var lockComp) && lockComp.Locked)
+            {
                 _lock.Unlock(target, user, lockComp);
+                changed = !lockComp.Locked;
+            }
 
-            _entityStorage.OpenStorage((target, storage), user);
+            if (!storage.Open && _entityStorage.TryOpenStorage(user, target, silent: true))
+                changed |= storage.Open;
         }
-        else if (_cuffableQuery.TryGetComponent(target, out var cuffable)
+        else if (_cuffableQuery.TryComp(target, out var cuffable)
                  && _cuffable.TryGetLastCuff((target, cuffable), out var cuff))
         {
+            var before = cuffable.CuffedHandCount;
             _cuffable.Uncuff(target, user, cuff.Value);
+            changed = cuffable.CuffedHandCount < before;
         }
+
+        if (!changed)
+            return false;
 
         _audio.PlayPvs(slab.Comp.KnockSound, target);
         _popup.PopupEntity(Loc.GetString("clockwork-slab-knock-success", ("target", target)), target, user);
-        DeductCharge((slab.Owner, activeEnchant), 1, user);
+        return DeductCharge((slab.Owner, activeEnchant), 1, user);
     }
 
     #endregion
@@ -806,7 +832,7 @@ public sealed partial class ClockworkItemEnchantSystem
 
         if (!IsReformableWall(target))
         {
-            if (!quiet)
+            if (!quiet && _net.IsServer)
                 _popup.PopupEntity(Loc.GetString("clockwork-slab-reform-invalid-target"), target, user);
             return false;
         }
@@ -871,7 +897,6 @@ public sealed partial class ClockworkItemEnchantSystem
         if (!_slabQuery.Resolve(slab, ref slab.Comp, false))
             return false;
 
-        // На клиенте список структур ограничен PVS, поэтому наличие алтарей проверяет сервер.
         if (!_net.IsServer)
             return true;
 
@@ -886,21 +911,6 @@ public sealed partial class ClockworkItemEnchantSystem
             _popup.PopupEntity(Loc.GetString("clockwork-slab-teleport-no-altars"), slab.Owner, user);
 
         return false;
-    }
-
-    /// <summary>
-    /// Открывает радиальное меню выбора закреплённых алтарей для дальней телепортации.
-    /// </summary>
-    public bool TryOpenTeleportMenu(Entity<ClockworkSlabComponent?> slab, EntityUid user)
-    {
-        if (!_slabQuery.Resolve(slab, ref slab.Comp, false))
-            return false;
-
-        if (!CanOpenTeleportMenu((slab.Owner, slab.Comp), user))
-            return false;
-
-        DoOpenTeleportMenu((slab.Owner, slab.Comp), user);
-        return true;
     }
 
     private void DoOpenTeleportMenu(Entity<ClockworkSlabComponent> slab, EntityUid user)
@@ -1009,20 +1019,6 @@ public sealed partial class ClockworkItemEnchantSystem
         }
 
         return true;
-    }
-
-    /// <summary>
-    /// Запускает DoAfter короткого блинка в точку <paramref name="targetCoords"/>.
-    /// </summary>
-    public bool TryStartShortTeleport(Entity<ClockworkSlabComponent?> slab, EntityCoordinates targetCoords, EntityUid user)
-    {
-        if (!_slabQuery.Resolve(slab, ref slab.Comp, false))
-            return false;
-
-        if (!CanStartShortTeleport((slab.Owner, slab.Comp), targetCoords, user))
-            return false;
-
-        return DoStartShortTeleport((slab.Owner, slab.Comp), targetCoords, user);
     }
 
     private bool DoStartShortTeleport(Entity<ClockworkSlabComponent> slab, EntityCoordinates targetCoords, EntityUid user)

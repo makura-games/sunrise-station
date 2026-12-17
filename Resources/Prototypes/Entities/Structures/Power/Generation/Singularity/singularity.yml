@@ -49,6 +49,8 @@
         - SingularityLayer
         layer:
         - SingularityLayer
+        # Sunrise added - контакты с поглощающей фигурой
+        - SingularityConsumer
   - type: Singularity
     energy: 180
     level: 1

@@ -1,5 +1,6 @@
 - type: worldConversionMap
   id: ClockworkWorldConversion
+  collapseAnomalies: true
   parentConversionPriority: [AirlockGlass]
   # Разрушаемые ветви используют базовую геометрию неразрушаемых родителей.
   protectionExceptions: [Airlock, AirlockGlass, WallPlastitanium]
@@ -112,6 +113,9 @@
     Catwalk: SunriseClockworkCatwalk
     BaseGirder: SunriseClockworkGirder
     SheetSteel: SheetBrass
+    CultRunicMetal: SheetBrass
+    BaseSecretDoor: WallClockFalse
+    BaseReinforcedSecretDoor: WallClockFalse
     DrinkColaCan: SunriseDrinkCogChampCan
     DrinkIcedTeaCan: SunriseDrinkCogChampCan
     DrinkLemonLimeCan: SunriseDrinkCogChampCan
@@ -178,8 +182,7 @@
     AirlockGlass: PinionAirlockGlass
     Airlock: PinionAirlock
     MobMouse: SunriseMobClockworkMouse
+  exactEntityConversions:
     MobCorgiIan: SunriseMobClockworkIan
-    MobCorgiIanPup: SunriseMobClockworkIan
-    MobCorgi: SunriseMobClockworkIan
   tagConversions:
     Table: TableBrass

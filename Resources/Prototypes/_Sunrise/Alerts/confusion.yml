@@ -1,0 +1,7 @@
+- type: alert
+  id: SunriseConfusionAlert
+  icons:
+  - sprite: /Textures/_Sunrise/Effects/confusion.rsi
+    state: confusion
+  name: alerts-sunrise-confusion-name
+  description: alerts-sunrise-confusion-desc

@@ -60,9 +60,13 @@ public sealed partial class ClockworkBorgUpgradeSystem
         if (!_upgradeQuery.TryGetComponent(used, out var upgradeComp))
             return false;
 
+        var firstConversion = !_cultistQuery.HasComp(borg.Owner);
         var preset = _serialization.CreateCopy(upgradeComp.Preset, notNullableOverride: true);
         if (!ConvertBorgFull(borg, preset))
             return false;
+
+        if (firstConversion && _mind.TryGetMind(borg.Owner, out var mind, out _))
+            _cultist.RewardConversion(mind);
 
         QueueDel(used);
 

@@ -26,6 +26,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
@@ -64,6 +65,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     [Dependency] private EntityQuery<ActiveItemEnchantComponent> _activeEnchantQuery = default!;
     [Dependency] private EntityQuery<ClockworkStructureComponent> _clockworkStructureQuery = default!;
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
+    [Dependency] private EntityQuery<CogscarabComponent> _scarabQuery = default!;
     [Dependency] private EntityQuery<HeartOfRatvarComponent> _heartQuery = default!;
     [Dependency] private EntityQuery<MetaDataComponent> _metaQuery = default!;
 
@@ -75,8 +77,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     private sealed record SelectItemChoice(EntityUid Item) : EnchantMenuChoice;
     private sealed record EnchantItemChoice(EntityUid Item, ProtoId<ItemEnchantPrototype> Enchant) : EnchantMenuChoice;
 
-    // Верхние границы растут при появлении компонентов; удаление источника может лишь расширить запрос.
-    private float _maxStructureBonusRadius;
     private float _maxHeartEnchantRange;
     private ulong _nextMenuEntryId;
 
@@ -103,8 +103,8 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         {
             _menus.Clear();
             _slabMenus.Clear();
+            _maxHeartEnchantRange = 0f;
         });
-        SubscribeLocalEvent<ClockworkStructureComponent, ComponentStartup>(OnStructureStartup);
         SubscribeLocalEvent<HeartOfRatvarComponent, ComponentInit>(OnHeartInit);
 
         InitializeMidas();
@@ -126,7 +126,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private void OnRadialSelectorSelected(EntityUid uid, UserInterfaceComponent comp, RadialSelectorSelectedMessage args)
     {
-        // Игнорируем сообщения от чужих UI-ключей (например, Teleport/Disguise у плиты).
         if (!Equals(args.UiKey, RadialSelectorUiKey.Key)
             || !_menus.TryGetValue((uid, args.Actor), out var menu)
             || !menu.Entries.TryGetValue(args.SelectedId, out var choice))
@@ -171,7 +170,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private void OnEnchantableInsertedIntoContainer(Entity<EnchantableItemComponent> ent, ref EntGotInsertedIntoContainerMessage args)
     {
-        // Если предмет убрали не в инвентарь/руку культиста (например, в ящик или шкаф), закрываем открытое меню чар и на предмете, и на экшенах.
         if (!_cultistQuery.HasComponent(args.Container.Owner))
             CloseEnchantMenusForItem(ent.Owner);
     }
@@ -228,12 +226,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         return id;
     }
 
-    private void OnStructureStartup(Entity<ClockworkStructureComponent> ent, ref ComponentStartup args)
-    {
-        if (float.IsFinite(ent.Comp.BonusRadius))
-            _maxStructureBonusRadius = Math.Max(_maxStructureBonusRadius, ent.Comp.BonusRadius);
-    }
-
     private void OnHeartInit(Entity<HeartOfRatvarComponent> ent, ref ComponentInit args)
         => TrackHeartRange(ent.Comp);
 
@@ -272,15 +264,12 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         if (!_cultistQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        if (_scarabQuery.HasComponent(ent.Owner))
-            return false;
-
         if (TryGetHeldMidasAura(ent.Owner, out _))
             return true;
 
         var items = GetEnchantableItems(ent.Owner);
         var canMidas = CanUseMidasTouch(ent.Owner);
-        var hasHeartNear = IsHeartNear(ent.Owner);
+        var hasHeartNear = !_scarabQuery.HasComp(ent.Owner) && IsHeartNear(ent.Owner);
 
         if (items.Count == 0 && !canMidas && !hasHeartNear)
         {
@@ -308,7 +297,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private bool PrepareMagic(Entity<ClockworkCultistComponent> ent, EntityUid uiSource)
     {
-        // Если в руке уже есть активная аура Мидаса — развеиваем её.
         if (TryGetHeldMidasAura(ent.Owner, out var held))
         {
             if (_net.IsServer)
@@ -320,7 +308,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
             return true;
         }
 
-        // Если в активной руке уже есть зачаровываемый предмет — сразу открываем его меню чар.
         if (_hands.TryGetActiveItem(ent.Owner, out var activeItem)
             && _enchantableQuery.TryGetComponent(activeItem.Value, out var enchantable))
         {
@@ -340,13 +327,12 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         if (!_cultistQuery.HasComponent(user))
             return false;
 
-        // Идентификаторы принадлежат серверному сеансу; клиент получает готовые записи через BUI.
         if (!_net.IsServer)
             return true;
 
         var items = GetEnchantableItems(user);
         var canMidas = CanUseMidasTouch(user);
-        var hasHeartNear = IsHeartNear(user);
+        var hasHeartNear = !_scarabQuery.HasComp(user) && IsHeartNear(user);
 
         if (items.Count == 0 && !canMidas && !hasHeartNear)
         {
@@ -433,30 +419,26 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         return Math.Max(1, cost);
     }
 
-    /// <summary>
-    /// Возвращает задержку каста с настроенным множителем ближайших закреплённых структур культа.
-    /// </summary>
-    public TimeSpan GetCastDelay(TimeSpan baseDelay, EntityUid user)
+    /// <summary>На своей или соседней клетке достаточно одной открытой постройки. Сердце зачаровывается без ускорения.</summary>
+    public TimeSpan GetCastDelay(TimeSpan baseDelay, EntityUid user, EntityUid? target = null)
     {
-        var modifier = float.PositiveInfinity;
-        var userCoords = _transform.GetMapCoordinates(user);
-        var structures = _lookup.GetEntitiesInRange<ClockworkStructureComponent>(
-            userCoords, MathF.BitIncrement(_maxStructureBonusRadius), LookupFlags.All | LookupFlags.Approximate);
-        foreach (var (uid, structure) in structures)
-        {
-            if (!_xformQuery.TryComp(uid, out var xform) || !xform.Anchored || _disguise.IsDisguised(uid) ||
-                !float.IsFinite(structure.BonusRadius) || structure.BonusRadius < 0f ||
-                !float.IsFinite(structure.CastTimeModifier) || structure.CastTimeModifier < 0f ||
-                !_transform.GetMapCoordinates(uid, xform).InRange(userCoords, structure.BonusRadius))
-            {
-                continue;
-            }
+        if (_heartQuery.HasComp(target) || !_xformQuery.TryComp(user, out var xform) ||
+            xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return baseDelay;
 
-            // Перекрывающиеся ауры не перемножаются: действует наибольшее ускорение.
-            modifier = Math.Min(modifier, structure.CastTimeModifier);
+        var center = _maps.CoordinatesToTile(gridUid, grid, xform.Coordinates);
+        for (var x = -1; x <= 1; x++)
+        for (var y = -1; y <= 1; y++)
+        {
+            foreach (var uid in _maps.GetAnchoredEntities(gridUid, grid, center + new Vector2i(x, y)))
+            {
+                if (_clockworkStructureQuery.TryComp(uid, out var structure) && structure.AcceleratesEnchanting &&
+                    !EntityManager.IsQueuedForDeletion(uid) && !_disguise.IsDisguised(uid))
+                    return baseDelay / 2;
+            }
         }
 
-        return TimeSpan.FromSeconds(baseDelay.TotalSeconds * (float.IsFinite(modifier) ? modifier : 1f));
+        return baseDelay;
     }
 
     /// <summary>
@@ -473,7 +455,7 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
         if (!_proto.TryIndex(enchantId, out var enchantProto))
             return;
 
-        var delay = GetCastDelay(enchantProto.CastDelay, user);
+        var delay = GetCastDelay(enchantProto.CastDelay, user, item.Owner);
 
         var ev = new ClockworkEnchantDoAfterEvent(enchantId.Id);
         var doAfterArgs = new DoAfterArgs(EntityManager, user, delay, ev, item.Owner, target: item.Owner)
@@ -501,7 +483,6 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private void SendInstantPreparationStart(DoAfterEvent args, string message)
     {
-        // Мгновенный DoAfter вызывает обработчик до возврата из TryStartDoAfter.
         if (!args.DoAfter.Completed)
             SendPreparationMessage(args.User, message);
     }
@@ -515,6 +496,16 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
     private List<(EntityUid Entity, string Name, string? PrototypeId)> GetEnchantableItems(EntityUid user)
     {
         var list = new List<(EntityUid Entity, string Name, string? PrototypeId)>();
+        if (_scarabQuery.HasComp(user))
+        {
+            foreach (var held in _hands.EnumerateHeld(user))
+            {
+                if (_enchantableQuery.HasComp(held))
+                    list.Add(CreateItemEntry(held));
+            }
+            return list;
+        }
+
         var seen = new HashSet<EntityUid>();
 
         foreach (var entity in _inventory.GetHandOrInventoryEntities(user))
@@ -585,8 +576,13 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
 
     private bool IsItemAccessibleForEnchant(EntityUid item, EntityUid user)
     {
-        return _cultistQuery.HasComponent(user) &&
-               (_enchant.IsItemAccessibleForEnchant(item, user) || IsHeartAccessibleForEnchant(item, user));
+        if (!_cultistQuery.HasComponent(user))
+            return false;
+
+        if (_scarabQuery.HasComp(user))
+            return _hands.IsHolding(user, item);
+
+        return _enchant.IsItemAccessibleForEnchant(item, user) || IsHeartAccessibleForEnchant(item, user);
     }
 
     private bool IsHeartAccessibleForEnchant(EntityUid item, EntityUid user)
@@ -663,8 +659,13 @@ public sealed partial class ClockworkItemEnchantSystem : EntitySystem
             return;
         if (args.User is { } user)
         {
-            if (!_cultistQuery.HasComponent(user))
+            if (!_cultistQuery.HasComponent(user) ||
+                _scarabQuery.HasComp(user) && !_hands.IsHolding(user, args.Item.Owner))
+            {
                 args.Cancelled = true;
+                return;
+            }
+
             args.Accessible |= IsHeartAccessibleForEnchant(args.Item.Owner, user);
         }
     }

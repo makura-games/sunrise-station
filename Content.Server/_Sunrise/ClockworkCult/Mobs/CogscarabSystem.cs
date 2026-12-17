@@ -112,6 +112,7 @@ public sealed partial class CogscarabSystem : EntitySystem
         if (args.NewMobState != MobState.Dead)
             return;
 
+        ReleaseFabricatorSlot(ent.Owner, ent.Comp);
         _cultist.TryDeconvertCultist(ent.Owner, silent: true);
     }
 
@@ -122,13 +123,15 @@ public sealed partial class CogscarabSystem : EntitySystem
 
     private void ReleaseFabricatorSlot(EntityUid uid, CogscarabComponent comp)
     {
-        if (comp.Fabricator is { } fabUid)
-            _fabricator.ReleaseSlot(fabUid, uid);
+        if (comp.Fabricator is not { } fabUid)
+            return;
+
+        comp.Fabricator = null;
+        _fabricator.ReleaseSlot(fabUid, uid);
     }
 
     private void UpdateWindUpAlert(EntityUid uid, CogscarabComponent scarab)
     {
-        // По DM windup_display-1 = полный завод (150 с), windup_display-6 = разряжен (0 с)
         const short fullSeverity = 1;
         const short emptySeverity = 6;
         var fraction = scarab.MaxWindUpSeconds > 0 ? Math.Clamp(scarab.WindUpSeconds / scarab.MaxWindUpSeconds, 0f, 1f) : 0f;

@@ -19,7 +19,6 @@ public sealed partial class HeartOfRatvarSystem
 
     private void StartRatvarSpeech(EntityUid ratvar)
     {
-        StopRatvarSpeech();
         if (!_speechRatvarQuery.TryComp(ratvar, out var speech))
             return;
 
@@ -30,7 +29,6 @@ public sealed partial class HeartOfRatvarSystem
 
     private void UpdateRatvarSpeech(TimeSpan now)
     {
-        var rule = _ruleSystem.GetRule();
         var query = EntityQueryEnumerator<ActiveRatvarSpeechComponent, RatvarJusticiarComponent>();
         while (query.MoveNext(out var ratvar, out _, out var speech))
         {
@@ -42,6 +40,13 @@ public sealed partial class HeartOfRatvarSystem
 
             if (Paused(ratvar))
                 continue;
+
+            var rule = _ruleSystem.GetRitualRule(ratvar: ratvar);
+            if (rule != null && !TryGetActiveRatvar(rule, out _))
+            {
+                StopRatvarSpeech(ratvar);
+                continue;
+            }
 
             if (speech.AwakeningAnnouncementTime is { } awakening && now >= awakening)
             {
@@ -116,7 +121,7 @@ public sealed partial class HeartOfRatvarSystem
             speech.AwakeningAnnouncementTime = null;
         }
         if (!TerminatingOrDeleted(ratvar))
-            RemComp<ActiveRatvarSpeechComponent>(ratvar);
+            RemCompDeferred<ActiveRatvarSpeechComponent>(ratvar);
     }
 
     private void OnSpeakingRatvarShutdown(Entity<RatvarJusticiarComponent> ent, ref ComponentShutdown args)

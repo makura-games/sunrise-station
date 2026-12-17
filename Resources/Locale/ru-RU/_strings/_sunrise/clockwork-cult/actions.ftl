@@ -24,6 +24,10 @@ clockwork-midas-success-plasteel = Ваша рука озаряется ярки
 clockwork-midas-silicon-converted = Рука касается {$target}, подчиняя механизмы воле Ратвара!
 clockwork-midas-fail-target = Заклинание не подействует на эту цель!
 
-clockwork-goal-power-reached = Слава Ратвару! Требуемый уровень энергии достигнут!
+clockwork-chat-invocation = N`i th`e le-ing roc-cus!
+clockwork-chat-gesture = беззвучно шевелит губами и складывает пальцы в знак шестерни.
+clockwork-chat-automaton = { $channel } · Автоматон
+
+clockwork-goal-power-reached = Слава Ратвару! Цель по энергии достигнута! { $cost } ед. энергии поглощено для ослабления Завесы.
 clockwork-goal-beacons-reached = Завеса ослабевает! Все необходимые маяки возведены!
 clockwork-goal-cultists-reached = Армия служителей Ратвара готова! Цель по аколитам выполнена!

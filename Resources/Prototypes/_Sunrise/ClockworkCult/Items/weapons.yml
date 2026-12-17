@@ -102,29 +102,15 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
-  - type: RestrictedFactionEquipment
-
-    igniteHostile: true
-    selfHitPopup: clockwork-weapon-self-hit
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    hostileFactions:
-    - BloodCult
-    penaltyDamage:
+  - type: ClockworkOutsiderReaction
+    reaction: Spear
+  - type: EmbeddedDamage
+    painDamage:
       types:
-        Heat: 25
-    hostileDamage:
+        Blunt: 10
+    fallDamage:
       types:
-        Heat: 40
-        Piercing: 20
-    hostileFireStacks: 3
-    hostilePopupMessage: clockwork-item-hostile-rejected
-    penaltyPopup: clockwork-item-nonmember-rejected
-    selfHitOnAttack: true
-    dropOnFail: true
-    vomitNonMember: true
-    knockdownDuration: 5
+        Blunt: 25
   - type: EnchantableItem
     faction: Clockwork
     allowedEnchants:
@@ -321,28 +307,10 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
-  - type: RestrictedFactionEquipment
-    igniteHostile: true
-    selfHitPopup: clockwork-weapon-self-hit
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    hostileFactions:
-    - BloodCult
-    penaltyDamage:
-      types:
-        Blunt: 20
-    hostileDamage:
-      types:
-        Heat: 35
-        Blunt: 30
-    hostileFireStacks: 3
-    hostilePopupMessage: clockwork-item-hostile-rejected
-    penaltyPopup: clockwork-item-nonmember-rejected
-    selfHitOnAttack: true
-    dropOnFail: true
-    vomitNonMember: true
-    knockdownDuration: 6
+  - type: ClockworkOutsiderReaction
+    reaction: Hammer
+    damage: 10
+    maxDamage: 30
   - type: EnchantableItem
     faction: Clockwork
     allowedEnchants:
@@ -403,28 +371,20 @@
     damage:
       types:
         Slash: 15
-  - type: RestrictedFactionEquipment
-    igniteHostile: true
-    selfHitPopup: clockwork-weapon-self-hit
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    hostileFactions:
-    - BloodCult
-    penaltyDamage:
+  - type: ClockworkOutsiderReaction
+    reaction: Sword
+  - type: EmbeddedDamage
+    painDamage:
       types:
-        Slash: 20
-    hostileDamage:
+        Blunt: 8
+    fallDamage:
       types:
-        Heat: 35
-        Slash: 25
-    hostileFireStacks: 3
-    hostilePopupMessage: clockwork-item-hostile-rejected
-    penaltyPopup: clockwork-item-nonmember-rejected
-    selfHitOnAttack: true
-    dropOnFail: true
-    vomitNonMember: true
-    knockdownDuration: 5
+        Blunt: 20
+  - type: EmbeddableProjectile
+    embedOnThrow: false
+  # Ориентация клинка при встраивании и броске.
+  - type: ThrowingAngle
+    angle: 225
   - type: EnchantableItem
     faction: Clockwork
     allowedEnchants:
@@ -512,26 +472,9 @@
         Slash: 0.25
         Piercing: 0.25
         Heat: 0.25
-  - type: RestrictedFactionEquipment
-    igniteHostile: true
-    allowedUsers:
-      components:
-      - ClockworkCultist
-    hostileFactions:
-    - BloodCult
-    penaltyDamage:
-      types:
-        Heat: 15
-    hostileDamage:
-      types:
-        Blunt: 20
-        Heat: 25
-    hostileFireStacks: 2
-    hostilePopupMessage: clockwork-buckler-hostile-rejected
-    penaltyPopup: clockwork-item-nonmember-rejected
-    vomitNonMember: true
-    knockdownDuration: 5
-    dropOnFail: true
+  - type: ClockworkOutsiderReaction
+    reaction: Buckler
+    damage: 10
   - type: EnchantableItem
     faction: Clockwork
     allowedEnchants:

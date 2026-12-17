@@ -17,6 +17,12 @@ public sealed partial class MechConversionPrototype : IPrototype
     [DataField] public ProtoId<DamageModifierSetPrototype>? DamageModifierSet;
     [DataField] public LocId? ExamineText;
     [DataField] public float RepairFraction = 0.5f;
+    [DataField] public EntProtoId PilotSleepEffect = "StatusEffectForcedSleeping";
+    [DataField] public TimeSpan PilotSleep;
+
+    /// <summary>Особые длительности сна для моделей и их вариантов, в порядке приоритета.</summary>
+    [DataField] public Dictionary<EntProtoId, TimeSpan> PilotSleepByModel = new();
+
     [DataField] public bool ClearAccess = true;
     [DataField] public bool UnlockEquipment = true;
     [DataField] public bool Emag = true;

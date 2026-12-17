@@ -1,4 +1,9 @@
 #nullable enable
+using System.Linq;
+using Content.Shared.Lock;
+using Content.Shared.Storage;
+using Robust.Client.GameObjects;
+using Robust.Shared.Map;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared.Buckle.Components;
 using Robust.Shared.GameObjects;
@@ -23,6 +28,46 @@ public sealed class DisguiseSystemTest
         ("SunriseClockworkSlab", "PlushieVox"),
         ("SunriseClockworkSlab", "PlushieSlime"),
     ];
+
+    [TestCase("SunriseRatvarWorkshop")]
+    [TestCase("SunriseCogscarabFabricator")]
+    public async Task ClosedLockerLayers(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        await client.WaitAssertion(() =>
+        {
+            var em = client.EntMan;
+            var appearance = client.System<AppearanceSystem>();
+            var locker = em.SpawnEntity("LockerSteel", MapCoordinates.Nullspace);
+            var expected = em.GetComponent<SpriteComponent>(locker);
+            appearance.SetData(locker, StorageVisuals.Open, false);
+            appearance.SetData(locker, LockVisuals.Locked, true);
+            appearance.OnChangeData(locker, expected);
+
+            var target = em.SpawnEntity(prototype, MapCoordinates.Nullspace);
+            var sprite = em.GetComponent<SpriteComponent>(target);
+            var original = sprite.AllLayers.Where(l => l.Visible).ToArray();
+            var count = sprite.AllLayers.Count();
+            appearance.SetData(target, DisguiseVisuals.PrototypeId, "LockerSteel");
+            appearance.SetData(target, DisguiseVisuals.Disguised, true);
+            appearance.OnChangeData(target, sprite);
+            appearance.OnChangeData(target, sprite);
+
+            var layers = expected.AllLayers.Where(l => l.Visible).ToArray();
+            Assert.That(layers, Has.Length.EqualTo(3));
+            Assert.That(sprite.AllLayers.Where(l => l.Visible).Select(l => (l.ActualRsi, l.RsiState)),
+                Is.EqualTo(layers.Select(l => (l.ActualRsi, l.RsiState))));
+
+            appearance.SetData(target, DisguiseVisuals.Disguised, false);
+            appearance.OnChangeData(target, sprite);
+            Assert.That(sprite.AllLayers.Count(), Is.EqualTo(count));
+            Assert.That(sprite.AllLayers.Where(l => l.Visible), Is.EqualTo(original));
+            em.DeleteEntity(target);
+            em.DeleteEntity(locker);
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task DisguiseRejectsInvalidMaskAndRestoresPrototypeAndNameOnReveal()

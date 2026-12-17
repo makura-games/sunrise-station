@@ -72,8 +72,8 @@
         southRotation: true
       steps:
       - material: Brass
-        amount: 5
-        doAfter: 5
+        amount: 4
+        doAfter: 4
   - node: completed
     entity: SunriseRatvarWorkshop
 

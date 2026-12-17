@@ -36,9 +36,9 @@ clockwork-shard-crush = You crush the strange shard in your hand, unleashing its
 
 # Slab Enchants
 clockwork-enchant-slab-stun = Stun
-clockwork-enchant-slab-stun-desc = Paralyzes non-cultists for 5 seconds and deals 55 stamina damage, then drains 10 stamina per second until stamina critical, for at most 13 seconds. Silences them, inflicts Ratvarian speech and triggers a heavy EMP on cyborgs.
+clockwork-enchant-slab-stun-desc = Knocks the target down for 3 seconds and deals 55 stamina damage. Drains 10 stamina per second until exhaustion or for up to 13 seconds. Disrupts speech and delivers a targeted EMP to cyborgs.
 clockwork-enchant-slab-knock = Force Passage
-clockwork-enchant-slab-knock-desc = Removes bolts and welds from airlocks, unlocks containers, and removes cuffs.
+clockwork-enchant-slab-knock-desc = Unbolts airlocks, unlocks lockers and removes handcuffs. Welds and maximum-security airlocks block the spell.
 clockwork-enchant-slab-reform = Terraform
 clockwork-enchant-slab-reform-desc = Transforms a regular wall into a false brass wall for a hidden passage.
 clockwork-enchant-slab-teleport = Teleportation
@@ -52,7 +52,7 @@ clockwork-enchant-slab-hide-desc = Disguises a cult structure as station machine
 clockwork-enchant-shard-emp = Electromagnetic Pulse
 clockwork-enchant-shard-emp-desc = Triggers a strong EMP pulse within 4 tiles and a weak pulse within 6 tiles when crushed.
 clockwork-enchant-shard-time = Stop Time
-clockwork-enchant-shard-time-desc = Deploys a time stasis dome that slows non-cultists' movement by 85%.
+clockwork-enchant-shard-time-desc = Humanoids can create a time dome that slows movement by 85% for everyone except servants.
 clockwork-enchant-shard-reconstruct = Reconstruction
 clockwork-enchant-shard-reconstruct-desc = Triggers a reconstruction wave that converts the surroundings and turns silicons into servants of Ratvar, healing allies and injecting epinephrine.
 
@@ -60,19 +60,19 @@ clockwork-enchant-shard-reconstruct-desc = Triggers a reconstruction wave that c
 clockwork-enchant-spear-confuse = Confusion
 clockwork-enchant-spear-confuse-desc = The next two-handed spear hit disorients and silences non-cultists.
 clockwork-enchant-spear-disable = Shocking Touch
-clockwork-enchant-spear-disable-desc = The next hit or throw deals severe stamina damage or triggers an EMP on borgs.
+clockwork-enchant-spear-disable-desc = Hits the target with a focused EMP. The pulse is weaker against silicons.
 clockwork-enchant-hammer-crush = Crusher
-clockwork-enchant-hammer-crush-desc = The next two-handed strike knocks down the target and deals extra blunt damage.
+clockwork-enchant-hammer-crush-desc = A two-handed strike injures a humanoid limb, damages an animal with a weak EMP, or disables a cyborg’s active module for 10 seconds.
 clockwork-enchant-hammer-knockoff = Knockback
 clockwork-enchant-hammer-knockoff-desc = The next two-handed strike knocks the target back 5 tiles.
 clockwork-enchant-sword-bloodshed = Bloodshed
-clockwork-enchant-sword-bloodshed-desc = The next strike causes severe internal bleeding and drains 100 blood.
+clockwork-enchant-sword-bloodshed-desc = Increases bleeding in a humanoid and drains up to 100 units of blood. Keeps the charge if bleeding does not increase.
 clockwork-enchant-sword-swordsman = Swordsman
 clockwork-enchant-sword-swordsman-desc = Activation doubles blade strike rate for 9 seconds while lowering damage per strike.
 clockwork-enchant-buckler-flash = Flash
-clockwork-enchant-buckler-flash-desc = Blinds all non-cultists within a 3-tile radius with a holy flash.
+clockwork-enchant-buckler-flash-desc = Flashes enemies within 3 tiles. A successful flash causes confusion for 10 seconds.
 clockwork-enchant-buckler-pushoff = Knockback
-clockwork-enchant-buckler-pushoff-desc = The next shield strike knocks back and downs the opponent.
+clockwork-enchant-buckler-pushoff-desc = Has a 60% chance to stun for 2 seconds. Otherwise throws the target 2 tiles and confuses organic targets for 10 seconds.
 clockwork-enchant-robe-invis = Camouflage
 clockwork-enchant-robe-invis-desc = Grants invisibility for 10 seconds (broken on any attack).
 clockwork-enchant-robe-speed = Haste
@@ -86,9 +86,9 @@ clockwork-enchant-armor-harden-desc = Boosts cuirass defense to 80/70/80/60 and 
 clockwork-enchant-gloves-fastpunch = Fist of the North Star
 clockwork-enchant-gloves-fastpunch-desc = Triples unarmed strike speed for 6 seconds.
 clockwork-enchant-gloves-stunhand = Stun Hand
-clockwork-enchant-gloves-stunhand-desc = The next unarmed punch stuns and silences the heretic.
+clockwork-enchant-gloves-stunhand-desc = The next unarmed hit stuns for 1 second. Organic targets also stutter for 2 seconds.
 clockwork-enchant-gloves-fire = Red Flame
-clockwork-enchant-gloves-fire-desc = Unarmed attacks ignite targets for 5 seconds.
+clockwork-enchant-gloves-fire-desc = For 5 seconds, unarmed hits ignite organic targets.
 
 # Hierophant Network Dialog
 clockwork-hierophant-dialog-title = Hierophant's Network
@@ -101,8 +101,9 @@ clockwork-study-stage-2 = [color=#ffb700]The Veil has weakened! Apply a strange 
 clockwork-study-stage-3 = [color=#ffb700]The Heart has been summoned! Break the remaining seals ({$remaining} / {$target}) by attaching celestial parts.[/color]
 clockwork-study-stage-4 = [color=#ffb700]All seals are broken! Pierce the Heart of Ratvar with a strange brass shard to awaken the Ark of the Clockwork Justiciar![/color]
 clockwork-study-stage-ark = [color=#ffb700]The Ark of the Clockwork Justiciar is active! Defend the gateway until Ratvar steps through![/color]
-clockwork-study-stage-5 = [color=#ffb700]"I AM HERE." — Ratvar has risen! Bring Him the unclocked ones![/color]
-clockwork-study-stage-fallen = [color=#e23636]Ratvar has been banished and the Heart destroyed! Fight to your last breath![/color]
+clockwork-study-stage-5 = [color=#ffb700]Ratvar has risen! Protect Him from a level six singularity until the final wave begins.[/color]
+clockwork-study-wave = [color=#ffb700]The final wave has begun. The Clockwork Cult has secured victory.[/color]
+clockwork-study-stage-fallen = [color=#e23636]Ratvar fell before the final wave. The round is a draw. Evacuate the station![/color]
 clockwork-study-stage-asleep = [color=#a0a0a0]Ratvar is still asleep...[/color]
 clockwork-zone-unknown = Unknown compartment
 
@@ -146,7 +147,9 @@ clockwork-pinion-door-shocked = The door shocks you with searing current!
 clockwork-soul-vessel-not-cultist = The mysterious brass cube rejects your touch!
 clockwork-soul-vessel-full = "This vessel is already full, brother. Provide it a body."
 clockwork-soul-vessel-searching-already = "The vessel is already attempting to catch a soul."
-clockwork-soul-vessel-start-search = You activate the soul vessel; gears begin spinning in search of a mind...
+clockwork-soul-vessel-start-search = The soul has departed. The vessel will seek a volunteer for 10 seconds.
+clockwork-soul-vessel-missing-soul = Find a body or brain with a soul to fill this vessel.
+clockwork-soul-vessel-search-expired = No soul answered. Find another body or brain.
 clockwork-soul-vessel-installed = Gears of consciousness tick rhythmically inside.
 clockwork-soul-vessel-searching = The soul vessel hums softly, seeking a lost consciousness...
 clockwork-soul-vessel-off = The soul vessel is silent and still.
@@ -165,7 +168,7 @@ clockwork-marauder-shell-no-soul = There is no consciousness in this soul vessel
 clockwork-marauder-spawned = The shell slams shut with a loud clank, azure flame bringing the Clockwork Marauder to life!
 
 # Cogscarab
-clockwork-fabricator-produced-scarab = The fabricator finishes assembling a new cogscarab shell with a metallic thud!
+clockwork-fabricator-produced-scarab = A cogscarab is ready. A ghost can now join at the fabricator.
 clockwork-cogscarab-shell-not-cultist = You tinker with the scarab shell, but nothing happens.
 clockwork-cogscarab-shell-already-searching = The shell is already active and awaiting a soul.
 clockwork-cogscarab-shell-booting = You wind the shell's clockwork; gears begin to spin...

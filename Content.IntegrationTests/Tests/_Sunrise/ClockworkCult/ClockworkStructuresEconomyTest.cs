@@ -533,9 +533,25 @@ public sealed class ClockworkStructuresEconomyTest
             em.EventBus.RaiseLocalEvent(remainderWorkshop, new DestructionEventArgs());
             Assert.That(storageSys.GetMaterialAmount(remainderWorkshop, BrassMaterial), Is.EqualTo(50));
             em.QueueDeleteEntity(remainderWorkshop);
+            // Убираем один целый лист, уже выданный при проверке дробного остатка.
+            var remainderStacks = em.EntityQueryEnumerator<StackComponent, TransformComponent>();
+            while (remainderStacks.MoveNext(out var uid, out var stack, out var xform))
+            {
+                if (xform.MapID == map.MapId && stack.StackTypeId == "Brass" && !em.IsQueuedForDeletion(uid))
+                    em.QueueDeleteEntity(uid);
+            }
 
-            // Физическое разрушение верстака дропает латунь.
+            // Маскировка во время печати отменяет заказ, а запас латуни остаётся внутри до разрушения.
             storageSys.TryChangeMaterialAmount(workshop, BrassMaterial, 300);
+            var lathe = em.GetComponent<LatheComponent>(workshop);
+            Assert.That(latheSys.TryAddToQueue(workshop, protoMan.Index(BrassSheetRecipeId), 1, lathe), Is.True);
+            Assert.That(latheSys.TryStartProducing(workshop, lathe), Is.True);
+            Assert.That(server.System<DisguiseSystem>().TryDisguise(workshop, "LockerSteel"), Is.True);
+            Assert.That(lathe.CurrentRecipe, Is.Null);
+            var extra = em.SpawnEntity("SheetBrass1", coords);
+            em.EventBus.RaiseLocalEvent(workshop, new InteractUsingEvent(cultist, extra, workshop, coords));
+            Assert.That(storageSys.GetMaterialAmount(workshop, BrassMaterial), Is.EqualTo(300));
+            em.DeleteEntity(extra);
             damageSys.TryChangeDamage(workshop, new DamageSpecifier { DamageDict = { ["Blunt"] = 700 } }, ignoreVariance: true);
         });
 
@@ -545,13 +561,13 @@ public sealed class ClockworkStructuresEconomyTest
         {
             Assert.That(em.Deleted(workshop), Is.True);
             var droppedBrass = 0;
-            var stacks = em.EntityQueryEnumerator<StackComponent>();
-            while (stacks.MoveNext(out _, out var stack))
+            var stacks = em.EntityQueryEnumerator<StackComponent, TransformComponent>();
+            while (stacks.MoveNext(out _, out var stack, out var xform))
             {
-                if (stack.StackTypeId == "Brass")
+                if (xform.MapID == map.MapId && stack.StackTypeId == "Brass")
                     droppedBrass += stack.Count;
             }
-            Assert.That(droppedBrass, Is.GreaterThanOrEqualTo(3));
+            Assert.That(droppedBrass, Is.InRange(6, 7));
             em.DeleteEntity(ruleEnt);
         });
 

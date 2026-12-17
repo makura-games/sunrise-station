@@ -10,7 +10,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ClockworkCultistComponent : Component
 {
     /// <summary>Серверное правило, к которому привязаны личные цели этого культиста.</summary>
@@ -78,6 +78,7 @@ public sealed partial class ClockworkCultistComponent : Component
     /// </summary>
     public float HolyWaterExposureSeconds;
     public bool HolyWaterSymptoms;
+    [AutoPausedField]
     public TimeSpan? LastHolyWaterExposure;
 
     [DataField, AutoNetworkedField]

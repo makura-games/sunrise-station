@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client._Sunrise.Effects;
+using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.Effects;
 using Content.Shared._Sunrise.EntityEffects.Effects.Transform;
 using Content.Shared.EntityEffects;
@@ -323,6 +324,13 @@ public sealed class ClockworkHeartAndAscensionTest
 
                 // Перепроверки EUI (дистанция, смена тела, открепление алтаря, потеря осколка/смерть).
                 server.PlayerMan.SetAttachedEntity(pair.Player!, cultist);
+                Assert.That(heartSys.TryRequestSummonHeartOnAltar((altar, altarComp), shard, cultist), Is.True);
+                var disguise = server.System<DisguiseSystem>();
+                Assert.That(disguise.TryDisguise(altar, "Chair"), Is.True);
+                Assert.That(heartSys.HasOpenConfirmDialog(altar), Is.False);
+                Assert.That(heartSys.CanSummonHeartOnAltar((altar, altarComp), shard, cultist, quiet: true), Is.False);
+                Assert.That(disguise.TryRevealDisguise(altar), Is.True);
+
                 Assert.That(heartSys.TryRequestSummonHeartOnAltar((altar, altarComp), shard, cultist), Is.True);
                 var euiMoved = heartSys.GetOpenConfirmDialog(altar)!;
                 xformSys.SetCoordinates(cultist, coords.Offset(new Vector2(4, 0)));

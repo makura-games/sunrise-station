@@ -25,6 +25,10 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
             !HasComp<DamageableComponent>(entity) || GetDismantleThreshold(entity.Comp) == null ||
             !_destructible.CanDestroy(entity))
             return false;
+        if (settings.RequireStructuralBarrier &&
+            (!Transform(entity).Anchored || !TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(entity, out var body) ||
+             !body.CanCollide || !SunriseDismantle.IsStructuralBarrier(body.CollisionLayer)))
+            return false;
         if (!settings.RequireBlocking)
             return true;
         if (!TryComp<FixturesComponent>(entity, out var fixtures))
@@ -62,7 +66,6 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
                 TryComp<ConstructionComponent>(entity, out var construction);
                 var oldNode = construction?.Node;
                 behavior.Execute(entity, _destructible, user);
-                // Смена узла сохраняет сущность, но оставшиеся действия дропа всё равно должны выполниться.
                 if (behavior is ChangeConstructionNodeBehavior && construction?.Node != oldNode)
                     nodeChanged = true;
             }
@@ -71,8 +74,14 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
         {
             if (settings.EmptyContainersBeforeDestruction && TryComp<ContainerManagerComponent>(entity, out var containers))
             {
-                foreach (var container in containers.Containers.Values)
-                    _containers.EmptyContainer(container, force: true, destination: Transform(entity).Coordinates);
+                var destination = Transform(entity).Coordinates;
+                var list = new List<BaseContainer>(containers.Containers.Values);
+                foreach (var container in list)
+                {
+                    if (TerminatingOrDeleted(entity) || EntityManager.IsQueuedForDeletion(entity))
+                        break;
+                    _containers.EmptyContainer(container, force: true, destination: destination);
+                }
             }
             if (!TerminatingOrDeleted(entity) && !EntityManager.IsQueuedForDeletion(entity))
                 _destructible.DestroyEntity(entity);
@@ -100,7 +109,6 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
                     priority = Math.Min(priority, 1);
             }
 
-            // Чистый overkill-порог проигрывает обычному дропу/смене узла даже при меньшем уроне.
             if (priority < selectedPriority ||
                 priority == selectedPriority && selected != null && threshold.CompareTo(selected) < 0)
             {
@@ -125,4 +133,3 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
     }
 
 }
-

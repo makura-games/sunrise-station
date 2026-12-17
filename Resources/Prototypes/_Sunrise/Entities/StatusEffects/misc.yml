@@ -11,4 +11,6 @@
   id: StatusEffectConfusion
   name: confusion
   components:
+  - type: StatusEffectAlert
+    alert: SunriseConfusionAlert
   - type: ConfusionStatusEffect

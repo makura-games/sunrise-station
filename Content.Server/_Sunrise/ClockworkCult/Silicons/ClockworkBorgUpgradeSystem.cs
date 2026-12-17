@@ -5,13 +5,12 @@ using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Server.Chat.Managers;
 using Content.Server.Roles;
 using Content.Server.Silicons.Laws;
-using Content.Server.Station.Systems;
+using Content.Server._Sunrise.Silicons;
 using Content.Shared._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.ClockworkCult.Systems;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.ItemEnchant;
-using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Interaction;
 using Content.Shared.Jittering;
 using Content.Shared.Lock;
@@ -30,15 +29,12 @@ using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.StatusEffectNew;
-using Content.Shared.Storage;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Whitelist;
-using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Wires;
 using Robust.Server.Audio;
 using Robust.Shared.Containers;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
@@ -60,7 +56,7 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _movementSpeedModifier = default!;
     [Dependency] private SharedBorgSystem _borg = default!;
     [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private BorgModuleReplacementSystem _modules = default!;
     [Dependency] private LockSystem _lock = default!;
     [Dependency] private SharedWiresSystem _wires = default!;
     [Dependency] private SharedStationAiSystem _stationAi = default!;
@@ -69,7 +65,7 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     [Dependency] private SharedJitteringSystem _jittering = default!;
     [Dependency] private SharedTypingIndicatorSystem _typingIndicator = default!;
     [Dependency] private DisguiseSystem _disguise = default!;
-    [Dependency] private StationSystem _station = default!;
+    [Dependency] private StationAiBorgParentSystem _parents = default!;
     [Dependency] private IChatManager _chatMan = default!;
     [Dependency] private ClockworkCultistSystem _cultist = default!;
     [Dependency] private SharedStunSystem _stun = default!;
@@ -87,17 +83,12 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     [Dependency] private EntityQuery<EnchantableItemComponent> _enchantableQuery = default!;
     [Dependency] private EntityQuery<ActiveItemEnchantComponent> _activeEnchantQuery = default!;
     [Dependency] private EntityQuery<MovementSpeedModifierComponent> _speedQuery = default!;
-    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<BorgChassisComponent> _borgQuery = default!;
     [Dependency] private EntityQuery<StationAiCoreComponent> _aiCoreQuery = default!;
+    [Dependency] private EntityQuery<ClockworkConvertedAiCoreComponent> _convertedAiCoreQuery = default!;
     [Dependency] private EntityQuery<SiliconLawProviderComponent> _lawProviderQuery = default!;
     [Dependency] private EntityQuery<LockComponent> _lockQuery = default!;
     [Dependency] private EntityQuery<WiresPanelComponent> _wiresPanelQuery = default!;
-    [Dependency] private EntityQuery<ItemBorgModuleComponent> _itemModuleQuery = default!;
-    [Dependency] private EntityQuery<BorgModuleComponent> _borgModuleQuery = default!;
-    [Dependency] private EntityQuery<StorageComponent> _storageQuery = default!;
-    [Dependency] private EntityQuery<ItemSlotsComponent> _itemSlotsQuery = default!;
-    [Dependency] private EntityQuery<BallisticAmmoProviderComponent> _ballisticAmmoQuery = default!;
     [Dependency] private EntityQuery<BorgTransponderComponent> _transponderQuery = default!;
     [Dependency] private EntityQuery<BlockLawChangeComponent> _blockLawChangeQuery = default!;
     [Dependency] private EntityQuery<ActorComponent> _actorQuery = default!;
@@ -111,6 +102,8 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         SubscribeLocalEvent<BorgChassisComponent, InteractUsingEvent>(OnBorgInteractUsing);
         SubscribeLocalEvent<ClockworkCultistComponent, EntRemovedFromContainerMessage>(OnBorgBrainRemoved);
         SubscribeLocalEvent<ClockworkCultistComponent, EntGotInsertedIntoContainerMessage>(OnCultistGotInsertedIntoContainer);
+        SubscribeLocalEvent<ClockworkPendingAiCoreComponent, EntInsertedIntoContainerMessage>(OnPendingAiCoreBrainInserted,
+            after: [typeof(SharedStationAiSystem), typeof(SharedBorgSystem)]);
         SubscribeLocalEvent<ClockworkConvertedAiCoreComponent, EntInsertedIntoContainerMessage>(OnConvertedAiCoreBrainInserted,
             after: [typeof(SharedStationAiSystem), typeof(SharedBorgSystem)]);
         SubscribeLocalEvent<ClockworkBorgComponent, EntInsertedIntoContainerMessage>(OnClockworkBorgBrainInserted,
@@ -141,7 +134,6 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         if (_vesselQuery.HasComp(args.Used) && !_scarabQuery.HasComp(ent.Owner))
         {
             TryInsertSoulVesselIntoBorg(ent, args.User, args.Used);
-            // Всегда помечаем Handled, чтобы ванильный SharedBorgSystem.OnChassisInteractUsing не вставил сосуд в обход проверок.
             args.Handled = true;
         }
     }
@@ -153,13 +145,13 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
 
         if (_aiCoreQuery.TryGetComponent(ev.Target, out var aiCore))
         {
-            ev.Success = ConvertStationAi((ev.Target, aiCore), ClockworkBorgPreset.Default.LawsetId);
+            ev.Success = ConvertStationAi((ev.Target, aiCore), ClockworkBorgPreset.Default.LawsetId, reward: true);
             return;
         }
 
         if (_borgQuery.TryGetComponent(ev.Target, out var borg) && !_scarabQuery.HasComp(ev.Target))
         {
-            ev.Success = ConvertBorgWeak((ev.Target, borg), ClockworkBorgPreset.Default.LawsetId, ev.StunBorg, ev.StunDuration);
+            ev.Success = ConvertBorgWeak((ev.Target, borg), ClockworkBorgPreset.Default.LawsetId, ev.StunBorg, ev.StunDuration, reward: true);
         }
     }
 
@@ -207,7 +199,8 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
     private void ApplyClockworkSiliconConversion(
         EntityUid uid,
         ProtoId<SiliconLawsetPrototype> lawsetId,
-        EntProtoId mindRolePrototype)
+        EntProtoId mindRolePrototype,
+        bool reward = false)
     {
         EnsureComp<ClockworkCultistComponent>(uid);
 
@@ -215,6 +208,8 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
             !_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
         {
             _roles.MindAddRole(mindId, mindRolePrototype);
+            if (reward)
+                _cultist.RewardConversion(mindId);
         }
 
         if (_lawProviderQuery.HasComp(uid))
@@ -230,17 +225,20 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         Entity<BorgChassisComponent> borg,
         ProtoId<SiliconLawsetPrototype> lawsetId,
         bool applyStun = false,
-        TimeSpan? stunDuration = null)
+        TimeSpan? stunDuration = null,
+        bool reward = false)
     {
         if (_scarabQuery.HasComp(borg.Owner))
             return false;
 
         _ui.CloseUi(borg.Owner, BorgSwitchableTypeUiKey.SelectBorgType);
 
-        ApplyClockworkSiliconConversion(borg.Owner, lawsetId, EnsureComp<ClockworkCultistComponent>(borg.Owner).MindRoleCultistPrototypeId);
+        var firstConversion = !_cultistQuery.HasComp(borg.Owner);
+        var cultist = EnsureComp<ClockworkCultistComponent>(borg.Owner);
+        ApplyClockworkSiliconConversion(borg.Owner, lawsetId, cultist.MindRoleCultistPrototypeId, reward && firstConversion);
 
         // Отвязываем киборга от не-культового ИИ / консоли робототехники.
-        if (!HasCultistAiOnStation(borg.Owner) && _transponderQuery.HasComp(borg.Owner))
+        if (!HasCultistParent(borg.Owner) && _transponderQuery.HasComp(borg.Owner))
             RemComp<BorgTransponderComponent>(borg.Owner);
 
         if (applyStun && stunDuration is { } dur)
@@ -259,13 +257,14 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
 
         if (alreadyClocked
             ? !TryReplaceBorgBrain(borg, preset.SoulVesselPrototype)
-            : !ReplaceBorgModules(borg, preset))
+                : !_modules.TryReplaceModules(borg, preset.Modules, new EntityWhitelist { Tags = [preset.ModuleTag] },
+                    () => TryReplaceBorgBrain(borg, preset.SoulVesselPrototype)))
             return false;
 
         ApplyClockworkSiliconConversion(borgUid, preset.LawsetId, preset.MindRolePrototype);
         _silicon.ApplyBorgNightVision(borgUid, preset.NightVisionEffect);
 
-        if (!HasCultistAiOnStation(borgUid) && _transponderQuery.HasComp(borgUid))
+        if (!HasCultistParent(borgUid) && _transponderQuery.HasComp(borgUid))
             RemComp<BorgTransponderComponent>(borgUid);
 
         _ui.CloseUi(borgUid, BorgSwitchableTypeUiKey.SelectBorgType);
@@ -294,148 +293,6 @@ public sealed partial class ClockworkBorgUpgradeSystem : EntitySystem
         }
 
         return true;
-    }
-
-    private bool ReplaceBorgModules(Entity<BorgChassisComponent> borg, ClockworkBorgPreset preset)
-    {
-        var oldModules = borg.Comp.ModuleContainer.ContainedEntities.ToArray();
-        var newModules = new List<EntityUid>();
-        var originals = new Dictionary<EntityUid, bool>();
-        var storedItems = new Dictionary<EntityUid, Dictionary<string, EntityUid>>();
-        var contents = new Dictionary<BaseContainer, EntityUid[]>();
-        var selectedModule = borg.Comp.SelectedModule;
-        var oldMax = borg.Comp.MaxModules;
-        var oldWhitelist = borg.Comp.ModuleWhitelist;
-        var destination = _transform.TryGetMapOrGridCoordinates(borg.Owner, out var coordinates) ? coordinates : (EntityCoordinates?) null;
-        var committed = false;
-        try
-        {
-            foreach (var prototype in preset.Modules)
-            {
-                var module = Spawn(prototype);
-                newModules.Add(module);
-                if (!_borgModuleQuery.HasComp(module) || !_container.CanInsert(module, borg.Comp.ModuleContainer, assumeEmpty: true))
-                    return false;
-            }
-
-            _borg.UnselectModule(borg.AsNullable());
-            foreach (var module in oldModules)
-            {
-                if (_borgModuleQuery.TryComp(module, out var comp))
-                    originals[module] = comp.DefaultModule;
-                if (!_itemModuleQuery.TryComp(module, out var itemModule) ||
-                    !_container.TryGetContainer(module, itemModule.HoldingContainer, out var holding))
-                    continue;
-                storedItems[module] = new Dictionary<string, EntityUid>(itemModule.StoredItems);
-                contents.TryAdd(holding, holding.ContainedEntities.ToArray());
-                foreach (var tool in holding.ContainedEntities)
-                {
-                    if (_storageQuery.TryComp(tool, out var storage))
-                        contents.TryAdd(storage.Container, storage.Container.ContainedEntities.ToArray());
-                    if (_ballisticAmmoQuery.TryComp(tool, out var ammo))
-                        contents.TryAdd(ammo.Container, ammo.Container.ContainedEntities.ToArray());
-                    if (_itemSlotsQuery.TryComp(tool, out var slots))
-                    {
-                        foreach (var slot in slots.Slots.Values)
-                        {
-                            if (!slot.Locked && slot.ContainerSlot is { } container)
-                                contents.TryAdd(container, container.ContainedEntities.ToArray());
-                        }
-                    }
-                }
-            }
-
-            foreach (var module in oldModules)
-            {
-                if (_borgModuleQuery.TryComp(module, out var comp))
-                    _borg.SetBorgModuleDefault((module, comp), false);
-                _borg.UninstallModule(borg.AsNullable(), module);
-                if (!_container.Remove(module, borg.Comp.ModuleContainer, force: true))
-                    return false;
-            }
-            _borg.SetMaxModules(borg, preset.Modules.Count);
-            _borg.SetModuleWhitelist(borg, new EntityWhitelist { Tags = [preset.ModuleTag] });
-            foreach (var module in newModules)
-            {
-                _borg.InsertModule(borg, module);
-                if (!borg.Comp.ModuleContainer.ContainedEntities.Contains(module) || TerminatingOrDeleted(module) ||
-                    EntityManager.IsQueuedForDeletion(module) ||
-                    (borg.Comp.Active && Comp<BorgModuleComponent>(module).InstalledEntity != borg.Owner))
-                    return false;
-            }
-
-            foreach (var container in contents.Keys)
-            {
-                // Контейнер встроенных инструментов сохраняем до удаления старого модуля.
-                if (oldModules.Contains(container.Owner))
-                    continue;
-                _container.EmptyContainer(container, force: true, destination: destination);
-                if (container.ContainedEntities.Count != 0)
-                    return false;
-            }
-            if (!TryReplaceBorgBrain(borg, preset.SoulVesselPrototype))
-                return false;
-
-            committed = true;
-            foreach (var module in newModules)
-                _borg.SetBorgModuleDefault((module, Comp<BorgModuleComponent>(module)), true);
-            foreach (var module in oldModules)
-                QueueDel(module);
-            return true;
-        }
-        catch (Exception e)
-        {
-            Log.Error($"Failed to replace modules on {ToPrettyString(borg.Owner)}: {e}");
-            return false;
-        }
-        finally
-        {
-            if (!committed)
-            {
-                foreach (var module in newModules)
-                {
-                    if (_borgModuleQuery.TryComp(module, out var comp))
-                        _borg.SetBorgModuleDefault((module, comp), false);
-                    if (borg.Comp.ModuleContainer.ContainedEntities.Contains(module))
-                        _container.Remove(module, borg.Comp.ModuleContainer, force: true);
-                    QueueDel(module);
-                }
-                _borg.SetMaxModules(borg, oldMax);
-                _borg.SetModuleWhitelist(borg, oldWhitelist);
-                foreach (var (container, items) in contents)
-                {
-                    foreach (var item in items)
-                    {
-                        if (!container.ContainedEntities.Contains(item) && !_container.Insert(item, container, force: true))
-                            _borg.SetActive(borg, false);
-                    }
-                }
-                foreach (var (module, items) in storedItems)
-                {
-                    if (_itemModuleQuery.TryComp(module, out var itemModule))
-                        _borg.RestoreModuleItems((module, itemModule), items);
-                }
-                // Вставка в контейнер автоматически устанавливает модуль, поэтому сначала восстанавливаем инструменты.
-                foreach (var module in oldModules)
-                {
-                    if (!borg.Comp.ModuleContainer.ContainedEntities.Contains(module) &&
-                        !_container.Insert(module, borg.Comp.ModuleContainer, force: true))
-                        _borg.SetActive(borg, false);
-                    if (_borgModuleQuery.TryComp(module, out var comp) && originals.TryGetValue(module, out var original))
-                        _borg.SetBorgModuleDefault((module, comp), original);
-                }
-                if (borg.Comp.Active)
-                {
-                    foreach (var module in oldModules)
-                    {
-                        if (_borgModuleQuery.TryComp(module, out var comp))
-                            _borg.InstallModule(borg.AsNullable(), (module, comp));
-                    }
-                }
-                if (selectedModule is { } selected && borg.Comp.Active)
-                    _borg.SelectModule(borg.AsNullable(), selected);
-            }
-        }
     }
 
     #endregion

@@ -1,33 +1,50 @@
 using System.Linq;
+using Content.Client.Storage.Visualizers;
+using Content.Shared.Lock;
+using Content.Shared.Storage;
 using Content.Shared._Sunrise.Disguise;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Shared.Utility;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Disguise;
 
 /// <summary>
-/// Заменяет видимые слои спрайта слоем прототипа маскировки
+/// Заменяет видимые слои спрайта слоями прототипа маскировки
 /// и восстанавливает только слои, видимые до маскировки.
 /// </summary>
 public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<DisguisableComponent>
 {
-    [Dependency] private IPrototypeManager _proto = default!;
+    private sealed class Mask(string prototype, HashSet<ISpriteLayer> originals)
+    {
+        public readonly string Prototype = prototype;
+        public readonly HashSet<ISpriteLayer> Originals = originals;
+        public readonly List<ISpriteLayer> Layers = new();
+    }
 
-    private readonly Dictionary<EntityUid, HashSet<ISpriteLayer>> _previouslyVisibleLayers = new();
+    private readonly Dictionary<EntityUid, Mask> _masks = new();
+    private readonly Dictionary<string, List<PrototypeLayerData>> _closedStorage = new();
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<DisguisableComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
+    }
+
+    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (args.WasModified<EntityPrototype>())
+            _closedStorage.Clear();
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
-        _previouslyVisibleLayers.Clear();
+        _masks.Clear();
+        _closedStorage.Clear();
     }
 
     private void OnShutdown(Entity<DisguisableComponent> ent, ref ComponentShutdown args)
@@ -35,7 +52,7 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
         if (TryComp<SpriteComponent>(ent.Owner, out var sprite))
             RemoveDisguise(ent.Owner, sprite);
         else
-            _previouslyVisibleLayers.Remove(ent.Owner);
+            _masks.Remove(ent.Owner);
     }
 
     protected override void OnAppearanceChange(EntityUid uid, DisguisableComponent component, ref AppearanceChangeEvent args)
@@ -51,7 +68,7 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
 
         if (disguised && AppearanceSystem.TryGetData<string>(uid, DisguiseVisuals.PrototypeId, out var protoId, args.Component))
         {
-            ApplyDisguise(uid, sprite, protoId);
+            ApplyDisguise(uid, sprite, component, protoId);
         }
         else
         {
@@ -59,72 +76,90 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
         }
     }
 
-    private void ApplyDisguise(EntityUid uid, SpriteComponent sprite, string protoId)
+    private void ApplyDisguise(EntityUid uid, SpriteComponent sprite, DisguisableComponent component, string protoId)
     {
-        if (!_proto.TryIndex<EntityPrototype>(protoId, out var targetProto))
+        if (!ProtoMan.TryIndex<EntityPrototype>(protoId, out var prototype))
             return;
 
-        if (!SpriteSystem.LayerMapTryGet((uid, sprite), DisguiseVisualLayers.Disguise, out var disguiseLayerIndex, false))
-        {
-            disguiseLayerIndex = SpriteSystem.LayerMapReserve((uid, sprite), DisguiseVisualLayers.Disguise);
-        }
+        if (_masks.TryGetValue(uid, out var current) && current.Prototype != protoId)
+            RemoveDisguise(uid, sprite);
 
-        var layerCount = sprite.AllLayers.Count();
-
-        // Запоминаем только те слои, которые действительно были видимы до наложения маскировки.
-        if (!_previouslyVisibleLayers.ContainsKey(uid))
+        if (!_masks.TryGetValue(uid, out var mask))
         {
-            var visibleSet = new HashSet<ISpriteLayer>();
-            for (var i = 0; i < layerCount; i++)
+            mask = new Mask(protoId, sprite.AllLayers.Where(layer => layer.Visible).ToHashSet());
+            _masks.Add(uid, mask);
+
+            if (component.DisguiseIcons.TryGetValue(protoId, out var icon))
+                mask.Layers.Add(sprite[SpriteSystem.AddLayer((uid, sprite), icon)]);
+            else if (prototype.TryComp(out EntityStorageVisualsComponent? _, Factory))
             {
-                if (i != disguiseLayerIndex && sprite[i].Visible)
-                    visibleSet.Add(sprite[i]);
+                foreach (var data in GetClosedStorageLayers(prototype))
+                    mask.Layers.Add(sprite[SpriteSystem.AddLayer((uid, sprite), data, null)]);
             }
-            _previouslyVisibleLayers[uid] = visibleSet;
+
+            if (mask.Layers.Count == 0)
+            {
+                var texture = SpriteSystem.GetPrototypeIcon(prototype);
+                var index = texture is RSI.State state
+                    ? SpriteSystem.AddRsiLayer((uid, sprite), state.StateId, state.RSI)
+                    : SpriteSystem.AddTextureLayer((uid, sprite), texture.Default);
+                mask.Layers.Add(sprite[index]);
+            }
         }
 
-        for (var i = 0; i < layerCount; i++)
+        var count = sprite.AllLayers.Count();
+        for (var i = 0; i < count; i++)
+            SpriteSystem.LayerSetVisible((uid, sprite), i, mask.Layers.Contains(sprite[i]));
+    }
+
+    // Дверцу и индикатор замка настраивают визуализаторы. Один раз собираем закрытый
+    // вид каждого прототипа без привязки к карте и сохраняем только данные видимых слоёв.
+    private List<PrototypeLayerData> GetClosedStorageLayers(EntityPrototype prototype)
+    {
+        if (_closedStorage.TryGetValue(prototype.ID, out var layers))
+            return layers;
+
+        layers = new List<PrototypeLayerData>();
+        var preview = Spawn(prototype.ID, MapCoordinates.Nullspace);
+        try
         {
-            if (i != disguiseLayerIndex)
-                SpriteSystem.LayerSetVisible((uid, sprite), i, false);
+            if (!TryComp<SpriteComponent>(preview, out var sprite))
+                return _closedStorage[prototype.ID] = layers;
+
+            AppearanceSystem.SetData(preview, StorageVisuals.Open, false);
+            AppearanceSystem.SetData(preview, LockVisuals.Locked, true);
+            AppearanceSystem.OnChangeData(preview, sprite);
+            foreach (var layer in sprite.AllLayers.OfType<SpriteComponent.Layer>())
+            {
+                if (!layer.Visible || layer.ActualRsi == null)
+                    continue;
+
+                var data = layer.ToPrototypeData();
+                data.RsiPath = layer.ActualRsi.Path.CanonPath;
+                data.Offset = layer.Offset;
+                layers.Add(data);
+            }
+        }
+        finally
+        {
+            Del(preview);
         }
 
-        if (TryComp<DisguisableComponent>(uid, out var disguise) && disguise.DisguiseIcons.TryGetValue(protoId, out var icon))
-            SpriteSystem.LayerSetSprite((uid, sprite), disguiseLayerIndex, icon);
-        else if (targetProto.TryComp(out IconComponent? targetIcon, EntityManager.ComponentFactory))
-            SpriteSystem.LayerSetSprite((uid, sprite), disguiseLayerIndex, targetIcon.Icon);
-        else if (SpriteSystem.GetPrototypeIcon(targetProto) is RSI.State state)
-            SpriteSystem.LayerSetSprite((uid, sprite), disguiseLayerIndex, new SpriteSpecifier.Rsi(state.RSI.Path, state.StateId.ToString()!));
-        else
-            SpriteSystem.LayerSetTexture((uid, sprite), disguiseLayerIndex, SpriteSystem.GetPrototypeIcon(targetProto).Default);
-
-        SpriteSystem.LayerSetColor((uid, sprite), disguiseLayerIndex, Color.White);
-        SpriteSystem.LayerSetVisible((uid, sprite), disguiseLayerIndex, true);
+        return _closedStorage[prototype.ID] = layers;
     }
 
     private void RemoveDisguise(EntityUid uid, SpriteComponent sprite)
     {
-        int? disguiseLayerIndex = null;
-        if (SpriteSystem.LayerMapTryGet((uid, sprite), DisguiseVisualLayers.Disguise, out var foundIndex, false))
-        {
-            disguiseLayerIndex = foundIndex;
-            SpriteSystem.LayerSetVisible((uid, sprite), foundIndex, false);
-        }
-
-        if (!_previouslyVisibleLayers.Remove(uid, out var previouslyVisible))
+        if (!_masks.Remove(uid, out var mask))
             return;
 
-        var layerCount = sprite.AllLayers.Count();
-        // Индексы меняются при вставке и удалении слоёв; восстанавливаем сохранившиеся объекты слоёв.
-        for (var i = 0; i < layerCount; i++)
+        // Другие визуализаторы могут сдвигать индексы слоёв во время маскировки.
+        for (var i = sprite.AllLayers.Count() - 1; i >= 0; i--)
         {
-            if (i != disguiseLayerIndex && previouslyVisible.Contains(sprite[i]))
+            if (mask.Layers.Contains(sprite[i]))
+                SpriteSystem.RemoveLayer((uid, sprite), i);
+            else if (mask.Originals.Contains(sprite[i]))
                 SpriteSystem.LayerSetVisible((uid, sprite), i, true);
         }
     }
-}
-
-public enum DisguiseVisualLayers : byte
-{
-    Disguise
 }

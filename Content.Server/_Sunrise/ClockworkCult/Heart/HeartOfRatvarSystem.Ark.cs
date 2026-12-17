@@ -43,10 +43,9 @@ public sealed partial class HeartOfRatvarSystem
         if (IsRitualUnavailable(heart.Owner) || IsRitualUnavailable(shard) || IsRitualUnavailable(user))
             return false;
 
-        if (!_cultistQuery.HasComponent(user))
-            return false;
-
-        if (!_shardQuery.HasComponent(shard) || heart.Comp.Summoning)
+        if (!_cultistQuery.HasComp(user) || !_mobState.IsAlive(user) || !_actionBlocker.CanInteract(user, heart.Owner) ||
+            !_shardQuery.HasComp(shard) || !_hands.IsHolding(user, shard) || heart.Comp.Summoning ||
+            !_transform.InRange(Transform(user).Coordinates, Transform(heart.Owner).Coordinates, heart.Comp.DialInstallRange))
             return false;
 
         if (heart.Comp.TotalCurses > 0)
@@ -57,7 +56,7 @@ public sealed partial class HeartOfRatvarSystem
         }
 
         var rule = _ruleSystem.GetRule();
-        if (rule == null || rule.Stage != ClockworkCultStage.NeedsSummoning || HasActiveArk(rule))
+        if (rule == null || rule.ActiveHeart != heart.Owner || rule.Stage != ClockworkCultStage.NeedsSummoning || HasActiveArk(rule))
         {
             if (!quiet)
                 _popup.PopupEntity(Loc.GetString("clockwork-heart-summon-too-early"), heart.Owner, user, PopupType.MediumCaution);
@@ -314,6 +313,7 @@ public sealed partial class HeartOfRatvarSystem
         Dirty(uid, ark);
 
         // Не обрываем финальную музыку прорыва (ratvar_rises.ogg) — отвязываем поток перед остановкой звуков стадий.
+        var awakening = ark.BreachAudioStream;
         ark.BreachAudioStream = null;
         StopArkSounds(ark);
 
@@ -324,15 +324,13 @@ public sealed partial class HeartOfRatvarSystem
             Spawn(ark.RatvarSpawnEffectPrototype, coords);
         }
 
-        var rule = _ruleSystem.GetRule();
+        var rule = _ruleSystem.GetRitualRule(ark: uid);
         var revealSound = _audio.ResolveSound(ark.RatvarRevealSound);
         var revealAudio = _audio.PlayGlobal(revealSound, Filter.Broadcast(), false, ark.RatvarRevealSound.Params);
         var announcementDelay = StationAnnouncementAudio.GetPlaybackDuration(
             _audio.GetAudioLength(revealSound), revealAudio?.Component.Params ?? ark.RatvarRevealSound.Params)
             + StationAnnouncementAudio.SignalPause;
         DispatchArkImpulse(ark.AwakeningImpulse);
-
-        SwitchMapParallaxToRatvar(xform.MapID, rule?.ApocalypseParallax ?? Content.Server._Sunrise.ClockworkCult.GameRule.ClockworkCultRuleComponent.DefaultApocalypseParallax);
 
         _worldConversion.ConvertArea(coords, ark.AwakeningConversionRadius, ark.ConversionMap);
         var ratvarUid = Spawn(ark.RatvarPrototype, coords);
@@ -348,11 +346,15 @@ public sealed partial class HeartOfRatvarSystem
             StartRatvarSpeech(ratvarUid);
             ScheduleRatvarAwakeningAnnouncement(ratvarUid, rule, announcementDelay);
             BeginRatvarApocalypse(rule, xform.MapID);
+            OpenMarauderRole(ratvarUid);
+            rule.AwakeningStream = awakening;
+            rule.RevealStream = revealAudio?.Entity;
+            rule.ParallaxChanged = _parallax.TryReplace(rule.ApocalypseMapId, rule.ApocalypseParallax, out rule.PreviousParallax);
             _ruleSystem.NotifyCultists(Loc.GetString("clockwork-study-stage-5"));
 
-            RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
+            RaiseNetworkEvent(BuildCurrentShaderPhaseEvent(rule));
         }
-        else
+        else if (_ruleSystem.GetRule() == null)
         {
             ScheduleRatvarAwakeningAnnouncement(ratvarUid, rule, announcementDelay);
             RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());

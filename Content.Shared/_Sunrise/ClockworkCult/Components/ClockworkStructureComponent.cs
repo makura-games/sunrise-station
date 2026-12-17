@@ -10,15 +10,7 @@ public sealed partial class ClockworkStructureComponent : Component
     [DataField]
     public SoundSpecifier? DisguiseSound;
 
-    /// <summary>
-    /// Множитель времени наложения чар рядом со структурой.
-    /// </summary>
+    /// <summary>Функциональная постройка ускоряет чары в своей и восьми соседних клетках.</summary>
     [DataField]
-    public float CastTimeModifier = 0.5f;
-
-    /// <summary>
-    /// Радиус действия ускорения наложения чар.
-    /// </summary>
-    [DataField]
-    public float BonusRadius = 2.0f;
+    public bool AcceleratesEnchanting;
 }

@@ -116,10 +116,10 @@ public sealed partial class ClockworkSlabComponent : Component
     public float BlinkMaxRange = 7.0f;
 
     /// <summary>
-    /// Длительность обездвиживания, оставляющая время для надевания наручников.
+    /// Длительность падения без паралича.
     /// </summary>
     [DataField]
-    public TimeSpan StunParalyzeDuration = TimeSpan.FromSeconds(5);
+    public TimeSpan StunKnockdownDuration = TimeSpan.FromSeconds(3);
 
     /// <summary>Продолжающееся истощение выносливости после удара.</summary>
     [DataField]
@@ -164,12 +164,6 @@ public sealed partial class ClockworkSlabComponent : Component
     /// </summary>
     [DataField]
     public TimeSpan StunJitterDuration = TimeSpan.FromSeconds(16);
-
-    /// <summary>
-    /// Радиус ЭМИ при оглушении шасси киборга.
-    /// </summary>
-    [DataField]
-    public float StunBorgEmpRange = 2f;
 
     /// <summary>
     /// Расход энергии ЭМИ при оглушении шасси киборга.

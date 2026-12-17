@@ -117,7 +117,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// Максимальный радиус волны пульса.
     /// </summary>
     [DataField]
-    public float MaxCaptureRange = 15f;
+    public float MaxCaptureRange = float.PositiveInfinity;
 
     /// <summary>
     /// Общее количество выполненных пульсов.
@@ -129,19 +129,7 @@ public sealed partial class HeartOfRatvarComponent : Component
     /// Исцеление самого Сердца при каждом пульсе (по DM — до 300 HP).
     /// </summary>
     [DataField]
-    public DamageSpecifier SelfHealDamage = new()
-    {
-        DamageDict =
-        {
-            ["Blunt"] = -300,
-            ["Slash"] = -300,
-            ["Piercing"] = -300,
-            ["Heat"] = -300,
-            ["Shock"] = -300,
-            ["Cold"] = -300,
-            ["Structural"] = -300,
-        }
-    };
+    public int SelfHealAmount = 300;
 
     /// <summary>
     /// Максимальная дистанция для установки перетаскиваемого циферблата на Сердце.

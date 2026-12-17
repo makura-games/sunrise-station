@@ -92,5 +92,3 @@ lathe-category-clockwork-consumables = Consumables
 clockwork-workshop-disguised = This workshop is disguised. Reveal it with a clockwork slab first!
 clockwork-workshop-not-anchored = The workshop must be anchored to operate!
 clockwork-workshop-whitelist-fail = You try to understand how this workshop operates, to no avail.
-clockwork-workshop-need-more-metal = You need at least {$required} sheets to reconstruct into brass.
-clockwork-workshop-reconstructed-metal = Reconstructed into {$sheets} brass sheet(s).

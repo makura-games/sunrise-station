@@ -1,8 +1,11 @@
+using System.Linq;
+using Content.Server.Administration.Managers;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Sunrise.Soul;
 using Content.Shared.DoAfter;
-using Content.Shared.Ghost.Roles.Components;
+using Content.Shared.Body;
+using Content.Shared.Body.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
@@ -11,6 +14,8 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Whitelist;
+using Content.Shared.Roles;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Enums;
 using Robust.Shared.Localization;
 using Robust.Shared.Player;
@@ -24,11 +29,15 @@ namespace Content.Server._Sunrise.Soul;
 public sealed partial class SoulCaptureSystem : EntitySystem
 {
     [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private IBanManager _bans = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private BodySystem _body = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ToggleableGhostRoleSystem _ghostRole = default!;
+    [Dependency] private GhostRoleSystem _roles = default!;
+    [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -108,9 +117,13 @@ public sealed partial class SoulCaptureSystem : EntitySystem
             return false;
 
         var comp = vessel.Comp;
+        var detachedBrain = comp.AllowDetachedBrain && HasComp<BodyComponent>(target) &&
+                            !HasComp<MobStateComponent>(target) &&
+                            _body.EnumerateOrgans<BrainComponent>(target).Any(organ =>
+                                !_whitelist.IsWhitelistPass(comp.TargetBlacklist, organ.Owner));
         if (target == vessel.Owner || target == user ||
             _whitelist.IsWhitelistPass(comp.TargetBlacklist, target) ||
-            _whitelist.IsWhitelistFail(comp.TargetWhitelist, target))
+            (!detachedBrain && _whitelist.IsWhitelistFail(comp.TargetWhitelist, target)))
             return false;
 
         if (_whitelist.IsWhitelistFail(comp.UserWhitelist, user) ||
@@ -122,7 +135,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
         if (HasComp<GhostTakeoverAvailableComponent>(vessel.Owner))
             return Reject(comp.SearchingPopup, vessel.Owner, user, quiet);
 
-        isBrain = _whitelist.IsWhitelistPass(comp.BrainWhitelist, target);
+        isBrain = detachedBrain || _whitelist.IsWhitelistPass(comp.BrainWhitelist, target);
         if (!isBrain)
         {
             if (!TryComp<MobStateComponent>(target, out var state))
@@ -151,14 +164,27 @@ public sealed partial class SoulCaptureSystem : EntitySystem
 
         var ev = new SoulCapturedEvent(user, target, mindId, isBrain, searching);
         RaiseLocalEvent(vessel.Owner, ref ev);
-        if (vessel.Comp.SuccessPopup is { } popup)
+        if (searching && TryComp<SoulVesselComponent>(vessel.Owner, out var search) && search.StartSearchPopup is { } start)
+            _popup.PopupEntity(Loc.GetString(start), vessel.Owner, user, PopupType.Medium);
+        else if (vessel.Comp.SuccessPopup is { } popup)
             _popup.PopupEntity(Loc.GetString(popup), vessel.Owner, user, PopupType.Medium);
         return true;
+    }
+
+    internal bool IsCaptureRoleBanned(EntityUid target, ProtoId<AntagPrototype> role)
+    {
+        return _mind.TryGetMind(target, out _, out var mind) &&
+               mind.UserId is { } userId && _player.TryGetSessionById(userId, out var session) &&
+               _bans.IsRoleBanned(session, role);
     }
 
     /// <summary>Проверяет доступность тела и пустого сосуда для переноса разума без правил ручного захвата.</summary>
     public bool CanConsumeSoul(EntityUid vessel, EntityUid target, SoulConsumptionSettings settings)
     {
+        if (TryComp<SoulVesselComponent>(vessel, out var vesselComp) &&
+            vesselComp.CaptureRole is { } role && IsCaptureRoleBanned(target, role))
+            return false;
+
         return vessel != target && !TerminatingOrDeleted(vessel) && !EntityManager.IsQueuedForDeletion(vessel) &&
                !TerminatingOrDeleted(target) && !EntityManager.IsQueuedForDeletion(target) &&
                !_consumingTargets.Contains(target) && !_consumingTargets.Contains(vessel) &&
@@ -185,22 +211,18 @@ public sealed partial class SoulCaptureSystem : EntitySystem
         _consumingTargets.Add(vessel);
         try
         {
-            if (_mind.TryGetMind(target, out var mindId, out var mind))
+            var hasMind = _mind.TryGetMind(target, out var mindId, out var mind);
+            searching = settings.SearchForOfflineSoul &&
+                        (!hasMind || mind?.UserId is not { } userId ||
+                         !_player.TryGetSessionById(userId, out var session) ||
+                         session.Status == SessionStatus.Disconnected);
+            if (searching)
+                BeginSoulSearch(vessel);
+            else if (hasMind)
             {
-                searching = settings.SearchForOfflineSoul &&
-                            !(mind.UserId is { } userId && _player.TryGetSessionById(userId, out var session) &&
-                              session.Status != SessionStatus.Disconnected);
-                if (searching)
-                {
-                    _ghostRole.ActivateGhostRole(vessel);
-                    _appearance.SetData(vessel, ToggleableGhostRoleVisuals.Status, ToggleableGhostRoleStatus.Searching);
-                }
-                else
-                {
-                    _mind.TransferTo(mindId, vessel, ghostCheckOverride: settings.GhostCheckOverride);
-                    if (!_mind.TryGetMind(vessel, out var transferredMind, out _) || transferredMind != mindId)
-                        return false;
-                }
+                _mind.TransferTo(mindId, vessel, ghostCheckOverride: settings.GhostCheckOverride);
+                if (!_mind.TryGetMind(vessel, out var transferredMind, out _) || transferredMind != mindId)
+                    return false;
             }
 
             if (consumeBody)
@@ -222,10 +244,23 @@ public sealed partial class SoulCaptureSystem : EntitySystem
         }
     }
 
+    internal void BeginSoulSearch(EntityUid vessel)
+    {
+        _ghostRole.ActivateGhostRole(vessel);
+        if (TryComp<SoulVesselComponent>(vessel, out var vesselComp) &&
+            vesselComp.SearchDuration is { } duration)
+        {
+            vesselComp.SearchUntil = _timing.CurTime + duration;
+            _roles.BeginSoulSearch(vessel, duration);
+        }
+
+        _appearance.SetData(vessel, ToggleableGhostRoleVisuals.Status, ToggleableGhostRoleStatus.Searching);
+    }
+
     private bool Reject(LocId? popup, EntityUid source, EntityUid user, bool quiet, PopupType type = PopupType.Medium)
     {
         if (!quiet && popup is { } message)
-            _popup.PopupEntity(Loc.GetString(message), source, user, type);
+            _popup.PopupEntity(Loc.GetString(message, ("target", source)), source, user, type);
         return false;
     }
 
@@ -242,8 +277,13 @@ public sealed partial class SoulCaptureSystem : EntitySystem
 
         var heldItems = new List<EntityUid>();
         foreach (var item in _hands.EnumerateHeld(target))
+        {
             heldItems.Add(item);
+        }
+
         foreach (var item in heldItems)
+        {
             _hands.TryDrop(target, item, checkActionBlocker: false);
+        }
     }
 }

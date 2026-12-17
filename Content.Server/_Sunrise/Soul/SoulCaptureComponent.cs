@@ -30,6 +30,9 @@ public sealed partial class SoulCaptureComponent : Component
     public bool AllowCritical;
 
     [DataField]
+    public bool AllowDetachedBrain;
+
+    [DataField]
     public float CaptureBodyTime = 9f;
 
     [DataField]

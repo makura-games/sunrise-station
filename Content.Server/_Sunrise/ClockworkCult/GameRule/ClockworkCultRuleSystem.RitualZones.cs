@@ -1,7 +1,9 @@
+using Content.Server._Sunrise.Maps;
 using System.Numerics;
 using System.Linq;
 using Content.Server._Sunrise.Storyteller.Components;
 using Content.Shared._Sunrise.ClockworkCult;
+using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -27,15 +29,29 @@ public sealed partial class ClockworkCultRuleSystem
                Vector2.DistanceSquared(zoneMap.Position, targetMap.Position) <= radius * radius;
     }
 
-    /// <summary>
-    /// Проверяет сохранённую область грида. Отсутствие пригодного пола и препятствия не уничтожают зону:
-    /// для утраты необходимо удаление грида либо отсутствие любых его тайлов в радиусе ритуала.
-    /// </summary>
+    public bool IsRitualGrid(EntityUid gridUid)
+    {
+        if (TerminatingOrDeleted(gridUid) || EntityManager.IsQueuedForDeletion(gridUid))
+            return false;
+
+        var stations = EntityQueryEnumerator<StationDataComponent>();
+        while (stations.MoveNext(out var station, out var data))
+        {
+            foreach (var grid in data.Grids)
+            {
+                if (grid == gridUid)
+                    return IsTargetStation(station);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Зона пригодна, пока в её радиусе есть место для Сердца и выход на пол станции.</summary>
     public bool IsRitualZoneAvailable(EntityCoordinates coords, ClockworkCultRuleComponent? rule = null)
     {
         var gridUid = coords.EntityId;
-        if (TerminatingOrDeleted(gridUid) || EntityManager.IsQueuedForDeletion(gridUid) ||
-            !_gridQuery.TryGetComponent(gridUid, out var grid))
+        if (!IsRitualGrid(gridUid) || !_gridQuery.TryComp(gridUid, out var grid))
             return false;
 
         rule ??= GetRule();
@@ -43,17 +59,45 @@ public sealed partial class ClockworkCultRuleSystem
             return false;
         var radius = MathF.Max(0f, rule.RitualZoneRadius);
         var extent = (int) MathF.Ceiling(radius / grid.TileSize) + 1;
-        var center = _maps.CoordinatesToTile(gridUid, grid, coords);
-        for (var x = -extent; x <= extent; x++)
-        for (var y = -extent; y <= extent; y++)
+        var origin = _maps.CoordinatesToTile(gridUid, grid, coords);
+        for (var ring = 0; ring <= extent; ring++)
+        for (var x = -ring; x <= ring; x++)
+        for (var y = -ring; y <= ring; y++)
         {
-            var indices = center + new Vector2i(x, y);
-            var tileCenter = _maps.GridTileToLocal(gridUid, grid, indices).Position;
-            if (Vector2.DistanceSquared(tileCenter, coords.Position) <= radius * radius &&
-                !_maps.GetTileRef(gridUid, grid, indices).Tile.IsEmpty)
+            if (Math.Max(Math.Abs(x), Math.Abs(y)) != ring)
+                continue;
+
+            var tile = origin + new Vector2i(x, y);
+            var position = _maps.GridTileToLocal(gridUid, grid, tile).Position;
+            if (Vector2.DistanceSquared(position, coords.Position) <= radius * radius &&
+                GetRitualSiteError(gridUid, grid, tile) == null)
                 return true;
         }
         return false;
+    }
+
+    public LocId? GetRitualSiteError(EntityUid uid, MapGridComponent grid, Vector2i center)
+    {
+        return _placement.CheckArea<ClockworkAltarComponent>(uid, grid, center, 1, HeartExitOffsets) switch
+        {
+            PlacementError.MissingFloor => "clockwork-altar-missing-floor",
+            PlacementError.Wall => "clockwork-altar-wall",
+            PlacementError.Blocked => "clockwork-altar-area-blocked",
+            PlacementError.NoExit => "clockwork-altar-no-exit",
+            _ => null,
+        };
+    }
+
+    internal static readonly Vector2i[] HeartExitOffsets =
+    [
+        new(0, -2), new(0, 2), new(2, 0), new(-2, 0),
+        new(1, -2), new(-1, -2), new(1, 2), new(-1, 2),
+        new(2, 1), new(2, -1), new(-2, 1), new(-2, -1),
+    ];
+
+    public bool IsFreeRitualTile(EntityUid uid, MapGridComponent grid, Vector2i tile)
+    {
+        return _placement.IsFreeTile(uid, grid, tile);
     }
 
     /// <summary>
@@ -65,12 +109,34 @@ public sealed partial class ClockworkCultRuleSystem
         if (rule.Stage is not (ClockworkCultStage.DemandsPower or ClockworkCultStage.NeedHeart))
             return;
 
+        var zoneCount = rule.RitualZones.Count;
+        var availableFlags = zoneCount > 0 ? new bool[zoneCount] : Array.Empty<bool>();
+        var anyAvailable = false;
+        for (var i = 0; i < zoneCount; i++)
+        {
+            if (IsRitualZoneAvailable(rule.RitualZones[i].Coords, rule))
+            {
+                availableFlags[i] = true;
+                anyAvailable = true;
+            }
+        }
+
+        if (!anyAvailable)
+        {
+            rule.RitualZones.Clear();
+            rule.RitualSectorCandidates.Clear();
+            FillRitualZones(rule);
+            if (rule.RitualZones.Count > 0)
+                NotifyCultists(Loc.GetString("clockwork-ritual-restored", ("zone", rule.RitualZones[0].Name)));
+            return;
+        }
+
         List<(string Name, EntityCoordinates Coords)>? candidates = null;
         List<(string Name, EntityCoordinates Coords)>? namedCandidates = null;
-        for (var i = 0; i < rule.RitualZones.Count; i++)
+        for (var i = 0; i < zoneCount; i++)
         {
             var oldZone = rule.RitualZones[i];
-            var available = IsRitualZoneAvailable(oldZone.Coords, rule);
+            var available = availableFlags[i];
             var sector = rule.RitualSectorCandidates.Contains(oldZone);
             if (sector)
                 namedCandidates ??= GetRitualZoneCandidates(rule, namedOnly: true);
@@ -83,10 +149,23 @@ public sealed partial class ClockworkCultRuleSystem
                 : candidates ??= GetRitualZoneCandidates(rule);
             foreach (var candidate in replacements)
             {
-                if (rule.RitualZones.Any(z => z.Name == candidate.Name && IsRitualZoneAvailable(z.Coords, rule)))
+                var duplicate = false;
+                for (var j = 0; j < zoneCount; j++)
+                {
+                    if (availableFlags[j] && rule.RitualZones[j].Name == candidate.Name)
+                    {
+                        duplicate = true;
+                        break;
+                    }
+                }
+
+                if (duplicate)
                     continue;
 
+                if (sector)
+                    rule.RitualSectorCandidates.Remove(oldZone);
                 rule.RitualZones[i] = candidate;
+                availableFlags[i] = true;
                 NotifyCultists(Loc.GetString(upgradeSector ? "clockwork-ritual-zone-refined" : "clockwork-ritual-zone-replaced",
                     ("old", oldZone.Name), ("new", candidate.Name)));
                 break;
@@ -185,8 +264,6 @@ public sealed partial class ClockworkCultRuleSystem
             foreach (var area in areas)
                 AddCandidate(Loc.GetString(area.Name), new EntityCoordinates(uid, area.LocalPosition), named: true);
 
-            // После распила точки снимка могут остаться за пределами тайлов старого грида.
-            // Если разметка не дала мест, ищем по одному пригодному месту в пространственных секторах.
             if (namedOnly || candidates.Count != previousCount)
                 continue;
             var sectors = new HashSet<Vector2i>();
@@ -219,8 +296,8 @@ public sealed partial class ClockworkCultRuleSystem
             var grid = _gridQuery.GetComponent(coords.EntityId);
             var xform = Transform(coords.EntityId);
             var origin = _maps.CoordinatesToTile(coords.EntityId, grid, coords);
-            if (IsEmptyOrSpaceTile(coords.EntityId, grid, xform.MapUid, origin) ||
-                !HasSolid3x3Near(coords.EntityId, grid, xform.MapUid, origin))
+            if (_placement.IsEmptyOrSpaceTile(coords.EntityId, grid, origin) ||
+                !(named ? IsRitualZoneAvailable(coords, rule) : GetRitualSiteError(coords.EntityId, grid, origin) == null))
                 return false;
             var safe = _atmosphere.GetTileMixture(coords.EntityId, xform.MapUid, origin)?.Pressure >= rule.MinimumRitualPressure;
             candidates.Add((name, coords, mainGrids.Contains(coords.EntityId), named, safe));

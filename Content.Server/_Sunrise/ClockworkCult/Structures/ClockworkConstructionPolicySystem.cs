@@ -14,7 +14,7 @@ namespace Content.Server._Sunrise.ClockworkCult.Structures;
 /// </summary>
 public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
 {
-    private const float MinimumBeaconDistance = 10f;
+    private const float MinimumBeaconDistance = 15f;
 
     [Dependency] private StationSystem _station = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -44,6 +44,8 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
         {
             args.Cancelled = true;
             args.Failure = failure;
+            if (failure?.Id is "clockwork-beacon-too-close" or "clockwork-beacon-nearby-construction")
+                args.FailureArgs = [("distance", (int)MinimumBeaconDistance)];
         }
     }
 
@@ -81,7 +83,7 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
         }
 
         if (!quiet && failure is { } reason)
-            _popup.PopupEntity(Loc.GetString(reason), user, user);
+            _popup.PopupEntity(Loc.GetString(reason, ("distance", (int)MinimumBeaconDistance)), user, user);
         return failure == null;
     }
 

@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.ClockworkCult.Objectives;
 using Content.Server._Sunrise.ClockworkCult.Silicons;
 using Content.Server._Sunrise.Soul;
 using Content.Shared._Sunrise.ClockworkCult.Components;
@@ -19,6 +20,7 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ClockworkCultistSystem _cultist = default!;
+    [Dependency] private ClockworkObjectiveSystem _objectives = default!;
     [Dependency] private ClockworkBorgUpgradeSystem _borgUpgrade = default!;
 
     public override void Initialize()
@@ -26,8 +28,15 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<ClockworkSoulVesselComponent, MindAddedMessage>(OnMindAdded);
+        SubscribeLocalEvent<ClockworkSoulVesselComponent, SoulCapturedEvent>(OnCaptured);
         SubscribeLocalEvent<ClockworkSoulVesselComponent, SoulVesselEmptyingEvent>(OnVesselEmptying);
         SubscribeLocalEvent<ClockworkSoulVesselComponent, EntGotInsertedIntoContainerMessage>(OnVesselGotInserted);
+    }
+
+    private void OnCaptured(Entity<ClockworkSoulVesselComponent> ent, ref SoulCapturedEvent args)
+    {
+        if (!args.Searching)
+            _cultist.RewardConversion(args.Mind);
     }
 
     private void OnMindAdded(Entity<ClockworkSoulVesselComponent> ent, ref MindAddedMessage args)
@@ -37,8 +46,13 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
 
     private void OnVesselEmptying(Entity<ClockworkSoulVesselComponent> ent, ref SoulVesselEmptyingEvent args)
     {
-        if (args.ReleasedMind is { } mindId && _roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
-            _roles.MindRemoveRole<ClockworkCultistRoleComponent>(mindId);
+        if (args.ReleasedMind is { } mindId)
+        {
+            if (_roles.MindHasRole<ClockworkCultistRoleComponent>(mindId))
+                _roles.MindRemoveRole<ClockworkCultistRoleComponent>(mindId);
+            if (TryComp<MindComponent>(mindId, out var mind))
+                _objectives.Remove((mindId, mind));
+        }
         _cultist.TryDeconvertCultist(ent.Owner);
     }
 
@@ -54,7 +68,6 @@ public sealed partial class ClockworkSoulVesselSystem : EntitySystem
         _borgUpgrade.ConvertBorgFromVessel((container.Owner, chassis), ent.Comp);
     }
 
-    /// <summary>Добавляет культовую роль разуму в сосуде и сообщает игроку о принадлежности Ратвару.</summary>
     public void InitVesselCultist(EntityUid vessel)
     {
         var cultist = EnsureComp<ClockworkCultistComponent>(vessel);

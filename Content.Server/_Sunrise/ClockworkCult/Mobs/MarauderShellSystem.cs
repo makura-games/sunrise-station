@@ -6,7 +6,7 @@ using Content.Shared.Jittering;
 using Content.Shared.Mind;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
-using Content.Shared.Speech.EntitySystems;
+using Content.Shared.StatusEffectNew;
 using Robust.Server.Audio;
 using Robust.Shared.Prototypes;
 
@@ -20,7 +20,7 @@ public sealed partial class MarauderShellSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedJitteringSystem _jittering = default!;
-    [Dependency] private StutteringSystem _stuttering = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     [Dependency] private EntityQuery<ClockworkCultistComponent> _cultistQuery = default!;
@@ -40,8 +40,11 @@ public sealed partial class MarauderShellSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (TryInsertVessel(ent, args.User, args.Used))
+        if (_vesselQuery.HasComp(args.Used))
+        {
+            TryInsertVessel(ent, args.User, args.Used);
             args.Handled = true;
+        }
     }
 
     public bool TryInsertVessel(Entity<MarauderShellComponent> shell, EntityUid user, EntityUid used)
@@ -51,8 +54,8 @@ public sealed partial class MarauderShellSystem : EntitySystem
             // Наказание не-культиста при попытке вставить вместилище души
             if (_vesselQuery.HasComp(used) && !_cultistQuery.HasComp(user))
             {
-                _jittering.DoJitter(user, shell.Comp.NonCultistPenaltyDuration, true);
-                _stuttering.DoStutter(user, shell.Comp.NonCultistPenaltyDuration, true);
+                _jittering.DoJitter(user, TimeSpan.FromSeconds(8), true);
+                _status.TryAddStatusEffectDuration(user, "StatusEffectConfusion", shell.Comp.NonCultistPenaltyDuration);
             }
             return false;
         }

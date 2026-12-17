@@ -51,7 +51,7 @@ public sealed partial class CollectiveMindEffectSystem : EntitySystem
     {
         switch (effect)
         {
-            case CollectiveMindWhisperEffect whisper:
+            case CollectiveMindWhisperEffect whisper when !args.SuppressWhisper:
                 ExecuteWhisper(args, whisper);
                 break;
 

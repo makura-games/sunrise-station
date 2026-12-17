@@ -1,4 +1,3 @@
-using Robust.Shared.Map;
 namespace Content.Shared._Sunrise.ClockworkCult.Components;
 
 /// <summary>
@@ -22,8 +21,4 @@ public sealed partial class ClockworkPinpointerComponent : Component
     /// <summary>Позиция последней выбранной ритуальной зоны; -1 до первого переключения.</summary>
     [DataField]
     public int RitualZoneIndex = -1;
-
-    /// <summary>Координаты зоны на гриде, не зависящие от существования исходного маяка.</summary>
-    [DataField]
-    public EntityCoordinates? RitualTarget;
 }

@@ -20,7 +20,6 @@ public sealed partial class ClockworkItemEnchantSystem
 {
 
     [Dependency] private EntityQuery<ClockworkShardComponent> _shardQuery = default!;
-    [Dependency] private EntityQuery<CogscarabComponent> _cogscarabQuery = default!;
     [Dependency] private EntityQuery<MindContainerComponent> _mindContainerQuery = default!;
     [Dependency] private EntityQuery<HumanoidProfileComponent> _humanoidQuery = default!;
 
@@ -225,7 +224,6 @@ public sealed partial class ClockworkItemEnchantSystem
             if (!created.Success)
                 return false;
 
-            // Исходники и экипировка сохраняются до подтверждения владения новым телом.
             var heldItems = new List<EntityUid>();
             foreach (var held in _hands.EnumerateHeld(target))
                 heldItems.Add(held);
@@ -273,7 +271,8 @@ public sealed partial class ClockworkItemEnchantSystem
             !_shardQuery.Resolve(shard, ref shard.Comp, false))
             return false;
 
-        return _cultistQuery.HasComponent(user);
+        return _cultistQuery.HasComponent(user) &&
+               (activeEnchant.EnchantId != shard.Comp.TimeEnchant || _humanoidQuery.HasComp(user));
     }
 
     /// <summary>
@@ -309,7 +308,6 @@ public sealed partial class ClockworkItemEnchantSystem
 
         if (activeEnchant.EnchantId == shard.Comp.EmpEnchant)
         {
-            // Запускаем внешний лёгкий и внутренний сильный культовый ЭМИ-импульс (не затрагивающий служителей Ратвара).
             TriggerClockworkEmpPulse(userCoords, shard.Comp.EmpLightRange, shard.Comp.EmpLightEnergy, shard.Comp.EmpLightDisableDuration, user);
             TriggerClockworkEmpPulse(userCoords, shard.Comp.EmpRange, shard.Comp.EmpEnergy, shard.Comp.EmpDisableDuration, user, playSound: false);
             _expandingWave.SpawnEmpWave(userCoords, shard.Comp.EmpRange, shard.Comp.StrongEmpVisual);
@@ -321,7 +319,7 @@ public sealed partial class ClockworkItemEnchantSystem
         }
         else if (activeEnchant.EnchantId == shard.Comp.ReconstructEnchant)
         {
-            ActivateReconstruct(shard, user, moverCoords, userCoords);
+            ActivateReconstruct(shard, user, moverCoords);
         }
 
     }
@@ -343,7 +341,7 @@ public sealed partial class ClockworkItemEnchantSystem
     {
         foreach (var uid in _lookup.GetEntitiesInRange(mapCoordinates, range))
         {
-            if (_cultistQuery.HasComponent(uid) || _cogscarabQuery.HasComponent(uid))
+            if (_cultistQuery.HasComponent(uid) || _scarabQuery.HasComponent(uid))
                 continue;
 
             _emp.TryEmpEffects(uid, energyConsumption, duration, user);
@@ -356,11 +354,10 @@ public sealed partial class ClockworkItemEnchantSystem
             _audio.PlayPredicted(SharedEmpSystem.EmpSound, _transform.ToCoordinates(mapCoordinates), user);
     }
 
-    private void ActivateReconstruct(Entity<ClockworkShardComponent> shard, EntityUid user, EntityCoordinates moverCoords, MapCoordinates userCoords)
+    private void ActivateReconstruct(Entity<ClockworkShardComponent> shard, EntityUid user, EntityCoordinates moverCoords)
     {
         _audio.PlayPvs(shard.Comp.ReconstructSound, moverCoords);
 
-        // Сначала спавнится расширяющаяся волна, а конвертация и исцеление срабатывают через 2 секунды.
         var waveUid = Spawn(shard.Comp.ReconstructVisualPrototype, moverCoords);
         var wave = EnsureComp<ClockworkReconstructEffectComponent>(waveUid);
         wave.SpawnTime = _timing.CurTime;
@@ -386,7 +383,7 @@ public sealed partial class ClockworkItemEnchantSystem
         var query = EntityQueryEnumerator<ClockworkReconstructEffectComponent, TransformComponent>();
         while (query.MoveNext(out var waveUid, out var wave, out var xform))
         {
-            if (wave.Triggered || curTime < wave.TriggerTime)
+            if (Paused(waveUid) || wave.Triggered || curTime < wave.TriggerTime)
                 continue;
 
             wave.Triggered = true;
