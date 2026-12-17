@@ -26,8 +26,8 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
     [Dependency] private EntityQuery<InsideCryoPodComponent> _cryoPodQuery = default!;
 
     private const float UpdateInterval = 1f;
-    private const float ExtraWarmingJoules = 10000000f;
-    private const float ExtraCoolingJoules = 82250f;
+    private const float ExtraWarmingJoules = 5000000f;
+    private const float ExtraCoolingJoules = 70000f;
     private const float MinWarmingAmbientTemp = 290f;
 
     private float _accumulator;
