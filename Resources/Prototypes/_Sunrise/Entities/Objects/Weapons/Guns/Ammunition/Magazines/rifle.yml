@@ -150,18 +150,12 @@
       map: ["enum.GunVisualLayers.Base"]
     - state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
-    - state: stripe
-      color: "#080706"
   - type: Item
     inhandVisuals:
       left:
       - state: inhand-left-mag
-      - state: inhand-left-stripe
-        color: "#080706"
       right:
       - state: inhand-right-mag
-      - state: inhand-right-stripe
-        color: "#080706"
 
 - type: entity
   id: MagazineRifleM52AP

@@ -42,7 +42,6 @@
     containers:
       entity_storage: !type:AllSelector
         children:
-        - id: WeaponLauncherRL5
         - id: CartridgeRocketFrag
           prob: 0.75
         - id: CartridgeRocketFrag
@@ -399,34 +398,8 @@
         - id: SpeedLoaderShellShotgun
           amount: 4
         - id: BoxBeanbag
-          amount: 1
         - id: BoxShotgunSlug
-          amount: 1
         - id: BoxShotgunFlare
-          amount: 1
-
-- type: entity
-  parent: GunSafeBaseSecureSunrise
-  id: GunSafeShotgunRiot
-  name: safe
-  suffix: Shotgun Riot
-  components:
-  - type: EntityStorageVisuals
-    stateDoorClosed: kammerer
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: WeaponShotgunRiot
-          amount: 2
-        - id: SpeedLoaderShellShotgun
-          amount: 4
-        - id: BoxBeanbag
-          amount: 1
-        - id: BoxShotgunSlug
-          amount: 1
-        - id: BoxShotgunFlare
-          amount: 1
 
 - type: entity
   parent: GunSafeBaseSecureSunrise
@@ -600,7 +573,6 @@
     - !type:GroupSelector
       weight: 5
       children:
-      - id: GunSafePistolVP78
       - id: GunSafePistolM1984
     - id: SpawnerSafeLethal
       weight: 15
@@ -630,9 +602,7 @@
     - !type:GroupSelector
       weight: 70
       children:
-      - id: GunSafeShotgunTrenchgun4034
       - id: GunSafeShotgunKammerer
-      - id: GunSafeShotgunRiot
       - id: GunSafeShotgunKammererTrash
     - !type:GroupSelector
       weight: 20
@@ -743,7 +713,6 @@
     - !type:GroupSelector
       weight: 70
       children:
-      - id: GunSafeSuperweaponLWAP
       - id: GunSafeSuperweaponSmartGun
       - id: GunSafeSuperweaponRocketLauncher
       - id: GunSafeSuperweaponDisposableRocketLauncher
@@ -752,7 +721,6 @@
       children:
       - id: GunSafeSuperDMR
       - id: GunSafeRifleM52
-      - id: GunSafeSuperDMRElite
 
 # Laser/energy Spawner
 - type: entity

@@ -120,22 +120,6 @@
       - CBURN
 
 - type: listing
-  id: ERTUplinkWeaponRifleSKM28FilledCBURN
-  productEntity: ClothingBackpackDuffelWeaponRifleSKM28FilledCBURN
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: skm28 }
-  cost:
-    Bluecrystal: 15
-  categories:
-  - NTAutoGun
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 3
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - CBURN
-
-- type: listing
   id: ERTUplinkWeaponLightMachineGunM492
   productEntity: ClothingBackpackDuffelWeaponLightMachineGunM492
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: m492 }
@@ -268,24 +252,6 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
-      - ERTGamma
-      - ERTEpsilon
-
-- type: listing
-  id: ERTUplinkWeaponShotgunCycler
-  productEntity: ClothingBackpackDuffelWeaponShotgunCycler
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: cycler }
-  cost:
-    Bluecrystal: 20
-  categories:
-  - NTAutoGun
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 2
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - CBURN
       - ERTGamma
       - ERTEpsilon
 
@@ -494,21 +460,6 @@
     Crystallite: 1
   categories:
   - NTAmmo
-
-- type: listing
-  id: ERTUplinkMagazineBatteryLr60
-  productEntity: MagazineBatteryLr60
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: lr30 }
-  cost:
-    Crystallite: 3
-  categories:
-  - NTAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTGamma
-      - CBURN
 
 # .40/.45 ACP #Коробки#
 - type: listing

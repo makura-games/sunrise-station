@@ -50,7 +50,6 @@
         whitelistFailPopup: gun-magazine-whitelist-fail
       gun_chamber:
         name: Chamber
-        startingItem: CartridgeLightRifleSP
         priority: 1
         whitelist:
           tags:
@@ -135,7 +134,6 @@
           - MagazineRifle
       gun_chamber:
         name: Chamber
-        startingItem: CartridgeRifleSP
         priority: 1
         whitelist:
           tags:
@@ -265,7 +263,6 @@
             - MagazineAsh12
       gun_chamber:
         name: Chamber
-        startingItem: ShellShotgunSlug
         priority: 1
         whitelist:
           tags:
@@ -336,7 +333,6 @@
           - MagazineLightRifle
       gun_chamber:
         name: Chamber
-        startingItem: CartridgeLightRifleSP
         priority: 1
         whitelist:
           tags:
@@ -350,14 +346,6 @@
     steps: 7
     zeroVisible: true
   - type: Appearance
-
-- type: entity
-  parent: WeaponRifleSKM24
-  id: WeaponRifleSKM24White
-
-- type: entity
-  parent: WeaponRifleSKM24
-  id: WeaponRifleSKM24Green
 
 - type: entity
   parent: WeaponRifleSKM24
@@ -386,7 +374,6 @@
         whitelistFailPopup: gun-magazine-whitelist-fail
       gun_chamber:
         name: Chamber
-        startingItem: CartridgeLightRifleImprovised
         priority: 1
         whitelist:
           tags:

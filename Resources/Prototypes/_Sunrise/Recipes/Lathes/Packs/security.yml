@@ -307,14 +307,12 @@
   recipes:
     - ClothingHeadHelmetPubg
     - ClothingShoesBootsMagSec
-    - ClothingShoesBootsMagCombat
     - VestSecUpgradePlate
     - VestSecUpgradeStab
     - VestSecUpgradeHeat
     - VestSecUpgradeBullet
     - VestSecUpgradeRiot
     - VestSecUpgradeReflective
-    - VestSecUpgradeWeb
     - VestSecUpgradeBulletHeavy
     - ClothingOuterArmorMiliraLight
     - ClothingOuterArmorMiliraHeavy

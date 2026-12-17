@@ -128,13 +128,8 @@ uplink-syndie-maid-raid-desc = Syndicate developed this specifically for female 
 
 uplink-clothing-backpack-syndie-aj100-name = AJ-100 SMG Kit
 uplink-clothing-backpack-syndie-aj100-desc = Includes an AJ-100 submachine gun and two magazines.
-uplink-type88-amr-name = Type 88 AMR Case
-uplink-type88-amr-desc = A secure case containing a Type 88 anti-materiel rifle and two 15mm magazines.
-uplink-weapon-syndie-laser-pistol-name = SAM-300
 uplink-clothing-backpack-syndie-siar52-name = SIAR-52 Kit
 uplink-clothing-backpack-syndie-siar52-desc = Includes a SIAR-52 machine gun and two magazines.
-uplink-weapon-syndie-laser-minigun-name = UVL-21 "Wyvern"
-uplink-weapon-syndie-laser-gun-name = S-13 "Black Mamba"
 uplink-deagle-name = Desert Eagle Pistol
 uplink-deagle-desc = A serious argument in any dispute. Engraved: "Peace through superior firepower."
 uplink-uzi-name = Uzi Submachine Gun
@@ -251,8 +246,6 @@ uplink-mech-equipment-maxim-name = mounted Kardashev-Maxim
 uplink-mech-equipment-maxim-desc = Old heavy machine gun refitted for mech use. Fires heavy rifle cartridges at a steady full-auto rate.
 uplink-mech-equipment-heavy-rifle-name = mounted heavy rifle gun
 uplink-mech-equipment-heavy-rifle-desc = Semi-automatic anti-materiel rifle for mechs. Slow, loud, and made for punching through hard targets.
-uplink-mech-equipment-uvm31-name = UVM-31 "Drake"
-uplink-mech-equipment-uvm31-desc = Cybersun plasma minigun adapted as a mech-mounted weapon. High rate of fire with a tight firing cone.
 uplink-mech-missile-rack8frag-name = BRM-50 missile rack
 uplink-mech-missile-rack8frag-desc = SRM-8 rack refitted for 50mm rockets. The warheads do not break tiles, but scatter short-lived shrapnel on detonation.
 

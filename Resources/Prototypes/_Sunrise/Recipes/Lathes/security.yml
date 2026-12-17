@@ -368,29 +368,6 @@
     Durathread: 100
 
 - type: latheRecipe
-  id: ClothingShoesBootsMagCombat
-  result: ClothingShoesBootsMagCombat
-  categories:
-  - Clothing
-  completetime: 15
-  materials:
-    Steel: 1200
-    Plastic: 300
-    Durathread: 200
-
-- type: latheRecipe
-  id: VestSecUpgradeWeb
-  result: VestSecUpgradeWeb
-  categories:
-  - Clothing
-  completetime: 35
-  materials:
-    Durathread: 2000
-    Plastic: 500
-    Steel: 200
-    Plasma: 100
-
-- type: latheRecipe
   id: VestSecUpgradePlate
   result: VestSecUpgradePlate
   categories:

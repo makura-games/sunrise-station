@@ -89,15 +89,6 @@
     - GorillaUpgradeKit
 
 - type: entity
-  id: VestSecUpgradeWeb
-  name: upgrade kit (Web Vest)
-  parent: BaseSecurityUpgrade
-  components:
-  - type: Tag
-    tags:
-    - UpgradeWebVest
-
-- type: entity
   id: VestSecUpgradePlate
   name: upgrade kit (Plate Vest)
   parent: BaseSecurityUpgrade

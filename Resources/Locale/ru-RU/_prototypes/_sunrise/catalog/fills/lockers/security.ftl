@@ -52,7 +52,6 @@ ent-GunSafeDoubleBarreled = сейф
 ent-GunSafeSuperweaponSmartGun = сейф
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
     .suffix = СМАРТ, Гамма
-ent-GunSafeSuperweaponLWAP = сейф
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
     .suffix = ЛВАП, Гамма
 ent-GunSafeSuperweaponRocketLauncher = сейф

@@ -557,18 +557,6 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: BaseSunriseHandsNoGlovesPiratePrivateer
-  id: ClothingHandsSMGVectorSuper
-  suffix: Vector Super
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Clothing
-    clothingVisuals:
-      gloves:
-      - sprite: _Sunrise/Objects/Weapons/Guns/SMGs/vector_super.rsi
-        state: wielded-inhand-right
-
-- type: entity
   parent: BaseSunriseHandsNoGlovesPirateUSSPHeavy
   id: ClothingHandsDragunov
   suffix: dragunov
@@ -698,18 +686,6 @@
     clothingVisuals:
       gloves:
       - sprite: _Starlight/Objects/Weapons/Guns/LMGs/DP28.rsi
-        state: wielded-inhand-right
-
-- type: entity
-  parent: ClothingHandsNoGloves
-  id: ClothingHandsPKM
-  suffix: PKM
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Clothing
-    clothingVisuals:
-      gloves:
-      - sprite: _Sunrise/Objects/Weapons/Guns/LMGs/mg60/tiny.rsi
         state: wielded-inhand-right
 
 - type: entity
