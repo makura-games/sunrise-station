@@ -1,7 +1,7 @@
 - type: entity
   name: crisis button
   parent: BaseItem
-  id: CrisisButton
+  id: SunriseCrisisButton
   description: Used to broadcast an distress call to security comms.
   components:
   - type: Sprite
