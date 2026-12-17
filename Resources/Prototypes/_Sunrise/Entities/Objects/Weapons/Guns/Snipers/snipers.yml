@@ -267,6 +267,9 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/n2524/repeater_inhands_64x.rsi
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/n2524/repeater.rsi
+  - type: Appearance
+  - type: BallisticCycleVisuals
+    closedState: base
   - type: Clothing
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/n2524/repeater.rsi
   - type: StaticPrice
