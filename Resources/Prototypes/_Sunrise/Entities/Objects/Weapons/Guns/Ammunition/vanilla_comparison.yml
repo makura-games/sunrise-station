@@ -209,7 +209,7 @@
 
 - type: entity
   id: SunriseVanillaMagazineLightRifle
-  parent: MagazineLightRifleSP
+  parent: MagazineLightRifle
   name: ancient magazine (.30 rifle)
   description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
   suffix: Ancient
@@ -329,7 +329,7 @@
 
 - type: entity
   id: SunriseVanillaSpeedLoaderShotgun
-  parent: SpeedLoaderShotgunBuck
+  parent: SpeedLoaderShellShotgun
   name: ancient shotgun speedloader (buckshot)
   description: An ancient speedloader from the era of the Wizards' Federation, still stocked with old munitions.
   suffix: Ancient

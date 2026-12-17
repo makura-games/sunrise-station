@@ -1,13 +1,13 @@
 - type: !PartialOnly entity
   id: PelletShotgunSlug
   parent: !Clear
-  - SunriseBulletStoppingPowerStrong
+  - BulletStoppingPowerStrong
   - BaseBullet
 
 - type: !PartialOnly entity
   id: PelletGrapeshot
   parent: !Clear
-  - SunriseBulletStoppingPowerStrong
+  - BulletStoppingPowerStrong
   - BaseBullet
   components:
   - type: Projectile

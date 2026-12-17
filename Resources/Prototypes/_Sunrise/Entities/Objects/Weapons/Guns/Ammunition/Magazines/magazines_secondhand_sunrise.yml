@@ -1,7 +1,7 @@
 # Дополнительные адаптированные магазины для вкладки Second Hand.
 
 - type: entity
-  parent: MagazineLightRifleSP
+  parent: MagazineLightRifle
   id: MagazineLightRifleWorn
   suffix: Second Hand
   components:

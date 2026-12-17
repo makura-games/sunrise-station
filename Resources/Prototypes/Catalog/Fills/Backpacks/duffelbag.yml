@@ -462,5 +462,5 @@
         children:
         - id: WeaponShotgunHushpup
         - id: BoxLethalshot
-        - id: SpeedLoaderShotgunBuck # Sunrise-add
+        - id: SpeedLoaderShellShotgun # Sunrise-add
         - id: TreasureCoinIron

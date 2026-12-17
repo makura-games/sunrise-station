@@ -145,7 +145,7 @@
     - MagazineRifleHeavySP
     - MagazineRifleHeavyEmpty
     # Shotgun Speedloader
-    - SpeedLoaderShotgunBuck
+    - SpeedLoaderShellShotgun
     - SpeedLoaderShotgunBirdshot
     - SpeedLoaderShotgunSlug
     - SpeedLoaderShotgunBeanbag
@@ -372,7 +372,7 @@
     - MagazineRifle
     - MagazineRifleFMJ
     # Shotgun Speedloader
-    - SpeedLoaderShotgunBuck
+    - SpeedLoaderShellShotgun
     - SpeedLoaderShotgunBirdshot
     - SpeedLoaderShotgunSlug
     # Shuttle stuff
