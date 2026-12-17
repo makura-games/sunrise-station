@@ -1,7 +1,8 @@
+# region Basic
 - type: entity
-  id: ShellShotgunHeavy
-  parent: [BaseShellShotgun, BaseSecurityContraband]
-  name: heavy shotgun shell (buckshot)
+  id: BaseShellShotgunHeavy
+  parent: [BaseCartridge, BaseSecurityContraband]
+  abstract: true
   components:
   - type: Tag
     tags:
@@ -9,29 +10,53 @@
   - type: Sprite
     scale: 1,1
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Casings/heavy_shotgun_shell.rsi
-    layers: !Clear
-    - !Index:0
-      state: base
+    layers:
+    - state: base
       map: ["enum.AmmoVisualLayers.Base"]
-    - !Index:0
-      state: tip
+  - type: Appearance
+  - type: SpentAmmoVisuals
+    revealSpent: true
+    tip: true
+
+- type: entity
+  id: ShellShotgunHeavy
+  parent: BaseShellShotgunHeavy
+  name: heavy shotgun shell (buckshot)
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
       map: ["enum.AmmoVisualLayers.Tip"]
       color: "#F4001F"
   - type: CartridgeAmmo
-    proto: PelletGrapeshotHeavySpread
+    proto: SunrisePelletGrapeshotHeavySpread
+
+- type: entity
+  id: ShellShotgunPracticeHeavy
+  parent: BaseShellShotgunHeavy
+  name: heavy shotgun shell (practice)
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: practice
+      map: ["enum.AmmoVisualLayers.Tip"]
+  - type: CartridgeAmmo
+    proto: SunrisePelletShotgunPracticeBirdshotHeavySpread
 
 - type: entity
   id: ShellShotgunFlechetteHeavy
-  parent: ShellShotgunHeavy
+  parent: BaseShellShotgunHeavy
   name: heavy shotgun shell (flechette)
   components:
   - type: Sprite
-    layers: !Clear
-    - !Index:0
-      state: base
+    layers:
+    - state: base
       map: ["enum.AmmoVisualLayers.Base"]
-    - !Index:0
-      state: tip
+    - state: tip
       map: ["enum.AmmoVisualLayers.Tip"]
       color: "#5da0b5"
   - type: CartridgeAmmo
@@ -39,17 +64,57 @@
 
 - type: entity
   id: ShellShotgunBirdshotHeavy
-  parent: ShellShotgunHeavy
+  parent: BaseShellShotgunHeavy
   name: heavy shotgun shell (birdshot)
   components:
   - type: Sprite
-    layers: !Clear
-    - !Index:0
-      state: base
+    layers:
+    - state: base
       map: ["enum.AmmoVisualLayers.Base"]
-    - !Index:0
-      state: tip
+    - state: tip
       map: ["enum.AmmoVisualLayers.Tip"]
       color: "#B87333"
   - type: CartridgeAmmo
-    proto: PelletShotgunBirdshotHeavySpread
+    proto: SunrisePelletShotgunBirdshotHeavySpread
+
+- type: entity
+  id: ShellShotgunDisablerHeavy
+  parent: BaseShellShotgunHeavy
+  name: heavy shotgun shell (disabler)
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: disabler
+      map: ["enum.AmmoVisualLayers.Tip"]
+  - type: CartridgeAmmo
+    proto: BulletDisablerSmgSpread
+
+- type: entity
+  id: ShellShotgunLaserHeavy
+  parent: BaseShellShotgunHeavy
+  name: heavy shotgun shell (laser)
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: laser
+      map: ["enum.AmmoVisualLayers.Tip"]
+  - type: CartridgeAmmo
+    proto: BulletLaserSpreadNarrow
+
+- type: entity
+  id: ShellShotgunIonHeavy
+  parent: BaseShellShotgunHeavy
+  name: heavy shotgun shell (ion)
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: ion
+      map: ["enum.AmmoVisualLayers.Tip"]
+  - type: CartridgeAmmo
+    proto: SunriseBulletEMPShotgunSpread
