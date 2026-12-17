@@ -21,7 +21,6 @@ ent-BriefcaseWeaponSKM24Filled = briefcase for the SKM-24
     .desc = { ent-BriefcaseWeapon.desc }
 ent-BriefcaseWeaponSKM28Filled = briefcase for the SKM-28
     .desc = { ent-BriefcaseWeapon.desc }
-ent-BriefcaseWeaponMinotaurFilled = briefcase for the Minotaur
     .desc = { ent-BriefcaseWeapon.desc }
 ent-BriefcaseWeaponDeagleFilled = briefcase for the Desert Eagle
     .desc = { ent-BriefcaseWeaponSmall.desc }

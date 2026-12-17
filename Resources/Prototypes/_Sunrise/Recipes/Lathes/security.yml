@@ -186,6 +186,17 @@
     Glass: 50
 
 - type: latheRecipe
+  id: WeaponMechCombatMG
+  result: WeaponMechCombatMG
+  categories:
+  - MechWeapons
+  completetime: 20
+  materials:
+    Steel: 3000
+    Plastic: 500
+    Plasma: 100
+
+- type: latheRecipe
   id: WeaponMechCombatUltraRifle
   result: WeaponMechCombatUltraRifle
   categories:
@@ -216,9 +227,6 @@
     Plastic: 800
     Plasma: 300
 
-- type: latheRecipe
-  id: WeaponMechCombatMG
-  result: WeaponMechCombatMG
   categories:
   - MechWeapons
   completetime: 20

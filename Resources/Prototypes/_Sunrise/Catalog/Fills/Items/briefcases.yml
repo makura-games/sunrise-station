@@ -139,18 +139,6 @@
           amount: 4
 
 - type: entity
-  id: BriefcaseWeaponMinotaurFilled
-  parent: BriefcaseWeapon
-  name: secure AS-12 case
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponShotgunMinotaur
-        - id: MagazineShotgunXL
-
-- type: entity
   id: BriefcaseWeaponDeagleFilled
   parent: BriefcaseWeaponSmall
   name: secure Deagle case

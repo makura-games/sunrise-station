@@ -57,52 +57,6 @@
         knockback: 1.5 #half of what resomi take
         staminaMultiplier: 20
 
-- type: entity
-  name: "AS-12 'Minotaur' Shotgun"
-  parent: [BaseWeaponShotgunAny, BaseGunWieldable, BaseSyndicateContraband]
-  id: WeaponShotgunMinotaur
-  description: Smooth, powerful, highly illegal. The newest full auto shotgun available at the market, utilizes standard 12g drum mags. Property of Gorlex Marauders.
-  components:
-  - type: Sprite
-    sprite: _Starlight/Objects/Weapons/Guns/Shotguns/minotaur.rsi
-    layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
-    - state: mag-0
-      map: ["enum.GunVisualLayers.Mag"]
-  - type: Item
-    size: Large
-    shape:
-    - 0,0,3,2
-  - type: Clothing
-    sprite: _Starlight/Objects/Weapons/Guns/Shotguns/minotaur.rsi
-  - type: GunRequiresWield
-  - type: Gun
-    spread: 20
-    fireRate: 3
-    projectileSpeed: 30
-    burstFireRate: 4
-    burstCooldown: 0.5
-    selectedMode: Burst
-    shotsPerBurst: 3
-    availableModes:
-    - Burst
-    - FullAuto
-    soundGunshot:
-      path: /Audio/_Starlight/Weapons/Guns/Gunshots/minotaur.ogg
-  - type: GunSpreadModifier # Sunrise-Add
-    spread: 1.2
-  - type: ItemSlots
-    slots:
-      gun_magazine:
-        name: Magazine
-        startingItem: MagazineShotgunXL
-        priority: 2
-        whitelist:
-          tags:
-          - MagazineShotgun
-        whitelistFailPopup: gun-magazine-whitelist-fail
-        insertSound: /Audio/Weapons/Guns/MagIn/smg_magin.ogg
         ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
   - type: ContainerContainer
     containers:

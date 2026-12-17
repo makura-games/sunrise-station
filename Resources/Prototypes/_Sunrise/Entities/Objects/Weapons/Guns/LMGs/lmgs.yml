@@ -72,78 +72,6 @@
   - type: HeldSpeedModifier
 
 - type: entity
-  name: MG-342
-  parent: BaseWeaponLightMachineGun
-  id: WeaponMachineGunMG42
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Objects/Weapons/Guns/LMGs/mg42/big.rsi
-    layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
-    - state: mag-0
-      map: ["enum.GunVisualLayers.Mag"]
-  - type: Clothing
-    sprite: _Sunrise/Objects/Weapons/Guns/LMGs/mg42/tiny.rsi
-  - type: Item
-    size: Ginormous
-    sprite: _Sunrise/Objects/Weapons/Guns/LMGs/mg42/tiny.rsi
-  - type: GunWieldBonus
-    minAngle: 0
-    maxAngle: 0
-  - type: Gun
-    minAngle: 6
-    maxAngle: 90
-    angleIncrease: 4
-    angleDecay: 60
-    fireRate: 11
-    soundGunshot:
-      path: /Audio/_Sunrise/Weapons/Guns/LMGs/shot.ogg
-      params:
-        volume: -3
-  - type: ItemSlots
-    slots:
-      gun_magazine:
-        name: Magazine
-        startingItem: RifleHeavyMagazineSP
-        insertSound: /Audio/_Sunrise/Weapons/Guns/LMGs/reload.ogg
-        ejectSound: /Audio/_Sunrise/Weapons/Guns/LMGs/unload.ogg
-        priority: 2
-        whitelist:
-          tags:
-          - MagazineMachineGunMG42
-          - MagazineMachineGunHeavyRifle
-      gun_chamber:
-        name: Chamber
-        priority: 1
-        whitelist:
-          tags:
-          - CartridgeHeavyRifle
-  - type: ContainerContainer
-    containers:
-      gun_magazine: !type:ContainerSlot
-      gun_chamber: !type:ContainerSlot
-  - type: MagazineVisuals
-    magState: mag
-    steps: 2
-    zeroVisible: true
-  - type: Appearance
-  - type: Wieldable
-  - type: UseDelay
-    delay: 1
-  - type: GunRequiresWield
-  - type: ChamberMagazineAmmoProvider
-    soundRack:
-      path: /Audio/_Sunrise/Weapons/Guns/LMGs/cocked.ogg
-  - type: SpeedModifiedOnWield
-    walkModifier: 0.75
-    sprintModifier: 0.75
-  - type: ClothingSpeedModifier
-    walkModifier: 0.85
-    sprintModifier: 0.85
-  - type: HeldSpeedModifier
-
-- type: entity
   name: L6 MAX
   id: WeaponLightMachineGunL6Max
   parent: WeaponLightMachineGunL6
@@ -185,7 +113,6 @@
         priority: 2
         whitelist:
           tags:
-          - MagazineMachineGunMG42
           - MagazineMachineGunHeavyRifle
       gun_chamber:
         name: Chamber

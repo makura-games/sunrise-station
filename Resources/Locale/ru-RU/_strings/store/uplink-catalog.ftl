@@ -369,8 +369,6 @@ uplink-syndie-intellicard-desc = Самый надёжный друг в дел�
 uplink-voice-mask-name = Голосовая маска
 uplink-voice-mask-desc = Противогаз, позволяющий подстраивать свой голос под кого угодно.
 # Bundles
-uplink-minotaur-bundle-name = Набор AS-12 'Минотавр'
-uplink-minotaur-bundle-desc = Плавный, мощный, крайне нелегальный. Содержит дробовик «Минотавр» и 5 барабанов разных типов.
 uplink-ammo-bundlenew-name = Набор "Оружейная лавка"
 uplink-ammo-bundlenew-desc = Большой боекомплект для всего отряда! В набор входят: коробка магазинов для C-20r, коробка барабанов для Bulldog, коробка магазинов для L6 SAW и россыпные патроны, коробка магазинов для Эсток, коробка магазинов для Драгунов, а также коробка безгильзовых патронов.
 uplink-grenade-launcher-china-lake-name = Набор "China-Lake"

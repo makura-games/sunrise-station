@@ -2689,55 +2689,6 @@
     stock: 1
 
 - type: listing
-  id: UplinkWeaponShotgunMinotaur
-  name: uplink-minotaur-name
-  description: uplink-minotaur-desc
-  productEntity: BriefcaseWeaponMinotaurFilled
-  icon:
-    {
-      sprite: _Starlight/Objects/Weapons/Guns/Shotguns/minotaur.rsi,
-      state: icon,
-    }
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 12
-  cost:
-    Telecrystal: 15
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-      - AssaultOpsUplink
-
-- type: listing
-  id: UplinkWeaponShotgunMinotaurBundle
-  name: uplink-minotaur-bundle-name
-  description: uplink-minotaur-bundle-desc
-  productEntity: ClothingBackpackDuffelSyndicateFilledMinotaurShotgun
-  icon:
-    {
-      sprite: _Starlight/Objects/Weapons/Guns/Shotguns/minotaur.rsi,
-      state: icon,
-    }
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 15
-  cost:
-    Telecrystal: 20
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-
-- type: listing
   id: UplinkWeaponPistolDeagle
   name: uplink-deagle-name
   description: uplink-deagle-desc

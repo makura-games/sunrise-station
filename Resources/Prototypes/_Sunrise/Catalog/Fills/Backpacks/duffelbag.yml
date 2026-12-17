@@ -393,20 +393,6 @@
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicateBundle
-  id: ClothingBackpackDuffelSyndicateFilledMinotaurShotgun
-  name: Minotaur bundle
-  description: "Lean and mean: Contains a smooth, powerful, highly illegal shotgun and five drums of assorted ammunition."
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponShotgunMinotaurBiocode
-        - id: ShotGunKitLarge
-        - id: MagazineShotgunBreach
-
-- type: entity
-  parent: ClothingBackpackDuffelSyndicateBundle
   id: ClothingBackpackDuffelSyndicateFilledDeagle
   name: Desert Eagle bundle
   description: Contains high damage Desert Eagle, a 3 magnum magazines.

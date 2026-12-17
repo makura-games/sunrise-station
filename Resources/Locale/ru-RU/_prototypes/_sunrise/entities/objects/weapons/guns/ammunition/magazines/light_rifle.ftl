@@ -1,4 +1,3 @@
-ent-MagazineMachineGunMG42 = малый короб .308
     .desc = { ent-BaseItem.desc }
 ent-MagazineVP70 = магазин вп70
     .desc = { ent-BaseItem.desc }

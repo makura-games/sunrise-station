@@ -1,3 +1,6 @@
+ent-WeaponMechCombatMG = mounted MG
+    .desc = An ancient heavy machine gun given new life as a mech-mounted gun.
+    .suffix = Mech Weapon, Combat
 ent-WeaponMechCombatVindictor = mounted MG-100 Vindicator Minigun
     .suffix = Mech Weapon, Gun, Combat, Minigun
     .desc = { ent-BaseMechWeaponRange.desc }
@@ -10,7 +13,6 @@ ent-WeaponMechCombatChaingun = mounted Chaingun
 ent-WeaponMechCombatMaxim = mounted Kardashev-Maxim
     .desc = An ancient heavy machine gun given new life as a mech-mounted gun.
     .suffix = Mech Weapon, Combat, USSP
-ent-WeaponMechCombatMG = mounted MG
     .desc = An ancient heavy machine gun given new life as a mech-mounted gun.
     .suffix = Mech Weapon, Combat
 ent-WeaponMechCombatPirateCannon = mounted PirateCannon

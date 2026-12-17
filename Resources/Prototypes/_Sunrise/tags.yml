@@ -298,9 +298,6 @@
   id: MagazineMachineGunHeavyRifle
 
 - type: Tag
-  id: MagazineMachineGunMG42
-
-- type: Tag
   id: MagazineMP7
 
 - type: Tag

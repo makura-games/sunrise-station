@@ -64,7 +64,6 @@
     WeaponShotgunRiotSawn: 3
     WeaponShotgunCycler: 3
     WeaponShotgunGA12: 3
-    WeaponShotgunMinotaur: 3
     WeaponShotgunForged: 3
 
     WeaponSubMachineGunAtreides: 3
@@ -115,7 +114,6 @@
     WeaponLightMachineGunL6C: 3
     WeaponLightMachineGunMG60: 3
     WeaponLightMachineGunRPD: 3
-    WeaponMachineGunMG42: 3
     WeaponMinigunMG100: 3
     PowerpackMinigunMG100: 3
     PowerpackMinigunMG100Incendiary: 3
@@ -367,7 +365,6 @@
     MagazineLightRifleBeltBoxIncendiary: 5
     MagazineLightRifleBeltBoxPractice: 5
     MagazineLightRifleBeltBoxUranium: 5
-    MagazineMachineGunMG42: 5
     MagazineBoxRifleMachineSP: 6
     MagazineBoxRifleMachineFMJ: 3
     MagazineBoxRifleMachineAP: 3

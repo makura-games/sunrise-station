@@ -168,22 +168,6 @@
       - CBURN
 
 - type: listing
-  id: ERTUplinkWeaponLightMachineGunMG42
-  productEntity: WeaponMachineGunMG42
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mg42 }
-  cost:
-    Bluecrystal: 35
-  categories:
-    - NTAutoGun
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTEpsilon
-
-- type: listing
   id: ERTUplinkPowerpackMinigunMG100Incendiary
   description: ntuplink-gun-minigun-desc
   productEntity: PowerpackMinigunMG100Incendiary
@@ -799,20 +783,6 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 8
-
-- type: listing
-  id: ERTUplinkMagazineMachineGunMG42
-  productEntity: MagazineMachineGunMG42
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_mg342 }
-  cost:
-    Crystallite: 2
-  categories:
-  - NTAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTEpsilon
 
 - type: listing
   id: ERTUplinkRifleHeavyMagazineSP

@@ -73,7 +73,6 @@ ent-GunSafeSuperweaponLWAP = lWAP safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
     .suffix = LWAP, Gamma
 
-ent-GunSafeSuperweaponRocketLauncher = rPG safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
     .suffix = RPG, Gamma
 

@@ -139,16 +139,6 @@
     - Pirate
 
 - type: entity
-  parent: WeaponShotgunMinotaur
-  id: WeaponShotgunMinotaurBiocode
-  suffix: BIOCODE
-  components:
-  - type: FactionWeaponBlocker
-    factions:
-    - Syndicate
-    - Pirate
-
-- type: entity
   parent: WeaponEnergyCrossbow
   id: WeaponEnergyCrossbowBiocode
   suffix: BIOCODE

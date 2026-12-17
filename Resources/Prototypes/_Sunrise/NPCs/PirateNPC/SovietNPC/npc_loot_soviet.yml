@@ -1296,19 +1296,14 @@
     - id: CratePirateSurplusBundle
       prob: 0.3
     # Weapon
-    - id: WeaponShotgunMinotaur
-      prob: 0.4
-      orGroup: WeaponPool
-    - id: WeaponShotgunMinotaurBiocode
-      prob: 0.4
-      orGroup: WeaponPool
-    - id: MagazineShotgunXL
+    - id: SunriseWeaponMechCombatRpd
       prob: 0.2
       orGroup: WeaponPool
-    - id: MagazineShotgunFlechetteXL
+    - id: WeaponLightMachineGunRPD
       prob: 0.15
       orGroup: WeaponPool
-    - id: MagazineShotgunSlugXL
+    - id: SunriseWeaponMechCombatRpd
+      amount: 2
       prob: 0.05
       orGroup: WeaponPool
     # Present for looters
