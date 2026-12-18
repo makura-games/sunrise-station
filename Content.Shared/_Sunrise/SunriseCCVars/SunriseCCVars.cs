@@ -294,6 +294,12 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<bool> ExcludePresets =
         CVarDef.Create("vote.exclude_presets", true, CVar.SERVERONLY);
 
+    /// <summary>
+    ///  Используется для исключения карт под выбранный режим. Если те указаны в gamePreset.
+    /// </summary>
+    public static readonly CVarDef<bool> GamePresetsMapBlacklist =
+        CVarDef.Create("vote.game_presets_map_blacklist", false, CVar.SERVERONLY);
+
     /*
      * Preset
      */
@@ -301,8 +307,15 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<bool> ResetPresetAfterRestart =
         CVarDef.Create("game.reset_preset_after_restart", false);
 
+    [Obsolete("Используйте GameVotingPool")]
     public static readonly CVarDef<string> GamePresetPool =
         CVarDef.Create("game.preset_pool", "DefaultHighPopPresetPool", CVar.SERVERONLY);
+
+    /// <summary>
+    /// Значение должно содержать ID прототипа из GameVotingPoolPrototype
+    /// </summary>
+    public static readonly CVarDef<string> GameVotingPool =
+        CVarDef.Create("game.voting_pool", "SunriseDefaultVotingPool", CVar.SERVERONLY);
 
     /*
      * Ban links.

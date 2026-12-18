@@ -219,3 +219,4 @@ storyteller-history-nuke-exploded = Конец истории: ослепите�
 storyteller-metadata-traitor-assigned = Опасными агентами Синдиката оказались: { $players }.
 storyteller-metadata-thief-assigned = В роли скрытных воришек выступили: { $players }.
 storyteller-metadata-nukeops-assigned = Членами ударного отряда оперативников Синдиката оказались: { $players }.
+ui-vote-preset-selected = Выбран игровой режим: { $preset }
