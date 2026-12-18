@@ -1,0 +1,43 @@
+- type: entity
+  parent: ChameleonProjectorNoBattery
+  id: AbductorChameleonProjector
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+      color: "#ba55d3"
+    - state: powered
+      map: [ "enum.PowerDeviceVisualLayers.Powered" ]
+    - state: decharging
+      map: [ "enum.PowerDeviceVisualLayers.Charging" ]
+      visible: false
+  - type: RestrictByUserTag
+    contains:
+    - Abductor
+    messages:
+    - abductors-gizmo-restricted
+
+- type: entity
+  parent: HoloprojectorXenoField
+  id: AbductorHoloprojectorField
+  name: abductor deflector field projector
+  description: Projects a deflector field that allows abductors through.
+  components:
+  - type: HolosignProjector
+    signProto: AbductorDeflectorField
+    chargeUse: 300
+
+- type: entity
+  parent: XenoborgDeflectorField
+  id: AbductorDeflectorField
+  name: abductor deflector field
+  components:
+  - type: AbductorDeflectorField
+  - type: Climbable
+    vaultable: false
+  - type: Sprite
+    layers:
+    - state: icon
+      color: "#ff66cc"
+  - type: PointLight
+    color: "#ff66cc"
