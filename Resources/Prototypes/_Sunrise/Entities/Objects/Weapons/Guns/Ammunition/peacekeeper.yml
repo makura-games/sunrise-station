@@ -58,9 +58,9 @@
   categories: [HideSpawnMenu]
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/peacekeeper.rsi
     layers:
-    - state: grenade
+    - state: flare
   - type: ContainerContainer
     containers:
       cluster-payload: !type:Container
@@ -168,9 +168,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/peacekeeper.rsi
     layers:
-      - state: grenade
+      - state: armedstinger
   - type: SpawnOnTrigger
     proto: Grenade20mmStinger
   - type: DeleteOnTrigger
@@ -182,9 +182,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/peacekeeper.rsi
     layers:
-      - state: grenade
+      - state: armedgas
   - type: SpawnOnTrigger
     proto: Grenade20mmGas
   - type: DeleteOnTrigger
