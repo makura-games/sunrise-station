@@ -4,33 +4,22 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._Sunrise.SpaceEffects;
 
 /// <summary>
-/// Сетевой компонент состояния вакуума, стадий охлаждения и звуковых эффектов скафандра.
+/// Сетевой компонент состояния вакуума, визуального размытия и звуковых эффектов скафандра.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class SpaceVacuumEffectComponent : Component
 {
     /// <summary>
-    /// Находится ли сущность в зоне низкого давления в данный момент.
+    /// Находится ли сущность в зоне пониженного давления (ниже порога начала эффектов).
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool InVacuum;
 
     /// <summary>
-    /// Текущая стадия охлаждения в вакууме (0 — нет, 1 — лёгкая, 2 — средняя, 3 — сильная).
+    /// Нормализованная интенсивность вакуума от 0.0 (при 60 кПа и выше) до 1.0 (при 0 кПа).
     /// </summary>
     [DataField, AutoNetworkedField]
-    public int FreezeStage;
-
-    /// <summary>
-    /// Относительный прогресс (0.0 .. 1.0) перехода к следующей (или предыдущей при отогреве) стадии.
-    /// </summary>
-    [DataField]
-    public float StageProgress;
-
-    /// <summary>
-    /// Накопленный таймер для периодического снижения температуры тела.
-    /// </summary>
-    public float CoolingAccumulator;
+    public float VacuumIntensity;
 
     /// <summary>
     /// Надет ли на сущность скафандр со шлемом и подключён ли рабочий баллон с дыхательной смесью.
@@ -39,157 +28,67 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public bool IsBreathingInSuit;
 
     /// <summary>
-    /// Текущий множитель интенсивности визуального эффекта вакуума.
+    /// Текущий множитель интенсивности визуального эффекта вакуума (с учётом защиты и давления).
     /// </summary>
     [DataField, AutoNetworkedField]
     public float EffectMultiplier;
 
     /// <summary>
-    /// Текущий множитель звуковой окклюзии в вакууме.
+    /// Текущий множитель звуковой окклюзии в вакууме (с учётом защиты и давления).
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float AudioEffectMultiplier = 1f;
+    public float AudioEffectMultiplier;
 
     /// <summary>
-    /// Множитель визуального эффекта при наличии полноценного скафандра и шлема.
+    /// Давление (в кПа), ниже которого начинают плавно проявляться эффекты вакуума.
+    /// </summary>
+    [DataField]
+    public float EffectStartPressure = 60f;
+
+    /// <summary>
+    /// Максимальный множитель визуального эффекта при наличии полноценного скафандра и шлема (на 0 кПа).
     /// </summary>
     [DataField]
     public float FullSuitEffectMultiplier = 0f;
 
     /// <summary>
-    /// Множитель визуального эффекта при ношении облегчённого EVA-скафандра.
+    /// Максимальный множитель визуального эффекта при ношении облегчённого EVA-скафандра (на 0 кПа).
     /// </summary>
     [DataField]
     public float WeakSuitEffectMultiplier = 0f;
 
     /// <summary>
-    /// Множитель визуального эффекта при отсутствии герметичного скафандра или шлема.
+    /// Максимальный множитель визуального эффекта при отсутствии герметичного скафандра или шлема (на 0 кПа).
     /// </summary>
     [DataField]
     public float UnprotectedEffectMultiplier = 2f;
 
     /// <summary>
-    /// Множитель звуковой окклюзии при наличии полноценного скафандра и шлема.
+    /// Максимальный множитель звуковой окклюзии при наличии полноценного скафандра и шлема (на 0 кПа).
     /// </summary>
     [DataField]
     public float FullSuitAudioMultiplier = 1.15f;
 
     /// <summary>
-    /// Множитель звуковой окклюзии при ношении облегчённого EVA-скафандра.
+    /// Максимальный множитель звуковой окклюзии при ношении облегчённого EVA-скафандра (на 0 кПа).
     /// </summary>
     [DataField]
     public float WeakSuitAudioMultiplier = 1.08f;
 
     /// <summary>
-    /// Множитель звуковой окклюзии без скафандра.
+    /// Максимальный множитель звуковой окклюзии без скафандра (на 0 кПа).
     /// </summary>
     [DataField]
     public float UnprotectedAudioMultiplier = 1f;
 
     /// <summary>
-    /// Порог давления (в кПа), ниже которого среда считается вакуумом.
-    /// </summary>
-    [DataField]
-    public float VacuumPressureThreshold = 5f;
-
-    /// <summary>
-    /// Порог давления (в кПа), выше которого происходит выход из состояния вакуума (гистерезис против дребезга на границе шлюза).
-    /// </summary>
-    [DataField]
-    public float VacuumExitPressureThreshold = 6.5f;
-
-    /// <summary>
-    /// Время (в секундах) до наступления 1-й стадии охлаждения без скафандра.
-    /// </summary>
-    [DataField]
-    public float StageOneDuration = 5f;
-
-    /// <summary>
-    /// Длительность (в секундах) перехода от 1-й ко 2-й стадии охлаждения без скафандра.
-    /// </summary>
-    [DataField]
-    public float StageTwoDuration = 10f;
-
-    /// <summary>
-    /// Длительность (в секундах) перехода от 2-й к 3-й стадии охлаждения без скафандра.
-    /// </summary>
-    [DataField]
-    public float StageThreeDuration = 5f;
-
-    /// <summary>
-    /// Время (в секундах) до наступления 1-й стадии охлаждения в облегчённом скафандре EVA.
-    /// </summary>
-    [DataField]
-    public float WeakSuitStageOneDuration = 20f;
-
-    /// <summary>
-    /// Длительность (в секундах) перехода от 1-й ко 2-й стадии охлаждения в облегчённом скафандре EVA.
-    /// </summary>
-    [DataField]
-    public float WeakSuitStageTwoDuration = 30f;
-
-    /// <summary>
-    /// Длительность (в секундах) перехода от 2-й к 3-й стадии охлаждения в облегчённом скафандре EVA.
-    /// </summary>
-    [DataField]
-    public float WeakSuitStageThreeDuration = 20f;
-
-    /// <summary>
-    /// Время (в секундах) полного спада стадий охлаждения при возврате в атмосферу.
-    /// </summary>
-    [DataField]
-    public float WarmupDuration = 12f;
-
-    /// <summary>
-    /// Интервал снижения температуры тела на 1-й стадии охлаждения (в секундах).
-    /// </summary>
-    [DataField]
-    public float StageOneCoolingInterval = 3f;
-
-    /// <summary>
-    /// Интервал снижения температуры тела на 2-й стадии охлаждения (в секундах).
-    /// </summary>
-    [DataField]
-    public float StageTwoCoolingInterval = 2f;
-
-    /// <summary>
-    /// Интервал снижения температуры тела на 3-й стадии охлаждения (в секундах).
-    /// </summary>
-    [DataField]
-    public float StageThreeCoolingInterval = 1f;
-
-    /// <summary>
-    /// Снижение температуры тела (в Кельвинах) за тик на 1-й стадии охлаждения.
-    /// </summary>
-    [DataField]
-    public float StageOneTempDrop = 4.5f;
-
-    /// <summary>
-    /// Снижение температуры тела (в Кельвинах) за тик на 2-й стадии охлаждения.
-    /// </summary>
-    [DataField]
-    public float StageTwoTempDrop = 7.5f;
-
-    /// <summary>
-    /// Снижение температуры тела (в Кельвинах) за тик на 3-й стадии охлаждения.
-    /// </summary>
-    [DataField]
-    public float StageThreeTempDrop = 11.0f;
-
-    /// <summary>
-    /// Минимальная температура тела (в Кельвинах), ниже которой охлаждение от вакуума не опускает.
-    /// </summary>
-    [DataField]
-    public float MinBodyTemperature = 220f;
-
-    /// <summary>
-    /// Добавочная окклюзия OpenAL (срез высоких частот) в вакууме.
+    /// Добавочная окклюзия OpenAL (срез высоких частот) на 0 кПа при множителе 1.0.
     /// </summary>
     [DataField]
     public float VacuumOcclusion = 5.5f;
 
     /// <summary>
-    /// Звук резкого падения давления при переходе из атмосферы в вакуум.
+    /// Звук падения давления при пересечении порога пониженного давления.
     /// </summary>
     [DataField]
     public SoundSpecifier VacuumEnterSound = new SoundPathSpecifier("/Audio/Effects/Footsteps/largethud.ogg")
@@ -217,7 +116,7 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     };
 
     /// <summary>
-    /// Частота обновления проверки атмосферы и расчёта холода (в секундах).
+    /// Частота обновления проверки атмосферы (в секундах).
     /// </summary>
     [DataField]
     public float UpdateInterval = 0.5f;
