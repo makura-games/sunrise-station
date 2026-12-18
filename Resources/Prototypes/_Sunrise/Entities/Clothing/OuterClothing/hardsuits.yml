@@ -1063,7 +1063,7 @@
     size: Huge
   - type: HideLayerClothing
     slots:
-    - Tail
+    # - Tail Sunrise-Edit
   - type: ProtectedFromStepTriggers
     slots: WITHOUT_POCKET
   - type: DamageOnInteractProtection
