@@ -16,8 +16,8 @@ ent-ShuttleGunTarnyx = sSG-TARNYX EMP Grenade Cannon
 ent-ShuttleGunVespera50mm = aDMP-27 VESPERA 50mm Rapid-Fire Missile Rack
     .desc = A rapid-fire swarm missile rack. Saturates targets with guided warheads to overwhelm defenses.
 
-ent-ShuttleGunAutocannon = l85 20mm autocannon
-    .desc = A light 20mm ballistic autocannon designed for rapid fire and suppressing smaller targets at close range. Cheap, light.
+ent-ShuttleGunAutocannon = l85 13mm autocannon
+    .desc = A light 13mm ballistic autocannon designed for rapid fire and suppressing smaller targets at close range. Cheap, light.
 
 ent-ShuttleGunDravon = dravon 75mm Artillery Cannon
     .desc = A full-automatic 75mm artillery cannon designed for sustained suppression fire. Despite its smaller caliber compared to the AK570, its longer barrel and higher muzzle velocity give it greater effective range. Magazine-fed, 15-round capacity.
