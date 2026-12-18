@@ -6,6 +6,13 @@
   components:
   - type: Sprite
     sprite: Objects/Weapons/Grenades/syndgrenade.rsi
+  # Синдифлешка сохраняет свой собственный спрайт в новогодний сезон.
+  - type: HolidayRsiSwap
+    sprite:
+      festive: Objects/Weapons/Grenades/syndgrenade.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: Objects/Weapons/Grenades/syndgrenade.rsi
 
 - type: entity
   name: shrapnel-explosive grenade
