@@ -2498,7 +2498,7 @@
     - id: WeaponSniperDragunov
       prob: 0.5
       orGroup: dragunovPool
-    - id:  WeaponSniperDragunovBiocode
+    - id:  WeaponSniperDragunov
       prob: 0.5
       orGroup: dragunovPool
     # Items
@@ -3543,7 +3543,7 @@
     - id: WeaponLightMachineGunL6
       prob: 0.5
       orGroup: WeaponMGPool
-    - id: WeaponLightMachineGunL6Biocode
+    - id: WeaponLightMachineGunL6
       prob: 0.5
       orGroup: WeaponMGPool
     - id: MagazineLightRifleBox

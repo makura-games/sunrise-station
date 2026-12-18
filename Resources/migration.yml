@@ -1384,7 +1384,7 @@ CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
 # 2026-12-17
 WeaponShotgunMinotaur: WeaponShotgunBulldog
 WeaponShotgunMinotaurAdmeme: WeaponShotgunBulldog
-WeaponShotgunMinotaurBiocode: WeaponShotgunBulldogBiocode
+WeaponShotgunMinotaurBiocode: WeaponShotgunBulldog
 BriefcaseWeaponMinotaurFilled: BriefcaseWeaponBulldogFilled
 ClothingBackpackDuffelSyndicateFilledMinotaurShotgun: ClothingBackpackDuffelSyndicateFilledShotgun
 WeaponMachineGunMG42: null
@@ -1415,6 +1415,7 @@ GunSafeSuperDMRElite: GunSafeSuperweaponSmartGun
 GunSafeSnubRevolver: GunSafePistolG22
 ComputerPirateUplinkExpedition: null
 ComputerPirateUplink: null
+ClothingShoesBootsMagCombat: null
 # region Sunrise-End
 
 # 2026-07-16

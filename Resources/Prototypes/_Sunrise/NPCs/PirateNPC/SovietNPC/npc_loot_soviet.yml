@@ -1170,7 +1170,7 @@
     # Cash
     - id: PirateCashSpawner06
     # Weapons
-    - id: WeaponRifleType88AMRBiocode
+    - id: WeaponRifleType88AMR
       prob: 0.5
       orGroup: PistolT3Pool
     - id: WeaponRifleType88AMR

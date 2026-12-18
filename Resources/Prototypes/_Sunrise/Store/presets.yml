@@ -32,6 +32,6 @@
     categories:
     - PirateExchanger
     currencyWhitelist:
-    - Credit
+    - Doubloon
     balance:
-      Credit: 0
+      Doubloon: 0

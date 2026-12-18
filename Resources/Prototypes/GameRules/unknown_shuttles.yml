@@ -7,8 +7,7 @@
     - id: LoneOpsSpawn
     - id: UnknownShuttleManOWar
     - id: UnknownShuttleInstigator
-    - id: UnknownShuttlePirateSmall # Sunrise-Edit
-    - id: UnknownShuttlePirateMedium # Sunrise-Edit
+    - id: Pirates # Sunrise-edit - вместо отдельных пиратских шаттлов запускаем режим пиратов
 
 # Shuttle Game Rules
 

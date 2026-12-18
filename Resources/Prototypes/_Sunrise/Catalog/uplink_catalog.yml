@@ -3153,7 +3153,7 @@
   id: UplinkWeaponPistolDeagleGolden
   name: uplink-goldendeagle-name
   description: uplink-goldendeagle-desc
-  productEntity: WeaponPistolDeagleGoldenBiocode
+  productEntity: WeaponPistolDeagleGolden
   discountCategory: rareDiscounts
   discountDownTo:
     Telecrystal: 10

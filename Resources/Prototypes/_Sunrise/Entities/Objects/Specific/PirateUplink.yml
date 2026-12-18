@@ -147,7 +147,7 @@
     key: enum.StoreUiKey.Key
   - type: Store
     balance:
-      Credit: 0
+      Doubloon: 0
   - type: Tag
     tags:
     - NoCommission
@@ -179,7 +179,7 @@
     key: enum.StoreUiKey.Key
   - type: Store
     balance:
-      Credit: 0
+      Doubloon: 0
   - type: AbductorDispencer # Sunrise-TODO: Избавиться от этого костыля, когда нибудь.
   - type: Tag
     tags:

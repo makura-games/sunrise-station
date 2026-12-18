@@ -217,7 +217,7 @@
     back: ClothingBackpackMessengerMeleeT2
     pocket1: EmergencyMedipen
     pocket2: Stimpack
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT2CutlassGear
@@ -235,7 +235,7 @@
     gloves: ClothingSledgehammer
     pocket1: Sledgehammer
     pocket2: MedkitCombatFilled
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT2GauntletDrillGear
@@ -380,7 +380,7 @@
     belt: ClothingBeltAssaultT3MG
     pocket1: StimkitFilled
     pocket2: AutoMenderBruteFilled
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT3DMRGear
@@ -408,7 +408,7 @@
     belt: ClothingBeltMercenaryWebbingRangedT3
     pocket1: PouchAmmo
     pocket2: BrutepackAdvanced1
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT3SMGGear
@@ -426,7 +426,7 @@
     back: ClothingBackDuffelMercenaryTier3Sniper
     pocket1: PouchAmmoFilledPistol40
     pocket2: WeaponPistolM1911
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT1BombardierFireGear
@@ -453,7 +453,7 @@
     back: ClothingBackDuffelMercenaryTier3Sniper
     pocket1: PouchAmmoFilledPistol40
     pocket2: WeaponPistolM1911
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT3LaserSMGGear
@@ -480,7 +480,7 @@
     gloves: ClothingHandsNoGloves
     back: ClothingBackDuffelMercenaryTier3Medic
     belt: ClothingBeltMedicalFilled
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
     pocket1: HandheldHealthAnalyzer
     pocket2: StimkitFilled
 
@@ -491,7 +491,7 @@
     back: ClothingBackDuffelMercenaryTier3Grenade
     pocket1: PouchExplosiveFilled
     pocket2: PouchExplosiveFilled
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT2MechGear

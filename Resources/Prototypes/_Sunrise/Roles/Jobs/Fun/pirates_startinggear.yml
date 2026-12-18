@@ -201,7 +201,7 @@
   parent: SunrisePirateDeepSpaceAltA
   equipment:
     jumpsuit: ClothingUniformJumpsuitSalvageMercBrown
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
     head: ClothingHeadHelmetPirate
     outerClothing: ClothingOuterEVASuitPirate
     back: ClothingBackpackMessengerPirate

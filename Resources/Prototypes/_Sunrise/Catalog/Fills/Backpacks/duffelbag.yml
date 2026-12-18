@@ -8,7 +8,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponRifleBauer127Biocode
+        - id: WeaponRifleBauer127
         - id: SmokeGrenade
         - id: ChameleonProjector
         - id: ClothingEyesGlassesSniperThermalSyndie
@@ -611,7 +611,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponLightMachineGunL6MaxBiocode
+        - id: WeaponLightMachineGunL6Max
         - id: RifleHeavyMagazineSP
           amount: 3
         - id: RifleHeavyMagazineFMJ

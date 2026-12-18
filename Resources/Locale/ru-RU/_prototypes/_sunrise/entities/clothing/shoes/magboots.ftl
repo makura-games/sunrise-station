@@ -1,5 +1,3 @@
-ent-ClothingShoesBootsMagCombat = боевые магнитные ботинки
-    .desc = Боевые магнитные ботинки, часто используемые во время выхода в открытый космос, чтобы гарантировать, что пользователь остается безопасно прикрепленным к станции.
 ent-ClothingShoesBootsMagPirate = магнитные ботинки пирата
     .desc = Боевые магнитки перекрашенные в пирацкие цвета.
 ent-SunriseClothingShoesBootsMagPirateMurmilloActive = MOD-ботинки мурмилло
