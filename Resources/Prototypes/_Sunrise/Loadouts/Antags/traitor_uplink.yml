@@ -1,0 +1,71 @@
+- type: roleLoadout
+  id: AntagTraitor
+  groups:
+  - SunriseTraitorUplinkCarrier
+
+- type: roleLoadout
+  id: AntagTraitorSleeper
+  groups:
+  - SunriseTraitorUplinkCarrier
+
+- type: loadoutGroup
+  id: SunriseTraitorUplinkCarrier
+  name: loadout-group-traitor-uplink-carrier
+  minLimit: 1
+  maxLimit: 1
+  hidden: false
+  loadouts:
+  - SunriseTraitorUplinkPda
+  - SunriseTraitorUplinkHeadset
+  - SunriseTraitorUplinkImplant
+  - SunriseTraitorUplinkRandom
+
+- type: entity
+  id: SunriseTraitorUplinkDummyPda
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/pda.rsi
+    state: pda
+
+- type: entity
+  id: SunriseTraitorUplinkDummyHeadset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/base.rsi
+    state: icon
+
+- type: entity
+  id: SunriseTraitorUplinkDummyImplant
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    layers:
+    - state: implanter0
+    - state: implanter1
+
+- type: entity
+  id: SunriseTraitorUplinkDummyRandom
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/dice.rsi
+    state: d6_6
+
+- type: loadout
+  id: SunriseTraitorUplinkPda
+  dummyEntity: SunriseTraitorUplinkDummyPda
+
+- type: loadout
+  id: SunriseTraitorUplinkHeadset
+  dummyEntity: SunriseTraitorUplinkDummyHeadset
+
+- type: loadout
+  id: SunriseTraitorUplinkImplant
+  dummyEntity: SunriseTraitorUplinkDummyImplant
+
+- type: loadout
+  id: SunriseTraitorUplinkRandom
+  dummyEntity: SunriseTraitorUplinkDummyRandom

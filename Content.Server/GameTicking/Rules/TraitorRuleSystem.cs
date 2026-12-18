@@ -73,6 +73,7 @@ public sealed partial class TraitorRuleSystem : GameRuleSystem<TraitorRuleCompon
 
         // Uplink code will go here if applicable, but we still need the variable if there aren't any
         Note[]? code = null;
+        string? headsetCodephrase = null; // Sunrise edit - кодовая фраза для гарнитуры
 
         if (component.GiveUplink)
         {
@@ -89,9 +90,10 @@ public sealed partial class TraitorRuleSystem : GameRuleSystem<TraitorRuleCompon
 
             // Choose and generate an Uplink, and return the uplink code if applicable
             Log.Debug($"MakeTraitor {ToPrettyString(traitor)} - Uplink request start");
-            var uplinkParams = RequestUplink(traitor, startingBalance, briefing);
+            var uplinkParams = RequestSunriseUplink(traitor, mindId, startingBalance, briefing); // Sunrise edit - выбор носителя аплинка из лодаута предателя // Sunrise edit - выбор носителя аплинка из лодаута предателя
             code = uplinkParams.Item1;
-            briefing = uplinkParams.Item2;
+            headsetCodephrase = uplinkParams.Item2; // Sunrise edit - кодовая фраза гарнитуры
+            briefing = uplinkParams.Item3; // Sunrise edit - обновлённый брифинг с кодовой фразой гарнитуры
             Log.Debug($"MakeTraitor {ToPrettyString(traitor)} - Uplink request completed");
         }
 
@@ -104,7 +106,7 @@ public sealed partial class TraitorRuleSystem : GameRuleSystem<TraitorRuleCompon
 
         if (component.GiveBriefing)
         {
-            _antag.SendBriefing(traitor, GenerateBriefing(codewords, code, issuer), null, component.GreetSoundNotification);
+            _antag.SendBriefing(traitor, GenerateSunriseBriefing(traitor, codewords, code, headsetCodephrase, issuer), null, component.GreetSoundNotification); // Sunrise edit - вывод кодовой фразы гарнитуры и лог корпорации-нанимателя
             Log.Debug($"MakeTraitor {ToPrettyString(traitor)} - Sent the Briefing");
         }
 
