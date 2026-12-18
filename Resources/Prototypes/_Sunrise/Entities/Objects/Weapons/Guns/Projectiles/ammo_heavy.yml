@@ -1,0 +1,50 @@
+- type: entity
+  id: SunrisePelletGrapeshotHeavy
+  parent: PelletGrapeshot
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 20
+        Blunt: 5
+        Structural: 10
+
+- type: entity
+  id: SunrisePelletGrapeshotHeavySpread
+  parent: PelletGrapeshotSpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    proto: SunrisePelletGrapeshotHeavy
+    spread: 15
+    count: 6
+
+- type: entity
+  id: SunrisePelletShotgunBirdshotHeavySpread
+  parent: SunrisePelletShotgunTraceSpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    count: 24
+    spread: 30
+
+- type: entity
+  id: PelletShotgunFlechetteHeavySpread
+  parent: SunrisePelletShotgunTraceFlechetteSpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    count: 16
+    spread: 20
+
+- type: entity
+  parent: BulletEMP
+  id: SunriseBulletEMPShotgunSpread
+  name: ion barrage
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    proto: BulletEMP
+    count: 3
+    spread: 15
