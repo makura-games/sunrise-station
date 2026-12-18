@@ -1,0 +1,13 @@
+slime-orders-server-linked = Server connected
+slime-orders-server-select = Select server
+slime-bubble-1 = Bloomp!
+slime-bubble-2 = Blamp!
+slime-bubble-3 = Bloo-bloop!
+slime-bubble-4 = Blub?
+slime-emote-1 = tries to tie itself in a knot.
+slime-emote-2 = blows a bubble and jumps when it pops.
+slime-emote-3 = briefly takes the shape of a cube.
+slime-emote-4 = melts into a contented puddle.
+slime-emote-5 = counts its droplets and loses track.
+slime-emote-6 = impersonates jelly on a plate.
+slime-hug = gently hugs { THE($target) } and bubbles softly.

@@ -278,3 +278,13 @@
   components:
   - type: ComputerBoard
     prototype: ComputerPrisonerManagement
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: SunriseXenobiologyOrdersConsoleCircuitboard
+  name: xenobiology orders console board
+  description: A computer printed circuit board for a xenobiology orders console.
+  components:
+  - type: Sprite
+    state: cpu_science
+  - type: ComputerBoard
+    prototype: SunriseXenobiologyOrdersConsole

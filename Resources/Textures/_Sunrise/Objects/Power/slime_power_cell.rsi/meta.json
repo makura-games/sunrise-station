@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "by .askal02",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "slimeaccan"
+    },
+    {
+      "name": "slimeaccan22"
+    }
+  ]
+}

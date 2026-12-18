@@ -30,6 +30,13 @@ public sealed partial class TemperatureSystem : SharedTemperatureSystem
         InitializeDamage();
     }
 
+    // Sunrise-Edit start: управляющее изменение теплозащиты для ксенобиологических зелий.
+    public void SetHeatProtection(TemperatureProtectionComponent component, float coefficient)
+    {
+        component.Coefficient = coefficient;
+    }
+    // Sunrise-Edit end
+
     protected override void OnMapInit(Entity<TemperatureComponent> entity, ref MapInitEvent args)
     {
         base.OnMapInit(entity, ref args);

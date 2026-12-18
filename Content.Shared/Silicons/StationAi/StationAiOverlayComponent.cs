@@ -9,6 +9,11 @@ namespace Content.Shared.Silicons.StationAi;
 public sealed partial class StationAiOverlayComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public bool AllowCrossGrid; // Starlight-Surgery-edit
+    public bool AllowCrossGrid;
+
+    // Sunrise-Edit start: список тегов, обязательных для отображаемых камер.
+    [DataField, AutoNetworkedField]
+    public HashSet<string> RequiredTags = new();
+    // Sunrise-Edit end
 }
 

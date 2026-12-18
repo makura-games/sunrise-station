@@ -1,0 +1,15 @@
+- type: entity
+  parent: OreBase
+  id: AdamantineOre
+  name: adamantine ore
+  description: A dense, dark ore with a metallic sheen.
+  components:
+  - type: Sprite
+    state: diamond
+  - type: Item
+    heldPrefix: diamond
+  - type: Tag
+    tags:
+    - Ore
+  - type: StaticPrice
+    price: 10000

@@ -1,0 +1,9 @@
+- type: entity
+  id: SunriseSlimeInvisibilityCloud
+  parent: BaseFoam
+  name: invisible chemical cloud
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
