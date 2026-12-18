@@ -10,9 +10,9 @@ namespace Content.Server._Sunrise.Traitor.Uplink;
 /// <summary>
 /// Серверная система, отслеживающая ношение гарнитуры с аплинком и произнесение кодовой фразы.
 /// </summary>
-public sealed class HeadsetUplinkSystem : EntitySystem
+public sealed partial class HeadsetUplinkSystem : EntitySystem
 {
-    [Dependency] private readonly StoreSystem _store = default!;
+    [Dependency] private StoreSystem _store = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
