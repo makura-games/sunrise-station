@@ -28,3 +28,19 @@
     energy: 2.5
     softness: 0.9
     color: "#9E00FF"
+
+- type: entity
+  parent: PoweredlightEmpty
+  id: SunrisePoweredLightBroken
+  suffix: Broken tube
+  components:
+  - type: PoweredLight
+    hasLampOnSpawn: LightTubeBroken
+
+- type: entity
+  parent: PoweredSmallLightEmpty
+  id: SunrisePoweredSmallLightBroken
+  suffix: Broken bulb
+  components:
+  - type: PoweredLight
+    hasLampOnSpawn: LightBulbBroken

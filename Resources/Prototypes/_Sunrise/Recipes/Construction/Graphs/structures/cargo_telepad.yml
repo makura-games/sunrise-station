@@ -1,0 +1,15 @@
+- type: constructionGraph
+  id: SunriseCargoTelepad
+  start: start
+  graph:
+  - node: start
+    entity: SunriseCargoTelepadInactive
+    edges:
+    - to: telepad
+      steps:
+      - tag: SunriseCargoTelepadBoard
+        name: construction-graph-tag-cargo-telepad-board
+        store: machine_board
+        doAfter: 2
+  - node: telepad
+    entity: CargoTelepad
