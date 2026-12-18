@@ -3,5 +3,3 @@ late-join-gui-jobs-amount-in-department-tooltip = Jobs in the {$departmentName} 
 late-join-gui-department-jobs-label = {$departmentName} jobs
 late-join-gui-job-slot-capped = {$jobName} ({$amount} open)
 late-join-gui-job-slot-uncapped = {$jobName} (∞ open)
-late-join-gui-filter-placeholder = Filter
-late-join-gui-unlimited = Unlimited
