@@ -1,0 +1,116 @@
+using System.Text;
+using Content.Server.Preferences.Managers;
+using Content.Server.Traitor.Uplink;
+using Content.Shared.FixedPoint;
+using Content.Shared.PDA;
+using Content.Shared.Preferences;
+using Content.Shared.Preferences.Loadouts;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+
+// ReSharper disable once CheckNamespace
+namespace Content.Server.GameTicking.Rules;
+
+public sealed partial class TraitorRuleSystem
+{
+    [Dependency] private IServerPreferencesManager _sunrisePrefs = default!;
+
+    private static readonly ProtoId<RoleLoadoutPrototype> TraitorRoleLoadoutId = "AntagTraitor";
+    private static readonly ProtoId<RoleLoadoutPrototype> TraitorSleeperRoleLoadoutId = "AntagTraitorSleeper";
+    private static readonly ProtoId<LoadoutGroupPrototype> TraitorUplinkGroupId = "TraitorUplinkCarrier";
+    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkHeadsetId = "TraitorUplinkHeadset";
+    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkImplantId = "TraitorUplinkImplant";
+    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkRandomId = "TraitorUplinkRandom";
+    private static readonly FixedPoint2 ImplantUplinkPenalty = 2;
+
+    private UplinkSystem.TraitorUplinkCarrier GetSelectedUplinkCarrier(EntityUid traitor)
+    {
+        if (!TryComp<ActorComponent>(traitor, out var actor))
+            return UplinkSystem.TraitorUplinkCarrier.Pda;
+
+        if (_sunrisePrefs.GetPreferences(actor.PlayerSession.UserId).SelectedCharacter is not HumanoidCharacterProfile profile)
+            return UplinkSystem.TraitorUplinkCarrier.Pda;
+
+        if (!profile.Loadouts.TryGetValue(TraitorRoleLoadoutId, out var roleLoadout)
+            && !profile.Loadouts.TryGetValue(TraitorSleeperRoleLoadoutId, out roleLoadout))
+        {
+            return UplinkSystem.TraitorUplinkCarrier.Pda;
+        }
+
+        if (!roleLoadout.SelectedLoadouts.TryGetValue(TraitorUplinkGroupId, out var selected) || selected.Count == 0)
+            return UplinkSystem.TraitorUplinkCarrier.Pda;
+
+        var selectedId = selected[0].Prototype;
+
+        if (selectedId == LoadoutUplinkHeadsetId)
+            return UplinkSystem.TraitorUplinkCarrier.Headset;
+
+        if (selectedId == LoadoutUplinkImplantId)
+            return UplinkSystem.TraitorUplinkCarrier.Implant;
+
+        if (selectedId == LoadoutUplinkRandomId)
+            return UplinkSystem.TraitorUplinkCarrier.Random;
+
+        return UplinkSystem.TraitorUplinkCarrier.Pda;
+    }
+
+    private (Note[]?, string?, string) RequestSunriseUplink(EntityUid traitor, FixedPoint2 startingBalance, string briefing)
+    {
+        var carrier = GetSelectedUplinkCarrier(traitor);
+        if (carrier == UplinkSystem.TraitorUplinkCarrier.Implant)
+        {
+            startingBalance = startingBalance < ImplantUplinkPenalty
+                ? 0
+                : startingBalance - ImplantUplinkPenalty;
+        }
+
+        var (uplinked, headsetCodephrase) = _uplink.AddSunriseTraitorUplink(
+            traitor,
+            startingBalance,
+            carrier,
+            out var code,
+            giveDiscounts: true);
+
+        if (headsetCodephrase != null)
+        {
+            briefing += "\n" + Loc.GetString("traitor-role-uplink-headset-short", ("phrase", headsetCodephrase));
+            return (null, headsetCodephrase, briefing);
+        }
+
+        if (code != null && uplinked == AddUplinkResult.Pda)
+        {
+            briefing = string.Format("{0}\n{1}",
+                briefing,
+                Loc.GetString("traitor-role-uplink-code-short", ("code", string.Join("-", code).Replace("sharp", "#"))));
+            return (code, null, briefing);
+        }
+
+        if (uplinked == AddUplinkResult.Implant)
+        {
+            briefing += "\n" + Loc.GetString("traitor-role-uplink-implant-short");
+        }
+        else
+        {
+            Log.Error($"MakeTraitor failed on {ToPrettyString(traitor)} - No uplink could be added");
+        }
+
+        return (null, null, briefing);
+    }
+
+    private string GenerateSunriseBriefing(string[]? codewords, Note[]? uplinkCode, string? headsetCodephrase, string? objectiveIssuer = null)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine(Loc.GetString("traitor-role-greeting", ("corporation", objectiveIssuer ?? Loc.GetString("objective-issuer-unknown"))));
+        if (codewords != null)
+            sb.AppendLine(Loc.GetString("traitor-role-codewords", ("codewords", string.Join(", ", codewords))));
+
+        if (headsetCodephrase != null)
+            sb.AppendLine(Loc.GetString("traitor-role-uplink-headset", ("phrase", headsetCodephrase)));
+        else if (uplinkCode != null)
+            sb.AppendLine(Loc.GetString("traitor-role-uplink-code", ("code", string.Join("-", uplinkCode).Replace("sharp", "#"))));
+        else
+            sb.AppendLine(Loc.GetString("traitor-role-uplink-implant"));
+
+        return sb.ToString();
+    }
+}
