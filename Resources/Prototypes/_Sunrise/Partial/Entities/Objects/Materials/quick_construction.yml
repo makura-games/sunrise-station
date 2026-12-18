@@ -1,0 +1,29 @@
+- type: !PartialOnly entity
+  id: MaterialWoodPlank
+  components:
+  - type: ActivatableUI
+    inHandsOnly: true
+    singleUser: true
+    requireActiveHand: false
+    key: enum.QuickConstructionUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.QuickConstructionUiKey.Key:
+        type: QuickConstructionBoundUserInterface
+  - type: QuickConstructable
+    category: WoodPlank
+
+- type: !PartialOnly entity
+  id: SheetPlasteel
+  components:
+  - type: ActivatableUI
+    inHandsOnly: true
+    singleUser: true
+    requireActiveHand: false
+    key: enum.QuickConstructionUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.QuickConstructionUiKey.Key:
+        type: QuickConstructionBoundUserInterface
+  - type: QuickConstructable
+    category: Plasteel
