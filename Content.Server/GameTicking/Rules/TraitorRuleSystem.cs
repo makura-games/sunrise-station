@@ -106,7 +106,7 @@ public sealed partial class TraitorRuleSystem : GameRuleSystem<TraitorRuleCompon
 
         if (component.GiveBriefing)
         {
-            _antag.SendBriefing(traitor, GenerateSunriseBriefing(codewords, code, headsetCodephrase, issuer), null, component.GreetSoundNotification); // Sunrise edit - вывод кодовой фразы гарнитуры в стартовое уведомление
+            _antag.SendBriefing(traitor, GenerateSunriseBriefing(traitor, codewords, code, headsetCodephrase, issuer), null, component.GreetSoundNotification); // Sunrise edit - вывод кодовой фразы гарнитуры и лог корпорации-нанимателя
             Log.Debug($"MakeTraitor {ToPrettyString(traitor)} - Sent the Briefing");
         }
 
