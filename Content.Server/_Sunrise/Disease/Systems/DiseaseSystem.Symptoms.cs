@@ -128,9 +128,9 @@ public sealed partial class DiseaseSystem
         DiseaseDefinitionComponent proto,
         bool suppressed)
     {
-        for (var i = 0; i < instance.Symptoms.Count; i++)
+        foreach (var active in instance.Symptoms)
         {
-            if (!_proto.TryIndex(instance.Symptoms[i].Symptom, out var symptom))
+            if (!_proto.TryIndex(active.Symptom, out var symptom))
                 continue;
 
             if (suppressed && symptom.Suppressible)

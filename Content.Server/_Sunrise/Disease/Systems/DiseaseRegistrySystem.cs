@@ -272,11 +272,13 @@ public sealed partial class DiseaseRegistrySystem : EntitySystem
             var shape = proto.Stages[Math.Min(stages.Count, proto.Stages.Count - 1)];
             var pool = new List<DiseaseSymptomEntry>(genomeStage.Symptoms.Count);
             foreach (var entry in genomeStage.Symptoms)
+            {
                 pool.Add(new DiseaseSymptomEntry
                 {
                     Symptom = entry.Symptom,
                     Weight = entry.Weight
                 });
+            }
 
             // Вирусолог вырастил каждый симптом стадии вручную, поэтому проявляются все, без жребия.
             var stage = CopyStage(shape, pool);
