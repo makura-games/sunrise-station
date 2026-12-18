@@ -89,29 +89,48 @@ def _is_under_any_prefix(rel: str, prefixes: list[str]) -> bool:
 _INCLUDE_RE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.MULTILINE)
 
 
-def _resolve_dme_include_order(root_dir: Path, repo_name: str) -> dict[str, int]:
-    """Resolve .dm compilation order from the root .dme #include graph."""
+def _find_dme_file(root_dir: Path, repo_name: str) -> Path | None:
     if not root_dir.is_dir():
-        return {}
+        return None
     dme_files = sorted(root_dir.glob("*.dme"))
     if not dme_files:
-        return {}
-    chosen: Path | None = None
+        return None
     if len(dme_files) == 1:
-        chosen = dme_files[0]
-    else:
-        for dme in dme_files:
-            if dme.stem.lower() == repo_name.lower():
-                chosen = dme
-                break
+        return dme_files[0]
+    for dme in dme_files:
+        if dme.stem.lower() == repo_name.lower():
+            return dme
+    return None
+
+
+def _get_dme_sig(root_dir: Path, repo_name: str) -> tuple[str, tuple[int, int]] | None:
+    chosen = _find_dme_file(root_dir, repo_name)
     if chosen is None:
-        return {}
+        return None
+    try:
+        st = chosen.stat()
+        return (chosen.name, (st.st_mtime_ns, st.st_size))
+    except OSError:
+        return (chosen.name, (-1, -1))
+
+
+def _resolve_dme_include_order(
+    root_dir: Path,
+    repo_name: str,
+    cached_texts: dict[str, str] | None = None,
+) -> tuple[dict[str, int], bool]:
+    """Разрешить порядок компиляции .dm из графа #include корневого .dme."""
+    chosen = _find_dme_file(root_dir, repo_name)
+    if chosen is None:
+        return {}, True
 
     rank: dict[str, int] = {}
     visited: set[Path] = set()
     root_resolved = root_dir.resolve()
+    complete = True
 
     def _walk(file_path: Path) -> None:
+        nonlocal complete
         try:
             resolved = file_path.resolve()
             resolved.relative_to(root_resolved)
@@ -121,21 +140,26 @@ def _resolve_dme_include_order(root_dir: Path, repo_name: str) -> dict[str, int]
             return
         visited.add(resolved)
 
+        rel = to_posix_rel(resolved, root_resolved)
+        if cached_texts is not None and rel in cached_texts:
+            text = cached_texts[rel]
+        else:
+            try:
+                text = resolved.read_text(encoding="utf-8-sig", errors="replace")
+            except OSError:
+                complete = False
+                return
+
         if resolved.suffix.lower() == ".dm":
-            rel = to_posix_rel(resolved, root_resolved)
             if rel not in rank:
                 rank[rel] = len(rank)
 
-        try:
-            text = resolved.read_text(encoding="utf-8-sig", errors="replace")
-        except OSError:
-            return
         for m in _INCLUDE_RE.finditer(text):
             inc_rel = m.group(1).replace("\\", "/")
             _walk(resolved.parent / inc_rel)
 
     _walk(chosen)
-    return rank
+    return rank, complete
 
 
 def _find_enclosing_scope(scopes: list[ScopeSpan], line_no: int) -> tuple[str | None, str | None]:
@@ -182,11 +206,15 @@ class DmIndex:
         self.generation: int = 0
         self._initialized: bool = False
         self._incomplete_scan: bool = False
+        self._incomplete_include: bool = False
+        self._dme_sig: tuple[str, tuple[int, int]] | None = None
         self._include_rank: dict[str, int] = {}
 
     def ensure_fresh(self) -> bool:
-        """Refresh added/modified/deleted .dm files. Returns True if index changed."""
+        """Обновить добавленные, изменённые и удалённые .dm файлы. Возвращает True при изменении индекса."""
         current_by_rel, failed_prefixes = _scan_dm_files(self.repo_root)
+        cur_dme_sig = _get_dme_sig(self.repo_root, self.repo_name)
+        dme_changed = cur_dme_sig != self._dme_sig
 
         removed = {
             rel
@@ -198,11 +226,18 @@ class DmIndex:
             if self._file_stats.get(rel) != stat_sig:
                 changed.append((rel, path, stat_sig))
 
-        if self._initialized and not self._incomplete_scan and not removed and not changed:
+        if (
+            self._initialized
+            and not self._incomplete_scan
+            and not self._incomplete_include
+            and not dme_changed
+            and not removed
+            and not changed
+        ):
             return False
 
-        # Read and parse all changed files before mutating state; skip transient OSErrors
-        # without caching their stat_sig so subsequent calls retry cleanly.
+        # Прочитать и разобрать все изменённые файлы до изменения состояния; временные OSError пропускать
+        # без кэширования stat_sig, чтобы последующие вызовы повторили попытку.
         staged_stats: dict[str, tuple[int, int]] = {}
         staged_texts: dict[str, str] = {}
         staged_parsed: dict[str, ParsedDmFile] = {}
@@ -217,7 +252,7 @@ class DmIndex:
 
         self._incomplete_scan = bool(failed_prefixes)
 
-        if not removed and not staged_parsed:
+        if not removed and not staged_parsed and not dme_changed and not self._incomplete_include:
             return False
 
         for rel in removed:
@@ -230,7 +265,11 @@ class DmIndex:
             self._file_texts[rel] = staged_texts[rel]
             self._file_parsed[rel] = staged_parsed[rel]
 
-        self._include_rank = _resolve_dme_include_order(self.repo_root, self.repo_name)
+        self._include_rank, include_complete = _resolve_dme_include_order(
+            self.repo_root, self.repo_name, cached_texts=self._file_texts
+        )
+        self._dme_sig = cur_dme_sig
+        self._incomplete_include = not include_complete
         self._rebuild_indices()
         self._initialized = True
         self.generation += 1
@@ -244,7 +283,15 @@ class DmIndex:
         self.defines_by_name.clear()
         self.all_known_types.clear()
 
-        for rel in sorted(self._file_parsed.keys(), key=lambda r: (self._include_rank.get(r, 10**9), r)):
+        if self._include_rank:
+            ordered_rels = sorted(
+                (r for r in self._file_parsed.keys() if r in self._include_rank),
+                key=lambda r: self._include_rank[r],
+            )
+        else:
+            ordered_rels = sorted(self._file_parsed.keys())
+
+        for rel in ordered_rels:
             parsed = self._file_parsed[rel]
 
             for tp, lines in parsed.type_locations.items():
@@ -328,7 +375,7 @@ class DmIndex:
         chain = self.get_inheritance_chain(norm) if include_inherited else [norm]
         prefix_lower = filter_prefix.strip().lower() if filter_prefix else None
 
-        # Merge vars root -> child so child overrides parent
+        # Объединение vars от корня к потомку: потомок переопределяет родителя
         merged_vars: dict[str, dict[str, Any]] = {}
         uncertain_vars: dict[str, list[dict[str, Any]]] = {}
         for tp in reversed(chain):
@@ -353,8 +400,10 @@ class DmIndex:
                     for e in entries:
                         e["uncertain"] = True
                     uncertain_vars[vname] = entries
+                else:
+                    uncertain_vars.pop(vname, None)
 
-        # Merge procs root -> child
+        # Объединение procs от корня к потомку
         merged_procs: dict[str, dict[str, Any]] = {}
         for tp in reversed(chain):
             for pname, pdefs in self.type_procs.get(tp, {}).items():
@@ -579,7 +628,7 @@ class DmIndex:
             lines = text.splitlines()
             if not lines:
                 continue
-            # Build character offsets of line starts for O(log N) line lookup
+            # Построить смещения начала строк для поиска номера строки за O(log N)
             line_starts: list[int] = []
             offset = 0
             for raw_ln in text.splitlines(keepends=True):
@@ -597,6 +646,9 @@ class DmIndex:
                 if line_no in seen_lines:
                     continue
                 seen_lines.add(line_no)
+                if len(matches) >= clamped:
+                    truncated = True
+                    break
 
                 enc_type, enc_proc = _find_enclosing_scope(parsed.scopes, line_no)
                 ctx_start = max(0, line_idx - 1)
@@ -617,9 +669,6 @@ class DmIndex:
                         "context": context,
                     }
                 )
-                if len(matches) >= clamped:
-                    truncated = True
-                    break
 
             if truncated:
                 break

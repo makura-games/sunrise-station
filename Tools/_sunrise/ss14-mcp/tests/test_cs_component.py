@@ -48,7 +48,7 @@ namespace Content.Shared.Test;
 public sealed partial class SampleComponent
 {
     [DataField]
-    public bool ServerOnly = true;
+    public int Counter = 1;
 
     public void HelperWithDefault(int x = 1)
     {
@@ -79,10 +79,10 @@ public sealed partial class SampleComponent
     assert by_yaml["speed"]["default"] == "1.5f"
     assert by_yaml["customTag"]["cs_name"] == "Label"
     assert by_yaml["nextTick"]["auto_paused"] is True
-    assert by_yaml["serverOnly"]["default"] == "true"
+    assert by_yaml["counter"]["default"] == "1"
     assert by_yaml["afterMethod"]["default"] == "2"
 
-    # Incremental mtime update
+    # Incremental mtime update (same byte length, bumped mtime_ns)
     assert idx.ensure_fresh() is False
     cs2.write_text(
         """
@@ -91,7 +91,7 @@ namespace Content.Shared.Test;
 public sealed partial class SampleComponent
 {
     [DataField]
-    public bool ServerOnly = false;
+    public int Counter = 9;
 }
 """,
         encoding="utf-8",
@@ -100,7 +100,7 @@ public sealed partial class SampleComponent
     os.utime(cs2, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))
     res2 = idx.inspect_component("SampleComponent")
     by_yaml2 = {f["yaml_name"]: f for f in res2["data_fields"]}
-    assert by_yaml2["serverOnly"]["default"] == "false"
+    assert by_yaml2["counter"]["default"] == "9"
 
 
 def test_missing_component_returns_error(tmp_path: Path) -> None:

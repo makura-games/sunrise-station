@@ -44,8 +44,25 @@ def _strip_cs_comments_and_non_loc_strings(text: str) -> str:
     in_line = False
     in_block = False
     in_str = False
+    in_interp = False
     in_verbatim = False
     in_char = False
+    interp_brace_stack: list[tuple[bool, int]] = []
+
+    def _is_loc_call_prefix() -> bool:
+        k = len(out) - 1
+        while k >= 0 and out[k].isspace():
+            k -= 1
+        if k < 0 or out[k] != "(":
+            return False
+        k -= 1
+        while k >= 0 and out[k].isspace():
+            k -= 1
+        end = k + 1
+        while k >= 0 and (out[k].isalnum() or out[k] in "._"):
+            k -= 1
+        token = "".join(out[k + 1 : end])
+        return token in ("Loc.GetString", "Loc.TryGetString")
 
     while i < n:
         ch = text[i]
@@ -74,6 +91,17 @@ def _strip_cs_comments_and_non_loc_strings(text: str) -> str:
                     i += 2
                     continue
                 in_verbatim = False
+            elif in_interp and ch == "{":
+                if nxt == "{":
+                    out.append("  ")
+                    i += 2
+                    continue
+                in_verbatim = False
+                in_interp = False
+                interp_brace_stack.append((True, 1))
+                out.append("{")
+                i += 1
+                continue
             out.append("\n" if ch == "\n" else " ")
             i += 1
             continue
@@ -92,11 +120,42 @@ def _strip_cs_comments_and_non_loc_strings(text: str) -> str:
                 out.append("  ")
                 i += 2
                 continue
+            if in_interp and ch == "{":
+                if nxt == "{":
+                    out.append("  ")
+                    i += 2
+                    continue
+                in_str = False
+                in_interp = False
+                interp_brace_stack.append((False, 1))
+                out.append("{")
+                i += 1
+                continue
             if ch == '"':
                 in_str = False
+                in_interp = False
             out.append("\n" if ch == "\n" else " ")
             i += 1
             continue
+
+        if interp_brace_stack:
+            if ch == "{":
+                was_verb, depth = interp_brace_stack[-1]
+                interp_brace_stack[-1] = (was_verb, depth + 1)
+            elif ch == "}":
+                was_verb, depth = interp_brace_stack[-1]
+                depth -= 1
+                if depth == 0:
+                    interp_brace_stack.pop()
+                    if was_verb:
+                        in_verbatim = True
+                    else:
+                        in_str = True
+                    in_interp = True
+                    out.append("}")
+                    i += 1
+                    continue
+                interp_brace_stack[-1] = (was_verb, depth)
 
         if ch == "/" and nxt == "/":
             in_line = True
@@ -108,15 +167,32 @@ def _strip_cs_comments_and_non_loc_strings(text: str) -> str:
             out.append("  ")
             i += 2
             continue
+        if ch == "$" and nxt == "@" and i + 2 < n and text[i + 2] == '"':
+            in_verbatim = True
+            in_interp = True
+            out.append("   ")
+            i += 3
+            continue
+        if ch == "@" and nxt == "$" and i + 2 < n and text[i + 2] == '"':
+            in_verbatim = True
+            in_interp = True
+            out.append("   ")
+            i += 3
+            continue
+        if ch == "$" and nxt == '"':
+            in_str = True
+            in_interp = True
+            out.append("  ")
+            i += 2
+            continue
         if ch == "@" and nxt == '"':
             in_verbatim = True
+            in_interp = False
             out.append("  ")
             i += 2
             continue
         if ch == '"':
-            # Keep string literal intact if immediately preceded by Loc.(Try)GetString(
-            prefix = "".join(out[-32:])
-            if re.search(r"\bLoc\.(?:Try)?GetString\s*\(\s*$", prefix):
+            if _is_loc_call_prefix():
                 end = i + 1
                 while end < n:
                     if text[end] == "\\" and end + 1 < n:
@@ -130,6 +206,7 @@ def _strip_cs_comments_and_non_loc_strings(text: str) -> str:
                 i = end
                 continue
             in_str = True
+            in_interp = False
             out.append(" ")
             i += 1
             continue

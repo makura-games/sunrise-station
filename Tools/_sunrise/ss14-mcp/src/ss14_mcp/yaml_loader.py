@@ -83,12 +83,19 @@ def _construct_clear(loader: yaml.SafeLoader, node: yaml.Node) -> Any:
 
 
 def _construct_index_tag(loader: yaml.SafeLoader, suffix: str, node: yaml.Node) -> Any:
+    raw_suffix = suffix.strip()
+    negative = raw_suffix.startswith("-")
     try:
-        idx: int | str = int(suffix)
+        idx: int | str = int(raw_suffix)
     except ValueError:
         idx = suffix
     val = _construct_node_value(loader, node)
-    return {"__op__": "index", "__index__": idx, "__value__": val}
+    return {
+        "__op__": "index",
+        "__index__": idx,
+        "__negative__": negative,
+        "__value__": val,
+    }
 
 
 def _construct_fallback_tag(loader: yaml.SafeLoader, tag: str, node: yaml.Node) -> Any:
@@ -104,6 +111,28 @@ def _construct_fallback_tag(loader: yaml.SafeLoader, tag: str, node: yaml.Node) 
     return None
 
 
+def _construct_mapping_with_ss14(
+    loader: yaml.SafeLoader, node: yaml.MappingNode, deep: bool = False
+) -> dict[Any, Any]:
+    loader.flatten_mapping(node)
+    mapping: dict[Any, Any] = {}
+    for key_node, value_node in node.value:
+        if key_node.tag == "!Remove" and isinstance(key_node, yaml.ScalarNode):
+            mapping[key_node.value] = {"__op__": "remove", "__value__": None}
+            continue
+        key = loader.construct_object(key_node, deep=deep)
+        if key == "id" and isinstance(value_node, yaml.ScalarNode):
+            value: Any = value_node.value
+        else:
+            value = loader.construct_object(value_node, deep=deep)
+        mapping[key] = value
+    return mapping
+
+
+SS14SafeLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    lambda loader, node: _construct_mapping_with_ss14(loader, node, deep=True),
+)
 SS14SafeLoader.add_multi_constructor("!type:", _construct_type_tag)
 SS14SafeLoader.add_constructor("!PartialOnly", _construct_partial_only)
 SS14SafeLoader.add_constructor("!Remove", _construct_remove)
@@ -119,21 +148,23 @@ def load_yaml_document(text: str) -> Any:
 
 
 def load_yaml_entries_with_lines(text: str) -> list[tuple[int, Any]]:
-    """Parse top-level YAML sequence/mapping entries along with 1-based start line numbers."""
+    """Parse top-level YAML sequence/mapping entries along with 1-based start line numbers across all documents."""
     loader = SS14SafeLoader(text)
+    results: list[tuple[int, Any]] = []
     try:
-        root_node = loader.get_single_node()
-        if root_node is None:
-            return []
-        if isinstance(root_node, yaml.SequenceNode):
-            results: list[tuple[int, Any]] = []
-            for child in root_node.value:
-                line = child.start_mark.line + 1
-                obj = loader.construct_object(child, deep=True)
+        while loader.check_node():
+            root_node = loader.get_node()
+            if root_node is None:
+                continue
+            if isinstance(root_node, yaml.SequenceNode):
+                for child in root_node.value:
+                    line = child.start_mark.line + 1
+                    obj = loader.construct_object(child, deep=True)
+                    results.append((line, obj))
+            else:
+                line = root_node.start_mark.line + 1
+                obj = loader.construct_object(root_node, deep=True)
                 results.append((line, obj))
-            return results
-        line = root_node.start_mark.line + 1
-        obj = loader.construct_object(root_node, deep=True)
-        return [(line, obj)]
+        return results
     finally:
         loader.dispose()

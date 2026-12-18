@@ -254,8 +254,12 @@ class DmiInspector:
             if st_meta.hotspot is not None:
                 entry["hotspot"] = st_meta.hotspot
 
-            if include_frame_hashes and rgba is not None and cols > 0:
-                if st_meta.tile_start + st_meta.tile_count > total_grid_slots:
+            if include_frame_hashes and rgba is not None:
+                if tile_w <= 0 or tile_h <= 0:
+                    entry["hash_error"] = (
+                        f"Invalid DMI tile dimensions ({tile_w}x{tile_h})."
+                    )
+                elif cols <= 0 or rows <= 0 or st_meta.tile_start + st_meta.tile_count > total_grid_slots:
                     entry["hash_error"] = (
                         f"State tiles ({st_meta.tile_start}..{st_meta.tile_start + st_meta.tile_count}) "
                         f"exceed grid capacity ({total_grid_slots})."

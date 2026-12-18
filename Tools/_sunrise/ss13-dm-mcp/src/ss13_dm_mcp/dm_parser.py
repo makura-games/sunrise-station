@@ -506,10 +506,6 @@ def _parse_define_line(full_line: str, rel_path: str, start_line: int, end_line:
     else:
         value = rest.strip()
 
-    # Свернуть пробелы переноса строки
-    if "\n" in value or "\t" in value:
-        value = " ".join(value.split())
-
     return DefineDef(
         name=name,
         params=params,
@@ -728,11 +724,16 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
             proc_args_depth += _paren_delta(s)
             active_proc_last_line = line_no
             if proc_args_depth <= 0 and not s.endswith("\\"):
-                combined_args = " ".join(p for p in proc_args_parts if p)
-                if combined_args.endswith(")"):
-                    combined_args = combined_args[:-1].strip()
-                active_proc.args = combined_args
+                combined = " ".join(p for p in proc_args_parts if p)
+                args_str, after_close, _ = _split_proc_args("(" + combined, 0)
+                active_proc.args = args_str
                 collecting_proc_args = False
+                if after_close and not after_close.startswith(";"):
+                    bdelta = _brace_delta(after_close)
+                    if bdelta > 0:
+                        active_proc_brace_depth = bdelta
+                    else:
+                        _close_active_proc()
             prev_nonempty_line = line_no
             i += 1
             continue
@@ -794,7 +795,11 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
                 if parsed_var is not None:
                     vname, vtype = parsed_var
                     val = s[eq_idx + 1 :].strip() if eq_idx != -1 else None
-                    raw_ml = _extract_raw_ml_value(raw_lines, i) if val is not None else None
+                    raw_ml = (
+                        _extract_raw_ml_value(raw_lines, i)
+                        if (val is not None and ml_literal_lines[i])
+                        else None
+                    )
                     vdef = VarDef(
                         name=vname,
                         value=raw_ml if raw_ml is not None else (val.rstrip("\\").strip() if val else None),
@@ -959,7 +964,11 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
             parsed_var = _parse_var_decl_lhs(lhs, prefix=prefix)
             if parsed_var is not None:
                 vname, vtype = parsed_var
-                raw_ml = _extract_raw_ml_value(raw_lines, i) if val is not None else None
+                raw_ml = (
+                    _extract_raw_ml_value(raw_lines, i)
+                    if (val is not None and ml_literal_lines[i])
+                    else None
+                )
                 vdef = VarDef(
                     name=vname,
                     value=raw_ml if raw_ml is not None else (val.rstrip("\\").strip() if val else None),
@@ -983,7 +992,7 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
             val = s[eq_idx + 1 :].strip()
             if _RE_IDENT.match(lhs):
                 clean_val = val.rstrip("\\").strip()
-                raw_ml = _extract_raw_ml_value(raw_lines, i)
+                raw_ml = _extract_raw_ml_value(raw_lines, i) if ml_literal_lines[i] else None
                 vdef = VarDef(
                     name=lhs,
                     value=raw_ml if raw_ml is not None else clean_val,

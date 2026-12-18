@@ -85,6 +85,10 @@ def _find_nearest_attributions(
         candidate = current / "attributions.yml"
         if candidate.is_file():
             try:
+                candidate.resolve().relative_to(stop_resolved)
+            except ValueError:
+                return None
+            try:
                 text = candidate.read_text(encoding="utf-8-sig", errors="replace")
                 data = load_yaml_document(text)
                 if isinstance(data, list):
@@ -116,6 +120,8 @@ def _match_attribution(
         rel_from_attr = target_path.name
 
     candidates = {rel_from_attr.lower(), target_path.name.lower()}
+    if target_path.suffix.lower() in (".ogg", ".wav"):
+        candidates.add(target_path.stem.lower())
     if extra_names:
         for n in extra_names:
             candidates.add(n.lower())
@@ -289,6 +295,7 @@ def audit_rsi(
             "rsi_path": rsi_path,
         }
 
+    repo_resolved = repo_root.resolve()
     meta_file = resolved_rsi / "meta.json"
     if not meta_file.is_file():
         # Auto-detect audio directory if no meta.json is present
@@ -302,6 +309,14 @@ def audit_rsi(
             )
         return {
             "error": f"meta.json not found inside '{to_posix_rel(resolved_rsi, repo_root)}'.",
+            "rsi_path": to_posix_rel(resolved_rsi, repo_root),
+        }
+
+    try:
+        meta_file.resolve().relative_to(repo_resolved)
+    except ValueError:
+        return {
+            "error": f"meta.json path escapes repository root: '{to_posix_rel(resolved_rsi, repo_root)}'.",
             "rsi_path": to_posix_rel(resolved_rsi, repo_root),
         }
 
@@ -341,9 +356,9 @@ def audit_rsi(
         if parsed_x is None or parsed_y is None or size_x <= 0 or size_y <= 0:
             issues.append(f"Invalid RSI size: {size_obj!r}")
 
-    states_raw = meta.get("states") or []
+    states_raw = meta.get("states")
     if not isinstance(states_raw, list):
-        issues.append("meta.json 'states' is not a list.")
+        issues.append("meta.json 'states' must be a list.")
         states_raw = []
 
     states_out: list[dict[str, Any]] = []

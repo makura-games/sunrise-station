@@ -43,6 +43,12 @@ class RepoConfig:
             elif self.default_path is not None:
                 key = self._non_colliding_default_label()
                 root = self.default_path
+            elif (
+                self.default_path is not None
+                and req.lower() == self._non_colliding_default_label().lower()
+            ):
+                key = self._non_colliding_default_label()
+                root = self.default_path
             else:
                 key = next(iter(self.repos))
                 root = self.repos[key]
@@ -66,6 +72,12 @@ class RepoConfig:
                     raise ValueError(
                         f"Unknown SS13 repository '{req}'. Configured repos: [{available}]."
                     )
+            elif (
+                self.default_path is not None
+                and req.lower() == self._non_colliding_default_label().lower()
+            ):
+                key = self._non_colliding_default_label()
+                root = self.default_path
             else:
                 available = ", ".join(sorted(self.repos.keys()))
                 raise ValueError(
@@ -100,12 +112,20 @@ def load_repo_config(env: Mapping[str, str] | None = None) -> RepoConfig:
         if not isinstance(parsed, dict):
             raise ValueError("SS13_REPOS must be a JSON object mapping repo names to paths.")
 
+        seen_lower: dict[str, str] = {}
         for name, path_val in parsed.items():
             if not isinstance(name, str) or not name.strip():
                 raise ValueError("SS13_REPOS keys must be non-empty strings.")
             if not isinstance(path_val, str) or not path_val.strip():
                 raise ValueError(f"SS13_REPOS['{name}'] must be a non-empty path string.")
-            repos[name.strip()] = Path(path_val.strip()).expanduser().resolve()
+            clean_name = name.strip()
+            low_name = clean_name.lower()
+            if low_name in seen_lower:
+                raise ValueError(
+                    f"Duplicate SS13_REPOS key '{clean_name}' collides case-insensitively with '{seen_lower[low_name]}'."
+                )
+            seen_lower[low_name] = clean_name
+            repos[clean_name] = Path(path_val.strip()).expanduser().resolve()
 
     default_name: str | None = None
     default_path: Path | None = None

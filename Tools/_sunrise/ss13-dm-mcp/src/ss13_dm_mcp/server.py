@@ -22,7 +22,7 @@ class ServerContext:
 
     def __init__(self) -> None:
         self._config: RepoConfig | None = None
-        self._dm_indices: dict[Path, DmIndex] = {}
+        self._dm_indices: dict[tuple[Path, str], DmIndex] = {}
         self._dmi_inspectors: dict[Path, DmiInspector] = {}
 
     @property
@@ -38,10 +38,11 @@ class ServerContext:
 
     def get_dm_index(self, repo: str | None = None) -> tuple[str, DmIndex]:
         name, root = self.config.resolve(repo)
-        idx = self._dm_indices.get(root)
+        cache_key = (root, name.lower())
+        idx = self._dm_indices.get(cache_key)
         if idx is None:
             idx = DmIndex(root, repo_name=name)
-            self._dm_indices[root] = idx
+            self._dm_indices[cache_key] = idx
         return name, idx
 
     def get_dmi_inspector(self, repo: str | None = None) -> tuple[str, DmiInspector]:

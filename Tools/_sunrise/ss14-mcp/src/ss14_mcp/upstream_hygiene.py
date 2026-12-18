@@ -51,6 +51,60 @@ def _classify_path(rel_path: str) -> str:
     return "vanilla"
 
 
+def _mask_string_literals_for_comments(line: str) -> str:
+    """Replace string literal contents outside comments with spaces so markers inside strings are ignored."""
+    out: list[str] = []
+    n = len(line)
+    i = 0
+    in_dq = False
+    in_sq = False
+    while i < n:
+        ch = line[i]
+        nxt = line[i + 1] if i + 1 < n else ""
+        if in_dq:
+            if ch == "\\" and i + 1 < n:
+                out.append("  ")
+                i += 2
+                continue
+            if ch == '"':
+                in_dq = False
+            out.append(" ")
+            i += 1
+            continue
+        if in_sq:
+            if ch == "\\" and i + 1 < n:
+                out.append("  ")
+                i += 2
+                continue
+            if ch == "'":
+                in_sq = False
+            out.append(" ")
+            i += 1
+            continue
+        if ch == "/" and nxt == "/":
+            out.append(line[i:])
+            break
+        if ch == "#" and (i == 0 or line[i - 1].isspace()):
+            out.append(line[i:])
+            break
+        if line.startswith("<!--", i):
+            out.append(line[i:])
+            break
+        if ch == '"':
+            in_dq = True
+            out.append(" ")
+            i += 1
+            continue
+        if ch == "'":
+            in_sq = True
+            out.append(" ")
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _scan_markers(text: str) -> dict[str, Any]:
     lines = text.splitlines()
     inline_count = 0
@@ -61,7 +115,8 @@ def _scan_markers(text: str) -> dict[str, Any]:
     open_standard = 0
     open_legacy = 0
 
-    for line in lines:
+    for raw_line in lines:
+        line = _mask_string_literals_for_comments(raw_line)
         if _MARKER_LINE_RE.search(line):
             inline_count += 1
         if _MARKER_START_RE.search(line):
@@ -96,7 +151,7 @@ def _scan_markers(text: str) -> dict[str, Any]:
 
 def _extract_added_diff_info(
     repo_root: Path, rel_path: str, base_ref: str | None
-) -> tuple[str, list[int]]:
+) -> tuple[str, list[int], list[int]]:
     if base_ref:
         res = _run_git(repo_root, ["diff", "--unified=0", base_ref, "--", rel_path])
         text = res.stdout
@@ -110,25 +165,35 @@ def _extract_added_diff_info(
 
     added: list[str] = []
     added_lines: list[int] = []
+    deleted_lines: list[int] = []
     curr_new_line = 0
+    curr_old_line = 0
     in_hunk = False
-    hunk_re = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+    hunk_re = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
     for line in text.splitlines():
+        if line.startswith("diff --git "):
+            in_hunk = False
+            continue
         hm = hunk_re.match(line)
         if hm:
-            curr_new_line = int(hm.group(1))
+            curr_old_line = int(hm.group(1))
+            curr_new_line = int(hm.group(2))
             in_hunk = True
             continue
-        if line.startswith("+++") or line.startswith("---"):
-            in_hunk = False
+        if not in_hunk:
             continue
         if line.startswith("+"):
             added.append(line[1:])
-            if in_hunk:
-                added_lines.append(curr_new_line)
-                curr_new_line += 1
-    return "\n".join(added), added_lines
+            added_lines.append(curr_new_line)
+            curr_new_line += 1
+        elif line.startswith("-"):
+            deleted_lines.append(curr_old_line)
+            curr_old_line += 1
+        elif line.startswith(" "):
+            curr_old_line += 1
+            curr_new_line += 1
+    return "\n".join(added), added_lines, deleted_lines
 
 
 def _line_ranges_of_marker_blocks(text: str) -> list[tuple[int, int]]:
@@ -137,7 +202,8 @@ def _line_ranges_of_marker_blocks(text: str) -> list[tuple[int, int]]:
     std_stack: list[int] = []
     leg_stack: list[int] = []
     lines = text.splitlines()
-    for idx, line in enumerate(lines, start=1):
+    for idx, raw_line in enumerate(lines, start=1):
+        line = _mask_string_literals_for_comments(raw_line)
         if _MARKER_START_RE.search(line):
             std_stack.append(idx)
         elif _MARKER_END_RE.search(line) and std_stack:
@@ -147,6 +213,21 @@ def _line_ranges_of_marker_blocks(text: str) -> list[tuple[int, int]]:
         elif _LEGACY_END_RE.search(line) and leg_stack:
             ranges.append((leg_stack.pop(), idx))
     return ranges
+
+
+def _covered_lines_by_single_markers(text: str) -> set[int]:
+    """Return 1-based line numbers covered by single-line Sunrise edit/added markers."""
+    covered: set[int] = set()
+    lines = text.splitlines()
+    for idx, raw_line in enumerate(lines, start=1):
+        masked = _mask_string_literals_for_comments(raw_line)
+        if _MARKER_LINE_RE.search(masked):
+            covered.add(idx)
+            # Standalone comment line covers the immediately following line
+            stripped = masked.lstrip()
+            if stripped.startswith(("//", "#", "<!--")):
+                covered.add(idx + 1)
+    return covered
 
 
 def check_upstream_hygiene(
@@ -275,25 +356,39 @@ def check_upstream_hygiene(
                     content = ""
                 marker_info = _scan_markers(content)
             else:
-                diff_added, added_lines = _extract_added_diff_info(
+                _diff_added, added_lines, deleted_lines = _extract_added_diff_info(
                     repo_root, rel_path, base_ref
                 )
-                marker_info = _scan_markers(diff_added)
-                if not marker_info["has_marker"] and added_lines:
-                    file_path = repo_root / rel_path
-                    try:
-                        file_content = file_path.read_text(
-                            encoding="utf-8-sig", errors="replace"
-                        )
-                    except OSError:
-                        file_content = ""
-                    block_ranges = _line_ranges_of_marker_blocks(file_content)
-                    if block_ranges and all(
-                        any(start <= ln <= end for start, end in block_ranges)
-                        for ln in added_lines
-                    ):
-                        marker_info["has_marker"] = True
-                        marker_info["has_standard_marker"] = True
+                file_path = repo_root / rel_path
+                try:
+                    file_content = file_path.read_text(
+                        encoding="utf-8-sig", errors="replace"
+                    )
+                except OSError:
+                    file_content = ""
+                marker_info = _scan_markers(file_content)
+                block_ranges = _line_ranges_of_marker_blocks(file_content)
+                single_covered = _covered_lines_by_single_markers(file_content)
+
+                def _is_line_covered(ln: int) -> bool:
+                    return ln in single_covered or any(
+                        start <= ln <= end for start, end in block_ranges
+                    )
+
+                if added_lines:
+                    all_covered = all(_is_line_covered(ln) for ln in added_lines)
+                elif deleted_lines:
+                    all_covered = all(
+                        _is_line_covered(ln) or _is_line_covered(max(1, ln - 1))
+                        for ln in deleted_lines
+                    )
+                else:
+                    all_covered = marker_info["has_marker"]
+
+                marker_info["has_marker"] = all_covered and marker_info["has_marker"]
+                marker_info["has_standard_marker"] = (
+                    all_covered and marker_info["has_standard_marker"]
+                )
 
             if not marker_info["has_marker"]:
                 counts["unmarked_outside_sunrise"] += 1

@@ -72,10 +72,11 @@ def _apply_list_patch(target: list[Any], patch_items: list[Any]) -> None:
             target[:] = [x for x in target if x != rem_val]
         elif _is_op(item, "index"):
             idx = item.get("__index__", 0)
+            neg = bool(item.get("__negative__", False))
             val = _strip_op_wrappers(item.get("__value__"))
             if isinstance(idx, int):
-                if idx < 0:
-                    insert_at = max(0, len(target) + idx + 1)
+                if neg or idx < 0:
+                    insert_at = max(0, len(target) - abs(idx))
                 else:
                     insert_at = min(idx, len(target))
                 target.insert(insert_at, val)
@@ -87,6 +88,9 @@ def _apply_list_patch(target: list[Any], patch_items: list[Any]) -> None:
 
 def _contains_partial_list_ops(items: list[Any]) -> bool:
     return any(_is_op(item, "remove") or _is_op(item, "index") for item in items)
+
+
+_ALWAYS_PUSH_INHERITANCE_PATHS = frozenset({"components.ActionGrant.actions"})
 
 
 def _merge_value(
@@ -112,7 +116,11 @@ def _merge_value(
             _apply_list_patch(result, inner)
             return result
         if isinstance(inner, dict):
-            return {k: _strip_op_wrappers(v) for k, v in inner.items()}
+            return {
+                k: _strip_op_wrappers(v)
+                for k, v in inner.items()
+                if not _is_op(v, "remove")
+            }
         if isinstance(old, dict):
             return {}
         return []
@@ -144,10 +152,16 @@ def _merge_value(
         return merged
 
     if isinstance(old, list) and isinstance(new, list):
-        if is_partial and _contains_partial_list_ops(new):
+        if is_partial:
             merged_list = copy.deepcopy(old)
             _apply_list_patch(merged_list, new)
             return merged_list
+        if path in _ALWAYS_PUSH_INHERITANCE_PATHS:
+            return copy.deepcopy(old) + [
+                _strip_op_wrappers(item)
+                for item in new
+                if not _is_op(item, "remove")
+            ]
         cleaned_new = [_strip_op_wrappers(x) for x in new]
         if old and old != cleaned_new:
             suffix = f" (via partial {source_loc})" if is_partial and source_loc else ""
@@ -396,6 +410,7 @@ class PrototypeResolver:
                     is_target=is_target,
                 )
 
+            c_warnings = list(dict.fromkeys(c_warnings))
             res_tuple = (
                 c_order,
                 c_partials,
@@ -556,9 +571,9 @@ class PrototypeResolver:
         return {
             "id": root_rec.proto_id,
             "type": root_rec.proto_type,
-            "abstract": root_rec.abstract,
+            "abstract": self.index.is_abstract(root_rec.proto_type, root_rec.proto_id),
             "source": f"{root_rec.file}:{root_rec.line}",
-            "parents": root_rec.parents,
+            "parents": self._effective_parents(root_rec),
             "parent_chain": [
                 {"id": r.proto_id, "source": f"{r.file}:{r.line}"} for r in order[:-1]
             ],
@@ -598,10 +613,10 @@ class PrototypeResolver:
         summary = _ProtoSummary(
             proto_id=root_rec.proto_id,
             proto_type=root_rec.proto_type,
-            parents=root_rec.parents,
+            parents=self._effective_parents(root_rec),
             file=root_rec.file,
             line=root_rec.line,
-            abstract=root_rec.abstract,
+            abstract=self.index.is_abstract(root_rec.proto_type, root_rec.proto_id),
             components=list(comps_by_type.keys()),
             tags=tags,
         )
@@ -661,7 +676,7 @@ class PrototypeResolver:
         total_matched = 0
 
         for rec in candidates:
-            if not include_abstract and rec.abstract:
+            if not include_abstract and self.index.is_abstract(rec.proto_type, rec.proto_id):
                 continue
             if norm_id and norm_id not in rec.proto_id.lower():
                 continue
