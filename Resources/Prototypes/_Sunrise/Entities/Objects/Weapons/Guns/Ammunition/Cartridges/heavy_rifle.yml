@@ -179,6 +179,8 @@
   name: cartridge (7.62mmR FMJ)
   parent: BaseCartridgeHeavyRifleR
   components:
+  - type: StaticPrice
+    price: 2
   - type: CartridgeAmmo
     proto: BulletRifleTraceHeavyFMJ
   - type: Sprite

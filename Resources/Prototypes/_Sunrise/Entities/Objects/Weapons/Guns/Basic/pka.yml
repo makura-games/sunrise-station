@@ -28,7 +28,7 @@
 - type: entity
   name: proto-kinetic repeater
   id: WeaponProtoKineticRepeater
-  parent: [ BaseItem, BaseSalvageMiningContraband ]
+  parent: [ BaseWeaponExpeditionFiringPin, BaseItem, BaseSalvageMiningContraband ]
   description: Fires a barrage of medium-damage kinetic bolts at a short range.
   components:
   - type: Sprite
@@ -93,7 +93,7 @@
 - type: entity
   name: portable proto-kinetic "Matter Dematerializer"
   id: WeaponProtoKineticHeavy
-  parent: [ BaseItem, BaseGunWieldable, BaseSalvageMiningContraband ]
+  parent: [ BaseWeaponExpeditionFiringPin, BaseItem, BaseGunWieldable, BaseSalvageMiningContraband ]
   description: A stationary salvager mining turret converted into a portable variant. Extremely heavy and exceptionally effective at excavating asteroids or the faces of anyone who interferes.
   components:
   - type: Sprite

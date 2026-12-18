@@ -2448,7 +2448,7 @@
     - id: WeaponLauncherM79
       prob: 0.5
       orGroup: Grenadier
-    - id: WeaponLauncherM79Biocode
+    - id: WeaponLauncherM79
       prob: 0.25
       orGroup: Grenadier
     - id: BriefcaseWeaponM79Filled
@@ -2506,7 +2506,7 @@
     - id: WeaponSniperDragunov
       prob: 0.5
       orGroup: dragunovPool
-    - id:  WeaponSniperDragunovBiocode
+    - id:  WeaponSniperDragunov
       prob: 0.5
       orGroup: dragunovPool
     # Items
@@ -3551,7 +3551,7 @@
     - id: WeaponLightMachineGunL6
       prob: 0.5
       orGroup: WeaponMGPool
-    - id: WeaponLightMachineGunL6Biocode
+    - id: WeaponLightMachineGunL6
       prob: 0.5
       orGroup: WeaponMGPool
     - id: MagazineRifleBoxSP
@@ -3681,7 +3681,7 @@
     - id: WeaponSyndieLaserGun
       prob: 0.3
       orGroup: LaserGunPool
-    - id: WeaponSyndieLaserGunBiocode
+    - id: WeaponSyndieLaserGun
       prob: 0.3
       orGroup: LaserGunPool
     - id: WeaponLaserCannon
@@ -3741,7 +3741,7 @@
     - id: WeaponSubMachineGunVector
       prob: 0.4
       orGroup: VectorSuperPool
-    - id: WeaponSubMachineGunVectorBiocode
+    - id: WeaponSubMachineGunVector
       prob: 0.5
       orGroup: VectorSuperPool
     # Items

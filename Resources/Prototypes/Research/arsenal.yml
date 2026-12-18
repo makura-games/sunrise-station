@@ -16,6 +16,9 @@
   - WeaponProtoKineticShotgun # Sunrise-Add
   - MechEquipmentKineticAccelerator # Sunrise-Add
   - BorgModuleMiningCombat # Sunrise-Add
+  - FiringPinExpedition # Sunrise-Add - экспедиционный ударник
+  radioChannels:
+  - Supply
   # These are roundstart but not replenishable for salvage
 
 - type: technology
@@ -60,6 +63,7 @@
   cost: 7500
   recipeUnlocks:
   - WeaponLaserCarbine
+  - FiringPinLaser # Sunrise-Add - лазерный кристалл
   # Sunrise-Start
   - WeaponMechCombatFiredartLaser
   - WeaponSunriseLaserPistol
@@ -128,14 +132,15 @@
   cost: 8000
   recipeUnlocks:
   - Truncheon
-  - EnergyBola # Sunrise-Add
   - TelescopicShield
   - HoloprojectorSecurity
   - WeaponDisablerSMG
+  - EnergyBola # Sunrise-Add
   - FlareGunSecurityUpgrade # Sunrise-Add
   - VestSecUpgradePlate # Sunrise-Add
   - VestSecUpgradeStab # Sunrise-Add
   - VestSecUpgradeHeat # Sunrise-Add
+  - FiringPinMindShield # Sunrise-Add
   radioChannels: # Sunrise-Add
   - Security
 

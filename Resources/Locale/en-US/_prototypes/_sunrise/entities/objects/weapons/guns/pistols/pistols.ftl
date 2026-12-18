@@ -19,9 +19,3 @@ ent-WeaponPistolDeagleGolden = golden Desert Eagle
 
 ent-SunriseWeaponSubMachineGunUzi = type U3 Uzi
     .desc = Lightweight and iconic submachine gun with a large magazine and high rate of fire.
-ent-WeaponPistolDeagleBiocode = { ent-WeaponPistolDeagle }
-    .suffix = BIOCODE
-    .desc = { ent-WeaponPistolDeagle.desc }
-ent-WeaponPistolDeagleGoldenBiocode = { ent-WeaponPistolDeagleGolden }
-    .suffix = BIOCODE
-    .desc = { ent-WeaponPistolDeagleGolden.desc }
