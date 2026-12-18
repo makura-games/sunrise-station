@@ -58,14 +58,19 @@
   recipes:
   - BorgModuleJetpack
   - BorgModuleMiningCombat
-  - BorgModuleAdvancedCombat
+  - BorgModuleCombatAdvanced
   - BorgModuleAdvancedChemical # Sunrise-Edit
   - BorgModuleRobotics
   - BorgModuleSurgical
 
 - type: latheRecipePack
-  id: SyndicateBorgModulesEmagSunrise
+  id: SunriseSyndicateBorgModulesEmag
   recipes:
-  - BorgModuleSyndicateCombatAdvanced
-  - BorgModuleSyndicateHypoAdvanced
-  - BorgModuleSyndicatePenetration
+  - BorgModuleMartyr
+  - BorgModuleSyndicateWeapon
+  - BorgModuleC20r
+  - SunriseBorgModuleSyndicateAdvancedChemical
+  - SunriseBorgModuleSyndicateRescue
+  - SunriseBorgModuleSyndicateChameleonProjector
+  - SunriseBorgModuleSyndicateAdvancedTool
+  - SunriseBorgModuleSyndicatePaperwork
