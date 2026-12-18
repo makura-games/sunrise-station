@@ -15,6 +15,7 @@ namespace Content.Server.GameTicking.Rules;
 public sealed partial class TraitorRuleSystem
 {
     [Dependency] private IServerPreferencesManager _sunrisePrefs = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
 
     private static readonly ProtoId<RoleLoadoutPrototype> TraitorRoleLoadoutId = "AntagTraitor";
     private static readonly ProtoId<RoleLoadoutPrototype> TraitorSleeperRoleLoadoutId = "AntagTraitorSleeper";
@@ -102,10 +103,21 @@ public sealed partial class TraitorRuleSystem
         return (null, null, briefing);
     }
 
-    private string GenerateSunriseBriefing(string[]? codewords, Note[]? uplinkCode, string? headsetCodephrase, string? objectiveIssuer = null)
+    private string GenerateSunriseBriefing(
+        EntityUid traitor,
+        string[]? codewords,
+        Note[]? uplinkCode,
+        string? headsetCodephrase,
+        string? objectiveIssuer = null)
     {
+        var issuerName = objectiveIssuer ?? Loc.GetString("objective-issuer-unknown");
+        _adminLogger.Add(
+            LogType.AntagSelection,
+            LogImpact.Medium,
+            $"{ToPrettyString(traitor):player} стал агентом Синдиката от корпорации: {issuerName}");
+
         var sb = new StringBuilder();
-        sb.AppendLine(Loc.GetString("traitor-role-greeting", ("corporation", objectiveIssuer ?? Loc.GetString("objective-issuer-unknown"))));
+        sb.AppendLine(Loc.GetString("traitor-role-greeting", ("corporation", issuerName)));
         if (codewords != null)
             sb.AppendLine(Loc.GetString("traitor-role-codewords", ("codewords", string.Join(", ", codewords))));
 
