@@ -120,15 +120,23 @@ public sealed partial class ZombieRuleSystem : GameRuleSystem<ZombieRuleComponen
         if (healthy.Count == 1) // Only one human left. spooky
             _popup.PopupEntity(Loc.GetString("zombie-alone"), healthy[0], healthy[0]);
 
-        if (GetInfectedFraction(false) > zombieRuleComponent.ZombieShuttleCallPercentage && !_roundEnd.IsRoundEndRequested())
+        // Sunrise start - additional checks
+        var infectedFraction = GetInfectedFraction(false);
+        CheckSunriseInfectedThresholds(zombieRuleComponent, infectedFraction);
+
+        if (infectedFraction >= zombieRuleComponent.ZombieShuttleCallPercentage && !_roundEnd.IsRoundEndRequested()) // Sunrise-Edit
+        // Sunrise end
         {
             foreach (var station in _station.GetStations())
             {
                 _chat.DispatchStationAnnouncement(station, Loc.GetString("zombie-shuttle-call"), colorOverride: Color.Crimson);
             }
-
-            _roundEnd.DoRoundEndBehavior(zombieRuleComponent.ZombieRoundEndBehavior,
-            zombieRuleComponent.ZombieEvacShuttleTime);
+            // Sunrise edit start - запрещаем отзыв шаттла при зомби-апокалипсисе
+            if (zombieRuleComponent.ZombieRoundEndBehavior == RoundEndBehavior.ShuttleCall)
+                _roundEnd.RequestRoundEnd(zombieRuleComponent.ZombieEvacShuttleTime, checkCooldown: false, cantRecall: true);
+            else
+                _roundEnd.DoRoundEndBehavior(zombieRuleComponent.ZombieRoundEndBehavior, zombieRuleComponent.ZombieEvacShuttleTime);
+            // Sunrise edit end
         }
 
         // we include dead for this count because we don't want to end the round
