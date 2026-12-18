@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Effects;
 using Content.Client.Mech;
 using Robust.Client.Animations;
 using Robust.Shared.Animations;
@@ -34,7 +35,8 @@ public sealed partial class ClockworkMechVisualizerSystem : EntitySystem
         SubscribeLocalEvent<ClockworkMechComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<ClockworkMechComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<ClockworkMechComponent, AppearanceChangeEvent>(OnAppearanceChanged,
-            after: [typeof(MechSystem)]);
+            after: [typeof(MechSystem)],
+            before: [typeof(SunriseSpriteTintSystem)]);
     }
 
     private void OnStartup(Entity<ClockworkMechComponent> ent, ref ComponentStartup args)

@@ -51,6 +51,9 @@ public sealed partial class ClockworkStructureSystem : EntitySystem
 
     private void OnBibleTileHit(ref BibleTileHitEvent args)
     {
+        if (args.Target is { } hitTarget && !HasComp<ClockworkStructureComponent>(hitTarget))
+            return;
+
         if (!_turf.TryGetTileRef(args.Coordinates, out var tile) || tile.Value.Tile.IsEmpty)
             return;
 

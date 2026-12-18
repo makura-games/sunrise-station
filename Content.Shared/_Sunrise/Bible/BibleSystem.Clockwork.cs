@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Bible.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Timing.Components;
@@ -15,13 +14,10 @@ public sealed partial class BibleSystem
         if (!_net.IsServer || args.Handled || !HasComp<BibleUserComponent>(args.User))
             return false;
 
-        if (args.Target is { } target && !HasComp<ClockworkStructureComponent>(target))
-            return false;
-
         if (!_interaction.InRangeUnobstructed(args.User, args.ClickLocation, predicate: uid => uid == args.Target))
             return false;
 
-        var ev = new BibleTileHitEvent(args.ClickLocation);
+        var ev = new BibleTileHitEvent(args.ClickLocation, args.Target);
         RaiseLocalEvent(ref ev);
         if (!ev.Revealed)
             return false;
@@ -33,4 +29,4 @@ public sealed partial class BibleSystem
 }
 
 [ByRefEvent]
-public record struct BibleTileHitEvent(EntityCoordinates Coordinates, bool Revealed = false);
+public record struct BibleTileHitEvent(EntityCoordinates Coordinates, EntityUid? Target = null, bool Revealed = false);

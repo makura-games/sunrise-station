@@ -1,4 +1,3 @@
-using Content.Client._Sunrise.ClockworkCult;
 using Content.Shared._Sunrise.Effects;
 using Robust.Client.GameObjects;
 
@@ -19,7 +18,7 @@ public sealed partial class SunriseSpriteTintSystem : EntitySystem
         SubscribeLocalEvent<SunriseSpriteTintComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<SunriseSpriteTintComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<SunriseSpriteTintComponent, AppearanceChangeEvent>(OnAppearance,
-            after: [typeof(GenericVisualizerSystem), typeof(ClockworkMechVisualizerSystem)]);
+            after: [typeof(GenericVisualizerSystem)]);
     }
 
     public override void Shutdown()

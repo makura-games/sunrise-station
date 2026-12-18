@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
 using Content.Shared._Sunrise.Footprints;
 using Content.Shared._Sunrise.ItemEnchant;
@@ -32,6 +31,16 @@ namespace Content.Server._Sunrise.Photography;
 
 public sealed partial class PhotoSceneBuilder
 {
+    private static readonly HashSet<Enum> ExtraTimeSpanAppearanceKeys = new();
+
+    /// <summary>
+    /// Регистрирует дополнительный ключ <see cref="TimeSpan"/>, который разрешено сохранять в снапшот внешности снимка.
+    /// </summary>
+    public static void RegisterTimeSpanAppearanceKey(Enum key)
+    {
+        ExtraTimeSpanAppearanceKeys.Add(key);
+    }
+
     // Снимок живёт дольше исходной сущности. Сохраняем значения визуальных ключей
     // и отделяем изменяемые коллекции от состояния раунда.
     internal static AppearanceComponentState CaptureAppearance(AppearanceComponentState source)
@@ -53,7 +62,7 @@ public sealed partial class PhotoSceneBuilder
                     or SolutionContainerVisuals.SolutionName or SolutionContainerVisuals.BaseOverride => value,
                 ProtoId<AlertLevelPrototype> when key is AlertLevelDisplay.CurrentLevel => value,
                 ResPath when key is ItemEnchantVisuals.OverlayRsi => value,
-                TimeSpan when key is ClockworkMechVisuals.ConversionTime => value,
+                TimeSpan when ExtraTimeSpanAppearanceKeys.Contains(key) => value,
                 Dictionary<string, string> layers when key is AtmosPipeLayerVisuals.SpriteLayers =>
                     new Dictionary<string, string>(layers),
                 ShowLayerData layers when key is StorageMapVisuals.InitLayers or StorageMapVisuals.LayerChanged =>

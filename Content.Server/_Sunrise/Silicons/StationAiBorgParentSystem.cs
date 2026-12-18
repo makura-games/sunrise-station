@@ -4,7 +4,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Mind.Components;
 using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Server.Silicons.Laws;
-using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.StationAi;
 using Content.Shared.Verbs;
@@ -133,7 +132,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
 
         if (TryComp<BorgAiParentComponent>(borg, out var link) && !TerminatingOrDeleted(link.Parent))
         {
-            if (HasComp<ClockworkCultistComponent>(link.Parent) || !_ai.TryGetCore(link.Parent, out var core))
+            if (IsAiLinkBlocked(link.Parent) || !_ai.TryGetCore(link.Parent, out var core))
                 return null;
 
             if (SameStation(core.Owner, borg))
@@ -156,7 +155,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         while (query.MoveNext(out var uid, out var aiCore))
         {
             if (!SameStation(uid, borg) || !_ai.TryGetHeld((uid, aiCore), out var brain) ||
-                TerminatingOrDeleted(brain.Value) || _mob.IsDead(brain.Value) || HasComp<ClockworkCultistComponent>(brain.Value))
+                TerminatingOrDeleted(brain.Value) || _mob.IsDead(brain.Value) || IsAiLinkBlocked(brain.Value))
                 continue;
 
             var current = Transform(uid).MapID == Transform(borg).MapID
@@ -191,8 +190,15 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         return true;
     }
 
+    private bool IsAiLinkBlocked(EntityUid uid)
+    {
+        var ev = new BorgAiLinkBlockedEvent();
+        RaiseLocalEvent(uid, ref ev);
+        return ev.Blocked;
+    }
+
     public bool IsLinked(EntityUid borg, EntityUid brain) =>
-        _faction.IsMember(borg, Crew) && !HasComp<ClockworkCultistComponent>(brain) &&
+        _faction.IsMember(borg, Crew) && !IsAiLinkBlocked(brain) &&
         HasComp<BorgTransponderComponent>(borg) && TryComp<BorgAiParentComponent>(borg, out var link) &&
         link.Parent == brain && !TerminatingOrDeleted(brain) && !_mob.IsDead(brain) && _ai.TryGetCore(brain, out var core) && SameStation(core.Owner, borg);
 
@@ -228,8 +234,8 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         link.LastModel = model;
         link.LastModule = module;
 
-        if (HasComp<ClockworkCultistComponent>(brain) || HasComp<BlockLawChangeComponent>(borg) ||
-            HasComp<ClockworkCultistComponent>(borg) || _mob.IsDead(borg) ||
+        if (IsAiLinkBlocked(brain) || HasComp<BlockLawChangeComponent>(borg) ||
+            IsAiLinkBlocked(borg) || _mob.IsDead(borg) ||
             !TryComp<SiliconLawProviderComponent>(borg, out var provider) || provider.Subverted ||
             !HasComp<SiliconLawBoundComponent>(brain) || !HasComp<SiliconLawBoundComponent>(borg))
             return;
@@ -281,7 +287,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         return !TerminatingOrDeleted(borg.Owner) && !TerminatingOrDeleted(brain) && !TerminatingOrDeleted(user) &&
                Resolve(borg, ref borg.Comp, false) && borg.Comp.BrainEntity == null &&
                HasComp<BorgTransponderComponent>(borg) && _faction.IsMember(borg.Owner, Crew) &&
-               !HasComp<BlockLawChangeComponent>(borg) && !HasComp<ClockworkCultistComponent>(brain) &&
+               !HasComp<BlockLawChangeComponent>(borg) && !IsAiLinkBlocked(brain) &&
                !_mob.IsDead(brain) && _ai.TryGetCore(brain, out var core) && SameStation(core.Owner, borg) &&
                !IsLinked(borg, brain) && _interaction.InRangeUnobstructed(user, borg.Owner);
     }
@@ -309,3 +315,9 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         return (brain == receiver || IsLinked(receiver, brain)) && (brain == sender || IsLinked(sender, brain));
     }
 }
+
+/// <summary>
+/// Проверяет, запрещена ли для сущности (ИИ или борга) привязка и синхронизация законов станционной сети.
+/// </summary>
+[ByRefEvent]
+public record struct BorgAiLinkBlockedEvent(bool Blocked = false);

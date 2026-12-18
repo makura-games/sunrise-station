@@ -1,4 +1,5 @@
 using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server._Sunrise.Silicons;
 using Content.Server.Chat.Managers;
 using Content.Server._Sunrise.ClockworkCult.Objectives;
 using Content.Shared._Sunrise.Bible;
@@ -82,7 +83,13 @@ public sealed partial class ClockworkCultistSystem : EntitySystem
         SubscribeLocalEvent<ClockworkCultistComponent, DidEquipEvent>(OnItemEquipped);
         SubscribeLocalEvent<ClockworkCultistComponent, SunriseBiblePrayerCompletedEvent>(OnBiblePrayerCompleted);
         SubscribeLocalEvent<ClockworkCultistComponent, TryDeconvertClockworkCultistEvent>(OnHolyWaterDeconvert);
+        SubscribeLocalEvent<ClockworkCultistComponent, BorgAiLinkBlockedEvent>(OnBorgAiLinkBlocked);
         InitializeNotifications();
+    }
+
+    private void OnBorgAiLinkBlocked(Entity<ClockworkCultistComponent> ent, ref BorgAiLinkBlockedEvent args)
+    {
+        args.Blocked = true;
     }
 
     public bool IsCultist(EntityUid uid)

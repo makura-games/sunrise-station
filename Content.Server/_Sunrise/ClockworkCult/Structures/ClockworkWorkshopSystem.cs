@@ -52,6 +52,7 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheConsumeCurrencyEvent>(OnConsumeCurrency);
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheRefundCurrencyEvent>(OnRefundCurrency);
         SubscribeLocalEvent<ClockworkWorkshopComponent, LatheGetAvailablePowerEvent>(OnGetAvailablePower);
+        SubscribeLocalEvent<ClockworkWorkshopComponent, LatheProducingStateChangedEvent>(OnProducingStateChanged);
         SubscribeLocalEvent<ClockworkWorkshopComponent, MaterialEntityInsertedEvent>(OnMaterialInserted);
 
         SubscribeLocalEvent<ClockworkWorkshopComponent, DestructionEventArgs>(OnDestruction);
@@ -115,6 +116,12 @@ public sealed partial class ClockworkWorkshopSystem : SharedClockworkWorkshopSys
             StopWorkshop(ent.Owner);
 
         UpdateVisualState(ent);
+    }
+
+    private void OnProducingStateChanged(Entity<ClockworkWorkshopComponent> ent, ref LatheProducingStateChangedEvent args)
+    {
+        if (!TerminatingOrDeleted(ent))
+            UpdateVisualState(ent, producingOverride: args.Producing);
     }
 
     public void UpdateProductionVisuals(EntityUid uid, bool producing)

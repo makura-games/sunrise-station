@@ -1,5 +1,6 @@
 using Content.Server._Sunrise.AreaEffects;
 using Content.Server._Sunrise.Mech;
+using Content.Server._Sunrise.Photography;
 using Content.Shared.EntityEffects;
 using Content.Shared._Sunrise.Mech;
 using Content.Shared._Sunrise.ClockworkCult;
@@ -33,6 +34,7 @@ public sealed partial class ClockworkReconstructionSystem : EntitySystem
 
     public override void Initialize()
     {
+        PhotoSceneBuilder.RegisterTimeSpanAppearanceKey(ClockworkMechVisuals.ConversionTime);
         SubscribeLocalEvent<ClockworkReconstructionEvent>(OnReconstruction);
         SubscribeLocalEvent<ClockworkMechComponent, ComponentStartup>(OnMechStartup);
     }
