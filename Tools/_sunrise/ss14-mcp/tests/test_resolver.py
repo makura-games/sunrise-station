@@ -344,3 +344,42 @@ def test_first_parent_wins_categories_partial_parent_and_numeric_remove(tmp_path
     assert comps["Numerical"]["values"] == [1, 3]
     # !Index:0 on new list builds ["zero", "first"]
     assert comps["FreshList"]["items"] == ["zero", "first"]
+
+
+def test_diamond_inheritance_first_parent_wins(tmp_path: Path) -> None:
+    repo = _make_mini_repo(tmp_path)
+    (repo / "Resources" / "Prototypes" / "diamond.yml").write_text(
+        """
+- type: entity
+  id: SharedRoot
+  abstract: true
+  components:
+  - type: Sprite
+    state: root_state
+
+- type: entity
+  id: LeftBranch
+  parent: SharedRoot
+  abstract: true
+
+- type: entity
+  id: RightBranch
+  parent: SharedRoot
+  abstract: true
+  components:
+  - type: Sprite
+    state: right_state
+
+- type: entity
+  id: DiamondChild
+  parent: [LeftBranch, RightBranch]
+""",
+        encoding="utf-8",
+    )
+
+    resolver = PrototypeResolver(ProtoIndex(repo))
+    res = resolver.resolve_prototype("DiamondChild")
+    assert "error" not in res
+    comps = {c["type"]: c for c in res["components"]}
+    # LeftBranch inherits root_state from SharedRoot; first parent (LeftBranch) must beat RightBranch
+    assert comps["Sprite"]["state"] == "root_state"
