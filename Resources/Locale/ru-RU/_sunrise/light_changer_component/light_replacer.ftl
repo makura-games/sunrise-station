@@ -1,1 +1,2 @@
-ent-LightReplacer = лампозаменитель
+ent-LightReplacerFilled = лампозаменитель
+    .desc = {ent-LightReplacer.desc}
