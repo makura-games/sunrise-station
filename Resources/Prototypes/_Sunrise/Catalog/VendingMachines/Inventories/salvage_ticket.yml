@@ -240,7 +240,7 @@
   id: VendorSalvageWeaponLaserSvalinn
   productEntity: WeaponLaserSvalinn
   cost:
-    SalvageTicket: 200
+    SalvageTicket: 300
   categories:
   - SalvageWeapons
 
@@ -248,124 +248,8 @@
   id: VendorSalvageSunriseWeaponLaserCarbineBattery
   productEntity: SunriseWeaponLaserCarbineBattery
   cost:
-    SalvageTicket: 600
+    SalvageTicket: 500
   categories:
   - SalvageWeapons
-
-- type: listing
-  id: VendorSalvageWeaponGunLaserCarbineSemi
-  productEntity: WeaponGunLaserCarbineSemi
-  cost:
-    SalvageTicket: 350
-  categories:
-  - SalvageWeapons
-
-- type: listing
-  id: VendorSalvageBriefcaseWeaponGarand
-  productEntity: BriefcaseWeaponGarandFilled
-  cost:
-    SalvageTicket: 750
-  categories:
-  - SalvageWeapons
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 4
-
-- type: listing
-  id: VendorSalvageCrateShelfMosin
-  icon: { sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_mosin.rsi, state: icon }
-  productEntity: CrateShelfMosin
-  cost:
-    SalvageTicket: 300
-  categories:
-  - SalvageWeapons
-
-- type: listing
-  id: VendorSalvageWeaponShotgunGA12
-  productEntity: WeaponShotgunGA12
-  cost:
-    SalvageTicket: 250
-  categories:
-  - SalvageWeapons
-
-- type: listing
-  id: VendorSalvageWeaponPistolMK58
-  productEntity: WeaponPistolMk58
-  cost:
-    SalvageTicket: 225
-  categories:
-  - SalvageWeapons
-
-- type: listing
-  id: VendorSalvageWeaponShotgunCycler
-  productEntity: WeaponShotgunCycler
-  cost:
-    SalvageTicket: 900
-  categories:
-  - SalvageWeapons
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 3
 
 # consumables
-
-- type: listing
-  id: VendorSalvageSpeedLoaderShotgunEmpty
-  productEntity: SpeedLoaderShotgunEmpty
-  cost:
-    SalvageTicket: 50
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageBoxLethalshot
-  productEntity: BoxLethalshot
-  cost:
-    SalvageTicket: 200
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageSpeedLoaderMagnumSP
-  productEntity: SpeedLoaderMagnumSP
-  cost:
-    SalvageTicket: 75
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageMagazineMK58
-  productEntity: MagazinePistolSP
-  cost:
-    SalvageTicket: 50
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageCrateAmmunitionSmallLightRifle
-  icon: { sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi, state: icon }
-  productEntity: CrateAmmunitionSmallLightRifle
-  cost:
-    SalvageTicket: 125
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageCrateAmmunitionSmallLightRifleIncendiary
-  icon: { sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi, state: icon }
-  productEntity: CrateAmmunitionSmallLightRifleIncendiary
-  cost:
-    SalvageTicket: 250
-  categories:
-  - SalvageAmmo
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-
-- type: listing
-  id: VendorSalvageMagazineBatteryLr30
-  productEntity: MagazineBatteryLr30
-  cost:
-    SalvageTicket: 50
-  categories:
-  - SalvageAmmo
