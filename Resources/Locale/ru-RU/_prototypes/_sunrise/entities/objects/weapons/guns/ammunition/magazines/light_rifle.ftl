@@ -1,4 +1,3 @@
-    .desc = { ent-BaseItem.desc }
 ent-MagazineVP70 = магазин вп70
     .desc = { ent-BaseItem.desc }
 ent-MagazinePistolSubMachineGunCaselessExtended = расширенный магазин (.25 безгильзовые)

@@ -759,16 +759,6 @@
   group: pirateMarketFreelance
 
 - type: cargoProduct
-  id: PirateMarketMagazineBatteryLr60
-  icon:
-    sprite: Structures/Storage/Crates/piratechest.rsi
-    state: crate_icon
-  product: CratePirateMagazineBatteryLr60
-  cost: 3000
-  category: pirateproduct-category-name-ammo
-  group: pirateMarketFreelance
-
-- type: cargoProduct
   id: PirateMarketAccessBreaker
   icon:
     sprite: Structures/Storage/Crates/piratechest.rsi

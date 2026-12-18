@@ -32,6 +32,9 @@ public sealed partial class TechnologyDatabaseComponent
     [DataField, AutoNetworkedField]
     public int ResearchDisciplineLimit = 1;
 
+    [DataField, AutoNetworkedField]
+    public int? DisciplineLockoutTier;
+
     /// <summary>
     /// Максимальный уровень целых технологий, которые можно исследовать в этой базе.
     /// Рецепты, импортированные отдельно, этим лимитом не ограничиваются.

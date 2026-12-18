@@ -314,8 +314,7 @@
   # Grenade
     - MagazineGrenadeEmpty
   # Рецепты ударников.
-  # Firing pins
-    - FiringPinLaser
+    - FiringPinLaser # Sunrise added - рецепт лазерного ударника
 ####################################################
 
 - type: latheRecipePack

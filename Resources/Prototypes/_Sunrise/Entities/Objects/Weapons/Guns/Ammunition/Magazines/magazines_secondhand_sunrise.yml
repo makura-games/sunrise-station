@@ -107,7 +107,7 @@
         weight: 2
       - proto: CartridgeAntiMaterielFrag
         weight: 1
-      - proto: CartridgeAntiMaterielBlast
+      - proto: CartridgeAntiMaterielFrag
         weight: 1
       - proto: CartridgeAntiMaterielEmp
         weight: 1
@@ -129,7 +129,7 @@
         weight: 2
       - proto: CartridgeAntiMaterielFrag
         weight: 1
-      - proto: CartridgeAntiMaterielBlast
+      - proto: CartridgeAntiMaterielFrag
         weight: 1
       - proto: CartridgeAntiMaterielEmp
         weight: 1

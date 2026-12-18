@@ -171,10 +171,10 @@
       - id: WeaponMachineGunLCGEmpty
         launchAngle: 0
         prob: 1
-      - id: MagazineChainGunRandomSpawner
+      - id: MagazineChainGun
         launchAngle: 90
         prob: 1
-      - id: MagazineChainGunLooseAmmoSpawner
+      - id: CartridgeRifleImprovised
         launchAngle: -90
         prob: 1
 

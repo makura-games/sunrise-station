@@ -197,4 +197,4 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: SunrisePelletShotgunTraceUraniumSpread # Sunrise edit
+    proto: PelletShotgunTraceUraniumSpread # Sunrise edit

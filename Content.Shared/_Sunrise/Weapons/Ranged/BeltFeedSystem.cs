@@ -92,7 +92,7 @@ public sealed partial class BeltFeedSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract || args.Hands == null ||
             !_chamberQuery.TryComp(ent, out var chamber) || chamber.BoltClosed != true ||
             !_itemSlotsQuery.TryComp(ent, out var slots) ||
-            !_itemSlots.TryGetSlot(ent, MagazineSlot, out _, slots))
+            !_itemSlots.TryGetSlot((ent.Owner, slots), MagazineSlot, out _))
         {
             return;
         }
@@ -147,7 +147,7 @@ public sealed partial class BeltFeedSystem : EntitySystem
             return true;
 
         if (!_itemSlotsQuery.TryComp(ent, out var slots) ||
-            !_itemSlots.TryGetSlot(ent, MagazineSlot, out var magazineSlot, slots))
+            !_itemSlots.TryGetSlot((ent.Owner, slots), MagazineSlot, out var magazineSlot))
         {
             return false;
         }
@@ -201,18 +201,18 @@ public sealed partial class BeltFeedSystem : EntitySystem
     private void SetMagazineLock(Entity<BeltFeedComponent> ent, bool locked)
     {
         if (!_itemSlotsQuery.TryComp(ent, out var slots) ||
-            !_itemSlots.TryGetSlot(ent, MagazineSlot, out var magazineSlot, slots))
+            !_itemSlots.TryGetSlot((ent.Owner, slots), MagazineSlot, out var magazineSlot))
         {
             return;
         }
 
-        _itemSlots.SetLock(ent, magazineSlot, locked, slots);
+        _itemSlots.SetLock((ent.Owner, slots), magazineSlot, locked);
     }
 
     private void ConfigureMagazineSlot(Entity<BeltFeedComponent> ent)
     {
         if (!_itemSlotsQuery.TryComp(ent, out var slots) ||
-            !_itemSlots.TryGetSlot(ent, MagazineSlot, out var magazineSlot, slots))
+            !_itemSlots.TryGetSlot((ent.Owner, slots), MagazineSlot, out var magazineSlot))
         {
             return;
         }

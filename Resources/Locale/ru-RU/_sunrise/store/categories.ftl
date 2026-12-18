@@ -1,1 +1,1 @@
-store-second-hand-items = Вторая рука
+store-second-hand-items = Вторичка

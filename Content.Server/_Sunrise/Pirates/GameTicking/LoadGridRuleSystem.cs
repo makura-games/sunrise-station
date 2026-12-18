@@ -14,15 +14,15 @@ using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.Pirates.GameTicking;
 
-public sealed class LoadGridRuleSystem : EntitySystem
+public sealed partial class LoadGridRuleSystem : EntitySystem
 {
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly SunriseHelpersSystem _helpers = default!;
-    [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly MapSystem _map = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private SunriseHelpersSystem _helpers = default!;
+    [Dependency] private MapLoaderSystem _mapLoader = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private MapSystem _map = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private List<Entity<MapGridComponent>> _mapGrids = new();
 

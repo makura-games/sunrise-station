@@ -228,9 +228,6 @@
   id: GrenadeLessLethal
 
 - type: Tag
-  id: ShellShotgunHeavy
-
-- type: Tag
   id: SunriseHeavyShotgunBandolierCompatible
 
 - type: Tag
@@ -379,12 +376,6 @@
   id: WeaponFlareGunSecurityUpgradeBase
 
 - type: Tag
-  id: CartridgeLightRifleAuto
-
-- type: Tag
-  id: MagazinePistolLightRifleAuto
-
-- type: Tag
   id: UpgradeKitBullet
 
 - type: Tag
@@ -434,9 +425,6 @@
   id: 120mmRocket
 
 # region Clothing / gear
-- type: Tag
-  id: SunriseHeavyShotgunBandolierCompatible
-
 - type: Tag
   id: FullBodyOuter
 

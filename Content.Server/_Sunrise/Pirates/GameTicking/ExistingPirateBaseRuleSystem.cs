@@ -10,11 +10,11 @@ using Content.Shared.Station.Components;
 
 namespace Content.Server._Sunrise.Pirates.GameTicking;
 
-public sealed class ExistingPirateBaseRuleSystem : EntitySystem
+public sealed partial class ExistingPirateBaseRuleSystem : EntitySystem
 {
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly LoadGridRuleSystem _loadGrid = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private LoadGridRuleSystem _loadGrid = default!;
 
     public override void Initialize()
     {

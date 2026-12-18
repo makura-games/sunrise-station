@@ -19,13 +19,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Pirates.GameTicking;
 
-public sealed class PiratesRuleSystem : GameRuleSystem<PiratesRuleComponent>
+public sealed partial class PiratesRuleSystem : GameRuleSystem<PiratesRuleComponent>
 {
-    [Dependency] private readonly AntagSelectionSystem _antag = default!;
-    [Dependency] private readonly LoadoutSystem _loadout = default!;
-    [Dependency] private readonly MetaDataSystem _meta = default!;
-    [Dependency] private readonly RandomMetadataSystem _randomMetadata = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private AntagSelectionSystem _antag = default!;
+    [Dependency] private LoadoutSystem _loadout = default!;
+    [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private RandomMetadataSystem _randomMetadata = default!;
+    [Dependency] private StationSystem _station = default!;
 
     private const int DeepSpaceOnlineThreshold = 50;
     private const int ScrapperOnlineThreshold = 80;

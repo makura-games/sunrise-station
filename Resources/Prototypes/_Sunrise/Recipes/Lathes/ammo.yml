@@ -19,30 +19,6 @@
 
 ## Recipes
 # Blueprints
-- type: latheRecipe
-  parent: BaseAmmoRecipe
-  id: MagazineAsh12Slug
-  result: MagazineAsh12Slug
-  materials:
-    Steel: 250
-    Plastic: 100
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
-  id: MagazineAsh12Flare
-  result: MagazineAsh12Flare
-  materials:
-    Steel: 150
-    Plastic: 70
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
-  id: MagazineAsh12Beanbag
-  result: MagazineAsh12Beanbag
-  materials:
-    Steel: 150
-    Plastic: 140
-
 # .40 Pistol (.45 ACP)
 - type: latheRecipe
   parent: BaseEmptyAmmoRecipe

@@ -210,7 +210,7 @@ public abstract partial class SharedGunSystem
             if (slots != null)
             {
                 // Sunrise-Edit - у ленточного оружия патрон извлекается передёргиванием без установленного короба.
-                _slots.SetLock(uid, ChamberSlot, HasComp<BeltFeedComponent>(uid), slots);
+                _slots.SetLock((uid, slots), ChamberSlot, HasComp<BeltFeedComponent>(uid));
             }
 
             Audio.PlayPredicted(component.BoltOpenedSound, uid, user);

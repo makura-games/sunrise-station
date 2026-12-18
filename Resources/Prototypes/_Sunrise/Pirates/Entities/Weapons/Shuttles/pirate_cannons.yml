@@ -62,6 +62,34 @@
 
 - type: entity
   parent: ShuttleGunLightRiflePirateBase
+  id: ShuttleGunLightRifleImprovised
+  components:
+  - type: BatteryAmmoProvider
+    proto: BulletLightRifleTraceImprovised
+
+- type: entity
+  parent: ShuttleGunLightRiflePirateBase
+  id: ShuttleGunLightRifleSP
+  components:
+  - type: BatteryAmmoProvider
+    proto: BulletLightRifleTraceSP
+
+- type: entity
+  parent: ShuttleGunLightRiflePirateBase
+  id: ShuttleGunLightRifleFMJ
+  components:
+  - type: BatteryAmmoProvider
+    proto: BulletLightRifleTraceFMJ
+
+- type: entity
+  parent: ShuttleGunLightRiflePirateBase
+  id: ShuttleGunLightRifleAP
+  components:
+  - type: BatteryAmmoProvider
+    proto: BulletLightRifleTraceAP
+
+- type: entity
+  parent: ShuttleGunLightRiflePirateBase
   id: ShuttleGunPirateCoveTurret
   components:
   - type: Anchorable

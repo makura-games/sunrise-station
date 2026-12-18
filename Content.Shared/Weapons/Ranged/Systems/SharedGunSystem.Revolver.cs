@@ -206,7 +206,7 @@ public partial class SharedGunSystem
         if (!ent.Comp.CylinderOpen)
         {
             if (!quiet)
-                Popup(Loc.GetString("gun-revolver-cylinder-closed"), ent, user);
+                PopupSystem.PopupEntity(Loc.GetString("gun-revolver-cylinder-closed"), ent, user);
 
             return false;
         }

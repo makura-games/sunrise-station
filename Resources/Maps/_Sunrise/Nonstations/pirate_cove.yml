@@ -12372,7 +12372,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 33.5,2.5
-- proto: GasMinerNitrogenStation
+- proto: GasMinerNitrogen
   entities:
   - uid: 1541
     components:
@@ -12380,7 +12380,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 25.5,0.5
-- proto: GasMinerOxygenStation
+- proto: GasMinerOxygen
   entities:
   - uid: 1542
     components:

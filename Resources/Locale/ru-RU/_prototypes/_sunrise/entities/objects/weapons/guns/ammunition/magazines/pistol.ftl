@@ -1,12 +1,5 @@
-ent-MagazineP90 = магазин P-90
-    .desc = 50-ти зарядный магазин. Использует патроны калибра .35 авто.
 ent-MagazinePistolSubMachineGunPPSHExtended = барабан ППШ
     .desc = Использует патроны 7,62 авто.
-ent-MagazinePistolLightRifleAuto = магазин АПС
-    .desc = Двадцатизарядный магазин для АПС под патроны 7,62 авто.
-ent-MagazinePistolLightRifleAutoEmpty = { ent-MagazinePistolLightRifleAuto }
-    .desc = { ent-MagazinePistolLightRifleAuto.desc }
-    .suffix = Пустой
 ent-MagazinePistolSubMachineGunPPSHEmpty = { ent-MagazinePistolSubMachineGunPPSH }
     .desc = { ent-MagazinePistolSubMachineGunPPSH.desc }
     .suffix = Пустой

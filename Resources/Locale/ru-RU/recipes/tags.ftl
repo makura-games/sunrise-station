@@ -276,3 +276,8 @@ construction-graph-tag-energy-sword-desc = описание энергетиче
 construction-graph-tag-ground-cannabis-vita-desc = описание молотой каннабис вита
 # New tag
 construction-graph-tag-smokeablejointvita = курительный косяк вита
+
+construction-graph-tag-phazon-central-control-module = центральный модуль управления Phazon
+construction-graph-tag-phazon-peripherals-control-module = периферийный модуль управления Phazon
+construction-graph-tag-phazon-weapon-control-and-targeting-module = модуль управления оружием и наведения Phazon
+construction-graph-tag-phazon-armor-plates = броневые плиты Phazon

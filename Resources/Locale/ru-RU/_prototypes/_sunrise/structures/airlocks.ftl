@@ -22,10 +22,6 @@ ent-SunriseAirlockPirateGlassLocked = { ent-AirlockSyndicateGlassLocked }
 ent-SunriseAirlockExternalGlassPirateLocked = { ent-AirlockExternalGlassSyndicateLocked }
     .desc = { ent-AirlockExternalGlassSyndicateLocked.desc }
     .suffix = Внешний, Стеклянный, Пиратский доступ, Закрыт
-ent-SunriseAirlockPirateRandomSpawner = спавнер пиратского шлюза
-    .suffix = Только сторона Север-Юг
-    .desc = Случайно создает пиратский шлюз.
-
 ent-SunriseAirlockExternalGlassPirateAccessLocked = { ent-AirlockExternalGlassSyndicateLocked }
     .desc = { ent-AirlockExternalGlassSyndicateLocked.desc }
     .suffix = Внешний, Стеклянный, Пиратский доступ, Закрыт

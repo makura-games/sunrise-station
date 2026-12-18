@@ -49,29 +49,6 @@
   - type: AmmoCounter
 
 - type: entity
-  id: WeaponMechCombatHeavyRifle
-  name: Mounted Heavy Rifle Gun
-  description: A gun for battlemechs, firing Antimaterial bullet.
-  suffix: Mech Weapon, Gun, Combat, Anti
-  parent: [ BaseMechWeaponRange, CombatMechEquipment ]
-  components:
-  - type: Sprite
-    sprite: Objects/Specific/Mech/mecha_equipment.rsi
-    state: mecha_antimatrifle
-  - type: Gun
-    fireRate: 0.5
-    selectedMode: SemiAuto
-    availableModes:
-      - SemiAuto
-    soundGunshot:
-      path: /Audio/_Sunrise/Weapons/Guns/Snipers/Bauer127/bauer127_shot.ogg
-  - type: MechAmmoProvider # Sunrise-Edit — прямой расход энергии реактора меха
-    proto: CartridgeAntiMateriel
-    fireCost: 125
-  - type: Appearance
-  - type: AmmoCounter
-
-- type: entity
   id: WeaponMechCombatSolarisLaser
   name: CH-LC "Solaris" laser cannon
   description: An experimental combat mounted laser cannon that causes more damage, but also has a greater cooldown than a "Firedart".

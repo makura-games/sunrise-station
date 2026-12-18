@@ -13,7 +13,7 @@
   - ClothingOuterHardsuitSyndie
   - ClothingEyesHudSyndicateMech
   - SunrisePortableRechargerPowerCage
-  - PowerCageSyndicate
+  - PowerCageOmega
 
 - type: thiefBackpackSet
   id: SunriseMechWeaponRocketLeagueSet
@@ -28,7 +28,7 @@
   - WeaponMechCombatMissileRack6
   - WeaponMechCombatMissileRack8Frag
   - SunrisePortableRechargerPowerCage
-  - PowerCageSyndicate
+  - PowerCageOmega
 
 - type: thiefBackpackSet
   id: SunriseMechWeaponHeavyRifleSet
@@ -51,8 +51,8 @@
     sprite: _Sunrise/Objects/Specific/Mech/mecha_uvm31.rsi
     state: mecha_uvm31
   content:
-  - WeaponMechCombatUVM31
-  - WeaponMechCombatUVM51
+  - WeaponMechCombatHeavyRifle
+  - WeaponMechCombatUltraRifle
   - WeaponMechCombatShotgunIncendiary
   - ClothingOuterHardsuitSyndieEliteBiocode
   - FoodTacoDragon

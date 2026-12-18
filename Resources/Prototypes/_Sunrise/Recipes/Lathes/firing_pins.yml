@@ -29,3 +29,24 @@
     Steel: 500
     Glass: 300
     Gold: 200
+
+- type: latheRecipe
+  id: FiringPinLaser
+  result: FiringPinLaser
+  categories:
+  - Weapons
+  completetime: 5
+  materials:
+    Steel: 300
+    Glass: 200
+
+- type: latheRecipe
+  id: FiringPinExpedition
+  result: FiringPinExpedition
+  categories:
+  - Weapons
+  completetime: 5
+  materials:
+    Steel: 500
+    Glass: 300
+    Gold: 200

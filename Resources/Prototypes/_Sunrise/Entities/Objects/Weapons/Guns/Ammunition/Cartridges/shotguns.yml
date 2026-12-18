@@ -63,7 +63,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: SunrisePelletShotgunTraceImprovisedSpread
+    proto: PelletShotgunTraceImprovisedSpread
   - type: SpentAmmoVisuals
     state: "improvised"
 
@@ -230,7 +230,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: SunrisePelletShotgunTraceFlechetteSpread
+    proto: PelletShotgunTraceFlechetteSpread
   - type: Tag
     tags:
     - Cartridge
@@ -255,7 +255,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: SunrisePelletShotgunTraceBirdshotSpread
+    proto: PelletShotgunTraceBirdshotSpread
   - type: Tag
     tags:
     - Cartridge
@@ -276,4 +276,4 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: SunrisePelletShotgunTraceBreachSpread
+    proto: PelletShotgunTraceBreachSpread

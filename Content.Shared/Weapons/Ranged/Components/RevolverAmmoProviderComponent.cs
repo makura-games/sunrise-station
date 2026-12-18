@@ -24,6 +24,9 @@ public sealed partial class RevolverAmmoProviderComponent : AmmoProviderComponen
     [DataField("currentSlot")]
     public int CurrentIndex;
 
+    [ViewVariables]
+    public bool CylinderOpen;
+
     [DataField]
     public int Capacity = 6;
 

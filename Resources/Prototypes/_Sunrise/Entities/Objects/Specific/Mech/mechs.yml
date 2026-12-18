@@ -20,8 +20,6 @@
   save: false
   abstract: true
   components:
-  - type: VehicleHandBlocker
-    blockedHands: 2
   - type: RadarBlip
     color: "#FFD700FF"
     scale: 1.1
@@ -736,7 +734,6 @@
     tags:
     - DoorBumpOpener
     - FootstepSound
-    - Phazon
 
 - type: entity
   id: MechPhazonBattery

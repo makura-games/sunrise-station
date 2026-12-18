@@ -28,11 +28,11 @@
 - type: entity
   parent: BaseFlatpack
   id: MechMiningPodFlatpack
-  name: Mining Pod flatpack
-  description: A flatpack used for constructing a Mining Pod.
+  name: Ripley flatpack
+  description: A flatpack used for constructing a Ripley.
   components:
   - type: Flatpack
-    entity: MechMiningPod
+    entity: MechRipley
 
 - type: entity
   parent: [ BaseFlatpack, BaseSyndicateContraband ]
@@ -51,3 +51,39 @@
   components:
   - type: Flatpack
     entity: ComputerPirateExchanger
+
+- type: entity
+  parent: BaseFlatpack
+  id: ShuttleGunLightRifleImprovisedFlatpack
+  name: improvised light rifle shuttle gun flatpack
+  description: A flatpack used for constructing an improvised light rifle shuttle gun.
+  components:
+  - type: Flatpack
+    entity: ShuttleGunLightRifleImprovised
+
+- type: entity
+  parent: BaseFlatpack
+  id: ShuttleGunLightRifleSPFlatpack
+  name: light rifle shuttle gun flatpack
+  description: A flatpack used for constructing a light rifle shuttle gun.
+  components:
+  - type: Flatpack
+    entity: ShuttleGunLightRifleSP
+
+- type: entity
+  parent: BaseFlatpack
+  id: ShuttleGunLightRifleFMJFlatpack
+  name: FMJ light rifle shuttle gun flatpack
+  description: A flatpack used for constructing an FMJ light rifle shuttle gun.
+  components:
+  - type: Flatpack
+    entity: ShuttleGunLightRifleFMJ
+
+- type: entity
+  parent: BaseFlatpack
+  id: ShuttleGunLightRifleAPFlatpack
+  name: AP light rifle shuttle gun flatpack
+  description: A flatpack used for constructing an AP light rifle shuttle gun.
+  components:
+  - type: Flatpack
+    entity: ShuttleGunLightRifleAP

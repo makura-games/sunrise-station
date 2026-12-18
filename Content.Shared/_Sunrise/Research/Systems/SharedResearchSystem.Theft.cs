@@ -97,7 +97,7 @@ public abstract partial class SharedResearchSystem
         if (!recipeAdded)
             return;
 
-        var ev = new TechnologyDatabaseModifiedEvent([recipe.Id]);
+        var ev = new TechnologyDatabaseModifiedEvent(new List<string> { recipe.Id }); // Sunrise edit - избегаем вызова CollectionsMarshal.SetCount, запрещённого песочницей.
         RaiseLocalEvent(database, ref ev);
     }
 

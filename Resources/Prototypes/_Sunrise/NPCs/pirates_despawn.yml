@@ -76,7 +76,7 @@
       id: MobPirateT1Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1Bombardier
+      id: MobPirateT1BombardierFire
       prob: 1
 
 - type: entity
@@ -382,7 +382,7 @@
     - MobPirateT3SMG
     - MobPirateT3RPD
     - MobPirateT3Grenadier
-    - MobPirateT3SovietSniper
+    - MobPirateT3Sniper
     - MobPirateT3Medic
     deleteSpawnerAfterSpawn: true
 
@@ -795,7 +795,7 @@
       id: MobPirateT3RPD
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3SovietSniper
+      id: MobPirateT3Sniper
       prob: 1
     - !type:EntSelector
       id: MobPirateT3Tachanka
@@ -829,7 +829,7 @@
       id: MobPirateT3Infiltrator
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3SovietSniper
+      id: MobPirateT3Sniper
       prob: 1
     - !type:EntSelector
       id: MobPirateT3Revolver

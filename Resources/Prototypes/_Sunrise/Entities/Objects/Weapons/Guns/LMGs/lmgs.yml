@@ -86,11 +86,6 @@
     sprintModifier: 0.9
   - type: HeldSpeedModifier
 
-  - type: ClothingSpeedModifier
-    walkModifier: 0.85
-    sprintModifier: 0.85
-  - type: HeldSpeedModifier
-
 - type: entity
   name: L6 MAX
   id: WeaponLightMachineGunL6Max

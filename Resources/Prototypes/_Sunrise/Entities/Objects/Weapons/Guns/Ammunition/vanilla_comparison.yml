@@ -196,6 +196,18 @@
     color: "#713c1c"
 
 - type: entity
+  id: SunriseVanillaMagazinePistolSubMachineGunTopMounted
+  parent: MagazinePistolSubMachineGunTopMounted
+  name: ancient WT550 magazine (.35 auto)
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgePistol
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
   id: SunriseVanillaMagazineMagnum
   parent: MagazineMagnum
   name: ancient magazine (.45 magnum)

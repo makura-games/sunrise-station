@@ -94,7 +94,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponRifleSKM28Syndi
+        - id: WeaponRifleSKM28
         - id: MagazineRifleHeavySP
           amount: 4
 

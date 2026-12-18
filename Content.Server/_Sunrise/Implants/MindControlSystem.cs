@@ -9,14 +9,14 @@ using Robust.Shared.Player;
 
 namespace Content.Server._Sunrise.Implants;
 
-public sealed class MindControlSystem : SharedMindControlSystem
+public sealed partial class MindControlSystem : SharedMindControlSystem
 {
     private const string FollowOrdersObjectiveId = "MindControlledFollowOrders";
 
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly ObjectivesSystem _objectives = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly AntagSelectionSystem _antag = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private ObjectivesSystem _objectives = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private AntagSelectionSystem _antag = default!;
 
     protected override bool CanApplyMindControl(Entity<MindControlImplantComponent> ent, EntityUid implanted, string masterName)
     {

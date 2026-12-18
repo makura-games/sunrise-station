@@ -71,27 +71,6 @@
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_laser
 - type: entity
-  id: BulletRifleHeavy127mm
-  parent: BulletRifleTraceHeavyPractice
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    armorPenetration: 0.25
-    damage:
-      types:
-        Piercing: 35
-        Structural: 50
-    penetrationThreshold: 360
-    penetrationDamageTypeRequirement:
-    - Structural
-  - type: ProjectilePierce
-    chance: 0.6
-    deviation: 0.05
-    pierceLevel: Rock
-  - type: ProjectileRicochet
-    chance: 0.4
-
-- type: entity
   id: PelletGrapeshotHeavySpread
   parent: PelletGrapeshotSpread
   categories: [ HideSpawnMenu ]
@@ -108,33 +87,4 @@
   - type: ProjectileSpread
     count: 24
     spread: 30
-
-- type: entity
-  id: PelletShotgunFlechetteHeavySpread
-  parent: PelletShotgunTraceFlechetteSpread
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: ProjectileSpread
-    count: 16
-    spread: 20
-
-
-- type: entity
-  id: BulletLightRifleAuto
-  parent: BulletTrace
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    armorPenetration: 0.15
-    damage:
-      types:
-        Piercing: 13
-  - type: StaminaDamageOnCollide
-    damage: 8
-  - type: ProjectilePierce
-    chance: 0.6
-    deviation: 0.15
-    pierceLevel: HardenedMetal
-  - type: ProjectileRicochet
-    chance: 0.7
 

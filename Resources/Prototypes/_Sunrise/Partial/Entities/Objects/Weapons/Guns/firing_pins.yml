@@ -40,9 +40,6 @@
 - type: !PartialOnly entity
   id: BaseWeaponShotgunAny
   components:
-  - type: ContainerContainer
-    containers:
-      firing_pin: !type:Container
   - type: ContainerFill
     containers:
       firing_pin:

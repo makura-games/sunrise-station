@@ -1,4 +1,3 @@
-    .desc = { ent-BaseItem.desc }
 ent-MagazineVP70 = vP70 magazine
     .desc = { ent-BaseItem.desc }
 ent-MagazinePistolSubMachineGunCaselessExtended = extended magazine (caseless)

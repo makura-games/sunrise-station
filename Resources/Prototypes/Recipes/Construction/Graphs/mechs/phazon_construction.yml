@@ -196,8 +196,8 @@
       - tag: PhazonArmor
         name: construction-graph-tag-phazon-armor-plates # Sunrise edit
         icon:
-          sprite: "Objects/Specific/Mech/phazon_construction.rsi"
-          state: phazon_armor
+          sprite: Objects/Specific/Mech/ripley_construction.rsi
+          state: ripley15
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"

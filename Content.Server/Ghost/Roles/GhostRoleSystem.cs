@@ -665,7 +665,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
     // Sunrise-Edit start - проверка валидности цели слежения ghost role
     private bool ValidateGhostRoleFollowTarget(Entity<GhostRoleComponent> role)
     {
-        if (TryComp<TransformComponent>(role, out var xform) &&
+        if (TryComp(role, out TransformComponent? xform) &&
             xform.ParentUid.IsValid() &&
             xform.MapID != MapId.Nullspace)
         {
@@ -683,7 +683,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
         if (!HasComp<GhostRoleAntagSpawnerComponent>(role))
             return true;
 
-        if (TryComp<TransformComponent>(role, out var xform) &&
+        if (TryComp(role, out TransformComponent? xform) &&
             xform.ParentUid.IsValid() &&
             xform.MapID != MapId.Nullspace)
         {

@@ -251,7 +251,7 @@
         volume: 15
         pitch: 1.9
   - type: MechAmmoProvider
-    proto: CartridgeRifleHeavy127mm
+    proto: CartridgeRifleHeavy13mm
     fireCost: 25
   - type: Appearance
   - type: AmmoCounter
