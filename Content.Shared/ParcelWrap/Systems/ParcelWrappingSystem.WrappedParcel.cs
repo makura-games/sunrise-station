@@ -136,7 +136,8 @@ public sealed partial class ParcelWrappingSystem
     private EntityUid? UnwrapInternal(EntityUid? user, Entity<WrappedParcelComponent> parcel)
     {
         var parcelTransform = Transform(parcel);
-        _audio.PlayPredicted(parcel.Comp.UnwrapSound, parcelTransform.Coordinates, user);
+        var parcelCoords = parcelTransform.Coordinates; // Sunrise edit - сохранение координат посылки до отсоединения
+        _audio.PlayPredicted(parcel.Comp.UnwrapSound, parcelCoords, user);
 
         var containedEntity = parcel.Comp.Contents.ContainedEntity;
         if (containedEntity is { } parcelContents)
@@ -146,7 +147,7 @@ public sealed partial class ParcelWrappingSystem
                 parcel.Comp.Contents,
                 true,
                 true,
-                parcelTransform.Coordinates
+                parcelCoords
             );
 
             // If the parcel is in a container, try to put the unwrapped contents in that container.
@@ -154,6 +155,7 @@ public sealed partial class ParcelWrappingSystem
             {
                 // Make space in the container for the parcel contents.
                 _container.Remove((parcel, null, null), outerContainer, force: true);
+                _transform.DetachEntity(parcel, parcelTransform); // Sunrise edit - перенос посылки в nullspace для защиты предсказания слота руки
                 _container.InsertOrDrop((parcelContents, null, null), outerContainer);
             }
         }
@@ -161,8 +163,11 @@ public sealed partial class ParcelWrappingSystem
         // Spawn unwrap trash.
         if (parcel.Comp.UnwrapTrash is { } trashProto)
         {
-            var trash = PredictedSpawnAtPosition(trashProto, parcelTransform.Coordinates);
-            _transform.DropNextTo((trash, null), (parcel, parcelTransform));
+            // Sunrise added start - спавн обёртки в свободную руку или на пол с привязкой к сетке
+            // var trash = PredictedSpawnAtPosition(trashProto, parcelTransform.Coordinates);
+            // _transform.DropNextTo((trash, null), (parcel, parcelTransform));
+            SpawnUnwrapTrashInHandOrDrop(user, trashProto, parcelCoords);
+            // Sunrise added end
         }
 
         PredictedQueueDel(parcel);

@@ -191,7 +191,7 @@ public abstract partial class SharedDeliverySystem : EntitySystem
         return true;
     }
 
-    private void OpenDelivery(Entity<DeliveryComponent> ent, EntityUid user, bool attemptPickup = true, bool force = false)
+     private void OpenDelivery(Entity<DeliveryComponent> ent, EntityUid user, bool attemptPickup = true, bool force = false)
     {
         var deliveryName = _nameModifier.GetBaseName(ent.Owner);
 
@@ -200,8 +200,13 @@ public abstract partial class SharedDeliverySystem : EntitySystem
         var ev = new DeliveryOpenedEvent(user);
         RaiseLocalEvent(ent, ref ev);
 
-        if (attemptPickup)
+        // Sunrise added start - откладываем сброс обёртки, если отправление находится в руке игрока
+        // if (attemptPickup)
+        //     _hands.TryDrop(user, ent);
+        var wasHeld = attemptPickup && _hands.IsHolding(user, ent, out _);
+        if (attemptPickup && !wasHeld)
             _hands.TryDrop(user, ent);
+        // Sunrise added end
 
         ent.Comp.IsOpened = true;
         _appearance.SetData(ent, DeliveryVisuals.IsTrash, ent.Comp.IsOpened);
@@ -222,10 +227,13 @@ public abstract partial class SharedDeliverySystem : EntitySystem
 
         if (attemptPickup)
         {
-            foreach (var entity in container.ContainedEntities.ToArray())
-            {
-                _hands.PickupOrDrop(user, entity);
-            }
+            // Sunrise added start - замена обёртки письмом в основной руке и подбор пустой обёртки в соседнюю руку
+            // foreach (var entity in container.ContainedEntities.ToArray())
+            // {
+            //     _hands.PickupOrDrop(user, entity);
+            // }
+            EjectOpenedDeliveryToHands(ent, user, container, wasHeld);
+            // Sunrise added end
         }
         else
         {

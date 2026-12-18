@@ -8,6 +8,7 @@ using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.Prototypes;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Map; // Sunrise edit - импорт MapCoordinates для спавна в Nullspace
 
 namespace Content.Shared.Nutrition.EntitySystems;
 
@@ -161,16 +162,30 @@ public sealed partial class IngestionSystem
 
         foreach (var trash in trashes)
         {
-            var spawnedTrash = EntityManager.PredictedSpawn(trash, position);
-
-            // If the user is holding the item
+            // Sunrise edit start - спавн мусора в руку взамен съеденного предмета без обрыва звука или на пол, если предмет не в руках
+            // // If the user is holding the item
+            // if (!pickup)
+            // {
+            //     Spawn(trash, position);
+            //     continue;
+            // }
+            //
+            // // Put the trash in the user's hand
+            // // I am 100% confident we don't need this check but rider gets made at me if it's not here.
+            // if (user != null)
+            // {
+            //     var spawnedTrash = Spawn(trash, position);
+            //     _hands.TryPickupAnyHand(user.Value, spawnedTrash);
+            // }
             if (!pickup)
+            {
+                EntityManager.PredictedSpawn(trash, position);
                 continue;
+            }
 
-            // Put the trash in the user's hand
-            // I am 100% confident we don't need this check but rider gets made at me if it's not here.
             if (user != null)
-                _hands.TryPickupAnyHand(user.Value, spawnedTrash);
+                _hands.SpawnTrashReplacing(trash, position, user.Value, entity);
+            // Sunrise edit end
         }
     }
 

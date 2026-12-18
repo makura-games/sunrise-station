@@ -7,6 +7,7 @@ using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Destructible;
 using Content.Shared.FixedPoint;
 using Content.Shared.Gibbing;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
@@ -19,6 +20,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+
 
 namespace Content.Shared.Tools.Systems;
 
@@ -33,6 +35,7 @@ public sealed partial class ToolRefinableSystem : EntitySystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private SharedDestructibleSystem _destructible = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private SharedHandsSystem _hands = default!; // Sunrise edit - зависимость для спавна результата в контейнер руки
 
     public override void Initialize()
     {
@@ -172,7 +175,10 @@ public sealed partial class ToolRefinableSystem : EntitySystem
 
         foreach (var protoId in spawns)
         {
-            var refineResultUid = PredictedSpawnNextToOrDrop(protoId, source);
+            // Sunrise edit start - спавн результата переработки сразу в контейнер руки без касания пола и звука падения
+            // var refineResultUid = PredictedSpawnNextToOrDrop(protoId, source);
+            var refineResultUid = _hands.SpawnInContainerOrNextTo(protoId, source, container);
+            // Sunrise edit end
             spawned.Add(refineResultUid);
 
             if (container == null || !_container.Insert(refineResultUid, container))
