@@ -9,10 +9,16 @@ namespace Content.Shared._Sunrise.Traitor.Uplink;
 public sealed partial class HeadsetUplinkComponent : Component
 {
     /// <summary>
-    /// Кодовая фраза, при произнесении которой в надетой гарнитуре открывается интерфейс аплинка.
+    /// Кодовая фраза, при произнесении которой в надетой гарнитуре переключается блокировка и интерфейс аплинка.
     /// </summary>
     [DataField, AutoNetworkedField]
     public string Codephrase = string.Empty;
+
+    /// <summary>
+    /// Разблокирован ли аплинк в гарнитуре. Если true — при надевании гарнитуры интерфейс откроется автоматически.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool IsUnlocked;
 }
 
 /// <summary>
