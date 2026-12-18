@@ -1,23 +1,21 @@
-using Robust.Shared.GameStates;
-
 namespace Content.Shared._Sunrise.Traitor.Uplink;
 
 /// <summary>
 /// Компонент гарнитуры, в которую встроен скрытый аплинк Синдиката, активируемый кодовой фразой.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent]
 public sealed partial class HeadsetUplinkComponent : Component
 {
     /// <summary>
     /// Кодовая фраза, при произнесении которой в надетой гарнитуре переключается блокировка и интерфейс аплинка.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public string Codephrase = string.Empty;
 
     /// <summary>
     /// Разблокирован ли аплинк в гарнитуре. Если true — при надевании гарнитуры интерфейс откроется автоматически.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public bool IsUnlocked;
 }
 

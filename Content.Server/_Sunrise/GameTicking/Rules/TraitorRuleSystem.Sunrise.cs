@@ -5,6 +5,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.PDA;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
+using Content.Shared.Roles.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -17,13 +18,14 @@ public sealed partial class TraitorRuleSystem
 
     private static readonly ProtoId<RoleLoadoutPrototype> TraitorRoleLoadoutId = "AntagTraitor";
     private static readonly ProtoId<RoleLoadoutPrototype> TraitorSleeperRoleLoadoutId = "AntagTraitorSleeper";
+    private static readonly EntProtoId TraitorSleeperMindRoleId = "MindRoleTraitorSleeper";
     private static readonly ProtoId<LoadoutGroupPrototype> TraitorUplinkGroupId = "TraitorUplinkCarrier";
     private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkHeadsetId = "TraitorUplinkHeadset";
     private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkImplantId = "TraitorUplinkImplant";
     private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkRandomId = "TraitorUplinkRandom";
     private static readonly FixedPoint2 ImplantUplinkPenalty = 2;
 
-    private UplinkSystem.TraitorUplinkCarrier GetSelectedUplinkCarrier(EntityUid traitor)
+    private UplinkSystem.TraitorUplinkCarrier GetSelectedUplinkCarrier(EntityUid traitor, EntityUid mindId)
     {
         if (!TryComp<ActorComponent>(traitor, out var actor))
             return UplinkSystem.TraitorUplinkCarrier.Pda;
@@ -31,11 +33,14 @@ public sealed partial class TraitorRuleSystem
         if (_sunrisePrefs.GetPreferences(actor.PlayerSession.UserId).SelectedCharacter is not HumanoidCharacterProfile profile)
             return UplinkSystem.TraitorUplinkCarrier.Pda;
 
-        if (!profile.Loadouts.TryGetValue(TraitorRoleLoadoutId, out var roleLoadout)
-            && !profile.Loadouts.TryGetValue(TraitorSleeperRoleLoadoutId, out roleLoadout))
-        {
+        var isSleeper = _roleSystem.MindHasRole<TraitorRoleComponent>(mindId, out var traitorRole)
+            && traitorRole is not null
+            && Prototype(traitorRole.Value.Owner)?.ID == TraitorSleeperMindRoleId.Id;
+
+        var targetLoadoutId = isSleeper ? TraitorSleeperRoleLoadoutId : TraitorRoleLoadoutId;
+
+        if (!profile.Loadouts.TryGetValue(targetLoadoutId, out var roleLoadout))
             return UplinkSystem.TraitorUplinkCarrier.Pda;
-        }
 
         if (!roleLoadout.SelectedLoadouts.TryGetValue(TraitorUplinkGroupId, out var selected) || selected.Count == 0)
             return UplinkSystem.TraitorUplinkCarrier.Pda;
@@ -54,9 +59,9 @@ public sealed partial class TraitorRuleSystem
         return UplinkSystem.TraitorUplinkCarrier.Pda;
     }
 
-    private (Note[]?, string?, string) RequestSunriseUplink(EntityUid traitor, FixedPoint2 startingBalance, string briefing)
+    private (Note[]?, string?, string) RequestSunriseUplink(EntityUid traitor, EntityUid mindId, FixedPoint2 startingBalance, string briefing)
     {
-        var carrier = GetSelectedUplinkCarrier(traitor);
+        var carrier = _uplink.ResolveTraitorUplinkCarrier(GetSelectedUplinkCarrier(traitor, mindId));
         if (carrier == UplinkSystem.TraitorUplinkCarrier.Implant)
         {
             startingBalance = startingBalance < ImplantUplinkPenalty

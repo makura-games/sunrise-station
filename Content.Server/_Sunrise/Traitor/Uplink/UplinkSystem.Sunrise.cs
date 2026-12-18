@@ -145,6 +145,22 @@ public sealed partial class UplinkSystem
 
         return true;
     }
+    /// <summary>
+    /// Разрешает случайный выбор носителя в конкретный тип (КПК, гарнитура или имплант).
+    /// </summary>
+    /// <returns>Конкретный носитель аплинка.</returns>
+    public TraitorUplinkCarrier ResolveTraitorUplinkCarrier(TraitorUplinkCarrier carrier)
+    {
+        if (carrier != TraitorUplinkCarrier.Random)
+            return carrier;
+
+        return _sunriseRandom.Pick(new[]
+        {
+            TraitorUplinkCarrier.Pda,
+            TraitorUplinkCarrier.Headset,
+            TraitorUplinkCarrier.Implant,
+        });
+    }
 
     /// <summary>
     /// Выдаёт аплинк с учётом выбранного игроком носителя (КПК, гарнитура, имплант или случайно).

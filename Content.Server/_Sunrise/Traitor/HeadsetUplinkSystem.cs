@@ -1,6 +1,7 @@
 using Content.Server._Sunrise.Chat.Sanitization;
 using Content.Server.Store.Systems;
 using Content.Shared._Sunrise.Traitor.Uplink;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Store;
@@ -14,6 +15,7 @@ namespace Content.Server._Sunrise.Traitor.Uplink;
 public sealed partial class HeadsetUplinkSystem : EntitySystem
 {
     [Dependency] private StoreSystem _store = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -23,6 +25,7 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
         SubscribeLocalEvent<HeadsetUplinkComponent, GotEquippedEvent>(OnGotEquipped);
         SubscribeLocalEvent<HeadsetUplinkComponent, GotUnequippedEvent>(OnGotUnequipped);
         SubscribeLocalEvent<HeadsetUplinkComponent, BoundUIClosedEvent>(OnBoundUiClosed);
+        SubscribeLocalEvent<HeadsetUplinkComponent, BoundUserInterfaceMessageAttempt>(OnBoundUiMessageAttempt);
         SubscribeLocalEvent<WearingHeadsetUplinkComponent, TrySendChatMessageEvent>(OnTrySendChatMessage);
     }
 
@@ -59,12 +62,26 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
             return;
 
         ent.Comp.IsUnlocked = false;
-        Dirty(ent);
+    }
+
+    private void OnBoundUiMessageAttempt(Entity<HeadsetUplinkComponent> ent, ref BoundUserInterfaceMessageAttempt args)
+    {
+        if (!args.UiKey.Equals(StoreUiKey.Key))
+            return;
+
+        if (args.Message is CloseBoundInterfaceMessage)
+            return;
+
+        if (!ent.Comp.IsUnlocked)
+            args.Cancel();
     }
 
     private void OnTrySendChatMessage(EntityUid uid, WearingHeadsetUplinkComponent component, ref TrySendChatMessageEvent args)
     {
         if (args.Cancelled || args.IcChatType is not (InGameICChatType.Speak or InGameICChatType.Whisper))
+            return;
+
+        if (!_actionBlocker.CanSpeak(uid))
             return;
 
         if (!TryComp<HeadsetUplinkComponent>(component.Headset, out var uplinkComp)
@@ -82,7 +99,6 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
 
         args.Cancelled = true;
         uplinkComp.IsUnlocked = !uplinkComp.IsUnlocked;
-        Dirty(component.Headset, uplinkComp);
 
         if (uplinkComp.IsUnlocked)
         {

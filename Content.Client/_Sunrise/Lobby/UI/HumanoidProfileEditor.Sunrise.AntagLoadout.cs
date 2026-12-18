@@ -23,12 +23,13 @@ public sealed partial class HumanoidProfileEditor
                 return;
 
             var roleLoadout = Profile.GetLoadoutOrDefault(
-                roleLoadoutId,
-                _playerManager.LocalSession,
-                null,
-                _entManager,
-                _prototypeManager,
-                Array.Empty<string>());
+                    roleLoadoutId,
+                    _playerManager.LocalSession,
+                    null,
+                    _entManager,
+                    _prototypeManager,
+                    Array.Empty<string>())
+                .Clone();
 
             OpenLoadout(null, roleLoadout, roleLoadoutProto);
             _loadoutWindow!.Title = Loc.GetString(antag.Name);
