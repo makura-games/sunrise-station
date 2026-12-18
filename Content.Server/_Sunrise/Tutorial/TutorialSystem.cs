@@ -502,8 +502,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
 
         var spawnPoint = GetSpawnPoint(gridUid);
         if (spawnPoint == EntityUid.Invalid ||
-            !TrySpawnNextTo(sequence.PlayerEntity, spawnPoint, out var uid) ||
-            uid is not { } playerUid)
+            !TrySpawnTutorialPlayer(sequence.PlayerEntity, spawnPoint, out var playerUid))
         {
             QueueDel(gridUid);
             return;
@@ -537,14 +536,12 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
 
         var spawnPoint = GetSpawnPoint(grid);
         if (spawnPoint == EntityUid.Invalid ||
-            !TrySpawnNextTo(sequence.PlayerEntity, spawnPoint, out var spawned) ||
-            spawned is not { } spawnedPlayer)
+            !TrySpawnTutorialPlayer(sequence.PlayerEntity, spawnPoint, out player))
         {
             QueueDel(grid);
             return false;
         }
 
-        player = spawnedPlayer;
         return true;
     }
 
@@ -774,6 +771,20 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
             comp.LoadedGrids.RemoveAt(i);
             comp.GridOffsets.Remove(grid);
         }
+    }
+
+    private bool TrySpawnTutorialPlayer(EntProtoId prototype, EntityUid spawnPoint, out EntityUid player)
+    {
+        player = EntityUid.Invalid;
+
+        if (!TryComp(spawnPoint, out TransformComponent? spawnXform) ||
+            !spawnXform.Coordinates.IsValid(EntityManager))
+        {
+            return false;
+        }
+
+        player = SpawnAttachedTo(prototype, spawnXform.Coordinates);
+        return true;
     }
 
     private readonly record struct DetachedTutorialLobbyRequest(NetUserId UserId, EntityUid TutorialEntity);
