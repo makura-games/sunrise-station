@@ -1,4 +1,4 @@
-# Частичные прототипы используют корпуса Sunrise и сохраняют эффекты освещения.
+# Частичные прототипы используют корпуса Sunrise.
 
 - type: !PartialOnly entity
   id: BaseWallLight
@@ -6,7 +6,6 @@
   - type: SunriseDamagePopup
     damagePopupType: SmallFloating
     isStructure: true
-  - type: BloomOverlayVisuals
 
 - type: !PartialOnly entity
   id: AlwaysPoweredWallLight
