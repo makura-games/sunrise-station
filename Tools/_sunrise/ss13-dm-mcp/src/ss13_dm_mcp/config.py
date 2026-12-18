@@ -43,12 +43,6 @@ class RepoConfig:
             elif self.default_path is not None:
                 key = self._non_colliding_default_label()
                 root = self.default_path
-            elif (
-                self.default_path is not None
-                and req.lower() == self._non_colliding_default_label().lower()
-            ):
-                key = self._non_colliding_default_label()
-                root = self.default_path
             else:
                 key = next(iter(self.repos))
                 root = self.repos[key]

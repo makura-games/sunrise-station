@@ -188,7 +188,8 @@ def _extract_added_diff_info(
             added_lines.append(curr_new_line)
             curr_new_line += 1
         elif line.startswith("-"):
-            deleted_lines.append(curr_old_line)
+            # Запоминаем позицию в текущем файле, где было удаление
+            deleted_lines.append(max(1, curr_new_line))
             curr_old_line += 1
         elif line.startswith(" "):
             curr_old_line += 1
@@ -375,13 +376,14 @@ def check_upstream_hygiene(
                         start <= ln <= end for start, end in block_ranges
                     )
 
-                if added_lines:
-                    all_covered = all(_is_line_covered(ln) for ln in added_lines)
-                elif deleted_lines:
-                    all_covered = all(
-                        _is_line_covered(ln) or _is_line_covered(max(1, ln - 1))
-                        for ln in deleted_lines
-                    )
+                added_ok = all(_is_line_covered(ln) for ln in added_lines)
+                # Удалённая строка покрыта, если её позиция (или соседняя строка) внутри блока/маркера
+                deleted_ok = all(
+                    _is_line_covered(ln) or _is_line_covered(max(1, ln - 1))
+                    for ln in deleted_lines
+                )
+                if added_lines or deleted_lines:
+                    all_covered = added_ok and deleted_ok
                 else:
                     all_covered = marker_info["has_marker"]
 

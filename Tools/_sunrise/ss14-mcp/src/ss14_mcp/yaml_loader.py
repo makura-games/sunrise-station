@@ -121,12 +121,26 @@ def _construct_mapping_with_ss14(
             mapping[key_node.value] = {"__op__": "remove", "__value__": None}
             continue
         key = loader.construct_object(key_node, deep=deep)
-        if key == "id" and isinstance(value_node, yaml.ScalarNode):
-            value: Any = value_node.value
-        else:
-            value = loader.construct_object(value_node, deep=deep)
+        value = loader.construct_object(value_node, deep=deep)
         mapping[key] = value
     return mapping
+
+
+def _construct_root_entry(
+    loader: yaml.SafeLoader, node: yaml.Node
+) -> Any:
+    """Construct a top-level prototype entry, preserving numeric scalar 'id' as exact text."""
+    obj = loader.construct_object(node, deep=True)
+    if isinstance(node, yaml.MappingNode) and isinstance(obj, dict):
+        for key_node, value_node in node.value:
+            if (
+                isinstance(key_node, yaml.ScalarNode)
+                and key_node.value == "id"
+                and key_node.tag != "!Remove"
+                and isinstance(value_node, yaml.ScalarNode)
+            ):
+                obj["id"] = value_node.value
+    return obj
 
 
 SS14SafeLoader.add_constructor(
@@ -159,11 +173,11 @@ def load_yaml_entries_with_lines(text: str) -> list[tuple[int, Any]]:
             if isinstance(root_node, yaml.SequenceNode):
                 for child in root_node.value:
                     line = child.start_mark.line + 1
-                    obj = loader.construct_object(child, deep=True)
+                    obj = _construct_root_entry(loader, child)
                     results.append((line, obj))
             else:
                 line = root_node.start_mark.line + 1
-                obj = loader.construct_object(root_node, deep=True)
+                obj = _construct_root_entry(loader, root_node)
                 results.append((line, obj))
         return results
     finally:

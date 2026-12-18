@@ -110,4 +110,4 @@ ss14_check_upstream_hygiene()
 
 При добавлении или изменении инструментов в `Tools/_sunrise/ss14-mcp` или `Tools/_sunrise/ss13-dm-mcp`:
 1. Обновляй сигнатуры в `.agents/skills/ss14-mcp-workflows/SKILL.md` строго по `server.py` соответствующего сервера.
-2. При изменении `name` или `description` во frontmatter синхронизируй все четыре моста (`.agent`, `.claude`, `.cursor`, `.github`) и запускай `pwsh ./.agents/skills/check-skill-bridges.ps1`.
+2. При изменении `name` или `description` во frontmatter синхронизируй все три моста (`.claude`, `.cursor`, `.github`) и запускай `pwsh ./.agents/skills/check-skill-bridges.ps1`.
