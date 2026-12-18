@@ -1,0 +1,186 @@
+- type: entity
+  id: PresentMasksHM
+  parent: [PresentBase, BaseStorageItem]
+  name: present 50 blessing
+  description: For agents who want to hide their identity in style,with love by Egor Semenov.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/miamihotline.rsi
+    layers:
+      - state: present
+  - type: SpawnItemsOnUse
+    items:
+      - id: ClothingHeadHatTony
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatBear
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatBiker
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatZebra
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatSwanTwo
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatSwanOne
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatRichardSunrise
+        orGroup: ClothingHeadHat
+    sound:
+      path: /Audio/Effects/unwrap.ogg
+
+- type: entity
+  id: PresentMasksSlipknot
+  parent: [PresentBase, BaseStorageItem]
+  name: present slipknot
+  description: Five masks. Five souls. Numbers 7, 8, 6, 1 and 5 inside a black box — filthy Iowa fury.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/slipknot.rsi
+    layers:
+      - state: present
+  - type: SpawnItemsOnUse
+    items:
+      - id: ClothingHeadHatMaskN7
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatMaskN8
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatMaskN6
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatMaskN1
+        orGroup: ClothingHeadHat
+      - id: ClothingHeadHatMaskN5
+        orGroup: ClothingHeadHat
+    sound:
+      path: /Audio/Effects/unwrap.ogg
+
+- type: entity
+  parent: [PresentBase, BaseStorageItem]
+  id: SunrisePresentChristmasBag
+  name: christmas bag
+  suffix: New Year
+  description: A christmas bag with a sweets.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festiveseason_gifts.rsi
+    scale: 0.7,0.7
+    layers:
+      - state: sweetsbag
+  - type: SpawnItemsOnUse
+    items:
+    - id: SunrisePresentChristmasSock
+    - id: SunriseFoodCandyBlue
+      orGroup: RandomCandy1
+    - id: SunriseFoodCandyPink
+      orGroup: RandomCandy1
+    - id: SunriseFoodCandyPurple
+      orGroup: RandomCandy1
+    - id: SunriseFoodCandyYellow
+      orGroup: RandomCandy1
+    - id: SunriseFoodCandyCane
+      orGroup: RandomCandy1
+    - id: SunriseFoodCandyBlue
+      orGroup: RandomCandy2
+    - id: SunriseFoodCandyPink
+      orGroup: RandomCandy2
+    - id: SunriseFoodCandyPurple
+      orGroup: RandomCandy2
+    - id: SunriseFoodCandyYellow
+      orGroup: RandomCandy2
+    - id: SunriseFoodCandyCane
+      orGroup: RandomCandy2
+    - id: UplinkLighterBox
+      orGroup: RandomToyBox
+    - id: PlushiePresent
+      orGroup: RandomToyBox
+    - id: PlushieVulpSyndiPresent
+      prob: 0.05
+      orGroup: RandomToyBox
+    - id: BoxPerformer
+      prob: 0.01
+      orGroup: RandomToyBox
+
+- type: entity
+  parent: [PresentBase, BaseStorageItem]
+  id: SunrisePresentChristmasSock
+  name: christmas sock
+  suffix: New Year
+  description: A christmas sock with a sweets.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festiveseason_gifts.rsi
+    layers:
+      - state: sweetssock
+  - type: SpawnItemsOnUse
+    items:
+    - id: SunriseFoodCandyBlue
+      orGroup: RandomCandy
+    - id: SunriseFoodCandyPink
+      orGroup: RandomCandy
+    - id: SunriseFoodCandyPurple
+      orGroup: RandomCandy
+    - id: SunriseFoodCandyYellow
+      orGroup: RandomCandy
+    - id: SunriseFoodCandyCane
+      orGroup: RandomCandy
+    - id: Coal1
+      prob: 0.01
+      orGroup: RandomCandy
+
+- type: entity
+  parent: PresentRandom
+  id: SunrisePresentChristmasGiftSafe
+  name: christmas gift
+  suffix: New Year, Filled Safe
+  description: Christmass gift.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festiveseason_gifts.rsi
+    scale: 0.7,0.7
+    layers:
+    - state: christmas_gift
+
+- type: entity
+  parent: [PresentBase, BaseStorageItem]
+  id: SunrisePresentChristmasGiftPrescribed
+  name: christmas gift
+  suffix: New Year, Prescribed
+  description: Christmass gift.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festiveseason_gifts.rsi
+    scale: 0.7,0.7
+    layers:
+      - state: christmas_gift
+  - type: SpawnItemsOnUse
+    items:
+    - id: PresentTrash
+    - id: SunrisePresentChristmasSock
+      orGroup: GiftPool
+    - id: SunrisePresentChristmasBag
+      orGroup: GiftPool
+    - id: SunriseFoodCookiesChocolate
+      orGroup: GiftPool
+    - id: SunriseFoodSantaPizza
+      orGroup: GiftPool
+    - id: SunriseFoodOpenSandwichSausage
+      orGroup: GiftPool
+    - id: SunriseFoodOpenSandwichCaviar
+      orGroup: GiftPool
+    - id: DrinkChocolateGlass
+      orGroup: GiftPool
+    - id: SunriseFoodCottonCandy
+      orGroup: GiftPool
+    - id: SunriseFoodCottonCandySilky
+      orGroup: GiftPool
+    - id: SunriseFoodCinnabon
+      orGroup: GiftPool
+    - id: RGBStaff
+      orGroup: GiftPool
+    - id: Suntick10
+      prob: 0.05
+      orGroup: GiftPool
+    - id: Suntick
+      prob: 0.01
+      orGroup: GiftPool
+
+
+# PresentTrash

@@ -1,7 +1,7 @@
 name: "Labels: Branch stable"
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
     branches:
@@ -9,6 +9,7 @@ on:
 
 jobs:
   add_label:
+    if: false # Sunrise-Edit - у fork-запуска токен только на чтение; метку ставит sunrise-pr-triage.yml
     runs-on: ubuntu-latest
     steps:
     - uses: actions-ecosystem/action-add-labels@v1

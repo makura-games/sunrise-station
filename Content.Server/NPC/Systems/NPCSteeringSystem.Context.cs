@@ -94,13 +94,30 @@ public sealed partial class NPCSteeringSystem
         TransformComponent xform,
         Angle offsetRot,
         float moveSpeed,
+        // Sunrise edit start - параметры движения в космосе
+        bool weightless,
+        float acceleration,
+        float friction,
+        // Sunrise edit end
         Span<float> interest,
         float frameTime,
-        ref bool forceSteer)
+        ref bool forceSteer,
+        ref float moveMultiplier) // Sunrise edit - передаём множитель скорости
     {
         var ourCoordinates = xform.Coordinates;
         var destinationCoordinates = steering.Coordinates;
         var inLos = true;
+
+        // Sunrise edit start - возвращаем поиск пути после попадания на грид цели
+        var targetGrid = _transform.GetGrid(destinationCoordinates);
+        if (steering.DirectMove && xform.GridUid != null && xform.GridUid == targetGrid)
+        {
+            steering.DirectMove = false;
+            steering.CurrentPath.Clear();
+        }
+        var directMove = steering.DirectMove;
+        var useSunriseMovement = weightless || directMove;
+        // Sunrise edit end
 
         // Check if we're in LOS if that's required.
         // TODO: Need something uhh better not sure on the interaction between these.
@@ -131,10 +148,17 @@ public sealed partial class NPCSteeringSystem
             steering.ForceMove = false;
         }
 
-        // We've arrived, nothing else matters.
-        if (xform.Coordinates.TryDistance(EntityManager, destinationCoordinates, out var targetDistance) &&
-            inLos &&
-            targetDistance <= steering.Range)
+        // Sunrise edit start - учитываем скорость при движении в космосе
+        var velLen = body.LinearVelocity.Length();
+
+        var careAboutSpeed = useSunriseMovement && steering.InRangeMaxSpeed != null;
+        var finalInRange = ourCoordinates.TryDistance(EntityManager, destinationCoordinates, out var targetDistance) && inLos && targetDistance <= steering.Range;
+        var velocityHigh = careAboutSpeed && velLen > steering.InRangeMaxSpeed!.Value;
+        if (finalInRange && careAboutSpeed)
+            moveMultiplier = 0f;
+
+        if (finalInRange && !velocityHigh)
+        // Sunrise edit end
         {
             steering.Status = SteeringStatus.InRange;
             ResetStuck(steering, ourCoordinates);
@@ -142,7 +166,7 @@ public sealed partial class NPCSteeringSystem
         }
 
         // Grab the target position, either the next path node or our end goal..
-        var targetCoordinates = GetTargetCoordinates(steering);
+        var targetCoordinates = steering.DirectMove ? steering.Coordinates : GetTargetCoordinates(steering); // Sunrise edit - учитываем прямое движение
 
         if (!targetCoordinates.IsValid(EntityManager))
         {
@@ -155,7 +179,7 @@ public sealed partial class NPCSteeringSystem
         // If the next node is invalid then get new ones
         if (!targetCoordinates.IsValid(EntityManager))
         {
-            if (steering.CurrentPath.TryPeek(out var poly) &&
+            if (!directMove && steering.CurrentPath.TryPeek(out var poly) && // Sunrise edit - учитываем прямое движение
                 (poly.Data.Flags & PathfindingBreadcrumbFlag.Invalid) != 0x0)
             {
                 steering.CurrentPath.Dequeue();
@@ -204,7 +228,7 @@ public sealed partial class NPCSteeringSystem
         if (arrived)
         {
             // Node needs some kind of special handling like access or smashing.
-            if (steering.CurrentPath.TryPeek(out var node) && !IsFreeSpace(uid, steering, node))
+            if (!directMove && steering.CurrentPath.TryPeek(out var node) && !IsFreeSpace(uid, steering, node)) // Sunrise edit - учитываем прямое движение
             {
                 // Ignore stuck while handling obstacles.
                 ResetStuck(steering, ourCoordinates);
@@ -243,7 +267,7 @@ public sealed partial class NPCSteeringSystem
 
             // Distance should already be handled above.
             // It was just a node, not the target, so grab the next destination (either the target or next node).
-            if (steering.CurrentPath.Count > 0)
+            if (!directMove && steering.CurrentPath.Count > 0) // Sunrise edit - учитываем прямое движение
             {
                 forceSteer = true;
                 steering.CurrentPath.Dequeue();
@@ -311,18 +335,26 @@ public sealed partial class NPCSteeringSystem
         }
 
         // If not in LOS and no path then get a new one fam.
-        if ((!inLos && steering.ArriveOnLineOfSight && steering.CurrentPath.Count == 0) ||
-            (!steering.ArriveOnLineOfSight && steering.CurrentPath.Count == 0))
+        // Sunrise edit start - не ищем путь при прямом движении
+        if (!directMove &&
+            ((!inLos && steering.ArriveOnLineOfSight && steering.CurrentPath.Count == 0) ||
+             (!steering.ArriveOnLineOfSight && steering.CurrentPath.Count == 0)))
+        // Sunrise edit end
         {
             needsPath = true;
         }
 
         // TODO: Probably need partial planning support i.e. patch from the last node to where the target moved to.
-        CheckPath(uid, steering, xform, needsPath, targetDistance);
+        // Sunrise edit start - не запрашиваем путь при прямом движении
+        if (!directMove)
+            CheckPath(uid, steering, xform, needsPath, targetDistance);
+        // Sunrise edit end
 
-        // If we don't have a path yet then do nothing; this is to avoid stutter-stepping if it turns out there's no path
-        // available but we assume there was.
-        if (steering is { Pathfind: true, CurrentPath.Count: 0 })
+        // Sunrise edit start - продолжаем движение для торможения
+        var haveToBrake = finalInRange && velocityHigh;
+
+        if (!directMove && steering is { Pathfind: true, CurrentPath.Count: 0 } && !haveToBrake)
+        // Sunrise edit end
             return true;
 
         if (moveSpeed == 0f || direction == Vector2.Zero)
@@ -330,6 +362,14 @@ public sealed partial class NPCSteeringSystem
             steering.Status = SteeringStatus.NoPath;
             return false;
         }
+
+        // Sunrise edit start - управление движением в космосе
+        if (useSunriseMovement)
+        {
+            ApplySunriseMovement(interest, offsetRot, direction, body, steering, acceleration, friction, moveSpeed, frameTime, finalInRange, velocityHigh, ref moveMultiplier);
+            return true;
+        }
+        // Sunrise edit end
 
         var input = direction.Normalized();
         var tickMovement = moveSpeed * frameTime;
