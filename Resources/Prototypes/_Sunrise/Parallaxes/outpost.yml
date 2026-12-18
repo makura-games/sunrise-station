@@ -7,25 +7,26 @@
       slowness: 0.998046875
       scale: "0.5, 0.5"
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars.toml"
-      slowness: 0.996625
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+        densityScale: 0.9
+        palette: ["#5A3CFF", "#8A6BFF", "#B49CFF", "#7FD8FF", "#FFFFFF"]
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim.toml"
-      slowness: 0.989375
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars-2.toml"
-      slowness: 0.987265625
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim-2.toml"
-      slowness: 0.984352
+        !type:BlackHoleParallaxTextureSource
+        horizonRadius: 0.13
+        diskOuter: 0.62
+        tilt: 0.3
+        diskAngle: 20
+        hotColor: "#E8F1FF"
+        coolColor: "#5A3CFF"
+        spinSpeed: 0.7
+      slowness: 0.9996
+      tiled: false
+      scale: "0.6, 0.6"
+      worldAdjustPosition: "-5.5, -3.2"
+      controlHomePosition: "-600, 240"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/DeltaParallaxNeb.png"
@@ -45,8 +46,22 @@
       scale: "1, 1"
   layersLQ:
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: ""
-        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
-      slowness: 0.875
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
+    - texture:
+        !type:BlackHoleParallaxTextureSource
+        horizonRadius: 0.13
+        diskOuter: 0.62
+        tilt: 0.3
+        diskAngle: 20
+        hotColor: "#E8F1FF"
+        coolColor: "#5A3CFF"
+        spinSpeed: 0.7
+      slowness: 0.9996
+      tiled: false
+      scale: "0.6, 0.6"
+      worldAdjustPosition: "-5.5, -3.2"
+      controlHomePosition: "-600, 240"
+      seedJitter: "1.5, 1"
+      hueJitter: 15
   layersLQUseHQ: false

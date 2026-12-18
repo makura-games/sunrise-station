@@ -1,0 +1,90 @@
+# Реакция неба на события раунда.
+- type: skyEffect
+  id: SunriseSkyMeteorSwarm
+  parallax: SunriseSkyEffectMeteors
+  fadeIn: 6
+  fadeOut: 12
+  gameRules:
+  - MeteorSwarm
+
+- type: skyEffect
+  id: SunriseSkySolarFlare
+  parallax: SunriseSkyEffectSolarFlare
+  tint: "#FFB870"
+  tintStrength: 0.04
+  pulsePeriod: 6
+  pulseAmount: 0.12
+  fadeIn: 3
+  fadeOut: 15
+  gameRules:
+  - SolarFlare
+
+- type: skyEffect
+  id: SunriseSkyIonStorm
+  parallax: SunriseSkyEffectIonStorm
+  tint: "#6B3CFF"
+  tintStrength: 0.05
+  fadeIn: 4
+  fadeOut: 15
+  minDuration: 45
+  gameRules:
+  - IonStorm
+
+# Культ дошёл до пентаграмм: небо краснеет, в центре тонкая трещина.
+- type: skyEffect
+  id: SunriseSkyBloodCultRise
+  parallax: SunriseSkyEffectBloodCultRise
+  tint: "#5A0000"
+  tintStrength: 0.06
+  starTint: "#FF5A3A"
+  starTintStrength: 0.45
+  fadeIn: 30
+  fadeOut: 20
+
+# Призыв Нар'Си: багровое небо и раскрытый разлом до конца раунда.
+- type: skyEffect
+  id: SunriseSkyBloodCultNarsie
+  parallax: SunriseSkyEffectBloodCultNarsie
+  tint: "#8A0000"
+  tintStrength: 0.14
+  starTint: "#FF2A1A"
+  starTintStrength: 0.95
+  pulsePeriod: 5
+  pulseAmount: 0.1
+  fadeIn: 6
+  fadeOut: 10
+
+# Редкая сверхновая. Остаток виден до конца раунда.
+- type: skyEffect
+  id: SunriseSkySupernova
+  parallax: SunriseSkyEffectSupernova
+  fadeIn: 1
+  fadeOut: 5
+
+- type: skyEffect
+  id: SunriseSkyComet
+  parallax: SunriseSkyEffectComet
+  fadeIn: 3
+  fadeOut: 5
+
+- type: skyEffect
+  id: SunriseSkyShips
+  parallax: SunriseSkyEffectShips
+  fadeIn: 2
+  fadeOut: 4
+
+# Вырвавшаяся тесла наполняет небо разрядами, как ионный шторм.
+- type: skyEffect
+  id: SunriseSkyTesla
+  parallax: SunriseSkyEffectIonStorm
+  tint: "#6B3CFF"
+  tintStrength: 0.04
+  fadeIn: 6
+  fadeOut: 15
+
+# Постоянный эффект карты гиперпространства: каждая звезда неба постепенно вытягивается в полосу вдоль курса.
+- type: skyEffect
+  id: SunriseSkyHyperspace
+  warp: 1
+  fadeIn: 0
+  fadeOut: 0

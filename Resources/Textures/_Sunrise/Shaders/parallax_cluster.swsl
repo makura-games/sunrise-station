@@ -1,0 +1,121 @@
+// Шаровое звёздное скопление: профиль плотности Пламмера, отдельные звёзды и свечение ядра.
+light_mode unshaded;
+
+uniform highp vec2 uvPixelSpan;
+uniform highp float seed;
+uniform mediump float hueShift;
+uniform highp float gridSize;
+uniform mediump float coreRadius;
+uniform mediump float tidalRadius;
+uniform mediump float starDensity;
+uniform mediump float glowStrength;
+uniform mediump float brightness;
+uniform lowp vec4 coreColor;
+uniform lowp vec4 haloColor;
+uniform mediump float twinkleSpeed;
+
+highp float clusterHash(highp vec2 value)
+{
+    highp vec2 cell = mod(floor(value) + vec2(seed, seed * 0.613), vec2(4096.0));
+    highp vec3 hashValue = fract(vec3(cell.x, cell.y, cell.x) * vec3(0.1031, 0.1030, 0.0973));
+    hashValue += dot(hashValue, hashValue.yzx + vec3(33.33));
+    return fract((hashValue.x + hashValue.y) * hashValue.z);
+}
+
+// Плотность Пламмера с плавным срезом на приливном радиусе.
+mediump float clusterDensity(highp float radius)
+{
+    highp float scaled = radius / max(coreRadius, 0.001);
+    mediump float plummer = pow(1.0 + scaled * scaled, -2.5);
+    return plummer * (1.0 - smoothstep(tidalRadius * 0.65, tidalRadius, radius));
+}
+
+// Переводит излучаемый свет в цвет с альфой, чтобы свечение складывалось с чёрным космосом.
+// Сдвиг оттенка по seed раунда. Поворот вокруг серой оси сохраняет яркость.
+mediump vec3 rotateHue(mediump vec3 color, mediump float angle)
+{
+    const mediump vec3 axis = vec3(0.57735);
+    mediump float angleCos = cos(angle);
+    mediump vec3 rotated = color * angleCos + cross(axis, color) * sin(angle) + axis * dot(axis, color) * (1.0 - angleCos);
+    return max(rotated, vec3(0.0));
+}
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+// Переводит излучаемый свет в цвет с альфой, чтобы свечение складывалось с чёрным космосом.
+highp vec4 emissive(highp vec3 light, highp vec2 fragCoord)
+{
+    highp float alpha = clamp(max(max(light.r, light.g), light.b), 0.0, 1.0);
+    alpha = clamp(alpha + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+void fragment()
+{
+    highp vec2 centered = UV * 2.0 - 1.0;
+    highp float radius = length(centered);
+    if (radius >= 1.0)
+    {
+        COLOR = vec4(0.0);
+        return;
+    }
+
+    mediump float density = clusterDensity(radius);
+
+    // Неразрешённые звёзды ядра сливаются в мягкое свечение.
+    mediump float glow = pow(density, 0.65) * glowStrength;
+    mediump vec3 glowColor = mix(haloColor.rgb, coreColor.rgb, clamp(density * 1.6, 0.0, 1.0));
+    mediump vec3 light = glowColor * glow;
+
+    highp vec2 cellCoordinate = UV * gridSize;
+    highp vec2 baseCell = floor(cellCoordinate);
+    highp vec2 cellPixelSpan = max(uvPixelSpan * gridSize, vec2(1.0 / 65536.0));
+
+    mediump float bestStar = 0.0;
+    mediump vec3 bestColor = vec3(0.0);
+    for (lowp int y = -1; y <= 1; y++)
+    {
+        for (lowp int x = -1; x <= 1; x++)
+        {
+            highp vec2 cell = baseCell + vec2(float(x), float(y));
+            highp float cellRadius = length((cell + 0.5) / gridSize * 2.0 - 1.0);
+            highp float presence = clusterHash(cell);
+            if (presence > clusterDensity(cellRadius) * starDensity)
+                continue;
+
+            highp vec2 offset = vec2(
+                clusterHash(cell + vec2(17.0, 59.0)),
+                clusterHash(cell + vec2(83.0, 29.0)));
+            highp vec2 starCenter = cell + vec2(0.15) + offset * 0.7;
+            highp float pixelDistance = length((cellCoordinate - starCenter) / cellPixelSpan);
+
+            // Редкие крупные звёзды — красные гиганты ветви гигантов.
+            mediump float sizeRandom = clusterHash(cell + vec2(41.0, 7.0));
+            mediump float starRadius = mix(0.6, 1.9, pow(sizeRandom, 5.0));
+            mediump float profile = clamp(1.0 - pixelDistance / (starRadius + 0.5), 0.0, 1.0);
+            profile *= profile;
+            if (profile <= 0.0)
+                continue;
+
+            mediump float twinkle = 0.85 + 0.15 * cos(TIME * twinkleSpeed + presence * 40.0);
+            mediump float starLight = profile * mix(0.45, 1.0, clusterHash(cell + vec2(5.0, 91.0))) * twinkle;
+            if (starLight <= bestStar)
+                continue;
+
+            bestStar = starLight;
+            mediump vec3 giantColor = vec3(1.0, 0.62, 0.36);
+            mediump vec3 starColor = mix(haloColor.rgb, coreColor.rgb, clamp(clusterDensity(cellRadius) * 2.0, 0.0, 1.0));
+            bestColor = mix(starColor, giantColor, step(0.82, sizeRandom));
+        }
+    }
+
+    light += bestColor * bestStar;
+    COLOR = emissive(rotateHue(light * brightness, hueShift), FRAGCOORD.xy);
+}

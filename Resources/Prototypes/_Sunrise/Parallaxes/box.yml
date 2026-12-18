@@ -6,25 +6,8 @@
         path: "/NetTextures/Parallaxes/BoxParallax.png"
       slowness: 0.998046875
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars.toml"
-      slowness: 0.996625
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim.toml"
-      slowness: 0.989375
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars-2.toml"
-      slowness: 0.987265625
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim-2.toml"
-      slowness: 0.984352
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/BoxParallaxBlackHole.png"
@@ -32,8 +15,6 @@
       tiled: false
   layersLQ:
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: ""
-        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
-      slowness: 0.875
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQuality
   layersLQUseHQ: false

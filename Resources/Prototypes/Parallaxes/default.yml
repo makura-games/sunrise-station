@@ -4,37 +4,123 @@
 - type: parallax
   id: Default
   layers:
+    # Sunrise added start - редкие туманности из масок референса движутся независимо от звёзд.
     - texture:
-        !type:ImageParallaxTextureSource
-        path: "/Textures/Parallaxes/layer1.png"
-      slowness: 0.998046875
-      scale: "1, 1"
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_peak.png
+        size: 720, 720
+        angle: 0
+        veinsFromMask: true
+        color: "#C73C75"
+        secondaryColor: "#2B0D19"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "-13.8, -7.425"
+      controlHomePosition: "-441.6, 237.6"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars.toml"
-      slowness: 0.996625
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_drift.png
+        size: 618, 618
+        angle: 35
+        flip: true
+        veinsFromMask: true
+        color: "#3CC79A"
+        secondaryColor: "#0D2B22"
+      slowness: 0.9971
+      tiled: false
+      worldAdjustPosition: "12, 6.75"
+      controlHomePosition: "384, -216"
+      seedJitter: "6, 4"
+      hueJitter: 30
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim.toml"
-      slowness: 0.989375
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_peak.png
+        size: 720, 720
+        angle: -70
+        veinsFromMask: true
+        color: "#653CC7"
+        secondaryColor: "#160D2B"
+      slowness: 0.9958
+      tiled: false
+      worldAdjustPosition: "13.2, -7.762"
+      controlHomePosition: "422.4, 248.4"
+      seedJitter: "6, 4"
+      hueJitter: 30
+    # Sunrise added end
+    # Sunrise added start - процедурные звёзды заменяют обычные generated-слои.
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars-2.toml"
-      slowness: 0.987265625
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldStandard
+    # Sunrise added end
+    # Sunrise added start - далёкие скопления и галактика делают небо по умолчанию узнаваемым.
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim-2.toml"
-      slowness: 0.984352
+        !type:GlobularClusterParallaxTextureSource
+      slowness: 0.9995
+      tiled: false
+      scale: "0.75, 0.75"
+      worldAdjustPosition: "-5.4, 3.2"
+      controlHomePosition: "-580, -260"
+      seedJitter: "1.5, 1"
+      hueJitter: 20
+    - texture:
+        !type:GlobularClusterParallaxTextureSource
+        gridSize: 70
+        coreRadius: 0.15
+        glowStrength: 0.4
+        haloColor: "#A9C4FF"
+      slowness: 0.9992
+      tiled: false
+      scale: "0.5, 0.5"
+      worldAdjustPosition: "5.5, -3.2"
+      controlHomePosition: "620, 250"
+      seedJitter: "1.5, 1"
+      hueJitter: 20
+    - texture:
+        !type:SpiralGalaxyParallaxTextureSource
+        angle: 18
+      slowness: 0.9997
+      tiled: false
+      scale: "0.6, 0.6"
+      worldAdjustPosition: "5.5, 3.2"
+      controlHomePosition: "600, -280"
+      seedJitter: "1.5, 1"
+      hueJitter: 20
+    # Sunrise added end
   layersLQ:
+    # Sunrise added start - сохраняем независимые туманности при упрощённом параллаксе.
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: ""
-        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
-      slowness: 0.875
+        !type:NebulaParallaxTextureSource
+        mask: /NetTextures/Parallaxes/Nebula/shape_peak.png
+        size: 720, 720
+        angle: 200
+        veinsFromMask: true
+        color: "#C73C75"
+        secondaryColor: "#2B0D19"
+      slowness: 0.9984
+      tiled: false
+      worldAdjustPosition: "-13.8, -7.425"
+      controlHomePosition: "-441.6, 237.6"
+      seedJitter: "6, 4"
+      hueJitter: 30
+    # Sunrise added end
+    # Sunrise added start - сохраняем разделение микрозвёзд и цветных звёзд в LQ без generated-слоя.
+    - texture:
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldLowQualityDense
+    # Sunrise added end
+    # Sunrise added start - главный объект неба по умолчанию остаётся и в LQ.
+    - texture:
+        !type:GlobularClusterParallaxTextureSource
+      slowness: 0.9995
+      tiled: false
+      scale: "0.75, 0.75"
+      worldAdjustPosition: "-5.4, 3.2"
+      controlHomePosition: "-580, -260"
+      seedJitter: "1.5, 1"
+      hueJitter: 20
+    # Sunrise added end
   layersLQUseHQ: false
 
 # Because hyperspace and the menu need their own.
@@ -46,31 +132,16 @@
         path: "/Textures/Parallaxes/layer1.png"
       slowness: 0.5
       scale: "3, 3"
+    # Sunrise added start - меню и hyperspace используют только процедурные звёзды.
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars.toml"
-      slowness: 0.25
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizards_star_slower"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars-2.toml"
-      slowness: 0.15
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim.toml"
-      slowness: 0.375
-    - texture:
-        !type:GeneratedParallaxTextureSource
-        id: "hq_wizard_stars_dim_faster"
-        configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim-2.toml"
-      slowness: 0.125
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldFastSpace
+    # Sunrise added end
   layersLQ:
+    # Sunrise added start - LQ-режим не запускает CPU-генератор обычных звёзд.
     - texture:
-        !type:GeneratedParallaxTextureSource
-        id: ""
-        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
-      slowness: 0.5
+        !type:SkyParallaxTextureSource
+        starfield: SunriseStarfieldFastSpaceLowQuality
+    # Sunrise added end
   layersLQUseHQ: false
 
