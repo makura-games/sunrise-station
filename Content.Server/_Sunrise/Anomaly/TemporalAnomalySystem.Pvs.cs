@@ -138,8 +138,11 @@ public sealed partial class TemporalAnomalySystem
         _fieldViewers.Add(new FieldViewer(session, transform.MapID, position, halfExtent));
     }
 
-    private void OnFieldShutdown(Entity<TemporalAnomalyFieldComponent> ent, ref ComponentShutdown args) =>
+    private void OnFieldShutdown(Entity<TemporalAnomalyFieldComponent> ent, ref ComponentShutdown args)
+    {
         ClearFieldViewers(ent);
+        CleanupRecallFieldShutdown(ent.Comp);
+    }
 
     private void ClearFieldViewers(Entity<TemporalAnomalyFieldComponent> ent)
     {

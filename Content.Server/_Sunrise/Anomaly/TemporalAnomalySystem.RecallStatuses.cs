@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -10,27 +9,35 @@ namespace Content.Server._Sunrise.Anomaly;
 public sealed partial class TemporalAnomalySystem
 {
     [Dependency] private MovementModStatusSystem _recallMovementStatuses = default!;
+    [Dependency] private EntityQuery<StatusEffectContainerComponent> _recallStatusContainerQuery = default!;
+    [Dependency] private EntityQuery<StatusEffectComponent> _recallStatusEffectQuery = default!;
+    [Dependency] private EntityQuery<MovementModStatusEffectComponent> _recallMovementStatusQuery = default!;
+    [Dependency] private EntityQuery<FrictionStatusEffectComponent> _recallFrictionStatusQuery = default!;
 
 #pragma warning disable CS0618 // Снимок поддерживает ещё не перенесённые эффекты старой системы.
     [Dependency] private StatusEffectsSystem _recallLegacyStatuses = default!;
+    [Dependency] private EntityQuery<StatusEffectsComponent> _recallLegacyStatusQuery = default!;
+
+    private readonly List<EntityUid> _statusEffectsToRemove = new();
+    private readonly List<string> _legacyStatusesToRemove = new();
 
     private void CaptureRecallStatuses(EntityUid target, TemporalAnomalySnapshot snapshot)
     {
-        if (TryComp<StatusEffectContainerComponent>(target, out var container) &&
+        if (_recallStatusContainerQuery.TryComp(target, out var container) &&
             container.ActiveStatusEffects is { } effects)
         {
             foreach (var effect in effects.ContainedEntities)
             {
-                if (!TryComp<StatusEffectComponent>(effect, out var status) ||
+                if (!_recallStatusEffectQuery.TryComp(effect, out var status) ||
                     status.EndEffectTime is not { } end || end <= _timing.CurTime ||
-                    MetaData(effect).EntityPrototype is not { } prototype)
+                    _recallMetaQuery.Comp(effect).EntityPrototype is not { } prototype)
                     continue;
 
                 var start = status.StartEffectTime > _timing.CurTime ? status.StartEffectTime : _timing.CurTime;
-                Vector2? movement = TryComp<MovementModStatusEffectComponent>(effect, out var speed)
+                Vector2? movement = _recallMovementStatusQuery.TryComp(effect, out var speed)
                     ? new Vector2(speed.WalkSpeedModifier, speed.SprintSpeedModifier)
                     : null;
-                Vector2? friction = TryComp<FrictionStatusEffectComponent>(effect, out var drag)
+                Vector2? friction = _recallFrictionStatusQuery.TryComp(effect, out var drag)
                     ? new Vector2(drag.FrictionModifier, drag.AccelerationModifier)
                     : null;
                 (snapshot.Statuses ??= new())[prototype.ID] =
@@ -38,7 +45,7 @@ public sealed partial class TemporalAnomalySystem
             }
         }
 
-        if (!TryComp<StatusEffectsComponent>(target, out var legacy))
+        if (!_recallLegacyStatusQuery.TryComp(target, out var legacy))
             return;
         foreach (var (id, status) in legacy.ActiveEffects)
         {
@@ -51,15 +58,20 @@ public sealed partial class TemporalAnomalySystem
 
     private void RestoreRecallStatuses(EntityUid target, TemporalAnomalySnapshot snapshot)
     {
-        if (TryComp<StatusEffectContainerComponent>(target, out var container) &&
-            container.ActiveStatusEffects is { } effects)
+        if (_recallStatusContainerQuery.TryComp(target, out var container) &&
+            container.ActiveStatusEffects is { } effects &&
+            effects.ContainedEntities.Count > 0)
         {
-            // Список копируется: удаление эффекта меняет его контейнер.
-            foreach (var effect in effects.ContainedEntities.ToArray())
+            // Список копируется без аллокации массива: удаление эффекта меняет его контейнер.
+            _statusEffectsToRemove.Clear();
+            foreach (var effect in effects.ContainedEntities)
             {
-                if (TryComp<StatusEffectComponent>(effect, out var status) && status.EndEffectTime != null)
-                    Del(effect);
+                if (_recallStatusEffectQuery.TryComp(effect, out var status) && status.EndEffectTime != null)
+                    _statusEffectsToRemove.Add(effect);
             }
+
+            foreach (var effect in _statusEffectsToRemove)
+                Del(effect);
         }
 
         if (snapshot.Statuses != null)
@@ -84,11 +96,19 @@ public sealed partial class TemporalAnomalySystem
                 }
             }
 
-        if (!TryComp<StatusEffectsComponent>(target, out var legacy))
+        if (!_recallLegacyStatusQuery.TryComp(target, out var legacy))
             return;
-        foreach (var (id, status) in legacy.ActiveEffects.ToArray())
+
+        if (legacy.ActiveEffects.Count > 0)
         {
-            if (status.Cooldown.Item2 != TimeSpan.MaxValue)
+            _legacyStatusesToRemove.Clear();
+            foreach (var (id, status) in legacy.ActiveEffects)
+            {
+                if (status.Cooldown.Item2 != TimeSpan.MaxValue)
+                    _legacyStatusesToRemove.Add(id);
+            }
+
+            foreach (var id in _legacyStatusesToRemove)
                 _recallLegacyStatuses.TryRemoveStatusEffect(target, id, legacy);
         }
 

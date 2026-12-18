@@ -19,6 +19,7 @@ public sealed partial class TemporalAnomalySystem : EntitySystem
     [Dependency] private EntityQuery<AnomalyComponent> _baseAnomalyQuery = default!;
     [Dependency] private EntityQuery<AnomalySupercriticalComponent> _supercriticalQuery = default!;
     [Dependency] private EntityQuery<TimeDilationFieldComponent> _timeFieldQuery = default!;
+    [Dependency] private EntityQuery<TemporalAnomalyFieldComponent> _temporalFieldQuery = default!;
 
     public override void Initialize()
     {
@@ -130,12 +131,12 @@ public sealed partial class TemporalAnomalySystem : EntitySystem
         {
             case TemporalAnomalyPhase.Pulse when remaining <= anomaly.PulseShrinkDuration:
                 _timeDilation.SetFieldRadius(field.AsNullable(), anomaly.PassiveRadius, remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero);
-                if (TryComp<TemporalAnomalyFieldComponent>(field, out var returning))
+                if (_temporalFieldQuery.TryComp(field, out var returning))
                     returning.RecallShrinking = true;
                 anomaly.Phase = TemporalAnomalyPhase.Returning;
                 break;
             case TemporalAnomalyPhase.Returning when remaining <= TimeSpan.Zero:
-                if (TryComp<TemporalAnomalyFieldComponent>(field, out var completed))
+                if (_temporalFieldQuery.TryComp(field, out var completed))
                     FinishRecall(completed);
                 SetSpeeds(field, anomaly.PassiveMoveSpeed, anomaly.PassiveProjectileSpeed);
                 anomaly.Phase = TemporalAnomalyPhase.Passive;
@@ -158,7 +159,7 @@ public sealed partial class TemporalAnomalySystem : EntitySystem
         ent.Comp.PhaseEnd = args.EndTime;
         if (TryGetField(ent.Comp, out var field))
         {
-            if (TryComp<TemporalAnomalyFieldComponent>(field, out var collapsing))
+            if (_temporalFieldQuery.TryComp(field, out var collapsing))
             {
                 collapsing.RecallShrinking = true;
                 collapsing.RecallMinimumRadius = 0f;
@@ -177,7 +178,7 @@ public sealed partial class TemporalAnomalySystem : EntitySystem
         if (!TryGetField(temporal, out var field))
             return;
 
-        if (TryComp<TemporalAnomalyFieldComponent>(field, out var cancelled))
+        if (_temporalFieldQuery.TryComp(field, out var cancelled))
             FinishRecall(cancelled);
         SetSpeeds(field, temporal.PassiveMoveSpeed, temporal.PassiveProjectileSpeed);
         _timeDilation.SetFieldRadius(field.AsNullable(), temporal.PassiveRadius, temporal.PulseGrowDuration);
@@ -216,7 +217,7 @@ public sealed partial class TemporalAnomalySystem : EntitySystem
         anomaly.PhaseEnd = default;
         if (anomaly.Field is { } field)
         {
-            if (TryComp<TemporalAnomalyFieldComponent>(field, out var temporal))
+            if (_temporalFieldQuery.TryComp(field, out var temporal))
                 FinishRecall(temporal);
             QueueDel(field);
         }

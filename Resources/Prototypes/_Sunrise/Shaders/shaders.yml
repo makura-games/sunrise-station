@@ -36,3 +36,8 @@
   path: "/Textures/_Sunrise/Shaders/temporal_anomaly.swsl"
   params:
     frontStrength: 1.40
+
+- type: shader
+  id: SunriseTemporalRecall
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/temporal_recall.swsl"

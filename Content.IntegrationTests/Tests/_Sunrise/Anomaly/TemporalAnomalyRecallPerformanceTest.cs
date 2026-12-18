@@ -34,6 +34,14 @@ public sealed class TemporalAnomalyRecallPerformanceTest
                 targets[i] = entities.SpawnEntity("WallSolid", map.GridCoords.Offset(positions[i]));
             }
 
+            // Фоновые сущности вне радиуса волны моделируют остальную станцию при стационарном обновлении.
+            const int backgroundCount = 10000;
+            for (var i = 0; i < backgroundCount; i++)
+            {
+                var offset = new Vector2(55f + i % 100, i / 100 - 50f);
+                entities.SpawnEntity("WallSolid", map.GridCoords.Offset(offset));
+            }
+
             var wave = entities.SpawnEntity("SunriseTemporalAnomalyAftermath", map.GridCoords);
             var field = entities.GetComponent<TimeDilationFieldComponent>(wave);
             field.ExpansionSpeed = 0f;
