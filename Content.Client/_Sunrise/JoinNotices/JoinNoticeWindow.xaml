@@ -1,0 +1,39 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls;assembly=Content.Client"
+                      MinSize="500 280"
+                      MaxSize="580 640">
+    <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="8">
+        <Label Name="TitleLabel"
+               StyleClasses="LabelBig"
+               HorizontalAlignment="Center" />
+        <RichTextLabel Name="SubtitleLabel"
+                       HorizontalAlignment="Center"
+                       Visible="False" />
+        <PanelContainer StyleClasses="BackgroundDark"
+                        VerticalExpand="True"
+                        HorizontalExpand="True">
+            <ScrollContainer VerticalExpand="True"
+                             HorizontalExpand="True"
+                             HScrollEnabled="False"
+                             Margin="10">
+                <RichTextLabel Name="MessageLabel"
+                               HorizontalExpand="True" />
+            </ScrollContainer>
+        </PanelContainer>
+        <CheckBox Name="DontShowAgainCheckBox"
+                  Text="{Loc 'sunrise-join-notice-dont-show-again'}"
+                  HorizontalAlignment="Center"
+                  Visible="False" />
+        <BoxContainer Orientation="Vertical"
+                      VerticalAlignment="Bottom"
+                      SeparationOverride="6">
+            <Button Name="ActionButton"
+                    HorizontalAlignment="Center"
+                    MinWidth="180"
+                    Visible="False" />
+            <Button Name="CloseConfirmButton"
+                    HorizontalAlignment="Center"
+                    MinWidth="180" />
+        </BoxContainer>
+    </BoxContainer>
+</controls:FancyWindow>

@@ -1,12 +1,13 @@
 using System.Linq;
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client._Sunrise.Surveys.UI;
+using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Client.Lobby;
 using Content.Client.Stylesheets;
-using Content.Client.UserInterface.Systems.Info;
 using Content.Shared._Sunrise.Surveys;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Timing;
@@ -17,9 +18,11 @@ namespace Content.Client._Sunrise.Surveys;
 public sealed partial class SurveyUIController : UIController, IOnSystemChanged<SurveySystem>,
     IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
 {
+    private const string JoinWindowId = "sunrise-surveys";
+
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private InfoUIController _info = default!;
+    [Dependency] private JoinWindowQueueUIController _joinWindowQueue = default!;
     [Dependency] private IClientNetManager _net = default!;
 
     private SurveySystem? _system;
@@ -95,6 +98,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
 
     private void Reset()
     {
+        _joinWindowQueue.Cancel(JoinWindowId);
         _window?.Close();
 
         _window = null;
@@ -127,6 +131,8 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
     {
         if (!_enabled || _system == null || _lobby == null)
             return;
+
+        _joinWindowQueue.Cancel(JoinWindowId);
 
         if (_window is { IsOpen: true })
         {
@@ -209,11 +215,24 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
 
     private void TryAutoOpen()
     {
-        if (!_autoPending || _lobby == null || !_info.HasRulesInformation || _info.IsRulesPopupOpen)
+        if (!_autoPending || !_enabled || _opened || _forms.Length == 0)
             return;
+
+        _joinWindowQueue.EnqueueWindow(
+            JoinWindowId,
+            TryOpenQueuedSurvey,
+            JoinWindowPriority.Surveys,
+            JoinWindowScope.Lobby);
+    }
+
+    private BaseWindow? TryOpenQueuedSurvey()
+    {
+        if (!_autoPending || !_enabled || _opened || _lobby == null || _forms.Length == 0)
+            return null;
 
         Open();
         _window!.ShowCatalog(_forms, SurveyResult.Success, petitions: _petitions);
+        return _window;
     }
 
     private void Submit(SubmitSurveyEvent message)
@@ -244,9 +263,6 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
 
     public override void FrameUpdate(FrameEventArgs args)
     {
-        if (_autoPending)
-            TryAutoOpen();
-
         if (_nextRequest != TimeSpan.Zero)
         {
             var remaining = _nextRequest - _timing.RealTime;
