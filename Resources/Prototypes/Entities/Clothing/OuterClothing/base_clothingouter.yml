@@ -24,6 +24,13 @@
     - outerClothing
   - type: Sprite
     state: icon
+  # Sunrise edit start - вся верхняя одежда может носить струнные инструменты в suit storage,
+  # специализированные варианты при этом сохраняют свои whitelist за счёт слияния по полям
+  - type: AllowSuitStorage
+    whitelist:
+      tags:
+      - StringInstrument
+  # Sunrise edit end
 
 - type: entity
   abstract: true
