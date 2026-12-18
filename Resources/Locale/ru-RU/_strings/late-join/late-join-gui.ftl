@@ -10,3 +10,4 @@ late-join-gui-job-slot-capped =
        *[other] доступно
     })
 late-join-gui-job-slot-uncapped = { $jobName } (Без ограничений)
+late-join-gui-unlimited = (Без ограничений)
