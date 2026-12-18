@@ -1,27 +1,27 @@
 - type: roleLoadout
   id: AntagTraitor
   groups:
-  - TraitorUplinkCarrier
+  - SunriseTraitorUplinkCarrier
 
 - type: roleLoadout
   id: AntagTraitorSleeper
   groups:
-  - TraitorUplinkCarrier
+  - SunriseTraitorUplinkCarrier
 
 - type: loadoutGroup
-  id: TraitorUplinkCarrier
+  id: SunriseTraitorUplinkCarrier
   name: loadout-group-traitor-uplink-carrier
   minLimit: 1
   maxLimit: 1
   hidden: false
   loadouts:
-  - TraitorUplinkPda
-  - TraitorUplinkHeadset
-  - TraitorUplinkImplant
-  - TraitorUplinkRandom
+  - SunriseTraitorUplinkPda
+  - SunriseTraitorUplinkHeadset
+  - SunriseTraitorUplinkImplant
+  - SunriseTraitorUplinkRandom
 
 - type: entity
-  id: TraitorUplinkDummyPda
+  id: SunriseTraitorUplinkDummyPda
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -29,7 +29,7 @@
     state: pda
 
 - type: entity
-  id: TraitorUplinkDummyHeadset
+  id: SunriseTraitorUplinkDummyHeadset
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -37,15 +37,17 @@
     state: icon
 
 - type: entity
-  id: TraitorUplinkDummyImplant
+  id: SunriseTraitorUplinkDummyImplant
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Specific/Medical/implanter.rsi
-    state: implanter0
+    layers:
+    - state: implanter0
+    - state: implanter1
 
 - type: entity
-  id: TraitorUplinkDummyRandom
+  id: SunriseTraitorUplinkDummyRandom
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -53,17 +55,17 @@
     state: d6_6
 
 - type: loadout
-  id: TraitorUplinkPda
-  dummyEntity: TraitorUplinkDummyPda
+  id: SunriseTraitorUplinkPda
+  dummyEntity: SunriseTraitorUplinkDummyPda
 
 - type: loadout
-  id: TraitorUplinkHeadset
-  dummyEntity: TraitorUplinkDummyHeadset
+  id: SunriseTraitorUplinkHeadset
+  dummyEntity: SunriseTraitorUplinkDummyHeadset
 
 - type: loadout
-  id: TraitorUplinkImplant
-  dummyEntity: TraitorUplinkDummyImplant
+  id: SunriseTraitorUplinkImplant
+  dummyEntity: SunriseTraitorUplinkDummyImplant
 
 - type: loadout
-  id: TraitorUplinkRandom
-  dummyEntity: TraitorUplinkDummyRandom
+  id: SunriseTraitorUplinkRandom
+  dummyEntity: SunriseTraitorUplinkDummyRandom

@@ -58,10 +58,14 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
         if (!ent.Comp.IsUnlocked)
             return;
 
-        if (!TryComp<WearingHeadsetUplinkComponent>(args.Actor, out var wearing) || wearing.Headset != ent.Owner)
+        if (!TryComp<WearingHeadsetUplinkComponent>(args.Actor, out var wearingHeadsetUplink)
+            || wearingHeadsetUplink.Headset != ent.Owner)
+        {
             return;
+        }
 
         ent.Comp.IsUnlocked = false;
+        Dirty(ent);
     }
 
     private void OnBoundUiMessageAttempt(Entity<HeadsetUplinkComponent> ent, ref BoundUserInterfaceMessageAttempt args)
@@ -84,8 +88,8 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
         if (!_actionBlocker.CanSpeak(uid))
             return;
 
-        if (!TryComp<HeadsetUplinkComponent>(component.Headset, out var uplinkComp)
-            || string.IsNullOrWhiteSpace(uplinkComp.Codephrase))
+        if (!TryComp<HeadsetUplinkComponent>(component.Headset, out var headsetUplink)
+            || string.IsNullOrWhiteSpace(headsetUplink.Codephrase))
         {
             return;
         }
@@ -94,13 +98,14 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
             return;
 
         var normalizedMessage = NormalizeSpokenPhrase(args.Message);
-        if (!string.Equals(normalizedMessage, uplinkComp.Codephrase, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(normalizedMessage, headsetUplink.Codephrase, StringComparison.OrdinalIgnoreCase))
             return;
 
         args.Cancelled = true;
-        uplinkComp.IsUnlocked = !uplinkComp.IsUnlocked;
+        headsetUplink.IsUnlocked = !headsetUplink.IsUnlocked;
+        Dirty(component.Headset, headsetUplink);
 
-        if (uplinkComp.IsUnlocked)
+        if (headsetUplink.IsUnlocked)
         {
             _store.OpenSunriseHeadsetUplinkUi(uid, component.Headset, remoteStore);
         }

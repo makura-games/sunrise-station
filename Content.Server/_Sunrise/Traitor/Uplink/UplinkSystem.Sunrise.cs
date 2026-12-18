@@ -1,5 +1,5 @@
-using Content.Server.Codewords;
 using System.Linq;
+using Content.Server.Codewords;
 using Content.Shared._Sunrise.Traitor.Uplink;
 using Content.Shared.FixedPoint;
 using Content.Shared.PDA;
@@ -17,11 +17,12 @@ namespace Content.Server.Traitor.Uplink;
 public sealed partial class UplinkSystem
 {
     [Dependency] private TagSystem _tag = default!;
-    [Dependency] private IRobustRandom _sunriseRandom = default!;
-    [Dependency] private CodewordSystem _sunriseCodewords = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private CodewordSystem _codeword = default!;
 
     private static readonly ProtoId<TagPrototype> SunriseUplinkTag = "SunriseUplink";
     private static readonly ProtoId<CodewordGeneratorPrototype> HeadsetCodephraseGenerator = "TraitorCodewordGenerator";
+    private static readonly FixedPoint2 SunriseImplantUplinkPenalty = 2;
     private const int HeadsetCodephraseWordsCount = 2;
 
     /// <summary>
@@ -76,6 +77,23 @@ public sealed partial class UplinkSystem
     }
 
     /// <summary>
+    /// Разрешает случайный выбор носителя в конкретный тип (КПК, гарнитура или имплант).
+    /// </summary>
+    /// <returns>Конкретный носитель аплинка.</returns>
+    public TraitorUplinkCarrier ResolveTraitorUplinkCarrier(TraitorUplinkCarrier carrier)
+    {
+        if (carrier != TraitorUplinkCarrier.Random)
+            return carrier;
+
+        return _random.Pick(new[]
+        {
+            TraitorUplinkCarrier.Pda,
+            TraitorUplinkCarrier.Headset,
+            TraitorUplinkCarrier.Implant,
+        });
+    }
+
+    /// <summary>
     /// Ищет гарнитуру в слоте ушей или руках персонажа для встраивания аплинка.
     /// </summary>
     /// <returns>Сущность гарнитуры или null.</returns>
@@ -102,7 +120,7 @@ public sealed partial class UplinkSystem
 
     private string GenerateHeadsetCodephrase()
     {
-        var words = _sunriseCodewords.GenerateCodewords(HeadsetCodephraseGenerator);
+        var words = _codeword.GenerateCodewords(HeadsetCodephraseGenerator);
         return string.Join(" ", words.Take(HeadsetCodephraseWordsCount));
     }
 
@@ -133,7 +151,6 @@ public sealed partial class UplinkSystem
             .SetUi(headset.Value, StoreUiKey.Key, new InterfaceData("StoreBoundUserInterface"));
 
         codephrase = GenerateHeadsetCodephrase();
-        codephrase = GenerateHeadsetCodephrase();
         var headsetUplink = EnsureComp<HeadsetUplinkComponent>(headset.Value);
         headsetUplink.Codephrase = codephrase;
         Dirty(headset.Value, headsetUplink);
@@ -144,22 +161,6 @@ public sealed partial class UplinkSystem
         }
 
         return true;
-    }
-    /// <summary>
-    /// Разрешает случайный выбор носителя в конкретный тип (КПК, гарнитура или имплант).
-    /// </summary>
-    /// <returns>Конкретный носитель аплинка.</returns>
-    public TraitorUplinkCarrier ResolveTraitorUplinkCarrier(TraitorUplinkCarrier carrier)
-    {
-        if (carrier != TraitorUplinkCarrier.Random)
-            return carrier;
-
-        return _sunriseRandom.Pick(new[]
-        {
-            TraitorUplinkCarrier.Pda,
-            TraitorUplinkCarrier.Headset,
-            TraitorUplinkCarrier.Implant,
-        });
     }
 
     /// <summary>
@@ -174,26 +175,7 @@ public sealed partial class UplinkSystem
         bool giveDiscounts = false)
     {
         code = null;
-
-        if (carrier == TraitorUplinkCarrier.Random)
-        {
-            carrier = _sunriseRandom.Pick(new[]
-            {
-                TraitorUplinkCarrier.Pda,
-                TraitorUplinkCarrier.Headset,
-                TraitorUplinkCarrier.Implant,
-            });
-        }
-
-        if (carrier == TraitorUplinkCarrier.Implant)
-        {
-            var implantStore = Spawn(TraitorUplinkStore, MapCoordinates.Nullspace);
-            if (TryImplantUplinkWithoutCatalogCost(user, implantStore, balance, giveDiscounts))
-                return (AddUplinkResult.Implant, null);
-
-            Del(implantStore);
-            return (AddUplinkResult.Failure, null);
-        }
+        carrier = ResolveTraitorUplinkCarrier(carrier);
 
         if (carrier == TraitorUplinkCarrier.Headset)
         {
@@ -204,9 +186,29 @@ public sealed partial class UplinkSystem
             Del(headsetStore);
         }
 
-        var pda = FindUplinkTarget(user);
-        var defaultResult = AddUplink(user, balance, out code, pda, giveDiscounts: giveDiscounts, bindToPda: false);
-        return (defaultResult, null);
+        if (carrier != TraitorUplinkCarrier.Implant)
+        {
+            var pda = FindUplinkTarget(user);
+            if (pda != null)
+            {
+                var pdaStore = Spawn(TraitorUplinkStore, MapCoordinates.Nullspace);
+                if (TryAddEntityUplink(user, balance, out code, pda, pdaStore, giveDiscounts: giveDiscounts, bindToPda: false))
+                    return (AddUplinkResult.Pda, null);
+
+                Del(pdaStore);
+            }
+        }
+
+        var implantBalance = balance < SunriseImplantUplinkPenalty
+            ? 0
+            : balance - SunriseImplantUplinkPenalty;
+
+        var implantStore = Spawn(TraitorUplinkStore, MapCoordinates.Nullspace);
+        if (TryImplantUplinkWithoutCatalogCost(user, implantStore, implantBalance, giveDiscounts))
+            return (AddUplinkResult.Implant, null);
+
+        Del(implantStore);
+        return (AddUplinkResult.Failure, null);
     }
 
     private bool TryImplantUplinkWithoutCatalogCost(EntityUid user, EntityUid storeEntity, FixedPoint2 balance, bool giveDiscounts)

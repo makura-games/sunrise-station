@@ -19,10 +19,10 @@ public sealed partial class TraitorRuleSystem
     private static readonly ProtoId<RoleLoadoutPrototype> TraitorRoleLoadoutId = "AntagTraitor";
     private static readonly ProtoId<RoleLoadoutPrototype> TraitorSleeperRoleLoadoutId = "AntagTraitorSleeper";
     private static readonly EntProtoId TraitorSleeperMindRoleId = "MindRoleTraitorSleeper";
-    private static readonly ProtoId<LoadoutGroupPrototype> TraitorUplinkGroupId = "TraitorUplinkCarrier";
-    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkHeadsetId = "TraitorUplinkHeadset";
-    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkImplantId = "TraitorUplinkImplant";
-    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkRandomId = "TraitorUplinkRandom";
+    private static readonly ProtoId<LoadoutGroupPrototype> TraitorUplinkGroupId = "SunriseTraitorUplinkCarrier";
+    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkHeadsetId = "SunriseTraitorUplinkHeadset";
+    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkImplantId = "SunriseTraitorUplinkImplant";
+    private static readonly ProtoId<LoadoutPrototype> LoadoutUplinkRandomId = "SunriseTraitorUplinkRandom";
     private static readonly FixedPoint2 ImplantUplinkPenalty = 2;
 
     private UplinkSystem.TraitorUplinkCarrier GetSelectedUplinkCarrier(EntityUid traitor, EntityUid mindId)
@@ -61,7 +61,7 @@ public sealed partial class TraitorRuleSystem
 
     private (Note[]?, string?, string) RequestSunriseUplink(EntityUid traitor, EntityUid mindId, FixedPoint2 startingBalance, string briefing)
     {
-        var carrier = _uplink.ResolveTraitorUplinkCarrier(GetSelectedUplinkCarrier(traitor, mindId));
+        var carrier = GetSelectedUplinkCarrier(traitor, mindId);
         if (carrier == UplinkSystem.TraitorUplinkCarrier.Implant)
         {
             startingBalance = startingBalance < ImplantUplinkPenalty

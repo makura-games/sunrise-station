@@ -93,7 +93,7 @@ public sealed partial class TraitorRuleSystem : GameRuleSystem<TraitorRuleCompon
             var uplinkParams = RequestSunriseUplink(traitor, mindId, startingBalance, briefing); // Sunrise edit - выбор носителя аплинка из лодаута предателя // Sunrise edit - выбор носителя аплинка из лодаута предателя
             code = uplinkParams.Item1;
             headsetCodephrase = uplinkParams.Item2; // Sunrise edit - кодовая фраза гарнитуры
-            briefing = uplinkParams.Item3;
+            briefing = uplinkParams.Item3; // Sunrise edit - обновлённый брифинг с кодовой фразой гарнитуры
             Log.Debug($"MakeTraitor {ToPrettyString(traitor)} - Uplink request completed");
         }
 
