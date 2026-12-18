@@ -22,16 +22,3 @@
     - Crystallite
     balance:
       Telecrystal: 0
-
-- type: entity
-  id: StorePresetPirateExchanger
-  abstract: true
-  components:
-  - type: Store
-    name: store-preset-name-exchanger
-    categories:
-    - PirateExchanger
-    currencyWhitelist:
-    - Doubloon
-    balance:
-      Doubloon: 0

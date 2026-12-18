@@ -16,6 +16,7 @@
 - type: entity
   parent: [ SunriseTemperatureLow, StructureHealthMachineMassive ] # Sunrise-Edit
   id: BaseMech
+  abstract: true # Sunrise edit - базовый мех используется только как родитель
   save: false
   components:
   - type: MobMover

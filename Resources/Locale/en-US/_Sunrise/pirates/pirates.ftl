@@ -11,9 +11,15 @@ pirate-role-greeting =
     Raid the station, steal valuables, and sell what you can for your crew.
 pirates-existing = [color=#a15608]Yarg! There be pirates![/color]
 pirates-earned-spesos = The pirates earned {$money} spesos.
+pirates-spent-spesos = The pirates spent {$money} spesos.
+pirates-final-rank = Final pirate rank: {$rank}.
 pirate-list-start = The pirates were:
 pirate-list-name-user = - {$name} ({$user})
 pirate-briefing = You are a pirate in dire need of cash. Loot the station and sell its belongings to make as much money as you can.
+pirate-cove-coordinates = Cove coordinates: X {$x}, Y {$y}.
+objective-issuer-pirates = [color=#a15608]Space Pirates[/color]
+ent-SunrisePirateSurviveObjective = survive the raid
+    .desc = Stay alive during the raid.
 
 name-format-pirate-captain = Captain {$part0} {$part1}
 name-format-pirate-crew = {$part0} {$part1}

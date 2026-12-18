@@ -179,11 +179,6 @@
 
 
 - type: storeCategory
-  id: PirateExchanger
-  name: store-category-exchanger
-  priority: 1
-
-- type: storeCategory
   id: SalvageEquipment
   name: store-category-salvage-equipment
   priority: 0

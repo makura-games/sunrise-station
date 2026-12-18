@@ -11,9 +11,15 @@ pirate-role-greeting =
     Совершите налёт на станцию, украдите ценности и продайте всё, что сможете, ради своей команды.
 pirates-existing = [color=#a15608]Йарр! Здесь пираты![/color]
 pirates-earned-spesos = Пираты заработали {$money} спесо.
+pirates-spent-spesos = Пираты потратили {$money} спесо.
+pirates-final-rank = Итоговый ранг пиратов: {$rank}.
 pirate-list-start = Пиратами были:
 pirate-list-name-user = - {$name} ({$user})
 pirate-briefing = Вы пират, которому отчаянно нужны деньги. Грабьте станцию и продавайте её имущество, чтобы заработать как можно больше.
+pirate-cove-coordinates = Координаты бухты: X {$x}, Y {$y}.
+objective-issuer-pirates = [color=#a15608]Космические пираты[/color]
+ent-SunrisePirateSurviveObjective = пережить налёт
+    .desc = Останьтесь в живых во время налёта.
 
 name-format-pirate-captain = Капитан {$part0} {$part1}
 name-format-pirate-crew = {$part0} {$part1}

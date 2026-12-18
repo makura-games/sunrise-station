@@ -2,7 +2,7 @@
 - type: cargoBounty
   id: PirateBountyNuke
   reward: 50000
-  doubloons: 1
+  doubloons: 50
   description: bounty-description-nuke
   idPrefix: GX
   group: PirateBountyFreelancer
@@ -16,7 +16,7 @@
 - type: cargoBounty
   id: PirateBountyAnomVessel
   reward: 15000
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-anom-vessel
   idPrefix: CS
   group: PirateBountyPirate
@@ -44,7 +44,7 @@
 - type: cargoBounty
   id: PirateBountyCrewMonitor
   reward: 12500
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-crew-monitor
   idPrefix: CS
   group: PirateBountyPirate
@@ -107,7 +107,7 @@
 - type: cargoBounty
   id: PirateBountyFaxmachine
   reward: 20000
-  doubloons: 1
+  doubloons: 10
   description: bounty-description-fax
   idPrefix: SP
   group: PirateBountyFreelancer
@@ -124,7 +124,7 @@
 - type: cargoBounty
   id: PirateBountyStasisBed
   reward: 20000
-  doubloons: 1
+  doubloons: 10
   description: bounty-description-stasis
   idPrefix: ID
   group: PirateBountyFreelancer
@@ -137,8 +137,8 @@
 
 - type: cargoBounty
   id: PirateBountyPDA
-  reward: 7500
-  doubloons: 1
+  reward: 6000
+  doubloons: 3
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyScrapper
@@ -166,7 +166,7 @@
 - type: cargoBounty
   id: PirateBountyCaptainGloves
   reward: 12500
-  doubloons: 1
+  doubloons: 15
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyPirate
@@ -210,7 +210,7 @@
 - type: cargoBounty
   id: PirateBountyAlcohol
   reward: 7500
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyScrapper
@@ -224,7 +224,7 @@
 - type: cargoBounty
   id: PirateBountyThruster
   reward: 10000
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyScrapper
@@ -238,7 +238,7 @@
 - type: cargoBounty
   id: PirateBountyGravGen
   reward: 12500
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyPirate
@@ -266,7 +266,7 @@
 - type: cargoBounty
   id: PirateBountyRTG
   reward: 20000
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyFreelancer
@@ -280,7 +280,7 @@
 - type: cargoBounty
   id: PirateBountySalvGas
   reward: 9000
-  doubloons: 1
+  doubloons: 3
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyPirate
@@ -296,7 +296,7 @@
 - type: cargoBounty
   id: PirateBountyRDHardsuit
   reward: 50000
-  doubloons: 1
+  doubloons: 25
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyFreelancer
@@ -310,7 +310,7 @@
 - type: cargoBounty
   id: PirateBountyOfficerHandgun
   reward: 15000
-  doubloons: 1
+  doubloons: 15
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyPirate
@@ -327,7 +327,7 @@
 - type: cargoBounty
   id: PirateBountyHotplate
   reward: 7500
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyScrapper
@@ -341,7 +341,7 @@
 - type: cargoBounty
   id: PirateBountyMedicalFabBoard
   reward: 12500
-  doubloons: 1
+  doubloons: 15
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyPirate
@@ -355,7 +355,7 @@
 - type: cargoBounty
   id: PirateBountyArtifactAnalyzer
   reward: 15000
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyPirate
@@ -399,7 +399,7 @@
 - type: cargoBounty
   id: PirateBountyDiamond
   reward: 30000
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyScrapper
@@ -441,7 +441,7 @@
 - type: cargoBounty
   id: PirateBountyHydroTray
   reward: 7500
-  doubloons: 1
+  doubloons: 3
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyScrapper
@@ -455,7 +455,7 @@
 - type: cargoBounty
   id: PirateBountyEnforcer
   reward: 12500
-  doubloons: 1
+  doubloons: 5
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyPirate

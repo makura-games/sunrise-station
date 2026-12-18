@@ -6,6 +6,7 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.RandomMetadata;
 using Content.Server.Roles;
+using Content.Server.Salvage.JobBoard;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.Pirate;
 using Content.Shared.Antag;
@@ -15,6 +16,8 @@ using Content.Shared.Dataset;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
+using Content.Shared.Station.Components;
+using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Pirates.GameTicking;
@@ -25,7 +28,9 @@ public sealed partial class PiratesRuleSystem : GameRuleSystem<PiratesRuleCompon
     [Dependency] private LoadoutSystem _loadout = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private RandomMetadataSystem _randomMetadata = default!;
+    [Dependency] private SalvageJobBoardSystem _salvageJobs = default!;
     [Dependency] private StationSystem _station = default!;
+    [Dependency] private TransformSystem _transform = default!;
 
     private const int DeepSpaceOnlineThreshold = 50;
     private const int ScrapperOnlineThreshold = 80;
@@ -94,6 +99,14 @@ public sealed partial class PiratesRuleSystem : GameRuleSystem<PiratesRuleCompon
     {
         args.AddLine(Loc.GetString("pirates-existing"));
         args.AddLine(Loc.GetString("pirates-earned-spesos", ("money", component.TotalMoneyCollected)));
+        args.AddLine(Loc.GetString("pirates-spent-spesos", ("money", component.TotalMoneySpent)));
+
+        if (TryComp<SalvageJobsDataComponent>(component.AssociatedStation, out var jobs))
+        {
+            var rank = _salvageJobs.GetRank((component.AssociatedStation, jobs));
+            args.AddLine(Loc.GetString("pirates-final-rank", ("rank", Loc.GetString(rank.Title))));
+        }
+
         args.AddLine(Loc.GetString("pirate-list-start"));
 
         var antags = _antag.GetAntagIdentifiers(uid);
@@ -106,6 +119,19 @@ public sealed partial class PiratesRuleSystem : GameRuleSystem<PiratesRuleCompon
     private void OnGetBriefing(Entity<PirateRoleComponent> role, ref GetBriefingEvent args)
     {
         args.Append(Loc.GetString("pirate-briefing"));
+
+        var query = EntityQueryEnumerator<PirateBaseComponent, TransformComponent>();
+        while (query.MoveNext(out var baseUid, out _, out var xform))
+        {
+            if (xform.MapID == Robust.Shared.Map.MapId.Nullspace)
+                continue;
+
+            var coordinates = _transform.GetMapCoordinates(baseUid, xform).Position;
+            args.Append(Loc.GetString("pirate-cove-coordinates",
+                ("x", (int) MathF.Round(coordinates.X)),
+                ("y", (int) MathF.Round(coordinates.Y))));
+            break;
+        }
     }
 
     private void OnAfterAntagEntitySelected(Entity<PiratesRuleComponent> ent, ref AfterAntagEntitySelectedEvent args)
@@ -138,6 +164,9 @@ public sealed partial class PiratesRuleSystem : GameRuleSystem<PiratesRuleCompon
                 Dirty(ent.Comp.AssociatedStation, pirateStation);
             }
 
+            if (TryComp<StationBankAccountComponent>(ent.Comp.AssociatedStation, out var bank))
+                ent.Comp.LastBalance = bank.Accounts.ToDictionary();
+
             EnsureComp<TradeStationComponent>(grid);
         }
     }
@@ -161,6 +190,8 @@ public sealed partial class PiratesRuleSystem : GameRuleSystem<PiratesRuleCompon
             var transaction = balance - lastBalance;
             if (transaction > 0)
                 moneyEarned += transaction;
+            else
+                rule.TotalMoneySpent -= transaction;
         }
 
         rule.LastBalance = args.Balance.ToDictionary();

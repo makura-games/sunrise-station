@@ -1,9 +1,0 @@
-- type: listing
-  id: PirateExchangerCredits500
-  name: pirate-exchanger-credits-name
-  description: pirate-exchanger-credits-desc
-  productEntity: SpaceCash250
-  cost:
-    Doubloon: 1
-  categories:
-  - PirateExchanger

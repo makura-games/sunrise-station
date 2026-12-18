@@ -1,0 +1,408 @@
+# Каталог пиратского карго, сгруппированный по типу товаров.
+
+
+# region Базовые прототипы
+
+- type: cargoAccount
+  id: Pirates
+  name: cargo-account-pirate-name
+  code: cargo-account-pirate-code
+  color: "#a15608"
+  radioChannel: Pirate
+  acquisitionSlip: PaperAcquisitionSlipCargo
+
+- type: cargoBountyGroup
+  id: Pirates
+
+- type: cargoBountyGroup
+  id: PirateBountyScrapper
+
+- type: cargoBountyGroup
+  id: PirateBountyPirate
+
+- type: cargoBountyGroup
+  id: PirateBountyFreelancer
+
+- type: cargoMarket
+  id: pirateMarket
+
+- type: cargoMarket
+  id: pirateMarketPirate
+
+- type: cargoMarket
+  id: pirateMarketFreelance
+
+- type: cargoMarket
+  id: pirateMarketBaron
+- type: entity
+  id: PiratePalletSell
+  name: pirate-selling-pallet-name
+  description: pirate-selling-pallet-description
+  parent: CargoPalletSell
+
+
+- type: cargoProduct
+  id: PirateMarketCoalpenKit
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CoalpenKitFilled
+  cost: 750
+  category: pirateproduct-category-name-tools
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketAccessBreakerLimited
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: AccessBreakerPirateLimited
+  cost: 2000
+  category: pirateproduct-category-name-tools
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketTechFab
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: PirateTechFabCircuitboard
+  cost: 8250
+  category: pirateproduct-category-name-tools
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketPowerSink
+  icon:
+    sprite: Objects/Power/powersink.rsi
+    state: powersink
+  product: PiratePowerSink
+  cost: 2500
+  category: pirateproduct-category-name-tools
+  group: pirateMarketPirate
+
+# endregion
+# region Доступно сразу — pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketAppraisalTool
+  icon:
+    sprite: Objects/Tools/appraisal-tool.rsi
+    state: icon
+  product: AppraisalTool
+  cost: 500
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketUranium
+  icon:
+    sprite: Objects/Materials/Sheets/other.rsi
+    state: uranium_3
+  product: SheetUranium
+  cost: 3000
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketPlasma
+  icon:
+    sprite: Objects/Materials/Sheets/other.rsi
+    state: plasma_3
+  product: CrateMaterialPlasma
+  cost: 1500
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketAmeFuel
+  icon:
+    sprite: Objects/Power/AME/ame_jar.rsi
+    state: jar
+  product: CrateEngineeringAMEJar
+  cost: 2000
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketVodkaBarrel
+  icon:
+    sprite: Structures/Storage/barrels.rsi
+    state: metalbarrel
+  product: ChemicalBarrelVodka
+  cost: 1500
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketHandcuffs
+  icon:
+    { sprite: /Textures/Objects/Misc/handcuffs.rsi, state: handcuff }
+  product: Handcuffs
+  cost: 250
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketKidnapCrate
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateKidnap
+  cost: 1500
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketRadioJammer
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: SunriseWeaponRevolverPirateJammer
+  cost: 1250
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketCameraBug
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CameraBug
+  cost: 2000
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketRadioImplanterFreelance
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateRadioImplanterFreelance
+  cost: 1200
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketMicroBombImplanter
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateMicroBombImplanter
+  cost: 3000
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketDeathRattle
+  icon:
+    sprite: Objects/Storage/boxes.rsi
+    state: box_of_doom
+  product: BoxFreelanceRattleImplants
+  cost: 1000
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketChameleonProjector
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: ChameleonProjector
+  cost: 5250
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketUltrabrightLantern
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: LanternFlash
+  cost: 250
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketAppraisalToolCrate
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateAppraisalTool
+  cost: 750
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketMassScannerCrate
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateMassScanner
+  cost: 1000
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketFultonCrate
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateFulton
+  cost: 1250
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketDavyJonesLocker
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateDavyJones
+  cost: 250
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketRobotParrot
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateRobotParrot
+  cost: 2000
+  category: cargoproduct-category-name-fun
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketGrapplingGun
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateGrapplingGun
+  cost: 2000
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketEyepatch
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateEyepatch
+  cost: 500
+  category: cargoproduct-category-name-fun
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketGrandLottery
+  icon:
+    sprite: Objects/Economy/cash.rsi
+    state: cash_1000000
+  product: CrateCargoGambling
+  cost: 15000
+  category: cargoproduct-category-name-fun
+  group: pirateMarket
+
+# endregion
+
+# region Открывается на 3-м ранге — pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketRumBarrel
+  icon:
+    sprite: Structures/Storage/barrels.rsi
+    state: metalbarrel
+  product: ChemicalBarrelRum
+  cost: 2500
+  category: pirateproduct-category-name-tools
+  group: pirateMarketPirate
+
+# endregion
+
+# region Открывается на 6-м ранге — pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketAccessBreaker
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: AccessBreakerPirate
+  cost: 2250
+  category: pirateproduct-category-name-tools
+  group: pirateMarketFreelance
+
+# endregion
+
+# region Открывается на максимальном ранге — pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketEmag
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: Emag
+  cost: 2500
+  category: pirateproduct-category-name-tools
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateWeaponModule
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: BorgModuleSyndicateWeapon
+  cost: 2500
+  category: pirateproduct-category-name-tools
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketToolbox
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: ToolboxSyndicateFilled
+  cost: 1500
+  category: pirateproduct-category-name-tools
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateJawsOfLife
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: SyndicateJawsOfLife
+  cost: 1000
+  category: pirateproduct-category-name-tools
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndieIntellicard
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: SyndieIntellicard
+  cost: 2000
+  category: pirateproduct-category-name-tools
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateSurplusBundle
+  icon:
+    sprite: Structures/Storage/Crates/syndicate.rsi
+    state: icon
+  product: CrateSyndicateSurplusBundle
+  cost: 50000
+  category: cargoproduct-category-name-fun
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateSuperSurplusBundle
+  icon:
+    sprite: Structures/Storage/Crates/syndicate.rsi
+    state: icon
+  product: CrateSyndicateSuperSurplusBundle
+  cost: 100000
+  category: cargoproduct-category-name-fun
+  group: pirateMarketBaron
+
+# endregion

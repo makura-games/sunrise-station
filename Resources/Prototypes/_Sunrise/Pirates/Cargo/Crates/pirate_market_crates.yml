@@ -966,58 +966,73 @@
   parent: CratePiratePrivateSecure
   id: CratePirateMagazineLightRifleBeltBoxMixed
   name: mixed light rifle belt box crate
-  description: Contains mixed light rifle belt boxes.
+  description: Contains three randomly selected standard light rifle belt boxes.
   components:
   - type: StorageFill
     contents:
       - id: MagazineLightRifleBeltBox
-        amount: 4
+        orGroup: PirateMixedLightRifleBeltBoxOne
+        prob: 1
       - id: MagazineLightRifleBeltBoxFMJ
-        amount: 2
+        orGroup: PirateMixedLightRifleBeltBoxOne
+        prob: 1
+      - id: MagazineLightRifleBeltBox
+        orGroup: PirateMixedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxFMJ
+        orGroup: PirateMixedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBox
+        orGroup: PirateMixedLightRifleBeltBoxThree
+        prob: 1
+      - id: MagazineLightRifleBeltBoxFMJ
+        orGroup: PirateMixedLightRifleBeltBoxThree
+        prob: 1
 
 - type: entity
   parent: CratePiratePrivateSecure
-  id: CratePirateMagazineLightRifleBeltBoxAP
-  name: magazine light rifle belt box ap crate
-  description: Contains six magazine light rifle belt box ap items.
+  id: CratePirateMagazineLightRifleBeltBoxMixedAdvance
+  name: advanced mixed light rifle belt box crate
+  description: Contains three randomly selected advanced light rifle belt boxes.
   components:
   - type: StorageFill
     contents:
       - id: MagazineLightRifleBeltBoxAP
-        amount: 6
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  id: CratePirateMagazineLightRifleBeltBoxIncendiary
-  name: magazine light rifle belt box incendiary crate
-  description: Contains six magazine light rifle belt box incendiary items.
-  components:
-  - type: StorageFill
-    contents:
+        orGroup: PirateAdvancedLightRifleBeltBoxOne
+        prob: 1
       - id: MagazineLightRifleBeltBoxIncendiary
-        amount: 6
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  id: CratePirateMagazineLightRifleBeltBoxPractice
-  name: magazine light rifle belt box practice crate
-  description: Contains six magazine light rifle belt box practice items.
-  components:
-  - type: StorageFill
-    contents:
+        orGroup: PirateAdvancedLightRifleBeltBoxOne
+        prob: 1
       - id: MagazineLightRifleBeltBoxPractice
-        amount: 6
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  id: CratePirateMagazineLightRifleBeltBoxUranium
-  name: magazine light rifle belt box uranium crate
-  description: Contains six magazine light rifle belt box uranium items.
-  components:
-  - type: StorageFill
-    contents:
+        orGroup: PirateAdvancedLightRifleBeltBoxOne
+        prob: 1
       - id: MagazineLightRifleBeltBoxUranium
-        amount: 6
+        orGroup: PirateAdvancedLightRifleBeltBoxOne
+        prob: 1
+      - id: MagazineLightRifleBeltBoxAP
+        orGroup: PirateAdvancedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxIncendiary
+        orGroup: PirateAdvancedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxPractice
+        orGroup: PirateAdvancedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxUranium
+        orGroup: PirateAdvancedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxAP
+        orGroup: PirateAdvancedLightRifleBeltBoxThree
+        prob: 1
+      - id: MagazineLightRifleBeltBoxIncendiary
+        orGroup: PirateAdvancedLightRifleBeltBoxThree
+        prob: 1
+      - id: MagazineLightRifleBeltBoxPractice
+        orGroup: PirateAdvancedLightRifleBeltBoxThree
+        prob: 1
+      - id: MagazineLightRifleBeltBoxUranium
+        orGroup: PirateAdvancedLightRifleBeltBoxThree
+        prob: 1
 
 - type: entity
   parent: CratePiratePrivateSecure
@@ -1225,7 +1240,6 @@
         - !type:GroupSelector
           children:
           - id: WeaponMechCombatPirateGrapeshot
-          - id: WeaponMechCombatPirateGrapeshotMini
           - id: WeaponMechCombatPirateMachineCannon
           - id: WeaponMechCombatChaingun
           - id: WeaponMechCombatChaingunImprovised

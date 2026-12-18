@@ -470,9 +470,6 @@
     - proto: MobSovietT2Finka
       cost: 5
       prob: 0.03
-    - proto: MobSovietT2Revolver
-      cost: 8
-      prob: 0.03
     - proto: MobSovietT2Rifle
       cost: 8
       prob: 0.03
@@ -530,9 +527,6 @@
     - proto: MobSovietT1ExpeditionSpawner
       cost: 4
       prob: 0.15
-    - proto: MobSovietT2Revolver
-      cost: 8
-      prob: 0.03
     - proto: MobSovietT2Rifle
       cost: 8
       prob: 0.04

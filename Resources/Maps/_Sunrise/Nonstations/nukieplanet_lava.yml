@@ -12003,15 +12003,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -21.5,9.5
       parent: 2
-- proto: ComputerPirateExchangerWallmount
-  entities:
-  - uid: 4170
-    components:
-    - type: Transform
-      pos: 11.5,3.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 1824

@@ -36,4 +36,3 @@ store-category-ntequipment = Экипировка
 store-category-mechs = Мехи
 store-category-shuttle = Шаттл
 store-category-cybernetics = Кибернетика
-store-category-exchanger = Обмен

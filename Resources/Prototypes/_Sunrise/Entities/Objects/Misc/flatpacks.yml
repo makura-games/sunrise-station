@@ -35,15 +35,6 @@
     entity: MechRipley
 
 - type: entity
-  parent: [ BaseFlatpack, BaseSyndicateContraband ]
-  id: ComputerPirateExchangerFlatpack
-  name: black market exchanger flatpack
-  description: A flatpack used for constructing a black market exchanger.
-  components:
-  - type: Flatpack
-    entity: ComputerPirateExchanger
-
-- type: entity
   parent: BaseFlatpack
   id: ShuttleGunLightRiflePirateFlatpack
   name: pirate light rifle shuttle gun flatpack

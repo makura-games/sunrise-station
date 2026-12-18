@@ -25,3 +25,7 @@ shipyard-vessel-pirate-brass-name = Brass
 shipyard-vessel-pirate-brass-description = A large pirate ship with room for equipment.
 shipyard-vessel-pirate-klin-rassveta-name = Klin Rassveta
 shipyard-vessel-pirate-klin-rassveta-description = A large and heavily equipped pirate ship.
+shipyard-vessel-pirate-asteroid-name = Asteroid
+shipyard-vessel-pirate-asteroid-description = A mining shuttle built to work around asteroid fields.
+shipyard-vessel-pirate-manowar-name = Man-O-War
+shipyard-vessel-pirate-manowar-description = A compact pirate shuttle for a small crew.

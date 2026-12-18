@@ -23,8 +23,7 @@
     - CigPackSyndicate
     - CheapLighter
     - PinpointerPirate
-    - Doubloon15
-    - Doubloon5
+    - Doubloon1
     - CrowbarOrange
 
 - type: startingGear
@@ -48,8 +47,7 @@
     - CigPackSyndicate
     - CheapLighter
     - PinpointerPirate
-    - Doubloon5
-    - Doubloon5
+    - Doubloon1
     - CrowbarImprovised
     - CartridgeMagnumAP
     - CartridgeMagnumAP
@@ -81,8 +79,7 @@
     - Cutlass
   storage:
     back:
-    - Doubloon5
-    - Doubloon5
+    - Doubloon1
 
 - type: startingGear
   id: SunrisePirateScoonerAltB
@@ -136,7 +133,7 @@
     - Cutlass
   storage:
     back:
-    - Doubloon15
+    - Doubloon1
     - AppraisalTool
     - DeathRattleImplanterFreelance
     - CigPackSyndicate
@@ -213,7 +210,7 @@
     - WeaponSubMachineGunMakeshift
   storage:
     back:
-    - Doubloon15
+    - Doubloon1
 
 - type: startingGear
   id: SunrisePirateScrapperAltB

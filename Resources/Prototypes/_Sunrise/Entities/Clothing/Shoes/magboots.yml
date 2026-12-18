@@ -10,7 +10,6 @@
   - type: Clothing
     sprite: _Sunrise/Clothing/Shoes/magboots_pirate.rsi
   - type: Magboots
-  - type: Magboots
   - type: ClothingSpeedModifier
     walkModifier: 0.85
     sprintModifier: 0.85

@@ -1,0 +1,554 @@
+# Каталог пиратского карго, сгруппированный по типу товаров.
+
+# region Доступно сразу — pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketDisposableLauncherTraining
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Launchers/disposal_rocket_launcher.rsi
+    state: unwielded
+  product: CratePirateDisposableLauncherTraining
+  cost: 1000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketDisposableLauncherEmp
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Launchers/disposal_rocket_launcher.rsi
+    state: unwielded
+  product: CratePirateDisposableLauncherEmp
+  cost: 2500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketDisposableLauncherSmoke
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Launchers/disposal_rocket_launcher.rsi
+    state: unwielded
+  product: CratePirateDisposableLauncherSmoke
+  cost: 1500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketShuttleGunKineticFlatpack
+  icon:
+    sprite: Objects/Devices/flatpack.rsi
+    state: base
+  product: ShuttleGunKineticFlatpack
+  cost: 750
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketComputerGunneryCircuitboard
+  icon:
+    sprite: Objects/Misc/module.rsi
+    state: cpu_syndicate
+  product: ComputerGunneryCircuitboard
+  cost: 1000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketSyndicateShuttleConsoleCircuitboard
+  icon:
+    sprite: Objects/Misc/module.rsi
+    state: cpu_syndicate
+  product: SyndicateShuttleConsoleCircuitboard
+  cost: 1000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketDisposableTurret
+  icon:
+    sprite: Objects/Tools/Toolboxes/toolbox_syn.rsi
+    state: icon
+  product: ToolboxElectricalTurretPirateFilled
+  cost: 6500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketGunpowderChargeCrate
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateGunpowderCharge
+  cost: 3250
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketMakeshiftLaser
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateMakeshiftLaser
+  cost: 2000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketGreytideMakeshiftWeapons
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CrateGreytideMakeshiftWeapons
+  cost: 2750
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketGreytideImprovisedWeapons
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CrateGreytideImprovisedWeapons
+  cost: 1750
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketGreytideForgedWeapons
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CrateGreytideForgedWeapons
+  cost: 3000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
+  id: SunrisePirateMarketRandomSquadT1
+  icon:
+    sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
+    state: icon
+  product: PirateSquadT1Random
+  cost: 10000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+# endregion
+
+# region Открывается на 3-м ранге — pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketCutlass
+  icon:
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+    state: icon
+  product: Cutlass
+  cost: 1000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketFlintlock
+  icon:
+    sprite: Objects/Weapons/Guns/Snipers/flintlock.rsi
+    state: base
+  product: WeaponPistolFlintlock
+  cost: 1000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketRomulan
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/romulan.rsi
+    state: icon
+  product: SunriseWeaponRifleRomulan
+  cost: 5000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketCannon
+  icon:
+    sprite: Objects/Weapons/Guns/Launchers/pirate_cannon.rsi
+    state: icon
+  product: WeaponLauncherPirateCannon
+  cost: 3000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketDisposableLauncher
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Launchers/disposal_rocket_launcher.rsi
+    state: unwielded
+  product: CratePirateDisposableLauncher
+  cost: 5000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketShipCannon
+  icon:
+    sprite: Objects/Weapons/Guns/Shuttles/pirate_cannon.rsi
+    state: base
+  product: ShuttleGunPirateCannon
+  cost: 3000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketShuttleGunPirateBombard
+  icon:
+    sprite: Objects/Weapons/Guns/Shuttles/pirate_cannon.rsi
+    state: base
+  product: ShuttleGunPirateBombard
+  cost: 5000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketSyndicateShuttleBundle
+  icon:
+    sprite: Structures/Shuttles/thruster.rsi
+    state: base
+  product: CrateSyndicateShuttleBundle
+  cost: 2750
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketChestCannonEMP
+  icon:
+    { sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: empball }
+  product: CratePirateChestCannonEMP
+  cost: 2000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketChestGrapeshot
+  icon:
+    { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: grapeshot }
+  product: CratePirateChestGrapeshot
+  cost: 2500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketMechGunBundle
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateMechGunBundle
+  cost: 22000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketAk
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateAk
+  cost: 8500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketBlunderbuss
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateBlunderbuss
+  cost: 2000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketHandcannon
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateHandcannon
+  cost: 7000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketCutlassCrate
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateCutlass
+  cost: 1000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketFlintlockCrate
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateFlintlock
+  cost: 1000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketRevolver
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateRevolver
+  cost: 2500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketRifleLeverMagnum
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateRifleLeverMagnum
+  cost: 5000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketShotgunDoubleBarreled
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateShotgunDoubleBarreled
+  cost: 4000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: SunrisePirateMarketRandomSquadT2
+  icon:
+    sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
+    state: icon
+  product: PirateSquadT2Random
+  cost: 25000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+# endregion
+
+# region Открывается на 6-м ранге — pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketDisposableLauncherIncendiary
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Launchers/disposal_rocket_launcher.rsi
+    state: unwielded
+  product: CratePirateDisposableLauncherIncendiary
+  cost: 7500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketShuttleGunLightRiflePirateFlatpack
+  icon:
+    sprite: Objects/Weapons/Guns/Turrets/turrets.rsi
+    state: syndie_lethal
+  product: ShuttleGunLightRiflePirateFlatpack
+  cost: 9000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketSyndicateFriendshipBundle
+  icon:
+    sprite: Objects/Weapons/Guns/Shuttles/launcher.rsi
+    state: exp-320g
+  product: CrateSyndicateFriendshipBundle
+  cost: 4000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketSyndicateLongbowBundle
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Shuttles/bal_127.rsi
+    state: bal-127
+  product: CrateSyndicateLongbowBundle
+  cost: 4500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketIK30
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateIK30
+  cost: 6000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: SunrisePirateMarketRandomSquadT3
+  icon:
+    sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
+    state: icon
+  product: PirateSquadT3Random
+  cost: 50000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketUSSPPPSHWorn
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/SMGs/ppsh41/big.rsi
+    state: base
+  product: WeaponSubMachineGunPPSHWorn
+  cost: 2500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketUSSPRPDWorn
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/LMGs/rpd/big.rsi
+    state: icon
+  product: WeaponLightMachineGunRPDWorn
+  cost: 4000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketUSSPDP28Worn
+  icon:
+    sprite: _Starlight/Objects/Weapons/Guns/LMGs/DP28.rsi
+    state: icon
+  product: WeaponLightMachineGunDP28Worn
+  cost: 3500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketUSSPSKM24Worn
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm24/Base/big.rsi
+    state: icon
+  product: WeaponRifleSKM24Worn
+  cost: 3000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketUSSPSKM28Worn
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm28/Base/big.rsi
+    state: icon
+  product: WeaponRifleSKM28Worn
+  cost: 4000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketUSSPType23Worn
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Shotguns/type23_x48.rsi
+    state: icon
+  product: WeaponShotgunType23Worn
+  cost: 3000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketUSSPType88Worn
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi
+    state: base
+  product: WeaponRifleType88AMRWorn
+  cost: 4500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketFreelance
+
+# endregion
+
+# region Открывается на максимальном ранге — pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateBullfrogBundle
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Shuttles/exp_3600.rsi
+    state: bal-127
+  product: CrateSyndicateBullfrogBundle
+  cost: 6000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateQuadlingBundle
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Shuttles/bal_127_4.rsi
+    state: bal-127
+  product: CrateSyndicateQuadlingBundle
+  cost: 5500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSpeedLoaderMagnumAP
+  icon:
+    { sprite: /Textures/Objects/Weapons/Guns/Ammunition/SpeedLoaders/Magnum/magnum_speed_loader.rsi, state: icon }
+  product: CratePirateSpeedLoaderMagnumAP
+  cost: 1500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketC4Bundle
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: ClothingBackpackDuffelSyndicateC4tBundle
+  cost: 7750
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateC20rWorn
+  icon:
+    sprite: Objects/Weapons/Guns/SMGs/c20r.rsi
+    state: icon
+  product: WeaponSubMachineGunC20rWorn
+  cost: 3500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateBulldogWorn
+  icon:
+    sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi
+    state: icon
+  product: WeaponShotgunBulldogWorn
+  cost: 4000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateL6Worn
+  icon:
+    sprite: Objects/Weapons/Guns/LMGs/l6.rsi
+    state: icon
+  product: WeaponLightMachineGunL6Worn
+  cost: 4500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketSyndicateSKM24Worn
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm24/Syndicate/big.rsi
+    state: base
+  product: WeaponRifleSKM24SyndiWorn
+  cost: 4000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketBaron
+
+# endregion

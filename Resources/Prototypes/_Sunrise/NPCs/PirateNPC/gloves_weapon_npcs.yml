@@ -1254,8 +1254,8 @@
   categories: [ HideSpawnMenu ]
 
 - type: entity
-  parent: [ClothingHandsNoGloves, SovietArmorFlak, SovietMeleeNoArc]
-  id: ClothingHandsSovietFlakPKM
+  parent: [ClothingHandsSKM28, SovietArmorFlak, SovietMeleeNoArc]
+  id: ClothingHandsSovietFlakSKM28
   categories: [ HideSpawnMenu ]
 
 - type: entity

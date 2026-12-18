@@ -24,3 +24,7 @@ shipyard-vessel-pirate-brass-name = «Латунь»
 shipyard-vessel-pirate-brass-description = Большой пиратский корабль с местом для оборудования.
 shipyard-vessel-pirate-klin-rassveta-name = «Клин Рассвета»
 shipyard-vessel-pirate-klin-rassveta-description = Большой пиратский корабль с мощным оснащением.
+shipyard-vessel-pirate-asteroid-name = «Астероид»
+shipyard-vessel-pirate-asteroid-description = Шахтёрский шаттл для работы в поясе астероидов.
+shipyard-vessel-pirate-manowar-name = «Ман-О-Вар»
+shipyard-vessel-pirate-manowar-description = Компактный пиратский шаттл для небольшой команды.

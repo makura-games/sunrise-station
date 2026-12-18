@@ -35,6 +35,11 @@ public sealed partial class PiratesRuleComponent : Component
     public int TotalMoneyCollected;
 
     /// <summary>
+    /// Total amount of money spent by pirates during the round.
+    /// </summary>
+    public int TotalMoneySpent;
+
+    /// <summary>
     /// Last known balances for pirate station accounts.
     /// </summary>
     public Dictionary<ProtoId<CargoAccountPrototype>, int> LastBalance = new();

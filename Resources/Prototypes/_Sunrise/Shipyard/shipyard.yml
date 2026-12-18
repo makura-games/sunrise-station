@@ -140,6 +140,22 @@
   sellRate: 0.8
 
 - type: shipyardVessel
+  id: PirateShipAsteroid
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-asteroid-name
+  description: shipyard-vessel-pirate-asteroid-description
+  price: 2
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/asteroid.yml
+
+- type: shipyardVessel
+  id: PirateShipManowar
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-manowar-name
+  description: shipyard-vessel-pirate-manowar-description
+  price: 5
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/manowar.yml
+
+- type: shipyardVessel
   id: PirateShipBocakillo
   parent: BasePirateShip
   name: shipyard-vessel-pirate-bocakillo-name

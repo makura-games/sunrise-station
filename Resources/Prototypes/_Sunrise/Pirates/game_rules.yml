@@ -63,6 +63,9 @@
   - type: RuleGrids
   - type: AntagSelection
     agentName: pirate-list-start
+  - type: AntagObjectives
+    objectives:
+    - SunrisePirateSurviveObjective
   - type: AntagLoadProfileRule
   - type: DynamicRuleCost
     cost: 150

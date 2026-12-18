@@ -19,6 +19,41 @@
   - type: BrokenSafetyDefect
 
 - type: entity
+  parent: WeaponRifleSKM28
+  id: WeaponRifleSKM28Worn
+  suffix: Second Hand
+  components:
+  - type: RandomDefects
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 0.4
+    jamChance: 0.1
+  - type: GunSpreadDefect
+    prob: 0.4
+    minAngleMin: 12
+    minAngleMax: 28
+    maxAngleMin: 28
+    maxAngleMax: 48
+  - type: BrokenSafetyDefect
+
+- type: entity
+  parent: WeaponShotgunType23
+  id: WeaponShotgunType23Worn
+  suffix: Second Hand
+  components:
+  - type: RandomDefects
+  - type: GunJamDefect
+    prob: 0.4
+    jamChance: 0.1
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 8
+    minAngleMax: 20
+    maxAngleMin: 20
+    maxAngleMax: 38
+  - type: BrokenSafetyDefect
+
+- type: entity
   parent: SunriseWeaponPistolAPS
   id: SunriseWeaponPistolAPSWorn
   suffix: Second Hand

@@ -595,6 +595,47 @@
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   - SovietSoldierBase
+  id: MobSovietT1SКМ28
+  components:
+  - type: TTS
+    voice: TfHeavy
+  - type: Loadout
+    prototypes:
+    - MobSovietGearRangedT1SKM28
+  - type: MovementSpeedModifier
+    baseSprintSpeed: 3.5
+  - type: BatteryAmmoProvider
+    proto: CartridgeHeavyRifleRFMJ
+    fireCost: 1
+  - type: BatterySelfRecharger
+    autoRechargePauseTime: 0.8
+    autoRechargeRate: 999
+  - type: Battery
+    maxCharge: 3
+    startingCharge: 3
+  - type: Gun
+    showExamineText: false
+    fireRate: 10
+    minAngle: 3
+    maxAngle: 16
+    angleIncrease: 1.5
+    angleDecay: 12
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/_Sunrise/Weapons/Guns/Rifles/skm28/skm28_shot.ogg
+      params:
+        pitch: 0.5
+    soundEmpty:
+      path: /Audio/_Sunrise/Effects/silence.ogg
+
+- type: entity
+  name: soldier
+  parent:
+  - MobMovementSpeedModifierRanged
+  - MobSovietBase
+  - SovietSoldierBase
   id: MobSovietT1Dp28
   components:
   - type: TTS
@@ -630,51 +671,6 @@
   - type: EyeCursorOffset
     maxOffset: 3
     pvsIncrease: 0.3
-
-- type: entity
-  name: soldier
-  parent:
-  - MobMovementSpeedModifierRanged
-  - MobSovietBase
-  - SovietSoldierBase
-  id: MobSovietT1PKM
-  components:
-  - type: TTS
-    voice: TfHeavy
-  - type: Loadout
-    prototypes:
-    - MobSovietGearRangedT1PKM
-  - type: MovementSpeedModifier
-    baseSprintSpeed: 2.8
-  - type: BatteryAmmoProvider
-    proto: CartridgeHeavyRifleRFMJ
-    fireCost: 1
-  - type: BatterySelfRecharger
-    autoRechargePauseTime: 4
-    autoRechargeRate: 999
-  - type: Battery
-    maxCharge: 25
-    startingCharge: 25
-  - type: Gun
-    showExamineText: false
-    fireRate: 6.5
-    minAngle: 5
-    maxAngle: 60
-    angleIncrease: 1
-    angleDecay: 20
-    selectedMode: FullAuto
-    availableModes:
-    - FullAuto
-    soundGunshot:
-      collection: m249 # Sunrise-Edit
-      params:
-        volume: 10
-        pitch: 1.1
-    soundEmpty:
-      path: /Audio/_Sunrise/Effects/silence.ogg
-  - type: EyeCursorOffset
-    maxOffset: 2
-    pvsIncrease: 0.2
 
 - type: entity
   name: soldier
@@ -890,49 +886,6 @@
       state: equipped-MASK
     - sprite: _Sunrise/Clothing/Head/Hats/beret_atmos.rsi
       state: equipped-HELMET
-
-- type: entity
-  name: marine
-  parent:
-  - MobSovietMarineMelee
-  - MobMovementSpeedModifierRanged
-  - MobSovietBase
-  id: MobSovietT2Revolver
-  description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
-  components:
-  - type: TTS
-    voice: Punisher
-  - type: Loadout
-    prototypes:
-    - MobSovietGearRangedT2
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - sprite: _Sunrise/Mobs/Species/Templates/human.rsi
-      state: human
-    - sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/alcoholichka.rsi
-      state: equipped-INNERCLOTHING
-    - sprite: Clothing/OuterClothing/Coats/hos_trenchcoat.rsi
-      state: equipped-OUTERCLOTHING
-    - sprite: Clothing/Mask/merc.rsi
-      state: equipped-MASK
-    - sprite: _Sunrise/Clothing/Head/Hats/beret_atmos.rsi
-      state: equipped-HELMET
-  - type: BasicEntityAmmoProvider
-    proto: CartridgePistol40SP
-    capacity: 8
-    count: 8
-  - type: Gun
-    showExamineText: false
-    minAngle: 11
-    maxAngle: 25
-    angleIncrease: 3
-    angleDecay: 3
-    fireRate: 2
-    selectedMode: SemiAuto
-    availableModes:
-    - SemiAuto
-    soundGunshot: /Audio/Weapons/Guns/Gunshots/pistol.ogg
 
 - type: entity
   name: marine ranger
@@ -1920,7 +1873,6 @@
       - MobSovietT1MosinAlt
       - MobSovietT2Bottle
       - MobSovietT2Finka
-      - MobSovietT2Revolver
       - MobSovietT2Rifle
       - MobSovietT2RifleW
       - MobSovietT3Shotgun
@@ -2027,6 +1979,47 @@
     offset: 1
     table: !type:NestedSelector
       tableId: SovietInfantry2SquadTable
+    deleteSpawnerAfterSpawn: true
+
+- type: entityTable
+  id: SovietInfantry3SquadTable
+  table: !type:AllSelector
+    children:
+    - !type:EntSelector
+      id: MobSovietT1SerzhantSMG
+      prob: 1
+    - !type:EntSelector
+      id: MobSovietT1Dp28
+      prob: 1
+    - !type:EntSelector
+      id: MobSovietT1SКМ28
+      prob: 1
+    - !type:EntSelector
+      id: MobSovietT1SКМ28
+      prob: 1
+    - !type:EntSelector
+      id: MobSovietT1SКМ28
+      prob: 1
+    - !type:EntSelector
+      id: MobSovietT1Medic
+      prob: 1
+
+- type: entity
+  name: soviet infantry squad 3 spawner
+  id: SovietSquadInfantry3
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _Sunrise/Structures/Decoration/banner.rsi
+      state: banner_ussp
+    - sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm28/Base/big.rsi
+      state: icon
+  - type: EntityTableSpawner
+    offset: 1
+    table: !type:NestedSelector
+      tableId: SovietInfantry3SquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
@@ -2149,7 +2142,7 @@
       id: MobSovietT1SLRifle
       prob: 1
     - !type:EntSelector
-      id: MobSovietT1PKM
+      id: MobSovietT1Dp28
       prob: 1
 
 - type: entity

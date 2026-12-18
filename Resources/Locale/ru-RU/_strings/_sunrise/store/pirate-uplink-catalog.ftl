@@ -57,5 +57,3 @@ uplink-base-scooner-name = Найм Фрилансера
 uplink-base-scooner-desc = Найм и вызов прямиком к вам пирата что согласиться на вашу авантюру, имеет базовое снаряжение.
 uplink-scrapper-scooner-name = Найм Мусорщика
 uplink-scrapper-scooner-desc = Найм и вызов прямиком к вам члена банды мусорщиков что может согласиться на вашу авантюру, имеет базовое снаряжение и немного дублонов с собой.
-pirate-exchanger-credits-name = Кредиты за дублон
-pirate-exchanger-credits-desc = Обменять один дублон на 250 кредитов.

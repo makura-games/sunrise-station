@@ -28,7 +28,6 @@ entities:
     - type: MetaData
       name: Man-O-War
     - type: Transform
-      parent: invalid
       pos: -0.59375,-0.17708331
     - type: MapGrid
       chunks:
@@ -603,7 +602,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 1.5,3.5
-- proto: BaseComputerAiAccess
+- proto: ComputerIFF
   entities:
   - uid: 90
     components:
@@ -1532,28 +1531,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,9.5
-- proto: CossackSpawner
-  entities:
-  - uid: 362
-    components:
-    - type: Transform
-      parent: 1
-      pos: -2.5,5.5
-  - uid: 363
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,5.5
-  - uid: 364
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,1.5
-  - uid: 365
-    components:
-    - type: Transform
-      parent: 1
-      pos: -2.5,1.5
 - proto: CrateEmergencyEVA
   entities:
   - uid: 93
