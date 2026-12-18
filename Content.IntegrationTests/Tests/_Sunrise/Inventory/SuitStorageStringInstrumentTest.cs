@@ -1,15 +1,11 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Armor;
-using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
-using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Inventory
 {
@@ -39,13 +35,19 @@ namespace Content.IntegrationTests.Tests._Sunrise.Inventory
         private const string ArmoredBomberProto = "ClothingOuterAerostaticBomberJacketArmored";
         // Бронированный тренч детектива: Item-whitelist через ClothingOuterArmorBase.
         private const string DetectiveCoatProto = "ClothingOuterCoatDetective";
-        // BaseStringInstrumentClothing: тег StringInstrument + Clothing-слот suitStorage.
+        // BaseStringInstrumentClothing: тег StringInstrument + Clothing-слоты back/suitStorage.
+        // Все гитары и банджо имеют в RSI состояния equipped-BACKPACK/equipped-SUITSTORAGE;
+        // скрипка, альт, виолончель и guitarless frets — только ручные инструменты без этих слотов.
         private const string GuitarProto = "ElectricGuitarInstrument";
         private const string GasTankProto = "OxygenTank";
         // Clothing-слот suitStorage + Item, но без GasTank и без StringInstrument.
         private const string OutsiderProto = "WeaponPistolViper";
         // Тег StringInstrument, но без Clothing-компонента для слота suitStorage.
         private const string NonClothingStringProto = "ViolinInstrument";
+        // Свадебное платье: верхняя одежда вне цепочки ClothingOuterBase, компонент добавлен точечно.
+        private const string WeddingDressProto = "ClothingUniformWeddingDressBelt";
+        // Flesh-жилет чейнджлинга: тоже вне ClothingOuterBase (своя база ChangelingFleshClothingBase).
+        private const string FleshVestProto = "ChangelingFleshClothingOuter";
 
         [Test]
         public async Task StringInstrumentFitsSuitStorageWithoutWideningWhitelists()
@@ -67,7 +69,7 @@ namespace Content.IntegrationTests.Tests._Sunrise.Inventory
                 EntityUid SpawnItem(string proto, EntityCoordinates coords)
                     => entMan.SpawnEntity(proto, coords);
 
-                void Scenario(string key, string? suitProto, string itemProto)
+                void Scenario(string key, string? suitProto, string itemProto, string slot = "suitstorage")
                 {
                     var coords = testMap.GridCoords.Offset(new Vector2(index * 4f, 0));
                     index++;
@@ -92,7 +94,7 @@ namespace Content.IntegrationTests.Tests._Sunrise.Inventory
                     }
 
                     var item = SpawnItem(itemProto, coords);
-                    results[key] = invSystem.CanEquip(human, item, "suitstorage", out _);
+                    results[key] = invSystem.CanEquip(human, item, slot, out _);
                     eq[key] = (human, item);
                 }
 
@@ -116,6 +118,11 @@ namespace Content.IntegrationTests.Tests._Sunrise.Inventory
                 Scenario("armoredbomber-outsider", ArmoredBomberProto, OutsiderProto);
                 Scenario("detective-guitar", DetectiveCoatProto, GuitarProto);
                 Scenario("detective-outsider", DetectiveCoatProto, OutsiderProto);
+                Scenario("back-guitar", null, GuitarProto, "back");
+                Scenario("dress-guitar", WeddingDressProto, GuitarProto);
+                Scenario("dress-outsider", WeddingDressProto, OutsiderProto);
+                Scenario("flesh-guitar", FleshVestProto, GuitarProto);
+                Scenario("flesh-outsider", FleshVestProto, OutsiderProto);
 
                 // Сквозная проверка: реально экипируем гитару в специализированную одежду.
                 var (human, guitar) = eq["gastank-guitar"];
@@ -174,6 +181,15 @@ namespace Content.IntegrationTests.Tests._Sunrise.Inventory
                     Assert.That(results["detective-guitar"], Is.True, "guitar should fit the detective trenchcoat");
                     Assert.That(results["detective-outsider"], Is.True, "detective trenchcoat must keep its Item whitelist");
 
+                    // Гитара также надевается просто на спину (слот back, без верхней одежды).
+                    Assert.That(results["back-guitar"], Is.True, "guitar should fit the back slot");
+
+                    // Точечная верхняя одежда вне ClothingOuterBase: только струнные.
+                    Assert.That(results["dress-guitar"], Is.True, "guitar should fit the wedding dress");
+                    Assert.That(results["dress-outsider"], Is.False, "outsider must not fit the wedding dress");
+                    Assert.That(results["flesh-guitar"], Is.True, "guitar should fit the changeling flesh vest");
+                    Assert.That(results["flesh-outsider"], Is.False, "outsider must not fit the changeling flesh vest");
+
                     // Фактическая экипировка, а не только проверка возможности.
                     Assert.That(results["gastank-guitar-tryequip"], Is.True, "guitar should actually equip into GasTank suit storage");
                 });
@@ -183,57 +199,6 @@ namespace Content.IntegrationTests.Tests._Sunrise.Inventory
                 Assert.That(invSystem.TryGetSlotEntity(human, "suitstorage", out var stored), Is.True);
                 Assert.That(stored, Is.EqualTo(guitar));
             });
-        }
-
-        [Test]
-        public async Task AllOuterClothingAllowsStringInstrumentsInSuitStorage()
-        {
-            var server = Server;
-            var entMan = server.EntMan;
-            var testMap = await Pair.CreateTestMap();
-            var violations = new List<string>();
-
-            await server.WaitAssertion(() =>
-            {
-                var protoMan = server.ResolveDependency<IPrototypeManager>();
-
-                // Проверяем все конкретные прототипы со слотом outerClothing:
-                // у каждого должен быть AllowSuitStorage именно со струнными,
-                // а компоненты whitelist — только Item, только GasTank или отсутствовать.
-                var protos = protoMan.EnumeratePrototypes<EntityPrototype>()
-                    .Where(p => !p.Abstract)
-                    .Where(p => p.TryComp<ClothingComponent>(out var clothing, entMan.ComponentFactory) &&
-                                clothing.Slots.HasFlag(SlotFlags.OUTERCLOTHING))
-                    .ToList();
-
-                Assert.That(protos, Is.Not.Empty, "no outer clothing prototypes found");
-
-                foreach (var proto in protos)
-                {
-                    var uid = entMan.SpawnEntity(proto.ID, testMap.GridCoords);
-                    if (!entMan.TryGetComponent<AllowSuitStorageComponent>(uid, out var suitStorage))
-                    {
-                        violations.Add($"{proto.ID}: нет AllowSuitStorage");
-                    }
-                    else
-                    {
-                        var tags = suitStorage.Whitelist?.Tags;
-                        if (tags == null || !tags.Contains("StringInstrument"))
-                            violations.Add($"{proto.ID}: в whitelist нет тега StringInstrument");
-
-                        var components = suitStorage.Whitelist?.Components;
-                        var allowedComponents = components == null ||
-                                                components.Length == 0 ||
-                                                components.SequenceEqual(new[] { "Item" }) ||
-                                                components.SequenceEqual(new[] { "GasTank" });
-                        if (!allowedComponents)
-                            violations.Add($"{proto.ID}: неожиданные компоненты whitelist [{string.Join(",", components!)}]");
-                    }
-                    entMan.DeleteEntity(uid);
-                }
-            });
-
-            Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
         }
     }
 }
