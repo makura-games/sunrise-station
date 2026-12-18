@@ -143,11 +143,38 @@ def test_ftl_audit_parity_proto_and_cs(tmp_path: Path) -> None:
     assert "error" in miss_res
     assert len(miss_res["matched_dirs"]) >= 1
 
-    # cs_path_prefix traversal outside repo_root is rejected
+    # cs_path_prefix traversal outside repo_root is rejected even when ../outside exists
+    isolated = tmp_path / "isolated"
+    iso_repo = isolated / "repo"
+    (iso_repo / "Resources" / "Locale" / "ru-RU" / "_sunrise").mkdir(parents=True)
+    (iso_repo / "Resources" / "Locale" / "en-US" / "_Sunrise").mkdir(parents=True)
+    (iso_repo / "Resources" / "Locale" / "ru-RU" / "_sunrise" / "a.ftl").write_text(
+        "clockwork-item-name = X\n", encoding="utf-8"
+    )
+    (iso_repo / "Resources" / "Locale" / "en-US" / "_Sunrise" / "a.ftl").write_text(
+        "clockwork-item-name = X\n", encoding="utf-8"
+    )
+    (iso_repo / "Content.Shared").mkdir(parents=True)
+    (iso_repo / "Content.Shared" / "Inside.cs").write_text(
+        'Loc.GetString("clockwork-item-name");\n', encoding="utf-8"
+    )
+    outside_cs = isolated / "outside"
+    outside_cs.mkdir(parents=True)
+    (outside_cs / "Secret.cs").write_text(
+        'Loc.GetString("missing-secret-key");\n', encoding="utf-8"
+    )
+    iso_proto = ProtoIndex(iso_repo)
+    iso_ftl = FtlIndex(iso_repo)
     trav_res = audit_ftl(
-        repo, proto_idx, ftl_idx, path_prefix="_Sunrise", cs_path_prefix="../outside"
+        iso_repo, iso_proto, iso_ftl, path_prefix="_Sunrise", cs_path_prefix="../outside"
     )
     assert "error" in trav_res["cs_check"]
+
+    ok_cs_res = audit_ftl(
+        iso_repo, iso_proto, iso_ftl, path_prefix="_Sunrise", cs_path_prefix="Content.Shared"
+    )
+    assert "error" not in ok_cs_res["cs_check"]
+    assert ok_cs_res["cs_check"]["keys_referenced"] == 1
 
     # Malformed RSI meta.json returns diagnostic error instead of crashing
     bad_rsi = repo / "Resources" / "Textures" / "Bad.rsi"

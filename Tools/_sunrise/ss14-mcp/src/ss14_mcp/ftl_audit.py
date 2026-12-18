@@ -11,9 +11,137 @@ from .config import resolve_case_insensitive_path, to_posix_rel
 from .proto_index import ProtoIndex
 
 _FTL_KEY_RE = re.compile(r"^([A-Za-z0-9_-]+)\s*=", re.MULTILINE)
+_FTL_ATTR_RE = re.compile(r"^[ \t]+\.([A-Za-z0-9_-]+)\s*=")
 _LOC_CALL_RE = re.compile(
     r'\bLoc\.(?:Try)?GetString\s*\(\s*"([A-Za-z0-9_.-]+)"'
 )
+
+
+def _extract_ftl_keys(text: str) -> list[str]:
+    """Extract Fluent message keys and <message>.<attribute> keys."""
+    keys: list[str] = []
+    current_msg: str | None = None
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        m_msg = _FTL_KEY_RE.match(line)
+        if m_msg:
+            current_msg = m_msg.group(1)
+            keys.append(current_msg)
+            continue
+        if current_msg is not None:
+            m_attr = _FTL_ATTR_RE.match(line)
+            if m_attr:
+                keys.append(f"{current_msg}.{m_attr.group(1)}")
+    return keys
+
+
+def _strip_cs_comments_and_non_loc_strings(text: str) -> str:
+    """Strip C# comments and string literals that are not arguments to Loc.(Try)GetString."""
+    out: list[str] = []
+    n = len(text)
+    i = 0
+    in_line = False
+    in_block = False
+    in_str = False
+    in_verbatim = False
+    in_char = False
+
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if in_line:
+            if ch == "\n":
+                in_line = False
+                out.append(ch)
+            else:
+                out.append(" ")
+            i += 1
+            continue
+        if in_block:
+            if ch == "*" and nxt == "/":
+                in_block = False
+                out.append("  ")
+                i += 2
+                continue
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+        if in_verbatim:
+            if ch == '"':
+                if nxt == '"':
+                    out.append("  ")
+                    i += 2
+                    continue
+                in_verbatim = False
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+        if in_char:
+            if ch == "\\" and i + 1 < n:
+                out.append("  ")
+                i += 2
+                continue
+            if ch == "'":
+                in_char = False
+            out.append(" ")
+            i += 1
+            continue
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                out.append("  ")
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+
+        if ch == "/" and nxt == "/":
+            in_line = True
+            out.append("  ")
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_block = True
+            out.append("  ")
+            i += 2
+            continue
+        if ch == "@" and nxt == '"':
+            in_verbatim = True
+            out.append("  ")
+            i += 2
+            continue
+        if ch == '"':
+            # Keep string literal intact if immediately preceded by Loc.(Try)GetString(
+            prefix = "".join(out[-32:])
+            if re.search(r"\bLoc\.(?:Try)?GetString\s*\(\s*$", prefix):
+                end = i + 1
+                while end < n:
+                    if text[end] == "\\" and end + 1 < n:
+                        end += 2
+                        continue
+                    if text[end] == '"':
+                        end += 1
+                        break
+                    end += 1
+                out.append(text[i:end])
+                i = end
+                continue
+            in_str = True
+            out.append(" ")
+            i += 1
+            continue
+        if ch == "'":
+            in_char = True
+            out.append(" ")
+            i += 1
+            continue
+
+        out.append(ch)
+        i += 1
+    return "".join(out)
 _SKIP_CS_DIRS = {"bin", "obj", ".git", ".vs", "node_modules"}
 _NORM_SEP_RE = re.compile(r"[-_\s]+")
 
@@ -91,7 +219,7 @@ class FtlIndex:
                 for rel, p, sig in changed:
                     try:
                         text = p.read_text(encoding="utf-8-sig", errors="replace")
-                        file_keys[rel] = _FTL_KEY_RE.findall(text)
+                        file_keys[rel] = _extract_ftl_keys(text)
                         stats[rel] = sig
                     except OSError:
                         file_keys[rel] = []
@@ -211,7 +339,8 @@ def _collect_cs_loc_keys(
             text = cs_file.read_text(encoding="utf-8-sig", errors="replace")
         except OSError:
             continue
-        for match in _LOC_CALL_RE.finditer(text):
+        cleaned_cs = _strip_cs_comments_and_non_loc_strings(text)
+        for match in _LOC_CALL_RE.finditer(cleaned_cs):
             loc_key = match.group(1)
             line_no = text.count("\n", 0, match.start()) + 1
             key_locations.setdefault(loc_key, []).append(f"{rel}:{line_no}")

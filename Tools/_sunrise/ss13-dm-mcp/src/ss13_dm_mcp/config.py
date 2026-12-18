@@ -41,7 +41,7 @@ class RepoConfig:
                 key = self.default_name
                 root = self.repos[key]
             elif self.default_path is not None:
-                key = "default"
+                key = self._non_colliding_default_label()
                 root = self.default_path
             else:
                 key = next(iter(self.repos))
@@ -59,7 +59,7 @@ class RepoConfig:
                     key = self.default_name
                     root = self.repos[key]
                 elif self.default_path is not None:
-                    key = "default"
+                    key = self._non_colliding_default_label()
                     root = self.default_path
                 else:
                     available = ", ".join(sorted(self.repos.keys()))
@@ -77,6 +77,12 @@ class RepoConfig:
                 f"Configured SS13 repository '{key}' path does not exist or is not a directory: {root}"
             )
         return key, root
+
+    def _non_colliding_default_label(self) -> str:
+        candidate = "default_path"
+        while candidate.lower() in self._lower_map:
+            candidate = f"_{candidate}"
+        return candidate
 
 
 def load_repo_config(env: Mapping[str, str] | None = None) -> RepoConfig:
@@ -113,14 +119,14 @@ def load_repo_config(env: Mapping[str, str] | None = None) -> RepoConfig:
                 break
         if matched_name is not None:
             default_name = matched_name
-        elif "default" not in repos:
+        elif not any(k.lower() == "default" for k in repos):
             repos["default"] = resolved_default
             default_name = "default"
         else:
-            # Preserve explicit SS13_REPOS["default"]; keep SS13_REPO_PATH as unnamed default_path
+            # Preserve explicit SS13_REPOS["default"] (any case); keep SS13_REPO_PATH as separate default_path
             default_path = resolved_default
     elif repos:
-        default_name = "default" if "default" in repos else next(iter(repos))
+        default_name = next((k for k in repos if k.lower() == "default"), next(iter(repos)))
 
     return RepoConfig(default_name=default_name, repos=repos, default_path=default_path)
 

@@ -18,16 +18,13 @@ _INHERITED_MODULES = {
 _MARKER_REQUIRED_EXTS = {".cs", ".yml", ".yaml", ".ftl", ".xaml"}
 
 _MARKER_LINE_RE = re.compile(
-    r"(?://|#)\s*Sunrise[- ]Edit\b|<!--\s*Sunrise[- ]Edit\b",
-    re.IGNORECASE,
+    r"(?://|#)\s*Sunrise\s+(?:edit|added)\b|<!--\s*Sunrise\s+(?:edit|added)\b"
 )
 _MARKER_START_RE = re.compile(
-    r"(?://|#)\s*Sunrise\s+(?:edit|added)\s+start\b",
-    re.IGNORECASE,
+    r"(?://|#)\s*Sunrise\s+(?:edit|added)\s+start\b|<!--\s*Sunrise\s+(?:edit|added)\s+start\b"
 )
 _MARKER_END_RE = re.compile(
-    r"(?://|#)\s*Sunrise\s+(?:edit|added)\s+end\b",
-    re.IGNORECASE,
+    r"(?://|#)\s*Sunrise\s+(?:edit|added)\s+end\b|<!--\s*Sunrise\s+(?:edit|added)\s+end\b"
 )
 _LEGACY_START_RE = re.compile(r"(?://|#)\s*Sunrise-Start\b", re.IGNORECASE)
 _LEGACY_END_RE = re.compile(r"(?://|#)\s*Sunrise-End\b", re.IGNORECASE)
@@ -104,11 +101,12 @@ def _extract_added_diff_info(
         res = _run_git(repo_root, ["diff", "--unified=0", base_ref, "--", rel_path])
         text = res.stdout
     else:
-        res_u = _run_git(repo_root, ["diff", "--unified=0", "--", rel_path])
-        res_s = _run_git(
-            repo_root, ["diff", "--cached", "--unified=0", "--", rel_path]
-        )
-        text = f"{res_u.stdout}\n{res_s.stdout}"
+        res = _run_git(repo_root, ["diff", "--unified=0", "HEAD", "--", rel_path])
+        if res.returncode != 0:
+            res = _run_git(
+                repo_root, ["diff", "--cached", "--unified=0", "--", rel_path]
+            )
+        text = res.stdout
 
     added: list[str] = []
     added_lines: list[int] = []

@@ -85,7 +85,11 @@ def parse_dmi_description(description: str) -> ParsedDmi:
             return
         dirs = int(current.get("dirs", 1))
         frames = int(current.get("frames", 1))
-        tile_count = max(0, dirs * frames)
+        if dirs <= 0 or frames <= 0:
+            raise ValueError(
+                f"Invalid DMI state '{current['name']}': dirs={dirs}, frames={frames} must be positive."
+            )
+        tile_count = dirs * frames
         states.append(
             DmiStateMeta(
                 name=current["name"],

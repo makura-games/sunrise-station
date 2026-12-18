@@ -40,15 +40,23 @@ public sealed partial class SampleComponent : Component
 """,
         encoding="utf-8",
     )
-    cs2 = repo / "Content.Server" / "SampleComponent.Server.cs"
+    cs2 = repo / "Content.Shared" / "SampleComponent.Partial.cs"
     cs2.write_text(
         """
-namespace Content.Server.Test;
+namespace Content.Shared.Test;
 
 public sealed partial class SampleComponent
 {
     [DataField]
     public bool ServerOnly = true;
+
+    public void HelperWithDefault(int x = 1)
+    {
+        var y = x;
+    }
+
+    [DataField]
+    public int AfterMethod = 2;
 }
 """,
         encoding="utf-8",
@@ -63,7 +71,7 @@ public sealed partial class SampleComponent
     assert res["auto_generate_component_state"] is True
     assert res["auto_generate_component_pause"] is True
     assert len(res["files"]) == 2
-    assert res["data_fields_count"] == 4
+    assert res["data_fields_count"] == 5
 
     by_yaml = {f["yaml_name"]: f for f in res["data_fields"]}
     assert by_yaml["speed"]["required"] is True
@@ -72,11 +80,14 @@ public sealed partial class SampleComponent
     assert by_yaml["customTag"]["cs_name"] == "Label"
     assert by_yaml["nextTick"]["auto_paused"] is True
     assert by_yaml["serverOnly"]["default"] == "true"
+    assert by_yaml["afterMethod"]["default"] == "2"
 
     # Incremental mtime update
     assert idx.ensure_fresh() is False
     cs2.write_text(
         """
+namespace Content.Shared.Test;
+
 public sealed partial class SampleComponent
 {
     [DataField]
@@ -153,3 +164,41 @@ def test_regression_borg_chassis_component() -> None:
         "HasMindState",
         "BatteryAlert",
     }.issubset(borg_names)
+
+
+def test_ambiguous_components_across_namespaces_and_assemblies(tmp_path: Path) -> None:
+    repo = _make_mini_repo(tmp_path)
+    (repo / "Content.Shared" / "DupComponent.cs").write_text(
+        """
+namespace Content.Shared.Alpha;
+
+[RegisterComponent]
+public sealed partial class DupComponent : Component
+{
+    [DataField]
+    public int AlphaField = 1;
+}
+""",
+        encoding="utf-8",
+    )
+    (repo / "Content.Server" / "DupComponent.cs").write_text(
+        """
+namespace Content.Server.Beta;
+
+[RegisterComponent, NetworkedComponent]
+public sealed partial class DupComponent : Component
+{
+    [DataField]
+    public string BetaField = "x";
+}
+""",
+        encoding="utf-8",
+    )
+    idx = ComponentIndex(repo)
+    res = idx.inspect_component("Dup")
+    assert res.get("ambiguous") is True
+    assert len(res["variants"]) == 2
+    fqn_res = idx.inspect_component("Content.Server.Beta.DupComponent")
+    assert fqn_res.get("ambiguous") is not True
+    assert fqn_res["networked"] is True
+    assert [f["yaml_name"] for f in fqn_res["data_fields"]] == ["betaField"]

@@ -9,7 +9,7 @@ description = "Local read-only MCP server for Space Station 13 (DreamMaker .dm /
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "mcp>=1.2.0",
+    "mcp>=2.0.0",
     "Pillow>=10.0",
 ]
 

@@ -51,11 +51,12 @@ _BUILTIN_ROOT_PARENTS: dict[str, str] = {
 }
 
 
-def _scan_dm_files(root_dir: Path) -> dict[str, tuple[Path, tuple[int, int]]]:
-    """Fast recursive scan of .dm files returning {posix_rel: (Path, (mtime_ns, size))}."""
+def _scan_dm_files(root_dir: Path) -> tuple[dict[str, tuple[Path, tuple[int, int]]], list[str]]:
+    """Fast recursive scan of .dm files returning ({posix_rel: (Path, (mtime_ns, size))}, failed_prefixes)."""
     found: dict[str, tuple[Path, tuple[int, int]]] = {}
+    failed_prefixes: list[str] = []
     if not root_dir.is_dir():
-        return found
+        return found, [""]
 
     stack: list[tuple[Path, str]] = [(root_dir, "")]
     while stack:
@@ -73,8 +74,68 @@ def _scan_dm_files(root_dir: Path) -> dict[str, tuple[Path, tuple[int, int]]]:
                         rel = f"{prefix}/{name}" if prefix else name
                         found[rel] = (Path(entry.path), (st.st_mtime_ns, st.st_size))
         except OSError:
+            failed_prefixes.append(prefix)
             continue
-    return found
+    return found, failed_prefixes
+
+
+def _is_under_any_prefix(rel: str, prefixes: list[str]) -> bool:
+    for p in prefixes:
+        if p == "" or rel == p or rel.startswith(f"{p}/"):
+            return True
+    return False
+
+
+_INCLUDE_RE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.MULTILINE)
+
+
+def _resolve_dme_include_order(root_dir: Path, repo_name: str) -> dict[str, int]:
+    """Resolve .dm compilation order from the root .dme #include graph."""
+    if not root_dir.is_dir():
+        return {}
+    dme_files = sorted(root_dir.glob("*.dme"))
+    if not dme_files:
+        return {}
+    chosen: Path | None = None
+    if len(dme_files) == 1:
+        chosen = dme_files[0]
+    else:
+        for dme in dme_files:
+            if dme.stem.lower() == repo_name.lower():
+                chosen = dme
+                break
+    if chosen is None:
+        return {}
+
+    rank: dict[str, int] = {}
+    visited: set[Path] = set()
+    root_resolved = root_dir.resolve()
+
+    def _walk(file_path: Path) -> None:
+        try:
+            resolved = file_path.resolve()
+            resolved.relative_to(root_resolved)
+        except (OSError, ValueError):
+            return
+        if resolved in visited or not resolved.is_file():
+            return
+        visited.add(resolved)
+
+        if resolved.suffix.lower() == ".dm":
+            rel = to_posix_rel(resolved, root_resolved)
+            if rel not in rank:
+                rank[rel] = len(rank)
+
+        try:
+            text = resolved.read_text(encoding="utf-8-sig", errors="replace")
+        except OSError:
+            return
+        for m in _INCLUDE_RE.finditer(text):
+            inc_rel = m.group(1).replace("\\", "/")
+            _walk(resolved.parent / inc_rel)
+
+    _walk(chosen)
+    return rank
 
 
 def _find_enclosing_scope(scopes: list[ScopeSpan], line_no: int) -> tuple[str | None, str | None]:
@@ -120,18 +181,24 @@ class DmIndex:
 
         self.generation: int = 0
         self._initialized: bool = False
+        self._incomplete_scan: bool = False
+        self._include_rank: dict[str, int] = {}
 
     def ensure_fresh(self) -> bool:
         """Refresh added/modified/deleted .dm files. Returns True if index changed."""
-        current_by_rel = _scan_dm_files(self.repo_root)
+        current_by_rel, failed_prefixes = _scan_dm_files(self.repo_root)
 
-        removed = set(self._file_stats.keys()) - set(current_by_rel.keys())
+        removed = {
+            rel
+            for rel in self._file_stats.keys()
+            if rel not in current_by_rel and not _is_under_any_prefix(rel, failed_prefixes)
+        }
         changed: list[tuple[str, Path, tuple[int, int]]] = []
         for rel, (path, stat_sig) in current_by_rel.items():
             if self._file_stats.get(rel) != stat_sig:
                 changed.append((rel, path, stat_sig))
 
-        if self._initialized and not removed and not changed:
+        if self._initialized and not self._incomplete_scan and not removed and not changed:
             return False
 
         # Read and parse all changed files before mutating state; skip transient OSErrors
@@ -148,6 +215,8 @@ class DmIndex:
             staged_texts[rel] = text
             staged_stats[rel] = stat_sig
 
+        self._incomplete_scan = bool(failed_prefixes)
+
         if not removed and not staged_parsed:
             return False
 
@@ -161,6 +230,7 @@ class DmIndex:
             self._file_texts[rel] = staged_texts[rel]
             self._file_parsed[rel] = staged_parsed[rel]
 
+        self._include_rank = _resolve_dme_include_order(self.repo_root, self.repo_name)
         self._rebuild_indices()
         self._initialized = True
         self.generation += 1
@@ -174,7 +244,7 @@ class DmIndex:
         self.defines_by_name.clear()
         self.all_known_types.clear()
 
-        for rel in sorted(self._file_parsed.keys()):
+        for rel in sorted(self._file_parsed.keys(), key=lambda r: (self._include_rank.get(r, 10**9), r)):
             parsed = self._file_parsed[rel]
 
             for tp, lines in parsed.type_locations.items():
@@ -260,11 +330,13 @@ class DmIndex:
 
         # Merge vars root -> child so child overrides parent
         merged_vars: dict[str, dict[str, Any]] = {}
+        uncertain_vars: dict[str, list[dict[str, Any]]] = {}
         for tp in reversed(chain):
+            same_type_seen: dict[str, list[dict[str, Any]]] = defaultdict(list)
             for v in self.type_vars.get(tp, ()):
                 existing = merged_vars.get(v.name)
                 var_type = v.var_type or (existing["var_type"] if existing else None)
-                merged_vars[v.name] = {
+                entry = {
                     "name": v.name,
                     "value": v.value,
                     "var_type": var_type,
@@ -273,6 +345,14 @@ class DmIndex:
                     "line": v.line,
                     "inherited": tp != norm,
                 }
+                same_type_seen[v.name].append(entry)
+                merged_vars[v.name] = entry
+
+            for vname, entries in same_type_seen.items():
+                if len(entries) > 1 and any(e["file"] not in self._include_rank for e in entries):
+                    for e in entries:
+                        e["uncertain"] = True
+                    uncertain_vars[vname] = entries
 
         # Merge procs root -> child
         merged_procs: dict[str, dict[str, Any]] = {}
@@ -291,7 +371,13 @@ class DmIndex:
                     "inherited": tp != norm,
                 }
 
-        vars_list = sorted(merged_vars.values(), key=lambda x: x["name"].lower())
+        raw_vars: list[dict[str, Any]] = []
+        for vname, entry in merged_vars.items():
+            if vname in uncertain_vars:
+                raw_vars.extend(uncertain_vars[vname])
+            else:
+                raw_vars.append(entry)
+        vars_list = sorted(raw_vars, key=lambda x: x["name"].lower())
         procs_list = sorted(merged_procs.values(), key=lambda x: x["name"].lower())
         if prefix_lower:
             vars_list = [v for v in vars_list if v["name"].lower().startswith(prefix_lower)]
@@ -348,7 +434,8 @@ class DmIndex:
             pdefs = self.type_procs.get(tp, {}).get(target_proc)
             if not pdefs:
                 continue
-            for pdef in pdefs:
+            selected_pdefs = list(reversed(pdefs)) if include_parents else [pdefs[-1]]
+            for pdef in selected_pdefs:
                 text = self._file_texts.get(pdef.file, "")
                 lines = text.splitlines()
                 start_idx = max(0, pdef.line - 1)
@@ -465,11 +552,20 @@ class DmIndex:
         rel_files = sorted(self._file_texts.keys())
         norm_subpath: str | None = None
         if subpath and subpath.strip():
-            norm_subpath = subpath.strip().replace("\\", "/").lstrip("/")
-            filtered = [f for f in rel_files if f.lower().startswith(norm_subpath.lower())]
-            if not filtered and not norm_subpath.lower().startswith("code/"):
-                alt = f"code/{norm_subpath}".lower()
-                filtered = [f for f in rel_files if f.lower().startswith(alt)]
+            norm_subpath = subpath.strip().replace("\\", "/").strip("/")
+            sub_low = norm_subpath.lower()
+            filtered = [
+                f
+                for f in rel_files
+                if f.lower() == sub_low or f.lower().startswith(f"{sub_low}/")
+            ]
+            if not filtered and not sub_low.startswith("code/"):
+                alt = f"code/{sub_low}"
+                filtered = [
+                    f
+                    for f in rel_files
+                    if f.lower() == alt or f.lower().startswith(f"{alt}/")
+                ]
             rel_files = filtered
 
         matches: list[dict[str, Any]] = []

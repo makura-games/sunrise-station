@@ -42,11 +42,19 @@ def _strip_op_wrappers(val: Any) -> Any:
                 _apply_list_patch(out, inner)
                 return out
             if isinstance(inner, dict):
-                return {k: _strip_op_wrappers(v) for k, v in inner.items()}
+                return {
+                    k: _strip_op_wrappers(v)
+                    for k, v in inner.items()
+                    if not _is_op(v, "remove")
+                }
             return [] if inner is None else _strip_op_wrappers(inner)
         if op == "index":
             return _strip_op_wrappers(val.get("__value__"))
-        return {k: _strip_op_wrappers(v) for k, v in val.items()}
+        return {
+            k: _strip_op_wrappers(v)
+            for k, v in val.items()
+            if not _is_op(v, "remove")
+        }
     if isinstance(val, list):
         if _contains_partial_list_ops(val):
             out_list: list[Any] = []

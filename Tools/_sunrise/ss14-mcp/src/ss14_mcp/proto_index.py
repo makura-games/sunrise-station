@@ -181,9 +181,13 @@ class ProtoIndex:
 
         for (proto_type, proto_id), rec in definitions.items():
             eff_parents = list(rec.parents)
+            eff_abstract = rec.abstract
             for p_rec in partials.get((proto_type, proto_id), ()):
                 if "parent" in p_rec.raw:
                     eff_parents = list(p_rec.parents)
+                if "abstract" in p_rec.raw:
+                    eff_abstract = bool(p_rec.raw["abstract"])
+            rec.abstract = eff_abstract
             for parent_id in eff_parents:
                 children_map[(proto_type, parent_id)].append(proto_id)
 

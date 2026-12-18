@@ -200,6 +200,64 @@ def _audit_audio_dir(
     }
 
 
+def _check_audio_paths(
+    repo_root: Path,
+    audio_paths: list[str] | None,
+    check_attributions: bool,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    audio_results: list[dict[str, Any]] = []
+    issues: list[str] = []
+    if not audio_paths:
+        return audio_results, issues
+
+    audio_root = repo_root / "Resources" / "Audio"
+    for ap in audio_paths:
+        resolved_audio = _resolve_asset_path(repo_root, ap, "Resources/Audio")
+        if resolved_audio is None or not resolved_audio.is_file():
+            issues.append(f"Audio file not found: '{ap}'.")
+            audio_results.append({"path": ap, "exists": False})
+            continue
+        item: dict[str, Any] = {
+            "path": to_posix_rel(resolved_audio, repo_root),
+            "exists": True,
+            "size_bytes": resolved_audio.stat().st_size,
+        }
+        if check_attributions:
+            found_attr = _find_nearest_attributions(resolved_audio.parent, audio_root)
+            if found_attr:
+                attr_path, entries = found_attr
+                matched = _match_attribution(resolved_audio, attr_path, entries)
+                item["attributions_yml"] = to_posix_rel(attr_path, repo_root)
+                item["attributed"] = matched is not None
+                if matched is None:
+                    issues.append(
+                        f"Audio '{item['path']}' missing entry in {item['attributions_yml']}."
+                    )
+            else:
+                item["attributed"] = False
+                issues.append(
+                    f"No attributions.yml found for audio '{item['path']}'."
+                )
+        audio_results.append(item)
+    return audio_results, issues
+
+
+def _merge_audio_paths_into_dir_audit(
+    res: dict[str, Any],
+    repo_root: Path,
+    audio_paths: list[str] | None,
+    check_attributions: bool,
+) -> dict[str, Any]:
+    audio_results, ap_issues = _check_audio_paths(repo_root, audio_paths, check_attributions)
+    if audio_results:
+        res["audio_files"] = audio_results
+    if ap_issues:
+        merged_issues = list(res.get("issues", [])) + ap_issues
+        res["issues"] = merged_issues[:50]
+        res["ok"] = False
+    return res
+
+
 def audit_rsi(
     repo_root: Path,
     rsi_path: str = "",
@@ -217,7 +275,12 @@ def audit_rsi(
                 "error": f"Audio directory not found for '{audio_dir}'.",
                 "audio_dir": audio_dir,
             }
-        return _audit_audio_dir(repo_root, resolved_adir, check_attributions)
+        return _merge_audio_paths_into_dir_audit(
+            _audit_audio_dir(repo_root, resolved_adir, check_attributions),
+            repo_root,
+            audio_paths,
+            check_attributions,
+        )
 
     resolved_rsi = _resolve_asset_path(repo_root, rsi_path, "Resources/Textures")
     if resolved_rsi is None or not resolved_rsi.is_dir():
@@ -231,7 +294,12 @@ def audit_rsi(
         # Auto-detect audio directory if no meta.json is present
         audio_in_dir = _scan_audio_files(resolved_rsi)
         if audio_in_dir or "resources/audio/" in to_posix_rel(resolved_rsi, repo_root).lower():
-            return _audit_audio_dir(repo_root, resolved_rsi, check_attributions)
+            return _merge_audio_paths_into_dir_audit(
+                _audit_audio_dir(repo_root, resolved_rsi, check_attributions),
+                repo_root,
+                audio_paths,
+                check_attributions,
+            )
         return {
             "error": f"meta.json not found inside '{to_posix_rel(resolved_rsi, repo_root)}'.",
             "rsi_path": to_posix_rel(resolved_rsi, repo_root),
@@ -310,7 +378,22 @@ def audit_rsi(
 
         png_name = f"{name}.png"
         referenced_pngs.add(png_name.lower())
-        png_path = resolved_rsi / png_name
+        repo_resolved = repo_root.resolve()
+        png_path = (resolved_rsi / png_name).resolve()
+        try:
+            png_path.relative_to(repo_resolved)
+        except ValueError:
+            issues.append(f"State '{name}': PNG path '{png_name}' escapes repository root.")
+            states_out.append(
+                {
+                    "name": name,
+                    "directions": directions,
+                    "frames": frames_per_dir,
+                    "expected_slots": expected_slots,
+                    "exists": False,
+                }
+            )
+            continue
 
         state_info: dict[str, Any] = {
             "name": name,
@@ -325,7 +408,12 @@ def audit_rsi(
             states_out.append(state_info)
             continue
 
-        raw_bytes = png_path.read_bytes()
+        try:
+            raw_bytes = png_path.read_bytes()
+        except OSError as exc:
+            issues.append(f"State '{name}': failed to read PNG '{png_name}': {exc}.")
+            states_out.append(state_info)
+            continue
         file_sha = _sha256_bytes(raw_bytes)
         state_info["sha256"] = file_sha
         png_hash_map.setdefault(file_sha, []).append(name)
@@ -399,39 +487,8 @@ def audit_rsi(
         pass
     orphan_pngs.sort()
 
-    audio_results: list[dict[str, Any]] = []
-    if audio_paths:
-        audio_root = repo_root / "Resources" / "Audio"
-        for ap in audio_paths:
-            resolved_audio = _resolve_asset_path(repo_root, ap, "Resources/Audio")
-            if resolved_audio is None or not resolved_audio.is_file():
-                issues.append(f"Audio file not found: '{ap}'.")
-                audio_results.append({"path": ap, "exists": False})
-                continue
-            item: dict[str, Any] = {
-                "path": to_posix_rel(resolved_audio, repo_root),
-                "exists": True,
-                "size_bytes": resolved_audio.stat().st_size,
-            }
-            if check_attributions:
-                found_attr = _find_nearest_attributions(
-                    resolved_audio.parent, audio_root
-                )
-                if found_attr:
-                    attr_path, entries = found_attr
-                    matched = _match_attribution(resolved_audio, attr_path, entries)
-                    item["attributions_yml"] = to_posix_rel(attr_path, repo_root)
-                    item["attributed"] = matched is not None
-                    if matched is None:
-                        issues.append(
-                            f"Audio '{item['path']}' missing entry in {item['attributions_yml']}."
-                        )
-                else:
-                    item["attributed"] = False
-                    issues.append(
-                        f"No attributions.yml found for audio '{item['path']}'."
-                    )
-            audio_results.append(item)
+    audio_results, ap_issues = _check_audio_paths(repo_root, audio_paths, check_attributions)
+    issues.extend(ap_issues)
 
     audio_dir_audit: dict[str, Any] | None = None
     if audio_dir:

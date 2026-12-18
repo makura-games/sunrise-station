@@ -12,7 +12,7 @@
 4. `ss14_inspect_component` — быстрая выжимка `[DataField]` из `*Component.cs` (YAML-имя, C#-тип, дефолт, `[AutoNetworkedField]`, `[AutoPausedField]`, `[ViewVariables]`, `partial class` объединяются).
 5. `ss14_audit_rsi` — проверка `.rsi/meta.json` против PNG на диске (размеры, кадры/направления, SHA256, дубли PNG и попиксельные заглушки), проверка звуков и покрытия ближайшим `attributions.yml`.
 6. `ss14_audit_ftl` — паритет ключей `ru-RU ↔ en-US`, поиск прототипов без `ent-*` и проверка `Loc.GetString("...")` из C#.
-7. `ss14_check_upstream_hygiene` — read-only аудит `git status` / `git diff` (или против `base_ref`) на изменения вне `_Sunrise` и наличие маркеров `Sunrise-Edit` по `AGENTS.md`.
+7. `ss14_check_upstream_hygiene` — read-only аудит `git status` / `git diff` (или против `base_ref`) на изменения вне `_Sunrise` и наличие канонических маркеров `Sunrise edit` / `Sunrise added` (и парных блоков `start`/`end`) согласно `AGENTS.md`.
 
 ## Автоподключение из репозитория (out-of-the-box)
 

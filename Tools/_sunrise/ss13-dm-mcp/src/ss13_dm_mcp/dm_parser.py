@@ -185,16 +185,19 @@ def _calc_indent(line: str) -> int:
     return indent
 
 
-def _strip_comments_and_ml_strings(lines: list[str]) -> list[str]:
+def _strip_comments_and_ml_strings(lines: list[str]) -> tuple[list[str], list[bool]]:
     """Strip //, /* */ (nested), and multiline {\" ... \"} strings, preserving line count."""
     out: list[str] = []
+    ml_literal_lines: list[bool] = []
     block_depth = 0
     in_ml_str = False
 
     for line in lines:
+        started_in_ml = in_ml_str
         if block_depth == 0 and not in_ml_str:
             if "/*" not in line and "//" not in line and '{"' not in line:
                 out.append(line)
+                ml_literal_lines.append(False)
                 continue
 
         buf: list[str] = []
@@ -202,12 +205,14 @@ def _strip_comments_and_ml_strings(lines: list[str]) -> list[str]:
         n = len(line)
         in_dq = False
         in_sq = False
+        touched_ml = started_in_ml
 
         while i < n:
             ch = line[i]
             nxt = line[i + 1] if i + 1 < n else ""
 
             if in_ml_str:
+                touched_ml = True
                 if ch == '"' and nxt == "}":
                     in_ml_str = False
                     i += 2
@@ -258,6 +263,7 @@ def _strip_comments_and_ml_strings(lines: list[str]) -> list[str]:
                 continue
             if ch == "{" and nxt == '"':
                 in_ml_str = True
+                touched_ml = True
                 buf.append('""')
                 i += 2
                 continue
@@ -276,8 +282,9 @@ def _strip_comments_and_ml_strings(lines: list[str]) -> list[str]:
             i += 1
 
         out.append("".join(buf))
+        ml_literal_lines.append(touched_ml)
 
-    return out
+    return out, ml_literal_lines
 
 
 def _find_top_level_char(text: str, target: str) -> int:
@@ -520,7 +527,7 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
     if not raw_lines:
         return result
 
-    clean_lines = _strip_comments_and_ml_strings(raw_lines)
+    clean_lines, ml_literal_lines = _strip_comments_and_ml_strings(raw_lines)
     n_lines = len(clean_lines)
 
     # Precompute stripped lines, indents, and next non-empty line indent
@@ -598,6 +605,8 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
         line_no = i + 1
         s = stripped_lines[i]
         if not s:
+            if active_proc is not None and ml_literal_lines[i]:
+                active_proc_last_line = line_no
             i += 1
             continue
 
@@ -621,8 +630,25 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
                     result.defines.append(d)
             if active_proc is not None:
                 if directive in ("if", "ifdef", "ifndef"):
-                    proc_ifdef_depth += 1
-                    active_proc_last_line = end_ln
+                    # Peek inside the conditional branch: if the next non-directive code
+                    # is at or shallower than active_proc_indent (e.g. a top-level proc/type),
+                    # the directive wraps the next declaration, not a statement inside active_proc.
+                    wraps_inner_stmt = True
+                    if proc_ifdef_depth == 0:
+                        k = j + 1
+                        while k < n_lines:
+                            ks = stripped_lines[k]
+                            if not ks or ks.startswith("#"):
+                                k += 1
+                                continue
+                            if indents[k] <= active_proc_indent:
+                                wraps_inner_stmt = False
+                            break
+                    if wraps_inner_stmt:
+                        proc_ifdef_depth += 1
+                        active_proc_last_line = end_ln
+                    else:
+                        _close_active_proc()
                 elif directive in ("elif", "else") and proc_ifdef_depth > 0:
                     active_proc_last_line = end_ln
                 elif directive == "endif" and proc_ifdef_depth > 0:
@@ -723,7 +749,12 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
             is_proc_or_verb_root = proc_path.startswith(
                 ("/proc/", "/verb/", "proc/", "verb/")
             )
-            can_be_proc = is_proc_or_verb_root or cur_mode in ("type", "proc", "verb") or proc_path.startswith("/")
+            can_be_proc = (
+                is_proc_or_verb_root
+                or cur_mode in ("type", "proc", "verb")
+                or proc_path.startswith("/")
+                or "/" in proc_path
+            )
             first_seg = proc_path.lstrip("/").split("/", 1)[0]
             if can_be_proc and (
                 is_proc_or_verb_root or (first_seg not in _DM_KEYWORDS and first_seg != "var")
@@ -786,12 +817,12 @@ def parse_dm_file(rel_path: str, text: str) -> ParsedDmFile:
                     and next_ind > indent
                 )
             )
-            if is_var_block and cur_type is not None:
+            if is_var_block:
                 prefix = "" if s in ("var", *_VAR_MACRO_PREFIXES) else s
                 stack.append(
                     _StackEntry(
                         indent=indent,
-                        typepath=cur_type,
+                        typepath=cur_type if cur_type is not None else "/",
                         mode="var",
                         var_prefix=prefix,
                         start_line=line_no,

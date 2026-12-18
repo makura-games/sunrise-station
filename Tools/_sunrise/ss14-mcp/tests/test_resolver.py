@@ -265,10 +265,10 @@ def test_real_repo_smoke_prototypes() -> None:
 
 
 def test_find_repo_root_cwd_and_outside_fallback(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv("SS14_REPO_PATH", raising=False)
     expected = find_repo_root()
     mini = _make_mini_repo(tmp_path / "other_clone")
     sub = mini / "Resources" / "Prototypes"
-    monkeypatch.delenv("SS14_REPO_PATH", raising=False)
 
     monkeypatch.chdir(sub)
     assert find_repo_root() == mini.resolve()
