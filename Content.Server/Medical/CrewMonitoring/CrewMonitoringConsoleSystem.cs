@@ -66,7 +66,8 @@ public sealed partial class CrewMonitoringConsoleSystem : EntitySystem
         ApplyFilter(uid, ref allSensors);
 
         var corpseAlertEnabled = TryComp(uid, out CrewMonitoringCorpseAlertComponent? alert) && alert.DoCorpseAlert;
-        _uiSystem.SetUiState(uid, CrewMonitoringUIKey.Key, new CrewMonitoringState(allSensors, corpseAlertEnabled));
+        var ignoreUnknownSensorsEnabled = alert?.IgnoreUnknownSensors ?? false; // Игнорирование неизвестных датчиков при формировании тревоги
+        _uiSystem.SetUiState(uid, CrewMonitoringUIKey.Key, new CrewMonitoringState(allSensors, corpseAlertEnabled, ignoreUnknownSensorsEnabled));
         // Sunrise - End
     }
 }

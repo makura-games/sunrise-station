@@ -37,7 +37,8 @@
                 <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="0 2 0 3">
                     <Label Text ="{Loc crew-monitoring-corpse-alert}" VerticalAlignment="Center" Margin="0 0 6 0"/>
                     <CheckBox Name="CorpseAlertToggle" Text="{Loc 'crew-monitoring-corpse-alert-off'}"
-                            HorizontalAlignment="Center" Margin="0 0 0 0" SetWidth="260"/>
+                            HorizontalAlignment="Center" Margin="0 0 0 0" SetWidth="120"/>
+                    <CheckBox Name="IgnoreUnknownSensorsToggle" Text="{Loc crew-monitoring-ignore-unknown-sensors}" VerticalAlignment="Center" HorizontalExpand="True" Margin="6 0 0 0" />
                 </BoxContainer>
             </BoxContainer>
         </BoxContainer>

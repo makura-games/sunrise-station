@@ -368,6 +368,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
 
         // try to get mobs id from ID slot
         var userName = Loc.GetString("suit-sensor-component-unknown-name");
+        var hasKnownName = false;
         var userJob = Loc.GetString("suit-sensor-component-unknown-job");
         var userJobIcon = "JobIconNoId";
         var userJobDepartments = new List<string>();
@@ -375,7 +376,10 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         if (_idCardSystem.TryFindIdCard(sensor.User.Value, out var card))
         {
             if (card.Comp.FullName != null)
+            {
                 userName = card.Comp.FullName;
+                hasKnownName = !string.IsNullOrWhiteSpace(card.Comp.FullName);
+            }
             if (card.Comp.LocalizedJobTitle != null)
                 userJob = card.Comp.LocalizedJobTitle;
             userJobIcon = card.Comp.JobIcon;
@@ -406,6 +410,7 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
             userJobIcon,
             userJobDepartments,
             transform.MapID); // Sunrise-Edit - серверы и консоли отсеивают датчики с других карт.
+        status.HasKnownName = hasKnownName; // Имя получено из ID-карты владельца, а не является локализованной заглушкой для неизвестного.
         switch (sensor.Mode)
         {
             case SuitSensorMode.SensorBinary:

@@ -1,5 +1,6 @@
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Medical.CrewMonitoring;
+using Content.Shared.Medical.SuitSensors;
 using Content.Shared.Morgue.Components;
 using Content.Shared.Power.Components;
 using Content.Shared.PowerCell.Components;
@@ -24,6 +25,7 @@ public sealed partial class CrewMonitoringConsoleSystem
     {
         SubscribeLocalEvent<CrewMonitoringConsoleComponent, MapInitEvent>(OnAlertMapInit);
         SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, CrewMonitoringToggleCorpseAlertMessage>(OnToggleCorpseAlert);
+        InitializeIgnoreUnknownSensors(); // Подписка на переключение игнорирования неизвестных датчиков
         SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, GetVerbsEvent<InteractionVerb>>(AddToggleVerb);
     }
 
@@ -40,7 +42,7 @@ public sealed partial class CrewMonitoringConsoleSystem
 
             alert.NextCorpseAlertTime = curTime + TimeSpan.FromSeconds(alert.CorpseAlertTime);
 
-            if (!HasCorpsesOutsideMorgue(console))
+            if (!HasCorpsesOutsideMorgue(console, alert))
                 continue;
 
             TryPlayCorpseAlertSound(uid, alert);
@@ -64,7 +66,7 @@ public sealed partial class CrewMonitoringConsoleSystem
         EnsureComp<CrewMonitoringCorpseAlertComponent>(uid);
     }
 
-    private bool HasCorpsesOutsideMorgue(CrewMonitoringConsoleComponent component)
+    private bool HasCorpsesOutsideMorgue(CrewMonitoringConsoleComponent component, CrewMonitoringCorpseAlertComponent alert)
     {
         foreach (var sensor in component.ConnectedSensors.Values)
         {
@@ -72,6 +74,10 @@ public sealed partial class CrewMonitoringConsoleSystem
             var isCritical = damagePercentage.HasValue && damagePercentage.Value >= CriticalDamagePercentage;
 
             if (sensor.IsAlive && !isCritical)
+                continue;
+
+            // При включённой настройке неизвестные датчики не вызывают тревогу.
+            if (ShouldSkipUnknownSensorForAlert(sensor, alert))
                 continue;
 
             if (!TryGetEntity(sensor.OwnerUid, out var ownerUid))
@@ -119,5 +125,54 @@ public sealed partial class CrewMonitoringConsoleSystem
         ent.Comp.DoCorpseAlert = !ent.Comp.DoCorpseAlert;
         Dirty(ent.Owner, ent.Comp);
         UpdateUserInterface(ent.Owner);
+    }
+
+    private void InitializeIgnoreUnknownSensors()
+    {
+        SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, CrewMonitoringToggleIgnoreUnknownSensorsMessage>(OnToggleIgnoreUnknownSensors);
+    }
+
+    private void OnToggleIgnoreUnknownSensors(Entity<CrewMonitoringCorpseAlertComponent> ent, ref CrewMonitoringToggleIgnoreUnknownSensorsMessage args)
+    {
+        // Принимается явное состояние, а не инверсия: повторные и одновременные запросы не теряют выбор пользователя.
+        SetIgnoreUnknownSensors(ent, args.Ignored);
+    }
+
+    /// <summary>
+    ///     Устанавливает настройку "игнорировать неизвестные датчики" для этой консоли в заданное значение.
+    /// </summary>
+    private void SetIgnoreUnknownSensors(Entity<CrewMonitoringCorpseAlertComponent> ent, bool ignored)
+    {
+        ent.Comp.IgnoreUnknownSensors = ignored;
+        Dirty(ent.Owner, ent.Comp);
+        UpdateUserInterface(ent.Owner);
+    }
+
+    /// <summary>
+    ///     Сенсор считается неизвестным, если владелец не определён:
+    ///     имя отсутствует или неизвестно, либо сущность владельца не найдена.
+    ///     Неизвестные сенсоры остаются видимыми; отключается только вызванная ими тревога.
+    /// </summary>
+    private bool IsUnknownSensor(SuitSensorStatus sensor)
+    {
+        if (string.IsNullOrWhiteSpace(sensor.Name))
+            return true;
+
+        if (!sensor.HasKnownName)
+            return true;
+
+        if (!TryGetEntity(sensor.OwnerUid, out _))
+            return true;
+
+        return false;
+    }
+
+    /// <summary>
+    ///     Определяет, нужно ли пропустить сенсор при проверке тревоги о погибших из-за настройки "игнорировать неизвестные датчики"
+    ///     на этом компоненте оповещения консоли.
+    /// </summary>
+    private bool ShouldSkipUnknownSensorForAlert(SuitSensorStatus sensor, CrewMonitoringCorpseAlertComponent alert)
+    {
+        return alert.IgnoreUnknownSensors && IsUnknownSensor(sensor);
     }
 }

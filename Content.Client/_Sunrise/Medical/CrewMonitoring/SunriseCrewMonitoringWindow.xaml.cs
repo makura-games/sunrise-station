@@ -54,6 +54,10 @@ public sealed partial class SunriseCrewMonitoringWindow : FancyWindow
 
         CorpseAlertToggle.OnToggled += OnCorpseAlertTogglePressed;
         UpdateCorpseAlertToggle(false);
+
+        // Переключатель игнорирования неизвестных датчиков: передаётся выбранное состояние.
+        IgnoreUnknownSensorsToggle.OnToggled += OnIgnoreUnknownSensorsTogglePressed;
+        UpdateIgnoreUnknownSensorsToggle(false);
     }
 
     public void Set(string stationName, EntityUid? mapUid)
@@ -475,6 +479,24 @@ public sealed partial class SunriseCrewMonitoringWindow : FancyWindow
         CorpseAlertToggle.Pressed = args.Pressed;
         CorpseAlertToggle.Disabled = true;
         _boundUserInterface?.SendMessage(new CrewMonitoringToggleCorpseAlertMessage());
+    }
+
+    private bool _suppressIgnoreUnknownSensorsToggle;
+
+    public void UpdateIgnoreUnknownSensorsToggle(bool enabled)
+    {
+        _suppressIgnoreUnknownSensorsToggle = true;
+        IgnoreUnknownSensorsToggle.Pressed = enabled;
+        _suppressIgnoreUnknownSensorsToggle = false;
+    }
+
+    private void OnIgnoreUnknownSensorsTogglePressed(BaseButton.ButtonToggledEventArgs args)
+    {
+        if (_suppressIgnoreUnknownSensorsToggle)
+            return;
+
+        // Отправляем явно выбранное состояние флажка, а не команду инверсии.
+        _boundUserInterface?.SendMessage(new CrewMonitoringToggleIgnoreUnknownSensorsMessage(args.Pressed));
     }
 
     protected override void Dispose(bool disposing)
