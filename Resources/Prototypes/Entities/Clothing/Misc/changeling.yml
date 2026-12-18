@@ -221,6 +221,12 @@
   - type: Clothing
     slots:
     - outerClothing
+  # Sunrise edit start - верхняя одежда может носить струнные инструменты в suit storage
+  - type: AllowSuitStorage
+    whitelist:
+      tags:
+      - StringInstrument
+  # Sunrise edit end
   - type: ChameleonClothing
     default: ChangelingFleshClothingOuter
     slot:

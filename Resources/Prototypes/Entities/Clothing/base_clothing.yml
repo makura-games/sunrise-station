@@ -37,6 +37,13 @@
   id: AllowSuitStorageClothing
   components:
   - type: AllowSuitStorage
+    # Sunrise edit start - разрешаем струнные инструменты в suit storage наряду с обычными предметами
+    whitelist:
+      components:
+      - Item
+      tags:
+      - StringInstrument
+    # Sunrise edit end
 
 - type: entity
   abstract: true
@@ -46,6 +53,10 @@
     whitelist:
       components:
       - GasTank
+      # Sunrise edit start - разрешаем струнные инструменты в suit storage наряду с газовыми баллонами
+      tags:
+      - StringInstrument
+      # Sunrise edit end
 
 # for clothing that has a single item slot to insert and alt click out.
 # inheritors add a whitelisted slot named item
