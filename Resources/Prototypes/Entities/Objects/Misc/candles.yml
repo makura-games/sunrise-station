@@ -28,6 +28,12 @@
           volume: 10
     - type: UseDelay
     - type: ExtinguishableSetCollisionWake
+    # Sunrise added start - пламя на фитиле без плотного дыма
+    - type: FireParticleVisuals
+      orchestra: CandleFireAmbient
+      offset: 0, 0.3
+      fillSprite: false
+    # Sunrise added end
     - type: Flammable
       fireSpread: false
       canResistFire: false
@@ -158,6 +164,11 @@
           color: "#e2ca90"
     - type: FireVisuals
       normalState: fire-small
+    # Sunrise added start - пламя на фитиле маленькой свечи
+    - type: FireParticleVisuals
+      orchestra: CandleSmallFireAmbient
+      offset: 0, 0.24
+    # Sunrise added end
     - type: Flammable
       firestacksOnIgnite: 2.0
 

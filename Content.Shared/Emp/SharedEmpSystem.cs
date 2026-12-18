@@ -125,8 +125,12 @@ public abstract partial class SharedEmpSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev);
 
         // TODO: replace with PredictedSpawn once it works with animated sprites
-        if (ev.Affected && _net.IsServer)
-            Spawn(EmpDisabledEffectPrototype, Transform(uid).Coordinates);
+        // Sunrise edit start - разряд ЭМИ рисуется частицами на самой поражённой сущности
+        // if (ev.Affected && _net.IsServer)
+        //     Spawn(EmpDisabledEffectPrototype, Transform(uid).Coordinates);
+        if (ev.Affected)
+            PlayEmpParticles(uid);
+        // Sunrise edit end
 
         if (!ev.Disabled)
             return ev.Affected;

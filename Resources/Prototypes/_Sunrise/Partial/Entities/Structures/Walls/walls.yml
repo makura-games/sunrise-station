@@ -206,6 +206,9 @@
 - type: !PartialOnly entity
   id: WallDebug
   categories: [Debug]
+  components:
+  - type: ParticleOnDamage
+    material: ParticleMaterialMetal
 
 - type: !PartialOnly entity
   id: WallPlastitaniumIndestructible
@@ -267,6 +270,8 @@
   components:
   - type: Ricochetable
     chance: 0.4
+  - type: ParticleOnDamage # У диагональной стены нет набора модификаторов урона, по которому определяется материал
+    material: ParticleMaterialMetal
 
 - type: !PartialOnly entity
   id: WallUranium

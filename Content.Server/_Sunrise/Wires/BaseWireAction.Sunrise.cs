@@ -1,17 +1,25 @@
 // ReSharper disable once CheckNamespace
 namespace Content.Server.Wires;
+using Content.Server._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles;
 using Content.Shared.Doors.Components;
+using Robust.Shared.Prototypes;
 
 public abstract partial class BaseWireAction
 {
+    private static readonly ProtoId<ParticleOrchestraPrototype> AirlockHackOrchestra = "AirlockHackSparks";
+
     public void WireCutSparks(EntityUid uid)
     {
         if (!IsPowered(uid))
             return;
-        if (!EntityManager.TryGetComponent<DoorComponent>(uid, out var door)
-            || !door.WireCutSparks
-            || !EntityManager.TryGetComponent<TransformComponent>(uid, out var tform))
+
+        if (!EntityManager.TryGetComponent<DoorComponent>(uid, out var door))
             return;
-        EntityManager.SpawnAttachedTo("EffectMechSparks", tform.Coordinates);
+
+        if (!door.WireCutSparks)
+            return;
+
+        EntityManager.System<ParticleOrchestraSystem>().Play(AirlockHackOrchestra, uid);
     }
 }

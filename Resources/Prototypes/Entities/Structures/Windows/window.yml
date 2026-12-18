@@ -86,6 +86,10 @@
     state: full
   - type: Damageable
     damageModifierSet: GlassMod
+  # Sunrise added start - окна используют материал-зависимые осколки в точке попадания и при разрушении.
+  - type: ParticleOnDamage
+    useMaterialDestruction: true
+  # Sunrise added end
   - type: Destructible
     thresholds:
     - trigger: &DamageBarrierNormal
@@ -205,6 +209,10 @@
     state: window
   - type: Damageable
     damageModifierSet: GlassMod
+  # Sunrise added start - направленные окна используют материал-зависимые осколки.
+  - type: ParticleOnDamage
+    useMaterialDestruction: true
+  # Sunrise added end
   - type: Destructible
     thresholds:
     - trigger:

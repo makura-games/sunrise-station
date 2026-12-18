@@ -1,0 +1,196 @@
+# Удары и разрушение окружения
+
+# Электромагнитные и интерактивные разряды
+- type: particleEffect
+  id: AirlockHackPixels
+  priority: Interaction
+  sprite:
+    sprite: _Sunrise/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  colorOverLifetime:
+  - time: 0
+    color: "#FFFCE8FF"
+  - time: 0.25
+    color: "#FFE45BFF"
+  - time: 0.72
+    color: "#F2B41FFF"
+  - time: 1
+    color: "#9A650000"
+  sizeOverLifetime:
+  - time: 0
+    value: 0.45
+  - time: 0.22
+    value: 1
+  - time: 1
+    value: 0.08
+  particleSize: 1
+  sizeVariance: 0
+  lifetime: 0.9
+  lifetimeVariance: 0.18
+  speed: 0.78
+  speedVariance: 0.24
+  drag: 1.05
+  noiseStrength: 0.04
+  noiseFrequency: 0.8
+  emissionRate: 0
+  maxCount: 14
+  burst: true
+  spreadAngle: 360
+  worldSpace: true
+  shape:
+    type: CircleFill
+    radius: 0.14
+
+- type: particleEffect
+  id: ArtifactActivationMotes
+  priority: Interaction
+  sprite:
+    sprite: _Sunrise/Particles/enhanced.rsi
+    state: glow_mote
+  shader: unshaded
+  renderLayer: 10
+  colorOverLifetime:
+  - time: 0
+    color: "#FFFCE4FF"
+  - time: 0.35
+    color: "#C48BFFFF"
+  - time: 1
+    color: "#5936B000"
+  sizeOverLifetime:
+  - time: 0
+    value: 0.45
+  - time: 0.3
+    value: 1
+  - time: 1
+    value: 0.08
+  particleSize: 0.55
+  sizeVariance: 0.4
+  lifetime: 1.05
+  lifetimeVariance: 0.22
+  speed: 0.95
+  speedVariance: 0.45
+  drag: 0.8
+  noiseStrength: 0.15
+  noiseFrequency: 1.8
+  emissionRate: 0
+  maxCount: 24
+  bursts:
+  - time: 0
+    count: 14
+  - time: 0.1
+    count: 7
+  - time: 0.2
+    count: 3
+  spreadAngle: 360
+  worldSpace: true
+  shape:
+    type: CircleEdge
+    radius: 0.48
+
+- type: particleEffect
+  id: ArtifactActivationGlow
+  priority: Interaction
+  sprite:
+    sprite: _Sunrise/Particles/enhanced.rsi
+    state: plasma_mote
+  shader: unshaded
+  renderLayer: 9
+  startColor: "#D9B6FFFF"
+  endColor: "#7135C000"
+  alphaOverLifetime:
+  - time: 0
+    value: 0
+  - time: 0.12
+    value: 0.85
+  - time: 1
+    value: 0
+  sizeOverLifetime:
+  - time: 0
+    value: 0.25
+  - time: 0.25
+    value: 1
+  - time: 1
+    value: 0.08
+  particleSize: 0.85
+  sizeVariance: 0.15
+  lifetime: 0.68
+  lifetimeVariance: 0.08
+  speed: 0.12
+  emissionRate: 0
+  maxCount: 6
+  burst: true
+  spreadAngle: 360
+  worldSpace: true
+
+- type: particleEffect
+  id: EnergyBarrierImpactWave
+  priority: Critical
+  sprite:
+    sprite: _Sunrise/Particles/generic.rsi
+    state: soft_dot_big
+  shader: unshaded
+  startColor: "#FFFFFFFF"
+  endColor: "#FFFFFF00"
+  alphaOverLifetime:
+  - time: 0
+    value: 0.95
+  - time: 1
+    value: 0
+  sizeOverLifetime:
+  - time: 0
+    value: 0.25
+  - time: 0.22
+    value: 1.1
+  - time: 1
+    value: 1.7
+  particleSize: 0.6
+  sizeVariance: 0.2
+  lifetime: 0.28
+  lifetimeVariance: 0.05
+  speed: 0.35
+  speedVariance: 0.15
+  drag: 2
+  emissionRate: 0
+  maxCount: 5
+  burst: true
+  spreadAngle: 360
+  worldSpace: true
+  shape:
+    type: CircleFill
+    radius: 0.1
+
+- type: particleEffect
+  id: EnergyBarrierImpactSparks
+  priority: Interaction
+  sprite:
+    sprite: _Sunrise/Particles/enhanced.rsi
+    state: spark
+  shader: unshaded
+  startColor: "#FFFFFFFF"
+  endColor: "#FFFFFF00"
+  sizeOverLifetime:
+  - time: 0
+    value: 1
+  - time: 0.52
+    value: 0.68
+  - time: 1
+    value: 0.06
+  particleSize: 0.2
+  sizeVariance: 0.35
+  stretchFactor: 0.18
+  lifetime: 0.4
+  lifetimeVariance: 0.12
+  speed: 1.75
+  speedVariance: 0.7
+  drag: 0.75
+  noiseStrength: 0.08
+  emissionRate: 0
+  maxCount: 10
+  burst: true
+  spreadAngle: 360
+  alignToVelocity: true
+  worldSpace: true
+  shape:
+    type: CircleEdge
+    radius: 0.08

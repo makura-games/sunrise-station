@@ -8,6 +8,10 @@
   components:
   - type: Sprite
     state: icon
+  # Sunrise added start - пар над горячим напитком
+  - type: HotSolutionParticleVisuals
+    solution: drink
+  # Sunrise added end
   - type: MeleeWeapon
     soundNoDamage:
       path: "/Audio/Effects/Fluids/splat.ogg"

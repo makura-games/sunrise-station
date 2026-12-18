@@ -4,6 +4,12 @@
   categories: [ HideSpawnMenu ]
   name: laser bolt
   components:
+  # Sunrise added start - тепловой след делает быстрый лазер заметным между вспышками
+  - type: ParticleEmitter
+    orchestras:
+    - orchestra: EnergyProjectileTrail
+      colorOverride: "#FF6A32FF"
+  # Sunrise added end
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
     layers:

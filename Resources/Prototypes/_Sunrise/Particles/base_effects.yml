@@ -1,0 +1,218 @@
+- type: particleEffect
+  id: WeldingSparksContinuous
+  priority: Interaction
+  sprite:
+    sprite: _Sunrise/Particles/enhanced.rsi
+    state: spark
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FFFFFFFF"
+    - time: 0.1
+      color: "#FFEE88FF"
+    - time: 0.5
+      color: "#FF8800BB"
+    - time: 1.0
+      color: "#FF220000"
+  lifetime: 0.34
+  lifetimeVariance: 0.08
+  sizeOverLifetime:
+    - time: 0.0
+      value: 1.0
+    - time: 0.55
+      value: 0.72
+    - time: 1.0
+      value: 0.08
+  speed: 2.8
+  speedVariance: 0.65
+  particleSize: 0.28
+  sizeVariance: 0.05
+  stretchFactor: 0.16
+  emissionRate: 24
+  maxCount: 28
+  burst: false
+  duration: 0
+  gravity: 0.75
+  drag: 0.35
+  spreadAngle: 34
+  emitAngle: 0
+  alignToVelocity: true
+  worldSpace: true
+  shape:
+    type: CircleFill
+    radius: 0.025
+
+- type: particleEffect
+  id: GibMist
+  priority: Interaction
+  sprite:
+    sprite: _Sunrise/Particles/generic.rsi
+    state: soft_dot_big
+  startColor: "#FFFFFFFF" # Цвет заменяется GibMistParticleSystem на цвет крови цели.
+  endColor: "#FFFFFF00"
+  alphaOverLifetime:
+    - time: 0.0
+      value: 1
+    - time: 0.08
+      value: 1
+    - time: 0.5
+      value: 0.6
+    - time: 1.0
+      value: 0.0
+  sizeOverLifetime:
+    - time: 0.0
+      value: 0.3
+    - time: 0.2
+      value: 1.2
+    - time: 1.0
+      value: 2.0
+  lifetime: 1.4
+  lifetimeVariance: 0.4
+  speed: 1
+  speedVariance: 1.2
+  particleSize: 0.5
+  sizeVariance: 0.3
+  emissionRate: 0
+  maxCount: 55
+  burst: true
+  gravity: 1
+  drag: 0.85
+  noiseStrength: 0.5
+  noiseFrequency: 0.9
+  spreadAngle: 60
+  emitAngle: 0
+  startRotation: 0
+  startRotationVariance: 60
+  rotationSpeed: 1
+  rotationSpeedVariance: 45
+  shape:
+    type: CircleFill
+    radius: 0.2
+
+- type: particleEffect
+  id: BaseWeldingBurst
+  abstract: true
+  priority: Interaction
+  sprite:
+    sprite: _Sunrise/Particles/enhanced.rsi
+    state: spark
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FFFFFFFF"
+    - time: 0.1
+      color: "#FFEE88FF"
+    - time: 0.6
+      color: "#FF8800AA"
+    - time: 1.0
+      color: "#FF220000"
+  lifetime: 0.3
+  lifetimeVariance: 0.3
+  sizeOverLifetime:
+    - time: 0.0
+      value: 1.0
+    - time: 0.55
+      value: 0.7
+    - time: 1.0
+      value: 0.08
+  speed: 5.0
+  speedVariance: 2.0
+  particleSize: 0.8
+  stretchFactor: 0.12
+  emissionRate: 0
+  maxCount: 35
+  burst: true
+  gravity: 5.0
+  drag: 0.02
+  spreadAngle: 120
+  emitAngle: 0
+  shape:
+    type: CircleFill
+    radius: 0.12
+
+- type: particleEffect
+  id: FireContinuous
+  priority: Ambient
+  sprite:
+    sprite: _Sunrise/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FCE6B6FF"
+    - time: 0.2
+      color: "#FBAF4DFF"
+    - time: 0.5
+      color: "#FD6B1CFF"
+    - time: 0.8
+      color: "#CC220088"
+    - time: 1.0
+      color: "#40000000"
+  alphaOverLifetime:
+    - time: 0.0
+      value: 0.0
+    - time: 0.05
+      value: 1.0
+    - time: 0.7
+      value: 1.0
+    - time: 1.0
+      value: 0.0
+  emissionRate: 10
+  maxCount: 100
+  particleSize: 1
+  burst: false
+  duration: 0
+  gravity: -0.25 # Отрицательное значение поднимает частицы вверх.
+  drag: 0.1
+  noiseStrength: 0.15
+  noiseFrequency: 0.8
+  spreadAngle: 60
+  emitAngle: 0
+  shape:
+    type: CircleFill
+    radius: 0.3
+
+- type: particleEffect
+  id: FireSmoke
+  priority: Decorative
+  minimumQuality: Medium
+  sprite:
+    sprite: Effects/chemsmoke.rsi
+    state: chemsmoke
+  startColor: "#555555AA"
+  endColor: "#33333300"
+  sizeOverLifetime:
+    - time: 0.0
+      value: 0.5
+    - time: 1.0
+      value: 1.4
+  alphaOverLifetime:
+    - time: 0.0
+      value: 0.0
+    - time: 0.05
+      value: 1.0
+    - time: 0.95
+      value: 1.0
+    - time: 1.0
+      value: 0.0
+  lifetime: 2.5
+  lifetimeVariance: 0.8
+  speed: 0.3
+  speedVariance: 0.1
+  particleSize: 0.4
+  sizeVariance: 0.4
+  emissionRate: 8
+  maxCount: 20
+  burst: false
+  duration: 0
+  gravity: -0.4
+  drag: 0.15
+  noiseStrength: 0.1
+  noiseFrequency: 0.5
+  spreadAngle: 25
+  emitAngle: 0
+  startRotationVariance: 180
+  rotationSpeedVariance: 40
+  shape:
+    type: CircleFill
+    radius: 0.25

@@ -5,6 +5,13 @@
   components:
   - type: Action
     itemIconStyle: BigAction
+  # Sunrise added start - единый рунный всплеск для всех успешно созданных рун.
+  - type: TriggerOnActionPerformed
+  - type: ParticleOnTrigger
+    targetUser: true
+    orchestras:
+    - orchestra: MagicRuneCast
+  # Sunrise added end
   - type: Sprite
     sprite: Objects/Magic/magicactions.rsi
     layers:

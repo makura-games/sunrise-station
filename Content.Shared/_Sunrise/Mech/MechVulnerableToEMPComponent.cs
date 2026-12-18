@@ -1,4 +1,5 @@
 using Content.Shared.Damage;
+using Content.Shared._Sunrise.Particles;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -25,6 +26,9 @@ public sealed partial class MechVulnerableToEMPComponent : Component
         }
     };
 
+    /// <summary>
+    /// Оркестр частиц, который проигрывается при каждом импульсе урона от ЭМИ.
+    /// </summary>
     [DataField]
-    public EntProtoId EffectEMP = "EffectMechSparks";
+    public ProtoId<ParticleOrchestraPrototype> EmpParticleOrchestra = "EmpDisabledSparks";
 }
