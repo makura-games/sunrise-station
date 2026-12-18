@@ -8,22 +8,6 @@
     },
   "states": [
     {
-      "name": "side",
-      "directions": 4
-    },
-    {
-      "name": "corner",
-      "directions": 4
-    },
-    {
-        "name": "corner_small",
-        "directions": 4
-    },
-    {
-        "name": "round",
-        "directions": 4
-    },
-	{
         "name": "side_end",
         "directions": 4
     },
