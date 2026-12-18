@@ -228,20 +228,38 @@ namespace Content.Client.Gameplay
             {
                 var mousePosWorld = vp.PixelToMap(kArgs.PointerLocation.Position);
 
-                if (vp is ScalingViewport svp)
+                // Sunrise-start перейти к месту клика для ИИ
+//                if (vp is ScalingViewport svp)
+                if (_mapManager.MapExists(mousePosWorld.MapId))
                 {
-                    entityToClick = GetClickedEntity(mousePosWorld, svp.Eye);
+                    if (vp is ScalingViewport svp)
+                    {
+                        entityToClick = GetClickedEntity(mousePosWorld, svp.Eye);
+                    }
+                    else
+                    {
+                        entityToClick = GetClickedEntity(mousePosWorld);
+                    }
+
+                    var transformSystem = _entitySystemManager.GetEntitySystem<SharedTransformSystem>();
+                    var mapSystem = _entitySystemManager.GetEntitySystem<MapSystem>();
+
+                    coordinates = _mapManager.TryFindGridAt(mousePosWorld, out var uid, out _)
+                        ? mapSystem.MapToGrid(uid, mousePosWorld)
+                        : transformSystem.ToCoordinates(mousePosWorld);
                 }
                 else
                 {
-                    entityToClick = GetClickedEntity(mousePosWorld);
+//                    entityToClick = GetClickedEntity(mousePosWorld);
+                    coordinates = EntityCoordinates.Invalid;
                 }
-                var transformSystem = _entitySystemManager.GetEntitySystem<SharedTransformSystem>();
-                var mapSystem = _entitySystemManager.GetEntitySystem<MapSystem>();
+//                var transformSystem = _entitySystemManager.GetEntitySystem<SharedTransformSystem>();
+//                var mapSystem = _entitySystemManager.GetEntitySystem<MapSystem>();
 
-                coordinates = mapSystem.TryFindGridAt(mousePosWorld, out var uid, out _) ?
-                    mapSystem.MapToGrid(uid, mousePosWorld) :
-                    transformSystem.ToCoordinates(mousePosWorld);
+//                coordinates = mapSystem.TryFindGridAt(mousePosWorld, out var uid, out _) ?
+//                    mapSystem.MapToGrid(uid, mousePosWorld) :
+//                    transformSystem.ToCoordinates(mousePosWorld);
+                // Sunrise-end
             }
             else
             {

@@ -23,6 +23,12 @@ using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Shared.PowerCell.Components; // Sunrise-edit
+// Sunrise-start перейти к месту клика для ИИ
+using Content.Shared.Medical.CrewMonitoring;
+using Content.Shared.Silicons.StationAi;
+using Content.Server.Silicons.StationAi;
+using Robust.Shared.Map;
+// Sunrise-end
 
 namespace Content.Server.Atmos.Monitor.Systems;
 
@@ -36,6 +42,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
     [Dependency] private TransformSystem _transformSystem = default!;
     [Dependency] private NavMapSystem _navMapSystem = default!;
     [Dependency] private DeviceListSystem _deviceListSystem = default!;
+    [Dependency] private StationAiSystem _stationAiSystem = default!; // Sunrise-add перейти к месту клика для ИИ
     [Dependency] private SharedAudioSystem _audio = default!; // Sunrise edit
     [Dependency] private PowerCellSystem _cell = default!; // Sunrise edit
     [Dependency] private IGameTiming _gameTiming = default!; // Sunrise edit
@@ -53,6 +60,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
         SubscribeLocalEvent<AtmosAlertsComputerComponent, ComponentInit>(OnConsoleInit);
         SubscribeLocalEvent<AtmosAlertsComputerComponent, EntParentChangedMessage>(OnConsoleParentChanged);
         SubscribeLocalEvent<AtmosAlertsComputerComponent, AtmosAlertsComputerFocusChangeMessage>(OnFocusChangedMessage);
+        SubscribeLocalEvent<AtmosAlertsComputerComponent, CrewMonitoringWarpRequestMessage>(OnWarpRequest); // Sunrise-add перейти к месту клика для ИИ
 
         // Grid events
         SubscribeLocalEvent<GridSplitEvent>(OnGridSplit);
@@ -62,6 +70,26 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
         SubscribeLocalEvent<AtmosAlertsDeviceComponent, AnchorStateChangedEvent>(OnDeviceAnchorChanged);
 
     }
+
+    // Sunrise-start перейти к месту клика для ИИ
+    private void OnWarpRequest(EntityUid uid, AtmosAlertsComputerComponent component, ref CrewMonitoringWarpRequestMessage args)
+    {
+        if (args.Actor is not { Valid: true } actor || !HasComp<StationAiHeldComponent>(actor))
+            return;
+
+        EntityCoordinates coordinates;
+        try
+        {
+            coordinates = GetCoordinates(args.Coordinates);
+        }
+        catch
+        {
+            return;
+        }
+
+        _stationAiSystem.TryWarpEyeToCoordinates(actor, coordinates);
+    }
+    // Sunrise-end
 
     #region Event handling
 
@@ -201,7 +229,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
 
                 // Update the appearance of the console based on the highest recorded level of alert
                 if (TryComp<AppearanceComponent>(ent, out var entAppearance))
-                    _appearance.SetData(ent, AtmosAlertsComputerVisuals.ComputerLayerScreen, (int) highestAlert, entAppearance);
+                    _appearance.SetData(ent, AtmosAlertsComputerVisuals.ComputerLayerScreen, (int)highestAlert, entAppearance); // Sunrise-edit перейти к месту клика для ИИ
 
                 // Sunrise-start
                 if (HasComp<ActivatableUIRequiresPowerCellComponent>(ent) && HasComp<PowerCellDrawComponent>(ent))
@@ -369,7 +397,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
         foreach ((var address, var sensorData) in focusDeviceAirAlarm.SensorData)
         {
             if (sensorData.TemperatureThreshold.CheckThreshold(sensorData.Temperature, out var temperatureState) &&
-                (int) temperatureState > (int) temperatureData.Item2)
+                (int)pressureState > (int)pressureData.Item2) // Sunrise-edit перейти к месту клика для ИИ
             {
                 temperatureData = (temperatureData.Item1, temperatureState);
             }
@@ -395,7 +423,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
                     }
 
                     if (threshold.CheckThreshold(gasData[gas].Item2, out var gasState) &&
-                        (int) gasState > (int) gasData[gas].Item3)
+                        (int)gasState > (int)gasData[gas].Item3) // Sunrise-edit перейти к месту клика для ИИ
                     {
                         gasData[gas] = (gasData[gas].Item1, gasData[gas].Item2, gasState);
                     }

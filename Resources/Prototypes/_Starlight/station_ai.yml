@@ -1,0 +1,15 @@
+# Actions  перейти к месту клика для ИИ
+
+- type: entity
+  parent: BaseAction
+  id: ActionAIWarp
+  name: Warp
+  description: Open a list of crew and locations to warp to.
+  components:
+    - type: Action
+      itemIconStyle: BigAction
+      icon:
+        sprite: /_Starlight/Interface/Actions/actions_ai.rsi
+        state: warp
+    - type: InstantAction
+      event: !type:StationAiOpenWarpActionEvent

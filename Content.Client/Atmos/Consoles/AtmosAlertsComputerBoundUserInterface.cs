@@ -1,13 +1,26 @@
 using Content.Shared.Atmos.Components;
+// Sunrise-start перейти к месту клика для ИИ
+using Content.Shared.Medical.CrewMonitoring;
+using Content.Shared.Silicons.StationAi;
+using Robust.Shared.Map;
+using Robust.Shared.Player;
+// Sunrise-end
 
 namespace Content.Client.Atmos.Consoles;
 
 public sealed class AtmosAlertsComputerBoundUserInterface : BoundUserInterface
 {
+    // Sunrise-start перейти к месту клика для ИИ
+    [Dependency] private ISharedPlayerManager _playerManager = default!;
+
     [ViewVariables]
     private AtmosAlertsComputerWindow? _menu;
 
-    public AtmosAlertsComputerBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey) { }
+    public AtmosAlertsComputerBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
+    {
+        IoCManager.InjectDependencies(this); 
+    }
+    // Sunrise-end
 
     protected override void Open()
     {
@@ -17,6 +30,21 @@ public sealed class AtmosAlertsComputerBoundUserInterface : BoundUserInterface
         _menu.OpenCentered();
         _menu.OnClose += Close;
     }
+
+    // Sunrise-start перейти к месту клика для ИИ
+    /// <summary>
+    /// Отправляет запрос на перемещение удалённого «глаза» ИИ станции в указанные координаты (на основе клика по карте).
+    /// </summary>
+    /// <param name="coordinates">Координаты на карте, выбранные пользователем.</param>
+    public void SendMapClicked(EntityCoordinates coordinates)
+    {
+        var local = _playerManager.LocalEntity;
+        if (local is null || !EntMan.HasComponent<StationAiHeldComponent>(local.Value))
+            return;
+
+        SendMessage(new CrewMonitoringWarpRequestMessage(EntMan.GetNetCoordinates(coordinates)));
+    }
+    // Sunrise-end
 
     protected override void UpdateState(BoundUserInterfaceState state)
     {
