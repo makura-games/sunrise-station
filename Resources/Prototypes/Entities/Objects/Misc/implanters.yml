@@ -79,6 +79,7 @@
   - type: Item
     sprite: Objects/Specific/Medical/implanter.rsi
     heldPrefix: implanter
+    storedRotation: 90 # Sunrise added - поворот имплантера в инвентаре
     size: Small
   - type: Appearance
   - type: GenericVisualizer

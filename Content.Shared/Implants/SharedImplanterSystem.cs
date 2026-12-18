@@ -10,6 +10,8 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Implants.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Mindshield; // Sunrise added
+using Content.Shared.Mindshield.Components; // Sunrise added
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
@@ -36,6 +38,7 @@ public abstract partial class SharedImplanterSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ForensicsSystem _forensics = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private FakeMindShieldSystem _fakeMindShield = default!; // Sunrise added
 
     [Dependency] private EntityQuery<SubdermalImplantComponent> _implantCompQuery;
 
@@ -200,7 +203,8 @@ public abstract partial class SharedImplanterSystem : EntitySystem
             return false;
 
         var implantPrototype = Prototype(implant);
-        return implanted.ImplantContainer.ContainedEntities.Any(entity => Prototype(entity) == implantPrototype);
+        return implanted.ImplantContainer.ContainedEntities.Any(entity =>
+            Prototype(entity) == implantPrototype || _fakeMindShield.HaveSameActionTag(entity, implant)); // Sunrise edit - учитываем импланты с одинаковым действием
     }
 
     /// <summary>
@@ -283,7 +287,7 @@ public abstract partial class SharedImplanterSystem : EntitySystem
 
         // Check if we are trying to implant a implant which is already implanted
         // Check AFTER the doafter to prevent "is it a fake?" metagaming against deceptive implants
-        if (!ent.Comp.AllowMultipleImplants && CheckSameImplant(target, implant.Value))
+        if ((!ent.Comp.AllowMultipleImplants || HasComp<FakeMindShieldComponent>(implant)) && CheckSameImplant(target, implant.Value)) // Sunrise edit - запрещаем дубликаты действия ментального щита
         {
             var name = Identity.Name(target, EntityManager, user);
             var msg = Loc.GetString("implanter-component-implant-already", ("implant", implant), ("target", name));
