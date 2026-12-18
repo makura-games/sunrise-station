@@ -37,6 +37,12 @@ public sealed partial class ExperimentalBuildNoticePrototype : IPrototype
     /// </summary>
     [DataField]
     public float CloseDelay;
+
+    /// <summary>
+    /// Периодичность показа окна. По умолчанию показывается при каждом подключении к серверу.
+    /// </summary>
+    [DataField]
+    public JoinNoticeFrequency Frequency = JoinNoticeFrequency.OncePerSession;
 }
 
 /// <summary>

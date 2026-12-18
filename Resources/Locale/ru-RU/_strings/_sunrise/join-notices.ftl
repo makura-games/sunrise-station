@@ -1,10 +1,11 @@
+sunrise-join-notice-window-title = Уведомление
 sunrise-join-notice-close = Понятно!
 sunrise-join-notice-close-wait = Кнопка закрытия станет активной через {$time}с.
 sunrise-join-notice-dont-show-again = Не показывать это снова.
 
-sunrise-join-notice-team-lust-title = Lust Station — стань частью команды проекта!
-sunrise-join-notice-team-fish-title = Fish Station — стань частью команды проекта!
-sunrise-join-notice-team-fire-title = SCP: Project Fire — стань частью команды проекта!
+sunrise-join-notice-team-lust-title = Lust Station - стань частью команды проекта!
+sunrise-join-notice-team-fish-title = Fish Station - стань частью команды проекта!
+sunrise-join-notice-team-fire-title = SCP: Project Fire - стань частью команды проекта!
 sunrise-join-notice-team-subtitle = [bold][color=#a4885c]Набор в команду волонтеров![/color][/bold]
 sunrise-join-notice-team-message =
     Стань щитом нашего сервера и получи [bold][color=#e5c158]эксклюзивную донат-роль[/color][/bold] вместе со [bold][color=#e5c158]спец-бонусами[/color][/bold] сразу после стажировки (при условии активной деятельности)!

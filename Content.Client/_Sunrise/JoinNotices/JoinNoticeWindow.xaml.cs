@@ -32,9 +32,8 @@ public sealed partial class JoinNoticeWindow : FancyWindow
 
     public void Configure(JoinNoticePrototype proto)
     {
-        var title = JoinNoticeStorage.ResolveText(_loc, proto.Title);
-        Title = title;
-        TitleLabel.Text = title;
+        Title = _loc.GetString("sunrise-join-notice-window-title");
+        TitleLabel.Text = JoinNoticeStorage.ResolveText(_loc, proto.Title);
 
         if (!string.IsNullOrWhiteSpace(proto.Subtitle))
         {

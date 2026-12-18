@@ -27,6 +27,7 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
     [Dependency] private JoinWindowQueueUIController _joinWindowQueue = default!;
 
     private ExperimentalBuildNoticeWindow? _window;
+    private bool _shownThisSession;
 
     protected override string SawmillName => "experimental_build_notice";
 
@@ -81,7 +82,7 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
 
         var features = JoinNoticeStorage.CollectFeatures(_prototype, proto.ID);
         var currentHash = JoinNoticeStorage.ComputeHash(proto, features);
-        if (_cfg.GetCVar(SunriseCCVars.ExperimentalBuildLastSeenHash) == currentHash)
+        if (!ShouldShow(proto, currentHash))
             return;
 
         _joinWindowQueue.EnqueueWindow(
@@ -93,16 +94,33 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
 
     private BaseWindow? TryOpenQueuedNotice(ExperimentalBuildNoticePrototype proto, string currentHash)
     {
-        if (_window != null || _cfg.GetCVar(SunriseCCVars.ExperimentalBuildLastSeenHash) == currentHash)
+        if (_window != null || !ShouldShow(proto, currentHash))
             return null;
 
         var window = OpenWindowInternal(proto);
         if (window == null)
             return null;
 
-        _cfg.SetCVar(SunriseCCVars.ExperimentalBuildLastSeenHash, currentHash);
-        _cfg.SaveToFile();
+        _shownThisSession = true;
+        if (proto.Frequency == JoinNoticeFrequency.OncePerContent)
+        {
+            _cfg.SetCVar(SunriseCCVars.ExperimentalBuildLastSeenHash, currentHash);
+            _cfg.SaveToFile();
+        }
+
         return window;
+    }
+
+    private bool ShouldShow(ExperimentalBuildNoticePrototype proto, string currentHash)
+    {
+        return proto.Frequency switch
+        {
+            JoinNoticeFrequency.OncePerSession => !_shownThisSession,
+            JoinNoticeFrequency.Always => true,
+            JoinNoticeFrequency.OncePerContent or JoinNoticeFrequency.UntilDismissed =>
+                _cfg.GetCVar(SunriseCCVars.ExperimentalBuildLastSeenHash) != currentHash,
+            _ => !_shownThisSession,
+        };
     }
 
     private ExperimentalBuildNoticeWindow? OpenWindowInternal(ExperimentalBuildNoticePrototype proto)
@@ -152,6 +170,7 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
 
     private void OnDisconnected(object? sender, NetDisconnectedArgs args)
     {
+        _shownThisSession = false;
         _window?.Close();
         _window = null;
     }
