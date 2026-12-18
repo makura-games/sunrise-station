@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Shared._Sunrise.Particles;
 using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -11,7 +10,9 @@ namespace Content.Shared._Sunrise.Particles.Systems;
 /// </summary>
 public abstract partial class SharedParticleOrchestraSystem : EntitySystem
 {
-    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] protected SharedTransformSystem TransformSystem = default!;
+
+    protected const float MinimumIntensity = 0.01f;
 
     private readonly Dictionary<ProtoId<ParticleOrchestraPrototype>, bool> _oneShotCache = [];
 
@@ -22,22 +23,52 @@ public abstract partial class SharedParticleOrchestraSystem : EntitySystem
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
     }
 
+    // Подписка одна на систему, поэтому наследники переопределяют метод, а не подписываются сами.
+    protected virtual void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (args.WasModified<ParticleOrchestraPrototype>() || args.WasModified<ParticleEffectPrototype>())
+            _oneShotCache.Clear();
+    }
+
     /// <summary>
-    /// Проигрывает одноразовый оркестр с предсказанием: клиент <paramref name="user"/> рисует его сам,
-    /// остальным игрокам в PVS его рассылает сервер.
+    /// Проигрывает одноразовый оркестр с предсказанием. Сервер отправляет событие всем игрокам в PVS,
+    /// а предсказавший клиент пропускает совпавшую копию.
     /// </summary>
-    /// <param name="orchestra">Прототип оркестра, который завершается сам.</param>
+    /// <param name="specifier">Настройки одного запуска.</param>
     /// <param name="source">Сущность, к которой привязаны якоря и слои оркестра.</param>
-    /// <param name="user">Игрок, предсказавший действие. <c>null</c> — эффект рассылается всем с сервера.</param>
+    /// <param name="user">Игрок, предсказывающий действие. При <c>null</c> эффект запускает только сервер.</param>
     /// <param name="target">Вторая сущность для направленных слоёв и выборки цвета.</param>
     /// <param name="movement">Направление движения или удара в мировых координатах.</param>
-    /// <param name="colorOverride">Оттенок, умножаемый на цвета слоёв.</param>
-    /// <param name="intensity">Общий множитель интенсивности слоёв.</param>
-    /// <param name="coordinates">Точная позиция эффекта. По умолчанию — позиция <paramref name="source"/>.</param>
-    /// <param name="colorSource">Источник оттенка, вычисляемого на клиенте.</param>
-    /// <param name="fallbackColor">Оттенок, если <paramref name="colorSource"/> не удалось получить.</param>
-    /// <param name="spawnOffset">Общее смещение слоёв в мировых координатах.</param>
-    public abstract void PlayPredicted(
+    /// <param name="coordinates">Точная позиция эффекта. По умолчанию используется позиция источника.</param>
+    /// <param name="predictionKey">Различает запуски одного оркестра от одного источника в одном тике.</param>
+    /// <returns>Принят ли запуск, независимо от настроек графики конкретного клиента.</returns>
+    public bool PlayPredicted(
+        ParticleOrchestraSpecifier specifier,
+        EntityUid source,
+        EntityUid? user,
+        EntityUid? target = null,
+        Vector2 movement = default,
+        MapCoordinates? coordinates = null,
+        int predictionKey = 0)
+    {
+        if (!CanPlayOneShot(specifier))
+            return false;
+
+        EntityUid? sourceEntity = TerminatingOrDeleted(source) ? null : source;
+        if (coordinates == null && sourceEntity is { } existing)
+            coordinates = TransformSystem.GetMapCoordinates(existing);
+
+        if (coordinates is not { } resolved)
+            return false;
+
+        PlayPredictedResolved(specifier, resolved, sourceEntity, user, target, movement, predictionKey);
+        return true;
+    }
+
+    /// <summary>
+    /// Запускает оркестр с предсказанием по идентификатору и параметрам, заданным в коде.
+    /// </summary>
+    public bool PlayPredicted(
         ProtoId<ParticleOrchestraPrototype> orchestra,
         EntityUid source,
         EntityUid? user,
@@ -48,29 +79,33 @@ public abstract partial class SharedParticleOrchestraSystem : EntitySystem
         MapCoordinates? coordinates = null,
         ParticleVisualColorSource colorSource = ParticleVisualColorSource.None,
         Color? fallbackColor = null,
-        Vector2 spawnOffset = default);
-
-    /// <inheritdoc cref="PlayPredicted(ProtoId{ParticleOrchestraPrototype},EntityUid,EntityUid?,EntityUid?,Vector2,Color?,float,MapCoordinates?,ParticleVisualColorSource,Color?,Vector2)"/>
-    public void PlayPredicted(
-        ParticleOrchestraSpecifier specifier,
-        EntityUid source,
-        EntityUid? user,
-        EntityUid? target = null,
-        Vector2 movement = default,
-        MapCoordinates? coordinates = null)
+        Vector2 spawnOffset = default,
+        int predictionKey = 0)
     {
-        PlayPredicted(
-            specifier.Orchestra,
-            source,
-            user,
-            target,
-            movement,
-            specifier.ColorOverride,
-            specifier.Intensity,
-            coordinates,
-            specifier.ColorSource,
-            specifier.FallbackColor,
-            specifier.SpawnOffset);
+        var specifier = CreateSpecifier(orchestra, colorOverride, intensity, colorSource, fallbackColor, spawnOffset);
+        return PlayPredicted(specifier, source, user, target, movement, coordinates, predictionKey);
+    }
+
+    /// <summary>
+    /// Воспроизводит эффект на предсказывающем клиенте или рассылает серверное событие.
+    /// </summary>
+    protected abstract void PlayPredictedResolved(
+        ParticleOrchestraSpecifier specifier,
+        MapCoordinates coordinates,
+        EntityUid? source,
+        EntityUid? user,
+        EntityUid? target,
+        Vector2 movement,
+        int predictionKey);
+
+    /// <summary>
+    /// Проверяет интенсивность до отправки события и до регистрации предсказания.
+    /// </summary>
+    public bool CanPlayOneShot(ParticleOrchestraSpecifier specifier)
+    {
+        return float.IsFinite(specifier.Intensity) &&
+               specifier.Intensity >= MinimumIntensity &&
+               CanPlayOneShot(specifier.Orchestra);
     }
 
     /// <summary>
@@ -81,7 +116,7 @@ public abstract partial class SharedParticleOrchestraSystem : EntitySystem
         if (_oneShotCache.TryGetValue(orchestra, out var valid))
             return valid;
 
-        valid = ParticleOrchestraValidator.TryValidateOneShot(_prototype, orchestra, out var error);
+        valid = ParticleOrchestraValidator.TryValidateOneShot(ProtoMan, orchestra, out var error);
         _oneShotCache.Add(orchestra, valid);
         if (!valid)
             Log.Error($"Particle orchestra '{orchestra}' cannot be played as one-shot: {error}");
@@ -89,10 +124,23 @@ public abstract partial class SharedParticleOrchestraSystem : EntitySystem
         return valid;
     }
 
-    // Подписка одна на систему, поэтому наследники переопределяют метод, а не подписываются сами.
-    protected virtual void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    /// <summary>Собирает настройки для перегрузок, принимающих отдельные параметры запуска.</summary>
+    protected static ParticleOrchestraSpecifier CreateSpecifier(
+        ProtoId<ParticleOrchestraPrototype> orchestra,
+        Color? colorOverride,
+        float intensity,
+        ParticleVisualColorSource colorSource,
+        Color? fallbackColor,
+        Vector2 spawnOffset)
     {
-        if (args.WasModified<ParticleOrchestraPrototype>() || args.WasModified<ParticleEffectPrototype>())
-            _oneShotCache.Clear();
+        return new ParticleOrchestraSpecifier
+        {
+            Orchestra = orchestra,
+            ColorOverride = colorOverride,
+            Intensity = intensity,
+            ColorSource = colorSource,
+            FallbackColor = fallbackColor,
+            SpawnOffset = spawnOffset,
+        };
     }
 }

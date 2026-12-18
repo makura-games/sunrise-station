@@ -6,6 +6,7 @@ using Content.Shared._Sunrise.Particles.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Particles;
 
@@ -14,43 +15,18 @@ namespace Content.Server._Sunrise.Particles;
 /// </summary>
 public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSystem
 {
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
-    public override void PlayPredicted(
-        ProtoId<ParticleOrchestraPrototype> orchestra,
-        EntityUid source,
+    protected override void PlayPredictedResolved(
+        ParticleOrchestraSpecifier specifier,
+        MapCoordinates coordinates,
+        EntityUid? source,
         EntityUid? user,
-        EntityUid? target = null,
-        Vector2 movement = default,
-        Color? colorOverride = null,
-        float intensity = 1f,
-        MapCoordinates? coordinates = null,
-        ParticleVisualColorSource colorSource = ParticleVisualColorSource.None,
-        Color? fallbackColor = null,
-        Vector2 spawnOffset = default)
+        EntityUid? target,
+        Vector2 movement,
+        int predictionKey)
     {
-        EntityUid? sourceEntity = TerminatingOrDeleted(source) ? null : source;
-        MapCoordinates resolved;
-        if (coordinates is { } exact)
-            resolved = exact;
-        else if (sourceEntity is { } existing)
-            resolved = _transform.GetMapCoordinates(existing);
-        else
-            return;
-
-        // Пользователь не исключается: проиграл ли его клиент эффект, решает сам клиент по PredictedBy.
-        PlayAt(
-            orchestra,
-            resolved,
-            sourceEntity,
-            target,
-            movement,
-            colorOverride,
-            intensity,
-            colorSource,
-            fallbackColor,
-            spawnOffset,
-            predictedBy: user);
+        SendOrchestra(specifier, coordinates, source, target, movement, null, user, predictionKey);
     }
 
     /// <summary>
@@ -74,7 +50,7 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
 
         PlayAt(
             orchestra,
-            _transform.GetMapCoordinates(source),
+            TransformSystem.GetMapCoordinates(source),
             source,
             target,
             movement,
@@ -91,6 +67,7 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
     /// </summary>
     /// <param name="recipients">Получатели вместо игроков в PVS.</param>
     /// <param name="predictedBy">Игрок, чей клиент мог проиграть оркестр предсказанием и пропустит эту копию.</param>
+    /// <param name="predictionKey">Ключ запуска, совпадающий с ключом на предсказывающем клиенте.</param>
     public void PlayAt(
         ProtoId<ParticleOrchestraPrototype> orchestra,
         MapCoordinates coordinates,
@@ -103,23 +80,34 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
         Color? fallbackColor = null,
         Vector2 spawnOffset = default,
         Filter? recipients = null,
-        EntityUid? predictedBy = null)
+        EntityUid? predictedBy = null,
+        int predictionKey = 0)
     {
-        if (!CanPlayOneShot(orchestra))
-            return;
+        var specifier = CreateSpecifier(orchestra, colorOverride, intensity, colorSource, fallbackColor, spawnOffset);
+        if (CanPlayOneShot(specifier))
+            SendOrchestra(specifier, coordinates, source, target, movement, recipients, predictedBy, predictionKey);
+    }
 
+    private void SendOrchestra(
+        ParticleOrchestraSpecifier specifier,
+        MapCoordinates coordinates,
+        EntityUid? source,
+        EntityUid? target,
+        Vector2 movement,
+        Filter? recipients,
+        EntityUid? predictedBy,
+        int predictionKey)
+    {
+        // Серверный триггер может указать игрока, даже если его клиент ничего не предсказывал.
         var message = new PlayParticleOrchestraEvent(
-            orchestra,
+            specifier,
             coordinates,
             GetNetEntity(Exists(source) ? source : null),
             GetNetEntity(Exists(target) ? target : null),
             movement,
-            colorOverride,
-            intensity,
-            colorSource,
-            fallbackColor,
-            spawnOffset,
-            GetNetEntity(Exists(predictedBy) ? predictedBy : null));
+            GetNetEntity(Exists(predictedBy) ? predictedBy : null),
+            _timing.CurTick,
+            predictionKey);
 
         RaiseNetworkEvent(message, recipients ?? Filter.Pvs(coordinates));
     }

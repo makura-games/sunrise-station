@@ -23,6 +23,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     private const float FallbackHeight = 1f;
     private const float MinimumUsableWidth = 0.05f;
     private const float MinimumUsableHeight = 0.05f;
+    private const float MinimumAxisMagnitude = 0.0001f;
 
     // Сдвиг точки привязки в сторону взгляда, в долях ширины спрайта.
     private const float HeadForwardFactor = 0.05f;
@@ -83,14 +84,14 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
             + (-bounds.Rotation).RotateVec(towardWorldPosition - bounds.Origin);
         var localCenter = bounds.Box.Center;
         var direction = localToward - localCenter;
-        if (direction.LengthSquared() < 0.0001f)
+        if (direction.LengthSquared() < ParticleSystem.MinDirectionLengthSquared)
             direction = Vector2.UnitY;
 
         var halfSize = new Vector2(bounds.Box.Width, bounds.Box.Height) * 0.5f;
-        var scaleX = MathF.Abs(direction.X) > 0.0001f
+        var scaleX = MathF.Abs(direction.X) > MinimumAxisMagnitude
             ? halfSize.X / MathF.Abs(direction.X)
             : float.PositiveInfinity;
-        var scaleY = MathF.Abs(direction.Y) > 0.0001f
+        var scaleY = MathF.Abs(direction.Y) > MinimumAxisMagnitude
             ? halfSize.Y / MathF.Abs(direction.Y)
             : float.PositiveInfinity;
         var edgeScale = MathF.Min(scaleX, scaleY) * Math.Clamp(inset, 0f, 1f);
@@ -104,11 +105,10 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     /// </summary>
     public Angle GetEmitAngle(Vector2 worldDirection)
     {
-        if (worldDirection.LengthSquared() < 0.0001f)
+        if (worldDirection.LengthSquared() < ParticleSystem.MinDirectionLengthSquared)
             return Angle.Zero;
 
-        var screenDirection = _eye.CurrentEye.Rotation.RotateVec(worldDirection);
-        return new Angle(MathF.Atan2(screenDirection.X, screenDirection.Y));
+        return new Angle(ParticleSystem.WorldDirectionToEmitAngle(worldDirection, (float)_eye.CurrentEye.Rotation));
     }
 
     /// <summary>

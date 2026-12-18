@@ -32,26 +32,17 @@ public sealed partial class ParticleVisualAnchorSystem
         List<Vector2> offsets,
         int maxSamples)
     {
-        if (maxSamples <= 0)
+        if (maxSamples <= 0 || !source.Comp.Visible ||
+            !_sprite.TryGetLayer(source.AsNullable(), layerKey, out var layer, false))
+        {
             return 0;
+        }
 
-        if (!source.Comp.Visible)
+        if (!layer.Visible || layer.Blank || layer.CopyToShaderParameters != null ||
+            (source.Comp.Color * layer.Color).A <= 0f)
+        {
             return 0;
-
-        if (!_sprite.TryGetLayer(source.AsNullable(), layerKey, out var layer, false))
-            return 0;
-
-        if (!layer.Visible)
-            return 0;
-
-        if (layer.Blank)
-            return 0;
-
-        if (layer.CopyToShaderParameters != null)
-            return 0;
-
-        if ((source.Comp.Color * layer.Color).A <= 0f)
-            return 0;
+        }
 
         var worldRotation = _transform.GetWorldRotation(source);
         var eyeRotation = _eye.CurrentEye.Rotation;

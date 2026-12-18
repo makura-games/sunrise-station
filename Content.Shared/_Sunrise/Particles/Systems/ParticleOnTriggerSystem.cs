@@ -16,26 +16,40 @@ public sealed partial class ParticleOnTriggerSystem : XOnTriggerSystem<ParticleO
         EntityUid target,
         ref TriggerEvent args)
     {
+        if (TryPlayOrchestras(ent, target, args.User, args.Predicted))
+            args.Handled = true;
+    }
+
+    /// <summary>
+    /// Запускает допустимые оркестры триггера. Возвращает успех, если принят хотя бы один запуск.
+    /// </summary>
+    public bool TryPlayOrchestras(
+        Entity<ParticleOnTriggerComponent> ent,
+        EntityUid target,
+        EntityUid? user,
+        bool predicted)
+    {
+        if (TerminatingOrDeleted(target))
+            return false;
+
         var coordinates = _transform.GetMapCoordinates(target);
         var directionTarget = target == ent.Owner
-            ? args.User
+            ? user
             : ent.Owner;
-        var predictedBy = args.Predicted
-            ? args.User
-            : null;
-
+        var predictedBy = predicted ? user : null;
         var played = false;
-        foreach (var specifier in ent.Comp.Orchestras)
+        for (var index = 0; index < ent.Comp.Orchestras.Count; index++)
         {
-            if (!_orchestra.CanPlayOneShot(specifier.Orchestra))
-                continue;
-
-            _orchestra.PlayPredicted(specifier, target, predictedBy, directionTarget, coordinates: coordinates);
-            played = true;
+            // Индекс сохраняется, даже если предыдущий запуск был отклонён.
+            played |= _orchestra.PlayPredicted(
+                ent.Comp.Orchestras[index],
+                target,
+                predictedBy,
+                directionTarget,
+                coordinates: coordinates,
+                predictionKey: index);
         }
 
-        // Отклонённый оркестр не должен глушить другие эффекты того же триггера.
-        if (played)
-            args.Handled = true;
+        return played;
     }
 }

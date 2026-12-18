@@ -64,13 +64,13 @@ public sealed partial class ParticleSystem
             case SpriteSpecifier.Texture texture:
             {
                 var path = SpriteSpecifierSerializer.TextureRoot / texture.TexturePath;
-                if (!_resourceCache.TryGetResource<TextureResource>(path, out _))
+                if (!_resourceCache.TryGetResource<TextureResource>(path, out var resource))
                 {
                     Log.Error($"Particle effect '{proto.ID}' uses missing texture '{path}'.");
                     return false;
                 }
 
-                frames = [_spriteSystem.Frame0(texture)];
+                frames = [resource.Texture];
                 return true;
             }
             default:
@@ -103,11 +103,7 @@ public sealed partial class ParticleSystem
                 return new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
             }
             case ParticleEmissionShapeType.Box:
-            {
-                return new Vector2(
-                    _random.NextFloat(-boxExtents.X, boxExtents.X),
-                    _random.NextFloat(-boxExtents.Y, boxExtents.Y));
-            }
+                return _random.NextVector2Box(boxExtents.X, boxExtents.Y);
             case ParticleEmissionShapeType.Line:
             {
                 var offset = Vector2.Lerp(lineStart, lineEnd, _random.NextFloat(0f, 1f));

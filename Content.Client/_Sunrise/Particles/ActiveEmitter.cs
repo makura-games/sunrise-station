@@ -22,7 +22,11 @@ public sealed class ActiveEmitter
     public MapCoordinates MapCoords;
 
     /// <summary>Смещение точки появления частиц от <see cref="MapCoords"/> в мировых координатах.</summary>
-    public Vector2 SpawnOffset;
+    public Vector2 SpawnOffset => VisualAnchorOffset + AnchorOffset;
+
+    // Переопределение заменяет только смещение прототипа. Смещения вызова и якоря независимы.
+    internal Vector2 AdditionalSpawnOffset;
+    internal Vector2 AnchorOffset;
 
     /// <summary>Сущность, за которой следует эмиттер.</summary>
     public EntityUid? AttachedEntity;
@@ -31,7 +35,7 @@ public sealed class ActiveEmitter
     public ParticleVisualAnchor? VisualAnchor;
 
     /// <summary>Смещение в мировых координатах поверх вычисленной <see cref="VisualAnchor"/>.</summary>
-    public Vector2 VisualAnchorOffset;
+    public Vector2 VisualAnchorOffset => (Overrides?.SpawnOffset ?? Proto.SpawnOffset) + AdditionalSpawnOffset;
 
     /// <summary>Боковое смещение в координатах спрайта, передаётся точке привязки.</summary>
     public float VisualAnchorLateralOffset;

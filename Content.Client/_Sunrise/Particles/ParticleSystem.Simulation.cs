@@ -9,6 +9,7 @@ namespace Content.Client._Sunrise.Particles;
 public sealed partial class ParticleSystem
 {
     private const int MaxAnimationStepsPerFrame = 64;
+    private const float NoiseOffsetRange = 100f;
 
     private void TickEmitter(ActiveEmitter emitter, float dt, float eyeAngle)
     {
@@ -141,8 +142,8 @@ public sealed partial class ParticleSystem
     {
         if (emitter.TargetPosition is { } target)
         {
-            var worldDirection = target - (emitter.MapCoords.Position + GetEmitterSpawnOffset(emitter));
-            if (worldDirection.LengthSquared() > 0.0001f)
+            var worldDirection = target - (emitter.MapCoords.Position + emitter.SpawnOffset);
+            if (worldDirection.LengthSquared() > MinDirectionLengthSquared)
                 emitter.EffectiveEmitAngle = WorldDirectionToEmitAngle(worldDirection, eyeAngle);
 
             return;
@@ -161,13 +162,13 @@ public sealed partial class ParticleSystem
             _ => Vector2.Zero,
         };
 
-        emitter.EffectiveEmitAngle = velocityDirection.LengthSquared() > 0.0001f
+        emitter.EffectiveEmitAngle = velocityDirection.LengthSquared() > MinDirectionLengthSquared
             ? WorldDirectionToEmitAngle(velocityDirection, eyeAngle)
             : (float)emitter.Proto.EmitAngle.Theta;
     }
 
     // Угол эмиссии отсчитывается от направления «вверх по экрану».
-    private static float WorldDirectionToEmitAngle(Vector2 worldDirection, float eyeAngle)
+    internal static float WorldDirectionToEmitAngle(Vector2 worldDirection, float eyeAngle)
     {
         var screen = WorldToScreen(worldDirection, eyeAngle);
         return MathF.Atan2(screen.X, screen.Y);
@@ -258,7 +259,7 @@ public sealed partial class ParticleSystem
         if (proto.DirectionMode is ParticleEmissionDirectionMode.RadialOutward or ParticleEmissionDirectionMode.RadialInward &&
             emitter.TargetPosition == null &&
             overrides?.EmitAngle == null &&
-            particle.LocalOffset.LengthSquared() > 0.0001f)
+            particle.LocalOffset.LengthSquared() > MinDirectionLengthSquared)
         {
             // Радиальное направление зависит от точки, выбранной на форме эмиссии.
             var radial = Vector2.Normalize(particle.LocalOffset);
@@ -277,7 +278,7 @@ public sealed partial class ParticleSystem
             particle.Velocity += WorldToScreen(emitter.EmitterVelocity * inheritVelocity, eyeAngle);
 
         if (proto.WorldSpace)
-            particle.SpawnOrigin = emitter.MapCoords.Position + GetEmitterSpawnOffset(emitter);
+            particle.SpawnOrigin = emitter.MapCoords.Position + emitter.SpawnOffset;
 
         particle.SpawnSpeed = speed;
         particle.SpawnIntensity = emitter.Intensity;
@@ -286,7 +287,7 @@ public sealed partial class ParticleSystem
             : 1f;
         particle.Rotation = startRotation + _random.NextFloat(-startRotationVariance, startRotationVariance);
         particle.RotationSpeed = rotationSpeed + _random.NextFloat(-rotationSpeedVariance, rotationSpeedVariance);
-        particle.NoiseOffset = new Vector2(_random.NextFloat(-100f, 100f), _random.NextFloat(-100f, 100f));
+        particle.NoiseOffset = _random.NextVector2Box(NoiseOffsetRange, NoiseOffsetRange);
 
         emitter.Particles.Add(particle);
 
@@ -360,7 +361,7 @@ public sealed partial class ParticleSystem
     {
         var origin = emitter.Proto.WorldSpace
             ? particle.SpawnOrigin
-            : emitter.MapCoords.Position + GetEmitterSpawnOffset(emitter);
+            : emitter.MapCoords.Position + emitter.SpawnOffset;
         return origin + WorldToScreen(particle.LocalOffset, -eyeAngle);
     }
 
@@ -389,14 +390,8 @@ public sealed partial class ParticleSystem
                 if (oldMapId != newMapId && emitter.Proto.WorldSpace)
                     ReleaseEmitterParticles(emitter);
 
-                if (emitter.VisualAnchor is { } visualAnchor)
-                {
-                    emitter.SpawnOffset = _anchors.GetOffset(
-                            attached,
-                            visualAnchor,
-                            emitter.VisualAnchorLateralOffset) +
-                        emitter.VisualAnchorOffset;
-                }
+                if (emitter.VisualAnchor.HasValue)
+                    UpdateVisualAnchor(emitter, attached);
             }
         }
 

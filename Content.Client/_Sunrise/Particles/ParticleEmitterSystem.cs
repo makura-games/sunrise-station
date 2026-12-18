@@ -59,6 +59,12 @@ public sealed partial class ParticleEmitterSystem : EntitySystem
         StopOrchestras(ent);
     }
 
+    [SubscribeLocalEvent]
+    private void OnParticlePanic(ref ParticlePanicEvent args)
+    {
+        _active.Clear();
+    }
+
     private void StopOrchestras(EntityUid uid)
     {
         if (!_active.Remove(uid, out var orchestras))

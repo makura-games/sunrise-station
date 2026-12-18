@@ -28,7 +28,6 @@ public sealed partial class ParticleSystem : EntitySystem
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SpriteSystem _spriteSystem = default!;
     [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -42,6 +41,9 @@ public sealed partial class ParticleSystem : EntitySystem
     /// <summary>Запас за границей экрана, в пределах которого эмиттеры ещё симулируются и рисуются.</summary>
     internal const float EmitterCullMargin = 4f;
 
+    /// <summary>Квадрат минимальной длины вектора, задающего направление эмиссии.</summary>
+    internal const float MinDirectionLengthSquared = 0.0001f;
+
     // Вся симуляция идёт на CPU в одном потоке с игрой. В изолированном тесте FPS проседал около 26 000 частиц,
     // в настоящем раунде запас гораздо меньше, поэтому предел намеренно держится далеко от этой цифры.
     private const int HardMaxParticles = 8000;
@@ -53,7 +55,7 @@ public sealed partial class ParticleSystem : EntitySystem
     /// <summary>Бюджет, который остаётся критичным эффектам при выключенной косметике.</summary>
     private const int CriticalMinimumBudget = 512;
 
-    /// <summary>Предел одновременных критичных эмиттеров при выключенных частицах.</summary>
+    /// <summary>Резерв слотов для критичных эмиттеров и их предел при выключенных частицах.</summary>
     private const int MaxCriticalEmittersWhenOff = 8;
 
     private const float MaxIntensity = 8f;
@@ -111,6 +113,8 @@ public sealed partial class ParticleSystem : EntitySystem
 
     public override void FrameUpdate(float frameTime)
     {
+        base.FrameUpdate(frameTime);
+
         var eye = _eye.CurrentEye;
         var eyeAngle = (float)eye.Rotation;
         var viewBounds = _eye.GetWorldViewport().Enlarged(EmitterCullMargin);
@@ -221,7 +225,6 @@ public sealed partial class ParticleSystem : EntitySystem
             Compiled = GetCompiledEffect(proto),
             MapCoords = coords,
             AttachedEntity = attached,
-            SpawnOffset = proto.SpawnOffset,
             EffectiveEmitAngle = (float)proto.EmitAngle.Theta,
         };
         ResolveFrames(emitter);

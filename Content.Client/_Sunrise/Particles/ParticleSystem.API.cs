@@ -38,6 +38,7 @@ public sealed partial class ParticleSystem
     /// <param name="visualAnchor">Точка привязки на спрайте <paramref name="attachedEntity"/>.</param>
     /// <param name="visualAnchorLateralOffset">Боковое смещение точки привязки в координатах спрайта.</param>
     /// <param name="minimumQuality">Дополнительный LOD-порог поверх порога эффекта.</param>
+    /// <param name="targetPosition">Цель в мировых координатах, учитывается уже при первом всплеске.</param>
     /// <returns>Эмиттер или <c>null</c>, если эффект не удалось запустить.</returns>
     public ActiveEmitter? SpawnEffect(
         ProtoId<ParticleEffectPrototype> effectId,
@@ -50,7 +51,8 @@ public sealed partial class ParticleSystem
         Vector2? spawnOffset = null,
         ParticleVisualAnchor? visualAnchor = null,
         float visualAnchorLateralOffset = 0f,
-        ParticleQualityLevel minimumQuality = ParticleQualityLevel.Off)
+        ParticleQualityLevel minimumQuality = ParticleQualityLevel.Off,
+        Vector2? targetPosition = null)
     {
         return SpawnEffect(
             effectId,
@@ -64,7 +66,8 @@ public sealed partial class ParticleSystem
             spawnOffset,
             visualAnchor,
             visualAnchorLateralOffset,
-            minimumQuality);
+            minimumQuality,
+            targetPosition);
     }
 
     /// <summary>
@@ -92,29 +95,32 @@ public sealed partial class ParticleSystem
     }
 
     /// <summary>
-    /// Немедленно уничтожает все эмиттеры и частицы: аварийный выход при сломанном или слишком тяжёлом эффекте.
+    /// Уничтожает все эмиттеры и частицы и отменяет отложенные запуски и восстановление оркестров.
     /// </summary>
     /// <returns>Число уничтоженных эмиттеров.</returns>
     public int KillAll()
     {
         var count = _emitters.Count;
 
-        // По этому флагу владельцы постоянных эффектов узнают, что эмиттер нужно создать заново.
+        // Владельцы эмиттеров могут продолжать хранить ссылки после очистки.
         foreach (var emitter in _emitters)
             emitter.Exhausted = true;
 
         ReleaseAllEmitters();
         _pendingSubEmitters.Clear();
         _liveParticleCount = 0;
+
+        var ev = new ParticlePanicEvent();
+        RaiseLocalEvent(ref ev);
         return count;
     }
 
     /// <summary>
-    /// Эмиттер без конечной длительности: сам не остановится.
+    /// Проверяет постоянство эмиттера с учётом переопределённых длительности и темпа эмиссии.
     /// </summary>
-    public bool IsPersistentEffect(ProtoId<ParticleEffectPrototype> effectId)
+    public bool IsPersistentEffect(ProtoId<ParticleEffectPrototype> effectId, ParticleRuntimeOverrides? overrides = null)
     {
-        return _protoManager.TryIndex(effectId, out var proto) && proto.IsPersistent;
+        return _protoManager.TryIndex(effectId, out var proto) && IsPersistentEmitter(proto, overrides);
     }
 
     private ActiveEmitter? SpawnEffect(
@@ -129,7 +135,8 @@ public sealed partial class ParticleSystem
         Vector2? spawnOffset = null,
         ParticleVisualAnchor? visualAnchor = null,
         float visualAnchorLateralOffset = 0f,
-        ParticleQualityLevel minimumQuality = ParticleQualityLevel.Off)
+        ParticleQualityLevel minimumQuality = ParticleQualityLevel.Off,
+        Vector2? targetPosition = null)
     {
         if (depth > MaxSubEmitterDepth)
         {
@@ -179,9 +186,8 @@ public sealed partial class ParticleSystem
         emitter.SubEmitterDepth = depth;
         emitter.Intensity = NormalizeIntensity(intensity);
         emitter.MinimumQuality = minimumQuality;
-
-        if (spawnOffset.HasValue)
-            emitter.SpawnOffset += spawnOffset.Value;
+        emitter.TargetPosition = targetPosition;
+        emitter.AdditionalSpawnOffset = spawnOffset ?? Vector2.Zero;
 
         if (overrides != null)
             ApplyOverrides(emitter, overrides);
@@ -189,13 +195,8 @@ public sealed partial class ParticleSystem
         if (visualAnchor.HasValue && attachedEntity.HasValue)
         {
             emitter.VisualAnchor = visualAnchor;
-            emitter.VisualAnchorOffset = emitter.Overrides?.SpawnOffset ?? proto.SpawnOffset + (spawnOffset ?? Vector2.Zero);
             emitter.VisualAnchorLateralOffset = visualAnchorLateralOffset;
-            emitter.SpawnOffset = _anchors.GetOffset(
-                    attachedEntity.Value,
-                    visualAnchor.Value,
-                    visualAnchorLateralOffset) +
-                emitter.VisualAnchorOffset;
+            UpdateVisualAnchor(emitter, attachedEntity);
         }
 
         if (initialVelocity.HasValue)
@@ -218,6 +219,13 @@ public sealed partial class ParticleSystem
         return emitter;
     }
 
+    internal void UpdateVisualAnchor(ActiveEmitter emitter, EntityUid? source)
+    {
+        emitter.AnchorOffset = source is { } entity && emitter.VisualAnchor is { } anchor
+            ? _anchors.GetOffset(entity, anchor, emitter.VisualAnchorLateralOffset)
+            : Vector2.Zero;
+    }
+
     private int CountCriticalEmitters()
     {
         var count = 0;
@@ -234,9 +242,6 @@ public sealed partial class ParticleSystem
     {
         emitter.Overrides ??= new ParticleRuntimeOverrides();
         emitter.Overrides.Merge(source);
-
-        if (emitter.VisualAnchor.HasValue && source.SpawnOffset is { } anchoredOffset)
-            emitter.VisualAnchorOffset = anchoredOffset;
 
         if (source.EmitAngle is { } emitAngle && emitter.TargetPosition == null)
             emitter.EffectiveEmitAngle = (float)emitAngle.Theta;

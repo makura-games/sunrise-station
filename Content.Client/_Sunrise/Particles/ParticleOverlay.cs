@@ -12,6 +12,8 @@ public sealed partial class ParticleOverlay : Overlay
 {
     [Dependency] private IPrototypeManager _proto = default!;
 
+    private const float MinSpeedForAlignment = 0.001f;
+
     private readonly ParticleSystem _system;
 
     private readonly Dictionary<string, ShaderInstance?> _shaderCache = new();
@@ -74,8 +76,11 @@ public sealed partial class ParticleOverlay : Overlay
                 activeShader = wantedShader;
             }
 
-            var screenOrigin = emitter.MapCoords.Position;
-            var spawnOffset = ParticleSystem.GetEmitterSpawnOffset(emitter);
+            var emitterOrigin = emitter.MapCoords.Position + emitter.SpawnOffset;
+            var tintColor = ovr?.ColorOverride ?? emitter.ColorOverride;
+            var particleScale = Vector2.Abs(ovr?.ParticleScale ?? proto.ParticleScale);
+            var stretchFactor = ovr?.StretchFactor ?? proto.StretchFactor;
+            var alignToVelocity = stretchFactor > 0f || proto.AlignToVelocity;
 
             foreach (var particle in emitter.Particles)
             {
@@ -85,9 +90,8 @@ public sealed partial class ParticleOverlay : Overlay
                     ? CompiledParticleEffect.Sample(colorSamples, t)
                     : Color.InterpolateBetween(ovr?.StartColor ?? proto.StartColor, ovr?.EndColor ?? proto.EndColor, t);
 
-                var tintColor = ovr?.ColorOverride ?? emitter.ColorOverride;
                 if (tintColor is { } tint)
-                    color = new Color(color.R * tint.R, color.G * tint.G, color.B * tint.B, color.A * tint.A);
+                    color *= tint;
 
                 if (emitter.Compiled.AlphaOverLifetime is { } alphaSamples)
                 {
@@ -98,7 +102,7 @@ public sealed partial class ParticleOverlay : Overlay
                 var halfSize = baseHalfSize * particle.SpawnIntensity * particle.SizeMultiplier;
                 if (emitter.Compiled.SizeOverLifetime is { } sizeSamples)
                     halfSize *= CompiledParticleEffect.Sample(sizeSamples, t);
-                var particleScale = Vector2.Abs(ovr?.ParticleScale ?? proto.ParticleScale);
+
                 var halfWidth = halfSize * particleScale.X;
                 var halfHeight = halfSize * particleScale.Y;
 
@@ -107,52 +111,32 @@ public sealed partial class ParticleOverlay : Overlay
                 var worldOffset = new Vector2(local.X * cosR - local.Y * sinR,
                                               local.X * sinR + local.Y * cosR);
 
-                var origin = proto.WorldSpace ? particle.SpawnOrigin : screenOrigin + spawnOffset;
+                var origin = proto.WorldSpace ? particle.SpawnOrigin : emitterOrigin;
                 var worldPos = origin + worldOffset;
 
-                // Вытягивание вдоль скорости; поворот берётся из единичного вектора скорости.
-                var stretchFactor = ovr?.StretchFactor ?? proto.StretchFactor;
-                if (stretchFactor > 0f)
+                var speedSquared = alignToVelocity ? particle.Velocity.LengthSquared() : 0f;
+                float cos;
+                float sin;
+                if (speedSquared > MinSpeedForAlignment * MinSpeedForAlignment)
                 {
-                    var velLenSq = particle.Velocity.LengthSquared();
-                    if (velLenSq > 0.001f * 0.001f)
-                    {
-                        var velLen = MathF.Sqrt(velLenSq);
-                        var stretchY = 1f + velLen * stretchFactor;
-                        var invLen = 1f / velLen;
-                        var ux = particle.Velocity.X * invLen;
-                        var uy = particle.Velocity.Y * invLen;
-                        var cV = cosR * uy + sinR * ux;
-                        var sV = sinR * uy - cosR * ux;
-                        handle.SetTransform(new Matrix3x2(cV, sV, -sV, cV, worldPos.X, worldPos.Y));
-                        handle.DrawTextureRect(tex,
-                            new Box2(-halfWidth, -halfHeight * stretchY, halfWidth, halfHeight * stretchY),
-                            color);
-                        continue;
-                    }
+                    // Совмещаем ось Y частицы с направлением скорости и учитываем поворот камеры.
+                    var speed = MathF.Sqrt(speedSquared);
+                    var direction = particle.Velocity * (1f / speed);
+                    cos = cosR * direction.Y + sinR * direction.X;
+                    sin = sinR * direction.Y - cosR * direction.X;
+
+                    if (stretchFactor > 0f)
+                        halfHeight *= 1f + speed * stretchFactor;
+                }
+                else
+                {
+                    // Нулевой поворот частицы направлен вверх по экрану.
+                    var totalRotation = -eyeAngle + particle.Rotation;
+                    cos = MathF.Cos(totalRotation);
+                    sin = MathF.Sin(totalRotation);
                 }
 
-                if (proto.AlignToVelocity)
-                {
-                    var velLenSq = particle.Velocity.LengthSquared();
-                    if (velLenSq > 0.001f * 0.001f)
-                    {
-                        var invLen = 1f / MathF.Sqrt(velLenSq);
-                        var ux = particle.Velocity.X * invLen;
-                        var uy = particle.Velocity.Y * invLen;
-                        var cos = cosR * uy + sinR * ux;
-                        var sin = sinR * uy - cosR * ux;
-                        handle.SetTransform(new Matrix3x2(cos, sin, -sin, cos, worldPos.X, worldPos.Y));
-                        handle.DrawTextureRect(tex, new Box2(-halfWidth, -halfHeight, halfWidth, halfHeight), color);
-                        continue;
-                    }
-                }
-
-                // Нулевой поворот частицы направлен вверх по экрану.
-                var totalRotation = -eyeAngle + particle.Rotation;
-                var cosP = MathF.Cos(totalRotation);
-                var sinP = MathF.Sin(totalRotation);
-                handle.SetTransform(new Matrix3x2(cosP, sinP, -sinP, cosP, worldPos.X, worldPos.Y));
+                handle.SetTransform(new Matrix3x2(cos, sin, -sin, cos, worldPos.X, worldPos.Y));
                 handle.DrawTextureRect(tex, new Box2(-halfWidth, -halfHeight, halfWidth, halfHeight), color);
             }
         }

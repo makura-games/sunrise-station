@@ -36,28 +36,32 @@ public sealed class CompiledParticleEffect
             BurstTimes[index] = (float)prototype.Bursts[index].Time.TotalSeconds;
     }
 
+    /// <summary>Интерполирует скалярную кривую по нормализованному времени.</summary>
     public static float Sample(float[] samples, float time)
     {
-        var scaled = Math.Clamp(time, 0f, 1f) * (samples.Length - 1);
-        var lower = (int)scaled;
-        var upper = Math.Min(lower + 1, samples.Length - 1);
-        return samples[lower] + (samples[upper] - samples[lower]) * (scaled - lower);
+        var (lower, upper, fraction) = GetSampleRange(samples.Length, time);
+        return samples[lower] + (samples[upper] - samples[lower]) * fraction;
     }
 
+    /// <summary>Интерполирует векторную кривую по нормализованному времени.</summary>
     public static Vector2 Sample(Vector2[] samples, float time)
     {
-        var scaled = Math.Clamp(time, 0f, 1f) * (samples.Length - 1);
-        var lower = (int)scaled;
-        var upper = Math.Min(lower + 1, samples.Length - 1);
-        return Vector2.Lerp(samples[lower], samples[upper], scaled - lower);
+        var (lower, upper, fraction) = GetSampleRange(samples.Length, time);
+        return Vector2.Lerp(samples[lower], samples[upper], fraction);
     }
 
+    /// <summary>Интерполирует цветовую кривую по нормализованному времени.</summary>
     public static Color Sample(Color[] samples, float time)
     {
-        var scaled = Math.Clamp(time, 0f, 1f) * (samples.Length - 1);
+        var (lower, upper, fraction) = GetSampleRange(samples.Length, time);
+        return Color.InterpolateBetween(samples[lower], samples[upper], fraction);
+    }
+
+    private static (int Lower, int Upper, float Fraction) GetSampleRange(int length, float time)
+    {
+        var scaled = Math.Clamp(time, 0f, 1f) * (length - 1);
         var lower = (int)scaled;
-        var upper = Math.Min(lower + 1, samples.Length - 1);
-        return Color.InterpolateBetween(samples[lower], samples[upper], scaled - lower);
+        return (lower, Math.Min(lower + 1, length - 1), scaled - lower);
     }
 
     private static TValue[]? Compile<TValue>(

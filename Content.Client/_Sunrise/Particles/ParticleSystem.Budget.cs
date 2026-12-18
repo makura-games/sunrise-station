@@ -1,6 +1,6 @@
-using System.Numerics;
 using Content.Shared._Sunrise.Particles;
 using Content.Shared._Sunrise.Particles.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Particles;
 
@@ -105,13 +105,22 @@ public sealed partial class ParticleSystem
 
     private bool TryAdmitEmitter(ParticleEffectPriority requestedPriority)
     {
-        if (_emitters.Count < HardMaxEmitters)
+        // Оставляем место для критичных эффектов и при смене качества с высокого на Off.
+        // Уже работающие критичные эмиттеры занимают свою часть резерва.
+        const int cosmeticLimit = HardMaxEmitters - MaxCriticalEmittersWhenOff;
+        var reserveForCritical = requestedPriority != ParticleEffectPriority.Critical &&
+                                 _emitters.Count >= cosmeticLimit &&
+                                 _emitters.Count - CountCriticalEmitters() >= cosmeticLimit;
+        if (_emitters.Count < HardMaxEmitters && !reserveForCritical)
             return true;
 
         for (var emitterIndex = 0; emitterIndex < _emitters.Count; emitterIndex++)
         {
             var emitter = _emitters[emitterIndex];
             if (!emitter.Exhausted || emitter.Particles.Count > 0)
+                continue;
+
+            if (reserveForCritical && emitter.Proto.Priority == ParticleEffectPriority.Critical)
                 continue;
 
             RecycleEmitterAt(emitterIndex);
@@ -132,19 +141,9 @@ public sealed partial class ParticleSystem
         return false;
     }
 
-    internal static Vector2 GetEmitterSpawnOffset(ActiveEmitter emitter)
-        => emitter.VisualAnchor.HasValue
-            ? emitter.SpawnOffset
-            : emitter.Overrides?.SpawnOffset ?? emitter.SpawnOffset;
-
     private void ReleaseParticleAt(ActiveEmitter emitter, int particleIndex)
     {
-        var lastIndex = emitter.Particles.Count - 1;
-        var particle = emitter.Particles[particleIndex];
-        if (particleIndex != lastIndex)
-            emitter.Particles[particleIndex] = emitter.Particles[lastIndex];
-        emitter.Particles.RemoveAt(lastIndex);
-
+        var particle = emitter.Particles.RemoveSwap(particleIndex);
         ReturnToPool(particle);
         _liveParticleCount--;
     }
@@ -177,9 +176,11 @@ public sealed partial class ParticleSystem
     }
 
     private static float NormalizeIntensity(float intensity)
-        => float.IsFinite(intensity)
-            ? Math.Clamp(intensity, 0f, MaxIntensity)
-            : 0f;
+    {
+        return float.IsFinite(intensity)
+                ? Math.Clamp(intensity, 0f, MaxIntensity)
+                : 0f;
+    }
 
     private static bool IsPersistentEmitter(ParticleEffectPrototype proto, ParticleRuntimeOverrides? overrides)
     {
