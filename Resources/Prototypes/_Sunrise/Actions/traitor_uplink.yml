@@ -1,0 +1,13 @@
+- type: entity
+  parent: BaseAction
+  id: ActionOpenHeadsetUplink
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    priority: -20
+  - type: Sprite
+    sprite: Objects/Devices/communication.rsi
+    layers:
+    - state: old-radio
+  - type: InstantAction
+    event: !type:OpenHeadsetUplinkEvent
