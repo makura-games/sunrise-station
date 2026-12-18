@@ -1,0 +1,128 @@
+# region Exchanger
+- type: listing
+  id: PirateExchangerDoubloon1
+  name: uplink-exchange-doubloon1-name
+  description: uplink-exchange-doubloon1-desc
+  icon: { sprite: _Sunrise/Objects/Misc/doubloon.rsi, state: iron }
+  productEntity: Doubloon1
+  cost:
+    Credit: 250
+  categories:
+  - PirateExchanger
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NoCommission
+
+- type: listing
+  id: PirateExchangerDoubloon1Com
+  name: uplink-exchange-doubloon1-name
+  description: uplink-exchange-doubloon1-desc
+  icon: { sprite: _Sunrise/Objects/Misc/doubloon.rsi, state: iron }
+  productEntity: Doubloon1
+  cost:
+    Credit: 300
+  categories:
+  - PirateExchanger
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - Commission
+
+- type: listing
+  id: PirateExchangerDoubloon15
+  name: uplink-exchange-doubloon15-name
+  description: uplink-exchange-doubloon15-desc
+  icon: { sprite: _Sunrise/Objects/Misc/doubloon.rsi, state: silver }
+  productEntity: Doubloon15
+  cost:
+    Credit: 3700
+  categories:
+  - PirateExchanger
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NoCommission
+
+- type: listing
+  id: PirateExchangerDoubloon15Com
+  name: uplink-exchange-doubloon15-name
+  description: uplink-exchange-doubloon15-desc
+  icon: { sprite: _Sunrise/Objects/Misc/doubloon.rsi, state: silver }
+  productEntity: Doubloon15
+  cost:
+    Credit: 4500
+  categories:
+  - PirateExchanger
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - Commission
+
+- type: listing
+  id: PirateExchangerDoubloon50
+  name: uplink-exchange-doubloon50-name
+  description: uplink-exchange-doubloon50-desc
+  icon: { sprite: _Sunrise/Objects/Misc/doubloon.rsi, state: gold }
+  productEntity: Doubloon50
+  cost:
+    Credit: 12500
+  categories:
+  - PirateExchanger
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NoCommission
+
+- type: listing
+  id: PirateExchangerDoubloon50Com
+  name: uplink-exchange-doubloon50-name
+  description: uplink-exchange-doubloon50-desc
+  icon: { sprite: _Sunrise/Objects/Misc/doubloon.rsi, state: gold }
+  productEntity: Doubloon50
+  cost:
+    Credit: 16000
+  categories:
+  - PirateExchanger
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - Commission
+
+- type: listing
+  id: PirateExchangerDoubloon
+  name: uplink-exchange-doubloon100-name
+  description: uplink-exchange-doubloon100-desc
+  icon: { sprite: _Sunrise/Objects/Misc/doubloon.rsi, state: diamond }
+  productEntity: Doubloon
+  cost:
+    Credit: 25000
+  categories:
+  - PirateExchanger
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NoCommission
+
+- type: listing
+  id: PirateExchangerDoubloonCom
+  name: uplink-exchange-doubloon100-name
+  description: uplink-exchange-doubloon100-desc
+  icon: { sprite: _Sunrise/Objects/Misc/doubloon.rsi, state: diamond }
+  productEntity: Doubloon
+  cost:
+    Credit: 32000
+  categories:
+  - PirateExchanger
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - Commission

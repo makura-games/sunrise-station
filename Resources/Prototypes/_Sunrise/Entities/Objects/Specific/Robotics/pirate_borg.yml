@@ -71,7 +71,7 @@
   - type: UseDelay
     delay: 1
   - type: BatteryAmmoProvider
-    proto: CannonBallGrapeshotMini
+    proto: ShellShotgunBirdshotHeavy
     fireCost: 25
   - type: Battery
     maxCharge: 25

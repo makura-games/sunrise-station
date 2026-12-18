@@ -85,6 +85,13 @@
     graph: GrenadeLauncherSecurity
     node: revolver
     deconstructionTarget: null
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.RevolverVisuals.CylinderOpen:
+        enum.GunVisualLayers.Base:
+          True: { state: bolt-open }
+          False: { state: icon }
 
 - type: entity
   name: peacekeeper

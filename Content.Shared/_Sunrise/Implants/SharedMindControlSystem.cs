@@ -21,14 +21,17 @@ public abstract partial class SharedMindControlSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<MindControlImplantComponent, AddImplantAttemptEvent>(OnAttemptImplant);
+        SubscribeLocalEvent<AddImplantAttemptEvent>(OnAttemptImplant);
         SubscribeLocalEvent<MindControlImplantComponent, ImplantImplantedEvent>(OnImplanted);
         SubscribeLocalEvent<MindControlImplantComponent, ImplantRemovedEvent>(OnRemoved);
         SubscribeLocalEvent<MindControlComponent, EmpPulseEvent>(OnEmpPulse);
     }
 
-    private void OnAttemptImplant(Entity<MindControlImplantComponent> ent, ref AddImplantAttemptEvent args)
+    private void OnAttemptImplant(ref AddImplantAttemptEvent args)
     {
+        if (!TryComp<MindControlImplantComponent>(args.Implant, out var implant))
+            return;
+
         if (args.User == args.Target)
         {
             args.Cancel();
@@ -49,7 +52,7 @@ public abstract partial class SharedMindControlSystem : EntitySystem
             return;
         }
 
-        ent.Comp.Master = args.User;
+        implant.Master = args.User;
     }
 
     private void OnImplanted(Entity<MindControlImplantComponent> ent, ref ImplantImplantedEvent args)

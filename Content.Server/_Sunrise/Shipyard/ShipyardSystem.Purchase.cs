@@ -59,8 +59,8 @@ public sealed partial class ShipyardSystem
             return;
         }
 
-        var balance = GetTicketBalance(station);
-        if (!ent.Comp.UseTickets && !_cargo.TryGetAccount((station, bank), ent.Comp.Account, out balance))
+        var balance = GetStackCurrencyBalance(station);
+        if (ent.Comp.CurrencyStackType == null && !_cargo.TryGetAccount((station, bank), ent.Comp.Account, out balance))
         {
             Deny(ent, args.Actor, "shipyard-console-account-not-found");
             return;
@@ -75,7 +75,10 @@ public sealed partial class ShipyardSystem
         var price = GetPurchasePrice(ent.Comp, vessel.Price);
         if (balance < price)
         {
-            Deny(ent, args.Actor, ent.Comp.UseTickets ? "shipyard-console-insufficient-tickets" : "shipyard-console-insufficient-funds", ("cost", price));
+            var insufficientMessage = ent.Comp.CurrencyStackType != null
+                ? "shipyard-console-currency-insufficient" : "shipyard-console-insufficient-funds";
+            Deny(ent, args.Actor, insufficientMessage, ("cost", price),
+                ("currency", ent.Comp.CurrencyStackType is { } currencyType ? Loc.GetString(_prototype.Index(currencyType).Name) : string.Empty));
             return;
         }
 
@@ -96,8 +99,8 @@ public sealed partial class ShipyardSystem
                 return;
             }
 
-            if (!(ent.Comp.UseTickets
-                    ? TryAdjustTicketBalance(station, -price)
+            if (!(ent.Comp.CurrencyStackType != null
+                    ? TryAdjustStackCurrencyBalance(station, -price)
                     : TryAdjustBankAccount((station, bank), ent.Comp.Account, -price)))
             {
                 Deny(ent, args.Actor, "shipyard-console-transaction-failed");
@@ -114,7 +117,7 @@ public sealed partial class ShipyardSystem
                 vessel,
                 price,
                 ent.Comp.Account,
-                ent.Comp.UseTickets));
+                ent.Comp.CurrencyStackType != null));
             purchaseQueued = true;
             UpdateUi(ent);
         }
@@ -219,13 +222,15 @@ public sealed partial class ShipyardSystem
             LogType.StorePurchase,
             LogImpact.Medium,
             $"{ToPrettyString(purchase.Actor):player} purchased shuttle {ToPrettyString(purchase.Shuttle):shuttle} "
-            + $"({purchase.Vessel.ID}) for {purchase.Price} {(purchase.UseTickets ? "tickets" : "credits")} from {purchase.Account} using "
+            + $"({purchase.Vessel.ID}) for {purchase.Price} {(purchase.UseStackCurrency ? "stack currency" : "credits")} from {purchase.Account} using "
             + $"{ToPrettyString(ent):console}.");
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
         if (Exists(purchase.Actor))
             _popup.PopupEntity(Loc.GetString("shipyard-console-purchase-success"), ent, purchase.Actor);
-        Announce(ent, purchase.UseTickets ? "shipyard-console-ticket-purchase-announcement" : "shipyard-console-purchase-announcement",
-            ("ship", Loc.GetString(purchase.Vessel.Name)), ("cost", purchase.Price));
+        Announce(ent, ent.Comp.CurrencyStackType != null
+                ? "shipyard-console-currency-purchase-announcement" : "shipyard-console-purchase-announcement",
+            ("ship", Loc.GetString(purchase.Vessel.Name)), ("cost", purchase.Price),
+            ("currency", ent.Comp.CurrencyStackType is { } currencyType ? Loc.GetString(_prototype.Index(currencyType).Name) : string.Empty));
         UpdateUi(ent);
     }
 
@@ -244,8 +249,8 @@ public sealed partial class ShipyardSystem
 
     private bool RefundPendingPurchase(PendingShipyardPurchase purchase)
     {
-        var refunded = purchase.UseTickets
-            ? TryAdjustTicketBalance(purchase.Station, purchase.Price)
+        var refunded = purchase.UseStackCurrency
+            ? TryAdjustStackCurrencyBalance(purchase.Station, purchase.Price)
             : TryComp<StationBankAccountComponent>(purchase.Station, out var bank) &&
               TryAdjustBankAccount((purchase.Station, bank), purchase.Account, purchase.Price);
         if (!refunded)
@@ -258,7 +263,7 @@ public sealed partial class ShipyardSystem
             _adminLogger.Add(
                 LogType.StoreRefund,
                 LogImpact.High,
-                $"Failed to refund {purchase.Price} {(purchase.UseTickets ? "tickets" : "credits")} to {purchase.Account} for cancelled shipyard purchase "
+                $"Failed to refund {purchase.Price} {(purchase.UseStackCurrency ? "stack currency" : "credits")} to {purchase.Account} for cancelled shipyard purchase "
                 + $"{purchase.Vessel.ID} by {ToPrettyString(purchase.Actor):player}.");
             return false;
         }
@@ -266,7 +271,7 @@ public sealed partial class ShipyardSystem
         _adminLogger.Add(
             LogType.StoreRefund,
             LogImpact.Medium,
-            $"Refunded {purchase.Price} {(purchase.UseTickets ? "tickets" : "credits")} to {purchase.Account} for cancelled shipyard purchase "
+            $"Refunded {purchase.Price} {(purchase.UseStackCurrency ? "stack currency" : "credits")} to {purchase.Account} for cancelled shipyard purchase "
             + $"{purchase.Vessel.ID} by {ToPrettyString(purchase.Actor):player}.");
         return true;
     }
@@ -387,5 +392,5 @@ public sealed partial class ShipyardSystem
         ShipyardVesselPrototype Vessel,
         int Price,
         ProtoId<CargoAccountPrototype> Account,
-        bool UseTickets);
+        bool UseStackCurrency);
 }

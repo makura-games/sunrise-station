@@ -1276,8 +1276,6 @@
       prob: 0.35
     - id: SunriseBlyashankaHarness
       prob: 0.35
-    - id: CratePirateSurplusBundle
-      prob: 0.3
     # Weapon
     - id: SunriseWeaponMechCombatRpd
       prob: 0.2

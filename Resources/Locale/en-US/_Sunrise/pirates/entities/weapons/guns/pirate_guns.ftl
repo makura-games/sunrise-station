@@ -8,9 +8,6 @@ ent-WeaponMachineGunLCGEmpty = light chain gun
 
 ent-MagazineCannonBallMini = cannonball suitcase
     .desc = A suitcase for neatly storing cannonballs for the pirate’s belt-fed cannon.
-ent-MagazineCannonBallGrapeshotMini = grapeshot suitcase
-    .suffix = Admeme
-    .desc = A suitcase for neatly storing grapeshot for the pirate’s belt-fed cannon.
 
 ent-MagazineChainGun = chaingun ammo drum
     .desc = Heavy ammo drum for belt-fed chaingun.

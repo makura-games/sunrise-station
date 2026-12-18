@@ -131,44 +131,14 @@
   group: pirateMarket
 
 - type: cargoProduct
-  id: PirateMarketShuttleGunLightRifleImprovisedFlatpack
+  id: PirateMarketShuttleGunLightRiflePirateFlatpack
   icon:
     sprite: Objects/Weapons/Guns/Turrets/turrets.rsi
     state: syndie_lethal
-  product: ShuttleGunLightRifleImprovisedFlatpack
-  cost: 2000
-  category: pirateproduct-category-name-weapons
-  group: pirateMarket
-
-- type: cargoProduct
-  id: PirateMarketShuttleGunLightRifleSPFlatpack
-  icon:
-    sprite: Objects/Weapons/Guns/Turrets/turrets.rsi
-    state: syndie_lethal
-  product: ShuttleGunLightRifleSPFlatpack
-  cost: 3000
-  category: pirateproduct-category-name-weapons
-  group: pirateMarketPirate
-
-- type: cargoProduct
-  id: PirateMarketShuttleGunLightRifleFMJFlatpack
-  icon:
-    sprite: Objects/Weapons/Guns/Turrets/turrets.rsi
-    state: syndie_lethal
-  product: ShuttleGunLightRifleFMJFlatpack
-  cost: 5000
+  product: ShuttleGunLightRiflePirateFlatpack
+  cost: 9000
   category: pirateproduct-category-name-weapons
   group: pirateMarketFreelance
-
-- type: cargoProduct
-  id: PirateMarketShuttleGunLightRifleAPFlatpack
-  icon:
-    sprite: Objects/Weapons/Guns/Turrets/turrets.rsi
-    state: syndie_lethal
-  product: ShuttleGunLightRifleAPFlatpack
-  cost: 10500
-  category: pirateproduct-category-name-weapons
-  group: pirateMarketBaron
 
 - type: cargoProduct
   id: PirateMarketComputerGunneryCircuitboard
@@ -189,16 +159,6 @@
   cost: 1000
   category: pirateproduct-category-name-weapons
   group: pirateMarket
-
-- type: cargoProduct
-  id: PirateMarketComputerPirateUplinkFlatpack
-  icon:
-    sprite: Objects/Devices/flatpack.rsi
-    state: base
-  product: ComputerPirateUplinkFlatpack
-  cost: 5000
-  category: pirateproduct-category-name-tools
-  group: pirateMarketPirate
 
 - type: cargoProduct
   id: PirateMarketComputerPirateExchangerFlatpack
@@ -269,6 +229,16 @@
   cost: 6000
   category: pirateproduct-category-name-weapons
   group: pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketDisposableTurret
+  icon:
+    sprite: Objects/Tools/Toolboxes/toolbox_syn.rsi
+    state: icon
+  product: ToolboxElectricalTurretPirateFilled
+  cost: 6500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
 
 - type: cargoProduct
   id: PirateMarketSyndicateQuadlingBundle

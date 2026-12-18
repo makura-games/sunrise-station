@@ -467,7 +467,8 @@
   suffix: Red
   components:
   - type: Sprite
-    layers:
+    sprite: _Sunrise/Objects/Weapons/Guns/Shotguns/enforcer/big.rsi
+    layers: !Clear
     - state: icon_red
       map: [ "enum.GunVisualLayers.Base" ]
     - { state: fill-1, map: [ storage-fill ], visible: false }

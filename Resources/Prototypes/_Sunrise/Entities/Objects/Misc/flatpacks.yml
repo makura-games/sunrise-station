@@ -36,15 +36,6 @@
 
 - type: entity
   parent: [ BaseFlatpack, BaseSyndicateContraband ]
-  id: ComputerPirateUplinkFlatpack
-  name: black market console flatpack
-  description: A flatpack used for constructing a black market console.
-  components:
-  - type: Flatpack
-    entity: ComputerPirateUplink
-
-- type: entity
-  parent: [ BaseFlatpack, BaseSyndicateContraband ]
   id: ComputerPirateExchangerFlatpack
   name: black market exchanger flatpack
   description: A flatpack used for constructing a black market exchanger.
@@ -54,36 +45,9 @@
 
 - type: entity
   parent: BaseFlatpack
-  id: ShuttleGunLightRifleImprovisedFlatpack
-  name: improvised light rifle shuttle gun flatpack
-  description: A flatpack used for constructing an improvised light rifle shuttle gun.
+  id: ShuttleGunLightRiflePirateFlatpack
+  name: pirate light rifle shuttle gun flatpack
+  description: A flatpack used for constructing a pirate light rifle shuttle gun.
   components:
   - type: Flatpack
-    entity: ShuttleGunLightRifleImprovised
-
-- type: entity
-  parent: BaseFlatpack
-  id: ShuttleGunLightRifleSPFlatpack
-  name: light rifle shuttle gun flatpack
-  description: A flatpack used for constructing a light rifle shuttle gun.
-  components:
-  - type: Flatpack
-    entity: ShuttleGunLightRifleSP
-
-- type: entity
-  parent: BaseFlatpack
-  id: ShuttleGunLightRifleFMJFlatpack
-  name: FMJ light rifle shuttle gun flatpack
-  description: A flatpack used for constructing an FMJ light rifle shuttle gun.
-  components:
-  - type: Flatpack
-    entity: ShuttleGunLightRifleFMJ
-
-- type: entity
-  parent: BaseFlatpack
-  id: ShuttleGunLightRifleAPFlatpack
-  name: AP light rifle shuttle gun flatpack
-  description: A flatpack used for constructing an AP light rifle shuttle gun.
-  components:
-  - type: Flatpack
-    entity: ShuttleGunLightRifleAP
+    entity: ShuttleGunLightRiflePirate

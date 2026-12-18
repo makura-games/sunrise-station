@@ -10,15 +10,15 @@ public sealed partial class ShipyardSystem
 {
     private static int GetPurchasePrice(ShipyardConsoleComponent console, int price)
     {
-        return console.UseTickets ? (int) (((long) price + 1) / 2) : price;
+        return console.CurrencyStackType != null ? (int) Math.Ceiling(price * console.CurrencyPriceMultiplier) : price;
     }
 
-    private int GetTicketBalance(EntityUid station)
+    private int GetStackCurrencyBalance(EntityUid station)
     {
         return TryComp<ShipyardTicketAccountComponent>(station, out var account) ? account.Balance : 0;
     }
 
-    private bool TryAdjustTicketBalance(EntityUid station, int amount)
+    private bool TryAdjustStackCurrencyBalance(EntityUid station, int amount)
     {
         if (!Exists(station))
             return false;
@@ -32,7 +32,7 @@ public sealed partial class ShipyardSystem
         var query = EntityQueryEnumerator<ShipyardConsoleComponent>();
         while (query.MoveNext(out var uid, out var console))
         {
-            if (console.UseTickets && _ui.IsUiOpen(uid, ShipyardConsoleUiKey.Key) &&
+            if (console.CurrencyStackType != null && _ui.IsUiOpen(uid, ShipyardConsoleUiKey.Key) &&
                 _station.GetOwningStation(uid) == station)
                 UpdateUi((uid, console));
         }
@@ -40,10 +40,10 @@ public sealed partial class ShipyardSystem
         return true;
     }
 
-    public bool TryDepositTicket(Entity<ShipyardConsoleComponent?> ent, EntityUid ticket, EntityUid user)
+    public bool TryDepositStackCurrency(Entity<ShipyardConsoleComponent?> ent, EntityUid currencyStack, EntityUid user)
     {
-        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.UseTickets ||
-            !TryComp<StackComponent>(ticket, out var stack) || stack.StackTypeId != "SalvageTicket" || stack.Unlimited)
+        if (!Resolve(ent, ref ent.Comp, false) || ent.Comp.CurrencyStackType is not { } stackType ||
+            !TryComp<StackComponent>(currencyStack, out var stack) || stack.StackTypeId != stackType || stack.Unlimited)
             return false;
 
         Entity<ShipyardConsoleComponent> console = (ent.Owner, ent.Comp);
@@ -52,15 +52,22 @@ public sealed partial class ShipyardSystem
             _station.GetOwningStation(ent) is not { } station)
             return false;
 
-        var amount = _stack.GetCount((ticket, stack));
-        if (amount <= 0 || !TryAdjustTicketBalance(station, amount))
+        var amount = _stack.GetCount((currencyStack, stack));
+        if (amount <= 0 || !TryAdjustStackCurrencyBalance(station, amount))
             return false;
 
+        var currency = Loc.GetString(_prototype.Index(stackType).Name);
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(user):player} deposited {amount} salvage tickets into {ToPrettyString(ent):console}.");
-        QueueDel(ticket);
+            $"{ToPrettyString(user):player} deposited {amount} {currency} into {ToPrettyString(ent):console}.");
+        QueueDel(currencyStack);
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
-        _popup.PopupEntity(Loc.GetString("shipyard-console-ticket-deposit", ("amount", amount)), ent, user);
+        _popup.PopupEntity(Loc.GetString("shipyard-console-currency-deposit",
+            ("amount", amount), ("currency", currency)), ent, user);
         return true;
+    }
+
+    public bool TryDepositTicket(Entity<ShipyardConsoleComponent?> ent, EntityUid ticket, EntityUid user)
+    {
+        return TryDepositStackCurrency(ent, ticket, user);
     }
 }

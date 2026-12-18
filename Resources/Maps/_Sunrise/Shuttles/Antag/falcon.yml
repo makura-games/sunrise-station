@@ -2134,13 +2134,6 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-- proto: ComputerPirateUplink
-  entities:
-  - uid: 418
-    components:
-    - type: Transform
-      pos: 5.5,-4.5
-      parent: 1
 - proto: ComputerRadar
   entities:
   - uid: 251
@@ -2185,13 +2178,6 @@ entities:
     components:
     - type: Transform
       pos: 4.5,-1.5
-      parent: 1
-- proto: CratePirateSurplusBundle
-  entities:
-  - uid: 466
-    components:
-    - type: Transform
-      pos: 1.5,-12.5
       parent: 1
 - proto: CrowbarRed
   entities:

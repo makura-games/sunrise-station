@@ -1413,6 +1413,8 @@ WeaponShotgunRiotSawnEmpty: WeaponShotgunTrenchgun4034SawnEmpty
 GunSafeShotgunRiot: GunSafeShotgunEnforcer
 GunSafeSuperDMRElite: GunSafeSuperweaponSmartGun
 GunSafeSnubRevolver: GunSafePistolG22
+ComputerPirateUplinkExpedition: null
+ComputerPirateUplink: null
 # region Sunrise-End
 
 # 2026-07-16

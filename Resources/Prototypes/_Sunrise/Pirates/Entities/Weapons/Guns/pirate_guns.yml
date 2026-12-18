@@ -241,20 +241,6 @@
   - type: Appearance
 
 - type: entity
-  id: MagazineCannonBallGrapeshotMini
-  name: grapeshot suitcase
-  parent: MagazineCannonBallMini
-  suffix: Admeme
-  components:
-  - type: BallisticAmmoProvider
-    mayTransfer: false
-    proto: CannonBallGrapeshotMini
-    whitelist:
-      tags:
-      - CannonBallMini
-    capacity: 50
-
-- type: entity
   id: MagazineChainGun
   name: chaingun ammo drum
   description: Heavy ammo drum for belt-fed chaingun.
@@ -327,6 +313,7 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Revolvers/pirate_revolver.rsi
     layers:
     - state: icon
+      map: ["enum.GunVisualLayers.Base"]
     - state: jammer_high_charge
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       shader: unshaded

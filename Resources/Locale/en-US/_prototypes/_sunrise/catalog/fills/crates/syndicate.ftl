@@ -1,12 +1,6 @@
 ent-CrateSyndicateSurplusBundleNuke = syndicate surplus crate
     .desc = Contains 50 telecrystals worth of completely random Syndicate items. It can be useless junk or really good.
     .suffix = NUKE
-ent-CratePirateSurplusBundle = pirate chest
-    .desc = Contains 50 doubloon worth of completely random pirate items.
-    .suffix = Pirate
-ent-CratePirateSuperSurplusBundle = pirate super chest
-    .desc = Contains 125 doubloon worth of completely random pirate items.
-    .suffix = Pirate
 ent-CrateCybersunDarkGygaxBundle = cybersun gygax bundle
     .desc = Contains a set of Cybersun light armored mechs.
     .suffix = Filled

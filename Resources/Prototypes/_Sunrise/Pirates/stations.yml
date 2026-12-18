@@ -14,6 +14,7 @@
   - type: StationCargoOrderDatabase
     markets:
     - pirateMarket
+    printerOutput: SunrisePaperCargoInvoicePirate
     orders:
       Pirates: []
   - type: SalvageJobsData

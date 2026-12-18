@@ -1,5 +1,17 @@
 - type: entity
   parent: [ BaseComputerCircuitboard, BaseHighlyIllegalContraband ]
+  id: PirateShipyardComputerCircuitboard
+  suffix: Pirate
+  components:
+  - type: Sprite
+    state: cpu_syndicate
+  - type: ComputerBoard
+    prototype: ComputerPirateShipyard
+  - type: StaticPrice
+    price: 750
+
+- type: entity
+  parent: [ BaseComputerCircuitboard, BaseHighlyIllegalContraband ]
   id: PirateRequestComputerCircuitboard
   suffix: Pirate
   components:

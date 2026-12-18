@@ -156,7 +156,7 @@
   parent: SunrisePirateScrapperAltA
   equipment:
     head: ClothingHeadBandBlack
-    pocket1: CannonBallGrapeshotMini
+    pocket1: ShellShotgunBirdshotHeavy
     pocket2: WeaponGrapplingGun
   inhand:
     - WeaponShotgunBlunderbuss

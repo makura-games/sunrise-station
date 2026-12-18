@@ -284,8 +284,10 @@
         amount: 2
       - id: BoxLethalshot
         amount: 2
-      - id: CannonBallGrapeshotMini
-        amount: 8
+      - id: BoxShotgunBirdshotHeavy
+        amount: 2
+      - id: BoxShotgunHeavy
+        amount: 2
 
 - type: entity
   parent: CratePirate

@@ -16061,13 +16061,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 40.958366,16.685934
-- proto: PirateUplinkDebug
-  entities:
-  - uid: 3795
-    components:
-    - type: Transform
-      parent: 1
-      pos: 73.5233,35.351265
 - proto: PlaqueAtmos
   entities:
   - uid: 3156

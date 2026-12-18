@@ -24,6 +24,18 @@ public sealed partial class CargoBountyPrototype : IPrototype
     public int Reward;
 
     /// <summary>
+    /// Дополнительная награда в дублонах за выполнение задания.
+    /// </summary>
+    [DataField]
+    public int Doubloons;
+
+    /// <summary>
+    /// Дополнительная награда в тикетах за выполнение задания.
+    /// </summary>
+    [DataField]
+    public int Tickets;
+
+    /// <summary>
     /// A description for flava purposes.
     /// </summary>
     [DataField]

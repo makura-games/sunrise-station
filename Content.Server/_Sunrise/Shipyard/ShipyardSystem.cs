@@ -126,9 +126,9 @@ public sealed partial class ShipyardSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (ent.Comp.UseTickets)
+        if (ent.Comp.CurrencyStackType != null)
         {
-            args.Handled = TryDepositTicket(ent.AsNullable(), args.Used, args.User);
+            args.Handled = TryDepositStackCurrency(ent.AsNullable(), args.Used, args.User);
             return;
         }
 
@@ -179,7 +179,7 @@ public sealed partial class ShipyardSystem : EntitySystem
             return false;
         }
 
-        if (ent.Comp.UseTickets)
+        if (ent.Comp.CurrencyStackType != null)
         {
             reason = "shipyard-console-invalid-cash";
             return false;

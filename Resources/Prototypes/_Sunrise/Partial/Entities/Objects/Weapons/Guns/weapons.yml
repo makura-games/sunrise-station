@@ -309,7 +309,7 @@
   - type: CartridgeAmmo
     proto: BulletGrenadeBaton
   - type: Sprite
-    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/peacekeeper.rsi
+    sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     layers: !Clear
     - !Index:0
       state: baton
@@ -470,11 +470,12 @@
   - type: Gun
     projectileSpeed: 30
   - type: BallisticAmmoProvider
-    proto: CannonBallGrapeshotMini
+    proto: ShellShotgunBirdshotHeavy
     whitelist:
       tags:
       - ShellShotgun
       - CannonBallMini
+      - ShellShotgunHeavy
 
 - type: !PartialOnly entity
   id: WeaponShotgunImprovised

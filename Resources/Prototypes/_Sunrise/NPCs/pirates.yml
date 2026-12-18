@@ -3071,7 +3071,7 @@
       state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
-    proto: CannonBallGrapeshotMini
+    proto: ShellShotgunHeavy
   - type: Gun
     showExamineText: false
     fireRate: 0.2

@@ -94,6 +94,16 @@
   - type: BallisticAmmoProvider
     proto: CartridgePistolImprovisedMech
     capacity: 142
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolImprovisedMech
+      weight: 4
+    - proto: CartridgeHeavyRifleRFMJMech
+      weight: 2
+    - proto: ShellShotgunMechIncendiary
+      weight: 1
+    - proto: ShellShotgunMech
+      weight: 1
   - type: Construction
     deconstructionTarget: null
     graph: WeaponTurretPirateDisposable

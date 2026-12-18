@@ -1436,26 +1436,6 @@
   group: pirateMarketBaron
 
 - type: cargoProduct
-  id: PirateMarketPirateSurplusBundle
-  icon:
-    sprite: _Sunrise/Structures/Storage/Crates/piratechestsecure.rsi
-    state: crate_icon
-  product: CratePirateSurplusBundle
-  cost: 20000
-  category: cargoproduct-category-name-fun
-  group: pirateMarket
-
-- type: cargoProduct
-  id: PirateMarketPirateSuperSurplusBundle
-  icon:
-    sprite: _Sunrise/Structures/Storage/Crates/piratechestsecure.rsi
-    state: crate_icon
-  product: CratePirateSuperSurplusBundle
-  cost: 35000
-  category: cargoproduct-category-name-fun
-  group: pirateMarketPirate
-
-- type: cargoProduct
   id: PirateMarketSyndicateSuperSurplusBundle
   icon:
     sprite: Structures/Storage/Crates/syndicate.rsi

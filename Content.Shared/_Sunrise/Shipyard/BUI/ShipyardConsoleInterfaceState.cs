@@ -1,5 +1,6 @@
 using Content.Shared._Sunrise.Shipyard.Prototypes;
 using Content.Shared.Cargo.Prototypes;
+using Content.Shared.Stacks;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -13,7 +14,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
 {
     public readonly ProtoId<CargoAccountPrototype> Account;
     public readonly int Balance;
-    public readonly bool UseTickets;
+    public readonly ProtoId<StackPrototype>? CurrencyStackType;
     public readonly ProtoId<ShipyardVesselPrototype>? CurrentShuttle;
     public readonly int CurrentShuttleSellValue;
     public readonly bool TransactionPending;
@@ -22,7 +23,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
     public ShipyardConsoleInterfaceState(
         ProtoId<CargoAccountPrototype> account,
         int balance,
-        bool useTickets,
+        ProtoId<StackPrototype>? currencyStackType,
         ProtoId<ShipyardVesselPrototype>? currentShuttle,
         int currentShuttleSellValue,
         bool transactionPending,
@@ -30,7 +31,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
     {
         Account = account;
         Balance = balance;
-        UseTickets = useTickets;
+        CurrencyStackType = currencyStackType;
         CurrentShuttle = currentShuttle;
         CurrentShuttleSellValue = currentShuttleSellValue;
         TransactionPending = transactionPending;

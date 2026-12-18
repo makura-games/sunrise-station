@@ -203,23 +203,6 @@
     tags:
     - CannonBallMini
 
-- type: entity
-  id: CannonBallGrapeshotMini
-  name: grapeshot
-  suffix: Pirate
-  parent: BaseCartridge
-  components:
-  - type: CartridgeAmmo
-    proto: PelletShotgunImprovisedSpreadTraceLarge
-    deleteOnSpawn: true
-  - type: Sprite
-    scale: 0.75,0.75
-    sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
-    state: grapeshot
-  - type: Tag
-    tags:
-    - CannonBallMini
-
 # Launcher
 - type: entity
   id: GrenadeBlastTimer

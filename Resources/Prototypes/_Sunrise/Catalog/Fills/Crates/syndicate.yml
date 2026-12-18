@@ -12,32 +12,6 @@
     - NukeOpsUplink
 
 - type: entity
-  id: CratePirateSurplusBundle
-  parent: [ CratePirateChestSecure, StorePresetPirateUplink, BaseSyndicateContraband ]
-  name: pirate chest
-  description: Contains 50 doubloon worth of completely random pirate items.
-  suffix: Pirate
-  components:
-  - type: SurplusBundle
-    totalPrice: 50
-  - type: Tag
-    tags:
-    - PirateUplink
-
-- type: entity
-  id: CratePirateSuperSurplusBundle
-  parent: [ CratePirateChestSecure, StorePresetPirateUplink, BaseSyndicateContraband ]
-  name: pirate super chest
-  description: Contains 125 doubloon worth of completely random pirate items.
-  suffix: Pirate
-  components:
-  - type: SurplusBundle
-    totalPrice: 125
-  - type: Tag
-    tags:
-    - PirateUplink
-
-- type: entity
   id: CrateCybersunDarkGygaxBundle
   suffix: Filled
   parent: CrateSyndicate

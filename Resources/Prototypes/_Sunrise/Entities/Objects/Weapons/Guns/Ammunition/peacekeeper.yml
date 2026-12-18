@@ -41,11 +41,11 @@
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/peacekeeper.rsi
     layers:
-    - state: flash
+    - state: flare
       map: ["enum.AmmoVisualLayers.Base"]
   - type: Appearance
   - type: SpentAmmoVisuals
-    state: blast
+    state: spent
     suffix: false
   - type: Tag
     tags:
@@ -85,7 +85,7 @@
       map: ["enum.AmmoVisualLayers.Base"]
   - type: Appearance
   - type: SpentAmmoVisuals
-    state: blast
+    state: spent
     suffix: false
   - type: Tag
     tags:
@@ -155,7 +155,7 @@
       map: ["enum.AmmoVisualLayers.Base"]
   - type: Appearance
   - type: SpentAmmoVisuals
-    state: blast
+    state: spent
     suffix: false
   - type: Tag
     tags:

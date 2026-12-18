@@ -14412,13 +14412,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 31.5,57.5
-- proto: ComputerPirateUplinkExpedition
-  entities:
-  - uid: 1187
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,65.5
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 1188

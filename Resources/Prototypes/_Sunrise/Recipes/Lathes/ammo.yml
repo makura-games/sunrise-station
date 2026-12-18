@@ -1208,8 +1208,8 @@
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: CannonBallGrapeshotMini
-  result: CannonBallGrapeshotMini
+  id: ShellShotgunBirdshotHeavy
+  result: ShellShotgunBirdshotHeavy
   materials:
     Steel: 20
     Cloth: 10

@@ -2273,13 +2273,6 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-- proto: ComputerPirateUplink
-  entities:
-  - uid: 268
-    components:
-    - type: Transform
-      pos: -8.5,8.5
-      parent: 1
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 75

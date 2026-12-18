@@ -42,21 +42,6 @@
   - type: Appearance
 
 - type: entity
-  id: SpeedLoaderShotgunEmpty
-  name: "speed loader (.50 any)"
-  parent: [ BaseSpeedLoaderShotgun, BaseSecurityContraband ]
-  components:
-  - type: BallisticAmmoProvider
-    proto: null
-  - type: Sprite
-    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/SpeedLoaders/Shotgun/shotgun_speed_loader.rsi
-    layers:
-      - state: base
-        map: [ "enum.GunVisualLayers.Base" ]
-      - state: base-1
-        map: [ "enum.GunVisualLayers.Mag" ]
-
-- type: entity
   id: SpeedLoaderShellShotgun
   name: "speed loader (.50 pellet)"
   parent: [ BaseSpeedLoaderShotgun, BaseSecurityContraband ]

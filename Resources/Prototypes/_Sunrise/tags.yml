@@ -68,9 +68,6 @@
   id: NTUplink
 
 - type: Tag
-  id: PirateUplink
-
-- type: Tag
   id: SunriseUplink
 
 - type: Tag

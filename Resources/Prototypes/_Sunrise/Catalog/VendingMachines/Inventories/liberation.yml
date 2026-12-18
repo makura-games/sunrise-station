@@ -362,7 +362,6 @@
     UplinkNTERTEpsilon: 3
     UplinkNTERTBlueShield: 3
     UplinkNTERTDebug: 3
-    PirateUplinkDebug: 3
     # Mechs
     MechHauler: 2
     MechBigYarrkeBattery: 2

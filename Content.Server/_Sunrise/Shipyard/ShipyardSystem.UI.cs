@@ -39,8 +39,8 @@ public sealed partial class ShipyardSystem
         if (stationUid is { } station &&
             TryComp<StationBankAccountComponent>(station, out var bank))
         {
-            balance = ent.Comp.UseTickets
-                ? GetTicketBalance(station)
+            balance = ent.Comp.CurrencyStackType != null
+                ? GetStackCurrencyBalance(station)
                 : _cargo.GetBalanceFromAccount((station, bank), ent.Comp.Account);
         }
 
@@ -76,7 +76,7 @@ public sealed partial class ShipyardSystem
         _ui.SetUiState(ent.Owner, ShipyardConsoleUiKey.Key, new ShipyardConsoleInterfaceState(
             ent.Comp.Account,
             balance,
-            ent.Comp.UseTickets,
+            ent.Comp.CurrencyStackType,
             ent.Comp.CurrentShuttleVessel,
             currentSellValue,
             HasPendingAction(ent.Owner),

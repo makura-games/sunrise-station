@@ -115,7 +115,7 @@ public sealed partial class ShipyardSystem
             return false;
         }
 
-        if (!ent.Comp.UseTickets && !_cargo.TryGetAccount((station, bank), ent.Comp.Account, out _))
+        if (ent.Comp.CurrencyStackType == null && !_cargo.TryGetAccount((station, bank), ent.Comp.Account, out _))
         {
             reason = "shipyard-console-account-not-found";
             return false;
@@ -196,8 +196,8 @@ public sealed partial class ShipyardSystem
         }
 
         var refund = GetCurrentSellValue(ent.Comp, shuttleUid);
-        if (!(ent.Comp.UseTickets
-                ? TryAdjustTicketBalance(station, refund)
+        if (!(ent.Comp.CurrencyStackType != null
+                ? TryAdjustStackCurrencyBalance(station, refund)
                 : TryAdjustBankAccount((station, bank), ent.Comp.Account, refund)))
         {
             CancelAction(ent, action, "shipyard-console-transaction-failed");
@@ -208,12 +208,15 @@ public sealed partial class ShipyardSystem
             LogType.StoreRefund,
             LogImpact.Medium,
             $"{ToPrettyString(action.Actor):player} sold shuttle {ToPrettyString(shuttleUid):shuttle} "
-            + $"for {refund} {(ent.Comp.UseTickets ? "tickets" : "credits")} to {ent.Comp.Account} using {ToPrettyString(ent):console}.");
+            + $"for {refund} {(ent.Comp.CurrencyStackType != null ? "stack currency" : "credits")} to {ent.Comp.Account} using {ToPrettyString(ent):console}.");
         QueueDel(shuttleUid);
         ClearShuttle(ent);
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
         PopupActionActor(ent, action, "shipyard-console-sell-success");
-        Announce(ent, ent.Comp.UseTickets ? "shipyard-console-ticket-sale-announcement" : "shipyard-console-sale-announcement", ("ship", action.ShipName!), ("refund", refund));
+        Announce(ent, ent.Comp.CurrencyStackType != null
+                ? "shipyard-console-currency-sale-announcement" : "shipyard-console-sale-announcement",
+            ("ship", action.ShipName!), ("refund", refund),
+            ("currency", ent.Comp.CurrencyStackType is { } currencyType ? Loc.GetString(_prototype.Index(currencyType).Name) : string.Empty));
         UpdateUi(ent);
     }
 

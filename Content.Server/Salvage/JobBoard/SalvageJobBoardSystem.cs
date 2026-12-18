@@ -4,11 +4,13 @@ using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Station.Systems;
+using Content.Server.Stack;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Labels.EntitySystems;
 using Content.Shared.Paper;
 using Content.Shared.Radio;
+using Content.Shared.Stacks;
 using Content.Shared.Salvage.JobBoard;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
@@ -28,6 +30,8 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    // Sunrise added - спавнит физическую награду за пиратские задания.
+    [Dependency] private StackSystem _stack = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -50,7 +54,19 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
         {
             if (!FulfillsSalvageJob(sold, (args.Station, salvageJobsData), out var jobId))
                 continue;
-            TryCompleteSalvageJob((args.Station, salvageJobsData), jobId.Value);
+            // Sunrise edit - выдаём дополнительную награду после успешного выполнения задания.
+            if (TryCompleteSalvageJob((args.Station, salvageJobsData), jobId.Value))
+            {
+                var job = ProtoMan.Index(jobId.Value);
+                var coordinates = Transform(sold).Coordinates;
+
+                if (job.Tickets > 0)
+                    _stack.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("SalvageTicket"), job.Tickets, coordinates);
+
+                var doubloons = job.Doubloons;
+                if (doubloons > 0)
+                    _stack.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("Doubloon"), doubloons, coordinates);
+            }
         }
     }
 
@@ -278,7 +294,13 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
                 ("amount", entry.Amount),
                 ("item", Loc.GetString(entry.Name))));
         }
-        _paper.SetContent(label, Loc.GetString("job-board-label-text", ("target", string.Join(',', target)), ("reward", job.Reward)));
+        var content = Loc.GetString("job-board-label-text", ("target", string.Join(',', target)), ("reward", job.Reward));
+        // Sunrise added - показываем дополнительную награду на этикетке пиратского задания.
+        if (job.Doubloons > 0)
+            content += "\n" + Loc.GetString("pirate-job-board-doubloon-reward", ("amount", job.Doubloons));
+        if (job.Tickets > 0)
+            content += "\n" + Loc.GetString("salvage-job-board-tickets-reward", ("amount", job.Tickets));
+        _paper.SetContent(label, content);
 
         ent.Comp.NextPrintTime = _timing.CurTime + ent.Comp.PrintDelay;
     }

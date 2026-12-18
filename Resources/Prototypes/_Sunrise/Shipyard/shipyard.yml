@@ -131,3 +131,66 @@
   description: shipyard-vessel-security-stargaze-description
   price: 60000
   gridPath: /Maps/_Sunrise/Shuttles/Security/stargaze.yml
+
+# Sunrise added - шаттлы пиратской верфи покупаются за дублоны.
+- type: shipyardVessel
+  id: BasePirateShip
+  abstract: true
+  group: pirate
+  sellRate: 0.8
+
+- type: shipyardVessel
+  id: PirateShipBocakillo
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-bocakillo-name
+  description: shipyard-vessel-pirate-bocakillo-description
+  price: 10
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/bocakillo.yml
+
+- type: shipyardVessel
+  id: PirateShipSchooner
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-schooner-name
+  description: shipyard-vessel-pirate-schooner-description
+  price: 15
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/schooner.yml
+
+- type: shipyardVessel
+  id: PirateShipFalcon
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-falcon-name
+  description: shipyard-vessel-pirate-falcon-description
+  price: 20
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/falcon.yml
+
+- type: shipyardVessel
+  id: PirateShipVoltage
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-voltage-name
+  description: shipyard-vessel-pirate-voltage-description
+  price: 30
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/voltage.yml
+
+- type: shipyardVessel
+  id: PirateShipTurncoat
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-turncoat-name
+  description: shipyard-vessel-pirate-turncoat-description
+  price: 35
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/turncoat.yml
+
+- type: shipyardVessel
+  id: PirateShipBrass
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-brass-name
+  description: shipyard-vessel-pirate-brass-description
+  price: 40
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/brass.yml
+
+- type: shipyardVessel
+  id: PirateShipKlinRassveta
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-klin-rassveta-name
+  description: shipyard-vessel-pirate-klin-rassveta-description
+  price: 100
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/KlinRassveta.yml

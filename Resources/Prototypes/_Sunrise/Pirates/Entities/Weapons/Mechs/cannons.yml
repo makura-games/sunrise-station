@@ -163,7 +163,7 @@
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mateba.ogg
   - type: BatteryAmmoProvider
-    proto: CannonBallGrapeshotMini
+    proto: ShellShotgunBirdshotHeavy
     fireCost: 25
   - type: Appearance
   - type: AmmoCounter
