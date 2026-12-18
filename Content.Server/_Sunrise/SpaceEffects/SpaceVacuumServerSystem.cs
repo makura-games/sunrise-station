@@ -273,6 +273,7 @@ public sealed partial class SpaceVacuumServerSystem : EntitySystem
                     ApplyBodyCooling(uid, vacuum, stage, remainingStageTime);
                     remainingDt -= remainingStageTime;
                     vacuum.StageProgress = 0f;
+                    vacuum.CoolingAccumulator = 0f;
                     stage++;
                 }
                 else
