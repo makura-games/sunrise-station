@@ -1,0 +1,46 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:custom="clr-namespace:Content.Client.Administration.UI.CustomControls"
+               Title="{Loc 'sunrise-surveys-title'}" SetSize="800 600" MinSize="540 370">
+    <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="10">
+        <BoxContainer Name="Sections" SeparationOverride="6" MinHeight="48" />
+        <TabContainer Name="Navigation" TabsVisible="False" HorizontalExpand="True" VerticalExpand="True">
+            <BoxContainer Orientation="Vertical">
+                <BoxContainer Name="PageContent" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="12" Margin="16 14">
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="12">
+                        <Label Name="Heading" StyleClasses="LabelHeadingBigger" VerticalAlignment="Center" HorizontalExpand="True" ClipText="True" />
+                        <Button MinHeight="40" Name="BackButton" MinWidth="130" Visible="False" Text="{Loc 'sunrise-surveys-list'}" />
+                        <Button MinHeight="40" Name="NewPetitionButton" Visible="False" Text="{Loc 'sunrise-petitions-propose'}" />
+                        <Button MinHeight="40" SetWidth="172" Name="RetryButton" Visible="False" Text="{Loc 'sunrise-surveys-refresh'}" />
+                    </BoxContainer>
+                    <custom:HSeparator />
+                    <BoxContainer Name="PetitionFilters" Visible="False" SeparationOverride="8">
+                        <Button Name="PublicButton" MinHeight="40" HorizontalExpand="True" ToggleMode="True" />
+                        <Button Name="OwnButton" MinHeight="40" HorizontalExpand="True" ToggleMode="True" />
+                    </BoxContainer>
+                    <RichTextLabel Name="Status" Visible="False" />
+                    <ScrollContainer Name="Scroll" HScrollEnabled="False" VerticalExpand="True" HorizontalExpand="True">
+                        <BoxContainer Name="Body" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="14" Margin="0 2 20 8" />
+                    </ScrollContainer>
+                    <BoxContainer Name="Footer" Orientation="Vertical" SeparationOverride="10" Visible="False">
+                        <custom:HSeparator />
+                        <BoxContainer Name="Pages" Visible="False" Orientation="Horizontal">
+                            <Button MinHeight="40" Name="PreviousButton" Text="{Loc 'sunrise-surveys-previous'}" />
+                            <Label Name="PageNumber" HorizontalExpand="True" Align="Center" />
+                            <Button MinHeight="40" Name="NextButton" Text="{Loc 'sunrise-surveys-next'}" />
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="12">
+                            <RichTextLabel Name="Privacy" Visible="False" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#CBCBD2" Text="{Loc 'sunrise-surveys-privacy'}" />
+                            <Control Name="Spacer" HorizontalExpand="True" />
+                            <Button MinHeight="40" Name="SubmitButton" MinWidth="160" Visible="False" Text="{Loc 'sunrise-surveys-submit'}" />
+                            <Button MinHeight="40" Name="ProposalButton" Visible="False" Text="{Loc 'sunrise-petitions-send'}" />
+                        </BoxContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </BoxContainer>
+            <BoxContainer Orientation="Vertical" />
+            <BoxContainer Orientation="Vertical" />
+            <BoxContainer Orientation="Vertical" />
+        </TabContainer>
+    </BoxContainer>
+</DefaultWindow>
