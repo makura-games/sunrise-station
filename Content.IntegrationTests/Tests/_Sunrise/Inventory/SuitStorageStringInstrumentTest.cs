@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.Armor;
 using Content.Shared.Inventory;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -48,7 +49,14 @@ namespace Content.IntegrationTests.Tests._Sunrise.Inventory
         private const string WeddingDressProto = "ClothingUniformWeddingDressBelt";
         // Flesh-жилет чейнджлинга: тоже вне ClothingOuterBase (своя база ChangelingFleshClothingBase).
         private const string FleshVestProto = "ChangelingFleshClothingOuter";
+        // Комбинезон и карманный предмет для проверки нескольких зависимых слотов (pocket1/pocket2 от jumpsuit).
+        private const string JumpsuitProto = "ClothingUniformJumpsuitCargo";
+        private const string PocketItemProto = "Pen";
 
+        /// <summary>
+        ///     Проверяет, что струнные инструменты принимаются в suit storage без расширения whitelist до произвольных предметов,
+        ///     и что специализированные ограничения (GasTank) сохраняются.
+        /// </summary>
         [Test]
         public async Task StringInstrumentFitsSuitStorageWithoutWideningWhitelists()
         {
@@ -198,6 +206,119 @@ namespace Content.IntegrationTests.Tests._Sunrise.Inventory
                 var invSystem = entMan.System<InventorySystem>();
                 Assert.That(invSystem.TryGetSlotEntity(human, "suitstorage", out var stored), Is.True);
                 Assert.That(stored, Is.EqualTo(guitar));
+            });
+        }
+
+        /// <summary>
+        ///     Проверяет, что зависимый слот suit storage очищается при удалении верхней одежды
+        ///     из контейнера в обход TryUnequip (прямое удаление из контейнера и удаление сущности):
+        ///     гитара не остаётся в слоте без одежды и не удаляется вместе с ней.
+        /// </summary>
+        [Test]
+        public async Task SuitStorageClearedWhenOuterClothingRemovedWithoutUnequip()
+        {
+            var server = Server;
+            var entMan = server.EntMan;
+            var testMap = await Pair.CreateTestMap();
+
+            var results = new Dictionary<string, bool>();
+            var guitars = new Dictionary<string, EntityUid>();
+            var jackets = new Dictionary<string, EntityUid>();
+            var humans = new Dictionary<string, EntityUid>();
+
+            await server.WaitPost(() =>
+            {
+                var invSystem = entMan.System<InventorySystem>();
+                var containerSystem = entMan.System<SharedContainerSystem>();
+                var index = 0;
+
+                void Prepare(string key)
+                {
+                    var coords = testMap.GridCoords.Offset(new Vector2(index * 4f, 0));
+                    index++;
+
+                    var human = entMan.SpawnEntity(HumanProto, coords);
+                    var jacket = entMan.SpawnEntity(JacketProto, coords);
+                    var guitar = entMan.SpawnEntity(GuitarProto, coords);
+
+                    results[$"{key}-jacket-equipped"] = invSystem.TryEquip(human, jacket, "outerClothing");
+                    results[$"{key}-guitar-equipped"] = invSystem.TryEquip(human, guitar, "suitstorage");
+
+                    humans[key] = human;
+                    jackets[key] = jacket;
+                    guitars[key] = guitar;
+                }
+
+                Prepare("container-remove");
+                Prepare("delete");
+
+                // Несколько зависимых слотов одного предмета: карманы комбинезона.
+                var pocketCoords = testMap.GridCoords.Offset(new Vector2(index * 4f, 0));
+                index++;
+                var pocketHuman = entMan.SpawnEntity(HumanProto, pocketCoords);
+                var jumpsuit = entMan.SpawnEntity(JumpsuitProto, pocketCoords);
+                var pen1 = entMan.SpawnEntity(PocketItemProto, pocketCoords);
+                var pen2 = entMan.SpawnEntity(PocketItemProto, pocketCoords);
+                results["pockets-jumpsuit-equipped"] = invSystem.TryEquip(pocketHuman, jumpsuit, "jumpsuit");
+                results["pocket1-equipped"] = invSystem.TryEquip(pocketHuman, pen1, "pocket1");
+                results["pocket2-equipped"] = invSystem.TryEquip(pocketHuman, pen2, "pocket2");
+                invSystem.TryGetSlotContainer(pocketHuman, "jumpsuit", out var jumpsuitContainer, out _);
+                results["pockets-removed-performed"] = containerSystem.Remove(jumpsuit, jumpsuitContainer!);
+                results["pocket1-empty"] = !invSystem.TryGetSlotEntity(pocketHuman, "pocket1", out _);
+                results["pocket2-empty"] = !invSystem.TryGetSlotEntity(pocketHuman, "pocket2", out _);
+                results["pocket1-exists"] = entMan.EntityExists(pen1);
+                results["pocket2-exists"] = entMan.EntityExists(pen2);
+                results["pocket1-in-container"] = containerSystem.TryGetContainingContainer(pen1, out _);
+                results["pocket2-in-container"] = containerSystem.TryGetContainingContainer(pen2, out _);
+
+                // Прямое удаление верхней одежды из слота, минуя TryUnequip.
+                invSystem.TryGetSlotContainer(humans["container-remove"], "outerClothing", out var outerContainer, out _);
+                results["container-remove-performed"] = containerSystem.Remove(jackets["container-remove"], outerContainer!);
+
+                // Удаление сущности верхней одежды целиком.
+                entMan.DeleteEntity(jackets["delete"]);
+
+                foreach (var key in new[] { "container-remove", "delete" })
+                {
+                    results[$"{key}-slot-empty"] = !invSystem.TryGetSlotEntity(humans[key], "suitstorage", out _);
+                    results[$"{key}-guitar-exists"] = entMan.EntityExists(guitars[key]);
+                    results[$"{key}-guitar-in-container"] = containerSystem.TryGetContainingContainer(guitars[key], out _);
+                }
+            });
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.Multiple(() =>
+                {
+                    // Сама одежда и гитара изначально надеты — иначе сценарии ниже бессмысленны.
+                    Assert.That(results["container-remove-jacket-equipped"], Is.True);
+                    Assert.That(results["container-remove-guitar-equipped"], Is.True);
+                    Assert.That(results["delete-jacket-equipped"], Is.True);
+                    Assert.That(results["delete-guitar-equipped"], Is.True);
+
+                    // Удаление одежды из контейнера выполнилось.
+                    Assert.That(results["container-remove-performed"], Is.True);
+
+                    // Слот suit storage пуст, а гитара жива и больше не в контейнере.
+                    Assert.That(results["container-remove-slot-empty"], Is.True, "гитара осталась в suit storage после удаления куртки из контейнера");
+                    Assert.That(results["delete-slot-empty"], Is.True, "гитара осталась в suit storage после удаления куртки");
+                    Assert.That(results["container-remove-guitar-exists"], Is.True);
+                    Assert.That(results["delete-guitar-exists"], Is.True);
+                    Assert.That(results["container-remove-guitar-in-container"], Is.False);
+                    Assert.That(results["delete-guitar-in-container"], Is.False);
+
+                    // Оба кармана очищены при удалении комбинезона, предметы сохранены.
+                    Assert.That(results["pockets-jumpsuit-equipped"], Is.True);
+                    Assert.That(results["pocket1-equipped"], Is.True);
+                    Assert.That(results["pocket2-equipped"], Is.True);
+                    Assert.That(results["pockets-removed-performed"], Is.True);
+                    Assert.That(results["pocket1-empty"], Is.True, "предмет остался в pocket1 после удаления комбинезона");
+                    Assert.That(results["pocket2-empty"], Is.True, "предмет остался в pocket2 после удаления комбинезона");
+                    Assert.That(results["pocket1-exists"], Is.True);
+                    Assert.That(results["pocket2-exists"], Is.True);
+                    Assert.That(results["pocket1-in-container"], Is.False);
+                    Assert.That(results["pocket2-in-container"], Is.False);
+                });
             });
         }
     }
