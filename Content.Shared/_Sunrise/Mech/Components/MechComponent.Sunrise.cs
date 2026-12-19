@@ -14,6 +14,18 @@ public sealed partial class MechComponent
     public bool BreakOnEmag = true;
 
     /// <summary>
+    /// Должна ли анимация базового слоя (гусениц) проигрываться только во время движения меха.
+    /// </summary>
+    [DataField]
+    public bool AnimateTracksOnMove;
+
+    /// <summary>
+    /// Минимальная линейная скорость для запуска анимации гусениц.
+    /// </summary>
+    [DataField]
+    public float TrackAnimationMinSpeed = 0.05f;
+
+    /// <summary>
     /// Включены ли фары меха.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]

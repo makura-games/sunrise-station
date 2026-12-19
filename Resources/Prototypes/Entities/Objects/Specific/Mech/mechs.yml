@@ -414,6 +414,7 @@
     placementOffset: 0,0
     leftBareFootState: [ footprint-tracked-heavy ]
     rightBareFootState: [ footprint-tracked-heavy ]
+  - type: MechTrackAnimation
   # Sunrise-End
 
 - type: entity
