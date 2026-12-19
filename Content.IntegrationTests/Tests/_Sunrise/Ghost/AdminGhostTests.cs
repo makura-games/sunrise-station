@@ -95,8 +95,7 @@ public sealed class AdminGhostTests : GameTest
             Assert.That(player.AttachedEntity, Is.Not.Null);
             ghost = player.AttachedEntity!.Value;
             item = entMan.SpawnEntity("ClothingBackpack", MapCoordinates.Nullspace);
-            singleUserUi = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            entMan.AddComponent<ActivatableUIComponent>(singleUserUi).SingleUser = true;
+            singleUserUi = entMan.SpawnEntity("ComputerAlert", testMap.GridCoords);
 
             // Имя агоста подписано должностью администратора.
             Assert.That(entMan.GetComponent<MetaDataComponent>(ghost).EntityName, Does.Contain(AdminTitle));
