@@ -10,7 +10,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.UserInterface.Controls
 {
-    public abstract class SlotControl : Control, IEntityControl
+    public abstract partial class SlotControl : Control, IEntityControl // Sunrise edit - partial для [Dependency]
     {
         public static int DefaultButtonSize = 64;
 
@@ -23,7 +23,7 @@ namespace Content.Client.UserInterface.Controls
         public CooldownGraphic CooldownDisplay { get; }
 
         private SpriteView SpriteView { get; }
-        private EntityPrototypeView ProtoView { get; }
+        private SlotPrototypeView ProtoView { get; } // Sunrise edit - событийный колбэк после спавна превью при входе в дерево
 
         public EntityUid? Entity => SpriteView.Entity;
 
@@ -145,13 +145,14 @@ namespace Content.Client.UserInterface.Controls
                 SetSize = new Vector2(DefaultButtonSize, DefaultButtonSize),
                 OverrideDirection = Direction.South
             });
-            AddChild(ProtoView = new EntityPrototypeView
+            AddChild(ProtoView = new SlotPrototypeView
             {
                 Visible = false,
                 Scale = new Vector2(2, 2),
                 SetSize = new Vector2(DefaultButtonSize, DefaultButtonSize),
                 OverrideDirection = Direction.South
             });
+            ProtoView.PrototypeUpdated += ApplyPrototypeFade; // Sunrise edit - применяем затемнение при спавне превью в EnteredTree
 
             AddChild(HoverSpriteView = new SpriteView
             {
@@ -248,18 +249,17 @@ namespace Content.Client.UserInterface.Controls
         /// </summary>
         public void SetPrototype(EntProtoId? proto, bool fade)
         {
+            _fadePrototype = fade; // Sunrise edit - сохраняем флаг затемнения до создания ProtoView.Entity
             ProtoView.SetPrototype(proto);
             SpriteView.Visible = false;
             ProtoView.Visible = true;
 
             UpdateButtonTexture();
 
-            if (ProtoView.Entity is not { } ent || !fade)
-                return;
-
-            var sprites = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<SpriteSystem>();
-            sprites.SetColor((ent.Owner, ent.Comp1), Color.DarkGray.WithAlpha(0.65f));
+            ApplyPrototypeFade();
         }
+
+
 
         private void UpdateButtonTexture()
         {
