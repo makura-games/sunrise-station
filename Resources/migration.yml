@@ -875,8 +875,8 @@ SurveillanceCameraWirelessRouterBase: SurveillanceCameraWirelessRouterConstructe
 CryogenicSleepUnitSpawner: CryogenicSleepUnitSpawnerLateJoin
 ComputerCargoShuttle: null
 ComputerShuttleCargo: null
-ClothingOuterHardsuitSecuritySunrise: ClothingOuterHardsuitSecurity
-SuitStorageSecSunrise: SuitStorageSec
+ClothingOuterHardsuitSecurity: ClothingOuterHardsuitSecuritySunrise
+ClothingHeadHelmetHardsuitSecurity: ClothingHeadHelmetHardsuitSecuritySunrise
 AirlockMailGlassLocked: AirlockServiceGlassLocked
 AirlockMailLocked: AirlockServiceLocked
 RandomAnimalSpawner: MobMothroach
@@ -893,6 +893,8 @@ SpawnPointShipwreckHecate: null
 SpawnPointShipwreckTraveller: null
 SpawnMobGolemCult: null
 SpawnMobRobotMedical: null
+WindoorCommandLocked: null
+WindoorSecurityLocked: null
 SpawnMobRobotStandard: null
 OilJar`Ghee: null
 Painting`MothBigCatch: null
@@ -1142,7 +1144,6 @@ MobRogueSiliconCatcher: MobRogueSiliconT2Catcher
 MobRogueSiliconDerelictBorgAssaultT1: MobRogueSiliconT2DerelictBorgAssault
 MobRogueSiliconDerelictBorgAssaultT2: MobRogueSiliconT2DerelictBorgAssaultHeavy
 MobRogueSiliconDerelictBorgSyndicateMedical: MobRogueSiliconT2DerelictBorgSyndicateMedical
-MobRogueSiliconTerminatorT3: null
 MobRogueSiliconTesla: MobRogueSiliconT3Tesla
 MobRogueSiliconDerelictBorgAssaultT3: MobRogueSiliconT3DerelictBorgAssault
 MobRogueSiliconDerelictBorgSyndicateSaboteur: MobRogueSiliconT3DerelictBorgSyndicateSaboteur
@@ -1151,7 +1152,6 @@ MobRogueSiliconGuardianLCG: MobRogueSiliconBossGuardianLCG
 SpawnMobRogueSiliconVisceratorSquad: SpawnMobRogueSiliconT1VisceratorSquad
 SpawnMobRogueSiliconGuardian: SpawnMobRogueSiliconBossGuardian
 SpawnMobRogueSiliconGuardianLCG: SpawnMobRogueSiliconBossGuardianLCG
-SpawnMobRogueSiliconTerminator: null
 HyposprayERT: Hypospray
 BoxErtLeaderKit: BoxErtBaseKit
 # 2026-06-24
@@ -1261,6 +1261,8 @@ SpawnPointGhostTerminator: null
 MobRogueSiliconT3Terminator: null
 SpawnMobRogueSiliconT3Terminator: null
 MindRoleTerminator: null
+MobRogueSiliconTerminatorT3: null
+SpawnMobRogueSiliconTerminator: null
 # 2026-08-18
 CartridgeRifleHP: CartridgeRifleSP
 CartridgeLightRifleHP: CartridgeLightRifleSP
@@ -1277,16 +1279,6 @@ MagazineBoxHeavyRifleHP: MagazineBoxHeavyRifleSP
 RifleHeavyMagazineHP: RifleHeavyMagazineSP
 MagazineDragunovHP: MagazineDragunovSP
 MagazineBoxRifleMachineHP: MagazineBoxRifleMachineSP
-# 2026-09-06
-MechDollHouse: MechKolobok
-MechDollHouseBattery: MechKolobokBattery
-MechDollHouseFilled: MechKolobokFilled
-CratePirateMechDollHouseBundle: CratePirateMechKolobokBundle
-MagazineBoxBelt127Blast: MagazineBoxBelt127Artillery
-MagazineBauer127Blast: MagazineBauer127
-MagazineBoxAntiMaterielBlast: MagazineBoxAntiMateriel
-CartridgeAntiMaterielBlast: CartridgeAntiMateriel
-CratePirateMagazineBoxAntiMaterielBlast: CratePirateMagazineBoxAntiMateriel
 # 2026-09-08
 WeaponRifleLecterMk3: WeaponRifleLecterMk2
 WeaponRifleLecterMk3Empty: WeaponRifleLecterMk2Empty
@@ -1337,23 +1329,6 @@ WallRiveted: WallReinforced
 # 2026-11-07
 BluespaceBox: null
 ClothingOuterSuitCargo: null
-
-# 2026-11-21 - машины системы болезней
-DiseaseDiagnoser: SunriseDiseaseDiagnoser
-Vaccinator: SunriseVaccinator
-
-# 2026-12-09
-EnergyDomeGeneratorBackpackSyndie: SunriseEnergyDomeGrenadeSyndie
-EnergyDomeGeneratorBackpackSyndieBiocode: SunriseEnergyDomeGrenadeSyndie
-EnergyDomeGeneratorBackpackNT: SunriseEnergyDomeGrenadeERT
-EnergyDomeGeneratorPersonalSyndieBiocode: EnergyDomeGeneratorPersonalSyndie
-EnergyShieldBiocode: SunriseEnergyShield
-
-# 2026-12-10
-SyndieBreachingHammer: null
-SecBreachingHammer: null
-WeaponEnergyShotgun: SpawnPointWardenWeapon
-CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
 # region Sunrise-End
 
 # 2026-07-16
@@ -1650,3 +1625,15 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
+
+# Sunrise added start - миграция предметов культа
+SunriseClothingOuterSuitClockRobe: SunriseClockworkRobe
+SunriseClothingOuterArmorClockworkCuirass: SunriseClockworkCuirass
+SunriseClothingHeadHelmetClockwork: SunriseClockworkHelmet
+SunriseClothingShoesBootsClockworkTreads: SunriseClockworkTreads
+SunriseClothingHandsGlovesClockworkGauntlets: SunriseClockworkGauntlets
+SunriseClothingEyesGlassesJudicialVisor: SunriseJudicialVisor
+SunriseRustlessSword: SunriseClockSword
+# Sunrise added end
+
+TravelCamera: SunriseInstantCamera # Sunrise added - замена камеры на старых картах

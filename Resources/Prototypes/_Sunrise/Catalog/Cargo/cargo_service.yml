@@ -17,3 +17,13 @@
   cost: 1000
   category: cargoproduct-category-name-service
   group: market
+
+- type: cargoProduct
+  id: SunriseServicePhotography
+  icon:
+    sprite: Objects/Devices/travel_camera.rsi
+    state: icon
+  product: SunriseCrateServicePhotography
+  cost: 800
+  category: cargoproduct-category-name-service
+  group: market

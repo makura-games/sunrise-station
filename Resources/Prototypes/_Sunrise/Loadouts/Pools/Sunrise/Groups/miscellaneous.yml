@@ -79,6 +79,17 @@
   - EmergencyWithoutGasSyndicate
 
 - type: loadoutGroup
+  id: SunriseSurvivalMagistrat
+  name: loadout-group-survival-basic
+  minLimit: 2
+  hidden: true
+  loadouts:
+  - SunriseEmergencyNitrogenMagistrat
+  - SunriseEmergencyOxygenMagistrat
+  - LoadoutSpeciesVoxNitrogen
+  - SunriseEmergencyWithoutGasMagistrat
+
+- type: loadoutGroup
   id: SunriseTrinkets
   name: loadout-group-trinkets
   minLimit: 0

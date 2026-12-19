@@ -71,6 +71,10 @@
     - TapeCassetteTwoMinutes
     - TapeCassetteThreeMinutes
     # sunrise-end
+    # Sunrise added start - фотоаппарат и кассета для протолата
+    - SunriseInstantCamera
+    - SunriseCameraFilm
+    # Sunrise added end
     - DawInstrumentMachineCircuitboard
     - MassMediaCircuitboard
     - JukeboxCircuitBoard

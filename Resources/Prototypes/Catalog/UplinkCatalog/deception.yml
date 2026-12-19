@@ -14,8 +14,7 @@
   id: UplinkAgentIDCard
   name: uplink-agent-id-card-name
   description: uplink-agent-id-card-desc
-  icon: { sprite: /Textures/Objects/Misc/id_cards.rsi, state: default } # Sunrise-Edit
-  productEntity: BoxAgentIDCard # Sunrise-Edit
+  productEntity: AgentIDCard
   discountCategory: veryRareDiscounts
   discountDownTo:
     Telecrystal: 1
@@ -89,8 +88,7 @@
   id: UplinkDecoyDisk
   name: uplink-decoy-disk-name
   description: uplink-decoy-disk-desc
-  icon: { sprite: Objects/Misc/nukedisk.rsi, state: icon } # Sunrise-Edit
-  productEntity: BoxNukeDiskFake # Sunrise-Edit
+  productEntity: NukeDiskFake
   cost:
     Telecrystal: 1
   categories:
@@ -123,8 +121,7 @@
   id: UplinkSyndicateBombFake
   name: uplink-exploding-syndicate-bomb-fake-name
   description: uplink-exploding-syndicate-bomb-fake-desc
-  icon: { sprite: Structures/Machines/bomb.rsi, state: syndicate-bomb } # Sunrise-Edit
-  productEntity: BoxSyndicateBombFake # Sunrise-Edit
+  productEntity: SyndicateBombFake
   discountCategory: usualDiscounts
   discountDownTo:
     Telecrystal: 1
@@ -143,7 +140,7 @@
   id: UplinkSyndicateBombFakeNukie
   name: uplink-exploding-syndicate-bomb-fake-name
   description: uplink-exploding-syndicate-bomb-fake-desc
-  productEntity: BoxSyndicateBombFake # Sunrise-Edit
+  productEntity: SyndicateBombFake
   discountCategory: usualDiscounts
   discountDownTo:
     Telecrystal: 1
@@ -161,7 +158,7 @@
   id: UplinkTravelCamera
   name: uplink-travel-camera-name
   description: uplink-travel-camera-desc
-  productEntity: TravelCamera
+  productEntity: SunriseTravelCamera # Sunrise edit - замена ванильной камеры на версию Sunrise со вспышкой
   cost:
     Telecrystal: 1
   categories:

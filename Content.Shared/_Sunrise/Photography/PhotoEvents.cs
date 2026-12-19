@@ -26,3 +26,23 @@ public sealed class PhotoReplyEvent(PhotoLink link, bool allowed, PhotoSnapshot?
     public readonly bool Allowed = allowed;
     public readonly PhotoSnapshot? Snapshot = snapshot;
 }
+
+[Serializable, NetSerializable]
+public enum SunriseInstantCameraUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public sealed class SunriseTakePhotoMessage(PhotoAim aim, bool flash) : BoundUserInterfaceMessage
+{
+    public readonly PhotoAim Aim = aim;
+    public readonly bool Flash = flash;
+}
+
+[Serializable, NetSerializable]
+public sealed class SunriseInstantCameraState(int remaining, TimeSpan readyAt) : BoundUserInterfaceState
+{
+    public readonly int Remaining = remaining;
+    public readonly TimeSpan ReadyAt = readyAt;
+}

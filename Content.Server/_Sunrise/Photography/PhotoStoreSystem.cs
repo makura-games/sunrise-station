@@ -9,6 +9,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.PDA;
 using Content.Shared.MassMedia.Components;
+using Content.Shared.Verbs;
+using Content.Shared.Paper;
 using Content.Server._Sunrise.CartridgeLoader.Cartridges;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
@@ -20,6 +22,7 @@ namespace Content.Server._Sunrise.Photography;
 public enum PhotoSource : byte
 {
     Gallery,
+    Print,
     Message,
     Article,
     Debug,
@@ -69,8 +72,23 @@ public sealed partial class PhotoStoreSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<PhotoLinksComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
         SubscribeLocalEvent<PhotoLinksComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);
+    }
+
+    private void OnGetVerbs(Entity<PhotoLinksComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !HasComp<SunrisePhotographComponent>(ent) ||
+            ent.Comp.Links.Count == 0)
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("photo-snapshot-view"),
+            Act = () => _ui.OpenUi(ent.Owner, PaperComponent.PaperUiKey.Key, user),
+        });
     }
 
     private void OnRestart(RoundRestartCleanupEvent args)
@@ -142,6 +160,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
         {
             PhotoSource.Debug => true,
             PhotoSource.Gallery => HasComp<PhotoCartridgeComponent>(owner) && Count(owner) < GallerySize,
+            PhotoSource.Print => HasComp<SunrisePhotographComponent>(owner) && Count(owner) == 0,
             PhotoSource.Article => HasComp<StationNewsComponent>(owner),
             PhotoSource.Message => HasComp<Content.Server._Sunrise.Messenger.MessengerServerComponent>(owner),
             _ => false,
@@ -153,6 +172,11 @@ public sealed partial class PhotoStoreSystem : EntitySystem
         EnsureComp<PhotoLinksComponent>(owner).Links.Add(link);
         _links.Add(link, (owner, source));
         frame.References++;
+        if (source == PhotoSource.Print && _ui.HasUi(owner, PaperComponent.PaperUiKey.Key))
+        {
+            var state = new PaperComponent.PaperBoundUserInterfaceState(string.Empty, Color.Black, [], photo: link);
+            _ui.SetUiState(owner, PaperComponent.PaperUiKey.Key, state);
+        }
     }
 
     /// <summary>
@@ -177,6 +201,10 @@ public sealed partial class PhotoStoreSystem : EntitySystem
 
         if (TryComp<PhotoLinksComponent>(binding.Owner, out var links))
             links.Links.Remove(link);
+
+        if (binding.Source == PhotoSource.Print && !TerminatingOrDeleted(binding.Owner) &&
+            _ui.HasUi(binding.Owner, PaperComponent.PaperUiKey.Key))
+            _ui.SetUiState(binding.Owner, PaperComponent.PaperUiKey.Key, null);
 
         var frame = _frames[link.Id];
         if (--frame.References != 0)
@@ -343,6 +371,10 @@ public sealed partial class PhotoStoreSystem : EntitySystem
                     return CanAttach(user, link);
                 return TryComp<CartridgeComponent>(owner, out var cart) && cart.LoaderUid is { } device &&
                        (CanUseGallery(user, owner, device) || CanPreviewAttachment(user, link, device));
+            case PhotoSource.Print:
+                return HasComp<SunrisePhotographComponent>(owner) &&
+                       (_hands.IsHolding(user, owner, out _) ||
+                        (!forward && _ui.IsUiOpen(owner, PaperComponent.PaperUiKey.Key, user)));
             case PhotoSource.Article:
                 return TryComp<StationNewsComponent>(owner, out var news) &&
                        news.Articles.Any(article => article.Photos?.Contains(link) == true);

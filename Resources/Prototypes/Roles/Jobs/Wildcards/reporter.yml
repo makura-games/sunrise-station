@@ -20,9 +20,13 @@
     shoes: ClothingShoesColorWhite
     id: ReporterPDA
     ears: ClothingHeadsetService
-  #storage:
-    #back:
-    #- Stuff
+  # Sunrise added start - фотоаппарат и две запасные кассеты
+  storage:
+    back:
+    - SunriseInstantCamera
+    - SunriseCameraFilm
+    - SunriseCameraFilm
+  # Sunrise added end
 
 - type: chameleonOutfit
   id: ReporterChameleonOutfit
