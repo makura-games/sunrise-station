@@ -12,6 +12,7 @@ using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.UserInterface;
 using Robust.Server.Console;
 using Robust.Server.Player;
 using Robust.Shared.GameObjects;
@@ -87,12 +88,15 @@ public sealed class AdminGhostTests : GameTest
 
         EntityUid ghost = default;
         EntityUid item = default;
+        EntityUid singleUserUi = default;
 
         await server.WaitAssertion(() =>
         {
             Assert.That(player.AttachedEntity, Is.Not.Null);
             ghost = player.AttachedEntity!.Value;
             item = entMan.SpawnEntity("ClothingBackpack", MapCoordinates.Nullspace);
+            singleUserUi = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            entMan.AddComponent<ActivatableUIComponent>(singleUserUi).SingleUser = true;
 
             // Имя агоста подписано должностью администратора.
             Assert.That(entMan.GetComponent<MetaDataComponent>(ghost).EntityName, Does.Contain(AdminTitle));
@@ -147,6 +151,15 @@ public sealed class AdminGhostTests : GameTest
             var attackAttempt = new AttackAttemptEvent(ghost);
             entMan.EventBus.RaiseLocalEvent(ghost, attackAttempt);
             Assert.That(attackAttempt.Cancelled, Is.True);
+
+            // Внешнюю singleUser-консоль нельзя занять при самозапрете, а собственный интерфейс — можно.
+            var singleUserOpenAttempt = new UserOpenActivatableUIAttemptEvent(ghost, singleUserUi, silent: true);
+            entMan.EventBus.RaiseLocalEvent(ghost, singleUserOpenAttempt);
+            Assert.That(singleUserOpenAttempt.Cancelled, Is.True);
+
+            var selfOpenAttempt = new UserOpenActivatableUIAttemptEvent(ghost, ghost, silent: true);
+            entMan.EventBus.RaiseLocalEvent(ghost, selfOpenAttempt);
+            Assert.That(selfOpenAttempt.Cancelled, Is.False);
         });
 
         // Нажатие переключает состояние сразу, но кнопка уходит в кулдаун.
@@ -192,6 +205,10 @@ public sealed class AdminGhostTests : GameTest
             var attackAllowed = new AttackAttemptEvent(ghost);
             entMan.EventBus.RaiseLocalEvent(ghost, attackAllowed);
             Assert.That(attackAllowed.Cancelled, Is.False);
+
+            var singleUserOpenAllowed = new UserOpenActivatableUIAttemptEvent(ghost, singleUserUi, silent: true);
+            entMan.EventBus.RaiseLocalEvent(ghost, singleUserOpenAllowed);
+            Assert.That(singleUserOpenAllowed.Cancelled, Is.False);
 
             // При выключенном самозапрете можно начать перетаскивание, а его включение должно остановить тягу.
             var pullingSystem = entMan.System<PullingSystem>();

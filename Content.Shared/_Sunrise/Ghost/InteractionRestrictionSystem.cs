@@ -5,6 +5,7 @@ using Content.Shared.Item;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Popups;
+using Content.Shared.UserInterface;
 using Robust.Shared.Network;
 
 namespace Content.Shared._Sunrise.Ghost;
@@ -20,6 +21,7 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private EntityQuery<ActivatableUIComponent> _activatableUiQuery = default!;
 
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<InteractionRestrictionComponent> ent, ref MapInitEvent args)
@@ -88,6 +90,17 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
     private void OnAttackAttempt(Entity<InteractionRestrictionComponent> ent, ref AttackAttemptEvent args)
     {
         CancelIfRestricted(ent, args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnUserOpenActivatableUiAttempt(Entity<InteractionRestrictionComponent> ent, ref UserOpenActivatableUIAttemptEvent args)
+    {
+        // Собственные интерфейсы агоста остаются доступны, а внешние singleUser-консоли нельзя занимать при самозапрете.
+        if (!ent.Comp.InteractionRestricted || args.Target == ent.Owner)
+            return;
+
+        if (_activatableUiQuery.TryComp(args.Target, out var aui) && aui.SingleUser)
+            args.Cancel();
     }
 
     /// <summary>
