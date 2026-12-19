@@ -28,6 +28,7 @@ namespace Content.Client._Sunrise.Audio;
 /// </summary>
 public sealed partial class RoomReverbSystem : EntitySystem
 {
+    // Основная клиентская логика расчёта геометрии помещений, обстановки и управления эффектами OpenAL EFX.
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -515,19 +516,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
         RoomRolloffFactor = preset.RoomRolloffFactor,
         DecayHFLimit = preset.DecayHFLimit,
     };
-    private void OnReverbDebugCommand(IConsoleShell shell, string argStr, string[] args)
-    {
-        if (args.Length > 0 && args[0] == "force")
-        {
-            Forced = Forced == null
-                ? new ReverbSettings("Bathroom", 1.5f, 2.5f, 1.2f, 1.5f)
-                : null;
-            shell.WriteLine($"Forced reverb: {(Forced != null ? "ON (Bathroom)" : "OFF")}");
-            return;
-        }
-
-        shell.WriteLine($"RoomSize={_cachedRoomSize}, Softness={_cachedSoftness:F2}, WallProx={_cachedWallProximity:F2}, Current={_current?.Preset ?? "NONE"}, Sources={AttachedSources}, Volume={_volume:F2}");
-    }
 }
 
 /// <summary>
