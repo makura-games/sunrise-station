@@ -70,3 +70,66 @@
   description: sunrise-exp-feature-camera-rework-desc
   tag: sunrise-exp-feature-tag-rework
   accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureBarricades
+  notice: SunriseExperimentalBuild
+  order: 30
+  name: sunrise-exp-feature-barricades-name
+  description: sunrise-exp-feature-barricades-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#e67e22"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureAbductors
+  notice: SunriseExperimentalBuild
+  order: 40
+  name: sunrise-exp-feature-abductors-name
+  description: sunrise-exp-feature-abductors-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#9b59b6"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureResearchTheft
+  notice: SunriseExperimentalBuild
+  order: 50
+  name: sunrise-exp-feature-research-theft-name
+  description: sunrise-exp-feature-research-theft-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#16a085"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureShuttlePurchase
+  notice: SunriseExperimentalBuild
+  order: 60
+  name: sunrise-exp-feature-shuttle-purchase-name
+  description: sunrise-exp-feature-shuttle-purchase-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#2980b9"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeaturePirates
+  notice: SunriseExperimentalBuild
+  order: 70
+  name: sunrise-exp-feature-pirates-name
+  description: sunrise-exp-feature-pirates-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#c0392b"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureMechReactors
+  notice: SunriseExperimentalBuild
+  order: 80
+  name: sunrise-exp-feature-mech-reactors-name
+  description: sunrise-exp-feature-mech-reactors-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#f1c40f"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureAtsReturn
+  notice: SunriseExperimentalBuild
+  order: 90
+  name: sunrise-exp-feature-ats-return-name
+  description: sunrise-exp-feature-ats-return-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#1abc9c"
