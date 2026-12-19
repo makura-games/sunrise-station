@@ -16,7 +16,7 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public bool InVacuum;
 
     /// <summary>
-    /// Нормализованная интенсивность вакуума от 0.0 (при 60 кПа и выше) до 1.0 (при 0 кПа).
+    /// Нормализованная интенсивность вакуума от 0.0 (при <see cref="EffectStartPressure"/> и выше) до 1.0 (при 0 кПа).
     /// </summary>
     [DataField, AutoNetworkedField]
     public float VacuumIntensity;
@@ -46,16 +46,10 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public float EffectStartPressure = 60f;
 
     /// <summary>
-    /// Максимальный множитель визуального эффекта при наличии полноценного скафандра и шлема (на 0 кПа).
+    /// Максимальный множитель визуального эффекта при наличии скафандра и шлема (на 0 кПа).
     /// </summary>
     [DataField]
     public float FullSuitEffectMultiplier = 0f;
-
-    /// <summary>
-    /// Максимальный множитель визуального эффекта при ношении облегчённого EVA-скафандра (на 0 кПа).
-    /// </summary>
-    [DataField]
-    public float WeakSuitEffectMultiplier = 0f;
 
     /// <summary>
     /// Максимальный множитель визуального эффекта при отсутствии герметичного скафандра или шлема (на 0 кПа).
@@ -64,16 +58,10 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public float UnprotectedEffectMultiplier = 2f;
 
     /// <summary>
-    /// Максимальный множитель звуковой окклюзии при наличии полноценного скафандра и шлема (на 0 кПа).
+    /// Максимальный множитель звуковой окклюзии при наличии скафандра и шлема (на 0 кПа).
     /// </summary>
     [DataField]
     public float FullSuitAudioMultiplier = 1.15f;
-
-    /// <summary>
-    /// Максимальный множитель звуковой окклюзии при ношении облегчённого EVA-скафандра (на 0 кПа).
-    /// </summary>
-    [DataField]
-    public float WeakSuitAudioMultiplier = 1.08f;
 
     /// <summary>
     /// Максимальный множитель звуковой окклюзии без скафандра (на 0 кПа).
@@ -94,8 +82,8 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     public SoundSpecifier VacuumEnterSound = new SoundPathSpecifier("/Audio/Effects/Footsteps/largethud.ogg")
     {
         Params = AudioParams.Default
-            .WithVolume(-5.0f)
-            .WithPitchScale(0.22f)
+            .WithVolume(-5.8f)
+            .WithPitchScale(0.29f)
     };
 
     /// <summary>
@@ -119,7 +107,7 @@ public sealed partial class SpaceVacuumEffectComponent : Component
     /// Частота обновления проверки атмосферы (в секундах).
     /// </summary>
     [DataField]
-    public float UpdateInterval = 0.5f;
+    public float UpdateInterval = 0.3f;
 
     /// <summary>
     /// Накопленное время до следующей проверки.

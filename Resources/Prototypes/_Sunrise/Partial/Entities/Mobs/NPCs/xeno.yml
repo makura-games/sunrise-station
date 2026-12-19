@@ -1,4 +1,0 @@
-- type: !PartialOnly entity
-  id: MobXeno
-  components:
-  - type: SpaceVacuumImmune

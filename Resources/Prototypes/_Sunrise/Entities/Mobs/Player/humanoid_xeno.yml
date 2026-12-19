@@ -3,6 +3,4 @@
   parent: BaseMobHumanoidXeno
   id: MobHumanoidXeno
   name: Xenomorph
-  components:
-  - type: SpaceVacuumImmune
 
