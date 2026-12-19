@@ -474,6 +474,11 @@ public sealed partial class ChatUIController : UIController
 
     private void CreateSpeechBubble(EntityUid entity, SpeechBubbleData speechData)
     {
+        // Sunrise added start - передаём действия в общую раскладку после штатной очереди чата
+        if (speechData.Type == SpeechBubble.SpeechType.Emote && TryShowPopupAction(entity, speechData.Message))
+            return;
+        // Sunrise added end
+
         var bubble =
             SpeechBubble.CreateSpeechBubble(speechData.Type, speechData.Message, entity);
 

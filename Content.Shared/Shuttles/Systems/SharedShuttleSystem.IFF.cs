@@ -1,5 +1,6 @@
 using Content.Shared.Shuttles.Components;
 using JetBrains.Annotations;
+using Robust.Shared.Map.Components;
 
 namespace Content.Shared.Shuttles.Systems;
 
@@ -42,6 +43,8 @@ public abstract partial class SharedShuttleSystem
 
         return string.IsNullOrEmpty(entName) ? Loc.GetString("shuttle-console-unknown") : entName;
     }
+
+
 
     /// <summary>
     /// Sets the color for this grid to appear as on radar.

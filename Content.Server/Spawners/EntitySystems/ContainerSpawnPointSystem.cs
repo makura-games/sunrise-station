@@ -20,6 +20,7 @@ public sealed partial class ContainerSpawnPointSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PlayerSpawningEvent>(HandlePlayerSpawning, before: new []{ typeof(SpawnPointSystem) });
+        InitializeSunrise(); // Sunrise added - подписка на CVar игнорирования приоритета спавна
     }
 
     public void HandlePlayerSpawning(PlayerSpawningEvent args)
@@ -31,11 +32,15 @@ public sealed partial class ContainerSpawnPointSystem : EntitySystem
             return;
 
         // If it's just a spawn pref check if it's for cryo (silly).
-        if (args.HumanoidCharacterProfile?.SpawnPriority != SpawnPriorityPreference.Cryosleep &&
+        // Sunrise edit start - опциональное игнорирование выбранного игроком приоритета спавна
+        var isCryoPreferred = !_ignoreSpawnPriority
+            && args.HumanoidCharacterProfile?.SpawnPriority == SpawnPriorityPreference.Cryosleep;
+        if (!isCryoPreferred &&
             (!ProtoMan.Resolve(args.Job, out var jobProto) || jobProto.JobEntity == null))
         {
             return;
         }
+        // Sunrise edit end
 
         var query = EntityQueryEnumerator<ContainerSpawnPointComponent, ContainerManagerComponent, TransformComponent>();
         var cryoContainers = new List<Entity<ContainerSpawnPointComponent, ContainerManagerComponent, TransformComponent>>();

@@ -397,10 +397,13 @@
   - type: Stamina
     baseCritThreshold: 250
   - type: MeleeSpeech
+  - type: BorgVoice
   - type: UserInterface
     interfaces:
       enum.MeleeSpeechUiKey.Key:
         type: MeleeSpeechBoundUserInterface
+      enum.BorgVoiceUiKey.Key:
+        type: BorgVoiceBoundUserInterface
   - type: MeleeWeapon
     altDisarm: false
     autoAttack: true
