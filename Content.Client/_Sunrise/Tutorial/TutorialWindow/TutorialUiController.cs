@@ -1,6 +1,6 @@
 using Content.Client.Lobby;
-using Content.Client.UserInterface.Systems.Info;
 using Content.Client._Sunrise.Tutorial;
+using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Shared._Sunrise.Tutorial.Prototypes;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -14,23 +14,18 @@ public sealed partial class TutorialUIController : UIController,
     IOnStateExited<LobbyState>,
     IOnSystemChanged<TutorialSystem>
 {
-    [Dependency] private InfoUIController _info = default!;
+    private const string TutorialPromptWindowId = "sunrise-tutorial-prompt";
+
+    [Dependency] private JoinWindowQueueUIController _joinWindowQueue = default!;
 
     private TutorialSystem? _tutorialSystem;
     private TutorialSystem? _windowDataSystem;
     private TutorialWindow? _window;
     private TutorialPromptPopup? _prompt;
+    private Action? _promptQueueCompleted;
     private Action<TutorialSequencePrototype>? _startTutorialHandler;
     private Action? _requestCompletedTutorialsHandler;
     private bool _inLobby;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        _info.RulesInformationUpdated += TryShowTutorialPrompt;
-        _info.RulesPopupClosed += TryShowTutorialPrompt;
-    }
 
     public void OnSystemLoaded(TutorialSystem system)
     {
@@ -42,6 +37,7 @@ public sealed partial class TutorialUIController : UIController,
     {
         _window?.Close();
         CloseTutorialPrompt();
+        CancelTutorialPromptQueue();
         UnsubscribeWindowData();
 
         if (_tutorialSystem == system)
@@ -89,6 +85,7 @@ public sealed partial class TutorialUIController : UIController,
         _inLobby = false;
         _window?.Close();
         CloseTutorialPrompt();
+        CancelTutorialPromptQueue();
         UnsubscribeWindowData();
     }
 
@@ -98,14 +95,32 @@ public sealed partial class TutorialUIController : UIController,
         if (!_inLobby ||
             tutorialSystem == null ||
             _prompt != null ||
-            tutorialSystem.IsTutorialPromptSeen() ||
-            !_info.HasRulesInformation ||
-            _info.IsRulesPopupOpen)
+            tutorialSystem.IsTutorialPromptSeen())
         {
             return;
         }
 
+        _joinWindowQueue.Enqueue(
+            TutorialPromptWindowId,
+            TryOpenQueuedTutorialPrompt,
+            JoinWindowPriority.Tutorial,
+            JoinWindowScope.Lobby);
+    }
+
+    private bool TryOpenQueuedTutorialPrompt(Action onCompleted)
+    {
+        var tutorialSystem = _tutorialSystem;
+        if (!_inLobby ||
+            tutorialSystem == null ||
+            _prompt != null ||
+            tutorialSystem.IsTutorialPromptSeen())
+        {
+            return false;
+        }
+
+        _promptQueueCompleted = onCompleted;
         ShowTutorialPrompt(tutorialSystem.GetTutorialPromptSkipDelay());
+        return true;
     }
 
     private void ShowTutorialPrompt(float skipDelay)
@@ -132,17 +147,34 @@ public sealed partial class TutorialUIController : UIController,
 
         if (_window == null)
             ToggleTutorial();
+
+        if (_window == null)
+            CompleteTutorialPromptQueue();
     }
 
     private void OnPromptSkipPressed()
     {
         DismissTutorialPrompt();
+        CompleteTutorialPromptQueue();
     }
 
     private void DismissTutorialPrompt()
     {
         _tutorialSystem?.MarkTutorialPromptSeen();
         CloseTutorialPrompt();
+    }
+
+    private void CompleteTutorialPromptQueue()
+    {
+        var completed = _promptQueueCompleted;
+        _promptQueueCompleted = null;
+        completed?.Invoke();
+    }
+
+    private void CancelTutorialPromptQueue()
+    {
+        _promptQueueCompleted = null;
+        _joinWindowQueue.Cancel(TutorialPromptWindowId);
     }
 
     private void CloseTutorialPrompt()
@@ -185,6 +217,7 @@ public sealed partial class TutorialUIController : UIController,
         _startTutorialHandler = null;
         _requestCompletedTutorialsHandler = null;
         _window = null;
+        CompleteTutorialPromptQueue();
     }
 
     private void SubscribeWindowData(TutorialSystem system)

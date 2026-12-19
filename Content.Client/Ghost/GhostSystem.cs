@@ -4,6 +4,7 @@ using Content.Shared.Ghost.Components;
 using Content.Shared.Ghost.Systems;
 using Content.Shared.NightVision;
 using Content.Shared.Overlays;
+using Content.Shared._Sunrise.Audio; // Sunrise added - исключение пинга гостролей из модификаторов слуха
 using Content.Shared._Sunrise.SunriseCCVars; // Sunrise-Edit
 using Robust.Client.Audio;
 using Robust.Client.Console;
@@ -190,12 +191,14 @@ namespace Content.Client.Ghost
                 // Sunrise-Edit-Start
                 if (!_cfg.GetCVar(SunriseCCVars.MuteGhostRoleNotification))
                 {
-                    _audioSystem.PlayGlobal(
+                    var stream = _audioSystem.PlayGlobal(
                         "/Audio/_Sunrise/Misc/ping.ogg",
                         Filter.Local(),
                         false,
                         new AudioParams().WithVolume(10f)
                     );
+                    if (stream != null)
+                        EnsureComp<IgnoreAudioModifiersComponent>(stream.Value.Entity); // Sunrise added - помечаем OOC-пинг гостролей как неигровой поток
                 }
                 // Sunrise-Edit-End
             }
