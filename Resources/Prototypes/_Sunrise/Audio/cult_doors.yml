@@ -1,0 +1,5 @@
+- type: soundCollection
+  id: SunriseCultDoorDenied
+  files:
+  - /Audio/_Sunrise/CultDoors/turn_around1.ogg
+  - /Audio/_Sunrise/CultDoors/turn_around2.ogg

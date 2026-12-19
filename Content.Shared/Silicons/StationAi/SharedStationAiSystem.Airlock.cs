@@ -1,6 +1,8 @@
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
-using Content.Shared._Sunrise.BloodCult.Structures;
+// Sunrise added start - нейтральный запрет удалённого управления дверью
+using Content.Shared._Sunrise.Doors;
+// Sunrise added end
 using Content.Shared.Doors.Components;
 using Robust.Shared.Serialization;
 using Content.Shared.Electrocution;
@@ -24,7 +26,9 @@ public abstract partial class SharedStationAiSystem
     /// </summary>
     private void OnAirlockBolt(EntityUid ent, DoorBoltComponent component, StationAiBoltEvent args)
     {
-        if (component.BoltWireCut || !PowerReceiver.IsPowered(ent) || HasComp<RunicDoorComponent>(ent)) // Sunrise-Edit
+        // Sunrise edit start - учитываем запрет удалённого доступа из данных двери
+        if (component.BoltWireCut || !PowerReceiver.IsPowered(ent) || HasComp<StationAiRemoteAccessBlockedComponent>(ent))
+        // Sunrise edit end
         {
             ShowDeviceNotRespondingPopup(args.User);
             _adminLogger.Add(LogType.Action,
@@ -58,8 +62,9 @@ public abstract partial class SharedStationAiSystem
     /// </summary>
     private void OnAirlockEmergencyAccess(EntityUid ent, AirlockComponent component, StationAiEmergencyAccessEvent args)
     {
-        if (!PowerReceiver.IsPowered(ent)
-            || HasComp<RunicDoorComponent>(ent))
+        // Sunrise edit start - учитываем запрет удалённого доступа из данных двери
+        if (!PowerReceiver.IsPowered(ent) || HasComp<StationAiRemoteAccessBlockedComponent>(ent))
+        // Sunrise edit end
         {
             ShowDeviceNotRespondingPopup(args.User);
             _adminLogger.Add(LogType.Action,
@@ -84,11 +89,9 @@ public abstract partial class SharedStationAiSystem
     /// </summary>
     private void OnElectrified(EntityUid ent, ElectrifiedComponent component, StationAiElectrifiedEvent args)
     {
-        if (
-            component.IsWireCut
-            || !PowerReceiver.IsPowered(ent)
-            || HasComp<RunicDoorComponent>(ent)
-        )
+        // Sunrise edit start - учитываем запрет удалённого доступа из данных двери
+        if (component.IsWireCut || !PowerReceiver.IsPowered(ent) || HasComp<StationAiRemoteAccessBlockedComponent>(ent))
+        // Sunrise edit end
         {
             ShowDeviceNotRespondingPopup(args.User);
             _adminLogger.Add(LogType.Action,

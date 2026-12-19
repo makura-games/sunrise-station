@@ -381,6 +381,7 @@ namespace Content.Client.IconSmoothing
 
         private void CalculateNewSpriteCorners(Entity<MapGridComponent>? gridEntity, IconSmoothComponent smooth, Entity<SpriteComponent> spriteEnt, TransformComponent xform)
         {
+            smooth.NeighborAxes = default; // Sunrise added - сброс соседей при уходе с грида
             var (cornerNE, cornerNW, cornerSW, cornerSE) = gridEntity == null
                 ? (CornerFill.None, CornerFill.None, CornerFill.None, CornerFill.None)
                 : CalculateCornerFill(gridEntity.Value, smooth, xform);
@@ -411,6 +412,7 @@ namespace Content.Client.IconSmoothing
                 directions |= DirectionFlag.West;
 
             CalculateEdge(spriteEnt, directions, sprite);
+            NotifyCornerUpdate((spriteEnt.Owner, smooth, sprite)); // Sunrise added - обновление двери после сглаживания
         }
 
         private (CornerFill ne, CornerFill nw, CornerFill sw, CornerFill se) CalculateCornerFill(Entity<MapGridComponent> gridEntity, IconSmoothComponent smooth, TransformComponent xform)
@@ -427,6 +429,8 @@ namespace Content.Client.IconSmoothing
             var sw = MatchingEntity(smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.SouthWest)));
             var w = MatchingEntity(smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.West)));
             var nw = MatchingEntity(smooth, _mapSystem.GetAnchoredEntities(gridUid, grid, pos.Offset(Direction.NorthWest)));
+
+            smooth.NeighborAxes = (n || s, e || w); // Sunrise added - повторное использование соседей потайной дверью
 
             // ReSharper disable InconsistentNaming
             var cornerNE = CornerFill.None;
@@ -523,7 +527,9 @@ namespace Content.Client.IconSmoothing
             Clockwise = 4,
         }
 
-        private enum CornerLayers : byte
+        // Sunrise edit start - открываем устойчивые ключи слоёв для визуализации сглаженных дверей
+        private enum CornerLayers : byte // Sunrise edit - угловые слои доступны только через API сглаживания
+        // Sunrise edit end
         {
             SE,
             NE,
