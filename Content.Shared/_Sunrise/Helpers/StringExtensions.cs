@@ -5,20 +5,24 @@ namespace Content.Shared._Sunrise.Helpers;
 
 public static class StringExtensions
 {
-    // ВАЖНО Сейчас белый список должен оставаться только с символами BMP. Так как SanitizeInput обрезает строку
-    // после фильтрации. Если сюда добавить эмодзи, Substring сможет разорвать суррогатную пару и
-    // Normalize ниже бросит ArgumentException.
     private static readonly Regex AllowedCharsRegex = new Regex(
         @"[^a-zA-Zа-яА-ЯёЁ0-9\s.,!?;:\-_\(\)\[\]{}""'/\\@#%\^&\*\+=<>]",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant
+    );
+
+    // Фильтр для удаления одиночных суррогатов, после него строка валидна и Normalize безопасен.
+    private static readonly Regex UnpairedSurrogatesRegex = new Regex(
+        @"[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
 
     /// <summary>
     /// Санитизация пользовательского ввода:
     /// - Убирает лишние пробелы по краям
-    /// - Убирает недопустимые символы
-    /// - Обрезает до maxLength (если задан)
+    /// - Убирает повреждённые суррогаты
     /// - Нормализует Unicode
+    /// - Убирает недопустимые символы
+    /// - Обрезает до maxLength (если задан).
     /// </summary>
     /// <remarks>
     /// Рекомендуется для UI, содержащих LineEdit или подобные возможности передать текст на сервер.
@@ -30,12 +34,19 @@ public static class StringExtensions
 
         input = input.Trim();
 
+        input = UnpairedSurrogatesRegex.Replace(input, string.Empty);
+        input = input.Normalize(NormalizationForm.FormC);
         input = AllowedCharsRegex.Replace(input, string.Empty);
 
         if (maxLength.HasValue && input.Length > maxLength.Value)
-            input = input.Substring(0, maxLength.Value);
+        {
+            var cut = maxLength.Value;
 
-        input = input.Normalize(NormalizationForm.FormC);
+            if (cut > 0 && char.IsHighSurrogate(input[cut - 1]))
+                cut--;
+
+            input = input[..cut];
+        }
 
         return input;
     }
