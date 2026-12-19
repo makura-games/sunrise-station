@@ -524,12 +524,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
     private void DeleteSlot(EntityUid? auxiliary, EntityUid? effect)
     {
-        if (TryComp(auxiliary, out AudioAuxiliaryComponent? slot))
-        {
-            object openAlAux = slot.Auxiliary;
-            openAlAux.GetType().GetMethod("Dispose", Type.EmptyTypes)?.Invoke(openAlAux, null);
-        }
-
         if (Exists(auxiliary))
             Del(auxiliary.Value);
 
