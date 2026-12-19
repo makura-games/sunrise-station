@@ -16,6 +16,8 @@ ent-CartridgeRifleHeavyUranium = патрон (.308 урановый)
     .desc = { ent-BaseCartridgeRifleHeavy.desc }
 ent-CartridgeHeavyRifleRSP = патрон (7,62к)
     .desc = { ent-BaseCartridgeHeavyRifleR.desc }
+ent-CartridgeHeavyRifleRImprovised = самодельный патрон (7,62к)
+    .desc = Грубо сделанный патрон 7,62к с ненадёжным пороховым зарядом.
 ent-CartridgeHeavyRifleRFMJ = патрон (7,62к ПП)
     .desc = { ent-BaseCartridgeHeavyRifleR.desc }
 ent-CartridgeHeavyRifleRAP = патрон (7,62к ББ)
@@ -32,5 +34,11 @@ ent-SpeedLoaderHeavyRifleRAP = клипса (7,62к ББ)
     .desc = { ent-BaseItem.desc }
 ent-SpeedLoaderHeavyRifleRIncendiary = клипса (7,62к зажигательный)
     .desc = { ent-BaseItem.desc }
-ent-CartridgeRifleHeavy127mm = патрон (12,7мм)
+ent-CartridgeRifleHeavy13mm = патрон (13мм)
+    .desc = { ent-BaseItem.desc }
+
+ent-CartridgeRifleHeavy13mmHP = патрон (13мм эксп)
+    .desc = { ent-BaseItem.desc }
+
+ent-CartridgeRifleHeavy13mmAP = патрон (13мм ББ)
     .desc = { ent-BaseItem.desc }

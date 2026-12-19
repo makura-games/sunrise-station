@@ -1,4 +1,17 @@
 - type: entity
+  parent: CratePiratePrivateSecure
+  id: CratePiratePrivateerHardsuit
+  name: freelance hardsuit crate
+  description: Contains one random freelance hardsuit.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:GroupSelector
+        children:
+        - id: ClothingOuterHardsuitPrivateer
+        - id: ClothingOuterHardsuitPrivateerArmored
+
+- type: entity
   parent: CratePrivateSecure
   id: CratePiratePrivateSecure
   name: rusty crate
@@ -91,19 +104,6 @@
           amount: 2
         - id: MagazineBatteryLr30
           amount: 2
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  id: CratePirateMagazineBatteryLr60
-  name: LR-60 magazine crate
-  description: Contains six large laser magazines.
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: MagazineBatteryLr60
-          amount: 6
 
 - type: entity
   parent: CratePiratePrivateSecure
@@ -265,7 +265,7 @@
   components:
   - type: StorageFill
     contents:
-      - id: MagazinePistolSubMachineGunSP
+      - id: MagazinePistolSubMachineGun
         amount: 2
       - id: MagazinePistolSubMachineGunHP
         amount: 2
@@ -284,8 +284,10 @@
         amount: 2
       - id: BoxLethalshot
         amount: 2
-      - id: CannonBallGrapeshotMini
-        amount: 8
+      - id: BoxShotgunBirdshotHeavy
+        amount: 2
+      - id: BoxShotgunHeavy
+        amount: 2
 
 - type: entity
   parent: CratePirate
@@ -876,7 +878,7 @@
   components:
   - type: StorageFill
     contents:
-      - id: MagazineRifleSP
+      - id: MagazineRifle
         amount: 4
       - id: MagazineRifleFMJ
         amount: 2
@@ -931,91 +933,106 @@
   parent: CratePiratePrivateSecure
   id: CratePirateMagazineChainGun
   name: chaingun magazine crate
-  description: Contains six chaingun magazines.
+  description: Contains few chaingun magazines.
   components:
   - type: StorageFill
     contents:
       - id: MagazineChainGun
-        amount: 6
+        amount: 3
 
 - type: entity
   parent: CratePiratePrivateSecure
   id: CratePirateMagazineChainGunImprovised
   name: chaingun improvised magazine crate
-  description: Contains six chaingun magazines.
+  description: Contains few chaingun magazines.
   components:
   - type: StorageFill
     contents:
-      - id: MagazineChainGunImprovised
-        amount: 6
+      - id: MagazineChainGun
+        amount: 3
 
 - type: entity
   parent: CratePiratePrivateSecure
-  id: CratePirateMagazineDragunovSP
-  name: magazine dragunov sp crate
-  description: Contains six magazine dragunov sp items.
+  id: CratePirateMagazineDragunovFMJ
+  name: magazine Dragunov FMJ crate
+  description: Contains six Dragunov FMJ magazines.
   components:
   - type: StorageFill
     contents:
-      - id: MagazineDragunovSP
+      - id: MagazineDragunovFMJ
         amount: 6
 
 - type: entity
   parent: CratePiratePrivateSecure
   id: CratePirateMagazineLightRifleBeltBoxMixed
   name: mixed light rifle belt box crate
-  description: Contains mixed light rifle belt boxes.
+  description: Contains three randomly selected standard light rifle belt boxes.
   components:
   - type: StorageFill
     contents:
       - id: MagazineLightRifleBeltBox
-        amount: 4
+        orGroup: PirateMixedLightRifleBeltBoxOne
+        prob: 1
       - id: MagazineLightRifleBeltBoxFMJ
-        amount: 2
+        orGroup: PirateMixedLightRifleBeltBoxOne
+        prob: 1
+      - id: MagazineLightRifleBeltBox
+        orGroup: PirateMixedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxFMJ
+        orGroup: PirateMixedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBox
+        orGroup: PirateMixedLightRifleBeltBoxThree
+        prob: 1
+      - id: MagazineLightRifleBeltBoxFMJ
+        orGroup: PirateMixedLightRifleBeltBoxThree
+        prob: 1
 
 - type: entity
   parent: CratePiratePrivateSecure
-  id: CratePirateMagazineLightRifleBeltBoxAP
-  name: magazine light rifle belt box ap crate
-  description: Contains six magazine light rifle belt box ap items.
+  id: CratePirateMagazineLightRifleBeltBoxMixedAdvance
+  name: advanced mixed light rifle belt box crate
+  description: Contains three randomly selected advanced light rifle belt boxes.
   components:
   - type: StorageFill
     contents:
       - id: MagazineLightRifleBeltBoxAP
-        amount: 6
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  id: CratePirateMagazineLightRifleBeltBoxIncendiary
-  name: magazine light rifle belt box incendiary crate
-  description: Contains six magazine light rifle belt box incendiary items.
-  components:
-  - type: StorageFill
-    contents:
+        orGroup: PirateAdvancedLightRifleBeltBoxOne
+        prob: 1
       - id: MagazineLightRifleBeltBoxIncendiary
-        amount: 6
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  id: CratePirateMagazineLightRifleBeltBoxPractice
-  name: magazine light rifle belt box practice crate
-  description: Contains six magazine light rifle belt box practice items.
-  components:
-  - type: StorageFill
-    contents:
+        orGroup: PirateAdvancedLightRifleBeltBoxOne
+        prob: 1
       - id: MagazineLightRifleBeltBoxPractice
-        amount: 6
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  id: CratePirateMagazineLightRifleBeltBoxUranium
-  name: magazine light rifle belt box uranium crate
-  description: Contains six magazine light rifle belt box uranium items.
-  components:
-  - type: StorageFill
-    contents:
+        orGroup: PirateAdvancedLightRifleBeltBoxOne
+        prob: 1
       - id: MagazineLightRifleBeltBoxUranium
-        amount: 6
+        orGroup: PirateAdvancedLightRifleBeltBoxOne
+        prob: 1
+      - id: MagazineLightRifleBeltBoxAP
+        orGroup: PirateAdvancedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxIncendiary
+        orGroup: PirateAdvancedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxPractice
+        orGroup: PirateAdvancedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxUranium
+        orGroup: PirateAdvancedLightRifleBeltBoxTwo
+        prob: 1
+      - id: MagazineLightRifleBeltBoxAP
+        orGroup: PirateAdvancedLightRifleBeltBoxThree
+        prob: 1
+      - id: MagazineLightRifleBeltBoxIncendiary
+        orGroup: PirateAdvancedLightRifleBeltBoxThree
+        prob: 1
+      - id: MagazineLightRifleBeltBoxPractice
+        orGroup: PirateAdvancedLightRifleBeltBoxThree
+        prob: 1
+      - id: MagazineLightRifleBeltBoxUranium
+        orGroup: PirateAdvancedLightRifleBeltBoxThree
+        prob: 1
 
 - type: entity
   parent: CratePiratePrivateSecure
@@ -1062,7 +1079,7 @@
   components:
   - type: StorageFill
     contents:
-      - id: MagazinePistolHighCapacitySP
+      - id: MagazinePistolHighCapacity
         amount: 2
       - id: MagazinePistolHighCapacityHP
         amount: 2
@@ -1121,7 +1138,7 @@
   components:
   - type: StorageFill
     contents:
-      - id: MagazineRifleBoxSP
+      - id: MagazineLightRifleBox
         amount: 2
       - id: MagazineRifleBoxFMJ
         amount: 2
@@ -1223,7 +1240,6 @@
         - !type:GroupSelector
           children:
           - id: WeaponMechCombatPirateGrapeshot
-          - id: WeaponMechCombatPirateGrapeshotMini
           - id: WeaponMechCombatPirateMachineCannon
           - id: WeaponMechCombatChaingun
           - id: WeaponMechCombatChaingunImprovised

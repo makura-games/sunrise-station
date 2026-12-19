@@ -207,7 +207,7 @@
 - type: entity
   parent: [GunSafeNonlethalHandgunBaseSecureSunrise, BaseSecurityContraband] # Sunrise-Edit
   id: GunSafeDisabler
-  name: disabler safe
+  name: safe # Sunrise-Edit - унификация названий оружейных сейфов
   components:
   # Sunrise-Start
   - type: EntityStorageVisuals
@@ -228,7 +228,7 @@
 - type: entity
   parent: [GunSafeHandgunBaseSecureSunrise, BaseSecurityContraband] # Sunrise-Edit
   id: GunSafePistolMk58
-  name: mk58 safe
+  name: safe # Sunrise-Edit - унификация названий оружейных сейфов
   components:
   # Sunrise-Start
   - type: EntityStorageVisuals
@@ -243,6 +243,7 @@
   id: FillGunSafePistolMk58
   table: !type:AllSelector
     children:
+    - id: BoxFiringPinPistol # Sunrise added - запасные ударники
     - id: WeaponPistolMk58
       amount: 4
     - id: MagazinePistol
@@ -251,7 +252,7 @@
 - type: entity
   parent: [GunSafeBaseSecureSunrise, BaseSecurityContraband] # Sunrise-Edit
   id: GunSafeRifleLecter
-  name: lecter safe
+  name: safe # Sunrise-Edit - унификация названий оружейных сейфов
   components:
   # Sunrise-Start
   - type: EntityStorageVisuals
@@ -266,11 +267,11 @@
   id: FillGunSafeRifleLecter
   table: !type:AllSelector
     children:
+    - id: BoxFiringPin # Sunrise added - запасные ударники
     - id: WeaponRifleLecter
       amount: 2
     # Sunrise-Start
-    - id: WeaponRifleLeikha
-    - id: MagazineRifleSP
+    - id: MagazineRifle
       amount: 6 # Sunrise-Edit - заменяем удалённые HP-магазины на базовые
     - id: MagazineRifleFMJ
       amount: 2
@@ -279,7 +280,7 @@
 - type: entity
   parent: [GunSafeBaseSecureSunrise, BaseSecurityContraband] # Sunrise-Edit
   id: GunSafeSubMachineGunDrozd
-  name: drozd safe
+  name: safe # Sunrise-Edit - унификация названий оружейных сейфов
   components:
   # Sunrise-Start
   - type: EntityStorageVisuals
@@ -294,15 +295,18 @@
   id: FillGunSafeSubMachineGunDrozd
   table: !type:AllSelector
     children:
+    - id: BoxFiringPinPistol # Sunrise added - запасные ударники
     - id: WeaponSubMachineGunDrozd
       amount: 2
     - id: MagazinePistolSubMachineGun
       amount: 4
+    - id: DrozdUpgrade # Sunrise-Edit - редкий комплект улучшения
+      prob: 0.05
 
 - type: entity
   parent: [GunSafeBaseSecureSunrise, BaseSecurityContraband] # Sunrise-Edit
   id: GunSafeShotgunEnforcer
-  name: enforcer safe
+  name: safe # Sunrise-Edit - унификация названий оружейных сейфов
   components:
   # Sunrise-Start
   - type: EntityStorageVisuals
@@ -312,6 +316,7 @@
     containers:
       entity_storage: !type:AllSelector
         children:
+        - id: BoxFiringPin # Sunrise added - запасные ударники
         - id: SpeedLoaderShellShotgun # Sunrise-Add
           amount: 2
         - id: WeaponShotgunEnforcer
@@ -322,7 +327,7 @@
 - type: entity
   parent: [GunSafeBaseSecureSunrise, BaseSecurityContraband] # Sunrise-Edit
   id: GunSafeShotgunKammerer
-  name: kammerer safe
+  name: safe # Sunrise-Edit - унификация названий оружейных сейфов
   components:
   # Sunrise-Start
   - type: EntityStorageVisuals
@@ -332,6 +337,7 @@
     containers:
       entity_storage: !type:AllSelector
         children:
+        - id: BoxFiringPin # Sunrise added - запасные ударники
         - id: SpeedLoaderShellShotgun # Sunrise-Add
           amount: 2
         - id: WeaponShotgunKammerer
@@ -343,7 +349,7 @@
   id: GunSafeSubMachineGunWt550
   suffix: Wt550
   parent: [GunSafeBaseSecureSunrise, BaseSecurityContraband] # Sunrise-Edit
-  name: wt550 safe
+  name: safe # Sunrise-Edit - унификация названий оружейных сейфов
   components:
   # Sunrise-Start
   - type: EntityStorageVisuals
@@ -358,6 +364,7 @@
   id: FillGunSafeSubMachineGunWt550
   table: !type:AllSelector
     children:
+    - id: BoxFiringPinPistol # Sunrise added - запасные ударники
     - id: WeaponSubMachineGunWt550
       amount: 2
     - id: MagazinePistolSubMachineGunTopMounted
@@ -366,7 +373,7 @@
 - type: entity
   parent: [GunSafeBaseSecureSunrise, BaseSecurityContraband] # Sunrise-Edit
   id: GunSafeLaserCarbine
-  name: laser safe
+  name: safe # Sunrise-Edit - унификация названий оружейных сейфов
   components:
   # Sunrise-Start
   - type: EntityStorageVisuals
@@ -381,5 +388,6 @@
   id: FillGunSafeLaserCarbine
   table: !type:AllSelector
     children:
+    - id: BoxFiringPinLaser # Sunrise added - запасные ударники
     - id: WeaponLaserCarbine
       amount: 6 # Sunrise-Edit

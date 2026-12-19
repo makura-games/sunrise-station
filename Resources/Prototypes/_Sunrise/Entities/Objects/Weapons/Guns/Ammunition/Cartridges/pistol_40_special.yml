@@ -1,0 +1,15 @@
+- type: entity
+  id: CartridgePistol40Incendiary
+  name: cartridge (.40 incendiary)
+  description: A .40 cartridge with an incendiary projectile.
+  parent: CartridgePistol40SP
+  components:
+  - type: CartridgeAmmo
+    proto: BulletPistolIncendiary
+  - type: Sprite
+    layers:
+    - state: base
+      map: [ "enum.AmmoVisualLayers.Base" ]
+    - state: tip
+      map: [ "enum.AmmoVisualLayers.Tip" ]
+      color: "#ff6e52"

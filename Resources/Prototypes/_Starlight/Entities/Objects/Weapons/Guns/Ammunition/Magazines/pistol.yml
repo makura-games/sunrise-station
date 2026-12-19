@@ -65,6 +65,26 @@
   - type: BallisticAmmoProvider
     proto: CartridgePistolImprovised
     capacity: 20
+  - type: MixedAmmoFill
+    minFillFraction: 1.0
+    maxFillFraction: 1.0
+    entries:
+      - proto: CartridgePistolImprovised
+        weight: 20
+      - proto: CartridgePistolSP
+        weight: 1
+      - proto: CartridgePistolHP
+        weight: 1
+      - proto: CartridgePistolFMJ
+        weight: 1
+      - proto: CartridgePistolAP
+        weight: 1
+      - proto: CartridgePistolIncendiary
+        weight: 1
+      - proto: CartridgePistolUranium
+        weight: 1
+      - proto: CartridgePistolPractice
+        weight: 1
 
 - type: entity
   id: MagazinePistolSubMachineGunPPSH
@@ -72,7 +92,10 @@
   parent: BaseMagazinePistolSubMachineGun
   components:
   - type: BallisticAmmoProvider
-    proto: CartridgePistolSP
+    proto: CartridgeLightRifleAuto
+    whitelist:
+      tags:
+      - CartridgeLightRifleAuto
     capacity: 35
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Guns/Ammunition/Magazine/SMGs/ppsh.rsi
@@ -211,11 +234,11 @@
       left:
       - state: inhand-left-mag
       - state: inhand-left-stripe
-        color: "#080706"
+        color: "#B68F0E"
       right:
       - state: inhand-right-mag
       - state: inhand-right-stripe
-        color: "#080706"
+        color: "#B68F0E"
 
 - type: entity
   id: MagazinePistol40AP
@@ -278,6 +301,26 @@
   - type: BallisticAmmoProvider
     proto: CartridgePistolImprovised
     capacity: 6
+  - type: MixedAmmoFill
+    minFillFraction: 1.0
+    maxFillFraction: 1.0
+    entries:
+      - proto: CartridgePistolImprovised
+        weight: 20
+      - proto: CartridgePistolSP
+        weight: 1
+      - proto: CartridgePistolHP
+        weight: 1
+      - proto: CartridgePistolFMJ
+        weight: 1
+      - proto: CartridgePistolAP
+        weight: 1
+      - proto: CartridgePistolIncendiary
+        weight: 1
+      - proto: CartridgePistolUranium
+        weight: 1
+      - proto: CartridgePistolPractice
+        weight: 1
 
 # SMG .40 (45 ACP pistol caliber)
 - type: entity
@@ -422,11 +465,11 @@
       left:
       - state: inhand-left-mag
       - state: inhand-left-stripe
-        color: "#080706"
+        color: "#B68F0E"
       right:
       - state: inhand-right-mag
       - state: inhand-right-stripe
-        color: "#080706"
+        color: "#B68F0E"
 
 - type: entity
   id: MagazinePistol40SubMachineGunAP

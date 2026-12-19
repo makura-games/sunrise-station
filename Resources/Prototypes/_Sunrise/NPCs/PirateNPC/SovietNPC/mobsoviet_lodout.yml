@@ -18,12 +18,12 @@
     shoes: ClothingShoesBootsUSSPFilled
 
 - type: startingGear
-  id: MobSovietGearRangedT1PKM
+  id: MobSovietGearRangedT1SKM28
   equipment:
     id: USSPDogtagGreen
-    gloves: ClothingHandsSovietFlakPKM
-    back: ClothingBackpackDuffelMercenaryTier1MMG2
-    belt: ClothingBeltBandolierT1SovietMMG2
+    gloves: ClothingHandsSovietFlakSKM28
+    back: ClothingBackpackDuffelMercenaryTier1SKM28
+    belt: ClothingBeltWebbingSovietTier1SKM28
     shoes: ClothingShoesBootsUSSPFilled
 
 - type: startingGear
@@ -59,7 +59,7 @@
     id: USSPDogtagGreen
     gloves: ClothingHandsPPSHSovietNoOuter
     shoes: ClothingShoesBootsWork
-    pocket1: MagazinePistolSubMachineGunEmpty
+    pocket1: MagazinePistolSubMachineGunPPSHEmpty
     belt: ClothingBeltWebbingSovietTier1PPSHSL
 
 - type: startingGear
@@ -158,15 +158,6 @@
     shoes: ClothingShoesBootsUSSPFilled
     pocket1: PouchAmmoFilledLightRifle
     pocket2: MedkitCombatFilled
-
-- type: startingGear
-  id: MobSovietGearRangedT2
-  equipment:
-    id: USSPDogtagGreen
-    gloves: ClothingHandsMercRevolversSovietHoSTrench
-    back: ClothingBackpackDuffelMercenaryTier2Revolver
-    belt: ClothingBeltWebbingSovietTier2Revolver
-    shoes: ClothingShoesBootsUSSPFilled
 
 - type: startingGear
   id: MobSovietGearRangedAltT2

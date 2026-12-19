@@ -90,6 +90,17 @@
 
 - type: entity
   parent: SpaceCash
+  id: SpaceCash250
+  suffix: 250
+  components:
+  - type: Icon
+    sprite: Objects/Economy/cash.rsi
+    state: cash_100
+  - type: Stack
+    count: 250
+
+- type: entity
+  parent: SpaceCash
   id: SpaceCash500
   suffix: 500
   components:

@@ -1,0 +1,8 @@
+- type: !PartialOnly entity
+  id: BulletAntiMateriel
+  components:
+  - type: RadarBlip
+    color: "#FF6A6A"
+    scale: 0.3
+    shape: Triangle
+    requireInSpace: true

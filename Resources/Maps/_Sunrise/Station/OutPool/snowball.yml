@@ -57766,15 +57766,6 @@ entities:
     - type: Transform
       pos: 21.5,44.5
       parent: 2
-- proto: ComputerPirateExchangerWallmount
-  entities:
-  - uid: 7859
-    components:
-    - type: Transform
-      pos: 55.5,31.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 7860

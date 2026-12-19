@@ -50,7 +50,7 @@
   equipment:
     head: ClothingHeadHatSyndieMAA
     outerClothing: ClothingOuterVestWeb
-    shoes: ClothingUnderSocksCoder
+    shoes: ClothingShoesBootsSyndieFilled
 
 - type: entity
   save: false
@@ -60,6 +60,23 @@
   components:
   - type: Loadout
     prototypes: [DebugAntagAgentGear]
+
+- type: startingGear
+  id: DebugAntagAgentEliteGear
+  equipment:
+    head: ClothingHeadHatTacticalMaidHeadband
+    outerClothing: ClothingOuterVestWebElite
+    gloves: ClothingHandsTacticalMaidGloves
+    shoes: ClothingUnderSocksMurder
+
+- type: entity
+  save: false
+  name: Urist McEliteAgent
+  parent: MobHuman
+  id: MobHumanAgentEliteGear
+  components:
+  - type: Loadout
+    prototypes: [DebugAntagAgentEliteGear]
 
 - type: startingGear
   id: DebugAntagNukieGear

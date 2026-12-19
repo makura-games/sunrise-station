@@ -28,7 +28,7 @@
 - type: entity
   name: proto-kinetic repeater
   id: WeaponProtoKineticRepeater
-  parent: [ BaseItem, BaseSalvageMiningContraband ]
+  parent: [ BaseWeaponExpeditionFiringPin, BaseItem, BaseSalvageMiningContraband ]
   description: Fires a barrage of medium-damage kinetic bolts at a short range.
   components:
   - type: Sprite
@@ -59,6 +59,9 @@
     bigTrigger: true
   - type: AmmoCounter
   - type: Appearance
+  - type: CustomSpriteAmmoCounter
+    loadedAmmoSprite: Interface/ItemStatus/PKA/not_spent.png
+    spentAmmoSprite: Interface/ItemStatus/PKA/spent.png
   - type: GenericVisualizer
     visuals:
       enum.AmmoVisuals.HasAmmo:
@@ -93,7 +96,7 @@
 - type: entity
   name: portable proto-kinetic "Matter Dematerializer"
   id: WeaponProtoKineticHeavy
-  parent: [ BaseItem, BaseGunWieldable, BaseSalvageMiningContraband ]
+  parent: [ BaseWeaponExpeditionFiringPin, BaseItem, BaseGunWieldable, BaseSalvageMiningContraband ]
   description: A stationary salvager mining turret converted into a portable variant. Extremely heavy and exceptionally effective at excavating asteroids or the faces of anyone who interferes.
   components:
   - type: Sprite
@@ -124,6 +127,9 @@
       params:
         variation: 0.12
     bigTrigger: true
+  - type: CustomSpriteAmmoCounter
+    loadedAmmoSprite: Interface/ItemStatus/PKA/not_spent.png
+    spentAmmoSprite: Interface/ItemStatus/PKA/spent.png
   - type: AmmoCounter
   - type: Appearance
   - type: GenericVisualizer
@@ -133,7 +139,7 @@
           True: { visible: False }
           False: { visible: True }
   - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 2
+    rechargeCooldown: 1.6
     rechargeSound:
       path: /Audio/Weapons/Guns/Bolt/lmg_bolt_closed.ogg
       params:
@@ -153,8 +159,8 @@
         staminaMultiplier: 15
   - type: BasicEntityAmmoProvider
     proto: BulletKineticShuttle
-    capacity: 9
-    count: 9
+    capacity: 7
+    count: 7
   - type: UpgradeableGun
     whitelist:
       tags:

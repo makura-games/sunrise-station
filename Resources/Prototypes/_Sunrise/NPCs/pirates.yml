@@ -152,6 +152,8 @@
     tags:
     - Pirate
   - type: NpcVeteranFollower
+    searchRadius: 60
+    recheckCooldown: 2
   - type: CollectiveMind
     minds:
     - Pirate
@@ -243,6 +245,9 @@
   - type: RotationVisuals
     defaultRotation: 90
     horizontalRotation: 90
+  - type: HTN
+    rootTask:
+      task: PirateSimpleHumanoidHostileCompound
   - type: Butcherable
     spawned:
     - id: FoodMeatHuman
@@ -3033,7 +3038,7 @@
       state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
-    proto: CannonBallGrapeshotMini
+    proto: ShellShotgunHeavy
   - type: Gun
     showExamineText: false
     fireRate: 0.2

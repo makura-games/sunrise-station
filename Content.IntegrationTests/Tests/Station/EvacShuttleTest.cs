@@ -7,6 +7,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
+using Content.Shared._Sunrise.TradeStation;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
 
@@ -50,7 +51,8 @@ public sealed class EvacShuttleTest : GameTest
 
         Assert.That(entMan.Count<StationTransitHubComponent>(), Is.EqualTo(1)); // Sunrise-Edit
         Assert.That(entMan.Count<StationEmergencyShuttleComponent>(), Is.EqualTo(1));
-        Assert.That(entMan.Count<StationDataComponent>(), Is.EqualTo(2)); // Sunrise-edit
+        Assert.That(entMan.Count<StationDataComponent>(), Is.EqualTo(3)); // Sunrise edit - торговая станция имеет отдельный счёт
+        Assert.That(entMan.Count<SunriseTradeStationAccountComponent>(), Is.EqualTo(1)); // Sunrise added - проверяем торговую станцию
         Assert.That(entMan.Count<EmergencyShuttleComponent>(), Is.EqualTo(1));
         Assert.That(entMan.Count<FTLMapComponent>(), Is.EqualTo(0));
 

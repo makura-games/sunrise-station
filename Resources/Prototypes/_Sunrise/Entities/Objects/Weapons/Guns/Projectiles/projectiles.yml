@@ -31,6 +31,43 @@
         - ItemMask
         restitution: 0.05
         friction: 0.5
+      mob-trigger:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
+        hard: false
+        mask:
+        - BulletImpassable
+
+- type: weightedRandom
+  id: SunriseGrenadeImpactTriggerKey
+  weights:
+    timer: 1
+
+- type: entity
+  id: BaseSunriseBulletGrenadeImpactOnMob
+  abstract: true
+  components:
+  - type: TriggerOnCollide
+    fixtureID: mob-trigger
+    keyOut: impact
+  - type: WhitelistTriggerCondition
+    keys:
+    - impact
+    userWhitelist:
+      components:
+      - MobState
+  - type: RandomTriggerOnTrigger
+    keysIn:
+    - impact
+    randomKeyOut: SunriseGrenadeImpactTriggerKey
+  - type: RemoveComponentsOnTrigger
+    keysIn:
+    - timer
+    triggerOnce: true
+    components:
+    - type: TriggerOnCollide
+      fixtureID: mob-trigger
 # endregion Base Projectiles
 
 - type: entity
@@ -388,7 +425,7 @@
 - type: entity
   id: BulletShellBatonArtillery
   name: baton shell
-  parent: BaseBullet
+  parent: [ BulletStoppingPowerStrong, BaseBullet ]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -402,8 +439,6 @@
         Blunt: 1
     soundHit:
       path: /Audio/Effects/gen_hit.ogg
-  - type: StaminaDamageOnCollide
-    damage: 80
 
 - type: entity
   id: BulletShellFlashArtillery
@@ -449,7 +484,7 @@
 - type: entity
   id: BulletGrenadeExplosive
   name: explosive grenade
-  parent: BaseBulletGrenade
+  parent: [BaseBulletGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -491,6 +526,21 @@
   - type: ProjectileGrenade
     fillPrototype: PelletClusterLessLethal
     capacity: 30
+
+- type: entity
+  id: BulletGrenadeExplosiveShrapnelDefective
+  name: defective explosive grenade
+  parent: BulletGrenadeExplosiveShrapnel
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RandomDefects
+  - type: RandomFuseDefect
+    minDelay: 1.5
+    maxDelay: 9
+  - type: RandomExplosiveYieldDefect
+    prob: 1
+    capacityMin: 8
+    capacityMax: 20
 
 - type: entity
   id: BulletSmokeGrenade
@@ -538,7 +588,7 @@
 
 - type: entity
   id: BulletAirGrenade
-  parent: BaseBulletGrenade
+  parent: [BaseBulletGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   name: air grenade
   categories: [ HideSpawnMenu ]
   components:
@@ -640,7 +690,7 @@
 - type: entity
   id: BulletMetalFoamGrenade
   name: metal foam grenade
-  parent: BulletSmokeGrenade
+  parent: [BulletSmokeGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -661,7 +711,7 @@
 - type: entity # не работает флеш тригер
   id: BulletGrenadeFlashBang
   name: flashbang
-  parent: BaseBulletGrenade
+  parent: [BaseBulletGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -698,7 +748,7 @@
 - type: entity
   id: BulletGrenadeIncendiary
   name: incendiary grenade
-  parent: BaseBulletGrenade
+  parent: [BaseBulletGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -762,7 +812,7 @@
 - type: entity
   id: BulletFireBomb
   name: fire bomb
-  parent: BaseBulletGrenade
+  parent: [BaseBulletGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -828,7 +878,7 @@
 - type: entity
   id: BulletGrenadeBlastTimer
   name: blast grenade
-  parent: BaseBulletGrenade
+  parent: [BaseBulletGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -876,7 +926,7 @@
 
 - type: entity
   categories: [ HideSpawnMenu ]
-  parent: BaseBullet
+  parent: [ BulletStoppingPowerStrong, BaseBullet ]
   id: BulletAntiMaterielCannonBall
   name: plasteel cannonball
   components:
@@ -893,8 +943,6 @@
     penetrationThreshold: 1200
     penetrationDamageTypeRequirement:
     - Structural
-  - type: StaminaDamageOnCollide
-    damage: 80
 # endregion Timed Grenades And Artillery
 
 - type: entity
@@ -956,7 +1004,7 @@
 - type: entity
   id: BulletGrenadeFragTimer
   name: frag grenade
-  parent: BaseBulletGrenade
+  parent: [BaseBulletGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -985,7 +1033,7 @@
 - type: entity
   id: BulletGrenadeEMPTimer
   name: EMP rocket
-  parent: BaseBulletGrenade
+  parent: [BaseBulletGrenade, BaseSunriseBulletGrenadeImpactOnMob]
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -1011,7 +1059,7 @@
 - type: entity
   id: BulletArtilleryShapnel
   name: bullet
-  parent: BaseBullet
+  parent: [ BulletStoppingPowerStrong, BaseBullet ]
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1019,8 +1067,6 @@
       types:
         Piercing: 40
         Structural: 40
-  - type: StaminaDamageOnCollide
-    damage: 50
   - type: RadarBlip
     color: "#FF6A6A"
     scale: 0.1
@@ -1032,7 +1078,7 @@
 - type: entity
   id: BulletArtilleryShapnelShort
   name: bullet
-  parent: BaseBullet
+  parent: [ BulletStoppingPowerStrong, BaseBullet ]
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1040,8 +1086,6 @@
       types:
         Piercing: 40
         Structural: 40
-  - type: StaminaDamageOnCollide
-    damage: 50
   - type: RadarBlip
     color: "#FF6A6A"
     scale: 0.1
@@ -1116,20 +1160,9 @@
     requireInSpace: true
 
 - type: entity
-  id: BulletAntiMaterielTracked
-  parent: BulletAntiMateriel
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: RadarBlip
-    color: "#FF6A6A"
-    scale: 0.3
-    shape: Triangle
-    requireInSpace: true
-
-- type: entity
   id: BulletAntiMaterielHP
   name: bullet (15mm hollow point)
-  parent: BaseBullet
+  parent: [ BulletStoppingPowerAntiMateriel, BaseBullet ]
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1138,8 +1171,6 @@
         Piercing: 75
         Blunt: 10
         Slash: 10
-  - type: StaminaDamageOnCollide
-    damage: 40
 
 - type: entity
   id: BulletGrenadeFragArtillery
@@ -1449,7 +1480,7 @@
 # region Rubber Bullets
 
 - type: entity
-  parent: BaseBulletRubber
+  parent: [ BulletStoppingPowerMagnum, BaseBulletRubber ]
   id: BulletMagnumProjectileRubber
   categories: [ HideSpawnMenu ]
   name: bullet (.45 magnum rubber)
@@ -1458,11 +1489,9 @@
     damage:
       types:
         Blunt: 5
-  - type: StaminaDamageOnCollide
-    damage: 20
 
 - type: entity
-  parent: BaseBulletRubber
+  parent: [ BulletStoppingPowerMedium, BaseBulletRubber ]
   id: BulletPistolProjectileRubber
   categories: [ HideSpawnMenu ]
   name: bullet (.35 auto rubber)
@@ -1471,8 +1500,6 @@
     damage:
       types:
         Blunt: 3
-  - type: StaminaDamageOnCollide
-    damage: 9
 
 # endregion Rubber Bullets
 
@@ -1498,8 +1525,6 @@
     lifetime: 0.22 # roughly 5.5 tiles
   - type: GatheringProjectile
     chance: 0.5
-  - type: StaminaDamageOnCollide
-    damage: 5
 
 - type: entity
   id: PelletKineticWeak
@@ -1513,8 +1538,6 @@
         Structural: 10
   - type: GatheringProjectile
     chance: 0.2
-  - type: StaminaDamageOnCollide
-    damage: 3
 
 - type: entity
   id: BulletKineticWeakSpread
@@ -1570,3 +1593,57 @@
     damage:
       types:
         Heat: 50
+
+# region abductor
+- type: entity
+  id: DecloneBolt
+  name: declone bolt
+  parent: BulletLaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    layers:
+    - state: declone
+  - type: PointLight
+    radius: 2
+    energy: 0.33
+    color: "#55FF55"
+  - type: Projectile
+    damage:
+      types:
+        Radiation: 10
+        Cellular: 20
+
+- type: entity
+  id: DesorberBolt
+  name: desorber bolt
+  categories: [ HideSpawnMenu ]
+  parent: BulletLaser
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    layers:
+    - state: cbbolt
+  - type: PointLight
+    radius: 2
+    energy: 0.33
+    color: "#55FF55"
+  - type: Projectile
+    damage:
+      types:
+        Heat: 0
+  - type: Solution
+    id: ammo
+    solution:
+      maxVol: 35
+  - type: RefillableSolution
+    solution: ammo
+  - type: DrainableSolution
+    solution: ammo
+  - type: SolutionInjectOnProjectileHit
+    transferAmount: 35
+    solution: ammo
+  - type: InjectableSolution
+    solution: ammo
+# region end abductor

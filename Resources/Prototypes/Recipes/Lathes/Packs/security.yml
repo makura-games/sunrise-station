@@ -16,6 +16,8 @@
 - type: latheRecipePack
   id: SecurityPracticeStatic
   recipes:
+  - FiringPinTestRange # Sunrise added - ударник для тира
+  - BoxFiringPinTestRange # Sunrise added - комплект для тира
   - BoxShotgunPractice
   - MagazineBoxLightRiflePractice
   - MagazineBoxMagnumPractice

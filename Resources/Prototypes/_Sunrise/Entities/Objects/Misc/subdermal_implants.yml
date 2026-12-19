@@ -233,7 +233,7 @@
   - type: RadioImplant
     radioChannels:
     - DeathSquad
-  
+
 - type: entity
   parent: BaseSubdermalImplant
   id: DeathRattleImplantTSF

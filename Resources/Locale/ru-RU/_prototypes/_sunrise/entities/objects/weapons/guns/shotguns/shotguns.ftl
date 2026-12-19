@@ -5,6 +5,5 @@ ent-WeaponShotgunTrenchgun4034Sawn = обрез тренчгана л-4034
 ent-WeaponShotgunTrenchgun4034SawnEmpty = обрез тренчгана л-4034
     .suffix = Пусто
     .desc = { ent-WeaponShotgunTrenchgun4034Sawn.desc }
-ent-WeaponShotgunMinotaurAdmeme = дробовик ас-12 «аста ла виcта»
     .desc = Плавный, мощный, крайне нелегальный. Полностью автоматический дробовик, доступный на рынке и использующий стандартные барабанные магазины 12-го калибра. Собственность Адмеме-Марадерс, которую можно использовать в паре с другим AS-12 для максимальной бойни.
     .suffix = Адмем

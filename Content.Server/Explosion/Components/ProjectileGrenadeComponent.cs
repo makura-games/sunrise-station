@@ -1,5 +1,6 @@
-﻿using Content.Server.Explosion.EntitySystems;
+using Content.Server.Explosion.EntitySystems;
 using Content.Shared.Weapons.Ranged.Systems;
+using Content.Server.Defects.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
@@ -7,7 +8,7 @@ namespace Content.Server.Explosion.Components;
 /// <summary>
 /// Grenades that, when triggered, explode into projectiles
 /// </summary>
-[RegisterComponent, Access(typeof(ProjectileGrenadeSystem))]
+[RegisterComponent, Access(typeof(ProjectileGrenadeSystem), typeof(RandomExplosiveYieldDefectSystem))] // Sunrise-Edit: allow the fork's explosive-yield defect to update this component.
 public sealed partial class ProjectileGrenadeComponent : Component
 {
     public Container Container = default!;

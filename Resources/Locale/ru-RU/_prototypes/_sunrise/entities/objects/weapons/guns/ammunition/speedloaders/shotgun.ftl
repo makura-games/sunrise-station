@@ -1,0 +1,16 @@
+ent-BaseSpeedLoaderShotgun = спидлоадер 12 калибра
+    .desc = { ent-BaseItem.desc }
+ent-SpeedLoaderShellShotgun = спидлоадер дроби 12 калибра
+    .desc = { ent-BaseSpeedLoaderShotgun.desc }
+ent-SpeedLoaderShotgunBirdshot = спидлоадер мелкой дроби 12 калибра
+    .desc = { ent-BaseSpeedLoaderShotgun.desc }
+ent-SpeedLoaderShotgunBeanbag = спидлоадер травматических 12 калибра
+    .desc = { ent-BaseSpeedLoaderShotgun.desc }
+ent-SpeedLoaderShotgunSlug = спидлоадер пуль 12 калибра
+    .desc = { ent-BaseSpeedLoaderShotgun.desc }
+ent-SpeedLoaderShotgunFlechette = спидлоадер флешетт 12 калибра
+    .desc = { ent-BaseSpeedLoaderShotgun.desc }
+ent-SpeedLoaderShotgunUranium = спидлоадер урановых 12 калибра
+    .desc = { ent-BaseSpeedLoaderShotgun.desc }
+ent-SpeedLoaderShotgunIncendiary = спидлоадер зажигательных 12 калибра
+    .desc = { ent-BaseSpeedLoaderShotgun.desc }

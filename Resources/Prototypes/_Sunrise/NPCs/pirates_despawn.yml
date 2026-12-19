@@ -73,13 +73,10 @@
       id: MobPirateT1Knife
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1KnifeBola
-      prob: 1
-    - !type:EntSelector
       id: MobPirateT1Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1BombardierPipe
+      id: MobPirateT1BombardierFire
       prob: 1
 
 - type: entity
@@ -150,9 +147,6 @@
       id: MobPirateT1ScrapRifle
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2BorgAssault
-      prob: 0.5
-    - !type:EntSelector
       id: MobPirateT1BorgAssault
       prob: 1
 
@@ -220,9 +214,6 @@
     prototypes:
     - MobPirateT1MonkeyKnuckleDusters
     - MobPirateT1MonkeyFlareGun
-    - MobPirateT1MonkeyFlareGunCoin
-    - MobPirateT1MonkeyFlareGunIncendiary
-    - MobPirateT1MonkeyFlareGunUranium
     - MobPirateT1MonkeyFireBomb
     - MobPirateT1MonkeyEDagger
     deleteSpawnerAfterSpawn: true
@@ -267,10 +258,6 @@
   - type: RandomSpawner
     prototypes:
     - MobPirateT1Knife
-    - MobPirateT1KnifeTearGas
-    - MobPirateT1KnifeStinger
-    - MobPirateT1KnifeBola
-    - MobPirateT1KnifeEMP
     - MobPirateT1Pickaxe
     - MobPirateT1Pistol
     - MobPirateT1Medic
@@ -327,16 +314,13 @@
   - type: RandomSpawner
     prototypes:
     - MobPirateT2Cutlass
-    - MobPirateT2ECutlassStinger
+    - MobPirateT2ECutlass
     - MobPirateT2Sledgehammer
     - MobPirateT2GauntletDrill
     - MobPirateT2Shotgun
     - MobPirateT2ShotgunMiniBall
     - MobPirateT2ShotgunGlass
     - MobPirateT2Musket
-    - MobPirateT2MusketEMP
-    - MobPirateT2MusketFrag
-    - MobPirateT2MusketPenetrator
     - MobPirateT2MachineCannon
     - MobPirateT2DoubleFlintlock
     - MobPirateT2DoubleRevolver
@@ -394,8 +378,6 @@
     - MobPirateT3ShieldSMG
     - MobPirateT3DMR
     - MobPirateT3Rifle
-    - MobPirateT3LaserSMG
-    - MobPirateT3LaserCannon
     - MobPirateT3Revolver
     - MobPirateT3SMG
     - MobPirateT3RPD
@@ -447,7 +429,7 @@
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2MusketPenetrator
+      id: MobPirateT2Musket
       prob: 1
     - !type:EntSelector
       id: MobPirateT2Musket
@@ -520,7 +502,7 @@
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2MusketFrag
+      id: MobPirateT2Musket
       prob: 1
     - !type:EntSelector
       id: MobPirateT2MachineCannon
@@ -603,7 +585,7 @@
       id: MobPirateT2DoubleRevolver
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MusketEMP
+      id: MobPirateT2Musket
       prob: 1
     - !type:EntSelector
       id: MobPirateT2Medic
@@ -664,13 +646,13 @@
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2MusketFrag
+      id: MobPirateT2Musket
       prob: 1
     - !type:EntSelector
       id: MobPirateT2Grapeshot
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ECutlassTearGas
+      id: MobPirateT2ECutlass
       prob: 1
     - !type:EntSelector
       id: MobPirateT2DoubleFlintlock
@@ -750,9 +732,6 @@
     - !type:EntSelector
       id: MobPirateT3Medic
       prob: 1
-    - !type:EntSelector
-      id: MobPirateT3LaserSMG
-      prob: 1
 
 - type: entity
   name: pirate T3 breach squad spawner
@@ -783,9 +762,6 @@
       prob: 1
     - !type:EntSelector
       id: MobPirateT3SMG
-      prob: 1
-    - !type:EntSelector
-      id: MobPirateT3LaserSMG
       prob: 1
     - !type:EntSelector
       id: MobPirateT3Revolver
@@ -819,7 +795,7 @@
       id: MobPirateT3RPD
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RPD
+      id: MobPirateT3Sniper
       prob: 1
     - !type:EntSelector
       id: MobPirateT3Tachanka
@@ -962,9 +938,6 @@
     children:
     - !type:EntSelector
       id: MobPirateT3Rifle2
-      prob: 1
-    - !type:EntSelector
-      id: MobPirateT3LaserSMG
       prob: 1
     - !type:EntSelector
       id: MobPirateT3Medic

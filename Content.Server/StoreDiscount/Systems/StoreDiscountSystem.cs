@@ -387,7 +387,7 @@ public sealed partial class StoreDiscountSystem : EntitySystem
 /// <param name="UseDiscounts">Marker, if store should have discounts.</param>
 /// <param name="Listings">List of available listings items.</param>
 [ByRefEvent]
-public record struct StoreInitializedEvent(
+public partial record struct StoreInitializedEvent(
     EntityUid TargetUser,
     EntityUid Store,
     bool UseDiscounts,

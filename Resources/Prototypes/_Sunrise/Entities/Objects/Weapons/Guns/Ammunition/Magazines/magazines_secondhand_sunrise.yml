@@ -1,0 +1,301 @@
+# Дополнительные адаптированные магазины для вкладки Second Hand.
+
+- type: entity
+  parent: MagazineLightRifle
+  id: MagazineLightRifleWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+      - proto: CartridgeLightRifleSP
+        weight: 5
+      - proto: CartridgeLightRifleFMJ
+        weight: 2
+      - proto: CartridgeLightRifleAP
+        weight: 1
+      - proto: CartridgeLightRifleIncendiary
+        weight: 2
+      - proto: CartridgeLightRifleUranium
+        weight: 1
+      - proto: CartridgeLightRiflePractice
+        weight: 2
+      - proto: CartridgeLightRifleImprovised
+        weight: 2
+
+- type: entity
+  parent: MagazineLightRifleBeltBox
+  id: MagazineLightRifleBeltBoxWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+      - proto: CartridgeLightRifleSP
+        weight: 5
+      - proto: CartridgeLightRifleFMJ
+        weight: 2
+      - proto: CartridgeLightRifleAP
+        weight: 1
+      - proto: CartridgeLightRifleIncendiary
+        weight: 2
+      - proto: CartridgeLightRifleUranium
+        weight: 1
+      - proto: CartridgeLightRiflePractice
+        weight: 2
+      - proto: CartridgeLightRifleImprovised
+        weight: 2
+
+- type: entity
+  parent: RifleHeavyMagazineSP
+  id: RifleHeavyMagazineWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+      - proto: CartridgeRifleHeavySP
+        weight: 5
+      - proto: CartridgeRifleHeavyFMJ
+        weight: 2
+      - proto: CartridgeRifleHeavyAP
+        weight: 1
+      - proto: CartridgeRifleHeavyIncendiary
+        weight: 2
+      - proto: CartridgeRifleHeavyUranium
+        weight: 1
+      - proto: CartridgeRifleHeavyPractice
+        weight: 2
+
+- type: entity
+  parent: MagazineRifleHeavySP
+  id: MagazineRifleHeavyWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+      - proto: CartridgeRifleHeavySP
+        weight: 5
+      - proto: CartridgeRifleHeavyFMJ
+        weight: 2
+      - proto: CartridgeRifleHeavyAP
+        weight: 1
+      - proto: CartridgeRifleHeavyIncendiary
+        weight: 2
+      - proto: CartridgeRifleHeavyUranium
+        weight: 1
+      - proto: CartridgeRifleHeavyPractice
+        weight: 2
+
+- type: entity
+  parent: MagazineBoxBelt127
+  id: MagazineBoxBelt127Worn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.35
+    maxFillFraction: 0.8
+    entries:
+      - proto: CartridgeAntiMateriel
+        weight: 5
+      - proto: CartridgeAntiMaterielPenetrator
+        weight: 2
+      - proto: CartridgeAntiMaterielFrag
+        weight: 1
+      - proto: CartridgeAntiMaterielFrag
+        weight: 1
+      - proto: CartridgeAntiMaterielEmp
+        weight: 1
+      - proto: CartridgeAntiMaterielHP
+        weight: 2
+
+- type: entity
+  parent: MagazineBauer127
+  id: MagazineBauer127Worn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.35
+    maxFillFraction: 0.8
+    entries:
+      - proto: CartridgeAntiMateriel
+        weight: 5
+      - proto: CartridgeAntiMaterielPenetrator
+        weight: 2
+      - proto: CartridgeAntiMaterielFrag
+        weight: 1
+      - proto: CartridgeAntiMaterielFrag
+        weight: 1
+      - proto: CartridgeAntiMaterielEmp
+        weight: 1
+      - proto: CartridgeAntiMaterielHP
+        weight: 2
+
+- type: entity
+  parent: MagazinePistol40SubMachineGunSP
+  id: MagazinePistol40SubMachineGunWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+      - proto: CartridgePistol40SP
+        weight: 5
+      - proto: CartridgePistol40HP
+        weight: 2
+      - proto: CartridgePistol40FMJ
+        weight: 2
+      - proto: CartridgePistol40AP
+        weight: 1
+
+- type: entity
+  parent: MagazinePistolSubMachineGunCaselessExtended
+  id: MagazinePistolSubMachineGunCaselessExtendedWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+      - proto: CartridgeCaselessRifle
+        weight: 5
+      - proto: CartridgeCaselessRiflePractice
+        weight: 2
+      - proto: CartridgeCaselessRifleFoam
+        weight: 1
+
+- type: entity
+  parent: MagazineDragunovFMJ
+  id: MagazineDragunovWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+      - proto: CartridgeHeavyRifleRSP
+        weight: 5
+      - proto: CartridgeHeavyRifleRFMJ
+        weight: 2
+      - proto: CartridgeHeavyRifleRAP
+        weight: 1
+      - proto: CartridgeHeavyRifleRIncendiary
+        weight: 2
+      - proto: CartridgeHeavyRifleRUranium
+        weight: 1
+      - proto: CartridgeHeavyRifleRPractice
+        weight: 2
+
+- type: entity
+  parent: MagazineLightRifleMaxim
+  id: MagazineLightRifleMaximWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.35
+    maxFillFraction: 0.8
+    entries:
+      - proto: CartridgeHeavyRifleRSP
+        weight: 5
+      - proto: CartridgeHeavyRifleRFMJ
+        weight: 2
+      - proto: CartridgeHeavyRifleRAP
+        weight: 1
+      - proto: CartridgeHeavyRifleRIncendiary
+        weight: 2
+      - proto: CartridgeHeavyRifleRUranium
+        weight: 1
+      - proto: CartridgeHeavyRifleRPractice
+        weight: 2
+
+- type: entity
+  parent: MagazineGrenadeFragExtended
+  id: MagazineGrenadeFragExtendedWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.35
+    maxFillFraction: 0.8
+    entries:
+      - proto: ShellFragArtillery
+        weight: 5
+      - proto: ShellBlastArtillery
+        weight: 2
+      - proto: ShellEMPArtillery
+        weight: 1
+      - proto: ShellFlashArtillery
+        weight: 1
+      - proto: ShellBatonArtillery
+        weight: 1
+
+- type: entity
+  parent: MagazineGrenadeEMPExtended
+  id: MagazineGrenadeEMPExtendedWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.35
+    maxFillFraction: 0.8
+    entries:
+      - proto: ShellEMPArtillery
+        weight: 5
+      - proto: ShellFragArtillery
+        weight: 2
+      - proto: ShellBlastArtillery
+        weight: 2
+      - proto: ShellFlashArtillery
+        weight: 1
+
+- type: entity
+  parent: MagazineGrenadeFlashExtended
+  id: MagazineGrenadeFlashExtendedWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.35
+    maxFillFraction: 0.8
+    entries:
+      - proto: ShellFlashArtillery
+        weight: 5
+      - proto: ShellFragArtillery
+        weight: 2
+      - proto: ShellEMPArtillery
+        weight: 1
+
+- type: entity
+  parent: MagazineGrenadeBlastExtended
+  id: MagazineGrenadeBlastExtendedWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.35
+    maxFillFraction: 0.8
+    entries:
+      - proto: ShellBlastArtillery
+        weight: 5
+      - proto: ShellFragArtillery
+        weight: 2
+      - proto: ShellEMPArtillery
+        weight: 1
+
+- type: entity
+  parent: MagazineGrenadeBaton
+  id: MagazineGrenadeBatonExtendedWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.35
+    maxFillFraction: 0.8
+    entries:
+      - proto: ShellBatonArtillery
+        weight: 5
+      - proto: ShellFlashArtillery
+        weight: 2
+      - proto: ShellEMPArtillery
+        weight: 1

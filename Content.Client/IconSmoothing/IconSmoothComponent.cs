@@ -88,4 +88,6 @@ public enum IconSmoothingMode : byte
     ///     Where this component contributes to our neighbors being calculated but we do not update our own sprite.
     /// </summary>
     NoSprite,
+
+    Linear, // Sunrise added - линейное соединение перевёрнутых столов и баррикад
 }

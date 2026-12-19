@@ -304,10 +304,31 @@
   - type: Item
     size: Normal
   - type: AbductorVest
+  - type: UserInterface
+    interfaces:
+      enum.AbductorGizmoUiKey.Disguises:
+        type: AbductorGizmoDisguiseBui
+  - type: ItemToggle
+    predictable: false
+    onUse: false
+    onActivate: false
+  - type: ToggleClothing
+    action: AbductorVestToggleStealth
+    mustEquip: true
+    disableOnUnequip: true
+  - type: AddSolutionOnTrigger
+    solution: bloodstream
+    targetUser: true
+    addedSolution:
+      reagents:
+      - ReagentId: Ephedrine
+        Quantity: 15
+      - ReagentId: Epinephrine
+        Quantity: 15
   - type: ItemSwitch
-    state: Stealth
+    state: stealth
     states:
-      Stealth: !type:ItemSwitchState
+      stealth: !type:ItemSwitchState
         verb: abductor-armor-stealth
         hiden: true
         sprite:
@@ -327,31 +348,17 @@
               Caustic: 0.25
         - type: ExplosionResistance
           damageCoefficient: 0.85
-        - type: ItemToggle
-          predictable: false
-          onUse: false
-          soundActivate:
-            path: /Audio/_Sunrise/Items/Goggles/activate.ogg # Брал с ПНВ компоненты, звук понравился, решил оставить :)
-          soundDeactivate:
-            path: /Audio/_Sunrise/Items/Goggles/deactivate.ogg
-          soundFailToActivate:
-            path: /Audio/Machines/button.ogg
-        - type: ToggleClothing
-          action: AbductorVestToggleStealth
-          mustEquip: true
-          disableOnUnequip: true
-        - type: ComponentToggler
-          parent: true
-          components:
-          - type: Stealth
-          - type: StealthOnMove
-      Combat: !type:ItemSwitchState
+      combat: !type:ItemSwitchState
         verb: abductor-armor-combat
         hiden: true
         sprite:
           sprite: _Sunrise/Abductor/Clothing/OuterClothing/Armor/abductor.rsi
           state: combat-icon
         components:
+        - type: FireProtection
+          reduction: 0.5
+        - type: StaminaResistance
+          damageCoefficient: 0.5
         - type: Pierceable
           level: Metal
         - type: Armor
@@ -459,13 +466,13 @@
       coefficients:
         Blunt: 0.8
         Slash: 0.8
-        Piercing: 0.35
-        Heat: 0.8
+        Piercing: 0.3
+        Heat: 0.9
   - type: ExplosionResistance
-    damageCoefficient: 0.7
+    damageCoefficient: 0.75
   - type: ClothingSpeedModifier
-    walkModifier: 0.95
-    sprintModifier: 0.95
+    walkModifier: 0.9
+    sprintModifier: 0.9
   - type: Construction
     graph: UpgradeArmorVest
     node: bullet_heavy

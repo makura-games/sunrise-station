@@ -12,45 +12,6 @@
     - NukeOpsUplink
 
 - type: entity
-  id: CrateSyndicateSuperSurplusBundleNuke
-  parent: [ CrateSyndicate, StorePresetUplink, BaseSyndicateContraband ]
-  name: Syndicate super surplus crate
-  description: Contains 125 telecrystals worth of completely random Syndicate items.
-  suffix: NUKE
-  components:
-  - type: SurplusBundle
-    totalPrice: 125
-  - type: Tag
-    tags:
-    - NukeOpsUplink
-
-- type: entity
-  id: CratePirateSurplusBundle
-  parent: [ CratePirateChestSecure, StorePresetPirateUplink, BaseSyndicateContraband ]
-  name: pirate chest
-  description: Contains 50 doubloon worth of completely random pirate items.
-  suffix: Pirate
-  components:
-  - type: SurplusBundle
-    totalPrice: 50
-  - type: Tag
-    tags:
-    - PirateUplink
-
-- type: entity
-  id: CratePirateSuperSurplusBundle
-  parent: [ CratePirateChestSecure, StorePresetPirateUplink, BaseSyndicateContraband ]
-  name: pirate super chest
-  description: Contains 125 doubloon worth of completely random pirate items.
-  suffix: Pirate
-  components:
-  - type: SurplusBundle
-    totalPrice: 125
-  - type: Tag
-    tags:
-    - PirateUplink
-
-- type: entity
   id: CrateCybersunDarkGygaxBundle
   suffix: Filled
   parent: CrateSyndicate
@@ -78,22 +39,8 @@
         children:
         - id: MechRoverSyndieFilled
         - id: ToolboxSyndicateFilledRepair
+        - id: RemoteSignaller
         - id: ToyDurand
-
-- type: entity
-  id: SunriseCrateSyndicateKordBundle
-  suffix: Filled
-  parent: CrateSyndicate
-  name: Kord weapon crate
-  description: Contains a mounted Kord machine gun and two spare 12.7mm ammunition belts.
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: WeaponMechCombatKord
-        - id: MagazineBoxBeltLight127
-          amount: 2
 
 - type: entity
   id: CrateSyndicateSquadHardsuitBundle
@@ -121,6 +68,7 @@
       entity_storage: !type:AllSelector
         children:
         - id: MechMaulerSyndieFilled
+        - id: SunriseCrateMechWeaponUndetermined
         - id: ToolboxSyndicateFilledRepair
         - id: ToyMauler
 
@@ -180,3 +128,25 @@
         - id: MechRipley2DeathBattery
         - id: ToolboxSyndicateFilledRepair
         - id: ToyDeathRipley
+
+- type: entity
+  id: SunriseCrateMechWeaponUndetermined
+  parent: ToolboxThief
+  name: undetermined mech crate
+  description: Its contents remain in quantum superposition until one of six Cybersun weapon packages is authorized.
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/Toolboxes/toolbox_syn.rsi
+    state: icon
+  - type: ThiefUndeterminedBackpack
+    possibleSets:
+    - SunriseMechWeaponMGSet
+    - SunriseMechWeaponRocketLeagueSet
+    - SunriseMechWeaponHeavyRifleSet
+    - SunriseMechWeaponUVM31Set
+    - SunriseMechWeaponKordSet
+    - SunriseMechWeaponVindictorSet
+    maxSelectedSets: 1
+    toolName: sunrise-mech-weapon-crate-window-title
+    toolDesc: sunrise-mech-weapon-crate-window-description
+    spawnedStoragePrototype: CrateSyndicate

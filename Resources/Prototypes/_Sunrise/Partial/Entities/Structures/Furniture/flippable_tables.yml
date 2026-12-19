@@ -1,0 +1,131 @@
+- type: !PartialOnly entity
+  id: Table
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFlipped
+
+- type: !PartialOnly entity
+  id: TableReinforced
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableReinforcedFlipped
+
+- type: !PartialOnly entity
+  id: TableGlass
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableGlassFlipped
+
+- type: !PartialOnly entity
+  id: TableCard
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableCardFlipped
+
+- type: !PartialOnly entity
+  id: TableReinforcedGlass
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableReinforcedGlassFlipped
+
+- type: !PartialOnly entity
+  id: TablePlasmaGlass
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TablePlasmaGlassFlipped
+
+- type: !PartialOnly entity
+  id: TableBrass
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableBrassFlipped
+
+- type: !PartialOnly entity
+  id: TableWood
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableWoodFlipped
+
+- type: !PartialOnly entity
+  id: TableCarpet
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableCarpetFlipped
+
+- type: !PartialOnly entity
+  id: TableStone
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableStoneFlipped
+
+- type: !PartialOnly entity
+  id: TableWeb
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableWebFlipped
+
+- type: !PartialOnly entity
+  id: TableXeno
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableXenoFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyBlue
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyBlueFlipped
+
+- type: !PartialOnly entity
+  id: TableFancySkyBlue
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancySkyBlueFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyCyan
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyCyanFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyBlack
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyBlackFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyRed
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyRedFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyPurple
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyPurpleFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyPink
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyPinkFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyGreen
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyGreenFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyOrange
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyOrangeFlipped
+
+- type: !PartialOnly entity
+  id: TableFancyWhite
+  components:
+  - type: FlippableStructure
+    flippedPrototype: TableFancyWhiteFlipped

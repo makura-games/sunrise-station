@@ -1,17 +1,22 @@
 # region Modules
-- type: entity
-  id: MechEquipmentGrabberSmallMining
-  parent: MechEquipmentGrabberSmall
-  components:
-  - type: ContainerFill
-    containers:
-      item-container:
-      - OreBox
-      - OreBox
-
 # region Base Mechs
 - type: entity
+  id: SyndieMechLight
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: false
+    mask: /Textures/_Sunrise/Effects/LightMasks/mech_headlight_cone.png
+    autoRot: true
+    radius: 6
+    energy: 5
+    color: "#ff0000"
+    netsync: false
+
+- type: entity
   id: BaseMechPod
+  parent: SunriseTemperatureLow
   save: false
   abstract: true
   components:
@@ -28,6 +33,9 @@
     factions:
     - NanoTrasen
   - type: Mech
+    batteryWhitelist:
+      tags:
+      - MechReactor
   - type: Vehicle
     canAttack: true
   - type: VehicleHandBlocker
@@ -71,12 +79,11 @@
     doAfterDelay: 1
     damage:
       types:
-        Blunt: -25
-        Slash: -25
-        Piercing: -25
-        Caustic: -25
-        Structural: -25
-        Mangleness: 2
+        Blunt: -15
+        Slash: -15
+        Piercing: -15
+        Caustic: -15
+        Mangleness: 5 # Sunrise-Edit
   - type: UserInterface
     interfaces:
       enum.MechUiKey.Key:
@@ -135,6 +142,7 @@
     guides:
     - Robotics
   - type: Destructible
+    generateOverkillThreshold: false
     thresholds:
     - trigger:
         !type:DamageTrigger
@@ -151,7 +159,7 @@
     bounds: "-0.6,-0.6, 0.6, 0.6"
   - type: PointLight
     enabled: false
-    mask: /Textures/Effects/LightMasks/cone.png
+    mask: /Textures/_Sunrise/Effects/LightMasks/mech_headlight_cone.png
     autoRot: true
     radius: 35
     energy: 4
@@ -273,107 +281,18 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      225: Critical
+      250: Critical
     showOverlays: false
     allowRevives: true
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageMedium
+      - SunriseMechReactorStandard
   - type: AccessReader
     access: [["Security"]]
   - type: RadarBlip
     color: "#ff1500"
     scale: 1.25
-    shape: Triangle
-    requireInSpace: false
-
-- type: entity
-  id: MechMiningPod
-  parent: [ BaseMechPod, BaseSalvageContraband ]
-  name: Mining Pod
-  description: Despite its size, the Mining Pod has incredible survability in space.
-  suffix: Filled
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    sprite: _Sunrise/Objects/Specific/Mech/mining_pod.rsi
-    scale: 1.08, 1.08
-    layers:
-    - state: mining_pod
-      map: ["enum.MechVisualLayers.Base"]
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 2
-    baseSprintSpeed: 5
-    baseWeightlessModifier: 2
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeCircle
-          radius: 0.80
-        density: 100
-        mask:
-          - FlyingMobMask
-        layer:
-          - FlyingMobLayer
-  - type: AmbientSound
-    range: 4
-    volume: -4
-    sound:
-      path: /Audio/Effects/shuttle_thruster.ogg
-  - type: Mech
-    baseState: mining_pod
-    openState: mining_pod_open
-    brokenState: mining_pod_broken
-    maxEquipmentAmount: 4
-    airtight: true
-    equipmentWhitelist:
-      tags:
-      - IndustrialMech
-    startingEquipment:
-      - WeaponMechIndustrialPlasmaCutterLight #Нужно сделать улучшения WeaponMechIndustrialKineticAccelerator по аналогии с ручным для прогресса в раунде
-      - MechEquipmentGrabberSmallMining
-  - type: Vehicle
-    transferDamage: false
-    operatorWhitelist:
-      components:
-      - HumanoidProfile
-  - type: Reflect
-    reflectProb: 0.05
-    spread: 180
-    soundOnReflect: /Audio/Weapons/block_metal1.ogg
-    reflects:
-    - NonEnergy
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      200: Critical
-    showOverlays: false
-    allowRevives: true
-  - type: ContainerFill
-    containers:
-      mech-battery-slot:
-      - PowerCageMedium
-  - type: AccessReader
-    access: [["Mining"]]
-  - type: Storage
-    grid:
-    - 0,0,11,7
-    clickInsert: false
-    maxItemSize: Normal
-    storageOpenSound: /Audio/Effects/closetopen.ogg
-    storageCloseSound: /Audio/Effects/closetclose.ogg
-    whitelist:
-      tags:
-      - Ore
-  - type: Speech
-    speechSounds: Borg
-  - type: TTS
-    voice: Glados
-  - type: RadarBlip
-    color: "#4800ff"
-    scale: 1.1
     shape: Triangle
     requireInSpace: false
 
@@ -400,7 +319,7 @@
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageMedium
+      - SunriseMechReactorStandard
   - type: Tag
     tags:
     - DoorBumpOpener # No paint unique ripley
@@ -409,7 +328,7 @@
 # Ripley MK-II "Death"
 - type: entity
   id: MechRipley2Death
-  parent: [ MechRipley2, IndustrialMech, CombatMech, BaseMajorContraband ]
+  parent: [ SunriseTemperatureHigh , MechRipley2, IndustrialMech, CombatMech, BaseMajorContraband ]
   name: Ripley APLU MK-II
   description: The "MK-II" has a pressurized cabin for space opera....wait!! why is it red? Oh no, it's a Death Ripley!
   components:
@@ -487,7 +406,7 @@
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageSyndicate
+      - SunriseMechReactorThor
 
 # region Paddy
 - type: entity
@@ -527,7 +446,7 @@
       components:
       - HumanoidProfile
   - type: Reflect
-    reflectProb: 0.05
+    reflectProb: 0.01
     spread: 180
     soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
     reflects:
@@ -535,19 +454,19 @@
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
+    bluntStaminaDamageFactor: 2 # Raised from 1.5 to give it more nonlethal capacity.
     damage:
       types:
-        Blunt: 22
+        Blunt: 20
         Structural: 10
-    bluntStaminaDamageFactor: 1.5
   - type: Prying
     speedModifier: 1.5
     pryPowered: true
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.5
+    baseWalkSpeed: 2
     baseSprintSpeed: 4
   - type: PointLight
-    mask: /Textures/Effects/LightMasks/cone.png
+    mask: /Textures/_Sunrise/Effects/LightMasks/mech_headlight_cone.png
     autoRot: true
     radius: 5
     energy: 5
@@ -563,7 +482,7 @@
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageMedium
+      - SunriseMechReactorStandard
 
 - type: entity
   id: MechPaddyFilled
@@ -579,7 +498,7 @@
 # region Pirate Yarrk
 - type: entity
   id: MechBigYarrke
-  parent: [ SunriseMechBreakageDefault, BaseMech, IndustrialMech, CombatMech, BaseMajorContraband ]
+  parent: [ SunriseTemperatureHigh , SunriseMechBreakageDefault, BaseMech, IndustrialMech, CombatMech, BaseMajorContraband ]
   name: Big Yarrke
   description: A heavy ancient mech for cold harsh realities of deep space. It has built-in trusts and Mining Industrial Drill.
   components:
@@ -607,14 +526,13 @@
   - type: Vehicle
     transferDamageModifier:
       coefficients:
-        Blunt: 0.05
-        Slash: 0.05
-        Piercing: 0.05
-        Heat: 0.05
-        Shock: 0.05
-        Caustic: 0.05
-        Structural: 0.05
-        Mangleness: 0
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.4
+        Cold: 0.4
+        Heat: 0.4
+        Shock: 0.4
+        Radiation: 0.8
     operatorWhitelist:
       components:
       - HumanoidProfile
@@ -634,8 +552,8 @@
     soundHit:
       path: "/Audio/Items/drill_use.ogg"
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2
-    baseSprintSpeed: 3.6
+    baseWalkSpeed: 1
+    baseSprintSpeed: 2
   - type: CanMoveInAir
   - type: MovementAlwaysTouching
   - type: Reflect
@@ -646,7 +564,7 @@
     - NonEnergy
   - type: PointLight
     enabled: false
-    mask: /Textures/Effects/LightMasks/soft_cone.png
+    mask: /Textures/_Sunrise/Effects/LightMasks/mech_headlight_cone.png
     autoRot: true
     color: "#FFFF00"
     radius: 6
@@ -671,93 +589,7 @@
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageHigh
-
-# region NT ERT Gygax
-# NT Gygax
-- type: entity
-  id: MechNTGygax
-  parent: [ MechBreakageGygax, BaseMech, CombatMech, BaseSecurityScienceContraband ]
-  name: Nanotrasen Special Gygax
-  description: "Nanotrasen's trump card when solving problems. High durability, increased protection against shock, explosions, temperature, shots: conventional, laser and energy, as well as expanded equipment slots allow to turn the situation on the station upside down. Gas pedals consume a colossal amount of energy."
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    noRot: true
-    sprite: Objects/Specific/Mech/gygax.rsi
-    layers:
-    - map: [ "enum.MechVisualLayers.Base" ]
-      state: ntgygax
-  - type: FootstepModifier
-    footstepSoundCollection:
-      path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
-      params:
-        pitch: 0.8
-  - type: Mech
-    baseState: ntgygax
-    openState: ntgygax-open
-    brokenState: ntgygax-broken
-    airtight: true
-    maxEquipmentAmount: 4
-  - type: Vehicle
-    transferDamage: false
-    operatorWhitelist:
-      components:
-      - HumanoidProfile
-  - type: MeleeWeapon
-    hidden: true
-    attackRate: 1
-    damage:
-      types:
-        Blunt: 30
-        Structural: 180
-    bluntStaminaDamageFactor: 1.5
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 2
-    baseSprintSpeed: 3.5
-  - type: Reflect
-    reflectProb: 0.10
-    spread: 180
-    soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
-    reflects:
-    - NonEnergy
-  - type: Loadout
-    prototypes: [ MechArmorMediumNTLoadout ]
-  - type: CanMoveInAir
-  - type: MovementAlwaysTouching
-  - type: Tag
-    tags:
-    - DoorBumpOpener
-    - FootstepSound
-    - Gygax
-  - type: AccessReader
-    access: [["CentralCommand"]]
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      350: Critical
-
-- type: entity
-  id: MechNTGygaxBattery
-  parent: MechNTGygax
-  suffix: Battery
-  components:
-  - type: ContainerFill
-    containers:
-      mech-battery-slot:
-      - PowerCageERT
-
-- type: entity
-  id: MechNTGygaxFilled
-  parent: MechNTGygaxBattery
-  suffix: Battery, Filled
-  components:
-  - type: Mech
-    startingEquipment:
-      - WeaponMechChainSword
-      - WeaponMechCombatShotgunAuto
-      - WeaponMechCombatPulseRifle
-      - WeaponMechCombatMissileRack8
+      - SunriseMechReactorStandard
 
 # region Phazon
 
@@ -816,7 +648,6 @@
     tags:
     - DoorBumpOpener
     - FootstepSound
-    - Phazon
 
 - type: entity
   id: MechPhazonBattery
@@ -826,14 +657,14 @@
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageHigh
+      - SunriseMechReactorStandard
 
 # region Durand base
 
 # Rover
 - type: entity
   id: MechRoverSyndie
-  parent: [ MechBreakageRover, BaseMech, CombatMech, BaseSyndicateContraband ]
+  parent: [ SyndieMechLight, MechBreakageRover, BaseMech, CombatMech, BaseSyndicateContraband ]
   name: Rover
   description: A modified Durand used for nefarious purposes. On the back of the armor plate there is an inscription "Cybersun Inc."
   components:
@@ -869,8 +700,20 @@
     brokenState: darkdurand-broken
     airtight: true
     maxEquipmentAmount: 5
+    batteryWhitelist:
+      tags:
+      - MechReactor
+      - SunriseDurandMechReactor
   - type: Vehicle
-    transferDamage: false
+    transferDamageModifier:
+      coefficients:
+        Blunt: 0.15
+        Slash: 0.15
+        Piercing: 0.15
+        Cold: 0.15
+        Heat: 0.15
+        Shock: 0.15
+        Radiation: 0.3
     operatorWhitelist:
       components:
       - HumanoidProfile
@@ -879,8 +722,8 @@
     attackRate: 1
     damage:
       types:
-        Blunt: 45
-        Structural: 300
+        Blunt: 30
+        Structural: 200
     bluntStaminaDamageFactor: 1.5
   - type: MovementSpeedModifier
     baseWalkSpeed: 1.5
@@ -892,7 +735,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
+      400: Critical
   - type: AccessReader
     access: [["NuclearOperative"]]
 
@@ -904,7 +747,7 @@
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageSyndicate
+      - SunriseMechReactorRoland
 
 - type: entity
   id: MechRoverSyndieFilled
@@ -960,7 +803,15 @@
     airtight: true
     maxEquipmentAmount: 2
   - type: Vehicle
-    transferDamage: false
+    transferDamageModifier:
+      coefficients:
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.2
+        Cold: 0.2
+        Heat: 0.2
+        Shock: 0.2
+        Radiation: 0.4
     operatorWhitelist:
       components:
       - HumanoidProfile
@@ -1005,7 +856,7 @@
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageSyndicate
+      - SunriseMechReactorThor
 
 - type: entity
   id: MechKolobokFilled
@@ -1111,7 +962,7 @@
   - type: ContainerFill
     containers:
       mech-battery-slot:
-      - PowerCageSyndicate
+      - SunriseMechReactorWorkhorse
 
 - type: entity
   id: SunriseMechBlyashankaFilled

@@ -1,0 +1,35 @@
+- type: entity
+  id: SunriseRandomAncientMagazineSpawner
+  parent: MarkerBase
+  name: random ancient magazine spawner
+  suffix: Random
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - SunriseVanillaMagazinePistol
+    - SunriseVanillaMagazinePistolSubMachineGun
+    - SunriseVanillaMagazinePistolSubMachineGunTopMounted
+    - SunriseVanillaMagazineMagnum
+    - SunriseVanillaMagazineLightRifle
+    - SunriseVanillaMagazineRifle
+    - SunriseVanillaMagazineCaselessRifle
+    - SunriseVanillaMagazineHeavyRifle
+    - SunriseVanillaMagazineShotgun
+    - SunriseVanillaMagazineShotgunSlug
+    - SunriseVanillaMagazineShotgunBeanbag
+    - SunriseVanillaSpeedLoaderMagnum
+    - SunriseVanillaSpeedLoaderLightRifle
+    - SunriseVanillaSpeedLoaderShotgun
+    - SunriseVanillaSpeedLoaderShotgunBeanbag
+    - SunriseVanillaMagazinePistolIncendiary
+    - SunriseVanillaMagazinePistolSubMachineGunIncendiary
+    - SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary
+    - SunriseVanillaSpeedLoaderMagnumIncendiary
+    - SunriseVanillaMagazineLightRifleIncendiary
+    - SunriseVanillaMagazineRifleIncendiary
+    - SunriseVanillaMagazineRifleHeavyIncendiary
+    - SunriseVanillaMagazineDragunovIncendiary
+    - SunriseVanillaMagazineShotgunIncendiary
+    - SunriseVanillaSpeedLoaderShotgunIncendiary
+    chance: 1
+    offset: 0

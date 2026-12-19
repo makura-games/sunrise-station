@@ -88433,13 +88433,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -79.5,-6.5
-- proto: GunSafeSuperweaponRocketLauncher
-  entities:
-  - uid: 11273
-    components:
-    - type: Transform
-      parent: 2
-      pos: -78.5,-6.5
 - proto: GunSafeSuperweaponSecureGamma
   entities:
   - uid: 11274
@@ -137057,22 +137050,6 @@ entities:
       severity: Major
     - type: InsideEntityStorage
       storage: 11209
-- proto: WeaponMachineGunMG42
-  entities:
-  - uid: 11244
-    components:
-    - type: Transform
-      parent: 11240
-    - type: ContainerContainer
-      containers:
-        gun_magazine: !type:ContainerSlot
-          ent: 11245
-          showEnts: False
-          occludes: True
-        gun_chamber: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage

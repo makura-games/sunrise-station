@@ -5,6 +5,3 @@ ent-WeaponShotgunTrenchgun4034Sawn = sawn Trenchgun L-4034
 ent-WeaponShotgunTrenchgun4034SawnEmpty = sawn Trenchgun L-4034
     .suffix = Empty
     .desc = { ent-WeaponShotgunTrenchgun4034Sawn.desc }
-ent-WeaponShotgunMinotaurAdmeme = aS-12 'Hasta la vista' Shotgun
-    .desc = Smooth, powerful, highly illegal. Full auto shotgun available at the market, utilizes standard 12g drum mags. Property of Admeme-Marauders. Can be dual wielded with another AS-12 for maximum carnage.
-    .suffix = Admeme

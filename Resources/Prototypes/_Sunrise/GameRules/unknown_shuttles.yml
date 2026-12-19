@@ -95,58 +95,6 @@
     gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/gunshipGR.yml"
 
 - type: entity
-  id: UnknownShuttlePirateSmall
-  parent: BaseUnknownShuttleRule
-  components:
-  - type: StationEvent
-    startAnnouncement: null
-    weight: 3
-    earliestStart: 10
-    minimumPlayers: 75
-  - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/Antag/falcon.yml"
-
-- type: entity
-  id: UnknownShuttlePirateMedium
-  parent: BaseUnknownShuttleRule
-  components:
-  - type: StationEvent
-    startAnnouncement: null
-    weight: 2
-    earliestStart: 20
-    minimumPlayers: 75
-  - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/Antag/rust_brass.yml"
-  - type: DynamicRuleCost
-    cost: 125
-
-- type: entity
-  id: PirateMedium
-  parent: BaseUnknownShuttleRule
-  components:
-  - type: StationEvent
-    startAnnouncement: null
-    # startAudio: /Audio/Ambience/Antag/pirate_start.ogg
-    # duration: -0
-    # endAudio: /Audio/Ambience/Antag/pirate_start.ogg
-  - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/Antag/rust_brass.yml"
-
-- type: entity
-  id: PirateSmall
-  parent: BaseUnknownShuttleRule
-  components:
-  - type: StationEvent
-    startAnnouncement: null
-    # startAudio: /Audio/Ambience/Antag/pirate_start.ogg
-    # duration: -0
-    # endAudio: /Audio/Ambience/Antag/pirate_start.ogg
-  - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/Antag/falcon.yml"
-  - type: DynamicRuleCost
-    cost: 75
-
-- type: entity
   id: NukeopsInfiltratorDropShipSoviet
   parent: BaseUnknownShuttleRule
   components:

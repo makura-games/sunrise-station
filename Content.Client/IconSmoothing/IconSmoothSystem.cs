@@ -176,7 +176,8 @@ namespace Content.Client.IconSmoothing
             DirtyEntities(_mapSystem.GetAnchoredEntities(entityUid, grid, pos + Vector2i.Up));
             DirtyEntities(_mapSystem.GetAnchoredEntities(entityUid, grid, pos + Vector2i.Down));
 
-            if (comp.Mode is IconSmoothingMode.Corners or IconSmoothingMode.NoSprite or IconSmoothingMode.Diagonal)
+            if (comp.Mode is IconSmoothingMode.Corners or IconSmoothingMode.NoSprite or IconSmoothingMode.Diagonal ||
+                comp is { Mode: IconSmoothingMode.Linear, LinearCorners: true }) // Sunrise edit - обновляем углы линейных укрытий
             {
                 DirtyEntities(_mapSystem.GetAnchoredEntities(entityUid, grid, pos + Vector2i.UpRight));
                 DirtyEntities(_mapSystem.GetAnchoredEntities(entityUid, grid, pos + Vector2i.DownLeft));
@@ -280,6 +281,9 @@ namespace Content.Client.IconSmoothing
                     break;
                 case IconSmoothingMode.Diagonal:
                     CalculateNewSpriteDiagonal(gridEntity, smooth, spriteEnt, xform);
+                    break;
+                case IconSmoothingMode.Linear: // Sunrise added - соединяем соседние укрытия
+                    CalculateNewSpriteLinear(gridEntity, smooth, spriteEnt, xform, _iconSmoothQuery);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();

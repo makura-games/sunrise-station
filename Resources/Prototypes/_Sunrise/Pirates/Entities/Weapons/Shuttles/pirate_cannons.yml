@@ -43,38 +43,46 @@
 
 - type: entity
   parent: ShuttleGunLightRiflePirateBase
-  id: ShuttleGunLightRifleImprovised
+  id: ShuttleGunLightRiflePirate
   components:
-  - type: BatteryAmmoProvider
-    proto: BulletLightRifleTraceImprovised
+  - type: RandomAmmo
+    entries:
+    - proto: BulletLightRifleTraceImprovised
+      weight: 1
+    - proto: BulletLightRifleTraceSP
+      weight: 1
+    - proto: BulletLightRifleTraceFMJ
+      weight: 1
+    - proto: BulletLightRifleTraceAP
+      weight: 1
+    - proto: BulletLightRifleIncendiary
+      weight: 1
+    - proto: BulletLightRifleTraceUranium
+      weight: 1
 
 - type: entity
-  parent: ShuttleGunLightRiflePirateBase
-  id: ShuttleGunLightRifleSP
-
-- type: entity
-  parent: ShuttleGunLightRiflePirateBase
-  id: ShuttleGunLightRifleFMJ
-  components:
-  - type: BatteryAmmoProvider
-    proto: BulletLightRifleTraceFMJ
-
-- type: entity
-  parent: ShuttleGunLightRiflePirateBase
-  id: ShuttleGunLightRifleAP
-  components:
-  - type: BatteryAmmoProvider
-    proto: BulletLightRifleTraceAP
-
-- type: entity
-  parent: ShuttleGunLightRiflePirateBase
+  parent: ShuttleGunLightRiflePirate
   id: ShuttleGunPirateCoveTurret
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: BulletRifleTraceImprovised
+      weight: 1
+    - proto: BulletRifleTraceHeavyPractice
+      weight: 1
+    - proto: BulletRifleTraceHeavySP
+      weight: 1
+    - proto: BulletRifleTraceHeavyFMJ
+      weight: 1
+    - proto: BulletRifleTraceHeavyAP
+      weight: 1
+    - proto: SunriseBulletRifleHeavyIncendiary
+      weight: 1
+    - proto: BulletRifleTraceHeavyUranium
+      weight: 1
   - type: Anchorable
     flags:
     - Anchorable
-  - type: BatteryAmmoProvider
-    proto: BulletLightRifleTraceAP
 
 - type: entity
   id: ShuttleGunPirateBombard
