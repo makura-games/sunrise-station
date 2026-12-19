@@ -1,11 +1,10 @@
-using System.Linq;
 using Content.Client.Options.UI;
 using Robust.Shared.Configuration;
 
 namespace Content.Client._Sunrise.Options.UI;
 
 /// <summary>
-/// Sunrise-specific dropdown option that supports replacing the available values at runtime.
+/// Выпадающий список с заменой доступных вариантов во время игры.
 /// </summary>
 public sealed class SunriseOptionDropDownCVar<T> : BaseOptionCVar<T> where T : notnull
 {
@@ -68,7 +67,7 @@ public sealed class SunriseOptionDropDownCVar<T> : BaseOptionCVar<T> where T : n
 
         var previousValue = TryGetSelectedValue(out var selectedValue)
             ? selectedValue
-            : options.First().Key;
+            : _cfg.GetCVar(_cVar);
 
         _dropDown.Button.Clear();
         _entries = new ItemEntry[options.Count];

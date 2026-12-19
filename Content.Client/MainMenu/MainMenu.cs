@@ -45,6 +45,9 @@ namespace Content.Client.MainMenu
 
             _mainMenuControl.QuitButton.OnPressed += QuitButtonPressed;
             _mainMenuControl.OptionsButton.OnPressed += OptionsButtonPressed;
+            // Sunrise added start - отдельное окно настроек форка
+            _mainMenuControl.SunriseOptionsButton.OnPressed += _ => _userInterfaceManager.GetUIController<OptionsUIController>().ToggleSunriseWindow();
+            // Sunrise added end
             _mainMenuControl.DirectConnectButton.OnPressed += DirectConnectButtonPressed;
             _mainMenuControl.AddressBox.OnTextEntered += AddressBoxEntered;
             _mainMenuControl.ChangelogButton.OnPressed += ChangelogButtonPressed;
