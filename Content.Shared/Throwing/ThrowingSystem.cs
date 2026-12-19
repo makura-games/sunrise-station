@@ -179,6 +179,7 @@ public sealed partial class ThrowingSystem : EntitySystem
         comp.LandTime = comp.ThrownTime + TimeSpan.FromSeconds(flyTime);
         comp.PlayLandSound = playSound;
         AddComp(uid, comp, true);
+        var timeScale = SetThrowFlightTimeScale((uid, comp)); // Sunrise added - учитываем активное замедление при повторном броске
 
         ThrowingAngleComponent? throwingAngle = null;
 
@@ -187,7 +188,7 @@ public sealed partial class ThrowingSystem : EntitySystem
         {
             if (physics.InvI > 0f && (!TryComp(uid, out throwingAngle) || throwingAngle.AngularVelocity))
             {
-                _physics.ApplyAngularImpulse(uid, ThrowAngularImpulse / physics.InvI, body: physics);
+                _physics.ApplyAngularImpulse(uid, ThrowAngularImpulse * timeScale / physics.InvI, body: physics); // Sunrise edit - масштабируем новый угловой импульс
             }
             else
             {
@@ -208,7 +209,7 @@ public sealed partial class ThrowingSystem : EntitySystem
         // If someone changes how tile friction works at some point, this will have to be adjusted.
         // This doesn't actually compensate for air friction, but it's low enough it shouldn't matter.
         var throwSpeed = compensateFriction ? direction.Length() / (flyTime + 1 / tileFriction) : baseThrowSpeed;
-        var impulseVector = direction.Normalized() * throwSpeed * physics.Mass;
+        var impulseVector = direction.Normalized() * throwSpeed * physics.Mass * timeScale; // Sunrise edit - масштабируем новый импульс броска
         _physics.ApplyLinearImpulse(uid, impulseVector, body: physics);
 
         var thrownEvent = new ThrownEvent(user, uid);

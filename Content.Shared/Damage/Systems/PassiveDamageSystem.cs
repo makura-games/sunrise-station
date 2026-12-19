@@ -46,7 +46,7 @@ public sealed partial class PassiveDamageSystem : EntitySystem
         while (query.MoveNext(out var uid, out var comp, out var damage, out var mobState))
         {
             // Make sure they're up for a damage tick
-            if (comp.NextDamage > curTime)
+            if (DelayPassiveDamage(uid, comp) || comp.NextDamage > curTime) // Sunrise edit - замедление пассивного урона и лечения
                 continue;
 
             // Set the next time they can take damage

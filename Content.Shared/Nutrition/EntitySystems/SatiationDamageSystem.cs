@@ -25,7 +25,7 @@ public sealed partial class SatiationDamageSystem :
         var satiationDamageQuery = EntityQueryEnumerator<SatiationDamageComponent>();
         while (satiationDamageQuery.MoveNext(out var ent, out var comp))
         {
-            if (_timing.CurTime < comp.NextDamageTime ||
+            if (DelaySatiationDamage(ent, comp) || _timing.CurTime < comp.NextDamageTime || // Sunrise edit - замедление урона от голода и жажды
                 _mobState.IsDead(ent))
                 continue;
 
