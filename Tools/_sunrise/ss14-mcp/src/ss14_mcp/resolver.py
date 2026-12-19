@@ -42,11 +42,19 @@ def _strip_op_wrappers(val: Any) -> Any:
                 _apply_list_patch(out, inner)
                 return out
             if isinstance(inner, dict):
-                return {k: _strip_op_wrappers(v) for k, v in inner.items()}
+                return {
+                    k: _strip_op_wrappers(v)
+                    for k, v in inner.items()
+                    if not _is_op(v, "remove")
+                }
             return [] if inner is None else _strip_op_wrappers(inner)
         if op == "index":
             return _strip_op_wrappers(val.get("__value__"))
-        return {k: _strip_op_wrappers(v) for k, v in val.items()}
+        return {
+            k: _strip_op_wrappers(v)
+            for k, v in val.items()
+            if not _is_op(v, "remove")
+        }
     if isinstance(val, list):
         if _contains_partial_list_ops(val):
             out_list: list[Any] = []
@@ -64,10 +72,11 @@ def _apply_list_patch(target: list[Any], patch_items: list[Any]) -> None:
             target[:] = [x for x in target if x != rem_val]
         elif _is_op(item, "index"):
             idx = item.get("__index__", 0)
+            neg = bool(item.get("__negative__", False))
             val = _strip_op_wrappers(item.get("__value__"))
             if isinstance(idx, int):
-                if idx < 0:
-                    insert_at = max(0, len(target) + idx + 1)
+                if neg or idx < 0:
+                    insert_at = max(0, len(target) - abs(idx))
                 else:
                     insert_at = min(idx, len(target))
                 target.insert(insert_at, val)
@@ -79,6 +88,9 @@ def _apply_list_patch(target: list[Any], patch_items: list[Any]) -> None:
 
 def _contains_partial_list_ops(items: list[Any]) -> bool:
     return any(_is_op(item, "remove") or _is_op(item, "index") for item in items)
+
+
+_ALWAYS_PUSH_INHERITANCE_PATHS = frozenset({"components.ActionGrant.actions"})
 
 
 def _merge_value(
@@ -104,7 +116,11 @@ def _merge_value(
             _apply_list_patch(result, inner)
             return result
         if isinstance(inner, dict):
-            return {k: _strip_op_wrappers(v) for k, v in inner.items()}
+            return {
+                k: _strip_op_wrappers(v)
+                for k, v in inner.items()
+                if not _is_op(v, "remove")
+            }
         if isinstance(old, dict):
             return {}
         return []
@@ -136,10 +152,16 @@ def _merge_value(
         return merged
 
     if isinstance(old, list) and isinstance(new, list):
-        if is_partial and _contains_partial_list_ops(new):
+        if is_partial:
             merged_list = copy.deepcopy(old)
             _apply_list_patch(merged_list, new)
             return merged_list
+        if path in _ALWAYS_PUSH_INHERITANCE_PATHS:
+            return copy.deepcopy(old) + [
+                _strip_op_wrappers(item)
+                for item in new
+                if not _is_op(item, "remove")
+            ]
         cleaned_new = [_strip_op_wrappers(x) for x in new]
         if old and old != cleaned_new:
             suffix = f" (via partial {source_loc})" if is_partial and source_loc else ""
@@ -266,48 +288,159 @@ class PrototypeResolver:
         if root_rec is None:
             return None, [], [], {}, {}, {}, [], []
 
-        order: list[PrototypeRecord] = []
-        missing_parents: list[str] = []
-        self._collect_merge_order(
-            proto_type, proto_id, set(), set(), order, missing_parents
-        )
+        memo: dict[
+            str,
+            tuple[
+                list[PrototypeRecord],
+                list[str],
+                dict[str, dict[str, Any]],
+                dict[str, list[str]],
+                dict[str, Any],
+                list[str],
+                list[str],
+            ],
+        ] = {}
 
-        components_by_type: dict[str, dict[str, Any]] = {}
-        component_sources: dict[str, list[str]] = {}
-        fields: dict[str, Any] = {}
-        partials_applied: list[str] = []
-        warnings: list[str] = []
+        def _resolve_state(
+            cur_id: str, visiting: set[str]
+        ) -> tuple[
+            list[PrototypeRecord],
+            list[str],
+            dict[str, dict[str, Any]],
+            dict[str, list[str]],
+            dict[str, Any],
+            list[str],
+            list[str],
+        ] | None:
+            if cur_id in memo:
+                return memo[cur_id]
+            if cur_id in visiting:
+                return None
+            rec = self.index.definitions.get((proto_type, cur_id))
+            if rec is None:
+                return None
 
-        for mp in missing_parents:
-            warnings.append(f"Missing parent prototype '{mp}' (type={proto_type})")
+            visiting.add(cur_id)
+            c_order: list[PrototypeRecord] = []
+            seen_order_ids: set[str] = set()
+            c_partials: list[str] = []
+            c_comps: dict[str, dict[str, Any]] = {}
+            c_sources: dict[str, list[str]] = {}
+            c_fields: dict[str, Any] = {}
+            c_warnings: list[str] = []
+            c_missing: list[str] = []
 
-        for rec in order:
-            is_target = rec.proto_id == root_rec.proto_id
+            # First parent wins in SS14: resolve each parent state independently
+            # and merge from last parent to first parent so earlier parents win even in diamonds.
+            for parent_id in reversed(self._effective_parents(rec)):
+                if parent_id in visiting:
+                    continue
+                p_state = _resolve_state(parent_id, visiting)
+                if p_state is None:
+                    if parent_id not in c_missing:
+                        c_missing.append(parent_id)
+                    continue
+                p_order, p_part, p_comps, p_srcs, p_fields, p_warns, p_miss = p_state
+                for o_rec in p_order:
+                    if o_rec.proto_id not in seen_order_ids:
+                        seen_order_ids.add(o_rec.proto_id)
+                        c_order.append(o_rec)
+                for pa in p_part:
+                    if pa not in c_partials:
+                        c_partials.append(pa)
+                for mp in p_miss:
+                    if mp not in c_missing:
+                        c_missing.append(mp)
+                c_warnings.extend(p_warns)
+
+                for comp_type, comp_data in p_comps.items():
+                    if comp_type in c_comps:
+                        c_comps[comp_type] = _merge_value(
+                            c_comps[comp_type],
+                            comp_data,
+                            f"components.{comp_type}",
+                            c_warnings,
+                            is_partial=False,
+                        )
+                    else:
+                        c_comps[comp_type] = copy.deepcopy(comp_data)
+                for comp_type, srcs in p_srcs.items():
+                    bucket = c_sources.setdefault(comp_type, [])
+                    for s in srcs:
+                        if s not in bucket:
+                            bucket.append(s)
+                for fk, fv in p_fields.items():
+                    if fk in c_fields:
+                        c_fields[fk] = _merge_value(
+                            c_fields[fk],
+                            fv,
+                            fk,
+                            c_warnings,
+                            is_partial=False,
+                        )
+                    else:
+                        c_fields[fk] = copy.deepcopy(fv)
+
+            visiting.remove(cur_id)
+            if rec.proto_id not in seen_order_ids:
+                seen_order_ids.add(rec.proto_id)
+                c_order.append(rec)
+
+            is_target = cur_id == root_rec.proto_id
             self._apply_record(
                 rec,
-                components_by_type,
-                component_sources,
-                fields,
-                warnings,
+                c_comps,
+                c_sources,
+                c_fields,
+                c_warnings,
                 is_partial=False,
                 is_target=is_target,
             )
             for partial_rec in self.index.partials.get(
                 (rec.proto_type, rec.proto_id), []
             ):
-                partials_applied.append(f"{partial_rec.file}:{partial_rec.line}")
+                c_partials.append(f"{partial_rec.file}:{partial_rec.line}")
                 self._apply_record(
                     partial_rec,
-                    components_by_type,
-                    component_sources,
-                    fields,
-                    warnings,
+                    c_comps,
+                    c_sources,
+                    c_fields,
+                    c_warnings,
                     is_partial=True,
                     is_target=is_target,
                 )
 
+            c_warnings = list(dict.fromkeys(c_warnings))
+            res_tuple = (
+                c_order,
+                c_partials,
+                c_comps,
+                c_sources,
+                c_fields,
+                c_warnings,
+                c_missing,
+            )
+            memo[cur_id] = res_tuple
+            return res_tuple
+
+        resolved = _resolve_state(proto_id, set())
+        assert resolved is not None
+        (
+            order,
+            partials_applied,
+            components_by_type,
+            component_sources,
+            fields,
+            warnings,
+            missing_parents,
+        ) = resolved
+
+        missing_warnings = [
+            f"Missing parent prototype '{mp}' (type={proto_type})"
+            for mp in missing_parents
+        ]
         # Deduplicate warnings preserving order.
-        dedup_warnings = list(dict.fromkeys(warnings))
+        dedup_warnings = list(dict.fromkeys([*missing_warnings, *warnings]))
         return (
             root_rec,
             order,
@@ -438,9 +571,9 @@ class PrototypeResolver:
         return {
             "id": root_rec.proto_id,
             "type": root_rec.proto_type,
-            "abstract": root_rec.abstract,
+            "abstract": self.index.is_abstract(root_rec.proto_type, root_rec.proto_id),
             "source": f"{root_rec.file}:{root_rec.line}",
-            "parents": root_rec.parents,
+            "parents": self._effective_parents(root_rec),
             "parent_chain": [
                 {"id": r.proto_id, "source": f"{r.file}:{r.line}"} for r in order[:-1]
             ],
@@ -480,10 +613,10 @@ class PrototypeResolver:
         summary = _ProtoSummary(
             proto_id=root_rec.proto_id,
             proto_type=root_rec.proto_type,
-            parents=root_rec.parents,
+            parents=self._effective_parents(root_rec),
             file=root_rec.file,
             line=root_rec.line,
-            abstract=root_rec.abstract,
+            abstract=self.index.is_abstract(root_rec.proto_type, root_rec.proto_id),
             components=list(comps_by_type.keys()),
             tags=tags,
         )
@@ -543,7 +676,7 @@ class PrototypeResolver:
         total_matched = 0
 
         for rec in candidates:
-            if not include_abstract and rec.abstract:
+            if not include_abstract and self.index.is_abstract(rec.proto_type, rec.proto_id):
                 continue
             if norm_id and norm_id not in rec.proto_id.lower():
                 continue

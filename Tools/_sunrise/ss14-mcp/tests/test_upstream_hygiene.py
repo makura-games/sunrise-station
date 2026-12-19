@@ -44,11 +44,25 @@ def test_upstream_hygiene_markers_and_base_ref(tmp_path: Path) -> None:
     assert res_bad["counts"]["sunrise"] == 1
     assert res_bad["counts"]["unmarked_outside_sunrise"] == 1
 
+<<<<<<< HEAD
     # 3. Edit outside _Sunrise WITH AGENTS.md marker -> passes
+=======
+    # 3. Non-canonical Sunrise-Edit marker is rejected; canonical Sunrise edit passes
+>>>>>>> master
     (tmp_path / "Content.Server" / "Vanilla.cs").write_text(
         "// Sunrise-Edit - добавлено поле\nclass Vanilla { int x = 1; }\n",
         encoding="utf-8",
     )
+<<<<<<< HEAD
+=======
+    res_legacy = check_upstream_hygiene(tmp_path)
+    assert res_legacy["ok"] is False
+
+    (tmp_path / "Content.Server" / "Vanilla.cs").write_text(
+        "// Sunrise edit - добавлено поле\nclass Vanilla { int x = 1; }\n",
+        encoding="utf-8",
+    )
+>>>>>>> master
     res_ok = check_upstream_hygiene(tmp_path)
     assert res_ok["ok"] is True
     assert res_ok["counts"]["unmarked_outside_sunrise"] == 0

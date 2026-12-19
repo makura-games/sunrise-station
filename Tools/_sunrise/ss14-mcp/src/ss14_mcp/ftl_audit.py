@@ -11,9 +11,214 @@ from .config import resolve_case_insensitive_path, to_posix_rel
 from .proto_index import ProtoIndex
 
 _FTL_KEY_RE = re.compile(r"^([A-Za-z0-9_-]+)\s*=", re.MULTILINE)
+_FTL_ATTR_RE = re.compile(r"^[ \t]+\.([A-Za-z0-9_-]+)\s*=")
 _LOC_CALL_RE = re.compile(
     r'\bLoc\.(?:Try)?GetString\s*\(\s*"([A-Za-z0-9_.-]+)"'
 )
+
+
+def _extract_ftl_keys(text: str) -> list[str]:
+    """Extract Fluent message keys and <message>.<attribute> keys."""
+    keys: list[str] = []
+    current_msg: str | None = None
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        m_msg = _FTL_KEY_RE.match(line)
+        if m_msg:
+            current_msg = m_msg.group(1)
+            keys.append(current_msg)
+            continue
+        if current_msg is not None:
+            m_attr = _FTL_ATTR_RE.match(line)
+            if m_attr:
+                keys.append(f"{current_msg}.{m_attr.group(1)}")
+    return keys
+
+
+def _strip_cs_comments_and_non_loc_strings(text: str) -> str:
+    """Strip C# comments and string literals that are not arguments to Loc.(Try)GetString."""
+    out: list[str] = []
+    n = len(text)
+    i = 0
+    in_line = False
+    in_block = False
+    in_str = False
+    in_interp = False
+    in_verbatim = False
+    in_char = False
+    interp_brace_stack: list[tuple[bool, int]] = []
+
+    def _is_loc_call_prefix() -> bool:
+        k = len(out) - 1
+        while k >= 0 and out[k].isspace():
+            k -= 1
+        if k < 0 or out[k] != "(":
+            return False
+        k -= 1
+        while k >= 0 and out[k].isspace():
+            k -= 1
+        end = k + 1
+        while k >= 0 and (out[k].isalnum() or out[k] in "._"):
+            k -= 1
+        token = "".join(out[k + 1 : end])
+        return token in ("Loc.GetString", "Loc.TryGetString")
+
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if in_line:
+            if ch == "\n":
+                in_line = False
+                out.append(ch)
+            else:
+                out.append(" ")
+            i += 1
+            continue
+        if in_block:
+            if ch == "*" and nxt == "/":
+                in_block = False
+                out.append("  ")
+                i += 2
+                continue
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+        if in_verbatim:
+            if ch == '"':
+                if nxt == '"':
+                    out.append("  ")
+                    i += 2
+                    continue
+                in_verbatim = False
+            elif in_interp and ch == "{":
+                if nxt == "{":
+                    out.append("  ")
+                    i += 2
+                    continue
+                in_verbatim = False
+                in_interp = False
+                interp_brace_stack.append((True, 1))
+                out.append("{")
+                i += 1
+                continue
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+        if in_char:
+            if ch == "\\" and i + 1 < n:
+                out.append("  ")
+                i += 2
+                continue
+            if ch == "'":
+                in_char = False
+            out.append(" ")
+            i += 1
+            continue
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                out.append("  ")
+                i += 2
+                continue
+            if in_interp and ch == "{":
+                if nxt == "{":
+                    out.append("  ")
+                    i += 2
+                    continue
+                in_str = False
+                in_interp = False
+                interp_brace_stack.append((False, 1))
+                out.append("{")
+                i += 1
+                continue
+            if ch == '"':
+                in_str = False
+                in_interp = False
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+
+        if interp_brace_stack:
+            if ch == "{":
+                was_verb, depth = interp_brace_stack[-1]
+                interp_brace_stack[-1] = (was_verb, depth + 1)
+            elif ch == "}":
+                was_verb, depth = interp_brace_stack[-1]
+                depth -= 1
+                if depth == 0:
+                    interp_brace_stack.pop()
+                    if was_verb:
+                        in_verbatim = True
+                    else:
+                        in_str = True
+                    in_interp = True
+                    out.append("}")
+                    i += 1
+                    continue
+                interp_brace_stack[-1] = (was_verb, depth)
+
+        if ch == "/" and nxt == "/":
+            in_line = True
+            out.append("  ")
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_block = True
+            out.append("  ")
+            i += 2
+            continue
+        if ch == "$" and nxt == "@" and i + 2 < n and text[i + 2] == '"':
+            in_verbatim = True
+            in_interp = True
+            out.append("   ")
+            i += 3
+            continue
+        if ch == "@" and nxt == "$" and i + 2 < n and text[i + 2] == '"':
+            in_verbatim = True
+            in_interp = True
+            out.append("   ")
+            i += 3
+            continue
+        if ch == "$" and nxt == '"':
+            in_str = True
+            in_interp = True
+            out.append("  ")
+            i += 2
+            continue
+        if ch == "@" and nxt == '"':
+            in_verbatim = True
+            in_interp = False
+            out.append("  ")
+            i += 2
+            continue
+        if ch == '"':
+            if _is_loc_call_prefix():
+                end = i + 1
+                while end < n:
+                    if text[end] == "\\" and end + 1 < n:
+                        end += 2
+                        continue
+                    if text[end] == '"':
+                        end += 1
+                        break
+                    end += 1
+                out.append(text[i:end])
+                i = end
+                continue
+            in_str = True
+            in_interp = False
+            out.append(" ")
+            i += 1
+            continue
+        if ch == "'":
+            in_char = True
+            out.append(" ")
+            i += 1
+            continue
+
+        out.append(ch)
+        i += 1
+    return "".join(out)
 _SKIP_CS_DIRS = {"bin", "obj", ".git", ".vs", "node_modules"}
 _NORM_SEP_RE = re.compile(r"[-_\s]+")
 
@@ -91,7 +296,7 @@ class FtlIndex:
                 for rel, p, sig in changed:
                     try:
                         text = p.read_text(encoding="utf-8-sig", errors="replace")
-                        file_keys[rel] = _FTL_KEY_RE.findall(text)
+                        file_keys[rel] = _extract_ftl_keys(text)
                         stats[rel] = sig
                     except OSError:
                         file_keys[rel] = []
@@ -211,7 +416,8 @@ def _collect_cs_loc_keys(
             text = cs_file.read_text(encoding="utf-8-sig", errors="replace")
         except OSError:
             continue
-        for match in _LOC_CALL_RE.finditer(text):
+        cleaned_cs = _strip_cs_comments_and_non_loc_strings(text)
+        for match in _LOC_CALL_RE.finditer(cleaned_cs):
             loc_key = match.group(1)
             line_no = text.count("\n", 0, match.start()) + 1
             key_locations.setdefault(loc_key, []).append(f"{rel}:{line_no}")

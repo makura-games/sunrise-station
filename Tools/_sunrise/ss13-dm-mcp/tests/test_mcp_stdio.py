@@ -157,6 +157,10 @@ async def _run_synthetic_stdio_smoke(tmp_repo: Path) -> None:
                 await session.call_tool("dm_search_code", {"pattern": "TEST_CONST"})
             )
             assert r4["returned"] >= 1
+            r4_num = _parse_tool_json(
+                await session.call_tool("dm_search_code", {"pattern": "42"})
+            )
+            assert r4_num["returned"] >= 1
             r5 = _parse_tool_json(
                 await session.call_tool("dmi_inspect", {"dmi_path": "icons/test.dmi", "include_frame_hashes": True})
             )
@@ -167,17 +171,17 @@ def test_mcp_stdio_synthetic_all_5_tools(tmp_path: Path) -> None:
     (tmp_path / "code").mkdir()
     (tmp_path / "icons").mkdir()
     (tmp_path / "code" / "test.dm").write_text(
-        "#define TEST_CONST 7\n/obj/item/test\n\tvar/val = TEST_CONST\n\tproc/ping()\n\t\treturn val\n",
+        "#define TEST_CONST 7\n/obj/item/test\n\tvar/val = TEST_CONST\n\tvar/answer = 42\n\tproc/ping()\n\t\treturn val\n",
         encoding="utf-8",
     )
     img = Image.new("RGBA", (8, 8), (1, 2, 3, 255))
     meta = PngInfo()
     meta.add_text("Description", '# BEGIN DMI\nversion = 4.0\n\twidth = 8\n\theight = 8\nstate = "idle"\n\tdirs = 1\n\tframes = 1\n# END DMI\n', zip=True)
     img.save(tmp_path / "icons" / "test.dmi", "PNG", pnginfo=meta)
-    asyncio.run(_run_synthetic_stdio_smoke(tmp_path))
+    asyncio.run(asyncio.wait_for(_run_synthetic_stdio_smoke(tmp_path), timeout=30.0))
 
 
 @pytest.mark.skipif(_PARADISE_REPO is None, reason="Set SS13_REPO_PATH to a Paradise build to run Paradise stdio smoke test")
 def test_mcp_stdio_all_5_tools() -> None:
     assert _PARADISE_REPO is not None
-    asyncio.run(_run_stdio_smoke(_PARADISE_REPO))
+    asyncio.run(asyncio.wait_for(_run_stdio_smoke(_PARADISE_REPO), timeout=60.0))

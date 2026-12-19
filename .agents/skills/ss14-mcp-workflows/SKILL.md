@@ -1,6 +1,6 @@
 ---
 name: ss14-mcp-workflows
-description: Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp together in sunrise-station: tool selection matrix, exact arguments, SS13-to-SS14 porting workflow, and pre-PR audit checklists.
+description: "Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp together in sunrise-station: tool selection matrix, exact arguments, SS13-to-SS14 porting workflow, and pre-PR audit checklists."
 ---
 
 # MCP-воркфлоу для `sunrise-station`: Rider MCP, `ss14-mcp`, `ss13-dm-mcp`
@@ -66,5 +66,48 @@ description: Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp toget
 
 ### 2. Портирование фичи из SS13 в SS14 (`ss13-dm-mcp` + `ss14-mcp`)
 1. **Разбор логики SS13:** начни с `dm_get_type(typepath)` для обзора переменных и сигнатур, затем читай только нужные процедуры через `dm_get_proc(..., include_parents=True)` и константы через `dm_search_defines`.
-2. **Сверка графики `.dmi` ↔ `.rsi`:** вызови `dmi_inspect(dmi_path, state=..., include_frame_hashes=True)` в `ss13-dm-mcp` и сравни число кадров, задержки (`delay`) и уникальные SHA256-хеши кадров с `ss14_audit_rsi(rsi_path)` в `ss14-mcp` (чтобы не пропустить дублирующиеся или статичные кадры).
+2. **Сверка графики `.dmi` ↔ `.rsi`:** вызови `dmi_inspect(dmi_path, state=..., include_frame_hashes=True)` в `ss13-dm-mcp` и `ss14_audit_rsi(rsi_path, verbose=True)` в `ss14-mcp`, чтобы получить все состояния и сравнить число кадров; задержки сверяй по `meta.json`, а для попиксельного сравнения кадров извлекай RGBA-кадры обоих форматов в едином представлении и вычисляй их хеши отдельно (не сравнивай SHA256 целого `.png` файла с хешем отдельного кадра `.dmi`).
 3. **Реализация и аудит в SS14:** реализуй фичу в `_Sunrise` с помощью Rider MCP и закрой задачу пред-PR проверками (`ss14_audit_rsi`, `ss14_audit_ftl`, `ss14_check_upstream_hygiene`).
+
+## Паттерны и антипаттерны
+
+### Паттерны (Do)
+1. **Проверка доступности сервера:** вызывай инструменты MCP только если сервер подключён в текущей сессии.
+2. **Разрешение прототипа перед правкой:** вызывай `ss14_resolve_prototype` и `ss14_get_inheritance_tree(direction="down")`, чтобы увидеть унаследованные компоненты и `warnings` о затирании списков.
+3. **Быстрый обзор компонента:** используй `ss14_inspect_component` вместо чтения всех partial-файлов `*Component.cs`.
+4. **Точечное чтение DM-процедур:** запрашивай `dm_get_proc(..., include_parents=True)` вместо чтения целых `.dm`-файлов.
+5. **Пред-PR аудит:** завершай изменения проверками `ss14_audit_rsi`, `ss14_audit_ftl` и `ss14_check_upstream_hygiene()`.
+
+### Антипаттерны (Don't)
+1. **Установка MCP без запроса:** не пытайся устанавливать или настраивать отсутствующий MCP-сервер самостоятельно.
+2. **Сравнение несовместимых хешей:** не сравнивай SHA256 целого PNG-файла `.rsi` с покадровым SHA256 из `dmi_inspect`.
+3. **Слепая правка базовых прототипов:** не меняй абстрактный родитель без проверки `ss14_get_inheritance_tree(direction="down")`.
+4. **Запрещённые команды Rider MCP:** не вызывай `execute_terminal_command`, `execute_run_configuration`, `get_run_configurations`, `get_project_modules`, `get_project_dependencies`.
+5. **Хардкод локальных путей:** не добавляй пути к локальному клону `SS13_REPO_PATH` в код, тесты или документацию.
+
+## Практические примеры
+
+```text
+# Пример 1: проверка прототипа и потомков перед изменением
+ss14_resolve_prototype(proto_id="AirlockEngineering")
+ss14_get_inheritance_tree(proto_id="AirlockEngineering", direction="down")
+```
+
+```text
+# Пример 2: портирование процедуры из SS13 с цепочкой ..()
+dm_get_type(typepath="/obj/item/card/id")
+dm_get_proc(typepath="/obj/item/card/id", proc_name="attack_self", include_parents=True)
+```
+
+```text
+# Пример 3: пред-PR аудит нового предмета в _Sunrise
+ss14_audit_rsi(rsi_path="_Sunrise/Objects/item.rsi", check_attributions=True, verbose=True)
+ss14_audit_ftl(path_prefix="_Sunrise/Objects", proto_path_prefix="_Sunrise/Objects")
+ss14_check_upstream_hygiene()
+```
+
+## Правило расширения
+
+При добавлении или изменении инструментов в `Tools/_sunrise/ss14-mcp` или `Tools/_sunrise/ss13-dm-mcp`:
+1. Обновляй сигнатуры в `.agents/skills/ss14-mcp-workflows/SKILL.md` строго по `server.py` соответствующего сервера.
+2. При изменении `name` или `description` во frontmatter синхронизируй все три моста (`.claude`, `.cursor`, `.github`) и запускай `pwsh ./.agents/skills/check-skill-bridges.ps1`.

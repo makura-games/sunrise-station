@@ -703,10 +703,17 @@ def repository_slug() -> str:
     return slug
 
 
-def load_event_pull_request(event_path: Path) -> dict[str, Any] | None:
+def load_event_pull_request(event_path: Path, target_branch: str) -> dict[str, Any] | None:
     event = json.loads(event_path.read_text(encoding="utf-8"))
     pull_request = event.get("pull_request")
-    return pull_request if isinstance(pull_request, dict) else None
+    if isinstance(pull_request, dict):
+        return pull_request
+
+    head = event.get("after")
+    if not isinstance(head, str) or re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        return None
+    pulls = github_request(f"/repos/{repository_slug()}/commits/{head}/pulls")
+    return next((item for item in pulls if is_target_pull_request(item, target_branch)), None)
 
 
 def load_pull_request(number: int) -> dict[str, Any]:
@@ -739,7 +746,7 @@ def load_checkpoint(repo_root: Path, category_files: dict[str, str] = CATEGORY_F
             run
             for run in response.get("workflow_runs", [])
             if str(run.get("id")) != current_run_id
-            and run.get("event") == "pull_request_target"
+            and run.get("event") in {"push", "pull_request_target"}
         ],
         key=lambda run: parse_time(run["created_at"]),
         reverse=True,
@@ -1090,8 +1097,13 @@ def main() -> None:
         checkpoint = load_checkpoint(repo_root, category_files)
         pull_requests = list_merged_pull_requests(checkpoint)
 
-        explicit = load_pull_request(args.pr_number) if args.pr_number else load_event_pull_request(args.event_path)
-        current_pull_request_number = int(explicit["number"]) if explicit is not None else None
+        explicit = (
+            load_pull_request(args.pr_number)
+            if args.pr_number
+            else load_event_pull_request(args.event_path, args.target_branch)
+        )
+        # Пуш без PR не должен падать из-за ошибок разбора чужих PR.
+        current_pull_request_number = int(explicit["number"]) if explicit is not None else 0
         by_number = {int(item["number"]): item for item in pull_requests}
         if explicit is not None:
             by_number[int(explicit["number"])] = explicit

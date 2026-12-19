@@ -301,3 +301,42 @@ def test_paradise_dm_smoke() -> None:
         and h["enclosing_proc"] == "Life"
         for h in cog_hits
     )
+
+
+def test_brace_proc_ml_string_value_and_ifdef(tmp_path: Path) -> None:
+    (tmp_path / "code").mkdir()
+    (tmp_path / "code" / "extra.dm").write_text(
+        """
+/obj/item/ml_test
+\tdesc = {"line one
+/mob/fake_inside_ml
+line two"}
+
+/proc/brace_proc() {
+\tif (TRUE)
+\t\treturn {"hello
+world"}
+}
+
+/mob/proc/ifdef_proc()
+#ifdef TEST_FLAG
+\treturn 1
+#endif
+""",
+        encoding="utf-8",
+    )
+    idx = DmIndex(tmp_path)
+    t = idx.get_type("/obj/item/ml_test", include_inherited=False)
+    tvars = {v["name"]: v for v in t["vars"]}
+    assert "line one" in (tvars["desc"]["value"] or "")
+    assert "fake_inside_ml" in (tvars["desc"]["value"] or "")
+    assert "error" in idx.get_type("/mob/fake_inside_ml", include_inherited=False)
+
+    bp = idx.get_proc("/", "brace_proc")
+    assert bp["count"] == 1
+    assert 'world"}' in bp["implementations"][0]["source"]
+    assert bp["implementations"][0]["source"].rstrip().endswith("}")
+
+    ip = idx.get_proc("/mob", "ifdef_proc")
+    assert ip["count"] == 1
+    assert "#endif" in ip["implementations"][0]["source"]

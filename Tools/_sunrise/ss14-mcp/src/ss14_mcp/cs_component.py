@@ -17,7 +17,7 @@ _CLASS_RE = re.compile(
     r"\b(?:public|internal|private|protected)?\s*"
     r"(?:sealed\s+|abstract\s+|static\s+|partial\s+)*"
     r"class\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*Component)\b"
-    r"(?:\s*:\s*(?P<bases>[^{]+))?\s*\{",
+    r"(?:\s*:\s*(?P<bases>[^{;]+))?\s*(?P<delim>\{|;)",
     re.MULTILINE,
 )
 
@@ -170,10 +170,18 @@ def _split_attributes(attr_text: str) -> list[str]:
     i = 0
     while i < len(attr_text):
         ch = attr_text[i]
-        if ch == '"' and (i == 0 or attr_text[i - 1] != "\\"):
-            in_str = not in_str
-        elif not in_str:
-            if ch == "(":
+        if in_str:
+            if ch == "\\" and i + 1 < len(attr_text):
+                buf.append(ch)
+                buf.append(attr_text[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+        else:
+            if ch == '"':
+                in_str = True
+            elif ch == "(":
                 depth_paren += 1
             elif ch == ")":
                 depth_paren = max(0, depth_paren - 1)
@@ -339,6 +347,7 @@ def _parse_class_members(
     pending_attrs: list[str] = []
     stmt_start: int | None = None
     seen_equals = False
+    paren_depth = 0
 
     while i < n:
         ch = body[i]
@@ -412,8 +421,18 @@ def _parse_class_members(
         if stmt_start is None:
             stmt_start = i
             seen_equals = False
+            paren_depth = 0
 
-        if ch == "=" and (i + 1 >= n or body[i + 1] != ">"):
+        if ch == "(":
+            paren_depth += 1
+            i += 1
+            continue
+        if ch == ")":
+            paren_depth = max(0, paren_depth - 1)
+            i += 1
+            continue
+
+        if ch == "=" and paren_depth == 0 and (i + 1 >= n or body[i + 1] != ">"):
             seen_equals = True
             i += 1
             continue
@@ -447,6 +466,7 @@ def _parse_class_members(
             pending_attrs.clear()
             stmt_start = None
             seen_equals = False
+            paren_depth = 0
             i = end_pos
             continue
 
@@ -462,6 +482,7 @@ def _parse_class_members(
             pending_attrs.clear()
             stmt_start = None
             seen_equals = False
+            paren_depth = 0
             i += 1
             continue
 
@@ -503,7 +524,7 @@ def _maybe_record_field(
         if m_pos:
             yaml_name = m_pos.group(1)
 
-    required = bool(_REQUIRED_RE.search(df_args))
+    required = bool(_REQUIRED_RE.search(_mask_string_literals(df_args)))
     m_ser = _CUSTOM_SER_RE.search(df_args)
     custom_serializer = m_ser.group(1).strip() if m_ser else None
 
@@ -528,9 +549,88 @@ def _maybe_record_field(
     )
 
 
+_NAMESPACE_RE = re.compile(r"(?m)^\s*namespace\s+([A-Za-z_][A-Za-z0-9_.]*)")
+
+
+def _mask_string_literals(text: str) -> str:
+    """Replace string and char literal contents with spaces while keeping exact character positions and newlines."""
+    out: list[str] = []
+    n = len(text)
+    i = 0
+    in_str = False
+    in_verbatim = False
+    in_char = False
+
+    def _blank(ch: str) -> str:
+        return ch if ch in ("\n", "\r") else " "
+
+    while i < n:
+        ch = text[i]
+        if in_verbatim:
+            if ch == '"':
+                if i + 1 < n and text[i + 1] == '"':
+                    out.append("  ")
+                    i += 2
+                    continue
+                in_verbatim = False
+            out.append(_blank(ch))
+            i += 1
+            continue
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                out.append(" ")
+                out.append(_blank(text[i + 1]))
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            out.append(_blank(ch))
+            i += 1
+            continue
+        if in_char:
+            if ch == "\\" and i + 1 < n:
+                out.append(" ")
+                out.append(_blank(text[i + 1]))
+                i += 2
+                continue
+            if ch == "'":
+                in_char = False
+            out.append(_blank(ch))
+            i += 1
+            continue
+
+        if ch == "@" and i + 1 < n and text[i + 1] == '"':
+            in_verbatim = True
+            out.append("  ")
+            i += 2
+            continue
+        if ch == "$" and i + 2 < n and text[i + 1] == "@" and text[i + 2] == '"':
+            in_verbatim = True
+            out.append("   ")
+            i += 3
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(" ")
+            i += 1
+            continue
+        if ch == "'":
+            in_char = True
+            out.append(" ")
+            i += 1
+            continue
+
+        out.append(ch)
+        i += 1
+
+    return "".join(out)
+
+
 @dataclass(slots=True)
 class _ParsedClassFragment:
     name: str
+    namespace: str
+    assembly: str
     file: str
     line: int
     bases: list[str]
@@ -544,22 +644,71 @@ class _ParsedClassFragment:
     fields: list[dict[str, Any]] = field(default_factory=list)
 
 
+_NAMESPACE_DECL_RE = re.compile(
+    r"\bnamespace\s+(?P<ns>[A-Za-z_][A-Za-z0-9_.]*)\s*(?P<delim>;|\{)"
+)
+
+
+def _namespace_at_offset(masked: str, target_pos: int) -> str:
+    """Resolve active C# namespace (file-scoped or nested block-scoped) at target_pos."""
+    ns_stack: list[tuple[str, int]] = []
+    file_ns = ""
+    brace_depth = 0
+    idx = 0
+    n = min(target_pos, len(masked))
+    decl_iter = _NAMESPACE_DECL_RE.finditer(masked[:n])
+    next_decl = next(decl_iter, None)
+
+    while idx < n:
+        if next_decl is not None and idx == next_decl.start():
+            ns_name = next_decl.group("ns")
+            delim = next_decl.group("delim")
+            if delim == ";":
+                file_ns = ns_name
+                idx = next_decl.end()
+            else:
+                brace_depth += 1
+                ns_stack.append((ns_name, brace_depth))
+                idx = next_decl.end()
+            next_decl = next(decl_iter, None)
+            continue
+
+        ch = masked[idx]
+        if ch == "{":
+            brace_depth += 1
+        elif ch == "}":
+            while ns_stack and ns_stack[-1][1] >= brace_depth:
+                ns_stack.pop()
+            brace_depth = max(0, brace_depth - 1)
+        idx += 1
+
+    if ns_stack:
+        return ".".join(ns for ns, _ in ns_stack)
+    return file_ns
+
+
 def _parse_cs_file(path: Path, rel_path: str) -> list[_ParsedClassFragment]:
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     cleaned = _strip_comments_and_directives(text)
+    masked = _mask_string_literals(cleaned)
+    assembly = rel_path.split("/", 1)[0] if "/" in rel_path else ""
     fragments: list[_ParsedClassFragment] = []
 
-    for match in _CLASS_RE.finditer(cleaned):
+    for match in _CLASS_RE.finditer(masked):
         class_name = match.group("name")
         bases_raw = match.group("bases") or ""
         bases = [b.strip() for b in bases_raw.split(",") if b.strip()]
         attrs = _extract_preceding_attrs(cleaned, match.start())
-
-        open_brace = match.end() - 1
-        close_brace = _find_matching_brace(cleaned, open_brace)
-        body = cleaned[open_brace + 1 : close_brace]
+        namespace = _namespace_at_offset(masked, match.start())
         class_line = cleaned[: match.start()].count("\n") + 1
-        body_start_line = cleaned[: open_brace + 1].count("\n") + 1
+        if match.group("delim") == ";":
+            body = ""
+            body_start_line = class_line
+        else:
+            open_brace = match.end() - 1
+            close_brace = _find_matching_brace(cleaned, open_brace)
+            body = cleaned[open_brace + 1 : close_brace]
+            body_start_line = cleaned[: open_brace + 1].count("\n") + 1
 
         auto_state = False
         auto_state_args: str | None = None
@@ -584,6 +733,8 @@ def _parse_cs_file(path: Path, rel_path: str) -> list[_ParsedClassFragment]:
         fragments.append(
             _ParsedClassFragment(
                 name=class_name,
+                namespace=namespace,
+                assembly=assembly,
                 file=rel_path,
                 line=class_line,
                 bases=bases,
@@ -620,7 +771,10 @@ def _scan_component_cs(root_dir: Path) -> dict[Path, tuple[int, int]]:
                     elif entry.is_file(follow_symlinks=False):
                         name = entry.name
                         if name.endswith(".cs") and "Component" in name:
-                            st = entry.stat(follow_symlinks=False)
+                            try:
+                                st = entry.stat(follow_symlinks=False)
+                            except OSError:
+                                continue
                             found[Path(entry.path)] = (st.st_mtime_ns, st.st_size)
         except OSError:
             continue
@@ -634,7 +788,8 @@ class ComponentIndex:
         self.repo_root = repo_root
         self._file_stats: dict[str, tuple[int, int]] = {}
         self._file_fragments: dict[str, list[_ParsedClassFragment]] = {}
-        self._by_name: dict[str, list[_ParsedClassFragment]] = {}
+        self._by_name: dict[str, list[list[_ParsedClassFragment]]] = {}
+        self._by_fqn: dict[str, list[list[_ParsedClassFragment]]] = {}
         self._initialized = False
 
     def ensure_fresh(self) -> bool:
@@ -666,13 +821,24 @@ class ComponentIndex:
                 self._file_stats[rel] = sig
             except OSError:
                 self._file_fragments[rel] = []
+                self._file_stats.pop(rel, None)
 
-        by_name: dict[str, list[_ParsedClassFragment]] = {}
+        by_identity: dict[tuple[str, str, str], list[_ParsedClassFragment]] = {}
         for rel in sorted(self._file_fragments.keys()):
             for frag in self._file_fragments[rel]:
-                by_name.setdefault(frag.name.lower(), []).append(frag)
+                ident = (frag.assembly, frag.namespace, frag.name)
+                by_identity.setdefault(ident, []).append(frag)
+
+        by_name: dict[str, list[list[_ParsedClassFragment]]] = {}
+        by_fqn: dict[str, list[list[_ParsedClassFragment]]] = {}
+        for (_assembly, ns, exact_name), frags in by_identity.items():
+            lname = exact_name.lower()
+            by_name.setdefault(lname, []).append(frags)
+            if ns:
+                by_fqn.setdefault(f"{ns}.{lname}".lower(), []).append(frags)
 
         self._by_name = by_name
+        self._by_fqn = by_fqn
         self._initialized = True
         return True
 
@@ -687,36 +853,53 @@ class ComponentIndex:
         if not raw.endswith("Component"):
             candidates.append(f"{raw}Component")
 
-        fragments: list[_ParsedClassFragment] | None = None
+        variant_lists: list[list[_ParsedClassFragment]] | None = None
         for cand in candidates:
-            fragments = self._by_name.get(cand.lower())
-            if fragments:
+            if "." in cand:
+                fqn_variants = self._by_fqn.get(cand.lower())
+                if fqn_variants:
+                    variant_lists = fqn_variants
+                    break
+            matched_variants = self._by_name.get(cand.lower())
+            if matched_variants:
+                variant_lists = matched_variants
                 break
 
         # Lazy fallback into RobustToolbox for engine components (e.g. TransformComponent)
-        if not fragments:
+        if not variant_lists:
             rt_dir = self.repo_root / "RobustToolbox"
             if rt_dir.is_dir():
                 for cand in candidates:
+                    short_cand = cand.rsplit(".", 1)[-1]
                     for path in _scan_component_cs(rt_dir):
-                        if path.stem.lower() == cand.lower():
+                        if path.stem.lower() == short_cand.lower():
                             rel = to_posix_rel(path, self.repo_root)
-                            parsed = _parse_cs_file(path, rel)
-                            matched = [
-                                f for f in parsed if f.name.lower() == cand.lower()
-                            ]
+                            try:
+                                parsed = _parse_cs_file(path, rel)
+                            except OSError:
+                                continue
+                            if "." in cand:
+                                matched = [
+                                    f
+                                    for f in parsed
+                                    if f.namespace and f"{f.namespace}.{f.name}".lower() == cand.lower()
+                                ]
+                            else:
+                                matched = [
+                                    f for f in parsed if f.name.lower() == cand.lower()
+                                ]
                             if matched:
-                                fragments = matched
+                                variant_lists = [matched]
                                 break
-                    if fragments:
+                    if variant_lists:
                         break
 
-        if not fragments:
+        if not variant_lists:
             needle = raw.lower()
             suggestions = [
-                frags[0].name
-                for key, frags in self._by_name.items()
-                if needle in key
+                variants[0][0].name
+                for key, variants in self._by_name.items()
+                if needle in key and variants and variants[0]
             ][:10]
             return {
                 "error": f"Component '{component_name}' not found in Content.* or RobustToolbox.",
@@ -724,52 +907,64 @@ class ComponentIndex:
                 "suggestions": suggestions,
             }
 
-        canonical_name = fragments[0].name
-        yaml_type = (
-            canonical_name[: -len("Component")]
-            if canonical_name.endswith("Component")
-            else canonical_name
-        )
-        all_fields: list[dict[str, Any]] = []
-        bases: list[str] = []
-        access: list[str] = []
-        files: list[str] = []
-        state_args: str | None = None
-        pause_args: str | None = None
+        def _build_component_result(frags: list[_ParsedClassFragment]) -> dict[str, Any]:
+            canonical_name = frags[0].name
+            yaml_type = (
+                canonical_name[: -len("Component")]
+                if canonical_name.endswith("Component")
+                else canonical_name
+            )
+            all_fields: list[dict[str, Any]] = []
+            bases: list[str] = []
+            access: list[str] = []
+            files: list[str] = []
+            state_args: str | None = None
+            pause_args: str | None = None
 
-        for frag in fragments:
-            files.append(f"{frag.file}:{frag.line}")
-            for b in frag.bases:
-                if b not in bases:
-                    bases.append(b)
-            for a in frag.access:
-                if a not in access:
-                    access.append(a)
-            if frag.auto_generate_state_args and state_args is None:
-                state_args = frag.auto_generate_state_args
-            if frag.auto_generate_pause_args and pause_args is None:
-                pause_args = frag.auto_generate_pause_args
-            all_fields.extend(frag.fields)
+            for frag in frags:
+                files.append(f"{frag.file}:{frag.line}")
+                for b in frag.bases:
+                    if b not in bases:
+                        bases.append(b)
+                for a in frag.access:
+                    if a not in access:
+                        access.append(a)
+                if frag.auto_generate_state_args and state_args is None:
+                    state_args = frag.auto_generate_state_args
+                if frag.auto_generate_pause_args and pause_args is None:
+                    pause_args = frag.auto_generate_pause_args
+                all_fields.extend(frag.fields)
 
-        result: dict[str, Any] = {
-            "component": canonical_name,
-            "yaml_type": yaml_type,
-            "files": files,
-            "bases": bases,
-            "register_component": any(f.register_component for f in fragments),
-            "networked": any(f.networked for f in fragments),
-            "auto_generate_component_state": any(
-                f.auto_generate_state for f in fragments
-            ),
-            "auto_generate_component_pause": any(
-                f.auto_generate_pause for f in fragments
-            ),
-            "access": access,
-            "data_fields_count": len(all_fields),
-            "data_fields": all_fields,
-        }
-        if state_args is not None:
-            result["auto_generate_component_state_args"] = state_args
-        if pause_args is not None:
-            result["auto_generate_component_pause_args"] = pause_args
-        return result
+            res: dict[str, Any] = {
+                "component": canonical_name,
+                "namespace": frags[0].namespace,
+                "assembly": frags[0].assembly,
+                "yaml_type": yaml_type,
+                "files": files,
+                "bases": bases,
+                "register_component": any(f.register_component for f in frags),
+                "networked": any(f.networked for f in frags),
+                "auto_generate_component_state": any(
+                    f.auto_generate_state for f in frags
+                ),
+                "auto_generate_component_pause": any(
+                    f.auto_generate_pause for f in frags
+                ),
+                "access": access,
+                "data_fields_count": len(all_fields),
+                "data_fields": all_fields,
+            }
+            if state_args is not None:
+                res["auto_generate_component_state_args"] = state_args
+            if pause_args is not None:
+                res["auto_generate_component_pause_args"] = pause_args
+            return res
+
+        if len(variant_lists) > 1:
+            return {
+                "component": variant_lists[0][0].name,
+                "ambiguous": True,
+                "variants": [_build_component_result(v) for v in variant_lists],
+            }
+
+        return _build_component_result(variant_lists[0])

@@ -1,0 +1,55 @@
+- type: entity
+  id: SunriseBulletPistolIncendiary
+  parent: BulletPistolIncendiary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    armorPenetration: -0.3
+
+- type: entity
+  id: SunriseBulletMagnumIncendiary
+  parent: BulletMagnumIncendiary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    armorPenetration: -0.3
+
+- type: entity
+  id: SunriseBulletLightRifleIncendiary
+  parent: BulletLightRifleIncendiary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    armorPenetration: -0.3
+
+- type: entity
+  id: SunriseBulletRifleIncendiary
+  parent: BulletRifleIncendiary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    armorPenetration: -0.3
+
+- type: entity
+  id: SunriseBulletRifleHeavyIncendiary
+  parent: BulletRifleHeavyIncendiary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    armorPenetration: -0.2
+
+- type: entity
+  id: SunrisePelletShotgunIncendiary
+  parent: PelletShotgunIncendiary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    armorPenetration: -0.4
+
+- type: entity
+  id: SunrisePelletShotgunIncendiarySpread
+  parent: PelletShotgunIncendiarySpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    proto: SunrisePelletShotgunIncendiary

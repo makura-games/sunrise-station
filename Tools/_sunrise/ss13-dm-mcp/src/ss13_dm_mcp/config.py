@@ -41,7 +41,7 @@ class RepoConfig:
                 key = self.default_name
                 root = self.repos[key]
             elif self.default_path is not None:
-                key = "default"
+                key = self._non_colliding_default_label()
                 root = self.default_path
             else:
                 key = next(iter(self.repos))
@@ -59,13 +59,19 @@ class RepoConfig:
                     key = self.default_name
                     root = self.repos[key]
                 elif self.default_path is not None:
-                    key = "default"
+                    key = self._non_colliding_default_label()
                     root = self.default_path
                 else:
                     available = ", ".join(sorted(self.repos.keys()))
                     raise ValueError(
                         f"Unknown SS13 repository '{req}'. Configured repos: [{available}]."
                     )
+            elif (
+                self.default_path is not None
+                and req.lower() == self._non_colliding_default_label().lower()
+            ):
+                key = self._non_colliding_default_label()
+                root = self.default_path
             else:
                 available = ", ".join(sorted(self.repos.keys()))
                 raise ValueError(
@@ -77,6 +83,12 @@ class RepoConfig:
                 f"Configured SS13 repository '{key}' path does not exist or is not a directory: {root}"
             )
         return key, root
+
+    def _non_colliding_default_label(self) -> str:
+        candidate = "default_path"
+        while candidate.lower() in self._lower_map:
+            candidate = f"_{candidate}"
+        return candidate
 
 
 def load_repo_config(env: Mapping[str, str] | None = None) -> RepoConfig:
@@ -94,12 +106,20 @@ def load_repo_config(env: Mapping[str, str] | None = None) -> RepoConfig:
         if not isinstance(parsed, dict):
             raise ValueError("SS13_REPOS must be a JSON object mapping repo names to paths.")
 
+        seen_lower: dict[str, str] = {}
         for name, path_val in parsed.items():
             if not isinstance(name, str) or not name.strip():
                 raise ValueError("SS13_REPOS keys must be non-empty strings.")
             if not isinstance(path_val, str) or not path_val.strip():
                 raise ValueError(f"SS13_REPOS['{name}'] must be a non-empty path string.")
-            repos[name.strip()] = Path(path_val.strip()).expanduser().resolve()
+            clean_name = name.strip()
+            low_name = clean_name.lower()
+            if low_name in seen_lower:
+                raise ValueError(
+                    f"Duplicate SS13_REPOS key '{clean_name}' collides case-insensitively with '{seen_lower[low_name]}'."
+                )
+            seen_lower[low_name] = clean_name
+            repos[clean_name] = Path(path_val.strip()).expanduser().resolve()
 
     default_name: str | None = None
     default_path: Path | None = None
@@ -113,14 +133,14 @@ def load_repo_config(env: Mapping[str, str] | None = None) -> RepoConfig:
                 break
         if matched_name is not None:
             default_name = matched_name
-        elif "default" not in repos:
+        elif not any(k.lower() == "default" for k in repos):
             repos["default"] = resolved_default
             default_name = "default"
         else:
-            # Preserve explicit SS13_REPOS["default"]; keep SS13_REPO_PATH as unnamed default_path
+            # Preserve explicit SS13_REPOS["default"] (any case); keep SS13_REPO_PATH as separate default_path
             default_path = resolved_default
     elif repos:
-        default_name = "default" if "default" in repos else next(iter(repos))
+        default_name = next((k for k in repos if k.lower() == "default"), next(iter(repos)))
 
     return RepoConfig(default_name=default_name, repos=repos, default_path=default_path)
 
