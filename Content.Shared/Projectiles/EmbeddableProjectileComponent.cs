@@ -7,7 +7,8 @@ namespace Content.Shared.Projectiles;
 /// <summary>
 /// Embeds this entity inside of the hit target.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+// Sunrise edit - уведомление клиента при изменении состояния встраивания
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class EmbeddableProjectileComponent : Component
 {
     /// <summary>
