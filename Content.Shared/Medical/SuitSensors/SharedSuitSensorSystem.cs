@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Clothing;
@@ -368,6 +368,9 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
 
         // try to get mobs id from ID slot
         var userName = Loc.GetString("suit-sensor-component-unknown-name");
+        // Sunrise added start - признак известного имени владельца для тревоги мониторинга экипажа.
+        var hasKnownName = false;
+        // Sunrise added end
         var userJob = Loc.GetString("suit-sensor-component-unknown-job");
         var userJobIcon = "JobIconNoId";
         var userJobDepartments = new List<string>();
@@ -375,7 +378,10 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         if (_idCardSystem.TryFindIdCard(sensor.User.Value, out var card))
         {
             if (card.Comp.FullName != null)
+            {
                 userName = card.Comp.FullName;
+                hasKnownName = !string.IsNullOrWhiteSpace(card.Comp.FullName); // Sunrise added - имя известно только при непустом FullName.
+            }
             if (card.Comp.LocalizedJobTitle != null)
                 userJob = card.Comp.LocalizedJobTitle;
             userJobIcon = card.Comp.JobIcon;
@@ -405,7 +411,8 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
             userJob,
             userJobIcon,
             userJobDepartments,
-            transform.MapID); // Sunrise-Edit - серверы и консоли отсеивают датчики с других карт.
+            transform.MapID); // Sunrise edit - серверы и консоли отсеивают датчики с других карт.
+        status.HasKnownName = hasKnownName; // Sunrise added - передача признака известного имени владельца.
         switch (sensor.Mode)
         {
             case SuitSensorMode.SensorBinary:
