@@ -157,14 +157,21 @@ namespace Content.Client.Verbs
 
             // Unless we added entities in containers, every entity should already have a visible sprite due to
             // the fact that we used the sprite tree query.
-            if (container == null && (visibility & MenuVisibility.InContainer) == 0)
-                return entities.Count != 0;
-
-            for (var i = entities.Count - 1; i >= 0; i--)
+            // Sunrise edit start - общая фильтрация после проверки видимости спрайтов
+            if (container != null || (visibility & MenuVisibility.InContainer) != 0)
             {
-                if (!_spriteQuery.TryGetComponent(entities[i], out var spriteComponent) || !spriteComponent.Visible)
-                    entities.RemoveSwap(i);
+                for (var i = entities.Count - 1; i >= 0; i--)
+                {
+                    if (!_spriteQuery.TryGetComponent(entities[i], out var spriteComponent) || !spriteComponent.Visible)
+                        entities.RemoveSwap(i);
+                }
             }
+            // Sunrise edit end
+
+            // Sunrise added start - скрываем сущности под закрытыми стенами от прокликивания ПКМ
+            if ((visibility & MenuVisibility.NoFov) == 0)
+                FilterOccludedWallTileEntities(targetPos, entities);
+            // Sunrise added end
 
             return entities.Count != 0;
         }
