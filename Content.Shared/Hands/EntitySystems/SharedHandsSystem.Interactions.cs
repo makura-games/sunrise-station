@@ -172,6 +172,11 @@ public abstract partial class SharedHandsSystem : EntitySystem
         if (!CanPickupToHand(uid, entity.Value, handsComp.ActiveHandId, checkActionBlocker: checkActionBlocker, handsComp: handsComp))
             return false;
 
+        // Sunrise added start - перенос в другую руку считается фактическим извлечением
+        if (!TryRemoveHeldItemSunrise(uid, entity.Value))
+            return false;
+        // Sunrise added end
+
         DoDrop(uid, handName, false, log: false);
         DoPickup(uid, handsComp.ActiveHandId, entity.Value, handsComp, log: false);
         return true;

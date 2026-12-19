@@ -190,8 +190,10 @@
   categories: [ HideSpawnMenu ]
   components:
     - type: BloodBoltBarrage
+    - type: HandSpell
+      preserveOnReequip: true
     - type: Item
-      size: Ginormous
+      size: Colossal
     - type: Sprite
       sprite: _Sunrise/BloodCult/Entities/arcane_barrage.rsi
       state: icon
@@ -218,6 +220,8 @@
   - type: MeleeWeapon
     range: 2
     angle: 60
+    soundHit:
+      collection: MetalThud
     wideAnimationRotation: -90
     animation: WeaponArcSmash
     attackRate: 1
