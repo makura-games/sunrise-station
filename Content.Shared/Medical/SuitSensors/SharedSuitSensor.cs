@@ -32,6 +32,11 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
     public NetEntity SuitSensorUid;
     public NetEntity OwnerUid;
     public string Name;
+    /// <summary>
+    ///     Имя получено из ID-карты владельца, а не является локализованной заглушкой для неизвестного.
+    ///     Используется для отделения действительно известных имён от случаев, когда владелец не определён.
+    /// </summary>
+    public bool HasKnownName;
     public string Job;
     public string JobIcon;
     public List<string> JobDepartments;

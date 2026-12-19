@@ -29,6 +29,11 @@ public sealed partial class CrewMonitoringConsoleSystem
         SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, GetVerbsEvent<InteractionVerb>>(AddToggleVerb);
     }
 
+    private void InitializeIgnoreUnknownSensors()
+    {
+        SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, CrewMonitoringToggleIgnoreUnknownSensorsMessage>(OnToggleIgnoreUnknownSensors);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -131,11 +136,6 @@ public sealed partial class CrewMonitoringConsoleSystem
         ent.Comp.DoCorpseAlert = !ent.Comp.DoCorpseAlert;
         Dirty(ent.Owner, ent.Comp);
         UpdateUserInterface(ent.Owner);
-    }
-
-    private void InitializeIgnoreUnknownSensors()
-    {
-        SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, CrewMonitoringToggleIgnoreUnknownSensorsMessage>(OnToggleIgnoreUnknownSensors);
     }
 
     /// <summary>

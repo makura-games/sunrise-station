@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Pinpointer.UI;
@@ -55,7 +55,7 @@ public sealed partial class SunriseCrewMonitoringWindow : FancyWindow
         CorpseAlertToggle.OnToggled += OnCorpseAlertTogglePressed;
         UpdateCorpseAlertToggle(false);
 
-        // Sunrise added start - ????????????? ????????????? ??????????? ???????? ? ??????? ? ????????.
+        // Sunrise added start - переключатель игнорирования неизвестных датчиков в тревоге о погибших.
         IgnoreUnknownSensorsToggle.OnToggled += OnIgnoreUnknownSensorsTogglePressed;
         UpdateIgnoreUnknownSensorsToggle(false);
         // Sunrise added end
