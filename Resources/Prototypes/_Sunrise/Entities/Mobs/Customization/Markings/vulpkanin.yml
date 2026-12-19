@@ -590,14 +590,6 @@
     state: corgi_wag
 
 - type: marking
-  id: VulpTailHuskyAltAnimated
-  bodyPart: Tail
-  groupWhitelist: []
-  sprites:
-  - sprite: Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: husky-wagging #alt версии не существует
-
-- type: marking
   id: VulpTailDalmatianWagAnimated
   bodyPart: Tail
   groupWhitelist: []
@@ -625,13 +617,6 @@
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: vulp_wag-tip
 
-- type: marking
-  id: VulpTailFox2Animated
-  bodyPart: Tail
-  groupWhitelist: []
-  sprites:
-  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: fox_wag
 
 - type: marking
   id: VulpTailFox3Animated
@@ -651,16 +636,6 @@
   # Для этого хвоста нет отдельных кадров анимации; сохраняем его форму без warning.
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: otie
-
-- type: marking
-  id: VulpTailFluffyAltAnimated
-  bodyPart: Tail
-  groupWhitelist: []
-  sprites:
-  - sprite: Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: fluffy-wagging
-  - sprite: Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: fluffy-wagging-tip
 
 - type: marking
   id: MoonTailAnimated
