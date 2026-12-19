@@ -10,12 +10,19 @@ public static class StringExtensions
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
 
+    // Фильтр для удаления одиночных суррогатов и U+FFFE, после него строка валидна и Normalize безопасен.
+    private static readonly Regex UnpairedSurrogatesRegex = new Regex(
+        @"[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|\uFFFE",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant
+    );
+
     /// <summary>
     /// Санитизация пользовательского ввода:
     /// - Убирает лишние пробелы по краям
-    /// - Обрезает до maxLength (если задан)
-    /// - Убирает недопустимые символы
+    /// - Убирает одиночные суррогаты и U+FFFE
     /// - Нормализует Unicode
+    /// - Убирает недопустимые символы
+    /// - Обрезает до maxLength (если задан).
     /// </summary>
     /// <remarks>
     /// Рекомендуется для UI, содержащих LineEdit или подобные возможности передать текст на сервер.
@@ -27,12 +34,19 @@ public static class StringExtensions
 
         input = input.Trim();
 
-        if (maxLength.HasValue && input.Length > maxLength.Value)
-            input = input.Substring(0, maxLength.Value);
-
+        input = UnpairedSurrogatesRegex.Replace(input, string.Empty);
         input = input.Normalize(NormalizationForm.FormC);
-
         input = AllowedCharsRegex.Replace(input, string.Empty);
+
+        if (maxLength.HasValue && input.Length > maxLength.Value)
+        {
+            var cut = maxLength.Value;
+
+            if (cut > 0 && char.IsHighSurrogate(input[cut - 1]))
+                cut--;
+
+            input = input[..cut];
+        }
 
         return input;
     }
