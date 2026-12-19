@@ -10,16 +10,16 @@ public static class StringExtensions
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
 
-    // Фильтр для удаления одиночных суррогатов, после него строка валидна и Normalize безопасен.
+    // Фильтр для удаления одиночных суррогатов и U+FFFE, после него строка валидна и Normalize безопасен.
     private static readonly Regex UnpairedSurrogatesRegex = new Regex(
-        @"[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]",
+        @"[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|\uFFFE",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
 
     /// <summary>
     /// Санитизация пользовательского ввода:
     /// - Убирает лишние пробелы по краям
-    /// - Убирает повреждённые суррогаты
+    /// - Убирает одиночные суррогаты и U+FFFE
     /// - Нормализует Unicode
     /// - Убирает недопустимые символы
     /// - Обрезает до maxLength (если задан).
