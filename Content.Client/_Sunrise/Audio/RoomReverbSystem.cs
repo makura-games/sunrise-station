@@ -36,8 +36,12 @@ public sealed partial class RoomReverbSystem : EntitySystem
     [Dependency] private ITileDefinitionManager _tileDefs = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private IConsoleHost _console = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private EntityQuery<AirlockComponent> _airlockQuery = default!;
+    [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+
 
     private const float MinDiffusion = 0.9f;
     private const float MaxReflectionGain = 1f;
@@ -60,6 +64,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
     private TimeSpan _lastInRoom;
     private TimeSpan _nextEnvironmentCheck;
     private int _cachedRoomSize;
+    private bool _efxUnsupported;
     private float _cachedSoftness;
     private float _cachedWallProximity;
     private EntityUid? _lastGrid;
@@ -71,10 +76,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
     private readonly HashSet<string> _dryFiles = [];
     private readonly HashSet<Vector2i> _visitedTiles = [];
     private readonly Queue<Vector2i> _bfsQueue = [];
-
-    private EntityQuery<AirlockComponent> _airlockQuery;
-    private EntityQuery<DoorComponent> _doorQuery;
-    private EntityQuery<PhysicsComponent> _physicsQuery;
 
     private float _volume = 1f;
     private EntityUid? _auxiliary;
@@ -102,10 +103,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
         UpdatesOutsidePrediction = true;
         UpdatesAfter.Add(typeof(AudioSystem));
-
-        _airlockQuery = GetEntityQuery<AirlockComponent>();
-        _doorQuery = GetEntityQuery<DoorComponent>();
-        _physicsQuery = GetEntityQuery<PhysicsComponent>();
 
         if (!_cfg.IsCVarRegistered(SunriseCCVars.RoomReverbVolume.Name))
         {
@@ -448,17 +445,39 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
     private bool TryEnsureSlot()
     {
+        if (_efxUnsupported)
+            return false;
+
         if (Exists(_auxiliary) && Exists(_effect))
             return true;
 
         DeleteSlot(_auxiliary, _effect);
 
-        var effect = _audio.CreateEffect();
-        var auxiliary = _audio.CreateAuxiliary();
-        _effect = effect.Entity;
-        _auxiliary = auxiliary.Entity;
-        _current = null;
-        return true;
+        EntityUid? effectUid = null;
+        EntityUid? auxUid = null;
+
+        try
+        {
+            var effect = _audio.CreateEffect();
+            effectUid = effect.Entity;
+
+            var auxiliary = _audio.CreateAuxiliary();
+            auxUid = auxiliary.Entity;
+
+            _effect = effectUid;
+            _auxiliary = auxUid;
+            _current = null;
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"OpenAL EFX не поддерживается текущим аудиоустройством, объёмная реверберация отключена: {e.Message}");
+            DeleteSlot(auxUid, effectUid);
+            _auxiliary = null;
+            _effect = null;
+            _efxUnsupported = true;
+            return false;
+        }
     }
 
     private void ApplyReverb(ReverbSettings settings)
