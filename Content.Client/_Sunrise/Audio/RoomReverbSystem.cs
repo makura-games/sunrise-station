@@ -46,9 +46,9 @@ public sealed partial class RoomReverbSystem : EntitySystem
     private const float TableSoftness = 0.02f;
     private const float MaxSoftness = 0.6f;
 
-    private static readonly TimeSpan _doorwayHold = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan _environmentInterval = TimeSpan.FromSeconds(0.45);
-    private static readonly Vector2i[] _cardinalDirs =
+    private static readonly TimeSpan DoorwayHold = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan EnvironmentInterval = TimeSpan.FromSeconds(0.45);
+    private static readonly Vector2i[] CardinalDirs =
     [
         new(1, 0),
         new(-1, 0),
@@ -129,7 +129,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
         if (wanted != null)
             _lastInRoom = _timing.RealTime;
-        else if (_current != null && IsInDoorway(reverbProto) && _timing.RealTime < _lastInRoom + _doorwayHold)
+        else if (_current != null && IsInDoorway(reverbProto) && _timing.RealTime < _lastInRoom + DoorwayHold)
             wanted = _current;
 
         if (wanted == null)
@@ -232,7 +232,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
         _lastGrid = gridUid;
         _lastTile = currentTile;
-        _nextEnvironmentCheck = _timing.RealTime + _environmentInterval;
+        _nextEnvironmentCheck = _timing.RealTime + EnvironmentInterval;
 
         _cachedRoomSize = CalculateRoomSize(gridUid, grid, currentTile, reverb.MaxSearchTiles);
         _cachedSoftness = CalculateSoftness(gridUid, grid, xform.Coordinates, currentTile);
@@ -256,7 +256,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
         {
             var current = _bfsQueue.Dequeue();
 
-            foreach (var dir in _cardinalDirs)
+            foreach (var dir in CardinalDirs)
             {
                 var next = current + dir;
                 if (_visitedTiles.Contains(next))
@@ -305,8 +305,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
     private bool IsTileBlocked(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
-        while (anchored.MoveNext(out var ent))
+        foreach (var ent in _maps.GetAnchoredEntities(gridUid, grid, tile))
         {
             if (_doorQuery.TryComp(ent, out var door))
             {
