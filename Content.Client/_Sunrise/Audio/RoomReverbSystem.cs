@@ -107,7 +107,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
         if (_cfg.IsCVarRegistered(SunriseCCVars.RoomReverbVolume.Name))
             Subs.CVar(_cfg, SunriseCCVars.RoomReverbVolume, value => _volume = value, true);
-        SubscribeLocalEvent<LocalPlayerDetachedEvent>(_ => Clear(deleteSlot: true));
+        SubscribeLocalEvent<LocalPlayerDetachedEvent>(_ => Clear());
 
         RebuildDryFiles();
     }
