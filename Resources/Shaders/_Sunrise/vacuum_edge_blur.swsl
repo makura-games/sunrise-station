@@ -1,0 +1,38 @@
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp float Intensity;
+
+void fragment() {
+    highp vec2 uv = UV;
+    highp vec2 centered = uv - vec2(0.5);
+    highp float dist = length(centered * vec2(1.2, 1.0));
+
+    highp float edgeMask = smoothstep(0.28, 0.75, dist) * Intensity;
+
+    if (edgeMask <= 0.001) {
+        COLOR = zTextureSpec(SCREEN_TEXTURE, uv);
+    } else {
+        highp vec2 baseUv = uv - centered * (edgeMask * 0.025);
+        highp float maxRadius = clamp(edgeMask * 0.015, 0.0, 0.035);
+
+        highp vec4 acc = zTextureSpec(SCREEN_TEXTURE, clamp(baseUv, vec2(0.001), vec2(0.999))) * 1.5;
+        highp float totalWeight = 1.5;
+
+        const int SAMPLES = 24;
+        const highp float GOLDEN_ANGLE = 2.39996323;
+
+        for (int i = 0; i < SAMPLES; i++) {
+            highp float fi = float(i) + 0.5;
+            highp float norm = fi / float(SAMPLES);
+            highp float r = sqrt(norm) * maxRadius;
+            highp float theta = fi * GOLDEN_ANGLE;
+
+            highp vec2 offset = vec2(cos(theta), sin(theta)) * r;
+            highp float weight = 1.0 - norm * 0.5;
+
+            acc += zTextureSpec(SCREEN_TEXTURE, clamp(baseUv + offset, vec2(0.001), vec2(0.999))) * weight;
+            totalWeight += weight;
+        }
+
+        COLOR = acc / totalWeight;
+    }
+}
