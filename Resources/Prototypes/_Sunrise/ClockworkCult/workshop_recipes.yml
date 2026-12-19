@@ -1,0 +1,308 @@
+# Categories
+- type: latheCategory
+  id: SunriseClockworkWeapon
+  name: lathe-category-clockwork-weapon
+
+- type: latheCategory
+  id: SunriseClockworkClothing
+  name: lathe-category-clockwork-clothing
+
+- type: latheCategory
+  id: SunriseClockworkConsumables
+  name: lathe-category-clockwork-consumables
+
+# Static recipe pack for SunriseRatvarWorkshop
+- type: latheRecipePack
+  id: SunriseClockworkWorkshopStatic
+  recipes:
+  - SunriseClockworkRecipeSlab
+  - SunriseClockworkRecipePinpointer
+  - SunriseClockworkRecipeSpear
+  - SunriseClockworkRecipeHammer
+  - SunriseClockworkRecipeSword
+  - SunriseClockworkRecipeBuckler
+  - SunriseClockworkRecipeRobe
+  - SunriseClockworkRecipeCuirass
+  - SunriseClockworkRecipeGauntlets
+  - SunriseClockworkRecipeTreads
+  - SunriseClockworkRecipeHelmet
+  - SunriseClockworkRecipeVisor
+  - SunriseClockworkRecipeBrassSheet
+  - SunriseClockworkRecipeCog
+  - SunriseClockworkRecipeSoulVessel
+  - SunriseClockworkRecipeBorgUpgrade
+  - SunriseClockworkRecipeMarauder
+  - SunriseClockworkRecipeShard
+
+# Компас доступен до призыва Сердца.
+- type: latheRecipe
+  id: SunriseClockworkRecipePinpointer
+  name: clockwork-recipe-pinpointer
+  description: clockwork-recipe-pinpointer-desc
+  categories:
+  - SunriseClockworkConsumables
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_pointer
+  result: SunriseClockworkPinpointer
+  completetime: 2
+  materials:
+    Brass: 15
+  powerCost: 100
+
+# Weapon
+- type: latheRecipe
+  id: SunriseClockworkRecipeSlab
+  name: clockwork-recipe-slab
+  description: clockwork-recipe-slab-desc
+  categories:
+  - SunriseClockworkWeapon
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_slab
+  result: SunriseClockworkSlab
+  completetime: 2
+  materials:
+    Brass: 5
+  powerCost: 0
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeSpear
+  name: clockwork-recipe-spear
+  description: clockwork-recipe-spear-desc
+  categories:
+  - SunriseClockworkWeapon
+  icon:
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+    state: ratvarian_spear0
+  result: SunriseRatvarianSpear
+  completetime: 5
+  materials:
+    Brass: 100
+  powerCost: 400
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeHammer
+  name: clockwork-recipe-hammer
+  description: clockwork-recipe-hammer-desc
+  categories:
+  - SunriseClockworkWeapon
+  icon:
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+    state: clock_hammer0
+  result: SunriseClockHammer
+  completetime: 5
+  materials:
+    Brass: 100
+  powerCost: 400
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeSword
+  name: clockwork-recipe-sword
+  description: clockwork-recipe-sword-desc
+  categories:
+  - SunriseClockworkWeapon
+  icon:
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    state: clock_sword
+  result: SunriseClockSword
+  completetime: 2
+  materials:
+    Brass: 50
+  powerCost: 200
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeBuckler
+  name: clockwork-recipe-buckler
+  description: clockwork-recipe-buckler-desc
+  categories:
+  - SunriseClockworkWeapon
+  icon:
+    sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    state: brass_buckler
+  result: SunriseBrassBuckler
+  completetime: 2
+  materials:
+    Brass: 25
+  powerCost: 200
+
+# Clothing
+- type: latheRecipe
+  id: SunriseClockworkRecipeRobe
+  name: clockwork-recipe-robe
+  description: clockwork-recipe-robe-desc
+  categories:
+  - SunriseClockworkClothing
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_robe
+  result: SunriseClockworkRobe
+  completetime: 2
+  materials:
+    Brass: 20
+  powerCost: 80
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeCuirass
+  name: clockwork-recipe-cuirass
+  description: clockwork-recipe-cuirass-desc
+  categories:
+  - SunriseClockworkClothing
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_cuirass
+  result: SunriseClockworkCuirass
+  completetime: 10
+  materials:
+    Brass: 200
+  powerCost: 400
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeGauntlets
+  name: clockwork-recipe-gauntlets
+  description: clockwork-recipe-gauntlets-desc
+  categories:
+  - SunriseClockworkClothing
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_gauntlets
+  result: SunriseClockworkGauntlets
+  completetime: 3
+  materials:
+    Brass: 40
+  powerCost: 200
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeTreads
+  name: clockwork-recipe-treads
+  description: clockwork-recipe-treads-desc
+  categories:
+  - SunriseClockworkClothing
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_treads
+  result: SunriseClockworkTreads
+  completetime: 3
+  materials:
+    Brass: 15
+  powerCost: 50
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeHelmet
+  name: clockwork-recipe-helmet
+  description: clockwork-recipe-helmet-desc
+  categories:
+  - SunriseClockworkClothing
+  icon:
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_helmet
+  result: SunriseClockworkHelmet
+  completetime: 3
+  materials:
+    Brass: 15
+  powerCost: 100
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeVisor
+  name: clockwork-recipe-visor
+  description: clockwork-recipe-visor-desc
+  categories:
+  - SunriseClockworkClothing
+  icon:
+    sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
+    state: judicial_visor_0
+  result: SunriseJudicialVisor
+  completetime: 3
+  materials:
+    Brass: 20
+  powerCost: 200
+
+# Consumables
+- type: latheRecipe
+  id: SunriseClockworkRecipeBrassSheet
+  name: clockwork-recipe-sheet-brass
+  description: clockwork-recipe-sheet-brass-desc
+  categories:
+  - SunriseClockworkConsumables
+  icon:
+    sprite: Objects/Materials/Sheets/metal.rsi
+    state: brass
+  result: SheetBrass1
+  completetime: 2
+  materials: {}
+  powerCost: 200
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeCog
+  name: clockwork-recipe-cog
+  description: clockwork-recipe-cog-desc
+  categories:
+  - SunriseClockworkConsumables
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: gear
+  result: SunriseIntegrationCog
+  completetime: 2
+  materials:
+    Brass: 5
+  powerCost: 0
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeSoulVessel
+  name: clockwork-recipe-soul-vessel
+  description: clockwork-recipe-soul-vessel-desc
+  categories:
+  - SunriseClockworkConsumables
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: soul_vessel
+  result: SunriseSoulVessel
+  completetime: 3
+  materials:
+    Brass: 25
+  powerCost: 100
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeBorgUpgrade
+  name: clockwork-recipe-borg-upgrade
+  description: clockwork-recipe-borg-upgrade-desc
+  categories:
+  - SunriseClockworkConsumables
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: clock_mod
+  result: SunriseBorgUpgradeClockwork
+  completetime: 3
+  materials:
+    Brass: 50
+  powerCost: 200
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeMarauder
+  name: clockwork-recipe-marauder
+  description: clockwork-recipe-marauder-desc
+  categories:
+  - SunriseClockworkConsumables
+  icon:
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: marauder_shell
+  result: SunriseMarauderShell
+  completetime: 5
+  materials:
+    Brass: 60
+  powerCost: 300
+
+- type: latheRecipe
+  id: SunriseClockworkRecipeShard
+  name: clockwork-recipe-shard
+  description: clockwork-recipe-shard-desc
+  categories:
+  - SunriseClockworkConsumables
+  icon:
+    sprite: _Sunrise/ClockworkCult/Items/shard.rsi
+    state: shard
+  result: SunriseStrangeShard
+  completetime: 8
+  materials:
+    Brass: 100
+  powerCost: 500

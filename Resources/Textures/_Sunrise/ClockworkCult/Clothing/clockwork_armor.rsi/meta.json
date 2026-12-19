@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "clockwork_robe"
+    },
+    {
+      "name": "clockhood"
+    },
+    {
+      "name": "clockwork_cuirass"
+    },
+    {
+      "name": "clockwork_cuirass_overlay_1"
+    },
+    {
+      "name": "clockwork_cuirass_overlay_2"
+    },
+    {
+      "name": "clockwork_cuirass_overlay_3"
+    },
+    {
+      "name": "clockwork_helmet"
+    },
+    {
+      "name": "clockwork_treads"
+    },
+    {
+      "name": "clockwork_gauntlets"
+    },
+    {
+      "name": "clockwork_gauntlets_overlay_1"
+    },
+    {
+      "name": "clockwork_gauntlets_overlay_2"
+    },
+    {
+      "name": "clockwork_cuirass-equipped-OUTERCLOTHING",
+      "directions": 4
+    },
+    {
+      "name": "clockwork_robe-equipped-OUTERCLOTHING",
+      "directions": 4
+    },
+    {
+      "name": "clockwork_treads-equipped-FEET",
+      "directions": 4
+    },
+    {
+      "name": "clockwork_robe_overlay_1"
+    },
+    {
+      "name": "clockwork_robe_overlay_2"
+    },
+    {
+      "name": "clockwork_gauntlets_overlay_3",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "clockwork_helmet-equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "clockwork_hood-equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "clockwork_gauntlets-equipped-HAND",
+      "directions": 4
+    }
+  ]
+}

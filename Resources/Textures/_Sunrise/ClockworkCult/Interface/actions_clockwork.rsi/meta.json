@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "tome"
+    },
+    {
+      "name": "hierophant"
+    },
+    {
+      "name": "carve"
+    },
+    {
+      "name": "hand"
+    },
+    {
+      "name": "emp"
+    },
+    {
+      "name": "stun"
+    },
+    {
+      "name": "handcuffs"
+    },
+    {
+      "name": "slab"
+    },
+    {
+      "name": "beacon"
+    },
+    {
+      "name": "cog"
+    },
+    {
+      "name": "spear"
+    },
+    {
+      "name": "midas_touch"
+    }
+  ]
+}

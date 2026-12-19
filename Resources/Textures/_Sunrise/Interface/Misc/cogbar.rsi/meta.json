@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Busy cog animation by /tg/station contributors, ported to ParadiseSS13 in https://github.com/ParadiseSS13/Paradise/commit/a6e8f69c55ee907580d9f1259f01efd456c2ef78. Frames extracted from https://github.com/ParadiseSS13/Paradise/blob/8f726f6321c0af6432287dd21faca8845129a4cf/icons/effects/progressbar.dmi.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "cog",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    }
+  ]
+}

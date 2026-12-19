@@ -3,6 +3,7 @@ using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mobs;
@@ -50,6 +51,10 @@ public sealed partial class MechSystem
 
         foreach (var hand in _hands.EnumerateHands(ent.Owner))
         {
+            // VehicleSystem уже занял руки виртуальными блокираторами управления; их нельзя выбрасывать при входе.
+            if (_hands.TryGetHeldItem(ent.Owner, hand, out var held) && HasComp<VirtualItemComponent>(held))
+                continue;
+
             _hands.DoDrop(ent.Owner, hand);
         }
 

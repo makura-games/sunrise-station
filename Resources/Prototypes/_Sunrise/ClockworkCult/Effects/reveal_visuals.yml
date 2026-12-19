@@ -1,0 +1,24 @@
+- type: clockworkRevealVisuals
+  id: SunriseClockworkReveal
+  glovesSlot: gloves
+  outerClothingSlot: outerClothing
+  layers:
+    LeftArm:
+      sprite: /Textures/_Sunrise/ClockworkCult/Effects/clockwork_reveal.rsi
+      state: clocked_l_arm
+      color: "#ffb700"
+      shader: unshaded
+      visible: false
+    RightArm:
+      sprite: /Textures/_Sunrise/ClockworkCult/Effects/clockwork_reveal.rsi
+      state: clocked_r_arm
+      color: "#ffb700"
+      shader: unshaded
+      visible: false
+    Halo:
+      sprite: /Textures/_Sunrise/ClockworkCult/Effects/clockwork_reveal.rsi
+      state: halo
+      color: "#ffb700"
+      shader: unshaded
+      offset: 0, 0.5
+      visible: false

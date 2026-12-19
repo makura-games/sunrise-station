@@ -11,3 +11,4 @@ collective-mind-zombie = Зомби
 collective-mind-blood-cult = Культ Крови
 collective-mind-pirate = Пираты
 collective-mind-abductor = Абдукторы
+collective-mind-clockwork-cult = Культ Ратвара

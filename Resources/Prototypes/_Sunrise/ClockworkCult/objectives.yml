@@ -1,0 +1,87 @@
+- type: objectiveIssuer
+  id: SunriseClockwork
+  name: clockwork-objective-issuer
+
+- type: entity
+  abstract: true
+  id: SunriseClockworkObjectiveBase
+  components:
+  - type: Objective
+    difficulty: 0
+    issuer: SunriseClockwork
+
+- type: entity
+  parent: SunriseClockworkObjectiveBase
+  id: SunriseClockworkPowerObjective
+  name: Gather power for Ratvar
+  description: Ratvar needs power to prepare for the summoning.
+  components:
+  - type: Objective
+    icon:
+      sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+      state: gear
+  - type: ClockworkObjectiveCondition
+    kind: Power
+
+- type: entity
+  parent: SunriseClockworkObjectiveBase
+  id: SunriseClockworkCultistsObjective
+  name: Grow Ratvar's following
+  description: Gather more servants to help Ratvar break through the Veil.
+  components:
+  - type: Objective
+    icon:
+      sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+      state: clocked_hand
+  - type: ClockworkObjectiveCondition
+    kind: Cultists
+
+- type: entity
+  parent: SunriseClockworkObjectiveBase
+  id: SunriseClockworkBeaconsObjective
+  name: Build Herald's Beacons
+  description: The beacons mark the weak points of the Veil.
+  components:
+  - type: Objective
+    icon:
+      sprite: _Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+      state: beacon
+  - type: ClockworkObjectiveCondition
+    kind: Beacons
+
+- type: entity
+  parent: SunriseClockworkObjectiveBase
+  id: SunriseClockworkHeartObjective
+  name: Summon the Heart of Ratvar
+  description: Use a strange brass shard on an altar of credence in one of the ritual zones.
+  components:
+  - type: Objective
+    icon:
+      sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+      state: heart_icon_2
+  - type: ClockworkObjectiveCondition
+    kind: Heart
+
+- type: entity
+  parent: SunriseClockworkObjectiveBase
+  id: SunriseClockworkSealsObjective
+  name: Break the seals on the Heart of Ratvar
+  description: Find the missing celestial parts and attach them to the Heart.
+  components:
+  - type: Objective
+    icon: /Textures/_Sunrise/ClockworkCult/Interface/heart_curse.png
+  - type: ClockworkObjectiveCondition
+    kind: Seals
+
+- type: entity
+  parent: SunriseClockworkObjectiveBase
+  id: SunriseClockworkRatvarObjective
+  name: Summon Ratvar
+  description: Pierce the Heart of Ratvar with a strange brass shard to awaken the Ark of the Clockwork Justiciar. Defend the Ark until Ratvar steps through.
+  components:
+  - type: Objective
+    icon:
+      sprite: _Sunrise/ClockworkCult/Items/shard.rsi
+      state: shard
+  - type: ClockworkObjectiveCondition
+    kind: Ratvar

@@ -1,0 +1,26 @@
+- type: !PartialOnly entity
+  id: BaseBorgChassisNotIonStormable
+  components:
+  - type: ClockworkBorgChassisVisuals
+    replacedLayers:
+      clockwork-native-body: 0
+      light: 2
+
+- type: !PartialOnly entity
+  id: EngineeringBorgChassisDerelict
+  components:
+  - type: ClockworkBorgChassisVisuals
+    replacedLayers:
+      clockwork-native-body: 0
+      clockwork-native-crystal-glow: 2
+      clockwork-native-crystal: 3
+      light: 4
+
+- type: !PartialOnly entity
+  id: MothershipCore
+  components:
+  - type: ClockworkBorgChassisVisuals
+    replacedLayers:
+      clockwork-native-body: 0
+      clockwork-native-input: 1
+      clockwork-native-panel: 2

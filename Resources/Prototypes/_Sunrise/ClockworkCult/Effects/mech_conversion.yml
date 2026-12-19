@@ -1,0 +1,51 @@
+# Короткая перековка корпуса на существующих спрайтах свечения шестерён и искр.
+- type: entity
+  id: SunriseClockworkMechConvertEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Effects
+    color: "#FFFFFF00"
+    layers:
+    - sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+      state: ratvardoorglow
+      scale: 1.6, 1.6
+      offset: 0, 0.2
+      color: "#FFE4A9CC"
+      shader: unshaded
+    - sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+      state: ratvargearglow
+      scale: 0.7, 0.7
+      offset: -0.46, -0.25
+      shader: unshaded
+    - sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+      state: ratvargearglow
+      scale: 0.7, 0.7
+      offset: 0.46, -0.25
+      shader: unshaded
+    - sprite: Effects/sparks.rsi
+      state: sparks
+      offset: -0.45, 0.35
+      color: "#FFDB91"
+      shader: unshaded
+    - sprite: Effects/sparks.rsi
+      state: sparks
+      map: ["rightSparks"]
+      offset: 0.45, 0.35
+      color: "#FFDB91"
+      shader: unshaded
+  - type: PointLight
+    radius: 1.8
+    energy: 0.8
+    color: "#FFBC66"
+    castShadows: false
+  - type: LightFade
+    duration: 1.2
+  - type: AnimationPlayer
+  - type: EffectVisuals
+  - type: TimedDespawn
+    lifetime: 1.3
+  - type: Tag
+    tags:
+    - HideContextMenu

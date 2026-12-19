@@ -42,7 +42,7 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<SunriseThrownItemDamageComponent, ThrowDoHitEvent>(OnDoHit,
-            after: [typeof(SharedProjectileSystem), typeof(CatchableSystem)]);
+            after: [typeof(SharedProjectileSystem), typeof(Content.Shared._Sunrise.ClockworkCult.Arsenal.ClockworkArsenalSystem), typeof(CatchableSystem)]);
         SubscribeLocalEvent<SunriseThrownItemDamageComponent, ThrownEvent>(OnThrown);
         SubscribeLocalEvent<SunriseThrownItemDamageComponent, StopThrowEvent>(OnStopThrow);
     }

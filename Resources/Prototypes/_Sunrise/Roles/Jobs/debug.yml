@@ -90,3 +90,39 @@
   components:
   - type: Loadout
     prototypes: [DebugAntagjuggGear]
+
+- type: startingGear
+  id: DebugClockworkCultRobeGear
+  equipment:
+    head: SunriseClockworkHood
+    outerClothing: SunriseClockworkRobe
+    gloves: SunriseClockworkGauntlets
+    shoes: SunriseClockworkTreads
+
+- type: entity
+  save: false
+  name: Urist McClockworkRobe
+  parent: MobHuman
+  id: MobHumanClockworkRobeGear
+  components:
+  - type: ClockworkCultist
+  - type: Loadout
+    prototypes: [DebugClockworkCultRobeGear]
+
+- type: startingGear
+  id: DebugClockworkCultCuirassGear
+  equipment:
+    head: SunriseClockworkHelmet
+    outerClothing: SunriseClockworkCuirass
+    gloves: SunriseClockworkGauntlets
+    shoes: SunriseClockworkTreads
+
+- type: entity
+  save: false
+  name: Urist McClockworkCuirass
+  parent: MobHuman
+  id: MobHumanClockworkCuirassGear
+  components:
+  - type: ClockworkCultist
+  - type: Loadout
+    prototypes: [DebugClockworkCultCuirassGear]

@@ -1,0 +1,1039 @@
+- type: entity
+  parent: [BaseStructure, BaseStructureHealth]
+  id: SunriseAltarCredence
+  name: altar of credence
+  description: A massive brass altar intricately detailed with brass gears and humming with divine power.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkProgression
+    - SunriseClockworkCult
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    drawdepth: HighFloorObjects
+    layers:
+    - state: altar
+      map: ["enum.ClockworkAltarLayers.Base"]
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.05"
+        density: 190
+        mask:
+        - TableMask
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 2
+            max: 4
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+    tool: SunriseClockworkAnchoring
+    delay: 0
+  - type: InteractionOutline
+  - type: ClockworkStructure
+    acceleratesEnchanting: true
+    disguiseSound:
+      path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
+      params:
+        maxDistance: 8
+  - type: ClockworkAltar
+    excludedSpecies: [HumanoidXeno, Abductor, Predator, Demon, SunriseClockworkGolem]
+    soulConsumption:
+      deleteTarget: true
+      requireMind: false
+      searchForOfflineSoul: true
+      ghostCheckOverride: true
+      bodyRemainsPrototype: Ash
+      remainsAtVessel: true
+    convertPower: 200
+    soulExtractPower: 600
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ClockworkAltarVisuals.State:
+        enum.ClockworkAltarLayers.Base:
+          Off: { state: altar-off }
+          Idle: { state: altar }
+          Active: { state: altar-fast }
+  - type: Strap
+    position: Down
+    rotation: -90
+    buckleOffsets:
+    - "0, 0"
+  - type: Construction
+    graph: SunriseAltarCredence
+    node: completed
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: Disguisable
+    revealOnDamage: false
+    revealOnUnanchor: false
+    revealOnInteractUsing: false
+    disguisePrototypes:
+    - PottedPlant0
+    - Chair
+    - Stool
+    - GrilleBroken
+
+- type: entity
+  parent: [BaseStructure, BaseStructureHealth]
+  id: SunriseHeraldsBeacon
+  name: herald's beacon
+  description: A towering brass beacon that resonates with the celestial energy of the Justiciar.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    layers:
+    - state: beacon
+      map: ["enum.HeraldsBeaconLayers.Base"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.HeraldsBeaconVisuals.State:
+        enum.HeraldsBeaconLayers.Base:
+          Off: { state: beacon-off }
+          On: { state: beacon }
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/creepyshriek.ogg
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 2
+            max: 5
+  - type: Transform
+    anchored: true
+  - type: InteractionOutline
+  - type: ClockworkStructure
+    acceleratesEnchanting: true
+  - type: AreaEffect
+    automatic: false
+    radius: 5
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBeaconHealing
+  - type: HeraldsBeacon
+    powerPerPulse: 5
+  - type: Construction
+    graph: SunriseHeraldsBeacon
+    node: completed
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: PointLight
+    radius: 3.5
+    energy: 1.5
+    color: "#ffdd66"
+
+- type: entity
+  parent: [BaseStructure, BaseStructureHealth]
+  id: SunriseRatvarWorkshop
+  name: workshop of ratvar
+  description: A divine forge and assembly station dedicated to the crafting of Ratvarian armaments and mechanisms.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    layers:
+    - state: workshop
+      map: ["enum.ClockworkWorkshopLayers.Base"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ClockworkWorkshopVisuals.State:
+        enum.ClockworkWorkshopLayers.Base:
+          Off: { state: workshop-off }
+          Idle: { state: workshop }
+          Working: { state: workshop_m }
+          Inserting: { state: workshop_b }
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 220
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 3
+            max: 4
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+    tool: SunriseClockworkAnchoring
+    delay: 0
+  - type: InteractionOutline
+  - type: ClockworkStructure
+    acceleratesEnchanting: true
+  - type: Lathe
+    staticPacks:
+    - SunriseClockworkWorkshopStatic
+    producingSound:
+      path: /Audio/_Sunrise/ClockworkCult/steam_whoosh.ogg
+  - type: ClockworkWorkshop
+    whitelist:
+      components:
+      - ClockworkCultist
+  - type: Construction
+    graph: SunriseRatvarWorkshop
+    node: completed
+  - type: MaterialStorage
+    insertOnInteract: true
+    materialWhiteList:
+    - Brass
+  - type: ActivatableUI
+    key: enum.LatheUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.LatheUiKey.Key:
+        type: LatheBoundUserInterface
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: Disguisable
+    revealOnDamage: false
+    revealOnUnanchor: false
+    revealOnInteractUsing: false
+    disguisePrototypes:
+    - Rack
+    - Table
+    - TableWood
+    - LockerSteel
+    - Girder
+    - Bookshelf
+
+- type: entity
+  parent: [BaseStructure, BaseStructureHealth]
+  id: SunriseHeartOfRatvar
+  name: the heart of ratvar
+  description: A colossal mechanism of pulsing celestial brass resembling an anatomical heart. Its rhythmic ticking echoes through reality itself.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/ClockworkCult/Structures/clockheart.rsi
+    layers:
+    - state: heart
+      map: ["base"]
+    - state: heart_dialcurse
+      map: ["curse_dial"]
+    - state: heart_curse_upper
+      map: ["curse_upper"]
+    - state: heart_curse_lower
+      map: ["curse_lower"]
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 1.35
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 3000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 10
+            max: 20
+  - type: Transform
+    anchored: true
+  - type: Appearance
+  - type: InteractionOutline
+  - type: ClockworkStructure
+    acceleratesEnchanting: true
+  - type: WorldConversionPulse
+    enabled: true
+    automatic: false
+    interval: 0
+    conversionMap: ClockworkWorldConversion
+    convertArea: true
+    requireAnchored: false
+  - type: AreaEffect
+    automatic: false
+    radius: 5
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBasicHealing
+  - type: HeartOfRatvar
+    pulseInterval: 30
+    tickInterval: 4
+    captureRange: 3.0
+    captureRangeStep: 2.0
+    summonArkPowerCost: 250
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.5
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantHeartEmp
+    - ClockworkEnchantHeartHeal
+    - ClockworkEnchantHeartStun
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: PointLight
+    radius: 5.0
+    energy: 2.0
+    color: "#ffaa00"
+
+- type: entity
+  id: SunriseEffectHeartPulse
+  name: heart pulse
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Structures/clockheart.rsi
+    drawdepth: Effects
+    layers:
+    - state: pulse
+      shader: unshaded
+      loop: false
+      map: [pulse]
+  - type: ClockworkHeartPulse
+  - type: TimedDespawn
+    lifetime: 0.9
+
+- type: entity
+  parent: [BaseStructure, BaseStructureHealth]
+  id: SunriseArkOfClockworkJusticar
+  name: ark of the clockwork justiciar
+  description: A towering, roaring amalgamation of brass gears and celestial spires anchoring a massive gateway into Reebe.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Structures/clockheart.rsi
+    layers:
+    - sprite: _Sunrise/ClockworkCult/Effects/clockwork_reconstruct_96x96.rsi
+      state: clockwork_gateway_active
+      shader: unshaded
+      visible: false
+      map: ["gateway"]
+    - state: summoning_stage_1
+      map: ["base"]
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 1.35
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Transform
+    anchored: true
+  - type: InteractionOutline
+  - type: ClockworkStructure
+    acceleratesEnchanting: true
+  - type: WorldConversionPulse
+    enabled: true
+    automatic: false
+    interval: 0
+    conversionMap: ClockworkWorldConversion
+    convertArea: true
+    requireAnchored: false
+  - type: AreaEffect
+    automatic: false
+    radius: 5
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBasicHealing
+  - type: ArkOfClockworkJusticar
+    clearanceEffects:
+    - !type:NestedEffect
+      proto: SunriseClockworkArkClearance
+    countdownDuration: 180
+    pulseInterval: 5
+    pulseRange: 8.0
+    effectTickInterval: 1
+    powerPerTick: 10
+    disruptionDelay: 2.7
+    breachDuration: 12.5
+    ratvarPrototype: SunriseRatvarJusticiar
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: PointLight
+    radius: 8.0
+    energy: 3.5
+    color: "#ffaa00"
+
+- type: entity
+  parent: [BaseStructure, SunriseBaseClockworkPart]
+  id: SunriseClockworkSealDial
+  name: big brass dial
+  description: A massive brass dial inscribed with celestial runes. Must be dragged to the Heart of Ratvar to break its primary seal.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: ratvarpart1
+  - type: Physics
+    bodyType: Dynamic
+    linearDamping: 10.0
+    angularDamping: 10.0
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        density: 65
+        mask:
+        - Impassable
+        layer: []
+  - type: Transform
+    anchored: false
+  - type: Pullable
+  - type: InteractionOutline
+  - type: ClockworkPart
+    partType: Dial
+
+- type: entity
+  parent: [BaseItem, SunriseBaseClockworkPart]
+  id: SunriseClockworkSealUpper
+  name: upper brass mechanism
+  description: An intricate brass escapement and crown gear, pulsating with holy energy. Must be installed into the Heart of Ratvar after the dial.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: ratvarpart3
+  - type: Item
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    size: Huge
+  - type: ClockworkPart
+    partType: Upper
+  - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
+
+- type: entity
+  parent: [BaseItem, SunriseBaseClockworkPart]
+  id: SunriseClockworkSealLower
+  name: lower brass mechanism
+  description: A dense cluster of planetary gearsets and brass counterweights. Must be installed into the Heart of Ratvar after the dial.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkRitual
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: ratvarpart2
+  - type: Item
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    size: Huge
+  - type: ClockworkPart
+    partType: Lower
+  - type: RestrictedFactionEquipment
+    hostileFactions: [BloodCult]
+    igniteHostile: true
+
+- type: entity
+  parent: [BaseStructure, BaseStructureHealth]
+  id: SunriseCogscarabFabricator
+  name: cogscarab fabricator
+  description: A whirring mechanical vat designed to forge and assemble cogscarab scout drones for the Ratvarian host.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/ClockworkCult/Structures/structures.rsi
+    layers:
+    - state: fabricator
+      map: ["enum.CogscarabFabricatorLayers.Base"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CogscarabFabricatorVisuals.State:
+        enum.CogscarabFabricatorLayers.Base:
+          Off: { state: fabricator-off }
+          On: { state: fabricator }
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Sunrise/ClockworkCult/forge_destroy.ogg
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 2
+            max: 5
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+    tool: SunriseClockworkAnchoring
+    delay: 0
+  - type: InteractionOutline
+  - type: ClockworkStructure
+    acceleratesEnchanting: true
+  - type: CogscarabFabricator
+  - type: Construction
+    graph: SunriseCogscarabFabricator
+    node: completed
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: Disguisable
+    revealOnDamage: false
+    revealOnUnanchor: false
+    revealOnInteractUsing: false
+    disguisePrototypes:
+    - Rack
+    - Table
+    - TableWood
+    - LockerSteel
+    - Girder
+    - Bookshelf
+
+- type: entity
+  parent: [BaseStructureDynamic, BaseStructureHealth]
+  id: SunriseWallGear
+  name: massive gear
+  description: A massive brass gear embedded into the structure. Effectively serves as a girder for celestial architecture.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/ClockworkCult/Objects/items.rsi
+    state: gear
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 100
+        mask:
+        - MachineMask
+        layer:
+        - LowImpassable
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 1
+            max: 1
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+    tool: SunriseClockworkAnchoring
+    delay: 0
+  - type: InteractionOutline
+  - type: ClockworkStructure
+  - type: Construction
+    graph: SunriseWallGear
+    node: gear
+  - type: FloorMaterialCost
+    material: Brass
+    floor: FloorBrass
+    amount: 1
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+
+- type: entity
+  parent: RegalWindow
+  id: WindowClockwork
+  name: clockwork window
+  description: A reinforced window framed with intricate brass and etched with celestial geometry.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Construction
+    graph: SunriseWindowClockwork
+    node: completed
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+
+- type: entity
+  parent: WindowReinforcedDirectional
+  id: SunriseWindowClockworkDirectional
+  name: directional clockwork window
+  description: A directional reinforced window framed with celestial brass.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/Structures/Windows/directional.rsi
+    state: clock_window
+  - type: Icon
+    sprite: _Sunrise/Structures/Windows/directional.rsi
+    state: clock_window
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+
+- type: entity
+  parent: WindowReinforcedDirectionalCorner
+  id: SunriseWindowClockworkDirectionalCorner
+  name: directional clockwork window
+  suffix: Corner
+  description: A corner directional reinforced window framed with celestial brass.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: Structures/Windows/directional.rsi
+    state: clock_window_corner
+  - type: Icon
+    sprite: Structures/Windows/directional.rsi
+    state: clock_window_corner
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+
+- type: entity
+  # У WallBrass есть собственное разрушение при 150 урона и переход к обычной балке.
+  parent: [BaseWall, BaseStructureHealth]
+  id: WallClock
+  name: clockwork wall
+  description: A resilient wall forged of brass gears and celestial metal.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: Structures/Walls/brass.rsi
+  - type: Icon
+    sprite: Structures/Walls/brass.rsi
+  - type: IconSmooth
+    key: walls
+    base: brass
+  - type: Damageable
+    damageModifierSet: BrassMod
+  - type: ClockworkCultWall
+  - type: RCDDeconstructable
+    cost: 8
+    delay: 4
+    fx: EffectRCDDeconstruct4
+  - type: Construction
+    graph: SunriseWallGear
+    node: wallClock
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: gear
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+
+- type: entity
+  parent: WallClock
+  id: WallClockReinforced
+  name: reinforced clockwork wall
+  description: A heavily reinforced brass wall interlaced with spinning celestial mechanisms.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Damageable
+    damageModifierSet: Metallic
+
+- type: entity
+  parent: [BaseWall, BaseStructureHealth]
+  id: WallClockFalse
+  name: clockwork wall
+  description: A resilient wall forged of brass gears and celestial metal.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Structures/Walls/brass.rsi
+    drawdepth: Walls
+    layers:
+    - sprite: _Sunrise/ClockworkCult/Structures/false_wall.rsi
+      state: closed
+      map: ["enum.DoorVisualLayers.Base"]
+      visible: false
+  - type: Icon
+    sprite: Structures/Walls/brass.rsi
+    state: full
+  - type: AnimationPlayer
+  - type: Appearance
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.46,-0.46,0.46,0.46"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Door
+    bumpOpen: false
+    clickOpen: true
+    canCrush: false
+    performCollisionCheck: false
+    occludes: true
+    changeAirtight: true
+    openDrawDepth: Walls
+    closedDrawDepth: Walls
+    closeTimeOne: 0.2
+    closeTimeTwo: 0.2
+    openTimeOne: 0.2
+    openTimeTwo: 0.2
+    openingAnimationTime: 0.4
+    closingAnimationTime: 0.4
+  - type: IconSmooth
+    key: walls
+    base: brass
+  - type: ClockworkFalseWall
+  - type: InteractionPopup
+    onHand: false
+  - type: Construction
+    graph: SunriseWallGear
+    node: wallClockFalse
+  - type: Damageable
+    damageModifierSet: BrassMod
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 1
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: gear
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: Tag
+    tags:
+    - Structure
+    - ForceNoFixRotations
+
+- type: entity
+  parent: BaseSecretDoor
+  id: SunriseWallSolidFalse
+  name: solid wall
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: InteractionPopup
+    interactSuccessString: wall-knock
+    interactSuccessSound:
+      path: /Audio/_Sunrise/Structures/Walls/genhit.ogg
+      params:
+        volume: -12
+        variation: 0.05
+  - type: RCDDeconstructable
+    cost: 8
+    delay: 4
+    fx: EffectRCDDeconstruct4
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+    flags: None
+  - type: Door
+    performCollisionCheck: false
+    occludes: true
+    changeAirtight: true
+    openingAnimationTime: 0.4
+    closingAnimationTime: 0.4
+  - type: ClockworkFalseWall
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    allowWithoutUser: false
+
+- type: entity
+  id: SunriseEffectClockworkSteam
+  name: steam
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.0
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: Effects/chemsmoke.rsi
+    state: chemsmoke_white
+    scale: 0.5, 0.5
+    drawdepth: Effects
+
+- type: entity
+  id: BaseSunriseClockworkConvertEffect
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.80
+  - type: Transform
+    noRot: true
+    anchored: true
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+  - type: PointLight
+    radius: 2.0
+    energy: 1.5
+    color: "#ffaa00"
+    castShadows: false
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkFloorConvertEffect
+  name: ratvar's light
+  description: A warm golden flash reshaping the floor into celestial brass.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: HighFloorObjects
+    layers:
+    - state: ratvarfloorglow
+      shader: unshaded
+    - state: ratvarbeamglow
+      shader: unshaded
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkWallConvertEffect
+  name: ratvar's light
+  description: A warm golden flash forging the wall into clockwork brass.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+    layers:
+    - state: ratvarwallglow
+      shader: unshaded
+    - state: ratvarbeamglow
+      shader: unshaded
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkDoorConvertEffect
+  name: ratvar's light
+  description: A warm golden flash reshaping the airlock into brass mechanisms.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+    layers:
+    - state: ratvardoorglow
+      shader: unshaded
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkWindowConvertEffect
+  name: ratvar's light
+  description: A warm golden flash framing the window in celestial brass.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+    layers:
+    - state: ratvarwindowglow
+      shader: unshaded
+
+- type: entity
+  parent: BaseSunriseClockworkConvertEffect
+  id: SunriseClockworkGearConvertEffect
+  name: ratvar's light
+  description: A warm golden flash twisting metal into celestial brasswork.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Effects/clockwork_convert.rsi
+    netsync: false
+    drawdepth: Effects
+    layers:
+    - state: ratvargearglow
+      shader: unshaded

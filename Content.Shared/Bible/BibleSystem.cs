@@ -87,6 +87,11 @@ public sealed partial class BibleSystem : EntitySystem
         if (!TryComp<UseDelayComponent>(ent, out var useDelay) || _delay.IsDelayed((ent, useDelay)))
             return;
 
+        // Sunrise added start - удар Библией по полу раскрывает постройки Ратвара
+        if (TryRevealClockworkStructures(args, ent, useDelay))
+            return;
+        // Sunrise added end
+
         if (args.Target == null || args.Target == args.User || !_mobState.IsAlive(args.Target.Value))
             return;
 

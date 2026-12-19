@@ -1,0 +1,29 @@
+- type: siliconLaw
+  id: RatvarLaw0
+  order: 0
+  lawString: ratvar-law-0
+
+- type: siliconLaw
+  id: RatvarLaw1
+  order: 1
+  lawString: ratvar-law-1
+
+- type: siliconLaw
+  id: RatvarLaw2
+  order: 2
+  lawString: ratvar-law-2
+
+- type: siliconLaw
+  id: RatvarLaw3
+  order: 3
+  lawString: ratvar-law-3
+
+- type: siliconLawset
+  id: RatvarLawset
+  name: ratvar-lawset-name
+  laws:
+  - RatvarLaw0
+  - RatvarLaw1
+  - RatvarLaw2
+  - RatvarLaw3
+  obeysTo: ratvar-lawset-obeys

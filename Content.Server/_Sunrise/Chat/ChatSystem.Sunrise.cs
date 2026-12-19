@@ -25,13 +25,18 @@ public sealed partial class ChatSystem
         if (!TryComp<CollectiveMindComponent>(source, out var mind) || !mind.Minds.Contains(collectiveMind.ID))
             return;
 
+        if (collectiveMind.ID == ClockworkChannel && PrepareClockworkMessage(source, message, mind))
+            return;
+
         DeliverCollectiveMindChat(source, message, collectiveMind);
     }
 
     private void DeliverCollectiveMindChat(EntityUid source, string message, CollectiveMindPrototype collectiveMind,
         bool silent = false)
     {
-        var channelName = collectiveMind.LocalizedName;
+        var channelName = collectiveMind.ID == ClockworkChannel && IsClockworkAutomaton(source)
+            ? Loc.GetString("clockwork-chat-automaton", ("channel", collectiveMind.LocalizedName))
+            : collectiveMind.LocalizedName;
         var clients = Filter.Empty();
         var receivers = new HashSet<EntityUid>();
         var mindQuery = EntityQueryEnumerator<CollectiveMindComponent, ActorComponent>();

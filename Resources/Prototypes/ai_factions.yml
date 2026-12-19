@@ -19,6 +19,9 @@
   - BloodCult
   - Pirate
   - Soviet
+  # Sunrise added start - враждебность к Заводному культу
+  - ClockworkCult
+  # Sunrise added end
 - type: npcFaction
   id: NanoTrasen
   hostile:
@@ -38,6 +41,9 @@
   - BloodCult
   - Pirate
   - Soviet
+  # Sunrise added start - враждебность к Заводному культу
+  - ClockworkCult
+  # Sunrise added end
 - type: npcFaction
   id: Mouse
   hostile:
@@ -88,6 +94,9 @@
   - BloodCult
   - Pirate
   - Soviet
+  # Sunrise added start - враждебность к Заводному культу
+  - ClockworkCult
+  # Sunrise added end
 
 - type: npcFaction
   id: SimpleNeutral
@@ -112,6 +121,9 @@
   - BloodCult
   - Pirate
   - Soviet
+  # Sunrise added start - враждебность к Заводному культу
+  - ClockworkCult
+  # Sunrise added end
 - type: npcFaction
   id: Xeno
   hostile:
@@ -133,6 +145,9 @@
   - BloodCult
   - Pirate
   - Soviet
+  # Sunrise added start - враждебность к Заводному культу
+  - ClockworkCult
+  # Sunrise added end
 - type: npcFaction
   id: Zombie
   hostile:
@@ -155,6 +170,9 @@
   - BloodCult
   - Pirate
   - Soviet
+  # Sunrise added start - враждебность к Заводному культу
+  - ClockworkCult
+  # Sunrise added end
 - type: npcFaction
   id: Revolutionary
   hostile:
@@ -172,6 +190,9 @@
   - BloodCult
   - Pirate
   - Soviet
+  # Sunrise added start - враждебность к Заводному культу
+  - ClockworkCult
+  # Sunrise added end
 - type: npcFaction
   id: AllHostile
   hostile:
@@ -196,6 +217,9 @@
   - BloodCult
   - Pirate
   - Soviet
+  # Sunrise added start - враждебность к Заводному культу
+  - ClockworkCult
+  # Sunrise added end
 - type: npcFaction
   id: Wizard
   hostile:

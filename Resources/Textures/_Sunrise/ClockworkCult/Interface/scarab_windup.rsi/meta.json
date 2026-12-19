@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "windup_display-1"
+    },
+    {
+      "name": "windup_display-2"
+    },
+    {
+      "name": "windup_display-3"
+    },
+    {
+      "name": "windup_display-4"
+    },
+    {
+      "name": "windup_display-5"
+    },
+    {
+      "name": "windup_display-6"
+    }
+  ]
+}

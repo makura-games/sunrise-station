@@ -8,6 +8,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Utility;
 using Robust.Shared.Prototypes;
 using Content.Server._Sunrise.AssaultOps;
+using Content.Server._Sunrise.ClockworkCult.GameRule;
 using Content.Server._Sunrise.FleshCult.GameRule;
 using Content.Server._Sunrise.BloodCult.GameRule;
 using Content.Server._Sunrise.GameTicking.Rules.Components;
@@ -15,13 +16,10 @@ using Content.Server._Sunrise.GameTicking.Rules.Components;
 // ReSharper disable once CheckNamespace
 namespace Content.Server.Administration.Systems;
 
-/// <summary>
-/// Sunrise — admin smite verb that assigns all Traitor antagonists a kill objective
-/// targeting the selected player.
-/// </summary>
 public sealed partial class AdminVerbSystem
 {
     private static readonly EntProtoId DefaultAssaultOpsRule = "AssaultOps";
+    private static readonly EntProtoId DefaultClockworkCultRule = "ClockworkCult";
     private static readonly EntProtoId DefaultFleshCultRule = "FleshCult";
     private static readonly ProtoId<AntagSpecifierPrototype> DefaultFleshCultistAntag = "SunriseFleshCultist";
     private static readonly EntProtoId DefaultSELFRule = "SiliconLiberation";
@@ -43,7 +41,6 @@ public sealed partial class AdminVerbSystem
 
         var targetPlayer = targetActor.PlayerSession;
 
-
         // Assault Operative
         Verb assaultOperative = new()
         {
@@ -63,7 +60,7 @@ public sealed partial class AdminVerbSystem
         // Flesh Cultists
         Verb fleshCultist = new()
         {
-            Text = "Make Flesh Cultist",
+            Text = Loc.GetString("admin-verb-text-make-flesh-cultist"),
             Category = VerbCategory.Antag,
             Icon = new SpriteSpecifier.Texture(
                 new ResPath("_Sunrise/FleshCult/Interface/Actions/fleshCultistFleshHeart.png")),
@@ -90,6 +87,21 @@ public sealed partial class AdminVerbSystem
             Message = Loc.GetString("admin-verb-make-cultist"),
         };
         args.Verbs.Add(bloodCultist);
+
+        // Заводные культисты
+        Verb clockworkCultist = new()
+        {
+            Text = Loc.GetString("admin-verb-text-make-clockwork-cultist"),
+            Category = VerbCategory.Antag,
+            Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/_Sunrise/ClockworkCult/Objects/items.rsi"), "gear"),
+            Act = () =>
+            {
+                _antag.ForceMakeAntag<ClockworkCultRuleComponent>(targetPlayer, DefaultClockworkCultRule);
+            },
+            Impact = LogImpact.High,
+            Message = Loc.GetString("admin-verb-make-clockwork-cultist"),
+        };
+        args.Verbs.Add(clockworkCultist);
 
         // SELF agent
         Verb selfAgent = new()

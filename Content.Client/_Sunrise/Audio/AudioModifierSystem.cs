@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Sunrise.AnnouncementSpeaker;
 using Content.Client.Audio;
 using Content.Client.Viewport;
 using Content.Client.Weather;
@@ -74,6 +75,7 @@ public sealed partial class AudioModifierSystem : EntitySystem
         UpdatesOutsidePrediction = true;
         UpdatesAfter.Add(typeof(AudioSystem));
         UpdatesAfter.Add(typeof(ContentAudioSystem));
+        UpdatesAfter.Add(typeof(StationAnnouncementSystem));
         UpdatesAfter.Add(typeof(WeatherSystem));
 
         Subs.CVar(_cfg, CVars.AudioRaycastLength, value => _maxRayLength = value, true);

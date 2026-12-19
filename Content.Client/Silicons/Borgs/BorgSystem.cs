@@ -34,6 +34,7 @@ public sealed partial class BorgSystem : SharedBorgSystem
 
         SubscribeLocalEvent<BorgChassisComponent, AppearanceChangeEvent>(OnBorgAppearanceChanged);
         SubscribeLocalEvent<MMIComponent, AppearanceChangeEvent>(OnMMIAppearanceChanged);
+        InitializeClockworkEyes(); // Sunrise added - обновление глаз обращённого борга при смене питания
     }
 
     public override void UpdateUI(Entity<BorgChassisComponent?> chassis)
@@ -77,6 +78,19 @@ public sealed partial class BorgSystem : SharedBorgSystem
         if (!Resolve(ent, ref ent.Comp1, ref ent.Comp2, ref ent.Comp3))
             return;
 
+        // Sunrise added start - спрайт и питание глаз раскрытого борга
+        var goldEyes = _appearance.TryGetData<bool>(ent.Owner, Content.Shared._Sunrise.ClockworkCult.Components.ClockworkBorgVisuals.GoldEyes,
+            out var revealed, ent.Comp2) && revealed;
+        if (!goldEyes)
+            RestoreClockworkEyeRsi((ent.Owner, ent.Comp3), ent.Comp1.HasMindState);
+
+        if (goldEyes && !ent.Comp1.Active)
+        {
+            _sprite.LayerSetVisible((ent.Owner, ent.Comp3), BorgVisualLayers.Light, false);
+            return;
+        }
+        // Sunrise added end
+
         if (_appearance.TryGetData<MobState>(ent.Owner, MobStateVisuals.State, out var state, ent.Comp2))
         {
             if (state != MobState.Alive)
@@ -90,6 +104,10 @@ public sealed partial class BorgSystem : SharedBorgSystem
             hasPlayer = false;
 
         _sprite.LayerSetVisible((ent.Owner, ent.Comp3), BorgVisualLayers.Light, ent.Comp1.BrainEntity != null || hasPlayer);
+        // Sunrise added start - выбор заводного состояния глаз по текущему шасси
+        if (goldEyes && TrySetClockworkEyeSprite((ent.Owner, ent.Comp3), ent.Comp1.HasMindState))
+            return;
+        // Sunrise added end
         _sprite.LayerSetRsiState((ent.Owner, ent.Comp3), BorgVisualLayers.Light, hasPlayer ? ent.Comp1.HasMindState : ent.Comp1.NoMindState);
     }
 

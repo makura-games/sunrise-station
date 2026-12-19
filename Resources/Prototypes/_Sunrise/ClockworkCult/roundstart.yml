@@ -1,0 +1,68 @@
+- type: entity
+  id: ClockworkCult
+  parent: BaseGameRule
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: GameRule
+    minPlayers: 30
+  - type: ClockworkCultRule
+    basePowerGoal: 120
+    powerRevealRatio: 0.67
+    revealVisualDelay: 20
+    needHeartPowerCostRatio: 0.6
+    ritualZonesCount: 3
+    lowpopThreshold: 70
+    lowpopPowerPerCrew: 26
+    highpopPowerPerCrew: 18
+    lowpopCrewRevealRatio: 0.35
+    highpopCrewRevealRatio: 0.25
+    workshopFactionId: Clockwork
+    clockworkFactionId: ClockworkCult
+    nanoTrasenFactionId: NanoTrasen
+  - type: AntagSelection
+    selectionTime: RuleStarted
+    lateJoinAdditional: false
+    antags:
+    - !type:SunriseThresholdAntagCount
+      minimumPlayers: 30
+      initialCount: 4
+      proto: SunriseClockworkCultist
+      playerRatio: 20
+  - type: DynamicRuleCost
+    cost: 150
+
+- type: antagSpecifier
+  parent: CommandBlacklistedAntag
+  id: SunriseClockworkCultist
+  prefRoles: [ ClockworkCultist ]
+  briefing:
+    text: clockwork-cult-greeting
+    color: "#ffc83b"
+    sound: "/Audio/_Sunrise/ClockworkCult/clockcult.ogg"
+  startingGear: SunriseClockworkCultistGear
+  blacklist:
+    components:
+    - BibleUser
+    - MindShield
+    - MindShieldStatus
+  components:
+  - type: ClockworkCultist
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: CollectiveMind
+    minds:
+    - ClockworkCult
+  - type: NpcFactionMember
+    factions:
+    - ClockworkCult
+  - type: StatusIcon
+  mindRoles:
+  - MindRoleClockworkCultist
+
+- type: startingGear
+  id: SunriseClockworkCultistGear
+  storage:
+    back:
+    - SunriseClockworkSlab
+    - SheetBrass10

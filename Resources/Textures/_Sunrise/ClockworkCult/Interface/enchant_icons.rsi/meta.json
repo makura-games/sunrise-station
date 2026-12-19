@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "slab_enchant_1"
+    },
+    {
+      "name": "slab_enchant_2"
+    },
+    {
+      "name": "slab_enchant_3"
+    },
+    {
+      "name": "slab_enchant_4"
+    },
+    {
+      "name": "slab_enchant_5"
+    },
+    {
+      "name": "slab_enchant_6"
+    },
+    {
+      "name": "shard_enchant_1"
+    },
+    {
+      "name": "shard_enchant_2"
+    },
+    {
+      "name": "shard_enchant_3"
+    },
+    {
+      "name": "robe_enchant_1"
+    },
+    {
+      "name": "robe_enchant_2"
+    },
+    {
+      "name": "cuirass_enchant_1"
+    },
+    {
+      "name": "cuirass_enchant_2"
+    },
+    {
+      "name": "cuirass_enchant_3"
+    },
+    {
+      "name": "gauntlets_enchant_1"
+    },
+    {
+      "name": "gauntlets_enchant_2"
+    },
+    {
+      "name": "gauntlets_enchant_3"
+    }
+  ]
+}

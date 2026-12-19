@@ -1,0 +1,11 @@
+- type: turretControl
+  id: SunriseClockworkTurretControl
+  priority: 10
+  controllerWhitelist:
+    components:
+    - ClockworkCultist
+  targetBlacklist:
+    components:
+    - ClockworkCultist
+  fireMode: BulletEnergyTurretLaser
+  visualStyle: Clockwork

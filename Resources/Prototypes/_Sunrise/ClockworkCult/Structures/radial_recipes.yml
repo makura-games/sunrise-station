@@ -1,0 +1,102 @@
+- type: radialStructureRecipe
+  id: ClockworkRecipeAltarCredence
+  category: ClockworkCult
+  name: clockwork-structure-altar-credence
+  resultConstruction: SunriseAltarCredence
+  resultPrototype: SunriseAltarCredence
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Structures/structures.rsi
+    state: altar
+
+- type: radialStructureRecipe
+  id: ClockworkRecipeHeraldsBeacon
+  category: ClockworkCult
+  name: clockwork-structure-heralds-beacon
+  requiresFreeClockworkArea: true
+  resultConstruction: SunriseHeraldsBeacon
+  resultPrototype: SunriseHeraldsBeacon
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Structures/structures.rsi
+    state: beacon
+
+- type: radialStructureRecipe
+  id: ClockworkRecipeRatvarWorkshop
+  category: ClockworkCult
+  name: clockwork-structure-ratvar-workshop
+  resultConstruction: SunriseRatvarWorkshop
+  resultPrototype: SunriseRatvarWorkshop
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Structures/structures.rsi
+    state: workshop
+
+- type: radialStructureRecipe
+  id: ClockworkRecipeCogscarabFabricator
+  category: ClockworkCult
+  name: clockwork-structure-cogscarab-fabricator
+  blockCogscarabBuilder: true
+  resultConstruction: SunriseCogscarabFabricator
+  resultPrototype: SunriseCogscarabFabricator
+  maxCountPerMap: 2
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Structures/structures.rsi
+    state: fabricator
+
+- type: radialStructureRecipe
+  id: ClockworkRecipeWallGear
+  category: ClockworkCult
+  name: clockwork-structure-wall-gear
+  resultConstruction: SunriseWallGear
+  resultPrototype: SunriseWallGear
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+    state: gear
+
+- type: radialStructureRecipe
+  id: ClockworkRecipeTableBrass
+  category: ClockworkCult
+  name: table-brass
+  resultConstruction: TableBrass
+  resultPrototype: TableBrass
+  icon:
+    sprite: /Textures/Structures/Furniture/Tables/brass.rsi
+    state: full
+
+- type: radialStructureRecipe
+  id: ClockworkRecipeChairBrass
+  category: ClockworkCult
+  name: chair-brass
+  resultConstruction: ChairBrass
+  resultPrototype: ChairBrass
+  icon:
+    sprite: /Textures/Structures/Furniture/chairs.rsi
+    state: brass_chair
+
+- type: radialStructureRecipe
+  id: ClockworkRecipePinionAirlock
+  category: ClockworkCult
+  name: airlock-pinion
+  resultConstruction: SunrisePinionAirlock
+  resultPrototype: PinionAirlock
+  icon:
+    sprite: /Textures/_Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
+    state: closed
+
+- type: radialStructureRecipe
+  id: ClockworkRecipePinionAirlockGlass
+  category: ClockworkCult
+  name: airlock-pinion-glass
+  resultConstruction: SunrisePinionAirlockGlass
+  resultPrototype: PinionAirlockGlass
+  icon:
+    sprite: /Textures/_Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
+    state: closed
+
+- type: radialStructureRecipe
+  id: ClockworkRecipeWindowClockwork
+  category: ClockworkCult
+  name: window-clockwork
+  resultConstruction: SunriseWindowClockwork
+  resultPrototype: WindowClockwork
+  icon:
+    sprite: /Textures/Structures/Windows/window-regal.rsi
+    state: full

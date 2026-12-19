@@ -125,7 +125,7 @@ public sealed partial class ApcSystem : EntitySystem
             return;
         }
 
-        if (_accessReader.IsAllowed(args.Actor, ent))
+        if (CanOperateBreaker(ent, args.Actor)) // Sunrise edit - установленная шестерня меняет доступ к рубильнику
         {
             ApcToggleBreaker(ent, ent.Comp, user: args.Actor);
         }
