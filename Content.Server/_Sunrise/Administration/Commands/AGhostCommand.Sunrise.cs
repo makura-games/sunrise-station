@@ -1,10 +1,12 @@
 using Content.Server.Administration.Managers;
-using Robust.Server.GameObjects;
 using Robust.Shared.Player;
 
+// ReSharper disable once CheckNamespace
 namespace Content.Server.Administration.Commands;
 
-// Дополнение команды aghost для подписи имени призрака административной должностью.
+/// <summary>
+/// Дополнение команды aghost для подписи имени призрака административной должностью.
+/// </summary>
 public sealed partial class AGhostCommand
 {
     [Dependency] private IAdminManager _admin = default!;

@@ -120,7 +120,7 @@ public sealed partial class AGhostCommand : LocalizedCommands
             mindSystem.TransferTo(mindId, ghost, mind: mind);
         }
 
-        ApplyAdminTitle(player!, ghost, metaDataSystem); // Sunrise added - подписываем агоста его админской должностью, чтобы его было видно среди других призраков
+        ApplyAdminTitle(player, ghost, metaDataSystem); // Sunrise added - подписываем агоста его админской должностью, чтобы его было видно среди других призраков
 
         var comp = _entities.GetComponent<GhostComponent>(ghost);
         ghostSystem.SetCanReturnToBody((ghost, comp), canReturn);
