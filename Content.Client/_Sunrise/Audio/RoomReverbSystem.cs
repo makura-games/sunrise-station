@@ -321,7 +321,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
             if (_physicsQuery.TryComp(ent, out var physics) &&
                 physics.CanCollide &&
-                (physics.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
+                (physics.CollisionLayer & (int)CollisionGroup.Impassable) != 0)
             {
                 return true;
             }
@@ -363,7 +363,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
         _tables.Clear();
         _lookup.GetEntitiesInRange(coords, SoftRadius, _tables);
 
-        var softness = (total > 0 ? soft / (float) total : 0f)
+        var softness = (total > 0 ? soft / (float)total : 0f)
             + (_seats.Count * SeatSoftness)
             + (_tables.Count * TableSoftness);
 
@@ -450,7 +450,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
             if (audio.Global || audio.Auxiliary != null || _dryFiles.Contains(audio.FileName))
                 continue;
 
-            ((IAudioSource) audio).SetAuxiliary(slot.Auxiliary);
+            ((IAudioSource)audio).SetAuxiliary(slot.Auxiliary);
             attached++;
         }
 
@@ -480,7 +480,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
         while (query.MoveNext(out var audio))
         {
             if (audio.Auxiliary == null)
-                ((IAudioSource) audio).SetAuxiliary(null);
+                ((IAudioSource)audio).SetAuxiliary(null);
         }
     }
 
