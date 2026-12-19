@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Content.Shared.CartridgeLoader;
 using Robust.Shared.Serialization;
 
@@ -18,7 +19,7 @@ public sealed class MessengerUiMessageEvent : CartridgeMessageEvent
     public readonly string? ChatId;
     public readonly bool? IsMuted;
     public readonly long? MessageId;
-    public readonly string? ImagePath;
+    public readonly PhotoLink? Photo;
 
     public MessengerUiMessageEvent(
         MessengerUiAction action,
@@ -30,7 +31,7 @@ public sealed class MessengerUiMessageEvent : CartridgeMessageEvent
         string? chatId = null,
         bool? isMuted = null,
         long? messageId = null,
-        string? imagePath = null)
+        PhotoLink? photo = null)
     {
         Action = action;
         RecipientId = recipientId;
@@ -41,7 +42,7 @@ public sealed class MessengerUiMessageEvent : CartridgeMessageEvent
         ChatId = chatId;
         IsMuted = isMuted;
         MessageId = messageId;
-        ImagePath = imagePath;
+        Photo = photo;
     }
 }
 

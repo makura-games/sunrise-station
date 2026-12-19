@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Content.Server._Sunrise.Messenger;
 using Content.Shared._Sunrise.Messenger;
 using Content.Shared.CartridgeLoader;
@@ -25,10 +26,13 @@ public sealed partial class MessengerCartridgeSystem
         switch (message.Action)
         {
             case MessengerUiAction.SendMessage:
-                if (message.Content != null && HasMessagePayload(message.Content, message.ImagePath))
+                if (message.Content != null && HasMessagePayload(message.Content, message.Photo))
                 {
+                    if (message.Photo is { } link && !_photoStore.CanAttach(args.User, link, loaderUid))
+                        return;
+
                     RaiseMessengerMessageSent(message.Actor, loaderUid, message.RecipientId, message.GroupId);
-                    SendMessage(uid, component, loaderUid, deviceNetwork, message.RecipientId, message.GroupId, message.Content, message.ImagePath);
+                    SendMessage(uid, component, loaderUid, deviceNetwork, message.RecipientId, message.GroupId, message.Content, message.Photo);
                 }
                 break;
             case MessengerUiAction.CreateGroup:
@@ -78,28 +82,14 @@ public sealed partial class MessengerCartridgeSystem
                     TogglePin(uid, component, message.ChatId);
                 break;
             case MessengerUiAction.RequestPhotos:
-                RequestPhotos(uid, component, loaderUid);
+                UpdateUiState(uid, loaderUid, component, _photoStore.AttachmentGallery(args.User, loaderUid));
                 break;
         }
     }
 
-    private void RequestPhotos(EntityUid uid, MessengerCartridgeComponent component, EntityUid loaderUid)
-    {
-        var photoGallery = new Dictionary<string, PhotoMetadata>();
+    [Dependency] private Content.Server._Sunrise.Photography.PhotoStoreSystem _photoStore = default!;
 
-        foreach (var cartridgeUid in _cartridgeLoader.GetDiskPrograms(loaderUid))
-        {
-            if (TryComp<PhotoCartridgeComponent>(cartridgeUid, out var photoComp))
-            {
-                photoGallery = photoComp.PhotoGallery;
-                break;
-            }
-        }
-
-        UpdateUiState(uid, loaderUid, component, photoGallery);
-    }
-
-    private void SendMessage(EntityUid uid, MessengerCartridgeComponent component, EntityUid loaderUid, DeviceNetworkComponent deviceNetwork, string? recipientId, string? groupId, string content, string? imagePath = null)
+    private void SendMessage(EntityUid uid, MessengerCartridgeComponent component, EntityUid loaderUid, DeviceNetworkComponent deviceNetwork, string? recipientId, string? groupId, string content, PhotoLink? photo = null)
     {
         if (component.ServerAddress == null || !component.IsRegistered)
             return;
@@ -129,10 +119,8 @@ public sealed partial class MessengerCartridgeSystem
             ["group_id"] = groupId ?? string.Empty
         };
 
-        if (!string.IsNullOrEmpty(imagePath))
-        {
-            messagePayload["image_path"] = imagePath;
-        }
+        if (photo is { } link)
+            messagePayload["photo"] = link;
 
         var payload = new NetworkPayload
         {
@@ -144,9 +132,9 @@ public sealed partial class MessengerCartridgeSystem
         RestoreFrequency(loaderUid, pdaDevice, originalFreq);
     }
 
-    private static bool HasMessagePayload(string content, string? imagePath)
+    private static bool HasMessagePayload(string content, PhotoLink? photo)
     {
-        return !string.IsNullOrWhiteSpace(content) || !string.IsNullOrWhiteSpace(imagePath);
+        return !string.IsNullOrWhiteSpace(content) || photo != null;
     }
 
     private void RaiseMessengerMessageSent(EntityUid actor, EntityUid pdaUid, string? recipientId, string? groupId)

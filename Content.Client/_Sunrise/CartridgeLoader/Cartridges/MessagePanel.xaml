@@ -47,18 +47,7 @@
             <RichTextLabel
                 Name="ContentLabel"
                 HorizontalExpand="True" />
-            <ContainerButton
-                Name="ImageButton"
-                HorizontalExpand="True"
-                Visible="False"
-                Margin="0,4,0,0">
-                <PanelContainer Name="ImageBorder" HorizontalExpand="True">
-                    <TextureRect
-                        Name="ImagePreview"
-                        HorizontalExpand="True"
-                        Stretch="KeepAspect" />
-                </PanelContainer>
-            </ContainerButton>
+            <PanelContainer Name="ImageBorder" HorizontalExpand="True" Visible="False" Margin="0,4,0,0"/>
         </BoxContainer>
         <TextureRect
             Name="ReadStatusIcon"
