@@ -12,7 +12,7 @@ using Robust.Shared.Containers;
 
 namespace Content.Client.DoAfter;
 
-public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - границы индикаторов для попапов
+public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - поддержка анимаций для наблюдателей
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
@@ -80,6 +80,7 @@ public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - гран�
 
         var bounds = args.WorldAABB.Enlarged(5f);
         var localEnt = _player.LocalSession?.AttachedEntity;
+        var observed = GetObservedTarget(localEnt); // Sunrise added - определяем цель наблюдения один раз за кадр
 
         var metaQuery = _entManager.GetEntityQuery<MetaDataComponent>();
         var enumerator = _entManager.AllEntityQueryEnumerator<ActiveDoAfterComponent, DoAfterComponent, SpriteComponent, TransformComponent>();
@@ -119,9 +120,27 @@ public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - гран�
 
             foreach (var doAfter in comp.DoAfters.Values)
             {
+                // Sunrise added start - выбор представления для исполнителя и окружающих
+                var privateToCaster = doAfter.Args.Hidden || isInContainer;
+                if (!doAfter.Args.Hidden && doAfter.Args.ObserverAnimation is { } observerAnimation)
+                {
+                    // Sunrise edit start - используем цель наблюдения, вычисленную в начале кадра
+                    // if (uid != localEnt && !IsGhostWatching(localEnt, uid))
+                    if (uid != localEnt && uid != observed)
+                    // Sunrise edit end
+                    {
+                        if (!isInContainer && ShouldShowObserverAnimation(doAfter))
+                            offset += DrawObserverAnimation(handle, (uid, sprite), doAfter, observerAnimation, time, offset);
+                        continue;
+                    }
+
+                    privateToCaster = false;
+                }
+                // Sunrise added end
+
                 // Hide some DoAfters from other players for stealthy actions (ie: thieving gloves)
                 var maxAlpha = 1f;
-                if (doAfter.Args.Hidden || isInContainer)
+                if (privateToCaster) // Sunrise edit - учитываем альтернативное представление DoAfter
                 {
                     if (uid != localEnt)
                         continue;
@@ -134,8 +153,10 @@ public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - гран�
 
                 var alpha = MathHelper.Lerp(0f, maxAlpha, (float)Math.Clamp(elapsed / MaxAlphaTime, 0.0, 1.0));
                 // fade out if doafter finished
-                if (elapsed >= doAfter.Args.Delay)
-                    alpha = MathHelper.Lerp(maxAlpha, 0f, (float)Math.Clamp((elapsed - doAfter.Args.Delay) / FadeoutAlphaTime, 0.0, 1.0));
+                // Sunrise edit start - отсчитываем затухание от фактического завершения
+                if (SharedDoAfterSystem.GetCompletionTime(doAfter) is { } completed)
+                    alpha = MathHelper.Lerp(maxAlpha, 0f, (float)Math.Clamp((time - completed) / FadeoutAlphaTime, 0.0, 1.0));
+                // Sunrise edit end
 
                 // Use the sprite itself if we know its bounds. This means short or tall sprites don't get overlapped
                 // by the bar.
@@ -157,20 +178,17 @@ public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - гран�
                 // Sunrise added end
 
                 Color color;
-                float elapsedRatio;
+                var elapsedRatio = SharedDoAfterSystem.GetProgress(doAfter, time); // Sunrise edit - отображаем накопленный прогресс
 
                 // if we're cancelled then flick red / off.
                 if (doAfter.CancelledTime != null)
                 {
-                    elapsed = doAfter.CancelledTime.Value - doAfter.StartTime;
-                    elapsedRatio = (float)Math.Min(1, elapsed.TotalSeconds / doAfter.Args.Delay.TotalSeconds);
                     var cancelElapsed = (time - doAfter.CancelledTime.Value).TotalSeconds;
                     var flash = Math.Floor(cancelElapsed / FlashTime) % 2 == 0;
                     color = GetProgressColor(0, flash ? alpha : 0);
                 }
                 else
                 {
-                    elapsedRatio = (float)Math.Min(1, elapsed.TotalSeconds / doAfter.Args.Delay.TotalSeconds);
                     color = GetProgressColor(elapsedRatio, alpha);
                 }
 
