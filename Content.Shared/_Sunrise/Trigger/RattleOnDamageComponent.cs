@@ -40,9 +40,9 @@ public sealed partial class RattleOnDamageComponent : Component
     [DataField]
     public TimeSpan Cooldown = TimeSpan.FromSeconds(15);
 
-    [ViewVariables]
+    [ViewVariables, NonSerialized]
     public bool Triggered;
 
-    [ViewVariables, AutoPausedField]
+    [ViewVariables, AutoPausedField, NonSerialized]
     public TimeSpan NextAlertTime = TimeSpan.Zero;
 }

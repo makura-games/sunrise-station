@@ -70,7 +70,7 @@ public sealed partial class RattleOnDamageSystem : EntitySystem
         ent.Comp.Triggered = true;
         ent.Comp.NextAlertTime = _timing.CurTime + ent.Comp.Cooldown;
 
-        var posText = FormattedMessage.RemoveMarkupOrThrow(_navMap.GetNearestBeaconString(ent.Owner));
+        var posText = FormattedMessage.RemoveMarkupPermissive(_navMap.GetNearestBeaconString(ent.Owner));
         var message = Loc.GetString(ent.Comp.Message, ("entity", ent.Owner), ("position", posText));
 
         EntityUid? messengerServer = null;
