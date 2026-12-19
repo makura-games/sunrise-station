@@ -1,0 +1,72 @@
+# Заготовки универсальных входных уведомлений (набор в команду) для серверов.
+# Активация на сервере: join_notices.ids = "<ID>" (можно несколько через запятую).
+
+- type: joinNotice
+  id: SunriseJoinNoticeTeamLustStation
+  title: sunrise-join-notice-team-lust-title
+  subtitle: sunrise-join-notice-team-subtitle
+  message: sunrise-join-notice-team-message
+  actionText: sunrise-join-notice-team-action
+  actionUrl: https://discord.com/channels/1499823476360613898/1499907093447315546
+  closeDelay: 5
+  priority: 500
+  scope: Lobby
+  frequency: UntilDismissed
+  showDontShowAgain: true
+
+- type: joinNotice
+  id: SunriseJoinNoticeTeamFishStation
+  title: sunrise-join-notice-team-fish-title
+  subtitle: sunrise-join-notice-team-subtitle
+  message: sunrise-join-notice-team-message
+  actionText: sunrise-join-notice-team-action
+  actionUrl: https://discord.com/channels/837289702369263676/1496182871562387667
+  closeDelay: 5
+  priority: 500
+  scope: Lobby
+  frequency: UntilDismissed
+  showDontShowAgain: true
+
+- type: joinNotice
+  id: SunriseJoinNoticeTeamScpProjectFire
+  title: sunrise-join-notice-team-fire-title
+  subtitle: sunrise-join-notice-team-subtitle
+  message: sunrise-join-notice-team-message
+  actionText: sunrise-join-notice-team-action
+  actionUrl: https://discord.com/channels/1051873590301184031/1491513823113379840
+  closeDelay: 5
+  priority: 500
+  scope: Lobby
+  frequency: UntilDismissed
+  showDontShowAgain: true
+
+# Окно уведомления об экспериментальном билде (единое, не привязано к конкретному серверу).
+# Активация на сервере: experimental_build.notice_id = "SunriseExperimentalBuild".
+# Карточки нововведений (type: experimentalBuildFeature) собираются автоматически по полю notice.
+
+- type: experimentalBuildNotice
+  id: SunriseExperimentalBuild
+  windowTitle: sunrise-experimental-build-window-title
+  title: sunrise-experimental-build-title
+  description: sunrise-experimental-build-desc
+  closeDelay: 5
+
+# Примеры карточек нововведений для экспериментального билда.
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureClockworkCult
+  notice: SunriseExperimentalBuild
+  order: 10
+  name: sunrise-exp-feature-clockwork-cult-name
+  description: sunrise-exp-feature-clockwork-cult-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureCameraRework
+  notice: SunriseExperimentalBuild
+  order: 20
+  name: sunrise-exp-feature-camera-rework-name
+  description: sunrise-exp-feature-camera-rework-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
