@@ -200,6 +200,9 @@ public sealed partial class CarpEggSystem : CarpQueenAccessSystem
 
     private void OnTileChanged(ref TileChangedEvent ev)
     {
+        if (Count<CarpEggComponent>() == 0)
+            return;
+
         if (!TryComp<MapGridComponent>(ev.Entity, out var grid))
             return;
 
@@ -415,8 +418,7 @@ public sealed partial class CarpEggSystem : CarpQueenAccessSystem
 
         foreach (var entity in nearbyEntities)
         {
-            // Check if it's a humanoid (same as MobTomatoKiller uses whitelist with HumanoidAppearanceComponent)
-            // This will match both players and AI with humanoid appearance
+            // Проверяем гуманоида аналогично MobTomatoKiller (по HumanoidProfileComponent), чтобы учитывать и игроков, и ИИ.
             if (HasComp<HumanoidProfileComponent>(entity))
             {
                 memory.RememberedFriends.Add(entity);
