@@ -132,6 +132,9 @@
             VerticalExpand="True"
             HorizontalExpand="True"
             Orientation="Vertical">
+            <!-- Sunrise edit start - отображение запаса дополнительной энергии -->
+            <Label Name="PowerLabel" Margin="5 2 5 2" HorizontalAlignment="Center" Visible="False"/>
+            <!-- Sunrise edit end -->
             <Label Text="{Loc 'lathe-menu-materials-title'}" Margin="5 5 5 5" HorizontalAlignment="Center"/>
             <PanelContainer VerticalExpand="True" StyleClasses="PanelDeep">
                 <BoxContainer

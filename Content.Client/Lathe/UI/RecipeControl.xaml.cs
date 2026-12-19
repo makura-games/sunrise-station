@@ -47,6 +47,9 @@ public sealed partial class RecipeControl : Control
     public void SetCanProduce(bool canProduce)
     {
         Button.Disabled = !canProduce;
+        // Sunrise added start - вложенная подпись должна пересчитать стиль при изменении доступности
+        RecipeName.InvalidateStyleSheet();
+        // Sunrise added end
     }
 
     public void SetDisplayControl(Control displayControl)

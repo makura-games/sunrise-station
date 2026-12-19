@@ -41,13 +41,13 @@ namespace Content.Shared.Research.Prototypes
         /// </summary>
         [DataField]
         public EntProtoId? Result;
-        // Sunrise-Start
+        // Sunrise edit start - интеграция механик Sunrise
         [DataField]
         public bool PrintTicket = false;
 
         [DataField]
         public EntProtoId TicketProtoId = "SalvageTicket";
-        // Sunrise-End
+        // Sunrise edit end
 
         [DataField]
         public Dictionary<ProtoId<ReagentPrototype>, FixedPoint2>? ResultReagents;
@@ -70,6 +70,10 @@ namespace Content.Shared.Research.Prototypes
 
         [DataField]
         public bool ApplyMaterialDiscount = true;
+
+        // Sunrise edit - стоимость рецепта в дополнительной энергии (например, энергии культа Ратвара)
+        [DataField]
+        public int PowerCost;
 
         /// <summary>
         /// List of categories used for visually sorting lathe recipes in the UI.
