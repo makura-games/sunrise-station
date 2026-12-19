@@ -66,7 +66,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
 
         // Sunrise added start - учитываем невысокие укрытия при попадании луча
         if (!_container.IsEntityOrParentInContainer(shooter))
-            result = FindCoverHit(ent.Owner, shooter, ignored, target, mapCords, args.ShotDirection, result, maxDistance);
+            result = FindCoverHit(ent.Owner, shooter, vehicle ?? shooter, target, mapCords, args.ShotDirection, result, maxDistance);
         // Sunrise added end
 
         // Sunrise edit start - проверяем отрезок импульса и перехватываем луч в полях замедления
