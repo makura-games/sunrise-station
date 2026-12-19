@@ -151,7 +151,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
         AttachActiveSources();
     }
-
     public override void Shutdown()
     {
         base.Shutdown();
