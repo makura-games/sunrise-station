@@ -191,7 +191,7 @@
 - type: experimentalBuildFeature
   id: SunriseExpFeatureParticles
   notice: SunriseExperimentalBuild
-  order: 100
+  order: 140
   name: sunrise-exp-feature-particles-name
   description: sunrise-exp-feature-particles-desc
   tag: sunrise-exp-feature-tag-new
@@ -200,7 +200,7 @@
 - type: experimentalBuildFeature
   id: SunriseExpFeatureParallax
   notice: SunriseExperimentalBuild
-  order: 110
+  order: 150
   name: sunrise-exp-feature-parallax-name
   description: sunrise-exp-feature-parallax-desc
   tag: sunrise-exp-feature-tag-rework
@@ -209,7 +209,7 @@
 - type: experimentalBuildFeature
   id: SunriseExpFeatureLighting
   notice: SunriseExperimentalBuild
-  order: 120
+  order: 160
   name: sunrise-exp-feature-lighting-name
   description: sunrise-exp-feature-lighting-desc
   tag: sunrise-exp-feature-tag-rework

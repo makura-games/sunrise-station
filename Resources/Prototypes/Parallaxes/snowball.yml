@@ -12,11 +12,13 @@
       configPath: "/Prototypes/Parallaxes/parallax_config_stars_dim-3.toml"
     slowness: 0.985
     scale: "1, 1"
-  - texture:
-      !type:ImageParallaxTextureSource
-      path: "/Textures/Parallaxes/SnowballParallaxStars.png"
-    slowness: 0.98
-    scale: "1, 1"
+  # Sunrise edit start - пиксельные звёзды из PNG заменены процедурным небом.
+  # - texture:
+  #     !type:ImageParallaxTextureSource
+  #     path: "/Textures/Parallaxes/SnowballParallaxStars.png"
+  #   slowness: 0.98
+  #   scale: "1, 1"
+  # Sunrise edit end
   - texture:
       !type:ImageParallaxTextureSource
       path: "/Textures/Parallaxes/SnowballParallaxSun.png"

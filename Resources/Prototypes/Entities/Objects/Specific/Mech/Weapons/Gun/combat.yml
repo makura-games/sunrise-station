@@ -42,7 +42,7 @@
     angleIncrease: 3
     angleDecay: 15
     burstCooldown: 0.5
-  - type: BatteryAmmoProvider
+  - type: MechAmmoProvider # Sunrise edit - питаем луч от реактора меха
     proto: XenoborgFireLaser
     fireCost: 100
   - type: Appearance

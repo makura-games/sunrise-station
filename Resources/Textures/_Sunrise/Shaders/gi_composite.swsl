@@ -1,0 +1,42 @@
+light_mode unshaded;
+blend_mode add;
+
+// Добавляет размытый отражённый свет в карту света движка.
+
+uniform highp vec2 targetSize;
+uniform highp float strength;
+
+// Карта света к этому проходу уже затемнена вне поля зрения, отражённый свет маскируется так же, иначе он виден сквозь стены.
+uniform sampler2D FOV_TEXTURE;
+uniform highp float fovEnabled;
+// Мировая позиция угла текстуры (UV 0,0) относительно глаза и мировые смещения её осей.
+uniform highp vec2 fovOrigin;
+uniform highp vec2 fovAxisX;
+uniform highp vec2 fovAxisY;
+
+const highp float PI = 3.1415926535897932384626433;
+
+highp float fovVisibility(highp vec2 diff)
+{
+    highp float angle = atan(diff.y, -diff.x) / PI;
+    highp vec2 moments = zClydeShadowDepthUnpack(texture2D(FOV_TEXTURE, vec2((angle + 1.0) / 2.0, 0.25)));
+    highp float dist = length(diff);
+    highp float lit = float(dist <= moments.x);
+    highp float variance = max(moments.y - moments.x * moments.x, 0.0);
+    highp float d = dist - moments.x;
+    return max(lit, variance / (variance + d * d));
+}
+
+void fragment()
+{
+    highp vec3 bounce = zTextureSpec(TEXTURE, FRAGCOORD.xy / targetSize).rgb * strength;
+
+    // NaN или бесконечность разошлись бы размытием движка по всей карте света; некоторые драйверы их дают.
+    if (any(notEqual(bounce, bounce)))
+        bounce = vec3(0.0);
+
+    if (fovEnabled > 0.5)
+        bounce *= fovVisibility(fovOrigin + fovAxisX * UV.x + fovAxisY * UV.y);
+
+    COLOR = vec4(clamp(bounce, vec3(-4.0), vec3(4.0)), 1.0);
+}

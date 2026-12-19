@@ -29,7 +29,6 @@ public sealed partial class ExtraTab
             DamageOverlayStructuresCheckBox,
             PopupHealing,
             PopupFractions);
-        _dependencies.Add(() => LightBloomEnabledCheckBox.Pressed, LightBloomStrengthSlider);
         Control.OptionsUpdated += UpdateDependencies;
     }
 
@@ -45,6 +44,11 @@ public sealed partial class ExtraTab
     private void UpdateDependencies()
     {
         _dependencies.Update();
+        LightBloomOptions.Visible = LightBloomEnabledCheckBox.Pressed;
+        GlobalIlluminationOptions.Visible = GlobalIlluminationCheckBox.Pressed;
+        foreach (var (toggle, strength) in _postProcessToggles)
+            strength.Visible = toggle.Pressed;
+
         _layout.UpdateToolTips();
         var type = (string?) DropDownLobbyBackgroundType.Button.SelectedMetadata ?? LobbyBackgroundRandom;
         if (_visibleBackgroundType == type)

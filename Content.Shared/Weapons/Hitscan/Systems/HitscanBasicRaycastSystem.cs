@@ -97,6 +97,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             // Sunrise added start - вычитаем путь до отражения
             RemainingRange = args.DistanceLimit is { } limit ? MathF.Max(0f, limit - distanceTried) : null,
             // Sunrise added end
+            HitPosition = result?.HitPos, // Sunrise added - частицам попадания нужна точка, в которую пришёл луч
         };
 
         var attemptEvent = new AttemptHitscanRaycastFiredEvent { Data = data };

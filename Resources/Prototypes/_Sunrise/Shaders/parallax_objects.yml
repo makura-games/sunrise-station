@@ -1,0 +1,26 @@
+# Небесные объекты параллакса. Параметры задаются из C#-источников слоёв.
+- type: shader
+  id: SunriseParallaxGlobularCluster
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_cluster.swsl"
+
+- type: shader
+  id: SunriseParallaxSun
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_sun.swsl"
+
+- type: shader
+  id: SunriseParallaxBlackHole
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_black_hole.swsl"
+
+- type: shader
+  id: SunriseParallaxSpiralGalaxy
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_galaxy.swsl"
+
+# Звёздное небо одним проходом. Параметры задаются из SkyParallaxTextureSource.
+- type: shader
+  id: SunriseParallaxSky
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_sky.swsl"

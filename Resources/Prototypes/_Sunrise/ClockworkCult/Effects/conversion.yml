@@ -10,7 +10,6 @@
   pilotSleep: 2
   pilotSleepByModel:
     MechRoverSyndie: 0.1
-    MechNTGygax: 0.1
     MechGygaxSyndie: 2
     MechBreakageMarauderFamily: 2
     CombatMech: 4

@@ -1,0 +1,317 @@
+light_mode unshaded;
+blend_mode none;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform sampler2D LIGHT_TEXTURE;
+uniform sampler2D BLOOM_TEXTURE;
+uniform sampler2D HEAT_TEXTURE;
+uniform sampler2D WET_TEXTURE;
+uniform sampler2D FOV_TEXTURE;
+// Маска окклюдеров в размере экрана: 1 внутри стены. Нужна только при softFov > 0.
+uniform sampler2D WALL_TEXTURE;
+
+// 1, если LIGHT_TEXTURE содержит карту света этого вьюпорта.
+uniform highp float lightAvailable;
+uniform highp float scotopic;
+uniform highp float bloom;
+uniform highp float vignette;
+uniform highp float brightness;
+uniform highp float grain;
+uniform highp float dust;
+uniform highp float haze;
+uniform highp float gloss;
+// 1, если BLOOM_TEXTURE содержит свечение этого кадра и лампы можно отражать в полу.
+uniform highp float glossGlow;
+uniform highp vec2 worldOrigin;
+uniform highp vec2 worldAxisX;
+uniform highp vec2 worldAxisY;
+uniform highp float fovEnabled;
+// Ширина мягкого края поля зрения в тайлах; 0 выключает.
+uniform highp float softFov;
+uniform highp vec2 eyePosition;
+// Цветокоррекция. Нейтральная: tint 1, shadows 0, saturation 1, contrast 1.
+uniform highp vec3 gradeTint;
+uniform highp vec3 gradeShadows;
+uniform highp float gradeSaturation;
+uniform highp float gradeContrast;
+// Насколько красный и синий расходятся к краям экрана, от 0 до 1.
+uniform highp float aberration;
+uniform highp float flash;
+uniform highp vec3 flashColor;
+// Ударные волны: центр в мире (xy), радиус фронта (z), сила (w).
+uniform highp vec4 wave0;
+uniform highp vec4 wave1;
+uniform highp vec4 wave2;
+uniform highp vec4 wave3;
+
+const highp vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+const highp vec3 SCOTOPIC = vec3(0.05, 0.55, 0.40);
+const highp vec3 NIGHT_TINT = vec3(0.78, 0.92, 1.18);
+
+const highp float NIGHT_DARK = 0.03;
+const highp float NIGHT_LIT = 0.2;
+
+// Размер пикселя спрайта в тайлах: пылинки размером в пиксель спрайта, чтобы совпадать с артом.
+const highp float SPRITE_PIXELS = 32.0;
+const highp float DUST_DENSITY = 0.3;
+
+const highp float PI = 3.1415926535897932384626433;
+
+highp float hash(highp vec2 p)
+{
+    highp vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+// Один слой пылинок: в клетке не больше одной пылинки, она покачивается, а весь слой медленно дрейфует.
+highp float dustLayer(highp vec2 world, highp float time, highp float cellSize, highp float seed, highp vec2 drift)
+{
+    highp vec2 shift = drift * time;
+    highp vec2 cell = floor(world / cellSize + shift);
+    highp float id = hash(cell + seed);
+    if (id > DUST_DENSITY)
+        return 0.0;
+
+    highp vec2 spot = 0.2 + 0.6 * vec2(hash(cell + seed + 7.1), hash(cell + seed + 13.7));
+    highp vec2 wobble = 0.12 * vec2(sin(time * 0.9 + id * 40.0), cos(time * 0.7 + id * 25.0));
+    highp vec2 mote = (cell + spot + wobble - shift) * cellSize;
+
+    highp vec2 offset = floor(world * SPRITE_PIXELS) - floor(mote * SPRITE_PIXELS);
+    if (offset.x != 0.0 || offset.y != 0.0)
+        return 0.0;
+
+    return 0.5 + 0.5 * sin(time * 1.7 + id * 60.0);
+}
+
+// Та же проверка, что у движка для мягкого FOV на освещении.
+highp float fovVisibility(highp vec2 diff)
+{
+    highp float angle = atan(diff.y, -diff.x) / PI;
+    highp vec2 moments = zClydeShadowDepthUnpack(texture2D(FOV_TEXTURE, vec2((angle + 1.0) / 2.0, 0.25)));
+    highp float dist = length(diff);
+    highp float lit = float(dist <= moments.x);
+    highp float variance = max(moments.y - moments.x * moments.x, 0.0);
+    highp float d = dist - moments.x;
+    return max(lit, variance / (variance + d * d));
+}
+
+highp vec2 shockWave(highp vec2 samplePos, highp vec2 world, highp vec4 wave)
+{
+    if (wave.w <= 0.0)
+        return samplePos;
+
+    highp vec2 fromCenter = world - wave.xy;
+    highp float dist = max(length(fromCenter), 0.001);
+    highp float x = (dist - wave.z) / 0.8;
+    highp float ring = x * exp(-x * x * 2.0);
+    highp vec2 bend = fromCenter / dist * ring * wave.w * 0.45;
+    return samplePos - vec2(dot(bend, worldAxisX) / dot(worldAxisX, worldAxisX), dot(bend, worldAxisY) / dot(worldAxisY, worldAxisY));
+}
+
+bool hardFovVisible(highp vec2 diff)
+{
+    highp float angle = atan(diff.y, -diff.x) / PI;
+    highp vec2 moments = zClydeShadowDepthUnpack(texture2D(FOV_TEXTURE, vec2((angle + 1.0) / 2.0, 0.75)));
+    return moments.x - 0.75 / 32.0 >= length(diff);
+}
+
+const lowp int SOFT_FOV_STEPS = 4;
+const lowp int SOFT_FOV_REFINE = 3;
+
+// Упирается ли луч под этим углом в черноту за стеной раньше расстояния t.
+bool fovBlocked(highp float angle, highp float t)
+{
+    highp float u = fract((angle / PI + 1.0) / 2.0);
+    highp vec2 moments = zClydeShadowDepthUnpack(texture2D(FOV_TEXTURE, vec2(u, 0.75)));
+    return moments.x - 0.75 / 32.0 < t;
+}
+
+// Расстояние по дуге до ближайшего перекрытого луча в сторону side, в долях spread; 1 — рядом черноты нет.
+// Грубый поиск находит первый перекрытый луч, деление пополам уточняет границу, чтобы спад был без ступенек.
+highp float fovEdgeDistance(highp float angle, highp float spread, highp float t, highp float side)
+{
+    highp float clear = 0.0;
+    highp float shaded = 1.0;
+    bool found = false;
+    for (int i = 1; i <= SOFT_FOV_STEPS; i++)
+    {
+        highp float k = float(i) / float(SOFT_FOV_STEPS);
+        if (fovBlocked(angle + side * spread * k, t))
+        {
+            shaded = k;
+            found = true;
+            break;
+        }
+
+        clear = k;
+    }
+
+    if (!found)
+        return 1.0;
+
+    for (int i = 0; i < SOFT_FOV_REFINE; i++)
+    {
+        highp float mid = (clear + shaded) * 0.5;
+        if (fovBlocked(angle + side * spread * mid, t))
+            shaded = mid;
+        else
+            clear = mid;
+    }
+
+    return clear;
+}
+
+// Растушёвка края обзора: 0 на границе черноты, 1 на расстоянии softFov тайлов от неё.
+// Расстояние до черноты меряется только по дуге, то есть до тени от угла. Вдоль луча пол от черноты всегда
+// отделяет стена, а глубина в FOV-текстуре на скользящих углах прыгает между соседними лучами и дала бы полосы.
+highp float softFovVisibility(highp vec2 diff)
+{
+    highp float dist = length(diff);
+    if (dist < 0.05)
+        return 1.0;
+
+    highp float angle = atan(diff.y, -diff.x);
+    highp float spread = min(softFov / dist, 0.6);
+    highp float around = min(fovEdgeDistance(angle, spread, dist, 1.0), fovEdgeDistance(angle, spread, dist, -1.0));
+    return smoothstep(0.0, 1.0, around);
+}
+
+void fragment()
+{
+    highp vec2 world = worldOrigin + worldAxisX * Pos.x + worldAxisY * Pos.y;
+    highp float visible = fovEnabled > 0.5 ? fovVisibility(world - eyePosition) : 1.0;
+    highp float onScreen = fovEnabled > 0.5 && !hardFovVisible(world - eyePosition) ? 0.0 : 1.0;
+    // Сброс раз в час незаметен, зато точность float не деградирует.
+    highp float time = mod(TIME, 3600.0);
+
+    // Рябь привязана к миру, чтобы не ехать вместе с камерой.
+    highp vec2 samplePos = Pos;
+    if (haze > 0.0)
+    {
+        highp float heat = texture2D(HEAT_TEXTURE, Pos).r * haze;
+        if (heat > 0.001)
+        {
+            highp vec2 wave = vec2(
+                sin(world.y * 9.0 + time * 5.0) + 0.5 * sin(world.x * 13.0 - time * 3.7),
+                cos(world.x * 8.0 + time * 4.3) + 0.5 * cos(world.y * 11.0 + time * 6.1));
+            highp vec2 tiles = wave * heat / SPRITE_PIXELS;
+            samplePos += tiles / vec2(length(worldAxisX), length(worldAxisY));
+        }
+    }
+
+    samplePos = shockWave(samplePos, world, wave0);
+    samplePos = shockWave(samplePos, world, wave1);
+    samplePos = shockWave(samplePos, world, wave2);
+    samplePos = shockWave(samplePos, world, wave3);
+
+    highp vec4 screen = zTextureSpec(SCREEN_TEXTURE, samplePos);
+    highp vec3 color = screen.rgb;
+
+    if (aberration > 0.0)
+    {
+        // От нуля в центре до ~1% обзора в углах.
+        highp vec2 shift = (Pos - 0.5) * aberration * 0.02;
+        color.r = zTextureSpec(SCREEN_TEXTURE, samplePos + shift).r;
+        color.b = zTextureSpec(SCREEN_TEXTURE, samplePos - shift).b;
+    }
+
+    // Стены остаются с жёстким краем движка: он проходит по их дальней грани.
+    if (softFov > 0.0 && onScreen > 0.5)
+        color *= max(softFovVisibility(world - eyePosition), texture2D(WALL_TEXTURE, Pos).r);
+
+    if (scotopic > 0.0 && lightAvailable > 0.5)
+    {
+        highp vec3 lightRgb = texture2D(LIGHT_TEXTURE, Pos).rgb;
+        highp float light = max(lightRgb.r, max(lightRgb.g, lightRgb.b));
+        highp float night = (1.0 - smoothstep(NIGHT_DARK, NIGHT_LIT, light)) * scotopic;
+        // Светящиеся в темноте пиксели сохраняют цвет.
+        highp float glow = max(max(color.r, max(color.g, color.b)) - light, 0.0);
+        night *= 1.0 - smoothstep(0.1, 0.4, glow);
+        color = mix(color, vec3(dot(color, SCOTOPIC)) * NIGHT_TINT, night);
+    }
+
+    if (dust > 0.0 && lightAvailable > 0.5)
+    {
+        highp vec3 lightRgb = texture2D(LIGHT_TEXTURE, Pos).rgb;
+        highp float peak = max(lightRgb.r, max(lightRgb.g, lightRgb.b));
+        highp float lit = smoothstep(0.5, 1.2, peak) * onScreen;
+        if (lit > 0.0)
+        {
+            highp float mote = dustLayer(world, time, 0.55, 0.0, vec2(0.03, -0.045))
+                + 0.7 * dustLayer(world, time, 0.37, 91.0, vec2(-0.05, -0.02));
+            color += lightRgb / peak * mote * lit * dust * 0.35 * visible;
+        }
+    }
+
+    if (gloss > 0.0 && lightAvailable > 0.5)
+    {
+        highp float wet = texture2D(WET_TEXTURE, Pos).a * gloss * onScreen;
+        if (wet > 0.003)
+        {
+            highp vec3 reflected = texture2D(LIGHT_TEXTURE, Pos).rgb * 0.12;
+
+            // Лампы выше по экрану отражаются вытянутыми вниз, как фонари на мокрой улице.
+            if (glossGlow > 0.5)
+            {
+                highp float stepUp = 0.12 / length(worldAxisY);
+                highp float sway = sin(world.y * 14.0 + time * 2.3) * 0.05 / length(worldAxisX);
+                highp vec3 mirrored = vec3(0.0);
+                for (int i = 1; i <= 12; i++)
+                {
+                    highp float fi = float(i);
+                    highp vec2 probe = Pos + vec2(sway * fi / 12.0, stepUp * fi);
+                    mirrored += texture2D(BLOOM_TEXTURE, probe).rgb * (1.0 - fi / 13.0);
+                }
+
+                // Сумма весов равна 6.
+                reflected += mirrored * (2.5 / 6.0);
+            }
+
+            highp float ripple = 0.8 + 0.2 * sin(world.x * 5.0 + world.y * 2.0 + time * 0.8) * sin(world.y * 4.0 - time * 0.6);
+            color += reflected * ripple * wet * visible;
+        }
+    }
+
+    if (bloom > 0.0)
+    {
+        highp vec3 halo = texture2D(BLOOM_TEXTURE, Pos).rgb * bloom * visible;
+        // Screen-смешивание не даёт ореолу выжечь цвет в белый.
+        color = 1.0 - (1.0 - color) * (1.0 - clamp(halo, 0.0, 1.0));
+    }
+
+    // До яркости, чтобы настройка яркости игрока работала по уже скорректированной картинке.
+    {
+        highp float luma = dot(color, LUMA);
+        color = max(mix(vec3(luma), color, gradeSaturation), 0.0);
+        if (gradeContrast != 1.0 && luma > 0.0001)
+            color *= 0.214 * pow(luma / 0.214, gradeContrast) / luma;
+        color *= gradeTint;
+        color += gradeShadows * (1.0 - clamp(color, 0.0, 1.0));
+    }
+
+    if (brightness != 1.0)
+        color = pow(clamp(color, 0.0, 1.0), vec3(1.0 / brightness));
+
+    if (flash > 0.0)
+        color += flashColor * flash;
+
+    if (vignette > 0.0)
+    {
+        highp float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+        highp vec2 centered = (Pos - 0.5) * vec2(aspect, 1.0);
+        highp float dist = length(centered) / length(vec2(0.5 * aspect, 0.5));
+        color *= 1.0 - vignette * smoothstep(0.4, 1.0, dist);
+    }
+
+    if (grain > 0.0)
+    {
+        highp float frame = mod(floor(TIME * 24.0), 241.0);
+        highp vec2 cell = mod(FRAGCOORD.xy, 1024.0) + frame * vec2(17.0, 31.0);
+        highp float noise = hash(cell) - 0.5;
+        highp float luma = dot(color, LUMA);
+        color += noise * grain * smoothstep(0.0, 0.25, luma) * (1.0 - 0.5 * luma);
+    }
+
+    COLOR = vec4(clamp(color, 0.0, 1.0), screen.a);
+}

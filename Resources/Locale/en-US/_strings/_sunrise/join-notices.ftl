@@ -32,3 +32,10 @@ sunrise-exp-feature-clockwork-cult-name = Clockwork Cult
 sunrise-exp-feature-clockwork-cult-desc = Added a new team antagonist — the Clockwork Cult of Ratvar: brass structures, workshop, rituals, cogscarabs, summoning the Heart of Ratvar, and unique cultist equipment.
 sunrise-exp-feature-camera-rework-name = Camera Rework
 sunrise-exp-feature-camera-rework-desc = Completely reworked photography system: instant scene snapshots, updated photo preview, printing, and PDA photo cartridge integration.
+
+sunrise-exp-feature-particles-name = Particles
+sunrise-exp-feature-particles-desc = Sparks fly when you weld or shoot metal, and puddles splash underfoot. You can lower particle quality or turn particles off under Graphics in Sunrise settings.
+sunrise-exp-feature-parallax-name = Views of Space
+sunrise-exp-feature-parallax-desc = Look out the window for new star fields, nebulae and galaxies. During an ion storm, an aurora lights up the sky.
+sunrise-exp-feature-lighting-name = Lighting and Effects
+sunrise-exp-feature-lighting-desc = Light bounces off walls, wet floors glisten and the air shimmers above fires. Choose a preset or adjust individual effects under Graphics in Sunrise settings.

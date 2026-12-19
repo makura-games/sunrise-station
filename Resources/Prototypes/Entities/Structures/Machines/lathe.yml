@@ -4,7 +4,6 @@
   abstract: true
   name: lathe
   components:
-  - type: SunriseLatheProgress # Sunrise added - отображаем прогресс производства
   - type: Appearance
   - type: WiresVisuals
   - type: Fixtures

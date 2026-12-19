@@ -21,7 +21,10 @@ public sealed partial class OptionsUIController
     public void OpenSunriseWindow()
     {
         if (_sunriseOptionsWindow is not { Disposed: false })
+        {
             _sunriseOptionsWindow = UIManager.CreateWindow<SunriseOptionsMenu>();
+            _sunriseOptionsWindow.GraphicsPresetApplied += OnGraphicsPresetApplied;
+        }
 
         if (!_sunriseOptionsWindow.IsOpen)
         {
@@ -29,6 +32,12 @@ public sealed partial class OptionsUIController
             _sunriseOptionsWindow.OpenCentered();
         }
         _sunriseOptionsWindow.MoveToFront();
+    }
+
+    private void OnGraphicsPresetApplied()
+    {
+        if (_optionsWindow is { Disposed: false, IsOpen: true })
+            _optionsWindow.ReloadGraphicsOptions();
     }
 
     public void ToggleSettingsSelector()

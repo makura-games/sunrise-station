@@ -297,6 +297,8 @@
   name: brass wall
   description: Made of tarnished brass.
   components:
+  - type: ParticleOnDamage
+    material: ParticleMaterialMetal
   - type: Sprite
     sprite: Structures/Walls/brass.rsi
   - type: Icon

@@ -7,6 +7,12 @@ public sealed class SunriseOptionsMenu : DefaultWindow
 {
     private readonly ExtraTab _settings;
 
+    internal event Action? GraphicsPresetApplied
+    {
+        add => _settings.GraphicsPresetApplied += value;
+        remove => _settings.GraphicsPresetApplied -= value;
+    }
+
     public SunriseOptionsMenu()
     {
         Title = Loc.GetString("sunrise-settings-title");

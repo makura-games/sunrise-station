@@ -161,6 +161,11 @@ public sealed partial class ReflectSystem : EntitySystem
             overrideAngle: reflector.Comp.OverrideAngle);
         // Sunrise edit end
 
+        // Sunrise added start - отражённый луч поднимает то же событие, что и отражённый снаряд: на него подписаны частицы щитов
+        var reflectedEv = new ReflectedEvent(shooter, shotSource, reflectType: hitscanReflectType);
+        RaiseLocalEvent(reflector, reflectedEv);
+        // Sunrise added end
+
         return true;
     }
 

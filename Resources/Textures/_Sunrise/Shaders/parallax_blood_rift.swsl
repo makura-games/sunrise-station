@@ -1,0 +1,143 @@
+// Разлом пространства культа крови. Слой — квад в мире, поэтому разлом масштабируется вместе с камерой.
+// На первом этапе это тонкая трещина, на втором она раскрывается, и внутри видно красное пространство
+// с красными звёздами. Самые яркие звёзды отдают дифракционные лучи, как звезда сверхновой.
+light_mode unshaded;
+
+uniform highp vec2 uvPixelSpan;
+uniform highp float seed;
+uniform highp float effectTime;
+uniform highp float effectDuration;
+uniform highp float effectSeed;
+uniform mediump float intensity;
+uniform mediump float riftOpen;
+uniform lowp vec4 rimColor;
+uniform lowp vec4 beyondColor;
+
+highp float hash11(highp float value)
+{
+    highp vec2 cell = mod(vec2(floor(value), floor(value * 0.37 + 11.0)), vec2(4096.0));
+    highp vec3 hashValue = fract(vec3(cell.x, cell.y, cell.x) * vec3(0.1031, 0.1030, 0.0973));
+    hashValue += dot(hashValue, hashValue.yzx + vec3(33.33));
+    return fract((hashValue.x + hashValue.y) * hashValue.z);
+}
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+// Излучаемый свет поверх неба. darkness закрывает небо под эффектом, ноль — чистое свечение.
+highp vec4 skyEffectOutput(highp vec3 light, highp float darkness, highp vec2 fragCoord)
+{
+    highp float lightAlpha = clamp(max(max(light.r, light.g), light.b), 0.0, 1.0);
+    highp float alpha = clamp(max(lightAlpha, darkness) + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+// Звёзды одного слоя пространства за разломом. Ячейки заданы в координатах квада, поэтому
+// звёзды привязаны к миру. Соседние ячейки нужны, потому что лучи выходят за свою ячейку.
+mediump vec3 riftStars(highp vec2 point, highp float pixel, highp float cellSize, highp float layer, highp float time)
+{
+    highp vec2 grid = (point + vec2(time * 0.003, -time * 0.0015) * (1.0 + layer)) / cellSize;
+    highp vec2 baseCell = floor(grid);
+    highp float pixelsPerCell = cellSize / pixel;
+    mediump vec3 light = vec3(0.0);
+
+    for (lowp int y = -1; y <= 1; y++)
+    {
+        for (lowp int x = -1; x <= 1; x++)
+        {
+            highp vec2 cell = baseCell + vec2(float(x), float(y));
+            highp float starSeed = cell.x * 37.0 + cell.y * 113.0 + layer * 977.0 + seed;
+            if (hash11(starSeed) >= 0.55)
+                continue;
+
+            highp vec2 starCenter = cell + vec2(0.25) + vec2(hash11(starSeed + 1.0), hash11(starSeed + 2.0)) * 0.5;
+            highp vec2 pixelOffset = (grid - starCenter) * pixelsPerCell;
+            highp float starDistance = length(pixelOffset);
+
+            highp float sizeRandom = hash11(starSeed + 3.0);
+            highp float starRadius = 0.7 + 1.3 * sizeRandom * sizeRandom;
+            mediump float twinkle = 0.75 + 0.25 * sin(time * (1.0 + 2.0 * hash11(starSeed + 4.0)) + starSeed);
+            mediump float star = exp(-starDistance * starDistance / (starRadius * starRadius)) * twinkle;
+
+            mediump float warmth = hash11(starSeed + 5.0);
+            mediump vec3 starColor = mix(vec3(1.0, 0.16, 0.1), vec3(1.0, 0.72, 0.5), warmth * warmth);
+            light += starColor * star * (1.0 - 0.35 * layer);
+
+            // Часть ярких звёзд ближнего слоя отдаёт лучи: тонкий крест, гаснущий к концам.
+            highp float spikeChance = hash11(starSeed + 6.0);
+            if (layer < 0.5 && spikeChance > 0.78)
+            {
+                highp float spikeLength = 2.5 + 6.0 * (spikeChance - 0.78) / 0.22;
+                highp vec2 spikeAcross = pixelOffset / 0.9;
+                mediump float spikes = exp(-spikeAcross.y * spikeAcross.y) * exp(-abs(pixelOffset.x) / spikeLength)
+                    + exp(-spikeAcross.x * spikeAcross.x) * exp(-abs(pixelOffset.y) / spikeLength);
+                light += mix(starColor, vec3(1.0), 0.35) * spikes * 0.8 * twinkle;
+            }
+        }
+    }
+
+    return light;
+}
+
+void fragment()
+{
+    // Координаты в единицах стороны квада, центр разлома — в центре квада.
+    highp float aspect = uvPixelSpan.y / max(uvPixelSpan.x, 0.000001);
+    highp vec2 point = vec2(UV.x * aspect, UV.y);
+    highp vec2 riftOffset = point - vec2(0.5 * aspect, 0.5);
+    highp float pixel = max(uvPixelSpan.y, 0.000001);
+    highp float time = TIME;
+
+    highp vec2 riftAxis = normalize(vec2(0.22, 1.0));
+    highp float riftAlong = dot(riftOffset, riftAxis);
+
+    // Разлом раскрывается постепенно после начала эффекта.
+    mediump float opened = riftOpen * smoothstep(0.0, 10.0, effectTime);
+    highp float riftLength = 0.15 + 0.06 * opened;
+    if (abs(riftAlong) >= riftLength + 0.08)
+    {
+        COLOR = vec4(0.0);
+        return;
+    }
+
+    // Два масштаба шума ломают линию разлома.
+    highp float riftAcross = dot(riftOffset, vec2(-riftAxis.y, riftAxis.x));
+    riftAcross += (zNoise(vec2(riftAlong * 16.0, seed * 0.02)) - 0.5) * 0.03;
+    riftAcross += (zNoise(vec2(riftAlong * 57.0, 3.0)) - 0.5) * 0.009;
+
+    highp float taperRatio = clamp(riftAlong / riftLength, -1.0, 1.0);
+    highp float taper = 1.0 - taperRatio * taperRatio;
+    highp float breath = 0.92 + 0.08 * sin(time * 0.6);
+    highp float halfWidth = (0.0022 + 0.064 * opened * breath) * taper;
+    highp float outside = abs(riftAcross) - halfWidth;
+    mediump float interior = (1.0 - smoothstep(-pixel, pixel, outside)) * step(abs(riftAlong), riftLength);
+    highp float rimOffset = outside / max(0.003, pixel * 1.2);
+    mediump float rim = exp(-rimOffset * rimOffset) * taper;
+    mediump float glow = exp(-max(outside, 0.0) / (0.015 + 0.038 * opened)) * 0.35 * taper;
+
+    mediump vec3 light = vec3(0.0);
+    if (interior > 0.0)
+    {
+        // Красное пространство по ту сторону: глубокая дымка и два слоя звёзд разной глубины.
+        mediump float deepHaze = zFBM(point * 5.0 + vec2(time * 0.02, seed * 0.03));
+        mediump vec3 beyond = beyondColor.rgb * (0.1 + 0.3 * deepHaze * deepHaze);
+        beyond += riftStars(point, pixel, 0.012, 0.0, time);
+        beyond += riftStars(point, pixel, 0.022, 1.0, time);
+
+        // К краям разлома пространство темнеет, будто смотришь в глубину.
+        beyond *= 0.45 + 0.55 * smoothstep(0.0, halfWidth * 0.6, -outside);
+        light = beyond * interior;
+    }
+
+    light += mix(rimColor.rgb, vec3(1.0, 0.85, 0.65), rim) * rim + rimColor.rgb * glow;
+
+    // Квад гасит свечение к своим краям, поэтому его граница не видна.
+    mediump float window = 1.0 - smoothstep(0.38, 0.5, max(abs(UV.x - 0.5), abs(UV.y - 0.5)));
+    COLOR = skyEffectOutput(light * intensity * window, interior * 0.97 * intensity, FRAGCOORD.xy);
+}

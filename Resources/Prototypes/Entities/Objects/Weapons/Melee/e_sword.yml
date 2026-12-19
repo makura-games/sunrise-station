@@ -4,6 +4,15 @@
   abstract: true
   components:
   - type: EnergySword
+  # Sunrise added start - частицы зажигания клинка и следа от удара
+  - type: EnergySwordParticleVisuals
+    heatMarkWhitelist:
+      components:
+      - Wall
+      - Door
+      tags:
+      - Window
+  # Sunrise added end
   - type: ItemToggle
     soundActivate:
       path: /Audio/Weapons/ebladeon.ogg

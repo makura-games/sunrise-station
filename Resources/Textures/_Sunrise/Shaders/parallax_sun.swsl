@@ -1,0 +1,134 @@
+// Близкая звезда: фотосфера с грануляцией и потемнением к краю, корона с лучами и дифракционные лучи.
+light_mode unshaded;
+
+uniform highp vec2 uvPixelSpan;
+uniform highp float seed;
+uniform mediump float hueShift;
+uniform mediump float diskRadius;
+uniform lowp vec4 photosphereColor;
+uniform lowp vec4 coronaColor;
+uniform mediump float coronaSize;
+uniform mediump float rayCount;
+uniform mediump float rayStrength;
+uniform mediump float spikeCount;
+uniform mediump float spikeStrength;
+uniform mediump float spikeWidth;
+uniform mediump float limbDarkening;
+uniform mediump float granulation;
+uniform mediump float pulseSpeed;
+uniform mediump float brightness;
+
+// Сдвиг оттенка по seed раунда. Поворот вокруг серой оси сохраняет яркость.
+mediump vec3 rotateHue(mediump vec3 color, mediump float angle)
+{
+    const mediump vec3 axis = vec3(0.57735);
+    mediump float angleCos = cos(angle);
+    mediump vec3 rotated = color * angleCos + cross(axis, color) * sin(angle) + axis * dot(axis, color) * (1.0 - angleCos);
+    return max(rotated, vec3(0.0));
+}
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+// Переводит излучаемый свет в цвет с альфой, чтобы свечение складывалось с чёрным космосом.
+highp vec4 emissive(highp vec3 light, highp vec2 fragCoord)
+{
+    highp float alpha = clamp(max(max(light.r, light.g), light.b), 0.0, 1.0);
+    alpha = clamp(alpha + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+void fragment()
+{
+    const highp float pi = 3.14159265;
+
+    highp vec2 centered = UV * 2.0 - 1.0;
+    highp float radius = length(centered);
+    if (radius >= 1.0)
+    {
+        COLOR = vec4(0.0);
+        return;
+    }
+
+    // Окно гасит всё свечение к краю квада вместе с производной, поэтому граница квада не видна.
+    highp float window = 1.0 - radius * radius;
+    window *= window;
+
+    // Ширина сглаживания края диска — полтора экранных пикселя.
+    highp float edge = max(uvPixelSpan.x, uvPixelSpan.y) * 3.0;
+    mediump float diskMask = 1.0 - smoothstep(diskRadius - edge, diskRadius + edge, radius);
+    mediump vec3 light = vec3(0.0);
+
+    // Яркость края диска: с неё начинается свечение, чтобы вокруг диска не было светлого кольца.
+    mediump float limbEdge = 1.0 - limbDarkening;
+
+    if (diskMask > 0.0)
+    {
+        highp float normalizedRadius = min(radius / max(diskRadius, 0.001), 1.0);
+        mediump float cosine = sqrt(1.0 - normalizedRadius * normalizedRadius);
+        mediump float limb = 1.0 - limbDarkening * (1.0 - cosine);
+
+        // Две октавы шума с разным дрейфом дают «кипящую» поверхность.
+        highp vec2 surface = centered / max(diskRadius, 0.001) * 6.0 + vec2(seed * 0.013, seed * 0.007);
+        mediump float cells = zNoise(surface + vec2(TIME * 0.05, -TIME * 0.04)) * 0.6
+            + zNoise(surface * 2.3 - vec2(TIME * 0.03, TIME * 0.06)) * 0.4;
+        mediump float surfaceLight = limb * (1.0 - granulation + granulation * 2.0 * cells);
+
+        // Центр диска почти белый, к краю проступает цвет звезды. Без пересвета видны потемнение и грануляция.
+        mediump vec3 diskColor = mix(photosphereColor.rgb, vec3(1.0), cosine * 0.55);
+        light += diskColor * surfaceLight * diskMask;
+    }
+
+    highp float outside = max(radius - diskRadius, 0.0);
+    highp float angle = atan(centered.y, centered.x);
+
+    // Короткое внутреннее свечение продолжает яркость края диска и быстро спадает.
+    highp float glowScaled = outside / max(coronaSize * 0.3, 0.001);
+    mediump float innerGlow = exp(-glowScaled) * limbEdge;
+
+    // Слабый степенной ореол без резкой границы.
+    highp float coronaScaled = outside / max(coronaSize, 0.001);
+    mediump float corona = pow(1.0 + coronaScaled * coronaScaled, -1.5) * 0.3;
+
+    // Тонкие неподвижные стримеры только у самого диска. Шум по окружности не даёт шва на атане.
+    highp vec2 ringCoordinate = vec2(cos(angle), sin(angle)) * rayCount;
+    mediump float streamers = zNoise(ringCoordinate + vec2(seed * 0.01))
+        * 0.6 + zNoise(ringCoordinate * 2.7 + vec2(seed * 0.02)) * 0.4;
+    mediump float streamerFade = exp(-outside / max(coronaSize * 1.5, 0.001));
+    corona *= mix(1.0, 0.7 + 0.6 * streamers, rayStrength * streamerFade);
+
+    mediump float pulse = 1.0 + 0.04 * sin(TIME * pulseSpeed + seed);
+    mediump vec3 glowColor = mix(coronaColor.rgb, photosphereColor.rgb, exp(-glowScaled));
+    light += glowColor * (innerGlow + corona * pulse) * (1.0 - diskMask);
+
+    // Дифракционные лучи: гауссов профиль поперёк, расширение и плавное угасание к концу.
+    highp float spikeBase = 0.3 + fract(seed * 0.0137) * pi;
+    for (lowp int i = 0; i < 4; i++)
+    {
+        if (float(i) >= spikeCount * 0.5)
+            break;
+
+        highp float spikeAngle = spikeBase + pi * float(i) / max(spikeCount * 0.5, 1.0);
+        highp vec2 spikeDirection = vec2(cos(spikeAngle), sin(spikeAngle));
+        highp float lineDistance = abs(centered.x * spikeDirection.y - centered.y * spikeDirection.x);
+        highp float along = max(abs(dot(centered, spikeDirection)) - diskRadius, 0.0);
+
+        highp float width = max(spikeWidth, 0.0005) * (1.0 + along * 1.5);
+        highp float across = lineDistance / width;
+        mediump float taper = pow(1.0 + along / max(diskRadius * 1.2, 0.001), -1.6)
+            * (1.0 - smoothstep(0.5, 0.95, along + diskRadius));
+        mediump float spike = exp(-across * across) * taper;
+
+        // У ядра луч белый, к концу приобретает цвет короны.
+        light += mix(vec3(1.0), coronaColor.rgb, clamp(along * 3.0, 0.0, 1.0)) * spike * spikeStrength;
+    }
+
+    light *= window;
+    COLOR = emissive(rotateHue(light * brightness, hueShift), FRAGCOORD.xy);
+}

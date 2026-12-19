@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Particles; // Sunrise added - событие для частиц эмоций
 using Content.Shared.Actions;
 using Content.Shared.Chat;
 using Content.Shared.Chat.Prototypes;
@@ -99,6 +100,15 @@ public sealed partial class VocalSystem : EntitySystem
         {
             if (_net.IsServer) // TODO: replace this call with PlayPredicted when chat is predicted. (Remember to pass `user` and not `ent` as user)
                 _audio.PlayPvs(ent.Comp.Wilhelm, ent.Owner, ent.Comp.Wilhelm.Params);
+
+            // Sunrise added start - крик Вильгельма звучит в обход общего пути эмоций
+            if (_net.IsServer)
+            {
+                var soundPlayedEv = new EmoteSoundPlayedEvent(ent.Owner, ent.Comp.ScreamId);
+                RaiseLocalEvent(ref soundPlayedEv);
+            }
+            // Sunrise added end
+
             return true;
         }
 
