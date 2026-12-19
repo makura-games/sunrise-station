@@ -135,6 +135,60 @@
   accentColor: "#1abc9c"
 
 - type: experimentalBuildFeature
+  id: SunriseExpFeatureStorytellerRework
+  notice: SunriseExperimentalBuild
+  order: 30
+  name: sunrise-exp-feature-storyteller-rework-name
+  description: sunrise-exp-feature-storyteller-rework-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeaturePopupsRework
+  notice: SunriseExperimentalBuild
+  order: 40
+  name: sunrise-exp-feature-popups-rework-name
+  description: sunrise-exp-feature-popups-rework-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureOptionsMenu
+  notice: SunriseExperimentalBuild
+  order: 50
+  name: sunrise-exp-feature-options-menu-name
+  description: sunrise-exp-feature-options-menu-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureLobbyRework
+  notice: SunriseExperimentalBuild
+  order: 60
+  name: sunrise-exp-feature-lobby-rework-name
+  description: sunrise-exp-feature-lobby-rework-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureSponsorPersonalization
+  notice: SunriseExperimentalBuild
+  order: 70
+  name: sunrise-exp-feature-sponsor-personalization-name
+  description: sunrise-exp-feature-sponsor-personalization-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureSurveys
+  notice: SunriseExperimentalBuild
+  order: 80
+  name: sunrise-exp-feature-surveys-name
+  description: sunrise-exp-feature-surveys-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+- type: experimentalBuildFeature
   id: SunriseExpFeatureParticles
   notice: SunriseExperimentalBuild
   order: 100
@@ -160,3 +214,48 @@
   description: sunrise-exp-feature-lighting-desc
   tag: sunrise-exp-feature-tag-rework
   accentColor: "#ffd36b"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureAnnouncementsTts
+  notice: SunriseExperimentalBuild
+  order: 90
+  name: sunrise-exp-feature-announcements-tts-name
+  description: sunrise-exp-feature-announcements-tts-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureTemporalAnomaly
+  notice: SunriseExperimentalBuild
+  order: 100
+  name: sunrise-exp-feature-temporal-anomaly-name
+  description: sunrise-exp-feature-temporal-anomaly-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureSiliconAiBorgs
+  notice: SunriseExperimentalBuild
+  order: 110
+  name: sunrise-exp-feature-silicon-ai-borgs-name
+  description: sunrise-exp-feature-silicon-ai-borgs-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureConfusion
+  notice: SunriseExperimentalBuild
+  order: 120
+  name: sunrise-exp-feature-confusion-name
+  description: sunrise-exp-feature-confusion-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureClownAntag
+  notice: SunriseExperimentalBuild
+  order: 130
+  name: sunrise-exp-feature-clown-antag-name
+  description: sunrise-exp-feature-clown-antag-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
