@@ -383,7 +383,7 @@ public abstract partial class SharedPoweredLightSystem : EntitySystem
             _pointLight.SetEnabled(uid, value, pointLight);
 
             if (color != null)
-                _pointLight.SetColor(uid, color.Value, pointLight);
+                _pointLight.SetColor(uid, GetSunriseLightColor(uid, color.Value), pointLight); // Sunrise edit - сохраняем цвет обращённого окружения
             if (radius != null)
                 _pointLight.SetRadius(uid, (float)radius, pointLight);
             if (energy != null)
