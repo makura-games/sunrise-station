@@ -24,6 +24,12 @@ public sealed partial class CollectiveMindPrototype : IPrototype
     [DataField("showAuthor")]
     public bool ShowAuthor { get; private set; } = false;
 
+    /// <summary>
+    /// Необязательные эффекты на говорящем при сообщении в этот канал коллективного разума.
+    /// </summary>
+    [DataField]
+    public List<CollectiveMindEffect> Effects { get; private set; } = new();
+
     [IdDataField, ViewVariables]
     public string ID { get; private set; } = default!;
 }
