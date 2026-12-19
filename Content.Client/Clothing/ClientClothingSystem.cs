@@ -113,9 +113,9 @@ public sealed partial class ClientClothingSystem : ClothingSystem
             // No generic data either. Attempt to generate defaults from the item's RSI & item-prefixes
             if (!TryGetDefaultVisuals(ent, args.Slot, inventory.SpeciesId, args.Equipee, out layers))
             {
-                // Sunrise edit start - медали рисуем, даже если у формы нет собственных визуалов
+                // Sunrise added start - медали рисуем, даже если у формы нет собственных визуалов
                 AppendSunriseMedalVisuals(ent.Owner, args.Slot, args.Layers);
-                // Sunrise edit end
+                // Sunrise added end
                 return;
             }
         }
@@ -140,9 +140,9 @@ public sealed partial class ClientClothingSystem : ClothingSystem
             args.Layers.Add((key, newLayer));
         }
 
-        // Sunrise edit start - слои медалей, прикреплённых к форме
+        // Sunrise added start - слои медалей, прикреплённых к форме
         AppendSunriseMedalVisuals(ent.Owner, args.Slot, args.Layers);
-        // Sunrise edit end
+        // Sunrise added end
     }
 
     [SubscribeLocalEvent]

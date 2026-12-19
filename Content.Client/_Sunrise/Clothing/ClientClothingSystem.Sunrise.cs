@@ -21,20 +21,20 @@ public sealed partial class ClientClothingSystem
 
     private readonly string _hardsuitTag = "Hardsuit";
 
-    private void AppendSunriseMedalVisuals(EntityUid uniform, string slot, List<(string, PrototypeLayerData)> layers)
-    {
-        if (slot != Jumpsuit)
-            return;
-
-        _clothingMedals.AppendMedalVisuals(uniform, layers);
-    }
-
     public void RefreshEquipmentVisuals(Entity<InventoryComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return;
 
         UpdateAllSlots(ent);
+    }
+
+    private void AppendSunriseMedalVisuals(EntityUid uniform, string slot, List<(string, PrototypeLayerData)> layers)
+    {
+        if (slot != Jumpsuit)
+            return;
+
+        _clothingMedals.AppendMedalVisuals(uniform, layers);
     }
 
     private void GetSunriseBodyTypeVisuals(

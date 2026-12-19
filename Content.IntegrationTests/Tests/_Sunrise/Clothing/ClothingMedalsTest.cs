@@ -34,49 +34,134 @@ public sealed class ClothingMedalsTest : GameTest
         var entMan = server.ResolveDependency<IEntityManager>();
         var testMap = await Pair.CreateTestMap();
 
+        EntityUid wearer = default;
+        EntityUid observer = default;
+        EntityUid uniform = default;
+        EntityUid first = default;
+        EntityUid second = default;
+        bool equipped = false;
+
+        await server.WaitPost(() =>
+        {
+            var inventory = entMan.System<InventorySystem>();
+
+            wearer = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
+            observer = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
+            uniform = entMan.SpawnEntity(Uniform, testMap.GridCoords);
+            first = entMan.SpawnEntity(FirstMedal, testMap.GridCoords);
+            second = entMan.SpawnEntity(SecondMedal, testMap.GridCoords);
+
+            equipped = inventory.TryEquip(wearer, uniform, "jumpsuit", force: true);
+        });
+
         await server.WaitAssertion(() =>
         {
-            var hands = entMan.System<SharedHandsSystem>();
-            var itemSlots = entMan.System<ItemSlotsSystem>();
-            var medals = entMan.System<ClothingMedalsSystem>();
-            var inventory = entMan.System<InventorySystem>();
             var examine = entMan.System<ExamineSystemShared>();
 
-            var wearer = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
-            var observer = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
-            var uniform = entMan.SpawnEntity(Uniform, testMap.GridCoords);
-            var first = entMan.SpawnEntity(FirstMedal, testMap.GridCoords);
-            var second = entMan.SpawnEntity(SecondMedal, testMap.GridCoords);
-
-            Assert.That(inventory.TryEquip(wearer, uniform, "jumpsuit", force: true));
-
+            Assert.That(equipped, Is.True);
             // Без медалей строки про них нет.
             Assert.That(examine.GetExamineText(wearer, observer).ToMarkup(), Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
+        });
 
-            Assert.That(hands.TryPickupAnyHand(wearer, first));
-            Assert.That(medals.TryAttachMedal(uniform, first, wearer));
-            Assert.That(hands.TryPickupAnyHand(wearer, second));
-            Assert.That(medals.TryAttachMedal(uniform, second, wearer));
+        bool pickedFirst = false;
+        bool attachedFirst = false;
+        bool pickedSecond = false;
+        bool attachedSecond = false;
+
+        await server.WaitPost(() =>
+        {
+            var hands = entMan.System<SharedHandsSystem>();
+            var medals = entMan.System<ClothingMedalsSystem>();
+
+            pickedFirst = hands.TryPickupAnyHand(wearer, first);
+            attachedFirst = medals.TryAttachMedal(uniform, first, wearer);
+            pickedSecond = hands.TryPickupAnyHand(wearer, second);
+            attachedSecond = medals.TryAttachMedal(uniform, second, wearer);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var examine = entMan.System<ExamineSystemShared>();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(pickedFirst, Is.True);
+                Assert.That(attachedFirst, Is.True);
+                Assert.That(pickedSecond, Is.True);
+                Assert.That(attachedSecond, Is.True);
+            });
 
             var text = examine.GetExamineText(wearer, observer).ToMarkup();
             Assert.That(text, Does.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
             Assert.That(text, Does.Contain(entMan.GetComponent<MetaDataComponent>(second).EntityName));
+        });
+
+        ItemSlot? slot1 = null;
+        ItemSlot? slot2 = null;
+        bool reattachedFirst = false;
+        bool detachedSlot1 = false;
+
+        await server.WaitPost(() =>
+        {
+            var itemSlots = entMan.System<ItemSlotsSystem>();
+            var medals = entMan.System<ClothingMedalsSystem>();
 
             // Последней считается последняя прикреплённая медаль, даже если у неё меньший номер слота.
-            Assert.That(itemSlots.TryGetSlot(uniform, "medal1", out var slot1));
-            Assert.That(itemSlots.TryGetSlot(uniform, "medal2", out var slot2));
-            Assert.That(medals.TryDetachMedal(uniform, slot1!, wearer));
-            Assert.That(medals.TryAttachMedal(uniform, first, wearer));
+            if (itemSlots.TryGetSlot(uniform, "medal1", out slot1) &&
+                itemSlots.TryGetSlot(uniform, "medal2", out slot2))
+            {
+                detachedSlot1 = medals.TryDetachMedal(uniform, slot1, wearer);
+                reattachedFirst = medals.TryAttachMedal(uniform, first, wearer);
+            }
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var medals = entMan.System<ClothingMedalsSystem>();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(slot1, Is.Not.Null);
+                Assert.That(slot2, Is.Not.Null);
+                Assert.That(detachedSlot1, Is.True);
+                Assert.That(reattachedFirst, Is.True);
+            });
+
             var layers = new List<(string, PrototypeLayerData)>();
             medals.AppendMedalVisuals(uniform, layers);
             var firstRsi = entMan.GetComponent<ClothingComponent>(first).RsiPath;
             Assert.That(layers.Select(l => l.Item2.RsiPath), Is.EqualTo(new[] { firstRsi }));
+        });
 
-            Assert.That(medals.TryDetachMedal(uniform, slot1!, wearer));
-            Assert.That(medals.TryDetachMedal(uniform, slot2!, wearer));
+        bool removedFirst = false;
+        bool removedSecond = false;
+        bool droppedFirst = false;
+        bool droppedSecond = false;
+
+        await server.WaitPost(() =>
+        {
+            var hands = entMan.System<SharedHandsSystem>();
+            var medals = entMan.System<ClothingMedalsSystem>();
+
+            removedFirst = medals.TryDetachMedal(uniform, slot1!, wearer);
+            removedSecond = medals.TryDetachMedal(uniform, slot2!, wearer);
             // Снятые медали попадают в руки — сбрасываем их, чтобы строка "Оно держит ..." не мешала проверке осмотра.
-            Assert.That(hands.TryDrop(wearer, first));
-            Assert.That(hands.TryDrop(wearer, second));
+            droppedFirst = hands.TryDrop(wearer, first);
+            droppedSecond = hands.TryDrop(wearer, second);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var examine = entMan.System<ExamineSystemShared>();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(removedFirst, Is.True);
+                Assert.That(removedSecond, Is.True);
+                Assert.That(droppedFirst, Is.True);
+                Assert.That(droppedSecond, Is.True);
+            });
+
             var textAfterRemoval = examine.GetExamineText(wearer, observer).ToMarkup();
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(second).EntityName));
@@ -94,33 +179,52 @@ public sealed class ClothingMedalsTest : GameTest
         var timing = server.ResolveDependency<IGameTiming>();
         var testMap = await Pair.CreateTestMap();
 
+        EntityUid wearer = default;
         EntityUid other = default;
         EntityUid uniform = default;
         EntityUid medal = default;
+        bool equipped = false;
+        bool picked = false;
+        bool attached = false;
+        bool verbStarted = false;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             var hands = entMan.System<SharedHandsSystem>();
-            var itemSlots = entMan.System<ItemSlotsSystem>();
             var medals = entMan.System<ClothingMedalsSystem>();
             var inventory = entMan.System<InventorySystem>();
             var verbSystem = entMan.System<SharedVerbSystem>();
 
-            var wearer = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
+            wearer = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
             other = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
             uniform = entMan.SpawnEntity(Uniform, testMap.GridCoords);
             medal = entMan.SpawnEntity(FirstMedal, testMap.GridCoords);
 
-            Assert.That(inventory.TryEquip(wearer, uniform, "jumpsuit", force: true));
-            Assert.That(hands.TryPickupAnyHand(other, medal));
-            Assert.That(medals.TryAttachMedal(uniform, medal, other));
+            equipped = inventory.TryEquip(wearer, uniform, "jumpsuit", force: true);
+            picked = hands.TryPickupAnyHand(other, medal);
+            attached = medals.TryAttachMedal(uniform, medal, other);
 
             var verbs = verbSystem.GetLocalVerbs(wearer, other, new List<Type> { typeof(EquipmentVerb) }, out _, force: true);
             var detachText = Loc.GetString("clothing-medal-detach-verb-named", ("medal", medal));
-            var detachVerb = verbs.Single(v => v.Text == detachText);
-            Assert.That(detachVerb.Act, Is.Not.Null);
+            var detachVerb = verbs.SingleOrDefault(v => v.Text == detachText);
+            if (detachVerb?.Act != null)
+            {
+                detachVerb.Act();
+                verbStarted = true;
+            }
+        });
 
-            detachVerb.Act!();
+        await server.WaitAssertion(() =>
+        {
+            var itemSlots = entMan.System<ItemSlotsSystem>();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(equipped, Is.True);
+                Assert.That(picked, Is.True);
+                Assert.That(attached, Is.True);
+                Assert.That(verbStarted, Is.True);
+            });
 
             // Сразу после нажатия медаль ещё остаётся на форме, а у снимающего запущен do-after.
             Assert.That(itemSlots.TryGetSlot(uniform, "medal1", out var slot));
