@@ -49,12 +49,6 @@ public sealed partial class RoomReverbPrototype : IPrototype
     public float MaxSoftnessCutoff = 0.55f;
 
     /// <summary>
-    /// Минимальное давление атмосферы в кПа, необходимое для распространения эха.
-    /// </summary>
-    [DataField]
-    public float MinPressure = 30f;
-
-    /// <summary>
     /// Возвращает подходящий акустический профиль для указанной площади помещения.
     /// </summary>
     /// <returns>Профиль реверберации <see cref="RoomReverbTier"/> для заданного количества тайлов.</returns>

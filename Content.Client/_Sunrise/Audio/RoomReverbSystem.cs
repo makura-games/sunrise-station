@@ -127,7 +127,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
         if (wanted != null)
             _lastInRoom = _timing.RealTime;
-        else if (_current != null && IsInDoorway(reverbProto) && _timing.RealTime < _lastInRoom + DoorwayHold)
+        else if (_volume > 0f && _current != null && IsInDoorway() && _timing.RealTime < _lastInRoom + DoorwayHold)
             wanted = _current;
 
         if (wanted == null)
@@ -195,10 +195,10 @@ public sealed partial class RoomReverbSystem : EntitySystem
         if (_cachedSoftness >= reverb.MaxSoftnessCutoff)
             return false;
 
-        return HasEnoughPressure(reverb.MinPressure);
+        return IsOnValidGrid();
     }
 
-    private bool HasEnoughPressure(float minPressure)
+    private bool IsOnValidGrid()
     {
         if (_player.LocalEntity is not { } player)
             return false;
@@ -260,11 +260,11 @@ public sealed partial class RoomReverbSystem : EntitySystem
                 if (_visitedTiles.Contains(next))
                     continue;
 
-                if (!_maps.TryGetTileRef(gridUid, grid, next, out var tileRef) || tileRef.Tile.IsEmpty)
-                    return 0;
-
                 if (IsTileBlocked(gridUid, grid, next))
                     continue;
+
+                if (!_maps.TryGetTileRef(gridUid, grid, next, out var tileRef) || tileRef.Tile.IsEmpty)
+                    return 0;
 
                 _visitedTiles.Add(next);
                 _bfsQueue.Enqueue(next);
@@ -327,15 +327,14 @@ public sealed partial class RoomReverbSystem : EntitySystem
         return false;
     }
 
-    private bool IsInDoorway(RoomReverbPrototype reverb)
+    private bool IsInDoorway()
     {
-        if (_player.LocalEntity is not { } player ||
-            Transform(player).GridUid == null ||
-            _cachedRoomSize > 0)
+        if (_cachedRoomSize > 0)
             return false;
 
-        return HasEnoughPressure(reverb.MinPressure);
+        return IsOnValidGrid();
     }
+
 
     private float CalculateSoftness(EntityUid gridUid, MapGridComponent grid, EntityCoordinates coords, Vector2i center)
     {

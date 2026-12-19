@@ -4,7 +4,6 @@
   minRoomTiles: 18
   maxSearchTiles: 220
   maxSoftnessCutoff: 0.55
-  minPressure: 30
   tiers:
     # Средние отсеки (лаборатории, медотсек, шлюзовые)
     - maxTiles: 35
