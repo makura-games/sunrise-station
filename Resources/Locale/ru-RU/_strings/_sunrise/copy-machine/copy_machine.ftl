@@ -172,3 +172,5 @@ doc-template-order-centcom-name = Приказ: Центральное Кома�
 doc-template-order-report-name = Приказ: ведение отчёта
 doc-template-order-centcom-transfer-station-staff-name = Приказ: трансфер персонала станции
 doc-template-report-decree-heads-presence-name = Отчёт: наличие глав станции
+copy-machine-menu-photo = Фотография
+copy-machine-menu-print-photo = Напечатать фото

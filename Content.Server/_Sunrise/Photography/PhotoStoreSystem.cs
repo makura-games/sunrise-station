@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.CopyMachine;
 using System.IO;
 using System.Linq;
 using Content.Server._Sunrise.Silicons;
@@ -29,6 +30,8 @@ public enum PhotoSource : byte
     Message,
     Article,
     Debug,
+    PrintQueue,
+    Paper,
 }
 
 [RegisterComponent]
@@ -166,6 +169,8 @@ public sealed partial class PhotoStoreSystem : EntitySystem
 
         return source switch
         {
+            PhotoSource.PrintQueue => HasComp<CopyMachineComponent>(owner),
+            PhotoSource.Paper => HasComp<PaperComponent>(owner) && Count(owner) == 0,
             PhotoSource.Debug => true,
             PhotoSource.Gallery => HasComp<PhotoCartridgeComponent>(owner) && Count(owner) < GallerySize,
             PhotoSource.Print => HasComp<SunrisePhotographComponent>(owner) && Count(owner) == 0,
@@ -344,8 +349,30 @@ public sealed partial class PhotoStoreSystem : EntitySystem
             _ui.IsUiOpen(device, loader.UiKey, user))
             return true;
 
-        return _ui.GetActorUis(user).Any(ui => ui.Key is NewsWriterUiKey.Key);
+        return _ui.GetActorUis(user).Any(ui => ui.Key is NewsWriterUiKey.Key or CopyMachineUiKey.Key);
     }
+
+    internal List<PhotoEntry> PrinterGallery(EntityUid user)
+    {
+        var entries = AttachmentGallery(user);
+        AddAlbum(user);
+        if (EntityManager.System<StationAiBorgParentSystem>().SharedAlbum(user) is { } brain)
+            AddAlbum(brain);
+
+        return entries.DistinctBy(entry => entry.Link.Id).ToList();
+
+        void AddAlbum(EntityUid owner)
+        {
+            if (!TryComp<BorgPhotoAlbumComponent>(owner, out var album))
+                return;
+            foreach (var photo in album.Photos)
+                entries.Add(new PhotoEntry(photo.Link, photo.Timestamp));
+        }
+    }
+
+    internal bool CanPrint(EntityUid user, PhotoLink link) =>
+        CanAttach(user, link) || _links.TryGetValue(link, out var binding) &&
+        binding.Source == PhotoSource.Silicon && CanAccessAlbum(user, binding.Owner, link);
 
     private bool CanAccessAlbum(EntityUid user, EntityUid owner, PhotoLink link) =>
         (owner == user || EntityManager.System<StationAiBorgParentSystem>().SharedAlbum(user) == owner) &&
@@ -392,9 +419,12 @@ public sealed partial class PhotoStoreSystem : EntitySystem
                 return HasComp<SunrisePhotographComponent>(owner) &&
                        (_hands.IsHolding(user, owner, out _) ||
                         (!forward && _ui.IsUiOpen(owner, PaperComponent.PaperUiKey.Key, user)));
+            case PhotoSource.Paper:
+                return !forward && _ui.IsUiOpen(owner, PaperComponent.PaperUiKey.Key, user);
             case PhotoSource.Silicon:
                 return !forward && CanAccessAlbum(user, owner, link) &&
-                       _ui.IsUiOpen(user, SiliconGalleryKey.Key, user);
+                       (_ui.IsUiOpen(user, SiliconGalleryKey.Key, user) ||
+                        _ui.GetActorUis(user).Any(ui => ui.Key is CopyMachineUiKey.Key));
             case PhotoSource.Article:
                 return TryComp<StationNewsComponent>(owner, out var news) &&
                        news.Articles.Any(article => article.Photos?.Contains(link) == true);

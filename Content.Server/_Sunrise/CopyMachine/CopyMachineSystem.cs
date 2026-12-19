@@ -1,3 +1,5 @@
+using Content.Server._Sunrise.Photography;
+using Content.Shared._Sunrise.Photography;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using Content.Server.Materials;
@@ -27,6 +29,7 @@ public sealed partial class CopyMachineSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private PhotoStoreSystem _photos = default!;
     [Dependency] private PaperSystem _paper = default!;
     [Dependency] private UserInterfaceSystem _userInterface = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
@@ -52,6 +55,8 @@ public sealed partial class CopyMachineSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<CopyMachineComponent, BoundUIOpenedEvent>(OnUiOpened);
+        SubscribeLocalEvent<CopyMachineComponent, CopyMachineRequestPhotosMessage>(OnRequestPhotos);
+        SubscribeLocalEvent<CopyMachineComponent, CopyMachinePrintPhotoMessage>(OnPrintPhoto);
         SubscribeLocalEvent<CopyMachineComponent, CopyMachinePrintMessage>(OnPrintRequested);
         SubscribeLocalEvent<CopyMachineComponent, CopyMachineCopyMessage>(OnCopyRequested);
         SubscribeLocalEvent<CopyMachineComponent, CopyMachineCancelJobMessage>(OnCancelJobRequested);
@@ -86,6 +91,8 @@ public sealed partial class CopyMachineSystem : EntitySystem
             var job = ent.Comp.JobQueue.Dequeue();
             if (i == args.Index)
             {
+                if (job.Photo is { } photo)
+                    _photos.Release(photo);
                 removed = true;
                 continue;
             }
@@ -183,6 +190,13 @@ public sealed partial class CopyMachineSystem : EntitySystem
 
     private void OnShutdown(Entity<CopyMachineComponent> ent, ref ComponentShutdown args)
     {
+        if (ent.Comp.CurrentPhoto is { } photo)
+            _photos.Release(photo);
+        foreach (var job in ent.Comp.JobQueue)
+        {
+            if (job.Photo is { } queued)
+                _photos.Release(queued);
+        }
         _pendingUIUpdateSet.Remove(ent);
     }
 
@@ -231,6 +245,37 @@ public sealed partial class CopyMachineSystem : EntitySystem
 
             UpdateUserInterface(new Entity<CopyMachineComponent>(copyMachineUid, copyMachineComponent));
         }
+    }
+
+    private void OnRequestPhotos(Entity<CopyMachineComponent> ent, ref CopyMachineRequestPhotosMessage args)
+    {
+        if (_userInterface.IsUiOpen(ent.Owner, CopyMachineUiKey.Key, args.Actor))
+            _userInterface.ServerSendUiMessage(ent.Owner, CopyMachineUiKey.Key,
+                new CopyMachinePhotosMessage(_photos.PrinterGallery(args.Actor)), args.Actor);
+    }
+
+    private void OnPrintPhoto(Entity<CopyMachineComponent> ent, ref CopyMachinePrintPhotoMessage args) =>
+        TryQueuePhoto(ent, args.Actor, args.Photo);
+
+    public bool CanQueuePhoto(Entity<CopyMachineComponent> ent, EntityUid user, PhotoLink photo) =>
+        _userInterface.IsUiOpen(ent.Owner, CopyMachineUiKey.Key, user) &&
+        ent.Comp.JobQueue.Count < ent.Comp.MaxQueueSize && _photos.CanPrint(user, photo);
+
+    public bool TryQueuePhoto(Entity<CopyMachineComponent> ent, EntityUid user, PhotoLink photo)
+    {
+        if (!CanQueuePhoto(ent, user, photo) ||
+            !_photos.TryLink(photo, ent.Owner, PhotoSource.PrintQueue, out var queued))
+            return false;
+
+        if (!TryConsumeInkAndPaper(ent))
+        {
+            _photos.Release(queued);
+            return false;
+        }
+
+        ent.Comp.JobQueue.Enqueue((CopyMachineJobType.Photo, null, queued));
+        QueueUIUpdate(ent);
+        return true;
     }
 
     private void OnPrintRequested(Entity<CopyMachineComponent> ent, ref CopyMachinePrintMessage message)
@@ -285,6 +330,9 @@ public sealed partial class CopyMachineSystem : EntitySystem
         if (ent.Comp.JobQueue.Count >= ent.Comp.MaxQueueSize)
             return;
 
+        if (jobType == CopyMachineJobType.Copy && !CanCopy(ent))
+            return;
+
         if (jobType == CopyMachineJobType.Print &&
             (templateId == null || !CanQueuePrintTemplate(ent, templateId)))
         {
@@ -294,13 +342,16 @@ public sealed partial class CopyMachineSystem : EntitySystem
         if (!TryConsumeInkAndPaper(ent))
             return;
 
-        ent.Comp.JobQueue.Enqueue((jobType, templateId));
+        ent.Comp.JobQueue.Enqueue((jobType, templateId, null));
 
         QueueUIUpdate(ent);
     }
 
     private string GetJobDisplayTitle(CopyMachineJobType jobType, string? templateId)
     {
+        if (jobType == CopyMachineJobType.Photo)
+            return Loc.GetString("copy-machine-menu-photo");
+
         if (jobType == CopyMachineJobType.Print &&
             templateId != null &&
             ProtoMan.TryIndex<DocTemplatePrototype>(templateId, out var templatePrototype))
@@ -330,12 +381,21 @@ public sealed partial class CopyMachineSystem : EntitySystem
         {
             var jobType = jobView.Type;
             var templateId = jobView.TemplateId;
-            _ = jobType switch
+            var completed = jobType switch
             {
                 CopyMachineJobType.Print when templateId != null => TryPrintFromTemplate(ent, templateId),
+                CopyMachineJobType.Photo when ent.Comp.CurrentPhoto is { } photo => TryPrintPhoto(ent, photo),
                 CopyMachineJobType.Copy => TryCopyFromSlotOrButtScan(ent),
                 _ => false
             };
+            if (!completed && jobType == CopyMachineJobType.Copy)
+                RefundInkAndPaper(ent);
+        }
+
+        if (ent.Comp.CurrentPhoto is { } finished)
+        {
+            _photos.Release(finished);
+            ent.Comp.CurrentPhoto = null;
         }
 
         ent.Comp.IsProcessing = false;
@@ -358,7 +418,8 @@ public sealed partial class CopyMachineSystem : EntitySystem
 
             if (!ent.Comp.IsProcessing && ent.Comp.JobQueue.Count > 0)
             {
-                var (jobType, templateId) = ent.Comp.JobQueue.Dequeue();
+                var (jobType, templateId, photo) = ent.Comp.JobQueue.Dequeue();
+                ent.Comp.CurrentPhoto = photo;
                 StartQueuedJob(ent, jobType, templateId, currentTime);
             }
 
@@ -485,7 +546,7 @@ public sealed partial class CopyMachineSystem : EntitySystem
     /// </summary>
     public bool CanCopy(Entity<CopyMachineComponent> ent)
     {
-        var hasPaperInCopySlot = ent.Comp.CopySlot.HasItem;
+        var hasPaperInCopySlot = HasComp<PaperComponent>(ent.Comp.CopySlot.Item);
         var hasStrappedHumanoid = TryGetBuckledHumanoidAppearance(ent, out _);
 
         return hasStrappedHumanoid || hasPaperInCopySlot;
