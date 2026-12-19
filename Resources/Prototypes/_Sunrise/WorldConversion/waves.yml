@@ -1,0 +1,98 @@
+- type: worldConversionWave
+  id: SunriseBloodCultWave
+  name: conversion-wave-blood-cult
+  conversionMap: SunriseBloodCultWorldConversion
+  settings:
+    visual:
+      coreColor: "#FFE0DD"
+      crestColor: "#F52E42"
+      trailColor: "#840B26"
+      trailWidth: 6
+      outerGlow: 1.5
+
+- type: worldConversionWave
+  id: SunriseMouseWave
+  name: conversion-wave-mice
+  conversionMap: SunriseHumanoidWaveConversion
+  settings:
+    effects:
+    - !type:Polymorph
+      prototype: SunriseWaveMouse
+      conditions:
+      - !type:SunriseWhitelistCondition
+        whitelist:
+          components: [HumanoidProfile]
+        blacklist:
+          components: [PolymorphedEntity]
+    visual:
+      coreColor: "#FFF2D6"
+      crestColor: "#CAA67C"
+      trailColor: "#755439"
+
+- type: worldConversionWave
+  id: SunriseFelinidWave
+  name: conversion-wave-felinids
+  conversionMap: SunriseHumanoidWaveConversion
+  settings:
+    effects:
+    - !type:Polymorph
+      prototype: SunriseWaveFelinid
+      conditions:
+      - !type:SunriseWhitelistCondition
+        whitelist:
+          components: [HumanoidProfile]
+        blacklist:
+          components: [PolymorphedEntity]
+    visual:
+      coreColor: "#FFEAF8"
+      crestColor: "#E493E8"
+      trailColor: "#8658B5"
+
+- type: worldConversionMap
+  id: SunriseHumanoidWaveConversion
+
+- type: worldConversionMap
+  id: SunriseBloodCultWorldConversion
+  protectionExceptions: [Airlock, AirlockGlass, WallPlastitanium]
+  protectedPrototypes:
+  - BaseAirlockIndestructible
+  - WallCult
+  - WallCultIndestructible
+  - WallMalignIndestructible
+  - WallMalignIndestructibleNoOcclusion
+  - WallMarbleIndestructible
+  - WallPlastitaniumDiagonalIndestructible
+  - WallPlastitaniumIndestructible
+  - AirlockGlassCult
+  - CultGirder
+  defaultFloorTile: CultFloor
+  wallConversions:
+    WallSolid: WallCult
+    WallReinforced: WallCult
+    WallShuttle: WallCult
+    WallPlastitanium: WallCult
+    WallWood: WallCult
+  entityConversions:
+    Airlock: AirlockGlassCult
+    AirlockGlass: AirlockGlassCult
+    BaseGirder: CultGirder
+
+- type: polymorph
+  id: SunriseWaveMouse
+  configuration:
+    entity: MobMouse
+    forced: true
+    transferName: true
+    inventory: Drop
+    revertOnCrit: false
+    revertOnDeath: false
+
+- type: polymorph
+  id: SunriseWaveFelinid
+  configuration:
+    entity: MobFelinid
+    forced: true
+    transferName: true
+    inventory: Transfer
+    revertOnCrit: false
+    revertOnDeath: false
