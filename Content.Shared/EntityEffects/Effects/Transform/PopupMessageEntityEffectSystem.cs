@@ -25,6 +25,11 @@ public sealed partial class PopupMessageEntityEffectSystem : EntityEffectSystem<
 
         switch ((args.Effect.Method, args.Effect.Type))
         {
+            // Sunrise added start - сообщение инициатору эффекта
+            case (PopupMethod.PopupEntity, PopupRecipients.User) when args.User is { } user:
+                _popup.PopupEntity(msg, entity, user, args.Effect.VisualType);
+                break;
+            // Sunrise added end
             case (PopupMethod.PopupEntity, PopupRecipients.Local):
                 _popup.PopupEntity(msg, entity, entity, args.Effect.VisualType);
                 break;
@@ -76,6 +81,7 @@ public enum PopupRecipients : byte
 {
     Pvs,
     Local,
+    User, // Sunrise added - инициатор эффекта
 }
 
 [Serializable, NetSerializable]

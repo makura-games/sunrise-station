@@ -18,7 +18,8 @@ public sealed partial class EmpEntityEffectSystem : EntityEffectSystem<Transform
     {
         var range = MathF.Min(args.Effect.RangeModifier * args.Scale, args.Effect.MaxRange);
 
-        _emp.EmpPulse(_xform.GetMapCoordinates(entity, xform: entity.Comp), range, args.Effect.EnergyConsumption, args.Effect.Duration);
+        _emp.EmpPulse(_xform.GetMapCoordinates(entity, xform: entity.Comp), range, args.Effect.EnergyConsumption, args.Effect.Duration,
+            args.Effect.UseUserAsOrigin ? args.User : null); // Sunrise edit - инициатор ЭМИ для звука и событий
     }
 }
 

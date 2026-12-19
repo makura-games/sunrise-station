@@ -27,7 +27,8 @@ public sealed partial class HealthChangeEntityEffectSystem : EntityEffectSystem<
                 entity.AsNullable(),
                 damageSpec,
                 args.Effect.IgnoreResistances,
-                interruptsDoAfters: false);
+                interruptsDoAfters: args.Effect.InterruptsDoAfters, // Sunrise edit - настраиваемое прерывание
+                origin: args.Effect.UseUserAsOrigin ? args.User : null); // Sunrise added - источник урона
     }
 }
 
