@@ -625,6 +625,8 @@ public abstract partial class SharedMoverController : VirtualController
         var (walkDir, sprintDir) = GetVelocityInput(mover);
 
         var total = walkDir * walkSpeed + sprintDir * sprintSpeed;
+        // Sunrise added - смятение меняет ввод до применения ускорения
+        total = ModifySunriseMovementInput(mover, total, mover.Sprinting ? sprintSpeed : walkSpeed);
 
         var parentRotation = GetParentGridAngle(mover);
         var wishDir = _relativeMovement ? parentRotation.RotateVec(total) : total;
