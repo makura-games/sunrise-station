@@ -9,5 +9,5 @@ department-Security = Security
 department-Service = Service
 department-Silicon = Silicon
 department-Specific = Station specific
-
+department-BlueShield = Blue Shield
 department-Unknown = Unknown
