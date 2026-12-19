@@ -1,13 +1,10 @@
-using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
-using Content.Shared.Movement.Pulling.Components;
-using Content.Shared.Movement.Pulling.Systems;
-using Content.Shared.StatusEffectNew;
+using Content.Shared.Popups;
 using Content.Shared.Storage;
 using Robust.Shared.Random;
 using System.Diagnostics.CodeAnalysis;
@@ -20,6 +17,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Tag;
 using Robust.Shared.Map;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
 
 namespace Content.Server._Sunrise.Xenobiology;
 
@@ -47,21 +45,22 @@ public enum SlimeMood
 
 public sealed partial class SlimeBrainSystem : EntitySystem
 {
-    private static readonly ReagentId HaloperidolReagent = new("Haloperidol", null);
+    private static readonly ReagentId ChloralHydrateReagent = new("ChloralHydrate", null);
 
+    [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
     [Dependency] private SlimeSystem _slimes = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
-    [Dependency] private PullingSystem _pull = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private BloodstreamSystem _blood = default!;
-    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private Robust.Shared.Containers.SharedContainerSystem _containers = default!;
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private PathfindingSystem _pathfinding = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     /// <summary>
     /// The set of food targets slimes can safely eat.
     /// </summary>
@@ -87,7 +86,7 @@ public sealed partial class SlimeBrainSystem : EntitySystem
     public bool IsEdibleBySlimeTest(EntityUid entity)
     {
         // Don't cannibalize other slimes
-        if (_entManager.HasComponent<SlimeComponent>(entity)) return false;
+        if (_entManager.HasComponent<SlimeComponent>(entity) || HasComp<SlimeFedOnComponent>(entity)) return false;
 
         if (!_entManager.TryGetComponent<DamageableComponent>(entity, out var damage)) return false;
         
@@ -103,36 +102,91 @@ public sealed partial class SlimeBrainSystem : EntitySystem
         IsEdibleBySlimeTest(target) &&
         _interaction.InRangeUnobstructed(owner, target, range: SlimeSystem.EatRange);
 
-    public bool TryFeed(Entity<SlimeComponent> slime, EntityUid target)
+    public bool ContinueFeeding(Entity<SlimeComponent> slime, EntityUid target)
     {
-        if (!CanFeed(slime, target) || !TryComp<PullableComponent>(target, out var victim))
-            return false;
-
-        var attaching = victim.Puller != slime.Owner;
-        if (attaching && (victim.BeingPulled || !_pull.TryStartPull(slime.Owner, target)))
-            return false;
-
-        if (!_slimes.TryEat(slime.AsNullable(), target))
-            return false;
-
-        SlimeSuccessfulEat(slime.Owner);
-        var dose = new Solution();
-        dose.AddReagent(HaloperidolReagent, 1);
-        _blood.TryAddToBloodstream(target, dose);
-        if (attaching)
+        if (!TryComp<SlimeFeedingComponent>(slime.Owner, out var feeding))
         {
-            _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(4));
+            if (!CanFeed(slime.Owner, target))
+                return false;
+
+            var reservation = AddComp<SlimeFedOnComponent>(target);
+            reservation.Slime = slime.Owner;
+            feeding = AddComp<SlimeFeedingComponent>(slime.Owner);
+            feeding.Target = target;
+            feeding.NextBite = _timing.CurTime + TimeSpan.FromSeconds(SlimeFeedingComponent.AttachSeconds);
+            Dirty(slime.Owner, feeding);
+            _popup.PopupEntity(Loc.GetString("slime-feeding-attach-attempt"), target, target, PopupType.MediumCaution);
             if (_random.Prob(0.1f))
                 DissolveItem(target);
+            return true;
         }
 
+        if (target != feeding.Target || !CanContinueFeeding(target))
+            return false;
+
+        if (!feeding.Attached)
+        {
+            if (!_interaction.InRangeUnobstructed(slime.Owner, target, range: SlimeSystem.EatRange))
+                return false;
+
+            if (_timing.CurTime < feeding.NextBite)
+                return true;
+
+            feeding.Attached = true;
+            _transform.SetCoordinates(slime.Owner, new EntityCoordinates(target, SlimeFeedingComponent.AttachmentOffset));
+            feeding.NextBite = _timing.CurTime + TimeSpan.FromSeconds(SlimeFeedingComponent.DamageTickSeconds);
+            ApplyFeedingEffects(target);
+            Dirty(slime.Owner, feeding);
+            return true;
+        }
+
+        if (_timing.CurTime < feeding.NextBite)
+            return true;
+
+        var finishesBite = feeding.DamageTicks + 1 >= SlimeFeedingComponent.DamageTicksPerBite;
+        if (!_slimes.TryEat(slime.AsNullable(), target, 1f / SlimeFeedingComponent.DamageTicksPerBite, finishesBite))
+            return false;
+
+        feeding.DamageTicks = finishesBite ? 0 : feeding.DamageTicks + 1;
+        feeding.NextBite += TimeSpan.FromSeconds(SlimeFeedingComponent.DamageTickSeconds);
+        if (finishesBite)
+        {
+            SlimeSuccessfulEat(slime.Owner);
+            ApplyFeedingEffects(target);
+        }
+
+        Dirty(slime.Owner, feeding);
         return true;
+    }
+
+    public bool TryFeed(Entity<SlimeComponent> slime, EntityUid target)
+    {
+        return ContinueFeeding(slime, target);
+    }
+
+    private void ApplyFeedingEffects(EntityUid target)
+    {
+        var dose = new Solution();
+        dose.AddReagent(ChloralHydrateReagent, 1);
+        _blood.TryAddToBloodstream(target, dose);
     }
 
     public void Release(EntityUid owner, EntityUid target)
     {
-        if (TryComp<PullableComponent>(target, out var victim) && victim.Puller == owner)
-            _pull.TryStopPull(target, victim, owner);
+        RemComp<SlimeFeedingComponent>(owner);
+        if (!TerminatingOrDeleted(target) && TryComp<SlimeFedOnComponent>(target, out var reservation) && reservation.Slime == owner)
+            RemComp<SlimeFedOnComponent>(target);
+
+        if (!TerminatingOrDeleted(owner) && !TerminatingOrDeleted(target) && Transform(owner).ParentUid == target)
+            _transform.SetCoordinates(owner, Transform(target).Coordinates.Offset(SlimeFeedingComponent.AttachmentOffset));
+    }
+
+    private bool CanContinueFeeding(EntityUid target)
+    {
+        return HasComp<DamageableComponent>(target) &&
+               TryComp<MobStateComponent>(target, out var state) &&
+               state.CurrentState != Content.Shared.Mobs.MobState.Dead &&
+               !_containers.IsEntityOrParentInContainer(target);
     }
 
     private void DissolveItem(EntityUid target)

@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Xenobiology;
-using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -11,16 +10,14 @@ public sealed partial class SlimeAnimationSystem : EntitySystem
     private static readonly ProtoId<Robust.Client.Graphics.ShaderPrototype> SelectionOutlineShader = "SelectionOutlineInrange";
 
     [Dependency] private SpriteSystem _sprites = default!;
-    [Dependency] private AnimationPlayerSystem _animation = default!;
-    
-    private const string SlimeEatAnimationKey = "slime-eat";
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<SlimeRedGelCoatedComponent, ComponentStartup>(OnCoated);
         SubscribeLocalEvent<SlimeRedGelCoatedComponent, ComponentShutdown>(OnUncoated);
-        SubscribeNetworkEvent<SlimeBiteAnimationMessage>(OnSlimeBiteAnimation);
+        SubscribeLocalEvent<SlimeFeedingComponent, ComponentShutdown>(OnDetached);
     }
 
     private void OnCoated(Entity<SlimeRedGelCoatedComponent> ent, ref ComponentStartup args)
@@ -40,41 +37,41 @@ public sealed partial class SlimeAnimationSystem : EntitySystem
             _sprites.RemovePostShader((ent.Owner, sprite), "SunriseRedGel");
     }
 
-    private void OnSlimeBiteAnimation(SlimeBiteAnimationMessage args)
+    public override void FrameUpdate(float frameTime)
     {
-        var entityUid = GetEntity(args.Entity);
-        if (!HasComp<SpriteComponent>(entityUid))
+        var query = EntityQueryEnumerator<SlimeFeedingComponent, SpriteComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var feeding, out var sprite, out var transform))
+        {
+            if (!TryComp(feeding.Target, out TransformComponent? target) || target.MapID != transform.MapID)
+                continue;
+
+            var delta = _transform.GetWorldPosition(target) - _transform.GetWorldPosition(transform);
+            if (delta.LengthSquared() > SlimeSystem.EatRange * SlimeSystem.EatRange)
+                continue;
+
+            var visual = EnsureComp<SlimeFeedingVisualComponent>(uid);
+            if (visual.OriginalOffset == null)
+                visual.OriginalOffset = sprite.Offset;
+
+            visual.Progress = MathF.Min(1f, visual.Progress + frameTime / SlimeFeedingComponent.AttachSeconds);
+            _sprites.SetOffset((uid, sprite), visual.OriginalOffset.Value + delta * (0.8f * visual.Progress));
+        }
+    }
+
+    private void OnDetached(Entity<SlimeFeedingComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TryComp<SlimeFeedingVisualComponent>(ent.Owner, out var visual))
             return;
 
-        if (_animation.HasRunningAnimation(entityUid, SlimeEatAnimationKey)) 
-            _animation.Stop(entityUid, SlimeEatAnimationKey);
-        _animation.Play(entityUid, GetSlimeEatAnimation(args.Angle), SlimeEatAnimationKey);
+        if (visual.OriginalOffset is { } offset && TryComp<SpriteComponent>(ent.Owner, out var sprite))
+            _sprites.SetOffset((ent.Owner, sprite), offset);
+        RemComp<SlimeFeedingVisualComponent>(ent.Owner);
     }
+}
 
-    private Animation GetSlimeEatAnimation(Angle rot)
-    {
-        const float Distance = 0.15f;
-        const float Length = 0.15f;
-        var startOffset = rot.RotateVec(new Vector2(0f, 0f));
-        var endOffset = rot.RotateVec(new Vector2(0f, -Distance));
-
-        return new Animation()
-        {
-            Length = TimeSpan.FromSeconds(Length),
-            AnimationTracks =
-            {
-                new AnimationTrackComponentProperty()
-                {
-                    ComponentType = typeof(SpriteComponent),
-                    Property = nameof(SpriteComponent.Offset),
-                    KeyFrames =
-                    {
-                        new AnimationTrackProperty.KeyFrame(startOffset, 0F),
-                        new AnimationTrackProperty.KeyFrame(endOffset, 0.05F),
-                        new AnimationTrackProperty.KeyFrame(startOffset, Length),
-                    }
-                },
-            }
-        };
-    }
+[RegisterComponent]
+public sealed partial class SlimeFeedingVisualComponent : Component
+{
+    public Vector2? OriginalOffset;
+    public float Progress;
 }

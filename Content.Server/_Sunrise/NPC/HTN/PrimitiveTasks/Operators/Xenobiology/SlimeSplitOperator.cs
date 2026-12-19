@@ -4,12 +4,14 @@ using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Shared._Sunrise.Xenobiology;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.NPC.HTN.PrimitiveTasks.Operators.Xenobiology;
 
 public sealed partial class SlimeSplitOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IGameTiming _timing = default!;
     private SlimeSystem _slimeSystem = default!;
     
     /// <summary>
@@ -31,7 +33,7 @@ public sealed partial class SlimeSplitOperator : HTNOperator
 
         if (!_entMan.TryGetComponent<SlimeComponent>(owner, out var slime) ||
             !slime.CanSplit ||
-            !IsReadyToSplit(slime))
+            !IsReadyForDivision(slime, _timing.CurTime))
             return Task.FromResult<(bool Valid, Dictionary<string, object>? Effects)>((false, null));
 
         return Task.FromResult<(bool Valid, Dictionary<string, object>? Effects)>((true, null));
@@ -44,7 +46,7 @@ public sealed partial class SlimeSplitOperator : HTNOperator
         if (!_entMan.TryGetComponent<SlimeComponent>(owner, out var slime))
             return HTNOperatorStatus.Failed;
 
-        if (!slime.CanSplit || !IsReadyToSplit(slime))
+        if (!slime.CanSplit || !IsReadyForDivision(slime, _timing.CurTime))
             return HTNOperatorStatus.Failed;
 
         if (!_slimeSystem.QueueSlimeSplit((owner, slime), SplitAmount))
@@ -54,4 +56,9 @@ public sealed partial class SlimeSplitOperator : HTNOperator
     }
 
     public static bool IsReadyToSplit(SlimeComponent slime) => slime.CurrentNutrition >= slime.MaxNutrition;
+
+    private static bool IsReadyForDivision(SlimeComponent slime, TimeSpan currentTime) =>
+        IsReadyToSplit(slime) &&
+        slime.SplitReadyAt is { } splitReadyAt &&
+        currentTime >= splitReadyAt;
 }

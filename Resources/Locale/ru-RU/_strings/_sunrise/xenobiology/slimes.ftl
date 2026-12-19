@@ -1,7 +1,32 @@
 slime-bluespace-radio-potion-applied = { $name } теперь может пользоваться радиосвязью.
-slime-scanner-report = Имя:	[Bold]{ $name }[/Bold]
-    Питание:	[Bold]{ $nutrition }[/Bold]
-    Шанс мутации:	[Bold]{ NUMBER($mutation-chance, maximumFractionDigits: 1) }%[/Bold]
+slime-scanner-report = Имя: [Bold]{ $name }[/Bold]
+    Вид: [Bold]{ $kind }[/Bold]
+    Тир: [Bold]{ $tier }[/Bold]
+    Здоровье: [Bold]{ $health }[/Bold]
+    Сытость: [Bold]{ $nutrition } / { $max-nutrition }[/Bold]
+    Шанс мутации: [Bold]{ $mutation-chance }[/Bold]
+    Возможные мутации: [Bold]{ $mutations }[/Bold]
+slime-scanner-health-unknown = неизвестно
+slime-scanner-split-default = { $name } (без мутации)
+slime-analyzer-title = Анализатор слаймов
+slime-analyzer-no-data = Нет данных для анализа
+slime-analyzer-health-label = ЗДОРОВЬЕ
+slime-analyzer-nutrition-label = СЫТОСТЬ
+slime-analyzer-mutation-label = ВЕРОЯТНОСТЬ МУТАЦИИ
+slime-analyzer-split-label = ДЕЛЕНИЕ
+slime-analyzer-extract-label = ЭКСТРАКТ
+slime-analyzer-possible-mutations-label = ВОЗМОЖНЫЕ ПОТОМКИ
+slime-analyzer-tier = ТИР { $tier }
+slime-analyzer-tier-short = Т{ $tier }
+slime-analyzer-unknown = неизвестно
+slime-analyzer-nutrition-value = { $current } / { $maximum }
+slime-analyzer-mutation-value = Базовый { $base }; модификатор { $modifier }; итоговый { $total }
+slime-analyzer-split-disabled = Деление недоступно
+slime-analyzer-split-awaiting-kill = Ожидает полного убийства добычи
+slime-analyzer-split-countdown = До деления: { $time }
+slime-analyzer-split-ready = Готов к делению
+slime-analyzer-extract-value = { $extract }; дополнительные экстракты от стероида: +{ $bonus }
+slime-analyzer-extract-value-no-bonus = { $extract }; бонус стероидов отсутствует
 
 slime-mutation-potion-applied = { $name }: шанс мутации теперь { NUMBER($chance, maximumFractionDigits: 1) }%.
 slime-stabilizer-potion-applied = { $name }: шанс мутации теперь { NUMBER($chance, maximumFractionDigits: 1) }%.

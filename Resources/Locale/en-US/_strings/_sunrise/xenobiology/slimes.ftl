@@ -1,7 +1,32 @@
 slime-bluespace-radio-potion-applied = { $name } can now use radio communications.
-slime-scanner-report = Name:	[Bold]{ $name }[/Bold]
-    Nutrition:	[Bold]{ $nutrition }[/Bold]
-    Mutation chance:	[Bold]{ NUMBER($mutation-chance, maximumFractionDigits: 1) }%[/Bold]
+slime-scanner-report = Name: [Bold]{ $name }[/Bold]
+    Species: [Bold]{ $kind }[/Bold]
+    Tier: [Bold]{ $tier }[/Bold]
+    Health: [Bold]{ $health }[/Bold]
+    Nutrition: [Bold]{ $nutrition } / { $max-nutrition }[/Bold]
+    Mutation chance: [Bold]{ $mutation-chance }[/Bold]
+    Possible mutations: [Bold]{ $mutations }[/Bold]
+slime-scanner-health-unknown = unknown
+slime-scanner-split-default = { $name } (without mutation)
+slime-analyzer-title = Slime analyzer
+slime-analyzer-no-data = No scan data
+slime-analyzer-health-label = HEALTH
+slime-analyzer-nutrition-label = NUTRITION
+slime-analyzer-mutation-label = MUTATION PROBABILITY
+slime-analyzer-split-label = DIVISION
+slime-analyzer-extract-label = EXTRACT
+slime-analyzer-possible-mutations-label = POSSIBLE OFFSPRING
+slime-analyzer-tier = TIER { $tier }
+slime-analyzer-tier-short = T{ $tier }
+slime-analyzer-unknown = unknown
+slime-analyzer-nutrition-value = { $current } / { $maximum }
+slime-analyzer-mutation-value = Base { $base}; modifier { $modifier}; total { $total }
+slime-analyzer-split-disabled = Division unavailable
+slime-analyzer-split-awaiting-kill = Waiting for prey to be killed
+slime-analyzer-split-countdown = Division in: { $time }
+slime-analyzer-split-ready = Ready to divide
+slime-analyzer-extract-value = { $extract}; extra extracts from steroid: +{ $bonus }
+slime-analyzer-extract-value-no-bonus = { $extract}; no steroid bonus
 slime-mutation-potion-applied = { $name } now has a { NUMBER($chance, maximumFractionDigits: 1) }% mutation chance.
 slime-stabilizer-potion-applied = { $name } now has a { NUMBER($chance, maximumFractionDigits: 1) }% mutation chance.
 slime-steroid-potion-applied = { $count ->

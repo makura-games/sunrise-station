@@ -24,6 +24,66 @@ namespace Content.IntegrationTests.Tests._Sunrise.Xenobiology;
 public sealed class SlimeLifecycleTest : GameTest
 {
     [Test]
+    public async Task HungrySlimeApproachesFeedsAndSplits()
+    {
+        var em = Server.EntMan;
+        var room = await Pair.CreateTestMap();
+        EntityUid slime = default;
+        EntityUid human = default;
+        await Server.WaitAssertion(() =>
+        {
+            var map = Server.System<SharedMapSystem>();
+            for (var x = -2; x <= 5; x++)
+            for (var y = -2; y <= 2; y++)
+                map.SetTile(room.Grid, new Robust.Shared.Maths.Vector2i(x, y), room.Tile.Tile);
+
+            var gravity = em.EnsureComponent<Content.Shared.Gravity.GravityComponent>(room.Grid.Owner);
+            gravity.Inherent = gravity.Enabled = true;
+            human = em.SpawnEntity("MobHuman", new EntityCoordinates(room.Grid.Owner, 3.5f, 0.5f));
+            // На тестовом гриде вакуум. Баротравма сама наносит тупой урон.
+            em.RemoveComponent<Content.Server.Atmos.Components.BarotraumaComponent>(human);
+            Assert.That(Server.PlayerMan.SetAttachedEntity(ServerSession, human));
+            slime = em.SpawnEntity("SunriseSlimeGray", new EntityCoordinates(room.Grid.Owner, 0.5f, 0.5f));
+            em.GetComponent<SlimeComponent>(slime).CurrentNutrition = 70;
+        });
+
+        var tickRate = Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().TickRate;
+        await Pair.RunTicksSync(2 * tickRate);
+        await Server.WaitAssertion(() => Assert.That(em.GetComponent<SlimeComponent>(slime).CurrentNutrition, Is.EqualTo(70)));
+        var feeding = false;
+        for (var i = 0; i < 40 && !feeding; i++)
+        {
+            await Pair.RunTicksSync(tickRate / 4);
+            await Server.WaitAssertion(() =>
+            {
+                var comp = em.GetComponent<SlimeComponent>(slime);
+                feeding = comp.CurrentNutrition > 70;
+                if (!feeding)
+                    return;
+
+                Assert.That(em.GetComponent<TransformComponent>(slime).ParentUid, Is.EqualTo(human));
+                Assert.That(em.GetComponent<PullableComponent>(human).Puller, Is.Null);
+                var damage = Server.System<Content.Shared.Damage.Systems.DamageableSystem>()
+                    .GetPositiveDamage((human, em.GetComponent<Content.Shared.Damage.Components.DamageableComponent>(human)));
+                Assert.That(damage["Caustic"].Float(), Is.Positive);
+                Assert.That(damage.DamageDict.ContainsKey("Blunt"), Is.False);
+                Assert.That(Server.System<SharedSolutionContainerSystem>().TryGetSolution(human, "bloodstream", out _, out var blood));
+                Assert.That(blood!.GetTotalPrototypeQuantity("ChloralHydrate").Float(), Is.Positive);
+            });
+        }
+
+        Assert.That(feeding, Is.True);
+        await Pair.RunTicksSync(4 * tickRate);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(slime), Is.True);
+            Assert.That(em.GetComponent<PullableComponent>(human).Puller, Is.Null);
+            Server.PlayerMan.SetAttachedEntity(ServerSession, null);
+            Assert.That(em.EntityQuery<SlimeComponent, TransformComponent>().Count(e => e.Item2.MapID == room.MapId), Is.EqualTo(3));
+        });
+    }
+
+    [Test]
     public async Task FeedingAttachesAndReleasesHuman()
     {
         var em = Server.EntMan;
@@ -33,15 +93,14 @@ public sealed class SlimeLifecycleTest : GameTest
             var slime = em.SpawnEntity("SunriseSlimeGray", new EntityCoordinates(map, 0, 0));
             var human = em.SpawnEntity("MobHuman", new EntityCoordinates(map, 0.5f, 0));
             var brain = Server.System<SlimeBrainSystem>();
-            var pull = em.GetComponent<PullableComponent>(human);
             var comp = em.GetComponent<SlimeComponent>(slime);
             Assert.That(brain.TryFeed((slime, comp), human), Is.True);
-            Assert.That(pull.Puller, Is.EqualTo(slime));
+            Assert.That(em.GetComponent<TransformComponent>(slime).ParentUid, Is.EqualTo(human));
             Assert.That(brain.TryFeed((slime, comp), human), Is.True);
             Assert.That(Server.System<SharedSolutionContainerSystem>().TryGetSolution(human, "bloodstream", out _, out var blood));
-            Assert.That(blood!.GetTotalPrototypeQuantity("Haloperidol").Float(), Is.EqualTo(2f));
+            Assert.That(blood!.GetTotalPrototypeQuantity("ChloralHydrate").Float(), Is.Zero);
             brain.Release(slime, human);
-            Assert.That(pull.Puller, Is.Null);
+            Assert.That(em.GetComponent<TransformComponent>(slime).ParentUid, Is.Not.EqualTo(human));
             em.DeleteEntity(map);
         });
     }

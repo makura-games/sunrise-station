@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   name: basic slime
   id: BaseMobAdultSlimes
   parent: [ SunriseSlimeXenobiology, SunriseWildSlimeDarviniumBody, BaseMobSlimes, SimpleMobBase, MobCombat, BaseSlicingRefinable, MobNightVision, BaseMobDestructible ] # Sunrise edit - подключаем ксенобиологические параметры слаймов
@@ -157,6 +157,8 @@
     splitInto: MobAdultSlimesBlue
     extract: SunriseSlimeExtractBlue
     mutationChance: 0.41
+    tier: 1
+    color: "#4388E8"
     splitIntoMutation: [ SunriseSlimeGray, SunriseSlimeDarkBlue, SunriseSlimeSilver, SunriseSlimePink, SunriseSlimeAzure ]
   # Sunrise-end
 
@@ -212,6 +214,8 @@
       splitInto: MobAdultSlimesGreen
       extract: SunriseSlimeExtractGreen
       mutationChance: 0.34
+      tier: 3
+      color: "#48D26A"
       splitIntoMutation: [ MobAdultSlimesGreen, SunriseSlimeBlack, SunriseSlimeMeat ]
 # Sunrise-end
 
@@ -266,6 +270,8 @@
       splitInto: MobAdultSlimesYellow
       extract: SunriseSlimeExtractYellow
       mutationChance: 0.38
+      tier: 2
+      color: "#FFE34D"
       splitIntoMutation: [ SunriseSlimeOrange, SunriseSlimeIron, SunriseSlimeBluespace, SunriseSlimeSalt ]
 # Sunrise-end
 

@@ -2,10 +2,10 @@ using Content.Shared.Coordinates;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Interaction;
-using Robust.Shared.Audio;
-using Robust.Shared.Audio.Systems;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Robust.Shared.Timing;
 using Robust.Shared.Random;
-using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Xenobiology;
 
@@ -19,7 +19,7 @@ public sealed partial class SlimeSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private IRobustRandom _robustRandom = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public List<SlimeSplitRecord> SlimeSplitRecords = new();
 
@@ -46,27 +46,32 @@ public sealed partial class SlimeSystem : EntitySystem
     /// </summary>
     /// <param name="slime">The slime entity.</param>
     /// <param name="target">The target entity ID.</param>
+    /// <param name="damageMultiplier">Fraction of the configured damage to apply.</param>
+    /// <param name="nourish">Whether the slime recovers nutrition from this tick.</param>
     /// <returns>Returns false if the slime was unable to eat the target. Returns true otherwise.</returns>
-    public bool TryEat(Entity<SlimeComponent?> slime, EntityUid target)
+    public bool TryEat(Entity<SlimeComponent?> slime, EntityUid target, float damageMultiplier = 1f, bool nourish = true)
     {
         if (!Resolve(slime, ref slime.Comp, false)) return false;
         
         if (!_interaction.InRangeUnobstructed(slime.Owner, target, range: EatRange)) return false;
         if (!TryComp<DamageableComponent>(target, out var damage)) return false;
         
-        if (!_damageableSystem.TryChangeDamage(target, slime.Comp.DamageOnEat, out var returnDamage, ignoreResistances: true)) return false;
-        _audioSystem.PlayPredicted(new SoundPathSpecifier("/Audio/Effects/bite.ogg"), slime.Owner, null, AudioParams.Default.WithVariation(0.05F));
-
-        var vector = Transform(target).LocalPosition - Transform(slime.Owner).LocalPosition;
-        RaiseNetworkEvent(new SlimeBiteAnimationMessage()
+        if (!_damageableSystem.TryChangeDamage(target, slime.Comp.DamageOnEat * damageMultiplier, out var returnDamage, ignoreResistances: true)) return false;
+        if (nourish && returnDamage.AnyPositive())
         {
-            Entity = GetNetEntity(slime.Owner, MetaData(slime.Owner)),
-            Angle = Angle.FromWorldVec(vector),
-        });
+            if (TryComp<MobStateComponent>(target, out var mobState) && mobState.CurrentState == MobState.Dead)
+            {
+                slime.Comp.CurrentNutrition = slime.Comp.MaxNutrition;
+                slime.Comp.SplitReadyAt = _timing.CurTime + SlimeComponent.SplitDelay;
+            }
+            else
+            {
+                var preKillNutritionCap = Math.Max(0f, slime.Comp.MaxNutrition - 1f);
+                slime.Comp.CurrentNutrition = Math.Min(
+                    slime.Comp.CurrentNutrition + slime.Comp.NutritionOnHit.Float(),
+                    preKillNutritionCap);
+            }
 
-        if (returnDamage.AnyPositive())
-        {
-            slime.Comp.CurrentNutrition = Math.Min(slime.Comp.CurrentNutrition + slime.Comp.NutritionOnHit.Float(), slime.Comp.MaxNutrition);
             Dirty(slime);
         }
         
@@ -76,6 +81,12 @@ public sealed partial class SlimeSystem : EntitySystem
     public bool TrySplitSlime(Entity<SlimeComponent?> slime, int splitAmount)
     {
         if (!Resolve(slime, ref slime.Comp, false)) return false;
+        if (!slime.Comp.CanSplit ||
+            slime.Comp.CurrentNutrition < slime.Comp.MaxNutrition ||
+            slime.Comp.SplitReadyAt is not { } splitReadyAt ||
+            _timing.CurTime < splitReadyAt)
+            return false;
+
         splitAmount = GetSplitAmount(splitAmount, slime.Comp.SplitAmountOverride);
         var newNutrition = slime.Comp.CurrentNutrition / splitAmount;
         var random = _robustRandom.GetRandom();
@@ -117,11 +128,4 @@ public sealed partial class SlimeSystem : EntitySystem
         SlimeSplitRecords.Add(new(slime, splitAmount));
         return true;
     }
-}
-
-[Serializable, NetSerializable]
-public sealed class SlimeBiteAnimationMessage : EntityEventArgs
-{
-    public NetEntity Entity;
-    public Angle Angle;
 }

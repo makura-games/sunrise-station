@@ -1,0 +1,21 @@
+- type: entity
+  parent: BaseItem
+  id: SunriseSlimeAnalyzer
+  name: slime analyzer
+  description: A handheld scanner configured to analyze slimes.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Specific/Xenobiology/slime_analyzer.rsi
+    layers:
+    - state: icon
+    - state: analyzer
+      shader: unshaded
+  - type: Item
+    heldPrefix: analyzer
+    storedRotation: -90
+  - type: SlimeScanner
+  - type: UserInterface
+    interfaces:
+      enum.SlimeScannerUiKey.Key:
+        type: SlimeScannerBoundUserInterface
+

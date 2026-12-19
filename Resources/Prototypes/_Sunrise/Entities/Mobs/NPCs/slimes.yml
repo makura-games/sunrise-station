@@ -7,12 +7,13 @@
   - type: Slime
     damageOnEat:
       types:
-        Blunt: 6
         Caustic: 4
     nutritionOnHit: 10
     splitInto: MobAdultSlimesBlue
     extract: SunriseSlimeExtractEpinephrine
     mutationChance: 0.45
+    tier: 0
+    color: "#B8B8B8"
     splitIntoMutation: [ MobAdultSlimesGreen, MobAdultSlimesYellow ]
 
 - type: entity
@@ -56,6 +57,8 @@
     splitInto: SunriseSlimeGray
     extract: SunriseSlimeExtractGray
     mutationChance: 0.45
+    tier: 0
+    color: "#B8B8B8"
     splitIntoMutation: [ SunriseSlimeOrange, SunriseSlimePurple, MobAdultSlimesBlue, SunriseSlimeIron ]
 
 - type: entity
@@ -77,6 +80,8 @@
     splitInto: SunriseSlimeOrange
     extract: SunriseSlimeExtractOrange
     mutationChance: 0.41
+    tier: 1
+    color: "#FF9B38"
     splitIntoMutation: [ SunriseSlimeGray, MobAdultSlimesYellow, SunriseSlimeDarkPink, SunriseSlimeRed ]
 
 - type: entity
@@ -98,6 +103,8 @@
     splitInto: SunriseSlimePurple
     extract: SunriseSlimeExtractPurple
     mutationChance: 0.41
+    tier: 1
+    color: "#AD74FF"
     splitIntoMutation: [ SunriseSlimeGray, SunriseSlimeDarkPink, SunriseSlimeDarkBlue, MobAdultSlimesGreen ]
 
 - type: entity
@@ -119,6 +126,8 @@
     splitInto: SunriseSlimeIron
     extract: SunriseSlimeExtractIron
     mutationChance: 0.41
+    tier: 1
+    color: "#C7CED8"
     splitIntoMutation: [ SunriseSlimeGray, SunriseSlimeSilver, MobAdultSlimesYellow, SunriseSlimeGold, SunriseSlimeQuartz ]
 
 - type: entity
@@ -140,6 +149,8 @@
     splitInto: SunriseSlimeDarkPink
     extract: SunriseSlimeExtractDarkPink
     mutationChance: 0.38
+    tier: 2
+    color: "#BD5487"
     splitIntoMutation: [ SunriseSlimePurple, SunriseSlimeOrange, SunriseSlimeSepia ]
 
 - type: entity
@@ -161,6 +172,8 @@
     splitInto: SunriseSlimeDarkBlue
     extract: SunriseSlimeExtractDarkBlue
     mutationChance: 0.38
+    tier: 2
+    color: "#4567BD"
     splitIntoMutation: [ MobAdultSlimesBlue, SunriseSlimePurple, SunriseSlimeAzure ]
 
 - type: entity
@@ -182,6 +195,8 @@
     splitInto: SunriseSlimeSilver
     extract: SunriseSlimeExtractSilver
     mutationChance: 0.38
+    tier: 2
+    color: "#D5DBE4"
     splitIntoMutation: [ MobAdultSlimesBlue, SunriseSlimeIron, SunriseSlimePyrite, SunriseSlimeQuartz ]
 
 - type: entity
@@ -203,6 +218,8 @@
     splitInto: SunriseSlimeBluespace
     extract: SunriseSlimeExtractBluespace
     mutationChance: 0.38
+    tier: 2
+    color: "#45C6F2"
     splitIntoMutation: [ SunriseSlimeBluespace ]
 
 - type: entity
@@ -224,6 +241,8 @@
     splitInto: SunriseSlimeSepia
     extract: SunriseSlimeExtractSepia
     mutationChance: 0.38
+    tier: 2
+    color: "#9A7357"
     splitIntoMutation: [ SunriseSlimeSepia ]
 
 - type: entity
@@ -245,6 +264,8 @@
     splitInto: SunriseSlimeAzure
     extract: SunriseSlimeExtractAzure
     mutationChance: 0.38
+    tier: 2
+    color: "#51E0D0"
     splitIntoMutation: [ MobAdultSlimesBlue, SunriseSlimeDarkBlue, SunriseSlimeBluespace ]
 
 - type: entity
@@ -266,6 +287,8 @@
     splitInto: SunriseSlimePyrite
     extract: SunriseSlimeExtractPyrite
     mutationChance: 0.38
+    tier: 2
+    color: "#E5C64D"
     splitIntoMutation: [ SunriseSlimeIron, SunriseSlimeSilver, SunriseSlimeQuartz ]
 
 - type: entity
@@ -287,6 +310,8 @@
     splitInto: SunriseSlimeQuartz
     extract: SunriseSlimeExtractQuartz
     mutationChance: 0.38
+    tier: 2
+    color: "#E8ECF2"
     splitIntoMutation: [ SunriseSlimeSilver, SunriseSlimePyrite, SunriseSlimeSalt ]
 
 - type: entity
@@ -308,6 +333,8 @@
     splitInto: SunriseSlimeSalt
     extract: SunriseSlimeExtractSalt
     mutationChance: 0.38
+    tier: 2
+    color: "#F5F5F5"
     splitIntoMutation: [ MobAdultSlimesYellow, SunriseSlimeQuartz ]
 
 - type: entity
@@ -329,6 +356,8 @@
     splitInto: SunriseSlimeCoal
     extract: SunriseSlimeExtractCoal
     mutationChance: 0.38
+    tier: 2
+    color: "#555555"
     splitIntoMutation: [ SunriseSlimeIron, SunriseSlimeBlack ]
 
 - type: entity
@@ -350,6 +379,8 @@
     splitInto: SunriseSlimeRed
     extract: SunriseSlimeExtractRed
     mutationChance: 0.34
+    tier: 3
+    color: "#F34A4A"
     splitIntoMutation: [ SunriseSlimeRed, SunriseSlimeOil, SunriseSlimeMeat ]
 
 - type: entity
@@ -371,6 +402,8 @@
     splitInto: SunriseSlimePink
     extract: SunriseSlimeExtractPink
     mutationChance: 0.34
+    tier: 3
+    color: "#FF8ACB"
     splitIntoMutation: [ SunriseSlimePink, SunriseSlimeLightPink ]
 
 - type: entity
@@ -392,6 +425,8 @@
     splitInto: SunriseSlimeGold
     extract: SunriseSlimeExtractGold
     mutationChance: 0.34
+    tier: 3
+    color: "#FFD34E"
     splitIntoMutation: [ SunriseSlimeGold, SunriseSlimeBananium ]
 
 - type: entity
@@ -413,6 +448,8 @@
     splitInto: SunriseSlimeMeat
     extract: SunriseSlimeExtractMeat
     mutationChance: 0.34
+    tier: 3
+    color: "#C45A66"
     splitIntoMutation: [ MobAdultSlimesGreen, SunriseSlimeRed ]
 
 - type: entity
@@ -434,6 +471,8 @@
     splitInto: SunriseSlimeOil
     extract: SunriseSlimeExtractOil
     mutationChance: 0.3
+    tier: 4
+    color: "#474747"
     splitIntoMutation: [ SunriseSlimeOil ]
 
 - type: entity
@@ -455,6 +494,8 @@
     splitInto: SunriseSlimeLightPink
     extract: SunriseSlimeExtractLightPink
     mutationChance: 0.3
+    tier: 4
+    color: "#FFC0D8"
     splitIntoMutation: [ SunriseSlimeLightPink ]
 
 - type: entity
@@ -476,6 +517,8 @@
     splitInto: SunriseSlimeBlack
     extract: SunriseSlimeExtractBlack
     mutationChance: 0.3
+    tier: 4
+    color: "#282832"
     splitIntoMutation: [ SunriseSlimeBlack ]
 
 - type: entity
@@ -497,6 +540,8 @@
     splitInto: SunriseSlimeBananium
     extract: SunriseSlimeExtractBananium
     mutationChance: 0.3
+    tier: 4
+    color: "#FFF06A"
     splitIntoMutation: [ SunriseSlimeBananium ]
 
 - type: entity

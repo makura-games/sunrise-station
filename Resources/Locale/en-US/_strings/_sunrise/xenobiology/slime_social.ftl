@@ -11,3 +11,4 @@ slime-emote-4 = melts into a contented puddle.
 slime-emote-5 = counts its droplets and loses track.
 slime-emote-6 = impersonates jelly on a plate.
 slime-hug = gently hugs { THE($target) } and bubbles softly.
+slime-feeding-attach-attempt = A slime is trying to climb onto you!
