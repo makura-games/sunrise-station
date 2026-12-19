@@ -86,11 +86,9 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
     private const float StressDeadMax = 35f;
     private const float StressDeadCommandPool = StressDeadMax * 0.4f;
     private const float StressDeadCrewPool = StressDeadMax * 0.6f;
-    private const float StressAtmosphereMax = 15f;
+    private const float StressAtmosphereMax = 35f;
     private const float StressPowerMax = 15f;
     private const float StressMessMax = 5f;
-    private const float StressEconomyMax = 5f;
-    private const float StressEconomyCargoThreshold = 20_000f;
     private const float StressContainmentMax = 10f;
 
     private static readonly ProtoId<TagPrototype> StorytellerIgnoreMessTag = "StorytellerIgnoreMess";
@@ -202,6 +200,11 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             component.NeutralEventCooldownMinutes = typeProto.NeutralEventCooldownMinutes;
             component.MajorEventCooldownMinutes = typeProto.MajorEventCooldownMinutes;
         }
+
+        if (component.RoundstartSecretChance > 0f && _random.Prob(component.RoundstartSecretChance))
+        {
+            GameTicker.AddGameRule(component.RoundstartSecretRule);
+        }
     }
 
     protected override void Started(EntityUid uid, StorytellerRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
@@ -311,6 +314,25 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         LogStorytellerState(comp, oldState);
     }
 
+    private void ForceRecoveryState(StorytellerRuleComponent comp)
+    {
+        var oldState = comp.PacingState;
+        var durationMult = 1f;
+        var recMin = 10f;
+        var recMax = 20f;
+
+        if (ProtoMan.TryIndex<StorytellerTypePrototype>(comp.StorytellerType.ToString(), out var typeProto))
+        {
+            durationMult = typeProto.DurationMultiplier;
+            recMin = typeProto.RecoveryMinMinutes;
+            recMax = typeProto.RecoveryMaxMinutes;
+        }
+
+        comp.PacingState = StorytellerPacingState.Recovery;
+        comp.StateTransitionTime = Timing.CurTime + TimeSpan.FromMinutes(_random.NextFloat(recMin, recMax) * durationMult);
+        LogStorytellerState(comp, oldState);
+    }
+
     private void EvaluateStoryteller(Entity<StorytellerRuleComponent> entity)
     {
         var roundEndRequested = _roundEnd.IsRoundEndRequested();
@@ -321,6 +343,12 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
 
         var metrics = CalculateStationMetrics(entity.Comp);
         entity.Comp.CrewStress = CalculateCrewStress(ref metrics);
+
+        if (entity.Comp.PacingState != StorytellerPacingState.Recovery &&
+            (entity.Comp.CrewStress >= 55f || metrics.ActiveErtCount > 0))
+        {
+            ForceRecoveryState(entity.Comp);
+        }
 
         // Update Prometheus gauges
         UpdatePrometheusGauges(entity.Comp, metrics);
@@ -388,7 +416,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             return;
 
         // Weighted random pick
-        var selected = PickEventFromEligible(eligibleEvents);
+        var selected = PickEventFromEligible(eligibleEvents, entity.Comp.MajorThreatBudget);
         if (selected == null)
             return;
 
@@ -432,7 +460,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         }
 
         // Weighted random pick
-        var selected = PickEventFromEligible(eligibleEvents);
+        var selected = PickEventFromEligible(eligibleEvents, entity.Comp.MajorThreatBudget);
         if (selected == null)
         {
             if ((entity.Comp.ThreatBudget > 80f || entity.Comp.MajorThreatBudget > 80f) && Timing.CurTime - _lastStarvationWarningTime > TimeSpan.FromMinutes(5))
@@ -852,23 +880,14 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         var ghostStress = Math.Clamp(metrics.GhostCount * 1.5f, 0f, 10f);
 
         var containmentStress = 0f;
-        if (metrics.SingularityActive || metrics.TeslaActive)
-            containmentStress += 5f;
-
         if ((metrics.SingularityActive && !metrics.SingularityContained)
             || (metrics.TeslaActive && !metrics.TeslaContained))
         {
-            containmentStress += 5f;
+            containmentStress = StressContainmentMax;
         }
 
-        containmentStress = Math.Clamp(containmentStress, 0f, StressContainmentMax);
-
+        // Остаток счёта Карго не считается кризисом — трата бюджета на закупки нормальна.
         var economyStress = 0f;
-        if (metrics.CargoBalance < StressEconomyCargoThreshold)
-        {
-            var deficitRatio = 1f - metrics.CargoBalance / StressEconomyCargoThreshold;
-            economyStress = Math.Clamp(deficitRatio * StressEconomyMax, 0f, StressEconomyMax);
-        }
 
         var damageStress = Math.Clamp(metrics.AverageCrewDamage * 0.4f, 0f, 15f);
 
@@ -898,7 +917,8 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             StressAtmosphereMax);
 
         var antagonistStress = Math.Clamp(metrics.AntagonistStressScore, 0f, 20f);
-        var alertLevelStress = metrics.StressAlertLevel;
+        var ertStress = MathF.Min(10f, metrics.ActiveErtCount * 2f);
+        var alertLevelStress = metrics.StressAlertLevel + ertStress;
 
         metrics.StressDead = deadStress;
         metrics.StressGhost = ghostStress;
@@ -1088,6 +1108,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
     {
         var result = new Dictionary<EntityPrototype, StorytellerMetadataPrototype>();
         var currentDuration = GameTicker.RoundDuration();
+        ProtoMan.TryIndex<StorytellerTypePrototype>(comp.StorytellerType.ToString(), out var typeProto);
 
         // Query all rule prototypes with storyteller metadata
         foreach (var proto in ProtoMan.EnumeratePrototypes<EntityPrototype>())
@@ -1098,12 +1119,20 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             if (!ProtoMan.TryIndex<StorytellerMetadataPrototype>(proto.ID, out var metadata))
                 continue;
 
+            if (typeProto != null &&
+                typeProto.BlockedThreatTypes.Contains(metadata.ThreatType) &&
+                !typeProto.AllowedEvents.Contains(proto.ID))
+                continue;
+
             var isEventMajorAntag = metadata.ThreatType == StorytellerThreatType.MajorAntag;
             if (isMajor != isEventMajorAntag)
                 continue;
 
             if (metadata.ThreatType == StorytellerThreatType.Helpful)
             {
+                if (comp.PacingState != StorytellerPacingState.Recovery && comp.CrewStress < 30f)
+                    continue;
+
                 if (Timing.CurTime - comp.LastHelpfulEventTime < TimeSpan.FromMinutes(comp.HelpfulEventCooldownMinutes))
                     continue;
             }
@@ -1150,8 +1179,8 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             }
             else if (comp.PacingState == StorytellerPacingState.Relaxation)
             {
-                // In Relaxation, we allow helpful, neutral, and minor calm/antag threats (block MajorCalm and MajorAntag)
-                if (metadata.ThreatType == StorytellerThreatType.MajorCalm || metadata.ThreatType == StorytellerThreatType.MajorAntag)
+                // В Relaxation блокируем крупные угрозы и мелких антагов.
+                if (metadata.ThreatType is StorytellerThreatType.MajorCalm or StorytellerThreatType.MajorAntag or StorytellerThreatType.MinorAntag)
                     continue;
             }
             else if (comp.PacingState == StorytellerPacingState.BuildUp)
@@ -1188,10 +1217,10 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
     }
 
     private (EntityPrototype, StorytellerMetadataPrototype)? PickEventFromEligible(
-        Dictionary<EntityPrototype, StorytellerMetadataPrototype> available)
+        Dictionary<EntityPrototype, StorytellerMetadataPrototype> available,
+        float? majorThreatBudget = null)
     {
-        var totalWeight = 0f;
-        foreach (var (proto, metadata) in available)
+        float GetEffectiveWeight(EntityPrototype proto, StorytellerMetadataPrototype metadata)
         {
             var baseWeight = 10f;
             if (proto.TryGetComponent<StationEventComponent>(out var stationEvent, EntityManager.ComponentFactory))
@@ -1199,8 +1228,17 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
                 baseWeight = stationEvent.Weight;
             }
 
-            var weight = baseWeight * metadata.WeightModifier;
-            totalWeight += weight;
+            var costScale = majorThreatBudget is > 0f
+                ? Math.Clamp(metadata.ThreatCost / majorThreatBudget.Value, 0.25f, 1f)
+                : 1f;
+
+            return baseWeight * metadata.WeightModifier * costScale;
+        }
+
+        var totalWeight = 0f;
+        foreach (var (proto, metadata) in available)
+        {
+            totalWeight += GetEffectiveWeight(proto, metadata);
         }
 
         if (totalWeight <= 0f)
@@ -1209,14 +1247,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         var roll = _random.NextFloat(totalWeight);
         foreach (var (proto, metadata) in available)
         {
-            var baseWeight = 10f;
-            if (proto.TryGetComponent<StationEventComponent>(out var stationEvent, EntityManager.ComponentFactory))
-            {
-                baseWeight = stationEvent.Weight;
-            }
-
-            var weight = baseWeight * metadata.WeightModifier;
-            roll -= weight;
+            roll -= GetEffectiveWeight(proto, metadata);
             if (roll <= 0f)
             {
                 return (proto, metadata);
@@ -1235,6 +1266,11 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             if (metadata.ThreatType == StorytellerThreatType.MajorAntag)
             {
                 entity.Comp.MajorThreatBudget = MathF.Max(0f, entity.Comp.MajorThreatBudget - metadata.ThreatCost);
+                if (ProtoMan.TryIndex<StorytellerTypePrototype>(entity.Comp.StorytellerType.ToString(), out var typeProto) &&
+                    typeProto.MaxMajorBudgetCarryover is { } carryover)
+                {
+                    entity.Comp.MajorThreatBudget = MathF.Min(entity.Comp.MajorThreatBudget, carryover);
+                }
             }
             else
             {
@@ -2135,6 +2171,12 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             {
                 var proportion = greenDuration / totalDuration;
                 var stress = 10f * (1f - (float)proportion);
+                if (currentLevel != null)
+                {
+                    var numeric = GetAlertLevelNumeric(currentLevel);
+                    if (numeric >= 5) // Gamma, Delta, Epsilon
+                        stress += 10f;
+                }
                 stationStresses.Add(stress);
             }
         }

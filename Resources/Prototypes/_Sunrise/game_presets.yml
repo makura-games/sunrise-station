@@ -12,34 +12,6 @@
   - BasicRoundstartVariation
 
 - type: gamePreset
-  id: Extra
-  alias:
-  - extra
-  name: extra-title
-  showInVote: true
-  hide: true
-  description: extra-description
-  rules:
-  - BasicStationEventScheduler
-  - MeteorSwarmScheduler
-  - SpaceTrafficControlEventScheduler
-  - SubGamemodesRule
-  - BasicRoundstartVariation
-
-- type: gamePreset
-  id: ExtraLowPop
-  name: extra-title
-  hide: true
-  description: extra-description
-  maxPlayers: 10
-  rules:
-  - BasicStationEventScheduler
-  - MeteorSwarmScheduler
-  - SpaceTrafficControlEventScheduler
-  - SubGamemodesRule
-  - BasicRoundstartVariation
-
-- type: gamePreset
   id: StorytellerClassic
   alias:
   - storyteller
@@ -51,6 +23,7 @@
   description: storyteller-preset-description
   rules:
   - StorytellerClassicRule
+  - MeteorSwarmScheduler
   - BasicRoundstartVariation
   - SpaceTrafficControlEventScheduler
 
@@ -81,6 +54,7 @@
   description: storyteller-preset-insane-description
   rules:
   - StorytellerInsaneRule
+  - MeteorSwarmScheduler
   - BasicRoundstartVariation
   - SpaceTrafficControlEventScheduler
 

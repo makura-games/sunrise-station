@@ -231,9 +231,6 @@ namespace Content.Server.Voting.Managers
 
         private void CreatePresetVote(ICommonSession? initiator)
         {
-            if (TryCreateSunriseTwoStagePresetVote(initiator)) // Sunrise-Edit
-                return;
-
             var presets = GetGamePresetsSunrise(); // Sunrise-Edit
 
             // Sunrise-Start
@@ -670,30 +667,44 @@ namespace Content.Server.Voting.Managers
         }
 
         // Sunrise-Start
-        private Dictionary<string, string> GetGamePresetsSunrise()
+        private Dictionary<string, string> GetGamePresetsSunrise(bool clearExcludedIfEmpty = true)
         {
             var ticker = _entityManager.System<GameTicker>();
             var excluded = ticker.ExcludedPresets.ToHashSet();
+            var groupExcluded = new HashSet<string>();
             var presetPoolId = _cfg.GetCVar(SunriseCCVars.GamePresetPool);
 
             if (!_prototypeManager.TryIndex<GamePresetPoolPrototype>(presetPoolId, out var presetPoolProto))
                 return new Dictionary<string, string>();
 
-            var poolPresets = new Dictionary<string, MinMax>(presetPoolProto.Presets);
-            _entityManager.System<StorytellerSystem>().AdjustPresetPool(poolPresets);
-            var presets = ticker.GetEligibleVotePresets(poolPresets, _playerManager.PlayerCount, excluded);
+            if (ticker.LastPresetId != null)
+            {
+                foreach (var group in presetPoolProto.ExclusionGroups)
+                {
+                    if (group.Contains(ticker.LastPresetId))
+                        groupExcluded.UnionWith(group);
+                }
+            }
+
+            excluded.UnionWith(groupExcluded);
+            var presets = ticker.GetEligibleVotePresets(presetPoolProto.Presets, _playerManager.PlayerCount, excluded);
 
             if (presets.Count == 0 && excluded.Count > 0)
             {
-                ticker.ClearExcludedPresets();
-                presets = ticker.GetEligibleVotePresets(poolPresets, _playerManager.PlayerCount);
+                if (clearExcludedIfEmpty)
+                    ticker.ClearExcludedPresets();
+
+                presets = ticker.GetEligibleVotePresets(presetPoolProto.Presets, _playerManager.PlayerCount, groupExcluded);
+
+                if (presets.Count == 0 && groupExcluded.Count > 0)
+                    presets = ticker.GetEligibleVotePresets(presetPoolProto.Presets, _playerManager.PlayerCount);
             }
 
-            if (presets.Count == 0)
+            if (presets.Count == 0 && clearExcludedIfEmpty)
                 Logger.Warning("No suitable game modes for the current player count.");
 
             return presets;
         }
+        // Sunrise-End
     }
-    // Sunrise-End
 }
