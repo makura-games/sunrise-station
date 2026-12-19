@@ -1,0 +1,6 @@
+# Управление шасси доступно после снятия штатной блокировки консоли.
+- type: !PartialOnly entity
+  id: ComputerRoboticsControl
+  components:
+  - type: RoboticsConsole
+    allowBorgControl: true

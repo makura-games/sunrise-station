@@ -98,13 +98,26 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
 
     private readonly record struct GridSpace(int Index, Vector2i Start);
 
+    private sealed record AiView(EntityUid Eye, EntityUid Grid, HashSet<Vector2i> Tiles, Vector2 FlashPosition);
+
+    internal bool TryBuildAi(EntityUid eye, EntityUid grid, EntityUid source, HashSet<Vector2i> tiles, Angle angle,
+        bool flash, [NotNullWhen(true)] out PhotoSnapshot? result)
+    {
+        var view = new AiView(eye, grid, tiles, _transform.GetWorldPosition(source));
+        return TryBuildFrame(eye, _transform.GetWorldPosition(eye), angle, out result, flash, view);
+    }
+
     public bool TryBuild(EntityUid viewer, Vector2 center, Angle angle,
-        [NotNullWhen(true)] out PhotoSnapshot? result, bool flash = false)
+        [NotNullWhen(true)] out PhotoSnapshot? result, bool flash = false) =>
+        TryBuildFrame(viewer, center, angle, out result, flash, null);
+
+    private bool TryBuildFrame(EntityUid viewer, Vector2 center, Angle angle,
+        [NotNullWhen(true)] out PhotoSnapshot? result, bool flash, AiView? ai)
     {
         result = null;
         var viewerTransform = Transform(viewer);
         if (viewerTransform.MapUid is not { } map ||
-            viewerTransform.ParentUid != (viewerTransform.GridUid ?? map) || !_visibility.CanSee(viewer))
+            ai == null && (viewerTransform.ParentUid != (viewerTransform.GridUid ?? map) || !_visibility.CanSee(viewer)))
             return false;
 
         var lighting = Comp<MapComponent>(map).LightingEnabled;
@@ -115,20 +128,20 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         _occluders.UpdateTreePositions();
         var origin = _transform.GetMapCoordinates(viewer);
         if (!flash || !lighting)
-            return TryBuildScene(map, origin, center, angle, out result);
+            return TryBuildScene(map, origin, center, angle, ai, out result);
 
         // Источник без спрайта участвует и в отборе видимых объектов, и в сохранении света.
         // Удаляем его в том же тике, в том числе при отказе по лимитам кадра.
-        var source = Spawn(null, new MapCoordinates(center, origin.MapId));
+        var source = Spawn(null, new MapCoordinates(ai?.FlashPosition ?? center, origin.MapId));
         try
         {
             var light = _pointLights.EnsureLight(source);
-            _pointLights.SetRadius(source, 4f, light);
-            _pointLights.SetEnergy(source, 2f, light);
+            _pointLights.SetRadius(source, ai == null ? 4f : 10f, light);
+            _pointLights.SetEnergy(source, ai == null ? 2f : 5f, light);
             _pointLights.SetCastShadows(source, true, light);
             _pointLights.SetEnabled(source, true, light);
             _lights.UpdateTreePositions();
-            return TryBuildScene(map, origin, center, angle, out result);
+            return TryBuildScene(map, origin, center, angle, ai, out result);
         }
         finally
         {
@@ -139,7 +152,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         }
     }
 
-    private bool TryBuildScene(EntityUid map, MapCoordinates origin, Vector2 center, Angle angle,
+    private bool TryBuildScene(EntityUid map, MapCoordinates origin, Vector2 center, Angle angle, AiView? ai,
         [NotNullWhen(true)] out PhotoSnapshot? result)
     {
         result = null;
@@ -176,13 +189,15 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         for (var x = -1; x <= 1; x++)
         {
             var point = camera.World(new Vector2(x, y));
-            if (_visibility.Visible(origin, new MapCoordinates(point, origin.MapId), range: frameRange))
+            if (ai != null
+                ? ai.Tiles.Contains(_map.WorldToTile(ai.Grid, Comp<MapGridComponent>(ai.Grid), point))
+                : _visibility.Visible(origin, new MapCoordinates(point, origin.MapId), range: frameRange))
                 mask |= camera.Bit(point);
         }
 
         foreach (var grid in intersecting)
         {
-            if (grid.Comp.TileSize != 1 || grid.Owner == map)
+            if (grid.Comp.TileSize != 1 || grid.Owner == map || ai != null && grid.Owner != ai.Grid)
                 continue;
 
             var localCenter = Vector2.Transform(center, _transform.GetInvWorldMatrix(grid.Owner));
@@ -206,10 +221,14 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
                 var fromCenter = Vector2.Abs((Vector2) cell + new Vector2(0.5f) - localCenter);
                 var relative = Vector2.Abs(camera.Local(point.Position));
                 if (MathF.Max(relative.X, relative.Y) >= half + projected * 0.5f - 0.0001f ||
-                    MathF.Max(fromCenter.X, fromCenter.Y) >= half * projected + 0.5f - 0.0001f)
+                    MathF.Max(fromCenter.X, fromCenter.Y) >= half * projected + 0.5f - 0.0001f ||
+                    ai != null && !ai.Tiles.Contains(cell))
                     continue;
 
-                if (!GeometryVisible(origin, point, gridRotation, captureRange, null, out var lit))
+                bool lit;
+                if (ai != null)
+                    lit = _visibility.IsLit(point);
+                else if (!GeometryVisible(origin, point, gridRotation, captureRange, null, out lit))
                     continue;
 
                 visibleTiles.Add((grid.Owner, cell));
@@ -244,7 +263,14 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
                           TryComp<OccluderComponent>(uid, out var occluder) && occluder.Enabled;
             var cell = new Vector2i((int) MathF.Floor(transform.LocalPosition.X), (int) MathF.Floor(transform.LocalPosition.Y));
             var mount = false;
-            if (surface && onGrid)
+            if (ai != null)
+            {
+                // Проверяем покрытие до записи прототипа, внешности и содержимого.
+                if (uid == ai.Eye || !onGrid || !ai.Tiles.Contains(cell) ||
+                    !structure && !_visibility.IsLit(point))
+                    continue;
+            }
+            else if (surface && onGrid)
             {
                 var gridRotation = _transform.GetWorldRotation(parent);
                 if (!GeometryVisible(origin, point, gridRotation, captureRange, uid, out var lit))
@@ -307,7 +333,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
                 return false;
         }
 
-        if (mask == 0)
+        if (mask == 0 || ai != null && !spaces.ContainsKey(ai.Grid))
             return false;
 
         foreach (var (tile, layer, uid) in mounts)
@@ -411,7 +437,8 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
 
         var frame = new GameState(GameTick.Zero, tick, 0, entities, Array.Empty<SessionState>(), Array.Empty<NetEntity>());
         result = new PhotoSnapshot(mask, tiles, poses, frame, decals, lighting, ambient, grids,
-            CompOrNull<ParallaxComponent>(map)?.Parallax, camera.Local(origin.Position));
+            CompOrNull<ParallaxComponent>(map)?.Parallax, camera.Local(origin.Position),
+            ai?.Tiles.Select(tile => tile - spaces[ai.Grid].Start).ToArray());
         return true;
     }
 

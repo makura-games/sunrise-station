@@ -177,6 +177,11 @@ public abstract partial class SharedBorgSystem : EntitySystem
         if (_timing.ApplyingState)
             return; // The changes are already networked with the same game state
 
+        // Sunrise added start - при замене мозга сохраняем разум и установленные модули шасси
+        if (args.Container == chassis.Comp.BrainContainer && IsReplacingBrain(chassis.Owner))
+            return;
+        // Sunrise added end
+
         ValidateWhitelists(chassis, args.Entity);
 
         if (args.Container != chassis.Comp.BrainContainer)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Content.Client._Sunrise.Photography;
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -166,7 +167,12 @@ namespace Content.Client.Viewport
 
             DebugTools.AssertNotNull(_viewport);
 
-            _viewport!.Render();
+            // Sunrise edit start - скрываем прицел только в видоискателе ИИ
+            if (_eye is StationAiPhotoEye aiEye)
+                aiEye.Render(_viewport!, _entityManager);
+            else
+                _viewport!.Render();
+            // Sunrise edit end
 
             if (_queuedScreenshots.Count != 0)
             {

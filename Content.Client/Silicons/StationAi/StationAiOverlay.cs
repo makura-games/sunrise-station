@@ -30,13 +30,10 @@ public sealed partial class StationAiOverlay : Overlay
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
 
-    private readonly HashSet<Vector2i> _visibleTiles = new();
-
     private readonly OverlayResourceCache<CachedResources> _resources = new();
 
     private ProtoId<ShaderPrototype> _activeShader = CameraStaticShader;
     private float _updateRate = 1f / 30f;
-    private float _accumulator;
 
     public StationAiOverlay()
     {
@@ -81,19 +78,21 @@ public sealed partial class StationAiOverlay : Overlay
         _entManager.TryGetComponent(gridUid, out BroadphaseComponent? broadphase);
 
         var invMatrix = args.Viewport.GetWorldToLocalMatrix();
-        _accumulator -= (float) _timing.FrameTime.TotalSeconds;
+        res.Accumulator -= (float) _timing.FrameTime.TotalSeconds; // Sunrise edit - время этого окна
 
         if (grid != null && broadphase != null)
         {
             var lookups = _entManager.System<EntityLookupSystem>();
             var xforms = _entManager.System<SharedTransformSystem>();
 
-            if (_accumulator <= 0f)
+            // Sunrise edit start - обновляем только маску текущего окна
+            if (res.Accumulator <= 0f)
             {
-                _accumulator = MathF.Max(0f, _accumulator + _updateRate);
-                _visibleTiles.Clear();
-                _entManager.System<StationAiVisionSystem>().GetView((gridUid, broadphase, grid), worldBounds, _visibleTiles);
+                res.Accumulator = MathF.Max(0f, res.Accumulator + _updateRate);
+                res.VisibleTiles.Clear();
+                _entManager.System<StationAiVisionSystem>().GetView((gridUid, broadphase, grid), worldBounds, res.VisibleTiles, viewer: _player.LocalEntity); // Sunrise edit - культовые камеры видны только ИИ культа
             }
+            // Sunrise edit end
 
             var gridMatrix = xforms.GetWorldMatrix(gridUid);
             var matty =  Matrix3x2.Multiply(gridMatrix, invMatrix);
@@ -103,7 +102,7 @@ public sealed partial class StationAiOverlay : Overlay
             {
                 worldHandle.SetTransform(matty);
 
-                foreach (var tile in _visibleTiles)
+                foreach (var tile in res.VisibleTiles) // Sunrise edit - маска текущего окна
                 {
                     var aabb = lookups.GetLocalBounds(tile, grid.TileSize);
                     worldHandle.DrawRect(aabb, Color.White);
@@ -160,6 +159,11 @@ public sealed partial class StationAiOverlay : Overlay
 
     private sealed class CachedResources : IDisposable
     {
+        // Sunrise added start - основной экран и видоискатель обновляют разные области обзора
+        public readonly HashSet<Vector2i> VisibleTiles = new();
+        public float Accumulator;
+        // Sunrise added end
+
         public IRenderTexture? StaticTexture;
         public IRenderTexture? StencilTexture;
 

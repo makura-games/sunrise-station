@@ -230,6 +230,50 @@ internal sealed class PhotoReplayControl(PhotoSnapshot scene) : Control
     }
 
     private const int FrameSize = PhotoSnapshot.Side * 32;
+    private readonly List<UIBox2>? _blindSpots = BuildBlindSpots(scene);
+
+    // Маска остаётся привязана к гриду в момент съёмки. Растеризуем один раз,
+    // чтобы при произвольном повороте и смещении глаза не проступали края спрайтов.
+    internal static List<UIBox2>? BuildBlindSpots(PhotoSnapshot snapshot)
+    {
+        if (snapshot.AiTiles == null)
+            return null;
+
+        var cells = snapshot.AiTiles.ToHashSet();
+        var grid = snapshot.Grids.Single();
+        var rotation = new Angle(-grid.Rotation);
+        var spans = new List<UIBox2>();
+        for (var y = 0; y < FrameSize; y++)
+        {
+            var start = -1;
+            for (var x = 0; x <= FrameSize; x++)
+            {
+                var point = new Vector2(x + 0.5f, FrameSize - y - 0.5f) / 32f;
+                var local = rotation.RotateVec(point - grid.Origin);
+                if (x < FrameSize && !cells.Contains(new Vector2i((int) MathF.Floor(local.X), (int) MathF.Floor(local.Y))))
+                {
+                    if (start < 0)
+                        start = x;
+                    continue;
+                }
+
+                if (start < 0)
+                    continue;
+
+                var left = start / (float) FrameSize;
+                var right = x / (float) FrameSize;
+                var top = y / (float) FrameSize;
+                var bottom = (y + 1f) / FrameSize;
+                if (spans.Count > 0 && spans[^1] is var last && last.Left == left && last.Right == right && last.Bottom == top)
+                    spans[^1] = new UIBox2(left, last.Top, right, bottom);
+                else
+                    spans.Add(new UIBox2(left, top, right, bottom));
+                start = -1;
+            }
+        }
+
+        return spans;
+    }
 
     internal static Robust.Shared.Graphics.Eye CreateEye(PhotoSnapshot snapshot, MapId mapId)
     {
@@ -238,7 +282,7 @@ internal sealed class PhotoReplayControl(PhotoSnapshot scene) : Control
             Position = new MapCoordinates(new Vector2(PhotoSnapshot.Side / 2f) + snapshot.ViewerOffset, mapId),
             Offset = -snapshot.ViewerOffset,
             Zoom = Vector2.One,
-            DrawFov = true,
+            DrawFov = snapshot.AiTiles == null,
             DrawLight = true,
         };
     }
@@ -285,6 +329,14 @@ internal sealed class PhotoReplayControl(PhotoSnapshot scene) : Control
         var extent = new Vector2(Math.Min(PixelSize.X, PixelSize.Y));
         var origin = Vector2.Round(((Vector2) PixelSize - extent) / 2);
         handle.DrawingHandleScreen.DrawTextureRect(_frame.Texture, UIBox2.FromDimensions(origin, extent));
+        if (_blindSpots != null)
+        {
+            foreach (var span in _blindSpots)
+            {
+                var rect = new UIBox2(origin + span.TopLeft * extent, origin + span.BottomRight * extent);
+                handle.DrawingHandleScreen.DrawRect(rect, Color.Black);
+            }
+        }
     }
 
     private void ReleaseScene()

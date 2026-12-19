@@ -1,3 +1,5 @@
+using Robust.Shared.Map.Components;
+using Content.Shared.Silicons.StationAi;
 using System.Numerics;
 using Robust.Shared.Serialization;
 using Robust.Shared.Physics;
@@ -22,9 +24,29 @@ public readonly record struct PhotoAim(float Distance, double ViewRotation)
 /// </summary>
 public sealed partial class PhotoFraming : EntitySystem
 {
+    [Dependency] private SharedStationAiSystem _ai = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private OccluderSystem _occluders = default!;
     private readonly List<RayCastResults> _hits = new();
+
+    public bool TryGetAiEye(EntityUid brain, out EntityUid eye, out EntityUid grid)
+    {
+        eye = grid = default;
+        if (!HasComp<StationAiHeldComponent>(brain) || !_ai.TryGetCore(brain, out var core) ||
+            core.Comp is not { Remote: true, RemoteEntity: { } target } ||
+            TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) ||
+            !TryComp<EyeComponent>(brain, out var camera) || camera.Target != target ||
+            Transform(core.Owner).GridUid is not { } station || Transform(target).MapID != Transform(station).MapID)
+            return false;
+
+        eye = target;
+        grid = station;
+        return true;
+    }
+
+    public bool HasAiSignal(EntityUid brain, EntityUid grid, Vector2i tile) =>
+        TryComp<BroadphaseComponent>(grid, out var broadphase) && TryComp<MapGridComponent>(grid, out var mapGrid) &&
+        EntityManager.System<StationAiVisionSystem>().IsAccessible((grid, broadphase, mapGrid), tile, viewer: brain);
 
     public Vector2 GetCameraPosition(EntityUid source, float distance = PhotoAim.DefaultDistance, bool cardinal = true)
     {
