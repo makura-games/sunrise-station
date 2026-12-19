@@ -355,18 +355,6 @@
   - type: Tag
     tags:
     - WhitelistChameleon
-  # Sunrise added start - сохраняем праздничный вариант спрайта.
-  - type: HolidayVisuals
-    holidays:
-      festive:
-      - WinterPresents
-  - type: HolidayRsiSwap
-    sprite:
-      festive: _Sunrise/Clothing/Head/Hardsuits/syndicate_santa.rsi
-  - type: HolidayClothingSwap
-    sprite:
-      festive: _Sunrise/Clothing/Head/Hardsuits/syndicate_santa.rsi
-  # Sunrise added end
 
 #Blood-red Medic Hardsuit
 - type: entity
@@ -391,18 +379,6 @@
         Slash: 0.9
         Piercing: 0.9
         Heat: 0.9
-  # Sunrise added start - сохраняем праздничный вариант спрайта.
-  - type: HolidayVisuals
-    holidays:
-      festive:
-      - WinterPresents
-  - type: HolidayRsiSwap
-    sprite:
-      festive: _Sunrise/Clothing/Head/Hardsuits/syndiemedic_santa.rsi
-  - type: HolidayClothingSwap
-    sprite:
-      festive: _Sunrise/Clothing/Head/Hardsuits/syndiemedic_santa.rsi
-  # Sunrise added end
 
 #Syndicate Elite Hardsuit
 - type: entity
@@ -432,18 +408,6 @@
   - type: Tag
     tags:
     - WhitelistChameleon
-  # Sunrise added start - сохраняем праздничный вариант спрайта.
-  - type: HolidayVisuals
-    holidays:
-      festive:
-      - WinterPresents
-  - type: HolidayRsiSwap
-    sprite:
-      festive: _Sunrise/Clothing/Head/Hardsuits/syndieelite_santa.rsi
-  - type: HolidayClothingSwap
-    sprite:
-      festive: _Sunrise/Clothing/Head/Hardsuits/syndieelite_santa.rsi
-  # Sunrise added end
 
 #Syndicate Commander Hardsuit
 - type: entity
@@ -471,18 +435,6 @@
   - type: Tag
     tags:
     - WhitelistChameleon
-  # Sunrise added start - сохраняем праздничный вариант спрайта.
-  - type: HolidayVisuals
-    holidays:
-      festive:
-      - WinterPresents
-  - type: HolidayRsiSwap
-    sprite:
-      festive: _Sunrise/Clothing/Head/Hardsuits/syndiecommander_santa.rsi
-  - type: HolidayClothingSwap
-    sprite:
-      festive: _Sunrise/Clothing/Head/Hardsuits/syndiecommander_santa.rsi
-  # Sunrise added end
 
 #Cybersun Juggernaut Hardsuit
 - type: entity
