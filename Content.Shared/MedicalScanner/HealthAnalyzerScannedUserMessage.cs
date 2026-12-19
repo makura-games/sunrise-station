@@ -1,3 +1,4 @@
+using Content.Shared.Chemistry.Reagent; // Sunrise edit - добавить using для списка реагентов
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.MedicalScanner;
@@ -28,6 +29,16 @@ public struct HealthAnalyzerUiState
     public bool? ScanMode;
     public bool? Bleeding;
     public bool? Unrevivable;
+    // Sunrise-Edit start - add reagents list to UI state
+    /// <summary>
+    /// Указывает, поддерживает ли сканер отображение списка реагентов в кровотоке.
+    /// </summary>
+    public bool ShowReagents;
+    /// <summary>
+    /// Список посторонних реагентов в кровотоке пациента (исключая эталонный состав крови).
+    /// Содержит суммарные объёмы без данных ReagentData.
+    /// </summary>
+    public List<ReagentQuantity> Reagents = []; // Sunrise edit - передача реагентов в интерфейс анализатора
     // Sunrise-Edit start - add hunger and thirst levels to UI state
     public float? HungerLevel;
     public float? ThirstLevel;
@@ -35,7 +46,16 @@ public struct HealthAnalyzerUiState
 
     public HealthAnalyzerUiState() {}
 
-    public HealthAnalyzerUiState(NetEntity? targetEntity, float temperature, float bloodLevel, bool? scanMode, bool? bleeding, bool? unrevivable, float? hungerLevel = null, float? thirstLevel = null)
+    public HealthAnalyzerUiState(
+        NetEntity? targetEntity,
+        float temperature,
+        float bloodLevel,
+        bool? scanMode,
+        bool? bleeding,
+        bool? unrevivable,
+        float? hungerLevel = null,
+        float? thirstLevel = null,
+        List<ReagentQuantity>? reagents = null)
     {
         TargetEntity = targetEntity;
         Temperature = temperature;
@@ -43,6 +63,7 @@ public struct HealthAnalyzerUiState
         ScanMode = scanMode;
         Bleeding = bleeding;
         Unrevivable = unrevivable;
+        Reagents = reagents ?? []; // Sunrise edit - сохранение реагентов в состоянии интерфейса
         // Sunrise-Edit start - assign hunger and thirst
         HungerLevel = hungerLevel;
         ThirstLevel = thirstLevel;

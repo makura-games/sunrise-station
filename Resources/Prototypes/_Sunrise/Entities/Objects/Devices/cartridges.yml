@@ -18,6 +18,25 @@
     - type: PlantAnalyzerCartridge
 
 - type: entity
+  parent: MedTekCartridge
+  id: SunriseMedTekCartridgeAdvanced
+  name: advanced MedTek cartridge
+  description: An upgraded medical diagnostic program capable of analyzing foreign chemical compounds in the bloodstream.
+  components:
+  - type: Sprite
+    state: cart-med
+  - type: Icon
+    sprite: Objects/Devices/cartridge.rsi
+    state: cart-med
+  - type: Cartridge
+    programName: med-tek-advanced-program-name
+    icon:
+      sprite: _Sunrise/Objects/Specific/Medical/advanced_healthanalyzer.rsi
+      state: icon
+  - type: MedTekCartridge
+  - type: BloodstreamCartridgeUpgrade
+
+- type: entity
   parent: BasePDACartridge
   id: NavigatorCartridge
   name: navigator cartridge

@@ -66,6 +66,30 @@
     Plasma: 50
 
 - type: latheRecipe
+  id: SunriseHandheldHealthAnalyzerAdvanced
+  result: SunriseHandheldHealthAnalyzerAdvanced
+  categories:
+  - Tools
+  completetime: 5
+  materials:
+    Steel: 600
+    Glass: 500
+    Plastic: 300
+    Gold: 100 #
+
+- type: latheRecipe
+  id: SunriseHealthAnalyzerUpgradeModule
+  result: SunriseHealthAnalyzerUpgradeModule
+  categories:
+  - Tools
+  completetime: 3
+  materials:
+    Steel: 200
+    Glass: 200
+    Plastic: 100
+    Gold: 100
+
+- type: latheRecipe
   id: AdvancedDefibrillatorCompact
   result: AdvancedDefibrillatorCompact
   categories:

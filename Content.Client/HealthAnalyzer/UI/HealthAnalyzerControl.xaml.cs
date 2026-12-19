@@ -152,6 +152,7 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
         var damagePerType = _damageable.GetAllDamage(target.Value).DamageDict;
 
         DrawDiagnosticGroups(damageSortedGroups, damagePerType);
+        DrawChemicals(state); // Sunrise edit - отрисовать список препаратов в кровотоке
     }
 
     private static string GetStatus(MobState mobState)

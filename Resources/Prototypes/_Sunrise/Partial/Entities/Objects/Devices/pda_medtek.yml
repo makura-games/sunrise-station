@@ -1,0 +1,50 @@
+- type: !PartialOnly entity
+  id: SyndiCorpsmanPDA
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      preinstalled-program-container: !type:AllSelector
+        children: !clear
+        - id: NotekeeperCartridge
+        - id: NanoTaskCartridge
+        - id: SunriseMedTekCartridgeAdvanced
+
+- type: !PartialOnly entity
+  id: ERTMedicPDA
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      preinstalled-program-container: !type:AllSelector
+        children: !clear
+        - id: CrewManifestCartridge
+        - id: NotekeeperCartridge
+        - id: NanoTaskCartridge
+        - id: NewsReaderCartridge
+        - id: SunriseMedTekCartridgeAdvanced
+        - id: WantedListCartridge
+        - id: LogProbeCartridge
+        - id: AstroNavCartridge
+        - id: NavigatorCartridge
+        - id: MessengerCartridge
+        - id: PhotoCartridge
+        - id: CorporateLawCartridge
+
+- type: !PartialOnly entity
+  id: DeathsquadPDA
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      preinstalled-program-container: !type:AllSelector
+        children: !clear
+        - id: CrewManifestCartridge
+        - id: NotekeeperCartridge
+        - id: NanoTaskCartridge
+        - id: NewsReaderCartridge
+        - id: SunriseMedTekCartridgeAdvanced
+        - id: WantedListCartridge
+        - id: LogProbeCartridge
+        - id: AstroNavCartridge
+        - id: NavigatorCartridge
+        - id: MessengerCartridge
+        - id: PhotoCartridge
+        - id: CorporateLawCartridge
