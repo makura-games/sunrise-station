@@ -133,3 +133,30 @@
   description: sunrise-exp-feature-ats-return-desc
   tag: sunrise-exp-feature-tag-rework
   accentColor: "#1abc9c"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureParticles
+  notice: SunriseExperimentalBuild
+  order: 100
+  name: sunrise-exp-feature-particles-name
+  description: sunrise-exp-feature-particles-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#ff935c"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureParallax
+  notice: SunriseExperimentalBuild
+  order: 110
+  name: sunrise-exp-feature-parallax-name
+  description: sunrise-exp-feature-parallax-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#a58aff"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureLighting
+  notice: SunriseExperimentalBuild
+  order: 120
+  name: sunrise-exp-feature-lighting-name
+  description: sunrise-exp-feature-lighting-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#ffd36b"
