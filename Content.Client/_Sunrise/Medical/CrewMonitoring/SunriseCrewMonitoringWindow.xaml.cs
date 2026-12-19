@@ -55,9 +55,10 @@ public sealed partial class SunriseCrewMonitoringWindow : FancyWindow
         CorpseAlertToggle.OnToggled += OnCorpseAlertTogglePressed;
         UpdateCorpseAlertToggle(false);
 
-        // Переключатель игнорирования неизвестных датчиков: передаётся выбранное состояние.
+        // Sunrise added start - ????????????? ????????????? ??????????? ???????? ? ??????? ? ????????.
         IgnoreUnknownSensorsToggle.OnToggled += OnIgnoreUnknownSensorsTogglePressed;
         UpdateIgnoreUnknownSensorsToggle(false);
+        // Sunrise added end
     }
 
     public void Set(string stationName, EntityUid? mapUid)
@@ -483,6 +484,9 @@ public sealed partial class SunriseCrewMonitoringWindow : FancyWindow
 
     private bool _suppressIgnoreUnknownSensorsToggle;
 
+    /// <summary>
+    ///     Применяет состояние переключателя, полученное от сервера, без отправки сообщения обратно.
+    /// </summary>
     public void UpdateIgnoreUnknownSensorsToggle(bool enabled)
     {
         _suppressIgnoreUnknownSensorsToggle = true;
@@ -495,7 +499,7 @@ public sealed partial class SunriseCrewMonitoringWindow : FancyWindow
         if (_suppressIgnoreUnknownSensorsToggle)
             return;
 
-        // Отправляем явно выбранное состояние флажка, а не команду инверсии.
+        // Отправляем явно выбранное состояние тумблера, а не инверсию.
         _boundUserInterface?.SendMessage(new CrewMonitoringToggleIgnoreUnknownSensorsMessage(args.Pressed));
     }
 

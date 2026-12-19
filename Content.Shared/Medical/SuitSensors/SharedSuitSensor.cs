@@ -32,11 +32,6 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
     public NetEntity SuitSensorUid;
     public NetEntity OwnerUid;
     public string Name;
-    /// <summary>
-    ///     Имя получено из ID-карты владельца, а не является локализованной заглушкой для неизвестного.
-    ///     Используется для отделения действительно известных имён от случаев, когда владелец не определён.
-    /// </summary>
-    public bool HasKnownName;
     public string Job;
     public string JobIcon;
     public List<string> JobDepartments;
@@ -53,7 +48,7 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
                && SuitSensorUid.Equals(other.SuitSensorUid)
                && OwnerUid.Equals(other.OwnerUid)
                && Name == other.Name
-               && HasKnownName == other.HasKnownName
+               && HasKnownName == other.HasKnownName // Sunrise added - сравнение признака известного имени сенсора.
                && Job == other.Job
                && JobIcon == other.JobIcon
                && IsAlive == other.IsAlive
@@ -75,7 +70,7 @@ public partial struct SuitSensorStatus : IEquatable<SuitSensorStatus>
         hashCode.Add(SuitSensorUid);
         hashCode.Add(OwnerUid);
         hashCode.Add(Name);
-        hashCode.Add(HasKnownName);
+        hashCode.Add(HasKnownName); // Sunrise added - учёт признака известного имени сенсора в хэше.
         hashCode.Add(Job);
         hashCode.Add(JobIcon);
         hashCode.Add(IsAlive);

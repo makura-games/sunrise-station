@@ -1,4 +1,4 @@
-using Content.Server.Power.EntitySystems;
+﻿using Content.Server.Power.EntitySystems;
 using Content.Shared.Medical.CrewMonitoring;
 using Content.Shared.Medical.SuitSensors;
 using Content.Shared.Morgue.Components;
@@ -25,7 +25,7 @@ public sealed partial class CrewMonitoringConsoleSystem
     {
         SubscribeLocalEvent<CrewMonitoringConsoleComponent, MapInitEvent>(OnAlertMapInit);
         SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, CrewMonitoringToggleCorpseAlertMessage>(OnToggleCorpseAlert);
-        InitializeIgnoreUnknownSensors(); // Подписка на переключение игнорирования неизвестных датчиков
+        InitializeIgnoreUnknownSensors();
         SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, GetVerbsEvent<InteractionVerb>>(AddToggleVerb);
     }
 
@@ -101,6 +101,12 @@ public sealed partial class CrewMonitoringConsoleSystem
         ToggleAlert(ent);
     }
 
+    private void OnToggleIgnoreUnknownSensors(Entity<CrewMonitoringCorpseAlertComponent> ent, ref CrewMonitoringToggleIgnoreUnknownSensorsMessage args)
+    {
+        // Принимается явное состояние, а не инверсия: повторные и одновременные запросы не теряют выбор пользователя.
+        TrySetIgnoreUnknownSensors(ent, args.Ignored);
+    }
+
     private void AddToggleVerb(Entity<CrewMonitoringCorpseAlertComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
     {
         if (!ent.Comp.ShowToggleVerb)
@@ -132,14 +138,27 @@ public sealed partial class CrewMonitoringConsoleSystem
         SubscribeLocalEvent<CrewMonitoringCorpseAlertComponent, CrewMonitoringToggleIgnoreUnknownSensorsMessage>(OnToggleIgnoreUnknownSensors);
     }
 
-    private void OnToggleIgnoreUnknownSensors(Entity<CrewMonitoringCorpseAlertComponent> ent, ref CrewMonitoringToggleIgnoreUnknownSensorsMessage args)
+    /// <summary>
+    ///     Пытается установить настройку "игнорировать неизвестные датчики" для этой консоли и обновить интерфейс.
+    /// </summary>
+    private void TrySetIgnoreUnknownSensors(Entity<CrewMonitoringCorpseAlertComponent> ent, bool ignored)
     {
-        // Принимается явное состояние, а не инверсия: повторные и одновременные запросы не теряют выбор пользователя.
-        SetIgnoreUnknownSensors(ent, args.Ignored);
+        if (!CanSetIgnoreUnknownSensors(ent, ignored))
+            return;
+
+        SetIgnoreUnknownSensors(ent, ignored);
     }
 
     /// <summary>
-    ///     Устанавливает настройку "игнорировать неизвестные датчики" для этой консоли в заданное значение.
+    ///     Проверяет, можно ли применить запрошенное состояние игнорирования неизвестных датчиков.
+    /// </summary>
+    private bool CanSetIgnoreUnknownSensors(Entity<CrewMonitoringCorpseAlertComponent> ent, bool ignored)
+    {
+        return ent.Comp.IgnoreUnknownSensors != ignored;
+    }
+
+    /// <summary>
+    ///     Применяет настройку игнорирования неизвестных датчиков.
     /// </summary>
     private void SetIgnoreUnknownSensors(Entity<CrewMonitoringCorpseAlertComponent> ent, bool ignored)
     {
@@ -149,9 +168,8 @@ public sealed partial class CrewMonitoringConsoleSystem
     }
 
     /// <summary>
-    ///     Сенсор считается неизвестным, если владелец не определён:
-    ///     имя отсутствует или неизвестно, либо сущность владельца не найдена.
-    ///     Неизвестные сенсоры остаются видимыми; отключается только вызванная ими тревога.
+    ///     Датчик считается неизвестным, если имя пустое или не получено из ID-карты владельца.
+    ///     Неизвестные датчики остаются видимыми; отключается только вызовемая ими тревога.
     /// </summary>
     private bool IsUnknownSensor(SuitSensorStatus sensor)
     {
@@ -168,8 +186,7 @@ public sealed partial class CrewMonitoringConsoleSystem
     }
 
     /// <summary>
-    ///     Определяет, нужно ли пропустить сенсор при проверке тревоги о погибших из-за настройки "игнорировать неизвестные датчики"
-    ///     на этом компоненте оповещения консоли.
+    ///     Определяет, нужно ли пропускать датчик при проверке тревоги из-за настройки "игнорировать неизвестные датчики".
     /// </summary>
     private bool ShouldSkipUnknownSensorForAlert(SuitSensorStatus sensor, CrewMonitoringCorpseAlertComponent alert)
     {
