@@ -12,7 +12,7 @@ using Robust.Shared.Containers;
 
 namespace Content.Client.DoAfter;
 
-public sealed class DoAfterOverlay : Overlay
+public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - границы индикаторов для попапов
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
@@ -66,6 +66,7 @@ public sealed class DoAfterOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        BeginPopupBounds(args.Viewport); // Sunrise added - собираем границы индикаторов текущей камеры
         var handle = args.WorldHandle;
         var rotation = args.Viewport.Eye?.Rotation ?? Angle.Zero;
         var xformQuery = _entManager.GetEntityQuery<TransformComponent>();
@@ -150,6 +151,10 @@ public sealed class DoAfterOverlay : Overlay
 
                 // Draw the underlying bar texture
                 handle.DrawTexture(_barTexture, position, Color.White.WithAlpha(alpha));
+                // Sunrise added start - резервируем место только над видимой полосой
+                if (alpha > 0)
+                    RecordPopupBounds(uid, matty, position, _barTexture);
+                // Sunrise added end
 
                 Color color;
                 float elapsedRatio;

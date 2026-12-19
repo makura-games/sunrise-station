@@ -584,4 +584,6 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<bool> TutorialPromptSeen =
         CVarDef.Create("tutorial.prompt_seen", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<float> DamagePopupsBackgroundOpacity =
+        CVarDef.Create("damage_popups.background_opacity", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

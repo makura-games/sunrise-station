@@ -55,7 +55,10 @@ public sealed class PopupOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (args.ViewportControl == null)
+        // Sunrise edit start - исключаем повторную отрисовку текста
+        // if (args.ViewportControl == null)
+        if (args.ViewportControl == null || _popup.Presenter != null)
+        // Sunrise edit end
             return;
 
         args.DrawingHandle.SetTransform(Matrix3x2.Identity);

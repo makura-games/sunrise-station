@@ -134,6 +134,14 @@ public sealed class PopupUIController : UIController, IOnStateEntered<GameplaySt
             if (_popup == null)
                 return;
 
+            // Sunrise added start - оставляем сообщения у курсора в координатах окна
+            if (_popup.Presenter is { } presenter)
+            {
+                presenter.DrawCursor(handle, UIScale, UserInterfaceManager.RootControl);
+                return;
+            }
+            // Sunrise added end
+
             // Different window
             var windowId = UserInterfaceManager.RootControl.Window.Id;
 
