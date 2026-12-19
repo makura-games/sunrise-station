@@ -4,6 +4,7 @@ using Content.Client.Animations;
 using Content.Client.Clickable;
 using Content.Client.Items;
 using Content.Client.Weapons.Ranged.Components;
+using Content.Shared._Sunrise.Electrocution; // Sunrise added - ??????????? ?? ??????????? ????????? ?????
 using Content.Shared.Camera;
 using Content.Shared.CCVar;
 using Content.Shared.CombatMode;
@@ -100,6 +101,10 @@ public sealed partial class GunSystem : SharedGunSystem
 
         InitializeMagazineVisuals();
         InitializeSpentAmmo();
+        // Sunrise added start - ???? ????? ?? ????????? ??????
+        SubscribeLocalEvent<TriggerGuardShotBlockedEvent>(OnTriggerGuardShotBlocked);
+        _inputManager.KeyBindStateChanged += OnShotKeyBindStateChanged;
+        // Sunrise added end
 
         _comparer = new GunTargetEntityComparer();
     }
