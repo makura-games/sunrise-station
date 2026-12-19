@@ -1,5 +1,6 @@
 using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Client.Lobby;
+using Content.Client._Sunrise.Lobby;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
@@ -7,7 +8,7 @@ using Robust.Client.UserInterface.CustomControls;
 
 namespace Content.Client._Sunrise.SponsorTiers;
 
-public sealed partial class SponsorTiersUIController : UIController, IOnStateEntered<LobbyState>
+public sealed partial class SponsorTiersUIController : UIController, IOnStateEntered<SunriseLobbyState>
 {
     private const string JoinWindowId = "sunrise-sponsor-tiers";
 
@@ -17,7 +18,7 @@ public sealed partial class SponsorTiersUIController : UIController, IOnStateEnt
     private SponsorTiersUi _sponsorTiersUi = default!;
     private bool _shown;
 
-    public void OnStateEntered(LobbyState state)
+    public void OnStateEntered(SunriseLobbyState state)
     {
         if (_shown)
             return;

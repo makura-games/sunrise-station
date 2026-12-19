@@ -37,3 +37,5 @@ ui-options-trace-tooltip =
 ui-options-tts-enabled = Включить синтез речи (TTS)
 ui-options-tts-queue = Воспроизводить сообщения гарнитуры по очереди
 ui-options-tts-radio-ghost-enabled = Слышать гарнитуру в режиме призрака
+ui-options-tts-lobby-others-enabled = Озвучивать сообщения других игроков в лобби
+ui-options-tts-admin-chat-enabled = Озвучивать сообщения в админ-чате

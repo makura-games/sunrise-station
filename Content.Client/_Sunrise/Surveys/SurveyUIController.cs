@@ -71,7 +71,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
 
     public void OnStateEntered(LobbyState state)
     {
-        _lobby = state.Lobby ?? UIManager.ActiveScreen as SunriseLobbyGui;
+        _lobby = UIManager.ActiveScreen as SunriseLobbyGui;
         if (_lobby == null)
             return;
 
