@@ -17,7 +17,6 @@ public sealed partial class ThermalRegulatorSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-
         SubscribeLocalEvent<ThermalRegulatorComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ThermalRegulatorComponent, EntityUnpausedEvent>(OnUnpaused);
     }
