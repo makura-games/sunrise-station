@@ -4,20 +4,11 @@
   path: "/Textures/_Sunrise/Shaders/light.swsl"
 
 - type: shader
-  id: SunriseTemporalAnomalyField
+  id: SunriseExpandingWave
   kind: source
-  path: "/Textures/_Sunrise/Shaders/temporal_anomaly.swsl"
-  params:
-    frontStrength: 0.85
+  path: "/Textures/_Sunrise/Shaders/sunrise_expanding_wave.swsl"
 
 - type: shader
-  id: SunriseTemporalAnomalyAftermath
+  id: SunriseShockWave
   kind: source
-  path: "/Textures/_Sunrise/Shaders/temporal_anomaly.swsl"
-  params:
-    frontStrength: 1.40
-
-- type: shader
-  id: SunriseTemporalRecall
-  kind: source
-  path: "/Textures/_Sunrise/Shaders/temporal_recall.swsl"
+  path: "/Textures/_Sunrise/Shaders/sunrise_shock_wave.swsl"

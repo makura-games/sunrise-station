@@ -1,6 +1,7 @@
 ﻿using Content.Server._Sunrise.BloodCult.GameRule;
 using Content.Server._Sunrise.IncorporealSystem;
 using Content.Shared._Sunrise.BloodCult;
+using Content.Shared._Sunrise.BloodCult.Components;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Maps;

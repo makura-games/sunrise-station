@@ -1,5 +1,6 @@
 ﻿using Content.Server._Sunrise.BloodCult.GameRule;
 using Content.Server._Sunrise.BloodCult.Objectives.Systems;
+using Content.Shared._Sunrise.Effects;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Chat.Systems;
@@ -90,6 +91,7 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
         [Dependency] private MindShieldSystem _mindShield = default!;
         [Dependency] private PullingSystem _pulling = default!;
         [Dependency] private KillCultistTargetsConditionSystem _cultistTargetsConditionSystem = default!;
+        [Dependency] private SharedSunriseExpandingWaveSystem _expandingWave = default!;
         [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
         [Dependency] private EntityQuery<FlammableComponent> _flammableQuery = default!;
 
@@ -104,7 +106,6 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
         private static EntProtoId ApocalypseRunePrototypeId = "ApocalypseRune";
         private static EntProtoId RunicMetalPrototypeId = "CultRunicMetal";
         private static EntProtoId CultBarrierPrototypeId = "CultBarrier";
-        private static EntProtoId CultBloodSpeelPrototypeId = "CultBloodSpell";
         private static EntProtoId TeleportInEffect = "CultTeleportInEffect";
         private static EntProtoId TeleportOutEffect = "CultTeleportOutEffect";
         private static EntProtoId HelmetPrototypeId = "ClothingHeadHelmetCult";
