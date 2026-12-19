@@ -118,6 +118,22 @@ public sealed partial class WaggingSystem : EntitySystem
             {
                 var currentMarkingId = layerMarkings[i].MarkingId;
                 string newMarkingId;
+                if (ent.Comp.Wagging)
+                {
+                    newMarkingId = $"{currentMarkingId}{ent.Comp.Suffix}";
+                }
+                else
+                {
+                    if (currentMarkingId.Id.EndsWith(ent.Comp.Suffix))
+                    {
+                        newMarkingId = currentMarkingId.Id[..^ent.Comp.Suffix.Length];
+                    }
+                    else
+                    {
+                        newMarkingId = currentMarkingId;
+                        Log.Warning($"Unable to revert wagging for {currentMarkingId}");
+                    }
+                }
 
                 // Sunrise added start - синхронизация состояния виляния при смене хвоста
                 if (!TryResolveWaggingMarkingId(ent, currentMarkingId, out newMarkingId))
