@@ -24,6 +24,7 @@
     context: "aghost"
   - type: Ghost
     canInteract: true
+  - type: InteractionRestriction # Sunrise added - настройки самозапрета на взаимодействие с миром
   - type: GhostHearing
   - type: Hands
     startingHands:
@@ -130,6 +131,7 @@
   - type: Action
     keywords: [ "AI", "console", "interface" ]
     priority: -10
+    checkCanInteract: false # Sunrise added - интерфейсы консолей и кнопки агоста не должны блокироваться самозапретом
   - type: Sprite
     sprite: Structures/Machines/parts.rsi
     layers:
