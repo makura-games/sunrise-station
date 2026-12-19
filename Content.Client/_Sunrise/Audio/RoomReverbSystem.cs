@@ -37,6 +37,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private IConsoleHost _console = default!;
 
     private const float MinDiffusion = 0.9f;
     private const float MaxReflectionGain = 1f;
@@ -98,6 +99,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+
         UpdatesOutsidePrediction = true;
         UpdatesAfter.Add(typeof(AudioSystem));
 
@@ -105,11 +107,31 @@ public sealed partial class RoomReverbSystem : EntitySystem
         _doorQuery = GetEntityQuery<DoorComponent>();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
 
-        if (_cfg.IsCVarRegistered(SunriseCCVars.RoomReverbVolume.Name))
-            Subs.CVar(_cfg, SunriseCCVars.RoomReverbVolume, value => _volume = value, true);
+        if (!_cfg.IsCVarRegistered(SunriseCCVars.RoomReverbVolume.Name))
+        {
+            _cfg.RegisterCVar(
+                SunriseCCVars.RoomReverbVolume.Name,
+                SunriseCCVars.RoomReverbVolume.DefaultValue,
+                SunriseCCVars.RoomReverbVolume.Flags);
+        }
+
+        Subs.CVar(_cfg, SunriseCCVars.RoomReverbVolume, value => _volume = value, true);
         SubscribeLocalEvent<LocalPlayerDetachedEvent>(_ => Clear());
 
+        if (!_console.AvailableCommands.ContainsKey("reverb_debug"))
+            _console.RegisterCommand("reverb_debug", OnReverbDebugCommand);
+
         RebuildDryFiles();
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+
+        if (_console.AvailableCommands.ContainsKey("reverb_debug"))
+            _console.UnregisterCommand("reverb_debug");
+
+        Clear(deleteSlot: true);
     }
 
     public override void FrameUpdate(float frameTime)
@@ -151,17 +173,26 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
         AttachActiveSources();
     }
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        Clear(deleteSlot: true);
-    }
 
     [SubscribeLocalEvent]
     private void OnProtoReload(PrototypesReloadedEventArgs args)
     {
         if (args.WasModified<SpeechSoundsPrototype>() || args.WasModified<SoundCollectionPrototype>())
             RebuildDryFiles();
+    }
+
+    private void OnReverbDebugCommand(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length > 0 && args[0] == "force")
+        {
+            Forced = Forced == null
+                ? new ReverbSettings("Bathroom", 1.5f, 2.5f, 1.2f, 1.5f)
+                : null;
+            shell.WriteLine($"Forced reverb: {(Forced != null ? "ON (Bathroom)" : "OFF")}");
+            return;
+        }
+
+        shell.WriteLine($"RoomSize={_cachedRoomSize}, Softness={_cachedSoftness:F2}, WallProx={_cachedWallProximity:F2}, Current={_current?.Preset ?? "NONE"}, Sources={AttachedSources}, Volume={_volume:F2}");
     }
 
     /// <summary>
