@@ -36,7 +36,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _maps = default!;
-    [Dependency] private IConsoleHost _console = default!;
 
     private const float MinDiffusion = 0.9f;
     private const float MaxReflectionGain = 1f;
@@ -104,7 +103,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
         _airlockQuery = GetEntityQuery<AirlockComponent>();
         _doorQuery = GetEntityQuery<DoorComponent>();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
-        _console.RegisterCommand("reverb_debug", OnReverbDebugCommand);
 
         if (_cfg.IsCVarRegistered(SunriseCCVars.RoomReverbVolume.Name))
             Subs.CVar(_cfg, SunriseCCVars.RoomReverbVolume, value => _volume = value, true);
