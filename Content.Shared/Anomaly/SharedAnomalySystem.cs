@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Anomaly.Components;
-using Content.Shared.Anomaly.Prototypes;
 using Content.Shared.Database;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
@@ -102,13 +101,9 @@ public abstract partial class SharedAnomalySystem : EntitySystem
         pulse.EndTime  = Timing.CurTime + pulse.PulseDuration;
         Appearance.SetData(uid, AnomalyVisuals.IsPulsing, true);
 
-        var powerMod = 1f;
-        if (component.CurrentBehavior != null)
-        {
-            var beh = ProtoMan.Index<AnomalyBehaviorPrototype>(component.CurrentBehavior);
-            powerMod = beh.PulsePowerModifier;
-        }
-        var ev = new AnomalyPulseEvent(uid, component.Stability, component.Severity, powerMod);
+        // Sunrise edit start - используем общее чтение множителя поведения
+        var ev = new AnomalyPulseEvent(uid, component.Stability, component.Severity, GetAnomalyPowerModifier(component));
+        // Sunrise edit end
         RaiseLocalEvent(uid, ref ev, true);
     }
 
@@ -145,6 +140,9 @@ public abstract partial class SharedAnomalySystem : EntitySystem
         Appearance.SetData(ent, AnomalyVisuals.Supercritical, true);
         SetScannerSupercritical((ent, ent.Comp), true);
         Dirty(ent, super);
+        // Sunrise added start - сообщаем эффектам аномалии выставленный срок сверхкритики
+        RaiseAnomalySupercriticalStarted((ent, ent.Comp), super.EndTime);
+        // Sunrise added end
     }
 
     /// <summary>
@@ -168,14 +166,9 @@ public abstract partial class SharedAnomalySystem : EntitySystem
             Log.Info($"Raising supercritical event. Entity: {ToPrettyString(uid)}");
         }
 
-        var powerMod = 1f;
-        if (component.CurrentBehavior != null)
-        {
-            var beh = ProtoMan.Index<AnomalyBehaviorPrototype>(component.CurrentBehavior);
-            powerMod = beh.PulsePowerModifier;
-        }
-
-        var ev = new AnomalySupercriticalEvent(uid, powerMod);
+        // Sunrise edit start - используем общее чтение множителя поведения
+        var ev = new AnomalySupercriticalEvent(uid, GetAnomalyPowerModifier(component));
+        // Sunrise edit end
         RaiseLocalEvent(uid, ref ev, true);
 
         EndAnomaly(uid, component, true, logged: true);

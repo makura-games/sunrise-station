@@ -1,0 +1,93 @@
+light_mode unshaded;
+
+uniform highp float progress;
+uniform highp float mode;
+uniform highp float seed;
+uniform highp float reducedMotion;
+
+const highp float TwoPi = 6.2831853;
+const highp float Pi = 3.14159265;
+
+void fragment()
+{
+    highp vec2 local = (UV - vec2(0.5)) * 2.0;
+    highp float r = length(local);
+    if (r > 1.0)
+    {
+        COLOR = vec4(0.0);
+        return;
+    }
+
+    highp float p = clamp(progress, 0.0, 1.0);
+    highp float angle = r > 0.0001 ? atan(local.y, local.x) : 0.0;
+
+    highp vec3 coreWhite = vec3(0.92, 0.99, 1.0);
+    highp vec3 cyanBright = vec3(0.45, 0.88, 1.0);
+    highp vec3 chronoViolet = vec3(0.60, 0.46, 1.0);
+
+    if (mode < 0.5)
+    {
+        // Схлопывание временного разлома в точке исчезновения сущности.
+        highp float ringR = mix(0.88, 0.04, pow(max(0.0001, p), 0.72));
+        highp float dRing = abs(r - ringR);
+        highp float ring = exp(-(dRing * dRing) / (0.065 * 0.065));
+        highp float halo = smoothstep(ringR + 0.16, ringR, r) * smoothstep(0.0, max(0.01, ringR), r) * 0.45;
+
+        highp float ticks = 0.0;
+        if (reducedMotion < 0.5)
+        {
+            highp float rotAngle = angle + seed * TwoPi + p * 3.4;
+            highp float spoke = max(0.0, cos(rotAngle * 4.0));
+            ticks = pow(max(0.0001, spoke), 8.0) * exp(-abs(r - ringR * 0.75) * 6.0);
+        }
+
+        highp float endPop = exp(-(r * r) / (0.15 * 0.15)) * sin(p * Pi) * 0.90;
+        highp float env = smoothstep(0.0, 0.08, p) * (1.0 - smoothstep(0.72, 1.0, p));
+
+        highp vec3 col = mix(chronoViolet, cyanBright, clamp(ring + ticks, 0.0, 1.0));
+        col = mix(col, coreWhite, clamp(ring * 0.65 + endPop, 0.0, 1.0));
+
+        highp float alpha = clamp((ring * 0.92 + halo * 0.45 + ticks * 0.55 + endPop * 0.85) * env, 0.0, 0.95);
+        COLOR = vec4(col, alpha);
+        return;
+    }
+
+    // Расширяющийся импульс материализации в точке возврата или воссоздания.
+    highp float easeOut = 1.0 - pow(max(0.0001, 1.0 - p), 2.6);
+    highp float ringR1 = mix(0.10, 0.88, easeOut);
+    highp float ringR2 = mix(0.02, 0.60, clamp(easeOut * 1.15 - 0.12, 0.0, 1.0));
+
+    highp float w1 = mix(0.085, 0.032, p);
+    highp float w2 = mix(0.055, 0.024, p);
+    highp float d1 = abs(r - ringR1);
+    highp float d2 = abs(r - ringR2);
+
+    highp float ring1 = exp(-(d1 * d1) / (w1 * w1));
+    highp float ring2 = exp(-(d2 * d2) / (w2 * w2)) * (1.0 - smoothstep(0.35, 0.95, p)) * 0.72;
+
+    highp float coreRadius = mix(0.34, 0.12, p);
+    highp float coreFlash = exp(-(r * r) / (coreRadius * coreRadius)) * (1.0 - smoothstep(0.05, 0.60, p));
+    highp float fill = (1.0 - smoothstep(ringR1 * 0.45, ringR1 + 0.08, r)) * (1.0 - smoothstep(0.15, 0.85, p)) * 0.34;
+
+    highp float crossGlint = 0.0;
+    highp float rimTicks = 0.0;
+    if (reducedMotion < 0.5)
+    {
+        highp float rotAngle = angle + seed * TwoPi - p * 1.8;
+        highp float star = abs(cos(rotAngle * 2.0));
+        highp float clock = abs(cos(rotAngle * 6.0));
+        crossGlint = pow(max(0.0001, star), 10.0) * exp(-r * 3.4) * (1.0 - smoothstep(0.10, 0.75, p));
+        rimTicks = pow(max(0.0001, clock), 14.0) * ring1 * 0.55;
+    }
+
+    highp float isRespawn = step(1.5, mode);
+    highp float env = 1.0 - smoothstep(0.55, 1.0, p);
+
+    highp vec3 outerTint = mix(cyanBright, chronoViolet, 0.32 + isRespawn * 0.30);
+    highp vec3 col = mix(outerTint, cyanBright, clamp(ring1 + fill, 0.0, 1.0));
+    col = mix(col, coreWhite, clamp(coreFlash * 0.95 + ring1 * 0.55 + crossGlint * 0.80, 0.0, 1.0));
+
+    highp float rawAlpha = ring1 * 0.95 + ring2 * 0.70 + coreFlash * (0.95 + isRespawn * 0.25) + fill + crossGlint * 0.75 + rimTicks;
+    highp float alpha = clamp(rawAlpha * env, 0.0, 0.96);
+    COLOR = vec4(col, alpha);
+}

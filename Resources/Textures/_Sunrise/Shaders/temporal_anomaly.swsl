@@ -1,0 +1,69 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec2 centerUv;
+uniform highp float quadScale;
+uniform highp float fieldRadius;
+uniform highp float radiusSpeed;
+uniform highp vec4 tint;
+uniform highp float opacity;
+uniform highp float age;
+uniform highp float remaining;
+uniform highp float frontStrength;
+
+void fragment()
+{
+    highp vec2 point = (2.0 * UV2 - vec2(1.0)) * quadScale;
+    highp float radial = length(point);
+    highp float tiles = radial * fieldRadius;
+    highp float edge = tiles - fieldRadius;
+    if (edge >= 1.10)
+        discard;
+    highp float aa = clamp(fwidth(tiles), 0.008, 0.12);
+    highp float motion = smoothstep(0.025, 0.9, abs(radiusSpeed));
+    highp float angle = radial > 0.001 ? atan(point.y, point.x) : 0.0;
+    highp float phase = age * 3.1 + tiles * 5.2;
+
+    // Бегущие волны слегка изгибают кромку вокруг фактической границы поля.
+    highp float drift = 0.045 * sin(angle * 9.0 - age * 1.7)
+        + 0.026 * sin(angle * 16.0 + age * 2.8);
+    highp float jitter = drift + motion * (0.024 * sin(angle * 13.0 + phase)
+        + 0.018 * sin(angle * 29.0 - phase));
+    highp float rim = edge + jitter;
+    highp float core = 1.0 - smoothstep(0.019, 0.077 + aa, abs(rim));
+    highp float shimmer = 0.70 + 0.23 * sin(angle * 5.0 + age * 1.65)
+        + 0.07 * sin(angle * 12.0 - age * 2.7);
+    highp float available = max(0.001, (quadScale - 1.0) * fieldRadius);
+    highp float outerFade = (1.0 - smoothstep(0.50 * available, available, edge)) *
+        (1.0 - smoothstep(0.66, 1.10, edge));
+    highp float glow = exp(-abs(rim) * 4.9) * outerFade;
+    highp float strata = sin(rim * 24.0 - age * (2.8 - motion * sign(radiusSpeed))
+        + 0.8 * sin(angle * 7.0 - age * 1.1));
+    highp float front = pow(max(0.0, strata), 5.0) * exp(-abs(edge) * 3.5) * outerFade;
+    highp float inner = 1.0 - smoothstep(-0.36, 0.13, edge);
+    highp float ripple = sin(tiles * 12.0 - age * 5.7 + 0.55 * sin(angle * 5.0));
+
+    highp float appears = smoothstep(0.0, 0.18, age) * smoothstep(0.01, 0.24, fieldRadius);
+    highp float disappears = remaining < 0.0 ? 1.0 : smoothstep(0.0, 0.35, remaining);
+    highp float fade = appears * disappears * opacity * tint.a;
+    highp float light = (0.022 * inner + (0.22 * shimmer + 0.16 * motion) * core * outerFade +
+        frontStrength * ((0.09 + 0.08 * shimmer) * glow + (0.046 + 0.10 * motion) * front)) * fade;
+    highp vec3 hue = mix(tint.rgb, vec3(0.90, 0.97, 1.0), core * 0.58);
+
+    // Кромка преломляет сильно, а внутри остаётся слабая бегущая рябь.
+    highp float lens = exp(-abs(rim) * 6.0) * outerFade;
+    highp float wave = inner * smoothstep(0.0, 0.40, tiles);
+    highp float distortion = (0.30 * lens + 0.13 * motion * front + 0.075 * wave) * fade * (1.0 - light);
+    highp float alpha = light + distortion;
+    if (alpha <= 0.0)
+        discard;
+
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec2 fromCenter = (uv - centerUv) / SCREEN_PIXEL_SIZE;
+    highp vec2 direction = fromCenter / max(1.0, length(fromCenter));
+    highp float bend = frontStrength * lens * (2.7 + 1.3 * shimmer + 3.0 * motion) + 2.0 * ripple * wave;
+    highp vec2 halfPixel = 0.5 * SCREEN_PIXEL_SIZE;
+    highp vec2 refractedUv = clamp(uv + direction * bend * SCREEN_PIXEL_SIZE, halfPixel, vec2(1.0) - halfPixel);
+    highp vec3 refracted = texture(SCREEN_TEXTURE, refractedUv).rgb;
+    COLOR = vec4((hue * light + refracted * distortion) / alpha, alpha);
+}
