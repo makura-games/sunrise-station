@@ -134,6 +134,58 @@ public sealed partial class RoomReverbSystem : EntitySystem
         Clear(deleteSlot: true);
     }
 
+    [SubscribeLocalEvent]
+    private void OnProtoReload(PrototypesReloadedEventArgs args)
+    {
+        if (!args.WasModified<SpeechSoundsPrototype>() && !args.WasModified<SoundCollectionPrototype>())
+            return;
+
+        RebuildDryFiles();
+
+        if (_current != null)
+        {
+            DetachSources();
+            AttachedSources = 0;
+            AttachActiveSources();
+        }
+    }
+
+    private void OnReverbDebugCommand(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length > 0 && args[0] == "force")
+        {
+            Forced = Forced == null
+                ? new ReverbSettings("Bathroom", 1.5f, 2.5f, 1.2f, 1.5f)
+                : null;
+            shell.WriteLine($"Forced reverb: {(Forced != null ? "ON (Bathroom)" : "OFF")}");
+            return;
+        }
+
+        shell.WriteLine($"RoomSize={_cachedRoomSize}, Softness={_cachedSoftness:F2}, WallProx={_cachedWallProximity:F2}, Current={_current?.Preset ?? "NONE"}, Sources={AttachedSources}, Volume={_volume:F2}");
+    }
+
+    /// <summary>
+    /// Вычисляет целевые параметры реверберации для текущего положения слушателя.
+    /// </summary>
+    /// <returns>Параметры реверберации или <see langword="null"/>, если эффект не требуется.</returns>
+    public ReverbSettings? GetWanted(RoomReverbPrototype reverb)
+    {
+        if (!CanApplyReverb(reverb))
+            return null;
+
+        var tier = reverb.TierFor(_cachedRoomSize);
+        var damping = MathF.Round((1f - _cachedSoftness) * 10f) / 10f;
+
+        var wallReflectionBoost = 1f + (_cachedWallProximity * 0.45f);
+        var wallDelayFactor = 1f - (_cachedWallProximity * 0.35f);
+
+        return new ReverbSettings(
+            tier.Preset,
+            reverb.Amount * _volume * damping,
+            tier.DecayScale * (0.5f + (0.5f * damping)),
+            tier.DelayScale * wallDelayFactor,
+            wallReflectionBoost);
+    }
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
@@ -172,50 +224,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
         }
 
         AttachActiveSources();
-    }
-
-    [SubscribeLocalEvent]
-    private void OnProtoReload(PrototypesReloadedEventArgs args)
-    {
-        if (args.WasModified<SpeechSoundsPrototype>() || args.WasModified<SoundCollectionPrototype>())
-            RebuildDryFiles();
-    }
-
-    private void OnReverbDebugCommand(IConsoleShell shell, string argStr, string[] args)
-    {
-        if (args.Length > 0 && args[0] == "force")
-        {
-            Forced = Forced == null
-                ? new ReverbSettings("Bathroom", 1.5f, 2.5f, 1.2f, 1.5f)
-                : null;
-            shell.WriteLine($"Forced reverb: {(Forced != null ? "ON (Bathroom)" : "OFF")}");
-            return;
-        }
-
-        shell.WriteLine($"RoomSize={_cachedRoomSize}, Softness={_cachedSoftness:F2}, WallProx={_cachedWallProximity:F2}, Current={_current?.Preset ?? "NONE"}, Sources={AttachedSources}, Volume={_volume:F2}");
-    }
-
-    /// <summary>
-    /// Вычисляет целевые параметры реверберации для текущего положения слушателя.
-    /// </summary>
-    /// <returns>Параметры реверберации или <see langword="null"/>, если эффект не требуется.</returns>
-    public ReverbSettings? GetWanted(RoomReverbPrototype reverb)
-    {
-        if (!CanApplyReverb(reverb))
-            return null;
-
-        var tier = reverb.TierFor(_cachedRoomSize);
-        var damping = MathF.Round((1f - _cachedSoftness) * 10f) / 10f;
-
-        var wallReflectionBoost = 1f + (_cachedWallProximity * 0.45f);
-        var wallDelayFactor = 1f - (_cachedWallProximity * 0.35f);
-
-        return new ReverbSettings(
-            tier.Preset,
-            reverb.Amount * _volume * damping,
-            tier.DecayScale * (0.5f + (0.5f * damping)),
-            tier.DelayScale * wallDelayFactor,
-            wallReflectionBoost);
     }
 
     private bool CanApplyReverb(RoomReverbPrototype reverb)
@@ -477,6 +485,8 @@ public sealed partial class RoomReverbSystem : EntitySystem
             if (audio.Global || audio.Auxiliary != null || _dryFiles.Contains(audio.FileName))
                 continue;
 
+            // Назначаем слот напрямую в OpenAL-источник, не трогая сетевое поле AudioComponent.Auxiliary:
+            // это предотвращает перезапуск звука движком и оставляет AudioComponent.Auxiliary == null для очистки в DetachSources().
             ((IAudioSource)audio).SetAuxiliary(slot.Auxiliary);
             attached++;
         }
@@ -506,6 +516,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
         var query = AllEntityQuery<AudioComponent>();
         while (query.MoveNext(out var audio))
         {
+            // Очищаем только локально привязанные источники, не затрагивая сущности с собственным AudioComponent.Auxiliary.
             if (audio.Auxiliary == null)
                 ((IAudioSource)audio).SetAuxiliary(null);
         }
@@ -513,6 +524,12 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
     private void DeleteSlot(EntityUid? auxiliary, EntityUid? effect)
     {
+        if (TryComp(auxiliary, out AudioAuxiliaryComponent? slot))
+        {
+            object openAlAux = slot.Auxiliary;
+            openAlAux.GetType().GetMethod("Dispose", Type.EmptyTypes)?.Invoke(openAlAux, null);
+        }
+
         if (Exists(auxiliary))
             Del(auxiliary.Value);
 
@@ -524,7 +541,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
     {
         Density = preset.Density,
         Diffusion = MathF.Max(preset.Diffusion, MinDiffusion),
-        Gain = preset.Gain * settings.Amount,
+        Gain = Math.Clamp(preset.Gain * settings.Amount, 0f, 1f),
         GainHF = preset.GainHF,
         GainLF = preset.GainLF,
         DecayTime = Math.Clamp(preset.DecayTime * settings.DecayScale, 0.1f, 20f),
