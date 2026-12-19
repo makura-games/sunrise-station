@@ -1,17 +1,16 @@
 <radial1:RadialContainer
     xmlns="https://spacestation14.io"
     xmlns:radial1="clr-namespace:Content.Client._Sunrise.UserInterface.Radial"
-    Visible="False"
-    MaxSize="0 0">
-    <BoxContainer>
+    Visible="False">
+    <LayoutContainer HorizontalExpand="True" VerticalExpand="True">
+        <LayoutContainer Access="Public" Name="Layout" HorizontalExpand="True" VerticalExpand="True" />
         <radial1:RadialButton
             Name="CloseButton"
             Access="Public"
-            VerticalExpand="True"
-            HorizontalExpand="True"
             Content="{Loc 'radial-ui-close'}"
-            Texture="/Textures/Interface/Default/blocked.png"/>
-        <LayoutContainer Access="Public" Name="Layout" HorizontalExpand="True" VerticalExpand="True"></LayoutContainer>
-        <RichTextLabel Access="Public" Name="ActionLabel" HorizontalExpand="True" Visible="False"/>
-    </BoxContainer>
+            Texture="/Textures/Interface/Default/blocked.png" />
+        <PanelContainer Access="Public" Name="ActionLabelPanel" Visible="False" MouseFilter="Ignore">
+            <Label Access="Public" Name="ActionLabel" Align="Center" HorizontalAlignment="Center" Margin="8 3" />
+        </PanelContainer>
+    </LayoutContainer>
 </radial1:RadialContainer>
