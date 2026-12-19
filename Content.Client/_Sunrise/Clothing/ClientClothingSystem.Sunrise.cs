@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Sunrise;
+using Content.Shared._Sunrise.Clothing;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Clothing.Components;
 using Content.Shared.DisplacementMap;
@@ -16,6 +17,7 @@ namespace Content.Client.Clothing;
 public sealed partial class ClientClothingSystem
 {
     [Dependency] private TagSystem _tag = default!;
+    [Dependency] private ClothingMedalsSystem _clothingMedals = default!;
 
     private readonly string _hardsuitTag = "Hardsuit";
 
@@ -25,6 +27,14 @@ public sealed partial class ClientClothingSystem
             return;
 
         UpdateAllSlots(ent);
+    }
+
+    private void AppendSunriseMedalVisuals(EntityUid uniform, string slot, List<(string, PrototypeLayerData)> layers)
+    {
+        if (slot != Jumpsuit)
+            return;
+
+        _clothingMedals.AppendMedalVisuals(uniform, layers);
     }
 
     private void GetSunriseBodyTypeVisuals(
