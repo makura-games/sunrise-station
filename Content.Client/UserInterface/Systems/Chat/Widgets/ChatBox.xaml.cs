@@ -14,6 +14,7 @@ using Robust.Shared.Input;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 using System.Linq;
+using Content.Client._Sunrise.Audio; // Sunrise added - отдельная громкость уведомлений чата
 using Content.Client._Sunrise.Messenger;
 using Content.Shared._Sunrise.Messenger;
 using Robust.Client.UserInterface.RichText;
@@ -70,7 +71,10 @@ public partial class ChatBox : UIWidget
         }
 
         if (msg is { Read: false, AudioPath: { } })
+        { // Sunrise edit start - путь и громкость уведомления задаются настройками чата
+            using var bypass = _entManager.System<SoundCategorySystem>().Bypass();
             _entManager.System<AudioSystem>().PlayGlobal(msg.AudioPath, Filter.Local(), false, AudioParams.Default.AddVolume(msg.AudioVolume));
+        } // Sunrise edit end
 
         msg.Read = true;
 

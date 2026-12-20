@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+using System.Linq;
 using System.Numerics;
 using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.SunriseCCVars;
@@ -27,7 +29,7 @@ public sealed partial class SoundCategorySystem : EntitySystem
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
 
     private readonly SoundCategoryMixer _mixer = new();
-    private readonly Dictionary<EntityUid, SoundCategory> _streams = new();
+    private readonly Dictionary<EntityUid, SoundCategoryMixer.Rule> _streams = new();
     private int _bypassDepth;
 
     public override void Initialize()
@@ -50,11 +52,6 @@ public sealed partial class SoundCategorySystem : EntitySystem
         _streams.Clear();
     }
 
-    private void Bind(SoundCategory category, CVarDef<float> cvar)
-    {
-        Subs.CVar(_cfg, cvar, value => OnCategoryVolumeChanged(category, value), true);
-    }
-
     private void OnCategoryVolumeChanged(SoundCategory category, float value)
     {
         var wasActive = _mixer.Active;
@@ -67,24 +64,6 @@ public sealed partial class SoundCategorySystem : EntitySystem
             _audio.ProcessStreamOverride += ProcessStream;
         else
             _audio.ProcessStreamOverride -= ProcessStream;
-    }
-
-    private void LoadRules()
-    {
-        _mixer.ClearRules();
-        foreach (var rule in _proto.EnumeratePrototypes<SoundCategoryPrototype>())
-        {
-            foreach (var path in rule.Paths)
-                _mixer.AddPath(path, rule.Category);
-
-            foreach (var collection in rule.Collections)
-            {
-                foreach (var file in _proto.Index(collection).PickFiles)
-                    _mixer.AddFile(file.ToString(), rule.Category);
-            }
-        }
-
-        _mixer.SortPaths();
     }
 
     [SubscribeLocalEvent]
@@ -123,21 +102,12 @@ public sealed partial class SoundCategorySystem : EntitySystem
         return new BypassScope(this);
     }
 
-    public readonly struct BypassScope(SoundCategorySystem system) : IDisposable
-    {
-        public void Dispose()
-        {
-            system._bypassDepth--;
-        }
-
-    }
-
     /// <summary>
     /// Повторяет пространственную обработку AudioSystem.ProcessStream. Движок вызывает этот
     /// обработчик и при старте предсказанного звука, и параллельно для уже играющих потоков.
     /// Весь поиск по прототипам выполняется заранее в основном потоке.
     /// </summary>
-    internal void ProcessStream(EntityUid uid, AudioComponent audio, TransformComponent xform, MapCoordinates listener)
+    private void ProcessStream(EntityUid uid, AudioComponent audio, TransformComponent xform, MapCoordinates listener)
     {
         if (!audio.Started)
         {
@@ -151,14 +121,13 @@ public sealed partial class SoundCategorySystem : EntitySystem
             return;
         }
 
-        var category = _streams.GetValueOrDefault(uid);
+        var parent = xform.ParentUid;
         if (audio.Global)
         {
-            audio.Gain = _mixer.GetGain(category, audio.Params.Volume, audio.Global);
+            audio.Gain = _mixer.GetGain(GetCategory(uid, parent), audio.Params.Volume);
             return;
         }
 
-        var parent = xform.ParentUid;
         var position = (audio.Flags & AudioFlags.GridAudio) != 0
             ? _map.GetGridPosition(parent)
             : _transform.GetWorldPosition(uid);
@@ -178,7 +147,7 @@ public sealed partial class SoundCategorySystem : EntitySystem
         }
 
         // Без EFX окклюзия ослабляет gain, поэтому её нужно применить после восстановления с нуля.
-        audio.Gain = _mixer.GetGain(category, audio.Params.Volume, audio.Global);
+        audio.Gain = _mixer.GetGain(GetCategory(uid, parent), audio.Params.Volume);
         audio.Occlusion = (audio.Flags & AudioFlags.NoOcclusion) != 0
             ? 0f
             : _audio.GetOcclusion(listener, delta, distance, parent);
@@ -186,5 +155,59 @@ public sealed partial class SoundCategorySystem : EntitySystem
 
         if (_physicsQuery.TryComp(parent, out var physics))
             audio.Velocity = _physics.GetMapLinearVelocity(parent, physics);
+    }
+
+    private SoundCategory GetCategory(EntityUid uid, EntityUid parent)
+    {
+        if (!_streams.TryGetValue(uid, out var rule))
+            return SoundCategory.Ignore;
+
+        if (rule.SourceComponents.Count == 0)
+            return rule.Category;
+
+        // У предсказанного звука источник назначается после ComponentInit.
+        foreach (var component in rule.SourceComponents)
+        {
+            if (EntityManager.HasComponent(parent, component))
+                return rule.Category;
+        }
+
+        return SoundCategory.Effects;
+    }
+
+    private void Bind(SoundCategory category, CVarDef<float> cvar)
+    {
+        Subs.CVar(_cfg, cvar, value => OnCategoryVolumeChanged(category, value), true);
+    }
+
+    private void LoadRules()
+    {
+        _mixer.ClearRules();
+        foreach (var prototype in _proto.EnumeratePrototypes<SoundCategoryPrototype>())
+        {
+            var sources = prototype.SourceComponents
+                .Select(component => Factory.GetRegistration(component.Name))
+                .ToFrozenSet();
+            var rule = new SoundCategoryMixer.Rule(prototype.Category, sources);
+
+            foreach (var path in prototype.Paths)
+                _mixer.AddPath(path, rule);
+
+            foreach (var collection in prototype.Collections)
+            {
+                foreach (var file in _proto.Index(collection).PickFiles)
+                    _mixer.AddPath(file.ToString(), rule);
+            }
+        }
+
+        _mixer.SortPrefixes();
+    }
+
+    public readonly struct BypassScope(SoundCategorySystem system) : IDisposable
+    {
+        public void Dispose()
+        {
+            system._bypassDepth--;
+        }
     }
 }
