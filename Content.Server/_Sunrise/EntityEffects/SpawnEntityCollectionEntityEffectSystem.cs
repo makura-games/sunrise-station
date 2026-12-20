@@ -47,5 +47,14 @@ public sealed partial class SpawnEntityCollectionEntityEffectSystem : EntityEffe
                 amount -= stackAmount;
             }
         }
+
+        if (collection.RandomEntities.Count == 0 || collection.RandomAmount <= 0)
+            return;
+
+        for (var i = 0; i < (int) MathF.Floor(collection.RandomAmount * args.Scale); i++)
+        {
+            var prototype = _random.Pick(collection.RandomEntities);
+            SpawnNextToOrDrop(prototype, entity, entity.Comp);
+        }
     }
 }

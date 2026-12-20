@@ -17,6 +17,18 @@ public sealed partial class EntitySpawnCollectionPrototype : IPrototype
     /// </summary>
     [DataField(required: true)]
     public List<EntitySpawnCollectionEntry> Entities = new();
+
+    /// <summary>
+    /// Прототипы, из которых система случайно выбирает сущности при спавне.
+    /// </summary>
+    [DataField]
+    public List<EntProtoId> RandomEntities = new();
+
+    /// <summary>
+    /// Количество случайных сущностей, создаваемых при применении коллекции.
+    /// </summary>
+    [DataField]
+    public int RandomAmount;
 }
 
 /// <summary>

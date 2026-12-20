@@ -94,21 +94,37 @@
     amount: 30
 
 - type: entitySpawnCollection
-  id: SlimeItemSpawnGoldFriendlyMobs
-  entities:
-  - entity: MobCorgi
-    amount: 3
+  id: SlimeItemSpawnGoldRandomPeacefulMobs
+  entities: [ ]
+  randomAmount: 3
+  randomEntities:
+  - MobButterfly
+  - MobCat
+  - MobCatCalico
+  - MobCatCaracal
+  - MobCatKitten
+  - MobChicken
+  - MobCow
+  - MobCorgi
+  - MobCorgiPuppy
+  - MobDuckMallard
+  - MobDuckBrown
+  - MobDuckWhite
+  - MobFrog
+  - MobGoat
+  - MobGoose
+  - MobHamster
+  - MobLizard
+  - MobMouse
+  - MobParrot
+  - MobPenguin
+  - MobPig
+  - MobSheep
 
 - type: entitySpawnCollection
   id: SlimeItemSpawnGoldAggressiveMobs
   entities:
   - entity: SunriseSlimeHostileSpawner
-    amount: 3
-
-- type: entitySpawnCollection
-  id: SlimeItemSpawnGoldPassiveMobs
-  entities:
-  - entity: MobChicken
     amount: 3
 
 - type: entitySpawnCollection

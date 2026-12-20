@@ -87,7 +87,7 @@
   requirements:
     Blood: 15
   effects:
-  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldFriendlyMobs }
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldRandomPeacefulMobs }
   shouldDelete: false
 
 - type: extractReaction
@@ -103,7 +103,7 @@
   requirements:
     Water: 15
   effects:
-  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldPassiveMobs }
+  - effect: !type:SpawnEntityCollection { collection: SlimeItemSpawnGoldRandomPeacefulMobs }
   shouldDelete: false
 
 - type: extractReaction
