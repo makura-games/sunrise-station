@@ -274,14 +274,19 @@ internal struct SunriseRichTextEntry
 
             var invertedScale = 1f / uiScale;
             control.Measure(new Vector2(Width, Height));
+            var lineHeight = GetLineHeight(font, uiScale, lineHeightScale);
+            var lineTop = baseLine.Y - defaultFont.GetAscent(uiScale);
+            var controlTop = MathF.Max(
+                drawBox.Top + verticalOffset - 2f * uiScale,
+                lineTop + (lineHeight - control.DesiredPixelSize.Y) * 0.5f);
             control.Arrange(UIBox2.FromDimensions(
                 baseLine.X * invertedScale,
-                (baseLine.Y - defaultFont.GetAscent(uiScale)) * invertedScale,
+                controlTop * invertedScale,
                 control.DesiredSize.X,
                 control.DesiredSize.Y
             ));
             var advanceX = control.DesiredPixelSize.X;
-            controlYAdvance = Math.Max(0f, (control.DesiredPixelSize.Y - GetLineHeight(font, uiScale, lineHeightScale)) * invertedScale);
+            controlYAdvance = Math.Max(0f, (control.DesiredPixelSize.Y - lineHeight) * invertedScale);
             baseLine += new Vector2(advanceX, 0);
         }
     }

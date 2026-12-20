@@ -143,7 +143,7 @@ internal sealed partial class ChatManager
             var emojiId = selectedEmojiCVar.Trim(':');
             if (emojiSystem.IsEmojiAllowedForPlayer(emojiId, player.UserId, _sponsorsManager))
             {
-                sponsorDisplayName = $"[emoji id=\"{emojiId}\" size=50] {sponsorDisplayName}";
+                sponsorDisplayName = $"[emoji id=\"{emojiId}\" size=20] {sponsorDisplayName}";
             }
         }
 

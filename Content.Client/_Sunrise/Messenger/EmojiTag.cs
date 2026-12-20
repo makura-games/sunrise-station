@@ -39,13 +39,13 @@ public sealed partial class EmojiTag : IMarkupTagHandler
             _spriteSystem ??= _entitySystemManager.GetEntitySystem<SpriteSystem>();
             var state = _spriteSystem.RsiStateLike(spriteSpec);
 
-            var size = 50;
+            var size = 20;
             if (node.Attributes.TryGetValue("size", out var sizeParameter))
             {
                 var val = sizeParameter.LongValue;
                 if (val.HasValue && val.Value > 0)
                 {
-                    size = (int) Math.Clamp(val.Value, 16, 128);
+                    size = (int) Math.Clamp(val.Value, 12, 128);
                 }
             }
 
@@ -55,10 +55,10 @@ public sealed partial class EmojiTag : IMarkupTagHandler
                 {
                     MinWidth = size,
                     MinHeight = size,
-                    HorizontalAlignment = Control.HAlignment.Stretch,
-                    VerticalAlignment = Control.VAlignment.Stretch,
-                    HorizontalExpand = true,
-                    VerticalExpand = true,
+                    MaxWidth = size,
+                    MaxHeight = size,
+                    HorizontalAlignment = Control.HAlignment.Center,
+                    VerticalAlignment = Control.VAlignment.Center,
                 };
                 animatedRect.SetFromSpriteSpecifier(spriteSpec);
                 animatedRect.DisplayRect.HorizontalExpand = true;
@@ -74,11 +74,11 @@ public sealed partial class EmojiTag : IMarkupTagHandler
                     Texture = texture,
                     MinWidth = size,
                     MinHeight = size,
-                    HorizontalAlignment = Control.HAlignment.Stretch,
-                    VerticalAlignment = Control.VAlignment.Stretch,
+                    MaxWidth = size,
+                    MaxHeight = size,
+                    HorizontalAlignment = Control.HAlignment.Center,
+                    VerticalAlignment = Control.VAlignment.Center,
                     Stretch = TextureRect.StretchMode.KeepAspectCentered,
-                    HorizontalExpand = true,
-                    VerticalExpand = true,
                 };
                 control = textureRect;
             }
