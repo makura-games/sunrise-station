@@ -387,7 +387,7 @@
   name: handheld atmos console
   parent: BaseItem
   id: BaseAtmosAlertsMonitor
-  description: A hand-held crew monitor displaying the status of wanted persons on station.
+  description: A handheld console for monitoring atmospheric hazards from anywhere on station.
   abstract: true
   components:
   - type: Sprite
