@@ -220,6 +220,7 @@
       key_slots:
       - EncryptionKeyCommon
       - EncryptionKeyCommand
+      - EncryptionKeyService
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/commaid_headset.rsi
   - type: Clothing
