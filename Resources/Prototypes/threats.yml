@@ -5,8 +5,7 @@
     Dragon: 0.1 # Sunrise Edit
     Revenant: 1
     # Sunrise-start
-    Pirate: 0.75
-    PirateSmall: 0.2
+    Pirate: 0.95
     LoneOperative: 0.25
     Instigator: 0.2
     Infiltrator: 0.5
@@ -58,12 +57,7 @@
 - type: ninjaHackingThreat
   id: Pirate
   announcement: terror-pirate
-  rule: PirateMedium
-
-- type: ninjaHackingThreat
-  id: PirateSmall
-  announcement: terror-pirate-small
-  rule: PirateSmall
+  rule: Pirates
 
 - type: ninjaHackingThreat
   id: Abductors

@@ -1,4 +1,4 @@
-﻿using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
@@ -33,7 +33,11 @@ public abstract partial class SharedGunSystem
             if (ent.Comp.Count != null)
                 ent.Comp.Count--;
 
-            var ammoEnt = SpawnAtPosition(ent.Comp.Proto, args.Coordinates);
+            // Sunrise added start - выбор прототипа боеприпаса для каждого выстрела
+            var ammoPrototype = new GetAmmoPrototypeEvent(ent.Comp.Proto, i);
+            RaiseLocalEvent(ent.Owner, ref ammoPrototype);
+            // Sunrise added end
+            var ammoEnt = Spawn(ammoPrototype.Prototype, args.Coordinates);
             args.Ammo.Add((ammoEnt, EnsureShootable(ammoEnt)));
         }
 

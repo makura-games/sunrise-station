@@ -16,6 +16,8 @@ ent-CartridgeRifleHeavyUranium = cartridge (.308 uranium)
     .desc = { ent-BaseCartridgeRifleHeavy.desc }
 ent-CartridgeHeavyRifleRSP = cartridge (7.62mmR SP)
     .desc = { ent-BaseCartridgeHeavyRifleR.desc }
+ent-CartridgeHeavyRifleRImprovised = improvised cartridge (7.62mmR)
+    .desc = A rough handmade 7.62mmR cartridge with an unreliable powder charge.
 ent-CartridgeHeavyRifleRFMJ = cartridge (7.62mmR FMJ)
     .desc = { ent-BaseCartridgeHeavyRifleR.desc }
 ent-CartridgeHeavyRifleRAP = cartridge (7.62mmR AP)
@@ -32,5 +34,12 @@ ent-SpeedLoaderHeavyRifleRAP = speed loader (7.62mmR AP)
     .desc = { ent-BaseItem.desc }
 ent-SpeedLoaderHeavyRifleRIncendiary = speed loader (7.62mmR incendiary)
     .desc = { ent-BaseItem.desc }
-ent-CartridgeRifleHeavy127mm = cartridge (12.7 mm)
+
+ent-CartridgeRifleHeavy13mm = cartridge (13mm)
+    .desc = { ent-BaseItem.desc }
+
+ent-CartridgeRifleHeavy13mmHP = cartridge (13mm HP)
+    .desc = { ent-BaseItem.desc }
+
+ent-CartridgeRifleHeavy13mmAP = cartridge (13mm AP)
     .desc = { ent-BaseItem.desc }

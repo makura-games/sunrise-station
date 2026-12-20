@@ -19,12 +19,15 @@ using Content.Shared.Tag;
 using Robust.Server.Containers;
 using Robust.Shared.Toolshed.TypeParsers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Containers;
+using System.Linq;
 
 namespace Content.Server._Sunrise.Antags.Abductor;
 
 // TODO: Рефактор. Эта система огромнейший сборник щиткода с гигантским количеством варнингов. Она ужасна и не должна существовать.
 public sealed partial class AbductorSystem : SharedAbductorSystem
 {
+    private const string EyeGizmoContainer = "abductor-eye-gizmos";
     [Dependency] private StationSystem _stationSystem = default!;
     [Dependency] private EntityManager _entityManager = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
@@ -61,6 +64,12 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
     {
         args.VisibilityMask |= (int)VisibilityFlags.Abductor;
     }
+
+    /// <summary>
+    /// Проверяет, что глаз наблюдения был назначен указанному пользователю.
+    /// </summary>
+    public bool IsUsersObservationEye(EntityUid eye, EntityUid user)
+        => TryComp<RemoteEyeSourceContainerComponent>(eye, out var source) && source.Actor == user;
 
     private void OnAbductorBeaconChosenBuiMsg(Entity<AbductorHumanObservationConsoleComponent> ent, ref AbductorBeaconChosenBuiMsg args)
     {
@@ -101,11 +110,21 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
             ent.Comp.RemoteEntity = GetNetEntity(eye);
 
             EnsureComp<VisibilityComponent>(eye);
+        }
 
-            var remoteEyeSource = EnsureComp<RemoteEyeSourceContainerComponent>(eye);
-            remoteEyeSource.Actor = args.Actor;
+        var remoteEyeSource = EnsureComp<RemoteEyeSourceContainerComponent>(eye);
+        remoteEyeSource.Actor = args.Actor;
+        Dirty(eye, remoteEyeSource);
 
-            Dirty(eye, remoteEyeSource);
+        if (TryComp<AbductorScientistComponent>(args.Actor, out var scientist))
+        {
+            scientist.Console = ent.Owner;
+            Dirty(args.Actor, scientist);
+        }
+        else if (TryComp<AbductorAgentComponent>(args.Actor, out var agent))
+        {
+            agent.Console = ent.Owner;
+            Dirty(args.Actor, agent);
         }
 
         AddVirtualItems(args.Actor, ent);
@@ -125,16 +144,13 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
         if (TryComp<AbductorAgentComponent>(actor, out var agentComp) && agentComp.Console is { } agentConsole)
             console = agentConsole;
 
-        if (console == null)
-            return;
-
-        if (!TryComp<AbductorHumanObservationConsoleComponent>(console, out var comp))
-            return;
-
-        comp.Opener = null;
+        if (TryComp<AbductorHumanObservationConsoleComponent>(console, out var comp))
+            comp.Opener = null;
 
         RemoveEye(actor);
-        _virtualItem.DeleteInHandsMatching(actor, console.Value);
+        if (console is { } consoleUid)
+            RemoveEyeVirtualItems(actor, consoleUid);
+        RestoreEyeGizmos(actor);
     }
 
     private void OnActivatableUIOpenAttemptEvent(Entity<AbductorHumanObservationConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
@@ -210,7 +226,7 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
         RemComp<StationAiOverlayComponent>(uid);
 
         _eye.SetTarget(uid, null);
-        _eye.SetVisibilityMask(uid, eyeComp.VisibilityMask ^ (int)VisibilityFlags.Abductor, eyeComp);
+        _eye.RefreshVisibilityMask(uid);
         _eye.SetDrawFov(uid, true);
 
         RemoveActions(uid);
@@ -227,6 +243,14 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
             if (HasComp<UnremoveableComponent>(heldItem))
                 continue;
 
+            if (heldItem is { } gizmo && HasComp<AbductorScientistComponent>(uid)
+                && HasComp<AbductorGizmoComponent>(gizmo))
+            {
+                var container = _container.EnsureContainer<Container>(uid, EyeGizmoContainer);
+                if (_container.Insert(gizmo, container))
+                    continue;
+            }
+
             _hands.DoDrop(uid, hand);
         }
 
@@ -235,5 +259,31 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
 
         if (_virtualItem.TrySpawnVirtualItemInHand(console, uid, out var virtItem2))
             EnsureComp<UnremoveableComponent>(virtItem2.Value);
+    }
+
+    private void RestoreEyeGizmos(EntityUid user)
+    {
+        if (!_container.TryGetContainer(user, EyeGizmoContainer, out var container))
+            return;
+
+        foreach (var gizmo in container.ContainedEntities.ToArray())
+        {
+            if (_container.Remove(gizmo, container, force: true))
+                _hands.TryPickupAnyHand(user, gizmo, checkActionBlocker: false);
+        }
+    }
+
+    private void RemoveEyeVirtualItems(EntityUid user, EntityUid console)
+    {
+        foreach (var hand in _hands.EnumerateHands(user))
+        {
+            if (!_hands.TryGetHeldItem(user, hand, out var held)
+                || !TryComp<VirtualItemComponent>(held, out var virtualItem)
+                || virtualItem.BlockingEntity != console
+                || !_container.TryGetContainingContainer(held.Value, out var container))
+                continue;
+
+            _container.Remove(held.Value, container, force: true);
+        }
     }
 }

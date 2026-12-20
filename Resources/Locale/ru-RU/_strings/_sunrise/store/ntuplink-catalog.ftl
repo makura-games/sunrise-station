@@ -1,5 +1,3 @@
-ntuplink-mech-teleporter-medium-name = Телепортер Штурмового Меха.
-ntuplink-mech-teleporter-medium-desc = Содержит ящик со быстрым мехом Нанотрейзен. Быстрый, средне бронированный мех на службе Нанотрейзен. Вы умрёте первым. зато КАК!
 ntuplink-mech-teleporter-heavy-name = Телепортер Тяжелого Меха.
 ntuplink-mech-teleporter-heavy-desc = Содержит ящик с тяжелым мехом Нанотрейзен. Настолько медлителен, насколько защищен. Вы умрёте последним.
 ntuplink-mech-teleporter-eliteheavy-name = Телепортер Тяжелого Элитного Меха.
@@ -17,7 +15,7 @@ ntuplink-equip-telescopicshield-name = телескопический щит
 ntuplink-engineering-powercellnt-name = Батарея Нанотрейзен
 ntuplink-gun-bundlewt550-name = Набор ВТ550
 ntuplink-gun-bundlep90-name = Набор P-90
-ntuplink-gun-bundle-leikha-name = Набор Лейха
+ntuplink-gun-bundle-leikha-name = Набор «Лейха»
 ntuplink-gun-bundlehristov-name = Набор Христов
 ntuplink-gun-bundlelaw12-name = набор «Силовика»
 ntuplink-gun-minigun-desc = Когда одного ствола недостаточно. Боевой роторный зверь для ситуаций, где точность заменяется количеством. Требует решимости, крепких рук и здоровой спины.

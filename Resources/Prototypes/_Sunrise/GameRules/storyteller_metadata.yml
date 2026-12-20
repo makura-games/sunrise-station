@@ -287,6 +287,20 @@
   maxStress: 80
 
 - type: storytellerMetadata
+  id: DragonSpawn
+  threatType: MinorAntag
+  threatCost: 100
+  minStationStrength: 20
+  maxStress: 75
+
+- type: storytellerMetadata
+  id: LoneOpsSpawn
+  threatType: MinorAntag
+  threatCost: 110
+  minStationStrength: 15
+  maxStress: 80
+
+- type: storytellerMetadata
   id: RevenantSpawn
   threatType: MinorAntag
   threatCost: 40
@@ -308,14 +322,6 @@
   minStationStrength: 0
   maxStress: 90
   weightModifier: 4.0
-
-- type: storytellerMetadata
-  id: PirateSmall
-  threatType: MinorAntag
-  threatCost: 60
-  minStationStrength: 10
-  maxStress: 80
-  weightModifier: 2.0
 
 - type: storytellerMetadata
   id: Fugitive
@@ -379,13 +385,6 @@
 # =============================================================================
 
 - type: storytellerMetadata
-  id: DragonSpawn
-  threatType: MajorAntag
-  threatCost: 100
-  minStationStrength: 20
-  maxStress: 75
-
-- type: storytellerMetadata
   id: NinjaSpawn
   threatType: MajorAntag
   threatCost: 120
@@ -398,13 +397,6 @@
   threatCost: 220
   minStationStrength: 30
   maxStress: 75
-
-- type: storytellerMetadata
-  id: LoneOpsSpawn
-  threatType: MajorAntag
-  threatCost: 90
-  minStationStrength: 15
-  maxStress: 80
 
 - type: storytellerMetadata
   id: WizardSpawn
@@ -470,12 +462,13 @@
   weightModifier: 0.8
 
 - type: storytellerMetadata
-  id: PirateMedium
+  id: Pirates
   threatType: MajorAntag
-  threatCost: 100
-  minStationStrength: 20
+  threatCost: 50
+  minStationStrength: 0
   maxStress: 80
-  weightModifier: 1.0
+  weightModifier: 2.0
+  allowRepeatWhileActive: true
 
 - type: storytellerMetadata
   id: BloodCult

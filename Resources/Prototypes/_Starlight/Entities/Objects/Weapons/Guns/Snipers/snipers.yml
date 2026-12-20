@@ -1,11 +1,16 @@
 - type: entity
   name: Makeshift Repeater Rifle
-  parent: [BaseWeaponSniper, BaseMinorContraband]
+  parent: [BaseWeaponSniper, BaseMinorContraband, WeaponMakeshift] # Sunrise-Edit
   id: WeaponSniperMakeshift
   description: It'll blow a hole in the guy you point this at, if it doesn't snap your wrist first.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Guns/Snipers/makeshift_rifle.rsi
+  # Sunrise added start - анимация ручного цикла затвора
+  - type: Appearance
+  - type: BallisticCycleVisuals
+    closedState: base
+  # Sunrise added end
   - type: Clothing
     sprite: _Starlight/Objects/Weapons/Guns/Snipers/makeshift_rifle.rsi
   - type: Item
@@ -33,7 +38,7 @@
     capacity: 2
     proto: null
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.40
+    dismantleChance: 0.20
     selfDamage:
       types:
         Blunt: 10
@@ -48,13 +53,35 @@
       - id: RifleStock
         launchAngle: 180
         prob: 0.80
+  - type: RandomDefects
+    defectChanceMultiplier: 1.35
+    defectSeverityMultiplier: 1.35
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.03
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 12
+    minAngleMax: 18
+    maxAngleMin: 20
+    maxAngleMax: 30
+  - type: BackfireDefect
+    prob: 0.15
+    backfireChance: 0.01
   - type: Construction
     graph: MakeshiftSniperGraph
     node: shotgun
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinMakeshift
+  - type: FiringPinHolder
+    supportedPins: [ Makeshift, GunUpgrade ]
 
 - type: entity
   name: Improvised Repeater Rifle
-  parent: WeaponSniperMakeshift
+  parent: [WeaponSniperMakeshift, WeaponImprovised] # Sunrise-Edit
   id: WeaponSniperImprovised
   description: Can ALMOST reliably hit a target!
   components:
@@ -75,8 +102,11 @@
     - SemiAuto
   - type: BallisticAmmoProvider
     capacity: 4
+  - type: RandomDefects
+    defectChanceMultiplier: 1.15
+    defectSeverityMultiplier: 1.15
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.20
+    dismantleChance: 0.10
     items:
       - id: ModularBarrel
         launchAngle: 0
@@ -103,7 +133,7 @@
 
 - type: entity
   name: Forged Repeater Rifle
-  parent: WeaponSniperMakeshift
+  parent: [WeaponSniperMakeshift, WeaponImprovised] # Sunrise-Edit
   id: WeaponSniperForged
   description: The best a tider can achive, reliable fire-rate and accuracy with a satisfying lever-action system. What more can you ask for?
   components:
@@ -124,5 +154,8 @@
     - SemiAuto
   - type: BallisticAmmoProvider
     capacity: 8
+  - type: RandomDefects
+    defectChanceMultiplier: 0.70
+    defectSeverityMultiplier: 0.75
   - type: WeaponDismantleOnShoot
     dismantleChance: 0

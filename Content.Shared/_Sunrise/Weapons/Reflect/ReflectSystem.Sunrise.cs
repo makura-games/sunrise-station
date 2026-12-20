@@ -69,6 +69,7 @@ public sealed partial class ReflectSystem
             projectile.Comp.Shooter = user;
             projectile.Comp.Weapon = user;
             Dirty(projectile, projectile.Comp);
+            _projectileCover.ResetProjectileOrigin(projectile); // Sunrise added - учитываем отражённую траекторию
 
             var reflectedEv = new ReflectedEvent(projectile.Comp.Shooter, projectile.Comp.Weapon.Value, projectile.Comp.Damage, reflectType);
             RaiseLocalEvent(reflector, reflectedEv);

@@ -2,12 +2,24 @@ ent-GunSafeEnergyGunMini = mini energy cannons safe
     .suffix = SUNRISE
     .desc = { ent-GunSafe.desc }
 
+ent-GunSafeEnergyGunPistolSecurity = safe
+    .suffix = Energy Pistol «Judge»
+    .desc = { ent-GunSafe.desc }
+
 ent-GunSafeEnergyPistolDominator = safe
-    .suffix = Mini energy guns
+    .suffix = Energy Pistol «Dominator»
     .desc = { ent-GunSafeBaseSecure.desc }
+
+ent-GunSafeEnergyGun = safe
+    .suffix = Tactical Energy guns
+    .desc = { ent-GunSafe.desc }
 
 ent-GunSafeLaserGunSMG = safe
     .suffix = Laser SMG
+    .desc = { ent-GunSafeBaseSecure.desc }
+
+ent-GunSafeEnergyGunSMG = safe
+    .suffix = Tactical Energy SMG
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafePistolG22 = safe
@@ -16,14 +28,6 @@ ent-GunSafePistolG22 = safe
 
 ent-GunSafePistolM1984 = safe
     .suffix = M1984
-    .desc = { ent-GunSafeBaseSecure.desc }
-
-ent-GunSafeSnubRevolver = safe
-    .suffix = Snub Revolver
-    .desc = { ent-GunSafeBaseSecure.desc }
-
-ent-GunSafePistolVP78 = safe
-    .suffix = VP-78
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafeSubMachineGunVector = safe
@@ -46,12 +50,16 @@ ent-GunSafeRifleM52 = safe
     .suffix = M-52, LMG/HAR
     .desc = { ent-GunSafeBaseSecure.desc }
 
-ent-GunSafeRifleSKM24 = safe
-    .suffix = SKM-24
+ent-GunSafeRifleAKMU = safe
+    .suffix = AKMU
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafeRifleLecterMk2 = safe lecter Mk2
     .suffix = Lecter Mk2
+    .desc = { ent-GunSafeBaseSecure.desc }
+
+ent-GunSafeRifleFamas = safe
+    .suffix = Famas
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafeShotgunTrenchgun4034 = safe
@@ -70,29 +78,9 @@ ent-GunSafeSuperweaponSmartGun = sMART safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
     .suffix = SMART, Gamma
 
-ent-GunSafeSuperweaponLWAP = lWAP safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = LWAP, Gamma
-
-ent-GunSafeSuperweaponRocketLauncher = rPG safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = RPG, Gamma
-
-ent-GunSafeSuperweaponDisposableRocketLauncher = disposable launcher safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = Одноразовые гранатомёты, Гамма
-
 ent-GunSafeSuperIonRifle = ion-Temperature safe
     .desc = { ent-GunSafeSuperweaponBaseSecure.desc }
-    .suffix = Ионно-термальная
-
-ent-GunSafeSuperDMR = larker safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = Ларкер
-
-ent-GunSafeSuperDMRElite = sKM-28 safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = СКМ-28
+    .suffix = Ion-thermal
 
 ent-SpawnerSafeSmallArms = armory Safe Spawner
     .suffix = Armory, Pistols
@@ -113,3 +101,7 @@ ent-SpawnerSafeSMG = armory Safe Spawner
 ent-SpawnerSafeEnergyGuns = armory Safe Spawner
     .suffix = Armory, Laser/Energy
     .desc = { ent-MarkerBase.desc }
+
+ent-GunSafeRifleSKM24 = safe
+    .suffix = SKM-24
+    .desc = { ent-GunSafeBaseSecure.desc }

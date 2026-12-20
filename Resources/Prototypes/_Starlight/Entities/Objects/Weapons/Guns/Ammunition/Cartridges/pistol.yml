@@ -68,6 +68,8 @@
   description: A handmade pistol bullet, uses phosphorus as a propellent instead of gunpowder which makes it much less effective.
   parent: [BaseCartridgePistol, BaseMinorContraband]
   components:
+  - type: StaticPrice
+    price: 1
   - type: CartridgeAmmo
     proto: BulletPistolTraceImprovised
   - type: Sprite

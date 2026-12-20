@@ -1,0 +1,16 @@
+- type: entity
+  parent: BaseSurviveObjective
+  id: SunrisePirateSurviveObjective
+  name: Survive the raid
+  description: Stay alive during the raid.
+  components:
+  - type: Objective
+    difficulty: 0.5
+    unique: true
+    issuer: SunrisePirates
+    icon:
+      sprite: Mobs/Species/Human/organs.rsi
+      state: heart-on
+  - type: RoleRequirement
+    roles:
+    - PirateRole

@@ -40,6 +40,17 @@
   categories: [ HideSpawnMenu ]
 
 - type: entity
+  parent: RedHeavyLaser
+  id: RedSniperLaser
+  name: red high-precision laser ray
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 42
+
+- type: entity
   id: RedShuttleMediumLaser
   parent: BasicHitscan
   categories: [ HideSpawnMenu ]
@@ -62,22 +73,20 @@
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_laser
 - type: entity
-  id: BulletRifleHeavy127mm
-  parent: BulletRifleTraceHeavyPractice
+  id: PelletGrapeshotHeavySpread
+  parent: PelletGrapeshotSpread
   categories: [ HideSpawnMenu ]
   components:
-  - type: Projectile
-    armorPenetration: 0.25
-    damage:
-      types:
-        Piercing: 35
-        Structural: 50
-    penetrationThreshold: 360
-    penetrationDamageTypeRequirement:
-    - Structural
-  - type: ProjectilePierce
-    chance: 0.6
-    deviation: 0.05
-    pierceLevel: Rock
-  - type: ProjectileRicochet
-    chance: 0.4
+  - type: ProjectileSpread
+    spread: 15
+    count: 6
+
+- type: entity
+  id: PelletShotgunBirdshotHeavySpread
+  parent: PelletShotgunTraceSpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    count: 24
+    spread: 30
+

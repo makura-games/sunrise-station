@@ -16,27 +16,19 @@ ent-SunriseAirlockPirateRusty = rusty pirate airlock
 ent-SunriseAirlockPirateRustyMarked = { ent-SunriseAirlockPirateRusty }
     .desc = { ent-SunriseAirlockPirateRusty.desc }
     .suffix = Pirate, Rusty, Marked
-ent-SunriseAirlockPirateGlassLocked = { ent-SunriseAirlockPirate }
-    .desc = { ent-SunriseAirlockPirate.desc }
+ent-SunriseAirlockPirateGlassLocked = { ent-AirlockSyndicateGlassLocked }
+    .desc = { ent-AirlockSyndicateGlassLocked.desc }
     .suffix = Pirate, Glass, Locked
-ent-SunriseAirlockExternalPirateLocked = { ent-SunriseAirlockPirate }
-    .desc = { ent-SunriseAirlockPirate.desc }
-    .suffix = External, Pirate, Locked
-ent-SunriseAirlockExternalGlassPirateLocked = { ent-SunriseAirlockPirate }
-    .desc = { ent-SunriseAirlockPirate.desc }
-    .suffix = External, Glass, Pirate, Locked
-ent-SunriseAirlockExternalGlassShuttlePirateLocked = { ent-SunriseAirlockPirate }
-    .desc = { ent-SunriseAirlockPirate.desc }
-    .suffix = External, Docking, Glass, Pirate, Locked
+ent-SunriseAirlockExternalGlassPirateLocked = { ent-AirlockExternalGlassSyndicateLocked }
+    .desc = { ent-AirlockExternalGlassSyndicateLocked.desc }
+    .suffix = Pirate, Glass, Locked
+ent-SunriseAirlockPirateRandomSpawner = pirate airlock spawner
+    .desc = Randomly spawns a pirate airlock.
+
 ent-SunriseAirlockExternalGlassPirateAccessLocked = { ent-AirlockExternalGlassSyndicateLocked }
     .desc = { ent-AirlockExternalGlassSyndicateLocked.desc }
     .suffix = External, Glass, Pirate Access, Locked
-ent-SunriseAirlockExternalShuttlePirateLocked = { ent-AirlockExternalShuttleSyndicateLocked }
-    .desc = { ent-AirlockExternalShuttleSyndicateLocked.desc }
-    .suffix = External, Docking, Pirate, Locked
+
 ent-SunriseAirlockExternalGlassShuttlePirateAccessLocked = { ent-AirlockExternalGlassShuttleSyndicateLocked }
     .desc = { ent-AirlockExternalGlassShuttleSyndicateLocked.desc }
     .suffix = External, Docking, Glass, Pirate Access, Locked
-
-ent-SunriseAirlockPirateRandomSpawner = pirate airlock spawner
-    .desc = Randomly spawns a pirate airlock.

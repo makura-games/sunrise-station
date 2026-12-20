@@ -51,3 +51,5 @@
         color: "#5da0b5"
         map: ["enum.GunVisualLayers.Mag"]
       - state: flechette
+
+# region heavy

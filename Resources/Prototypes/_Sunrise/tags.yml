@@ -68,9 +68,6 @@
   id: NTUplink
 
 - type: Tag
-  id: PirateUplink
-
-- type: Tag
   id: SunriseUplink
 
 - type: Tag
@@ -157,6 +154,9 @@
   id: GasTank
 
 - type: Tag
+  id: SunriseGrenadeLauncherBandolierCompatible
+
+- type: Tag
   id: Nanopaste
 
 - type: Tag
@@ -186,6 +186,18 @@
 
 # region Ammo / payloads
 - type: Tag
+  id: ShellShotgunHeavy
+
+- type: Tag
+  id: CartridgeLightRifleAuto
+
+- type: Tag
+  id: CartridgeRifleAuto
+
+- type: Tag
+  id: MagazinePistolLightRifleAuto
+
+- type: Tag
   id: ArtilleryShell
 
 - type: Tag
@@ -193,6 +205,9 @@
 
 - type: Tag
   id: CartridgeHeavyRifleR
+
+- type: Tag
+  id: CartridgeRifleHeavy13mm
 
 - type: Tag
   id: FireBomb
@@ -205,6 +220,12 @@
 
 - type: Tag
   id: HandGrenadeAmmo
+
+- type: Tag
+  id: GrenadeLessLethal
+
+- type: Tag
+  id: SunriseHeavyShotgunBandolierCompatible
 
 - type: Tag
   id: ImprovisedAmmoBox
@@ -222,9 +243,6 @@
   id: PipeBomb
 
 - type: Tag
-  id: PowerpackDL6902
-
-- type: Tag
   id: PowerpackFlame
 
 - type: Tag
@@ -232,9 +250,6 @@
 
 - type: Tag
   id: ShellShotgunEmpty
-
-- type: Tag
-  id: ShotgunSlug
 
 - type: Tag
   id: SpeedLoaderRifle
@@ -247,16 +262,10 @@
   id: HeavyAmmoBelt127
 
 - type: Tag
-  id: LightAmmoBelt127
-
-- type: Tag
-  id: CartridgeRifleHeavy127mm
-
-- type: Tag
   id: MagazineAR18
 
 - type: Tag
-  id: MagazineAsh12
+  id: MagazineAsh13Rifle
 
 - type: Tag
   id: MagazineBauer127
@@ -283,9 +292,6 @@
   id: MagazineHeavyRifle
 
 - type: Tag
-  id: MagazineLightMachineGunMG60
-
-- type: Tag
   id: MagazineLightRiflePan
 
 - type: Tag
@@ -298,13 +304,13 @@
   id: MagazineMachineGunHeavyRifle
 
 - type: Tag
-  id: MagazineMachineGunMG42
-
-- type: Tag
   id: MagazineMP7
 
 - type: Tag
   id: MagazineP90
+
+- type: Tag
+  id: MagazineP90Empty
 
 - type: Tag
   id: MagazinePistolDPSubMachineGun
@@ -361,6 +367,12 @@
   id: UpgradeFlareGun
 
 - type: Tag
+  id: WeaponGrenadeLauncherSecurityUpgradeBase
+
+- type: Tag
+  id: WeaponFlareGunSecurityUpgradeBase
+
+- type: Tag
   id: UpgradeKitBullet
 
 - type: Tag
@@ -382,10 +394,25 @@
   id: UpgradeKitStab
 
 - type: Tag
+  id: UpgradeKammererSawn
+
+- type: Tag
+  id: UpgradeKammererEnforcer
+
+- type: Tag
+  id: WeaponShotgunKammererBase
+
+- type: Tag
+  id: UpgradeKammererTrench
+
+- type: Tag
   id: UpgradeLecter
 
 - type: Tag
-  id: UpgradeWebVest
+  id: UpgradeLarker
+
+- type: Tag
+  id: Binoculars
 
 - type: Tag
   id: WeaponPistolG22
@@ -573,6 +600,12 @@
   id: MechAirTank
 
 - type: Tag
+  id: MechReactor
+
+- type: Tag
+  id: SunriseDurandMechReactor
+
+- type: Tag
   id: MechPhasicScanningModule
 
 - type: Tag
@@ -580,36 +613,6 @@
 
 - type: Tag
   id: PaddyMech
-
-- type: Tag
-  id: Phazon
-
-- type: Tag
-  id: PhazonArmor
-
-- type: Tag
-  id: PhazonCentralControlModule
-
-- type: Tag
-  id: PhazonHead
-
-- type: Tag
-  id: PhazonLArm
-
-- type: Tag
-  id: PhazonLLeg
-
-- type: Tag
-  id: PhazonPeripheralsControlModule
-
-- type: Tag
-  id: PhazonRArm
-
-- type: Tag
-  id: PhazonRLeg
-
-- type: Tag
-  id: PhazonTargetingControlModule
 
 - type: Tag
   id: Ripley
@@ -827,6 +830,15 @@
 
 - type: Tag
   id: MedipenCase # Используется для whitelist у ClothingBeltMedical
+
+- type: Tag
+  id: WeaponRifleLecterUpgradeBase
+
+- type: Tag
+  id: WeaponRifleLeikhaUpgradeBase
+
+- type: Tag
+  id: WeaponSubMachineGunDrozdUpgradeBase
 
 - type: Tag
   id: SunriseDiseaseVaccine # Используется для whitelist у многоразового вакцинного инжектора

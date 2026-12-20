@@ -36,7 +36,6 @@
   - [bold][color=#a4885c]Особенности:[/color][/bold] прыжок/перекаты, более плотная экипировка, усиленные роли прорыва
 
   <Box>
-  <GuideEntityEmbed Entity="MobSovietT2Revolver" Caption=""/>
   <GuideEntityEmbed Entity="MobSovietT2Rifle" Caption=""/>
   <GuideEntityEmbed Entity="MobSovietT2RifleW" Caption=""/>
   <GuideEntityEmbed Entity="MobSovietT2Raider" Caption=""/>

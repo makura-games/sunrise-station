@@ -33,7 +33,6 @@ research-technology-hybrid-energy-weaponry = Hybrid Energy Weaponry
 research-technology-battery-energy-weaponry = Battery Energy Weaponry
 research-technology-advanced-battery-energy-weaponry = Advanced Battery Energy Weaponry
 research-technology-hitech-shuttle-weapon = Hi-Tech Shuttle Weapons
-research-technology-declone-technology = Declone Technology
 research-technology-scan-gate = ScanGates Technology
 research-technology-audio-visual-communication-t2 = Advanced A/V Communication
 research-technology-audio-visual-communication-t3 = Experimental A/V Communication

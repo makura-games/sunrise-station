@@ -1,6 +1,6 @@
 - type: entity
   name: Makeshift Revolver
-  parent: [BaseWeaponRevolver, BaseMinorContraband]
+  parent: [BaseWeaponRevolver, BaseMinorContraband, WeaponMakeshift] # Sunrise-Edit
   id: WeaponRevolverMakeshift
   description: Little more than a hand-cannon with a high chance of blowing up in your face.
   components:
@@ -19,11 +19,17 @@
     capacity: 1
     chambers: [ null]
     ammoSlots: [ null]
+  - type: GenericVisualizer # Sunrise-Add
+    visuals:
+      enum.RevolverVisuals.CylinderOpen:
+        enum.GunVisualLayers.Base:
+          True: { state: bolt-open }
+          False: { state: icon }
   - type: Construction
     graph: MakeshiftRevolverGraph
     node: shotgun
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.30
+    dismantleChance: 0.15
     selfDamage:
       types:
         Blunt: 8
@@ -38,10 +44,26 @@
       - id: RifleStock
         launchAngle: 180
         prob: 0.80
+  - type: RandomDefects
+    defectChanceMultiplier: 1.35
+    defectSeverityMultiplier: 1.35
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.03
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 8
+    minAngleMax: 16
+    maxAngleMin: 30
+    maxAngleMax: 42
+  - type: BackfireDefect
+    prob: 0.15
+    backfireChance: 0.01
 
 - type: entity
   name: Improvised Revolver
-  parent: WeaponRevolverMakeshift
+  parent: [WeaponRevolverMakeshift, WeaponImprovised] # Sunrise-Edit
   id: WeaponRevolverImprovised
   description: A revolver that has two barrels and no cylinder. Can you really call this a revolver?
   components:
@@ -56,8 +78,11 @@
   - type: Construction
     graph: ImprovisedRevolverGraph
     node: shotgun
+  - type: RandomDefects
+    defectChanceMultiplier: 1.15
+    defectSeverityMultiplier: 1.15
   - type: WeaponDismantleOnShoot
-    dismantleChance: 0.10
+    dismantleChance: 0.05
     items:
       - id: ModularBarrel
         launchAngle: 0
@@ -86,30 +111,8 @@
     capacity: 4
     chambers: [ null, null, null, null]
     ammoSlots: [ null, null, null, null]
+  - type: RandomDefects
+    defectChanceMultiplier: 0.70
+    defectSeverityMultiplier: 0.75
   - type: WeaponDismantleOnShoot
     dismantleChance: 0
-
-- type: entity
-  name: snub-nose revolver
-  parent: [BaseWeaponRevolver, BaseSecurityContraband]
-  id: WeaponRevolverSnubRevolver
-  description: A single-action revolver manufactured by various companies. It is readily available on the civilian market, making it a popular choice among private investigators. You feel lucky just holding it. Loads 6 rounds of .45 magnum.
-  components:
-  - type: Sprite
-    sprite: _Starlight/Objects/Weapons/Guns/Revolvers/snub.rsi
-  - type: Item
-    size: Small
-  - type: Clothing
-    sprite: _Starlight/Objects/Weapons/Guns/Revolvers/snub.rsi
-  - type: RevolverAmmoProvider
-  - type: Gun
-    fireRate: 2.5
-    availableModes:
-    - SemiAuto
-    minAngle: 5
-    maxAngle: 30
-    angleIncrease: 10
-    angleDecay: 6
-    selectedMode: SemiAuto
-  - type: StealTarget
-    stealGroup: OfficerHandgun

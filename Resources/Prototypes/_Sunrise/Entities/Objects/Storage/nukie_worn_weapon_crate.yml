@@ -1,0 +1,34 @@
+- type: entity
+  id: CrateSyndicateWornWeapons
+  parent: CrateSyndicate
+  name: worn weapons crate
+  description: A crate containing five randomly selected worn weapons.
+  suffix: Worn Weapons
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - !type:GroupSelector
+          rolls: 5
+          children:
+          - id: WeaponPistolViperWorn
+          - id: WeaponPistolCobraWorn
+          - id: WeaponSubMachineGunC20rWorn
+          - id: WeaponShotgunHushpupWorn
+          - id: WeaponShotgunBulldogWorn
+          - id: WeaponSniperHristovWorn
+          - id: WeaponSniperMosinWorn
+          - id: WeaponRifleEstocWorn
+          - id: WeaponLightMachineGunL6Worn
+          - id: WeaponEnergyCrossbowWorn
+          - id: WeaponEnergyCrossbowLargeWorn
+          - id: SunriseWeaponPistolAPSWorn
+          - id: WeaponPistolDeagleWorn
+          - id: WeaponRifleSKM24Worn
+          - id: WeaponRifleSKM24SyndiWorn
+          - id: WeaponSniperDragunovWorn
+          - id: SunriseWeaponSubMachineGunUziWorn
+          - id: WeaponRifleType88AMRWorn
+          - id: WeaponRifleBauer127Worn
+          - id: WeaponLightMachineGunL6MaxWorn

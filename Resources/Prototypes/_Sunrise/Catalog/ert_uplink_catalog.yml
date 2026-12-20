@@ -57,7 +57,7 @@
 - type: listing
   id: ERTUplinkWeaponRifleLeikhaFilled
   name: ntuplink-gun-bundle-leikha-name
-  icon: { sprite: _Starlight/Objects/Weapons/Guns/Rifles/m16a4.rsi, state: base }
+  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Rifles/leikha/big.rsi, state: icon }
   productEntity: ClothingBackpackDuffelWeaponRifleLeikhaFilled
   cost:
     Bluecrystal: 13
@@ -73,7 +73,7 @@
 
 - type: listing
   id: ERTUplinkWeaponRifleSKM24Filled
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: skm24nano }
+  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: skm24 }
   productEntity: ClothingBackpackDuffelWeaponRifleSKM24Filled
   cost:
     Bluecrystal: 12
@@ -116,22 +116,6 @@
     stock: 3
   - !type:StoreWhitelistCondition
     blacklist:
-      tags:
-      - CBURN
-
-- type: listing
-  id: ERTUplinkWeaponRifleSKM28FilledCBURN
-  productEntity: ClothingBackpackDuffelWeaponRifleSKM28FilledCBURN
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: skm28 }
-  cost:
-    Bluecrystal: 15
-  categories:
-  - NTAutoGun
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 3
-  - !type:StoreWhitelistCondition
-    whitelist:
       tags:
       - CBURN
 
@@ -182,22 +166,6 @@
     whitelist:
       tags:
       - CBURN
-
-- type: listing
-  id: ERTUplinkWeaponLightMachineGunMG42
-  productEntity: WeaponMachineGunMG42
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mg42 }
-  cost:
-    Bluecrystal: 35
-  categories:
-    - NTAutoGun
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTEpsilon
 
 - type: listing
   id: ERTUplinkPowerpackMinigunMG100Incendiary
@@ -268,24 +236,6 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
-      - ERTGamma
-      - ERTEpsilon
-
-- type: listing
-  id: ERTUplinkWeaponShotgunCycler
-  productEntity: ClothingBackpackDuffelWeaponShotgunCycler
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: cycler }
-  cost:
-    Bluecrystal: 20
-  categories:
-  - NTAutoGun
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 2
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - CBURN
       - ERTGamma
       - ERTEpsilon
 
@@ -495,21 +445,6 @@
   categories:
   - NTAmmo
 
-- type: listing
-  id: ERTUplinkMagazineBatteryLr60
-  productEntity: MagazineBatteryLr60
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: lr30 }
-  cost:
-    Crystallite: 3
-  categories:
-  - NTAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTGamma
-      - CBURN
-
 # .40/.45 ACP #Коробки#
 - type: listing
   id: ERTUplinkBox40FMJ
@@ -687,50 +622,6 @@
       - ERTEpsilon
 
 - type: listing
-  id: ERTUplinkMagazineP90HP
-  productEntity: MagazineP90HP
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_p90 }
-  cost:
-    Crystallite: 2
-  categories:
-    - NTAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTGamma
-      - ERTEpsilon
-
-- type: listing
-  id: ERTUplinkMagazineP90FMJ
-  productEntity: MagazineP90FMJ
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_p90 }
-  cost:
-    Crystallite: 3
-  categories:
-    - NTAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTGamma
-      - ERTEpsilon
-
-- type: listing
-  id: ERTUplinkMagazineP90Incendiary
-  productEntity: MagazineP90Incendiary
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_p90 }
-  cost:
-    Crystallite: 4
-  categories:
-    - NTAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTEpsilon
-
-- type: listing
   id: ERTUplinkMagazineP90AP
   productEntity: MagazineP90AP
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_p90 }
@@ -850,20 +741,6 @@
     stock: 8
 
 - type: listing
-  id: ERTUplinkMagazineMachineGunMG42
-  productEntity: MagazineMachineGunMG42
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_mg342 }
-  cost:
-    Crystallite: 2
-  categories:
-  - NTAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTEpsilon
-
-- type: listing
   id: ERTUplinkRifleHeavyMagazineSP
   productEntity: RifleHeavyMagazineSP
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: 342sp }
@@ -945,8 +822,8 @@
     stock: 5
 
 - type: listing
-  id: ERTUplinkWeaponGrenadeLauncherGL70Flash
-  productEntity: WeaponGrenadeLauncherGL70Flash
+  id: ERTUplinkWeaponGrenadeLauncherSecurityRevolver
+  productEntity: WeaponGrenadeLauncherSecurityRevolver
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: gl79 }
   cost:
     Bluecrystal: 20
@@ -1892,25 +1769,6 @@
 
 # Mechs
 - type: listing
-  id: ERTUplinkPowerCageERT
-  name: ntuplink-mech-powercage-nanotrasen-name
-  description: ntuplink-mech-powercage-nanotrasen-desc
-  productEntity: PowerCageERT
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: powercage_nt }
-  cost:
-    Crystallite: 10
-  categories:
-    - NTMechs
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 2
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTGamma
-      - ERTEpsilon
-
-- type: listing
   id: ERTUplinkBorgERT
   productEntity: PlayerBorgChassisERTBattery
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: cyborg_ert }
@@ -1928,31 +1786,13 @@
       - ERTGamma
 
 - type: listing
-  id: ERTUplinkNTGygax
-  name: ntuplink-mech-teleporter-medium-name
-  description: ntuplink-mech-teleporter-medium-desc
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mech_ntgygax }
-  productEntity: CrateCommandNTGygaxBundle
-  cost:
-    Bluecrystal: 100
-  categories:
-  - NTMechs
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTGamma
-
-- type: listing
   id: ERTUplinkMarauder
   name: ntuplink-mech-teleporter-heavy-name
   description: ntuplink-mech-teleporter-heavy-desc
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mech_marauder }
   productEntity: CrateCommandMarauderBundle
   cost:
-    Bluecrystal: 120
+    Bluecrystal: 100
   categories:
   - NTMechs
   conditions:

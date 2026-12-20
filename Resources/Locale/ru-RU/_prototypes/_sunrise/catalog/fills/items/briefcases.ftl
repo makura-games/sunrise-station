@@ -21,7 +21,6 @@ ent-BriefcaseWeaponSKM24Filled = кейс для SKM-24
     .desc = { ent-BriefcaseWeapon.desc }
 ent-BriefcaseWeaponSKM28Filled = кейс для SKM-28
     .desc = { ent-BriefcaseWeapon.desc }
-ent-BriefcaseWeaponMinotaurFilled = кейс для Минотавра
     .desc = { ent-BriefcaseWeapon.desc }
 ent-BriefcaseWeaponDeagleFilled = кейс для дезерт игл
     .desc = { ent-BriefcaseWeaponSmall.desc }

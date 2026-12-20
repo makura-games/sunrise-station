@@ -140,9 +140,6 @@
       "name": "flash"
     },
     {
-      "name": "cycler"
-    },
-    {
       "name": "flare_box"
     },
     {
@@ -200,9 +197,6 @@
       "name": "mag_magnum"
     },
     {
-      "name": "mag_mg342"
-    },
-    {
       "name": "mag_p90"
     },
     {
@@ -222,9 +216,6 @@
     },
     {
       "name": "mech_marauder"
-    },
-    {
-      "name": "mech_ntgygax"
     },
     {
       "name": "mech_seraph"
@@ -254,16 +245,10 @@
       "name": "mg_100"
     },
     {
-      "name": "mg42"
-    },
-    {
       "name": "mini_jet"
     },
     {
       "name": "monkeycube"
-    },
-    {
-      "name": "mp7"
     },
     {
       "name": "multitool"
@@ -417,9 +402,6 @@
     },
     {
       "name": "skm28nano"
-    },
-    {
-      "name": "skm24nano"
     },
     {
       "name": "342sp"

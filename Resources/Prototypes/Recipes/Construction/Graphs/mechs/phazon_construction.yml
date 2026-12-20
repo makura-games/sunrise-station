@@ -133,12 +133,12 @@
           key: "enum.MechAssemblyVisuals.State"
           data: 15
 
-      - tag: PowerCage
-        name: step-powercage-name # Sunrise edit
+      - tag: MechReactor # Sunrise-Edit — для сборки меха требуется реактор
+        name: construction-graph-component-mech-reactor # Sunrise-Edit
         store: battery-container
         icon:
-          sprite: Objects/Power/power_cages.rsi
-          state: small
+          sprite: _Sunrise/Objects/Power/mech_reactors.rsi # Sunrise-Edit
+          state: medium # Sunrise-Edit
 
       - material: Cable
         amount: 4
@@ -196,8 +196,8 @@
       - tag: PhazonArmor
         name: construction-graph-tag-phazon-armor-plates # Sunrise edit
         icon:
-          sprite: "Objects/Specific/Mech/phazon_construction.rsi"
-          state: phazon_armor
+          sprite: Objects/Specific/Mech/ripley_construction.rsi
+          state: ripley15
         completed:
         - !type:VisualizerDataInt
           key: "enum.MechAssemblyVisuals.State"

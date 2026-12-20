@@ -2,8 +2,8 @@ meta:
   format: 7
   category: Grid
   engineVersion: 271.1.0
-  forkId: sunrise_station
-  forkVersion: 987e102514c822b21908d4d05f9d9349d8143a7d
+  forkId: ""
+  forkVersion: ""
   time: 07/22/2026 10:35:04
   entityCount: 307
 maps: []
@@ -39,9 +39,12 @@ entities:
       name: Bocakillo
     - type: Transform
       pos: -0.4375,-1.703125
+      parent: invalid
     - type: IFF
       color: '#0F0F0F4B'
       flags: HideLabel
+    - type: BecomesStation
+      id: Bocakillo
     - type: MapGrid
       chunks:
         0,0:
@@ -1741,7 +1744,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 1.225327,9.585808
       parent: 2
-- proto: ShuttleGunLightRifleImprovised
+- proto: ShuttleGunLightRiflePirate
   entities:
   - uid: 248
     components:

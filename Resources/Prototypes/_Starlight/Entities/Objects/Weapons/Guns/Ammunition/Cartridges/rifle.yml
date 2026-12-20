@@ -4,6 +4,8 @@
   description: A handmade 5.56mm rifle round with a rough steel core and too much phosphorus packed behind it.
   parent: [BaseCartridgeRifle, BaseMinorContraband]
   components:
+  - type: StaticPrice
+    price: 1
   - type: CartridgeAmmo
     proto: BulletRifleTraceImprovised
   - type: Sprite

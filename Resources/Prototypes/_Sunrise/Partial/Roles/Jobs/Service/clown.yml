@@ -1,0 +1,7 @@
+- type: !PartialOnly job
+  id: Clown
+  special:
+  - !type:AddComponentSpecial
+    removeExisting: false
+    components:
+    - type: Unlucky

@@ -4,6 +4,7 @@
   - Boris
   - MechAirTank
   - MechThruster
+  - SunriseMechReactorStandard
 
 - type: latheRecipePack
   id: RoboticsDynamicSunrise
@@ -29,15 +30,12 @@
   - GygaxLLeg
   - GygaxRArm
   - GygaxRLeg
-  # - PhazonHarness
-  # - PhazonArmor
-  # - PhazonHead
-  # - PhazonLArm
-  # - PhazonLLeg
-  # - PhazonRArm
-  # - PhazonRLeg
   - PowerCageHigh
   - PowerCageMedium
+  - SunriseMechReactorWorkhorse
+  - SunriseMechReactorDurandale
+  - SunriseMechReactorLonghaul
+  - SunriseMechReactorThor
   - MechEquipmentDrill
   - MechEquipmentDrillDiamond
   - MechEquipmentKineticAccelerator

@@ -14390,35 +14390,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 15.5,21.5
-- proto: ComputerPirateExchangerExpedition
-  entities:
-  - uid: 1185
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 8.5,47.5
-- proto: ComputerPirateExchangerWallmount
-  entities:
-  - uid: 2408
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,2.5
-- proto: ComputerPirateExchangerWallmountExpedition
-  entities:
-  - uid: 1186
-    components:
-    - type: Transform
-      parent: 1
-      pos: 31.5,57.5
-- proto: ComputerPirateUplinkExpedition
-  entities:
-  - uid: 1187
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,65.5
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 1188

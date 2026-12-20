@@ -1,13 +1,12 @@
 ent-BaseWeaponPistolSunrise = basePistol
     .desc = A rooty tooty point and shooty.
     .suffix = Sunrise
-ent-WeaponPistolVP78 = combat pistol VP-70
     .desc = { ent-BaseWeaponPistol.desc }
 ent-WeaponPistolG22Prison = glock-22 Prison
     .desc = Manufactured by special order for prison complex security. Semi-automatic firearm chambered in .35 Auto.
     .suffix = Sunrise
-ent-WeaponRevolverMatebaNew = mateba
-    .desc = { ent-BaseWeaponRevolver.desc }
+ent-WeaponRevolverMatebaNew = requiem
+    .desc = An iconic revolver chambered for five 13 mm cartridges.
 ent-WeaponPistolDeagle = desert Eagle
     .desc = { ent-BaseWeaponPistol.desc }
 ent-WeaponRevolverSpearhead = spearhead autorevolver
@@ -19,9 +18,3 @@ ent-WeaponPistolDeagleGolden = golden Desert Eagle
 
 ent-SunriseWeaponSubMachineGunUzi = type U3 Uzi
     .desc = Lightweight and iconic submachine gun with a large magazine and high rate of fire.
-ent-WeaponPistolDeagleBiocode = { ent-WeaponPistolDeagle }
-    .suffix = BIOCODE
-    .desc = { ent-WeaponPistolDeagle.desc }
-ent-WeaponPistolDeagleGoldenBiocode = { ent-WeaponPistolDeagleGolden }
-    .suffix = BIOCODE
-    .desc = { ent-WeaponPistolDeagleGolden.desc }

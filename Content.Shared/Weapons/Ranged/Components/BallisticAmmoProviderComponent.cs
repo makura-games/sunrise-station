@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Weapons.Ranged.Components;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true), Access(typeof(SharedGunSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true), Access(typeof(SharedGunSystem), typeof(RandomAmmoFillSystem), typeof(MixedAmmoFillSystem))] // Sunrise-Edit: allow fork magazine-fill systems to update ammo state.
 public sealed partial class BallisticAmmoProviderComponent : Component
 {
     [DataField]

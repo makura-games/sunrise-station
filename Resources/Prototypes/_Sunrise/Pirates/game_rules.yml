@@ -1,0 +1,97 @@
+- type: antagSpecifier
+  parent: BaseAntagSpecifier
+  id: SunrisePirateCaptain
+  prefRoles: [ PirateCaptain ]
+  fallbackRoles: [ PirateCrew ]
+  spawnerPrototype: SpawnPointPirateCaptain
+  pickPlayer: false
+  briefing:
+    text: pirate-role-greeting
+    color: "#a15608"
+    sound:
+      path: "/Audio/Ambience/Antag/pirate_start.ogg"
+      params:
+        volume: -12
+  components:
+  - type: PirateAccent
+  - type: PirateIcon
+  - type: RandomMetadata
+    nameSegments:
+    - NamesDeathCommandoFirst
+    - NamesDeathCommandoLast
+    nameFormat: name-format-pirate-captain
+  - type: NpcFactionMember
+    factions:
+    - Pirate
+  mindRoles:
+  - MindRolePirateCaptain
+
+- type: antagSpecifier
+  parent: BaseAntagSpecifier
+  id: SunrisePirateCrew
+  prefRoles: [ PirateCrew ]
+  fallbackRoles: [ PirateCaptain ]
+  spawnerPrototype: SpawnPointPirateCrew
+  pickPlayer: false
+  briefing:
+    text: pirate-role-greeting
+    color: "#a15608"
+    sound:
+      path: "/Audio/Ambience/Antag/pirate_start.ogg"
+      params:
+        volume: -12
+  components:
+  - type: PirateAccent
+  - type: PirateIcon
+  - type: RandomMetadata
+    nameSegments:
+    - NamesDeathCommandoFirst
+    - NamesDeathCommandoLast
+    nameFormat: name-format-pirate-crew
+  - type: NpcFactionMember
+    factions:
+    - Pirate
+  mindRoles:
+  - MindRolePirate
+
+- type: entity
+  abstract: true
+  parent: BaseGameRule
+  id: BasePiratesRule
+  components:
+  - type: PiratesRule
+  - type: RuleGrids
+  - type: AntagSelection
+    agentName: pirate-list-start
+  - type: AntagObjectives
+    objectives:
+    - SunrisePirateSurviveObjective
+  - type: AntagLoadProfileRule
+  - type: DynamicRuleCost
+    cost: 150
+
+- type: entity
+  parent: BasePiratesRule
+  id: Pirates
+  components:
+  - type: ExistingPirateBaseRule
+  - type: GameRule
+    minPlayers: 15
+  - type: StationEvent
+    earliestStart: 0
+    minimumPlayers: 15
+    duration: null
+    reoccurrenceDelay: 30
+    startAnnouncement: null
+  - type: AntagSelection
+    antags:
+    - !type:FixedAntagCount
+      proto: SunrisePirateCaptain
+    - !type:LinearAntagCount
+      proto: SunrisePirateCrew
+      playerRatio: 10
+      range: { min: 2, max: 8 }
+    - !type:LinearAntagCount
+      proto: SunrisePirateCrew
+      playerRatio: 80
+      range: { min: 0, max: 1 }

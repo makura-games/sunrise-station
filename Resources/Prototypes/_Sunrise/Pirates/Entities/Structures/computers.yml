@@ -14,7 +14,7 @@
 
 - type: entity
   id: ComputerCargoOrdersPirate
-  parent: BaseRustGoldComputer
+  parent: [BaseRustGoldComputer, ComputerCargoOrders]
   components:
   - type: Sprite
     sprite: _Sunrise/Structures/Machines/computers.rsi
@@ -24,11 +24,14 @@
     - map: ["computerLayerKeyboard"]
       state: null
     - map: ["computerLayerScreen"]
-      state: requestpirate
+      state: pirate
     - map: ["computerLayerKeys"]
       state: generic_keys
     - map: ["enum.WiresVisualLayers.MaintenancePanel"]
       state: generic_panel_open
+  - type: CargoOrderConsole
+    account: Pirates
+    allowedGroups: [ pirateMarket, pirateMarketPirate, pirateMarketFreelance, pirateMarketBaron ]
   - type: ActiveRadio
     channels:
     - Pirate
@@ -71,7 +74,7 @@
 
 - type: entity
   id: ComputerPirateShipyard
-  parent: BaseRustGoldComputer
+  parent: [BaseRustGoldComputer, BaseComputerShipyard]
   components:
   - type: Sprite
     sprite: _Sunrise/Structures/Machines/computers.rsi
@@ -89,6 +92,15 @@
       state: generic_panel_open
   - type: AccessReader
     access: [["Pirate"]]
+  - type: ShipyardConsole
+    account: Cargo
+    vesselGroup: pirate
+    currencyStackType: Doubloon
+    currencyPriceMultiplier: 1.0
+    sellRate: 0.8
+    announcementChannel: Supply
+  - type: Computer
+    board: PirateShipyardComputerCircuitboard
 
 - type: entity
   id: ComputerPirateBounty
@@ -102,7 +114,7 @@
     - map: ["computerLayerKeyboard"]
       state: null
     - map: ["computerLayerScreen"]
-      state: bountypirate
+      state: requestpirate
     - map: ["computerLayerKeys"]
       state: tech_key
     - map: ["enum.WiresVisualLayers.MaintenancePanel"]

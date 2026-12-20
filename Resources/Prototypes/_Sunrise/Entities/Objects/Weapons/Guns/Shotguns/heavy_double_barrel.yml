@@ -1,0 +1,28 @@
+- type: entity
+  parent: [BaseWeaponShotgunAny, BaseGunWieldable, BaseSecurityBartenderContraband]
+  id: WeaponShotgunDoubleBarreledHeavy
+  name: heavy double-barreled shotgun
+  description: A heavy double-barreled shotgun chambered for 6-gauge shells.
+  components:
+  - type: Sprite
+    scale: 1, 1.25
+    sprite: Objects/Weapons/Guns/Shotguns/db_shotgun.rsi
+  - type: Item
+    sprite: Objects/Weapons/Guns/Shotguns/db_shotgun_inhands_64x.rsi
+  - type: GunRequiresWield
+  - type: Gun
+    fireRate: 2
+  - type: RevolverAmmoProvider
+    whitelist:
+      tags:
+      - ShellShotgunHeavy
+    proto: ShellShotgunHeavy
+    capacity: 2
+    chambers: [ True, True ]
+    ammoSlots: [ null, null ]
+    soundInsert:
+      path: /Audio/Weapons/Guns/MagIn/shotgun_insert.ogg
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+      revolver-ammo: !type:Container

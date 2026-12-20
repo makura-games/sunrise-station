@@ -64,6 +64,11 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             : rayCastResults.FirstOrNull(hit => hit.HitEntity == target
                                                 || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true);
 
+        // Sunrise added start - учитываем невысокие укрытия при попадании луча
+        if (!_container.IsEntityOrParentInContainer(shooter))
+            result = FindCoverHit(ent.Owner, shooter, vehicle ?? shooter, target, mapCords, args.ShotDirection, result, maxDistance);
+        // Sunrise added end
+
         // Sunrise edit start - проверяем отрезок импульса и перехватываем луч в полях замедления
         var distanceTried = result?.Distance ?? maxDistance;
         if (StopHitscanForTimeDilation(ent.Owner, ref args, maxDistance, distanceTried, result.HasValue))

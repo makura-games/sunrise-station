@@ -150,6 +150,11 @@ construction-graph-tag-torch = torch
 construction-graph-tag-fire-extinguisher = fire extinguisher
 construction-graph-tag-fire-helmet = fire helmet
 
+construction-graph-tag-phazon-central-control-module = Phazon central control module
+construction-graph-tag-phazon-peripherals-control-module = Phazon peripherals control module
+construction-graph-tag-phazon-weapon-control-and-targeting-module = Phazon weapon control and targeting module
+construction-graph-tag-phazon-armor-plates = Phazon armor plates
+
 # salvage
 construction-graph-tag-spationaut-hardsuit = spationaut hardsuit
 construction-graph-tag-mining-hardsuit = mining hardsuit

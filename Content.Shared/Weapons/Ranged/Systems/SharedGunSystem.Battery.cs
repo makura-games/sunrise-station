@@ -71,7 +71,13 @@ public abstract partial class SharedGunSystem
 
         for (var i = 0; i < shots; i++)
         {
-            args.Ammo.Add(GetShootable(ent, args.Coordinates));
+            // Sunrise added start - выбор типа боеприпаса для каждого выстрела
+            var ammoPrototype = ent.Comp.Prototype;
+            var ammoEvent = new GetAmmoPrototypeEvent(ammoPrototype, i);
+            RaiseLocalEvent(ent.Owner, ref ammoEvent);
+            ammoPrototype = ammoEvent.Prototype;
+            // Sunrise added end
+            args.Ammo.Add(GetShootable(ent, args.Coordinates, ammoPrototype));
         }
 
         TakeCharge(ent, shots);
@@ -98,9 +104,10 @@ public abstract partial class SharedGunSystem
         // UpdateShots is already called by the resulting ChargeChangedEvent
     }
 
-    private (EntityUid? Entity, IShootable) GetShootable(BatteryAmmoProviderComponent component, EntityCoordinates coordinates)
+    private (EntityUid? Entity, IShootable) GetShootable(BatteryAmmoProviderComponent component, EntityCoordinates coordinates, EntProtoId prototype)
     {
-        var ent = SpawnAtPosition(component.Prototype, coordinates);
+
+        var ent = Spawn(prototype, coordinates);
         return (ent, EnsureShootable(ent));
     }
 

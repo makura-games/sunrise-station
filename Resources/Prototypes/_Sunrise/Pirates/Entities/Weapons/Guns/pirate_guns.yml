@@ -1,6 +1,6 @@
 # region LMGs
 - type: entity
-  parent: BaseWeaponLightMachineGun
+  parent: BaseWeaponBeltFedMachineGun
   id: WeaponLightMachineGunPirateCannon
   description: Kaboom!
   components:
@@ -41,9 +41,6 @@
         params:
           volume: -10
           pitch: 0.8
-      soundAutoEject:
-        path: /Audio/Weapons/Guns/MagOut/lmg_magout.ogg
-      autoEject: true
     - type: ItemSlots
       slots:
         gun_magazine:
@@ -57,7 +54,6 @@
             - MagazineCannonBallMini
         gun_chamber:
           name: Chamber
-          startingItem: CannonBallMini
           priority: 1
           whitelist:
             tags:
@@ -84,7 +80,7 @@
 - type: entity
   id: WeaponMachineGunLCG
   name: light chain gun
-  parent: BaseWeaponLightMachineGun
+  parent: BaseWeaponBeltFedMachineGun
   description: Light machine gun with a high rate of fire and low recoil. Effective for firing on the move and suppressing advancing squads. The high rate of fire and heat reduce accuracy, and prolonged firing increases the chance of jamming.
   components:
   - type: Sprite
@@ -117,7 +113,7 @@
     slots:
       gun_magazine:
         name: Magazine
-        startingItem: MagazineChainGunImprovised
+        startingItem: MagazineChainGun
         insertSound: /Audio/_Sunrise/Weapons/Guns/LMGs/reload.ogg
         ejectSound: /Audio/_Sunrise/Weapons/Guns/LMGs/unload.ogg
         priority: 2
@@ -126,7 +122,6 @@
           - MagazineChainGun
       gun_chamber:
         name: Chamber
-        startingItem: null
         priority: 1
         whitelist:
           tags:
@@ -145,7 +140,6 @@
     delay: 0.75
   - type: GunRequiresWield
   - type: ChamberMagazineAmmoProvider
-    boltClosed: null
     soundRack:
       path: /Audio/_Sunrise/Weapons/Guns/LMGs/cocked.ogg
   - type: SpeedModifiedOnWield
@@ -156,6 +150,20 @@
   - type: EyeCursorOffset
     maxOffset: 3
     pvsIncrease: 0.3
+  - type: RandomDefects
+  - type: GunJamDefect
+    jamChance: 0.03
+  - type: GunSpreadDefect
+    prob: 0.15
+    minAngleMin: 3
+    minAngleMax: 25
+    maxAngleMin: 55
+    maxAngleMax: 90
+  - type: BackfireDefect
+    prob: 0.15
+    backfireChance: 0.02
+    totalIntensity: 0.75
+    maxIntensity: 0.5
   - type: WeaponDismantleOnShoot
     dismantleChance: 0.002 # 50% chance per 300 shots
     dismantleDistance: 1
@@ -163,10 +171,10 @@
       - id: WeaponMachineGunLCGEmpty
         launchAngle: 0
         prob: 1
-      - id: MagazineChainGunRandomSpawner
+      - id: MagazineChainGun
         launchAngle: 90
         prob: 1
-      - id: MagazineChainGunLooseAmmoSpawner
+      - id: CartridgeRifleImprovised
         launchAngle: -90
         prob: 1
 
@@ -190,7 +198,6 @@
             - MagazineChainGun
         gun_chamber:
           name: Chamber
-          startingItem: null
           priority: 1
           whitelist:
             tags:
@@ -234,25 +241,13 @@
   - type: Appearance
 
 - type: entity
-  id: MagazineCannonBallGrapeshotMini
-  name: grapeshot suitcase
-  parent: MagazineCannonBallMini
-  suffix: Admeme
-  components:
-  - type: BallisticAmmoProvider
-    mayTransfer: false
-    proto: CannonBallGrapeshotMini
-    whitelist:
-      tags:
-      - CannonBallMini
-    capacity: 50
-
-- type: entity
   id: MagazineChainGun
   name: chaingun ammo drum
   description: Heavy ammo drum for belt-fed chaingun.
   parent: BaseItem
   components:
+  - type: StaticPrice
+    price: 25
   - type: Tag
     tags:
     - MagazineChainGun
@@ -264,6 +259,26 @@
       - CartridgeMinigun
       - CartridgeRifleImprovised
     capacity: 300
+  - type: MixedAmmoFill
+    minFillFraction: 1.0
+    maxFillFraction: 1.0
+    entries:
+      - proto: CartridgeRifleImprovised
+        weight: 20
+      - proto: CartridgeMinigun
+        weight: 15
+      - proto: CartridgeRiflePractice
+        weight: 10
+      - proto: CartridgeRifleSP
+        weight: 5
+      - proto: CartridgeRifleIncendiary
+        weight: 5
+      - proto: CartridgeRifleFMJ
+        weight: 3
+      - proto: CartridgeRifleAP
+        weight: 2
+      - proto: CartridgeRifleUranium
+        weight: 1
   - type: Item
     size: Normal
     shape:
@@ -283,77 +298,6 @@
     steps: 6
     zeroVisible: false
   - type: Appearance
-
-- type: entity
-  id: MagazineChainGun250
-  name: chaingun ammo drum
-  parent: MagazineChainGun
-  suffix: 250
-  components:
-  - type: BallisticAmmoProvider
-    capacity: 250
-
-- type: entity
-  id: MagazineChainGun200
-  name: chaingun ammo drum
-  parent: MagazineChainGun
-  suffix: 200
-  components:
-  - type: BallisticAmmoProvider
-    capacity: 200
-
-- type: entity
-  id: MagazineChainGun100
-  name: chaingun ammo drum
-  parent: MagazineChainGun
-  suffix: 100
-  components:
-  - type: BallisticAmmoProvider
-    capacity: 100
-
-- type: entity
-  id: MagazineChainGunImprovised
-  name: chaingun ammo drum (5.56mm improvised)
-  parent: MagazineChainGun
-  components:
-  - type: BallisticAmmoProvider
-    proto: CartridgeRifleImprovised
-  - type: Sprite
-    layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
-      color: "#9e9292"
-    - state: mag-1
-      map: ["enum.GunVisualLayers.Mag"]
-
-- type: entity
-  id: MagazineChainGunRandomSpawner
-  name: random chaingun ammo drum
-  categories: [HideSpawnMenu]
-  components:
-  - type: EntityTableSpawner
-    table: !type:GroupSelector
-      children:
-      - id: MagazineChainGun
-        weight: 1
-      - id: MagazineChainGun250
-        weight: 2
-      - id: MagazineChainGun200
-        weight: 3
-      - id: MagazineChainGun100
-        weight: 4
-
-- type: entity
-  id: MagazineChainGunLooseAmmoSpawner
-  name: random chaingun loose ammo
-  categories: [HideSpawnMenu]
-  components:
-  - type: EntityTableSpawner
-    table: !type:EntSelector
-      id: CartridgeMinigun
-      amount: !type:RangeNumberSelector
-        range: 3, 10
-# endregion
 # endregion
 
 # region Revolvers
@@ -369,6 +313,7 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Revolvers/pirate_revolver.rsi
     layers:
     - state: icon
+      map: ["enum.GunVisualLayers.Base"]
     - state: jammer_high_charge
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       shader: unshaded
@@ -460,7 +405,6 @@
         whitelistFailPopup: gun-magazine-whitelist-fail
       gun_chamber:
         name: Chamber
-        startingItem: CartridgeRifleSP
         priority: 1
         whitelist:
           tags:

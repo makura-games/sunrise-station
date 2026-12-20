@@ -62,7 +62,7 @@ MagazineMagnumSubMachineGunHighVelocity: null
 MagazinePistolCaselessRifleHighVelocity: MagazinePistolCaselessRifle
 MagazinePistolHighCapacityHighVelocity: MagazinePistolHighCapacityFMJ # Sunrise-Edit
 MagazinePistolHighVelocity: MagazinePistolFMJ # Sunrise-Edit
-MagazinePistolSubMachineGunHighVelocity: MagazinePistolSubMachineGunSP # Sunrise-Edit
+MagazinePistolSubMachineGunHighVelocity: MagazinePistolSubMachineGun
 MagazineRifleHighVelocity: MagazineRifleFMJ # Sunrise-Edit
 SpeedLoaderMagnumHighVelocity: SpeedLoaderMagnumFMJ # Sunrise-Edit
 SpeedLoaderPistolHighVelocity: null
@@ -301,13 +301,13 @@ CartridgeRifleRubber: CartridgeRifleSP # Sunrise-Edit
 CartridgeCaselessRifleRubber: CartridgeCaselessRifle
 # Sunrise-Edit
 # MagazinePistolRubber: MagazinePistol
-#MagazinePistolSubMachineGunRubber: MagazinePistolSubMachineGunSP # Sunrise-Edit
+#MagazinePistolSubMachineGunRubber: MagazinePistolSubMachineGun # Sunrise-Edit
 MagazinePistolCaselessRifleRubber: MagazinePistolCaselessRifle
 # Sunrise-Edit
 # MagazineMagnumRubber: MagazineMagnum
 MagazineMagnumSubMachineGunRubber: null
-MagazineLightRifleRubber: MagazineLightRifleSP # Sunrise-Edit
-MagazineRifleRubber: MagazineRifleSP # Sunrise-Edit
+MagazineLightRifleRubber: MagazineLightRifle
+MagazineRifleRubber: MagazineRifle
 MagazineCaselessRifleRubber: MagazinePistolCaselessRifle
 MagazineCaselessRifleShortRubber: null
 SpeedLoaderPistolRubber: null
@@ -864,7 +864,6 @@ CratePartsT3T4: null
 CratePartsT4: null
 
 #2027-07-17
-# WeaponRifleM90GrenadeLauncher: null # Sunrise-Edit - прототип сохранён для Sunrise-контента
 
 # region Sunrise-Start
 AirlockExternalGlassShuttleArrivals: AirlockExternalGlassShuttleArrivalsLocked
@@ -944,7 +943,7 @@ TableWoodReinforced: null
 BoxMiniSyringe: null
 LauncherSyringeMed: null
 PlushieUunaMiira: null
-AbductorDispencer: VendingMachineAbductorDispenser
+AbductorHandcuffs: null
 SpawnMechRipley: SpawnMechHauler
 PrintedDocumentClosingIndictment: null
 PrintedDocumentPermissionDisposeBody: null
@@ -1013,7 +1012,7 @@ RandomHumanoidSpawnerERTLeaderGammaVeteran: RandomHumanoidSpawnerERTLeaderGamma
 VendingMachineMayson: null
 DrinkLukin: null
 DrinkFourteenLokoPlusCan: null
-MagazineAsh12: null
+MagazineAsh12: MagazineAsh13
 ClothingHeadHelmetSpaceNinjaBiocode: null
 ClothingHandsGlovesSpaceNinjaBiocode: null
 ClothingOuterSuitSpaceNinjaBiocode: null
@@ -1022,10 +1021,6 @@ EnergyKatanaBiocode: null
 BoxMagazineRifle: BoxMagazineRifleSP
 MagazineBoxLightRifle: MagazineBoxLightRifleSP
 MagazineBoxPistol: MagazineBoxPistolSP
-MagazineLightRifleBox: MagazineRifleBoxSP
-MagazineLightRifle: MagazineLightRifleSP
-MagazinePistolSubMachineGun: MagazinePistolSubMachineGunSP
-MagazineRifle: MagazineRifleSP
 MagazineBoxMagnum: MagazineBoxMagnumSP
 SpeedLoaderMagnum: SpeedLoaderMagnumSP
 MagazineBoxRifle: MagazineBoxRifleSP
@@ -1057,7 +1052,7 @@ EnergyDomeWiredTest: null
 
 # 2026-01-31
 ClothingHeadHelmetHardsuitMilira: ClothingHeadHelmetEVAMilira
-MagazineDragunov: MagazineDragunovSP
+MagazineDragunov: MagazineDragunovFMJ
 # 2026-02-07
 ClothingHeadAreopagite: null
 ClothingHeadHelmetInsulated: null
@@ -1083,7 +1078,6 @@ GunSafeSMRTGun: GunSafeSuperweaponSmartGun
 ComfyBrownChair: ComfyChairBrown
 #2026-02-28
 CartridgeRifle: CartridgeRifleSP
-MagazinePistolHighCapacity: MagazinePistolHighCapacitySP
 StorageCanisterBase: StorageCanister
 BulletAK570_90mmHE: BulletAK57090mmHE
 WeaponTurretVespera50mm: ShuttleGunVespera50mm
@@ -1165,6 +1159,16 @@ CratePirateChestSun: null
 SunriseAirlockSyndicateGlassPirateAccessLocked: SunriseAirlockPirateGlassLocked
 # 2026-06-29
 ClothingBackpackMessengerPirateBundleSKM24Scrap: CratePirateAkScrap
+# 2026-07-21
+AirlockExternalPirateLocked: SunriseAirlockExternalPirateLocked
+AirlockExternalGlassPirateLocked: SunriseAirlockExternalGlassPirateLocked
+AirlockExternalGlassShuttlePirateLocked: SunriseAirlockExternalGlassShuttlePirateLocked
+AirlockPirateLocked: SunriseAirlockPirate
+AirlockPirateGlassLocked: SunriseAirlockPirateGlassLocked
+AirlockSyndicatePirateLocked: SunriseAirlockPirate
+AirlockSyndicatePirateGlassLocked: SunriseAirlockPirateGlassLocked
+SunriseAirlockExternalGlassPirateAccessLocked: SunriseAirlockExternalGlassPirateLocked
+SunriseAirlockExternalGlassShuttlePirateAccessLocked: SunriseAirlockExternalGlassShuttlePirateLocked
 # 2026-07-30
 RifleHeavyMagazineArtillery: RifleHeavyMagazineSP
 RifleHeavyMagazineArtilleryLarge: RifleHeavyMagazineFMJ
@@ -1188,7 +1192,7 @@ WeaponRifleBR64: WeaponRifleSKM28Nano
 ClothingBackpackDuffelWeaponRifleBR64Filled: ClothingBackpackDuffelWeaponRifleSKM28Filled
 WeaponShotgunMakeshift: WeaponShotgunImprovised
 MagazineVP78: MagazinePistol40FMJ
-MagazineNewVector: MagazinePistolHighCapacitySP
+MagazineNewVector: MagazinePistolHighCapacity
 WeaponShotgunSPAS12: WeaponShotgunEnforcer
 WeaponShotgunSPAS12Rubber: WeaponShotgunEnforcer
 GunSafeShotgunSPAS12: GunSafeShotgunEnforcer
@@ -1202,7 +1206,7 @@ WeaponPDW9: WeaponEnergyGunPistol
 WeaponPistolStechkin: SunriseWeaponPistolAPS
 WeaponAMS-42: WeaponRifleLecterMk2
 ClothingBackpackDuffelWeaponAMS42Filled: ClothingBackpackDuffelWeaponRifleLecterFilled
-WeaponSubMachineGunMP7: WeaponSubMachineGunNewVector
+WeaponSubMachineGunMP7: null
 ClothingBackpackDuffelWeaponSubMachineGunMP7Filled: null
 GunSafeEnergyGunPistolSecurity: null
 GunSafeEnergyGun: null
@@ -1219,22 +1223,17 @@ GunSafeEnergyPistolDominator: GunSafeEnergyGunMini
 GunSafeSubMachineGunSkorpion: GunSafeSubMachineGunWt550
 WeaponSubMachineGunSkorpion: WeaponSubMachineGunWt550
 MagazineScorpion: MagazinePistolSubMachineGunTopMounted
-BlueprintMagAsh12Slug: BlueprintMagAsh12Basic
+BlueprintMagAsh12Slug: SunriseBlueprintAmmo13mm
 BlueprintMagAsh12Beanbag: null
 BlueprintMagAsh12Flare: null
-ClothingBackpackDuffelWeaponRifleAsh12: Ash12Box
-WeaponRifleM90GrenadeLauncherBiocode: WeaponRifleM90GrenadeLauncher
+ClothingBackpackDuffelWeaponRifleAsh12: Ash13Box
+WeaponRifleM90GrenadeLauncherBiocode: null
 ClothingOuterEliteHardsuitUSSP: null
 GasMinerPlasma: null
 # 2026-08-14
-ClothingBackpackSyndieDL6902Filled: PowerpackDL6902
+ClothingBackpackSyndieDL6902Filled: ClothingBackpackDuffelSyndicateFilledLMGMax
 MMGKit: null
 MagazineDl6902: null
-WeaponDL6902: WeaponDL6902PowerPack
-WeaponDL6902Biocode: WeaponDL6902PowerPack
-MobPirateT1ExpeditionSpawner: MobPirateT1Spawner
-MobPirateT2ExpeditionSpawner: MobPirateT2Spawner
-MobPirateT3ExpeditionSpawner: MobPirateT3Spawner
 ClothingBackpackDuffelSyndicateFilledGrenadeLauncherM79: BriefcaseWeaponM79Filled
 # 2026-08-17
 PartTerminator: null
@@ -1266,27 +1265,26 @@ CartridgeRifleHP: CartridgeRifleSP
 CartridgeLightRifleHP: CartridgeLightRifleSP
 CartridgeRifleHeavyHP: CartridgeRifleHeavySP
 CartridgeHeavyRifleRHP: CartridgeHeavyRifleRSP
-MagazineRifleHP: MagazineRifleSP
+MagazineRifleHP: MagazineRifle
 MagazineRifleM52HP: MagazineRifleM52SP
 MagazineBoxRifleHP: MagazineBoxRifleSP
-MagazineLightRifleHP: MagazineLightRifleSP
+MagazineLightRifleHP: MagazineLightRifle
 MagazineBoxLightRifleHP: MagazineBoxLightRifleSP
 MagazineLightRifleBeltBoxHP: MagazineLightRifleBeltBox
 MagazineRifleHeavyHP: MagazineRifleHeavySP
 MagazineBoxHeavyRifleHP: MagazineBoxHeavyRifleSP
 RifleHeavyMagazineHP: RifleHeavyMagazineSP
-MagazineDragunovHP: MagazineDragunovSP
+MagazineDragunovHP: MagazineDragunovFMJ
 MagazineBoxRifleMachineHP: MagazineBoxRifleMachineSP
+# 2026-09-03
+PowerCageSyndicate: PowerCageOmega
+PowerCageERT: PowerCageOmega
+
 # 2026-09-06
 MechDollHouse: MechKolobok
 MechDollHouseBattery: MechKolobokBattery
 MechDollHouseFilled: MechKolobokFilled
 CratePirateMechDollHouseBundle: CratePirateMechKolobokBundle
-MagazineBoxBelt127Blast: MagazineBoxBelt127Artillery
-MagazineBauer127Blast: MagazineBauer127
-MagazineBoxAntiMaterielBlast: MagazineBoxAntiMateriel
-CartridgeAntiMaterielBlast: CartridgeAntiMateriel
-CratePirateMagazineBoxAntiMaterielBlast: CratePirateMagazineBoxAntiMateriel
 # 2026-09-08
 WeaponRifleLecterMk3: WeaponRifleLecterMk2
 WeaponRifleLecterMk3Empty: WeaponRifleLecterMk2Empty
@@ -1297,12 +1295,12 @@ GunSafeShotgunCombat: GunSafeShotgunEnforcer
 CrateArmoryCombatShotgun: CrateArmoryShotgun
 WeaponRifleARG: null
 ClothingBackpackMessengerMercenaryBundleARG: null
-WeaponSubMachineGunMP5: WeaponSubMachineGunNewVector
+WeaponSubMachineGunMP5: null
 GunSafeSubMachineGunMP5: GunSafeSubMachineGunVector
 CrateArmoryMP5: null
 ClothingBackpackDuffelWeaponSubMachineGunMP5Filled: null
-MagazineMP5: MagazinePistolHighCapacitySP
-MagazineMP5Extended: MagazinePistolHighCapacitySP
+MagazineMP5: MagazinePistolHighCapacity
+MagazineMP5Extended: MagazinePistolHighCapacity
 # удаление и блок возможности замапить аплинки, чтобы Store не сериализовал каталоги в карты.
 BaseUplinkRadio: null
 BaseUplinkRadio20TC: null
@@ -1329,19 +1327,46 @@ ClothingHandsPowerGlovesUplinkNTERTGamma: null
 ClothingHandsPowerGlovesUplinkNTERTGammaLeader: null
 ClothingHandsPowerGlovesUplinkNTERTCBURN: null
 ClothingHandsPowerGlovesUplinkNTERTEpsilon: null
+# 2026-10-01
 DrinkDarkRedRumBottleFull: DrinkRedRumBottleFull
 # 2026-09-10
 ClothingOuterArmorBlueShield: null
-
+# 2026-10-11
+# 2026-11-05
 WallRiveted: WallReinforced
 # 2026-11-07
 BluespaceBox: null
 ClothingOuterSuitCargo: null
+# 2026-11-10
+# 2026-11-19
 
 # 2026-11-21 - машины системы болезней
 DiseaseDiagnoser: SunriseDiseaseDiagnoser
 Vaccinator: SunriseVaccinator
+MechMiningPod: null
+MechMiningPodFlatpack: null
+SpawnMechMiningPodFilled: null
+MechEquipmentGrabberSmallMining: null
 
+# 2026-12-01 - миграция биокодированного огнестрельного оружия
+WeaponRevolverPythonAPBiocode: WeaponRevolverPythonAP
+WeaponShotgunBulldogBiocode: WeaponShotgunBulldog
+WeaponLightMachineGunL6Biocode: WeaponLightMachineGunL6
+WeaponLightMachineGunL6MaxBiocode: WeaponLightMachineGunL6Max
+WeaponSubMachineGunC20rBiocode: WeaponSubMachineGunC20r
+WeaponRifleEstocBiocode: WeaponRifleEstoc
+WeaponLauncherChinaLakeBiocode: WeaponLauncherChinaLake
+WeaponLauncherM79Biocode: WeaponLauncherM79
+WeaponSniperHristovBiocode: WeaponSniperHristov
+WeaponPistolDeagleBiocode: WeaponPistolDeagle
+WeaponRifleBauer127Biocode: WeaponRifleBauer127
+WeaponSniperDragunovBiocode: WeaponSniperDragunov
+WeaponRifleType88AMRBiocode: WeaponRifleType88AMR
+WeaponSIAR52Biocode: WeaponSIAR52
+WeaponAJ100Biocode: WeaponAJ100
+WeaponGrenadeLauncherGL70Biocode: WeaponGrenadeLauncherGL70
+WeaponEnergyCrossbowBiocode: WeaponEnergyCrossbow
+WeaponPistolDeagleGoldenBiocode: WeaponPistolDeagleGolden
 # 2026-12-09
 EnergyDomeGeneratorBackpackSyndie: SunriseEnergyDomeGrenadeSyndie
 EnergyDomeGeneratorBackpackSyndieBiocode: SunriseEnergyDomeGrenadeSyndie
@@ -1352,8 +1377,47 @@ EnergyShieldBiocode: SunriseEnergyShield
 # 2026-12-10
 SyndieBreachingHammer: null
 SecBreachingHammer: null
+SunriseCrateSyndicateKordBundle: null
 WeaponEnergyShotgun: SpawnPointWardenWeapon
 CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
+
+# 2026-12-17
+WeaponShotgunMinotaur: WeaponShotgunBulldog
+WeaponShotgunMinotaurAdmeme: WeaponShotgunBulldog
+WeaponShotgunMinotaurBiocode: WeaponShotgunBulldog
+BriefcaseWeaponMinotaurFilled: BriefcaseWeaponBulldogFilled
+ClothingBackpackDuffelSyndicateFilledMinotaurShotgun: ClothingBackpackDuffelSyndicateFilledShotgun
+WeaponMachineGunMG42: null
+MagazineMachineGunMG42: null
+GunSafeSuperweaponRocketLauncher: GunSafeSuperweaponSmartGun
+SpawnerSafeSuperweapon: GunSafeSuperweaponSmartGun
+GunSafeSuperweaponDisposableRocketLauncher: GunSafeSuperweaponSmartGun
+GunSafeSuperDMR: GunSafeSuperweaponSmartGun
+WeaponRifleM90GrenadeLauncher: null
+MagazineRifleBoxSP: MagazineLightRifleBox
+MagazineLightRifleSP: MagazineLightRifle
+MagazinePistolSubMachineGunSP: MagazinePistolSubMachineGun
+MagazineRifleSP: MagazineRifle
+MagazinePistolSP: MagazinePistol
+MagazinePistolHighCapacitySP: MagazinePistolHighCapacity
+MagazinePistolSubMachineGunTopMountedSP: MagazinePistolSubMachineGunTopMounted
+PowerpackDL6902: ClothingBackpackDuffelSyndicateFilledLMGMax
+WeaponDL6902PowerPack: PowerpackMinigunMG100
+WeaponDecloner: null
+ClothingOuterVestWebSec: null
+MagazineBatteryLr60: null
+WeaponEnergyGunPistol: WeaponAdvancedTaser
+WeaponShotgunRiot: WeaponShotgunEnforcerRubber
+WeaponShotgunRiotSawn: WeaponShotgunTrenchgun4034Sawn
+WeaponShotgunRiotSawnEmpty: WeaponShotgunTrenchgun4034SawnEmpty
+GunSafeShotgunRiot: GunSafeShotgunEnforcer
+GunSafeSuperDMRElite: GunSafeSuperweaponSmartGun
+GunSafeSnubRevolver: GunSafePistolG22
+ComputerPirateUplinkExpedition: null
+ComputerPirateUplink: null
+ClothingShoesBootsMagCombat: null
+SpawnMechNTGygaxFilled: null
+MechNTGygaxFilled: null
 # region Sunrise-End
 
 # 2026-07-16
@@ -1390,9 +1454,6 @@ WallCobblebrick: WallConcrete
 WallAsteroidCobblebrick: WallConcrete
 WallBasaltCobblebrick: WallConcrete
 WallIce: WallRockSnow
-
-#2026-07-17
-# WeaponRifleM90GrenadeLauncher: null # Sunrise-Edit - прототип сохранён для Sunrise-контента
 
 # 2026-07-18
 SheetGlassLingering0: null
@@ -1650,3 +1711,44 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
+
+#2026-11-22
+WeaponRevolverSnubRevolver: WeaponRevolverInspector
+WeaponRifleSKM24Nano: WeaponRifleSKM24
+WeaponRifleSKM24Green: WeaponRifleSKM24
+WeaponRifleSKM24White: WeaponRifleSKM24
+WeaponANNIHILATOR: null
+WeaponRifleSKM28Syndi: WeaponRifleSKM28
+MagazineDragunovSP: MagazineDragunovFMJ
+CratePirateMagazineDragunovSP: CratePirateMagazineDragunovFMJ
+ClothingBackpackDuffelWeaponShotgunCycler: ClothingBackpackDuffelWeaponShotgun12Filled
+WeaponSubMachineGunSP91RC: null
+WeaponLauncherRL5: null
+WeaponShotgunCycler: null
+WeaponSubMachineGunNewVector: null
+MagazineMP7: null
+WeaponLightMachineGunMG60: null
+MagazineLightMachineGunMG60: null
+WeaponLightMachineGunMG60Empty: null
+MagazineMP7Extended: null
+WeaponSubMachineGunVectorBiocode: null
+BulletAntiMaterielBlast: BulletAntiMaterielFrag
+CartridgeAntiMaterielBlast: CartridgeAntiMaterielFrag
+MagazineBauer127Blast: MagazineBauer127Frag
+MagazineBoxBelt127Blast: MagazineBoxBelt127Frag
+MagazineBoxAntiMaterielBlast: MagazineBoxAntiMaterielFrag
+CratePirateMagazineBoxAntiMaterielBlast: CratePirateMagazineBoxAntiMaterielFrag
+WeaponEarthGovLaserSniper: null
+WeaponEarthGovXRay: null
+WeaponPistolVP78: WeaponPistolM1911
+GunSafePistolVP78: null
+VP78Box: null
+WeaponEnergySniper: null
+GunSafeSuperweaponLWAP: null
+WeaponMechCombatUVM31: null
+WeaponSyndieLaserGun: null
+WeaponSyndieLaserGunBiocode: null
+WeaponSyndieLaserPistol: null
+WeaponSyndieLaserPistolBiocode: null
+WeaponLaserMinigun: null
+WeaponLaserMinigunBiocode: null

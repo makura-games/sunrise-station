@@ -8,7 +8,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponRifleBauer127Biocode
+        - id: WeaponRifleBauer127
         - id: SmokeGrenade
         - id: ChameleonProjector
         - id: ClothingEyesGlassesSniperThermalSyndie
@@ -34,18 +34,141 @@
   parent: ClothingBackpackDuffelSyndicateAmmo
   id: ClothingBackpackDuffelSyndicateSuperAmmoFilled
   name: ammo bundle
-  description: Reloading! Contains 4 magazines for the C-20r, 5 drums for the Bulldog, 3 magazines for the Estoc DMR, and 2 ammo boxes for the L6 SAW.
+  description: Choose five different ammunition kits for your squad.
   components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: SMGAmmoKit
-        - id: ShotGunKit
-        - id: LMGKit
-        - id: CaselessAmmoKit
-        - id: RifleAmmoKit
-        - id: DragunovAmmoKit
+  - type: ThiefUndeterminedBackpack
+    possibleSets:
+    - SunriseAmmoKitSMGSet
+    - SunriseAmmoKitRifleSet
+    - SunriseAmmoKitCaselessSet
+    - SunriseAmmoKitDragunovSet
+    - SunriseAmmoKitAntimaterialSet
+    - SunriseAmmoKitShotgunSet
+    - SunriseAmmoKitShotgunAssortedSet
+    - SunriseAmmoKitLMGSet
+    - SunriseAmmoKitLMGMaxSet
+    - SunriseAmmoKitGrenadeFragContactSet
+    - SunriseAmmoKitGrenadeFragTimerSet
+    maxSelectedSets: 5
+    toolName: uplink-ammo-bundlenew-name
+    toolDesc: uplink-ammo-bundlenew-desc
+    spawnedStoragePrototype: ClothingBackpackDuffelSyndicateAmmo
+  - type: ActivatableUI
+    key: enum.ThiefBackpackUIKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ThiefBackpackUIKey.Key:
+        type: ThiefBackpackBoundUserInterface
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitSMGSet
+  name: ent-SMGAmmoKit
+  description: sunrise-ammo-kit-selection-smg-description
+  sprite:
+    sprite: Objects/Weapons/Guns/SMGs/c20r.rsi
+    state: icon
+  content:
+  - SMGAmmoKit
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitRifleSet
+  name: ent-RifleAmmoKit
+  description: sunrise-ammo-kit-selection-rifle-description
+  sprite:
+    sprite: Objects/Weapons/Guns/Rifles/estoc.rsi
+    state: icon
+  content:
+  - RifleAmmoKit
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitCaselessSet
+  name: ent-CaselessAmmoKit
+  description: sunrise-ammo-kit-selection-caseless-description
+  sprite:
+    sprite: _Sunrise/Objects/Weapons/Guns/SMGs/iar_52.rsi
+    state: icon
+  content:
+  - CaselessAmmoKit
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitDragunovSet
+  name: ent-DragunovAmmoKit
+  description: sunrise-ammo-kit-selection-dragunov-description
+  sprite:
+    sprite: _Sunrise/Objects/Weapons/Guns/Snipers/dragunov/big.rsi
+    state: icon
+  content:
+  - DragunovAmmoKit
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitAntimaterialSet
+  name: ent-AntimaterialAmmoKit
+  description: sunrise-ammo-kit-selection-antimaterial-description
+  sprite:
+    sprite: _Sunrise/Objects/Weapons/Guns/Snipers/bauer127/big.rsi
+    state: icon
+  content:
+  - AntimaterialAmmoKit
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitShotgunSet
+  name: ent-ShotGunKit
+  description: sunrise-ammo-kit-selection-shotgun-description
+  sprite:
+    sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi
+    state: icon
+  content:
+  - ShotGunKit
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitShotgunAssortedSet
+  name: sunrise-ammo-kit-selection-shotgun-assorted-name
+  description: sunrise-ammo-kit-selection-shotgun-assorted-description
+  sprite:
+    sprite: _Sunrise/Objects/Storage/boxes_sunrise.rsi
+    state: shotgun_base
+  content:
+  - ShotGunKitSmall
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitLMGSet
+  name: ent-LMGKit
+  description: sunrise-ammo-kit-selection-lmg-description
+  sprite:
+    sprite: _Sunrise/Objects/Weapons/Guns/LMGs/l6.rsi
+    state: icon
+  content:
+  - LMGKit
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitLMGMaxSet
+  name: ent-LMGMaxKit
+  description: sunrise-ammo-kit-selection-lmg-max-description
+  sprite:
+    sprite: _Starlight/Objects/Weapons/Guns/LMGs/l6.rsi
+    state: icon
+  content:
+  - LMGMaxKit
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitGrenadeFragContactSet
+  name: sunrise-ammo-kit-selection-grenade-frag-contact-name
+  description: sunrise-ammo-kit-selection-grenade-frag-contact-description
+  sprite:
+    sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
+    state: icon
+  content:
+  - PouchExplosiveGrenadeFragContactFilled
+
+- type: thiefBackpackSet
+  id: SunriseAmmoKitGrenadeFragTimerSet
+  name: sunrise-ammo-kit-selection-grenade-frag-timer-name
+  description: sunrise-ammo-kit-selection-grenade-frag-timer-description
+  sprite:
+    sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
+    state: icon
+  content:
+  - PouchExplosiveGrenadeFragTimerFilled
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicateAmmo
@@ -119,14 +242,14 @@
 - type: entity
   id: ClothingBackpackDuffelWeaponSubMachineGunDrozdMk2
   parent: ClothingBackpackDuffelMilitary
-  name: Bundle Drozd Mk2
-  description: Drozd Mk2 with 3 raspy magazines FMJ and 2 HP.
+  name: Bundle Deryaba
+  description: Deryaba with 3 raspy magazines FMJ and 2 HP.
   components:
   - type: EntityTableContainerFill
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponSubMachineGunDrozdMk2
+        - id: WeaponSubMachineGunDrozdHeavy
         - id: MagazinePistolSubMachineGunFMJ
           amount: 3
         - id: MagazinePistolSubMachineGunHP
@@ -145,7 +268,7 @@
         - id: WeaponRifleLecterMk2
         - id: MagazineRifleFMJ
           amount: 3
-        - id: MagazineRifleSP
+        - id: MagazineRifle
           amount: 3
 
 - type: entity
@@ -176,9 +299,7 @@
         children:
         - id: WeaponSubMachineGunP90
         - id: MagazineP90
-          amount: 2
-        - id: MagazineP90HP
-        - id: MagazineP90FMJ
+          amount: 4
 
 - type: entity
   id: ClothingBackpackDuffelWeaponRifleLeikhaFilled
@@ -191,24 +312,8 @@
       storagebase: !type:AllSelector
         children:
         - id: WeaponRifleLeikha
-        - id: MagazineRifleSP
+        - id: MagazineRifleHeavySP
           amount: 4
-
-- type: entity
-  id: ClothingBackpackDuffelWeaponShotgunCycler
-  parent: ClothingBackpackDuffelMilitary
-  name: Bundle Assault Shotgun
-  description: Assault Shotgun with 6 raspy speedloaders.
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponShotgunCycler
-        - id: SpeedLoaderShellShotgun
-          amount: 2
-        - id: SpeedLoaderShotgunSlug
-          amount: 2
 
 - type: entity
   id: ClothingBackpackDuffelWeaponShotgun4034Filled
@@ -239,6 +344,8 @@
         - id: BoxLethalshot
         - id: BoxShotgunFlare
         - id: BoxShotgunSlug
+        - id: SpeedLoaderShellShotgun
+        - id: SpeedLoaderShotgunSlug
 
 - type: entity
   id: ClothingBackpackDuffelWeaponRifleSKM24Filled
@@ -250,8 +357,8 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponRifleSKM24Nano
-        - id: MagazineLightRifleSP
+        - id: WeaponRifleSKM24
+        - id: MagazineLightRifle
           amount: 5
         - id: MagazineLightRifleFMJ
 
@@ -284,21 +391,6 @@
         - id: MagazineRifleHeavyFMJ
         - id: MagazineRifleHeavySP
           amount: 5
-
-- type: entity
-  id: ClothingBackpackDuffelWeaponRifleSKM28FilledCBURN
-  parent: ClothingBackpackDuffelCBURN
-  name: Bundle SKM-28
-  description: SKM-28 with 6 raspy Incendiary magazines.
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponRifleSKM28
-        - id: MagazineRifleHeavyIncendiary
-          amount: 6
-        - id: FireExtinguisher
 
 - type: entity
   id: ClothingBackpackDuffelWeaponLightMachineGunM492
@@ -390,20 +482,6 @@
         - id: NitrousOxideTankFilled
         - id: ClothingMaskBreath
 
-
-- type: entity
-  parent: ClothingBackpackDuffelSyndicateBundle
-  id: ClothingBackpackDuffelSyndicateFilledMinotaurShotgun
-  name: Minotaur bundle
-  description: "Lean and mean: Contains a smooth, powerful, highly illegal shotgun and five drums of assorted ammunition."
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponShotgunMinotaurBiocode
-        - id: ShotGunKitLarge
-        - id: MagazineShotgunBreach
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicateBundle
@@ -504,30 +582,6 @@
         - id: DoubleEmergencyNitrogenTankFilled
 
 - type: entity
-  id: ClothingBackpackMessengerMercenaryBundleSKM24
-  parent: ClothingBackpackMessengerMercenary
-  name: SKM-24 bundle
-  description: Contains the cheap assault rifle.
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - !type:GroupSelector
-          children:
-          - id: WeaponRifleSKM24
-          - id: WeaponRifleSKM24Syndi
-          - id: WeaponRifleSKM24White
-          - id: WeaponRifleSKM24Nano
-          - id: WeaponRifleSKM24Green
-        - id: MagazineLightRifleFMJ
-        - id: MagazineLightRifleSP
-        - id: MagazineLightRifleSP
-        - id: MagazineLightRifleSP
-        - id: CigPackSyndicate
-        - id: CheapLighter
-
-- type: entity
   parent: ClothingBackpackDuffelSyndicateBundle
   id: ClothingBackpackDuffelSyndicateFilledGrenadeLauncherGL70
   name: GL-70 grenade launcher bundle
@@ -549,24 +603,6 @@
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicateBundle
-  id: ClothingBackpackDuffelSyndicateFilledVectorSuper
-  name: Vector Super bundle
-  description: "Old faithful: The classic Vector Super submachine gun, bundled with twelve assorted magazines."
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponSubMachineGunVectorBiocode
-        - id: MagazinePistol40SubMachineGunSP
-          amount: 6
-        - id: MagazinePistol40SubMachineGunFMJ
-          amount: 4
-        - id: MagazinePistol40SubMachineGunHP
-          amount: 2
-
-- type: entity
-  parent: ClothingBackpackDuffelSyndicateBundle
   id: ClothingBackpackDuffelSyndicateFilledLMGMax
   name: L6 MAX bundle
   description: "More dakka: The reinforced L6 MAX machine gun, bundled with four 100-round .308 ammunition boxes: three SP and one FMJ. Its reinforced barrel and powerful cartridge can suppress enemies and tear their cover to splinters, at the cost of bulk and mobility."
@@ -575,7 +611,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponLightMachineGunL6MaxBiocode
+        - id: WeaponLightMachineGunL6Max
         - id: RifleHeavyMagazineSP
           amount: 3
         - id: RifleHeavyMagazineFMJ

@@ -1,0 +1,78 @@
+# Second-hand (worn/damaged) LMG variants for the Second Hand uplink tab.
+
+# Worn L6 SAW: worn bolt carrier, overheated barrel, reduced fire rate and wield bonus.
+- type: entity
+  parent: WeaponLightMachineGunL6
+  id: WeaponLightMachineGunL6Worn
+  suffix: Second Hand
+  components:
+  - type: RandomDefects
+  - type: WeakRecoilSpringDefect
+  - type: Gun
+    fireRate: 6.5
+  - type: GunWieldBonus
+    minAngle: -12
+    maxAngle: -12
+  - type: GunJamDefect
+    prob: 0.40
+    jamChance: 0.12
+  - type: GunSpreadDefect
+    prob: 0.40
+    minAngleMin: 20
+    minAngleMax: 42
+    maxAngleMin: 42
+    maxAngleMax: 70
+  - type: BackfireDefect
+    prob: 0.10
+    backfireChance: 0.02
+    totalIntensity: 0.75
+    maxIntensity: 0.5
+  - type: BentSwitchDefect
+
+# Worn RPD: изношенный механизм подачи и деформированный ствол.
+- type: entity
+  parent: WeaponLightMachineGunRPD
+  id: WeaponLightMachineGunRPDWorn
+  suffix: Second Hand
+  components:
+  - type: RandomDefects
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 0.35
+    jamChance: 0.10
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 34
+    minAngleMax: 52
+    maxAngleMin: 132
+    maxAngleMax: 168
+  - type: BackfireDefect
+    prob: 0.08
+    backfireChance: 0.02
+    totalIntensity: 0.65
+    maxIntensity: 0.45
+  - type: BentSwitchDefect
+
+# Worn DP-28: ослабленная пружина возврата и разбитый диск подачи.
+- type: entity
+  parent: WeaponLightMachineGunDP28
+  id: WeaponLightMachineGunDP28Worn
+  suffix: Second Hand
+  components:
+  - type: RandomDefects
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 0.35
+    jamChance: 0.10
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 29
+    minAngleMax: 40
+    maxAngleMin: 41
+    maxAngleMax: 57
+  - type: BackfireDefect
+    prob: 0.08
+    backfireChance: 0.02
+    totalIntensity: 0.65
+    maxIntensity: 0.45
+  - type: BentSwitchDefect

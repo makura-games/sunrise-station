@@ -1,0 +1,69 @@
+# Second-hand (worn/damaged) SMG variants for the Second Hand uplink tab.
+
+# Worn C-20r: worn bolt carrier, clogged gas system, less wield benefit.
+- type: entity
+  parent: WeaponSubMachineGunC20r
+  id: WeaponSubMachineGunC20rWorn
+  suffix: Second Hand
+  components:
+  - type: RandomDefects
+  - type: WeakRecoilSpringDefect
+  - type: Gun
+    fireRate: 5
+    shotsPerBurst: 5
+    availableModes:
+    - Burst
+    - FullAuto
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/c-20r.ogg
+  - type: GunWieldBonus
+    minAngle: -10
+    maxAngle: -10
+  - type: GunJamDefect
+    prob: 0.30
+    jamChance: 0.10
+  - type: GunBurstVarianceDefect
+    prob: 0.25
+    minShots: 2
+    maxShots: 7
+  - type: GunSpreadDefect
+    prob: 0.30
+    minAngleMin: 20
+    minAngleMax: 38
+    maxAngleMin: 38
+    maxAngleMax: 56
+  - type: BackfireDefect
+    prob: 0.10
+    backfireChance: 0.025
+    totalIntensity: 0.4
+    maxIntensity: 0.25
+  - type: BentSwitchDefect
+
+# Worn PPSH: изношенный затвор и разбитый канал ствола.
+- type: entity
+  parent: WeaponSubMachineGunPPSH
+  id: WeaponSubMachineGunPPSHWorn
+  suffix: Second Hand
+  components:
+  - type: RandomDefects
+  - type: WeakRecoilSpringDefect
+  - type: GunJamDefect
+    prob: 0.35
+    jamChance: 0.10
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 29
+    minAngleMax: 42
+    maxAngleMin: 42
+    maxAngleMax: 60
+  - type: GunBurstVarianceDefect
+    prob: 0.20
+    minShots: 2
+    maxShots: 7
+  - type: BackfireDefect
+    prob: 0.08
+    backfireChance: 0.02
+    totalIntensity: 0.55
+    maxIntensity: 0.35
+  - type: BentSwitchDefect

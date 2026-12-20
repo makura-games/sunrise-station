@@ -40,7 +40,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkAmmoPouch
@@ -111,7 +110,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkgClothingThievingGloves
@@ -336,15 +334,6 @@
   - UplinkAmmo
 
 - type: listing
-  id: UplinkMagazineRifleHP
-  description: uplink-estoc-ammo-desc
-  productEntity: MagazineRifleSP
-  cost:
-    Telecrystal: 1
-  categories:
-  - UplinkAmmo
-
-- type: listing
   id: UplinkMagazineRifleFMJ
   description: uplink-estoc-ammo-desc
   productEntity: MagazineRifleFMJ
@@ -356,21 +345,7 @@
 - type: listing
   id: UplinkMagazineLightRifleSP
   description: uplink-skm24-ammo-desc
-  productEntity: MagazineLightRifleSP
-  cost:
-    Telecrystal: 2
-  categories:
-  - UplinkAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - AssaultOpsUplink
-
-- type: listing
-  id: UplinkMagazineLightRifleHP
-  description: uplink-skm24-ammo-desc
-  productEntity: MagazineLightRifleSP
+  productEntity: MagazineLightRifle
   cost:
     Telecrystal: 2
   categories:
@@ -410,20 +385,6 @@
       - AssaultOpsUplink
 
 - type: listing
-  id: UplinkMagazineRifleHeavyHP
-  description: uplink-skm28-ammo-desc
-  productEntity: MagazineRifleHeavySP
-  cost:
-    Telecrystal: 2
-  categories:
-  - UplinkAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - AssaultOpsUplink
-
-- type: listing
   id: UplinkMagazineRifleHeavyFMJ
   description: uplink-skm28-ammo-desc
   productEntity: MagazineRifleHeavyFMJ
@@ -441,7 +402,7 @@
 - type: listing
   id: UplinkMagazineLightRifleBox
   icon: { sprite: Objects/Weapons/Guns/Ammunition/Magazine/LightRifle/light_rifle_box.rsi, state: icon }
-  productEntity: MagazineRifleBoxSP
+  productEntity: MagazineLightRifleBox
   discountCategory: usualDiscounts
   discountDownTo:
     Telecrystal: 2
@@ -454,7 +415,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineRifleBoxFMJ
@@ -472,7 +432,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 # For the L6 MAX
 - type: listing
@@ -491,7 +450,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkRifleHeavyMagazineFMJ
@@ -509,7 +467,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 # For the SIAR52
 - type: listing
@@ -542,7 +499,6 @@
       tags:
       - NukeOpsUplink
       - LoneOpsUplink
-      - AssaultOpsUplink
 
 - type: listing
   id: UplinkMagazineBauer127Penetrator
@@ -562,7 +518,6 @@
       tags:
       - NukeOpsUplink
       - LoneOpsUplink
-      - AssaultOpsUplink
 
 - type: listing
   id: UplinkMagazineBauer127Frag
@@ -571,9 +526,9 @@
   productEntity: MagazineBauer127Frag
   discountCategory: usualDiscounts
   discountDownTo:
-    Telecrystal: 1
-  cost:
     Telecrystal: 2
+  cost:
+    Telecrystal: 3
   categories:
   - UplinkAmmo
   conditions:
@@ -581,7 +536,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineBauer127Emp
@@ -598,7 +552,6 @@
       tags:
       - NukeOpsUplink
       - LoneOpsUplink
-      - AssaultOpsUplink
 
 - type: listing
   id: UplinkMagazineBauer127HP
@@ -617,7 +570,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkHristovAmmoAP
@@ -638,7 +590,7 @@
   description: uplink-sniper-ammo-frag-desc
   productEntity: MagazineBoxAntiMaterielFrag
   cost:
-    Telecrystal: 3
+    Telecrystal: 5
   categories:
   - UplinkAmmo
   conditions:
@@ -674,26 +626,6 @@
     blacklist:
       tags:
       - AssaultOpsUplink
-
-- type: listing
-  id: UplinkMagazineDragunov
-  description: uplink-magazine-dragunov-sp-desc
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/Rifle/dragunov_mag.rsi, state: base }
-  productEntity: MagazineDragunovSP
-  cost:
-    Telecrystal: 1
-  categories:
-  - UplinkAmmo
-
-- type: listing
-  id: UplinkMagazineDragunovHP
-  description: uplink-magazine-dragunov-sp-desc
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/Rifle/dragunov_mag.rsi, state: base }
-  productEntity: MagazineDragunovSP
-  cost:
-    Telecrystal: 1
-  categories:
-  - UplinkAmmo
 
 - type: listing
   id: UplinkMagazineDragunovFMJ
@@ -793,7 +725,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkDuffelSurgery
@@ -835,7 +766,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineDragunovUraniumAssaultOps
@@ -879,7 +809,7 @@
   discountDownTo:
     Telecrystal: 18
   cost:
-    Telecrystal: 30
+    Telecrystal: 25
   categories:
   - UplinkAmmo
   conditions:
@@ -887,7 +817,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeExShrapnel
@@ -936,7 +865,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeBlastTimer
@@ -953,7 +881,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeEMPTimer
@@ -961,6 +888,22 @@
   description: uplink-grenade-emp-timer-desc
   icon: { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   productEntity: MagazineGrenadeEMPTimer
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkAmmo
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+
+- type: listing
+  id: UplinkGrenadeBuckshot
+  name: uplink-grenade-buckshot-name
+  description: uplink-grenade-buckshot-desc
+  icon: { sprite: /Textures/_Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: buck }
+  productEntity: GrenadeBuckshot
   cost:
     Telecrystal: 1
   categories:
@@ -987,7 +930,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineGrenadeBlast
@@ -1004,7 +946,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkMagazineGrenadeEMP
@@ -1021,7 +962,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeFragContact
@@ -1038,7 +978,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeBlastContact
@@ -1055,7 +994,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkGrenadeEMPContact
@@ -1072,7 +1010,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkShotgunBreachingMagazine
@@ -1154,7 +1091,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkShotGunKitLarge
@@ -1173,7 +1109,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkBoomboxBundle
@@ -1216,7 +1151,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkSKM24
@@ -1238,46 +1172,6 @@
       - AssaultOpsUplink
 
 - type: listing
-  id: UplinkSKM28
-  name: uplink-skm28-name
-  productEntity: BriefcaseWeaponSKM28Filled
-  description: uplink-skm28-desc
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm28/Syndicate/big.rsi, state: icon }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 16
-  cost:
-    Telecrystal: 18
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - AssaultOpsUplink
-
-- type: listing
-  id: UplinkWeaponType88AMRAssaultOps
-  name: uplink-type88-amr-name
-  description: uplink-type88-amr-desc
-  productEntity: BriefcaseWeaponType88AMRFilled
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi, state: base }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 14
-  cost:
-    Telecrystal: 18
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-      - AssaultOpsUplink
-
-- type: listing
   id: UplinkAJ100
   name: uplink-aj100-name
   productEntity: BriefcaseWeaponAJ100Filled
@@ -1295,7 +1189,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1316,47 +1209,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
-
-- type: listing
-  id: UplinkVectorSuper
-  name: uplink-vector-super-name
-  description: uplink-vector-super-desc
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/SMGs/vector_super.rsi, state: icon }
-  productEntity: BriefcaseWeaponVectorFilled
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 8
-  cost:
-    Telecrystal: 10
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-
-- type: listing
-  id: UplinkVectorSuperBundle
-  name: uplink-vector-super-bundle-name
-  description: uplink-vector-super-bundle-desc
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/SMGs/vector_super.rsi, state: icon }
-  productEntity: ClothingBackpackDuffelSyndicateFilledVectorSuper
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 10
-  cost:
-    Telecrystal: 17
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkL6SawBundleMax
@@ -1368,7 +1220,7 @@
   discountDownTo:
     Telecrystal: 24
   cost:
-    Telecrystal: 30
+    Telecrystal: 28
   categories:
   - UplinkWeaponry
   conditions:
@@ -1376,25 +1228,6 @@
     blacklist:
       tags:
       - AssaultOpsUplink
-
-- type: listing
-  id: UplinkPowerpackDL6902
-  name: uplink-power-backpack-dl6902-name
-  productEntity: PowerpackDL6902
-  description: uplink-power-backpack-dl6902-desc
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 20
-  cost:
-    Telecrystal: 35
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkSIAR52
@@ -1414,7 +1247,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1435,60 +1267,7 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
-
-- type: listing
-  id: UplinkWeaponLaserMinigun
-  name: uplink-weapon-syndie-laser-minigun-name
-  productEntity: WeaponLaserMinigunBiocode
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Battery/laserminigun.rsi, state: icon }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 20
-  cost:
-    Telecrystal: 35
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-
-- type: listing
-  id: UplinkWeaponSyndieLaserGun
-  name: uplink-weapon-syndie-laser-gun-name
-  productEntity: WeaponSyndieLaserGunBiocode
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Battery/syndielasergun.rsi, state: icon }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 15
-  cost:
-    Telecrystal: 20
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-
-- type: listing
-  id: UplinkWeaponDragunov
-  name: uplink-weapon-ussp-dmr-name
-  description: uplink-weapon-ussp-dmr-desc
-  productEntity: BriefcaseWeaponDragunovFilled
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Snipers/dragunov/big.rsi, state: icon }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 10
-  cost:
-    Telecrystal: 12
-  categories:
-  - UplinkWeaponry
 
 - type: listing
   id: UplinkWeaponBauer127
@@ -1506,7 +1285,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 # region Hardsuits
 - type: listing
@@ -1693,7 +1471,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkHypo
@@ -1726,7 +1503,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1746,7 +1522,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1763,7 +1538,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkSyndicateRapier
@@ -1783,7 +1557,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkFireAxeFlaming
@@ -1798,6 +1571,10 @@
     Telecrystal: 8
   categories:
   - UplinkWeaponry
+  conditions:
+  - !type:BuyerJobCondition
+    whitelist:
+    - AtmosphericTechnician
 
 - type: listing
   id: UplinkHomerunBat
@@ -1806,34 +1583,11 @@
   productEntity: HomerunBat
   discountCategory: veryRareDiscounts
   discountDownTo:
-    Telecrystal: 2
-  cost:
-    Telecrystal: 4
-  categories:
-  - UplinkWeaponry
-
-- type: listing # Starlight
-  id: UplinkWeaponPistolStechkinBundle
-  name: uplink-stechkin-bundle-name
-  description: uplink-stechkin-bundle-desc
-  icon:
-    {
-      sprite: /Textures/_Starlight/Objects/Weapons/Guns/Pistols/aps.rsi,
-      state: icon,
-    }
-  productEntity: BigBoxSyndicateBundle
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 3
+    Telecrystal: 5
   cost:
     Telecrystal: 6
   categories:
-    - UplinkWeaponry
-  conditions:
-    - !type:StoreWhitelistCondition
-      blacklist:
-        tags:
-          - AssaultOpsUplink
+  - UplinkWeaponry
 
 - type: listing
   id: UplinkPolytrinicAcidChemistryBottle
@@ -1883,7 +1637,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       components:
       - SurplusBundle
 
@@ -1901,7 +1654,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1917,7 +1669,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -1944,19 +1695,37 @@
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
+
+- type: listing # Starlight
+  id: UplinkWeaponPistolStechkinBundle
+  name: uplink-stechkin-bundle-name
+  description: uplink-stechkin-bundle-desc
+  icon:
+    {
+      sprite: /Textures/_Starlight/Objects/Weapons/Guns/Pistols/aps.rsi,
+      state: icon,
+    }
+  productEntity: BigBoxSyndicateBundle
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 2
+  cost:
+    Telecrystal: 5
+  categories:
+    - UplinkWeaponry
 # region Mechs
 
 - type: listing
   id: UplinkDarkGygax
   name: uplink-mech-teleporter-assault-name
   description: uplink-mech-teleporter-assault-desc
-  icon: { sprite: Objects/Specific/Mech/gygax.rsi, state: darkgygax }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: darkgygax }
   productEntity: CrateCybersunDarkGygaxBundle
   discountCategory: rareDiscounts
   discountDownTo:
-    Telecrystal: 35
+    Telecrystal: 75
   cost:
-    Telecrystal: 60
+    Telecrystal: 100
   categories:
   - UplinkMechs
   conditions:
@@ -1965,6 +1734,8 @@
       tags:
       - NukeOpsUplink
     blacklist:
+      tags:
+      - LoneOpsUplink
       components:
       - SurplusBundle
 
@@ -1972,10 +1743,10 @@
   id: UplinkDarkGygaxLoneOps
   name: uplink-mech-teleporter-assault-name
   description: uplink-mech-teleporter-assault-desc
-  icon: { sprite: Objects/Specific/Mech/gygax.rsi, state: darkgygax }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: darkgygax }
   productEntity: CrateCybersunDarkGygaxBundle
   cost:
-    Telecrystal: 40
+    Telecrystal: 30
   categories:
   - UplinkMechs
   conditions:
@@ -1993,7 +1764,7 @@
   id: UplinkMaulerLoneOps
   name: uplink-mech-teleporter-heavy-name
   description: uplink-mech-teleporter-heavy-desc
-  icon: { sprite: Objects/Specific/Mech/mecha.rsi, state: mauler }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: mauler }
   productEntity: CrateCybersunMaulerBundle
   cost:
     Telecrystal: 45
@@ -2014,13 +1785,13 @@
   id: UplinkMauler
   name: uplink-mech-teleporter-heavy-name
   description: uplink-mech-teleporter-heavy-desc
-  icon: { sprite: Objects/Specific/Mech/mecha.rsi, state: mauler }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: mauler }
   productEntity: CrateCybersunMaulerBundle
   discountCategory: usualDiscounts
   discountDownTo:
-    Telecrystal: 60
-  cost:
     Telecrystal: 100
+  cost:
+    Telecrystal: 150
   categories:
   - UplinkMechs
   conditions:
@@ -2029,6 +1800,8 @@
       tags:
       - NukeOpsUplink
     blacklist:
+      tags:
+      - LoneOpsUplink
       components:
       - SurplusBundle
 
@@ -2052,7 +1825,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2072,7 +1844,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2095,7 +1866,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2118,7 +1888,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2141,7 +1910,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2164,7 +1932,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2187,7 +1954,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2196,27 +1962,11 @@
   id: UplinkWeaponMechCombatKord
   name: uplink-mech-equipment-kord-name
   description: uplink-mech-equipment-kord-desc
-  productEntity: SunriseCrateSyndicateKordBundle
+  productEntity: WeaponMechCombatKord
   cost:
-    Telecrystal: 12
+    Telecrystal: 15
   categories:
   - UplinkMechs
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-    blacklist:
-      components:
-      - SurplusBundle
-
-- type: listing
-  id: UplinkMechKordAmmo
-  productEntity: MagazineBoxBeltLight127
-  cost:
-    Telecrystal: 2
-  categories:
-  - UplinkAmmo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -2244,7 +1994,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2282,7 +2031,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
     blacklist:
       components:
       - SurplusBundle
@@ -2294,26 +2042,6 @@
   productEntity: WeaponMechCombatHeavyRifle
   cost:
     Telecrystal: 15
-  categories:
-  - UplinkMechs
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-    blacklist:
-      components:
-      - SurplusBundle
-
-- type: listing
-  id: UplinkMechUVM31
-  name: uplink-mech-equipment-uvm31-name
-  description: uplink-mech-equipment-uvm31-desc
-  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha_uvm31.rsi, state: mecha_uvm31 }
-  productEntity: WeaponMechCombatUVM31
-  cost:
-    Telecrystal: 14
   categories:
   - UplinkMechs
   conditions:
@@ -2368,6 +2096,25 @@
     Telecrystal: 5
   categories:
   - UplinkDisruption
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+    blacklist:
+      components:
+      - SurplusBundle
+
+- type: listing
+  id: UplinkWornWeaponsCrateNuke
+  name: uplink-worn-weapons-crate-nuke-name
+  description: uplink-worn-weapons-crate-nuke-desc
+  icon: { sprite: Structures/Storage/Crates/syndicate_secure.rsi, state: icon }
+  productEntity: CrateSyndicateWornWeapons
+  cost:
+    Telecrystal: 25
+  categories:
+  - UplinkLootBoxes
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -2497,6 +2244,7 @@
     Telecrystal: 1
   categories:
   - UplinkImplants
+
 # Jobs
 
 - type: listing
@@ -2752,8 +2500,8 @@
       - SurplusBundle
 
 - type: listing
-  id: UplinkPowerCageSyndicate
-  productEntity: PowerCageSyndicate
+  id: UplinkMechPower
+  productEntity: SunriseMechReactorBurnoutBox
   discountCategory: usualDiscounts
   discountDownTo:
     Telecrystal: 3
@@ -2846,7 +2594,7 @@
   id: UplinkDarkGygaxRoboticist
   name: uplink-mech-teleporter-assault-name
   description: uplink-mech-teleporter-assault-desc
-  icon: { sprite: Objects/Specific/Mech/gygax.rsi, state: darkgygax }
+  icon: { sprite: _Sunrise/Objects/Specific/Mech/mecha.rsi, state: darkgygax }
   productEntity: CrateCybersunDarkGygaxBundle
   discountCategory: usualDiscounts
   discountDownTo:
@@ -2894,61 +2642,12 @@
   discountDownTo:
     Telecrystal: 3
   cost:
-    Telecrystal: 5
+    Telecrystal: 6
   categories:
   - UplinkWeaponry
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
-
-- type: listing
-  id: UplinkWeaponShotgunMinotaur
-  name: uplink-minotaur-name
-  description: uplink-minotaur-desc
-  productEntity: BriefcaseWeaponMinotaurFilled
-  icon:
-    {
-      sprite: _Starlight/Objects/Weapons/Guns/Shotguns/minotaur.rsi,
-      state: icon,
-    }
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 12
-  cost:
-    Telecrystal: 15
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-      - AssaultOpsUplink
-
-- type: listing
-  id: UplinkWeaponShotgunMinotaurBundle
-  name: uplink-minotaur-bundle-name
-  description: uplink-minotaur-bundle-desc
-  productEntity: ClothingBackpackDuffelSyndicateFilledMinotaurShotgun
-  icon:
-    {
-      sprite: _Starlight/Objects/Weapons/Guns/Shotguns/minotaur.rsi,
-      state: icon,
-    }
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 15
-  cost:
-    Telecrystal: 20
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkWeaponPistolDeagle
@@ -2967,7 +2666,6 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
@@ -2988,14 +2686,13 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
   id: UplinkGrenadeLauncherM79
   name: uplink-grenade-launcher-m79-name
   description: uplink-grenade-launcher-m79-desc
-  icon: { sprite: _RMC14/Objects/Weapons/Guns/Launchers/m79/big.rsi, state: base }
+  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Launchers/m79_x48.rsi, state: icon }
   productEntity: BriefcaseWeaponM79Filled
   discountCategory: veryRareDiscounts
   discountDownTo:
@@ -3009,20 +2706,19 @@
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
       - AssaultOpsUplink
 
 - type: listing
   id: UplinkGrenadeLauncherGL70
   name: uplink-sunrise-grenade-launcher-gl70-name
   description: uplink-sunrise-grenade-launcher-gl70-desc
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/HMGs/gl-64/big.rsi, state: icon }
+  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Launchers/gl70/big.rsi, state: icon }
   productEntity: ClothingBackpackDuffelSyndicateFilledGrenadeLauncherGL70
   discountCategory: veryRareDiscounts
   discountDownTo:
     Telecrystal: 20
   cost:
-    Telecrystal: 30
+    Telecrystal: 28
   categories:
   - UplinkWeaponry
   conditions:
@@ -3030,7 +2726,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 # Cybernetics
 
@@ -3282,6 +2977,9 @@
       tags:
       - AssaultOpsUplink
       - NukeOpsUplink
+    blacklist:
+      tags:
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
@@ -3318,6 +3016,9 @@
       tags:
       - AssaultOpsUplink
       - NukeOpsUplink
+    blacklist:
+      tags:
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
@@ -3354,6 +3055,9 @@
       tags:
       - AssaultOpsUplink
       - NukeOpsUplink
+    blacklist:
+      tags:
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
@@ -3390,6 +3094,9 @@
       tags:
       - AssaultOpsUplink
       - NukeOpsUplink
+    blacklist:
+      tags:
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
@@ -3436,7 +3143,7 @@
   id: UplinkWeaponPistolDeagleGolden
   name: uplink-goldendeagle-name
   description: uplink-goldendeagle-desc
-  productEntity: WeaponPistolDeagleGoldenBiocode
+  productEntity: WeaponPistolDeagleGolden
   discountCategory: rareDiscounts
   discountDownTo:
     Telecrystal: 10
@@ -3555,7 +3262,6 @@
   - !type:StoreWhitelistCondition
     blacklist:
       tags:
-      - LoneOpsUplink
       - NukeOpsUplink
 
 - type: listing
@@ -3571,7 +3277,6 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
-      - LoneOpsUplink
       - NukeOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
@@ -3606,7 +3311,6 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
 
 - type: listing
   id: UplinkClothingOuterElegantArmorRaidNuke
@@ -3622,7 +3326,6 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
-      - LoneOpsUplink
       - NukeOpsUplink
 
 - type: listing

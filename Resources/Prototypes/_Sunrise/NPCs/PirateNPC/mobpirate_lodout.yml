@@ -192,24 +192,6 @@
     pocket2: ChemistryBottleSaline
 
 - type: startingGear
-  id: MobPirateT1BombardierFireGear
-  equipment:
-    gloves: ClothingHandsBombadaPirateT1
-    belt: WaistbagBoxTier1Grenade
-    shoes: ClothingShoesBootsCowboyBrownFilled
-    pocket1: PiratePouchTier1FireBomb
-    pocket2: ImprovisedGrenadeFirebomb
-
-- type: startingGear
-  id: MobPirateT1BombardierPipeGear
-  equipment:
-    gloves: ClothingHandsBombadaPirateT1
-    belt: WaistbagBoxTier1Grenade
-    shoes: ClothingShoesBootsCowboyWhiteFilled
-    pocket1: PiratePouchTier1FireBomb
-    pocket2: ImprovisedGrenadePipebomb
-
-- type: startingGear
   id: MobPirateT1BombardierGlassGear
   equipment:
     gloves: ClothingHandsBombadaPirateT1
@@ -235,7 +217,7 @@
     back: ClothingBackpackMessengerMeleeT2
     pocket1: EmergencyMedipen
     pocket2: Stimpack
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT2CutlassGear
@@ -253,7 +235,7 @@
     gloves: ClothingSledgehammer
     pocket1: Sledgehammer
     pocket2: MedkitCombatFilled
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT2GauntletDrillGear
@@ -398,23 +380,7 @@
     belt: ClothingBeltAssaultT3MG
     pocket1: StimkitFilled
     pocket2: AutoMenderBruteFilled
-    shoes: ClothingShoesBootsMagCombat
-
-- type: startingGear
-  id: MobPirateT3LaserSMGGear
-  equipment:
-    gloves: ClothingHandsSMGLaser
-    belt: ClothingBeltSyndieWebbingTier3SMGLaser
-    back: OxygenTankFilled
-    shoes: ClothingShoesBootsMagCombat
-
-- type: startingGear
-  id: MobPirateT3LaserCannonGear
-  equipment:
-    gloves: ClothingHandsSyndieLaserGun
-    belt: ClothingBeltSyndieWebbingTier3Cannon
-    back: OxygenTankFilled
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT3DMRGear
@@ -442,16 +408,43 @@
     belt: ClothingBeltMercenaryWebbingRangedT3
     pocket1: PouchAmmo
     pocket2: BrutepackAdvanced1
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT3SMGGear
   equipment:
-    gloves: ClothingHandsSMGVectorSuper
+    gloves: ClothingHandsNoGloves
     belt: ClothingBeltSyndieWebbingTier3SMG
     pocket1: PouchAmmoFilledPistol40
     pocket2: MagazinePistol40SubMachineGunSP
     shoes: ClothingShoesBootsJackFilled
+
+- type: startingGear
+  id: MobPirateT3SovietSniperGear
+  equipment:
+    gloves: ClothingHandsDragunov
+    back: ClothingBackDuffelMercenaryTier3Sniper
+    pocket1: PouchAmmoFilledPistol40
+    pocket2: WeaponPistolM1911
+    shoes: ClothingShoesBootsMagPirate
+
+- type: startingGear
+  id: MobPirateT1BombardierFireGear
+  equipment:
+    gloves: ClothingHandsBombadaPirateT1
+    belt: WaistbagBoxTier1Grenade
+    shoes: ClothingShoesBootsCowboyBlackFilled
+    pocket1: PiratePouchTier1FireBomb
+    pocket2: FireBomb
+
+- type: startingGear
+  id: MobPirateT1BombardierPipeGear
+  equipment:
+    gloves: ClothingHandsBombadaPirateT1
+    belt: WaistbagBoxTier1Grenade
+    shoes: ClothingShoesBootsCowboyBlackFilled
+    pocket1: PiratePouchTier1FireBomb
+    pocket2: PipeBomb
 
 - type: startingGear
   id: MobPirateT3SniperGear
@@ -459,16 +452,35 @@
     gloves: ClothingHandsDragunov
     back: ClothingBackDuffelMercenaryTier3Sniper
     pocket1: PouchAmmoFilledPistol40
-    pocket2: WeaponPistolVP78
-    shoes: ClothingShoesBootsMagCombat
+    pocket2: WeaponPistolM1911
+    shoes: ClothingShoesBootsMagPirate
+
+- type: startingGear
+  id: MobPirateT3LaserSMGGear
+  equipment:
+    gloves: ClothingHandsNoGloves
+    belt: ClothingBeltSyndieWebbingTier3SMG
+    pocket1: PouchAmmoFilledPistol40
+    pocket2: MagazinePistol40SubMachineGunSP
+    shoes: ClothingShoesBootsJackFilled
+
+- type: startingGear
+  id: MobPirateT3LaserCannonGear
+  equipment:
+    gloves: ClothingHandsSKM24S
+    back: ClothingBackPirateMessengerT3SKM24
+    belt: ClothingBeltMilitaryWebbingT3Rifle
+    pocket1: PouchAmmo
+    pocket2: BrutepackAdvanced1
+    shoes: ClothingShoesBootsJackFilled
 
 - type: startingGear
   id: MobPirateT3MedicGear
   equipment:
-    gloves: ClothingHandsSMGVectorSuper
+    gloves: ClothingHandsNoGloves
     back: ClothingBackDuffelMercenaryTier3Medic
     belt: ClothingBeltMedicalFilled
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
     pocket1: HandheldHealthAnalyzer
     pocket2: StimkitFilled
 
@@ -479,7 +491,7 @@
     back: ClothingBackDuffelMercenaryTier3Grenade
     pocket1: PouchExplosiveFilled
     pocket2: PouchExplosiveFilled
-    shoes: ClothingShoesBootsMagCombat
+    shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
   id: MobPirateT2MechGear

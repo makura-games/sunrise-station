@@ -6,8 +6,11 @@ using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
+using Content.Shared._Sunrise.TradeStation; // Sunrise-Edit: deposit funds into the ATS account.
+using Content.Shared.UserInterface; // Sunrise-Edit: check black market access.
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
+using Content.Shared.HijackBeacon; // Sunrise-Edit: handle the ATS hijack.
 using Content.Shared.Interaction;
 using Content.Shared.Labels.Components;
 using Content.Shared.Paper;
@@ -35,6 +38,11 @@ namespace Content.Server.Cargo.Systems
             SubscribeLocalEvent<CargoOrderConsoleComponent, ComponentInit>(OnInit);
             SubscribeLocalEvent<CargoOrderConsoleComponent, InteractUsingEvent>(OnInteractUsing);
             SubscribeLocalEvent<CargoOrderConsoleComponent, GotEmaggedEvent>(OnEmagged);
+            SubscribeLocalEvent<SunriseTradeStationConsoleComponent, ActivatableUIOpenAttemptEvent>(OnTradeStationUiAttempt); // Sunrise-Edit
+            SubscribeLocalEvent<SunriseTradeStationConsoleComponent, BoundUserInterfaceMessageAttempt>(OnTradeStationUiMessageAttempt); // Sunrise-Edit
+            SubscribeLocalEvent<SunriseTradeStationConsoleComponent, SunriseTradeStationSyndicateRequest>(OnTradeStationSyndicateRequest); // Sunrise-Edit
+            SubscribeLocalEvent<SunriseTradeStationConsoleComponent, BoundUIOpenedEvent>(OnTradeStationSyndicateUiOpened); // Sunrise-Edit
+            SubscribeLocalEvent<TradeStationComponent, TradeStationHijackedEvent>(OnTradeStationHijacked); // Sunrise-Edit
         }
 
         private void OnInteractUsingCash(EntityUid uid, CargoOrderConsoleComponent component, ref InteractUsingEvent args)
@@ -45,6 +53,10 @@ namespace Content.Server.Cargo.Systems
                 return;
 
             var stationUid = _station.GetOwningStation(args.Used);
+
+            // Sunrise-Edit: visitors may carry cash from another station.
+            if (_station.GetOwningStation(uid) is { } consoleStation && HasComp<SunriseTradeStationAccountComponent>(consoleStation))
+                stationUid = consoleStation;
 
             if (!TryComp(stationUid, out StationBankAccountComponent? bank))
                 return;
@@ -94,6 +106,22 @@ namespace Content.Server.Cargo.Systems
 
         private void OnInteractUsing(EntityUid uid, CargoOrderConsoleComponent component, ref InteractUsingEvent args)
         {
+            // Sunrise edit start - the ATS console and account must be used together.
+            var tradeConsole = HasComp<SunriseTradeStationConsoleComponent>(uid);
+            var tradeAccount = HasComp<SunriseTradeStationAccountComponent>(_station.GetOwningStation(uid));
+            if (tradeConsole != tradeAccount || (tradeAccount && HasComp<CargoSlipComponent>(args.Used)))
+                return;
+            // Sunrise edit end
+
+            // Sunrise edit start - direct interaction also requires a pirate ID card.
+            if (!CanUseTradeStationBlackMarket(uid, args.User))
+            {
+                _popup.PopupCursor(Loc.GetString("cargo-console-order-not-allowed"), args.User);
+                args.Handled = true;
+                return;
+            }
+            // Sunrise edit end
+
             if (HasComp<CashComponent>(args.Used))
             {
                 OnInteractUsingCash(uid, component, ref args);
@@ -107,6 +135,7 @@ namespace Content.Server.Cargo.Systems
         private void OnInit(EntityUid uid, CargoOrderConsoleComponent orderConsole, ComponentInit args)
         {
             var station = _station.GetOwningStation(uid);
+
             UpdateOrderState(uid, station);
         }
 
@@ -114,6 +143,16 @@ namespace Content.Server.Cargo.Systems
         {
             if (!_emag.CompareFlag(args.Type, EmagType.Interaction))
                 return;
+
+            // Sunrise edit start - the temporary black market requires a pirate ID card.
+            if (HasComp<SunriseTradeStationConsoleComponent>(ent))
+            {
+                ActivateTradeStationBlackMarket(ent);
+                args.Handled = true;
+                args.Repeatable = true;
+                return;
+            }
+            // Sunrise edit end
 
             if (_emag.CheckFlag(ent, EmagType.Interaction))
                 return;
@@ -142,6 +181,10 @@ namespace Content.Server.Cargo.Systems
             if (args.Actor is not { Valid: true } player)
                 return;
 
+            // Sunrise-Edit: ATS orders do not require separate approval.
+            if (HasComp<SunriseTradeStationConsoleComponent>(uid))
+                return;
+
             if (component.Mode != CargoOrderConsoleMode.DirectOrder)
                 return;
 
@@ -154,6 +197,10 @@ namespace Content.Server.Cargo.Systems
 
             var station = _station.GetOwningStation(uid);
 
+            // Sunrise-Edit: approving other orders must not bypass ATS rules.
+            if (HasComp<SunriseTradeStationAccountComponent>(station))
+                return;
+
             // No station to deduct from.
             if (!TryComp(station, out StationBankAccountComponent? bank) ||
                 !TryComp(station, out StationDataComponent? stationData) ||
@@ -165,11 +212,9 @@ namespace Content.Server.Cargo.Systems
             }
 
             // Find our order again. It might have been dispatched or approved already
-            var order = orderDatabase.Orders[component.Account].Find(order => args.OrderId == order.OrderId && !order.Approved);
-            if (order == null || !ProtoMan.Resolve(order.Account, out var account))
-            {
+            if (!TryFindUnapprovedOrder(orderDatabase, component.Account, args.OrderId, out var orders, out var order) ||
+                !ProtoMan.Resolve(order.Account, out var account))
                 return;
-            }
 
             // Invalid order
             if (!ProtoMan.Resolve(order.Product, out var product))
@@ -269,12 +314,12 @@ namespace Content.Server.Cargo.Systems
                 LogImpact.Low,
                 $"{ToPrettyString(player):user} approved order [orderId:{order.OrderId}, quantity:{order.OrderQuantity}, product:{order.Product}, requester:{order.Requester}, reason:{order.Reason}] on account {order.Account} with balance at {accountBalance}");
 
-            orderDatabase.Orders[component.Account].Remove(order);
+            orders.Remove(order);
             UpdateBankAccount((station.Value, bank), -cost, order.Account);
             UpdateOrders(station.Value);
         }
 
-        private EntityUid? TryFulfillOrder(Entity<StationDataComponent> stationData, ProtoId<CargoAccountPrototype> account, CargoOrderData order, StationCargoOrderDatabaseComponent orderDatabase)
+        private EntityUid? TryFulfillOrder(Entity<StationDataComponent> stationData, ProtoId<CargoAccountPrototype> account, CargoOrderData order, StationCargoOrderDatabaseComponent orderDatabase, string? invoiceOverride = null) // Sunrise-Edit: ATS invoices depend on the catalogue.
         {
             // Sunrise-Edit
             //_listEnts.Clear();
@@ -294,7 +339,7 @@ namespace Content.Server.Cargo.Systems
                     {
                         var coordinates = new EntityCoordinates(gridUid, pad.Transform.LocalPosition); // Sunrise-Edit
 
-                        if (FulfillOrder(order, account, coordinates, orderDatabase.PrinterOutput))
+                        if (FulfillOrder(order, account, coordinates, invoiceOverride ?? orderDatabase.PrinterOutput)) // Sunrise-Edit: use the selected ATS invoice.
                         {
                             tradeDestination = gridUid; // Sunrise-Edit
                             order.NumDispatched++;
@@ -378,10 +423,17 @@ namespace Content.Server.Cargo.Systems
             if (args.Actor is not { Valid: true } player)
                 return;
 
+            if (!CanUseTradeStationBlackMarket(uid, player)) // Sunrise-Edit: check access for every order.
+                return;
+
             if (args.Amount <= 0)
                 return;
 
             var stationUid = _station.GetOwningStation(uid);
+
+            // Sunrise-Edit: ordinary consoles and ATS consoles cannot spend each other's funds.
+            if (HasComp<SunriseTradeStationConsoleComponent>(uid) != HasComp<SunriseTradeStationAccountComponent>(stationUid))
+                return;
 
             if (!TryGetOrderDatabase(stationUid, out var orderDatabase))
                 return;
@@ -395,8 +447,16 @@ namespace Content.Server.Cargo.Systems
                 return;
             }
 
-            if (!GetAvailableProducts((uid, component)).Contains(args.CargoProductId))
+            if (!GetAvailableProducts((uid, component)).Contains(args.CargoProductId) &&
+                !(args.CargoProductId == SunriseTradeStationPricing.SyndicateProduct && CanUseTradeStationSyndicate(uid, player))) // Sunrise-Edit
                 return;
+
+            // Sunrise-Edit: ATS orders are paid immediately without cargo approval.
+            if (HasComp<SunriseTradeStationAccountComponent>(stationUid))
+            {
+                TryPurchaseTradeStationOrder(uid, component, args, product, stationUid.Value, bank, orderDatabase);
+                return;
+            }
 
             if (component.Mode == CargoOrderConsoleMode.PrintSlip)
             {
@@ -437,6 +497,9 @@ namespace Content.Server.Cargo.Systems
             if (!TryComp<StationCargoOrderDatabaseComponent>(station, out var orderDatabase))
                 return;
 
+            if (!orderDatabase.Orders.ContainsKey(console.Account)) // Sunrise-Edit: another station may not have the ATS account.
+                return;
+
             if (_uiSystem.HasUi(consoleUid, CargoConsoleUiKey.Orders))
             {
                 _uiSystem.SetUiState(consoleUid,
@@ -460,12 +523,13 @@ namespace Content.Server.Cargo.Systems
             if (!TryComp<StationBankAccountComponent>(station, out var bank))
                 return [];
 
-            var ourOrders = station.Comp.Orders[console.Comp.Account];
+            var ourOrders = GetOrderListOrEmpty(station.Comp, console.Comp.Account);
 
             if (console.Comp.Account == bank.PrimaryAccount)
                 return ourOrders;
 
-            var otherOrders = station.Comp.Orders[bank.PrimaryAccount].Where(order => order.Account == console.Comp.Account);
+            var primaryOrders = GetOrderListOrEmpty(station.Comp, bank.PrimaryAccount);
+            var otherOrders = primaryOrders.Where(order => order.Account == console.Comp.Account);
 
             return ourOrders.Concat(otherOrders).ToList();
         }
@@ -500,7 +564,7 @@ namespace Content.Server.Cargo.Systems
             if (!TryComp<StationBankAccountComponent>(station, out var bank))
                 return amount;
 
-            foreach (var order in station.Comp.Orders[account])
+            foreach (var order in GetOrderListOrEmpty(station.Comp, account))
             {
                 if (!order.Approved)
                     continue;
@@ -510,7 +574,7 @@ namespace Content.Server.Cargo.Systems
             if (account == bank.PrimaryAccount)
                 return amount;
 
-            foreach (var order in station.Comp.Orders[bank.PrimaryAccount])
+            foreach (var order in GetOrderListOrEmpty(station.Comp, bank.PrimaryAccount))
             {
                 if (order.Account != account)
                     continue;
@@ -572,7 +636,8 @@ namespace Content.Server.Cargo.Systems
 
         private bool TryAddOrder(EntityUid dbUid, ProtoId<CargoAccountPrototype> account, CargoOrderData data, StationCargoOrderDatabaseComponent component)
         {
-            component.Orders[account].Add(data);
+            var orders = EnsureOrderList(component, account);
+            orders.Add(data);
             UpdateOrders(dbUid);
             return true;
         }
@@ -586,11 +651,9 @@ namespace Content.Server.Cargo.Systems
 
         public void RemoveOrder(EntityUid dbUid, ProtoId<CargoAccountPrototype> account, int index, StationCargoOrderDatabaseComponent orderDB)
         {
-            var sequenceIdx = orderDB.Orders[account].FindIndex(order => order.OrderId == index);
-            if (sequenceIdx != -1)
-            {
-                orderDB.Orders[account].RemoveAt(sequenceIdx);
-            }
+            if (!TryRemoveOrder(orderDB, account, index))
+                return;
+
             UpdateOrders(dbUid);
         }
 
@@ -604,22 +667,7 @@ namespace Content.Server.Cargo.Systems
 
         private static bool PopFrontOrder(StationCargoOrderDatabaseComponent orderDB, ProtoId<CargoAccountPrototype> account, [NotNullWhen(true)] out CargoOrderData? orderOut)
         {
-            var orderIdx = orderDB.Orders[account].FindIndex(order => order.Approved);
-            if (orderIdx == -1)
-            {
-                orderOut = null;
-                return false;
-            }
-
-            orderOut = orderDB.Orders[account][orderIdx];
-            orderOut.NumDispatched++;
-
-            if (orderOut.NumDispatched >= orderOut.OrderQuantity)
-            {
-                // Order is complete. Remove from the queue.
-                orderDB.Orders[account].RemoveAt(orderIdx);
-            }
-            return true;
+            return TryPopFrontOrder(orderDB, account, out orderOut);
         }
 
         /// <summary>

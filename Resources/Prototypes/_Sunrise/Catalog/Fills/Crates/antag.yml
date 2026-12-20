@@ -79,8 +79,8 @@
     containers:
       entity_storage: !type:AllSelector
         children:
-        - id: CannonBallGrapeshotMini
-          amount: 8
+        - id: MagazineCannonBallMini
+          amount: 2
         - id: CannonBallMini
           amount: 8
 
@@ -122,16 +122,3 @@
         - id: ClothingOuterEVASuitPirate
         - id: DoubleEmergencyNitrogenTankFilled
         - id: DoubleEmergencyOxygenTankFilled
-
-- type: entity
-  id: CrateSyndicateSuperSurplusBundleAgent
-  parent: [ CrateSyndicate, StorePresetUplink, BaseSyndicateContraband ]
-  name: Syndicate super surplus crate
-  description: Contains 125 telecrystals worth of completely random Syndicate items.
-  suffix: Agent
-  components:
-  - type: SurplusBundle
-    totalPrice: 125
-  - type: Tag
-    tags:
-    - SyndieAgentUplink

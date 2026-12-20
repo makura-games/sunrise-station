@@ -154,10 +154,6 @@ construction-graph-tag-gygax-weapon-control-and-targeting-module = модуль 
 construction-graph-tag-durand-central-control-module = модуль центрального управления
 construction-graph-tag-durand-peripherals-control-module = модуль управления периферией
 construction-graph-tag-durand-weapon-control-and-targeting-module = модуль управления оружием и наведения
-# Phazon
-construction-graph-tag-phazon-central-control-module = модуль центрального управления
-construction-graph-tag-phazon-peripherals-control-module = модуль управления периферией
-construction-graph-tag-phazon-weapon-control-and-targeting-module = модуль управления оружием и наведения
 step-trashgun-smallbattery = малая батарея
 step-trashgun-pipe = труба
 step-powercage-name = энергоблок
@@ -166,7 +162,6 @@ construction-graph-tag-exosuit-thruster = двигатель экзокостю�
 construction-graph-tag-phasic-scanning-module = модуль фазового сканирования
 construction-graph-tag-capacitor = конденсатор
 construction-graph-tag-any-anomaly-core = любое ядро аномалии
-construction-graph-tag-phazon-armor-plates = бронеплиты
 construction-graph-tag-durand-armor-plates = бронеплиты
 construction-graph-tag-gygax-armor-plates = бронеплиты
 # Полы (floor tiles)
@@ -186,11 +181,9 @@ construction-graph-tag-shell-shotgun-improvised-uranium-desc = описание 
 construction-graph-tag-shell-shotgun-coin = гильза дробовика с монетой
 construction-graph-tag-shell-shotgun-coin-desc = описание гильзы дробовика с монетой
 construction-graph-tag-upgradeflaregun = улучшение сигнального пистолета
-construction-graph-tag-upgradedrozd = улучшение Дрозда
 construction-graph-tag-upgradelecter = улучшение Лектера
 construction-graph-tag-ModularReceiverAuto = автоматический модульный ресивер
 construction-graph-tag-coin = монета
-construction-graph-tag-webvest = улучшение бронежилета СБ
 construction-graph-tag-stbvest = улучшение бронежилета СБ
 construction-graph-tag-pltvest = улучшение бронежилета СБ
 construction-graph-tag-absrbvest = улучшение бронежилета СБ
@@ -283,3 +276,8 @@ construction-graph-tag-energy-sword-desc = описание энергетиче
 construction-graph-tag-ground-cannabis-vita-desc = описание молотой каннабис вита
 # New tag
 construction-graph-tag-smokeablejointvita = курительный косяк вита
+
+construction-graph-tag-phazon-central-control-module = центральный модуль управления Phazon
+construction-graph-tag-phazon-peripherals-control-module = периферийный модуль управления Phazon
+construction-graph-tag-phazon-weapon-control-and-targeting-module = модуль управления оружием и наведения Phazon
+construction-graph-tag-phazon-armor-plates = броневые плиты Phazon

@@ -83,7 +83,7 @@
   table: !type:GroupSelector
     children:
     - id: CableApcExtension
-    - id: AirlockSyndicatePirateLocked
+    - id: SunriseAirlockPirate
       weight: 5
     - id: SunriseAirlockPirateRandomSpawner
     - id: ScrapAirlock1
@@ -101,7 +101,7 @@
   table: !type:GroupSelector
     children:
     - id: CableApcExtension
-    - id: AirlockSyndicatePirateLocked
+    - id: SunriseAirlockPirate
     - id: SunriseAirlockPirateRandomSpawner
     - id: LandMineModular
       prob: 0.09
@@ -116,8 +116,6 @@
       weight: 0.25
     - id: StationMapBroken
       weight: 0.15
-    - id: ComputerPirateExchangerWallmountExpedition
-      weight: 0.5
     - id: DefibrillatorCabinetFilled
       weight: 0.5
     - id: DefibrillatorCabinetFilledOpen

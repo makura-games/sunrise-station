@@ -1505,6 +1505,29 @@
       params:
         volume: 100
 
+- type: entity
+  parent: BasePlushie
+  id: PlushieImpala
+  components:
+    - type: Sprite
+      state: impala
+      sprite: _Sunrise/Objects/Fun/toys.rsi
+    - type: EmitSoundOnUse
+      sound:
+        path: /Audio/Animals/fox_squeak.ogg
+    - type: EmitSoundOnLand
+      sound:
+        path: /Audio/Animals/fox1.ogg
+    - type: EmitSoundOnActivate
+      sound:
+        path: /Audio/Animals/fox_squeak.ogg
+    - type: EmitSoundOnTrigger
+      sound:
+        path: /Audio/Animals/fox_squeak.ogg
+    - type: EmitSoundOnCollide
+      sound:
+        path: /Audio/Animals/fox1.ogg
+
 # region Figurine
 # Только для Фигурок. Покусаю!
 - type: entity

@@ -1,23 +1,5 @@
 - type: entity
-  parent: [ClothingShoesBootsMagBase, ClothingShoesBootsCombat, BaseSecurityContraband]
-  id: ClothingShoesBootsMagCombat
-  name: combat magboots
-  description: Combat magnetic boots, often used during extravehicular activity to ensure the user remains safely attached to the vehicle.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Clothing/Shoes/magboots_combat.rsi
-    state: icon
-  - type: Clothing
-    sprite: _Sunrise/Clothing/Shoes/magboots_combat.rsi
-  - type: Magboots
-  - type: ClothingSpeedModifier
-    walkModifier: 0.9
-    sprintModifier: 0.9
-  - type: ClothingSlowOnDamageModifier
-    modifier: 0.5
-
-- type: entity
-  parent: ClothingShoesBootsMagCombat
+  parent: [ BaseMinorContraband, ClothingShoesBootsMagBase, ClothingShoesBootsCombat ]
   id: ClothingShoesBootsMagPirate
   name: pirate magboots
   description: Repainted combat magnets to match the colors of pirates.
@@ -28,6 +10,11 @@
   - type: Clothing
     sprite: _Sunrise/Clothing/Shoes/magboots_pirate.rsi
   - type: Magboots
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: ClothingSlowOnDamageModifier
+    modifier: 0.5
 
 - type: entity
   abstract: true
@@ -134,7 +121,7 @@
     walkModifier: 0.75
     sprintModifier: 0.7
   - type: ClothingSlowOnDamageModifier
-    modifier: 0.75
+    modifier: 0.5
 
 - type: entity
   parent: ClothingShoesBootsMagBase
