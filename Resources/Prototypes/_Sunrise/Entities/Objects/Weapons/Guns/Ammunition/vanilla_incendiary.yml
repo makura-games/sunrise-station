@@ -1,0 +1,189 @@
+- type: entity
+  id: SunriseVanillaCartridgePistolIncendiary
+  parent: CartridgePistolIncendiary
+  name: ancient incendiary cartridge
+  description: An ancient cartridge from the era of the Wizards' Federation.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    proto: BulletPistolIncendiary
+
+- type: entity
+  id: SunriseVanillaCartridgeMagnumIncendiary
+  parent: CartridgeMagnumIncendiary
+  name: ancient incendiary cartridge
+  description: An ancient cartridge from the era of the Wizards' Federation.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    proto: BulletMagnumIncendiary
+
+- type: entity
+  id: SunriseVanillaCartridgeLightRifleIncendiary
+  parent: CartridgeLightRifleIncendiary
+  name: ancient incendiary cartridge
+  description: An ancient cartridge from the era of the Wizards' Federation.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    proto: BulletLightRifleIncendiary
+
+- type: entity
+  id: SunriseVanillaCartridgeRifleIncendiary
+  parent: CartridgeRifleIncendiary
+  name: ancient incendiary cartridge
+  description: An ancient cartridge from the era of the Wizards' Federation.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    proto: BulletRifleIncendiary
+
+- type: entity
+  id: SunriseVanillaCartridgeRifleHeavyIncendiary
+  parent: CartridgeRifleHeavyIncendiary
+  name: ancient incendiary cartridge
+  description: An ancient cartridge from the era of the Wizards' Federation.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    proto: BulletRifleHeavyIncendiary
+
+- type: entity
+  id: SunriseVanillaCartridgeHeavyRifleRIncendiary
+  parent: CartridgeHeavyRifleRIncendiary
+  name: ancient incendiary cartridge
+  description: An ancient cartridge from the era of the Wizards' Federation.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    proto: BulletRifleHeavyIncendiary
+
+- type: entity
+  id: SunriseVanillaMagazinePistolIncendiary
+  parent: MagazinePistolIncendiary
+  name: ancient pistol incendiary magazine
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgePistolIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaMagazinePistolSubMachineGunIncendiary
+  parent: MagazinePistolSubMachineGunIncendiary
+  name: ancient SMG incendiary magazine
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgePistolIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaMagazinePistolSubMachineGunTopMountedIncendiary
+  parent: MagazinePistolSubMachineGunTopMountedIncendiary
+  name: ancient WT550 incendiary magazine
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgePistolIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaSpeedLoaderMagnumIncendiary
+  parent: SpeedLoaderMagnumIncendiary
+  name: ancient magnum incendiary magazine
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgeMagnumIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaMagazineLightRifleIncendiary
+  parent: MagazineLightRifleIncendiary
+  name: ancient light rifle incendiary magazine
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgeLightRifleIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaMagazineRifleIncendiary
+  parent: MagazineRifleIncendiary
+  name: ancient rifle incendiary magazine
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgeRifleIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaMagazineRifleHeavyIncendiary
+  parent: MagazineRifleHeavyIncendiary
+  name: ancient heavy rifle incendiary magazine
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgeRifleHeavyIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaShellShotgunIncendiary
+  parent: ShellShotgunIncendiary
+  name: ancient incendiary shotgun shell
+  description: An ancient cartridge from the era of the Wizards' Federation.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    proto: PelletShotgunIncendiarySpread
+
+- type: entity
+  id: SunriseVanillaMagazineShotgunIncendiary
+  parent: MagazineShotgunIncendiary
+  name: ancient incendiary shotgun drum
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaShellShotgunIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaSpeedLoaderShotgunIncendiary
+  parent: SpeedLoaderShotgunIncendiary
+  name: ancient incendiary shotgun speedloader
+  description: An ancient speedloader from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaShellShotgunIncendiary
+  - type: Sprite
+    color: "#713c1c"
+
+- type: entity
+  id: SunriseVanillaMagazineDragunovIncendiary
+  parent: MagazineDragunovIncendiary
+  name: ancient Dragunov incendiary magazine
+  description: An ancient magazine from the era of the Wizards' Federation, still stocked with old munitions.
+  suffix: Ancient
+  components:
+  - type: BallisticAmmoProvider
+    proto: SunriseVanillaCartridgeHeavyRifleRIncendiary
+  - type: Sprite
+    color: "#713c1c"

@@ -12,8 +12,8 @@
 
 - type: department # Sunrise-Blueshield
   id: BlueShield
-  name: department-Blueshield
-  description: department-Blueshield-description
+  name: department-blueshield
+  description: department-blueshield-description
   color: "#0f4e81"
   roles:
     - BlueShieldEnsign

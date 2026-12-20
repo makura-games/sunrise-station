@@ -150,6 +150,7 @@ class WorkflowTests(unittest.TestCase):
         cls.disabled_packaging_workflow = (REPO_ROOT / ".github" / "workflows" / "test-packaging.yml").read_text(encoding="utf-8-sig")
         cls.packaging_script = (CI_DIR / "check_packaging_paths.py").read_text(encoding="utf-8")
         cls.signal_workflow = (REPO_ROOT / ".github" / "workflows" / "sunrise-auto-draft-review-state-changed.yml").read_text(encoding="utf-8")
+        cls.pr_signal_workflow = (REPO_ROOT / ".github" / "workflows" / "sunrise-pr-events.yml").read_text(encoding="utf-8")
         cls.coderabbit = (REPO_ROOT / ".coderabbit.yaml").read_text(encoding="utf-8")
 
     def test_privileged_workflow_runs_python_with_app_token(self):
@@ -167,14 +168,20 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", self.workflow)
         self.assertIn("queue: max", self.workflow)
         self.assertIn('cron: "7/10 * * * *"', self.workflow)
-        self.assertIn("github.event.action != 'converted_to_draft'", self.workflow)
-        self.assertIn("github.event.action != 'ready_for_review'", self.workflow)
-        self.assertIn("github.event.sender.type != 'Bot'", self.workflow)
+        self.assertNotIn("pull_request_target", self.workflow)
+
+    def test_pull_request_events_use_unprivileged_signal(self):
+        self.assertIn("  pull_request:\n", self.pr_signal_workflow)
+        self.assertNotIn("pull_request_target", self.pr_signal_workflow)
+        self.assertNotIn("secrets.", self.pr_signal_workflow)
+        self.assertIn("github.event.action != 'converted_to_draft'", self.pr_signal_workflow)
+        self.assertIn("github.event.action != 'ready_for_review'", self.pr_signal_workflow)
+        self.assertIn("github.event.sender.type != 'Bot'", self.pr_signal_workflow)
 
     def test_review_events_and_coderabbit_settings_are_preserved(self):
         self.assertIn("pull_request_review:", self.signal_workflow)
         self.assertNotIn("secrets.", self.signal_workflow)
-        self.assertIn('workflows: ["PR: Automatic Draft Management - Review Events", "Build & Test Debug", "YAML Linter"]', self.workflow)
+        self.assertIn('workflows: ["PR: Automatic Draft Management - Review Events", "PR Events", "Build & Test Debug", "YAML Linter"]', self.workflow)
         self.assertIn("request_changes_workflow: false", self.coderabbit)
         self.assertIn("fail_commit_status: true", self.coderabbit)
         self.assertIn("drafts: true", self.coderabbit)
@@ -857,6 +864,18 @@ class RuntimeTests(unittest.TestCase):
                 "owner": "example", "repo": "repo", "event_name": "status", "payload": {"sha": "sha"},
             }, core=Core())
             self.assertEqual(status.target_pull_request_numbers(), [3])
+            for conclusion, expected in (("success", [3]), ("skipped", [])):
+                with self.subTest(conclusion=conclusion):
+                    signal = AutoDraft(github=Targets(), context={
+                        "owner": "example", "repo": "repo", "event_name": "workflow_run",
+                        "payload": {"workflow_run": {
+                            "name": "PR Events",
+                            "conclusion": conclusion,
+                            "pull_requests": [],
+                            "head_sha": "sha",
+                        }},
+                    }, core=Core())
+                    self.assertEqual(signal.target_pull_request_numbers(), expected)
 
     def test_full_sync_converts_unresolved_coderabbit_comment_to_draft(self):
         class RuntimeGitHub:
@@ -952,8 +971,12 @@ class RuntimeTests(unittest.TestCase):
         context = {
             "owner": "example",
             "repo": "repo",
-            "event_name": "pull_request_target",
-            "payload": {"pull_request": {"number": 1}},
+            "event_name": "workflow_run",
+            "payload": {"workflow_run": {
+                "name": "PR Events",
+                "conclusion": "success",
+                "pull_requests": [{"number": 1}],
+            }},
             "run_id": "7",
         }
         with patch.dict(os.environ, {"AUTO_DRAFT_APP_SLUG": "autodraft"}):

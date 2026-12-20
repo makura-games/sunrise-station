@@ -1,5 +1,5 @@
 ---
-name: SS14 Graphics Shaders
+name: ss14-graphics-shaders
 description: An in-depth practical guide to SS14 and SWSL shaders: syntax, presets, built-in variables/functions, parameters, debugging and architectural solutions. Use it for tasks about shader prototype, uniform, light_mode/blend_mode, stencil, compatibility and GPU effects.
 ---
 
@@ -27,7 +27,7 @@ If the task is about the lifecycle of overlays, `OverlaySpace`, render target an
 1. The shader prototype defines `kind` and default parameters.
 2. SWSL is parsed into `uniform`/`varying`/`const`/functions + include dependencies.
 3. The engine wraps the code in a `default` or `raw` template and adds a common library of functions.
-4. During rendering, `ShaderInstance` receives parameter values ​​from C# and is applied to the draw-call.
+4. During rendering, `ShaderInstance` receives parameter values from C# and is applied to the draw-call.
 
 ## SWSL language: what is supported
 

@@ -1,5 +1,5 @@
 ---
-name: SS14 Graphics AnimationPlayer
+name: ss14-graphics-animation-player
 description: A deep practical guide to entity animations using the AnimationPlayerSystem in SS14: lifecycle, API, track types, keyframes/interpolation/easing, completion events, patterns and anti-patterns for production code.
 ---
 
@@ -321,7 +321,7 @@ private void UpdateTriggeredState(EntityUid uid, AnimationPlayerComponent player
 - Store animation keys as constants near the system.
 - Before `Play`, check `HasRunningAnimation` if the key may be repeated.
 - For replays, prefer `AnimationCompletedEvent` + `args.Finished`.
-- On `ComponentShutdown/Remove` return the original visual values ​​(scale/offset/color).
+- On `ComponentShutdown/Remove` return the original visual values (scale/offset/color).
 - Combine several tracks in one `Animation` if they need a common timeline.
 - Use `nameof(...)` for `Property` to avoid breaking during refactoring.
 
