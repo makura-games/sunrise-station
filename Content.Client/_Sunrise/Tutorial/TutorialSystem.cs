@@ -78,7 +78,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
         _input.FirstChanceOnKeyEvent += OnFirstChanceKeyEvent;
 
         SubscribeLocalEvent<TutorialBubbleComponent, AfterAutoHandleStateEvent>(AfterAutoHandleState);
-        SubscribeLocalEvent<TutorialBubbleComponent, ComponentInit>(OnComponentInit);
+        SubscribeLocalEvent<TutorialBubbleComponent, ComponentStartup>(OnComponentStartup);
         SubscribeLocalEvent<TutorialBubbleComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<TutorialPlayerComponent, AfterAutoHandleStateEvent>(OnTutorialPlayerState);
         SubscribeLocalEvent<TutorialBubbleComponent, LocalPlayerAttachedEvent>(OnPlayerAttached);
@@ -173,7 +173,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
             return;
 
         // Clear highlight if target changed or was removed.
-        // The new highlight is applied in OnComponentInit/AfterAutoHandleState of TutorialBubbleComponent,
+        // The new highlight is applied in OnComponentStartup/AfterAutoHandleState of TutorialBubbleComponent,
         // so path and highlight always appear together with the bubble.
         if (ent.Comp.CurrentBubbleTarget != _highlightedTarget)
             SetHighlight(null);
@@ -205,7 +205,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
         if (target is not { } newTarget || newTarget == _player.LocalEntity)
             return;
 
-        if (!_spriteQuery.TryGetComponent(newTarget, out var sprite))
+        if (!_spriteQuery.TryGetComponent(newTarget, out var sprite) || !sprite.Initialized)
             return;
 
         // Don't overwrite an existing unrelated post-shader
@@ -224,7 +224,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
         UpdateBubble(ent);
     }
 
-    private void OnComponentInit(Entity<TutorialBubbleComponent> ent, ref ComponentInit ev)
+    private void OnComponentStartup(Entity<TutorialBubbleComponent> ent, ref ComponentStartup ev)
     {
         SetHighlight(ent);
         UpdateBubble(ent);
