@@ -455,16 +455,13 @@ public sealed partial class RoomReverbSystem : EntitySystem
         var softTiles = 0;
         var vacuumEdges = 0;
         var closedEdges = 0;
-        string? beaconLabel = null;
+        var beaconLabel = FindBeaconLabelOnTile(gridUid, grid, startTile);
 
         AccumulateTileKind(startRef.Tile.TypeId, ref techTiles, ref sterileTiles, ref softTiles);
 
         while (_bfsQueue.Count > 0 && _visitedTiles.Count < maxTiles)
         {
             var current = _bfsQueue.Dequeue();
-
-            if (beaconLabel == null)
-                beaconLabel = FindBeaconLabelOnTile(gridUid, grid, current);
 
             foreach (var dir in CardinalDirs)
             {
@@ -488,8 +485,30 @@ public sealed partial class RoomReverbSystem : EntitySystem
                 }
 
                 _visitedTiles.Add(next);
+                beaconLabel ??= FindBeaconLabelOnTile(gridUid, grid, next);
                 AccumulateTileKind(tileRef.Tile.TypeId, ref techTiles, ref sterileTiles, ref softTiles);
                 _bfsQueue.Enqueue(next);
+            }
+        }
+
+        while (_bfsQueue.Count > 0)
+        {
+            var current = _bfsQueue.Dequeue();
+
+            foreach (var dir in CardinalDirs)
+            {
+                var next = current + dir;
+                if (_visitedTiles.Contains(next))
+                    continue;
+
+                if (IsRoomBoundary(gridUid, grid, next))
+                {
+                    closedEdges++;
+                    continue;
+                }
+
+                if (!_maps.TryGetTileRef(gridUid, grid, next, out var tileRef) || tileRef.Tile.IsEmpty)
+                    vacuumEdges++;
             }
         }
 
