@@ -15,9 +15,6 @@ namespace Content.Server._Sunrise.Temperature;
 /// </summary>
 public sealed partial class FastThermalNormalizationSystem : EntitySystem
 {
-    /// <summary>
-    /// Зависимости серверной системы ускоренной терморегуляции.
-    /// </summary>
     [Dependency] private AtmosphereSystem _atmosphere = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
@@ -31,6 +28,12 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
     private const float MinWarmingAmbientTemp = 290f;
 
     private float _accumulator;
+
+    /// <inheritdoc/>
+    public override void Initialize()
+    {
+        base.Initialize();
+    }
 
     /// <inheritdoc/>
     public override void Update(float frameTime)
