@@ -161,18 +161,38 @@ namespace Content.Server.GameTicking
 
             for (var i = 0; i < maps.Count; i++)
             {
-                // Sunrise added start - при ошибке загрузки карты чистим созданную карту и ставим лобби на паузу, чтобы не уходить в бесконечный цикл утечки памяти.
+                // Sunrise added start - при ошибке предзагрузки карты чистим созданную карту и перезапускаем раунд (или ставим на паузу без EXCEPTION_TOLERANCE), чтобы не уходить в бесконечный цикл утечки памяти.
                 var mapId = MapId.Nullspace;
                 try
                 {
                     LoadGameMap(maps[i], out mapId);
                 }
-                catch
+                catch (Exception e)
                 {
                     if (mapId != MapId.Nullspace && _map.MapExists(mapId))
                         _map.DeleteMap(mapId);
 
+#if EXCEPTION_TOLERANCE
+                    if (!_startingRound)
+                    {
+                        _roundStartFailCount++;
+
+                        if (RoundStartFailShutdownCount > 0 && _roundStartFailCount >= RoundStartFailShutdownCount)
+                        {
+                            _sawmill.Fatal($"Failed to preload maps {_roundStartFailCount} time(s) in a row... Shutting down!");
+                            _runtimeLog.LogException(e, nameof(GameTicker));
+                            _baseServer.Shutdown("Restarting server");
+                            return;
+                        }
+
+                        _sawmill.Error("Exception caught while preloading maps! Restarting round...");
+                        _runtimeLog.LogException(e, nameof(GameTicker));
+                        RestartRound();
+                        return;
+                    }
+#else
                     PauseStart(true);
+#endif
                     throw;
                 }
                 // Sunrise added end
