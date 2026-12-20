@@ -343,7 +343,7 @@
     sprite: _Sunrise/Clothing/Uniforms/Jumpsuit/blueshield_js.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: [ClothingUniformBase, ClothingUniformFoldableBase]
   id: ClothingUniformJumpsuitMiningSpecialist
   name: mining specialist's jumpsuit
   description: A suit passed down through many generations. a fine layer of dust trails behind it.
