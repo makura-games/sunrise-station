@@ -1,6 +1,7 @@
 using Content.Shared.Coordinates;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -97,7 +98,7 @@ public sealed partial class SlimeSystem : EntitySystem
             {
                 protoName = slime.Comp.MutationOnMaxSplit;
             }
-            else if (random.NextFloat() < slime.Comp.ActualMutationChance && slime.Comp.SplitIntoMutation.Count > 0)
+            else if (ShouldMutate(random.NextFloat(), slime.Comp.ActualMutationChance) && slime.Comp.SplitIntoMutation.Count > 0)
             {
                 var randomIndex = random.Next(slime.Comp.SplitIntoMutation.Count);
                 protoName = slime.Comp.SplitIntoMutation[randomIndex];
@@ -122,6 +123,11 @@ public sealed partial class SlimeSystem : EntitySystem
 
     public static int GetSplitAmount(int baseSplitAmount, int? splitAmountOverride) =>
         splitAmountOverride ?? baseSplitAmount;
+
+    /// <summary>
+    /// Проверяет результат броска на мутацию с учётом шанса от 0 до 1.
+    /// </summary>
+    public static bool ShouldMutate(float roll, FixedPoint2 chance) => roll < chance.Float();
 
     public bool QueueSlimeSplit(Entity<SlimeComponent?> slime, int splitAmount)
     {

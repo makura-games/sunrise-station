@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Xenobiology;
 using Content.Shared._Sunrise.Xenobiology.EntityEffects;
 using Content.Shared.FixedPoint;
 using NUnit.Framework;
@@ -7,6 +8,16 @@ namespace Content.Tests.Shared.Xenobiology;
 [TestFixture]
 public sealed class SlimeMutationChanceTests
 {
+    [TestCase(0f, 0f, false)]
+    [TestCase(0.44f, 0.45f, true)]
+    [TestCase(0.45f, 0.45f, false)]
+    [TestCase(0.99f, 0.45f, false)]
+    [TestCase(0f, 1f, true)]
+    public void MutationRollUsesConfiguredProbability(float roll, float chance, bool expected)
+    {
+        Assert.That(SlimeSystem.ShouldMutate(roll, FixedPoint2.New(chance)), Is.EqualTo(expected));
+    }
+
     [TestCase(0f)]
     [TestCase(1f)]
     public void OpposingChangesCancelAtChanceBounds(float chance)

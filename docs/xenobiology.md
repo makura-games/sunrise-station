@@ -41,6 +41,19 @@ HTN-граф слайма выбирает одну из задач: поиск 
 
 Экстракт имеет входной раствор для реагентов и выходной раствор или эффект. Реакция требует заданного реагента и его количества; рецепты задают продукт, эффекты и сохранение экстракта. Реакции сгруппированы по семействам результатов:
 
+Для запуска жидкостных реакций используются три входных реагента, по 15u каждый: кровь (`Blood`), вода (`Water`) и плазма (`Plasma`). В таблицах также есть реакции с экстрактами, которые применяются без жидкого продукта и сразу создают эффект, предмет или существ.
+
+**Новые реагенты, добавленные ксенобиологией:**
+
+- `SunriseSlimeSteroid` — накапливает применение стероидов к слайму и увеличивает выход экстракта.
+- `SunriseSlimeStabilizer` — снижает шанс мутации слайма.
+- `SunriseSlimeDeslimolizer` — повышает шанс мутации слайма.
+- `SunriseSlimeBoost` — задаёт слайму потомство из пяти особей при следующем разделении.
+- `SunriseSlimeVulpkaninMutator`, `SunriseSlimePersonMutator`, `SunriseSlimeFelinidMutator` — мутируют подходящую цель в Vulpkanin, SlimePerson или Felinid; для срабатывания требуется 5u.
+- `SunriseSlimePyriteInvisibilityShort`, `SunriseSlimePyriteInvisibilityMedium`, `SunriseSlimePyriteInvisibilityLong` — реагенты контакта, выдающие временную невидимость на 120, 30 и 60 секунд соответственно; у длинного эффекта шанс срабатывания 50%.
+
+**Реагенты, получаемые из жидкостных реакций экстрактов:** `Epinephrine`, `CapsaicinOil`, `Omnizine`, `SpaceLube`, `FrostOil`, `Leporazine`, `Cognizine`, `Pax`, `Stimulants`, `UnstableMutagen`, `StableMutagen`, `Darvinium`, а также новые `SunriseSlimeSteroid`, `SunriseSlimeStabilizer`, `SunriseSlimeBoost`, `SunriseSlimeDeslimolizer`, `SunriseSlimeVulpkaninMutator`, `SunriseSlimePersonMutator` и `SunriseSlimeFelinidMutator`. Реакции газовых экстрактов также создают газ `Frezon`, `Healium` или `Oxygen`, а реакция с Tear Gas создаёт реагент `TearGas` и облако.
+
 - **Жидкости и химикаты:** медицинские и служебные вещества, включая эпинефрин, омнизин, капсаициновое масло, космическую смазку, морозное масло, лепоразин, когнизин, Pax, стимуляторы и мутагены.
 - **Зелья и специализированные реагенты:** буст, стабилизатор, стероид и дестабилизатор слайма; мутагены отдельных видов.
 - **Газы:** Tear Gas, Frezon, Healium и кислород.
