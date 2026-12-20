@@ -174,18 +174,7 @@ namespace Content.Server.GameTicking
 
                     if (!_startingRound)
                     {
-                        _roundStartFailCount++;
-
-                        if (RoundStartFailShutdownCount > 0 && _roundStartFailCount >= RoundStartFailShutdownCount)
-                        {
-                            _sawmill.Fatal($"Failed to preload maps {_roundStartFailCount} time(s) in a row... Shutting down!");
-                            _runtimeLog.LogException(e, nameof(GameTicker));
-                            _baseServer.Shutdown("Restarting server");
-                            return;
-                        }
-
-                        _sawmill.Error("Exception caught while preloading maps! Restarting round...");
-                        _runtimeLog.LogException(e, nameof(GameTicker));
+                        _sawmill.Error($"Exception caught while preloading maps! Restarting round...\n{e}");
                         RestartRound();
                         return;
                     }
