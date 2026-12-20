@@ -266,7 +266,7 @@ public sealed partial class MentorHelpSystem
                 var emojiSystem = EntityManager.System<EmojiSystem>();
                 if (emojiSystem.IsEmojiAllowedForPlayer(emojiId, senderUserId, _sponsorsManager))
                 {
-                    result = $"[emoji id=\"{emojiId}\" size=50] {result}";
+                    result = $"[emoji id=\"{emojiId}\"] {result}";
                 }
             }
         }

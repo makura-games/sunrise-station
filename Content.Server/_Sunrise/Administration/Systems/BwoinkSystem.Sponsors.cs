@@ -135,7 +135,7 @@ public partial class BwoinkSystem
                 var emojiSystem = EntityManager.System<SharedEmojiSystem>();
                 if (emojiSystem.IsEmojiAllowedForPlayer(emojiId, senderSession.UserId, _sponsorsManager))
                 {
-                    result = $"[emoji id=\"{emojiId}\" size=50] {result}";
+                    result = $"[emoji id=\"{emojiId}\"] {result}";
                 }
             }
         }

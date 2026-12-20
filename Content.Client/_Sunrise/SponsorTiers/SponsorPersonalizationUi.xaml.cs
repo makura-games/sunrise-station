@@ -377,7 +377,7 @@ public sealed partial class SponsorPersonalizationUi : FancyWindow
         if (hasEmojiRights && !string.IsNullOrWhiteSpace(currentEmoji))
         {
             var emojiId = currentEmoji.Trim(':');
-            displayName = $"[emoji id=\"{emojiId}\" size=50] {displayName}";
+            displayName = $"[emoji id=\"{emojiId}\"] {displayName}";
         }
 
         var testMessage = Loc.GetString("sponsor-personalization-preview-text");

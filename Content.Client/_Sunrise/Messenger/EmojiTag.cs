@@ -1,9 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Content.Shared._Sunrise.Messenger;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.RichText;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -39,55 +41,91 @@ public sealed partial class EmojiTag : IMarkupTagHandler
             _spriteSystem ??= _entitySystemManager.GetEntitySystem<SpriteSystem>();
             var state = _spriteSystem.RsiStateLike(spriteSpec);
 
-            var size = 50;
-            if (node.Attributes.TryGetValue("size", out var sizeParameter))
+            Vector2 layoutSize;
+            Vector2 visualSize;
+
+            if (node.Attributes.TryGetValue("size", out var sizeParameter) &&
+                sizeParameter.LongValue is { } explicitSize &&
+                explicitSize > 0)
             {
-                var val = sizeParameter.LongValue;
-                if (val.HasValue && val.Value > 0)
-                {
-                    size = (int) Math.Clamp(val.Value, 16, 128);
-                }
+                var clamped = (int) Math.Clamp(explicitSize, 12, 128);
+                layoutSize = new Vector2(clamped, clamped);
+                visualSize = layoutSize;
+            }
+            else
+            {
+                layoutSize = emoji.LayoutSize;
+                visualSize = emoji.VisualSize ?? emoji.LayoutSize;
             }
 
+            Control visual;
             if (state.IsAnimated)
             {
                 var animatedRect = new AnimatedTextureRect
                 {
-                    MinWidth = size,
-                    MinHeight = size,
+                    MinSize = visualSize,
+                    MaxSize = visualSize,
                     HorizontalAlignment = Control.HAlignment.Stretch,
                     VerticalAlignment = Control.VAlignment.Stretch,
-                    HorizontalExpand = true,
-                    VerticalExpand = true,
                 };
                 animatedRect.SetFromSpriteSpecifier(spriteSpec);
                 animatedRect.DisplayRect.HorizontalExpand = true;
                 animatedRect.DisplayRect.VerticalExpand = true;
                 animatedRect.DisplayRect.Stretch = TextureRect.StretchMode.KeepAspectCentered;
-                control = animatedRect;
+                visual = animatedRect;
             }
             else
             {
                 var texture = _spriteSystem.Frame0(spriteSpec);
-                var textureRect = new TextureRect
+                visual = new TextureRect
                 {
                     Texture = texture,
-                    MinWidth = size,
-                    MinHeight = size,
-                    HorizontalAlignment = Control.HAlignment.Stretch,
-                    VerticalAlignment = Control.VAlignment.Stretch,
+                    MinSize = visualSize,
+                    MaxSize = visualSize,
                     Stretch = TextureRect.StretchMode.KeepAspectCentered,
-                    HorizontalExpand = true,
-                    VerticalExpand = true,
                 };
-                control = textureRect;
             }
+
+            control = layoutSize == visualSize
+                ? visual
+                : new InlineEmojiControl(visual, layoutSize, visualSize);
 
             return true;
         }
         catch
         {
             return false;
+        }
+    }
+
+    private sealed class InlineEmojiControl : Control
+    {
+        private readonly Control _visual;
+        private readonly Vector2 _layoutSize;
+        private readonly Vector2 _visualSize;
+
+        public InlineEmojiControl(Control visual, Vector2 layoutSize, Vector2 visualSize)
+        {
+            _visual = visual;
+            _layoutSize = layoutSize;
+            _visualSize = visualSize;
+            RectClipContent = false;
+            MinSize = layoutSize;
+            MaxSize = layoutSize;
+            AddChild(visual);
+        }
+
+        protected override Vector2 MeasureOverride(Vector2 availableSize)
+        {
+            _visual.Measure(_visualSize);
+            return _layoutSize;
+        }
+
+        protected override Vector2 ArrangeOverride(Vector2 finalSize)
+        {
+            var offset = (finalSize - _visualSize) * 0.5f;
+            _visual.Arrange(UIBox2.FromDimensions(offset, _visualSize));
+            return finalSize;
         }
     }
 }
