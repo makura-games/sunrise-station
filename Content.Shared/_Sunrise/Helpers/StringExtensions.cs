@@ -5,13 +5,13 @@ namespace Content.Shared._Sunrise.Helpers;
 
 public static class StringExtensions
 {
-    private static readonly Regex AllowedCharsRegex = new Regex(
+    private static readonly Regex _allowedCharsRegex = new Regex(
         @"[^a-zA-Zа-яА-ЯёЁ0-9\s.,!?;:\-_\(\)\[\]{}""'/\\@#%\^&\*\+=<>]",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
 
     // Фильтр для удаления одиночных суррогатов и U+FFFE, после него строка валидна и Normalize безопасен.
-    private static readonly Regex UnpairedSurrogatesRegex = new Regex(
+    private static readonly Regex _invalidNormalizationInputRegex  = new Regex(
         @"[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|\uFFFE",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
@@ -34,9 +34,9 @@ public static class StringExtensions
 
         input = input.Trim();
 
-        input = UnpairedSurrogatesRegex.Replace(input, string.Empty);
+        input = _invalidNormalizationInputRegex.Replace(input, string.Empty);
         input = input.Normalize(NormalizationForm.FormC);
-        input = AllowedCharsRegex.Replace(input, string.Empty);
+        input = _allowedCharsRegex.Replace(input, string.Empty);
 
         if (maxLength.HasValue && input.Length > maxLength.Value)
         {
