@@ -6,5 +6,5 @@ department-science = РНД
 department-cargo = Карго
 department-civilian = Гражданские
 department-command = Командный
-department-service = Сервис
+department-service = Сервис 
 department-blueshield = Отдел «Синий щит»
