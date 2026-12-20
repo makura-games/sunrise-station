@@ -78,7 +78,6 @@ public sealed class SurveyDefinition
     public required string Title { get; init; }
     public string Description { get; init; } = "";
     public Dictionary<string, SurveyTranslation> Translations { get; init; } = new();
-    public bool AutoOpen { get; init; } = true;
     public string Category { get; init; } = "";
     public string? RoleTracker { get; init; }
     public long? MaxPlaytimeSeconds { get; init; }

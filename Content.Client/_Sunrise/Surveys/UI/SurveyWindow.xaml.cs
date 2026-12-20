@@ -427,7 +427,7 @@ public sealed partial class SurveyWindow : DefaultWindow
             return;
         }
 
-        var first = forms.FirstOrDefault(f => f.Definition.AutoOpen) ?? forms.FirstOrDefault();
+        var first = forms.FirstOrDefault();
         if (!_initialized || !_forms.Any(f => IsVote(f) == _community))
             _community = first != null && IsVote(first);
         ShowList(_community);
