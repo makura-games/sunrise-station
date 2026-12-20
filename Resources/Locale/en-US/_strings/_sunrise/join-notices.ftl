@@ -39,7 +39,7 @@ sunrise-exp-feature-clockwork-cult-desc =
     • [bold]Three-stage finale[/bold] — weaken the Veil (energy, servants, and Beacons) → summon the Heart of Ratvar and retrieve three celestial parts by Clockwork Compass (Dial and two mechanisms) → defend the fragile Ark of Justice for 3 minutes until Ratvar arrives
     • [bold]Cult War[/bold] — added a direct showdown mode pitting the Clockwork Cult against the Blood Cult
 
-    A full in-game guidebook covering all mechanics is available under Antagonists → Clockwork Cult.
+    A full in-game guidebook covering all mechanics is available under Antagonists → Ratvar's Clockwork Cult.
 
 sunrise-exp-feature-storyteller-rework-name = Storyteller Replacing Legacy Modes
 sunrise-exp-feature-storyteller-rework-desc =
@@ -53,15 +53,17 @@ sunrise-exp-feature-storyteller-rework-desc =
 sunrise-exp-feature-abductors-name = Abductor Rework
 sunrise-exp-feature-abductors-desc =
     Updated abductor mechanics, gear, and tools:
-    • [bold]Disguise & projection[/bold] — the gizmo now features a disguise mode, along with projection and target tracking on the console
-    • [bold]Gear & comms[/bold] — reworked agent vest, added communication device, and updated abductor equipment
-    • [bold]Shuttle & RP goals[/bold] — updated abductor shuttle and expanded roleplay objectives for crew experiments
+    • [bold]Gizmo & disguise[/bold] — the gizmo stores up to 5 crew appearances and applies the selected disguise to the agent vest; taking damage exposes the disguise
+    • [bold]Communicator & projectors[/bold] — added the Victim Communicator (covert messages and order mode with a 45s cooldown; MindShield lets victims resist orders), chameleon projector, and deflector field projector
+    • [bold]Weapons, shuttle & RP goals[/bold] — updated arsenal (including the decloner), refreshed abductor shuttle, and expanded roleplay objectives for crew experiments
 
 sunrise-exp-feature-pirates-name = Pirates Rework
 sunrise-exp-feature-pirates-desc =
-    Reworked the pirate mode and station raids:
-    • [bold]Repeating raids[/bold] — pirates can strike again during a shift, creating dynamic waves of defense
-    • [bold]Loot & escape[/bold] — pirates must steal valuable loot and escape alive while the crew defends key departments
+    Completely reworked the pirate mode, base, economy, and fleet:
+    • [bold]Pirate Cove[/bold] — starting base featuring medical, bar, cargo, bounty console, selling consoles, and a shipyard
+    • [bold]Bounties, doubloons & ranks[/bold] — completing pirate contracts grants spesos and doubloons and raises crew rank (Scrapper → Pirate → Freelancer → Baron), unlocking black market goods
+    • [bold]Pirate shipyard[/bold] — 9 shuttles purchasable with doubloons, with up to 80% refund on sale based on hull condition
+    • [bold]Raids & escape[/bold] — pirates can appear again during a shift; success requires hauling loot off-station and escaping alive
 
 sunrise-exp-feature-second-hand-traitor-name = Second-Hand Traitor Gear
 sunrise-exp-feature-second-hand-traitor-desc =
@@ -69,11 +71,12 @@ sunrise-exp-feature-second-hand-traitor-desc =
     • [bold]Cheaper TC options[/bold] — buy worn weapons, explosives, and gadgets when you are short on TC
     • [bold]Quirks & defects[/bold] — second-hand gear may come with mixed ammo (including foam darts), malfunctions, or unexpected behavior
 
-sunrise-exp-feature-research-theft-name = Research Theft & Data Siphon
+sunrise-exp-feature-research-theft-name = Research Theft, Sabotage & Expansion
 sunrise-exp-feature-research-theft-desc =
-    Science is now a prime target for espionage and sabotage:
-    • [bold]Data siphon[/bold] — saboteurs can attach a siphon to R&D servers to extract unlocked technologies and transmit them off-station
-    • [bold]Recovery & DIY server[/bold] — scientists can recover stolen research and construct an improvised research server
+    Science gained new progression mechanics and became a prime sabotage target:
+    • [bold]Data siphon & server overheat[/bold] — saboteurs can attach a siphon relay to R&D servers to extract unlocked technologies, and gained a rare objective to irreversibly overheat a full R&D server with liquid
+    • [bold]Recovery & DIY server[/bold] — scientists can recover stolen research and build an improvised R&D server (base technologies and 1 tier-2 discipline)
+    • [bold]Research expansion[/bold] — added 4 technologies that unlock an extra tier-3 discipline plus a Research Grant (+1,000 credits to Science)
 
 sunrise-exp-feature-clown-antag-name = Clumsiness Disabled for Antagonist Clowns
 sunrise-exp-feature-clown-antag-desc =
@@ -90,11 +93,12 @@ sunrise-exp-feature-firing-pins-desc =
     • [bold]Special restrictions[/bold] — MindShield (Security), Suspicious (Syndicate), Gamma, Expedition (off-station only), and Test Range pins restrict who or where a weapon can be fired
     • [bold]Spares & swapping[/bold] — spare pins and crystals are stocked in armory safes and available in protolathes; components can be removed and swapped manually
 
-sunrise-exp-feature-gun-mechanics-name = New Gun Mechanics & Rebalance
+sunrise-exp-feature-gun-mechanics-name = New Gun Mechanics, Security Mods & Rebalance
 sunrise-exp-feature-gun-mechanics-desc =
-    Expanded firearm handling and rebalanced Security weaponry:
+    Expanded firearm handling, Security gear progression, and ammunition balance:
     • [bold]Belt feeding & bolt visuals[/bold] — machine guns feature belt feeding and Alt+click bolt opening, while revolvers and shotguns display open cylinders/bolts
-    • [bold]Speedloaders & new guns[/bold] — added shotgun speedloaders, a heavy shotgun, and rebalanced ammo and Security weapons
+    • [bold]Security weapon & armor kits[/bold] — added reusable upgrade kits for Kammerer (Special, Trench, Sawn-off, Enforcer), Drozd (Mk2, Deryaba), Lecter (Mk2, Leikha, Larker), grenade launchers (revolver, Peacemaker), and Security vests
+    • [bold]New guns & balance[/bold] — added shotgun speedloaders, a heavy shotgun, and the ASh-13 (13×55 mm); the taser was removed from round-start Security loadouts and loot while the multiphase energy gun gained a taser mode
 
 sunrise-exp-feature-barricades-name = Cover & Barricades
 sunrise-exp-feature-barricades-desc =
@@ -117,11 +121,12 @@ sunrise-exp-feature-confusion-desc =
 
 # Station, economy, silicons & events
 
-sunrise-exp-feature-shuttle-purchase-name = Shipyard: Salvage & Security Shuttles
+sunrise-exp-feature-shuttle-purchase-name = Shipyards & Salvage Ticket System
 sunrise-exp-feature-shuttle-purchase-desc =
-    Salvage and Security now have dedicated shipyard consoles:
-    • [bold]Purchasing shuttles[/bold] — order specialized shuttles mid-shift (Salvage pays with salvage tickets)
-    • [bold]Selling & condition[/bold] — purchased shuttles can be sold back to the shipyard, with payout scaling by hull integrity and damage
+    Updated the Salvage economy and added shipyard consoles for three factions:
+    • [bold]Salvage tickets & ranks[/bold] — the job board awards bonus tickets and raises rank (Scrapper → Salvager → Specialist → Grand Salvager); added salvage and mining ticket vendors
+    • [bold]Ordering shuttles[/bold] — Salvage (9 shuttles for tickets), Security (6 shuttles), and Pirates (9 shuttles for doubloons) can purchase specialized shuttles mid-shift
+    • [bold]Selling & condition[/bold] — purchased shuttles can be sold back to the shipyard (up to 80% for Salvage and Pirates, up to 50% for Security) scaled by hull integrity
 
 sunrise-exp-feature-ats-return-name = Return of the ATS
 sunrise-exp-feature-ats-return-desc =
@@ -157,7 +162,8 @@ sunrise-exp-feature-silicon-ai-borgs-desc =
 sunrise-exp-feature-lighting-name = Lighting & Post-Processing
 sunrise-exp-feature-lighting-desc =
     Upgraded lighting and screen-space visual effects:
-    • [bold]Global illumination & tonemapping[/bold] — light softly bounces off walls and floors (GI), while new tonemapping and bloom prevent harsh blowouts
+    • [bold]Global illumination & tonemapping[/bold] — light softly bounces off walls and floors (GI), glowing objects and space emit ambient light, and new tonemapping and bloom prevent harsh blowouts
+    • [bold]Atmosphere & detail[/bold] — color grading responds to station alert level, FOV edges are smoothed, dust drifts through the station, and subtle vignette and noise are added
     • [bold]Reflections & heat haze[/bold] — wet floors glisten with reflections and air shimmers above fires and heat sources
     • [bold]Graphics presets[/bold] — choose a performance preset or toggle individual effects under Graphics in Sunrise Settings
 
@@ -218,3 +224,10 @@ sunrise-exp-feature-surveys-desc =
     • [bold]Surveys & polls[/bold] — playtest questionnaires and quick community polls right in-game, with an unread count on the button
     • [bold]Player petitions[/bold] — browse and sign community initiatives with progress bars, or submit your own petition (published in-game after website approval)
     • [bold]History & results[/bold] — view your completed surveys and published poll results directly in the window
+
+sunrise-exp-feature-mentor-help-name = Mentor Help (MHelp) & Help Selector
+sunrise-exp-feature-mentor-help-desc =
+    Gameplay questions now have a dedicated support channel alongside a refreshed AHelp UI:
+    • [bold]Help selector[/bold] — requesting help opens a choice between Admin Help (reports, bugs, rule violations) and Mentor Help (game mechanics and new-player guidance)
+    • [bold]Dedicated MHelp window[/bold] — ticket list with statuses, assigned mentors, auto-open toggle, and mentor statistics
+    • [bold]AHelp refresh[/bold] — reworked Admin Help UI aligned with current upstream base
