@@ -28,14 +28,190 @@ sunrise-experimental-build-counter = {$current} / {$total}
 
 sunrise-exp-feature-tag-new = New
 sunrise-exp-feature-tag-rework = Rework
-sunrise-exp-feature-clockwork-cult-name = Clockwork Cult
-sunrise-exp-feature-clockwork-cult-desc = Added a new team antagonist — the Clockwork Cult of Ratvar: brass structures, workshop, rituals, cogscarabs, summoning the Heart of Ratvar, and unique cultist equipment.
-sunrise-exp-feature-camera-rework-name = Camera Rework
-sunrise-exp-feature-camera-rework-desc = Completely reworked photography system: instant scene snapshots, updated photo preview, printing, and PDA photo cartridge integration.
 
-sunrise-exp-feature-particles-name = Particles
-sunrise-exp-feature-particles-desc = Sparks fly when you weld or shoot metal, and puddles splash underfoot. You can lower particle quality or turn particles off under Graphics in Sunrise settings.
-sunrise-exp-feature-parallax-name = Views of Space
-sunrise-exp-feature-parallax-desc = Look out the window for new star fields, nebulae and galaxies. During an ion storm, an aurora lights up the sky.
-sunrise-exp-feature-lighting-name = Lighting and Effects
-sunrise-exp-feature-lighting-desc = Light bounces off walls, wet floors glisten and the air shimmers above fires. Choose a preset or adjust individual effects under Graphics in Sunrise settings.
+# Antagonists & game modes
+
+sunrise-exp-feature-clockwork-cult-name = Clockwork Cult & Cult War
+sunrise-exp-feature-clockwork-cult-desc =
+    Added a new team antagonist — the Clockwork Cult of Ratvar:
+    • [bold]Brass conversion & construction[/bold] — cultists convert station walls and floors to brass and build doors, turrets, workshops, and altars via a radial menu
+    • [bold]Spells, enchantments & cogscarabs[/bold] — an arsenal of clockwork magic, workshop gear enchantments, and mechanical cogscarab helpers
+    • [bold]Heart of Ratvar & Cult War[/bold] — final summoning ritual for the Heart of Ratvar, plus a new Cult War mode pitting Clockwork Cult against Blood Cult
+
+sunrise-exp-feature-storyteller-rework-name = Storyteller Replacing Legacy Modes
+sunrise-exp-feature-storyteller-rework-desc =
+    The Storyteller replaces vanilla game modes and the old two-step vote — players now vote directly between three self-contained modes:
+    • [bold]Calm[/bold] — replaces Greenshift without being empty: no major disasters or heavy antagonists, but mild roleplay events
+    • [bold]Classic[/bold] — combines Secret and Dynamic: a hidden starting mode with escalating threats throughout the shift
+    • [bold]Chaotic[/bold] — high-chaos mode in the spirit of Survival
+
+    The new rotation alternates calm and action shifts and increases the chance of seeing rare modes.
+
+sunrise-exp-feature-abductors-name = Abductor Rework
+sunrise-exp-feature-abductors-desc =
+    Updated abductor mechanics, gear, and tools:
+    • [bold]Disguise & projection[/bold] — the gizmo now features a disguise mode, along with projection and target tracking on the console
+    • [bold]Gear & comms[/bold] — reworked agent vest, added communication device, and updated abductor equipment
+    • [bold]Shuttle & RP goals[/bold] — updated abductor shuttle and expanded roleplay objectives for crew experiments
+
+sunrise-exp-feature-pirates-name = Pirates Rework
+sunrise-exp-feature-pirates-desc =
+    Reworked the pirate mode and station raids:
+    • [bold]Repeating raids[/bold] — pirates can strike again during a shift, creating dynamic waves of defense
+    • [bold]Loot & escape[/bold] — pirates must steal valuable loot and escape alive while the crew defends key departments
+
+sunrise-exp-feature-second-hand-traitor-name = Second-Hand Traitor Gear
+sunrise-exp-feature-second-hand-traitor-desc =
+    Added a dedicated second-hand section to the traitor uplink with discounted TC prices:
+    • [bold]Cheaper TC options[/bold] — buy worn weapons, explosives, and gadgets when you are short on TC
+    • [bold]Quirks & defects[/bold] — second-hand gear may come with mixed ammo (including foam darts), malfunctions, or unexpected behavior
+
+sunrise-exp-feature-research-theft-name = Research Theft & Data Siphon
+sunrise-exp-feature-research-theft-desc =
+    Science is now a prime target for espionage and sabotage:
+    • [bold]Data siphon[/bold] — saboteurs can attach a siphon to R&D servers to extract unlocked technologies and transmit them off-station
+    • [bold]Recovery & DIY server[/bold] — scientists can recover stolen research and construct an improvised research server
+
+sunrise-exp-feature-clown-antag-name = Clumsiness Disabled for Antagonist Clowns
+sunrise-exp-feature-clown-antag-desc =
+    A clown's innate clumsiness is automatically disabled while the character holds any antagonist role, letting them use weapons and gear without accidental misfires.
+
+    If the antagonist role is removed or the mind leaves the clown's body, clumsiness returns.
+
+# Combat, weapons, cover & mechs
+
+sunrise-exp-feature-firing-pins-name = Weapon Firing Pins
+sunrise-exp-feature-firing-pins-desc =
+    Firearms and energy weapons now require an installed firing pin:
+    • [bold]How it works[/bold] — without a compatible firing pin (pistol, rifle, LMG, laser, makeshift, etc.) a gun cannot fire
+    • [bold]Special restrictions[/bold] — MindShield (Security), Syndicate, Expedition (off-station only), and Test Range pins restrict who or where a weapon can be fired
+    • [bold]Spares & swapping[/bold] — spare pins are stocked in armory safes and available in protolathes; pins can be removed and swapped manually
+
+sunrise-exp-feature-gun-mechanics-name = New Gun Mechanics & Rebalance
+sunrise-exp-feature-gun-mechanics-desc =
+    Expanded firearm handling and rebalanced Security weaponry:
+    • [bold]Belt feeding & bolt visuals[/bold] — machine guns feature belt feeding and Alt+click bolt opening, while revolvers and shotguns display open cylinders/bolts
+    • [bold]Speedloaders & new guns[/bold] — added shotgun speedloaders, a heavy shotgun, and rebalanced ammo and Security weapons
+
+sunrise-exp-feature-barricades-name = Cover & Barricades
+sunrise-exp-feature-barricades-desc =
+    Added a full cover and improvised barricade system:
+    • [bold]Flipping objects[/bold] — tables and vending machines can be flipped over to block hallways (watch out for crushing bystanders)
+    • [bold]Cover interception & vaulting[/bold] — low cover stops projectiles and hitscan beams in firefights, can be vaulted over, and degrades as it takes damage
+
+sunrise-exp-feature-mech-reactors-name = Mech Reactors
+sunrise-exp-feature-mech-reactors-desc =
+    Mech power now runs on swappable reactors:
+    • [bold]Continuous power[/bold] — installable reactors of multiple tiers (from microreactors to high-output units) generate power on the move
+    • [bold]Weapons & heat[/bold] — energy mech weapons draw directly from the reactor; watch temperatures to avoid overheating in combat
+
+sunrise-exp-feature-confusion-name = Confusion Mechanic
+sunrise-exp-feature-confusion-desc =
+    Added the Confusion status effect (movement disorientation with an overhead indicator and HUD alert):
+    • [bold]How it works[/bold] — steps randomly veer off course as confusion builds, becoming completely random at high intensity
+    • [bold]Sources[/bold] — active stunbatons/tasers, flashes, slipping, pepper spray, heavy intoxication, bloodloss, meth/nicotine overdose, bungotoxin, and THC
+    • [bold]Treatment[/bold] — gradually cleared by haloperidol and instantly removed by stimulants
+
+# Station, economy, silicons & events
+
+sunrise-exp-feature-shuttle-purchase-name = Shipyard: Salvage & Security Shuttles
+sunrise-exp-feature-shuttle-purchase-desc =
+    Salvage and Security now have dedicated shipyard consoles:
+    • [bold]Purchasing shuttles[/bold] — order specialized shuttles mid-shift (Salvage pays with salvage tickets)
+    • [bold]Selling & condition[/bold] — purchased shuttles can be sold back to the shipyard, with payout scaling by hull integrity and damage
+
+sunrise-exp-feature-ats-return-name = Return of the ATS
+sunrise-exp-feature-ats-return-desc =
+    The Automated Trade Station returns to station economy:
+    • [bold]Trade consoles[/bold] — buy needed supplies and sell surplus goods using the station's trade account
+    • [bold]25% commission[/bold] — the station earns a 25% commission on ATS orders with isolated account handling
+
+sunrise-exp-feature-temporal-anomaly-name = Temporal Anomaly
+sunrise-exp-feature-temporal-anomaly-desc =
+    Added a new anomaly to the spawn pool that warps and rewinds time:
+    • [bold]Time dilation field[/bold] — slows movement, attacks, processes, audio, projectiles, and even A.P.E. particles inside the field
+    • [bold]Temporal rewind[/bold] — pulsing snapshots people, items, and objects; collapsing rewinds positions, damage, inventory, ammo, power, doors, wires, and even death or gibbing
+    • [bold]Temporal collapse[/bold] — going supercritical leaves a massive heavy-dilation field for 1–3 minutes that rewinds everything inside when it ends
+
+sunrise-exp-feature-camera-rework-name = Photography Rework, Polaroid & Printing
+sunrise-exp-feature-camera-rework-desc =
+    Sending photos in messenger, attaching them to news articles, and viewing snapshots returns:
+    • [bold]Server-side snapshots[/bold] — frames are assembled on the server instead of unsafe client screenshots: no client overlays, accurate walls/lighting/flash, and adjustable PDA zoom (1–9 tiles)
+    • [bold]Polaroid & film[/bold] — instant camera with 10-shot cartridges (available to select roles, Cargo, protolathe, loadouts, and maintenance) plus an updated flash camera in the traitor uplink
+    • [bold]Photocopier printing[/bold] — print any photo from a PDA or silicon gallery onto paper and duplicate it
+
+    Because frames are built from server data, minor visual artifacts may occur — please report them in the feedback survey.
+
+sunrise-exp-feature-silicon-ai-borgs-name = AI & Cyborg Binding
+sunrise-exp-feature-silicon-ai-borgs-desc =
+    Major upgrade to Station AI and cyborg interaction:
+    • [bold]Binding & laws[/bold] — cyborgs bind to a specific AI (empty chassis can be bound manually), sync laws automatically, see their AI in the laws UI, and highlight their network in binary chat
+    • [bold]Navigation & control[/bold] — AI gained a quick beacon jump panel and a bound cyborgs panel with telemetry, tracking, and chassis lockdown
+    • [bold]Cameras & shared album[/bold] — AI and cyborgs have built-in cameras; cyborg snapshots automatically appear in the AI's shared album and can be printed
+
+# Graphics, audio, UI & community
+
+sunrise-exp-feature-lighting-name = Lighting & Post-Processing
+sunrise-exp-feature-lighting-desc =
+    Upgraded lighting and screen-space visual effects:
+    • [bold]Global illumination & tonemapping[/bold] — light softly bounces off walls and floors (GI), while new tonemapping and bloom prevent harsh blowouts
+    • [bold]Reflections & heat haze[/bold] — wet floors glisten with reflections and air shimmers above fires and heat sources
+    • [bold]Graphics presets[/bold] — choose a performance preset or toggle individual effects under Graphics in Sunrise Settings
+
+sunrise-exp-feature-particles-name = Particle System
+sunrise-exp-feature-particles-desc =
+    Added a unified visual particle system:
+    • [bold]Combat & environment[/bold] — sparks fly from welding, metal bullet impacts, energy swords, and EMPs; puddles splash underfoot; fire, anomalies, and hot solutions emit particles
+    • [bold]Quality controls[/bold] — adjust particle quality (Off / Low / Medium / High) under Graphics in Sunrise Settings
+
+sunrise-exp-feature-parallax-name = Procedural Space & Sky Events
+sunrise-exp-feature-parallax-desc =
+    Overhauled space backgrounds visible outside station windows:
+    • [bold]Procedural backdrops[/bold] — new starfields, volumetric nebulae, spiral galaxies, star clusters, and black holes
+    • [bold]Dynamic sky events[/bold] — space reacts to shift events with ion-storm auroras, meteors, comets, solar flares, and more
+
+sunrise-exp-feature-popups-rework-name = Popups, Emotes & Damage Numbers
+sunrise-exp-feature-popups-rework-desc =
+    Overhauled floating messages and combat indicators:
+    • [bold]New plates[/bold] — unified style for text and numbers (DoAfter and Minimal themes) with overlap avoidance for DoAfter bars and speech bubbles
+    • [bold]Overhead emotes[/bold] — /me actions render as compact plates while speech, whisper, and LOOC remain in bubbles
+    • [bold]Damage & healing[/bold] — per-type damage breakdown with icons (also added to health analyzers), rapid-hit stacking, and visibility for both attacker and target
+
+    Style, scale, duration, or reverting to classic popups can be configured in Sunrise Settings.
+
+sunrise-exp-feature-announcements-tts-name = Station Speakers & TTS
+sunrise-exp-feature-announcements-tts-desc =
+    Reworked station announcements and TTS playback:
+    • [bold]Clean audio without echo[/bold] — the client picks the clearest audible speaker accounting for walls and transitions smoothly as you move (speaker range increased to 25 tiles)
+    • [bold]Queue & ordering[/bold] — alert sirens no longer talk over speech; alert Code Epsilon received a dedicated voice
+    • [bold]Effects & volume[/bold] — updated PA speaker filter and a dedicated announcement TTS volume slider in Sunrise Settings
+    • [bold]TTS fixes[/bold] — fixed whisper range and voice effects preservation (including silicons); voice previews ignore hearing modifiers
+
+sunrise-exp-feature-options-menu-name = Sunrise Settings Menu
+sunrise-exp-feature-options-menu-desc =
+    Fork settings have been moved out of the vanilla menu into a dedicated Sunrise Settings window:
+    • [bold]Sidebar navigation[/bold] — 7 sections: Lobby, Combat, Popups, Audio, TTS, Graphics, and Controls
+    • [bold]Easy access[/bold] — dedicated button in the main menu and Escape menu, plus a selector from the lobby gear icon
+    • [bold]Keybinds & dependencies[/bold] — fork keybinds have their own section, and dependent sub-options lock automatically when their parent option is off
+
+sunrise-exp-feature-lobby-rework-name = Lobby & Emoji Rework
+sunrise-exp-feature-lobby-rework-desc =
+    Redesigned lobby layout and added new widgets:
+    • [bold]Playtime leaderboard[/bold] — new widget with Day, Week, Month, and All Time tabs
+    • [bold]Cleaner layout[/bold] — profile block (Makura ID & sponsorship) moved above chat, updated character preview and server info, and collapsible sections remember their state
+    • [bold]Chat emojis[/bold] — updated emoji picker (recents, right-click favorites, 6-column grid) shared across chat, AHelp, and MHelp
+
+sunrise-exp-feature-sponsor-personalization-name = Sponsor Personalization & Lobby TTS
+sunrise-exp-feature-sponsor-personalization-desc =
+    Sponsors received a dedicated Sponsor Settings window in the profile panel with live preview:
+    • [bold]OOC styling[/bold] — choose unlocked titles, colors, 12 nickname gradients, and sponsor emojis before your name (also shown in AHelp and MHelp)
+    • [bold]Lobby TTS[/bold] — eligible sponsors can enable TTS for their lobby chat messages using their selected character's voice
+
+    Any player can disable other players' lobby TTS under TTS in Sunrise Settings.
+
+sunrise-exp-feature-surveys-name = In-Game Surveys & Petitions
+sunrise-exp-feature-surveys-desc =
+    Added an integrated feedback system in the lobby (Surveys button):
+    • [bold]Surveys & polls[/bold] — playtest questionnaires and quick community polls right in-game, with an unread count on the button
+    • [bold]Player petitions[/bold] — browse and sign community initiatives with progress bars, or submit your own petition (published in-game after website approval)
+    • [bold]History & results[/bold] — view your completed surveys and published poll results directly in the window
