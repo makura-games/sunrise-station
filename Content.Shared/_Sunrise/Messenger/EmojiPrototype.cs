@@ -1,3 +1,4 @@
+using System.Numerics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
@@ -42,4 +43,16 @@ public sealed partial class EmojiPrototype : IPrototype, IInheritingPrototype
     /// </summary>
     [DataField]
     public bool SponsorOnly { get; private set; }
+
+    /// <summary>
+    /// Размер слота эмодзи в строке текста (в DIP).
+    /// </summary>
+    [DataField]
+    public Vector2 LayoutSize { get; private set; } = new(20, 20);
+
+    /// <summary>
+    /// Размер отрисовки спрайта (в DIP), если он отличается от <see cref="LayoutSize"/> из-за прозрачных полей холста.
+    /// </summary>
+    [DataField]
+    public Vector2? VisualSize { get; private set; }
 }

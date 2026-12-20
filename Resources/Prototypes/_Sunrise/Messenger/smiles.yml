@@ -2,12 +2,16 @@
   id: BaseSunriseEmojiSmile
   abstract: true
   spritePath: _Sunrise/Interface/Misc/smiles.rsi
+  layoutSize: 26, 20
+  visualSize: 50, 49
 
 - type: emoji
   id: BaseSunriseEmojiBigSmile
   abstract: true
   parent: BaseSunriseEmojiSmile
   spritePath: _Sunrise/Interface/Misc/big_smiles.rsi
+  layoutSize: 44, 24
+  visualSize: 68, 40
 
 - type: emoji
   parent: BaseSunriseEmojiSmile
