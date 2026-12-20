@@ -2133,7 +2133,7 @@
     - state: red
     - sprite: _Sunrise/Structures/Decoration/banner.rsi
       state: banner_ussp
-    - sprite: _Sunrise/Objects/Weapons/Guns/LMGs/mg60/big.rsi
+    - sprite: _Starlight/Objects/Weapons/Guns/LMGs/DP28.rsi
       state: icon
   - type: EntityTableSpawner
     offset: 1
