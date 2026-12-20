@@ -1,5 +1,5 @@
 department-Law = Юридический отдел
-department-Blueshield = Синий Щит
+department-blueshield = Синий Щит
 department-PlanetPrison = Планетарная тюрьма
 department-PlanetPrisonSecurity = охране ПТ
 department-TSF = Транс-Солнечная Федерация
