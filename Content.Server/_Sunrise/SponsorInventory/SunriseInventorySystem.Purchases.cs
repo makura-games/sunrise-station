@@ -14,7 +14,7 @@ public sealed partial class SunriseInventorySystem
     private async Task PurchaseAsync(ICommonSession session, SunriseInventoryPurchaseRequestEvent ev)
     {
         var userId = session.UserId;
-        if (_manager is not { } manager)
+        if (!_cfg.GetCVar(SunriseCCVars.SponsorWindowEnabled) || _manager is not { } manager)
         {
             SendPurchaseFailure(session, SponsorInventoryPurchaseError.Unavailable);
             return;
@@ -71,6 +71,10 @@ public sealed partial class SunriseInventorySystem
 
         for (var attempt = 0; attempt <= retries; attempt++)
         {
+            // Уже отправленный запрос мог пройти на сайте. При отключённом магазине не повторяем его.
+            if (attempt > 0 && !_cfg.GetCVar(SunriseCCVars.SponsorWindowEnabled))
+                break;
+
             using var cancel = new CancellationTokenSource(timeout);
             try
             {

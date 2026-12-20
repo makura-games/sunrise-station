@@ -105,6 +105,7 @@ public sealed partial class UserProfile : Control
         _cfg.OnValueChanged(CCVars.InfoLinksAccountManagement, OnAccountManagementUrlChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.InfoLinksDonate, OnInfoLinksDonateChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.SponsorEnabled, OnSponsorEnabledChanged, true);
+        _cfg.OnValueChanged(SunriseCCVars.SponsorWindowEnabled, OnSponsorWindowEnabledChanged, true);
     }
 
     private void UnsubscribeCfgHandlers()
@@ -117,6 +118,7 @@ public sealed partial class UserProfile : Control
         _cfg.UnsubValueChanged(CCVars.InfoLinksAccountManagement, OnAccountManagementUrlChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.InfoLinksDonate, OnInfoLinksDonateChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.SponsorEnabled, OnSponsorEnabledChanged);
+        _cfg.UnsubValueChanged(SunriseCCVars.SponsorWindowEnabled, OnSponsorWindowEnabledChanged);
     }
 
     private void OnAccountManagementUrlChanged(string url)
@@ -134,6 +136,12 @@ public sealed partial class UserProfile : Control
     private void OnSponsorEnabledChanged(bool enabled)
     {
         _sponsorEnabled = enabled;
+        RefreshSponsorInfo();
+    }
+
+    private void OnSponsorWindowEnabledChanged(bool enabled)
+    {
+        SponsorSection.Visible = enabled;
         RefreshSponsorInfo();
     }
 
@@ -180,6 +188,8 @@ public sealed partial class UserProfile : Control
     private void RefreshSponsorInfo()
     {
         RefreshSponsorControlsState();
+        if (!SponsorSection.Visible)
+            return;
 
         if (!_sponsorEnabled || _sponsorsManager == null || _playerManager.LocalSession == null)
         {
@@ -199,7 +209,7 @@ public sealed partial class UserProfile : Control
 
     private void RefreshSponsorControlsState()
     {
-        var sponsorActionsAvailable = _sponsorEnabled && _sponsorsManager != null;
+        var sponsorActionsAvailable = SponsorSection.Visible && _sponsorEnabled && _sponsorsManager != null;
         InfoSponsorButton.Disabled = !sponsorActionsAvailable;
         BuySponsorButton.Disabled = !sponsorActionsAvailable || string.IsNullOrWhiteSpace(_donateUrl);
     }

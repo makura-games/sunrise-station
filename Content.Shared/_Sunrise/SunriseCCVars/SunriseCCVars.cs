@@ -94,6 +94,13 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<bool> SponsorEnabled =
         CVarDef.Create("sponsor.enabled", true, CVar.SERVER | CVar.REPLICATED);
 
+    /// <summary>
+    /// Окно спонсора, его элементы в лобби и покупки в магазине.
+    /// Отключение не затрагивает инвентарь персонажа и уже выданные предметы.
+    /// </summary>
+    public static readonly CVarDef<bool> SponsorWindowEnabled =
+        CVarDef.Create("sponsor.window_enabled", true, CVar.SERVER | CVar.REPLICATED);
+
     public static readonly CVarDef<string> SponsorApiUrl =
         CVarDef.Create("sponsor.api_url", "", CVar.SERVERONLY);
 

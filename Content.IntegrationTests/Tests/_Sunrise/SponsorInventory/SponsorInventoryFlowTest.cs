@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
+using Content.Client._Sunrise.Lobby.UI;
 using Content.Client._Sunrise.Sheetlets.SciFiStyle;
 using Content.Client._Sunrise.Sponsor;
 using Content.IntegrationTests.Fixtures;
@@ -169,6 +170,44 @@ public sealed class SponsorInventoryFlowTest : GameTest
                 }));
         });
         await Client.WaitPost(controller.ToggleWindow);
+    }
+
+    [Test]
+    public async Task DisabledSponsorWindowBlocksPurchasesButKeepsOwnedItems()
+    {
+        var fake = await InstallManager(Entry("entry-1", PinItem));
+        await OverrideCVar(Side.Server, SunriseCCVars.SponsorWindowEnabled, false);
+        await RequestInventory(fake);
+        await SendPurchase(HatItem, ClientInventorySystem.CreatePurchaseKey());
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_clientInventory.PurchaseInFlight, Is.False);
+            Assert.That(_clientInventory.Ownership.IsItemAvailable(PinItem), Is.True);
+        });
+
+        // Даже если клиент отправит запрос напрямую, сервер не должен передавать покупку сайту.
+        await Client.WaitPost(() => Client.ResolveDependency<IEntityManager>().EntityNetManager.SendSystemNetworkMessage(
+            new SunriseInventoryPurchaseRequestEvent(null, Pack, ClientInventorySystem.CreatePurchaseKey())));
+        await WaitFor(() => _clientResults.Count == 1);
+        Assert.That(_clientResults.Single().Error, Is.EqualTo(SponsorInventoryPurchaseError.Unavailable));
+        Assert.That(fake.PurchaseRequests, Is.Empty);
+    }
+
+    [Test]
+    public async Task DisablingSponsorWindowStopsPurchaseRetries()
+    {
+        var fake = await InstallManager();
+        await RequestInventory(fake);
+        var pending = new TaskCompletionSource<SponsorInventoryPurchaseResult>();
+        await Server.WaitPost(() => fake.PendingPurchase = pending);
+        await SendPurchase(HatItem, ClientInventorySystem.CreatePurchaseKey());
+        await WaitFor(() => fake.PurchaseRequests.Count == 1);
+
+        await OverrideCVar(Side.Server, SunriseCCVars.SponsorWindowEnabled, false);
+        await Server.WaitPost(() => pending.SetResult(SponsorInventoryPurchaseResult.Failed(SponsorInventoryPurchaseError.Timeout)));
+        await WaitFor(() => _clientResults.Count == 1);
+        Assert.That(_clientResults.Single().Error, Is.EqualTo(SponsorInventoryPurchaseError.OutcomeUnknown));
+        Assert.That(fake.PurchaseRequests, Has.Count.EqualTo(1));
     }
 
     [Test]

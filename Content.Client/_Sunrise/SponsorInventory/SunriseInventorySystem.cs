@@ -335,7 +335,7 @@ public sealed partial class SunriseInventorySystem : SharedSunriseInventorySyste
 
     public void PurchaseInventoryItem(string? itemId, string? packId, string idempotencyKey)
     {
-        if (_player.LocalSession == null)
+        if (!_cfg.GetCVar(SunriseCCVars.SponsorWindowEnabled) || _player.LocalSession == null)
             return;
 
         _purchaseInFlight = true;

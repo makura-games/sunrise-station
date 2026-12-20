@@ -1,7 +1,9 @@
 using Content.Client.Lobby;
 using Content.Shared._Sunrise.Pets;
+using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -10,14 +12,35 @@ namespace Content.Client._Sunrise.Sponsor;
 
 public sealed partial class SponsorWindowUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
 {
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IEntityManager _entity = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
     private SponsorWindow? _window;
+    private bool _enabled;
     private bool _petPreviewWarmedUp;
 
     public void OnStateEntered(LobbyState state)
     {
+        _config.OnValueChanged(SunriseCCVars.SponsorWindowEnabled, OnWindowEnabledChanged, true);
+    }
+
+    public void OnStateExited(LobbyState state)
+    {
+        _config.UnsubValueChanged(SunriseCCVars.SponsorWindowEnabled, OnWindowEnabledChanged);
+        OnWindowEnabledChanged(false);
+    }
+
+    private void OnWindowEnabledChanged(bool enabled)
+    {
+        _enabled = enabled;
+        if (!enabled)
+        {
+            _window?.EndLobbyWarmUp();
+            _window?.Close();
+            return;
+        }
+
         WarmUpPetPreview();
         EnsureWindow().BeginLobbyWarmUp();
     }
@@ -25,29 +48,23 @@ public sealed partial class SponsorWindowUIController : UIController, IOnStateEn
     public override void FrameUpdate(FrameEventArgs args)
     {
         // Контроллер ведёт одну очередь до открытия и после него.
-        if (_window is { Disposed: false } window)
+        if (_enabled && _window is { Disposed: false } window)
             window.ProcessStoreCatalogBuild();
-    }
-
-    public void OnStateExited(LobbyState state)
-    {
-        _window?.EndLobbyWarmUp();
-        _window?.Close();
     }
 
     public void OpenWindow()
     {
-        var window = EnsureWindow();
+        if (!_enabled)
+            return;
 
+        var window = EnsureWindow();
         window.OpenCentered();
         window.MoveToFront();
     }
 
     public void ToggleWindow()
     {
-        var window = EnsureWindow();
-
-        if (window.IsOpen)
+        if (_window is { IsOpen: true } window)
             window.Close();
         else
             OpenWindow();
