@@ -6,3 +6,6 @@ ent-DrinkVodkizineBottleFull = vodkizine bottle
 
 ent-DrinkRedRumBottleFull = red rum bottle
     .desc = A bottle of strong red rum.
+
+ent-SunriseDrinkCherryBlazerBottleFull = cherry blazer bottle
+    .desc = A bottle of sweet cherry-flavored alcohol.
