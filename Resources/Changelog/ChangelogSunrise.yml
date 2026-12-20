@@ -5517,3 +5517,19 @@
     message: Теперь очки надеваются на глаза, а не кладутся в карман при нажатии Z у ксеноморфов.
   id: 2090
   url: https://github.com/makura-games/sunrise-station/pull/4972
+- author: Hexe2014
+  time: '2026-12-20T11:33:22.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Добавлен перевод непереведённых элементов в окне позднего присоединения («Фильтр», «Манифест экипажа», «Неограниченно») и название отдела «Синий щит».
+  id: 2091
+  url: https://github.com/makura-games/sunrise-station/pull/4980
+  media:
+  - url: https://github.com/user-attachments/assets/b203ad31-dbf0-48e2-9517-b2ba83927d00
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/76f150c0-9dfa-42b8-b456-24b3b82c8e30
+    description: image
+  - url: https://github.com/user-attachments/assets/e7cfc393-ad58-4f57-b8aa-0c0f9d5c44af
+    description: image
+  - url: https://github.com/user-attachments/assets/df743d0b-b90a-48e7-a42f-e69036bfa0a2
+    description: 'СТАЛО:'
