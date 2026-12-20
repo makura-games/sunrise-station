@@ -97,7 +97,7 @@
 - type: shader
   id: Stealth
   kind: source
-  path: "/Textures/Shaders/stealth.swsl"
+  path: "/Textures/_Sunrise/Shaders/no_mirage_stealth.swsl" # Sunrise-Edit исправление параметров для "Невидимая невидимость"
 
 - type: shader
   id: PaperStamp
