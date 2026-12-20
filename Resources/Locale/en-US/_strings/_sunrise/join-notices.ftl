@@ -33,10 +33,13 @@ sunrise-exp-feature-tag-rework = Rework
 
 sunrise-exp-feature-clockwork-cult-name = Clockwork Cult & Cult War
 sunrise-exp-feature-clockwork-cult-desc =
-    Added a new team antagonist — the Clockwork Cult of Ratvar:
-    • [bold]Brass conversion & construction[/bold] — cultists convert station walls and floors to brass and build doors, turrets, workshops, and altars via a radial menu
-    • [bold]Spells, enchantments & cogscarabs[/bold] — an arsenal of clockwork magic, workshop gear enchantments, and mechanical cogscarab helpers
-    • [bold]Heart of Ratvar & Cult War[/bold] — final summoning ritual for the Heart of Ratvar, plus a new Cult War mode pitting Clockwork Cult against Blood Cult
+    A new team antagonist built around hidden base-building, shared energy economy, and a multi-stage summoning of the Clockwork Justiciar:
+    • [bold]Hidden start & economy[/bold] — transmute steel into brass with Midas Touch, hide the Altar of Trust, Workshop, and Herald Beacons behind false walls or disguised as furniture, and slip integration cogs into APCs to siphon station power
+    • [bold]Clockwork Slab, magic & constructs[/bold] — convert crew on the Altar or extract souls into Soul Vessels, build cogscarabs, clockwork marauders, and brass golems, convert cyborgs and the AI, and cast Slab and Strange Shard magic (stuns, altar teleports, Time Stop dome)
+    • [bold]Three-stage finale[/bold] — weaken the Veil (energy, servants, and Beacons) → summon the Heart of Ratvar and retrieve three celestial parts by Clockwork Compass (Dial and two mechanisms) → defend the fragile Ark of Justice for 3 minutes until Ratvar arrives
+    • [bold]Cult War[/bold] — added a direct showdown mode pitting the Clockwork Cult against the Blood Cult
+
+    A full in-game guidebook covering all mechanics is available under Antagonists → Clockwork Cult.
 
 sunrise-exp-feature-storyteller-rework-name = Storyteller Replacing Legacy Modes
 sunrise-exp-feature-storyteller-rework-desc =
@@ -80,12 +83,12 @@ sunrise-exp-feature-clown-antag-desc =
 
 # Combat, weapons, cover & mechs
 
-sunrise-exp-feature-firing-pins-name = Weapon Firing Pins
+sunrise-exp-feature-firing-pins-name = Firing Pins & Laser Crystals
 sunrise-exp-feature-firing-pins-desc =
-    Firearms and energy weapons now require an installed firing pin:
-    • [bold]How it works[/bold] — without a compatible firing pin (pistol, rifle, LMG, laser, makeshift, etc.) a gun cannot fire
-    • [bold]Special restrictions[/bold] — MindShield (Security), Syndicate, Expedition (off-station only), and Test Range pins restrict who or where a weapon can be fired
-    • [bold]Spares & swapping[/bold] — spare pins are stocked in armory safes and available in protolathes; pins can be removed and swapped manually
+    Firearms and laser weapons now require an installed firing pin or laser crystal:
+    • [bold]How it works[/bold] — without a compatible firing pin (standard, pistol, makeshift, etc.) or laser crystal a weapon cannot fire
+    • [bold]Special restrictions[/bold] — MindShield (Security), Suspicious (Syndicate), Gamma, Expedition (off-station only), and Test Range pins restrict who or where a weapon can be fired
+    • [bold]Spares & swapping[/bold] — spare pins and crystals are stocked in armory safes and available in protolathes; components can be removed and swapped manually
 
 sunrise-exp-feature-gun-mechanics-name = New Gun Mechanics & Rebalance
 sunrise-exp-feature-gun-mechanics-desc =
