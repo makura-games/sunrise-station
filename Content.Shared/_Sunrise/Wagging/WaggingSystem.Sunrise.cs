@@ -1,43 +1,102 @@
 using Content.Shared.Humanoid.Markings;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.Wagging;
 
 /// <summary>
-/// Расширение системы виляния хвостом для корректного переключения идентификаторов маркировок.
+/// Расширение системы виляния хвостом для корректного переключения и синхронизации состояния маркировок.
 /// </summary>
 public sealed partial class WaggingSystem
 {
     /// <summary>
-    /// Вычисляет целевой идентификатор маркировки при переключении виляния хвостом без мутации состояния компонента.
+    /// Пытается переключить состояние виляния хвостом с учётом фактического состояния надетых маркировок.
     /// </summary>
     /// <param name="ent">Сущность с компонентом виляния.</param>
-    /// <param name="currentMarkingId">Текущий идентификатор маркировки.</param>
-    /// <param name="newMarkingId">Результирующий идентификатор маркировки.</param>
-    /// <returns>Возвращает true, если требуется обновить идентификатор маркировки.</returns>
-    private bool TryResolveWaggingMarkingId(
-        Entity<WaggingComponent?> ent,
-        ProtoId<MarkingPrototype> currentMarkingId,
-        out string newMarkingId)
+    /// <param name="desired">Целевое состояние виляния или null для инверсии.</param>
+    /// <param name="result">Результат выполнения операции.</param>
+    /// <returns>Возвращает true, если обработка выполнена в расширении Sunrise.</returns>
+    private bool TryToggleSunriseWagging(Entity<WaggingComponent?> ent, bool? desired, out bool result)
     {
-        newMarkingId = currentMarkingId;
+        result = false;
 
         if (!Resolve(ent, ref ent.Comp))
-            return false;
+            return true;
 
-        if (ent.Comp.Wagging)
+        if (!_visualBody.TryGatherMarkingsData(ent.Owner,
+                [ent.Comp.Layer],
+                out _,
+                out _,
+                out var applied))
         {
-            if (currentMarkingId.Id.EndsWith(ent.Comp.Suffix))
-                return false;
-
-            newMarkingId = $"{currentMarkingId}{ent.Comp.Suffix}";
             return true;
         }
 
-        if (!currentMarkingId.Id.EndsWith(ent.Comp.Suffix))
-            return false;
+        if (!applied.TryGetValue(ent.Comp.Organ, out var markingsSet))
+            return true;
 
-        newMarkingId = currentMarkingId.Id[..^ent.Comp.Suffix.Length];
+        var isCurrentlyWagging = false;
+        foreach (var (_, layerMarkings) in markingsSet)
+        {
+            foreach (var marking in layerMarkings)
+            {
+                if (marking.MarkingId.Id.EndsWith(ent.Comp.Suffix))
+                {
+                    isCurrentlyWagging = true;
+                    break;
+                }
+            }
+
+            if (isCurrentlyWagging)
+                break;
+        }
+
+        var targetWagging = desired ?? !isCurrentlyWagging;
+        if (targetWagging == isCurrentlyWagging && ent.Comp.Wagging == targetWagging)
+            return true;
+
+        ent.Comp.Wagging = targetWagging;
+        DirtyField(ent, nameof(WaggingComponent.Wagging));
+
+        markingsSet = markingsSet.ShallowClone();
+        foreach (var (layers, _) in markingsSet)
+        {
+            markingsSet[layers] = markingsSet[layers].ShallowClone();
+            var layerMarkings = markingsSet[layers];
+
+            for (var i = 0; i < layerMarkings.Count; i++)
+            {
+                var currentMarkingId = layerMarkings[i].MarkingId;
+                string newMarkingId;
+
+                if (targetWagging)
+                {
+                    newMarkingId = currentMarkingId.Id.EndsWith(ent.Comp.Suffix)
+                        ? currentMarkingId
+                        : $"{currentMarkingId}{ent.Comp.Suffix}";
+                }
+                else
+                {
+                    newMarkingId = currentMarkingId.Id.EndsWith(ent.Comp.Suffix)
+                        ? currentMarkingId.Id[..^ent.Comp.Suffix.Length]
+                        : currentMarkingId;
+                }
+
+                if (!ProtoMan.HasIndex<MarkingPrototype>(newMarkingId))
+                {
+                    Log.Warning($"{ToPrettyString(ent):ent} tried toggling wagging but {newMarkingId} marking doesn't exist");
+                    continue;
+                }
+
+                layerMarkings[i] = layerMarkings[i].DeepClone() with { MarkingId = newMarkingId };
+            }
+        }
+
+        _visualBody.ApplyMarkings(ent, new()
+        {
+            [ent.Comp.Organ] = markingsSet
+        });
+
+        result = true;
         return true;
     }
 }

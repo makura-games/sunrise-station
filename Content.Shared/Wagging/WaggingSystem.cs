@@ -87,6 +87,11 @@ public sealed partial class WaggingSystem : EntitySystem
     [PublicAPI]
     public bool TryToggleWagging(Entity<WaggingComponent?> ent, bool? desired = null)
     {
+        // Sunrise added start - переключение виляния по фактическому состоянию маркировок
+        if (TryToggleSunriseWagging(ent, desired, out var sunriseResult))
+            return sunriseResult;
+        // Sunrise added end
+
         if (!Resolve(ent, ref ent.Comp))
             return false;
 
@@ -134,11 +139,6 @@ public sealed partial class WaggingSystem : EntitySystem
                         Log.Warning($"Unable to revert wagging for {currentMarkingId}");
                     }
                 }
-
-                // Sunrise added start - синхронизация состояния виляния при смене хвоста
-                if (!TryResolveWaggingMarkingId(ent, currentMarkingId, out newMarkingId))
-                    continue;
-                // Sunrise added end
 
                 if (!ProtoMan.HasIndex<MarkingPrototype>(newMarkingId))
                 {

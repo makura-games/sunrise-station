@@ -420,6 +420,14 @@
     state: fox2
 
 - type: marking
+  id: VulpTailFox2Animated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
+    state: fox2
+
+- type: marking
   id: VulpTailFox3
   parent: BaseSunriseMarkingVulpTail
   sprites:
@@ -427,6 +435,27 @@
     state: fox3
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: fox3-tip
+- type: marking
+  id: BigFoxTailAnimated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/big_fox_tail.rsi
+    state: tail_fox_wag_stripes_prime
+  - sprite: _Sunrise/Mobs/Customization/big_fox_tail.rsi
+    state: tail_fox_wag_stripes_second
+  - sprite: _Sunrise/Mobs/Customization/big_fox_tail.rsi
+    state: tail_fox_wag_stripes_third
+
+- type: marking
+  id: LizardTailAnimated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/human_tails.rsi
+    state: lizard_tail_primary
+  - sprite: _Sunrise/Mobs/Customization/human_tails.rsi
+    state: lizard_tail_secondary
 
 - type: marking
   id: VulpTailFennec
