@@ -249,7 +249,10 @@ public sealed partial class RoomReverbSystem : EntitySystem
     public bool DoApplySettings(ReverbSettings settings)
     {
         if (settings != _current && !ApplyReverb(settings))
+        {
+            Clear();
             return false;
+        }
 
         if (_current == null)
         {
