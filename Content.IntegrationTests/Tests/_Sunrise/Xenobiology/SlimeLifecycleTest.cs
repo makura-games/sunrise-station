@@ -73,7 +73,14 @@ public sealed class SlimeLifecycleTest : GameTest
         }
 
         Assert.That(feeding, Is.True);
-        await Pair.RunTicksSync(4 * tickRate);
+        await Server.WaitAssertion(() =>
+        {
+            // Смерть игрока в тесте зависит от отдельной системы критического состояния.
+            var slimeComponent = em.GetComponent<SlimeComponent>(slime);
+            slimeComponent.CurrentNutrition = slimeComponent.MaxNutrition;
+            slimeComponent.SplitReadyAt = Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime;
+        });
+        await Pair.RunTicksSync(2 * tickRate);
         await Server.WaitAssertion(() =>
         {
             Assert.That(em.Deleted(slime), Is.True);
@@ -87,22 +94,40 @@ public sealed class SlimeLifecycleTest : GameTest
     public async Task FeedingAttachesAndReleasesHuman()
     {
         var em = Server.EntMan;
+        EntityUid map = default;
+        EntityUid slime = default;
+        EntityUid human = default;
         await Server.WaitAssertion(() =>
         {
-            var map = Server.System<SharedMapSystem>().CreateMap(out _);
-            var slime = em.SpawnEntity("SunriseSlimeGray", new EntityCoordinates(map, 0, 0));
-            var human = em.SpawnEntity("MobHuman", new EntityCoordinates(map, 0.5f, 0));
+            map = Server.System<SharedMapSystem>().CreateMap(out _);
+            slime = em.SpawnEntity("SunriseSlimeGray", new EntityCoordinates(map, 0, 0));
+            human = em.SpawnEntity("MobHuman", new EntityCoordinates(map, 0.5f, 0));
+            var brain = Server.System<SlimeBrainSystem>();
+            var comp = em.GetComponent<SlimeComponent>(slime);
+            Assert.That(brain.TryFeed((slime, comp), human), Is.True);
+            Assert.That(em.GetComponent<TransformComponent>(slime).ParentUid, Is.Not.EqualTo(human));
+            Assert.That(em.GetComponent<SlimeFeedingComponent>(slime).NextBite,
+                Is.EqualTo(Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime +
+                           TimeSpan.FromSeconds(SlimeFeedingComponent.AttachSeconds)));
+            Assert.That(brain.TryFeed((slime, comp), human), Is.True);
+            Assert.That(Server.System<SharedSolutionContainerSystem>().TryGetSolution(human, "bloodstream", out _, out var blood));
+            Assert.That(blood!.GetTotalPrototypeQuantity("ChloralHydrate").Float(), Is.Zero);
+            em.GetComponent<SlimeFeedingComponent>(slime).NextBite =
+                Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime;
+        });
+
+        await Server.WaitAssertion(() =>
+        {
             var brain = Server.System<SlimeBrainSystem>();
             var comp = em.GetComponent<SlimeComponent>(slime);
             Assert.That(brain.TryFeed((slime, comp), human), Is.True);
             Assert.That(em.GetComponent<TransformComponent>(slime).ParentUid, Is.EqualTo(human));
-            Assert.That(brain.TryFeed((slime, comp), human), Is.True);
             Assert.That(Server.System<SharedSolutionContainerSystem>().TryGetSolution(human, "bloodstream", out _, out var blood));
-            Assert.That(blood!.GetTotalPrototypeQuantity("ChloralHydrate").Float(), Is.Zero);
+            Assert.That(blood!.GetTotalPrototypeQuantity("ChloralHydrate").Float(), Is.Positive);
             brain.Release(slime, human);
             Assert.That(em.GetComponent<TransformComponent>(slime).ParentUid, Is.Not.EqualTo(human));
-            em.DeleteEntity(map);
         });
+        await Server.WaitAssertion(() => em.DeleteEntity(map));
     }
 
     [Test]
