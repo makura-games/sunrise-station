@@ -173,6 +173,11 @@ public sealed partial class RoomReverbSystem : EntitySystem
             Clear();
             return;
         }
+        if (_volume <= 0f)
+        {
+            Clear();
+            return;
+        }
 
         TryUpdateReverb(wanted.Value);
     }
@@ -222,8 +227,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
         if (!CanApplySettings(settings))
             return false;
 
-        DoApplySettings(settings);
-        return true;
+        return DoApplySettings(settings);
     }
 
     /// <summary>
@@ -241,18 +245,20 @@ public sealed partial class RoomReverbSystem : EntitySystem
     /// <summary>
     /// Применяет параметры реверберации к слоту OpenAL EFX и привязывает активные звуковые источники.
     /// </summary>
-    public void DoApplySettings(ReverbSettings settings)
+    /// <returns><see langword="true"/>, если настройки успешно применены; иначе <see langword="false"/>.</returns>
+    public bool DoApplySettings(ReverbSettings settings)
     {
-        if (settings != _current)
-            ApplyReverb(settings);
+        if (settings != _current && !ApplyReverb(settings))
+            return false;
 
         if (_current == null)
         {
             Clear();
-            return;
+            return false;
         }
 
         AttachActiveSources();
+        return true;
     }
 
     /// <summary>
@@ -408,6 +414,21 @@ public sealed partial class RoomReverbSystem : EntitySystem
         var center = _maps.TileIndicesFor(gridUid, grid, xform.Coordinates);
         _cachedSoftness = CalculateSoftness(gridUid, grid, xform.Coordinates, center);
     }
+    private void AccumulateTileKind(int typeId, ref int techTiles, ref int sterileTiles, ref int softTiles)
+    {
+        switch (GetTileAcousticKind(typeId))
+        {
+            case TileAcousticKind.Technical:
+                techTiles++;
+                break;
+            case TileAcousticKind.Sterile:
+                sterileTiles++;
+                break;
+            case TileAcousticKind.Soft:
+                softTiles++;
+                break;
+        }
+    }
 
     private RoomZoneSnapshot AnalyzeRoomZone(EntityUid gridUid, MapGridComponent grid, Vector2i startTile, int maxTiles)
     {
@@ -433,6 +454,8 @@ public sealed partial class RoomReverbSystem : EntitySystem
         var closedEdges = 0;
         string? beaconLabel = null;
 
+        AccumulateTileKind(startRef.Tile.TypeId, ref techTiles, ref sterileTiles, ref softTiles);
+
         while (_bfsQueue.Count > 0 && _visitedTiles.Count < maxTiles)
         {
             var current = _bfsQueue.Dequeue();
@@ -440,24 +463,11 @@ public sealed partial class RoomReverbSystem : EntitySystem
             if (beaconLabel == null)
                 beaconLabel = FindBeaconLabelOnTile(gridUid, grid, current);
 
-            if (_maps.TryGetTileRef(gridUid, grid, current, out var curRef) && !curRef.Tile.IsEmpty)
-            {
-                switch (GetTileAcousticKind(curRef.Tile.TypeId))
-                {
-                    case TileAcousticKind.Technical:
-                        techTiles++;
-                        break;
-                    case TileAcousticKind.Sterile:
-                        sterileTiles++;
-                        break;
-                    case TileAcousticKind.Soft:
-                        softTiles++;
-                        break;
-                }
-            }
-
             foreach (var dir in CardinalDirs)
             {
+                if (_visitedTiles.Count >= maxTiles)
+                    break;
+
                 var next = current + dir;
                 if (_visitedTiles.Contains(next))
                     continue;
@@ -475,6 +485,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
                 }
 
                 _visitedTiles.Add(next);
+                AccumulateTileKind(tileRef.Tile.TypeId, ref techTiles, ref sterileTiles, ref softTiles);
                 _bfsQueue.Enqueue(next);
             }
         }
@@ -737,18 +748,21 @@ public sealed partial class RoomReverbSystem : EntitySystem
         }
     }
 
-    private void ApplyReverb(ReverbSettings settings)
+    private bool ApplyReverb(ReverbSettings settings)
     {
-        if (!_proto.TryIndex<AudioPresetPrototype>(settings.Preset, out var preset) ||
+        if (string.IsNullOrEmpty(settings.Preset) ||
+            !_proto.TryIndex<AudioPresetPrototype>(settings.Preset, out var preset) ||
             !TryComp(_effect, out AudioEffectComponent? effect) ||
             !TryComp(_auxiliary, out AudioAuxiliaryComponent? auxiliary))
-            return;
+            return false;
 
         _audio.SetEffectPreset(_effect.Value, effect, ScalePreset(preset, settings));
         _audio.SetEffect(_auxiliary.Value, auxiliary, _effect.Value);
         _current = settings;
         _applyCalls++;
+        return true;
     }
+
 
     private void AttachActiveSources()
     {

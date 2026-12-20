@@ -74,6 +74,7 @@ public sealed partial class AudioOcclusionSystem : EntitySystem
 
     private EntityUid? _wornHelmet;
     private EntityUid? _listenerGrid;
+    private EntityUid? _lastLocalEntity;
     private bool _listenerGrounded;
     private bool _listenerInVacuum;
     private float _critFactor;
@@ -113,6 +114,12 @@ public sealed partial class AudioOcclusionSystem : EntitySystem
         base.FrameUpdate(frameTime);
 
         var local = _player.LocalEntity;
+        if (local != _lastLocalEntity)
+        {
+            _lastLocalEntity = local;
+            _critFactor = 0f;
+        }
+
         var isCritical = false;
 
         if (local != null)
@@ -182,13 +189,19 @@ public sealed partial class AudioOcclusionSystem : EntitySystem
 
     private float GetOcclusion(MapCoordinates listener, Vector2 delta, float distance, EntityUid? ignoredEnt)
     {
-        var source = FindSource(listener.MapId, listener.Position + delta);
-        var own = distance < OwnBodyRange || (ignoredEnt is { } parent && _ownParents.Contains(parent));
+        var sourcePos = listener.Position + delta;
+        var source = FindSource(listener.MapId, sourcePos);
+        if (source == null)
+        {
+            var open = IsOpenSpace(listener.MapId, sourcePos, out var grid);
+            source = new SourceInfo(new MapCoordinates(sourcePos, listener.MapId), open, grid);
+        }
 
-        var vacuum = MathF.Max(ListenerVacuumFactor, source is { OpenSpace: true } ? 1f : 0f);
+        var own = distance < OwnBodyRange || (ignoredEnt is { } parent && _ownParents.Contains(parent));
+        var vacuum = MathF.Max(ListenerVacuumFactor, source.Value.OpenSpace ? 1f : 0f);
 
         var walls = 0f;
-        if (!own && distance > ContactRange)
+        if (!own)
         {
             walls = GetWallOcclusion(listener, delta, distance, ignoredEnt)
                 * (1f - (vacuum * (1f - VacuumWallFactor)));
