@@ -8,3 +8,27 @@
     Silver: 250
     Plasma: 500
     Uranium: 200
+
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: SunriseEngiAlertsMonitor
+  result: EngiAlertsMonitor
+  categories:
+  - Tools
+  completetime: 8
+  materials:
+    Steel: 1000
+    Glass: 500
+    Plastic: 150
+
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: SunriseAtmosAlertsMonitor
+  result: AtmosAlertsMonitor
+  categories:
+  - Tools
+  completetime: 8
+  materials:
+    Steel: 1000
+    Glass: 500
+    Plastic: 150

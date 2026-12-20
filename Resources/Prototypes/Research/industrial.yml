@@ -177,6 +177,8 @@
     - BorgModuleAdvancedTool
     - Fulton
     - FultonBeacon
+    - SunriseEngiAlertsMonitor # Sunrise-add
+    - SunriseAtmosAlertsMonitor # Sunrise-add
 
 - type: technology
   id: MassExcavation
