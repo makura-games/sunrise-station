@@ -423,9 +423,8 @@
     state: husky
 
 - type: marking
-  id: VulpTailFox2Animated
-  bodyPart: Tail
-  groupWhitelist: []
+  id: VulpTailFox2
+  parent: BaseSunriseMarkingVulpTail
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: fox2
