@@ -224,10 +224,3 @@ sunrise-exp-feature-surveys-desc =
     • [bold]Surveys & polls[/bold] — playtest questionnaires and quick community polls right in-game, with an unread count on the button
     • [bold]Player petitions[/bold] — browse and sign community initiatives with progress bars, or submit your own petition (published in-game after website approval)
     • [bold]History & results[/bold] — view your completed surveys and published poll results directly in the window
-
-sunrise-exp-feature-mentor-help-name = Mentor Help (MHelp) & Help Selector
-sunrise-exp-feature-mentor-help-desc =
-    Gameplay questions now have a dedicated support channel alongside a refreshed AHelp UI:
-    • [bold]Help selector[/bold] — requesting help opens a choice between Admin Help (reports, bugs, rule violations) and Mentor Help (game mechanics and new-player guidance)
-    • [bold]Dedicated MHelp window[/bold] — ticket list with statuses, assigned mentors, auto-open toggle, and mentor statistics
-    • [bold]AHelp refresh[/bold] — reworked Admin Help UI aligned with current upstream base

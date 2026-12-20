@@ -300,12 +300,3 @@
   description: sunrise-exp-feature-surveys-desc
   tag: sunrise-exp-feature-tag-new
   accentColor: "#d4af37"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureMentorHelp
-  notice: SunriseExperimentalBuild
-  order: 270
-  name: sunrise-exp-feature-mentor-help-name
-  description: sunrise-exp-feature-mentor-help-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#3498db"
