@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Lobby;
 using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Client.Gameplay;
 using Content.Client.Lobby;
@@ -16,7 +17,7 @@ namespace Content.Client._Sunrise.JoinNotices;
 /// Подключается к общей очереди входных окон с критическим приоритетом.
 /// </summary>
 public sealed partial class ExperimentalBuildNoticeUIController : UIController,
-    IOnStateEntered<LobbyState>,
+    IOnStateEntered<SunriseLobbyState>,
     IOnStateEntered<GameplayState>
 {
     private const string JoinWindowId = "sunrise-experimental-build-notice";
@@ -39,7 +40,7 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
         _netManager.Disconnect += OnDisconnected;
     }
 
-    public void OnStateEntered(LobbyState state)
+    public void OnStateEntered(SunriseLobbyState state)
     {
         TryEnqueueNotice();
     }

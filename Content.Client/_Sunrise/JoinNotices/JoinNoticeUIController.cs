@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Lobby;
 using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Client.Gameplay;
 using Content.Client.Lobby;
@@ -17,7 +18,7 @@ namespace Content.Client._Sunrise.JoinNotices;
 /// и активируемых серверным CVar <see cref="SunriseCCVars.JoinNoticesIds"/>.
 /// </summary>
 public sealed partial class JoinNoticeUIController : UIController,
-    IOnStateEntered<LobbyState>,
+    IOnStateEntered<SunriseLobbyState>,
     IOnStateEntered<GameplayState>
 {
     private const string QueueIdPrefix = "sunrise-join-notice:";
@@ -41,7 +42,7 @@ public sealed partial class JoinNoticeUIController : UIController,
         _netManager.Disconnect += OnDisconnected;
     }
 
-    public void OnStateEntered(LobbyState state)
+    public void OnStateEntered(SunriseLobbyState state)
     {
         EnqueueConfiguredNotices();
     }

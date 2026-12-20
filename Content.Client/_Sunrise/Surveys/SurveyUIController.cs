@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._Sunrise.Lobby;
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client._Sunrise.Surveys.UI;
 using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
@@ -16,7 +17,7 @@ using Vars = Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars;
 namespace Content.Client._Sunrise.Surveys;
 
 public sealed partial class SurveyUIController : UIController, IOnSystemChanged<SurveySystem>,
-    IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
+    IOnStateEntered<SunriseLobbyState>, IOnStateExited<SunriseLobbyState>
 {
     private const string JoinWindowId = "sunrise-surveys";
 
@@ -69,7 +70,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
         OnEnabled(false);
     }
 
-    public void OnStateEntered(LobbyState state)
+    public void OnStateEntered(SunriseLobbyState state)
     {
         _lobby = state.Lobby ?? UIManager.ActiveScreen as SunriseLobbyGui;
         if (_lobby == null)
@@ -80,7 +81,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
         TryAutoOpen();
     }
 
-    public void OnStateExited(LobbyState state)
+    public void OnStateExited(SunriseLobbyState state)
     {
         if (_lobby != null)
             _lobby.SurveysButton.OnPressed -= OnPressed;

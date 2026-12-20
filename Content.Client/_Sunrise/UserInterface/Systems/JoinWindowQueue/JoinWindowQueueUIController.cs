@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Lobby;
 using Content.Client.Gameplay;
 using Content.Client.Lobby;
 using Content.Client.UserInterface.Systems.Info;
@@ -13,8 +14,8 @@ namespace Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 /// Гарантирует последовательное открытие окон по приоритету после закрытия предыдущего окна и окна правил.
 /// </summary>
 public sealed partial class JoinWindowQueueUIController : UIController,
-    IOnStateEntered<LobbyState>,
-    IOnStateExited<LobbyState>,
+    IOnStateEntered<SunriseLobbyState>,
+    IOnStateExited<SunriseLobbyState>,
     IOnStateEntered<GameplayState>,
     IOnStateExited<GameplayState>
 {
@@ -103,13 +104,13 @@ public sealed partial class JoinWindowQueueUIController : UIController,
         return _queue.IsQueuedOrActive(id);
     }
 
-    public void OnStateEntered(LobbyState state)
+    public void OnStateEntered(SunriseLobbyState state)
     {
         _queue.SetScope(JoinWindowScope.Lobby);
         RequestProcess();
     }
 
-    public void OnStateExited(LobbyState state)
+    public void OnStateExited(SunriseLobbyState state)
     {
         HandleScopeExited(JoinWindowScope.Lobby);
     }
