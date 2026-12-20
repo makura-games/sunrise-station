@@ -13,3 +13,8 @@ ui-server-info-round-short = Round
 ui-server-info-players-short = Players
 ui-server-info-map-short = Map
 ui-server-info-mode-short = Mode
+ui-playtime-time-format-short =
+    { $hours ->
+        [0] { $minutes }m.
+       *[other] { $hours }h { $minutes }m.
+    }

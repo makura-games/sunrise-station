@@ -6,7 +6,7 @@ humanoid-profile-editor-flavor-text-sponsor-only = Описание доступ
 lobby-gui-profile = Профиль
 lobby-gui-now-playing = Сейчас играет: 0/0
 
-lobby-playtime-top-header = Топ игроков по онлайне
+lobby-playtime-top-header = Топ игроков по онлайну
 lobby-playtime-top-tab-day = День
 lobby-playtime-top-tab-week = Неделя
 lobby-playtime-top-tab-month = Месяц
@@ -21,3 +21,8 @@ ui-server-info-round-short = Раунд
 ui-server-info-players-short = Игроков
 ui-server-info-map-short = Карта
 ui-server-info-mode-short = Режим
+ui-playtime-time-format-short =
+    { $hours ->
+        [0] { $minutes }м.
+       *[other] { $hours }ч { $minutes }м.
+    }
