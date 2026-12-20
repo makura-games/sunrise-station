@@ -1,4 +1,5 @@
 ﻿using Content.Shared.Audio;
+using Content.Client._Sunrise.Audio; // Sunrise added - сохраняем независимые настройки глобальных звуков
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Robust.Shared.Audio;
@@ -12,6 +13,7 @@ public sealed partial class ClientGlobalSoundSystem : SharedGlobalSoundSystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SoundCategorySystem _soundCategory = default!; // Sunrise added - исключаем музыку и звуки администрации из игровых категорий
 
     // Admin music
     private bool _adminAudioEnabled = true;
@@ -66,6 +68,7 @@ public sealed partial class ClientGlobalSoundSystem : SharedGlobalSoundSystem
     {
         if(!_adminAudioEnabled) return;
 
+        using var bypass = _soundCategory.Bypass(); // Sunrise added - сохраняем отдельный переключатель для любого выбранного файла
         var stream = _audio.PlayGlobal(soundEvent.Specifier, Filter.Local(), false, soundEvent.AudioParams);
         _adminAudio.Add(stream?.Entity);
     }
@@ -75,6 +78,7 @@ public sealed partial class ClientGlobalSoundSystem : SharedGlobalSoundSystem
         // Either the cvar is disabled or it's already playing
         if(!_eventAudioEnabled || _eventAudio.ContainsKey(soundEvent.Type)) return;
 
+        using var bypass = _soundCategory.Bypass(); // Sunrise added - сохраняем отдельный переключатель для любого выбранного файла
         var stream = _audio.PlayGlobal(soundEvent.Specifier, Filter.Local(), false, soundEvent.AudioParams);
         _eventAudio.Add(soundEvent.Type, stream?.Entity);
     }

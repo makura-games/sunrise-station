@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Audio; // Sunrise added - исключаем управляемый фон из микшера эффектов
 using Content.Shared.Audio;
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
@@ -23,6 +24,7 @@ namespace Content.Client.Audio;
 public sealed partial class AmbientSoundSystem : SharedAmbientSoundSystem
 {
     [Dependency] private AmbientSoundTreeSystem _treeSys = default!;
+    [Dependency] private SoundCategorySystem _soundCategory = default!; // Sunrise added - сохраняем отдельную громкость окружения
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedTransformSystem _xformSystem = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -301,6 +303,7 @@ public sealed partial class AmbientSoundSystem : SharedAmbientSoundSystem
                     .WithPlayOffset(_random.NextFloat(0.0f, 100.0f))
                     .WithMaxDistance(comp.Range);
 
+                using var bypass = _soundCategory.Bypass(); // Sunrise added - уровень уже учитывает настройку окружения
                 var stream = _audio.PlayEntity(comp.Sound, Filter.Local(), uid, false, audioParams);
                 if (stream == null)
                     continue;

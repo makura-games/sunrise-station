@@ -1,0 +1,90 @@
+- type: soundCategory
+  id: SunriseFootsteps
+  category: Footsteps
+  paths:
+  - /Audio/Effects/Footsteps/
+  - /Audio/_Sunrise/Effects/Footsteps/
+  - /Audio/_Sunrise/Footstep/
+  - /Audio/_Starlight/CosmicCult/footsteps/
+  collections:
+  - FootstepCyborgLegs
+  - Footstep2CyborgLegs
+  - FootstepCyborgSpider
+  - FootstepJanitorBorg
+  - FootstepSkates
+  - FootstepDuck
+  - FootstepLizardSlippers
+  - FootstepSlip
+
+- type: soundCategory
+  id: SunriseCombat
+  category: Combat
+  paths:
+  - /Audio/Weapons/
+  - /Audio/_Sunrise/Weapons/
+  - /Audio/_Starlight/Weapons/
+  - /Audio/_Starlight/Armor/
+  - /Audio/_RMC14/Weapons/
+  - /Audio/Effects/gen_hit.ogg
+  - /Audio/Effects/hit_kick.ogg
+  - /Audio/Effects/thudswoosh.ogg
+  - /Audio/Effects/flash_bang.ogg
+  - /Audio/_Sunrise/flashbang.ogg
+  - /Audio/_Sunrise/sg_explode.ogg
+  - /Audio/_Sunrise/stab.ogg
+  collections:
+  - GenericHit
+  - WeakHit
+  - BoxingHit
+  - Punch
+  - MeatBulletImpact
+  - MeatLaserImpact
+  - MetalBulletImpact
+  - MetalLaserImpact
+  - NaniteBulletImpact
+  - Explosion
+  - ExplosionSmall
+  - ExplosionFar
+  - ExplosionSmallFar
+
+- type: soundCategory
+  id: SunriseVoice
+  category: Voice
+  paths:
+  - /Audio/Voice/
+  - /Audio/Animals/
+  - /Audio/Effects/Emotes/
+  - /Audio/Effects/Gasp/
+  - /Audio/_Sunrise/Voice/
+  - /Audio/_Sunrise/Effects/CloudEmotes/
+  - /Audio/_Starlight/Voice/
+
+- type: soundCategory
+  id: SunriseAnnouncements
+  category: Announcements
+  paths:
+  - /Audio/Announcements/
+  - /Audio/_Sunrise/Announcements/
+  - /Audio/Misc/notice1.ogg
+  - /Audio/Misc/notice2.ogg
+  - /Audio/Misc/bluealert.ogg
+  - /Audio/Misc/redalert.ogg
+  - /Audio/Misc/delta.ogg
+  - /Audio/Misc/epsilon.ogg
+  - /Audio/_Sunrise/Misc/siren.ogg
+
+- type: soundCategory
+  id: SunriseUnmixed
+  category: Ignore
+  paths:
+  - /Audio/Announcements/RoundEnd/
+  - /Audio/UserInterface/
+  - /Audio/Jukebox/
+  - /Audio/Lobby/
+  - /Audio/MidiCustom/
+  - /Audio/StationEvents/
+  - /Audio/_Sunrise/UserInterface/
+  - /Audio/_Sunrise/Lobby/
+  - /Audio/_Sunrise/StationEvents/
+  - /Audio/_Sunrise/TapePlayer/
+  - /Audio/_Sunrise/ahelp_new.ogg

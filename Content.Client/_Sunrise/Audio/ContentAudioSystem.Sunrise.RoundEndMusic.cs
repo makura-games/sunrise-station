@@ -75,6 +75,7 @@ public sealed partial class ContentAudioSystem
             if (ResolvedSoundSpecifier.IsNullOrEmpty(resolved))
                 continue;
 
+            using var bypass = _soundCategory.Bypass();
             var stream = _audio.PlayGlobal(
                 resolved,
                 Filter.Local(),

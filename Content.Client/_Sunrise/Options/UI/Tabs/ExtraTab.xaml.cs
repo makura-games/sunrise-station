@@ -35,6 +35,12 @@ public sealed partial class ExtraTab : Control
 
         _sawmill = _log.GetSawmill("options.extra");
 
+        Control.AddOptionPercentSlider(SunriseCCVars.FootstepsVolume, SliderVolumeFootsteps);
+        Control.AddOptionPercentSlider(SunriseCCVars.CombatVolume, SliderVolumeCombat);
+        Control.AddOptionPercentSlider(SunriseCCVars.VoiceVolume, SliderVolumeVoice);
+        Control.AddOptionPercentSlider(SunriseCCVars.AnnouncementsVolume, SliderVolumeAnnouncements);
+        Control.AddOptionPercentSlider(SunriseCCVars.EffectsVolume, SliderVolumeEffects);
+
         Control.AddOptionPercentSlider(
             SunriseCCVars.TTSVolume,
             SliderTts,
