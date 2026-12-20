@@ -8,8 +8,9 @@ ent-CrateMaterialPlastic = plastic sheet crate
     .desc = 90 sheets of plastic.
 ent-CrateMaterialWood = wood crate
     .desc = Bunch of wood planks.
+# Sunrise edit - одна стопка в поставке
 ent-CrateMaterialBrass = brass crate
-    .desc = 90 sheets of brass.
+    .desc = 30 sheets of brass.
 ent-CrateMaterialPlasteel = plasteel crate
     .desc = 30 sheets of plasteel.
 ent-CrateMaterialPlasma = solid plasma crate

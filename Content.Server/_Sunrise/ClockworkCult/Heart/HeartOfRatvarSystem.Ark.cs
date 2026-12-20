@@ -1,0 +1,407 @@
+using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server.Explosion.EntitySystems;
+using Content.Shared._Sunrise.AnnouncementSpeaker;
+using Content.Shared._Sunrise.ClockworkCult;
+using Content.Shared._Sunrise.ClockworkCult.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Destructible;
+using Content.Shared.Explosion.EntitySystems;
+using Content.Shared.Popups;
+using Robust.Shared.Audio;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
+
+namespace Content.Server._Sunrise.ClockworkCult.Heart;
+
+public sealed partial class HeartOfRatvarSystem
+{
+    private void InitializeArk()
+    {
+        SubscribeLocalEvent<ArkOfClockworkJusticarComponent, BeforeDamageChangedEvent>(OnArkBeforeDamageChanged);
+        SubscribeLocalEvent<ArkOfClockworkJusticarComponent, DestructionAttemptEvent>(OnArkDestructionAttempt);
+        SubscribeLocalEvent<ArkOfClockworkJusticarComponent, ComponentShutdown>(OnArkShutdown);
+        SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttachedForShader);
+    }
+
+    /// <summary>
+    /// Запускает активацию Ковчега Правосудия из Сердца с помощью Странного осколка.
+    /// </summary>
+    public bool TryActivateArkWithShard(Entity<HeartOfRatvarComponent> heart, EntityUid shard, EntityUid user)
+    {
+        if (!CanActivateArkWithShard(heart, shard, user))
+            return false;
+
+        DoActivateArkWithShard(heart, shard);
+        return true;
+    }
+
+    /// <summary>
+    /// Проверяет условия запуска Ковчега Правосудия Странным осколком.
+    /// </summary>
+    public bool CanActivateArkWithShard(Entity<HeartOfRatvarComponent> heart, EntityUid shard, EntityUid user, bool quiet = false)
+    {
+        if (IsRitualUnavailable(heart.Owner) || IsRitualUnavailable(shard) || IsRitualUnavailable(user))
+            return false;
+
+        if (!_cultistQuery.HasComp(user) || !_mobState.IsAlive(user) || !_actionBlocker.CanInteract(user, heart.Owner) ||
+            !_shardQuery.HasComp(shard) || !_hands.IsHolding(user, shard) || heart.Comp.Summoning ||
+            !_transform.InRange(Transform(user).Coordinates, Transform(heart.Owner).Coordinates, heart.Comp.DialInstallRange))
+            return false;
+
+        if (heart.Comp.TotalCurses > 0)
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("clockwork-cannot-summon-seals-active"), heart.Owner, user, PopupType.MediumCaution);
+            return false;
+        }
+
+        var rule = _ruleSystem.GetRule();
+        if (rule == null || rule.ActiveHeart != heart.Owner || rule.Stage != ClockworkCultStage.NeedsSummoning || HasActiveArk(rule))
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("clockwork-heart-summon-too-early"), heart.Owner, user, PopupType.MediumCaution);
+            return false;
+        }
+
+        if (rule.ClockworkPower < heart.Comp.SummonArkPowerCost)
+        {
+            if (!quiet)
+                _popup.PopupEntity(Loc.GetString("clockwork-heart-summon-no-power", ("cost", heart.Comp.SummonArkPowerCost)), heart.Owner, user, PopupType.MediumCaution);
+            return false;
+        }
+
+        return true;
+    }
+
+    private void DoActivateArkWithShard(Entity<HeartOfRatvarComponent> heart, EntityUid shard)
+    {
+        var rule = _ruleSystem.GetRule();
+        if (rule == null)
+            return;
+
+        QueueDel(shard);
+        _ruleSystem.AdjustClockworkPower(-heart.Comp.SummonArkPowerCost, rule);
+        heart.Comp.Summoning = true;
+        DirtyField(heart.Owner, heart.Comp, nameof(HeartOfRatvarComponent.Summoning));
+
+        if (_xformQuery.TryGetComponent(heart.Owner, out var heartXform))
+            TransformHeartToArk((heart.Owner, heart.Comp, heartXform));
+    }
+
+    /// <summary>
+    /// Превращает Сердце Ратвара в активный Ковчег Правосудия и запускает обратный отсчёт.
+    /// </summary>
+    public void TransformHeartToArk(Entity<HeartOfRatvarComponent, TransformComponent> ent)
+    {
+        var (heartUid, heartComp, heartXform) = ent;
+        if (IsRitualUnavailable(heartUid))
+            return;
+
+        StopHeartSounds(heartComp);
+        var coords = heartXform.Coordinates;
+        var arkProto = heartComp.ArkPrototype;
+        QueueDel(heartUid);
+
+        var curTime = _timing.CurTime;
+        var ark = Spawn(arkProto, coords);
+        var arkComp = EnsureComp<ArkOfClockworkJusticarComponent>(ark);
+        arkComp.CountdownEnd = curTime + arkComp.CountdownDuration;
+        arkComp.NextPulse = curTime + arkComp.PulseInterval;
+        arkComp.NextEffectTick = curTime + arkComp.EffectTickInterval;
+        arkComp.ActivationStage = ClockworkArkStage.Invocation;
+        Dirty(ark, arkComp);
+        _effects.TryApplyEffects(ark, arkComp.ClearanceEffects, user: ark);
+
+        var rule = _ruleSystem.GetRule();
+        if (rule != null)
+        {
+            rule.ActiveHeart = null;
+            rule.ActiveArk = ark;
+            rule.Stage = ClockworkCultStage.SummoningArk;
+        }
+
+        var location = GetLocationOrUnknown(coords);
+        var arkAnnouncement = Loc.GetString("clockwork-ark-summoning-started-announcement", ("location", location));
+        DispatchCentCommAnnouncement(arkAnnouncement, Color.Orange, playDefaultJingle: false);
+
+        _audio.PlayGlobal(arkComp.ArkInvokeSound, Filter.Broadcast(), false);
+        StartArkStageLoopSound((ark, arkComp), arkComp.ArkStage1LoopSound);
+        _ruleSystem.NotifyCultists(Loc.GetString("clockwork-summoning-ritual-begun"));
+    }
+
+    private void UpdateArks(TimeSpan curTime)
+    {
+        var arkQuery = EntityQueryEnumerator<ArkOfClockworkJusticarComponent, TransformComponent>();
+        while (arkQuery.MoveNext(out var arkUid, out var ark, out var arkXform))
+        {
+            if (Paused(arkUid) || IsRitualUnavailable(arkUid) || ark.SummonComplete)
+                continue;
+
+            if (ark.Disrupting)
+            {
+                if (!ark.DisruptionFinished && curTime >= ark.DisruptionExplosionTime)
+                    FinishArkDisruption((arkUid, ark, arkXform));
+                continue;
+            }
+
+            if (ark.Breaching)
+            {
+                if (!ark.SpawnEffectSpawned && (ark.BreachEndTime - curTime) <= ark.SpawnEffectLeadTime)
+                {
+                    ark.SpawnEffectSpawned = true;
+                    Spawn(ark.RatvarSpawnEffectPrototype, arkXform.Coordinates);
+                    DispatchArkImpulse(ark.DisruptionImpulse);
+                }
+
+                if (curTime >= ark.BreachEndTime)
+                    CompleteRatvarAwakening((arkUid, ark, arkXform));
+                continue;
+            }
+
+            if (curTime >= ark.NextEffectTick)
+            {
+                ark.NextEffectTick = curTime + ark.EffectTickInterval;
+                _powerPulse.QueuePower(ark.PowerPerTick, arkUid);
+                _effects.TryApplyEffects(arkUid, ark.ClearanceEffects, user: arkUid);
+            }
+
+            if (curTime >= ark.NextPulse)
+            {
+                ark.NextPulse = curTime + ark.PulseInterval;
+
+                _areaEffects.TryPulse((arkUid, null), ark.PulseRange);
+                _conversionPulse.TryPulse((arkUid, null), ark.PulseRange, ark.ConversionMap);
+            }
+
+            var remaining = ark.CountdownEnd - curTime;
+            if (remaining <= TimeSpan.Zero)
+            {
+                BeginArkBreach((arkUid, ark));
+                continue;
+            }
+
+            var totalSeconds = Math.Max(0.01, ark.CountdownDuration.TotalSeconds);
+            var progress = (totalSeconds - remaining.TotalSeconds) / totalSeconds;
+
+            if (ark.ActivationStage < ClockworkArkStage.Opening && progress >= ark.Stage3ProgressThreshold)
+            {
+                EnterArkStage3((arkUid, ark));
+            }
+            else if (ark.ActivationStage < ClockworkArkStage.Charging && progress >= ark.Stage2ProgressThreshold)
+            {
+                EnterArkStage2((arkUid, ark));
+            }
+        }
+    }
+
+    private void EnterArkStage2(Entity<ArkOfClockworkJusticarComponent> ent)
+    {
+        var (arkUid, ark) = ent;
+        ark.ActivationStage = ClockworkArkStage.Charging;
+        Dirty(arkUid, ark);
+
+        var stage2Msg = Loc.GetString("clockwork-ark-stage-2-announcement");
+        DispatchCentCommAnnouncement(stage2Msg, Color.Orange, playDefaultJingle: false);
+
+        StartArkStageLoopSound((arkUid, ark), ark.ArkStage2LoopSound);
+
+        _pointLight.SetRadius(arkUid, ark.ChargingLightRadius);
+        _pointLight.SetEnergy(arkUid, ark.ChargingLightEnergy);
+    }
+
+    private void EnterArkStage3(Entity<ArkOfClockworkJusticarComponent> ent)
+    {
+        var (arkUid, ark) = ent;
+        ark.ActivationStage = ClockworkArkStage.Opening;
+        ark.OpeningStartTime = _timing.CurTime;
+        Dirty(arkUid, ark);
+
+        var stage3Msg = Loc.GetString("clockwork-ark-stage-3-announcement");
+        DispatchCentCommAnnouncement(stage3Msg, Color.Red, playDefaultJingle: false);
+
+        StartArkStageLoopSound((arkUid, ark), ark.ArkStage3LoopSound);
+
+        _pointLight.SetRadius(arkUid, ark.OpeningLightRadius);
+        _pointLight.SetEnergy(arkUid, ark.OpeningLightEnergy);
+
+        RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
+    }
+
+    private void OnArkBeforeDamageChanged(Entity<ArkOfClockworkJusticarComponent> ent, ref BeforeDamageChangedEvent args)
+    {
+        if (ent.Comp.Breaching || ent.Comp.Disrupting || ent.Comp.SummonComplete)
+            args.Cancelled = true;
+    }
+
+    private void OnArkDestructionAttempt(Entity<ArkOfClockworkJusticarComponent> ent, ref DestructionAttemptEvent args)
+    {
+        // Отменяем мгновенное разрушение, чтобы перевести Ковчег в фазу срыва.
+        args.Cancel();
+
+        if (ent.Comp.Breaching || ent.Comp.Disrupting || ent.Comp.SummonComplete)
+            return;
+
+        BeginArkDisruption(ent);
+    }
+
+    private void BeginArkDisruption(Entity<ArkOfClockworkJusticarComponent> ent)
+    {
+        var (uid, ark) = ent;
+        ark.Disrupting = true;
+        ark.DisruptionExplosionTime = _timing.CurTime + ark.DisruptionDelay;
+        Dirty(uid, ark);
+
+        StopArkSounds(ark);
+        _audio.PlayGlobal(ark.DisruptedSound, Filter.Broadcast(), false);
+        _popup.PopupEntity(Loc.GetString("clockwork-ark-disrupting-warning"), uid, PopupType.LargeCaution);
+
+        _pointLight.SetRadius(uid, ark.DisruptedLightRadius);
+        _pointLight.SetEnergy(uid, ark.DisruptedLightEnergy);
+        _pointLight.SetColor(uid, Color.OrangeRed);
+
+        RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
+    }
+
+    private void FinishArkDisruption(Entity<ArkOfClockworkJusticarComponent, TransformComponent> ent)
+    {
+        var (uid, ark, xform) = ent;
+        ark.DisruptionFinished = true;
+        StopArkSounds(ark);
+
+        _explosion.QueueExplosion(
+            _transform.ToMapCoordinates(xform.Coordinates),
+            ark.DisruptionExplosionPrototype,
+            totalIntensity: ark.DisruptionExplosionIntensity,
+            slope: ark.DisruptionExplosionSlope,
+            maxTileIntensity: ark.DisruptionExplosionMaxTileIntensity,
+            cause: uid);
+
+        var disruptedMsg = Loc.GetString("clockwork-ark-disrupted-announcement");
+        DispatchCentCommAnnouncement(disruptedMsg, Color.Red, playDefaultJingle: false);
+
+        RollbackLostRitual(uid);
+        QueueDel(uid);
+    }
+
+    private void BeginArkBreach(Entity<ArkOfClockworkJusticarComponent> ent)
+    {
+        var (uid, ark) = ent;
+        var curTime = _timing.CurTime;
+
+        ark.Breaching = true;
+        ark.ActivationStage = ClockworkArkStage.Opening;
+        ark.BreachStartTime = curTime;
+        ark.BreachEndTime = curTime + ark.BreachDuration;
+        Dirty(uid, ark);
+
+        StopArkSounds(ark);
+        ark.BreachAudioStream = _audio.PlayGlobal(ark.RatvarRisesSound, Filter.Broadcast(), false)?.Entity;
+
+        _pointLight.SetRadius(uid, ark.BreachLightRadius);
+        _pointLight.SetEnergy(uid, ark.BreachLightEnergy);
+        _pointLight.SetColor(uid, Color.Gold);
+
+        DispatchArkImpulse(ark.BreachImpulse);
+        RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
+    }
+
+    private void CompleteRatvarAwakening(Entity<ArkOfClockworkJusticarComponent, TransformComponent> ent)
+    {
+        var (uid, ark, xform) = ent;
+        ark.SummonComplete = true;
+        ark.Breaching = false;
+        Dirty(uid, ark);
+
+        // Не обрываем финальную музыку прорыва (ratvar_rises.ogg) — отвязываем поток перед остановкой звуков стадий.
+        var awakening = ark.BreachAudioStream;
+        ark.BreachAudioStream = null;
+        StopArkSounds(ark);
+
+        var coords = xform.Coordinates;
+        if (!ark.SpawnEffectSpawned)
+        {
+            ark.SpawnEffectSpawned = true;
+            Spawn(ark.RatvarSpawnEffectPrototype, coords);
+        }
+
+        var rule = _ruleSystem.GetRitualRule(ark: uid);
+        var revealSound = _audio.ResolveSound(ark.RatvarRevealSound);
+        var revealAudio = _audio.PlayGlobal(revealSound, Filter.Broadcast(), false, ark.RatvarRevealSound.Params);
+        var announcementDelay = StationAnnouncementAudio.GetPlaybackDuration(
+            _audio.GetAudioLength(revealSound), revealAudio?.Component.Params ?? ark.RatvarRevealSound.Params)
+            + StationAnnouncementAudio.SignalPause;
+        DispatchArkImpulse(ark.AwakeningImpulse);
+
+        _worldConversion.ConvertArea(coords, ark.AwakeningConversionRadius, ark.ConversionMap);
+        var ratvarUid = Spawn(ark.RatvarPrototype, coords);
+        _clockworkWave.SpawnAwakeningShockWave(coords);
+        QueueDel(uid);
+
+        if (rule != null)
+        {
+            rule.ActiveArk = null;
+            rule.ActiveHeart = null;
+            rule.ActiveRatvar = ratvarUid;
+            rule.Stage = ClockworkCultStage.HasRisen;
+            StartRatvarSpeech(ratvarUid);
+            ScheduleRatvarAwakeningAnnouncement(ratvarUid, rule, announcementDelay);
+            BeginRatvarApocalypse(rule, xform.MapID);
+            OpenMarauderRole(ratvarUid);
+            rule.AwakeningStream = awakening;
+            rule.RevealStream = revealAudio?.Entity;
+            rule.ParallaxChanged = _parallax.TryReplace(rule.ApocalypseMapId, rule.ApocalypseParallax, out rule.PreviousParallax);
+            _ruleSystem.NotifyCultists(Loc.GetString("clockwork-study-stage-5"));
+
+            RaiseNetworkEvent(BuildCurrentShaderPhaseEvent(rule));
+        }
+        else if (_ruleSystem.GetRule() == null)
+        {
+            ScheduleRatvarAwakeningAnnouncement(ratvarUid, rule, announcementDelay);
+            RaiseNetworkEvent(BuildCurrentShaderPhaseEvent());
+            _roundEnd.EndRound();
+        }
+    }
+
+    private void DispatchCentCommAnnouncement(string message, Color color, bool playDefaultJingle)
+    {
+        var sender = Loc.GetString("clockwork-centcomm-paranormal-announcer");
+        _chat.DispatchGlobalAnnouncement(
+            message,
+            sender: sender,
+            playDefault: playDefaultJingle,
+            playTts: true,
+            colorOverride: color);
+    }
+
+    private void DispatchArkImpulse(Content.Shared._Sunrise.ClockworkCult.Effects.ClockworkRitualImpulseProfile profile)
+    {
+        RaiseNetworkEvent(new Content.Shared._Sunrise.Effects.SunriseCameraShakeEvent(profile.CameraAmplitude, profile.CameraDurationSeconds));
+        if (profile.ShaderIntensity > 0f)
+            RaiseNetworkEvent(new ClockworkShaderImpulseEvent(profile.ShaderIntensity, profile.ShaderDurationSeconds));
+    }
+
+    private void StartArkStageLoopSound(Entity<ArkOfClockworkJusticarComponent> ark, SoundSpecifier sound)
+    {
+        if (ark.Comp.StageAudioStream != null)
+            ark.Comp.StageAudioStream = _audio.Stop(ark.Comp.StageAudioStream);
+
+        var stream = _audio.PlayGlobal(sound, Filter.Broadcast(), true);
+        ark.Comp.StageAudioStream = stream?.Entity;
+    }
+
+    private void StopArkSounds(ArkOfClockworkJusticarComponent ark)
+    {
+        if (ark.StageAudioStream != null)
+            ark.StageAudioStream = _audio.Stop(ark.StageAudioStream);
+
+        if (ark.BreachAudioStream != null)
+            ark.BreachAudioStream = _audio.Stop(ark.BreachAudioStream);
+    }
+
+    private void OnArkShutdown(Entity<ArkOfClockworkJusticarComponent> ent, ref ComponentShutdown args)
+    {
+        StopArkSounds(ent.Comp);
+
+        RollbackLostRitual(ent.Owner);
+    }
+}

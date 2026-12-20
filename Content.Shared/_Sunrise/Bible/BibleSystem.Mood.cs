@@ -10,5 +10,6 @@ public sealed partial class BibleSystem
             return;
 
         RaiseLocalEvent(target, new MoodEffectEvent("GotBlessed"));
+
     }
 }

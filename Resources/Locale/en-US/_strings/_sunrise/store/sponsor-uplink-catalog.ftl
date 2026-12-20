@@ -59,6 +59,8 @@ uplink-sunrise-clothing-neck-cloak-trans-name = The Vampire's Cloak
 uplink-sunrise-clothing-neck-cloak-herald-name = Herald's Cloak
 uplink-sunrise-clothing-neck-cloak-void-name = Cloak of the Void
 uplink-sunrise-clothing-cloak-gamer-name = Legendary Gamer's Cloak
+uplink-sunrise-instant-camera-name = Polaroid
+uplink-sunrise-camera-film-name = Instant film cartridge
 
 ## Engineering
 

@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Hands; // Sunrise added - событие отказа руки принять предмет
 using Content.Shared.Database;
 using Content.Shared.Hands.Components;
 using Content.Shared.Item;
@@ -91,8 +92,14 @@ public abstract partial class SharedHandsSystem
         if (!Resolve(entity, ref item, false))
             return false;
 
-        if (!CanPickupToHand(uid, entity, handId, checkActionBlocker: checkActionBlocker, showPopup: true, handsComp: handsComp, item: item))
+        // Sunrise edit start - отделяем фактический отказ контейнера руки от проверки доступности в меню.
+        if (!CanPickupToHand(uid, entity, handId, out var rejected, checkActionBlocker, true, handsComp, item))
+        {
+            if (rejected)
+                RaiseLocalEvent(entity, new HandInsertionRejectedEvent(uid));
             return false;
+        }
+        // Sunrise edit end
 
         if (!BeforeDoPickup((uid, handsComp), entity))
             return false;
@@ -210,6 +217,15 @@ public abstract partial class SharedHandsSystem
     /// </summary>
     public bool CanPickupToHand(EntityUid uid, EntityUid entity, string handId, bool checkActionBlocker = true, bool showPopup = false, HandsComponent? handsComp = null, ItemComponent? item = null)
     {
+        // Sunrise added start - при предварительной проверке отказ не вызывает штраф.
+        return CanPickupToHand(uid, entity, handId, out _, checkActionBlocker, showPopup, handsComp, item);
+    }
+
+    private bool CanPickupToHand(EntityUid uid, EntityUid entity, string handId, out bool rejected,
+        bool checkActionBlocker, bool showPopup, HandsComponent? handsComp, ItemComponent? item)
+    {
+        rejected = false;
+        // Sunrise added end
         if (!Resolve(uid, ref handsComp, false))
             return false;
 
@@ -247,7 +263,10 @@ public abstract partial class SharedHandsSystem
         }
 
         // check can insert (including raising attempt events).
-        return ContainerSystem.CanInsert(entity, handContainer);
+        // Sunrise edit start - обозначаем отказ только после остальных проверок подбора.
+        rejected = !ContainerSystem.CanInsert(entity, handContainer);
+        return !rejected;
+        // Sunrise edit end
     }
 
     /// <summary>

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Sunrise.Audio; // Sunrise added - исключение звука тикета из модификаторов слуха
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client.Administration.Managers;
 using Content.Client.Administration.Systems;
@@ -146,8 +147,14 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
         }
         if (message.PlaySound && localPlayer.UserId != message.TrueSender && !message.DbLoad) // Sunrise-Edit
         {
+            // Sunrise edit start - помечаем OOC-звук тикета как неигровой для модификаторов слуха
             if (_aHelpSound != null && (_bwoinkSoundEnabled || !_adminManager.IsActive()))
-                _audio.PlayGlobal(_aHelpSound, Filter.Local(), false);
+            {
+                var stream = _audio.PlayGlobal(_aHelpSound, Filter.Local(), false);
+                if (stream != null)
+                    EntityManager.EnsureComponent<IgnoreAudioModifiersComponent>(stream.Value.Entity);
+            }
+            // Sunrise edit end
             _clyde.RequestWindowAttention();
         }
 

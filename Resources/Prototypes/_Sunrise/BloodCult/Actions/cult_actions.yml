@@ -48,7 +48,9 @@
     layers:
     - state: manip
   - type: InstantAction
-    event: !type:CultBloodRitualInstantActionEvent
+    event: !type:ToggleHandSpellActionEvent
+      prototype: CultBloodSpell
+      dropHeldItem: true
 
 - type: entity
   parent: BaseAction

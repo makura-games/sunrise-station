@@ -16,10 +16,6 @@ public sealed partial class BorgVoiceComponent : Component
     [DataField]
     public ProtoId<TTSVoicePrototype>? SelectedVoiceId { get; set; }
 
-    [ViewVariables(VVAccess.ReadWrite)]
-    [DataField]
-    public string VoiceEffect = "robot";
-
     [DataField]
     public List<ProtoId<TTSVoicePrototype>>? VoiceWhitelist;
 

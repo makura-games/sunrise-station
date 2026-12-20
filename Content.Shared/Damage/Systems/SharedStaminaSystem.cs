@@ -67,6 +67,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
         InitializeModifier();
         InitializeResistance();
+        InitializeStaminaTimeDilation(); // Sunrise added - порядок обработки замедленного восстановления выносливости
 
         Subs.CVar(_config, CCVars.PlaytestStaminaDamageModifier, value => UniversalStaminaDamageModifier = value, true);
     }
@@ -394,6 +395,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
         if (value <= 0)
             return;
+        ApplySunriseStaminaConfusion(uid, with); // Sunrise added - смятение только после успешного урона оружием
         if (source != null)
         {
             _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(source.Value):user} caused {value} stamina damage to {ToPrettyString(uid):target}{(with != null ? $" using {ToPrettyString(with.Value):using}" : "")}");
@@ -432,9 +434,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
             }
 
             // Shouldn't need to consider paused time as we're only iterating non-paused stamina components.
-            var nextUpdate = comp.NextUpdate;
-
-            if (nextUpdate > curTime)
+            if (DelayStaminaRecovery(uid, comp) || comp.NextUpdate > curTime) // Sunrise edit - замедление восстановления выносливости
                 continue;
 
             // Handle exiting critical condition and restoring stamina damage

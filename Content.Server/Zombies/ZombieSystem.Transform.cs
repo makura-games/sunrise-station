@@ -59,6 +59,7 @@ namespace Content.Server.Zombies;
 /// </remarks>
 public sealed partial class ZombieSystem
 {
+    [Dependency] private SharedCollectiveMindSystem _collectiveMind = default!; // Sunrise added - общий API изменения каналов
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IBanManager _ban = default!;
     [Dependency] private IChatManager _chatMan = default!;
@@ -190,18 +191,10 @@ public sealed partial class ZombieSystem
             nameof(MeleeWeaponComponent.HitSound),
         ]);
 
-        // Sunrise-Start
+        // Sunrise edit start - интеграция механик Sunrise
         RemComp<CuffableComponent>(target);
-
-        var collectiveMindComponent = EnsureComp<CollectiveMindComponent>(target);
-        foreach (var collectiveMind in collectiveMindComponent.Minds.ToArray())
-        {
-            collectiveMindComponent.Minds.Remove(collectiveMind);
-        }
-
-        if (!collectiveMindComponent.Minds.Contains("Zombie"))
-            collectiveMindComponent.Minds.Add("Zombie");
-        // Sunrise-End
+        _collectiveMind.SetMinds(target, ["Zombie"]);
+        // Sunrise edit end
 
         if (mobState.CurrentState == MobState.Alive)
         {
@@ -266,7 +259,7 @@ public sealed partial class ZombieSystem
 
             // humanoid zombies get to pry open doors and shit
             var pryComp = EnsureComp<PryingComponent>(target);
-            pryComp.SpeedModifier = 0.75f; // Sunrise-Edit
+            pryComp.SpeedModifier = 0.75f; // Sunrise edit - поддержка механик Sunrise
             pryComp.PryPowered = true;
             pryComp.Force = true;
 

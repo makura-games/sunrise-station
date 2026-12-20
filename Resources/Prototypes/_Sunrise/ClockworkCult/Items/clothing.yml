@@ -1,0 +1,366 @@
+- type: entity
+  parent: ClothingOuterBase
+  id: SunriseClockworkRobe
+  name: clockwork robe
+  description: An ornate robe made from woven golden silks and brass threads, worn by servants of Ratvar.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: AllowSuitStorage
+    whitelist:
+      components:
+      - ClockworkThrownWeapon
+      - ClockworkSlab
+      - ClockworkShard
+      - ClockworkBrassmaker
+      - ClockworkSoulVessel
+      - ClockworkPinpointer
+      - IntegrationCogItem
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_robe
+  - type: Appearance
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_robe
+    equipSound:
+      path: /Audio/Effects/metal_scrape2.ogg
+      params:
+        volume: -8
+        pitch: 0.85
+    unequipSound:
+      path: /Audio/Effects/metal_scrape1.ogg
+      params:
+        volume: -8
+        pitch: 0.85
+  - type: ToggleableClothing
+    clothingPrototype: SunriseClockworkHood
+    slot: head
+    verbText: toggle-clothing-verb-hood
+    action: ActionToggleSuitPiece
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:ContainerSlot {}
+  - type: ClockworkHideGlowingArms
+  - type: EmitSoundOnWearerMove
+    sound:
+      collection: SunriseClockworkSabatons
+      params:
+        variation: 0.1
+        pitch: 0.8
+        volume: -12
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.7
+        Shock: 0.8
+        Caustic: 0.9
+  - type: ClockworkOutsiderReaction
+    reaction: Robe
+    damageType: Heat
+    damage: 7
+    fireStacks: 1
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantRobeInvis
+    - ClockworkEnchantRobeSpeed
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+
+- type: entity
+  parent: ClothingOuterBase
+  id: SunriseClockworkCuirass
+  name: clockwork cuirass
+  description: A masterwork breastplate crafted from thick brass plates and whirling gears that absorb and deflect kinetic impact.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: AllowSuitStorage
+    whitelist:
+      components:
+      - ClockworkThrownWeapon
+      - ClockworkSlab
+      - ClockworkShard
+      - ClockworkBrassmaker
+      - ClockworkSoulVessel
+      - ClockworkPinpointer
+      - IntegrationCogItem
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_cuirass
+  - type: Appearance
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_cuirass
+    equipSound:
+      path: /Audio/Effects/metal_scrape2.ogg
+      params:
+        volume: 3
+    unequipSound:
+      path: /Audio/Effects/metal_scrape1.ogg
+      params:
+        volume: 3
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: EmitSoundOnWearerMove
+    sound:
+      collection: SunriseClockworkSabatons
+      params:
+        variation: 0.1
+        pitch: 0.6
+        volume: -5
+  - type: PointLight
+    enabled: false
+    radius: 1.5
+    energy: 1.5
+    color: "#FF0000"
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.55
+        Slash: 0.55
+        Piercing: 0.55
+        Heat: 0.65
+        Shock: 0.7
+        Caustic: 0.0
+  - type: ClockworkOutsiderReaction
+    reaction: Cuirass
+    damageType: Heat
+    damage: 15
+    fireStacks: 2
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantArmorReflect
+    - ClockworkEnchantArmorAbsorb
+    - ClockworkEnchantArmorHarden
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClockworkHelmet
+  name: clockwork helmet
+  description: A solid brass helmet crowned with rotating clockwork gears, offering robust head protection.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_helmet
+  # Массивный шлем не должен помещаться в карман при quickEquip.
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_helmet
+    quickEquip: true
+    equipSound: /Audio/Effects/metal_scrape2.ogg
+    unequipSound: /Audio/Effects/metal_scrape1.ogg
+    equipDelay: 1.25
+    unequipDelay: 1
+  - type: IdentityBlocker
+  - type: HideLayerClothing
+    slots:
+    - Hair
+  - type: FireProtection
+    reduction: 0.25
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.8
+        Heat: 0.8
+  - type: ClockworkOutsiderReaction
+    reaction: Helmet
+    damage: 30
+
+- type: entity
+  parent: ClothingShoesBase
+  id: SunriseClockworkTreads
+  name: clockwork treads
+  description: Heavy boots forged of interconnected brass treads that anchor the wearer firmly to the deck.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_treads
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_treads
+    unequipDelay: 6
+    stripDelay: 6
+    equipSound:
+      path: /Audio/Effects/metal_scrape2.ogg
+      params:
+        volume: -3
+    unequipSound:
+      path: /Audio/Effects/metal_scrape1.ogg
+      params:
+        volume: -3
+  - type: NoSlip
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: SunriseClockworkSabatons
+      params:
+        variation: 0.2
+        pitch: 0.9
+        volume: -10
+  - type: ClockworkOutsiderReaction
+    reaction: Treads
+    damageType: Heat
+    damage: 14
+
+- type: entity
+  parent: ClothingHandsBase
+  id: SunriseClockworkGauntlets
+  name: clockwork gauntlets
+  description: Articulated brass gauntlets that insulate against electrical discharge and enhance the user's striking power.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockwork_gauntlets
+  - type: Appearance
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_gauntlets
+    equipSound:
+      path: /Audio/Effects/metal_scrape2.ogg
+      params:
+        volume: -12
+        pitch: 1.15
+    unequipSound:
+      path: /Audio/Effects/metal_scrape1.ogg
+      params:
+        volume: -12
+        pitch: 1.15
+  - type: Insulated
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+  - type: ClockworkOutsiderReaction
+    reaction: Gauntlets
+    damage: 14
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantGlovesFastpunch
+    - ClockworkEnchantGlovesStunhand
+    - ClockworkEnchantGlovesFire
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClockworkHood
+  name: clockwork hood
+  description: A consecrated hood of woven brass mesh, protecting the head and hiding the face of Ratvar's devout.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    state: clockhood
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+    equippedPrefix: clockwork_hood
+  - type: IdentityBlocker
+  - type: HideLayerClothing
+    slots:
+    - Hair
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.9
+        Heat: 0.95
+        Shock: 0.95
+        Caustic: 0.9
+  - type: ClockworkOutsiderReaction
+    reaction: Hood
+    damageType: Heat
+    damage: 7
+    fireStacks: 1
+
+- type: entity
+  parent: ClothingEyesBase
+  id: SunriseJudicialVisor
+  name: judicial visor
+  description: A brass ocular visor with clockwork lenses that shield the eyes from flashes and enhance perception.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
+    layers:
+    - state: judicial_visor_0
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: judicial_visor_1 }
+          False: { state: judicial_visor_0 }
+  - type: Clothing
+    sprite: _Sunrise/ClockworkCult/Items/judicial_visor.rsi
+    quickEquip: true
+  - type: ClockworkJudicialVisor
+  - type: ItemToggle
+    onUse: false
+    canActivateInhand: false
+    soundActivate:
+      path: /Audio/_Sunrise/Items/Goggles/activate.ogg
+    soundDeactivate:
+      path: /Audio/_Sunrise/Items/Goggles/deactivate.ogg
+  - type: ToggleClothing
+    action: ActionToggleJudicialVisor
+    mustEquip: false
+  - type: ToggleClothingPrefix
+    prefixOn: on
+  - type: FlashImmunity
+  - type: EyeProtection
+  - type: NightVision
+    enabled: false
+    relayOverlay: true
+    lightingColor: '#FF983326'
+  - type: ClockworkOutsiderReaction
+    reaction: Visor
+    fireStacks: 5
+    knockdownDuration: 2

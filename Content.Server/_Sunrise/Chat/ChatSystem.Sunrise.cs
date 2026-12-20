@@ -1,12 +1,8 @@
 using System.Linq;
 using Content.Server._Sunrise.AnnouncementSpeaker;
-using Content.Server.Chat.Systems;
 using Content.Shared.Chat;
 using Robust.Shared.Player;
 using Content.Shared._Sunrise.CollectiveMind;
-using Robust.Shared.Utility;
-using Robust.Shared.Audio;
-using Content.Server._Sunrise.Chat;
 using Content.Shared.Database;
 
 // ReSharper disable once CheckNamespace
@@ -26,12 +22,21 @@ public sealed partial class ChatSystem
         if (collectiveMind == null || message == "")
             return;
 
-        if (!TryComp<CollectiveMindComponent>(source, out var sourseCollectiveMindComp))
+        if (!TryComp<CollectiveMindComponent>(source, out var mind) || !mind.Minds.Contains(collectiveMind.ID))
             return;
 
-        if (!sourseCollectiveMindComp.Minds.Contains(collectiveMind.ID))
+        if (collectiveMind.ID == ClockworkChannel && PrepareClockworkMessage(source, message, mind))
             return;
 
+        DeliverCollectiveMindChat(source, message, collectiveMind);
+    }
+
+    private void DeliverCollectiveMindChat(EntityUid source, string message, CollectiveMindPrototype collectiveMind,
+        bool silent = false)
+    {
+        var channelName = collectiveMind.ID == ClockworkChannel && IsClockworkAutomaton(source)
+            ? Loc.GetString("clockwork-chat-automaton", ("channel", collectiveMind.LocalizedName))
+            : collectiveMind.LocalizedName;
         var clients = Filter.Empty();
         var receivers = new HashSet<EntityUid>();
         var mindQuery = EntityQueryEnumerator<CollectiveMindComponent, ActorComponent>();
@@ -50,26 +55,25 @@ public sealed partial class ChatSystem
         var admins = _adminManager.ActiveAdmins
             .Select(p => p.Channel);
         string messageWrap;
-        string adminMessageWrap;
 
         if (collectiveMind.ShowAuthor)
         {
             messageWrap = Loc.GetString("collective-mind-chat-wrap-message-with-author",
                 ("source", source),
                 ("message", message),
-                ("channel", collectiveMind.LocalizedName));
+                ("channel", channelName));
         }
         else
         {
             messageWrap = Loc.GetString("collective-mind-chat-wrap-message",
                 ("message", message),
-                ("channel", collectiveMind.LocalizedName));
+                ("channel", channelName));
         }
 
-        adminMessageWrap = Loc.GetString("collective-mind-chat-wrap-message-admin",
+        var adminMessageWrap = Loc.GetString("collective-mind-chat-wrap-message-admin",
             ("source", source),
             ("message", message),
-            ("channel", collectiveMind.LocalizedName));
+            ("channel", channelName));
 
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"CollectiveMind chat from {ToPrettyString(source):Player}: {message}");
 
@@ -91,8 +95,21 @@ public sealed partial class ChatSystem
             admins,
             collectiveMind.Color);
 
-        // Raise event for TTS
-        RaiseLocalEvent(new CollectiveMindSpokeEvent(source, message, receivers, collectiveMind.ID));
+        // Вызываем событие для TTS и побочных эффектов коллективного разума.
+        RaiseLocalEvent(new CollectiveMindSpokeEvent(source, message, receivers, collectiveMind.ID) { SuppressWhisper = silent });
+    }
+
+    /// <summary>
+    /// Отправляет локальный шёпот сущности без маршрутизации через радио, коллективный разум или похитителей.
+    /// </summary>
+    public void SendCollectiveMindWhisper(
+        EntityUid source,
+        string message,
+        ChatTransmitRange range = ChatTransmitRange.Normal,
+        bool hideLog = true,
+        bool ignoreActionBlocker = false)
+    {
+        SendEntityWhisper(source, message, range, null, null, hideLog, ignoreActionBlocker);
     }
 
     /// <summary>
@@ -153,4 +170,5 @@ public sealed class CollectiveMindSpokeEvent(EntityUid source, string message, I
     public readonly string Message = message;
     public readonly IReadOnlyCollection<EntityUid> Receivers = receivers;
     public readonly string CollectiveMindId = collectiveMindId;
+    public bool SuppressWhisper { get; init; }
 }

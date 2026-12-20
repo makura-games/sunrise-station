@@ -1,9 +1,11 @@
 using System.Text;
+using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Client.Lobby;
 using Content.Shared._Sunrise.Roadmap;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -12,8 +14,11 @@ namespace Content.Client._Sunrise.Roadmap;
 
 public sealed partial class RoadmapUIController : UIController, IOnStateEntered<LobbyState>
 {
+    private const string JoinWindowId = "sunrise-roadmap";
+
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private JoinWindowQueueUIController _joinWindowQueue = default!;
     [UISystemDependency] private readonly RoadmapSystem _roadmap = default!;
 
     private Roadmap? _window;
@@ -34,9 +39,11 @@ public sealed partial class RoadmapUIController : UIController, IOnStateEntered<
         if (lastSeenHash == currentHash)
             return;
 
-        OpenRoadmap();
-        _cfg.SetCVar(SunriseCCVars.RoadmapLastSeenHash, currentHash);
-        _cfg.SaveToFile();
+        _joinWindowQueue.EnqueueWindow(
+            JoinWindowId,
+            () => TryOpenQueuedRoadmap(currentHash),
+            JoinWindowPriority.Roadmap,
+            JoinWindowScope.Lobby);
     }
 
     public void ToggleRoadmap()
@@ -47,7 +54,19 @@ public sealed partial class RoadmapUIController : UIController, IOnStateEntered<
             return;
         }
 
+        _joinWindowQueue.Cancel(JoinWindowId);
         OpenRoadmap();
+    }
+
+    private BaseWindow? TryOpenQueuedRoadmap(string currentHash)
+    {
+        if (_window != null || _cfg.GetCVar(SunriseCCVars.RoadmapLastSeenHash) == currentHash)
+            return null;
+
+        OpenRoadmap();
+        _cfg.SetCVar(SunriseCCVars.RoadmapLastSeenHash, currentHash);
+        _cfg.SaveToFile();
+        return _window;
     }
 
     private void OpenRoadmap()

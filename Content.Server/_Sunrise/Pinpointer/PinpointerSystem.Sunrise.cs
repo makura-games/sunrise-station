@@ -1,6 +1,7 @@
 using Content.Server.Popups;
 using Content.Shared.Pinpointer;
 using Content.Shared.Verbs;
+using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
@@ -18,9 +19,44 @@ public sealed partial class PinpointerSystem
         SubscribeLocalEvent<PinpointerComponent, GetVerbsEvent<AlternativeVerb>>(AddSwitchVerb);
     }
 
+    public void PointAt(Entity<PinpointerComponent> ent, EntityUid? target, EntityCoordinates? coordinates = null, string? name = null)
+    {
+        ent.Comp.CoordinateTarget = coordinates;
+        SetTarget(ent.AsNullable(), target);
+        if (target == null)
+            SetTargetName(ent.AsNullable(), name);
+        SetActive(ent.AsNullable(), target != null || coordinates != null);
+        UpdateDirectionToTarget(ent.AsNullable());
+        UpdateAppearance(ent.AsNullable());
+    }
+
+    private bool TryUpdateCoordinateTarget(Entity<PinpointerComponent> ent)
+    {
+        if (ent.Comp.CoordinateTarget is not { } target)
+            return false;
+
+        var distance = Distance.Unknown;
+        if (target.IsValid(EntityManager))
+        {
+            var destination = _transform.ToMapCoordinates(target);
+            var source = _transform.GetMapCoordinates(ent.Owner);
+            if (source.MapId != MapId.Nullspace && source.MapId == destination.MapId)
+            {
+                var direction = destination.Position - source.Position;
+                TrySetArrowAngle(ent.AsNullable(), direction.ToWorldAngle());
+                distance = CalculateDistance(direction, ent.Comp);
+            }
+        }
+        var oldDistance = ent.Comp.DistanceToTarget;
+        SetDistance(ent.AsNullable(), distance);
+        if (oldDistance != ent.Comp.DistanceToTarget)
+            UpdateAppearance(ent.AsNullable());
+        return true;
+    }
+
     private void AddSwitchVerb(Entity<PinpointerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanInteract || !args.CanAccess)
+        if (!args.CanInteract || !args.CanAccess || ent.Comp.Component == null)
             return;
 
         var user = args.User;
@@ -44,6 +80,7 @@ public sealed partial class PinpointerSystem
             }
 
             var target = FindNextSunriseTargetFromComponent(ent.Owner, registration.Type, ent.Comp.Target);
+            ent.Comp.CoordinateTarget = null;
             SetTarget(ent.AsNullable(), target);
         }
 

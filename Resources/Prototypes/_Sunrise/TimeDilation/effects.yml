@@ -1,0 +1,15 @@
+- type: entity
+  id: SunriseTimeDilatedHitscanPulse
+  name: slowed laser pulse
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    layers:
+    - state: heavylaser
+      shader: unshaded
+  - type: TimeDilatedHitscan

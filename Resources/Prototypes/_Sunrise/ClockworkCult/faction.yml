@@ -1,0 +1,23 @@
+- type: npcFaction
+  id: ClockworkCult
+  friendly:
+  - ClockworkCult
+  hostile:
+  - NanoTrasen
+  - Syndicate
+  - BloodCult
+  - Flesh
+  - FleshHuman
+  - Zombie
+  - Xeno
+  - AllHostile
+  - SimpleHostile
+  - Pirate
+  - Soviet
+  - Carps
+  - Thief
+  - Wizard
+  - Xenoborg
+  - Revolutionary
+  - SpiderClan
+  - Dragon

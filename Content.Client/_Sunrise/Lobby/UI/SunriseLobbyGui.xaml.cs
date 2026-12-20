@@ -61,7 +61,7 @@ public sealed partial class SunriseLobbyGui : UIScreen
         LobbySong.SetMarkup(_loc.GetString("lobby-state-song-no-song-text"));
 
         LeaveButton.OnPressed += _ => _console.ExecuteCommand("disconnect");
-        OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleWindow();
+        OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleSettingsSelector();
 
         Offset = new Vector2(_random.Next(0, 1000), _random.Next(0, 1000));
         RectClipContent = true;

@@ -100,8 +100,8 @@ public sealed partial class EmergencyLightSystem : SharedEmergencyLightSystem
             if (CompOrNull<StationMemberComponent>(xform.GridUid)?.Station != ev.Station)
                 continue;
 
-            _pointLight.SetColor(uid, level.EmergencyLightColor, pointLight);
-            _appearance.SetData(uid, EmergencyLightVisuals.Color, level.EmergencyLightColor, appearance);
+            _pointLight.SetColor(uid, GetSunriseLightColor(uid, level.EmergencyLightColor), pointLight); // Sunrise edit - сохраняем цвет обращённого окружения
+            _appearance.SetData(uid, EmergencyLightVisuals.Color, GetSunriseLightColor(uid, level.EmergencyLightColor), appearance); // Sunrise edit - синхронизируем цвет обращённого окружения
 
             if (level.ForceEnableEmergencyLights && !light.ForciblyEnabled)
             {
@@ -206,6 +206,7 @@ public sealed partial class EmergencyLightSystem : SharedEmergencyLightSystem
     /// </summary>
     private void TurnOff(Entity<EmergencyLightComponent> entity, Color color)
     {
+        color = GetSunriseLightColor(entity, color); // Sunrise added - сохраняем цвет обращённого окружения
         _pointLight.SetEnabled(entity.Owner, false);
         _pointLight.SetColor(entity.Owner, color);
         _appearance.SetData(entity.Owner, EmergencyLightVisuals.Color, color);
@@ -225,6 +226,7 @@ public sealed partial class EmergencyLightSystem : SharedEmergencyLightSystem
     /// </summary>
     private void TurnOn(Entity<EmergencyLightComponent> entity, Color color)
     {
+        color = GetSunriseLightColor(entity, color); // Sunrise added - сохраняем цвет обращённого окружения
         _pointLight.SetEnabled(entity.Owner, true);
         _pointLight.SetColor(entity.Owner, color);
         _appearance.SetData(entity.Owner, EmergencyLightVisuals.Color, color);

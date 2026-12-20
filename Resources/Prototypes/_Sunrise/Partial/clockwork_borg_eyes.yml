@@ -1,0 +1,11 @@
+- type: !PartialOnly entity
+  id: BaseBorgChassisNotIonStormable
+  components:
+  - type: ClockworkBorgEyes
+    rsiPath: /Textures/_Sunrise/ClockworkCult/Mobs/borg_eyes.rsi
+
+- type: !PartialOnly entity
+  id: BorgChassisSyndicateHeavy
+  components:
+  - type: ClockworkBorgEyes
+    rsiPath: /Textures/_Sunrise/ClockworkCult/Mobs/heavy_borg_eyes.rsi

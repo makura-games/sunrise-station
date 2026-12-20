@@ -1,0 +1,79 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec2 centerUv;
+uniform highp float quadScale;
+uniform highp vec4 tint;
+uniform highp float opacity;
+uniform highp float age;
+uniform highp float remaining;
+
+void fragment()
+{
+    highp vec2 point = (2.0 * UV2 - vec2(1.0)) * quadScale;
+    highp float radius = length(point);
+    highp float aa = clamp(0.6 * fwidth(radius), 0.004, 0.04);
+    highp float rimDistance = radius - 1.0;
+
+    // Снаружи свечение и преломление постепенно растворяются в сцене.
+    highp float outerFade = 1.0 - smoothstep(0.08, 0.30, rimDistance);
+    highp float coreWidth = (rimDistance > 0.0 ? 0.060 : 0.023) + aa;
+    highp float coreDistance = rimDistance / coreWidth;
+    highp float core = exp(-coreDistance * coreDistance) * outerFade;
+    highp float haloWidth = rimDistance > 0.0 ? 0.155 : 0.064;
+    highp float haloDistance = rimDistance / haloWidth;
+    highp float halo = exp(-haloDistance * haloDistance) * outerFade;
+    highp float pulse = 0.89 + 0.11 * sin(age * 4.1);
+
+    // Наружная кромка и ажурный контур вращаются навстречу друг другу.
+    highp float angle = radius > 0.001 ? atan(point.y, point.x) : 0.0;
+    highp float outerAngle = angle - age * 0.34;
+    highp float innerAngle = angle + age * 0.46;
+    highp float outerArcs = smoothstep(-0.74, 0.63, cos(6.0 * outerAngle));
+    highp float innerArcs = smoothstep(-0.66, 0.29, cos(12.0 * innerAngle));
+    highp float innerRing = 1.0 - smoothstep(0.0, 0.006 + aa, abs(radius - 0.910));
+    highp float marks = smoothstep(0.985, 0.998, cos(12.0 * outerAngle)) *
+        smoothstep(0.923, 0.942, radius) * (1.0 - smoothstep(0.975, 0.991, radius));
+    highp float innerMarks = smoothstep(0.94, 0.995, cos(24.0 * innerAngle)) *
+        smoothstep(0.863, 0.873, radius) * (1.0 - smoothstep(0.890, 0.902, radius));
+
+    highp float inside = 1.0 - smoothstep(0.84, 1.045, radius);
+    highp float ripple = sin(33.0 * radius - age * 10.0);
+    highp float rippleEnvelope = smoothstep(0.0, 0.14, radius) * inside;
+    highp float rippleCrest = pow(max(0.0, ripple), 8.0) * rippleEnvelope;
+    highp float interior = 0.019 * inside + 0.086 * rippleCrest;
+    highp float fadeOut = remaining < 0.0 ? 1.0 : smoothstep(0.0, 0.4, remaining);
+    highp float fade = smoothstep(0.0, 0.2, age) * fadeOut * opacity * tint.a;
+    highp float coreLight = core * (0.38 + outerArcs * 0.20);
+    highp float rimLight = coreLight + halo * 0.32 * (1.0 - coreLight);
+    highp float dialLight = innerRing * (0.19 + innerArcs * 0.43) + marks * 0.57 + innerMarks * 0.30;
+    highp float lightAlpha = min(1.0, interior + pulse * (rimLight + dialLight)) * fade;
+    highp vec3 amber = mix(tint.rgb, vec3(1.0, 0.49, 0.095), 0.72);
+    highp vec3 warmLight = mix(amber, vec3(1.0, 0.88, 0.50), max(0.65 * core, 0.58 * marks));
+
+    highp float lensWidth = rimDistance > 0.0 ? 0.125 : 0.095;
+    highp float lensDistance = rimDistance / lensWidth;
+    highp float lensBand = exp(-lensDistance * lensDistance) * outerFade;
+    highp float lensWeight = mix(0.30 * rippleEnvelope, 0.57, lensBand);
+    highp float lensAlpha = lensWeight * fade * (1.0 - lightAlpha);
+    if (lensAlpha <= 0.0)
+    {
+        if (lightAlpha <= 0.0)
+            discard;
+
+        COLOR = vec4(warmLight, lightAlpha);
+        return;
+    }
+
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec2 radialPixels = (uv - centerUv) / SCREEN_PIXEL_SIZE;
+    highp vec2 direction = radialPixels / max(1.0, length(radialPixels));
+    highp float bend = 7.0 * lensBand * pulse + 3.0 * ripple * rippleEnvelope;
+    highp vec2 offset = direction * SCREEN_PIXEL_SIZE * bend;
+    highp vec2 halfPixel = 0.5 * SCREEN_PIXEL_SIZE;
+    highp vec3 refracted = texture(SCREEN_TEXTURE, clamp(uv + offset, halfPixel, vec2(1.0) - halfPixel)).rgb;
+
+    // Смешиваем преломление с кромкой, сохраняя прозрачность при наложении нескольких полей.
+    highp float alpha = lightAlpha + lensAlpha;
+    COLOR = vec4((warmLight * lightAlpha + refracted * lensAlpha) / alpha, alpha);
+}

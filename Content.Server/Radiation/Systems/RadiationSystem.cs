@@ -29,6 +29,7 @@ public sealed partial class RadiationSystem : SharedRadiationSystem
         base.Initialize();
         SubscribeCvars();
         InitRadBlocking();
+        InitializeRadiationTimeDilation(); // Sunrise edit - порядок обновления скорости источников
     }
 
     public override void Update(float frameTime)

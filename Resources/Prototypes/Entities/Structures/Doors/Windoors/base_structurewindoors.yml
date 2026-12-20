@@ -174,7 +174,7 @@
   id: BaseWindoor
   components:
   - type: Sprite
-    sprite: _Sunrise/Structures/Doors/Windoors/windoor.rsi
+    sprite: Structures/Doors/Windoors/windoor.rsi
   - type: Destructible
     thresholds:
     - trigger: *DamageDoorWeak

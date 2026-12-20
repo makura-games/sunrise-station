@@ -1,0 +1,145 @@
+- type: entity
+  parent: Airlock
+  id: PinionAirlock
+  name: pinion airlock
+  description: A reinforced brass airlock adorned with clockwork gears and sacred iconography.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+    - Airlocks
+    - WirePanels
+    - Networking
+  - type: RCDDeconstructable
+    cost: 12
+    delay: 5
+    fx: EffectRCDDeconstruct4
+  - type: ContainerFill
+    containers:
+      board: []
+  - type: AccessReader
+    enabled: false
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
+  - type: Construction
+    graph: SunrisePinionAirlock
+    node: completed
+    containers:
+    - board
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: StationAiRemoteAccessBlocked
+  - type: ClockworkAirlock
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    electrocute: false
+    allowWhenOpen: true
+    paralyzeTime: 4
+    refreshParalyze: true
+    throwRange: 5
+    throwSpeed: 10
+    pushbackRatio: 0
+    skipAirborneThrow: true
+    cooldown: 0
+    bumpCooldown: 1
+    privateDenySound: true
+    denySound:
+      collection: SunriseCultDoorDenied
+
+- type: entity
+  parent: AirlockGlass
+  id: PinionAirlockGlass
+  name: glass pinion airlock
+  description: A reinforced glass airlock framed with rotating celestial gears and brass filigree.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+    - Airlocks
+    - WirePanels
+    - Networking
+  - type: RCDDeconstructable
+    cost: 12
+    delay: 5
+    fx: EffectRCDDeconstruct4
+  - type: ContainerFill
+    containers:
+      board: []
+  - type: AccessReader
+    enabled: false
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
+  - type: Construction
+    graph: SunrisePinionAirlockGlass
+    node: completed
+    containers:
+    - board
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: StationAiRemoteAccessBlocked
+  - type: ClockworkAirlock
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    electrocute: false
+    allowWhenOpen: true
+    paralyzeTime: 4
+    refreshParalyze: true
+    throwRange: 5
+    throwSpeed: 10
+    pushbackRatio: 0
+    skipAirborneThrow: true
+    cooldown: 0
+    bumpCooldown: 1
+    privateDenySound: true
+    denySound:
+      collection: SunriseCultDoorDenied
+
+- type: entity
+  parent: AirlockAssembly
+  id: SunrisePinionAirlockAssembly
+  name: pinion airlock assembly
+  description: The integrated brass mechanisms of a pinion airlock.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Airlocks/Standard/clockwork_pinion.rsi
+    state: assembly
+  - type: Construction
+    graph: SunrisePinionAirlock
+    node: assembly
+    containers:
+    - board
+
+- type: entity
+  parent: SunrisePinionAirlockAssembly
+  id: SunrisePinionAirlockGlassAssembly
+  name: glass pinion airlock assembly
+  description: The integrated brass mechanisms of a glass pinion airlock.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Airlocks/Glass/clockwork_pinion.rsi
+    state: assembly
+  - type: Construction
+    graph: SunrisePinionAirlockGlass
+    node: assembly

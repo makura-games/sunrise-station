@@ -75,6 +75,9 @@ public sealed partial class ReflectSystem : EntitySystem
         {
             args.Direction = dir.Value;
             args.Reflected = true;
+            // Sunrise added start - сохраняем предмет, выполнивший отражение
+            args.Reflector = ent.Owner;
+            // Sunrise added end
         }
     }
 
@@ -96,6 +99,9 @@ public sealed partial class ReflectSystem : EntitySystem
         {
             args.Direction = dir.Value;
             args.Reflected = true;
+            // Sunrise added start - сохраняем предмет, выполнивший отражение
+            args.Reflector = ent.Owner;
+            // Sunrise added end
         }
     }
 
@@ -110,58 +116,18 @@ public sealed partial class ReflectSystem : EntitySystem
             return false;
         }
 
-        // Sunrise-Start
-        if (reflector.Comp.OverrideAngle is not null)
-        {
-            var overrideAngle = _transform.GetWorldRotation(reflector) + reflector.Comp.OverrideAngle.Value;
-
-            var existingVelocity = _physics.GetMapLinearVelocity(projectile, component: physics);
-            var relativeVelocity = existingVelocity - _physics.GetMapLinearVelocity(user);
-            var speed = relativeVelocity.Length();
-
-            var newVelocity = new Vector2((float)Math.Cos(overrideAngle), (float)Math.Sin(overrideAngle)) * speed;
-
-            var difference = newVelocity - existingVelocity;
-            _physics.SetLinearVelocity(projectile, physics.LinearVelocity + difference, body: physics);
-            var velocityAngle = (float)Math.Atan2(newVelocity.Y, newVelocity.X);
-            _transform.SetWorldRotation(projectile, velocityAngle - reflector.Comp.OverrideAngle.Value);
-        }
-        else
-        {
-            var rotation = _random.NextAngle(-reflector.Comp.Spread / 2, reflector.Comp.Spread / 2).Opposite();
-            var existingVelocity = _physics.GetMapLinearVelocity(projectile, component: physics);
-            var relativeVelocity = existingVelocity - _physics.GetMapLinearVelocity(user);
-            var newVelocity = rotation.RotateVec(relativeVelocity);
-
-            var difference = newVelocity - existingVelocity;
-
-            _physics.SetLinearVelocity(projectile, physics.LinearVelocity + difference, body: physics);
-
-            var locRot = Transform(projectile).LocalRotation;
-            var newRot = rotation.RotateVec(locRot.ToVec());
-            _transform.SetLocalRotation(projectile, newRot.ToAngle());
-        }
-        // Sunrise-End
-
-        PlayAudioAndPopup(reflector.Comp, user);
-
-        if (Resolve(projectile, ref projectile.Comp, false))
-        {
-            _adminLogger.Add(LogType.BulletHit, LogImpact.Medium, $"{ToPrettyString(user)} reflected {ToPrettyString(projectile)} from {ToPrettyString(projectile.Comp.Weapon)} shot by {projectile.Comp.Shooter}");
-
-            projectile.Comp.Shooter = user;
-            projectile.Comp.Weapon = user;
-            Dirty(projectile, projectile.Comp);
-
-            var reflectedEv = new ReflectedEvent(projectile.Comp.Shooter, projectile.Comp.Weapon.Value, projectile.Comp.Damage, reflective.Reflective);
-            RaiseLocalEvent(reflector, reflectedEv);
-        }
-        else
-        {
-            _adminLogger.Add(LogType.BulletHit, LogImpact.Medium, $"{ToPrettyString(user)} reflected {ToPrettyString(projectile)}");
-        }
-
-        return true;
+        // Sunrise edit start - делегируем применение отражения в общий метод
+        return ApplyProjectileReflection(
+            reflector.Owner,
+            user,
+            projectile,
+            physics,
+            reflector.Comp.Spread,
+            reflective.Reflective,
+            sound: reflector.Comp.SoundOnReflect,
+            showPopup: true,
+            overrideAngle: reflector.Comp.OverrideAngle);
+        // Sunrise edit end
     }
     private bool TryReflectHitscan(
         Entity<ReflectComponent> reflector,
@@ -180,38 +146,20 @@ public sealed partial class ReflectSystem : EntitySystem
             return false;
         }
 
-        PlayAudioAndPopup(reflector.Comp, user);
-
-        // Sunrise-Start
-        if (reflector.Comp.OverrideAngle is { } newAngle)
-        {
-            var overrideAngle = _transform.GetWorldRotation(reflector) + newAngle;
-            newDirection = new Vector2((float)Math.Cos(overrideAngle), (float)Math.Sin(overrideAngle));
-            newDirection = newDirection.Value.Normalized();
-        }
-        else
-        {
-            var spread = _random.NextAngle(-reflector.Comp.Spread / 2, reflector.Comp.Spread / 2);
-            newDirection = -spread.RotateVec(direction);
-        }
-        // Sunrise-End
-
-        if (shooter != null)
-            _adminLogger.Add(LogType.HitScanHit, LogImpact.Medium, $"{ToPrettyString(user)} reflected hitscan from {ToPrettyString(shotSource)} shot by {ToPrettyString(shooter.Value)}");
-        else
-            _adminLogger.Add(LogType.HitScanHit, LogImpact.Medium, $"{ToPrettyString(user)} reflected hitscan from {ToPrettyString(shotSource)}");
+        // Sunrise edit start - делегируем применение отражения hitscan в общий метод
+        newDirection = ApplyHitscanReflection(
+            reflector.Owner,
+            user,
+            shooter,
+            shotSource,
+            direction,
+            reflector.Comp.Spread,
+            sound: reflector.Comp.SoundOnReflect,
+            showPopup: true,
+            overrideAngle: reflector.Comp.OverrideAngle);
+        // Sunrise edit end
 
         return true;
-    }
-
-    private void PlayAudioAndPopup(ReflectComponent reflect, EntityUid user)
-    {
-        // Can probably be changed for prediction
-        if (_netManager.IsServer)
-        {
-            _popup.PopupEntity(Loc.GetString("reflect-shot"), user);
-            _audio.PlayPvs(reflect.SoundOnReflect, user);
-        }
     }
 
     private void OnReflectEquipped(Entity<ReflectComponent> ent, ref GotEquippedEvent args)

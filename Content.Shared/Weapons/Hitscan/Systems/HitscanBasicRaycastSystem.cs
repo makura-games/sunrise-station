@@ -35,17 +35,24 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     private void OnHitscanFired(Entity<HitscanBasicRaycastComponent> ent, ref HitscanTraceEvent args)
     {
         var shooter = args.Shooter ?? args.Gun;
-        // Sunrise edit start - ignore shooter's mech for hitscan raycast
-        var ignored = shooter;
-        if (TryComp<VehicleOperatorComponent>(ignored, out var vehicleOperator) &&
-            vehicleOperator.Vehicle is { } vehicle)
-        {
-            ignored = vehicle;
-        }
-        // Sunrise edit end
+        // Sunrise edit start - исключаем стрелка и его мех через статический предикат и учитываем исчерпанную дальность
+        var maxDistance = args.SegmentDistance ?? args.DistanceLimit ?? ent.Comp.MaxDistance;
+        if (maxDistance <= 0f)
+            return;
+
+        EntityUid? vehicle = TryComp<VehicleOperatorComponent>(shooter, out var vehicleOperator)
+            ? vehicleOperator.Vehicle
+            : null;
         var mapCords = _transform.ToMapCoordinates(args.FromCoordinates);
         var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
-        var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, ignored, false);
+        var rayCastResults = _physics.IntersectRayWithPredicate(
+            mapCords.MapId,
+            ray,
+            (shooter, vehicle),
+            static (EntityUid uid, (EntityUid Shooter, EntityUid? Vehicle) ignored) => uid == ignored.Shooter || uid == ignored.Vehicle,
+            maxDistance,
+            false);
+        // Sunrise edit end
 
         var target = args.Target;
         // If you are in a container, use the raycast result
@@ -57,7 +64,11 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             : rayCastResults.FirstOrNull(hit => hit.HitEntity == target
                                                 || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true);
 
-        var distanceTried = result?.Distance ?? ent.Comp.MaxDistance;
+        // Sunrise edit start - проверяем отрезок импульса и перехватываем луч в полях замедления
+        var distanceTried = result?.Distance ?? maxDistance;
+        if (StopHitscanForTimeDilation(ent.Owner, ref args, maxDistance, distanceTried, result.HasValue))
+            return;
+        // Sunrise edit end
 
         // Do visuals without an event. They should always happen and putting it on the attempt event is weird!
         // If more stuff gets added here, it should probably be turned into an event.
@@ -78,6 +89,9 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             Hitscan = ent.Owner,
             Shooter = args.Shooter,
             HitEntity = result?.HitEntity,
+            // Sunrise added start - вычитаем путь до отражения
+            RemainingRange = args.DistanceLimit is { } limit ? MathF.Max(0f, limit - distanceTried) : null,
+            // Sunrise added end
         };
 
         var attemptEvent = new AttemptHitscanRaycastFiredEvent { Data = data };
@@ -96,6 +110,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
         }
     }
 
+    // Sunrise edit start - визуал перехвата
     /// <summary>
     /// Create visual effects for the fired hitscan weapon.
     /// </summary>
@@ -103,7 +118,9 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     /// <param name="distance">Distance of the hitscan shot.</param>
     /// <param name="shotAngle">Angle of the shot.</param>
     /// <param name="hitscanUid">The hitscan entity itself.</param>
-    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, EntityUid hitscanUid)
+    /// <param name="beamOnly">Рисовать только участок луча до границы поля.</param>
+    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, EntityUid hitscanUid, bool beamOnly = false)
+    // Sunrise edit end
     {
         if (distance == 0 || !_visualsQuery.TryComp(hitscanUid, out var vizComp))
             return;
@@ -142,7 +159,17 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
         }
         // Sunrise edit end
 
-        if (distance >= 1f)
+        // Sunrise added start - перехваченный луч заканчивается точно на границе поля
+        if (beamOnly)
+        {
+            if (travelSprite != null)
+            {
+                var coords = fromCoordinates.Offset(shotAngle.ToVec() * (distance / 2f));
+                sprites.Add((GetNetCoordinates(coords), shotAngle, travelSprite, distance, color, scale));
+            }
+        }
+        else if (distance >= 1f)
+        // Sunrise added end
         {
             if (vizComp.MuzzleFlash != null)
             {
@@ -165,7 +192,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             }
         }
 
-        if (vizComp.ImpactFlash != null)
+        if (!beamOnly && vizComp.ImpactFlash != null) // Sunrise edit - на границе поля попадания нет
         {
             var coords = fromCoordinates.Offset(shotAngle.ToVec() * distance);
             var netCoords = GetNetCoordinates(coords);

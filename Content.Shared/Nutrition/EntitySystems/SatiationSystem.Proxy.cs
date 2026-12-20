@@ -23,7 +23,7 @@ public abstract partial class SatiationSystem
         if (GetAndResolveSatiationOfType(entity, type) is not var (satiation, proto))
             return null;
 
-        return CalculateCurrentValue(satiation, proto);
+        return CalculateCurrentValue(entity, satiation, proto); // Sunrise edit - значение потребности с учётом паузы
     }
 
     /// <summary>
@@ -117,7 +117,7 @@ public abstract partial class SatiationSystem
             return false;
         }
 
-        var currentValue = CalculateCurrentValue(satiation, proto);
+        var currentValue = CalculateCurrentValue(entity, satiation, proto); // Sunrise edit - значение потребности с учётом паузы
         if (hypotheticalValueDelta is not 0)
             currentValue = proto.ClampSatiationWithinThresholds(currentValue + hypotheticalValueDelta);
 
@@ -230,7 +230,7 @@ public abstract partial class SatiationSystem
         int? upperBound,
         int? lowerBound
     ) => GetAndResolveSatiationOfType(entity, type) is var (satiation, proto)
-        ? EvolvesToBoundAt(satiation, proto, upperBound, lowerBound)
+        ? EvolvesToBoundAt(entity, satiation, proto, upperBound, lowerBound) // Sunrise edit - прогноз по времени сущности
         : null;
 
     /// <summary>

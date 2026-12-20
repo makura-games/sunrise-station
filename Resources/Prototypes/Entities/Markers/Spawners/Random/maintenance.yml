@@ -95,7 +95,7 @@
     - !type:GroupSelector
       weight: 23
       children:
-      - id: TravelCamera
+      - id: SunriseInstantCamera # Sunrise edit - мгновенная камера
       - id: ClothingNeckCloakHerald
       - id: ClothingHeadHelmetTemplar
       # Cloaks
@@ -211,6 +211,7 @@
         - id: SheetSteel10
         - id: SheetPlastic10
         - id: SheetGlass10
+        - id: SunriseTarnishedBrass10 # Sunrise added - материал для декоративных копий
         - id: PartRodMetal10
         - id: MaterialCardboard10
           weight: 0.25

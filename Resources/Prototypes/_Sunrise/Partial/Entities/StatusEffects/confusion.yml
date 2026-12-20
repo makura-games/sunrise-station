@@ -1,0 +1,13 @@
+# При слабом опьянении управление сохраняется; сила растёт после накопления 80 секунд статуса.
+- type: !PartialOnly entity
+  id: StatusEffectDrunk
+  components:
+  - type: ConfusionStatusEffect
+    threshold: 80
+
+# Кровопотеря даёт умеренное смятение до восстановления крови, даже при бессрочном статусе.
+- type: !PartialOnly entity
+  id: StatusEffectBloodloss
+  components:
+  - type: ConfusionStatusEffect
+    maxStrength: 12

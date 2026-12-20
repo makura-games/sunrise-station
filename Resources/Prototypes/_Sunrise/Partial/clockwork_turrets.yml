@@ -1,0 +1,22 @@
+- type: !PartialOnly entity
+  id: WeaponEnergyTurretAI
+  components:
+  - type: GenericVisualizer
+    visuals:
+      enum.BatteryWeaponFireModeVisuals.State:
+        enum.DeployableTurretVisuals.Weapon:
+          BulletEnergyTurretDisabler: { sprite: Objects/Weapons/Guns/Turrets/sentry_turret.rsi, state: stun }
+          BulletEnergyTurretLaser: { sprite: Objects/Weapons/Guns/Turrets/sentry_turret.rsi, state: lethal }
+      enum.DeployableTurretVisuals.Broken:
+        base:
+          True: { state: destroyed }
+          False: { state: base }
+      enum.TurretControlVisuals.Style:
+        base:
+          Clockwork: { color: "#FFD45A" }
+          None: { color: "#FFFFFF" }
+        enum.DeployableTurretVisuals.Turret:
+          Clockwork: { color: "#FFD45A" }
+          None: { color: "#FFFFFF" }
+        enum.DeployableTurretVisuals.Weapon:
+          Clockwork: { sprite: _Sunrise/ClockworkCult/Structures/ai_turret.rsi, state: clockwork }

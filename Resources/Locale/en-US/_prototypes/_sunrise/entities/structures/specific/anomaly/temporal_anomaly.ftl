@@ -1,0 +1,11 @@
+ent-SunriseAnomalyTemporal = { ent-BaseAnomaly }
+    .suffix = Temporal
+    .desc = { ent-BaseAnomaly.desc }
+ent-SunriseTemporalAnomalyField = temporal anomaly field
+ent-SunriseTemporalAnomalyAftermath = temporal collapse field
+ent-SunriseAnomalyCoreTemporal = { ent-BaseAnomalyCore }
+    .suffix = Temporal
+    .desc = { ent-BaseAnomalyCore.desc }
+ent-SunriseAnomalyCoreTemporalInert = { ent-BaseAnomalyInertCore }
+    .suffix = Temporal, Inert
+    .desc = { ent-BaseAnomalyInertCore.desc }

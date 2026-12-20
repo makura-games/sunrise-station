@@ -21,6 +21,7 @@ public sealed partial class CopyMachineMenu : DefaultWindow
 
     public event Action<string?>? OnPrintPressed;
     public event Action? OnCopyPressed;
+    public event Action? OnPhotoPressed;
     public event Action<int>? OnCancelQueueJobPressed;
 
     private const int MaxListLabelLength = 64;
@@ -54,6 +55,7 @@ public sealed partial class CopyMachineMenu : DefaultWindow
         IoCManager.InjectDependencies(this);
 
         PrintButton.OnPressed += _ => OnPrintPressed?.Invoke(_currentTemplateId);
+        PhotoButton.OnPressed += _ => OnPhotoPressed?.Invoke();
         CopyButton.OnPressed += _ => OnCopyPressed?.Invoke();
 
         PrintIcon.Texture = GetPrintIconTexture();
@@ -78,6 +80,7 @@ public sealed partial class CopyMachineMenu : DefaultWindow
 
         _canCopyFromCurrentSource = state.CanCopy;
         _inkVolume = state.InkAmount;
+        PhotoButton.Disabled = _inkVolume <= 0 || state.PaperCount <= 0;
 
         if (templatesChanged)
             _allTemplateIds = state.Templates;
@@ -141,7 +144,7 @@ public sealed partial class CopyMachineMenu : DefaultWindow
             var fullText = job.ToString();
             var icon = job.Type switch
             {
-                CopyMachineJobType.Print => GetPrintIconTexture(),
+                CopyMachineJobType.Print or CopyMachineJobType.Photo => GetPrintIconTexture(),
                 CopyMachineJobType.Copy => GetCopyIconTexture(),
                 _ => null,
             };

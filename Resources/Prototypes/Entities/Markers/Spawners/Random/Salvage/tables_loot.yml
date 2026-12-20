@@ -110,6 +110,7 @@
   id: SalvageTreasureUncommon
   table: !type:GroupSelector
     children:
+    - id: SunriseTarnishedBrass # Sunrise added - материал для декоративных копий
     - id: IngotSilver1
       amount: !type:RangeNumberSelector
         range: 1, 5

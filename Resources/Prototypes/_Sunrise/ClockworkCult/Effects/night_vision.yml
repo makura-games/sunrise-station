@@ -1,0 +1,9 @@
+- type: entity
+  parent: MobStatusEffectBase
+  id: SunriseClockworkBorgNightVision
+  name: Night Vision
+  components:
+  - type: NightVision
+    enabled: true
+    relayOverlay: true
+    prioritized: false

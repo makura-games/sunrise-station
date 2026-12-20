@@ -1,0 +1,144 @@
+# Формы окружения после реконструкции. Используют существующие спрайты и физику исходных объектов.
+- type: entity
+  id: BaseClockworkWindoor
+  name: заводное окно
+  parent: Windoor
+  abstract: true
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: RCDDeconstructable
+    deconstructable: false
+  - type: AccessReader
+    enabled: false
+  - type: FactionMember
+    factions:
+    - ClockworkCult
+  - type: StationAiRemoteAccessBlocked
+  - type: CultDoor
+    whitelist:
+      components:
+      - ClockworkCultist
+      - Cogscarab
+    allowedFactions:
+    - ClockworkCult
+    electrocute: false
+    allowWhenOpen: true
+    paralyzeTime: 2
+    refreshParalyze: true
+    throwRange: 3
+    throwSpeed: 6
+    pushbackRatio: 0
+    skipAirborneThrow: true
+    cooldown: 0
+    bumpCooldown: 1
+    privateDenySound: true
+    denySound:
+      collection: SunriseCultDoorDenied
+  - type: Sprite
+    sprite: _Sunrise/Structures/Doors/Windoors/clockwork_windoor.rsi
+    layers:
+    - state: closed
+      map: ["enum.DoorVisualLayers.Base"]
+    - state: closed_unlit
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseUnlit"]
+      visible: false
+    - state: bolted_unlit
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseBolted"]
+    - state: emergency_unlit
+      shader: unshaded
+      map: ["enum.DoorVisualLayers.BaseEmergencyAccess"]
+    - state: electrified_ai
+      sprite: Interface/Misc/ai_hud.rsi
+      shader: unshaded
+      visible: false
+      map: ["enum.ElectrifiedLayers.HUD"]
+    - state: electrified
+      sprite: Effects/electricity.rsi
+      shader: unshaded
+      visible: false
+      map: ["enum.ElectrifiedLayers.Sparks"]
+    - state: sparks
+      map: ["enum.DoorVisualLayers.BaseEmagging"]
+      shader: unshaded
+      visible: false
+  - type: Airlock
+    openingSpriteState: opening_unlit
+    closingSpriteState: closing_unlit
+    openSpriteState: open_unlit
+    closedSpriteState: closed_unlit
+    openUnlitVisible: false
+    animatePanel: false
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors: #excess damage (nuke?). avoid computational cost of spawning entities.
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassClockwork:
+            min: 1
+            max: 2
+          SheetBrass1:
+            min: 0
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseClockworkWindoor
+  id: SunriseClockworkWindoor
+
+- type: entity
+  parent: Grille
+  id: SunriseClockworkGrille
+  name: Латунная решётка
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    color: "#D6B85C"
+
+- type: entity
+  parent: GrilleBroken
+  id: SunriseClockworkGrilleBroken
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    color: "#D6B85C"
+
+- type: entity
+  parent: Catwalk
+  id: SunriseClockworkCatwalk
+  name: Латунный мостик
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkStructures
+    - SunriseClockworkCult
+  - type: Sprite
+    color: "#D6B85C"
+
+- type: entity
+  parent: SunriseWallGear
+  id: SunriseClockworkGirder
+  name: Латунная балка

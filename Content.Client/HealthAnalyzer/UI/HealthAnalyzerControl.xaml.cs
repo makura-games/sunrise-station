@@ -206,7 +206,10 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
                     ("amount", typeAmount)
                 );
 
-                groupContainer.AddChild(CreateDiagnosticItemLabel(damageString.Insert(0, " · ")));
+                // Sunrise edit start - значок типа урона из общих стилей
+                // groupContainer.AddChild(CreateDiagnosticItemLabel(damageString.Insert(0, " · ")));
+                groupContainer.AddChild(CreateDamageTypeRow(type, damageString));
+                // Sunrise edit end
             }
         }
     }
@@ -244,7 +247,10 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
 
         rootContainer.AddChild(new TextureRect
         {
-            SetSize = new Vector2(30, 30),
+            // Sunrise edit start - общая ширина колонки значков
+            // SetSize = new Vector2(30, 30),
+            SetSize = new Vector2(DamageIconColumnWidth),
+            // Sunrise edit end
             Texture = GetTexture(id.ToLower())
         });
 

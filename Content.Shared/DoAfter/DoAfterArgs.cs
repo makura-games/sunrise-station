@@ -269,6 +269,7 @@ public sealed partial class DoAfterArgs
         Target = other.Target;
         Used = other.Used;
         Hidden = other.Hidden;
+        ObserverAnimation = other.ObserverAnimation; // Sunrise edit - копируем анимацию для окружающих
         ExamineText = other.ExamineText;
         EventTarget = other.EventTarget;
         Broadcast = other.Broadcast;

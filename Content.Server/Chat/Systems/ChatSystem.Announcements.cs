@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Sunrise.TTS; // Sunrise added - глобальная озвучка объявлений
 using Content.Shared._Sunrise.TTS;
 using Content.Shared.Chat;
 using Content.Shared.Database;
@@ -12,34 +13,53 @@ namespace Content.Server.Chat.Systems;
 
 public sealed partial class ChatSystem
 {
+    [Dependency] private TTSSystem _tts = default!; // Sunrise added - глобальная озвучка объявлений
+
     /// <inheritdoc />
     public override void DispatchGlobalAnnouncement(
         string message,
         string? sender = null,
         bool playDefault = true,
         SoundSpecifier? announcementSound = null,
-        bool playTts = true, // Sunrise-Edit
-        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise-Edit
-        Color? colorOverride = null
-        )
+        bool playTts = true, // Sunrise edit - поддержка механик Sunrise
+        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
+        Color? colorOverride = null,
+        bool globalTts = false, // Sunrise added - глобальный маршрут озвучки
+        // Sunrise added start - настройки глобальной озвучки
+        float ttsVolumeModifier = 1.0f,
+        string? ttsEffect = null)
+        // Sunrise added end
     {
         sender ??= Loc.GetString("chat-manager-sender-announcement");
 
         var wrappedMessage = Loc.GetString("chat-manager-sender-announcement-wrap-message", ("sender", sender), ("message", FormattedMessage.EscapeText(message)));
 
-        // Sunrise edit start - объявления получают игроки рядом с рабочими динамиками
-        var filteredPlayers = GetPlayersWithWorkingSpeakers();
+        // Sunrise edit start - глобальные объявления рассылаются всем, обычные — игрокам рядом с рабочими динамиками
+        var filteredPlayers = globalTts ? Filter.Broadcast() : GetPlayersWithWorkingSpeakers();
         if (filteredPlayers.Recipients.Any())
             _chatManager.ChatMessageToManyFiltered(filteredPlayers, ChatChannel.Radio, message, wrappedMessage, default, false, true, colorOverride);
         // Sunrise edit end
 
-        // Sunrise edit start - воспроизведение объявлений через сеть динамиков
-        if (playTts && (playDefault || announcementSound != null))
+        // Sunrise edit start - глобальная озвучка или воспроизведение объявлений через сеть динамиков
+        if (globalTts)
         {
             if (playDefault && announcementSound == null)
                 announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
 
-            _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound, announceVoice?.Id);
+            if (announcementSound != null)
+                _audio.PlayGlobal(announcementSound, Filter.Broadcast(), true,
+                    announcementSound.Params);
+
+            if (playTts)
+                _tts.PlayGlobalTts(message, announceVoice, ttsVolumeModifier, ttsEffect);
+        }
+        else
+        {
+            if (playDefault && announcementSound == null)
+                announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
+
+            if (playTts || announcementSound != null)
+                _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound, announceVoice?.Id, playTts);
         }
         // Sunrise edit end
 
@@ -53,8 +73,8 @@ public sealed partial class ChatSystem
         EntityUid? source = null,
         string? sender = null,
         bool playDefault = true,
-        bool playTts = true, // Sunrise-Edit
-        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise-Edit
+        bool playTts = true, // Sunrise edit - поддержка механик Sunrise
+        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
         SoundSpecifier? announcementSound = null,
         Color? colorOverride = null)
     {
@@ -69,15 +89,15 @@ public sealed partial class ChatSystem
         // Sunrise edit end
 
         // Sunrise edit start - воспроизведение объявлений через сеть динамиков
-        if (playTts && (playDefault || announcementSound != null))
-        {
-            if (playDefault && announcementSound == null)
-                announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
+        if (playDefault && announcementSound == null)
+            announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
 
+        if (playTts || announcementSound != null)
+        {
             if (source != null && _stationSystem.GetOwningStation(source.Value) is { } station)
-                _announcementSpeaker.DispatchAnnouncementToSpeakers(station, message, announcementSound, announceVoice?.Id);
+                _announcementSpeaker.DispatchAnnouncementToSpeakers(station, message, announcementSound, announceVoice?.Id, playTts);
             else
-                _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound, announceVoice?.Id);
+                _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound, announceVoice?.Id, playTts);
         }
         // Sunrise edit end
 
@@ -89,9 +109,9 @@ public sealed partial class ChatSystem
         EntityUid source,
         string message,
         string? sender = null,
-        bool playDefault = true, // Sunrise-Edit
-        bool playTts = true, // Sunrise-Edit
-        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise-Edit
+        bool playDefault = true, // Sunrise edit - поддержка механик Sunrise
+        bool playTts = true, // Sunrise edit - поддержка механик Sunrise
+        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
         bool playDefaultSound = true,
         SoundSpecifier? announcementSound = null,
         Color? colorOverride = null)
@@ -118,13 +138,11 @@ public sealed partial class ChatSystem
         // Sunrise edit end
 
         // Sunrise edit start - воспроизведение объявлений через сеть динамиков
-        if (playTts)
-        {
-            if (playDefault && announcementSound == null)
-                announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
+        if (playDefault && playDefaultSound && announcementSound == null)
+            announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
 
-            _announcementSpeaker.DispatchAnnouncementToSpeakers(station.Value, message, announcementSound, announceVoice?.Id);
-        }
+        if (playTts || announcementSound != null)
+            _announcementSpeaker.DispatchAnnouncementToSpeakers(station.Value, message, announcementSound, announceVoice?.Id, playTts);
         // Sunrise edit end
 
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Station Announcement on {station} from {sender}: {message}");

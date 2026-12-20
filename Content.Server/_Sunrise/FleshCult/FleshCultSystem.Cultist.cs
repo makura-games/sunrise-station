@@ -30,6 +30,7 @@ namespace Content.Server._Sunrise.FleshCult;
 /// </summary>
 public sealed partial class FleshCultSystem
 {
+    [Dependency] private SharedCollectiveMindSystem _collectiveMind = default!;
     private static readonly ProtoId<CollectiveMindPrototype> FleshCollectiveMindProto = "FleshCult";
 
     private static readonly ProtoId<TagPrototype> FleshTagProto = "Flesh";
@@ -173,9 +174,7 @@ public sealed partial class FleshCultSystem
     private void InitializeStore(EntityUid uid, FleshCultistComponent component)
     {
         var storeComp = EnsureComp<StoreComponent>(uid);
-        var collectiveMindComponent = EnsureComp<CollectiveMindComponent>(uid);
-        if (!collectiveMindComponent.Minds.Contains(FleshCollectiveMindProto))
-            collectiveMindComponent.Minds.Add(FleshCollectiveMindProto);
+        _collectiveMind.AddMind(uid, FleshCollectiveMindProto);
 
         storeComp.Categories.Add("FleshCultistPassiveSkills");
         storeComp.Categories.Add("FleshCultistActiveSkills");
@@ -255,8 +254,7 @@ public sealed partial class FleshCultSystem
 
     private void RemoveCollectiveMind(EntityUid uid)
     {
-        if (TryComp(uid, out CollectiveMindComponent? collectiveMind) && collectiveMind.Minds.Contains(FleshCollectiveMindProto))
-            collectiveMind.Minds.Remove(FleshCollectiveMindProto);
+        _collectiveMind.RemoveMind(uid, FleshCollectiveMindProto);
     }
 
     private void RemoveObjectives(EntityUid uid)

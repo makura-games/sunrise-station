@@ -35,6 +35,14 @@
 - type: !PartialOnly entity
   id: Cardwall
   components:
+  - &WallKnockInteraction
+    type: InteractionPopup
+    interactSuccessString: wall-knock
+    interactSuccessSound:
+      path: /Audio/_Sunrise/Structures/Walls/genhit.ogg
+      params:
+        volume: -12
+        variation: 0.05
   - type: Sprite
     sprite: _Sunrise/Structures/Walls/card.rsi
   - type: Icon
@@ -43,6 +51,9 @@
 - type: !PartialOnly entity
   id: WallPlastitaniumIndestructible
   components:
+  - &SilentWallInteraction
+    type: InteractionPopup
+    onHand: false
   - type: Sprite
     sprite: _Sunrise/Structures/Walls/plastitanium.rsi
   - type: Icon
@@ -51,6 +62,7 @@
 - type: !PartialOnly entity
   id: WallPlastitaniumDiagonalIndestructible
   components:
+  - *SilentWallInteraction
   - type: Sprite
     sprite: _Sunrise/Structures/Walls/plastitanium_diagonal.rsi
   - type: Icon
@@ -59,6 +71,7 @@
 - type: !PartialOnly entity
   id: WallShuttleDiagonal
   components:
+  - *SilentWallInteraction
   - type: Sprite
     sprite: _Sunrise/Structures/Walls/shuttle_diagonal.rsi
   - type: Icon
@@ -67,6 +80,7 @@
 - type: !PartialOnly entity
   id: WallShuttle
   components:
+  - *SilentWallInteraction
   - type: Sprite
     sprite: _Sunrise/Structures/Walls/shuttle.rsi
   - type: Icon
@@ -185,8 +199,39 @@
 - type: !PartialOnly entity
   id: BaseStructureWall
   components:
+  - *WallKnockInteraction
   - type: Ricochetable
     chance: 0.4
+
+- type: !PartialOnly entity
+  id: WallAbductor
+  components:
+  - *SilentWallInteraction
+
+- type: !PartialOnly entity
+  id: WallMarbleIndestructible
+  components:
+  - *SilentWallInteraction
+
+- type: !PartialOnly entity
+  id: WallMalignIndestructible
+  components:
+  - *SilentWallInteraction
+
+- type: !PartialOnly entity
+  id: WallMalignIndestructibleNoOcclusion
+  components:
+  - *SilentWallInteraction
+
+- type: !PartialOnly entity
+  id: WoodenSupportWall
+  components:
+  - *WallKnockInteraction
+
+- type: !PartialOnly entity
+  id: WoodenSupportWallBroken
+  components:
+  - *WallKnockInteraction
 
 - type: !PartialOnly entity
   id: WallDiagonalBase

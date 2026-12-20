@@ -38,7 +38,14 @@ public sealed partial class RatvarianLanguageSystem : RelayAccentSystem<Ratvaria
     private static readonly Regex GuaPattern = new("(gu)(a)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex AndPattern = new(@"\b(\s)(and)(\s)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex TomyPattern = new(@"(to|my)\s", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Regex ProperNouns = new("(ratvar)|(nezbere)|(sevtuq)|(nzcrentr)|(inath-neq)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    // Sunrise edit start - добавлены русские имена божеств Ратвара
+    private static readonly Regex ProperNouns = new("(ratvar)|(nezbere)|(sevtuq)|(nzcrentr)|(inath-neq)|(ратвар)|(незбере)|(севтуг)|(нзкрентр)|(инат-нек)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    // Sunrise edit end
+
+    // Sunrise added start - поддержка кириллицы для языка Ратвара
+    private static readonly Regex CyrillicPrepositions = new(@"\b(и|в|к|на|от)\s+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex CyrillicClusters = new(@"(ст|тр|пр)([а-яё])", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    // Sunrise added end
 
     public override string Accentuate(string message, Entity<RatvarianLanguageComponent>? ent = null)
     {
@@ -54,6 +61,11 @@ public sealed partial class RatvarianLanguageSystem : RelayAccentSystem<Ratvaria
         ruleTranslation = GuaPattern.Replace(ruleTranslation, "$1-$2");
         ruleTranslation = AndPattern.Replace(ruleTranslation, "-$2-");
         ruleTranslation = TomyPattern.Replace(ruleTranslation, "$1-");
+
+        // Sunrise added start - морфологические правила для кириллической речи на языке Ратвара
+        ruleTranslation = CyrillicPrepositions.Replace(ruleTranslation, "$1-");
+        ruleTranslation = CyrillicClusters.Replace(ruleTranslation, "$1`$2");
+        // Sunrise added end
 
         foreach (var word in ruleTranslation.Split(' '))
         {
@@ -85,6 +97,24 @@ public sealed partial class RatvarianLanguageSystem : RelayAccentSystem<Ratvaria
 
                         newWord.Append((char)letterRot);
                     }
+                    // Sunrise added start - шифр Цезаря (ROT16) для русского алфавита
+                    else if (letter == 'ё')
+                    {
+                        newWord.Append((char)('а' + (('е' - 'а' + 16) % 32)));
+                    }
+                    else if (letter == 'Ё')
+                    {
+                        newWord.Append((char)('А' + (('Е' - 'А' + 16) % 32)));
+                    }
+                    else if (letter >= 'а' && letter <= 'я')
+                    {
+                        newWord.Append((char)('а' + ((letter - 'а' + 16) % 32)));
+                    }
+                    else if (letter >= 'А' && letter <= 'Я')
+                    {
+                        newWord.Append((char)('А' + ((letter - 'А' + 16) % 32)));
+                    }
+                    // Sunrise added end
                     else
                     {
                         newWord.Append(letter);

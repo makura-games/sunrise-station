@@ -26,12 +26,25 @@
       weldedLayer: GlassLayer
     - type: RadiationBlocker
       resistance: 2
-    - type: RunicDoor
-      throwSpeed: 15
-      paralyzeTime: 3
-      damage:
-        types:
-          Blunt: 15
+    - type: StationAiRemoteAccessBlocked
+    - type: CultDoor
+      whitelist:
+        components:
+        - BloodCultist
+        - Construct
+      allowWhenOpen: true
+      electrocute: false
+      paralyzeTime: 4
+      refreshParalyze: true
+      throwRange: 5
+      throwSpeed: 10
+      pushbackRatio: 0
+      skipAirborneThrow: true
+      cooldown: 0
+      bumpCooldown: 1
+      privateDenySound: true
+      denySound:
+        collection: SunriseCultDoorDenied
     - type: Construction
       graph: AirlockGlassCult
       node: airlock

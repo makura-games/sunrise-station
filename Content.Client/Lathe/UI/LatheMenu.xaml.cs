@@ -40,6 +40,10 @@ public sealed partial class LatheMenu : FancyWindow
 
     public EntityUid Entity;
 
+    // Sunrise added start - кэш запаса дополнительной энергии из LatheUpdateState
+    private int? _availablePower;
+    // Sunrise added end
+
     public LatheMenu()
     {
         RobustXamlLoader.Load(this);
@@ -90,6 +94,21 @@ public sealed partial class LatheMenu : FancyWindow
         MaterialsList.SetOwner(Entity);
     }
 
+    // Sunrise added start - обновление отображения запаса дополнительной энергии
+    public void SetAvailablePower(int? availablePower)
+    {
+        _availablePower = availablePower;
+        if (availablePower == null)
+        {
+            PowerLabel.Visible = false;
+            return;
+        }
+
+        PowerLabel.Visible = true;
+        PowerLabel.Text = Loc.GetString("lathe-menu-power-display", ("power", availablePower.Value));
+    }
+    // Sunrise added end
+
     /// <summary>
     /// Populates the list of all the recipes
     /// </summary>
@@ -126,6 +145,9 @@ public sealed partial class LatheMenu : FancyWindow
 
         if (!int.TryParse(AmountLineEdit.Text, out var quantity) || quantity <= 0)
             quantity = 1;
+        // Sunrise added start - одинаковый объём для подсказки, проверки и запроса очереди
+        quantity = Math.Min(quantity, LatheSystem.MaxItemsPerRequest);
+        // Sunrise added end
 
         RecipeCount.Text = Loc.GetString("lathe-menu-recipe-count", ("count", recipesToShow.Count));
 
@@ -139,7 +161,9 @@ public sealed partial class LatheMenu : FancyWindow
         foreach (var prototype in sortedRecipesToShow)
         {
             var canProduce = _lathe.CanProduce(Entity, prototype, quantity, component: lathe);
-            var tooltipFunction = () => GenerateTooltipText(prototype);
+            // Sunrise edit start - подсказка считает стоимость всего выбранного заказа
+            var tooltipFunction = () => GenerateTooltipText(prototype, quantity);
+            // Sunrise edit end
 
             if (idx >= oldChildCount)
             {
@@ -148,6 +172,9 @@ public sealed partial class LatheMenu : FancyWindow
                 {
                     if (!int.TryParse(AmountLineEdit.Text, out var amount) || amount <= 0)
                         amount = 1;
+                    // Sunrise added start - соблюдаем серверный предел количества
+                    amount = Math.Min(amount, LatheSystem.MaxItemsPerRequest);
+                    // Sunrise added end
                     RecipeQueueAction?.Invoke(s, amount);
                 };
                 RecipeList.AddChild(control);
@@ -177,7 +204,9 @@ public sealed partial class LatheMenu : FancyWindow
         }
     }
 
-    private string GenerateTooltipText(LatheRecipePrototype prototype)
+    // Sunrise edit start - передаём выбранное количество для расчёта стоимости
+    private string GenerateTooltipText(LatheRecipePrototype prototype, int quantity)
+    // Sunrise edit end
     {
         StringBuilder sb = new();
         var multiplier = _entityManager.GetComponent<LatheComponent>(Entity).MaterialUseMultiplier;
@@ -187,7 +216,9 @@ public sealed partial class LatheMenu : FancyWindow
             if (!_prototypeManager.Resolve(id, out var proto))
                 continue;
 
-            var adjustedAmount = SharedLatheSystem.AdjustMaterial(amount, prototype.ApplyMaterialDiscount, multiplier);
+            // Sunrise edit start - материалы показываются для всего заказа
+            var adjustedAmount = SharedLatheSystem.AdjustMaterial(amount, prototype.ApplyMaterialDiscount, multiplier) * quantity;
+            // Sunrise edit end
             var sheetVolume = _materialStorage.GetSheetVolume(proto);
 
             var unit = Loc.GetString(proto.Unit);
@@ -212,6 +243,22 @@ public sealed partial class LatheMenu : FancyWindow
 
             sb.AppendLine(tooltipText);
         }
+
+        // Sunrise added start - отображение стоимости рецепта в дополнительной энергии
+        var powerCost = prototype.PowerCost * quantity;
+        if (powerCost > 0)
+        {
+            if (_availablePower != null && _availablePower.Value < powerCost)
+            {
+                var missingPower = powerCost - _availablePower.Value;
+                sb.AppendLine(Loc.GetString("lathe-menu-power-cost-missing", ("cost", powerCost), ("missing", missingPower)));
+            }
+            else
+            {
+                sb.AppendLine(Loc.GetString("lathe-menu-power-cost", ("cost", powerCost)));
+            }
+        }
+        // Sunrise added end
 
         var desc = _lathe.GetRecipeDescription(prototype);
         if (!string.IsNullOrWhiteSpace(desc))

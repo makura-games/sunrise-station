@@ -103,20 +103,24 @@ public sealed partial class ContentAudioSystem : SharedContentAudioSystem
         // Just in case
         // TODO: Maybe handle the removals by making it seamless?
         _fadingIn.Remove(stream.Value);
-        var diff = component.Volume - MinVolume;
+        // Sunrise edit start - считаем затухание от базовой громкости Params.Volume, чтобы не зависеть от модификаторов слуха
+        var diff = MathF.Max(0f, component.Params.Volume - MinVolume);
+        // Sunrise edit end
         _fadingOut.Add(stream.Value, diff / duration);
     }
 
     public void FadeIn(EntityUid? stream, AudioComponent? component = null, float duration = DefaultDuration)
     {
-        if (stream == null || duration <= 0f || !Resolve(stream.Value, ref component) || component.Volume < MinVolume)
+        // Sunrise edit start - работаем с базовой громкостью Params.Volume для совместимости с AudioModifierSystem
+        if (stream == null || duration <= 0f || !Resolve(stream.Value, ref component) || component.Params.Volume < MinVolume)
             return;
 
         _fadingOut.Remove(stream.Value);
-        var curVolume = component.Volume;
+        var curVolume = component.Params.Volume;
         var change = (MinVolume - curVolume) / duration;
-        _fadingIn.Add(stream.Value, (change, component.Volume));
-        component.Volume = MinVolume;
+        _fadingIn.Add(stream.Value, (change, curVolume));
+        _audio.SetVolume(stream, MinVolume, component);
+        // Sunrise edit end
     }
 
     private void UpdateFades(float frameTime)
@@ -131,11 +135,13 @@ public sealed partial class ContentAudioSystem : SharedContentAudioSystem
                 continue;
             }
 
-            var volume = component.Volume - change * frameTime;
+            // Sunrise edit start - обновляем базовую громкость Params.Volume, исключая накопление ослабления модификаторов слуха
+            var volume = component.Params.Volume - change * frameTime;
             volume = MathF.Max(MinVolume, volume);
             _audio.SetVolume(stream, volume, component);
 
-            if (component.Volume.Equals(MinVolume))
+            if (volume.Equals(MinVolume))
+            // Sunrise edit end
             {
                 _audio.Stop(stream);
                 _fadeToRemove.Add(stream);
@@ -158,11 +164,13 @@ public sealed partial class ContentAudioSystem : SharedContentAudioSystem
                 continue;
             }
 
-            var volume = component.Volume - change * frameTime;
+            // Sunrise edit start - обновляем базовую громкость Params.Volume, исключая накопление ослабления модификаторов слуха
+            var volume = component.Params.Volume - change * frameTime;
             volume = MathF.Min(target, volume);
             _audio.SetVolume(stream, volume, component);
 
-            if (component.Volume.Equals(target))
+            if (volume.Equals(target))
+            // Sunrise edit end
             {
                 _fadeToRemove.Add(stream);
             }

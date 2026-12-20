@@ -34,6 +34,6 @@ ui-options-trace = Отображать траекторию пули
 ui-options-trace-tooltip =
     Если у вас задержки при стрельбе, снимите эту галочку,
     и хитскан не будет отображать текстуру дыма за летящей пулей.
-ui-options-tts-enabled = ТТС интеграция
-ui-options-tts-queue = Использовать очередь для TTS рации?
-ui-options-tts-radio-ghost-enabled = ТТС рации в призраке
+ui-options-tts-enabled = Включить синтез речи (TTS)
+ui-options-tts-queue = Воспроизводить сообщения гарнитуры по очереди
+ui-options-tts-radio-ghost-enabled = Слышать гарнитуру в режиме призрака

@@ -109,4 +109,5 @@ public abstract partial class SharedArmorSystem : EntitySystem
 
         return msg;
     }
+
 }

@@ -1,0 +1,264 @@
+using System.Linq;
+using System.Threading;
+using Content.Server.GameTicking;
+using Content.Shared._Sunrise.Surveys;
+using Robust.Shared.Player;
+using Vars = Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars;
+
+namespace Content.Server._Sunrise.Surveys;
+
+public sealed partial class SurveySystem
+{
+    // Новый вход заменяет объект целиком. Поздний результат старого запроса теряет силу.
+    private sealed class Visit(ICommonSession session, TimeSpan deadline, bool auto)
+    {
+        public readonly ICommonSession Session = session;
+        public Guid Id => Session.UserId.UserId;
+        public TimeSpan Deadline = deadline;
+        public TimeSpan NextRequest;
+        public long HttpBefore;
+        public TimeSpan Started;
+        public TimeSpan NextSubmit;
+        public bool Auto = auto;
+        public bool Waiting = true;
+        public bool Checking;
+        public bool Sending;
+        public bool AgeChecked;
+        public int? AccountDays;
+        public bool PetitionPending;
+        public TimeSpan NextPetition;
+        public SurveyPlayerState? State;
+        public bool NeedState = true;
+        public bool Failed;
+        public int RequiredGeneration;
+        public RequestSurveyLibraryEvent? Library;
+        public int? PetitionPage;
+        public readonly HashSet<SurveyVersion> Offered = [];
+        public readonly HashSet<Guid> Completed = [];
+        public readonly Dictionary<Guid, SurveySubmission> Retries = new();
+    }
+
+    private void OnJoinedLobby(PlayerJoinedLobbyEvent ev)
+    {
+        if (_api == null)
+            return;
+
+        var session = ev.PlayerSession;
+        var visit = new Visit(session, Now + TimeSpan.FromSeconds(15), true)
+        {
+            Waiting = _cfg.GetCVar(Vars.SurveysAutoOpen),
+            Started = Now,
+            HttpBefore = HttpRequests,
+        };
+        _visits[visit.Id] = visit;
+        _nextBatch = TimeSpan.Zero;
+    }
+
+    private void OnRequest(RequestSurveysEvent msg, EntitySessionEventArgs args)
+    {
+        var session = args.SenderSession;
+        if (!InLobby(session))
+            return;
+
+        if (_api == null)
+        {
+            Send(new AvailableSurveysEvent([], false, SurveyResult.Unavailable), session);
+            return;
+        }
+
+        var id = session.UserId.UserId;
+        if (!_visits.TryGetValue(id, out var visit) || visit.Session != session)
+            _visits[id] = visit = new Visit(session, Now, false);
+
+        visit.HttpBefore = HttpRequests;
+        visit.Started = Now;
+        if (msg.Refresh)
+        {
+            if (visit.NextRequest > Now || visit.Sending || visit.PetitionPending)
+            {
+                Send(new AvailableSurveysEvent([], false, SurveyResult.RateLimited), session);
+                return;
+            }
+
+            visit.NextRequest = Now + RequestSurveysEvent.RefreshDelay;
+            visit.RequiredGeneration = _catalogGeneration + 1;
+            RequestRefresh();
+            if (!visit.Checking)
+                Invalidate(visit);
+        }
+
+        visit.Auto = false;
+        visit.Waiting = true;
+        visit.Deadline = Now + TimeSpan.FromSeconds(15);
+        Log.Debug("Surveys open: refresh={Refresh}, cached={Cached}", msg.Refresh, visit.State != null);
+        Serve(visit);
+    }
+
+    private void Invalidate(Visit visit)
+    {
+        visit.State = null;
+        visit.NeedState = true;
+        visit.Failed = false;
+        visit.Deadline = Now + TimeSpan.FromSeconds(15);
+        _nextBatch = TimeSpan.Zero;
+    }
+
+    private void OnLibrary(RequestSurveyLibraryEvent msg, EntitySessionEventArgs args)
+    {
+        var session = args.SenderSession;
+        if (!_visits.TryGetValue(session.UserId.UserId, out var visit) || visit.Session != session || !Current(visit))
+            return;
+
+        var before = HttpRequests;
+        visit.Library = msg;
+        Serve(visit);
+        Log.Debug("Surveys history/report: HTTP delta={Requests}", HttpRequests - before);
+    }
+
+    private void Serve(Visit visit)
+    {
+        if (!visit.Waiting && visit.Library == null && visit.PetitionPage == null)
+            return;
+
+        var expired = Now >= visit.Deadline;
+        if ((visit.NeedState || visit.Checking || visit.RequiredGeneration > _catalogGeneration) && !expired)
+            return;
+
+        var state = visit.State;
+        if (visit.Library is { } msg)
+        {
+            visit.Library = null;
+            var library = state?.Libraries.GetValueOrDefault(msg.Locale == "en-US" ? "en-US" : "ru-RU");
+            var result = msg.Id is { } id
+                ? new SurveyLibraryEvent(null, library?.Reports.GetValueOrDefault(id))
+                : new SurveyLibraryEvent(library?.Items, null);
+            Send(result, visit.Session);
+        }
+
+        if (visit.PetitionPage is { } page)
+        {
+            visit.PetitionPage = null;
+            SendPetitions(visit, page);
+        }
+
+        if (!visit.Waiting)
+            return;
+
+        if (visit.Failed || expired || !Fresh && !_refreshing && _failures > 0)
+        {
+            Deliver(visit, [], SurveyResult.Unavailable);
+            return;
+        }
+
+        if (!Fresh || _catalog == null || state == null || !TrySeconds(visit.Session, out var seconds))
+            return;
+
+        if (!visit.AgeChecked && _catalog.Forms.Any(f => f.MinAccountDays > 0))
+            return;
+
+        var times = RoleTimes(visit.Session, _catalog.Forms);
+        var forms = _catalog.Forms.Where(f => !state.Completed.Contains(f.Id) && !visit.Completed.Contains(f.Id) &&
+            seconds >= f.MinPlaytimeSeconds && (f.MaxPlaytimeSeconds == null || seconds <= f.MaxPlaytimeSeconds) &&
+            (f.MinAccountDays == 0 || visit.AccountDays >= f.MinAccountDays) &&
+            (f.RoleTracker == null || times.GetValueOrDefault(f.RoleTracker) >= f.MinRoleSeconds)).ToArray();
+        Deliver(visit, forms, SurveyResult.Success);
+    }
+
+    private Dictionary<string, long> RoleTimes(ICommonSession session, IEnumerable<SurveyDefinition> forms)
+    {
+        var result = new Dictionary<string, long>();
+        if (_playtime.TryGetTrackerTimes(session, out var times))
+        {
+            foreach (var form in forms)
+            {
+                if (form.RoleTracker is { } tracker && times.TryGetValue(tracker, out var time))
+                    result[tracker] = Math.Max(0, (long) time.TotalSeconds);
+            }
+        }
+
+        return result;
+    }
+
+    private sealed record Age(int? Days);
+
+    private void CheckVisits(SurveyApiClient client)
+    {
+        if (_visits.Count == 0)
+            return;
+
+        foreach (var visit in _visits.Values.ToArray())
+        {
+            if (!Current(visit))
+            {
+                _visits.Remove(visit.Id);
+                continue;
+            }
+
+            Serve(visit);
+            if (visit.Checking || _pending >= Capacity)
+                continue;
+
+            if (visit.NeedState)
+            {
+                visit.Checking = true;
+                visit.NeedState = false;
+                Run(client, () => client.StateAsync(visit.Id), state =>
+                {
+                    if (!Current(visit))
+                        return;
+
+                    visit.Checking = false;
+                    visit.State = state;
+                    visit.Failed = state == null;
+                    Serve(visit);
+                });
+            }
+            else if (!visit.AgeChecked && _catalog != null && _catalog.Forms.Any(f => f.MinAccountDays > 0))
+            {
+                var user = visit.Session.UserId;
+                visit.Checking = true;
+                Run(client, async () =>
+                {
+                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+                    var created = await _creation.TryGetAccountCreatedTimeAsync(user, timeout.Token);
+                    return new Age(created == null ? null : Math.Max(0, (DateTimeOffset.UtcNow - created.Value).Days));
+                }, age =>
+                {
+                    visit.AccountDays = age?.Days;
+                    visit.AgeChecked = true;
+                    visit.Checking = false;
+                    Serve(visit);
+                });
+            }
+        }
+    }
+
+    private void Deliver(Visit visit, SurveyDefinition[] forms, SurveyResult result)
+    {
+        Log.Debug("Survey catalog delivered: auto={Auto}, elapsed={Elapsed} ms, server HTTP delta={Requests}",
+            visit.Auto, (Now - visit.Started).TotalMilliseconds, HttpRequests - visit.HttpBefore);
+        visit.Waiting = false;
+        if (result == SurveyResult.Success)
+        {
+            visit.Offered.Clear();
+            foreach (var id in visit.Retries.Keys.ToArray())
+            {
+                if (!forms.Any(f => f.Id == id && f.Revision == visit.Retries[id].Revision))
+                    visit.Retries.Remove(id);
+            }
+
+            foreach (var form in forms)
+            {
+                visit.Offered.Add(new SurveyVersion(form.Id, form.Revision));
+            }
+        }
+
+        if (!visit.Auto || forms.Any(f => f.AutoOpen) && _cfg.GetCVar(Vars.SurveysAutoOpen))
+        {
+            Send(new AvailableSurveysEvent(forms, visit.Auto, result)
+            {
+                Petitions = result == SurveyResult.Success ? BuildPetitionPage(visit, 0) : null,
+            }, visit.Session);
+        }
+    }
+}

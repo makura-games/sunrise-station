@@ -80,6 +80,11 @@ namespace Content.Shared.Throwing
 
         private void OnSleep(EntityUid uid, ThrownItemComponent thrownItem, ref PhysicsSleepEvent @event)
         {
+            // Sunrise edit start - сон физики при замедлении сохраняет активный бросок
+            if (IsThrowSlowedInFlight(thrownItem))
+                return;
+
+            // Sunrise edit end
             StopThrow(uid, thrownItem);
         }
 
@@ -140,10 +145,14 @@ namespace Content.Shared.Throwing
                 _adminLogger.Add(LogType.ThrowHit, LogImpact.Low,
                     $"{ToPrettyString(thrown):thrown} thrown by {ToPrettyString(component.Thrower.Value):thrower} hit {ToPrettyString(target):target}.");
 
+            // Sunrise edit start - один опрос политики урона на фактическое столкновение
             var hitByEv = new ThrowHitByEvent(thrown, target, component);
-            var doHitEv = new ThrowDoHitEvent(thrown, target, component);
             RaiseLocalEvent(target, ref hitByEv, true);
+            var attempt = new Content.Shared._Sunrise.Throwing.ThrownDamageAttemptEvent(target, component.Thrower);
+            RaiseLocalEvent(thrown, ref attempt);
+            var doHitEv = new ThrowDoHitEvent(thrown, target, component, attempt.Cancelled);
             RaiseLocalEvent(thrown, ref doHitEv, true);
+            // Sunrise edit end
         }
 
         public override void Update(float frameTime)
@@ -165,14 +174,18 @@ namespace Content.Shared.Throwing
                 }
                 // Sunrise-End
 
-                if (thrown.LandTime <= _gameTiming.CurTime)
+                var flightTime = GetFlightTime(thrown, _gameTiming.CurTime); // Sunrise added - часы полёта учитывают замедление
+                if (thrown.LandTime <= flightTime) // Sunrise edit - посадка по часам полёта
                 {
                     LandComponent(uid, thrown, physics, thrown.PlayLandSound);
                 }
 
                 var stopThrowTime = thrown.LandTime ?? thrown.ThrownTime;
-                if (stopThrowTime <= _gameTiming.CurTime)
+                if (stopThrowTime <= flightTime) // Sunrise edit - завершение броска по часам полёта
                 {
+                    // Sunrise added start - замедление времени учитывает скольжение после посадки
+                    TrackSlidingItem(uid, thrown, physics);
+                    // Sunrise added end
                     StopThrow(uid, thrown);
                 }
             }

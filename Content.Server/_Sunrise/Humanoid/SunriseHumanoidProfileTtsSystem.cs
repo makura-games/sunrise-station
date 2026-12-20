@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared._Sunrise.Humanoid.Events;
 using Content.Shared._Sunrise.TTS;
@@ -15,6 +16,10 @@ public sealed class SunriseHumanoidProfileTtsSystem : EntitySystem
 
     private void OnProfileChanged(Entity<SunriseHumanoidProfileComponent> ent, ref SunriseHumanoidTtsProfileChangedEvent args)
     {
+        // Пустой профиль голема сохраняет текущий голос, заданный прототипом или игроком.
+        if (string.IsNullOrWhiteSpace(args.TtsVoice.Id) && HasComp<ClockworkGolemComponent>(ent.Owner))
+            return;
+
         var tts = EnsureComp<TTSComponent>(ent.Owner);
         tts.VoicePrototypeId = args.TtsVoice;
     }

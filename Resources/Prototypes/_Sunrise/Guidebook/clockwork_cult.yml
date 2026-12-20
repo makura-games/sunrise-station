@@ -1,0 +1,47 @@
+- type: guideEntry
+  id: SunriseClockworkCult
+  name: guide-entry-sunrise-clockwork-cult
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/ClockworkCult/Overview.xml
+  children:
+  - SunriseClockworkProgression
+  - SunriseClockworkStructures
+  - SunriseClockworkMagic
+  - SunriseClockworkEquipment
+  - SunriseClockworkConstructs
+  - SunriseClockworkRitual
+  - SunriseClockworkCounterplay
+
+- type: guideEntry
+  id: SunriseClockworkProgression
+  name: guide-entry-sunrise-clockwork-progression
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/ClockworkCult/Progression.xml
+
+- type: guideEntry
+  id: SunriseClockworkStructures
+  name: guide-entry-sunrise-clockwork-structures
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/ClockworkCult/Structures.xml
+
+- type: guideEntry
+  id: SunriseClockworkMagic
+  name: guide-entry-sunrise-clockwork-magic
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/ClockworkCult/Magic.xml
+
+- type: guideEntry
+  id: SunriseClockworkEquipment
+  name: guide-entry-sunrise-clockwork-equipment
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/ClockworkCult/Equipment.xml
+
+- type: guideEntry
+  id: SunriseClockworkConstructs
+  name: guide-entry-sunrise-clockwork-constructs
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/ClockworkCult/Constructs.xml
+
+- type: guideEntry
+  id: SunriseClockworkRitual
+  name: guide-entry-sunrise-clockwork-ritual
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/ClockworkCult/Ritual.xml
+
+- type: guideEntry
+  id: SunriseClockworkCounterplay
+  name: guide-entry-sunrise-clockwork-counterplay
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/ClockworkCult/Counterplay.xml

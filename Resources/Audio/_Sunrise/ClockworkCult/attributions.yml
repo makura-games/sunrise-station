@@ -1,0 +1,32 @@
+- files:
+  - airlockforced.ogg
+  - clash.ogg
+  - clockcult.ogg
+  - clockcult_gateway_active.ogg
+  - clockcult_gateway_charging.ogg
+  - clockcult_gateway_closing.ogg
+  - clockcult_gateway_disrupted.ogg
+  - constructform.ogg
+  - creepyshriek.ogg
+  - cult_spell.ogg
+  - forge_destroy.ogg
+  - heart_beat.ogg
+  - heart_tick_tock.ogg
+  - i_see_you2.ogg
+  - im_here1.ogg
+  - integration_cog_install.ogg
+  - invoke_general.ogg
+  - ratvar_attack.ogg
+  - ratvar_reveal.ogg
+  - ratvar_rises.ogg
+  - reconstruct.ogg
+  - searwall.ogg
+  - smash.ogg
+  - smoke.ogg
+  - steam_whoosh.ogg
+  - throwtap.ogg
+  - thudswoosh.ogg
+  - veryfar_noise.ogg
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from ss220-space/Paradise"
+  source: "https://github.com/ss220-space/Paradise"

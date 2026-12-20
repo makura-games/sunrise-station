@@ -1,0 +1,13 @@
+- type: entityEffect
+  id: SunriseClockworkReconstructionPenalty
+  effects:
+  - !type:SunriseContentsEffect
+    blacklist:
+      components: [ClockworkCultist, BibleUser]
+    effects:
+    - !type:SunriseEmpTarget
+      energy: 50000
+      duration: 5
+  - !type:ModifyParalysis
+    type: Add
+    time: 5

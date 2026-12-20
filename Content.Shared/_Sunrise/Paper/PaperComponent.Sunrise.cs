@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using System.Numerics;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
@@ -7,6 +8,9 @@ namespace Content.Shared.Paper;
 
 public sealed partial class PaperComponent
 {
+    // Ссылка принадлежит листу на сервере и передаётся только в состоянии окна бумаги.
+    public PhotoLink? PhotoHeader;
+
     [DataField, AutoNetworkedField]
     public Color DefaultColor = new(25, 25, 25);
 
@@ -26,6 +30,7 @@ public sealed partial class PaperComponent
         public readonly SpriteSpecifier? ImageContent;
         public readonly Vector2? ImageScale;
         public readonly bool TemplateFieldsEnabled;
+        public readonly PhotoLink? Photo;
 
         public PaperBoundUserInterfaceState(
             string text,
@@ -34,8 +39,10 @@ public sealed partial class PaperComponent
             PaperAction mode = PaperAction.Read,
             SpriteSpecifier? imageContent = null,
             Vector2? imageScale = null,
-            bool templateFieldsEnabled = false)
+            bool templateFieldsEnabled = false,
+            PhotoLink? photo = null)
         {
+            Photo = photo;
             Text = text;
             DefaultColor = defaultColor;
             StampedBy = stampedBy;

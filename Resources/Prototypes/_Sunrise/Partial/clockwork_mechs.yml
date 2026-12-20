@@ -1,0 +1,164 @@
+- type: !PartialOnly entity
+  id: BaseMech
+  components:
+  - type: ClockworkMechAppearance
+
+- type: !PartialOnly entity
+  id: MechRipley
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: ripley_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: ripley_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechRipley2
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: ripley_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: ripley_ratvar-open
+
+
+- type: !PartialOnly entity
+  id: MechClarke
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: clarke_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: clarke_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechGygax
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: gygax_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: gygax_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechGygaxSyndie
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: gygax_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: gygax_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechNTGygax
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: gygax_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: gygax_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechDurand
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechRoverSyndie
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechDollHouse
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechMarauder
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechSeraph
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechMaulerSyndie
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: durand_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechLocker
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: lockermech_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: lockermech_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechPhazon
+  components:
+  - type: ClockworkMechAppearance
+    baseState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: phazon_ratvar
+    openState:
+      sprite: _Sunrise/ClockworkCult/Mechs/clockwork_mechs.rsi
+      state: phazon_ratvar-open
+
+- type: !PartialOnly entity
+  id: MechHonker
+  components:
+  - type: ClockworkMechProtection

@@ -95,8 +95,7 @@ public sealed partial class DoAfterSystem : SharedDoAfterSystem
 
             @event = candidateEvent;
             doAfter = candidate;
-            var elapsed = time - doAfter.StartTime;
-            progress = (float) Math.Min(1, elapsed.TotalSeconds / doAfter.Args.Delay.TotalSeconds);
+            progress = GetProgress(doAfter, time); // Sunrise edit - прогресс по локальному времени исполнителя
 
             return true;
         }

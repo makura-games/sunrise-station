@@ -1,0 +1,30 @@
+# Clear to black.
+[[layers]]
+type = "clear"
+color = "#000000"
+
+# Sparse crisp foreground warm-white stars.
+[[layers]]
+type = "points"
+closecolor = "#FFF2CF"
+count = 80
+seed = 5123
+
+# Crisp golden stars.
+[[layers]]
+type = "points"
+closecolor = "#FFD26B"
+count = 25
+seed = 7319
+
+# Soft bronze halo for golden stars.
+[[layers]]
+type = "points"
+closecolor = "#5A3B12"
+pointsize = 2
+count = 25
+seed = 7319
+
+# Colour-to-alpha.
+[[layers]]
+type = "toalpha"

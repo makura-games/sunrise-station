@@ -21,24 +21,24 @@ public sealed partial class ModifyKnockdownEntityEffectSystem : EntityEffectSyst
         {
             case StatusEffectMetabolismType.Update:
                 if (args.Effect.Crawling)
-                    _stun.TryCrawling(entity.Owner, time, drop: args.Effect.Drop);
+                    _stun.TryCrawling(entity.Owner, time, drop: args.Effect.Drop, force: args.Effect.Force); // Sunrise edit - настраиваемый принудительный эффект
                 else
-                    _stun.TryKnockdown(entity.Owner, time, drop: args.Effect.Drop);
+                    _stun.TryKnockdown(entity.Owner, time, drop: args.Effect.Drop, force: args.Effect.Force); // Sunrise edit - настраиваемый принудительный эффект
                 break;
             case StatusEffectMetabolismType.Add:
                 if (args.Effect.Crawling)
-                    _stun.TryCrawling(entity.Owner, time, false, drop: args.Effect.Drop);
+                    _stun.TryCrawling(entity.Owner, time, false, drop: args.Effect.Drop, force: args.Effect.Force); // Sunrise edit - настраиваемый принудительный эффект
                 else
-                    _stun.TryKnockdown(entity.Owner, time, false, drop: args.Effect.Drop);
+                    _stun.TryKnockdown(entity.Owner, time, false, drop: args.Effect.Drop, force: args.Effect.Force); // Sunrise edit - настраиваемый принудительный эффект
                 break;
             case StatusEffectMetabolismType.Remove:
                 _stun.AddKnockdownTime(entity.Owner, - time ?? TimeSpan.Zero);
                 break;
             case StatusEffectMetabolismType.Set:
                 if (args.Effect.Crawling)
-                    _stun.TryCrawling(entity.Owner, drop: args.Effect.Drop);
+                    _stun.TryCrawling(entity.Owner, drop: args.Effect.Drop, force: args.Effect.Force); // Sunrise edit - настраиваемый принудительный эффект
                 else
-                    _stun.TryKnockdown(entity.Owner, time, drop: args.Effect.Drop);
+                    _stun.TryKnockdown(entity.Owner, time, drop: args.Effect.Drop, force: args.Effect.Force); // Sunrise edit - настраиваемый принудительный эффект
                 _stun.SetKnockdownTime(entity.Owner, time ?? TimeSpan.Zero);
                 break;
         }

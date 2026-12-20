@@ -1,0 +1,21 @@
+- type: entity
+  id: SunriseClockworkHeartShockWave
+  name: clockwork heartbeat shock wave
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SunriseShockWave
+    radius: 15
+    strength: 0.52
+  - type: TimedDespawn
+    lifetime: 1.25
+
+- type: entity
+  id: SunriseClockworkAwakeningShockWave
+  name: Ratvar awakening shock wave
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SunriseShockWave
+    radius: 26
+    strength: 0.90
+  - type: TimedDespawn
+    lifetime: 1.2

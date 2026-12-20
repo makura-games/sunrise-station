@@ -1,0 +1,98 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp float mirageStrength;
+uniform highp float blurStrength;
+uniform highp float engravingStrength;
+uniform highp float vignetteStrength;
+uniform highp float reducedMotion;
+
+// Пороги профиля миража и безопасная область чтения экрана.
+const highp float ScreenInset = 0.001;
+const highp float SmearThreshold = 0.005;
+const highp float BlurFloorThreshold = 0.55;
+
+void fragment()
+{
+    // Читаем фреймбуфер строго по стабильным экранным координатам FRAGCOORD,
+    // без синусоидальной UV-качки стен (геометрия мира остаётся ровной).
+    highp vec2 screenUv = clamp(FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy, vec2(ScreenInset), vec2(1.0 - ScreenInset));
+    highp vec2 center = screenUv - vec2(0.5);
+    highp float centerDist = length(center);
+
+    highp float engravingMask = mix(0.28, 1.0, smoothstep(0.05, 0.36, centerDist));
+    highp float effectiveMotion = 1.0 - step(0.5, reducedMotion);
+
+    // 1. Пульсирующая огибающая миража по образцу summoning_stage_2.png:
+    // большую часть цикла фокус чёткий, а периодические накаты мягко размывают и расслаивают объекты.
+    highp float pulse1 = pow(0.5 + 0.5 * sin(TIME * 1.15), 4.0);
+    highp float pulse2 = pow(0.5 + 0.5 * sin(TIME * 0.72 + 1.9), 5.0);
+    highp float mirageWave = clamp(pulse1 * 0.85 + pulse2 * 0.55, 0.0, 1.0);
+    highp float baseFloor = max(0.0, blurStrength - BlurFloorThreshold) * 0.35;
+
+    highp float activeSmear = clamp(blurStrength * (baseFloor + mirageWave * (1.0 - baseFloor)), 0.0, 1.0) * effectiveMotion;
+    highp float activeEcho = clamp(mirageStrength * (baseFloor * 0.5 + mirageWave * (1.0 - baseFloor * 0.5)), 0.0, 1.0) * effectiveMotion;
+
+    highp float dirAngle = TIME * 0.42;
+    highp vec2 smearDir = vec2(cos(dirAngle), sin(dirAngle));
+    highp vec2 orthoDir = vec2(-smearDir.y, smearDir.x);
+
+    highp vec3 baseColor = zTextureSpec(SCREEN_TEXTURE, screenUv).rgb;
+    highp vec3 color = baseColor;
+
+    // 2. Направленный 9-tap motion-blur (smear) объектов на пиках накатов миража.
+    if (activeSmear > SmearThreshold)
+    {
+        highp vec2 stepPx = smearDir * (activeSmear * 2.2) * SCREEN_PIXEL_SIZE.xy;
+        highp vec3 accum = baseColor * 0.24;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.15;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.15;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 2.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.11;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 2.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.11;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 3.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.075;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 3.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.075;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + stepPx * 4.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.045;
+        accum += zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - stepPx * 4.0, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb * 0.045;
+        color = accum;
+    }
+
+    // 3. Полупрозрачный эхо-шлейф (двоение контуров при накате миража).
+    if (activeEcho > 0.005)
+    {
+        highp vec2 echoOffset = (smearDir * 0.85 + orthoDir * 0.52) * (activeEcho * 6.5) * SCREEN_PIXEL_SIZE.xy;
+        highp vec3 echoPos = zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + echoOffset, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb;
+        highp vec3 echoNeg = zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - echoOffset, vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb;
+        highp vec3 echoColor = (echoPos * 0.55 + echoNeg * 0.45) * vec3(1.06, 0.98, 0.86);
+        color = mix(color, echoColor, clamp(activeEcho * 0.32, 0.0, 0.38));
+    }
+
+    // 4. Тёплая бронзовая периферийная виньетка (до золотого тиснения).
+    if (vignetteStrength > 0.001)
+    {
+        highp float vig = smoothstep(0.24, 0.78, centerDist) * vignetteStrength;
+        highp vec3 vigTint = vec3(0.28, 0.16, 0.03);
+        color = mix(color, vigTint, vig * 0.48);
+        color = mix(color, color * vec3(1.08, 0.96, 0.78), vignetteStrength * 0.16);
+    }
+
+    // 5. Золотое тиснение контуров по периферии.
+    highp float activeEngraving = engravingStrength * engravingMask;
+    if (activeEngraving > 0.001)
+    {
+        highp vec2 px = SCREEN_PIXEL_SIZE.xy * 2.25;
+        highp vec3 lumWeights = vec3(0.299, 0.587, 0.114);
+
+        highp float lUp = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(0.0, px.y), vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb, lumWeights);
+        highp float lDn = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - vec2(0.0, px.y), vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb, lumWeights);
+        highp float lLt = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv - vec2(px.x, 0.0), vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb, lumWeights);
+        highp float lRt = dot(zTextureSpec(SCREEN_TEXTURE, clamp(screenUv + vec2(px.x, 0.0), vec2(ScreenInset), vec2(1.0 - ScreenInset))).rgb, lumWeights);
+
+        highp float edge = abs(lRt - lLt) + abs(lUp - lDn);
+        highp float edgeMask = smoothstep(0.04, 0.22, edge);
+        highp vec3 brassEdge = vec3(1.0, 0.80, 0.28);
+        highp float engravingGain = activeEngraving * mix(0.85, 0.60, activeSmear);
+        color = clamp(color + brassEdge * (edgeMask * engravingGain), vec3(0.0), vec3(1.0));
+    }
+
+    COLOR = vec4(color, 1.0);
+}

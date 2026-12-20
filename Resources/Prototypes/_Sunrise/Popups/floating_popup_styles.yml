@@ -1,0 +1,151 @@
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupUnknown
+  accentColor: "#C2CAD6"
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageBlunt
+  damageType: Blunt
+  accentColor: "#EAA15B"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: blunt
+  order: 10
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageSlash
+  damageType: Slash
+  accentColor: "#EF6B73"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: slash
+  order: 20
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamagePiercing
+  damageType: Piercing
+  accentColor: "#F3B1BB"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: piercing
+  order: 30
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageHeat
+  damageType: Heat
+  accentColor: "#FFB547"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: heat
+  order: 40
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageCold
+  damageType: Cold
+  accentColor: "#7EDAF2"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: cold
+  order: 50
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageShock
+  damageType: Shock
+  accentColor: "#F6E66A"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: shock
+  order: 60
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamagePoison
+  damageType: Poison
+  accentColor: "#BC8AE8"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: poison
+  order: 70
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageRadiation
+  damageType: Radiation
+  accentColor: "#C4DC65"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: radiation
+  order: 80
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageAsphyxiation
+  damageType: Asphyxiation
+  accentColor: "#8EA9ED"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: asphyxiation
+  order: 90
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageBloodloss
+  damageType: Bloodloss
+  accentColor: "#E37D97"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: bloodloss
+  order: 100
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageCellular
+  damageType: Cellular
+  accentColor: "#DA91D8"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: cellular
+  order: 110
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageCaustic
+  damageType: Caustic
+  accentColor: "#92D6A3"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: caustic
+  order: 120
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageStructural
+  damageType: Structural
+  accentColor: "#C2CAD6"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: structural
+  order: 130
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageHoly
+  damageType: Holy
+  accentColor: "#EFE1A5"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: holy
+  order: 140
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupDamageMangleness
+  damageType: Mangleness
+  accentColor: "#DE9C91"
+  icon:
+    sprite: _Sunrise/Interface/Medical/damage_types.rsi
+    state: mangleness
+  order: 150
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupHealing
+  accentColor: "#8FE0A0"
+  icon: /Textures/_Sunrise/Interface/Medical/healing.png
+  showPlusSign: false
+  order: 200
+
+- type: sunriseFloatingPopupStyle
+  id: SunriseFloatingPopupClockworkPower
+  accentColor: "#FFD166"
+  icon: /Textures/_Sunrise/ClockworkCult/Interface/power.png
+  order: 300

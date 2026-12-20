@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -55,11 +56,7 @@ public sealed class MessengerMessage
     /// </summary>
     public ProtoId<JobIconPrototype>? SenderJobIconId { get; set; }
 
-    /// <summary>
-    /// Путь к сетевому изображению, если сообщение содержит картинку.
-    /// Например: "/NetTextures/Messenger/photo_123.png"
-    /// </summary>
-    public string? ImagePath { get; set; }
+    public PhotoLink? Photo { get; set; }
 
     public MessengerMessage(
         string senderId,
@@ -71,7 +68,7 @@ public sealed class MessengerMessage
         bool isRead = false,
         long messageId = 0,
         ProtoId<JobIconPrototype>? senderJobIconId = null,
-        string? imagePath = null)
+        PhotoLink? photo = null)
     {
         SenderId = senderId;
         SenderName = senderName;
@@ -82,6 +79,6 @@ public sealed class MessengerMessage
         IsRead = isRead;
         MessageId = messageId;
         SenderJobIconId = senderJobIconId;
-        ImagePath = imagePath;
+        Photo = photo;
     }
 }

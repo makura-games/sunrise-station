@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "shard"
+    },
+    {
+      "name": "shard_overlay_1"
+    },
+    {
+      "name": "shard_overlay_2"
+    },
+    {
+      "name": "shard_overlay_3"
+    }
+  ]
+}

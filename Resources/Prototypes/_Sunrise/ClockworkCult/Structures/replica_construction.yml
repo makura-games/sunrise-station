@@ -1,0 +1,419 @@
+- type: constructionGraph
+  id: SunriseReplicaAltar
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 4
+        doAfter: 4
+  - node: completed
+    entity: SunriseReplicaAltar
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 4
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Screwing
+        doAfter: 4
+
+- type: construction
+  parent: BaseStructureFullTile
+  id: SunriseReplicaAltar
+  graph: SunriseReplicaAltar
+  targetNode: completed
+  hide: true
+
+- type: constructionGraph
+  id: SunriseReplicaWorkshop
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 4
+        doAfter: 4
+  - node: completed
+    entity: SunriseReplicaWorkshop
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 4
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Screwing
+        doAfter: 4
+
+- type: construction
+  parent: BaseStructureFullTile
+  id: SunriseReplicaWorkshop
+  graph: SunriseReplicaWorkshop
+  targetNode: completed
+  hide: true
+
+- type: constructionGraph
+  id: SunriseReplicaBeacon
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 6
+        doAfter: 8
+  - node: completed
+    entity: SunriseReplicaBeacon
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 6
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Screwing
+        doAfter: 8
+
+- type: construction
+  parent: BaseStructureFullTile
+  id: SunriseReplicaBeacon
+  graph: SunriseReplicaBeacon
+  targetNode: completed
+  hide: true
+
+- type: constructionGraph
+  id: SunriseReplicaGear
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 1
+        doAfter: 1
+  - node: completed
+    entity: SunriseReplicaGear
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 1
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Screwing
+        doAfter: 1
+    - to: finished
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 2
+        doAfter: 2
+  - node: finished
+    entity: SunriseReplicaWall
+    edges:
+    # На латунном полу обшивка стоит один лист. Возвращаем гарантированный минимум.
+    - to: completed
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 1
+      steps:
+      - tool: Welding
+        doAfter: 8
+
+- type: construction
+  parent: BaseStructureFullTile
+  id: SunriseReplicaGear
+  graph: SunriseReplicaGear
+  targetNode: completed
+  hide: true
+
+- type: constructionGraph
+  id: SunriseReplicaTableFrame
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 1
+        doAfter: 5
+  - node: completed
+    entity: SunriseReplicaTableFrame
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 1
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+    - to: finished
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 1
+        doAfter: 5
+  - node: finished
+    entity: SunriseReplicaTable
+    edges:
+    - to: completed
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 1
+
+- type: construction
+  parent: BaseStructureFullTile
+  id: SunriseReplicaTableFrame
+  graph: SunriseReplicaTableFrame
+  targetNode: completed
+  hide: true
+
+- type: constructionGraph
+  id: SunriseReplicaChair
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: false
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 1
+        doAfter: 1
+  - node: completed
+    entity: SunriseReplicaChair
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 1
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Screwing
+        doAfter: 1
+
+- type: construction
+  parent: BaseStructureFullTileDirectional
+  id: SunriseReplicaChair
+  graph: SunriseReplicaChair
+  targetNode: completed
+  hide: true
+
+- type: constructionGraph
+  id: SunriseReplicaWindoor
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: false
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 2
+        doAfter: 3
+  - node: completed
+    entity: SunriseReplicaWindoor
+    edges:
+    - to: start
+      conditions:
+      - !type:ContainerEmpty
+        container: board
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 2
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Cutting
+        doAfter: 3
+
+- type: construction
+  parent: BaseStructureFullTileDirectional
+  id: SunriseReplicaWindoor
+  graph: SunriseReplicaWindoor
+  targetNode: completed
+  hide: true
+
+- type: constructionGraph
+  id: SunriseReplicaDirectionalWindow
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: false
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 1
+        doAfter: 2
+  - node: completed
+    entity: SunriseReplicaDirectionalWindow
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 1
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 2
+
+- type: construction
+  parent: BaseWindow
+  id: SunriseReplicaDirectionalWindow
+  graph: SunriseReplicaDirectionalWindow
+  targetNode: completed
+  hide: true
+  canRotate: true
+
+- type: constructionGraph
+  id: SunriseReplicaWindow
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 2
+        doAfter: 2
+  - node: completed
+    entity: SunriseReplicaWindow
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 2
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 2
+
+- type: construction
+  parent: BaseWindow
+  id: SunriseReplicaWindow
+  graph: SunriseReplicaWindow
+  targetNode: completed
+  hide: true
+
+- type: constructionGraph
+  id: SunriseReplicaAshtray
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 2
+        doAfter: 2
+  - node: completed
+    entity: SunriseReplicaAshtray
+    edges:
+    - to: start
+      conditions:
+      - !type:ContainerEmpty
+        container: storagebase
+      completed:
+      - !type:SpawnPrototype
+        prototype: SunriseTarnishedBrass1
+        amount: 2
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Screwing
+        doAfter: 2
+
+- type: construction
+  parent: BaseItemMisc
+  id: SunriseReplicaAshtray
+  graph: SunriseReplicaAshtray
+  targetNode: completed
+
+- type: constructionGraph
+  id: SunriseReplicaTiles
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tiles
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: SunriseTarnishedBrass
+        amount: 1
+        doAfter: 1
+  - node: tiles
+    entity: SunriseFloorTileItemBrass
+
+- type: construction
+  parent: BaseTile
+  id: SunriseReplicaTiles
+  graph: SunriseReplicaTiles
+  targetNode: tiles
+
+# Снятая с пола плитка возвращается по одной. На лист требуется полный комплект.
+- type: constructionGraph
+  id: SunriseReclaimTarnishedBrass
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: sheet
+      steps:
+      - material: SunriseFloorTileBrass
+        amount: 4
+        doAfter: 1
+  - node: sheet
+    entity: SunriseTarnishedBrass1
+
+- type: construction
+  parent: BaseItemMisc
+  id: SunriseReclaimTarnishedBrass
+  graph: SunriseReclaimTarnishedBrass
+  targetNode: sheet

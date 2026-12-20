@@ -26,6 +26,7 @@ public sealed partial class StatusEffectsSystem : EntitySystem
         base.Initialize();
 
         InitializeRelay();
+        InitializeTimeDilation(); // Sunrise edit - сроки личных эффектов следуют времени цели
 
         SubscribeLocalEvent<StatusEffectContainerComponent, ComponentInit>(OnStatusContainerInit);
         SubscribeLocalEvent<StatusEffectContainerComponent, ComponentShutdown>(OnStatusContainerShutdown);

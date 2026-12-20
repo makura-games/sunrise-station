@@ -9,6 +9,10 @@ namespace Content.Shared._Sunrise.Throwing.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class SunriseThrownItemDamageComponent : Component
 {
+    /// <summary>Завершает бросок при ударе и оставляет отскок физическому решателю без сдвига или повторного броска.</summary>
+    [DataField, AutoNetworkedField]
+    public bool UsePhysicsBounce;
+
     [DataField("damageTypes"), AutoNetworkedField]
     public DamageSpecifier DamageTypes = new();
 

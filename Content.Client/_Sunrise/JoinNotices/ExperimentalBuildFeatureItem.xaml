@@ -1,0 +1,49 @@
+<notices:ExperimentalBuildFeatureItem
+    xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:notices="clr-namespace:Content.Client._Sunrise.JoinNotices"
+    HorizontalExpand="True">
+    <BoxContainer Orientation="Horizontal"
+                  HorizontalExpand="True"
+                  SeparationOverride="0"
+                  MouseFilter="Ignore">
+        <PanelContainer Name="AccentBar"
+                        VerticalExpand="True"
+                        MinWidth="4"
+                        MaxWidth="4"
+                        MouseFilter="Ignore">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat />
+            </PanelContainer.PanelOverride>
+        </PanelContainer>
+        <BoxContainer Orientation="Vertical"
+                      HorizontalExpand="True"
+                      SeparationOverride="4"
+                      Margin="10 8 10 8"
+                      MouseFilter="Ignore">
+            <RichTextLabel Name="HeaderLabel"
+                           HorizontalExpand="True"
+                           MouseFilter="Ignore" />
+            <BoxContainer Orientation="Horizontal"
+                          HorizontalExpand="True"
+                          MouseFilter="Ignore">
+                <PanelContainer Name="TagBadge"
+                                Visible="False"
+                                MouseFilter="Ignore">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat
+                            BorderThickness="1"
+                            ContentMarginLeftOverride="6"
+                            ContentMarginRightOverride="6"
+                            ContentMarginTopOverride="1"
+                            ContentMarginBottomOverride="1" />
+                    </PanelContainer.PanelOverride>
+                    <Label Name="TagLabel"
+                           StyleClasses="LabelSubText"
+                           MouseFilter="Ignore" />
+                </PanelContainer>
+            </BoxContainer>
+        </BoxContainer>
+    </BoxContainer>
+</notices:ExperimentalBuildFeatureItem>

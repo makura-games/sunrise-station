@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Audio;
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client.Administration.Managers;
 using Content.Client.Gameplay;
@@ -185,7 +186,9 @@ public sealed partial class MentorHelpUIController : UIController, IOnSystemChan
         // Звук для менторов только при появлении нового тикета
         if (isNewTicket && _mentorHelpSoundEnabled && _adminManager.HasFlag(AdminFlags.Mentor) && IsRelevantTicket(message.Ticket.Id))
         {
-            _audio.PlayGlobal(MentorHelpSound, Filter.Local(), false);
+            var stream = _audio.PlayGlobal(MentorHelpSound, Filter.Local(), false);
+            if (stream != null)
+                EntityManager.EnsureComponent<IgnoreAudioModifiersComponent>(stream.Value.Entity);
 
             if (!UIHelper.IsOpen)
                 _clyde.RequestWindowAttention();
@@ -283,7 +286,9 @@ public sealed partial class MentorHelpUIController : UIController, IOnSystemChan
             return;
 
         // Новое входящее сообщение
-        _audio.PlayGlobal(MentorHelpSound, Filter.Local(), false);
+        var stream = _audio.PlayGlobal(MentorHelpSound, Filter.Local(), false);
+        if (stream != null)
+            EntityManager.EnsureComponent<IgnoreAudioModifiersComponent>(stream.Value.Entity);
 
         if (isWindowClosed)
             _clyde.RequestWindowAttention();

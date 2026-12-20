@@ -50,6 +50,10 @@
                     StyleIdentifier="mainMenu"
                     StyleClasses="OpenBoth"
                     Access="Public" />
+                <!-- Sunrise added start - отдельное окно настроек форка -->
+                <Button Name="SunriseOptionsButton" Access="Public" Text="{Loc 'sunrise-settings-title'}"
+                        TextAlign="Center" StyleIdentifier="mainMenu" StyleClasses="OpenBoth" />
+                <!-- Sunrise added end -->
                 <Button Name="OptionsButton"
                         Access="Public"
                         Text="{Loc 'main-menu-options-button'}"

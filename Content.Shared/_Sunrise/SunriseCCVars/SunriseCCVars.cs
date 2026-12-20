@@ -60,11 +60,17 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<float> TTSRadioVolume =
         CVarDef.Create("tts.radio_volume", 0.50f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    /// <summary>
+    /// Клиентская громкость озвучки оповещений без изменения их звукового сигнала.
+    /// </summary>
+    public static readonly CVarDef<float> TTSAnnounceVolume =
+        CVarDef.Create("tts.announce_volume", 0.50f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<string> TTSRadioEffect =
         CVarDef.Create("tts.radio_effect", "radio", CVar.SERVERONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<string> TTSAnnounceEffect =
-        CVarDef.Create("tts.announce_effect", "tiny_room", CVar.SERVERONLY | CVar.ARCHIVE);
+        CVarDef.Create("tts.announce_effect", "station_horn", CVar.SERVERONLY | CVar.ARCHIVE);
 
     /**
      * Вебхук банов
@@ -292,7 +298,7 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<bool> ExcludeMaps = CVarDef.Create("vote.exclude_maps", true, CVar.SERVERONLY);
 
     public static readonly CVarDef<bool> ExcludePresets =
-        CVarDef.Create("vote.exclude_presets", true, CVar.SERVERONLY);
+        CVarDef.Create("vote.exclude_presets", false, CVar.SERVERONLY);
 
     /*
      * Preset
@@ -302,7 +308,7 @@ public sealed partial class SunriseCCVars : CVars
         CVarDef.Create("game.reset_preset_after_restart", false);
 
     public static readonly CVarDef<string> GamePresetPool =
-        CVarDef.Create("game.preset_pool", "DefaultHighPopPresetPool", CVar.SERVERONLY);
+        CVarDef.Create("game.preset_pool", "StorytellerPresetPool", CVar.SERVERONLY);
 
     /*
      * Ban links.
@@ -389,14 +395,20 @@ public sealed partial class SunriseCCVars : CVars
      * Damage Overlay
      */
 
-    public static readonly CVarDef<bool> DamageOverlayEnable =
-        CVarDef.Create("damage_overlay.enable", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+    public static readonly CVarDef<bool> DamagePopupsEnable =
+        CVarDef.Create("damage_popups.enable", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 
-    public static readonly CVarDef<bool> DamageOverlaySelf =
-        CVarDef.Create("damage_overlay.self", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+    public static readonly CVarDef<bool> DamagePopupsSelf =
+        CVarDef.Create("damage_popups.self", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 
-    public static readonly CVarDef<bool> DamageOverlayStructures =
-        CVarDef.Create("damage_overlay.structures", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+    public static readonly CVarDef<bool> DamagePopupsStructures =
+        CVarDef.Create("damage_popups.structures", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Непрозрачность фона игровых попапов от 0 до 1. Не влияет на рамку, значки и текст.
+    /// </summary>
+    public static readonly CVarDef<float> DamagePopupsBackgroundOpacity =
+        CVarDef.Create("damage_popups.background_opacity", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /*
      * Отключение звука новой ghost role
@@ -527,6 +539,12 @@ public sealed partial class SunriseCCVars : CVars
         CVarDef.Create("shuttle.arrivals_single_shuttle", true, CVar.SERVERONLY);
 
     /// <summary>
+    ///     Игнорировать выбранный игроком в профиле приоритет места спавна (например, криосон).
+    /// </summary>
+    public static readonly CVarDef<bool> ArrivalsIgnoreSpawnPriority =
+        CVarDef.Create("shuttle.arrivals_ignore_spawn_priority", true, CVar.SERVERONLY);
+
+    /// <summary>
     ///     Карта для персонального arrivals shuttle.
     /// </summary>
     public static readonly CVarDef<string> ArrivalsSingleShuttlePath =
@@ -537,22 +555,6 @@ public sealed partial class SunriseCCVars : CVars
     /// </summary>
     public static readonly CVarDef<float> FTLSpeed =
         CVarDef.Create("shuttle.ftl_speed", 100.0f, CVar.SERVERONLY);
-
-    /**
-     * Загрузка фотографий
-     */
-
-    /// <summary>
-    /// Включена ли загрузка изображений в PDA messenger и консоли новостей.
-    /// </summary>
-    public static readonly CVarDef<bool> PhotoUploadEnabled =
-        CVarDef.Create("photo.upload_enabled", false, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
-
-    /// <summary>
-    /// Включена ли съемка фотографий через PDA camera.
-    /// </summary>
-    public static readonly CVarDef<bool> PhotoCaptureEnabled =
-        CVarDef.Create("photo.capture_enabled", true, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
 
     /// <summary>
     /// ID прототипа набора корпоративных законов для PDA-приложения.

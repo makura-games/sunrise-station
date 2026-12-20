@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Message;
+using Content.Shared._Sunrise.Audio; // Sunrise added - исключение звуков UI-подсказок из модификаторов слуха
 using Content.Client.Paper.UI;
 using Content.Shared.CCVar;
 using Content.Shared.Movement.Components;
@@ -111,7 +112,11 @@ public sealed partial class TippyUIController : UIController
                 var audioParams = step.FootstepSoundCollection.Params
                     .AddVolume(-7f)
                     .WithVariation(0.1f);
-                _audio.PlayGlobal(step.FootstepSoundCollection, EntityUid.Invalid, audioParams);
+                // Sunrise edit start - помечаем UI-звук подсказок Tippy как неигровой поток
+                var stream = _audio.PlayGlobal(step.FootstepSoundCollection, EntityUid.Invalid, audioParams);
+                if (stream != null)
+                    EntityManager.EnsureComponent<IgnoreAudioModifiersComponent>(stream.Value.Entity);
+                // Sunrise edit end
             }
         }
 

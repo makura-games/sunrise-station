@@ -1,0 +1,18 @@
+- type: !PartialOnly entity
+  id: WallBrass
+  components:
+  - type: ClockworkCultWall
+  - type: RCDDeconstructable
+    cost: 8
+    delay: 4
+    fx: EffectRCDDeconstruct4
+
+- type: !PartialOnly entity
+  id: WallClockFalse
+  components:
+  - type: SmoothSecretDoor
+  - type: ClockworkCultWall
+  - type: RCDDeconstructable
+    cost: 8
+    delay: 4
+    fx: EffectRCDDeconstruct4

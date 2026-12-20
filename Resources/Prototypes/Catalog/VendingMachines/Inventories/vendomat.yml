@@ -2,6 +2,7 @@
   id: VendomatInventory
   startingInventory:
     HandheldRoboAnalyzer: 4
+    SunriseCameraFilm: 4 # Sunrise added - сменная плёнка
     Nanopaste: 4
     RemoteSignaller: 1
     Igniter: 2

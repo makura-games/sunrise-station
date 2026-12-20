@@ -1,0 +1,89 @@
+- type: radialStructureRecipe
+  id: SunriseReplicaAltar
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaAltar
+  resultConstruction: SunriseReplicaAltar
+  resultPrototype: SunriseReplicaAltar
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Structures/structures.rsi
+    state: altar
+
+- type: radialStructureRecipe
+  id: SunriseReplicaWorkshop
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaWorkshop
+  resultConstruction: SunriseReplicaWorkshop
+  resultPrototype: SunriseReplicaWorkshop
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Structures/structures.rsi
+    state: workshop
+
+- type: radialStructureRecipe
+  id: SunriseReplicaBeacon
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaBeacon
+  resultConstruction: SunriseReplicaBeacon
+  resultPrototype: SunriseReplicaBeacon
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Structures/structures.rsi
+    state: beacon
+
+- type: radialStructureRecipe
+  id: SunriseReplicaGear
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaGear
+  resultConstruction: SunriseReplicaGear
+  resultPrototype: SunriseReplicaGear
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+    state: gear
+
+- type: radialStructureRecipe
+  id: SunriseReplicaTableFrame
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaTableFrame
+  resultConstruction: SunriseReplicaTableFrame
+  resultPrototype: SunriseReplicaTableFrame
+  icon:
+    sprite: /Textures/Structures/Furniture/Tables/frame.rsi
+    state: full
+
+- type: radialStructureRecipe
+  id: SunriseReplicaChair
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaChair
+  resultConstruction: SunriseReplicaChair
+  resultPrototype: SunriseReplicaChair
+  icon:
+    sprite: /Textures/Structures/Furniture/chairs.rsi
+    state: brass_chair
+
+- type: radialStructureRecipe
+  id: SunriseReplicaWindoor
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaWindoor
+  resultConstruction: SunriseReplicaWindoor
+  resultPrototype: SunriseReplicaWindoor
+  icon:
+    sprite: /Textures/Structures/Doors/Windoors/windoor.rsi
+    state: closed
+
+- type: radialStructureRecipe
+  id: SunriseReplicaDirectionalWindow
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaDirectionalWindow
+  resultConstruction: SunriseReplicaDirectionalWindow
+  resultPrototype: SunriseReplicaDirectionalWindow
+  icon:
+    sprite: /Textures/_Sunrise/Structures/Windows/directional.rsi
+    state: clock_window
+
+- type: radialStructureRecipe
+  id: SunriseReplicaWindow
+  category: SunriseTarnishedBrass
+  name: ent-SunriseReplicaWindow
+  resultConstruction: SunriseReplicaWindow
+  resultPrototype: SunriseReplicaWindow
+  icon:
+    sprite: /Textures/Structures/Windows/window-regal.rsi
+    state: full

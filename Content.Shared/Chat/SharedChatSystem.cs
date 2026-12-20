@@ -34,8 +34,7 @@ public abstract partial class SharedChatSystem : EntitySystem
     public const char AdminPrefix = ']';
     public const char WhisperPrefix = ',';
     public const char DefaultChannelKey = 'р'; // Russian-Localization
-    public const char CollectiveMindPrefix = '+'; // Sunrise-Edit
-
+    public const char CollectiveMindPrefix = '+'; // Sunrise edit - поддержка механик Sunrise
     public const int VoiceRange = 10; // how far voice goes in world units
     public const int WhisperClearRange = 2; // how far whisper goes while still being understandable, in world units
     public const int WhisperMuffledRange = 5; // how far whisper goes at all, in world units
@@ -59,8 +58,7 @@ public abstract partial class SharedChatSystem : EntitySystem
     /// </summary>
     private FrozenDictionary<char, RadioChannelPrototype> _keyCodes = default!;
 
-    private FrozenDictionary<char, CollectiveMindPrototype> _mindKeyCodes = default!; // Sunrise-Edit
-
+    private FrozenDictionary<char, CollectiveMindPrototype> _mindKeyCodes = default!; // Sunrise edit - поддержка механик Sunrise
     public override void Initialize()
     {
         base.Initialize();
@@ -70,7 +68,7 @@ public abstract partial class SharedChatSystem : EntitySystem
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypeReload);
         CacheRadios();
         CacheEmotes();
-        CacheCollectiveMinds(); // Sunrise-Edit
+        CacheCollectiveMinds(); // Sunrise edit - поддержка механик Sunrise
     }
 
     protected virtual void OnPrototypeReload(PrototypesReloadedEventArgs obj)
@@ -80,10 +78,10 @@ public abstract partial class SharedChatSystem : EntitySystem
 
         if (obj.WasModified<EmotePrototype>())
             CacheEmotes();
-        // Sunrise-Start
+        // Sunrise edit start - интеграция механик Sunrise
         if (obj.WasModified<CollectiveMindPrototype>())
             CacheCollectiveMinds();
-        // Sunrise-End
+        // Sunrise edit end
     }
 
     private void CacheRadios()
@@ -92,14 +90,14 @@ public abstract partial class SharedChatSystem : EntitySystem
             .ToFrozenDictionary(x => x.KeyCode);
     }
 
-    // Sunrise-Start
+    // Sunrise edit start - интеграция механик Sunrise
     private void CacheCollectiveMinds()
     {
         ProtoMan.PrototypesReloaded -= OnPrototypeReload;
         _mindKeyCodes = ProtoMan.EnumeratePrototypes<CollectiveMindPrototype>()
             .ToFrozenDictionary(x => x.KeyCode);
     }
-    // Sunrise-End
+    // Sunrise edit end
 
     /// <summary>
     ///     Attempts to find an applicable <see cref="SpeechVerbPrototype"/> for a speaking entity's message.
@@ -218,7 +216,7 @@ public abstract partial class SharedChatSystem : EntitySystem
         return true;
     }
 
-    // Sunrise-Start
+    // Sunrise edit start - интеграция механик Sunrise
     public bool TryProccessCollectiveMindMessage(
         EntityUid source,
         string input,
@@ -255,7 +253,7 @@ public abstract partial class SharedChatSystem : EntitySystem
 
         return false;
     }
-    // Sunrise-End
+    // Sunrise edit end
 
     public string SanitizeMessageCapital(string message)
     {
@@ -472,9 +470,14 @@ public abstract partial class SharedChatSystem : EntitySystem
         string? sender = null,
         bool playSound = true,
         SoundSpecifier? announcementSound = null,
-        bool playTts = true, // Sunrise-edit
-        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise-edit
-        Color? colorOverride = null
+        bool playTts = true, // Sunrise edit - поддержка механик Sunrise
+        ProtoId<TTSVoicePrototype>? announceVoice = null, // Sunrise edit - поддержка механик Sunrise
+        Color? colorOverride = null,
+        bool globalTts = false, // Sunrise added - глобальный маршрут озвучки
+        // Sunrise added start - настройки глобальной озвучки
+        float ttsVolumeModifier = 1.0f,
+        string? ttsEffect = null
+        // Sunrise added end
         )
     { }
 
@@ -494,8 +497,8 @@ public abstract partial class SharedChatSystem : EntitySystem
         EntityUid? source = null,
         string? sender = null,
         bool playSound = true,
-        bool playTts = true, // Sunrise-edit
-        ProtoId<TTSVoicePrototype>? announceVoice = null,  // Sunrise-edit
+        bool playTts = true, // Sunrise edit - поддержка механик Sunrise
+        ProtoId<TTSVoicePrototype>? announceVoice = null,  // Sunrise edit - поддержка механик Sunrise
         SoundSpecifier? announcementSound = null,
         Color? colorOverride = null)
     { }

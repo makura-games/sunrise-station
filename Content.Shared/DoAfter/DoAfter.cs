@@ -111,6 +111,13 @@ public sealed partial class DoAfter
 
         MovementEntity = other.MovementEntity;
         NetMovementEntity = other.NetMovementEntity;
+
+        // Sunrise added start - копирование прогресса для сетевого состояния
+        ProgressUpdateTime = other.ProgressUpdateTime;
+        ProgressAtUpdate = other.ProgressAtUpdate;
+        ProgressSpeed = other.ProgressSpeed;
+        CompletedTime = other.CompletedTime;
+        // Sunrise added end
     }
 }
 

@@ -1,0 +1,173 @@
+- type: entity
+  parent: BaseAction
+  id: ActionClockworkStudyVeil
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: tome
+  - type: InstantAction
+    event: !type:ClockworkStudyVeilActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionPrepareClockworkMagic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: carve
+  - type: InstantAction
+    event: !type:ClockworkPrepareMagicActionEvent
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: -1
+
+- type: entity
+  parent: BaseAction
+  id: ActionClockworkActivateEnchant
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: carve
+  - type: InstantAction
+    event: !type:ClockworkActivateEnchantActionEvent
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantSwordSwordsman
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    layers:
+    - state: clock_sword_2
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantBucklerFlash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    layers:
+    - state: brass_buckler_2
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantRobeInvis
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: robe_enchant_1
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantRobeSpeed
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: robe_enchant_2
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantArmorHarden
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: cuirass_enchant_3
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantGlovesFastpunch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: gauntlets_enchant_1
+
+- type: entity
+  parent: ActionClockworkActivateEnchant
+  id: ActionClockworkEnchantGlovesFire
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    layers:
+    - state: gauntlets_enchant_3
+
+- type: entity
+  parent: BaseAction
+  id: ActionToggleJudicialVisor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: BigItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Items/judicial_visor.rsi
+    layers:
+    - state: judicial_visor_0
+  - type: InstantAction
+    event: !type:ToggleActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionClockworkMidasTouch
+  name: Midas Touch
+  description: Empowers your hand with a golden aura to transmute steel, plasteel, brass, or silicons.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 0.5
+    itemIconStyle: NoItem
+    checkCanInteract: false
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/actions_clockwork.rsi
+    layers:
+    - state: midas_touch
+  - type: InstantAction
+    event: !type:ClockworkMidasTouchActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: SunriseActionCogscarabHide
+  categories: [ HideSpawnMenu ]
+  name: Укрыться
+  description: Спрятаться под мебелью или снова показаться.
+  components:
+  - type: Action
+    useDelay: 0.5
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: /Textures/_Sunrise/ClockworkCult/Mobs/clockwork_mobs.rsi
+    layers:
+    - state: drone
+  - type: InstantAction
+    event: !type:CogscarabHideActionEvent

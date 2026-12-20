@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Robust.Client.Graphics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Utility;
@@ -107,33 +106,6 @@ public sealed partial class NetTexturesManager
     {
         var relativePath = ToResPath(resourcePath).ToRelativePath();
         return ((new ResPath(UploadedPrefix) / relativePath).ToRootedPath());
-    }
-
-    /// <summary>
-    /// Отправляет снимок PDA на сервер для динамической регистрации NetTexture.
-    /// </summary>
-    /// <param name="loaderUid">Net entity, инициировавшая снимок.</param>
-    /// <param name="imageData">Кодированные байты изображения для регистрации на сервере.</param>
-    /// <param name="width">Ширина снимка в пикселях.</param>
-    /// <param name="height">Высота снимка в пикселях.</param>
-    public void SendPhotoToServer(NetEntity loaderUid, byte[] imageData, int width, int height)
-    {
-        if (!_netManager.IsConnected)
-        {
-            _sawmill.Warning("Cannot send photo: client not connected to server");
-            return;
-        }
-
-        var message = new PdaPhotoCaptureMessage
-        {
-            LoaderUid = loaderUid,
-            ImageData = imageData,
-            Width = width,
-            Height = height
-        };
-
-        _netManager.ClientSendMessage(message);
-        _sawmill.Debug($"Sent photo to server: {width}x{height}, {imageData.Length} bytes, loader: {loaderUid}");
     }
     #endregion
 }

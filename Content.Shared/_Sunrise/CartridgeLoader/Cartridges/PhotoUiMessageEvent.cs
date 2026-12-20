@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Content.Shared.CartridgeLoader;
 using Robust.Shared.Serialization;
 
@@ -11,20 +12,17 @@ public sealed class PhotoUiMessageEvent : CartridgeMessageEvent
 {
     public readonly PhotoUiAction Action;
     public readonly string? PhotoId;
-    public readonly string? RecipientId;
-    public readonly string? GroupId;
+    public readonly PhotoAim? Aim;
 
     public PhotoUiMessageEvent(
         PhotoUiAction action,
         string? photoId = null,
-        string? recipientId = null,
-        string? groupId = null,
-        bool? flashEnabled = null)
+        bool? flashEnabled = null,
+        PhotoAim? aim = null)
     {
         Action = action;
+        Aim = aim;
         PhotoId = photoId;
-        RecipientId = recipientId;
-        GroupId = groupId;
         FlashEnabled = flashEnabled;
     }
 
@@ -38,7 +36,6 @@ public sealed class PhotoUiMessageEvent : CartridgeMessageEvent
 public enum PhotoUiAction
 {
     CapturePhoto,
-    SendPhotoToMessenger,
     RequestGallery,
     DeletePhoto,
     ToggleFlash

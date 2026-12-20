@@ -117,6 +117,13 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
             _console.ExecuteCommand("disconnect");
         };
 
+        // Sunrise added start - отдельное окно настроек форка
+        _escapeWindow.SunriseOptionsButton.OnPressed += _ =>
+        {
+            CloseEscapeWindow();
+            _options.OpenSunriseWindow();
+        };
+        // Sunrise added end
         _escapeWindow.OptionsButton.OnPressed += _ =>
         {
             CloseEscapeWindow();

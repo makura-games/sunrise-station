@@ -1,0 +1,166 @@
+- type: worldConversionWave
+  id: SunriseRatvarWave
+  name: conversion-wave-ratvar
+  conversionMap: ClockworkWorldConversion
+  settings:
+    applyEntityEffects: true
+    stationOnly: true
+    effectsWhitelist:
+      components: [MobState, StationAiCore, Mech]
+    startSound:
+      path: /Audio/Effects/Grenades/Supermatter/whitehole_start.ogg
+      params:
+        volume: 1
+    visual:
+      coreColor: "#FFF7D1"
+      crestColor: "#FFC73D"
+      trailColor: "#DB851A"
+      trailWidth: 6
+      outerGlow: 1.5
+      opacity: 0.92
+      shimmerStrength: 1
+      fadeStartRatio: 0.8
+    environmentEffects:
+    - !type:SunriseLightColor
+      color: "#FFD700"
+      conditions:
+      - !type:SunriseWhitelistCondition
+        blacklist:
+          components: [TimedDespawn]
+    noAnalogueEffects:
+    - !type:SunriseSpriteTint
+      color: "#D4A43A"
+      conditions:
+      - !type:SunriseWhitelistCondition
+        whitelist:
+          components: [Item]
+          tags: [Structure]
+        blacklist:
+          components: [MobState, ClockworkMech, Ghost, TimedDespawn]
+    effects:
+    - !type:NestedEffect
+      proto: SunriseRatvarWaveTargets
+    startPlayerEffects:
+    - !type:SunriseScreenPulse
+      shakeAmplitude: 0.75
+      shakeDuration: 2.4
+    playerEffects:
+    - !type:SunrisePlaySound
+      private: true
+      sound:
+        path: /Audio/_Sunrise/ClockworkCult/cult_spell.ogg
+        params:
+          volume: -1
+    - !type:SunriseScreenPulse
+      shakeAmplitude: 0.42
+      shakeDuration: 0.9
+    mindTransferredEffects:
+    - !type:PopupMessage
+      type: Local
+      visualType: LargeCaution
+      messages: [clockwork-animal-converted-popup]
+      conditions:
+      - !type:SunriseWhitelistCondition
+        whitelist:
+          components: [ClockworkAnimal]
+
+- type: worldConversionWave
+  id: SunriseBloodCultWave
+  name: conversion-wave-blood-cult
+  conversionMap: SunriseBloodCultWorldConversion
+  settings:
+    visual:
+      coreColor: "#FFE0DD"
+      crestColor: "#F52E42"
+      trailColor: "#840B26"
+      trailWidth: 6
+      outerGlow: 1.5
+
+- type: worldConversionWave
+  id: SunriseMouseWave
+  name: conversion-wave-mice
+  conversionMap: SunriseHumanoidWaveConversion
+  settings:
+    effects:
+    - !type:Polymorph
+      prototype: SunriseWaveMouse
+      conditions:
+      - !type:SunriseWhitelistCondition
+        whitelist:
+          components: [HumanoidProfile]
+        blacklist:
+          components: [PolymorphedEntity]
+    visual:
+      coreColor: "#FFF2D6"
+      crestColor: "#CAA67C"
+      trailColor: "#755439"
+
+- type: worldConversionWave
+  id: SunriseFelinidWave
+  name: conversion-wave-felinids
+  conversionMap: SunriseHumanoidWaveConversion
+  settings:
+    effects:
+    - !type:Polymorph
+      prototype: SunriseWaveFelinid
+      conditions:
+      - !type:SunriseWhitelistCondition
+        whitelist:
+          components: [HumanoidProfile]
+        blacklist:
+          components: [PolymorphedEntity]
+    visual:
+      coreColor: "#FFEAF8"
+      crestColor: "#E493E8"
+      trailColor: "#8658B5"
+
+- type: worldConversionMap
+  id: SunriseHumanoidWaveConversion
+
+- type: worldConversionMap
+  id: SunriseBloodCultWorldConversion
+  protectionExceptions: [Airlock, AirlockGlass, WallPlastitanium]
+  protectedPrototypes:
+  - BaseAirlockIndestructible
+  - WallCult
+  - WallCultIndestructible
+  - WallMalignIndestructible
+  - WallMalignIndestructibleNoOcclusion
+  - WallMarbleIndestructible
+  - WallPlastitaniumDiagonalIndestructible
+  - WallPlastitaniumIndestructible
+  - AirlockGlassCult
+  - CultGirder
+  defaultFloorTile: CultFloor
+  wallConversions:
+    WallSolid: WallCult
+    WallReinforced: WallCult
+    WallShuttle: WallCult
+    WallPlastitanium: WallCult
+    WallWood: WallCult
+    WallClock: WallCult
+    WallClockReinforced: WallCult
+  entityConversions:
+    Airlock: AirlockGlassCult
+    AirlockGlass: AirlockGlassCult
+    BaseGirder: CultGirder
+
+- type: polymorph
+  id: SunriseWaveMouse
+  configuration:
+    entity: MobMouse
+    forced: true
+    transferName: true
+    inventory: Drop
+    revertOnCrit: false
+    revertOnDeath: false
+
+- type: polymorph
+  id: SunriseWaveFelinid
+  configuration:
+    entity: MobFelinid
+    forced: true
+    transferName: true
+    inventory: Transfer
+    revertOnCrit: false
+    revertOnDeath: false

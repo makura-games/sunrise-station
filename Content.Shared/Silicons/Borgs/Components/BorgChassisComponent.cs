@@ -14,7 +14,7 @@ namespace Content.Shared.Silicons.Borgs.Components;
 /// "brain", legs, modules, and battery. Essentially the master component
 /// for borg logic.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause] // Sunrise edit - обновление глаз борга при получении состояния питания
 [Access(typeof(SharedBorgSystem))]
 public sealed partial class BorgChassisComponent : Component
 {

@@ -1,0 +1,487 @@
+- type: entity
+  parent: BaseItem
+  id: SunriseRatvarianSpear
+  name: ratvarian spear
+  description: An ornate brass-tipped spear, forged to pierce through heretical armor.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+    layers:
+    - state: ratvarian_spear0
+      map: [ "base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WieldableVisuals.Wielded:
+        base:
+          True: { state: ratvarian_spear1 }
+          False: { state: ratvarian_spear0 }
+  - type: Item
+    size: Large
+    sprite: _Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+    - suitStorage
+  - type: ClockworkThrownWeapon
+  - type: AllyThrownCatch
+    whitelist:
+      components: [ClockworkCultist]
+    catchSound:
+      path: /Audio/_Sunrise/ClockworkCult/throwtap.ogg
+    failedCatchSound:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    catchPopup: clockwork-spear-caught
+    failedCatchPopup: clockwork-thrown-bounced
+    stopBeforeCatch: true
+  - type: ClockworkSpear
+    embedChance: 0.6
+  - type: Tool
+    qualities:
+    - Prying
+  - type: Prying
+  - type: MeleeEffectWielding
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    angle: 0
+    animation: WeaponArcThrust
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      types:
+        Piercing: 15
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Piercing: 30
+  - type: EmbeddableProjectile
+    embedOnThrow: true
+    minimumSpeed: 0
+    offset: -0.15, 0.0
+  - type: SunriseThrownItemDamage
+    usePhysicsBounce: true
+  - type: ThrowingAngle
+    angle: 225
+  - type: LandAtCursor
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PolygonShape
+          vertices:
+            - -0.40,-0.30
+            - -0.30,-0.40
+            - 0.40,0.30
+            - 0.30,0.40
+        density: 20
+        mask:
+        - ItemMask
+        restitution: 0.3
+        friction: 0.2
+  - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Piercing: 5
+  - type: Blocking
+    passiveBlockFraction: 0.25
+    activeBlockFraction: 0.5
+    passiveBlockModifier:
+      coefficients:
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.75
+        Heat: 0.75
+    activeBlockModifier:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+  - type: ClockworkOutsiderReaction
+    reaction: Spear
+  - type: EmbeddedDamage
+    painDamage:
+      types:
+        Blunt: 10
+    fallDamage:
+      types:
+        Blunt: 25
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantSpearConfuse
+    - ClockworkEnchantSpearDisable
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockworkMarauderSword
+  categories: [ HideSpawnMenu ]
+  name: clockwork gladius
+  description: A clockwork sword issued to the marauder.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    state: clock_sword
+  - type: Appearance
+  - type: ClockworkSword
+  - type: Unremoveable
+  - type: Tool
+    qualities:
+    - Prying
+  - type: Prying
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 1.25
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      types:
+        Slash: 15
+  - type: RestrictedFactionEquipment
+    igniteHostile: true
+    selfHitPopup: clockwork-weapon-self-hit
+    allowedUsers:
+      components:
+      - ClockworkCultist
+    hostileFactions:
+    - BloodCult
+    penaltyDamage:
+      types:
+        Slash: 20
+    hostileDamage:
+      types:
+        Heat: 35
+        Slash: 25
+    hostileFireStacks: 3
+    hostilePopupMessage: clockwork-item-hostile-rejected
+    penaltyPopup: clockwork-item-nonmember-rejected
+    selfHitOnAttack: true
+    dropOnFail: true
+    vomitNonMember: true
+    knockdownDuration: 5
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantSwordBloodshed
+    - ClockworkEnchantSwordSwordsman
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+
+- type: entity
+  parent: [ BaseRepairableShield, BaseRoundShield ]
+  id: SunriseClockworkMarauderShield
+  categories: [ HideSpawnMenu ]
+  name: marauder's clockwork shield
+  description: A clockwork shield issued to the marauder.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    state: ratvarian-icon
+  - type: Item
+    heldPrefix: ratvarian
+  - type: ClockworkBuckler
+  - type: MeleeWeapon
+    angle: 0
+    animation: WeaponArcThrust
+    soundHit:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    damage:
+      types:
+        Blunt: 0
+  - type: StaminaDamageOnHit
+    damage: 22
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 10
+  - type: PointLight
+    enabled: false
+    radius: 2.0
+    energy: 1.5
+    color: "#FFFFFF"
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantBucklerFlash
+    - ClockworkEnchantBucklerPushoff
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+  - type: Unremoveable
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockHammer
+  name: clockwork hammer
+  description: A massive brass warhammer with interlocking gears that deliver crushing kinetic blows.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+    layers:
+    - state: clock_hammer0
+      map: [ "base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WieldableVisuals.Wielded:
+        base:
+          True: { state: clock_hammer1 }
+          False: { state: clock_hammer0 }
+  - type: Item
+    size: Large
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+    - suitStorage
+  - type: ClockworkThrownWeapon
+  - type: Tool
+    qualities:
+    - Prying
+  - type: Prying
+  - type: AllyThrownCatch
+    whitelist:
+      components: [ClockworkCultist]
+    catchSound:
+      path: /Audio/_Sunrise/ClockworkCult/throwtap.ogg
+    failedCatchSound:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    catchPopup: clockwork-spear-caught
+    failedCatchPopup: clockwork-thrown-bounced
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    soundHit:
+      collection: MetalThud
+    damage:
+      types:
+        Blunt: 10
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 40
+  - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 20
+        Structural: 30
+  - type: Blocking
+    passiveBlockFraction: 0.25
+    activeBlockFraction: 0.5
+    passiveBlockModifier:
+      coefficients:
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.75
+        Heat: 0.75
+    activeBlockModifier:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+  - type: ClockworkOutsiderReaction
+    reaction: Hammer
+    damage: 10
+    maxDamage: 30
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantHammerCrush
+    - ClockworkEnchantHammerKnockoff
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+
+- type: entity
+  parent: BaseItem
+  id: SunriseClockSword
+  name: rustless sword
+  description: A masterwork blade of polished, untarnished brass that hums with precision.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    state: clock_sword
+  - type: Appearance
+  - type: Item
+    size: Normal
+    sprite: _Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+    - suitStorage
+  - type: ClockworkThrownWeapon
+  - type: Tool
+    qualities:
+    - Prying
+  - type: Prying
+  - type: AllyThrownCatch
+    whitelist:
+      components: [ClockworkCultist]
+    catchSound:
+      path: /Audio/_Sunrise/ClockworkCult/throwtap.ogg
+    failedCatchSound:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    catchPopup: clockwork-spear-caught
+    failedCatchPopup: clockwork-thrown-bounced
+  - type: ClockworkSword
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 1.25
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      types:
+        Slash: 25
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Slash: 15
+  - type: ClockworkOutsiderReaction
+    reaction: Sword
+  - type: EmbeddedDamage
+    painDamage:
+      types:
+        Blunt: 8
+    fallDamage:
+      types:
+        Blunt: 20
+  - type: EmbeddableProjectile
+    embedOnThrow: false
+  # Ориентация клинка при встраивании и броске.
+  - type: ThrowingAngle
+    angle: 225
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantSwordBloodshed
+    - ClockworkEnchantSwordSwordsman
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0
+
+- type: entity
+  parent: BaseItem
+  id: SunriseBrassBuckler
+  name: brass buckler
+  description: A sturdy brass shield reinforced with celestial gears, capable of deflecting blows and lasers.
+  components:
+  - type: GuideHelp
+    guides:
+    - SunriseClockworkEquipment
+    - SunriseClockworkCult
+  - type: Sprite
+    sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    state: brass_buckler
+  - type: Appearance
+  - type: Item
+    size: Normal
+    sprite: _Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+  - type: ClockworkBuckler
+  - type: AllyThrownCatch
+    whitelist:
+      components: [ClockworkCultist]
+    catchSound:
+      path: /Audio/_Sunrise/ClockworkCult/throwtap.ogg
+    failedCatchSound:
+      path: /Audio/_Sunrise/ClockworkCult/clash.ogg
+    catchPopup: clockwork-spear-caught
+    failedCatchPopup: clockwork-thrown-bounced
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Shield
+  - type: ExaminableDamage
+    messages: ShieldMessages
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 380
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Weapons/smash.ogg
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: PointLight
+    enabled: false
+    radius: 2.0
+    energy: 1.5
+    color: "#FFFFFF"
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/smash.ogg
+    damage:
+      types:
+        Blunt: 3
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 10
+  - type: Reflect
+    reflectProb: 0.5
+    reflects:
+    - Energy
+    - NonEnergy
+  - type: Blocking
+    passiveBlockModifier:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+    activeBlockModifier:
+      coefficients:
+        Blunt: 0.25
+        Slash: 0.25
+        Piercing: 0.25
+        Heat: 0.25
+  - type: ClockworkOutsiderReaction
+    reaction: Buckler
+    damage: 10
+  - type: EnchantableItem
+    faction: Clockwork
+    allowedEnchants:
+    - ClockworkEnchantBucklerFlash
+    - ClockworkEnchantBucklerPushoff
+  - type: UserInterface
+    interfaces:
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorBoundUserInterface
+        interactionRange: 2.0

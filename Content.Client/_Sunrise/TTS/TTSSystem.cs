@@ -1,4 +1,4 @@
-using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
+using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.TTS;
 using Content.Shared.Ghost.Components;
@@ -10,7 +10,6 @@ using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
-using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
@@ -30,7 +29,6 @@ public sealed partial class TTSSystem : EntitySystem
     [Dependency] private IDependencyCollection _dependencyCollection = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IClientNetManager _netManager = default!;
-    [Dependency] private SharedTransformSystem _xformSystem = default!;
 
     private ISawmill _sawmill = default!;
     private static readonly MemoryContentRoot ContentRoot = new();
@@ -38,6 +36,7 @@ public sealed partial class TTSSystem : EntitySystem
 
     private float _volume;
     private float _radioVolume;
+    private float _announceVolume;
     private int _fileIdx;
     private bool _isQueueEnabled;
     private bool _ghostRadioEnabled;
@@ -65,12 +64,12 @@ public sealed partial class TTSSystem : EntitySystem
         _res.AddRoot(Prefix, ContentRoot);
         _cfg.OnValueChanged(SunriseCCVars.TTSVolume, OnTtsVolumeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSRadioVolume, OnTtsRadioVolumeChanged, true);
+        _cfg.OnValueChanged(SunriseCCVars.TTSAnnounceVolume, OnTtsAnnounceVolumeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSClientEnabled, OnTtsClientEnabledChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSClientQueueEnabled, OnTTSQueueOptionChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSRadioGhostEnabled, OnTtsRadioGhostChanged, true);
         SubscribeNetworkEvent<PlayTTSEvent>(OnPlayTTS);
         SubscribeNetworkEvent<StopTTSEvent>(OnStopTTS);
-        SubscribeNetworkEvent<PlayMultiSpeakerTTSEvent>(OnPlayMultiSpeakerTTS);
         _netManager.Connected += OnConnected;
     }
 
@@ -79,6 +78,7 @@ public sealed partial class TTSSystem : EntitySystem
         base.Shutdown();
         _cfg.UnsubValueChanged(SunriseCCVars.TTSVolume, OnTtsVolumeChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSRadioVolume, OnTtsRadioVolumeChanged);
+        _cfg.UnsubValueChanged(SunriseCCVars.TTSAnnounceVolume, OnTtsAnnounceVolumeChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSClientEnabled, OnTtsClientEnabledChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSClientQueueEnabled, OnTTSQueueOptionChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSRadioGhostEnabled, OnTtsRadioGhostChanged);
@@ -104,6 +104,11 @@ public sealed partial class TTSSystem : EntitySystem
     private void OnTtsRadioVolumeChanged(float volume)
     {
         _radioVolume = volume;
+    }
+
+    private void OnTtsAnnounceVolumeChanged(float volume)
+    {
+        _announceVolume = volume;
     }
 
     private void OnTTSQueueOptionChanged(bool option)
@@ -155,15 +160,15 @@ public sealed partial class TTSSystem : EntitySystem
 
     private void OnPlayTTS(PlayTTSEvent ev)
     {
-        var volume = ev.IsRadio ? _radioVolume : _volume;
+        var volume = ev.IsAnnouncement ? _announceVolume : ev.IsRadio ? _radioVolume : _volume;
 
         if (ev.PlaybackGroup != TTSPlaybackGroup.None)
             StopTtsPlaybackGroup(ev.PlaybackGroup);
 
-        if (volume == 0)
+        if (!_ttsClientEnable || volume <= 0f || ev.VolumeModifier <= 0f)
             return;
 
-        if (ev.IsRadio)
+        if (ev.IsRadio && !ev.IsAnnouncement)
         {
             var localEntity = _playerManager.LocalEntity;
             if (!_ghostRadioEnabled && localEntity.HasValue && HasComp<GhostComponent>(localEntity.Value))
@@ -184,6 +189,8 @@ public sealed partial class TTSSystem : EntitySystem
 
         var entity = GetEntity(ev.SourceUid);
         var playing = PlayTTSBytes(ev.Data, entity, audioParams);
+        if (ev.IsPreview && playing != null)
+            EnsureComp<IgnoreAudioModifiersComponent>(playing.Value.Entity);
         TrackTtsPlaybackGroup(ev.PlaybackGroup, playing);
     }
 
@@ -258,50 +265,10 @@ public sealed partial class TTSSystem : EntitySystem
         return playing;
     }
 
-    private (EntityUid Entity, AudioComponent Component)? PlayTTSResourceAtCoordinates(AudioResource res, EntityCoordinates coordinates, AudioParams? audioParams = null)
-    {
-        return _audio.PlayStatic(res.AudioStream, coordinates, null, audioParams);
-    }
-
     private void FinalizeTtsResource(ResPath filePath)
     {
         RemoveFileCursed(filePath);
         _fileIdx++;
-    }
-
-    private void OnPlayMultiSpeakerTTS(PlayMultiSpeakerTTSEvent ev)
-    {
-        if (_volume == 0)
-            return;
-
-        var audioRes = AddTtsAudioResource(ev.SoundData);
-
-        if (audioRes == null)
-            return;
-
-        foreach (var speaker in ev.Speakers)
-        {
-            var volumeModifier = speaker.VolumeModifier;
-
-            if (ev.VolumeModifier != null)
-                volumeModifier *= ev.VolumeModifier.Value;
-
-            if (volumeModifier <= 0f)
-                continue;
-
-            var coordinates = _xformSystem.ToCoordinates(speaker.Coordinates);
-
-            if (!coordinates.IsValid(EntityManager))
-                continue;
-
-            var audioParams = AudioParams.Default
-                .WithVolume(SharedAudioSystem.GainToVolume(_volume * volumeModifier))
-                .WithMaxDistance(ev.MaxDistance ?? speaker.MaxDistance);
-
-            PlayTTSResourceAtCoordinates(audioRes.Value.Resource, coordinates, audioParams);
-        }
-
-        FinalizeTtsResource(audioRes.Value.FilePath);
     }
 
     private (EntityUid Entity, AudioComponent Component)? PlayTTSBytes(byte[] data, EntityUid? sourceUid = null, AudioParams? audioParams = null, bool globally = false)

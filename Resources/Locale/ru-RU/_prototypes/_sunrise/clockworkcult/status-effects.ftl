@@ -1,0 +1,1 @@
+ent-SunriseClockworkBorgNightVision = Ночное зрение

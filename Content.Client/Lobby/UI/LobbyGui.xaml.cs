@@ -56,7 +56,10 @@ namespace Content.Client.Lobby.UI
             LobbySong.SetMarkup(Loc.GetString("lobby-state-song-no-song-text"));
 
             LeaveButton.OnPressed += _ => _consoleHost.ExecuteCommand("disconnect");
-            OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleWindow();
+            // Sunrise edit start - общая кнопка настроек показывает выбор между форковыми и ванильными настройками
+            // OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleWindow();
+            OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleSettingsSelector();
+            // Sunrise edit end
 
             //CollapseButton.OnPressed += _ => TogglePanel(false);
             //ExpandButton.OnPressed += _ => TogglePanel(true);

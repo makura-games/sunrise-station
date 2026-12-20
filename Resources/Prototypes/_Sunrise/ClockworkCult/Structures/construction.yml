@@ -1,0 +1,453 @@
+- type: constructionGraph
+  id: SunriseAltarCredence
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 4
+        doAfter: 4
+  - node: completed
+    entity: SunriseAltarCredence
+
+- type: construction
+  id: SunriseAltarCredence
+  graph: SunriseAltarCredence
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseHeraldsBeacon
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 6
+        doAfter: 8
+  - node: completed
+    entity: SunriseHeraldsBeacon
+
+- type: construction
+  id: SunriseHeraldsBeacon
+  graph: SunriseHeraldsBeacon
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseRatvarWorkshop
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 4
+        doAfter: 4
+  - node: completed
+    entity: SunriseRatvarWorkshop
+
+- type: construction
+  id: SunriseRatvarWorkshop
+  graph: SunriseRatvarWorkshop
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseCogscarabFabricator
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 5
+        doAfter: 5
+  - node: completed
+    entity: SunriseCogscarabFabricator
+
+- type: construction
+  id: SunriseCogscarabFabricator
+  graph: SunriseCogscarabFabricator
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseWallGear
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: gear
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 1
+        doAfter: 2
+  - node: gear
+    entity: SunriseWallGear
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 1
+      - !type:DeleteEntity {}
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      steps:
+      - tool: Screwing
+        doAfter: 2
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 1
+      - !type:DeleteEntity {}
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      steps:
+      - tool: Welding
+        doAfter: 2
+    - to: wallClock
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: Brass
+        amount: 2
+        doAfter: 2
+    - to: wallClockFalse
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      steps:
+      - material: Brass
+        amount: 2
+        doAfter: 2
+  - node: wallClock
+    entity: WallClock
+    edges:
+    - to: gear
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 1
+      steps:
+      - tool: Welding
+        doAfter: 8
+  - node: wallClockFalse
+    entity: WallClockFalse
+    edges:
+    - to: gear
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 1
+      steps:
+      - tool: Welding
+        doAfter: 12
+
+- type: construction
+  id: SunriseWallGear
+  graph: SunriseWallGear
+  startNode: start
+  targetNode: gear
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunrisePinionAirlock
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 4
+        doAfter: 5
+  - node: completed
+    entity: PinionAirlock
+    actions:
+    - !type:SetWiresPanelSecurity
+      wiresAccessible: true
+    edges:
+    - to: electronics
+      conditions:
+      - !type:EntityAnchored {}
+      - !type:DoorWelded {}
+      - !type:DoorBolted
+        value: false
+      - !type:WirePanel {}
+      - !type:AllWiresCut
+      steps:
+      - tool: Prying
+        doAfter: 5
+  - node: electronics
+    entity: SunrisePinionAirlockAssembly
+    edges:
+    - to: completed
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+        doAfter: 2.5
+    - to: wired
+      conditions:
+      - !type:EntityAnchored {}
+      completed:
+      - !type:EmptyAllContainers
+        pickup: true
+        emptyAtUser: true
+      steps:
+      - tool: Prying
+        doAfter: 5
+  - node: wired
+    entity: SunrisePinionAirlockAssembly
+    edges:
+    - to: electronics
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+        doAfter: 3
+    - to: assembly
+      steps:
+      - tool: Cutting
+        doAfter: 2.5
+  - node: assembly
+    entity: SunrisePinionAirlockAssembly
+    edges:
+    - to: wired
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+        doAfter: 2.5
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:EmptyAllContainers
+        pickup: true
+        emptyAtUser: true
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 4
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Welding
+        doAfter: 3
+
+- type: construction
+  id: SunrisePinionAirlock
+  graph: SunrisePinionAirlock
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunrisePinionAirlockGlass
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 4
+        doAfter: 5
+  - node: completed
+    entity: PinionAirlockGlass
+    actions:
+    - !type:SetWiresPanelSecurity
+      wiresAccessible: true
+    edges:
+    - to: electronics
+      conditions:
+      - !type:EntityAnchored {}
+      - !type:DoorWelded {}
+      - !type:DoorBolted
+        value: false
+      - !type:WirePanel {}
+      - !type:AllWiresCut
+      steps:
+      - tool: Prying
+        doAfter: 5
+  - node: electronics
+    entity: SunrisePinionAirlockGlassAssembly
+    edges:
+    - to: completed
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+        doAfter: 2.5
+    - to: wired
+      conditions:
+      - !type:EntityAnchored {}
+      completed:
+      - !type:EmptyAllContainers
+        pickup: true
+        emptyAtUser: true
+      steps:
+      - tool: Prying
+        doAfter: 5
+  - node: wired
+    entity: SunrisePinionAirlockGlassAssembly
+    edges:
+    - to: electronics
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+        doAfter: 3
+    - to: assembly
+      steps:
+      - tool: Cutting
+        doAfter: 2.5
+  - node: assembly
+    entity: SunrisePinionAirlockGlassAssembly
+    edges:
+    - to: wired
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+        doAfter: 2.5
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:EmptyAllContainers
+        pickup: true
+        emptyAtUser: true
+      - !type:SpawnPrototype
+        prototype: SheetBrass1
+        amount: 4
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Welding
+        doAfter: 3
+
+- type: construction
+  id: SunrisePinionAirlockGlass
+  graph: SunrisePinionAirlockGlass
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SunriseWindowClockwork
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: completed
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Brass
+        amount: 2
+        doAfter: 3
+  - node: completed
+    entity: WindowClockwork
+
+- type: construction
+  id: SunriseWindowClockwork
+  graph: SunriseWindowClockwork
+  startNode: start
+  targetNode: completed
+  hide: true
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked

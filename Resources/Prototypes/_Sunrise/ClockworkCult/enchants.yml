@@ -1,0 +1,493 @@
+# Чары Часовой Таблички (SunriseClockworkSlab)
+- type: itemEnchant
+  id: ClockworkEnchantSlabStun
+  name: clockwork-enchant-slab-stun
+  description: clockwork-enchant-slab-stun-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_1
+  powerCost: 0
+  castDelay: 4
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayState: clock_slab_overlay_1
+
+- type: itemEnchant
+  id: ClockworkEnchantSlabKnock
+  name: clockwork-enchant-slab-knock
+  description: clockwork-enchant-slab-knock-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_2
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayState: clock_slab_overlay_2
+
+- type: itemEnchant
+  id: ClockworkEnchantSlabReform
+  name: clockwork-enchant-slab-reform
+  description: clockwork-enchant-slab-reform-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_3
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayState: clock_slab_overlay_3
+
+- type: itemEnchant
+  id: ClockworkEnchantSlabTeleport
+  name: clockwork-enchant-slab-teleport
+  description: clockwork-enchant-slab-teleport-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_4
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayState: clock_slab_overlay_4
+
+- type: itemEnchant
+  id: ClockworkEnchantSlabHeal
+  name: clockwork-enchant-slab-heal
+  description: clockwork-enchant-slab-heal-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_5
+  powerCost: 0
+  castDelay: 4
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayState: clock_slab_overlay_5
+
+- type: itemEnchant
+  id: ClockworkEnchantSlabHide
+  name: clockwork-enchant-slab-hide
+  description: clockwork-enchant-slab-hide-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: slab_enchant_6
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+  overlayState: clock_slab_overlay_6
+
+# Чары Странного Осколка (SunriseStrangeShard)
+- type: itemEnchant
+  id: ClockworkEnchantShardEmp
+  name: clockwork-enchant-shard-emp
+  description: clockwork-enchant-shard-emp-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: shard_enchant_1
+  powerCost: 0
+  castDelay: 5
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
+  overlayState: shard_overlay_1
+
+- type: itemEnchant
+  id: ClockworkEnchantShardTime
+  name: clockwork-enchant-shard-time
+  description: clockwork-enchant-shard-time-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: shard_enchant_2
+  powerCost: 0
+  castDelay: 5
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
+  overlayState: shard_overlay_2
+
+- type: itemEnchant
+  id: ClockworkEnchantShardReconstruct
+  name: clockwork-enchant-shard-reconstruct
+  description: clockwork-enchant-shard-reconstruct-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: shard_enchant_3
+  powerCost: 0
+  castDelay: 5
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Items/shard.rsi
+  overlayState: shard_overlay_3
+
+# Чары Оружия и Экипировки
+# Чары Ратварианского Копья (SunriseRatvarianSpear)
+- type: itemEnchant
+  id: ClockworkEnchantSpearConfuse
+  consumeOnMeleeEffect: true
+  name: clockwork-enchant-spear-confuse
+  description: clockwork-enchant-spear-confuse-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+    state: ratvarian_spear_1
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+  overlayState: ratvarian_spear0_overlay_1
+  components:
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkSpearConfuse
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: false
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist, BorgChassis]
+
+- type: itemEnchant
+  id: ClockworkEnchantSpearDisable
+  consumeOnMeleeEffect: true
+  name: clockwork-enchant-spear-disable
+  description: clockwork-enchant-spear-disable-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+    state: ratvarian_spear_2
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/ratvarian_spear.rsi
+  overlayState: ratvarian_spear0_overlay_2
+  components:
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkSpearDisable
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: false
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
+
+# Чары Часового Молота (SunriseClockHammer)
+- type: itemEnchant
+  id: ClockworkEnchantHammerCrush
+  consumeOnMeleeEffect: true
+  name: clockwork-enchant-hammer-crush
+  description: clockwork-enchant-hammer-crush-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+    state: clock_hammer_1
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+  overlayState: clock_hammer0_overlay_1
+  components:
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkHammerCrush
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: true
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
+
+- type: itemEnchant
+  id: ClockworkEnchantHammerKnockoff
+  consumeOnMeleeEffect: true
+  name: clockwork-enchant-hammer-knockoff
+  description: clockwork-enchant-hammer-knockoff-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+    state: clock_hammer_2
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_hammer.rsi
+  overlayState: clock_hammer0_overlay_2
+  components:
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkHammerKnockoff
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: true
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
+
+# Чары Часового Меча (SunriseClockSword / SunriseClockSword)
+- type: itemEnchant
+  id: ClockworkEnchantSwordBloodshed
+  name: clockwork-enchant-sword-bloodshed
+  description: clockwork-enchant-sword-bloodshed-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    state: clock_sword_1
+  powerCost: 0
+  castDelay: 2
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+  overlayState: clock_sword_overlay_1
+  components:
+  - type: ClockworkBloodshed
+    bleed: 12
+    bloodLoss: 100
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkSwordBloodshed
+
+- type: itemEnchant
+  id: ClockworkEnchantSwordSwordsman
+  name: clockwork-enchant-sword-swordsman
+  description: clockwork-enchant-sword-swordsman-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+    state: clock_sword_2
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/clock_sword.rsi
+  overlayState: clock_sword_overlay_2
+  components:
+  - type: ClockworkSwordSwordsmanEnchant
+    damage:
+      types:
+        Slash: 15
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantSwordSwordsman
+
+# Чары Латунного Баклера (SunriseBrassBuckler)
+- type: itemEnchant
+  id: ClockworkEnchantBucklerPushoff
+  consumeOnMeleeEffect: true
+  name: clockwork-enchant-buckler-pushoff
+  description: clockwork-enchant-buckler-pushoff-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    state: brass_buckler_1
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+  overlayState: brass_buckler_overlay_1
+  components:
+  - type: EntityEffectMelee
+    effects:
+    - !type:NestedEffect
+      proto: SunriseClockworkBucklerPushoff
+  - type: MeleeEffectSettings
+    maxTargets: 1
+    requiresWielding: false
+    targetWhitelist:
+      components: [MobState]
+      requireAll: true
+    targetBlacklist:
+      components: [ClockworkCultist]
+
+- type: itemEnchant
+  id: ClockworkEnchantBucklerFlash
+  name: clockwork-enchant-buckler-flash
+  description: clockwork-enchant-buckler-flash-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+    state: brass_buckler_2
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Weapons/brass_buckler.rsi
+  overlayState: brass_buckler_overlay_2
+  components:
+  - type: ClockworkBucklerFlashEnchant
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantBucklerFlash
+
+# Чары Робы Праведника (SunriseClockworkRobe)
+- type: itemEnchant
+  id: ClockworkEnchantRobeInvis
+  name: clockwork-enchant-robe-invis
+  description: clockwork-enchant-robe-invis-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: robe_enchant_1
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+  overlayState: clockwork_robe_overlay_1
+  components:
+  - type: ClockworkRobeInvisEnchant
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantRobeInvis
+
+- type: itemEnchant
+  id: ClockworkEnchantRobeSpeed
+  name: clockwork-enchant-robe-speed
+  description: clockwork-enchant-robe-speed-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: robe_enchant_2
+  powerCost: 0
+  castDelay: 4
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+  overlayState: clockwork_robe_overlay_2
+  components:
+  - type: ClockworkRobeSpeedEnchant
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantRobeSpeed
+
+# Чары Часовой Кирасы (SunriseClockworkCuirass)
+- type: itemEnchant
+  id: ClockworkEnchantArmorReflect
+  name: clockwork-enchant-armor-reflect
+  description: clockwork-enchant-armor-reflect-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: cuirass_enchant_1
+  powerCost: 0
+  castDelay: 4
+  charges: 7
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+  overlayState: clockwork_cuirass_overlay_1
+  components:
+  - type: ClockworkArmorReflectEnchant
+  - type: Reflect
+    reflectProb: 1.0
+    reflectingInHands: false
+    reflects:
+    - Energy
+    slotFlags: OUTERCLOTHING
+
+- type: itemEnchant
+  id: ClockworkEnchantArmorAbsorb
+  name: clockwork-enchant-armor-absorb
+  description: clockwork-enchant-armor-absorb-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: cuirass_enchant_2
+  powerCost: 0
+  castDelay: 2
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+  overlayState: clockwork_cuirass_overlay_2
+  components:
+  - type: ClockworkArmorAbsorbEnchant
+
+- type: itemEnchant
+  id: ClockworkEnchantArmorHarden
+  name: clockwork-enchant-armor-harden
+  description: clockwork-enchant-armor-harden-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: cuirass_enchant_3
+  powerCost: 0
+  castDelay: 5
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+  overlayState: clockwork_cuirass_overlay_3
+  components:
+  - type: ClockworkArmorHardenEnchant
+    modifiers: SunriseClockworkCuirassHarden
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantArmorHarden
+
+# Чары Часовых Перчаток (SunriseClockworkGauntlets)
+- type: itemEnchant
+  id: ClockworkEnchantGlovesFastpunch
+  name: clockwork-enchant-gloves-fastpunch
+  description: clockwork-enchant-gloves-fastpunch-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: gauntlets_enchant_1
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+  overlayState: clockwork_gauntlets_overlay_1
+  components:
+  - type: ClockworkGlovesFastpunchEnchant
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantGlovesFastpunch
+
+- type: itemEnchant
+  id: ClockworkEnchantGlovesStunhand
+  name: clockwork-enchant-gloves-stunhand
+  description: clockwork-enchant-gloves-stunhand-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: gauntlets_enchant_2
+  powerCost: 0
+  castDelay: 4
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+  overlayState: clockwork_gauntlets_overlay_2
+  components:
+  - type: ClockworkGlovesStunhandEnchant
+
+- type: itemEnchant
+  id: ClockworkEnchantGlovesFire
+  name: clockwork-enchant-gloves-fire
+  description: clockwork-enchant-gloves-fire-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Interface/enchant_icons.rsi
+    state: gauntlets_enchant_3
+  powerCost: 0
+  castDelay: 3
+  charges: 1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Clothing/clockwork_armor.rsi
+  overlayState: clockwork_gauntlets_overlay_3
+  components:
+  - type: ClockworkGlovesFireEnchant
+  - type: ClockworkEnchantActivatable
+    action: ActionClockworkEnchantGlovesFire
+- type: itemEnchant
+  id: ClockworkEnchantHeartEmp
+  name: clockwork-enchant-heart-emp
+  description: clockwork-enchant-heart-emp-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+    state: heart_icon_1
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Structures/clockheart.rsi
+  overlayState: heart_overlay_1
+  powerCost: 0
+  castDelay: 5
+  charges: 1
+
+- type: itemEnchant
+  id: ClockworkEnchantHeartHeal
+  name: clockwork-enchant-heart-heal
+  description: clockwork-enchant-heart-heal-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+    state: heart_icon_2
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Structures/clockheart.rsi
+  overlayState: heart_overlay_2
+  powerCost: 0
+  castDelay: 5
+  charges: 1
+
+- type: itemEnchant
+  id: ClockworkEnchantHeartStun
+  name: clockwork-enchant-heart-stun
+  description: clockwork-enchant-heart-stun-desc
+  icon:
+    sprite: /Textures/_Sunrise/ClockworkCult/Objects/items.rsi
+    state: heart_icon_3
+  overlayRsi: /Textures/_Sunrise/ClockworkCult/Structures/clockheart.rsi
+  overlayState: heart_overlay_3
+  powerCost: 0
+  castDelay: 5
+  charges: 1

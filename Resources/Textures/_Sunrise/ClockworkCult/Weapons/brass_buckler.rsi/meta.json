@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from ss220-space/Paradise",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "brass_buckler"
+    },
+    {
+      "name": "brass_buckler_overlay_1"
+    },
+    {
+      "name": "brass_buckler_overlay_2"
+    },
+    {
+      "name": "brass_buckler_1"
+    },
+    {
+      "name": "brass_buckler_2"
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    }
+  ]
+}

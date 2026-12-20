@@ -10,3 +10,7 @@ ent-MobHumanNukieGear = урист МакТестЯО
     .desc = { ent-BaseMobHuman.desc }
 ent-MobHumanjuggGear = урист МакТестДжага
     .desc = { ent-BaseMobHuman.desc }
+ent-MobHumanClockworkRobeGear = урист МакТестКультист Ратвара
+    .desc = { ent-BaseMobHuman.desc }
+ent-MobHumanClockworkCuirassGear = урист МакТестКирасир Ратвара
+    .desc = { ent-BaseMobHuman.desc }

@@ -6,6 +6,7 @@ using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.CombatMode;
 using Content.Shared.Database;
+using Content.Shared.Doors.Components; // Sunrise added - для проверки дверей при пересечении с окнами на одном тайле
 using Content.Shared.Ghost.Components;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
@@ -83,6 +84,7 @@ namespace Content.Shared.Interaction
         [Dependency] private EntityQuery<WallMountComponent> _wallMountQuery = default!;
         [Dependency] private EntityQuery<UseDelayComponent> _delayQuery = default!;
         [Dependency] private EntityQuery<ActivatableUIComponent> _uiQuery = default!;
+        [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!; // Sunrise added - запрос компонента двери
 
         private const string CantInteractTag = "CantInteract"; // Sunrise
         /// <summary>
@@ -908,6 +910,12 @@ namespace Content.Shared.Interaction
                 if (ignoreAnchored && _map.TryFindGridAt(targetCoords, out var gridUid, out var grid))
                     ignored.UnionWith(_map.GetAnchoredEntities((gridUid, grid), targetCoords));
             }
+            // Sunrise added start - закрытые ставни/двери могут делить тайл с окном, не блокируем атаку по ним
+            else if (_doorQuery.HasComp(target) && _map.TryFindGridAt(targetCoords, out var gridUid, out var grid))
+            {
+                ignored.UnionWith(_map.GetAnchoredEntities((gridUid, grid), targetCoords));
+            }
+            // Sunrise added end
 
             Ignored combinedPredicate = e => e == target || (predicate?.Invoke(e) ?? false) || ignored.Contains(e);
             return combinedPredicate;

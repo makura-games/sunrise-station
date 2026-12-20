@@ -25,10 +25,16 @@ public sealed partial class LatheProducingSystem : EntitySystem
         // use the Try variant of this here
         // or else you get trolled by AllComponentsOneToOneDeleteTest
         _powerState.TrySetWorkingState(ent.Owner, false);
+        // Sunrise added start - передаём остановку производства в адаптер верстака
+        UpdateClockworkProductionVisuals(ent, false);
+        // Sunrise added end
     }
 
     private void OnComponentStartup(Entity<LatheProducingComponent> ent, ref ComponentStartup args)
     {
         _powerState.TrySetWorkingState(ent.Owner, true);
+        // Sunrise added start - передаём запуск производства в адаптер верстака
+        UpdateClockworkProductionVisuals(ent, true);
+        // Sunrise added end
     }
 }

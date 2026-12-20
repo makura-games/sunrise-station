@@ -13,11 +13,19 @@ public sealed class LatheUpdateState : BoundUserInterfaceState
 
     public ProtoId<LatheRecipePrototype>? CurrentlyProducing;
 
-    public LatheUpdateState(List<ProtoId<LatheRecipePrototype>> recipes, LatheRecipeBatch[] queue, ProtoId<LatheRecipePrototype>? currentlyProducing = null)
+    // Sunrise edit - опциональный запас вторичной энергии для отображения в UI протолата
+    public int? AvailablePower;
+
+    public LatheUpdateState(
+        List<ProtoId<LatheRecipePrototype>> recipes,
+        LatheRecipeBatch[] queue,
+        ProtoId<LatheRecipePrototype>? currentlyProducing = null,
+        int? availablePower = null) // Sunrise edit - передача опционального запаса энергии
     {
         Recipes = recipes;
         Queue = queue;
         CurrentlyProducing = currentlyProducing;
+        AvailablePower = availablePower; // Sunrise edit - поддержка механик Sunrise
     }
 }
 

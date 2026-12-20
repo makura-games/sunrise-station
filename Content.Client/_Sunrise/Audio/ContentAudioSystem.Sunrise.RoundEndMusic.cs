@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Audio;
 using Content.Client.Lobby;
 using Content.Shared._Sunrise.Audio.Events;
 using Content.Shared.CCVar;
@@ -86,6 +87,7 @@ public sealed partial class ContentAudioSystem
             if (stream == null)
                 continue;
 
+            EnsureComp<IgnoreAudioModifiersComponent>(stream.Value.Entity);
             _lastRoundEndMusicTrackIndex = trackIndex;
             _roundEndAudioStream = stream.Value.Entity;
             return;

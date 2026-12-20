@@ -48,23 +48,36 @@
       path: /Audio/Weapons/Guns/Gunshots/rocket_launcher.ogg
 #Sunrise-start
   - type: SunriseDamagePopup
-  - type: AoEHeal
-    threshold: 0.9
-    damage:
-      # Это немного: 160 проникающих ранений вылечатся наполовину примерно за две минуты.
-      types:
-        Blunt: -1
-        Slash: -1
-        Piercing: -2
-        Heat: -1
-        Shock: -1
-        Cold: -1
-        Caustic: -1
-        Asphyxiation: -1
-        Bloodloss: -1
-        Poison: -1
-        Radiation: -1
+  # Sunrise edit start - переход на общую систему эффектов по области
+  - type: AreaEffect
+    interval: 2
+    initialDelay: 2
+    radius: 5
+    includeSource: true
     whitelist:
       tags:
       - CarpRiftHealTarget
+    conditions:
+    - !type:MobStateCondition
+      mobstate: Alive
+    - !type:SunriseDamageCondition
+      minimumDeadFraction: 0.1
+    effects:
+    - !type:HealthChange
+      ignoreResistances: false
+      damage:
+        # Это немного: 160 проникающих ранений вылечатся наполовину примерно за две минуты.
+        types:
+          Blunt: -1
+          Slash: -1
+          Piercing: -2
+          Heat: -1
+          Shock: -1
+          Cold: -1
+          Caustic: -1
+          Asphyxiation: -1
+          Bloodloss: -1
+          Poison: -1
+          Radiation: -1
+  # Sunrise edit end
 #Sunrise-end

@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Content.Client.UserInterface.Fragments;
 using Content.Shared.CartridgeLoader;
 using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
@@ -17,8 +18,8 @@ public sealed partial class MessengerUi : UIFragment
     public override void Setup(BoundUserInterface userInterface, EntityUid? fragmentOwner)
     {
         _fragment = new MessengerUiFragment();
-        _fragment.OnSendMessage += (recipientId, groupId, content, imagePath) =>
-            SendMessengerMessage(MessengerUiAction.SendMessage, userInterface, recipientId: recipientId, groupId: groupId, content: content, imagePath: imagePath);
+        _fragment.OnSendMessage += (recipientId, groupId, content, photo) =>
+            SendMessengerMessage(MessengerUiAction.SendMessage, userInterface, recipientId: recipientId, groupId: groupId, content: content, photo: photo);
         _fragment.OnCreateGroup += (groupName) =>
             SendMessengerMessage(MessengerUiAction.CreateGroup, userInterface, groupName: groupName);
         _fragment.OnAddToGroup += (groupId, userId) =>
@@ -62,9 +63,9 @@ public sealed partial class MessengerUi : UIFragment
         string? chatId = null,
         bool? isMuted = null,
         long? messageId = null,
-        string? imagePath = null)
+        PhotoLink? photo = null)
     {
-        var messengerMessage = new MessengerUiMessageEvent(action, recipientId, groupId, content, groupName, userId, chatId, isMuted, messageId, imagePath);
+        var messengerMessage = new MessengerUiMessageEvent(action, recipientId, groupId, content, groupName, userId, chatId, isMuted, messageId, photo);
         var message = new CartridgeUiMessage(messengerMessage);
         userInterface.SendMessage(message);
     }
