@@ -5493,3 +5493,10 @@
     description: image
   - url: https://github.com/user-attachments/assets/75db7d1d-4f1c-4e35-8e82-3b40e43283a5
     description: dotnet_6RX8TWF3wg
+- author: Coconut_Law
+  time: '2026-12-20T07:18:36.0000000+00:00'
+  changes:
+  - type: Fix
+    message: исправлено отсутствие локализации для кнопки в консоли новостей
+  id: 2088
+  url: https://github.com/makura-games/sunrise-station/pull/4912
