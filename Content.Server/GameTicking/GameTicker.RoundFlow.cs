@@ -161,7 +161,21 @@ namespace Content.Server.GameTicking
 
             for (var i = 0; i < maps.Count; i++)
             {
-                LoadGameMap(maps[i], out var mapId);
+                // Sunrise added start - при ошибке загрузки карты чистим созданную карту и ставим лобби на паузу, чтобы не уходить в бесконечный цикл утечки памяти.
+                var mapId = MapId.Nullspace;
+                try
+                {
+                    LoadGameMap(maps[i], out mapId);
+                }
+                catch
+                {
+                    if (mapId != MapId.Nullspace && _map.MapExists(mapId))
+                        _map.DeleteMap(mapId);
+
+                    PauseStart(true);
+                    throw;
+                }
+                // Sunrise added end
                 DebugTools.Assert(!_map.IsInitialized(mapId));
 
                 if (i == 0)

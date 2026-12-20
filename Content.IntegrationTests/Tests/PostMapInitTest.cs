@@ -114,6 +114,8 @@ namespace Content.IntegrationTests.Tests
             "SunriseBox",
             "SunriseDelta",
             "SunriseBagel",
+            "SunriseTrain",
+            "SunriseCentComm",
         };
 
         private static readonly string[] SunriseDoNotMapWhitelist =
