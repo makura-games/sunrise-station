@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared._Sunrise.TapePlayer;
 using Robust.Client.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
@@ -27,6 +28,7 @@ public sealed partial class SoundCategorySystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+    [Dependency] private EntityQuery<TapePlayerComponent> _tapePlayerQuery = default!;
 
     private readonly SoundCategoryMixer _mixer = new();
     private readonly Dictionary<EntityUid, SoundCategoryMixer.Rule> _streams = new();
@@ -160,6 +162,10 @@ public sealed partial class SoundCategorySystem : EntitySystem
     private SoundCategory GetCategory(EntityUid uid, EntityUid parent)
     {
         if (!_streams.TryGetValue(uid, out var rule))
+            return SoundCategory.Ignore;
+
+        // Громкость записи задаёт плеер. Остальные звуки устройства сохраняют свои категории.
+        if (_tapePlayerQuery.TryComp(parent, out var player) && player.AudioStream == uid)
             return SoundCategory.Ignore;
 
         if (rule.SourceComponents.Count == 0)
