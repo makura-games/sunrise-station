@@ -1404,7 +1404,7 @@ MagazinePistolSubMachineGunTopMountedSP: MagazinePistolSubMachineGunTopMounted
 PowerpackDL6902: ClothingBackpackDuffelSyndicateFilledLMGMax
 WeaponDL6902PowerPack: PowerpackMinigunMG100
 WeaponDecloner: null
-ClothingOuterVestWebSec: null
+ClothingOuterVestWebSec: ClothingOuterVestWebBlue
 MagazineBatteryLr60: null
 WeaponEnergyGunPistol: WeaponAdvancedTaser
 WeaponShotgunRiot: WeaponShotgunEnforcerRubber
