@@ -5500,3 +5500,20 @@
     message: исправлено отсутствие локализации для кнопки в консоли новостей
   id: 2088
   url: https://github.com/makura-games/sunrise-station/pull/4912
+- author: Kaiten
+  time: '2026-12-20T07:54:25.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Испраление обучения по коммуникации с тем, что ключи не поялялись в гарнитуре. Также для неё добавлена локализация.
+  id: 2089
+  url: https://github.com/makura-games/sunrise-station/pull/4966
+  media:
+  - url: https://github.com/user-attachments/assets/315b1caf-7633-47bf-9d00-a42f90bc85d4
+    description: image
+- author: Hexe2014
+  time: '2026-12-20T07:52:44.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Теперь очки надеваются на глаза, а не кладутся в карман при нажатии Z у ксеноморфов.
+  id: 2090
+  url: https://github.com/makura-games/sunrise-station/pull/4972
