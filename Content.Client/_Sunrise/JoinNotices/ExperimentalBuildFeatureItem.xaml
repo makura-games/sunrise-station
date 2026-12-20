@@ -3,57 +3,47 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:notices="clr-namespace:Content.Client._Sunrise.JoinNotices"
-    xmlns:roadmap="clr-namespace:Content.Client._Sunrise.Roadmap"
-    HorizontalExpand="True"
-    VerticalAlignment="Top"
-    Margin="5">
-    <PanelContainer HorizontalExpand="True">
-        <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat
-                BackgroundColor="{x:Static roadmap:RoadmapColorPallet.ItemBackground}"
-                ContentMarginRightOverride="8"
-                ContentMarginTopOverride="6"
-                ContentMarginBottomOverride="6" />
-        </PanelContainer.PanelOverride>
-        <BoxContainer Orientation="Horizontal" SeparationOverride="0">
-            <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                <Button Name="HeaderButton"
-                        MinHeight="34"
-                        StyleClasses="NoStyle">
-                    <BoxContainer Orientation="Horizontal" Margin="10 0 0 0" SeparationOverride="6">
-                        <Label Name="HeaderLabel"
-                               StyleClasses="LabelText"
-                               HorizontalExpand="True"
-                               ClipText="True" />
-                        <Label Name="TagLabel"
-                               StyleClasses="LabelSubText"
-                               Visible="False" />
-                    </BoxContainer>
-                </Button>
-                <Label Name="HintLabel"
-                       StyleClasses="LabelSubText"
-                       Text="{Loc 'sunrise-experimental-build-click-for-details'}"
-                       FontColorOverride="{x:Static roadmap:RoadmapColorPallet.ItemHintText}"
-                       Margin="10 2 0 0" />
-                <BoxContainer Name="ContentsContainer"
-                              Orientation="Vertical"
-                              HorizontalExpand="True"
-                              Visible="False"
-                              Margin="10 6 0 2">
-                    <RichTextLabel Name="Contents"
-                                   HorizontalExpand="True"
-                                   StyleClasses="LabelSubText"
-                                   Margin="0 4" />
-                </BoxContainer>
+    HorizontalExpand="True">
+    <BoxContainer Orientation="Horizontal"
+                  HorizontalExpand="True"
+                  SeparationOverride="0"
+                  MouseFilter="Ignore">
+        <PanelContainer Name="AccentBar"
+                        VerticalExpand="True"
+                        MinWidth="4"
+                        MaxWidth="4"
+                        MouseFilter="Ignore">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat />
+            </PanelContainer.PanelOverride>
+        </PanelContainer>
+        <BoxContainer Orientation="Vertical"
+                      HorizontalExpand="True"
+                      SeparationOverride="4"
+                      Margin="10 8 10 8"
+                      MouseFilter="Ignore">
+            <RichTextLabel Name="HeaderLabel"
+                           HorizontalExpand="True"
+                           MouseFilter="Ignore" />
+            <BoxContainer Orientation="Horizontal"
+                          HorizontalExpand="True"
+                          MouseFilter="Ignore">
+                <PanelContainer Name="TagBadge"
+                                Visible="False"
+                                MouseFilter="Ignore">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat
+                            BorderThickness="1"
+                            ContentMarginLeftOverride="6"
+                            ContentMarginRightOverride="6"
+                            ContentMarginTopOverride="1"
+                            ContentMarginBottomOverride="1" />
+                    </PanelContainer.PanelOverride>
+                    <Label Name="TagLabel"
+                           StyleClasses="LabelSubText"
+                           MouseFilter="Ignore" />
+                </PanelContainer>
             </BoxContainer>
-            <PanelContainer Name="AccentBar"
-                            VerticalExpand="True"
-                            MinWidth="3"
-                            MaxWidth="3">
-                <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat />
-                </PanelContainer.PanelOverride>
-            </PanelContainer>
         </BoxContainer>
-    </PanelContainer>
+    </BoxContainer>
 </notices:ExperimentalBuildFeatureItem>

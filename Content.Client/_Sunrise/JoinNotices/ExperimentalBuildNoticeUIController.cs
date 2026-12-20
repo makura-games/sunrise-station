@@ -143,10 +143,11 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
         var viewport = UIManager.WindowRoot.Size;
         if (viewport is { X: > 0, Y: > 0 })
         {
-            window.MaxSize = new(Math.Max(640, viewport.X - 40), Math.Max(420, viewport.Y - 40));
-            window.SetSize = new(
-                Math.Min(1180, Math.Max(640, viewport.X - 40)),
-                Math.Min(720, Math.Max(420, viewport.Y - 40)));
+            var maxWidth = Math.Max(640, viewport.X - 40);
+            var maxHeight = Math.Max(420, viewport.Y - 40);
+            window.MinSize = new(Math.Min(760, maxWidth), Math.Min(480, maxHeight));
+            window.MaxSize = new(maxWidth, maxHeight);
+            window.SetSize = new(Math.Min(1160, maxWidth), Math.Min(680, maxHeight));
         }
 
         _window = window;

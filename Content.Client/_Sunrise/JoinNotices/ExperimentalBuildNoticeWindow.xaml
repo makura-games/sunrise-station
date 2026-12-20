@@ -2,8 +2,8 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                xmlns:roadmap="clr-namespace:Content.Client._Sunrise.Roadmap"
-               SetSize="1180 720"
-               MinSize="900 520"
+               SetSize="1160 680"
+               MinSize="760 480"
                Title="{Loc 'sunrise-experimental-build-window-title'}">
     <PanelContainer>
         <PanelContainer.PanelOverride>
@@ -17,41 +17,147 @@
         <BoxContainer Orientation="Vertical"
                       HorizontalExpand="True"
                       VerticalExpand="True"
-                      SeparationOverride="10">
-            <Label Name="HeaderTitleLabel"
-                   StyleClasses="LabelHeadingBigger"
-                   HorizontalAlignment="Center"
-                   HorizontalExpand="True"
-                   Align="Center" />
+                      SeparationOverride="12">
             <PanelContainer HorizontalExpand="True">
                 <PanelContainer.PanelOverride>
                     <gfx:StyleBoxFlat
-                        BackgroundColor="{x:Static roadmap:RoadmapColorPallet.VersionCardBackground}"
-                        BorderColor="{x:Static roadmap:RoadmapColorPallet.VersionHeaderBackground}"
-                        BorderThickness="2"
-                        ContentMarginLeftOverride="14"
-                        ContentMarginRightOverride="14"
+                        BackgroundColor="#141418"
+                        BorderColor="#2d2d36"
+                        BorderThickness="1"
+                        ContentMarginLeftOverride="16"
+                        ContentMarginRightOverride="16"
                         ContentMarginTopOverride="10"
                         ContentMarginBottomOverride="10" />
                 </PanelContainer.PanelOverride>
-                <RichTextLabel Name="DescriptionLabel"
-                               HorizontalExpand="True" />
+                <BoxContainer Orientation="Vertical"
+                              HorizontalExpand="True"
+                              SeparationOverride="4">
+                    <Label Name="HeaderTitleLabel"
+                           StyleClasses="LabelHeadingBigger"
+                           HorizontalAlignment="Left"
+                           HorizontalExpand="True" />
+                    <RichTextLabel Name="DescriptionLabel"
+                                   HorizontalExpand="True"
+                                   Modulate="#cfcfe0" />
+                </BoxContainer>
             </PanelContainer>
-            <ScrollContainer Name="FeaturesScroll"
-                             VerticalExpand="True"
-                             HorizontalExpand="True"
-                             HScrollEnabled="False">
-                <GridContainer Name="FeaturesGrid"
-                               Columns="4"
-                               HorizontalExpand="True"
-                               VerticalExpand="False"
-                               Margin="0 4 0 4" />
-            </ScrollContainer>
-            <BoxContainer Orientation="Horizontal"
+
+            <BoxContainer Name="ContentSplit"
+                          Orientation="Horizontal"
+                          HorizontalExpand="True"
+                          VerticalExpand="True"
+                          SeparationOverride="12">
+                <PanelContainer SetWidth="340"
+                                VerticalExpand="True">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat
+                            BackgroundColor="#131316"
+                            BorderColor="#2b2b34"
+                            BorderThickness="1"
+                            ContentMarginLeftOverride="6"
+                            ContentMarginRightOverride="4"
+                            ContentMarginTopOverride="6"
+                            ContentMarginBottomOverride="6" />
+                    </PanelContainer.PanelOverride>
+                    <ScrollContainer Name="FeaturesScroll"
+                                     VerticalExpand="True"
+                                     HorizontalExpand="True"
+                                     HScrollEnabled="False">
+                        <BoxContainer Name="FeaturesList"
+                                      Orientation="Vertical"
+                                      HorizontalExpand="True"
+                                      SeparationOverride="5"
+                                      Margin="0 0 10 0" />
+                    </ScrollContainer>
+                </PanelContainer>
+
+                <PanelContainer Name="DetailPanel"
+                                HorizontalExpand="True"
+                                VerticalExpand="True">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat
+                            BackgroundColor="#151519"
+                            BorderColor="#2d2d36"
+                            BorderThickness="1" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Vertical"
+                                  HorizontalExpand="True"
+                                  VerticalExpand="True"
+                                  SeparationOverride="0">
+                        <PanelContainer Name="DetailAccentBar"
+                                        MinHeight="3"
+                                        MaxHeight="3"
+                                        HorizontalExpand="True">
+                            <PanelContainer.PanelOverride>
+                                <gfx:StyleBoxFlat />
+                            </PanelContainer.PanelOverride>
+                        </PanelContainer>
+                        <BoxContainer Orientation="Vertical"
+                                      HorizontalExpand="True"
+                                      VerticalExpand="True"
+                                      Margin="20 16 14 16"
+                                      SeparationOverride="12">
+                            <BoxContainer Orientation="Vertical"
+                                          HorizontalExpand="True"
+                                          SeparationOverride="6">
+                                <BoxContainer Orientation="Horizontal"
+                                              HorizontalExpand="True">
+                                    <PanelContainer Name="DetailTagBadge"
+                                                    Visible="False">
+                                        <PanelContainer.PanelOverride>
+                                            <gfx:StyleBoxFlat
+                                                BorderThickness="1"
+                                                ContentMarginLeftOverride="8"
+                                                ContentMarginRightOverride="8"
+                                                ContentMarginTopOverride="2"
+                                                ContentMarginBottomOverride="2" />
+                                        </PanelContainer.PanelOverride>
+                                        <Label Name="DetailTagLabel"
+                                               StyleClasses="LabelSubText" />
+                                    </PanelContainer>
+                                </BoxContainer>
+                                <RichTextLabel Name="DetailTitleLabel"
+                                               HorizontalExpand="True" />
+                            </BoxContainer>
+
+                            <PanelContainer MinHeight="1"
+                                            MaxHeight="1"
+                                            HorizontalExpand="True">
+                                <PanelContainer.PanelOverride>
+                                    <gfx:StyleBoxFlat BackgroundColor="#2d2d36" />
+                                </PanelContainer.PanelOverride>
+                            </PanelContainer>
+
+                            <ScrollContainer Name="DetailScroll"
+                                             VerticalExpand="True"
+                                             HorizontalExpand="True"
+                                             HScrollEnabled="False">
+                                <RichTextLabel Name="DetailDescriptionLabel"
+                                               HorizontalExpand="True"
+                                               VerticalAlignment="Top"
+                                               Margin="0 2 10 6" />
+                            </ScrollContainer>
+                        </BoxContainer>
+                    </BoxContainer>
+                </PanelContainer>
+            </BoxContainer>
+
+            <BoxContainer Name="DetailNavBar"
+                          Orientation="Horizontal"
                           HorizontalAlignment="Center"
-                          Margin="0 4 0 0">
-                <Button Name="CloseConfirmButton"
-                        MinWidth="200" />
+                          SeparationOverride="16"
+                          Margin="0 2 0 0">
+                <Button Name="PrevFeatureButton"
+                        Text="{Loc 'sunrise-experimental-build-prev'}"
+                        MinWidth="140" />
+                <Label Name="FeatureCounterLabel"
+                       StyleClasses="LabelSubText"
+                       MinWidth="64"
+                       Align="Center"
+                       VerticalAlignment="Center" />
+                <Button Name="NextFeatureButton"
+                        Text="{Loc 'sunrise-experimental-build-next'}"
+                        MinWidth="140" />
             </BoxContainer>
         </BoxContainer>
     </PanelContainer>
