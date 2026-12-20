@@ -7,4 +7,4 @@ department-cargo = Карго
 department-civilian = Гражданские
 department-command = Командный
 department-service = Сервис
-department-BlueShield = Отдел «Синий щит»
+department-blueshield = Отдел «Синий щит»
