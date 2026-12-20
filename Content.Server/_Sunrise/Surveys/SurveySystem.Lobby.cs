@@ -215,20 +215,11 @@ public sealed partial class SurveySystem
             }
             else if (!visit.AgeChecked && _catalog != null && _catalog.Forms.Any(f => f.MinAccountDays > 0))
             {
-                var user = visit.Session.UserId;
-                visit.Checking = true;
-                Run(client, async () =>
-                {
-                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-                    var created = await _creation.TryGetAccountCreatedTimeAsync(user, timeout.Token);
-                    return new Age(created == null ? null : Math.Max(0, (DateTimeOffset.UtcNow - created.Value).Days));
-                }, age =>
-                {
-                    visit.AccountDays = age?.Days;
-                    visit.AgeChecked = true;
-                    visit.Checking = false;
-                    Serve(visit);
-                });
+                visit.AccountDays = _creation.TryGetAccountAge(visit.Session, out var age)
+                    ? age.Days
+                    : null;
+                visit.AgeChecked = true;
+                Serve(visit);
             }
         }
     }

@@ -26,8 +26,6 @@ public sealed partial class TTSSystem : EntitySystem
     [Dependency] private TTSManager _ttsManager = default!;
     [Dependency] private SharedTransformSystem _xforms = default!;
     [Dependency] private IRobustRandom _rng = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
-    [Dependency] private AnnouncementSpeakerSystem _announcementSpeakerSystem = default!;
     [Dependency] private IServerPreferencesManager _preferencesManager = default!;
     [Dependency] private PlayerCacheManager _playerCacheManager = default!;
     [Dependency] private ISharedPlayerManager _playerManager = default!;
