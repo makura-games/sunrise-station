@@ -15,6 +15,8 @@ GROUPS = {
 tts.client_enabled|Синтез речи
 tts.queue_enabled|Очередь сообщений гарнитуры
 tts.radio_ghost_enabled|Гарнитура в режиме призрака
+tts.lobby_others_enabled|Сообщения других игроков в лобби
+tts.admin_chat_enabled|Сообщения в админ-чате
 tts.volume|Речь сущностей|100
 tts.radio_volume|Гарнитура|100
 tts.announce_volume|Станционные динамики|100
@@ -66,8 +68,23 @@ parallax.low_quality|Упрощённый параллакс
 viewport.scale_render|Изображение высокого разрешения
 viewport.stretch|Растягивать изображение
 viewport.vertical_fit|Подгонять высоту окна просмотра
-sunrise.light_bloom_enabled|Свечение света
+sunrise.light_bloom_enabled|Свечение
+sunrise.light_tonemap|Мягкое освещение
+sunrise.gi|Отражённый свет
+sunrise.gi_emission|Отражённый свет: экраны и лампы
+sunrise.gi_starlight|Отражённый свет: звёздный свет
+sunrise.gi_surface_color|Отражённый свет: цвет поверхностей
+sunrise.scotopic_vision|Сумеречное зрение
+sunrise.vignette|Виньетка
+sunrise.film_grain|Плёночное зерно
+sunrise.dust_motes|Пылинки
+sunrise.heat_haze|Марево
+sunrise.floor_gloss|Блики на полу
+sunrise.soft_fov|Мягкий край обзора
+sunrise.impact_effects|Эффекты урона и взрывов
+sunrise.color_grading|Цветокоррекция тревоги
 display.windowmode|Режим окна
+particles.quality|Качество частиц
 display.max_fps|Ограничение FPS
 display.uiScale|Масштаб интерфейса|100
 light.resolution_scale|Разрешение освещения|100
@@ -76,7 +93,22 @@ viewport.fixed_scale_factor|Масштаб игрового окна
 viewport.width|Ширина игрового окна
 viewport.sharpness_strength|Резкость|10
 viewport.snap_tolerance_margin|Допуск целочисленного масштабирования
-sunrise.light_bloom_strength|Сила свечения|100
+sunrise.light_bloom_strength|Яркость свечения|100
+sunrise.light_bloom_threshold|Порог свечения|100
+sunrise.light_bloom_radius|Радиус свечения
+sunrise.light_boost|Сила света|100
+sunrise.screen_brightness|Яркость изображения|100
+sunrise.gi_rays|Качество отражённого света (лучи)
+sunrise.gi_resolution|Разрешение отражённого света|100
+sunrise.scotopic_vision_strength|Сила сумеречного зрения|100
+sunrise.vignette_strength|Сила виньетки|100
+sunrise.film_grain_strength|Сила плёночного зерна|100
+sunrise.dust_motes_strength|Сила пылинок|100
+sunrise.heat_haze_strength|Сила марева|100
+sunrise.floor_gloss_strength|Сила бликов на полу|100
+sunrise.soft_fov_strength|Сила мягкого края обзора|100
+sunrise.impact_effects_strength|Сила эффектов урона и взрывов|100
+sunrise.color_grading_strength|Сила цветокоррекции тревоги|100
 """,
     "Звук и музыка": """
 audio.hrtf|Объёмный звук HRTF
@@ -235,6 +267,8 @@ def overrides(key):
         names.update(VALUE_NAMES)
     elif key == "display.windowmode":
         names.update({"up_to_0": "Оконный", "up_to_1": "Полноэкранный"})
+    elif key == "particles.quality":
+        names.update({"up_to_0": "Выключены", "up_to_1": "Низкое", "up_to_2": "Среднее", "up_to_3": "Высокое"})
     else:
         previous = None
         scale = FORMATS[key] or 1
@@ -284,7 +318,7 @@ def row(title, collapsed=False):
 
 
 def distribution(key, x, y, overview=False):
-    categorical = KINDS[key] in ("bool", "string") or key == "display.windowmode"
+    categorical = KINDS[key] in ("bool", "string") or key in ("display.windowmode", "particles.quality")
     result = panel("piechart" if categorical else "bargauge", TITLES[key], x, y, 6, 8,
                    [target(f"sum by (value) ({series([key])}) > 0")],
                    "Последний снимок каждого игрока выбранной аудитории. " +
