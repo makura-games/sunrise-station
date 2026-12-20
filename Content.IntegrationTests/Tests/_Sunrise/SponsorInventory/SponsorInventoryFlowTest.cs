@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
+using Content.Client._Sunrise.Sheetlets.SciFiStyle;
+using Content.Client._Sunrise.Sponsor;
 using Content.IntegrationTests.Fixtures;
 using SponsorInventoryUiText = Content.Client._Sunrise.SponsorInventory.SponsorInventoryUiText;
 using Content.IntegrationTests.Fixtures.Attributes;
@@ -19,6 +21,9 @@ using Content.Shared.Preferences.Loadouts;
 using Content.Sunrise.Interfaces.Shared;
 using NUnit.Framework.Interfaces;
 using Robust.Client;
+using Robust.Client.Graphics;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Log;
@@ -119,6 +124,51 @@ public sealed class SponsorInventoryFlowTest : GameTest
         // На сервере пула с приватной частью зарегистрирован настоящий менеджер: его надо вернуть следующим тестам.
         Server.InstanceDependencyCollection.TryResolveType<IServerSponsorInventoryManager>(out var original);
         await Server.WaitPost(() => _serverInventory.SetInventoryManager(original));
+    }
+
+    [Test]
+    public async Task LobbyPreparesStoreBeforeShopTabOpens()
+    {
+        var fake = await InstallManager();
+        await RequestInventory(fake);
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var controller = ui.GetUIController<SponsorWindowUIController>();
+
+        // В тестовом клиенте кадры интерфейса продвигаем вручную. За кадр готовится хотя бы одна карточка.
+        await Client.WaitPost(() =>
+        {
+            foreach (var _ in fake.Catalog.Items)
+                controller.FrameUpdate(default);
+        });
+        await Client.WaitAssertion(() => Assert.That(ui.WindowRoot.Children.OfType<SponsorWindow>(), Is.Empty));
+
+        await Client.WaitPost(controller.OpenWindow);
+        await Client.WaitPost(() =>
+        {
+            foreach (var _ in fake.Catalog.Items)
+                controller.FrameUpdate(default);
+
+            ui.WindowRoot.Children.OfType<SponsorWindow>().Single().StoreCatalogScroll.ForceRunStyleUpdate();
+        });
+        await Client.WaitAssertion(() =>
+        {
+            var window = ui.WindowRoot.Children.OfType<SponsorWindow>().Single();
+            Assert.That(window.MainContent.Visible, Is.True);
+            Assert.That(window.StoreCatalogGrid.ChildCount, Is.EqualTo(fake.Catalog.Items.Count));
+            var scrollbar = window.StoreCatalogScroll.Children.OfType<VScrollBar>().Single();
+            Assert.That(scrollbar.TryGetStyleProperty<StyleBoxFlat>(ScrollBar.StylePropertyGrabber, out var grabber), Is.True);
+            Assert.That(grabber!.BackgroundColor, Is.EqualTo(SciFiPalette.AccentDim));
+
+            var loc = Client.ResolveDependency<ILocalizationManager>();
+            Assert.That(window.StoreFilterList.Children.OfType<Button>().Select(button => button.Text),
+                Is.EqualTo(new[]
+                {
+                    loc.GetString("donation-terminal-shop-filter-any"),
+                    loc.GetString("donation-terminal-shop-filter-not-owned"),
+                    loc.GetString("donation-terminal-shop-filter-owned"),
+                }));
+        });
+        await Client.WaitPost(controller.ToggleWindow);
     }
 
     [Test]
@@ -533,6 +583,7 @@ public sealed class SponsorInventoryFlowTest : GameTest
     [Test]
     public async Task ClientDollTriesItemsOn()
     {
+        EntityUid pin = default;
         await Client.WaitAssertion(() =>
         {
             var inventory = Client.System<InventorySystem>();
@@ -540,19 +591,19 @@ public sealed class SponsorInventoryFlowTest : GameTest
 
             // Кукла лобби и примеряемые предметы живут вне карты.
             var doll = CEntMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
-            var pin = CEntMan.SpawnEntity(PinPrototype, MapCoordinates.Nullspace);
+            pin = CEntMan.SpawnEntity(PinPrototype, MapCoordinates.Nullspace);
             var otherPin = CEntMan.SpawnEntity(OtherLoadout, MapCoordinates.Nullspace);
             var hat = CEntMan.SpawnEntity(HatPrototype, MapCoordinates.Nullspace);
 
             Assert.That(_clientInventory.TryReplaceSlotItem(doll, NeckSlot, pin, force: true), Is.True);
             Assert.That(inventory.TryGetSlotEntity(doll, NeckSlot, out var worn) && worn == pin, Is.True);
 
-            // Замена удаляет вытесненный предмет сразу, иначе он остался бы в кадре предпросмотра.
+            // Слот меняется сразу, а вытесненный предмет удаляется в конце тика через QueueDel.
             Assert.That(_clientInventory.TryReplaceSlotItem(doll, NeckSlot, otherPin, force: true), Is.True);
             Assert.Multiple(() =>
             {
                 Assert.That(inventory.TryGetSlotEntity(doll, NeckSlot, out worn) && worn == otherPin, Is.True);
-                Assert.That(CEntMan.EntityExists(pin), Is.False);
+                Assert.That(CEntMan.IsQueuedForDeletion(pin), Is.True);
             });
 
             // Проверка возможности экипировки тоже проходит для сущности вне карты.
@@ -561,6 +612,9 @@ public sealed class SponsorInventoryFlowTest : GameTest
 
             CEntMan.DeleteEntity(doll);
         });
+
+        await RunTicksSync(1);
+        await Client.WaitAssertion(() => Assert.That(CEntMan.EntityExists(pin), Is.False));
     }
 
     [Test]

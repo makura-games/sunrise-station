@@ -40,6 +40,7 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
         };
 
         var boxSciFiDivider = new StyleBoxFlat(SciFiPalette.BorderDim);
+        var scroll = E<ScrollContainer>().Class(SunriseStyleClass.SciFiScroll);
 
         return
         [
@@ -50,6 +51,20 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
             E<PanelContainer>()
                 .Class(SunriseStyleClass.StyleClassSciFiFrame)
                 .Panel(frame),
+
+            scroll.ParentOf(E<ScrollBar>())
+                .Prop(ScrollBar.StylePropertyTrack, new StyleBoxFlat(SciFiPalette.PanelBackgroundDark)
+                {
+                    BorderColor = SciFiPalette.BorderDim,
+                    BorderThickness = new Thickness(1),
+                })
+                .Prop(ScrollBar.StylePropertyGrabber, MakeScrollGrabber(SciFiPalette.AccentDim)),
+
+            scroll.ParentOf(E<ScrollBar>().Pseudo(ScrollBar.StylePseudoClassHover))
+                .Prop(ScrollBar.StylePropertyGrabber, MakeScrollGrabber(SciFiPalette.Accent)),
+
+            scroll.ParentOf(E<ScrollBar>().Pseudo(ScrollBar.StylePseudoClassGrabbed))
+                .Prop(ScrollBar.StylePropertyGrabber, MakeScrollGrabber(SciFiPalette.Text)),
 
             E<LineEdit>()
                 .Class(SunriseStyleClass.StyleClassSciFiLineEdit)
@@ -425,6 +440,18 @@ public sealed class DonationTerminalSheetlet : Sheetlet<NanotrasenStylesheet>
                 .MinSize(new Vector2(1, 1)),
             E<PanelContainer>().Class(StyleClass.HighDivider).Panel(boxHighDivider),
         ];
+    }
+
+    private static StyleBoxFlat MakeScrollGrabber(Color color)
+    {
+        var grabber = new StyleBoxFlat(color)
+        {
+            BorderColor = SciFiPalette.PanelBackgroundDark,
+            BorderThickness = new Thickness(1),
+        };
+        // Одинаковая область захвата для обеих осей и всех состояний ползунка.
+        grabber.SetContentMarginOverride(StyleBox.Margin.All, 5);
+        return grabber;
     }
 
     private static StyleBoxFlat MakeTabBar()

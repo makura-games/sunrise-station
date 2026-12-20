@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Sunrise.Interfaces.Shared;
 
 namespace Content.Client._Sunrise.Sponsor;
@@ -48,9 +49,13 @@ public sealed partial class SponsorWindow
 
     private void RefreshSponsorTiers(List<SponsorInfo> sponsorTiers)
     {
-        _sponsorTiers.Clear();
-        _sponsorTiers.AddRange(sponsorTiers);
-        RefreshSubscriptionCards();
+        if (!_sponsorTiers.SequenceEqual(sponsorTiers))
+        {
+            _sponsorTiers.Clear();
+            _sponsorTiers.AddRange(sponsorTiers);
+            _subscriptionCardsTier = null;
+        }
+
         RefreshSponsorInfo();
     }
 

@@ -47,6 +47,7 @@
         HorizontalExpand="True"
         MaxHeight="230"
         MinHeight="160"
+        StyleClasses="SciFiScroll"
         VerticalExpand="True"
         VScrollEnabled="True">
         <BoxContainer

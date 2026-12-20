@@ -4,6 +4,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.Sponsor;
 
@@ -18,10 +19,19 @@ public sealed partial class SponsorWindowUIController : UIController, IOnStateEn
     public void OnStateEntered(LobbyState state)
     {
         WarmUpPetPreview();
+        EnsureWindow().BeginLobbyWarmUp();
+    }
+
+    public override void FrameUpdate(FrameEventArgs args)
+    {
+        // Контроллер ведёт одну очередь до открытия и после него.
+        if (_window is { Disposed: false } window)
+            window.ProcessStoreCatalogBuild();
     }
 
     public void OnStateExited(LobbyState state)
     {
+        _window?.EndLobbyWarmUp();
         _window?.Close();
     }
 

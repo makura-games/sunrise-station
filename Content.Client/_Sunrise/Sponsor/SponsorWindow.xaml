@@ -1,6 +1,7 @@
 <s:SponsorWindow
     xmlns="https://spacestation14.io"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:inventory="clr-namespace:Content.Client._Sunrise.SponsorInventory"
     xmlns:s="clr-namespace:Content.Client._Sunrise.Sponsor"
     xmlns:sf="clr-namespace:Content.Client._Sunrise.Sheetlets.SciFiStyle"
     xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
@@ -229,6 +230,7 @@
                                     StyleClasses="LabelHeading"
                                     Text="{Loc 'donation-terminal-benefits'}" />
                                 <ScrollContainer
+                                    StyleClasses="SciFiScroll"
                                     HScrollEnabled="False"
                                     HorizontalExpand="True"
                                     MaxHeight="180"
@@ -445,6 +447,7 @@
                     VerticalExpand="True"
                     Visible="False">
                     <ScrollContainer
+                        StyleClasses="SciFiScroll"
                         HScrollEnabled="True"
                         HorizontalExpand="True"
                         MaxHeight="42"
@@ -456,6 +459,7 @@
                             SeparationOverride="6" />
                     </ScrollContainer>
                     <ScrollContainer
+                        StyleClasses="SciFiScroll"
                         HScrollEnabled="False"
                         HorizontalExpand="True"
                         VerticalExpand="True"
@@ -512,6 +516,7 @@
                             StyleClasses="LabelHeading"
                             Text="{Loc 'donation-terminal-shop-sidebar'}" />
                         <ScrollContainer
+                            StyleClasses="SciFiScroll"
                             HScrollEnabled="False"
                             HorizontalExpand="True"
                             VerticalExpand="True"
@@ -582,6 +587,7 @@
                                 VAlign="Center" />
                         </BoxContainer>
                         <ScrollContainer
+                            StyleClasses="SciFiScroll"
                             Access="Public"
                             HScrollEnabled="False"
                             HorizontalExpand="True"
@@ -678,6 +684,7 @@
                                 Visible="False">
                                 <!-- Прокручивается всё, кроме кнопки покупки: длинные списки не должны её выталкивать. -->
                                 <ScrollContainer
+                                    StyleClasses="SciFiScroll"
                                     HScrollEnabled="False"
                                     HorizontalExpand="True"
                                     VerticalExpand="True"
@@ -698,28 +705,7 @@
                                             MaxWidth="250"
                                             Name="StoreDetailsNameLabel"
                                             StyleClasses="SciFiDetailsTitle" />
-                                        <!-- Вид предмета выделен плашкой рядом с редкостью; у набора вида нет. -->
-                                        <BoxContainer
-                                            HorizontalExpand="True"
-                                            Orientation="Horizontal"
-                                            SeparationOverride="8">
-                                            <PanelContainer
-                                                Access="Public"
-                                                Name="StoreDetailsKindBadge"
-                                                StyleClasses="SponsorInventoryKindBadge"
-                                                VerticalAlignment="Center">
-                                                <Label
-                                                    Access="Public"
-                                                    Margin="6 1 6 1"
-                                                    Name="StoreDetailsKindLabel"
-                                                    Text="" />
-                                            </PanelContainer>
-                                            <Label
-                                                Access="Public"
-                                                Name="StoreDetailsRarityLabel"
-                                                Text=""
-                                                VAlign="Center" />
-                                        </BoxContainer>
+                                        <inventory:SponsorItemDetailsBadges Name="StoreDetailsBadges" />
                                         <BoxContainer
                                             HorizontalExpand="True"
                                             Orientation="Horizontal"
@@ -862,6 +848,7 @@
                         Color="{x:Static sf:SciFiPalette.BorderDim}"
                         Thickness="1" />
                     <ScrollContainer
+                        StyleClasses="SciFiScroll"
                         HScrollEnabled="True"
                         HorizontalExpand="True"
                         VerticalExpand="True"
@@ -908,6 +895,7 @@
                         </BoxContainer>
                     </BoxContainer>
                     <ScrollContainer
+                        StyleClasses="SciFiScroll"
                         HScrollEnabled="False"
                         HorizontalExpand="True"
                         VerticalExpand="True"
@@ -1077,6 +1065,7 @@
                         StyleClasses="LabelHeading"
                         Text="{Loc 'donation-terminal-purchase-result-title'}" />
                     <ScrollContainer
+                        StyleClasses="SciFiScroll"
                         HScrollEnabled="False"
                         HorizontalExpand="True"
                         VerticalExpand="True"

@@ -30,6 +30,7 @@ public sealed partial class SponsorWindow : BaseWindow
     private string _sponsorDonateUrlTemplate = string.Empty;
     private string _sponsorDonateUrl = string.Empty;
     private int _currentSponsorTier;
+    private bool _warmingUp;
 
     public SponsorWindow()
     {
@@ -62,15 +63,48 @@ public sealed partial class SponsorWindow : BaseWindow
 
         BalanceButton.OnPressed += _ => OpenAccountFundsLink();
         InitializeSponsorShopUi();
+    }
 
-        RefreshPlayerInfo();
-        RefreshBindings(_accountBindingsManager?.GetSnapshot() ?? AccountBindingsSnapshot.Unavailable());
+    internal void BeginLobbyWarmUp()
+    {
+        if (IsOpen || _warmingUp)
+            return;
+
+        BindSponsorInventory();
+        _warmingUp = true;
+
+        // Данные уже запрашивает InventoryUIController. Ответы на покупки оставляем до открытия окна.
+        _sponsorInventory.InventoryDataChanged += WarmUpStore;
+        WarmUpStore();
+    }
+
+    private void WarmUpStore()
+    {
+        RefreshSponsorOverview();
+        if (_sponsorInventory.HasInventoryData)
+            RefreshStoreCatalog();
+        else
+            InvalidateStoreCatalog();
+
+        Measure(Vector2Helpers.Infinity);
+    }
+
+    internal void EndLobbyWarmUp()
+    {
+        if (!_warmingUp)
+            return;
+
+        _sponsorInventory.InventoryDataChanged -= WarmUpStore;
+        _warmingUp = false;
+        if (!IsOpen)
+            InvalidateStoreCatalog();
     }
 
     protected override void EnteredTree()
     {
         base.EnteredTree();
 
+        EndLobbyWarmUp();
         SubscribeExternalSources();
         RefreshExternalData();
     }
@@ -81,6 +115,7 @@ public sealed partial class SponsorWindow : BaseWindow
 
         ClearSponsorTierDetailsPreviews();
         UnsubscribeExternalSources();
+        InvalidateStoreCatalog();
     }
 
     private void SubscribeExternalSources()
@@ -121,17 +156,25 @@ public sealed partial class SponsorWindow : BaseWindow
 
     private void RefreshExternalData()
     {
+        RefreshSponsorOverview();
+        _accountBindingsManager?.RequestBindingsRefresh();
+        RefreshSponsorShopUi();
+    }
+
+    private void RefreshSponsorOverview()
+    {
         RefreshPlayerInfo();
         RefreshBindings(_accountBindingsManager?.GetSnapshot() ?? AccountBindingsSnapshot.Unavailable());
         RefreshSponsorDonateUrl();
+        RefreshBalance();
 
         if (_sponsorsManager != null)
             RefreshSponsorTiers(_sponsorsManager.GetSponsorTiers());
         else
+        {
             SetSubscriptionText(Loc.GetString("donation-terminal-unavailable"));
-
-        _accountBindingsManager?.RequestBindingsRefresh();
-        RefreshSponsorShopUi();
+            RefreshSubscriptionCards();
+        }
     }
 
     protected override DragMode GetDragModeFor(Vector2 relativeMousePos)

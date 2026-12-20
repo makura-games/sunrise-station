@@ -19,11 +19,11 @@ public sealed partial class SponsorWindow
 {
     // Витрина магазина: разделы, отбор, карточки и панель подробностей. Сами позиции собирает SponsorStoreCatalog.
     private const int StoreItemColumns = 5;
-    private const int StorePackColumns = 3;
+    private const int StorePackColumns = 4;
 
     // Карточки спавнят сущности предпросмотра, поэтому каталог в сотни позиций показывается страницами.
-    private const int StoreItemsPerPage = 30;
-    private const int StorePacksPerPage = 12;
+    private const int StoreItemsPerPage = 60;
+    private const int StorePacksPerPage = 24;
     private const int StoreDepartmentAny = 0;
 
     // Длинная подпись выбранного пункта растянула бы кнопку списка, а с ней и боковую панель.
@@ -242,7 +242,6 @@ public sealed partial class SponsorWindow
 
         AddStoreFilterButton(SponsorStoreFilter.All, "donation-terminal-shop-filter-any");
         AddStoreFilterButton(SponsorStoreFilter.NotOwned, "donation-terminal-shop-filter-not-owned");
-        AddStoreFilterButton(SponsorStoreFilter.Purchasable, "donation-terminal-shop-filter-purchasable");
         AddStoreFilterButton(SponsorStoreFilter.Owned, "donation-terminal-shop-filter-owned");
         UpdateStoreFilterButtons();
     }
@@ -284,6 +283,7 @@ public sealed partial class SponsorWindow
     {
         button.AddStyleClass(SunriseStyleClass.StyleClassSciFiOptionButton);
         button.OptionStyleClasses.Add(SunriseStyleClass.StyleClassSciFiOptionItem);
+        button.OptionsScroll.AddStyleClass(SunriseStyleClass.SciFiScroll);
 
         // Фон списка лежит во всплывающем окне вне дерева кнопки, поэтому класс вешается прямо на него.
         if (button.OptionsScroll.Parent is not { } popup)
@@ -421,21 +421,24 @@ public sealed partial class SponsorWindow
         RefreshStoreCatalog();
     }
 
+    private void InvalidateStoreCatalog()
+    {
+        _storeCatalogDirty = true;
+        _storeCardBuildQueue.Clear();
+        _storeCards.Clear();
+        StoreCatalogGrid.RemoveAllChildren();
+        StoreDetailsPreviewHost.RemoveAllChildren();
+    }
+
     private void RefreshStoreCatalog()
     {
-        // Карточки спавнят сущности предпросмотра, поэтому вне вкладки магазина сборка откладывается до её показа.
-        if (!ShopContent.Visible)
-        {
-            _storeCatalogDirty = true;
+        InvalidateStoreCatalog();
+        if (!_warmingUp && !ShopContent.Visible)
             return;
-        }
 
         _storeCatalogDirty = false;
         RefreshStoreSections();
 
-        StoreCatalogGrid.RemoveAllChildren();
-        _storeCards.Clear();
-        _storeCardBuildQueue.Clear();
         var previous = _selectedStoreEntry;
         var packs = _storeSection.Category == SponsorStoreCategory.Packs;
 
@@ -449,7 +452,6 @@ public sealed partial class SponsorWindow
                 _storeFilter,
                 StoreSearch.Text,
                 _storeSection.Kind,
-                _sponsorInventory.GetBalance(),
                 _storeSort,
                 GetStoreItemFilter())));
 
@@ -467,8 +469,6 @@ public sealed partial class SponsorWindow
             _storeCardBuildQueue.Enqueue(_storeEntries[i]);
         }
 
-        ProcessStoreCatalogBuild();
-
         StoreDepartmentBlock.Visible = !packs;
         StoreEmptyLabel.Visible = _storeEntries.Count == 0;
         StoreEmptyLabel.Text = Loc.GetString(GetStoreEmptyTextKey());
@@ -480,21 +480,36 @@ public sealed partial class SponsorWindow
             ("total", pageCount));
         StorePagePrevButton.Disabled = _storePage == 0;
         StorePageNextButton.Disabled = _storePage >= pageCount - 1;
-        RefreshStoreDetails();
+        if (!_warmingUp)
+            RefreshStoreDetails();
     }
 
-    private void ProcessStoreCatalogBuild()
+    internal void ProcessStoreCatalogBuild()
     {
-        if (!ShopContent.Visible || _storeCardBuildQueue.Count == 0)
+        if (_storeCatalogDirty || (!_warmingUp && !IsOpen))
             return;
 
-        // Цена карточки сильно зависит от предпросмотра, поэтому ограничиваем время кадра, а не число карточек.
+        var attached = StoreCatalogGrid.ChildCount;
+        if (_storeCardBuildQueue.Count == 0 && (_warmingUp || attached == _storeCards.Count))
+            return;
+
+        // В лобби готовим карточки вне дерева. При подключении к сетке создаются сущности
+        // предпросмотра, поэтому эту часть тоже распределяем по кадрам во время открытия.
         var start = Stopwatch.GetTimestamp();
-        while (_storeCardBuildQueue.TryDequeue(out var entry))
+        while (true)
         {
-            var card = CreateStoreCard(entry);
-            _storeCards.Add((entry, card));
-            StoreCatalogGrid.AddChild(card);
+            if (!_warmingUp && attached < _storeCards.Count)
+                StoreCatalogGrid.AddChild(_storeCards[attached++].Card);
+            else if (_storeCardBuildQueue.TryDequeue(out var entry))
+            {
+                var card = CreateStoreCard(entry);
+                if (_warmingUp)
+                    card.Measure(Vector2Helpers.Infinity);
+
+                _storeCards.Add((entry, card));
+            }
+            else
+                break;
 
             if (Stopwatch.GetElapsedTime(start) >= StoreCatalogBuildFrameBudget)
                 break;
@@ -520,10 +535,6 @@ public sealed partial class SponsorWindow
 
         if (entry.Kind == SponsorStoreEntryKind.Pack)
         {
-            var buyText = Loc.GetString(entry.Owned
-                ? "donation-terminal-owned-short"
-                : "donation-terminal-buy");
-
             // У набора с обложкой показывается она, иначе предметы сменяют друг друга.
             var previewItems = entry.PreviewItem != null
                 ? new SponsorInventoryItemInfo[] { entry.PreviewItem }
@@ -536,15 +547,8 @@ public sealed partial class SponsorWindow
                 placeholders[i] = SponsorInventoryUiText.GetKindName(previewItems[i].Kind);
             }
 
-            var packCard = new SponsorStorePackCard(
-                entry,
-                visuals,
-                placeholders,
-                buyText,
-                !CanBuyStoreEntry(entry),
-                selected);
+            var packCard = new SponsorStorePackCard(entry, visuals, placeholders, selected);
             packCard.OnSelected += () => SelectStoreEntry(entry);
-            packCard.OnBuyPressed += () => ShowPurchaseConfirmation(entry);
             return packCard;
         }
 
@@ -655,12 +659,10 @@ public sealed partial class SponsorWindow
         StoreDetailsNameLabel.SetMessage(FormattedMessage.FromUnformatted(entry.Name), SciFiPalette.Text);
         StoreDetailsNameLabel.ToolTip = entry.Name;
         SetCurrencyPriceRow(StoreDetailsPriceLabel, StoreDetailsPriceIcon, StoreDetailsPriceValueLabel, entry.Price);
-        StoreDetailsKindBadge.Visible = entry.Kind == SponsorStoreEntryKind.Item;
-        if (entry.Kind == SponsorStoreEntryKind.Item)
-            StoreDetailsKindLabel.Text = SponsorInventoryUiText.GetKindName(entry.Items[0].Kind);
-
-        StoreDetailsRarityLabel.Text = SponsorInventoryUiText.GetRarityName(entry.Rarity);
-        SponsorStoreUiText.ApplyRarity(StoreDetailsRarityLabel, entry.Rarity);
+        var kindName = entry.Kind == SponsorStoreEntryKind.Item
+            ? SponsorInventoryUiText.GetKindName(entry.Items[0].Kind)
+            : null;
+        StoreDetailsBadges.SetDetails(kindName, entry.Rarity);
         SponsorStoreUiText.ApplyState(StoreDetailsStateLabel, entry, _sponsorInventory.PlaytimeProgress);
         StoreDetailsScopeValue.Text = SponsorInventoryUiText.GetScopeText(entry.Network);
         StoreDetailsTierValue.SetMessage(
@@ -771,6 +773,7 @@ public sealed partial class SponsorWindow
 
             host.AddChild(new ScrollContainer
             {
+                StyleClasses = { SunriseStyleClass.SciFiScroll },
                 SetSize = new Vector2(previewSize, previewSize),
                 HScrollEnabled = false,
                 VScrollEnabled = true,

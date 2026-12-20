@@ -24,7 +24,7 @@ public sealed partial class SponsorWindow
     private readonly Dictionary<string, SponsorStoreEquipmentGroup> _storeEquipmentGroups = new();
     private readonly List<DepartmentPrototype> _storeDepartments = new();
 
-    // Система пересоздаётся при каждом подключении, поэтому ссылка обновляется при каждом открытии окна.
+    // Система пересоздаётся при каждом подключении, поэтому обновляем ссылку перед прогревом и открытием.
     private SunriseInventorySystem _sponsorInventory = default!;
     private SponsorInventoryItemVisuals _itemVisuals = default!;
     private ISponsorStoreTextSource _storeText = default!;
@@ -63,19 +63,24 @@ public sealed partial class SponsorWindow
         PopulateStoreDepartments();
     }
 
-    private void SubscribeSponsorShopUi()
+    private void BindSponsorInventory()
     {
         var sponsorInventory = _entity.System<SunriseInventorySystem>();
-        if (!ReferenceEquals(sponsorInventory, _sponsorInventory))
-        {
-            // Окно пережило переподключение: выбранные позиции относятся к каталогу прежнего сервера.
-            _sponsorInventory = sponsorInventory;
-            _selectedStoreEntry = null;
-            _pendingPurchaseEntry = null;
-            if (PurchaseConfirmationContent.Visible || PurchaseResultContent.Visible)
-                SelectTab(_purchaseReturnTab);
-        }
+        if (ReferenceEquals(sponsorInventory, _sponsorInventory))
+            return;
 
+        // Окно пережило переподключение: выбранные позиции относятся к каталогу прежнего сервера.
+        _sponsorInventory = sponsorInventory;
+        _storeCatalogDirty = true;
+        _selectedStoreEntry = null;
+        _pendingPurchaseEntry = null;
+        if (PurchaseConfirmationContent.Visible || PurchaseResultContent.Visible)
+            SelectTab(_purchaseReturnTab);
+    }
+
+    private void SubscribeSponsorShopUi()
+    {
+        BindSponsorInventory();
         _sponsorInventory.InventoryDataChanged += OnSponsorInventoryDataChanged;
         _sponsorInventory.InventoryPurchaseResultReceived += OnSponsorInventoryPurchaseResult;
     }
@@ -88,16 +93,20 @@ public sealed partial class SponsorWindow
 
     private void RefreshSponsorShopUi()
     {
-        RefreshBalance();
-        RefreshStoreCatalog();
+        var preloaded = !_storeCatalogDirty && _sponsorInventory.HasInventoryData;
+        if (preloaded)
+            RefreshStoreDetails();
+        else
+            RefreshStoreCatalog();
+
         RefreshPurchaseConfirmation();
-        RefreshSubscriptionCards();
 
         // Ответ на покупку мог прийти, пока окно было закрыто: состояние уже применено, остаётся показать итог.
         if (_sponsorInventory.TryTakeUnseenPurchaseResult(out var result))
             OnSponsorInventoryPurchaseResult(result);
 
-        _sponsorInventory.RequestInitialData();
+        if (!preloaded)
+            _sponsorInventory.RequestInitialData();
     }
 
     private void OnSponsorInventoryDataChanged()

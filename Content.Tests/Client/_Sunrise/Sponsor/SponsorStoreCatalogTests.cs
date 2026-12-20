@@ -191,15 +191,15 @@ public sealed class SponsorStoreCatalogTests
     }
 
     [Test]
-    public void PurchasableFilterNeedsSufficientKnownBalance()
+    public void NotOwnedFilterKeepsItemsAboveBalance()
     {
-        var query = new SponsorStoreQuery(SponsorStoreCategory.Items, SponsorStoreFilter.Purchasable, Balance: 60);
+        var entries = Build(new SponsorStoreQuery(SponsorStoreCategory.Items, SponsorStoreFilter.NotOwned));
+        var hat = entries.Single(entry => entry.Id == Hat);
 
         Assert.Multiple(() =>
         {
-            Assert.That(Build(query).Select(e => e.Id), Is.EqualTo(new[] { Voice, Pet, Cloak }));
-            Assert.That(Build(query, Entry("1", Voice)).Select(e => e.Id), Is.EqualTo(new[] { Pet, Cloak }));
-            Assert.That(Build(query with { Balance = null }), Is.Empty);
+            Assert.That(SponsorStoreCatalog.CanBuy(hat, 60), Is.False);
+            Assert.That(SponsorStoreCatalog.CanBuy(hat, 100), Is.True);
         });
     }
 

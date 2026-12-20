@@ -1,5 +1,4 @@
 using Content.Client._Sunrise.Sheetlets;
-using Content.Client._Sunrise.Sponsor;
 using Content.Client.Stylesheets;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Client.UserInterface;
@@ -208,10 +207,7 @@ public sealed partial class InventoryWindow
 
         EntriesDetailsName.SetMessage(
             FormattedMessage.FromMarkupPermissive($"[bold]{FormattedMessage.EscapeText(owned.Name)}[/bold]"));
-        EntriesDetailsKind.Text = kindName;
-
-        EntriesDetailsRarity.Text = SponsorInventoryUiText.GetRarityName(item.Rarity);
-        SponsorStoreUiText.ApplyRarity(EntriesDetailsRarity, item.Rarity);
+        EntriesDetailsBadges.SetDetails(kindName, item.Rarity);
         EntriesDetailsScope.Text = SponsorInventoryUiText.GetScopeText(item.Network);
 
         foreach (var entry in owned.Entries)

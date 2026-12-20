@@ -23,7 +23,6 @@ public sealed partial class SponsorStorePackCard : ContainerButton
     private int _cycleIndex;
 
     public event Action? OnSelected;
-    public event Action? OnBuyPressed;
 
     /// <param name="visuals">Изображения для показа по кругу: одно у набора с назначенной обложкой.</param>
     /// <param name="placeholders">Подписи вместо отсутствующих изображений, по одной на каждое.</param>
@@ -31,8 +30,6 @@ public sealed partial class SponsorStorePackCard : ContainerButton
         SponsorStoreEntry entry,
         SponsorInventoryItemVisual[] visuals,
         string[] placeholders,
-        string buyText,
-        bool buyDisabled,
         bool selected)
     {
         RobustXamlLoader.Load(this);
@@ -56,10 +53,6 @@ public sealed partial class SponsorStorePackCard : ContainerButton
             ("total", entry.TotalItemCount));
 
         PackPrice.Text = Math.Max(entry.Price, 0).ToString();
-
-        BuyButton.Text = buyText;
-        BuyButton.Disabled = buyDisabled;
-        BuyButton.OnPressed += _ => OnBuyPressed?.Invoke();
 
         OnPressed += _ => OnSelected?.Invoke();
     }

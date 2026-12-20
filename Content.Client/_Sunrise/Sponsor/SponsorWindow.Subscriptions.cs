@@ -7,8 +7,14 @@ namespace Content.Client._Sunrise.Sponsor;
 
 public sealed partial class SponsorWindow
 {
+    private int? _subscriptionCardsTier;
+
     private void RefreshSubscriptionCards()
     {
+        if (_subscriptionCardsTier == _currentSponsorTier)
+            return;
+
+        _subscriptionCardsTier = _currentSponsorTier;
         SubscriptionCards.RemoveAllChildren();
 
         var tiers = GetVisibleSponsorTiers();

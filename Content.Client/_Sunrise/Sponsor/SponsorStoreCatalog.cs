@@ -18,7 +18,6 @@ public enum SponsorStoreCategory : byte
 public enum SponsorStoreFilter : byte
 {
     All,
-    Purchasable,
     Owned,
     NotOwned,
 }
@@ -79,14 +78,12 @@ public interface ISponsorStoreTextSource
 /// Условия отбора позиций витрины.
 /// </summary>
 /// <param name="ItemKind">Ограничение по виду предмета; на наборы не действует.</param>
-/// <param name="Balance">Баланс игрока или null, если он неизвестен: тогда купить нельзя ничего.</param>
 /// <param name="ItemFilter">Дополнительный отбор предметов, например по подразделу или профессии; на наборы не действует.</param>
 public readonly record struct SponsorStoreQuery(
     SponsorStoreCategory Category,
     SponsorStoreFilter Filter = SponsorStoreFilter.All,
     string? Search = null,
     SponsorInventoryItemKind? ItemKind = null,
-    int? Balance = null,
     SponsorStoreSort Sort = SponsorStoreSort.PriceAscending,
     Func<SponsorInventoryItemInfo, bool>? ItemFilter = null);
 
@@ -388,7 +385,7 @@ public static class SponsorStoreCatalog
 
     public static bool Matches(SponsorStoreEntry entry, SponsorStoreQuery query)
     {
-        return MatchesSearch(entry, query.Search) && MatchesFilter(entry, query.Filter, query.Balance);
+        return MatchesSearch(entry, query.Search) && MatchesFilter(entry, query.Filter);
     }
 
     public static bool MatchesSearch(SponsorStoreEntry entry, string? search)
@@ -412,11 +409,10 @@ public static class SponsorStoreCatalog
         return false;
     }
 
-    public static bool MatchesFilter(SponsorStoreEntry entry, SponsorStoreFilter filter, int? balance)
+    public static bool MatchesFilter(SponsorStoreEntry entry, SponsorStoreFilter filter)
     {
         return filter switch
         {
-            SponsorStoreFilter.Purchasable => CanBuy(entry, balance),
             SponsorStoreFilter.Owned => entry.Owned,
             SponsorStoreFilter.NotOwned => !entry.Owned,
             _ => true,

@@ -40,7 +40,7 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
 
     public void OnStateExited(LobbyState state)
     {
-        _sponsorInventory.InventoryDataChanged -= OnInventoryDataChanged;
+        _sponsorInventory?.InventoryDataChanged -= OnInventoryDataChanged;
         CloseWindow();
     }
 

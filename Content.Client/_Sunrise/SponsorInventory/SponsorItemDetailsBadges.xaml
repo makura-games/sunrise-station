@@ -1,0 +1,20 @@
+<ui:SponsorItemDetailsBadges xmlns="https://spacestation14.io"
+                             xmlns:ui="clr-namespace:Content.Client._Sunrise.SponsorInventory"
+                             HorizontalExpand="True">
+    <WrapContainer Name="Row"
+                   LayoutAxis="Horizontal"
+                   CrossSeparationOverride="4"
+                   SeparationOverride="8">
+        <PanelContainer Name="KindBadge"
+                        Access="Internal"
+                        StyleClasses="SponsorInventoryKindBadge"
+                        VerticalAlignment="Center">
+            <Label Name="KindLabel"
+                   Access="Internal"
+                   Margin="6 1 6 1"/>
+        </PanelContainer>
+        <Label Name="RarityLabel"
+               Access="Internal"
+               VAlign="Center"/>
+    </WrapContainer>
+</ui:SponsorItemDetailsBadges>

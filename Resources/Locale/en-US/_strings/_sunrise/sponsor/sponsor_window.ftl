@@ -51,7 +51,6 @@ donation-terminal-shop-group-shoes = Shoes
 donation-terminal-shop-group-other = Other
 donation-terminal-shop-filter-any = All
 donation-terminal-shop-filter-not-owned = Not purchased
-donation-terminal-shop-filter-purchasable = Affordable
 donation-terminal-shop-filter-owned = Purchased
 donation-terminal-shop-sort-rarity = Rarest first
 donation-terminal-shop-sort-price-ascending = Cheapest first

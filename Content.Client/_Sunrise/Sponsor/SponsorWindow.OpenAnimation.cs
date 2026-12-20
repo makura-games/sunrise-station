@@ -38,7 +38,6 @@ public sealed partial class SponsorWindow
     {
         base.FrameUpdate(args);
         ProcessSponsorTierDetailsBuild();
-        ProcessStoreCatalogBuild();
         UpdateSponsorTierPreviewDirections(args.DeltaSeconds);
 
         if (_openAnimationQueued)

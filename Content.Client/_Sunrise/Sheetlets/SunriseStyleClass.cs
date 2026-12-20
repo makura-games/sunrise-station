@@ -23,6 +23,7 @@ public static class SunriseStyleClass
     public const string StyleClassSciFiFrameBackground = "SciFiFrameBackground";
     public const string StyleClassSciFiFrame = "SciFiFramePanel";
     public const string StyleClassSciFiLineEdit = "SciFiLineEdit";
+    public const string SciFiScroll = "SciFiScroll";
     public const string StyleClassSciFiButton = "SciFiButton";
     public const string StyleClassSciFiDonateButton = "SciFiDonateButton";
     public const string StyleClassSciFiButtonIcon = "SciFiButtonIcon";

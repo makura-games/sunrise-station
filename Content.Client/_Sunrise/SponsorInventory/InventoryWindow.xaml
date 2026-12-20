@@ -286,16 +286,7 @@
                                         <RichTextLabel Name="EntriesDetailsName"
                                                        HorizontalExpand="True"
                                                        MaxWidth="270"/>
-                                        <BoxContainer Orientation="Horizontal"
-                                                      SeparationOverride="8">
-                                            <PanelContainer StyleClasses="SponsorInventoryKindBadge"
-                                                            VerticalAlignment="Center">
-                                                <Label Name="EntriesDetailsKind"
-                                                       Margin="6 1 6 1"/>
-                                            </PanelContainer>
-                                            <Label Name="EntriesDetailsRarity"
-                                                   VAlign="Center"/>
-                                        </BoxContainer>
+                                        <ui:SponsorItemDetailsBadges Name="EntriesDetailsBadges"/>
                                         <Label Name="EntriesDetailsScope"
                                                StyleClasses="LabelSubText"/>
                                         <cc:HSeparator Margin="0 4 0 4"/>
