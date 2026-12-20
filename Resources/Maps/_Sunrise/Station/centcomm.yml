@@ -88238,7 +88238,6 @@ entities:
         entity_storage: !type:Container
           ents:
           - 11246
-          - 11244
           - 11243
           - 11242
           - 11241
@@ -101674,12 +101673,6 @@ entities:
       canCollide: False
     - type: InsideEntityStorage
       storage: 11240
-  - uid: 11245
-    components:
-    - type: Transform
-      parent: 11244
-    - type: Physics
-      canCollide: False
   - uid: 11246
     components:
     - type: Transform
@@ -137050,10 +137043,6 @@ entities:
       severity: Major
     - type: InsideEntityStorage
       storage: 11209
-    - type: Physics
-      canCollide: False
-    - type: InsideEntityStorage
-      storage: 11240
 - proto: WeaponPulseCarbine
   entities:
   - uid: 11217
