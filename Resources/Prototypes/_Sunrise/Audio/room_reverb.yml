@@ -4,24 +4,135 @@
   minRoomTiles: 18
   maxSearchTiles: 220
   maxSoftnessCutoff: 0.55
+  maxVacuumExposure: 0.15
   tiers:
-    # Средние отсеки (лаборатории, медотсек, шлюзовые)
     - maxTiles: 35
       preset: Room
       decayScale: 0.7
       delayScale: 0.75
-    # Просторные коридоры и холлы
-    - maxTiles: 75
-      preset: Generic
+    - maxTiles: 80
+      preset: Hallway
       decayScale: 0.85
       delayScale: 0.9
-    # Большие залы и технические помещения
-    - maxTiles: 135
+    - maxTiles: 140
       preset: Generic
       decayScale: 1.15
       delayScale: 1.1
-    # Огромные ангары и пустые склады — глубокое эхо
     - maxTiles: 220
+      preset: Arena
+      decayScale: 0.75
+      delayScale: 1.15
+
+- type: roomReverb
+  id: Technical
+  amount: 0.55
+  minRoomTiles: 16
+  maxSearchTiles: 220
+  maxSoftnessCutoff: 0.6
+  maxVacuumExposure: 0.15
+  tiers:
+    - maxTiles: 35
+      preset: FactorySmallRoom
+      decayScale: 0.85
+      delayScale: 0.85
+    - maxTiles: 85
+      preset: FactoryMediumRoom
+      decayScale: 0.95
+      delayScale: 1.0
+    - maxTiles: 150
+      preset: FactoryLargeRoom
+      decayScale: 1.0
+      delayScale: 1.1
+    - maxTiles: 220
+      preset: Hangar
+      decayScale: 0.65
+      delayScale: 1.15
+
+- type: roomReverb
+  id: Sterile
+  amount: 0.5
+  minRoomTiles: 16
+  maxSearchTiles: 220
+  maxSoftnessCutoff: 0.5
+  maxVacuumExposure: 0.1
+  tiers:
+    - maxTiles: 40
       preset: Bathroom
-      decayScale: 1.4
-      delayScale: 1.25
+      decayScale: 0.65
+      delayScale: 0.75
+    - maxTiles: 95
+      preset: Bathroom
+      decayScale: 0.9
+      delayScale: 0.9
+    - maxTiles: 220
+      preset: StoneRoom
+      decayScale: 0.85
+      delayScale: 1.05
+
+- type: roomReverb
+  id: Soft
+  amount: 0.3
+  minRoomTiles: 24
+  maxSearchTiles: 220
+  maxSoftnessCutoff: 0.55
+  maxVacuumExposure: 0.1
+  tiers:
+    - maxTiles: 50
+      preset: LivingRoom
+      decayScale: 0.75
+      delayScale: 0.8
+    - maxTiles: 120
+      preset: CarpetedHallway
+      decayScale: 1.0
+      delayScale: 0.9
+    - maxTiles: 220
+      preset: Room
+      decayScale: 1.1
+      delayScale: 1.0
+
+- type: roomReverb
+  id: Hall
+  amount: 0.5
+  minRoomTiles: 20
+  maxSearchTiles: 220
+  maxSoftnessCutoff: 0.6
+  maxVacuumExposure: 0.12
+  tiers:
+    - maxTiles: 50
+      preset: StoneRoom
+      decayScale: 0.8
+      delayScale: 0.85
+    - maxTiles: 120
+      preset: ConcertHall
+      decayScale: 0.85
+      delayScale: 1.0
+    - maxTiles: 220
+      preset: Auditorium
+      decayScale: 0.9
+      delayScale: 1.1
+      
+- type: roomReverb
+  id: Critical
+  amount: 0.45
+  minRoomTiles: 1
+  maxSearchTiles: 220
+  maxSoftnessCutoff: 1.0
+  maxVacuumExposure: 1.0
+  tiers:
+    - maxTiles: 220
+      preset: Underwater
+      decayScale: 0.85
+      delayScale: 1.0
+
+- type: roomReverb
+  id: Vacuum
+  amount: 0.35
+  minRoomTiles: 1
+  maxSearchTiles: 220
+  maxSoftnessCutoff: 1.0
+  maxVacuumExposure: 1.0
+  tiers:
+    - maxTiles: 220
+      preset: LivingRoom
+      decayScale: 0.7
+      delayScale: 0.65

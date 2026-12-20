@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Audio;
 
 /// <summary>
-/// Прототип акустических параметров помещений и градаций реверберации по площади комнаты.
+/// Прототип акустических параметров помещений, зон и градаций реверберации по площади комнаты.
 /// </summary>
 [Prototype]
 public sealed partial class RoomReverbPrototype : IPrototype
@@ -12,7 +12,37 @@ public sealed partial class RoomReverbPrototype : IPrototype
     /// <summary>
     /// Идентификатор прототипа реверберации по умолчанию.
     /// </summary>
+
+    /// <summary>
+    /// Идентификатор прототипа реверберации для критического состояния персонажа.
+    /// </summary>
+    public static readonly ProtoId<RoomReverbPrototype> Critical = "Critical";
+
+    /// <summary>
+    /// Идентификатор прототипа реверберации внутри скафандра в открытом космосе.
+    /// </summary>
+    public static readonly ProtoId<RoomReverbPrototype> Vacuum = "Vacuum";
     public static readonly ProtoId<RoomReverbPrototype> Default = "Default";
+
+    /// <summary>
+    /// Идентификатор прототипа реверберации для инженерных, грузовых и технических отсеков.
+    /// </summary>
+    public static readonly ProtoId<RoomReverbPrototype> Technical = "Technical";
+
+    /// <summary>
+    /// Идентификатор прототипа реверберации для медицинских, научных и стерильных помещений.
+    /// </summary>
+    public static readonly ProtoId<RoomReverbPrototype> Sterile = "Sterile";
+
+    /// <summary>
+    /// Идентификатор прототипа реверберации для жилых и ковровых помещений.
+    /// </summary>
+    public static readonly ProtoId<RoomReverbPrototype> Soft = "Soft";
+
+    /// <summary>
+    /// Идентификатор прототипа реверберации для просторных залов, церкви и мостика.
+    /// </summary>
+    public static readonly ProtoId<RoomReverbPrototype> Hall = "Hall";
 
     /// <inheritdoc />
     [IdDataField]
@@ -34,7 +64,7 @@ public sealed partial class RoomReverbPrototype : IPrototype
     /// Минимальная площадь комнаты в тайлах, начиная с которой активируется эхо.
     /// </summary>
     [DataField]
-    public int MinRoomTiles = 4;
+    public int MinRoomTiles = 18;
 
     /// <summary>
     /// Максимальный радиус поиска тайлов при определении площади помещения.
@@ -43,10 +73,16 @@ public sealed partial class RoomReverbPrototype : IPrototype
     public int MaxSearchTiles = 220;
 
     /// <summary>
-    /// Порог мягкости обстановки, выше которого эхо полностью подавляется (например, в комнатах с коврами и мебелью).
+    /// Порог мягкости обстановки, выше которого эхо полностью подавляется.
     /// </summary>
     [DataField]
     public float MaxSoftnessCutoff = 0.55f;
+
+    /// <summary>
+    /// Максимально допустимая доля открытых в космос границ помещения, при которой сохраняется атмосфера для эха.
+    /// </summary>
+    [DataField]
+    public float MaxVacuumExposure = 0.15f;
 
     /// <summary>
     /// Возвращает подходящий акустический профиль для указанной площади помещения.
@@ -92,5 +128,6 @@ public sealed partial class RoomReverbTier
     /// Множитель задержки ранних и поздних отражений от стен.
     /// </summary>
     [DataField]
-    public float DelayScale = 3f;
+    public float DelayScale = 1f;
+
 }

@@ -3,8 +3,11 @@ using Content.Shared._Sunrise.CCVar;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Climbing.Components;
 using Content.Shared.Doors.Components;
+using Content.Shared.Inventory;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
+using Content.Shared.Pinpointer;
 using Content.Shared.Speech;
 using Robust.Client.Audio;
 using Robust.Client.Player;
@@ -21,14 +24,15 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
+
 namespace Content.Client._Sunrise.Audio;
 
 /// <summary>
-/// Клиентская система динамической реверберации, изменяющая звучание в зависимости от размера помещения, обстановки и близости к стенам.
+/// Клиентская система динамической реверберации, определяющая тип акустической зоны
+/// по маякам навигации и покрытиям, площадь помещения и степень поглощения звука обстановкой.
 /// </summary>
 public sealed partial class RoomReverbSystem : EntitySystem
 {
-    // Основная клиентская логика расчёта геометрии помещений, обстановки и управления эффектами OpenAL EFX.
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -38,21 +42,22 @@ public sealed partial class RoomReverbSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IConsoleHost _console = default!;
     [Dependency] private SharedMapSystem _maps = default!;
-    [Dependency] private EntityQuery<AirlockComponent> _airlockQuery = default!;
-    [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!;
-    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
-
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     private const float MinDiffusion = 0.9f;
     private const float MaxReflectionGain = 1f;
     private const int SoftRadius = 4;
-    private const int WallScanRadius = 3;
     private const float SeatSoftness = 0.04f;
     private const float TableSoftness = 0.02f;
     private const float MaxSoftness = 0.6f;
+    private const int ChurnLimit = 200;
 
     private static readonly TimeSpan DoorwayHold = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan EnvironmentInterval = TimeSpan.FromSeconds(0.45);
+    private static readonly TimeSpan ZoneScanInterval = TimeSpan.FromSeconds(0.45);
+    private static readonly TimeSpan SoftnessInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ChurnInterval = TimeSpan.FromSeconds(5);
+
     private static readonly Vector2i[] CardinalDirs =
     [
         new(1, 0),
@@ -61,16 +66,25 @@ public sealed partial class RoomReverbSystem : EntitySystem
         new(0, -1),
     ];
 
+    private EntityQuery<AirlockComponent> _airlockQuery;
+    private EntityQuery<DoorComponent> _doorQuery;
+    private EntityQuery<PhysicsComponent> _physicsQuery;
+    private EntityQuery<NavMapBeaconComponent> _beaconQuery;
+
     private TimeSpan _lastInRoom;
-    private TimeSpan _nextEnvironmentCheck;
-    private int _cachedRoomSize;
-    private bool _efxUnsupported;
+    private TimeSpan _nextZoneScan;
+    private TimeSpan _nextSoftnessScan;
+    private TimeSpan _nextChurnReport;
+
+    private RoomZoneSnapshot _cachedZone;
     private float _cachedSoftness;
-    private float _cachedWallProximity;
+    private bool _efxUnsupported;
+    private int _applyCalls;
+
     private EntityUid? _lastGrid;
     private Vector2i _lastTile;
 
-    private readonly Dictionary<int, bool> _softTiles = [];
+    private readonly Dictionary<int, TileAcousticKind> _tileKinds = [];
     private readonly HashSet<Entity<StrapComponent>> _seats = [];
     private readonly HashSet<Entity<ClimbableComponent>> _tables = [];
     private readonly HashSet<string> _dryFiles = [];
@@ -83,7 +97,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
     private ReverbSettings? _current;
 
     /// <summary>
-    /// Принудительные настройки реверберации для отладки.
+    /// Принудительные параметры реверберации для отладки через консольную команду.
     /// </summary>
     public ReverbSettings? Forced;
 
@@ -104,6 +118,11 @@ public sealed partial class RoomReverbSystem : EntitySystem
         UpdatesOutsidePrediction = true;
         UpdatesAfter.Add(typeof(AudioSystem));
 
+        _airlockQuery = GetEntityQuery<AirlockComponent>();
+        _doorQuery = GetEntityQuery<DoorComponent>();
+        _physicsQuery = GetEntityQuery<PhysicsComponent>();
+        _beaconQuery = GetEntityQuery<NavMapBeaconComponent>();
+
         if (!_cfg.IsCVarRegistered(SunriseCCVars.RoomReverbVolume.Name))
         {
             _cfg.RegisterCVar(
@@ -113,7 +132,9 @@ public sealed partial class RoomReverbSystem : EntitySystem
         }
 
         Subs.CVar(_cfg, SunriseCCVars.RoomReverbVolume, value => _volume = value, true);
-        SubscribeLocalEvent<LocalPlayerDetachedEvent>(_ => Clear());
+
+        SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnPlayerDetached);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnProtoReload);
 
         if (!_console.AvailableCommands.ContainsKey("reverb_debug"))
             _console.RegisterCommand("reverb_debug", OnReverbDebugCommand);
@@ -131,7 +152,35 @@ public sealed partial class RoomReverbSystem : EntitySystem
         Clear(deleteSlot: true);
     }
 
-    [SubscribeLocalEvent]
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        UpdateZoneCache();
+        UpdateSoftnessCache();
+
+        var wanted = Forced ?? GetWanted();
+
+        if (wanted != null)
+            _lastInRoom = _timing.RealTime;
+        else if (_volume > 0f && _current != null && IsBetweenRooms() && _timing.RealTime < _lastInRoom + DoorwayHold)
+            wanted = _current;
+
+        ReportChurn();
+
+        if (wanted == null)
+        {
+            Clear();
+            return;
+        }
+
+        TryUpdateReverb(wanted.Value);
+    }
+    private void OnPlayerDetached(LocalPlayerDetachedEvent args)
+    {
+        Clear(deleteSlot: true);
+    }
+
     private void OnProtoReload(PrototypesReloadedEventArgs args)
     {
         if (!args.WasModified<SpeechSoundsPrototype>() && !args.WasModified<SoundCollectionPrototype>())
@@ -152,67 +201,50 @@ public sealed partial class RoomReverbSystem : EntitySystem
         if (args.Length > 0 && args[0] == "force")
         {
             Forced = Forced == null
-                ? new ReverbSettings("Bathroom", 1.5f, 2.5f, 1.2f, 1.5f)
+                ? new ReverbSettings("Bathroom", 1.5f, 2.5f, 1.2f)
                 : null;
             shell.WriteLine($"Forced reverb: {(Forced != null ? "ON (Bathroom)" : "OFF")}");
             return;
         }
 
-        shell.WriteLine($"RoomSize={_cachedRoomSize}, Softness={_cachedSoftness:F2}, WallProx={_cachedWallProximity:F2}, Current={_current?.Preset ?? "NONE"}, Sources={AttachedSources}, Volume={_volume:F2}");
+        shell.WriteLine(
+            $"Zone={_cachedZone.ReverbId}, Beacon={_cachedZone.BeaconLabel ?? "NONE"}, RoomSize={_cachedZone.RoomSize}, " +
+            $"VacuumExp={_cachedZone.VacuumExposure:F2}, Softness={_cachedSoftness:F2}, Current={_current?.Preset ?? "NONE"}, " +
+            $"Sources={AttachedSources}, Volume={_volume:F2}");
     }
 
     /// <summary>
-    /// Вычисляет целевые параметры реверберации для текущего положения слушателя.
+    /// Пытается применить целевые параметры реверберации и подключить активные источники звука.
     /// </summary>
-    /// <returns>Параметры реверберации или <see langword="null"/>, если эффект не требуется.</returns>
-    public ReverbSettings? GetWanted(RoomReverbPrototype reverb)
+    /// <returns><see langword="true"/>, если эффект успешно применён; иначе <see langword="false"/>.</returns>
+    public bool TryUpdateReverb(ReverbSettings settings)
     {
-        if (!CanApplyReverb(reverb))
-            return null;
+        if (!CanApplySettings(settings))
+            return false;
 
-        var tier = reverb.TierFor(_cachedRoomSize);
-        var damping = MathF.Round((1f - _cachedSoftness) * 10f) / 10f;
-
-        var wallReflectionBoost = 1f + (_cachedWallProximity * 0.45f);
-        var wallDelayFactor = 1f - (_cachedWallProximity * 0.35f);
-
-        return new ReverbSettings(
-            tier.Preset,
-            reverb.Amount * _volume * damping,
-            tier.DecayScale * (0.5f + (0.5f * damping)),
-            tier.DelayScale * wallDelayFactor,
-            wallReflectionBoost);
+        DoApplySettings(settings);
+        return true;
     }
-    public override void FrameUpdate(float frameTime)
+
+    /// <summary>
+    /// Проверяет возможность инициализации слота OpenAL EFX и применения параметров реверберации.
+    /// </summary>
+    /// <returns><see langword="true"/>, если слот готов к работе; иначе <see langword="false"/>.</returns>
+    public bool CanApplySettings(ReverbSettings settings)
     {
-        base.FrameUpdate(frameTime);
+        if (_volume <= 0f)
+            return false;
 
-        if (!_proto.TryIndex(RoomReverbPrototype.Default, out var reverbProto) || reverbProto.Tiers.Count == 0)
-        {
-            Clear();
-            return;
-        }
+        return TryEnsureSlot();
+    }
 
-        UpdateEnvironmentCache(reverbProto);
-
-        var wanted = Forced ?? GetWanted(reverbProto);
-
-        if (wanted != null)
-            _lastInRoom = _timing.RealTime;
-        else if (_volume > 0f && _current != null && IsInDoorway() && _timing.RealTime < _lastInRoom + DoorwayHold)
-            wanted = _current;
-
-        if (wanted == null)
-        {
-            Clear();
-            return;
-        }
-
-        if (!TryEnsureSlot())
-            return;
-
-        if (wanted != _current)
-            ApplyReverb(wanted.Value);
+    /// <summary>
+    /// Применяет параметры реверберации к слоту OpenAL EFX и привязывает активные звуковые источники.
+    /// </summary>
+    public void DoApplySettings(ReverbSettings settings)
+    {
+        if (settings != _current)
+            ApplyReverb(settings);
 
         if (_current == null)
         {
@@ -223,12 +255,88 @@ public sealed partial class RoomReverbSystem : EntitySystem
         AttachActiveSources();
     }
 
-    private bool CanApplyReverb(RoomReverbPrototype reverb)
+    /// <summary>
+    /// Вычисляет целевые параметры реверберации для текущей акустической зоны и положения слушателя.
+    /// </summary>
+    /// <returns>Параметры реверберации <see cref="ReverbSettings"/> или <see langword="null"/>, если эффект не требуется.</returns>
+    public ReverbSettings? GetWanted()
     {
-        if (_volume <= 0f || _cachedRoomSize < reverb.MinRoomTiles)
-            return false;
+        if (_volume <= 0f)
+            return null;
+
+        if (_player.LocalEntity is { } local)
+        {
+            if (_mobState.IsCritical(local) &&
+                _proto.TryIndex(RoomReverbPrototype.Critical, out var critReverb) &&
+                critReverb.Tiers.Count > 0)
+            {
+                var critTier = critReverb.TierFor(1);
+                return new ReverbSettings(
+                    critTier.Preset,
+                    critReverb.Amount * _volume,
+                    critTier.DecayScale,
+                    critTier.DelayScale);
+            }
+
+            if (_cachedZone.RoomSize <= 0 &&
+                !_cachedZone.IsDoorway &&
+                _inventory.TryGetSlotEntity(local, "head", out _) &&
+                _proto.TryIndex(RoomReverbPrototype.Vacuum, out var vacReverb) &&
+                vacReverb.Tiers.Count > 0)
+            {
+                var vacTier = vacReverb.TierFor(1);
+                return new ReverbSettings(
+                    vacTier.Preset,
+                    vacReverb.Amount * _volume,
+                    vacTier.DecayScale,
+                    vacTier.DelayScale);
+            }
+        }
+
+        var reverbId = string.IsNullOrEmpty(_cachedZone.ReverbId.Id)
+            ? RoomReverbPrototype.Default
+            : _cachedZone.ReverbId;
+
+        if (!_proto.TryIndex(reverbId, out var reverb) || reverb.Tiers.Count == 0)
+        {
+            if (!_proto.TryIndex(RoomReverbPrototype.Default, out reverb) || reverb.Tiers.Count == 0)
+                return null;
+        }
+
+        if (_cachedZone.RoomSize < reverb.MinRoomTiles)
+            return null;
+
+        if (_cachedZone.VacuumExposure > reverb.MaxVacuumExposure)
+            return null;
 
         if (_cachedSoftness >= reverb.MaxSoftnessCutoff)
+            return null;
+
+        var tier = reverb.TierFor(_cachedZone.RoomSize);
+        var damping = MathF.Round((1f - _cachedSoftness) * 10f) / 10f;
+
+        return new ReverbSettings(
+            tier.Preset,
+            reverb.Amount * _volume * damping,
+            tier.DecayScale * (0.5f + (0.5f * damping)),
+            tier.DelayScale);
+    }
+
+    private void ReportChurn()
+    {
+        if (_timing.RealTime < _nextChurnReport)
+            return;
+
+        if (_applyCalls > ChurnLimit)
+            Log.Warning($"Room reverb churn: {_applyCalls} preset changes in the last {ChurnInterval.TotalSeconds} s");
+
+        _applyCalls = 0;
+        _nextChurnReport = _timing.RealTime + ChurnInterval;
+    }
+
+    private bool IsBetweenRooms()
+    {
+        if (_cachedZone.RoomSize > 0 || !_cachedZone.IsDoorway)
             return false;
 
         return IsOnValidGrid();
@@ -240,20 +348,22 @@ public sealed partial class RoomReverbSystem : EntitySystem
             return false;
 
         var xform = Transform(player);
-        return xform.GridUid != null && TryComp<MapGridComponent>(xform.GridUid, out _);
+        return xform.GridUid != null && HasComp<MapGridComponent>(xform.GridUid);
     }
 
-    private void UpdateEnvironmentCache(RoomReverbPrototype reverb)
+    private void UpdateZoneCache()
     {
         if (_player.LocalEntity is not { } player)
+        {
+            _cachedZone = default;
+            _lastGrid = null;
             return;
+        }
 
         var xform = Transform(player);
         if (xform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
         {
-            _cachedRoomSize = 0;
-            _cachedSoftness = 0f;
-            _cachedWallProximity = 0f;
+            _cachedZone = default;
             _lastGrid = null;
             return;
         }
@@ -261,24 +371,54 @@ public sealed partial class RoomReverbSystem : EntitySystem
         var currentTile = _maps.TileIndicesFor(gridUid, grid, xform.Coordinates);
         var tileChanged = _lastGrid != gridUid || _lastTile != currentTile;
 
-        if (!tileChanged && _timing.RealTime < _nextEnvironmentCheck)
+        if (!tileChanged && _timing.RealTime < _nextZoneScan)
             return;
 
         _lastGrid = gridUid;
         _lastTile = currentTile;
-        _nextEnvironmentCheck = _timing.RealTime + EnvironmentInterval;
+        _nextZoneScan = _timing.RealTime + ZoneScanInterval;
 
-        _cachedRoomSize = CalculateRoomSize(gridUid, grid, currentTile, reverb.MaxSearchTiles);
-        _cachedSoftness = CalculateSoftness(gridUid, grid, xform.Coordinates, currentTile);
-        _cachedWallProximity = CalculateWallProximity(gridUid, grid, currentTile);
+        var maxSearch = _proto.TryIndex(RoomReverbPrototype.Default, out var defaultProto)
+            ? defaultProto.MaxSearchTiles
+            : 220;
+
+        _cachedZone = AnalyzeRoomZone(gridUid, grid, currentTile, maxSearch);
     }
-    private int CalculateRoomSize(EntityUid gridUid, MapGridComponent grid, Vector2i startTile, int maxTiles)
+
+    private void UpdateSoftnessCache()
+    {
+        if (_timing.RealTime < _nextSoftnessScan)
+            return;
+
+        _nextSoftnessScan = _timing.RealTime + SoftnessInterval;
+
+        if (_player.LocalEntity is not { } player)
+        {
+            _cachedSoftness = 0f;
+            return;
+        }
+
+        var xform = Transform(player);
+        if (xform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
+        {
+            _cachedSoftness = 0f;
+            return;
+        }
+
+        var center = _maps.TileIndicesFor(gridUid, grid, xform.Coordinates);
+        _cachedSoftness = CalculateSoftness(gridUid, grid, xform.Coordinates, center);
+    }
+
+    private RoomZoneSnapshot AnalyzeRoomZone(EntityUid gridUid, MapGridComponent grid, Vector2i startTile, int maxTiles)
     {
         if (!_maps.TryGetTileRef(gridUid, grid, startTile, out var startRef) || startRef.Tile.IsEmpty)
-            return 0;
+            return default;
 
-        if (IsTileBlocked(gridUid, grid, startTile))
-            return 0;
+        if (IsDoorwayTile(gridUid, grid, startTile))
+            return new RoomZoneSnapshot(0, RoomReverbPrototype.Default, 0f, IsDoorway: true, BeaconLabel: null);
+
+        if (IsWallTile(gridUid, grid, startTile))
+            return default;
 
         _visitedTiles.Clear();
         _bfsQueue.Clear();
@@ -286,9 +426,35 @@ public sealed partial class RoomReverbSystem : EntitySystem
         _visitedTiles.Add(startTile);
         _bfsQueue.Enqueue(startTile);
 
+        var techTiles = 0;
+        var sterileTiles = 0;
+        var softTiles = 0;
+        var vacuumEdges = 0;
+        var closedEdges = 0;
+        string? beaconLabel = null;
+
         while (_bfsQueue.Count > 0 && _visitedTiles.Count < maxTiles)
         {
             var current = _bfsQueue.Dequeue();
+
+            if (beaconLabel == null)
+                beaconLabel = FindBeaconLabelOnTile(gridUid, grid, current);
+
+            if (_maps.TryGetTileRef(gridUid, grid, current, out var curRef) && !curRef.Tile.IsEmpty)
+            {
+                switch (GetTileAcousticKind(curRef.Tile.TypeId))
+                {
+                    case TileAcousticKind.Technical:
+                        techTiles++;
+                        break;
+                    case TileAcousticKind.Sterile:
+                        sterileTiles++;
+                        break;
+                    case TileAcousticKind.Soft:
+                        softTiles++;
+                        break;
+                }
+            }
 
             foreach (var dir in CardinalDirs)
             {
@@ -296,60 +462,132 @@ public sealed partial class RoomReverbSystem : EntitySystem
                 if (_visitedTiles.Contains(next))
                     continue;
 
-                if (IsTileBlocked(gridUid, grid, next))
+                if (IsRoomBoundary(gridUid, grid, next))
+                {
+                    closedEdges++;
                     continue;
+                }
 
                 if (!_maps.TryGetTileRef(gridUid, grid, next, out var tileRef) || tileRef.Tile.IsEmpty)
-                    return 0;
+                {
+                    vacuumEdges++;
+                    continue;
+                }
 
                 _visitedTiles.Add(next);
                 _bfsQueue.Enqueue(next);
             }
         }
 
-        return _visitedTiles.Count;
+        var roomSize = _visitedTiles.Count;
+        var totalEdges = vacuumEdges + closedEdges;
+        var vacuumExposure = totalEdges > 0 ? vacuumEdges / (float)totalEdges : 0f;
+        var zoneId = ResolveZonePrototype(beaconLabel, roomSize, techTiles, sterileTiles, softTiles);
+
+        return new RoomZoneSnapshot(roomSize, zoneId, vacuumExposure, IsDoorway: false, BeaconLabel: beaconLabel);
     }
-
-    private float CalculateWallProximity(EntityUid gridUid, MapGridComponent grid, Vector2i center)
-    {
-        var nearestDist = WallScanRadius + 1;
-
-        for (var x = -WallScanRadius; x <= WallScanRadius; x++)
-        {
-            for (var y = -WallScanRadius; y <= WallScanRadius; y++)
-            {
-                if (x == 0 && y == 0)
-                    continue;
-
-                var dist = Math.Max(Math.Abs(x), Math.Abs(y));
-                if (dist >= nearestDist)
-                    continue;
-
-                var checkTile = center + new Vector2i(x, y);
-                if (IsTileBlocked(gridUid, grid, checkTile))
-                    nearestDist = dist;
-            }
-        }
-
-        if (nearestDist > WallScanRadius)
-            return 0f;
-
-        return Math.Clamp(1f - ((nearestDist - 1f) / WallScanRadius), 0f, 1f);
-    }
-
-    private bool IsTileBlocked(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    private string? FindBeaconLabelOnTile(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
         foreach (var ent in _maps.GetAnchoredEntities(gridUid, grid, tile))
         {
-            if (_doorQuery.TryComp(ent, out var door))
-            {
-                if (door.State != DoorState.Open)
-                    return true;
-
+            if (!_beaconQuery.TryComp(ent, out var beacon) || !beacon.Enabled)
                 continue;
-            }
 
-            if (_airlockQuery.HasComp(ent))
+            if (!string.IsNullOrWhiteSpace(beacon.Text))
+                return beacon.Text;
+
+            if (beacon.DefaultText != null)
+                return Loc.GetString(beacon.DefaultText.Value);
+
+            var name = MetaData(ent).EntityName;
+            if (!string.IsNullOrWhiteSpace(name))
+                return name;
+        }
+
+        return null;
+    }
+
+    private ProtoId<RoomReverbPrototype> ResolveZonePrototype(
+        string? beaconLabel,
+        int roomSize,
+        int techTiles,
+        int sterileTiles,
+        int softTiles)
+    {
+        if (!string.IsNullOrWhiteSpace(beaconLabel))
+        {
+            if (ContainsAny(beaconLabel, "Chapel", "Church", "Court", "Bridge", "Library", "Церков", "Храм", "Суд", "Мостик", "Библиотек"))
+                return RoomReverbPrototype.Hall;
+
+            if (ContainsAny(beaconLabel, "Engi", "Atmos", "Tech", "Cargo", "Mining", "Salvage", "Shuttle", "Arrivals", "Evac", "Инженер", "Атмос", "Тех", "Карго", "Шахт", "Утил", "Шаттл", "Прибыт", "Эвак"))
+                return RoomReverbPrototype.Technical;
+
+            if (ContainsAny(beaconLabel, "Med", "Chem", "Viro", "Genet", "Sci", "Lab", "Kitchen", "Hydro", "Мед", "Хим", "Виро", "Генет", "Науч", "Лаб", "Кухн", "Гидро"))
+                return RoomReverbPrototype.Sterile;
+
+            if (ContainsAny(beaconLabel, "Dorm", "Bar", "Crew", "Cap", "HoP", "HoS", "CMO", "CE", "RD", "QM", "Дорм", "Кают", "Бар", "Жилой"))
+                return RoomReverbPrototype.Soft;
+        }
+
+        if (roomSize <= 0)
+            return RoomReverbPrototype.Default;
+
+        var threshold = roomSize * 0.4f;
+
+        if (softTiles >= threshold && softTiles >= techTiles && softTiles >= sterileTiles)
+            return RoomReverbPrototype.Soft;
+
+        if (sterileTiles >= threshold && sterileTiles >= techTiles)
+            return RoomReverbPrototype.Sterile;
+
+        if (techTiles >= threshold)
+            return RoomReverbPrototype.Technical;
+
+        return RoomReverbPrototype.Default;
+    }
+
+    private static bool ContainsAny(string text, params string[] tokens)
+    {
+        foreach (var token in tokens)
+        {
+            if (text.Contains(token, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool IsDoorwayTile(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    {
+        foreach (var ent in _maps.GetAnchoredEntities(gridUid, grid, tile))
+        {
+            if (_doorQuery.HasComp(ent) || _airlockQuery.HasComp(ent))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool IsWallTile(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    {
+        foreach (var ent in _maps.GetAnchoredEntities(gridUid, grid, tile))
+        {
+            if (_physicsQuery.TryComp(ent, out var physics) &&
+                physics.CanCollide &&
+                (physics.CollisionLayer & (int)CollisionGroup.Impassable) != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsRoomBoundary(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    {
+        foreach (var ent in _maps.GetAnchoredEntities(gridUid, grid, tile))
+        {
+            if (_doorQuery.HasComp(ent) || _airlockQuery.HasComp(ent))
                 return true;
 
             if (_physicsQuery.TryComp(ent, out var physics) &&
@@ -362,15 +600,6 @@ public sealed partial class RoomReverbSystem : EntitySystem
 
         return false;
     }
-
-    private bool IsInDoorway()
-    {
-        if (_cachedRoomSize > 0)
-            return false;
-
-        return IsOnValidGrid();
-    }
-
 
     private float CalculateSoftness(EntityUid gridUid, MapGridComponent grid, EntityCoordinates coords, Vector2i center)
     {
@@ -385,7 +614,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
                     continue;
 
                 total++;
-                if (IsSoftTile(tile.Tile.TypeId))
+                if (GetTileAcousticKind(tile.Tile.TypeId) == TileAcousticKind.Soft)
                     soft++;
             }
         }
@@ -402,17 +631,45 @@ public sealed partial class RoomReverbSystem : EntitySystem
         return Math.Clamp(softness, 0f, MaxSoftness);
     }
 
-    private bool IsSoftTile(int typeId)
+    private TileAcousticKind GetTileAcousticKind(int typeId)
     {
-        if (_softTiles.TryGetValue(typeId, out var soft))
-            return soft;
+        if (_tileKinds.TryGetValue(typeId, out var cached))
+            return cached;
 
-        soft = _tileDefs[typeId] is ContentTileDefinition { FootstepSounds: SoundCollectionSpecifier { Collection: { } collection } }
-            && (collection == "FootstepCarpet" || collection == "FootstepGrass");
-        _softTiles[typeId] = soft;
-        return soft;
+        var kind = TileAcousticKind.Standard;
+
+        if (_tileDefs[typeId] is ContentTileDefinition def)
+        {
+            var id = def.ID;
+            var collectionId = (def.FootstepSounds as SoundCollectionSpecifier)?.Collection.ToString();
+
+            if (collectionId is "FootstepCarpet" or "FootstepGrass" ||
+                id.Contains("Carpet", StringComparison.OrdinalIgnoreCase) ||
+                id.Contains("Wood", StringComparison.OrdinalIgnoreCase))
+            {
+                kind = TileAcousticKind.Soft;
+            }
+            else if (id.Contains("White", StringComparison.OrdinalIgnoreCase) ||
+                     id.Contains("Sterile", StringComparison.OrdinalIgnoreCase) ||
+                     id.Contains("Hospital", StringComparison.OrdinalIgnoreCase) ||
+                     id.Contains("Kitchen", StringComparison.OrdinalIgnoreCase) ||
+                     id.Contains("Freezer", StringComparison.OrdinalIgnoreCase))
+            {
+                kind = TileAcousticKind.Sterile;
+            }
+            else if (collectionId is "FootstepHull" or "FootstepCatwalk" ||
+                     id.Contains("Plating", StringComparison.OrdinalIgnoreCase) ||
+                     id.Contains("Tech", StringComparison.OrdinalIgnoreCase) ||
+                     id.Contains("Catwalk", StringComparison.OrdinalIgnoreCase) ||
+                     id.Contains("Lattice", StringComparison.OrdinalIgnoreCase))
+            {
+                kind = TileAcousticKind.Technical;
+            }
+        }
+
+        _tileKinds[typeId] = kind;
+        return kind;
     }
-
     private void RebuildDryFiles()
     {
         _dryFiles.Clear();
@@ -490,6 +747,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
         _audio.SetEffectPreset(_effect.Value, effect, ScalePreset(preset, settings));
         _audio.SetEffect(_auxiliary.Value, auxiliary, _effect.Value);
         _current = settings;
+        _applyCalls++;
     }
 
     private void AttachActiveSources()
@@ -560,7 +818,7 @@ public sealed partial class RoomReverbSystem : EntitySystem
         DecayTime = Math.Clamp(preset.DecayTime * settings.DecayScale, 0.1f, 20f),
         DecayHFRatio = preset.DecayHFRatio,
         DecayLFRatio = preset.DecayLFRatio,
-        ReflectionsGain = MathF.Min(preset.ReflectionsGain * settings.WallReflectionBoost, MaxReflectionGain),
+        ReflectionsGain = MathF.Min(preset.ReflectionsGain, MaxReflectionGain),
         ReflectionsDelay = Math.Clamp(preset.ReflectionsDelay * settings.DelayScale, 0f, 0.3f),
         ReflectionsPan = preset.ReflectionsPan,
         LateReverbGain = MathF.Min(preset.LateReverbGain, MaxReflectionGain),
@@ -576,6 +834,21 @@ public sealed partial class RoomReverbSystem : EntitySystem
         RoomRolloffFactor = preset.RoomRolloffFactor,
         DecayHFLimit = preset.DecayHFLimit,
     };
+
+    private enum TileAcousticKind : byte
+    {
+        Standard,
+        Technical,
+        Sterile,
+        Soft,
+    }
+
+    private readonly record struct RoomZoneSnapshot(
+        int RoomSize,
+        ProtoId<RoomReverbPrototype> ReverbId,
+        float VacuumExposure,
+        bool IsDoorway,
+        string? BeaconLabel);
 }
 
 /// <summary>
@@ -585,5 +858,6 @@ public record struct ReverbSettings(
     string Preset,
     float Amount,
     float DecayScale,
-    float DelayScale,
-    float WallReflectionBoost);
+    float DelayScale);
+
+
