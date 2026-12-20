@@ -7,4 +7,3 @@ department-cargo = Cargo
 department-civilian = Civilian
 department-command = Command
 department-service = Service
-department-blueshield = Blue Shield
