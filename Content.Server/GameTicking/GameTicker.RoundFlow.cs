@@ -161,7 +161,7 @@ namespace Content.Server.GameTicking
 
             for (var i = 0; i < maps.Count; i++)
             {
-                // Sunrise added start - при ошибке предзагрузки карты чистим созданную карту и перезапускаем раунд (или ставим на паузу без EXCEPTION_TOLERANCE), чтобы не уходить в бесконечный цикл утечки памяти.
+                // Sunrise added start - при ошибке предзагрузки карты чистим созданную карту и перезапускаем раунд, чтобы не уходить в бесконечный цикл утечки памяти.
                 var mapId = MapId.Nullspace;
                 try
                 {
@@ -172,7 +172,6 @@ namespace Content.Server.GameTicking
                     if (mapId != MapId.Nullspace && _map.MapExists(mapId))
                         _map.DeleteMap(mapId);
 
-#if EXCEPTION_TOLERANCE
                     if (!_startingRound)
                     {
                         _roundStartFailCount++;
@@ -190,9 +189,6 @@ namespace Content.Server.GameTicking
                         RestartRound();
                         return;
                     }
-#else
-                    PauseStart(true);
-#endif
                     throw;
                 }
                 // Sunrise added end
