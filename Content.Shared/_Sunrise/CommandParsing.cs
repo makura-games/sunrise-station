@@ -1,7 +1,7 @@
 using System.Text;
 using Robust.Shared.Collections;
 
-namespace Robust.Shared.Utility
+namespace Content.Shared._Sunrise
 {
     public static class SunriseCommandParsing
     {
