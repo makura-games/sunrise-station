@@ -244,7 +244,7 @@ public sealed partial class SurveySystem
             }
         }
 
-        if (!visit.Auto || forms.Any(f => f.AutoOpen) && _cfg.GetCVar(Vars.SurveysAutoOpen))
+        if (!visit.Auto || forms.Length > 0 && _cfg.GetCVar(Vars.SurveysAutoOpen))
         {
             Send(new AvailableSurveysEvent(forms, visit.Auto, result)
             {
