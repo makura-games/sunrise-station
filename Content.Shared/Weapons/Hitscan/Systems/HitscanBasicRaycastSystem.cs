@@ -78,6 +78,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             Hitscan = ent.Owner,
             Shooter = args.Shooter,
             HitEntity = result?.HitEntity,
+            HitPosition = result?.HitPos, // Sunrise added - размещаем пробоины со стороны попадания луча
         };
 
         var attemptEvent = new AttemptHitscanRaycastFiredEvent { Data = data };
