@@ -3,7 +3,7 @@
   components:
   - type: FlippableStructure
     delay: 3
-    unflipDelay: 6
+    unflipDelay: 3
     coverChance: 0.6
     flippedLayer:
     - TableLayer
