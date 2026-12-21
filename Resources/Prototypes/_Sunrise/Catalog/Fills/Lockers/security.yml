@@ -112,19 +112,6 @@
 # region SMGs safes
 
 - type: entity
-  parent: GunSafeBaseSecure
-  id: GunSafeSubMachineGunVector
-  name: safe
-  suffix: Vector
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: MagazinePistolSubMachineGun
-          amount: 6
-
-- type: entity
   parent: GunSafeBaseSecureSunrise
   id: GunSafeSubMachineGunDrozdMk2
   name: safe
@@ -185,19 +172,6 @@
       - id: MagazinePistolSubMachineGunTopMounted
       - id: MagazineBoxPistol40SP
       - id: MagazineBoxPistolSP
-
-- type: entity
-  parent: GunSafeBaseSecure
-  id: GunSafeSubMachineGunSP91RC
-  name: safe
-  suffix: SP91RC
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: MagazinePistolSubMachineGun
-          amount: 4
 
 # region Rifles safes
 - type: entity
@@ -759,8 +733,6 @@
       weight: 50
       children:
       - id: GunSafeSubMachineGunWt550
-      - id: GunSafeSubMachineGunSP91RC
-      - id: GunSafeSubMachineGunVector
     - !type:GroupSelector
       weight: 5
       children:

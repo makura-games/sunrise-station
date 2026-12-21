@@ -74,6 +74,20 @@
                         Text="0 %" />
                 </ProgressBar>
             </GridContainer>
+            <!-- Sunrise added start - таймеры для специализированных интерфейсов. -->
+            <GridContainer Name="TimerRows"
+                Columns="2"
+                Visible="False">
+                <Label Name="CycleLabel"
+                    Text="{Loc 'pirate-research-data-siphon-ui-cycle'}"
+                    StyleClasses="highlight" />
+                <Label Name="CycleEtaLabel" />
+                <Label Name="CooldownLabel"
+                    Text="{Loc 'pirate-research-data-siphon-ui-cooldown'}"
+                    StyleClasses="highlight" />
+                <Label Name="CooldownEtaLabel" />
+            </GridContainer>
+            <!-- Sunrise added end -->
         </BoxContainer>
         <PanelContainer
             StyleClasses="BackgroundPanelDark"

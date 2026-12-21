@@ -30,16 +30,8 @@ ent-GunSafePistolM1984 = safe
     .suffix = M1984
     .desc = { ent-GunSafeBaseSecure.desc }
 
-ent-GunSafeSubMachineGunVector = safe
-    .suffix = Vector
-    .desc = { ent-GunSafe.desc }
-
 ent-GunSafeSubMachineGunDrozdMk2 = safe
     .suffix = Drozd Mk2, SUNRISE
-    .desc = { ent-GunSafeBaseSecure.desc }
-
-ent-GunSafeSubMachineGunSP91RC = safe
-    .suffix = SP91RC, SUNRISE
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafeRifleM16A4 = safe

@@ -20,15 +20,42 @@ public sealed partial class PowerChargeWindow : FancyWindow
         OffButton.Group = _buttonGroup;
     }
 
-    public void UpdateWindow(PowerChargeBoundUserInterface bui, string title)
+    // Sunrise edit start - переиспользуем окно в специализированных интерфейсах.
+    public void UpdateWindow(EntityUid owner, Action<bool> setPowerSwitch, string title)
     {
         Title = title;
 
-        OnButton.OnPressed += _ => bui.SetPowerSwitch(true);
-        OffButton.OnPressed += _ => bui.SetPowerSwitch(false);
+        OnButton.OnPressed += _ => setPowerSwitch(true);
+        OffButton.OnPressed += _ => setPowerSwitch(false);
 
-        EntityView.SetEntity(bui.Owner);
+        EntityView.SetEntity(owner);
     }
+    // Sunrise edit end
+
+    // Sunrise added start - таймеры и состояние пиратского сифона.
+    public void SetTimerRows(short cycleEtaSeconds, short cooldownEtaSeconds)
+    {
+        TimerRows.Visible = true;
+        CycleEtaLabel.Text = FormatEta(cycleEtaSeconds);
+        CooldownEtaLabel.Text = FormatEta(cooldownEtaSeconds);
+        CycleLabel.Visible = cycleEtaSeconds >= 0;
+        CycleEtaLabel.Visible = cycleEtaSeconds >= 0;
+        CooldownLabel.Visible = cooldownEtaSeconds >= 0;
+        CooldownEtaLabel.Visible = cooldownEtaSeconds >= 0;
+    }
+
+    public void SetStatus(string status)
+    {
+        StatusLabel.Text = status;
+    }
+
+    private static string FormatEta(short seconds)
+    {
+        return seconds >= 0
+            ? Loc.GetString("power-charge-window-eta-value", ("left", TimeSpan.FromSeconds(seconds)))
+            : Loc.GetString("power-charge-window-eta-none");
+    }
+    // Sunrise added end
 
     public void UpdateState(PowerChargeState state)
     {

@@ -1211,7 +1211,7 @@ ClothingBackpackDuffelWeaponSubMachineGunMP7Filled: null
 GunSafeEnergyGunPistolSecurity: null
 GunSafeEnergyGun: null
 GunSafeEnergyGunSMG: null
-GunSafeSubMachineGunMP7: GunSafeSubMachineGunVector
+GunSafeSubMachineGunMP7: null
 # 2026-08-03
 WeaponRifleFamas: WeaponRifleLecter
 WeaponRifleG36: WeaponRifleLeikha
@@ -1298,7 +1298,9 @@ CrateArmoryCombatShotgun: CrateArmoryShotgun
 WeaponRifleARG: null
 ClothingBackpackMessengerMercenaryBundleARG: null
 WeaponSubMachineGunMP5: null
-GunSafeSubMachineGunMP5: GunSafeSubMachineGunVector
+GunSafeSubMachineGunMP5: null
+GunSafeSubMachineGunSP91RC: null
+GunSafeSubMachineGunVector: null
 CrateArmoryMP5: null
 ClothingBackpackDuffelWeaponSubMachineGunMP5Filled: null
 MagazineMP5: MagazinePistolHighCapacity

@@ -1,0 +1,63 @@
+- type: entity
+  parent: BaseMachinePowered
+  id: SunriseResearchDataSiphonBeacon
+  name: pirate research data siphon
+  description: A hardened network siphon designed to steal station funds and technological data.
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Anchorable
+    flags: [ Anchorable ]
+  - type: PirateResearchDataSiphon
+  - type: ApcPowerReceiver
+    powerLoad: 50
+  - type: ExtensionCableReceiver
+  - type: Damageable
+    damageModifierSet: SteelMod
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Repairable
+    doAfterDelay: 5
+    fuelCost: 10
+  - type: Sprite
+    sprite: _Sunrise/Structures/Machines/pirate_syphon.rsi
+    noRot: true
+    layers:
+    - state: icon
+      map: [ "base" ]
+    - state: active
+      shader: unshaded
+      visible: false
+      map: [ "active" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PirateResearchDataSiphonVisuals.State:
+        base:
+          Off: { state: icon, visible: true }
+          Active: { state: icon, visible: true }
+          Destroyed: { state: destroyed, visible: true }
+        active:
+          Off: { visible: false }
+          Active: { state: active, visible: true }
+          Destroyed: { visible: false }
+  - type: ActivatableUI
+    key: enum.PirateResearchDataSiphonUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.PirateResearchDataSiphonUiKey.Key:
+        type: PirateResearchDataSiphonBoundUserInterface
+
+- type: entity
+  id: SunrisePirateResearchDataSiphonRadarPing
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: RadarBlip
+    color: "#FF4040"
+    scale: 2
+    shape: Circle
+    requireInSpace: false
+  - type: TimedDespawn
+    lifetime: 15

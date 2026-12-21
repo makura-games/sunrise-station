@@ -211,6 +211,15 @@ namespace Content.Server.Cargo.Systems
                 return;
             }
 
+            // Sunrise added start - запрещаем одобрение заказов при долге станции.
+            if (HasStationDebt((station.Value, bank)))
+            {
+                _popup.PopupCursor(Loc.GetString("pirate-research-data-siphon-debt-popup"), args.Actor);
+                PlayDenySound(uid, component);
+                return;
+            }
+            // Sunrise added end
+
             // Find our order again. It might have been dispatched or approved already
             if (!TryFindUnapprovedOrder(orderDatabase, component.Account, args.OrderId, out var orders, out var order) ||
                 !ProtoMan.Resolve(order.Account, out var account))
