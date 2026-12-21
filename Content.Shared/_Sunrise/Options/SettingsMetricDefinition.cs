@@ -21,7 +21,7 @@ public sealed class SettingsMetricDefinition
 
     private static readonly string[] KnownStrings =
     [
-        "Random", "Art", "Animation", "Parallax", "doafter", "minimal",
+        "Random", "Art", "Animation", "Parallax", "pixel", "minimal",
         "nearest", "bilinear", "Default", "Separated", "Combined",
     ];
 

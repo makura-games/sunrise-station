@@ -102,7 +102,8 @@ public sealed partial class SunriseFloatingPopupOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        return Settings.Enhanced && (_system.Groups.Count != 0 || Presenter.HasWorldText) && args.ViewportControl != null;
+        return (Settings.EnhancedDamage && _system.Groups.Count != 0 || Presenter.HasWorldText) &&
+            args.ViewportControl != null;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -131,31 +132,34 @@ public sealed partial class SunriseFloatingPopupOverlay : Overlay
                 _chat.ReserveSpeechBubbles(Presenter.Placement);
             }
             Presenter.DrawWorld(args, matrix, TextScale);
-            for (var groupIndex = 0; groupIndex < _system.Groups.Count; groupIndex++)
+            if (Settings.EnhancedDamage)
             {
-                var group = _system.Groups[groupIndex];
-                if (!group.IsVisible || group.Alpha <= 0)
-                    continue;
-
-                NumberAnchor? anchor = null;
-                if (!group.Source.IsValid() || !_anchors.TryGetValue(group.Source, out anchor))
+                for (var groupIndex = 0; groupIndex < _system.Groups.Count; groupIndex++)
                 {
-                    anchor = null;
-                    if (CanDrawGroup(group, args.MapId, viewer, out var position) &&
-                        args.WorldBounds.Contains(position.Position))
+                    var group = _system.Groups[groupIndex];
+                    if (!group.IsVisible || group.Alpha <= 0)
+                        continue;
+
+                    NumberAnchor? anchor = null;
+                    if (!group.Source.IsValid() || !_anchors.TryGetValue(group.Source, out anchor))
                     {
-                        var top = GetAnchor(group, position, matrix, eyeRotation);
-                        var center = Vector2.Transform(position.Position, matrix);
-                        var priority = SourcePriority(group.Source, viewer, position);
-                        anchor = new NumberAnchor(top, center.Y * 2 - top.Y, priority);
+                        anchor = null;
+                        if (CanDrawGroup(group, args.MapId, viewer, out var position) &&
+                            args.WorldBounds.Contains(position.Position))
+                        {
+                            var top = GetAnchor(group, position, matrix, eyeRotation);
+                            var center = Vector2.Transform(position.Position, matrix);
+                            var priority = SourcePriority(group.Source, viewer, position);
+                            anchor = new NumberAnchor(top, center.Y * 2 - top.Y, priority);
+                        }
+
+                        if (group.Source.IsValid())
+                            _anchors[group.Source] = anchor;
                     }
 
-                    if (group.Source.IsValid())
-                        _anchors[group.Source] = anchor;
+                    if (anchor is { } point)
+                        _numbers.Add(new NumberGroup(group, point, groupIndex));
                 }
-
-                if (anchor is { } point)
-                    _numbers.Add(new NumberGroup(group, point, groupIndex));
             }
 
             // Сначала оставляем место новым событиям. У старых групп сохраняем анимированное смещение.

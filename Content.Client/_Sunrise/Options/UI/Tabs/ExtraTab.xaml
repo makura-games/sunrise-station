@@ -43,10 +43,17 @@
                     </BoxContainer>
                 </ScrollContainer>
                 <ScrollContainer HScrollEnabled="False">
-                    <BoxContainer Orientation="Vertical" Margin="8">
+                    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
                         <Label Text="{Loc 'sunrise-popup-settings-heading'}" StyleClasses="LabelKeyText" />
                         <CheckBox Name="EnhancedPopups" Text="{Loc 'sunrise-popup-settings-enhanced'}"
                                   ToolTip="{Loc 'sunrise-popup-settings-enhanced-hint'}" />
+                        <CheckBox Name="EnhancedDamagePopups" Text="{Loc 'sunrise-popup-settings-enhanced-damage'}"
+                                  ToolTip="{Loc 'sunrise-popup-settings-enhanced-damage-hint'}" />
+                        <CheckBox Name="EnhancedEmotePopups" Text="{Loc 'sunrise-popup-settings-enhanced-emotes'}"
+                                  ToolTip="{Loc 'sunrise-popup-settings-enhanced-emotes-hint'}" />
+                        <Label Text="{Loc 'sunrise-popup-settings-appearance'}"
+                               StyleClasses="LabelKeyText"
+                               Margin="0 8 0 0" />
                         <BoxContainer Name="PopupAppearance" Orientation="Vertical">
                             <ui:OptionDropDown Name="PopupTheme" Title="{Loc 'sunrise-popup-settings-theme'}" />
                             <ui:OptionSlider Name="PopupScale" Title="{Loc 'sunrise-popup-settings-scale'}" />

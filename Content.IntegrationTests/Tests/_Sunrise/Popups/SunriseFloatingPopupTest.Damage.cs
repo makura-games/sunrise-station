@@ -263,7 +263,7 @@ public sealed partial class SunriseFloatingPopupTest
         var received = new List<PopupCoordinatesEvent>();
         var groups = 0;
         EntityUid target = default;
-        var oldEnhanced = cfg.GetCVar(SunriseCCVars.EnhancedPopups);
+        var oldEnhanced = cfg.GetCVar(SunriseCCVars.EnhancedDamagePopups);
         var oldHealing = cfg.GetCVar(SunriseCCVars.PopupHealing);
         var oldFractions = cfg.GetCVar(SunriseCCVars.PopupFractions);
 
@@ -278,7 +278,7 @@ public sealed partial class SunriseFloatingPopupTest
         await pair.Client.WaitPost(() =>
         {
             network.ReceivedSystemMessage += OnMessage;
-            cfg.SetCVar(SunriseCCVars.EnhancedPopups, false);
+            cfg.SetCVar(SunriseCCVars.EnhancedDamagePopups, false);
         });
         try
         {
@@ -335,7 +335,7 @@ public sealed partial class SunriseFloatingPopupTest
                 network.ReceivedSystemMessage -= OnMessage;
                 cfg.SetCVar(SunriseCCVars.PopupHealing, oldHealing);
                 cfg.SetCVar(SunriseCCVars.PopupFractions, oldFractions);
-                cfg.SetCVar(SunriseCCVars.EnhancedPopups, oldEnhanced);
+                cfg.SetCVar(SunriseCCVars.EnhancedDamagePopups, oldEnhanced);
             });
             await pair.Server.WaitPost(() =>
             {

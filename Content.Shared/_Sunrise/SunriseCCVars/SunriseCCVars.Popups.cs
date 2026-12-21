@@ -4,13 +4,21 @@ namespace Content.Shared._Sunrise.SunriseCCVars;
 
 public sealed partial class SunriseCCVars
 {
-    /// <summary>Улучшенное оформление всплывающих сообщений и чисел.</summary>
+    /// <summary>Новые плашки уведомлений над объектами и у курсора.</summary>
     public static readonly CVarDef<bool> EnhancedPopups =
         CVarDef.Create("popups.enhanced", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 
+    /// <summary>Новые плашки урона и лечения с разбивкой по типам и суммированием.</summary>
+    public static readonly CVarDef<bool> EnhancedDamagePopups =
+        CVarDef.Create("popups.enhanced_damage", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+
+    /// <summary>Отображать эмоции и действия над головой в плашках вместо речевых пузырей.</summary>
+    public static readonly CVarDef<bool> EnhancedEmotePopups =
+        CVarDef.Create("popups.enhanced_emotes", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     /// <summary>Стиль фона и рамки.</summary>
     public static readonly CVarDef<string> PopupTheme =
-        CVarDef.Create("popups.theme", "doafter", CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("popups.theme", "pixel", CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>Масштаб текстовых сообщений.</summary>
     public static readonly CVarDef<float> PopupScale =

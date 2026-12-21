@@ -14,7 +14,7 @@ namespace Content.Shared._Sunrise.Options;
 /// </summary>
 public static class SettingsMetricsCatalog
 {
-    public const int Version = 4;
+    public const int Version = 5;
 
     private static readonly CVarDef[] CVarsToCollect =
     [
@@ -101,6 +101,8 @@ public static class SettingsMetricsCatalog
         SunriseSettingsCVars.DamagePopupsEnable,
         SunriseSettingsCVars.DamagePopupsSelf,
         SunriseSettingsCVars.DamagePopupsStructures,
+        SunriseSettingsCVars.EnhancedDamagePopups,
+        SunriseSettingsCVars.EnhancedEmotePopups,
         SunriseSettingsCVars.EnhancedPopups,
         SunriseSettingsCVars.HoldLookUp,
         SunriseSettingsCVars.JumpSoundDisable,

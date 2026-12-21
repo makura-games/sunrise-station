@@ -17,7 +17,7 @@ public sealed partial class SunriseFloatingPopupOverlay
             return;
         }
 
-        // У рамки DoAfter высотой 7 пикселей растягивается только центральная строка.
+        // У рамки пиксельной темы высотой 7 пикселей растягивается только центральная строка.
         const int edge = 3;
         var sourceX = new Vector4(0, edge, _frame.Width - edge, _frame.Width);
         var sourceY = new Vector4(0, edge, _frame.Height - edge, _frame.Height);

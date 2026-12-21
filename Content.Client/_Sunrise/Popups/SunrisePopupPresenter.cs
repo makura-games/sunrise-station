@@ -30,7 +30,9 @@ internal sealed class SunrisePopupPresenter
     private static readonly Color PixelActionColor = Color.FromHex("#D4D4DC");
     private readonly record struct Line(int Start, int Length, float Width);
 
-    public bool HasWorldText => _popups.WorldLabels.Count != 0 || _overlay.Actions.Count != 0;
+    public bool HasWorldText =>
+        Settings.EnhancedText && _popups.WorldLabels.Count != 0 ||
+        Settings.EnhancedEmotes && _overlay.Actions.Count != 0;
 
     public SunrisePopupPresenter(SunriseFloatingPopupOverlay overlay, PopupSystem popups,
         IResourceCache resources)
@@ -60,10 +62,17 @@ internal sealed class SunrisePopupPresenter
 
         var viewer = _overlay.GetTextViewer(args);
         var viewerX = Vector2.Transform(viewer.Position, matrix).X;
-        foreach (var label in _popups.WorldLabels)
-            Collect(label, false, args, viewer, matrix);
-        foreach (var action in _overlay.Actions)
-            Collect(action, true, args, viewer, matrix);
+        if (Settings.EnhancedText)
+        {
+            foreach (var label in _popups.WorldLabels)
+                Collect(label, false, args, viewer, matrix);
+        }
+
+        if (Settings.EnhancedEmotes)
+        {
+            foreach (var action in _overlay.Actions)
+                Collect(action, true, args, viewer, matrix);
+        }
 
         _visible.Sort(static (a, b) =>
         {
