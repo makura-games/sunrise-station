@@ -1,3 +1,4 @@
+using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.Chemistry.Components;
 using Content.Server.Ghost.Roles.Components;
@@ -5,6 +6,8 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Server.Humanoid;
+using Content.Shared.NPC;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Body.Components;
 using Content.Shared.Chat;
@@ -12,6 +15,7 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
+using Content.Shared.Examine;
 using Content.Shared.Explosion;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands;
@@ -44,12 +48,15 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Utility;
+using Content.Shared.Body;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
 public sealed partial class SchizophreniaSystem
 {
     [Dependency] private ISerializationManager _serialization = default!;
+    [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private VisibilitySystem _visibility = default!;
@@ -58,7 +65,6 @@ public sealed partial class SchizophreniaSystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private NPCSystem _npc = default!;
-    [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;
@@ -67,6 +73,9 @@ public sealed partial class SchizophreniaSystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private GunSystem _gun = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private SharedVisualBodySystem _visualBody = default!;
 
     private static readonly ushort[] VisibilityLayerPool =
     [
@@ -117,7 +126,6 @@ public sealed partial class SchizophreniaSystem
                 comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(
                     schizo.FakeSuicideShotDelay + schizo.FakeSuicidePostShotDuration + schizo.FakeSuicideWaitTimeout);
 
-                // Продлеваем время жизни пистолета в руке, чтобы он не пропал до выстрела
                 if (TryComp<HandsComponent>(uid, out var heldHands))
                 {
                     foreach (var held in _hands.EnumerateHeld((uid, heldHands)))
@@ -135,6 +143,7 @@ public sealed partial class SchizophreniaSystem
 
                 EnsureComp<InputMoverComponent>(uid);
                 EnsureComp<MobMoverComponent>(uid);
+                EnsureComp<ActiveNPCComponent>(uid);
                 var steering = EnsureComp<NPCSteeringComponent>(uid);
                 steering.Range = 0.2f;
                 steering.Coordinates = _transform.ToCoordinates(straightTarget);
@@ -147,15 +156,25 @@ public sealed partial class SchizophreniaSystem
                 if (HasComp<NPCSteeringComponent>(uid))
                     RemComp<NPCSteeringComponent>(uid);
 
+                if (HasComp<ActiveNPCComponent>(uid))
+                    RemComp<ActiveNPCComponent>(uid);
+
                 if (!isVisibleToViewer)
                     continue;
 
                 if (_random.Prob(schizo.FakeSuicideSpeakChance) &&
-                    _examine.InRangeUnOccluded(comp.Viewer, uid, schizo.FakeSuicideSpeakRadius))
+                    _examine.InRangeUnOccluded(comp.Viewer, uid, schizo.FakeSuicideSpeakRadius) &&
+                    TryComp<ActorComponent>(comp.Viewer, out var viewerActor))
                 {
                     var phraseId = _random.Next(1, schizo.FakeSuicidePhraseCount + 1);
                     var phrase = Loc.GetString($"schizophrenia-suicide-{phraseId}", ("name", MetaData(comp.Viewer).EntityName));
-                    _chat.TrySendInGameICMessage(uid, phrase, InGameICChatType.Speak, hideChat: false);
+                    var wrapped = Loc.GetString("chat-manager-entity-say-wrap-message",
+                        ("entityName", MetaData(uid).EntityName),
+                        ("verb", Loc.GetString("chat-speech-verb-default")),
+                        ("fontType", "Default"),
+                        ("fontSize", 12),
+                        ("message", FormattedMessage.EscapeText(phrase)));
+                    _chatManager.ChatMessageToOne(ChatChannel.Local, phrase, wrapped, uid, false, viewerActor.PlayerSession.Channel);
                 }
 
                 comp.HasShot = true;
@@ -167,6 +186,10 @@ public sealed partial class SchizophreniaSystem
     [SubscribeLocalEvent]
     private void OnHallucinationUnequippedHand(Entity<HallucinationEntityComponent> ent, ref GotUnequippedHandEvent args)
     {
+        // Не удаляем пистолет при штатном выбрасывании в момент суицида двойника
+        if (TryComp<HallucinationEntityComponent>(args.User, out var ownerHallu) && ownerHallu.HasShot)
+            return;
+
         QueueDel(ent.Owner);
     }
 
@@ -310,8 +333,9 @@ public sealed partial class SchizophreniaSystem
         htn.RootTask = new HTNCompoundTask { Task = HostileCritterTask };
         _npc.WakeNPC(mob, htn);
     }
+
     /// <summary>
-    /// Спавнит визуального двойника случайного живого игрока за пределами экрана, который подходит к цели, говорит фразу и застреливается.
+    /// Спавнит визуального двойника случайного живого игрока в радиусе вокруг цели; когда игрок его находит, двойник идёт по прямой и застреливается.
     /// </summary>
     public void SpawnFakeSuicide(Entity<SchizophreniaComponent> target)
     {
@@ -369,6 +393,7 @@ public sealed partial class SchizophreniaSystem
             Dirty(clone, dstProfile);
         }
 
+        _visualBody.CopyAppearanceFrom(template, clone);
         _metaData.SetEntityName(clone, MetaData(template).EntityName);
 
         CopyEquippedClothing(template, clone, viewer, duration);
@@ -388,6 +413,8 @@ public sealed partial class SchizophreniaSystem
 
         _audio.PlayEntity(schizo.FakeGunshotSound, Filter.Entities(comp.Viewer), clone, false);
 
+        comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(schizo.FakeSuicidePostShotDuration);
+
         if (TryComp<HandsComponent>(clone, out var hands))
         {
             foreach (var held in _hands.EnumerateHeld((clone, hands)))
@@ -397,7 +424,7 @@ public sealed partial class SchizophreniaSystem
 
                 _hands.TryDrop((clone, hands), held);
                 if (TryComp<HallucinationEntityComponent>(held, out var gunHallu))
-                    gunHallu.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(schizo.FakeSuicidePostShotDuration);
+                    gunHallu.DespawnTime = comp.DespawnTime;
             }
         }
 
@@ -405,8 +432,6 @@ public sealed partial class SchizophreniaSystem
         lethal.DamageDict.Add("Piercing", FixedPoint2.New(300));
         _damageable.TryChangeDamage(clone, lethal, ignoreResistances: true);
         _standing.Down(clone, playSound: false, dropHeldItems: false);
-
-        comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(schizo.FakeSuicidePostShotDuration);
     }
 
     private bool TryFindFreeSpawnCoords(EntityUid origin, float minRadius, float maxRadius, out MapCoordinates result)
@@ -452,9 +477,8 @@ public sealed partial class SchizophreniaSystem
             }
         }
 
-        return true;
+        return false;
     }
-
     private void CopyEquippedClothing(EntityUid source, EntityUid destination, EntityUid viewer, float duration)
     {
         if (!_inventory.TryGetSlots(source, out var slots))
@@ -535,6 +559,8 @@ public sealed partial class SchizophreniaSystem
 
     private void CleanupHallucination(EntityUid uid)
     {
+        EntityUid? viewer = TryComp<HallucinationEntityComponent>(uid, out var hallu) ? hallu.Viewer : null;
+
         if (_inventory.TryGetSlots(uid, out var slots))
         {
             foreach (var slot in slots)
@@ -545,6 +571,9 @@ public sealed partial class SchizophreniaSystem
         }
 
         QueueDel(uid);
+
+        if (viewer != null && Exists(viewer.Value))
+            ReleaseViewerVisibilityIfEmpty(viewer.Value, uid);
     }
 
     private void CleanupAllHallucinationsForViewer(EntityUid viewer)
@@ -559,6 +588,33 @@ public sealed partial class SchizophreniaSystem
 
         foreach (var uid in toDelete)
             CleanupHallucination(uid);
+
+        if (Exists(viewer) && TryComp<EyeComponent>(viewer, out var eye))
+        {
+            var mask = eye.VisibilityMask;
+            foreach (var layer in VisibilityLayerPool)
+                mask &= (ushort)~layer;
+
+            _eye.SetVisibilityMask(viewer, mask, eye);
+        }
+    }
+
+    private void ReleaseViewerVisibilityIfEmpty(EntityUid viewer, EntityUid deletingUid)
+    {
+        var query = EntityQueryEnumerator<HallucinationEntityComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (uid != deletingUid && comp.Viewer == viewer)
+                return;
+        }
+
+        if (TryComp<EyeComponent>(viewer, out var eye))
+        {
+            var mask = eye.VisibilityMask;
+            foreach (var layer in VisibilityLayerPool)
+                mask &= (ushort)~layer;
+
+            _eye.SetVisibilityMask(viewer, mask, eye);
+        }
     }
 }
-

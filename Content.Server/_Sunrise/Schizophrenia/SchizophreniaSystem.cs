@@ -1,7 +1,6 @@
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Examine;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Pointing;
@@ -20,7 +19,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private ExamineSystemShared _examine = default!;
 
     private static readonly HallucinationType[] RegularHallucinations =
     [
@@ -72,6 +70,15 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private void OnShutdown(Entity<SchizophreniaComponent> ent, ref ComponentShutdown args)
+    {
+        CleanupAllHallucinationsForViewer(ent.Owner);
+
+        if (TryComp<ActorComponent>(ent.Owner, out var actor))
+            RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
+    }
+
+    [SubscribeLocalEvent]
     private void OnDamageModify(Entity<DamageableComponent> ent, ref DamageModifyEvent args)
     {
         if (args.Origin == null)
@@ -98,19 +105,11 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (args.NewMobState != MobState.Dead)
             return;
 
-        CleanupAllHallucinationsForViewer(ent.Owner);
-
-        if (TryComp<ActorComponent>(ent.Owner, out var actor))
-            RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
-
         RemComp<SchizophreniaComponent>(ent.Owner);
     }
 
     private void OnPlayerDetached(PlayerDetachedEvent args)
     {
-        if (!HasComp<SchizophreniaComponent>(args.Entity))
-            return;
-
         CleanupAllHallucinationsForViewer(args.Entity);
         RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), args.Player);
     }

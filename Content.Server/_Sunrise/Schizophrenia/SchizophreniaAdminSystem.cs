@@ -2,8 +2,10 @@ using Content.Server.Administration.Managers;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Administration;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Traits;
 using Content.Shared.Verbs;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Server._Sunrise.Schizophrenia;
@@ -11,6 +13,9 @@ namespace Content.Server._Sunrise.Schizophrenia;
 public sealed partial class SchizophreniaSystem
 {
     [Dependency] private IAdminManager _adminManager = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+
+    private static readonly ProtoId<TraitPrototype> SchizophreniaTraitId = "Schizophrenia";
 
     [SubscribeLocalEvent]
     private void OnGetTricksVerbs(Entity<MobStateComponent> ent, ref GetVerbsEvent<Verb> args)
@@ -46,7 +51,6 @@ public sealed partial class SchizophreniaSystem
         if (!TryComp<ActorComponent>(target, out var targetActor))
             return;
 
-        // Используем существующий компонент или временный шаблон без навешивания постоянной болезни
         var comp = CompOrNull<SchizophreniaComponent>(target) ?? new SchizophreniaComponent();
         TriggerHallucinationByType((target, comp), targetActor.PlayerSession, ev.Type, ev.CustomText);
     }
@@ -61,8 +65,20 @@ public sealed partial class SchizophreniaSystem
             return;
 
         if (HasComp<SchizophreniaComponent>(target))
+        {
             RemComp<SchizophreniaComponent>(target);
-        else
-            EnsureComp<SchizophreniaComponent>(target);
+            return;
+        }
+
+        var comp = EnsureComp<SchizophreniaComponent>(target);
+        if (_proto.TryIndex(SchizophreniaTraitId, out var traitProto))
+        {
+            foreach (var special in traitProto.Specials)
+            {
+                special.AfterEquip(target);
+            }
+        }
+
+        EnsureComp<SchizophreniaComponent>(target);
     }
 }

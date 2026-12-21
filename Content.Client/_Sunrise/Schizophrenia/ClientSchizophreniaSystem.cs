@@ -5,7 +5,6 @@ using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Examine;
-using Content.Shared.Humanoid;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Standing;
 using Robust.Client.GameObjects;
@@ -13,9 +12,7 @@ using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -32,22 +29,18 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private IOverlayManager _overlayManager = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private StandingStateSystem _standing = default!;
-    [Dependency] private IPrototypeManager _protoManager = default!;
-    [Dependency] private PointLightSystem _pointLight = default!;
 
     private SchizophreniaAdminWindow? _adminWindow;
     private SpaceHallucinationOverlay? _spaceOverlay;
     private TimeSpan _spaceOverlayEndTime;
-    private EntityUid _spacePlayer;
     private float? _savedMasterGain;
+    private float? _mutedMasterGain;
 
-    private readonly HashSet<EntityUid> _hiddenEntities = new();
     private readonly List<(EntityUid Entity, TimeSpan DespawnTime, bool ChasePlayer, EntityUid Target)> _hallucinations = new();
     private readonly List<(EntityUid Victim, TimeSpan RestoreTime)> _fakeSuicides = new();
     private readonly List<int> _unusedSpeechIndices = new();
@@ -56,6 +49,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+
         SubscribeNetworkEvent<SchizophreniaHallucinationEvent>(OnHallucination);
         SubscribeNetworkEvent<SchizophreniaOpenAdminUiEvent>(OnOpenAdminUi);
         SubscribeNetworkEvent<SchizophreniaClearEffectsEvent>(_ => EndSpaceIllusion());
@@ -71,13 +65,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        if (_spaceOverlay != null)
-        {
-            if (_timing.CurTime >= _spaceOverlayEndTime)
-                EndSpaceIllusion();
-            else
-                UpdateSpaceHiddenEntities();
-        }
+        if (_spaceOverlay != null && _timing.CurTime >= _spaceOverlayEndTime)
+            EndSpaceIllusion();
 
         for (var i = _hallucinations.Count - 1; i >= 0; i--)
         {
@@ -129,7 +118,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         if (!Exists(player))
             return;
 
-        // Используем существующий компонент или временный шаблон для разовых админ-триггеров
         var comp = CompOrNull<SchizophreniaComponent>(player) ?? new SchizophreniaComponent();
 
         switch (ev.Type)
@@ -147,37 +135,20 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 break;
         }
     }
-    private void TriggerFakeSuicide(Entity<SchizophreniaComponent> player)
+
+    private void OnOpenAdminUi(SchizophreniaOpenAdminUiEvent ev)
     {
-        var coords = _transform.GetMapCoordinates(player.Owner);
-        var candidates = new List<EntityUid>();
-
-        // 1. Сначала ищем только людей/гуманоидов в прямой видимости
-        foreach (var ent in _lookup.GetEntitiesInRange<HumanoidProfileComponent>(coords, player.Comp.FakeSpeechRadius))
+        _adminWindow?.Close();
+        _adminWindow = new SchizophreniaAdminWindow();
+        _adminWindow.OnTogglePressed += () =>
         {
-            if (ent.Owner != player.Owner && _examine.InRangeUnOccluded(player.Owner, ent.Owner, player.Comp.FakeSpeechRadius))
-                candidates.Add(ent.Owner);
-        }
-
-        // 2. Если рядом нет людей, но есть животные/другие мобы — берём их
-        if (candidates.Count == 0)
+            RaiseNetworkEvent(new SchizophreniaAdminToggleEvent(ev.Target));
+        };
+        _adminWindow.OnTriggerPressed += (type, customText) =>
         {
-            foreach (var ent in _lookup.GetEntitiesInRange<MobStateComponent>(coords, player.Comp.FakeSpeechRadius))
-            {
-                if (ent.Owner != player.Owner && _examine.InRangeUnOccluded(player.Owner, ent.Owner, player.Comp.FakeSpeechRadius))
-                    candidates.Add(ent.Owner);
-            }
-        }
-
-        var victim = _random.Pick(candidates);
-        var victimCoords = _transform.GetMapCoordinates(victim);
-
-        _audio.PlayGlobal(player.Comp.FakeGunshotSound, Filter.Local(), false);
-        _standing.Down(victim, playSound: false, dropHeldItems: false);
-
-        var blood = Spawn(player.Comp.BloodPuddlePrototype, victimCoords);
-        _hallucinations.Add((blood, _timing.CurTime + TimeSpan.FromSeconds(6f), false, EntityUid.Invalid));
-        _fakeSuicides.Add((victim, _timing.CurTime + TimeSpan.FromSeconds(6f)));
+            RaiseNetworkEvent(new SchizophreniaAdminTriggerEvent(ev.Target, type, customText));
+        };
+        _adminWindow.OpenCentered();
     }
 
     private void TriggerFakeSpeech(Entity<SchizophreniaComponent> player, string? customText = null)
@@ -249,23 +220,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Local, fakeSpeech, wrapped, GetNetEntity(speaker), null));
     }
 
-    private void SpawnHallucinationEntity(EntityUid player, List<EntProtoId> protos, float distance, float duration, bool chase)
-    {
-        if (protos.Count == 0)
-            return;
-
-        var proto = _random.Pick(protos);
-        if (!_protoManager.HasIndex<EntityPrototype>(proto))
-            return;
-
-        var coords = _transform.GetMapCoordinates(player);
-        var offset = _random.NextAngle().ToVec() * distance;
-        var spawnCoords = new MapCoordinates(coords.Position + offset, coords.MapId);
-
-        var fake = Spawn(proto, spawnCoords);
-        _hallucinations.Add((fake, _timing.CurTime + TimeSpan.FromSeconds(duration), chase, player));
-    }
-
     private void TriggerVoiceInHead(SchizophreniaComponent comp, string? customText = null)
     {
         var text = !string.IsNullOrWhiteSpace(customText)
@@ -281,7 +235,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     private void TriggerSpaceIllusion(EntityUid player, float duration)
     {
-        _spacePlayer = player;
         _spaceOverlayEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
 
         if (_spaceOverlay == null)
@@ -292,60 +245,12 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         if (_savedMasterGain == null)
         {
-            _savedMasterGain = _cfg.GetCVar(CCVars.AudioMasterVolume);
-            _cfg.SetCVar(CCVars.AudioMasterVolume, _savedMasterGain.Value * 0.05f);
+            var currentGain = _cfg.GetCVar(CCVars.AudioMasterVolume);
+            var mutedGain = currentGain * 0.05f;
+            _savedMasterGain = currentGain;
+            _mutedMasterGain = mutedGain;
+            _cfg.SetCVar(CCVars.AudioMasterVolume, mutedGain);
         }
-
-        UpdateSpaceHiddenEntities();
-    }
-
-    private void UpdateSpaceHiddenEntities()
-    {
-        if (!Exists(_spacePlayer))
-            return;
-
-        var playerPos = _transform.GetMapCoordinates(_spacePlayer).Position;
-
-        var spriteQuery = AllEntityQuery<SpriteComponent, TransformComponent>();
-        while (spriteQuery.MoveNext(out var uid, out var sprite, out _))
-        {
-            if (!sprite.Visible || IsSelfOrEquipment(uid, _spacePlayer))
-                continue;
-
-            if ((_transform.GetMapCoordinates(uid).Position - playerPos).LengthSquared() > 400f)
-                continue;
-
-            _sprite.SetVisible((uid, sprite), false);
-            _hiddenEntities.Add(uid);
-        }
-
-        var lightQuery = AllEntityQuery<PointLightComponent>();
-        while (lightQuery.MoveNext(out var uid, out var light))
-        {
-            if (!light.Enabled || IsSelfOrEquipment(uid, _spacePlayer))
-                continue;
-
-            if ((_transform.GetMapCoordinates(uid).Position - playerPos).LengthSquared() > 400f)
-                continue;
-
-            _pointLight.SetEnabled(uid, false, light);
-            _disabledLights.Add(uid);
-        }
-    }
-
-
-    private bool IsSelfOrEquipment(EntityUid target, EntityUid player)
-    {
-        var current = target;
-        while (current != EntityUid.Invalid)
-        {
-            if (current == player)
-                return true;
-
-            current = Transform(current).ParentUid;
-        }
-
-        return false;
     }
 
     private void EndSpaceIllusion()
@@ -356,43 +261,14 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             _spaceOverlay = null;
         }
 
-        if (_savedMasterGain != null)
+        if (_savedMasterGain != null && _mutedMasterGain != null)
         {
-            _cfg.SetCVar(CCVars.AudioMasterVolume, _savedMasterGain.Value);
+            var currentGain = _cfg.GetCVar(CCVars.AudioMasterVolume);
+            if (MathHelper.CloseTo(currentGain, _mutedMasterGain.Value, 0.001f))
+                _cfg.SetCVar(CCVars.AudioMasterVolume, _savedMasterGain.Value);
+
             _savedMasterGain = null;
+            _mutedMasterGain = null;
         }
-
-        foreach (var ent in _hiddenEntities)
-        {
-            if (Exists(ent) && TryComp<SpriteComponent>(ent, out var sprite))
-                _sprite.SetVisible((ent, sprite), true);
-        }
-
-        _hiddenEntities.Clear();
-
-        foreach (var uid in _disabledLights)
-        {
-            if (Exists(uid) && TryComp<PointLightComponent>(uid, out var light))
-                _pointLight.SetEnabled(uid, true, light);
-        }
-
-        _disabledLights.Clear();
     }
-
-    private void OnOpenAdminUi(SchizophreniaOpenAdminUiEvent ev)
-    {
-        _adminWindow?.Close();
-        _adminWindow = new SchizophreniaAdminWindow();
-        _adminWindow.OnTogglePressed += () =>
-        {
-            RaiseNetworkEvent(new SchizophreniaAdminToggleEvent(ev.Target));
-        };
-        _adminWindow.OnTriggerPressed += (type, customText) =>
-        {
-            RaiseNetworkEvent(new SchizophreniaAdminTriggerEvent(ev.Target, type, customText));
-        };
-        _adminWindow.OpenCentered();
-    }
-    private readonly HashSet<EntityUid> _disabledLights = new();
 }
-
