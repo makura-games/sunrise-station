@@ -794,15 +794,14 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: BatterySelfRecharger
-    autoRechargeRate: 30
+    autoRechargeRate: 10
   # "remove" wield bonus and penalty so borgs can use it
   - type: GunWieldBonus
     minAngle: 0
     maxAngle: 0
   - type: Gun
-    fireRate: 2
-    minAngle: 1
-    maxAngle: 2
+    minAngle: 2
+    maxAngle: 5
 
 - type: entity
   name: Lecter-B

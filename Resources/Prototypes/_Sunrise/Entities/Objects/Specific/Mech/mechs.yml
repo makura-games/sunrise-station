@@ -374,8 +374,8 @@
         Structural: 25
     bluntStaminaDamageFactor: 1.5
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.5
-    baseSprintSpeed: 4
+    baseWalkSpeed: 1
+    baseSprintSpeed: 2
   - type: Loadout
     prototypes: [ MechArmorHeavySyndiLoadout ]
   - type: Reflect

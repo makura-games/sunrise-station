@@ -11,7 +11,7 @@ public sealed partial class BrokenSafetyDefectComponent : DefectComponent
     public BrokenSafetyDefectComponent()
     {
         Prob = 0.25f;
-        DefectLabel = "broken safety";
+        DefectLabel = "defect-label-broken-safety";
     }
 
     /// <summary>
