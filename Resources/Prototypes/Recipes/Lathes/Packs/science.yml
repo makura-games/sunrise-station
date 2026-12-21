@@ -25,6 +25,7 @@
   - DeviceDesynchronizer
   - ClothingBackpackHarmpack
   - TeleporterChipBlank
+  - ArtificialBluecrystal # Sunrise-Add
 
 - type: latheRecipePack
   id: ScienceClothing

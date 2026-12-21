@@ -65,7 +65,7 @@ public sealed partial class ResearchDataSiphonSystem : EntitySystem
             {
                 Act = () => TryDeactivate(ent.AsNullable(), user),
                 Text = Loc.GetString("hijack-beacon-verb-deactivate-text"),
-                Message = Loc.GetString("hijack-beacon-verb-deactivate-message"),
+                Message = Loc.GetString("research-data-siphon-verb-deactivate-message"),
                 TextStyleClass = "InteractionVerb",
                 Impact = LogImpact.High,
             });
@@ -76,7 +76,7 @@ public sealed partial class ResearchDataSiphonSystem : EntitySystem
         {
             Act = () => TryActivate(ent.AsNullable(), user),
             Text = Loc.GetString("hijack-beacon-verb-activate-text"),
-            Message = Loc.GetString("hijack-beacon-verb-activate-message"),
+            Message = Loc.GetString("research-data-siphon-verb-activate-message"),
             Disabled = !CanActivate(ent.AsNullable(), user, true),
             TextStyleClass = "InteractionVerb",
             Impact = LogImpact.High,

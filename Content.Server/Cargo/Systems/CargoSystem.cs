@@ -62,6 +62,7 @@ public sealed partial class CargoSystem : SharedCargoSystem
         InitializeTelepad();
         InitializeBounty();
         InitializeFunds();
+        InitializeDebt(); // Sunrise added - отслеживаем долги станции.
     }
 
     public override void Update(float frameTime)

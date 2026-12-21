@@ -1,0 +1,146 @@
+# Low value
+- type: biomeMarkerLayer
+  id: OreIronLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockTinCrab
+    WallRock: WallRockTinCrab
+    WallRockChromite: WallRockChromiteTinCrab
+    WallRockSand: WallRockSandTinCrab
+    WallRockSnow: WallRockSnowTinCrab
+  maxCount: 10
+  minGroupSize: 4
+  maxGroupSize: 8
+  radius: 4
+
+- type: biomeMarkerLayer
+  id: OreQuartzLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockQuartzCrab
+    WallRock: WallRockQuartzCrab
+    WallRockChromite: WallRockChromiteQuartzCrab
+    WallRockSnow: WallRockSnowQuartzCrab
+  maxCount: 10
+  minGroupSize: 4
+  maxGroupSize: 8
+  radius: 4
+
+- type: biomeMarkerLayer
+  id: OreCoalLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockCoalCrab
+    WallRock: WallRockCoalCrab
+    WallRockChromite: WallRockChromiteCoalCrab
+    WallRockSand: WallRockSandCoalCrab
+    WallRockSnow: WallRockSnowCoalCrab
+  maxCount: 10
+  minGroupSize: 4
+  maxGroupSize: 6
+  radius: 4
+
+- type: biomeMarkerLayer
+  id: OreSaltLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockSaltCrab
+    WallRock: WallRockSaltCrab
+    WallRockChromite: WallRockChromiteSaltCrab
+    WallRockSand: WallRockSandSaltCrab
+    WallRockSnow: WallRockSnowSaltCrab
+  maxCount: 7
+  minGroupSize: 4
+  maxGroupSize: 6
+  radius: 4
+
+# Gold
+- type: biomeMarkerLayer
+  id: OreGoldLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockGoldCrab
+    WallRock: WallRockGoldCrab
+    WallRockChromite: WallRockChromiteGoldCrab
+    WallRockSand: WallRockSandGoldCrab
+    WallRockSnow: WallRockSnowGoldCrab
+  maxCount: 5
+  minGroupSize: 2
+  maxGroupSize: 5
+  radius: 4
+
+# Silver
+- type: biomeMarkerLayer
+  id: OreSilverLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockSilverCrab
+    WallRock: WallRockSilverCrab
+    WallRockChromite: WallRockChromiteSilverCrab
+    WallRockSand: WallRockSandSilverCrab
+    WallRockSnow: WallRockSnowSilverCrab
+  maxCount: 5
+  minGroupSize: 2
+  maxGroupSize: 5
+  radius: 4
+
+# Plasma
+- type: biomeMarkerLayer
+  id: OrePlasmaLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockPlasmaCrab
+    WallRock: WallRockPlasmaCrab
+    WallRockChromite: WallRockChromitePlasmaCrab
+    WallRockSand: WallRockSandPlasmaCrab
+    WallRockSnow: WallRockSnowPlasmaCrab
+  maxCount: 3
+  minGroupSize: 1
+  maxGroupSize: 3
+  radius: 4
+
+# Uranium
+- type: biomeMarkerLayer
+  id: OreUraniumLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockUraniumCrab
+    WallRock: WallRockUraniumCrab
+    WallRockChromite: WallRockChromiteUraniumCrab
+    WallRockSand: WallRockSandUraniumCrab
+    WallRockSnow: WallRockSnowUraniumCrab
+  maxCount: 3
+  minGroupSize: 1
+  maxGroupSize: 3
+  radius: 4
+
+- type: biomeMarkerLayer
+  id: OreBananiumLow
+  entityMask:
+    AsteroidRock: AsteroidRockBananium
+    WallRock: WallRockBananium
+    WallRockChromite: WallRockChromiteBananium
+    WallRockSand: WallRockSandBananium
+    WallRockSnow: WallRockSnowBananium
+  maxCount: 3
+  minGroupSize: 1
+  maxGroupSize: 3
+  radius: 4
+
+- type: biomeMarkerLayer
+  id: OreBananiumLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockBananiumCrab
+    WallRock: WallRockBananiumCrab
+    WallRockChromite: WallRockChromiteBananiumCrab
+    WallRockSand: WallRockSandBananiumCrab
+    WallRockSnow: WallRockSnowBananiumCrab
+  maxCount: 3
+  minGroupSize: 1
+  maxGroupSize: 3
+  radius: 4
+
+- type: biomeMarkerLayer
+  id: OreDiamondLowCrab
+  entityMask:
+    AsteroidRock: AsteroidRockDiamondCrab
+    WallRock: WallRockDiamondCrab
+    WallRockChromite: WallRockChromiteDiamondCrab
+    WallRockSand: WallRockSandDiamondCrab
+    WallRockSnow: WallRockSnowDiamondCrab
+  maxCount: 1
+  minGroupSize: 1
+  maxGroupSize: 2
+  radius: 4

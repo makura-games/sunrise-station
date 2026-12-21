@@ -239,7 +239,8 @@ public sealed partial class AbductorMessageDeviceSystem : EntitySystem
         }
         else
         {
-            EnsureComp<AbductorMessageCooldownComponent>(target).NextMessageAt = _timing.CurTime + TimeSpan.FromSeconds(45);
+            var cooldown = HasComp<AbductorVictimComponent>(target) ? 15 : 45;
+            EnsureComp<AbductorMessageCooldownComponent>(target).NextMessageAt = _timing.CurTime + TimeSpan.FromSeconds(cooldown);
         }
 
         _chat.DispatchServerMessage(recipient.PlayerSession, Loc.GetString(messageKey, ("message", message)));

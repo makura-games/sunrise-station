@@ -86,6 +86,7 @@
     sprintModifier: 0.9
   - type: HeldSpeedModifier
 
+
 - type: entity
   name: L6 MAX
   id: WeaponLightMachineGunL6Max

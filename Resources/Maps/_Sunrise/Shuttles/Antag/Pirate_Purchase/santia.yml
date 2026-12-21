@@ -636,7 +636,7 @@ entities:
       - 330
       - 329
       - 331
-- proto: AirlockHatchSyndicate
+- proto: SunriseAirlockPirateLineMarked
   entities:
   - uid: 10
     components:

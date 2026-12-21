@@ -1201,7 +1201,7 @@
   - type: ProjectilePierce
     chance: 0.75
     deviation: 0.05
-    pierceLevel: Rock
+    pierceLevel: HardenedMetal
   - type: ProjectileRicochet
     chance: 0.75
 

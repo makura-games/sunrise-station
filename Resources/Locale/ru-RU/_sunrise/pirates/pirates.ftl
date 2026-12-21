@@ -32,6 +32,8 @@ pirateproduct-category-name-armor = Броня
 pirateproduct-category-name-ammo = Боеприпасы
 pirateproduct-category-name-tools = Инструменты
 pirateproduct-category-name-shuttles = Шаттлы
+pirateproduct-category-name-shipbuilding = Шаттлостроение
+pirateproduct-category-name-allies = Подкрепление
 
 bounty-item-nuke = ядерное взрывное устройство
 bounty-description-nuke = Gorlex хочет получить ядерное оружие для операции. Мы не знаем, что они с ним сделают, но они платят.

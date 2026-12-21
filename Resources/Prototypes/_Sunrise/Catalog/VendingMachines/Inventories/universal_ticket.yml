@@ -1,5 +1,5 @@
 ﻿# Shared listings for both ticket vendors
-# categories: TicketTools, TicketConsumeables
+# categories: TicketTools, SalvageWeapons, TicketConsumeables
 
 - type: listing
   id: VendorMiningBinoculars
@@ -28,14 +28,6 @@
   productEntity: HandHeldMassScanner
   cost:
     SalvageTicket: 200
-  categories:
-  - TicketTools
-
-- type: listing
-  id: VendorMiningWeaponPlasmaCutter
-  productEntity: WeaponPlasmaCutter
-  cost:
-    SalvageTicket: 550
   categories:
   - TicketTools
 
@@ -175,9 +167,9 @@
   id: VendorSalvageWeaponGauntletDrill
   productEntity: WeaponGauntletDrill
   cost:
-    SalvageTicket: 525
+    SalvageTicket: 500
   categories:
-  - TicketTools
+  - SalvageWeapons
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 2
@@ -192,36 +184,25 @@
 
 - type: listing
   id: VendorSalvagePKAUpgradeDamage
-  productEntity: PKAUpgradeDamage
+  productEntity: SunrisePKAUpgradeDamageAdv
   cost:
     SalvageTicket: 200
   categories:
   - TicketTools
   conditions:
   - !type:ListingLimitedStockCondition
-    stock: 5
-
-- type: listing
-  id: VendorSalvagePKAUpgradeRange
-  productEntity: PKAUpgradeRange
-  cost:
-    SalvageTicket: 200
-  categories:
-  - TicketTools
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 5
+    stock: 3
 
 - type: listing
   id: VendorSalvagePKAUpgradeFireRate
-  productEntity: PKAUpgradeFireRate
+  productEntity: SunrisePKAUpgradeFireRateAdv
   cost:
     SalvageTicket: 200
   categories:
   - TicketTools
   conditions:
   - !type:ListingLimitedStockCondition
-    stock: 5
+    stock: 3
 
 - type: listing
   id: VendorSalvageFloodlight
@@ -232,56 +213,50 @@
   - TicketTools
 
 - type: listing
-  id: VendorSalvageWeaponFlareGun
-  productEntity: WeaponFlareGun
+  id: VendorSalvageSunriseWeaponProtoKineticBlaster
+  productEntity: SunriseWeaponProtoKineticBlaster
   cost:
     SalvageTicket: 30
   categories:
-  - TicketTools
+  - SalvageWeapons
 
 - type: listing
   id: VendorSalvageWeaponProtoKineticAccelerator
   productEntity: WeaponProtoKineticAccelerator
   cost:
-    SalvageTicket: 60
+    SalvageTicket: 50
   categories:
-  - TicketTools
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 5
-
-- type: listing
-  id: VendorSalvageWeaponProtoKineticShotgun
-  productEntity: WeaponProtoKineticShotgun
-  cost:
-    SalvageTicket: 175
-  categories:
-  - TicketTools
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 3
+  - SalvageWeapons
 
 - type: listing
   id: VendorSalvageWeaponProtoKineticRepeater
   productEntity: WeaponProtoKineticRepeater
   cost:
-    SalvageTicket: 125
+    SalvageTicket: 75
   categories:
-  - TicketTools
+  - SalvageWeapons
+
+- type: listing
+  id: SunriseVendorSalvageWeaponSPKA
+  productEntity: SunriseWeaponProtoKineticCarbine
+  cost:
+    SalvageTicket: 200
+  categories:
+  - SalvageWeapons
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 3
 
 - type: listing
-  id: VendorSalvageWeaponProtoKineticHeavy
-  productEntity: WeaponProtoKineticHeavy
+  id: SunriseVendorSalvageWeaponChainAccelerator
+  productEntity: SunriseWeaponProtoKineticChainAccelerator
   cost:
-    SalvageTicket: 600
+    SalvageTicket: 275
   categories:
-  - TicketTools
+  - SalvageWeapons
   conditions:
   - !type:ListingLimitedStockCondition
-    stock: 2
+    stock: 3
 
 - type: listing
   id: VendorSalvageBoxFlare

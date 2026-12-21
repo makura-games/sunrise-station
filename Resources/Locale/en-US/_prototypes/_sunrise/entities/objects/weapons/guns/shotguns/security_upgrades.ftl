@@ -1,0 +1,11 @@
+ent-WeaponShotgunKammererSpecial = Kammerer Special
+    .desc = A heavy 6-gauge pump-action shotgun combining versatility with a compact design. Compatible with 12-gauge and 6-gauge ammunition, as well as Peacekeeper grenades.
+ent-WeaponShotgunKammererSpecialEmpty = { ent-WeaponShotgunKammererSpecial }
+    .desc = { ent-WeaponShotgunKammererSpecial.desc }
+    .suffix = Empty
+ent-WeaponShotgunTrenchgun4034Empty = { ent-WeaponShotgunTrenchgun4034 }
+    .desc = { ent-WeaponShotgunTrenchgun4034.desc }
+    .suffix = Empty
+ent-WeaponShotgunEnforcerRed = { ent-WeaponShotgunEnforcer }
+    .desc = { ent-WeaponShotgunEnforcer.desc }
+    .suffix = Red

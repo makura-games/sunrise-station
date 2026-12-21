@@ -138,8 +138,6 @@
       - !type:AdjustReagent
         reagent: Ethanol
         amount: 0.2
-    Bloodstream:
-      effects:
       - !type:HealthChange
         damage:
           types:
@@ -171,8 +169,6 @@
       - !type:AdjustReagent
         reagent: Ethanol
         amount: 0.2
-    Bloodstream:
-      effects:
       - !type:EvenHealthChange
         damage:
           Burn: -6

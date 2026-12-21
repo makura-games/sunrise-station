@@ -322,6 +322,9 @@ public sealed partial class EnergyDomeSystem : EntitySystem
         generator.Comp.DomeParentEntity = protectedEntity;
         _transform.SetParent(newDome, protectedEntity);
 
+        if (generator.Comp.RotateWithParent)
+            _transform.SetLocalRotation(newDome, Angle.Zero);
+
         if (TryComp<EnergyDomeComponent>(newDome, out var domeComp))
         {
             domeComp.Generator = generator;

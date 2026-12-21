@@ -24,7 +24,8 @@ public sealed class PowerChargeBoundUserInterface : BoundUserInterface
             return;
 
         _window = this.CreateWindow<PowerChargeWindow>();
-        _window.UpdateWindow(this, Loc.GetString(component.WindowTitle));
+        // Sunrise edit - передаём callback для повторного использования окна.
+        _window.UpdateWindow(Owner, SetPowerSwitch, Loc.GetString(component.WindowTitle));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

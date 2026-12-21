@@ -15,6 +15,10 @@
   components:
   - type: PirateAccent
   - type: PirateIcon
+  - type: GhostPanelAntagonistMarker
+    name: ghost-panel-antagonist-pirate-name
+    description: ghost-panel-antagonist-pirate-description
+    priority: 45
   - type: RandomMetadata
     nameSegments:
     - NamesDeathCommandoFirst
@@ -43,6 +47,10 @@
   components:
   - type: PirateAccent
   - type: PirateIcon
+  - type: GhostPanelAntagonistMarker
+    name: ghost-panel-antagonist-pirate-name
+    description: ghost-panel-antagonist-pirate-description
+    priority: 45
   - type: RandomMetadata
     nameSegments:
     - NamesDeathCommandoFirst

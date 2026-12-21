@@ -24,7 +24,7 @@ public sealed partial class RandomAmmoEntry
 
 /// <summary>
 /// Выбирает снаряд из пула при каждом выстреле оружия.
-/// Поддерживает BatteryAmmoProvider и BasicEntityAmmoProvider.
+/// Поддерживает BatteryAmmoProvider, BasicEntityAmmoProvider и MechAmmoProvider.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class RandomAmmoComponent : Component

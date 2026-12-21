@@ -374,8 +374,8 @@
         Structural: 25
     bluntStaminaDamageFactor: 1.5
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.5
-    baseSprintSpeed: 4
+    baseWalkSpeed: 1
+    baseSprintSpeed: 2
   - type: Loadout
     prototypes: [ MechArmorHeavySyndiLoadout ]
   - type: Reflect
@@ -668,6 +668,8 @@
   name: Rover
   description: A modified Durand used for nefarious purposes. On the back of the armor plate there is an inscription "Cybersun Inc."
   components:
+  - type: VehicleHandBlocker
+    blockedHands: 1
   - type: FootprintEmitter # Sunrise-Add
     leftBareFootState: [ footprint-mech-heavy ]
     rightBareFootState: [ footprint-mech-heavy ]

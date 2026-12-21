@@ -50,12 +50,26 @@
 
 - type: entity
   parent: BulletEMP
+  id: SunrisePelletShotgunEMP
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Shock: 3
+  - type: EmpOnTrigger
+    range: 1
+    energyConsumption: 500
+    disableDuration: 5
+
+- type: entity
+  parent: BulletEMP
   id: SunriseBulletEMPShotgunSpread
   name: ion barrage
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
-    proto: BulletEMP
+    proto: SunrisePelletShotgunEMP
     count: 3
     spread: 15
 

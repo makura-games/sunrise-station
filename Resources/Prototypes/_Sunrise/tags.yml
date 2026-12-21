@@ -445,6 +445,9 @@
 
 # region Materials / construction
 - type: Tag
+  id: OreBluecrystal
+
+- type: Tag
   id: Board
 
 - type: Tag
@@ -845,3 +848,11 @@
 
 - type: Tag
   id: SunriseDiseaseSerum # Используется в заданиях карго на сыворотку
+- type: Tag
+  id: SunriseGunUpgradeDamageExp
+
+- type: Tag
+  id: SunriseGunUpgradeRangeExp
+
+- type: Tag
+  id: SunriseGunUpgradeReloadSpeedExp
