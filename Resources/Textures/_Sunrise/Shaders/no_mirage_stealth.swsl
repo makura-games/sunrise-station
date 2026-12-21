@@ -25,7 +25,7 @@ void fragment() {
     // visualize distortion via:
     // COLOR = vec4(w, w, w, 1.0);
 
-    w *= (0.5 + visibility * 1.0);
+    w *= (3.0 + visibility * 2.0);
 
     highp vec4 background = zTextureSpec(SCREEN_TEXTURE, SCREEN_UV + vec2(w) * SCREEN_PIXEL_SIZE);
 
