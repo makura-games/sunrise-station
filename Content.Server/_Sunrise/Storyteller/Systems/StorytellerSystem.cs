@@ -416,7 +416,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             return;
 
         // Weighted random pick
-        var selected = PickEventFromEligible(eligibleEvents, entity.Comp.MajorThreatBudget);
+        var selected = PickEventFromEligible(eligibleEvents);
         if (selected == null)
             return;
 
@@ -425,6 +425,10 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
 
     private void ExecuteMajorEventsFlow(Entity<StorytellerRuleComponent> entity, StationMetrics metrics)
     {
+        if (ProtoMan.TryIndex<StorytellerTypePrototype>(entity.Comp.StorytellerType.ToString(), out var typeProto) &&
+            typeProto.BlockedThreatTypes.Contains(StorytellerThreatType.MajorAntag))
+            return;
+
         if (Timing.CurTime - entity.Comp.LastMajorEventTime < TimeSpan.FromMinutes(entity.Comp.MajorEventCooldownMinutes))
             return;
 
