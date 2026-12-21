@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Linq;
 using Content.Shared.CCVar;
+using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Input;
+using SunriseSettingsCVars = Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars;
 
 namespace Content.Shared._Sunrise.Options;
 
@@ -23,6 +25,47 @@ public sealed class SettingsMetricDefinition
     [
         "Random", "Art", "Animation", "Parallax", "pixel", "minimal",
         "nearest", "bilinear", "Default", "Separated", "Combined",
+    ];
+
+    private static readonly string[] HudThemes =
+    [
+        "SS14AshenTheme", "SS14ClockworkTheme", "SS14DefaultTheme", "SS14MedicalTheme", "SS14MinimalistTheme", "SS14OperativeTheme",
+        "SS14PlasmafireTheme", "SS14PrototypeTheme", "SS14RetroTheme", "SS14SlimecoreTheme", "SS14XenoTheme",
+    ];
+
+    private static readonly string[] LobbyArts =
+    [
+        "Random", "ArnoldIntelligence", "BarLife", "BeerSlime", "ClownSpider", "Deadsquad",
+        "DeathNettle", "Engineer", "EngineersChill", "FleshAnom", "GiftAnomaly", "GrayTide",
+        "GutsGuts", "IntoSpace", "LizardBar", "Lofi", "MimesInTechs", "NukieDudes",
+        "NukieWar", "NukiesHere", "Prostchitalsanogde", "RedAlertMed", "RegularShift", "Reunion",
+        "Singulord", "SingulordCage", "StarBow14", "SunriseNfBingGuss", "SunriseNfHandsomeKiller", "SunriseNfJaniGang",
+        "SunriseNfParamedicRash", "SunriseNfRebirth", "SunriseNfSecRun", "SunriseNfTheSecStealers", "SunriseNfXeeenoooossss", "SunriseStarlightAgainstTheXeno",
+        "SunriseStarlightAiderThief", "SunriseStarlightBlackFeathers", "SunriseStarlightBombDefusalBorg", "SunriseStarlightClownChoices", "SunriseStarlightDispace", "SunriseStarlightHopDeskSimulator",
+        "SunriseStarlightIpcSaster", "SunriseStarlightKatieVsSyndie", "SunriseStarlightLingKiller", "SunriseStarlightNoGalCom", "SunriseStarlightPositivity", "SunriseStarlightRevClown",
+        "SunriseStarlightSecurityShowdown", "SunriseStarlightTheMidRoundAntagsBane", "SunriseStarlightTritfireDragon", "SunriseStarlightTurncoats", "SunriseStarlightYouAreNotFunny", "SunriseWizardsBehonker",
+        "SunriseWizardsBlueprint", "SunriseWizardsDoomed", "SunriseWizardsInvisibleWall", "SunriseWizardsJaniShootout", "SunriseWizardsJustAWeekAway", "SunriseWizardsPharmacy",
+        "SunriseWizardsSkellyVsTheRev", "SunriseWizardsSsxiv", "SunriseWizardsSusstation", "SunriseWizardsWarden", "TajarmaParty", "TeslaLoose",
+        "TeslaLoose2", "XenoAttack",
+    ];
+
+    private static readonly string[] LobbyAnimations =
+    [
+        "Random", "Bar", "Billy", "BlackHole", "BlackHole2", "BlackHoleIsland",
+        "BladeRunner", "Boats", "Earth", "Eclipse", "EvangelionElevator", "EveningBridge",
+        "EveningSun", "EveningSun2", "EveningSun3", "EveningSun4", "EveningSun5", "EveningSun6",
+        "EveningSun7", "EveningSun8", "EveningWindow", "Frieren", "Graveyard", "GutsVsGriffit",
+        "HomerStarfall", "IslandEvening", "Jungle", "Kvazar", "Lain", "Monolith",
+        "Nebula", "NeonSity", "NightMoon", "RedSkull", "Sky", "SpaceDesert",
+        "SpaceGirl", "SpaceStarts", "SunnyCity", "SunnyPtl", "SunnyPtl2",
+    ];
+
+    private static readonly string[] LobbyParallaxes =
+    [
+        "Random", "Angle", "Aspid", "AsteroidParallax", "Avrite", "Bagel",
+        "Box", "Core", "Default", "Delta", "Earth", "FastSpace",
+        "Kettle", "Lighthouse", "MirStation", "Outpost", "Pebble", "PilgrimAiur",
+        "Purple", "ShipwreckedTurbulence", "SillyIsland", "Tortuga", "Train",
     ];
 
     public readonly string Name;
@@ -49,6 +92,12 @@ public sealed class SettingsMetricDefinition
                         ["Off", "Basic", "Specific"],
                     _ when cvar == CCVars.AdminPlayerTabColorSetting => ["Off", "Character", "Roletype", "Both"],
                     _ when cvar == CCVars.AdminPlayerTabRoleSetting => ["RoleType", "Subtype", "RoleTypeSubtype", "SubtypeRoleType"],
+                    _ when cvar == CCVars.UILayout => ["Default", "Separated"],
+                    _ when cvar == CCVars.ChatHighlightsColor => [],
+                    _ when cvar == CVars.InterfaceTheme => HudThemes,
+                    _ when cvar == SunriseSettingsCVars.LobbyArt => LobbyArts,
+                    _ when cvar == SunriseSettingsCVars.LobbyAnimation => LobbyAnimations,
+                    _ when cvar == SunriseSettingsCVars.LobbyParallax => LobbyParallaxes,
                     _ => KnownStrings,
                 };
                 _strings = new[] { defaultValue }.Concat(choices).Distinct().ToArray();

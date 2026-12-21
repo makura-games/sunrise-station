@@ -24,7 +24,9 @@ opt.traces_enabled|Траектории пуль
 damage_popups.enable|Оверлей урона
 damage_popups.self|Урон по себе
 damage_popups.structures|Урон по структурам
-popups.enhanced|Улучшенный всплывающий текст
+popups.enhanced|Новые плашки уведомлений
+popups.enhanced_damage|Новые плашки урона и лечения
+popups.enhanced_emotes|Новые плашки эмоций и действий
 popups.healing|Показывать лечение
 popups.fractions|Дробные значения урона
 popups.icons|Иконки рядом с числами
@@ -150,14 +152,39 @@ VALUE_NAMES = {
     "true": "Включено", "false": "Выключено", "unknown": "Нет данных",
     "default": "По умолчанию", "custom": "Свой вариант", "other": "Другие комбинации",
     "unbound": "Не назначено", "Random": "Случайный", "Art": "Арт", "Animation": "Анимация",
-    "Parallax": "Параллакс", "doafter": "Пиксельное", "minimal": "Минималистичное",
+    "Parallax": "Параллакс", "doafter": "Пиксельное", "pixel": "Пиксельное", "minimal": "Минималистичное",
     "nearest": "Пиксельный", "bilinear": "Сглаженный", "Default": "Стандартное",
     "Separated": "Раздельное", "Combined": "Совмещённое", "Off": "Выключено",
     "Basic": "Общий символ", "Specific": "Особый символ", "Binary": "Общая метка",
     "Roletype": "Тип роли", "RoleType": "Тип роли", "Subtype": "Подтип",
     "Character": "Персонаж", "Both": "Персонаж и роль", "RoleTypeSubtype": "Тип и подтип",
     "SubtypeRoleType": "Подтип и тип",
+    "#17FFC1FF": "По умолчанию (#17FFC1)",
 }
+
+
+def load_prototype_names():
+    """Читает русские подписи тем интерфейса и фонов лобби из прототипов и локализации."""
+    ftls = {}
+    for path in sorted((ROOT / "Resources/Locale/ru-RU").rglob("*.ftl")):
+        for key, label in re.findall(r'^([\w-]+)\s*=\s*(.+)$', path.read_text(encoding="utf-8-sig", errors="ignore"), re.M):
+            ftls[key] = label.strip()
+    mapped = {"interface.theme": {}, "lobby.art": {}, "lobby.animation": {}, "lobby.parallax": {}}
+    for path in sorted((ROOT / "Resources/Prototypes").rglob("*.yml")):
+        text = path.read_text(encoding="utf-8-sig", errors="ignore")
+        for pid, key in re.findall(r'- type: hudTheme\s*\n\s*id:\s*(\S+)\s*\n\s*name:\s*(\S+)', text):
+            mapped["interface.theme"][pid] = ftls.get(key, pid)
+        for kind, setting, prefix in [
+            ("lobbyArt", "lobby.art", "lobby-art-"),
+            ("lobbyAnimation", "lobby.animation", "lobby-animation-"),
+            ("lobbyParallax", "lobby.parallax", "lobby-parallax-"),
+        ]:
+            for pid in re.findall(rf'- type: {kind}\s*\n\s*id:\s*(\S+)', text):
+                mapped[setting][pid] = ftls.get(prefix + pid, pid)
+    return mapped
+
+
+PROTOTYPE_NAMES = load_prototype_names()
 
 
 def source_catalog():
@@ -233,6 +260,10 @@ def overrides(key):
     names = {"unknown": VALUE_NAMES["unknown"]}
     if KINDS[key] in ("bool", "string"):
         names.update(VALUE_NAMES)
+        if key in PROTOTYPE_NAMES:
+            names.update(PROTOTYPE_NAMES[key])
+        if key == "chat.highlights_color":
+            names["custom"] = "Свой цвет"
     elif key == "display.windowmode":
         names.update({"up_to_0": "Оконный", "up_to_1": "Полноэкранный"})
     else:
@@ -283,15 +314,21 @@ def row(title, collapsed=False):
     return result
 
 
-def distribution(key, x, y, overview=False):
-    categorical = KINDS[key] in ("bool", "string") or key == "display.windowmode"
-    result = panel("piechart" if categorical else "bargauge", TITLES[key], x, y, 6, 8,
-                   [target(f"sum by (value) ({series([key])}) > 0")],
+def distribution(key, x, y, overview=False, width=6, height=8, force_bar=False):
+    categorical = not force_bar and (KINDS[key] in ("bool", "string") or key == "display.windowmode")
+    extra = ""
+    if key == "ui.layout":
+        extra = " «Свой вариант» — нестандартное значение из общего конфига других серверов; в игре отображается как «Стандартное»."
+    elif key == "chat.highlights_color":
+        extra = " Для подсветки собирается только стандартный цвет; остальные объединены в «Свой цвет»."
+    result = panel("piechart" if categorical else "bargauge", TITLES[key], x, y, width, height,
+                   [target(f"sort_desc(sum by (value) ({series([key])}) > 0)" if force_bar else f"sum by (value) ({series([key])}) > 0")],
                    "Последний снимок каждого игрока выбранной аудитории. " +
                    ("В легенде — число игроков и доля каждого варианта." if categorical else
+                    "Подпись полосы — значение настройки, число справа — количество игроков с ним." if force_bar else
                     "Числа собраны в непересекающиеся интервалы: левая граница не включена, правая включена. "
                     "Подпись полосы — интервал настройки, число справа — количество игроков в нём. "
-                    "Это распределение игроков, а не среднее значение. Проценты громкости приведены к шкале ползунка."))
+                    "Это распределение игроков, а не среднее значение. Проценты громкости приведены к шкале ползунка.") + extra)
     result["fieldConfig"]["overrides"] = overrides(key)
     if categorical:
         result["options"] = {"pieType": "donut", "displayLabels": ["percent"], "tooltip": {"mode": "single", "sort": "desc"},
@@ -301,7 +338,7 @@ def distribution(key, x, y, overview=False):
         result["fieldConfig"]["defaults"]["unit"] = "suffix: чел."
         result["options"] = {"orientation": "horizontal", "displayMode": "gradient", "showUnfilled": False,
                              "valueMode": "color", "namePlacement": "top", "textMode": "value_and_name",
-                             "sizing": "manual", "minVizHeight": 36, "maxVizHeight": 48,
+                             "sizing": "manual", "minVizHeight": 24 if force_bar else 36, "maxVizHeight": 32 if force_bar else 48,
                              "reduceOptions": {"values": False, "calcs": ["lastNotNull"], "fields": ""}}
     return result
 
@@ -370,9 +407,15 @@ for title, declarations in GROUPS.items():
         item = switches(toggles, Y)
         destination.append(item)
         Y += item["gridPos"]["h"]
-    for index, key in enumerate(choices):
+    wide_keys = {"lobby.art", "lobby.animation", "lobby.parallax"}
+    regular_choices = [key for key in choices if key not in wide_keys]
+    wide_choices = [key for key in choices if key in wide_keys]
+    for index, key in enumerate(regular_choices):
         destination.append(distribution(key, index % 4 * 6, Y + index // 4 * 8))
-    Y += (len(choices) + 3) // 4 * 8
+    Y += (len(regular_choices) + 3) // 4 * 8
+    for index, key in enumerate(wide_choices):
+        destination.append(distribution(key, index % 2 * 12, Y + index // 2 * 12, width=12, height=12, force_bar=True))
+    Y += (len(wide_choices) + 1) // 2 * 12
     if container["collapsed"]:
         Y = start
 
@@ -475,7 +518,7 @@ container["panels"].append(item)
 DASHBOARD = {
     "id": None, "uid": "sunrise-player-settings", "title": "Sunrise · предпочтения игроков", "description":
     "Обзор сохранённых настроек аудитории и популярных основных клавиш. Последние снимки уникальных игроков, без двойного подсчёта общей БД.",
-    "tags": ["sunrise", "settings", "audience"], "timezone": "browser", "schemaVersion": 39, "version": 5,
+    "tags": ["sunrise", "settings", "audience"], "timezone": "browser", "schemaVersion": 39, "version": 6,
     "refresh": "1m", "time": {"from": "now-30d", "to": "now"}, "editable": True,
     "__inputs": [{"name": "DS_PROMETHEUS", "label": "Prometheus игрового сервера", "description": "Выбирается один раз при импорте.",
                   "type": "datasource", "pluginId": "prometheus", "pluginName": "Prometheus"}],

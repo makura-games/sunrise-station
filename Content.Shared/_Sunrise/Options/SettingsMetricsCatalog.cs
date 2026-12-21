@@ -14,7 +14,7 @@ namespace Content.Shared._Sunrise.Options;
 /// </summary>
 public static class SettingsMetricsCatalog
 {
-    public const int Version = 5;
+    public const int Version = 6;
 
     private static readonly CVarDef[] CVarsToCollect =
     [
