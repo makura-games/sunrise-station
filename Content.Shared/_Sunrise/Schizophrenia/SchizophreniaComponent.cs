@@ -189,7 +189,6 @@ public sealed partial class SchizophreniaComponent : Component
         "MobFleshJared",
         "MobFleshGolem",
         "MobCarp",
-        "MobSkeletonAngry",
         "MobClownSpider"
     };
 
