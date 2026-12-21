@@ -23,3 +23,9 @@
   name: role-type-team-antagonist-name
   color: '#5e9cff'
   symbol: "⚔"
+
+- type: roleType
+  id: SunrisePirate
+  name: role-subtype-pirate
+  color: '#ff9800'
+  symbol: "⚔"

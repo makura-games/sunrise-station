@@ -206,7 +206,7 @@
         Shock: 5
   - type: EmpOnTrigger
     range: 2
-    energyConsumption: 30000
+    energyConsumption: 25000
     disableDuration: 10
   - type: Ammo
     muzzleFlash: null
@@ -1531,8 +1531,6 @@
       types:
         Blunt: 5
         Structural: 5
-  - type: TimedDespawn
-    lifetime: 0.22 # roughly 5.5 tiles
   - type: GatheringProjectile
     chance: 0.5
 
@@ -1544,21 +1542,42 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 10
-        Structural: 10
+        Blunt: 4
+        Structural: 4
   - type: GatheringProjectile
     chance: 0.2
+  - type: TimedDespawn
+    lifetime: 0.2 # roughly 5.5 tiles
 
 - type: entity
   id: BulletKineticWeakSpread
   categories: [ HideSpawnMenu ]
   parent: PelletKineticWeak
   components:
+  - type: Sprite
+    scale: 0.85,0.85
   - type: ProjectileSpread
     proto: PelletKineticWeak
-    count: 6
+    count: 5
     spread: 20
+
+- type: entity
+  id: SunriseBulletKineticChain
+  parent: BulletKineticWeak
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    scale: 0.9,0.9
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 9
+        Structural: 9
+  - type: TimedDespawn
+    lifetime: 0.5
+
 # end region PKA
+
 # Тяжёлый лазерный снаряд Sunrise, ранее находившийся в vanilla projectiles.yml.
 - type: entity
   id: BulletLaserDestroy

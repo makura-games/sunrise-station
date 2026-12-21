@@ -46,9 +46,9 @@
       - id: CrateAmmunitionSmallSKM24
       - id: CrateAmmunitionSmallSKM28
       - id: CrateShelfMosin
-      - id: CratePirateMechKolobokBundle
+      - id: SunriseCrateKolobokAssemblyDebug
         weight: 0.1
-      - id: CratePirateMechBlyashankaBundle
+      - id: SunriseCrateBlyashankaAssemblyDebug
         weight: 0.1
       - id: SunriseKolobokPropClosedDamagedSpawner
         weight: 0.1

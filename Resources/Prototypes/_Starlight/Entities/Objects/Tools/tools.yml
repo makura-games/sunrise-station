@@ -302,13 +302,13 @@
       shader: unshaded
       map: ["enum.ToggleableVisuals.Layer"]
   - type: RefillableSolution
-    solution: Welder
+    solution: welder # Sunrise edit - используем идентификатор топлива сварки
   - type: Tool
     useSound:
       collection: Welder
     qualities: [ Welding ]
   - type: Solution
-    id: Welder
+    id: welder # Sunrise edit - используем идентификатор топлива сварки
     solution:
       reagents:
       - ReagentId: WeldingFuel
@@ -325,7 +325,7 @@
     sprite: _Starlight/Objects/Tools/improvised_omnitool.rsi
     size: Normal
   - type: ItemSwitch
-    state: Prying
+    state: prying # Sunrise edit - ключ начального режима чувствителен к регистру
     states:
       prying: !type:ItemSwitchState
         verb: Prying
@@ -464,6 +464,7 @@
           state: icon
         components:
         - type: ItemToggle
+          onUse: false # Sunrise edit - режимы переключаются отдельно от зажигания
           predictable: false
           soundActivate:
             collection: WelderOn
@@ -485,7 +486,7 @@
         - type: ToggleableVisuals
           spriteLayer: flame
         - type: RefillableSolution
-          solution: Welder
+          solution: welder # Sunrise edit - используем идентификатор топлива сварки
         - type: Tool
           useSound:
             collection: Welder
@@ -554,13 +555,13 @@
       shader: unshaded
       map: ["enum.ToggleableVisuals.Layer"]
   - type: RefillableSolution
-    solution: Welder
+    solution: welder # Sunrise edit - используем идентификатор топлива сварки
   - type: Tool
     useSound:
       collection: Welder
     qualities: [ Welding ]
   - type: Solution
-    id: Welder
+    id: welder # Sunrise edit - используем идентификатор топлива сварки
     solution:
       reagents:
       - ReagentId: WeldingFuel
@@ -577,7 +578,7 @@
     sprite: _Starlight/Objects/Tools/forged_omnitool.rsi
     size: Normal
   - type: ItemSwitch
-    state: Prying
+    state: prying # Sunrise edit - ключ начального режима чувствителен к регистру
     states:
       prying: !type:ItemSwitchState
         verb: Prying
@@ -707,6 +708,7 @@
           state: welder
         components:
         - type: ItemToggle
+          onUse: false # Sunrise edit - режимы переключаются отдельно от зажигания
           predictable: false
           soundActivate:
             collection: WelderOn
@@ -728,7 +730,7 @@
         - type: ToggleableVisuals
           spriteLayer: flame
         - type: RefillableSolution
-          solution: Welder
+          solution: welder # Sunrise edit - используем идентификатор топлива сварки
         - type: Tool
           useSound:
             collection: Welder

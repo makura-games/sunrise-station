@@ -70,6 +70,40 @@
         - id: ClothingHeadHatWelding
 
 - type: entity
+  parent: CrateLivestock
+  id: SunriseCrateBlyashankaAssemblyDebug
+  name: Blyashanka assembly crate
+  description: Contains the parts, materials and tools needed to assemble a Blyashanka mech.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SunriseBlyashankaHarness
+        - id: SunriseBlyashankaLLeg
+        - id: SunriseBlyashankaRLeg
+        - id: SunriseBlyashankaLLeg2
+        - id: SunriseBlyashankaRLeg2
+        - id: MicroManipulatorStockPart
+          amount: 5
+        - id: CableApcStack
+        - id: SheetSteel10
+          amount: 4
+        - id: Flash
+          amount: 4
+        - id: GygaxCentralElectronics
+        - id: GygaxPeripheralsElectronics
+        - id: GygaxTargetingElectronics
+        - id: SheetRGlass1
+        - id: PowerCageSmall
+        - id: MechAirTank
+        - id: SunriseBlyashankaArmorPlate
+        - id: SunriseWeaponMechCombatRpd
+          amount: 2
+        - id: ToolboxMechanicalFilledAllTools
+        - id: ClothingHeadHatWelding
+
+- type: entity
   parent: CrateSyndicateSecure
   id: SunriseCrateRoverAssembly
   name: Rover assembly crate

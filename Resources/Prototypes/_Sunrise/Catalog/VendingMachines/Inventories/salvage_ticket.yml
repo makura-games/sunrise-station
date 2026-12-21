@@ -240,7 +240,7 @@
   id: VendorSalvageWeaponLaserSvalinn
   productEntity: WeaponLaserSvalinn
   cost:
-    SalvageTicket: 200
+    SalvageTicket: 300
   categories:
   - SalvageWeapons
 
@@ -248,7 +248,7 @@
   id: VendorSalvageSunriseWeaponLaserCarbineBattery
   productEntity: SunriseWeaponLaserCarbineBattery
   cost:
-    SalvageTicket: 600
+    SalvageTicket: 500
   categories:
   - SalvageWeapons
 
@@ -297,49 +297,3 @@
     stock: 3
 
 # consumables
-
-- type: listing
-  id: VendorSalvageBoxLethalshot
-  productEntity: BoxLethalshot
-  cost:
-    SalvageTicket: 200
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageSpeedLoaderMagnumSP
-  productEntity: SpeedLoaderMagnumSP
-  cost:
-    SalvageTicket: 75
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageMagazineMK58
-  productEntity: MagazinePistol
-  cost:
-    SalvageTicket: 50
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageCrateAmmunitionSmallLightRifle
-  icon: { sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi, state: icon }
-  productEntity: CrateAmmunitionSmallLightRifle
-  cost:
-    SalvageTicket: 125
-  categories:
-  - SalvageAmmo
-
-- type: listing
-  id: VendorSalvageCrateAmmunitionSmallLightRifleIncendiary
-  icon: { sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi, state: icon }
-  productEntity: CrateAmmunitionSmallLightRifleIncendiary
-  cost:
-    SalvageTicket: 250
-  categories:
-  - SalvageAmmo
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-

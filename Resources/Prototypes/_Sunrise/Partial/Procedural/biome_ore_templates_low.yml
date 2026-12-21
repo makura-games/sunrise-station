@@ -1,0 +1,35 @@
+- type: !PartialOnly biomeMarkerLayer
+  id: OreIronLow
+  maxCount: 10
+
+- type: !PartialOnly biomeMarkerLayer
+  id: OreQuartzLow
+  maxCount: 10
+
+- type: !PartialOnly biomeMarkerLayer
+  id: OreCoalLow
+  maxCount: 10
+
+- type: !PartialOnly biomeMarkerLayer
+  id: OreSaltLow
+  maxCount: 8
+
+- type: !PartialOnly biomeMarkerLayer
+  id: OreGoldLow
+  maxCount: 7
+
+- type: !PartialOnly biomeMarkerLayer
+  id: OreSilverLow
+  maxCount: 7
+
+- type: !PartialOnly biomeMarkerLayer
+  id: OrePlasmaLow
+  maxCount: 5
+
+- type: !PartialOnly biomeMarkerLayer
+  id: OreUraniumLow
+  maxCount: 6
+
+- type: !PartialOnly biomeMarkerLayer
+  id: OreDiamondLow
+  maxCount: 2

@@ -4,6 +4,7 @@ using Content.Shared.Mech.EntitySystems;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 // Файл намеренно расположен в _Sunrise, но расширяет ванильный partial-класс.
 #pragma warning disable IDE0130
@@ -53,7 +54,9 @@ public abstract partial class SharedGunSystem
             if (!_mech.TryChangeEnergy(mech, -ent.Comp.FireCost, mech.Comp))
                 break;
 
-            args.Ammo.Add(GetSunriseMechShootable(ent.Comp, args.Coordinates));
+            var ammoEvent = new GetAmmoPrototypeEvent(ent.Comp.Proto, i);
+            RaiseLocalEvent(ent.Owner, ref ammoEvent);
+            args.Ammo.Add(GetSunriseMechShootable(ammoEvent.Prototype, args.Coordinates));
         }
     }
 
@@ -80,10 +83,10 @@ public abstract partial class SharedGunSystem
     }
 
     private (EntityUid? Entity, IShootable Shootable) GetSunriseMechShootable(
-        MechAmmoProviderComponent component,
+        EntProtoId prototype,
         EntityCoordinates coordinates)
     {
-        var projectile = Spawn(component.Proto, coordinates);
+        var projectile = Spawn(prototype, coordinates);
         return (projectile, EnsureShootable(projectile));
     }
 }

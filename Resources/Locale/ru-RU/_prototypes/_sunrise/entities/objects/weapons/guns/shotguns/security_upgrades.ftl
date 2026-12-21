@@ -1,0 +1,11 @@
+ent-WeaponShotgunKammererSpecial = каммерер «Специальный»
+    .desc = Тяжёлый помповый дробовик 6-го калибра, сочетающий универсальность с компактностью обычной помпы. Использует патроны 12-го и 6-го калибра, а также гранаты «Миротворца».
+ent-WeaponShotgunKammererSpecialEmpty = { ent-WeaponShotgunKammererSpecial }
+    .desc = { ent-WeaponShotgunKammererSpecial.desc }
+    .suffix = Пустой
+ent-WeaponShotgunTrenchgun4034Empty = { ent-WeaponShotgunTrenchgun4034 }
+    .desc = { ent-WeaponShotgunTrenchgun4034.desc }
+    .suffix = Пустой
+ent-WeaponShotgunEnforcerRed = { ent-WeaponShotgunEnforcer }
+    .desc = { ent-WeaponShotgunEnforcer.desc }
+    .suffix = Красный

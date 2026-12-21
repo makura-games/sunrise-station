@@ -6,6 +6,14 @@
   sellRate: 0.8 # Возврат до 80% цены покупки
 
 - type: shipyardVessel
+  id: SalvageShipAsteroid
+  parent: BaseSalvageShip
+  name: shipyard-vessel-pirate-asteroid-name
+  description: shipyard-vessel-pirate-asteroid-description
+  price: 3000
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/asteroid.yml
+
+- type: shipyardVessel
   id: SalvageShipMining
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-mining-name

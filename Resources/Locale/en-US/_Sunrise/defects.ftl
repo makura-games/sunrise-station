@@ -1,0 +1,16 @@
+﻿defect-name-like-new = Like New { $entity }
+defect-name-used = Used { $entity }
+defect-name-worn = Worn { $entity }
+defect-name-rusty = Rusty { $entity }
+defect-description-with-labels = { $description }
+    .defects = Defects: { $labels }.
+defect-label-faulty-discharge-capacitor = faulty discharge capacitor
+defect-label-weak-power-cell = weak power cell
+defect-label-corroded-fuse = corroded fuse
+defect-label-degraded-filler = degraded filler
+defect-label-faulty-power-connector = faulty power connector
+defect-label-warped-barrel = warped barrel
+defect-label-missing-handle = missing handle
+defect-label-broken-safety = broken safety
+defect-label-bent-switch = bent switch
+defect-label-cracked-chamber = cracked chamber

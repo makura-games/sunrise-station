@@ -403,6 +403,10 @@
         - proto: EyeImplantSyndie
           prob: 0.1
           cost: 10
+        - proto: SalvageSpawnerEquipment
+        - proto: SalvageSpawnerEquipmentValuable
+          prob: 0.25
+          cost: 5
 
 - type: salvageLoot
   id: SalvageLootDifficult
@@ -593,6 +597,10 @@
         - proto: SunriseMechReactorCavalier
           prob: 0.75
           cost: 5
+        - proto: SalvageSpawnerEquipment
+        - proto: SalvageSpawnerEquipmentValuable
+          prob: 0.33
+          cost: 3
 
 - type: salvageLoot
   id: SalvageLootImpossible
@@ -780,3 +788,5 @@
           cost: 5
         - proto: SunriseMechReactorCavalier
           cost: 5
+        - proto: SalvageSpawnerEquipment
+        - proto: SalvageSpawnerEquipmentValuable

@@ -1,0 +1,149 @@
+- type: entity
+  parent: RollerBed
+  id: SunriseHoverBedHolo
+  name: holographic hoverbed
+  description: Used to frictionlessly carry around patients and is easily stored in a compacted form.
+  components:
+  - type: Item
+    size: Small
+    sprite: _Sunrise/Structures/Furniture/hoverbed.rsi
+    heldPrefix: null
+    storedSprite:
+      sprite: _Sunrise/Structures/Furniture/hoverbed.rsi
+      state: storage
+    storedOffset: 2, 0
+    storedRotation: 90
+  - type: Sprite
+    sprite: _Sunrise/Structures/Furniture/hoverbed.rsi
+    noRot: true
+    layers:
+    - state: holographic_hoverbed_shaded
+      map: ["unfoldedLayer"]
+    - state: holographic_hoverbed_unshaded
+      map: ["unfoldedLayerUnshaded"]
+      shader: unshaded
+    - state: holographic_hoverbed_folded_shaded
+      map: ["foldedLayer"]
+      visible: false
+    - state: holographic_hoverbed_folded_unshaded
+      map: [ "foldedLayerUnshaded" ]
+      shader: unshaded
+      visible: false
+    - state: holographic_hoverbed_buckled_shaded
+      map: ["buckledLayer"]
+      visible: false
+    - state: holographic_hoverbed_buckled_unshaded
+      map: ["buckledLayerUnshaded"]
+      shader: unshaded
+      visible: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 5
+        mask:
+        - MobMask
+  - type: GenericVisualizer
+    visuals:
+      enum.StrapVisuals.State:
+        buckledLayer:
+          True: { visible: true }
+          False: { visible: false }
+        buckledLayerUnshaded:
+          True: { visible: true }
+          False: { visible: false }
+        unfoldedLayer:
+          True: { visible: false }
+          False: { visible: true }
+        unfoldedLayerUnshaded:
+          True: { visible: false }
+          False: { visible: true }
+      enum.FoldedVisuals.State:
+        foldedLayer:
+          True: { visible: true }
+          False: { visible: false }
+        foldedLayerUnshaded:
+          True: { visible: true }
+          False: { visible: false }
+        unfoldedLayer:
+          True: { visible: false }
+        unfoldedLayerUnshaded:
+          True: { visible: false }
+  - type: Strap
+    position: Down
+    rotation: -90
+    buckleOffset: "0,0.075"
+    buckleOffsets:
+    - "0,0.075"
+    buckleOnInteractHand: False
+  - type: FoldableLight
+  - type: PointLight
+    enabled: true
+    radius: 1.2
+    energy: 1
+    color: "#58b7b1"
+    netsync: false
+  - type: StaticPrice
+    price: 200
+  - type: Construction
+    graph: SunriseHoverBedHolo
+    node: hoverbed
+    deconstructionTarget: hoverbed
+
+- type: entity
+  parent: SunriseHoverBedHolo
+  id: SunriseHoverBedHoloSmart
+  name: smart holographic hoverbed
+  description: A compact holographic hoverbed with a personal AI. It can follow a person.
+  components:
+  - type: Construction
+    graph: SunriseHoverBedHolo
+    node: smart
+  - type: HoverBedFollow
+  - type: PettableOnInteract
+    allowedOrders:
+    - Follow
+    - Stay
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
+  - type: InputMover
+  - type: MobMover
+  - type: Physics
+    bodyType: KinematicController
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 4.5
+  - type: HTN
+    enabled: false
+    rootTask:
+      task: PetCompound
+    blackboard:
+      FollowCloseRange: !type:Single 1.25
+      FollowRange: !type:Single 1.5
+
+
+- type: entity
+  parent: SunriseHoverBedHolo
+  id: SunriseHoverBedHoloSpawnFolded
+  suffix: folded
+  components:
+  - type: Foldable
+    folded: true
+  - type: Strap
+    enabled: False
+  - type: PointLight
+    enabled: false

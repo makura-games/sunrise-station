@@ -18,19 +18,11 @@
       sound:
         path: /Audio/_Sunrise/Effects/electrical_short_circuit2.ogg
     - type: TimedDespawn
-      lifetime: 120
+      lifetime: 1800
     - type: EvaporationSparkle
     - type: Transform
       noRot: true
       anchored: true
-    - type: UserInterface
-      interfaces:
-        enum.GhostRoleRadioUiKey.Key:
-          type: GhostRoleRadioBoundUserInterface
-    - type: ActivatableUI
-      key: enum.GhostRoleRadioUiKey.Key
-    - type: EmitSoundOnUse
-      sound: /Audio/_Sunrise/Misc/emergency_meeting.ogg
 
 - type: entity
   parent: ReinforcementTeleport
@@ -55,6 +47,14 @@
   - type: Physics
     bodyType: Static
     canCollide: false
+  - type: UserInterface
+    interfaces:
+      enum.GhostRoleRadioUiKey.Key:
+        type: GhostRoleRadioBoundUserInterface
+  - type: ActivatableUI
+    key: enum.GhostRoleRadioUiKey.Key
+  - type: EmitSoundOnUse
+    sound: /Audio/_Sunrise/Misc/emergency_meeting.ogg
 
 - type: entity
   parent: ReinforcementPirateScooner
@@ -68,6 +68,14 @@
   - type: GhostRoleMobSpawner
     prototype: MobHumanPirateScoonerOldReinforcement
     selectablePrototypes: ["PirateScoonerHumanOld", "PirateScoonerReptilianOld", "PirateScoonerDwarfOld", "PirateScoonerVoxOld", "PirateScoonerVulpkaninOld"]
+  - type: UserInterface
+    interfaces:
+      enum.GhostRoleRadioUiKey.Key:
+        type: GhostRoleRadioBoundUserInterface
+  - type: ActivatableUI
+    key: enum.GhostRoleRadioUiKey.Key
+  - type: EmitSoundOnUse
+    sound: /Audio/_Sunrise/Misc/emergency_meeting.ogg
 
 - type: entity
   parent: ReinforcementPirateScooner

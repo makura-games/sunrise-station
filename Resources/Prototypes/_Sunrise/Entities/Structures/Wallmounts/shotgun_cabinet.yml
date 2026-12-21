@@ -1,0 +1,21 @@
+- type: Tag
+  id: SunriseHeavyDoubleBarreledShotgun
+
+- type: entity
+  parent: ShotGunCabinet
+  id: SunriseShotGunCabinetHeavyDoubleBarreledFilled
+  suffix: Filled, Heavy Double-Barreled
+  components:
+  - type: ItemSlots
+    slots:
+      ItemCabinet:
+        ejectOnInteract: true
+        whitelist:
+          tags:
+          - SunriseHeavyDoubleBarreledShotgun
+  - type: ContainerFill
+    containers:
+      ItemCabinet:
+      - WeaponShotgunDoubleBarreledHeavy
+  - type: AccessReader
+    access: [[]]

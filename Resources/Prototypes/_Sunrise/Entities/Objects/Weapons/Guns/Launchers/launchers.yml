@@ -4,6 +4,13 @@
   description: BLOOP! BLOOP! BLOOP! BLOOP! BLOOP! BLOOP! A true stress-relief toy for true demo men.
   id: WeaponGrenadeLauncherGL70
   components:
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.RevolverVisuals.CylinderOpen:
+        enum.GunVisualLayers.Base:
+          True: { state: bolt-open }
+          False: { state: icon }
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Launchers/gl70/big.rsi
     layers:

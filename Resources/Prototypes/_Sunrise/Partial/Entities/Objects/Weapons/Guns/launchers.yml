@@ -1,0 +1,10 @@
+- type: !PartialOnly entity
+  id: WeaponLauncherHydra
+  components:
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.RevolverVisuals.CylinderOpen:
+        enum.GunVisualLayers.Base:
+          True: { state: bolt-open }
+          False: { state: icon }

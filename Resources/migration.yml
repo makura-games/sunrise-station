@@ -1034,7 +1034,6 @@ WeaponEnergyGunMultiphase: WeaponMultiphaseGun
 ClothingBeltAssaultFilled: null
 MagazinePistolSubMachineGunCaseless: BaseMagazinePistolCaselessRifleExtended
 SyndicateCircuitBoard: SyndimovCircuitBoard
-WeaponRifleAKM: WeaponRifleSKM24
 CrateArmoryAKMS: null
 SpawnPointPrisonGuard: null
 # 2025-12-21
@@ -1211,7 +1210,7 @@ ClothingBackpackDuffelWeaponSubMachineGunMP7Filled: null
 GunSafeEnergyGunPistolSecurity: null
 GunSafeEnergyGun: null
 GunSafeEnergyGunSMG: null
-GunSafeSubMachineGunMP7: GunSafeSubMachineGunVector
+GunSafeSubMachineGunMP7: null
 # 2026-08-03
 WeaponRifleFamas: WeaponRifleLecter
 WeaponRifleG36: WeaponRifleLeikha
@@ -1284,7 +1283,9 @@ PowerCageERT: PowerCageOmega
 MechDollHouse: MechKolobok
 MechDollHouseBattery: MechKolobokBattery
 MechDollHouseFilled: MechKolobokFilled
-CratePirateMechDollHouseBundle: CratePirateMechKolobokBundle
+CratePirateMechDollHouseBundle: SunriseCrateKolobokAssemblyDebug
+CratePirateMechKolobokBundle: SunriseCrateKolobokAssemblyDebug
+CratePirateMechBlyashankaBundle: SunriseCrateBlyashankaAssemblyDebug
 # 2026-09-08
 WeaponRifleLecterMk3: WeaponRifleLecterMk2
 WeaponRifleLecterMk3Empty: WeaponRifleLecterMk2Empty
@@ -1296,7 +1297,9 @@ CrateArmoryCombatShotgun: CrateArmoryShotgun
 WeaponRifleARG: null
 ClothingBackpackMessengerMercenaryBundleARG: null
 WeaponSubMachineGunMP5: null
-GunSafeSubMachineGunMP5: GunSafeSubMachineGunVector
+GunSafeSubMachineGunMP5: null
+GunSafeSubMachineGunSP91RC: null
+GunSafeSubMachineGunVector: null
 CrateArmoryMP5: null
 ClothingBackpackDuffelWeaponSubMachineGunMP5Filled: null
 MagazineMP5: MagazinePistolHighCapacity
@@ -1418,6 +1421,14 @@ ComputerPirateUplink: null
 ClothingShoesBootsMagCombat: null
 SpawnMechNTGygaxFilled: null
 MechNTGygaxFilled: null
+# 2026-10-06
+Bluecrystal10: null
+Bluecrystal15: null
+Bluecrystal25: null
+Crystallite: null
+Crystallite1: null
+Crystallite25: null
+Crystallite50: null
 # region Sunrise-End
 
 # 2026-07-16
@@ -1580,34 +1591,42 @@ FloorTileItemIronsandConcreteMono: null
 FloorTileItemIronsandConcreteSmooth: null
 IronSandstone: IronRock
 IronSandstoneMining: IronRock
-AsteroidRockBananium: AsteroidRock
-AsteroidRockBananiumCrab: AsteroidRock
-IronRockBananium: IronRock
-WallRockBananium: WallRock
-WallRockChromiteBananium: WallRockChromite
-WallRockSandBananium: WallRockSand
-WallRockSnowBananium: WallRockSnow
-MeteorRockBananium: AsteroidRock
-# WallRockBasalt: WallRock # Sunrise-Edit
+WallRockBasaltBluecrystal: WallRockBluecrystal
+WallRockAndesiteBluecrystal: WallRockBluecrystal
+WallRockBasaltBananiumCrab: WallRockBananiumCrab
+WallRockBasaltCoalCrab: WallRockCoalCrab
+WallRockBasaltGoldCrab: WallRockGoldCrab
+WallRockBasaltQuartzCrab: WallRockQuartzCrab
+WallRockBasaltSilverCrab: WallRockSilverCrab
+WallRockBasaltTinCrab: WallRockTinCrab
+WallRockBasaltUraniumCrab: WallRockUraniumCrab
+WallRockBasaltSaltCrab: WallRockSaltCrab
+WallRockBasaltPlasmaCrab: WallRockPlasmaCrab
+WallRockBasaltDiamondCrab: WallRockDiamondCrab
+WallRockAndesiteSaltCrab: WallRockSaltCrab
+WallRockAndesitePlasmaCrab: WallRockPlasmaCrab
+WallRockAndesiteDiamondCrab: WallRockDiamondCrab
+MeteorRockBananium: AsteroidRockBananium
+WallRockBasalt: WallRock
 WallRockBasaltCoal: WallRockCoal
 WallRockBasaltGold: WallRockGold
 WallRockBasaltDiamond: WallRockDiamond
 WallRockBasaltPlasma: WallRockPlasma
 WallRockBasaltQuartz: WallRockQuartz
 WallRockBasaltSilver: WallRockSilver
-# WallRockBasaltBananium: WallRock # Sunrise-Edit - сохраняем бананиумную базальтовую породу Sunrise
+WallRockBasaltBananium: WallRockBananium
 WallRockBasaltTin: WallRockTin
 WallRockBasaltUranium: WallRockUranium
 WallRockBasaltArtifactFragment: WallRockArtifactFragment
 WallRockBasaltSalt: WallRockSalt
-# WallRockAndesite: WallRock # Sunrise-Edit - сохраняем андезитовую породу Sunrise
+WallRockAndesite: WallRock
 WallRockAndesiteCoal: WallRockCoal
 WallRockAndesiteGold: WallRockGold
 WallRockAndesiteDiamond: WallRockDiamond
 WallRockAndesitePlasma: WallRockPlasma
 WallRockAndesiteQuartz: WallRockQuartz
 WallRockAndesiteSilver: WallRockSilver
-WallRockAndesiteBananium: WallRock
+WallRockAndesiteBananium: WallRockBananium
 WallRockAndesiteTin: WallRockTin
 WallRockAndesiteUranium: WallRockUranium
 WallRockAndesiteArtifactFragment: WallRockArtifactFragment
@@ -1758,3 +1777,5 @@ HandheldRoboAnalyzerEmpty: HandheldRoboAnalyzer
 HandheldRoboAnalyzerUnpowered: HandheldRoboAnalyzer
 HandheldMechAnalyzerEmpty: HandheldMechAnalyzer
 HandheldMechAnalyzerUnpowered: HandheldMechAnalyzer
+ClothingOuterHardsuitPrivateerArmored: ClothingOuterHardsuitPrivateer
+ClothingOuterHardsuitPrivateerArmoredDamaged: ClothingOuterHardsuitPrivateerDamaged
