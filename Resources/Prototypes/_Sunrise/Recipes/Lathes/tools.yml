@@ -15,11 +15,13 @@
   result: EngiAlertsMonitor
   categories:
   - Tools
-  completetime: 8
+  completetime: 4
   materials:
-    Steel: 1000
-    Glass: 500
-    Plastic: 150
+    Glass: 250
+    Steel: 250
+    Plastic: 400
+    Gold: 100
+    Plasma: 50
 
 - type: latheRecipe
   parent: BaseToolRecipe
@@ -27,8 +29,10 @@
   result: AtmosAlertsMonitor
   categories:
   - Tools
-  completetime: 8
+  completetime: 4
   materials:
-    Steel: 1000
-    Glass: 500
-    Plastic: 150
+    Glass: 250
+    Steel: 250
+    Plastic: 400
+    Gold: 100
+    Plasma: 50
