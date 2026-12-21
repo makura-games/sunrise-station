@@ -189,6 +189,7 @@
   - type: EnergyDomeGenerator
     damageEnergyDraw: 1
     domePrototype: EnergyDomeSmallFullDirectedBlue
+    rotateWithParent: true
     canInteractUse: false
     canDeviceNetworkUse: true
   - type: DeviceNetwork
@@ -230,6 +231,7 @@
   - type: EnergyDomeGenerator
     damageEnergyDraw: 1
     domePrototype: EnergyDomeSmallFullDirectedRed
+    rotateWithParent: true
     canInteractUse: false
     canDeviceNetworkUse: true
   - type: DeviceNetwork

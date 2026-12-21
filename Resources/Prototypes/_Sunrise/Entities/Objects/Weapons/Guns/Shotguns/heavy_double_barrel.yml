@@ -4,6 +4,13 @@
   name: heavy double-barreled shotgun
   description: A heavy double-barreled shotgun chambered for 6-gauge shells.
   components:
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.RevolverVisuals.CylinderOpen:
+        enum.GunVisualLayers.Base:
+          True: { state: bolt-open }
+          False: { state: icon }
   - type: Tag
     tags:
     - SunriseHeavyDoubleBarreledShotgun

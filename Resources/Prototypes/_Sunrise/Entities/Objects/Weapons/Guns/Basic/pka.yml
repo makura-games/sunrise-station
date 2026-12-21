@@ -178,9 +178,6 @@
     rechargeCooldown: 0.75
     rechargeSound:
       path: /Audio/Weapons/Guns/MagIn/kinetic_reload.ogg
-  - type: CustomSpriteAmmoCounter
-    loadedAmmoSprite: Interface/ItemStatus/PKA/not_spent.png
-    spentAmmoSprite: Interface/ItemStatus/PKA/spent.png
   - type: BasicEntityAmmoProvider
     proto: BulletKineticWeak
     capacity: 3
