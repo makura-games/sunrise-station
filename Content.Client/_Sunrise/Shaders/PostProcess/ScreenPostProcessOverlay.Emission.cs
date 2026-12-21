@@ -4,6 +4,7 @@ using Content.Client.Light.EntitySystems;
 using Content.Shared.Maps;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Shared.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -20,9 +21,8 @@ public sealed partial class ScreenPostProcessOverlay
     private static readonly ProtoId<ShaderPrototype> DebugCopyShader = "SunriseGiCopy";
 
     private const float EmissionScale = 0.25f;
-    private const float MovingSpriteMargin = 0.25f;
 
-    private static readonly Color StarlightColor = Color.FromHex("#9db8ff");
+    private static readonly Color StarlightColor = Color.FromSrgb(Color.FromHex("#9db8ff"));
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ILogManager _log = default!;
@@ -58,6 +58,15 @@ public sealed partial class ScreenPostProcessOverlay
 
     private bool EmissionWanted => GiEnabled && (GiEmission || GiStarlight || GiSurfaceColor);
 
+    internal Vector3 Starlight => GiStarlight
+        ? new Vector3(StarlightColor.R, StarlightColor.G, StarlightColor.B) * MathF.Max(0f, GiStarlightStrength)
+        : Vector3.Zero;
+
+    internal IRenderTexture GetStationStencil(in OverlayDrawArgs args)
+    {
+        return _gridStencil.GetTileStencil(args, "sunrise-gi-station", "sunrise-gi-station-stencil", _isStationTile);
+    }
+
     /// <summary>
     /// Светящиеся пиксели прошлого кадра этого вьюпорта и, если включено, цвета поверхностей.
     /// </summary>
@@ -88,14 +97,15 @@ public sealed partial class ScreenPostProcessOverlay
         var size = ScaledSize(viewport, EmissionScale);
         var res = _resources.GetForViewport(viewport, static _ => new CachedResources());
 
-        if (!TryEnsureTarget(ref res.Emission, ref res.FailedEmissionSize, size, "sunrise-gi-emission"))
+        // Луч останавливается на первой светящейся точке. Интерполяция с чёрным затемняла её при движении.
+        if (!TryEnsureTarget(ref res.Emission, ref res.FailedEmissionSize, size, "sunrise-gi-emission", default))
             return;
 
         var target = res.Emission!;
         var handle = args.WorldHandle;
         var matrix = target.GetWorldToLocalMatrix(viewport.Eye!, viewport.RenderScale * (size / (Vector2) viewport.Size));
         var bounds = args.WorldBounds.Enlarged(1f);
-        var stencil = _gridStencil.GetTileStencil(args, "sunrise-gi-station", "sunrise-gi-station-stencil", _isStationTile);
+        var stencil = GetStationStencil(args);
 
         _emissionShader.SetParameter("SCREEN_TEXTURE", ScreenTexture!);
         _emissionShader.SetParameter("LIGHT_TEXTURE", viewport.LightRenderTarget.Texture);
@@ -103,10 +113,6 @@ public sealed partial class ScreenPostProcessOverlay
         _emissionShader.SetParameter("targetSize", (Vector2) size);
         _emissionShader.SetParameter("threshold", Math.Clamp(GiEmissionThreshold, 0f, 1f));
         _emissionShader.SetParameter("emissionStrength", GiEmission ? MathF.Max(0f, GiEmissionStrength) : 0f);
-
-        var starlight = Color.FromSrgb(StarlightColor);
-        _emissionShader.SetParameter("starlight",
-            new Vector3(starlight.R, starlight.G, starlight.B) * (GiStarlight ? MathF.Max(0f, GiStarlightStrength) : 0f));
 
         _clearShader.SetParameter("STENCIL_TEXTURE", stencil.Texture);
         _clearShader.SetParameter("targetSize", (Vector2) size);
@@ -143,7 +149,7 @@ public sealed partial class ScreenPostProcessOverlay
         IClydeViewport viewport,
         IRenderTexture stencil)
     {
-        if (!TryEnsureTarget(ref res.Albedo, ref res.FailedAlbedoSize, size, "sunrise-gi-albedo"))
+        if (!TryEnsureTarget(ref res.Albedo, ref res.FailedAlbedoSize, size, "sunrise-gi-albedo", SmoothSampling))
             return false;
 
         _albedoShader.SetParameter("SCREEN_TEXTURE", ScreenTexture!);
@@ -166,7 +172,11 @@ public sealed partial class ScreenPostProcessOverlay
         return true;
     }
 
-    private bool TryEnsureTarget(ref IRenderTexture? target, ref Vector2i? failedSize, Vector2i size, string name)
+    private bool TryEnsureTarget(ref IRenderTexture? target,
+        ref Vector2i? failedSize,
+        Vector2i size,
+        string name,
+        TextureSampleParameters sampling)
     {
         if (target?.Size == size)
             return true;
@@ -180,7 +190,7 @@ public sealed partial class ScreenPostProcessOverlay
         {
             target = _clyde.CreateRenderTarget(size,
                 new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba16F),
-                SmoothSampling,
+                sampling,
                 name: name);
             return true;
         }
@@ -212,7 +222,7 @@ public sealed partial class ScreenPostProcessOverlay
 
             var (position, rotation) = _xform.GetWorldPositionRotation(xform);
             var spriteBounds = _sprite.CalculateBounds(sprite, position, rotation, eyeRotation);
-            _movingSpriteBounds.Add(spriteBounds.Enlarged(MovingSpriteMargin));
+            _movingSpriteBounds.Add(spriteBounds);
         }
 
         _movingSprites.Clear();
@@ -251,6 +261,8 @@ public sealed partial class ScreenPostProcessOverlay
 
         var handle = args.WorldHandle;
         handle.SetTransform(Matrix3x2.Identity);
+        _debugCopyShader.SetParameter("STENCIL_TEXTURE", res.Stencil!.Texture);
+        _debugCopyShader.SetParameter("starlight", GiDebug == 3 ? Starlight : Vector3.Zero);
         handle.UseShader(_debugCopyShader);
         handle.DrawTextureRect(texture.Texture, args.WorldBounds);
         handle.UseShader(null);

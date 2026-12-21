@@ -2,7 +2,7 @@ light_mode unshaded;
 blend_mode none;
 
 // Находит то, что светится само. На тайлах станции это пиксели ярче падающего на них света — только unshaded-слои
-// вроде экранов, ламп и вывесок. Открытый космос даёт ровный цвет звёздного света.
+// вроде экранов, ламп и вывесок. Звёздный свет добавляется отдельно по текущей маске тайлов.
 
 uniform sampler2D SCREEN_TEXTURE;
 uniform sampler2D LIGHT_TEXTURE;
@@ -11,19 +11,41 @@ uniform sampler2D STENCIL_TEXTURE;
 uniform highp vec2 targetSize;
 uniform highp float threshold;
 uniform highp float emissionStrength;
-// Цвет космоса с учётом силы; чёрный выключает звёздный свет.
-uniform highp vec3 starlight;
 
 void fragment()
 {
     highp vec2 uv = FRAGCOORD.xy / targetSize;
-    highp vec3 screen = zTextureSpec(SCREEN_TEXTURE, uv).rgb;
-    highp vec3 light = texture2D(LIGHT_TEXTURE, uv).rgb;
     highp float station = texture2D(STENCIL_TEXTURE, uv).a;
+    highp vec3 glow = vec3(0.0);
+    if (station >= 0.5 && emissionStrength > 0.0)
+    {
+        // При EmissionScale = 1/4 один пиксель карты покрывает 4×4 пикселя экрана.
+        // Применяем порог до усреднения, чтобы тонкие полосы дисплеев не пропадали между пробами.
+        highp vec3 brightest = vec3(0.0);
+        highp float peak = 0.0;
+        for (int y = 0; y < 4; y++)
+        {
+            for (int x = 0; x < 4; x++)
+            {
+                highp vec2 offset = (vec2(float(x), float(y)) - 1.5) * 0.25;
+                highp vec2 pos = uv + offset / targetSize;
+                highp vec3 screen = zTextureSpec(SCREEN_TEXTURE, pos).rgb;
+                highp vec3 light = texture2D(LIGHT_TEXTURE, pos).rgb;
+                highp vec3 candidate = max(screen - light, 0.0);
+                highp float value = max(candidate.r, max(candidate.g, candidate.b));
+                candidate *= smoothstep(threshold, threshold + 0.1, value);
+                glow += candidate;
+                if (value > peak)
+                {
+                    peak = value;
+                    brightest = candidate;
+                }
+            }
+        }
+        // Луч видит только край источника. Даём пику вес одной строки, чтобы неполные блоки
+        // на краю не гасили весь экран при сдвиге на пиксель.
+        glow = mix(glow / 16.0, brightest, 0.25) * emissionStrength;
+    }
 
-    highp vec3 glow = max(screen - light, 0.0) * step(0.5, station);
-    highp float peak = max(glow.r, max(glow.g, glow.b));
-    glow *= smoothstep(threshold, threshold + 0.1, peak) * emissionStrength;
-
-    COLOR = vec4(glow + starlight * (1.0 - step(0.5, station)), 1.0);
+    COLOR = vec4(glow, 1.0);
 }

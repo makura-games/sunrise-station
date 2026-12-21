@@ -9,7 +9,7 @@ uniform highp vec2 targetSize;
 // Дальность луча в пикселях этой цели.
 uniform highp float maxDistance;
 uniform lowp int rays;
-// Результат прошлого кадра в пикселях этого кадра; альфа 0 там, где его нет.
+// Перенесённая история. Альфа хранит долю пола в выборке, RGB уже умножен на неё.
 uniform sampler2D HISTORY_TEXTURE;
 // Доля истории, которую сохраняет пиксель; 0 выключает накопление.
 uniform highp float historyWeight;
@@ -68,7 +68,8 @@ void fragment()
     highp vec3 floorSum = vec3(0.0);
 
     // Стены получают свет от wall bleed движка. Без раннего return: тело встраивается в main().
-    if (wallDistance(origin, wall) >= 0.5)
+    bool isFloor = wallDistance(origin, wall) >= 0.5;
+    if (isFloor)
     {
         // Шаги по золотому сечению равномерно покрывают круг за несколько кадров.
         highp float jitter = fract(ign(origin) + frame * 0.61803398875);
@@ -111,7 +112,7 @@ void fragment()
                         // Пол перед стеной, где лежит отражённый свет прошлого кадра.
                         highp vec2 front = clamp(p - dir * 1.5, vec2(0.5), targetSize - 0.5);
                         highp vec4 previous = texture2D(HISTORY_TEXTURE, front / targetSize);
-                        bounced += previous.rgb * previous.a * feedback;
+                        bounced += previous.rgb * feedback;
                     }
 
                     sum += bounced;
@@ -150,5 +151,7 @@ void fragment()
     highp float known = count - escaped;
     highp vec3 traced = known > 0.5 ? sum / known : vec3(0.0);
     traced += floorSum * (floorBounce / (count * maxDistance));
-    COLOR = vec4(mix(traced, history.rgb, historyWeight * history.a), 1.0);
+    // На границе стены или стекла пустая часть выборки замещается новым светом.
+    highp vec3 accumulated = traced * (1.0 - historyWeight * history.a) + history.rgb * historyWeight;
+    COLOR = isFloor ? vec4(accumulated, 1.0) : vec4(0.0);
 }
