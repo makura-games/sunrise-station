@@ -41,9 +41,13 @@ public sealed partial class LightBlurOverlay : Overlay
                 .CreateRenderTarget(size, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "enlarged-light-blur");
         }
 
+        // Sunrise edit start - при эмуляции sRGB Clyde определяет формат вывода по активной цели
         var target = beforeLightRes.EnlargedLightTarget;
-        // Yeah that's all this does keep walkin.
-        _clyde.BlurRenderTarget(args.Viewport, target, res.BlurTarget, args.Viewport.Eye, 14f * 5f);
+        var viewport = args.Viewport;
+        args.WorldHandle.RenderInRenderTarget(target,
+            () => _clyde.BlurRenderTarget(viewport, target, res.BlurTarget, viewport.Eye, 14f * 5f),
+            null);
+        // Sunrise edit end
     }
 
     protected override void DisposeBehavior()

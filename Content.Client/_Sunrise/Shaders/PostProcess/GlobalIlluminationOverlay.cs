@@ -157,11 +157,15 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         Texture? emissionSource = null;
         Texture? albedoSource = null;
         var emissionBounds = default(Box2Rotated);
+        ScreenPostProcessOverlay? post = null;
         var hasEmission = (Emission || Starlight || SurfaceColor)
-                          && _overlayManager.TryGetOverlay<ScreenPostProcessOverlay>(out var post)
+                          && _overlayManager.TryGetOverlay(out post)
                           && post.TryGetEmission(viewport, args.MapId, out emissionSource, out albedoSource, out emissionBounds);
 
-        Reproject(handle, emission, hasEmission ? emissionSource : null, emissionBounds, giMatrix, Color.Black);
+        // Граница стекла известна уже в этом кадре. Переносить её вместе со спрайтами не нужно.
+        var stencil = hasEmission && Starlight ? post!.GetStationStencil(args).Texture : null;
+        Reproject(handle, emission, emissionSource, emissionBounds, giMatrix, Color.Black,
+            stencil, stencil != null ? post!.Starlight : Vector3.Zero);
 
         var albedo = res.Albedo!;
         var hasAlbedo = hasEmission && albedoSource != null;
@@ -260,9 +264,6 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
             },
             Color.Black);
 
-        if (Blur > 0f)
-            _clyde.BlurRenderTarget(viewport, bounce, res.BlurBuffer!, eye, Blur);
-
         // 7. Добавление в карту света.
         var lightMatrix = light.GetWorldToLocalMatrix(eye, viewport.RenderScale * (light.Size / (Vector2) viewport.Size));
         ShaderInstance shader;
@@ -292,6 +293,11 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         handle.RenderInRenderTarget(light,
             () =>
             {
+                // В режиме совместимости Clyde выбирает преобразование sRGB по активной цели.
+                // Размываем линейный буфер GI после привязки линейной карты света.
+                if (Blur > 0f)
+                    _clyde.BlurRenderTarget(viewport, bounce, res.BlurBuffer!, eye, Blur);
+
                 handle.UseShader(shader);
                 handle.SetTransform(lightMatrix);
                 handle.DrawTextureRect(bounce.Texture, giBounds);
@@ -308,7 +314,9 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         Texture? source,
         Box2Rotated sourceBounds,
         Matrix3x2 matrix,
-        Color clear)
+        Color clear,
+        Texture? stencil = null,
+        Vector3 starlight = default)
     {
         if (source == null)
         {
@@ -316,6 +324,8 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
             return;
         }
 
+        _copyShader.SetParameter("STENCIL_TEXTURE", stencil ?? source);
+        _copyShader.SetParameter("starlight", starlight);
         handle.RenderInRenderTarget(target,
             () =>
             {
@@ -340,7 +350,8 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
             res.SeedB = _clyde.CreateRenderTarget(size, seedFormat, name: "sunrise-gi-seed-b");
             res.History = _clyde.CreateRenderTarget(size, format, name: "sunrise-gi-history");
             res.Bounce = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-bounce");
-            res.Accumulated = _clyde.CreateRenderTarget(size, format, name: "sunrise-gi-accumulated");
+            // При переносе истории камера может сдвинуться на долю пикселя карты света.
+            res.Accumulated = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-accumulated");
             res.Emission = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-emission-reprojected");
             res.Albedo = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-albedo-reprojected");
             res.BlurBuffer = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-bounce-blur");
