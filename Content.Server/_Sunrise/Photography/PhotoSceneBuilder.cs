@@ -24,12 +24,16 @@ using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Shared.Configuration;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared._Sunrise.Humanoid;
 using Content.Shared._Sunrise.Photography;
+using Content.Shared.Buckle.Components;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
+using Content.Shared.Sprite;
 using Content.Shared.Wall;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
@@ -57,6 +61,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
     [Dependency] private SharedPointLightSystem _pointLights = default!;
     [Dependency] private SharedLightTreeSystem _lights = default!;
     [Dependency] private OccluderSystem _occluders = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
 
     private readonly record struct Camera(Vector2 Center, Angle Angle)
     {
@@ -100,6 +105,31 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
 
     private sealed record AiView(EntityUid Eye, EntityUid Grid, HashSet<Vector2i> Tiles, Vector2 FlashPosition);
 
+    private readonly record struct SceneEntry(PhotoLayer Layer, EntityUid Uid, EntityUid VisualUid, EntityUid? PoseUid = null);
+
+    private bool TryGetBuckleHost(EntityUid uid, TransformComponent transform, out EntityUid strap, out EntityUid host)
+    {
+        strap = default;
+        host = default;
+        if (!TryComp<BuckleComponent>(uid, out var buckle) || !buckle.Buckled ||
+            buckle.BuckledTo is not { } target || transform.ParentUid != target ||
+            _containers.IsEntityInContainer(uid) || _containers.IsEntityInContainer(target))
+            return false;
+
+        strap = target;
+        host = Transform(target).ParentUid;
+        return true;
+    }
+
+    private bool HasPublicHost(EntityUid uid, TransformComponent transform, EntityUid map, EntityUid? grid)
+    {
+        var target = grid ?? map;
+        if (transform.ParentUid == target)
+            return true;
+
+        return TryGetBuckleHost(uid, transform, out _, out var host) && host == target;
+    }
+
     internal bool TryBuildAi(EntityUid eye, EntityUid grid, EntityUid source, HashSet<Vector2i> tiles, Angle angle,
         bool flash, [NotNullWhen(true)] out PhotoSnapshot? result)
     {
@@ -117,7 +147,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         result = null;
         var viewerTransform = Transform(viewer);
         if (viewerTransform.MapUid is not { } map ||
-            ai == null && (viewerTransform.ParentUid != (viewerTransform.GridUid ?? map) || !_visibility.CanSee(viewer)))
+            ai == null && (!HasPublicHost(viewer, viewerTransform, map, viewerTransform.GridUid) || !_visibility.CanSee(viewer)))
             return false;
 
         var lighting = Comp<MapComponent>(map).LightingEnabled;
@@ -170,7 +200,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         var maxLayers = Math.Min(PhotoSnapshot.MaxLayers, _cfg.GetCVar(SunriseCCVars.PhotoLayers));
         var tiles = new List<PhotoTile>();
         var decals = new List<PhotoDecal>();
-        var layers = new List<(PhotoLayer Layer, EntityUid Uid)>();
+        var layers = new List<SceneEntry>();
         var grids = new List<PhotoGrid>();
         var spaces = new Dictionary<EntityUid, GridSpace>();
         var visibleTiles = new HashSet<(EntityUid Grid, Vector2i Cell)>();
@@ -242,12 +272,23 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
             }
         }
 
-        var mounts = new List<((EntityUid Grid, Vector2i Cell) Tile, PhotoLayer Layer, EntityUid Uid)>();
+        var mounts = new List<((EntityUid Grid, Vector2i Cell) Tile, SceneEntry Entry)>();
         foreach (var uid in candidates)
         {
             var transform = Transform(uid);
             var parent = transform.ParentUid;
+            var buckled = false;
             var onGrid = spaces.TryGetValue(parent, out var space);
+            if (!onGrid && parent != map && TryGetBuckleHost(uid, transform, out _, out var host))
+            {
+                onGrid = spaces.TryGetValue(host, out space);
+                if (onGrid || host == map)
+                {
+                    parent = host;
+                    buckled = true;
+                }
+            }
+
             if ((!onGrid && parent != map) || !_visibility.IsPublic(uid) || HasComp<MapGridComponent>(uid))
                 continue;
 
@@ -261,7 +302,10 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
             var structure = HasComp<WallComponent>(uid) || door?.State == DoorState.Closed;
             var surface = structure ||
                           TryComp<OccluderComponent>(uid, out var occluder) && occluder.Enabled;
-            var cell = new Vector2i((int) MathF.Floor(transform.LocalPosition.X), (int) MathF.Floor(transform.LocalPosition.Y));
+            var gridLocal = buckled && onGrid
+                ? Vector2.Transform(point.Position, _transform.GetInvWorldMatrix(parent))
+                : transform.LocalPosition;
+            var cell = new Vector2i((int) MathF.Floor(gridLocal.X), (int) MathF.Floor(gridLocal.Y));
             var mount = false;
             if (ai != null)
             {
@@ -313,7 +357,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
                     mask |= camera.Bit(point.Position);
             }
 
-            var local = onGrid ? transform.LocalPosition - (Vector2) space.Start : relative + new Vector2(1.5f);
+            var local = onGrid ? gridLocal - (Vector2) space.Start : relative + new Vector2(1.5f);
             var position = new Vector2(local.X - 0.5f, 2.5f - local.Y);
             var visual = door?.State switch
             {
@@ -321,14 +365,17 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
                 DoorState.Closed => PhotoVisual.ClosedDoor,
                 _ => PhotoVisual.Sprite,
             };
-            var rotation = onGrid ? transform.LocalRotation : _transform.GetWorldRotation(uid) - angle;
+            var rotation = onGrid
+                ? (buckled ? _transform.GetWorldRotation(uid) - _transform.GetWorldRotation(parent) : transform.LocalRotation)
+                : _transform.GetWorldRotation(uid) - angle;
             var layer = new PhotoLayer(visual, position, Order: (byte) (surface ? 1 : 2),
-                Prototype: prototype, Rotation: (float) rotation.Theta, Anchored: onGrid && transform.Anchored,
+                Prototype: prototype, Rotation: (float) rotation.Theta, Anchored: onGrid && !buckled && transform.Anchored,
                 Grid: onGrid ? space.Index : -1);
+            var entry = new SceneEntry(layer, uid, uid);
             if (mount)
-                mounts.Add(((parent, cell), layer, uid));
+                mounts.Add(((parent, cell), entry));
             else
-                layers.Add((layer, uid));
+                layers.Add(entry);
             if (tiles.Count + layers.Count > maxLayers)
                 return false;
         }
@@ -336,10 +383,10 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         if (mask == 0 || ai != null && !spaces.ContainsKey(ai.Grid))
             return false;
 
-        foreach (var (tile, layer, uid) in mounts)
+        foreach (var (tile, entry) in mounts)
         {
             if (surfaceTiles.Contains(tile))
-                layers.Add((layer, uid));
+                layers.Add(entry);
         }
 
         if (tiles.Count + layers.Count > maxLayers)
@@ -404,16 +451,17 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         var roots = layers.Count;
         for (var i = 0; i < roots; i++)
         {
-            var (pose, uid) = layers[i];
-            if (pose.Prototype != MetaData(uid).EntityPrototype?.ID)
+            var entry = layers[i];
+            var pose = entry.Layer;
+            if (pose.Prototype != MetaData(entry.VisualUid).EntityPrototype?.ID)
                 continue;
-            foreach (var (child, container) in VisibleContents(uid))
+            foreach (var (child, container) in VisibleContents(entry.VisualUid, entry.PoseUid ?? entry.VisualUid))
             {
                 if (_visibility.VisiblePrototype(child) is not { } proto)
                     continue;
 
-                layers.Add((new PhotoLayer(PhotoVisual.Sprite, pose.Position, Prototype: proto,
-                    ParentIndex: i, Container: container, Grid: pose.Grid), child));
+                layers.Add(new SceneEntry(new PhotoLayer(PhotoVisual.Sprite, pose.Position, Prototype: proto,
+                    ParentIndex: i, Container: container, Grid: pose.Grid), child, child));
                 if (tiles.Count + layers.Count + decals.Count > maxLayers)
                     return false;
             }
@@ -430,9 +478,9 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         var poses = new List<PhotoLayer>(layers.Count);
         for (var i = 0; i < layers.Count; i++)
         {
-            var (layer, uid) = layers[i];
-            entities[i] = CaptureState(uid, layer.Prototype, new NetEntity(i + 1), tick);
-            poses.Add(layer with { Prototype = null });
+            var entry = layers[i];
+            entities[i] = CaptureState(entry.VisualUid, entry.Layer.Prototype, new NetEntity(i + 1), tick, entry.PoseUid);
+            poses.Add(entry.Layer with { Prototype = null });
         }
 
         var frame = new GameState(GameTick.Zero, tick, 0, entities, Array.Empty<SessionState>(), Array.Empty<NetEntity>());
@@ -502,12 +550,12 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
             tile.Variant, tile.RotationMirroring, roof, space.Index));
     }
 
-    private EntityState CaptureState(EntityUid uid, string? prototype, NetEntity id, GameTick tick)
+    private EntityState CaptureState(EntityUid uid, string? prototype, NetEntity id, GameTick tick, EntityUid? poseUid = null)
     {
         var changes = new List<ComponentChange>();
-        void Capture<T>() where T : Component, new()
+        void CaptureFrom<T>(EntityUid source) where T : Component, new()
         {
-            if (!TryComp<T>(uid, out var component) || !component.NetSyncEnabled)
+            if (!TryComp<T>(source, out var component) || !component.NetSyncEnabled)
                 return;
 
             var state = EntityManager.GetComponentState(EntityManager.EventBus, component, null, GameTick.Zero);
@@ -532,27 +580,34 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
             changes.Add(new ComponentChange(_factory.GetRegistration<T>().NetID!.Value, state, tick));
         }
 
+        void Capture<T>() where T : Component, new() => CaptureFrom<T>(uid);
+
         changes.Add(new ComponentChange(_factory.GetRegistration<MetaDataComponent>().NetID!.Value,
             new MetaDataComponentState(null, null, prototype, null), tick));
         Capture<PointLightComponent>();
         Capture<OccluderComponent>();
         if (prototype != null && prototype == MetaData(uid).EntityPrototype?.ID)
         {
+            var poseSource = poseUid ?? uid;
             // Полные состояния без дельт. Контейнеры и родители восстанавливаются отдельно,
             // чтобы обработчики реплея никогда не разрешали ссылки в сетевом мире раунда.
             Capture<AppearanceComponent>();
             Capture<DamageableComponent>();
             Capture<BorgSwitchableTypeComponent>();
             Capture<WallMountComponent>();
+            Capture<HumanoidProfileComponent>();
+            Capture<SunriseHumanoidProfileComponent>();
+            Capture<SunriseHumanoidBaseLayersComponent>();
+            Capture<ScaleVisualsComponent>();
             Capture<VisualOrganComponent>();
             Capture<VisualOrganMarkingsComponent>();
             Capture<HideableHumanoidLayersComponent>();
             Capture<InventoryComponent>();
-            Capture<HandsComponent>();
+            CaptureFrom<HandsComponent>(poseSource);
             Capture<ClothingComponent>();
             Capture<ItemComponent>();
-            Capture<StandingStateComponent>();
-            Capture<MobStateComponent>();
+            CaptureFrom<StandingStateComponent>(poseSource);
+            CaptureFrom<MobStateComponent>(poseSource);
             Capture<StackComponent>();
             if (TryComp<DoorComponent>(uid, out var door) && door.CurrentlyCrushing.Count == 0)
                 Capture<DoorComponent>();
@@ -561,7 +616,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         return new EntityState(id, changes.ToArray(), tick);
     }
 
-    private IEnumerable<(EntityUid, string)> VisibleContents(EntityUid uid)
+    private IEnumerable<(EntityUid, string)> VisibleContents(EntityUid uid, EntityUid handSource)
     {
         if (HasComp<BodyComponent>(uid))
         {
@@ -580,18 +635,18 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
             }
         }
 
-        if (!TryComp<HandsComponent>(uid, out var hands) || !hands.ShowInHands)
+        if (!TryComp<HandsComponent>(handSource, out var hands) || !hands.ShowInHands)
             yield break;
 
         foreach (var name in hands.Hands.Keys)
         {
-            if (_hands.TryGetHeldItem((uid, hands), name, out var item, hideVirtualItems: true) &&
+            if (_hands.TryGetHeldItem((handSource, hands), name, out var item, hideVirtualItems: true) &&
                 _visibility.IsPublic(item.Value))
                 yield return (item.Value, name);
         }
     }
 
-    private bool CaptureLighting(MapCoordinates origin, Camera camera, bool lighting, List<(PhotoLayer Layer, EntityUid Uid)> layers, int limit)
+    private bool CaptureLighting(MapCoordinates origin, Camera camera, bool lighting, List<SceneEntry> layers, int limit)
     {
         var captured = layers.Select(entry => entry.Uid).ToHashSet();
         var world = camera.Bounds(PhotoSnapshot.Side).CalcBoundingBox();
@@ -606,8 +661,8 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
             var local = camera.Local(_transform.GetWorldPosition(uid)) + new Vector2(1.5f);
             var angle = _transform.GetWorldRotation(uid) - camera.Angle;
             // За рамкой оставляем только геометрию света и тени, без прототипа или внешности.
-            layers.Add((new PhotoLayer(PhotoVisual.Sprite, new Vector2(local.X - 0.5f, 2.5f - local.Y),
-                Rotation: (float) angle.Theta), uid));
+            layers.Add(new SceneEntry(new PhotoLayer(PhotoVisual.Sprite, new Vector2(local.X - 0.5f, 2.5f - local.Y),
+                Rotation: (float) angle.Theta), uid, uid));
             return layers.Count <= limit;
         }
 
