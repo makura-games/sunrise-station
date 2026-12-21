@@ -668,6 +668,8 @@
   name: Rover
   description: A modified Durand used for nefarious purposes. On the back of the armor plate there is an inscription "Cybersun Inc."
   components:
+  - type: VehicleHandBlocker
+    blockedHands: 1
   - type: FootprintEmitter # Sunrise-Add
     leftBareFootState: [ footprint-mech-heavy ]
     rightBareFootState: [ footprint-mech-heavy ]

@@ -3,6 +3,16 @@
 # region Доступно сразу — pirateMarket
 
 - type: cargoProduct
+  id: PirateMarketSecuritySandbags
+  icon:
+    sprite: _Starlight/Objects/Materials/sandbag.rsi
+    state: sandbag_3
+  product: CrateSecuritySandbags
+  cost: 100
+  category: pirateproduct-category-name-tools
+  group: pirateMarket
+
+- type: cargoProduct
   id: PirateMarketPirateEVA
   icon:
     sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
@@ -277,8 +287,18 @@
   icon:
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
-  product: CratePirateMechKolobokBundle
-  cost: 50000
+  product: SunriseCrateKolobokAssemblyDebug
+  cost: 40000
+  category: pirateproduct-category-name-armor
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketMechBlyashankaBundle
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: SunriseCrateBlyashankaAssemblyDebug
+  cost: 35000
   category: pirateproduct-category-name-armor
   group: pirateMarketFreelance
 

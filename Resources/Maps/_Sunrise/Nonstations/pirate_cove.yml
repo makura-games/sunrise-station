@@ -18289,7 +18289,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 21.258728,-15.223316
-- proto: ReinforcedWindow
+- proto: PlastitaniumWindowIndestructible
   entities:
   - uid: 2116
     components:
@@ -20085,24 +20085,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 22.55422,15.939257
-- proto: TurboItemRecharger
-  entities:
-  - uid: 2700
-    components:
-    - type: Transform
-      parent: 1
-      pos: 20.5,-1.5
-  - uid: 2702
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,1.5
-  - uid: 3343
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -1.5,8.5
 - proto: UprightPianoInstrument
   entities:
   - uid: 416
@@ -22599,6 +22581,22 @@ entities:
     - type: Transform
       parent: 1
       pos: 13.5,-14.5
+  - uid: 2700
+    components:
+    - type: Transform
+      parent: 1
+      pos: 20.5,-1.5
+  - uid: 2702
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,1.5
+  - uid: 3343
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -1.5,8.5
 - proto: WeaponCrusherBroadAxe
   entities:
   - uid: 3143

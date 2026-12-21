@@ -1,0 +1,5 @@
+- type: !PartialOnly entity
+  id: MechDurand
+  components:
+  - type: VehicleHandBlocker
+    blockedHands: 1

@@ -1984,10 +1984,10 @@
     - id: PirateMedSpawner05
     - id: BrutepackAdvanced1
       prob: 0.25
-    - id: ClothingOuterHardsuitPrivateerArmored
+    - id: ClothingOuterHardsuitPrivateer
       prob: 0.05
       orGroup: PrivateerArmoredHardsuitPool
-    - id: ClothingOuterHardsuitPrivateerArmoredDamaged
+    - id: ClothingOuterHardsuitPrivateerDamaged
       prob: 0.4
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T2
@@ -3498,10 +3498,10 @@
     # Items
     - id: ClothingBeltSyndieWebbing
       prob: 0.25
-    - id: ClothingOuterHardsuitPrivateerArmored
+    - id: ClothingOuterHardsuitPrivateer
       prob: 0.05
       orGroup: PrivateerArmoredHardsuitPool
-    - id: ClothingOuterHardsuitPrivateerArmoredDamaged
+    - id: ClothingOuterHardsuitPrivateerDamaged
       prob: 0.4
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T3
@@ -3635,10 +3635,10 @@
       prob: 0.6
     - id: LootSpawnerMaterialsHighValueConstruction
       prob: 0.4
-    - id: ClothingOuterHardsuitPrivateerArmored
+    - id: ClothingOuterHardsuitPrivateer
       prob: 0.05
       orGroup: PrivateerArmoredHardsuitPool
-    - id: ClothingOuterHardsuitPrivateerArmoredDamaged
+    - id: ClothingOuterHardsuitPrivateerDamaged
       prob: 0.4
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T3
@@ -3675,10 +3675,10 @@
       orGroup: LaserGunPool
     # Items
     - id: PirateMedSpawner03
-    - id: ClothingOuterHardsuitPrivateerArmored
+    - id: ClothingOuterHardsuitPrivateer
       prob: 0.05
       orGroup: PrivateerArmoredHardsuitPool
-    - id: ClothingOuterHardsuitPrivateerArmoredDamaged
+    - id: ClothingOuterHardsuitPrivateerDamaged
       prob: 0.4
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T3
@@ -3797,10 +3797,10 @@
     - id: PirateMedSpawner03
     - id: CrateAmmunitionSmallLightRifle
       prob: 0.25
-    - id: ClothingOuterHardsuitPrivateerArmored
+    - id: ClothingOuterHardsuitPrivateer
       prob: 0.05
       orGroup: PrivateerArmoredHardsuitPool
-    - id: ClothingOuterHardsuitPrivateerArmoredDamaged
+    - id: ClothingOuterHardsuitPrivateerDamaged
       prob: 0.4
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T3
@@ -4020,12 +4020,6 @@
     - id: WeaponPistolM1911
       prob: 0.3
     # Armor
-    - id: ClothingOuterHardsuitPrivateerArmored
-      prob: 0.05
-      orGroup: EvaHelmPool
-    - id: ClothingOuterHardsuitPrivateerArmoredDamaged
-      prob: 0.4
-      orGroup: EvaHelmPool
     - id: ClothingOuterHardsuitPrivateer
       prob: 0.2
       orGroup: EvaHelmPool

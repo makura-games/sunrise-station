@@ -31,6 +31,12 @@ pirateproduct-category-name-armor = Armor
 pirateproduct-category-name-ammo = Ammo
 pirateproduct-category-name-tools = Tools
 pirateproduct-category-name-shuttles = Shuttles
+pirateproduct-category-name-shipbuilding = Shuttle construction
+pirateproduct-category-name-allies = Reinforcements
+uplink-base-scooner-name = Hire a freelancer
+uplink-base-scooner-desc = Summons a pirate with basic EVA equipment.
+uplink-scrapper-scooner-name = Hire a scrapper
+uplink-scrapper-scooner-desc = Summons a pirate with basic equipment and some doubloons.
 
 bounty-item-nuke = nuclear fission explosive
 bounty-description-nuke = Gorlex wants a nuclear weapon for an operation. We do not know what they are doing with it, but they are paying.

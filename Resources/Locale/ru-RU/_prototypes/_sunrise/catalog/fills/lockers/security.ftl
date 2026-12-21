@@ -80,4 +80,4 @@ ent-SpawnerSafeEnergyGuns = спавнер сейфа лазер/энерго
 
 ent-GunSafeRifleSKM24 = сейф
     .suffix = СКМ-24
-    .desc = { ent-GunSafeBaseSecure.desc }
+    .desc = { ent-GunSafeSyndicateSunrise.desc }

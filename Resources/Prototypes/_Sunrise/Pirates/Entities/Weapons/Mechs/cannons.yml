@@ -22,7 +22,7 @@
       - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mateba.ogg
-  - type: BatteryAmmoProvider
+  - type: MechAmmoProvider
     proto: CannonBall
     fireCost: 150
   - type: Appearance
@@ -53,7 +53,7 @@
       params:
         volume: -5
         pitch: 1.03
-  - type: BatteryAmmoProvider
+  - type: MechAmmoProvider
     proto: CartridgeMinigun
     fireCost: 1
   - type: Appearance
@@ -65,7 +65,7 @@
   id: WeaponMechCombatChaingunImprovised
   parent: WeaponMechCombatChaingun
   components:
-  - type: BatteryAmmoProvider
+  - type: MechAmmoProvider
     proto: CartridgeRifleImprovised
     fireCost: 4
 
@@ -98,7 +98,7 @@
       params:
         volume: -1
         pitch: 1.2
-  - type: BatteryAmmoProvider
+  - type: MechAmmoProvider
     proto: CannonBallMini
     fireCost: 25
   - type: Appearance
@@ -130,7 +130,7 @@
       - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mateba.ogg
-  - type: BatteryAmmoProvider
+  - type: MechAmmoProvider
     proto: CannonBallGrapeshot
     fireCost: 100
   - type: Appearance
@@ -162,7 +162,7 @@
       - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mateba.ogg
-  - type: BatteryAmmoProvider
+  - type: MechAmmoProvider
     proto: CannonBallGlassshot
     fireCost: 75
   - type: Appearance

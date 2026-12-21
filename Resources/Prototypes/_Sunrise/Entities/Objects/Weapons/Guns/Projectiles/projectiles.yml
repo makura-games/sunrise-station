@@ -206,7 +206,7 @@
         Shock: 5
   - type: EmpOnTrigger
     range: 2
-    energyConsumption: 30000
+    energyConsumption: 25000
     disableDuration: 10
   - type: Ammo
     muzzleFlash: null

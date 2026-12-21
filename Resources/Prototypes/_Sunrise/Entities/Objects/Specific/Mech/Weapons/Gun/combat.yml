@@ -91,9 +91,15 @@
       - Burst
     soundGunshot:
       collection: RPD
-  - type: BatteryAmmoProvider
-    proto: CartridgeLightRifleSP
+  - type: MechAmmoProvider
+    proto: CartridgeLightRifleFMJ
     fireCost: 5
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleFMJ
+      weight: 3
+    - proto: CartridgeLightRifleIncendiary
+      weight: 1
   - type: Appearance
   - type: AmmoCounter
   - type: Tag
@@ -123,8 +129,14 @@
     soundGunshot:
       path: /Audio/_Sunrise/Weapons/Guns/SMGs/mp38/mp38_shot.ogg
   - type: MechAmmoProvider
-    proto: CartridgeHeavyRifleRSP
+    proto: CartridgeHeavyRifleRFMJ
     fireCost: 10
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 3
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 1
   - type: Appearance
   - type: AmmoCounter
   - type: StaticPrice

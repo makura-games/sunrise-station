@@ -11,7 +11,7 @@
     whitelist:
       tags:
         - CartridgeHeavyRifle
-    capacity: 100
+    capacity: 75
   - type: Item
     size: Normal
     shape:

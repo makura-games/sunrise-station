@@ -305,7 +305,29 @@
 
 # endregion
 
+- type: cargoProduct
+  id: PirateMarketReinforcementAssaultCyborg
+  icon:
+    sprite: _Sunrise/Mobs/Silicon/pirate_borg_chassis.rsi
+    state: pirate_icon
+  product: ReinforcementRadioPirateAssaultCyborg
+  cost: 12500
+  category: pirateproduct-category-name-allies
+  group: pirateMarket
+
 # region Открывается на 3-м ранге — pirateMarketPirate
+
+- type: cargoProduct
+  id: PirateMarketReinforcementScooner
+  name: uplink-scrapper-scooner-name
+  description: uplink-scrapper-scooner-desc
+  icon:
+    sprite: _Sunrise/Objects/Tools/Decoys/pirate_decoy.rsi
+    state: eballoon
+  product: ReinforcementPirateScooner
+  cost: 7250
+  category: pirateproduct-category-name-allies
+  group: pirateMarketPirate
 
 - type: cargoProduct
   id: PirateMarketRumBarrel
@@ -320,6 +342,18 @@
 # endregion
 
 # region Открывается на 6-м ранге — pirateMarketFreelance
+
+- type: cargoProduct
+  id: PirateMarketReinforcementScoonerEVA
+  name: uplink-base-scooner-name
+  description: uplink-base-scooner-desc
+  icon:
+    sprite: _Sunrise/Objects/Tools/Decoys/pirate_decoy.rsi
+    state: fballoon
+  product: ReinforcementPirateScoonerEVA
+  cost: 5000
+  category: pirateproduct-category-name-allies
+  group: pirateMarketFreelance
 
 - type: cargoProduct
   id: PirateMarketAccessBreaker

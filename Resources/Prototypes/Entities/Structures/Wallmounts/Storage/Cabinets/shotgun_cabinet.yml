@@ -44,7 +44,7 @@
   - type: ContainerFill
     containers:
       ItemCabinet:
-      - WeaponShotgunTrenchgun4034 #Sunrise-Edit
+      - WeaponShotgunKammerer
 
 - type: entity
   parent: [ShotGunCabinetFilled, ShotGunCabinetOpen]

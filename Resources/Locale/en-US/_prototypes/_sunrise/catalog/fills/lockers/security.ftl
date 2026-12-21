@@ -104,4 +104,4 @@ ent-SpawnerSafeEnergyGuns = armory Safe Spawner
 
 ent-GunSafeRifleSKM24 = safe
     .suffix = SKM-24
-    .desc = { ent-GunSafeBaseSecure.desc }
+    .desc = { ent-GunSafeSyndicateSunrise.desc }

@@ -251,43 +251,36 @@
         - id: MagazineBoxRifleFMJ
 
 - type: entity
-  parent: GunSafeBaseSecureSunrise
+  parent: GunSafeSyndicateBaseSecureSunrise
   id: GunSafeRifleSKM24
   name: safe
   suffix: SKM-24
   components:
-  - type: EntityStorageVisuals
-    stateDoorClosed: door
-  - type: Sprite
-    sprite: _Sunrise/Structures/Storage/Gunsafes/syndicate.rsi
   - type: EntityTableContainerFill
     containers:
       entity_storage: !type:AllSelector
         children:
         - !type:GroupSelector
           children:
-          - id: WeaponRifleSKM24
-          - id: WeaponRifleSKM24Scrap
-            weight: 0.05
-            amount: 3
           - id: WeaponRifleSKM24Syndi
-            weight: 0.1
+          - id: WeaponRifleSKM24SyndiWorn
+            weight: 0.5
+          - id: WeaponRifleSKM24Worn
+            weight: 0.5
         - !type:GroupSelector
           children:
-          - id: WeaponRifleSKM24
-          - id: WeaponRifleSKM24Scrap
-            weight: 0.05
-            amount: 3
           - id: WeaponRifleSKM24Syndi
-            weight: 0.1
+          - id: WeaponRifleSKM24SyndiWorn
+            weight: 0.5
+          - id: WeaponRifleSKM24Worn
+            weight: 0.5
         - !type:GroupSelector
           children:
-          - id: WeaponRifleSKM24
-          - id: WeaponRifleSKM24Scrap
-            weight: 0.05
-            amount: 3
           - id: WeaponRifleSKM24Syndi
-            weight: 0.1
+          - id: WeaponRifleSKM24SyndiWorn
+            weight: 0.5
+          - id: WeaponRifleSKM24Worn
+            weight: 0.5
         - id: MagazineLightRifle
           amount: 6
         - id: MagazineLightRifleFMJ
@@ -727,7 +720,6 @@
       weight: 40
       children:
       - id: GunSafeLecterBeer
-      - id: GunSafeRifleSKM24
       - id: GunSafeRifleM16A4
     - !type:GroupSelector
       weight: 5
@@ -844,14 +836,10 @@
       weight: 25
       children:
       - id: GunSafeSubMachineGunDrozd
-      - id: GunSafeSubMachineGunSP91RC
-      - id: GunSafeSubMachineGunVector
     - !type:GroupSelector
       weight: 25
       children:
-      - id: GunSafeRifleSKM24
       - id: GunSafeRifleLecter
-      - id: GunSafeRifleM16A4
     - !type:GroupSelector
       weight: 10
       children:

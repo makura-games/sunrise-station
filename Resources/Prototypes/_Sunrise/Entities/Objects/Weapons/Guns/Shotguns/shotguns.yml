@@ -463,14 +463,13 @@
 
 - type: entity
   id: WeaponShotgunEnforcerRed
-  parent: WeaponShotgunEnforcer
+  parent: [BaseWeaponShotgun, BaseGunWieldable, BaseSecurityContraband]
   suffix: Red
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Shotguns/enforcer/big.rsi
     layers: !Clear
     - state: icon_red
-      map: [ "enum.GunVisualLayers.Base" ]
     - { state: fill-1, map: [ storage-fill ], visible: false }
     - { state: fill-1-tip, map: [ storage-tip ], visible: false }
   - type: Clothing
@@ -478,29 +477,34 @@
   - type: Item
     sprite: _Sunrise/Objects/Weapons/Guns/Shotguns/enforcer/red_inhands_64x.rsi
   - type: BallisticAmmoProvider
-    proto: null
-  - type: EntityTableContainerFill
-    containers: {}
+  - type: GunRequiresWield
+  - type: ContainerInteractionAnimationVisuals
+  - type: Appearance
+  - type: WeaponStorageColor
+    useStorage: true
+    fullItemTag: SpeedLoaderShotgun
+    fullItemState: fill-speedloader
+  - type: Storage
+    grid:
+    - 0,0,5,0
+    maxItemSize: Normal
+    clickInsert: false
+    whitelist:
+      tags:
+      - ShellShotgun
+      - SpeedLoaderShotgun
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
   - type: Construction
     graph: KammererUpgrade
     node: enforcer
     deconstructionTarget: null
-
-  - type: ContainerContainer
-    containers:
-      gun_magazine: !type:ContainerSlot
-      gun_chamber: !type:ContainerSlot
-  - type: ChamberMagazineAmmoProvider
-    autoEject: true
-  - type: MagazineVisuals
-    magState: mag
-    steps: 6
-    zeroVisible: true
-  - type: Appearance
-  - type: CanDualWield
-    dualWieldInaccuracyPenalty: 2
-    dualWieldFireRatePenalty: 0.35
-    dualWieldRecoilPenalty: 0.35
 
 - type: entity
   parent: [BaseWeaponShotgunPump, BaseGunWieldable, BaseSecurityContraband]

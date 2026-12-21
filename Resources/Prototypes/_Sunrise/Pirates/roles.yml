@@ -26,7 +26,7 @@
   name: Pirate Role
   components:
   - type: MindRole
-    roleType: TeamAntagonist
+    roleType: SunrisePirate
     subtype: role-subtype-pirate
     exclusiveAntag: true
     antagPrototype: PirateCrew
@@ -44,6 +44,3 @@
   parent: MindRolePirate
   id: MindRolePirateCorsair
   name: Pirate Corsair Role
-  components:
-  - type: MindRole
-    roleType: SoloAntagonist

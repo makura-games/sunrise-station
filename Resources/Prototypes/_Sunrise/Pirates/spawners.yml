@@ -8,7 +8,7 @@
     description: roles-antag-pirate-captain-objective
     rules: ghost-role-information-rules-default-team-antagonist
     mindRoles:
-    - MindRoleGhostRoleTeamAntagonist
+    - MindRolePirateCaptain
   - type: Sprite
     sprite: Markers/jobs.rsi
     layers:
@@ -26,7 +26,7 @@
     description: roles-antag-pirate-crew-objective
     rules: ghost-role-information-rules-default-team-antagonist
     mindRoles:
-    - MindRoleGhostRoleTeamAntagonist
+    - MindRolePirate
 
 - type: entity
   parent: SpawnPointPirateCaptain

@@ -9,7 +9,7 @@
     state: crate_icon
   product: CratePirateMagazineChainGunImprovised
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -18,7 +18,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/smg_mag.rsi, state: red-icon }
   product: CratePirateMagazinePistolSubMachineGunRubber
   cost: 500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarket
 
 - type: cargoProduct
@@ -28,7 +28,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxAntiMaterielFrag
   cost: 3000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -101,7 +101,7 @@
     { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: ball }
   product: CratePirateChestCannonBall
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -110,7 +110,7 @@
     { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: ball }
   product: CratePirateChestCannonBallPlasteel
   cost: 1000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -119,7 +119,7 @@
     { sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: fuzeball }
   product: CratePirateChestCannonBallFuze
   cost: 2000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -128,7 +128,7 @@
     { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: glassshot }
   product: CratePirateChestGlassshot
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -138,7 +138,7 @@
     state: crate_icon
   product: CratePirateChestCannonBallMiniMix
   cost: 1250
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -147,7 +147,7 @@
     { sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/cannonball_belt.rsi, state: base }
   product: CratePirateMagazineCannonBallMini
   cost: 2000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -157,7 +157,7 @@
     state: crate_icon
   product: SunriseCratePirateDravon75mmAmmo
   cost: 3000
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -167,7 +167,7 @@
     state: base
   product: SunriseCratePirateMagazine50mmRocket
   cost: 5000
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -177,7 +177,7 @@
     state: crate_icon
   product: SunriseCratePirateAK57090mmAmmo
   cost: 5000
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -187,7 +187,7 @@
     state: rocket120mm
   product: SunriseCratePirateRocket120mm
   cost: 4000
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -197,7 +197,7 @@
     state: crate_icon
   product: CratePirateMagazineChainGun
   cost: 7500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -206,7 +206,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/smg_mag.rsi, state: red-icon }
   product: CratePirateSubMachineGunAmmo
   cost: 1250
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -215,7 +215,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/SpeedLoaders/Magnum/magnum_speed_loader.rsi, state: icon }
   product: CratePirateMagnumAmmo
   cost: 750
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -225,7 +225,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxAntiMateriel
   cost: 2000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -234,7 +234,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/pistol_mag.rsi, state: red-icon }
   product: CratePirateMagazinePistol40Mixed
   cost: 750
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -243,7 +243,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/pistol_mag.rsi, state: red-icon }
   product: CratePirateMagazinePistolHighCapacityMixed
   cost: 500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -253,7 +253,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxRifleMixed
   cost: 900
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -263,7 +263,7 @@
     state: crate_icon
   product: CratePirateRifleAmmo
   cost: 1250
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -273,7 +273,7 @@
     state: crate_icon
   product: CratePirateShotgunAmmo
   cost: 1250
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -283,7 +283,7 @@
     state: crate_icon
   product: CratePirateMagazineRifleBoxMixed
   cost: 1250
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -292,7 +292,7 @@
     { sprite: Objects/Weapons/Guns/Ammunition/Magazine/Rifle/rifle_mag.rsi, state: base }
   product: CratePirateMagazineRifleMixed
   cost: 1000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -302,7 +302,7 @@
     state: crate_icon
   product: CratePirateMagazineLightRifleBeltBoxMixed
   cost: 1250
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -312,7 +312,7 @@
     state: crate_icon
   product: CratePirateMagazineLightRifleBeltBoxMixedAdvance
   cost: 2000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -321,7 +321,7 @@
     { sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi, state: icon }
   product: CrateAmmunitionSmallLightRifle
   cost: 1250
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -330,7 +330,7 @@
     { sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi, state: icon }
   product: CrateAmmunitionSmallMaxim
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -340,7 +340,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxRifleMachineMixed
   cost: 800
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -350,7 +350,7 @@
     state: crate_icon
   product: CratePirateMagazineRifleHeavyMixed
   cost: 750
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -373,7 +373,7 @@
     state: rocket120mm
   product: SunriseCratePirateRocket120mmLongFlight
   cost: 5000
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -383,7 +383,7 @@
     state: base
   product: SunriseCratePirateMagazine120mmBlast
   cost: 12000
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -393,7 +393,7 @@
     state: railgun_slug
   product: SunriseCratePirateCharon280mmSlug
   cost: 7500
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -402,7 +402,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/smg_mag.rsi, state: red-icon }
   product: CratePirateMagazinePistolSubMachineGunIncendiary
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -411,7 +411,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/LightRifle/light_rifle_box.rsi, state: icon }
   product: CratePirateMagazineRifleBoxIncendiary
   cost: 4000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -421,7 +421,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxRifleIncendiary
   cost: 1000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -431,7 +431,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxRifleMachineIncendiary
   cost: 2000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -440,7 +440,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeFragTimer
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -449,7 +449,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeBlastTimer
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -458,7 +458,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeEMPTimer
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -467,7 +467,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeFragContact
   cost: 3750
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -476,7 +476,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeBlastContact
   cost: 3750
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -485,7 +485,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeEMPContact
   cost: 3750
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -494,7 +494,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeFragExtended
   cost: 5625
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -503,7 +503,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeBlastExtended
   cost: 5625
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -512,7 +512,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
   product: MagazineGrenadeEMPExtended
   cost: 5625
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -551,7 +551,7 @@
     state: base
   product: MagazineBoxLightRifleAuto
   cost: 1000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
@@ -561,7 +561,7 @@
     state: base
   product: MagazineBoxRifleAuto
   cost: 1250
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 # endregion
@@ -575,7 +575,7 @@
     state: blast240mm
   product: SunriseCratePirateLeviathan240mmHE
   cost: 11750
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -585,7 +585,7 @@
     state: cluster240mm
   product: SunriseCratePirateLeviathan240mmCluster
   cost: 12500
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -595,7 +595,7 @@
     state: nuke240mm
   product: SunriseCratePirateLeviathan240mmNuke
   cost: 15000
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -605,7 +605,7 @@
     state: subnuclear
   product: SunriseCratePirateCharon280mmSubnuclear
   cost: 15000
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-shipbuilding
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -614,7 +614,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/smg_mag.rsi, state: red-icon }
   product: CratePirateMagazinePistolSubMachineGunAP
   cost: 3500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -624,7 +624,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxAntiMaterielAP
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -633,7 +633,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/pistol_mag.rsi, state: red-icon }
   product: CratePirateMagazinePistol40AP
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -642,7 +642,7 @@
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Pistol/pistol_mag.rsi, state: red-icon }
   product: CratePirateMagazinePistolHighCapacityAP
   cost: 2500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -652,7 +652,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxRifleAP
   cost: 1500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -662,7 +662,7 @@
     state: crate_icon
   product: CratePirateMagazineBoxRifleMachineAP
   cost: 3000
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
 - type: cargoProduct
@@ -672,7 +672,7 @@
     state: crate_icon
   product: CratePirateMagazineRifleHeavyAP
   cost: 3500
-  category: pirateproduct-category-name-weapons
+  category: pirateproduct-category-name-ammo
   group: pirateMarketBaron
 
 - type: cargoProduct

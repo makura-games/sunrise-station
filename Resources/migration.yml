@@ -1284,7 +1284,9 @@ PowerCageERT: PowerCageOmega
 MechDollHouse: MechKolobok
 MechDollHouseBattery: MechKolobokBattery
 MechDollHouseFilled: MechKolobokFilled
-CratePirateMechDollHouseBundle: CratePirateMechKolobokBundle
+CratePirateMechDollHouseBundle: SunriseCrateKolobokAssemblyDebug
+CratePirateMechKolobokBundle: SunriseCrateKolobokAssemblyDebug
+CratePirateMechBlyashankaBundle: SunriseCrateBlyashankaAssemblyDebug
 # 2026-09-08
 WeaponRifleLecterMk3: WeaponRifleLecterMk2
 WeaponRifleLecterMk3Empty: WeaponRifleLecterMk2Empty
@@ -1753,3 +1755,5 @@ WeaponSyndieLaserPistol: null
 WeaponSyndieLaserPistolBiocode: null
 WeaponLaserMinigun: null
 WeaponLaserMinigunBiocode: null
+ClothingOuterHardsuitPrivateerArmored: ClothingOuterHardsuitPrivateer
+ClothingOuterHardsuitPrivateerArmoredDamaged: ClothingOuterHardsuitPrivateerDamaged
