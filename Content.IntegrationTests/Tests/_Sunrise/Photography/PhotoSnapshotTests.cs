@@ -1293,4 +1293,103 @@ public sealed class PhotoSnapshotTests
         });
         await pair.CleanReturnAsync();
     }
+
+    [Test]
+    public async Task PhotoPreservesHumanoidSexScaleBuckledMobAndDisguise()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.EntMan;
+        PhotoSnapshot snapshot = null!;
+        await server.WaitAssertion(() =>
+        {
+            em.GetComponent<MapComponent>(map.MapUid).LightingEnabled = false;
+            var transform = em.System<SharedTransformSystem>();
+            var builder = em.System<PhotoSceneBuilder>();
+            var buckle = em.System<Content.Shared.Buckle.SharedBuckleSystem>();
+            var humanoid = em.System<Content.Shared.Humanoid.HumanoidProfileSystem>();
+            var sunriseProfile = em.System<Content.Shared._Sunrise.Humanoid.SunriseHumanoidProfileSystem>();
+            var scaleVisuals = em.System<Content.Shared.Sprite.SharedScaleVisualsSystem>();
+            var hands = em.System<SharedHandsSystem>();
+            var containers = em.System<Robust.Shared.Containers.SharedContainerSystem>();
+
+            EntityCoordinates At(float x, float y) => map.GridCoords.Offset(new Vector2(x, y));
+            var viewer = em.SpawnEntity("MobHuman", At(0.5f, 0.5f));
+            var center = transform.ToMapCoordinates(At(2.5f, 0.5f)).Position;
+
+            // 1. Персонаж, сидящий на стуле, с женским полом и нестандартным ростом/масштабом.
+            var chair = em.SpawnEntity("ChairWood", At(2.5f, 0.5f));
+            var seated = em.SpawnEntity("MobHuman", At(2.5f, 0.5f));
+            humanoid.ApplyProfileTo(seated, Content.Shared.Preferences.HumanoidCharacterProfile.DefaultWithSpecies("Human")
+                .WithSex(Content.Shared.Humanoid.Sex.Female));
+            sunriseProfile.ApplyProfileData(seated,
+                Content.Shared._Sunrise.Humanoid.SunriseHumanoidProfileDefaults.DefaultVoice,
+                Content.Shared._Sunrise.Humanoid.SunriseHumanoidProfileDefaults.DefaultBodyType,
+                0.9f, 0.8f);
+            scaleVisuals.SetSpriteScale(seated, new Vector2(0.95f, 0.85f));
+            Assert.That(buckle.TryBuckle(seated, seated, chair), Is.True);
+            Assert.That(em.GetComponent<TransformComponent>(seated).ParentUid, Is.EqualTo(chair));
+
+            // 2. Замаскированный абдуктор (в кадре должен отобразиться его снимок внешности, но с предметом из его рук).
+            var disguised = em.SpawnEntity("MobHuman", At(2.5f, 1.5f));
+            var heldPen = em.SpawnEntity("Pen", At(2.5f, 1.5f));
+            Assert.That(hands.TryPickupAnyHand(disguised, heldPen), Is.True);
+            var victim = em.SpawnEntity("MobHuman", At(9.5f, 9.5f));
+            humanoid.ApplyProfileTo(victim, Content.Shared.Preferences.HumanoidCharacterProfile.DefaultWithSpecies("Human")
+                .WithSex(Content.Shared.Humanoid.Sex.Female));
+            sunriseProfile.ApplyProfileData(victim,
+                Content.Shared._Sunrise.Humanoid.SunriseHumanoidProfileDefaults.DefaultVoice,
+                Content.Shared._Sunrise.Humanoid.SunriseHumanoidProfileDefaults.DefaultBodyType,
+                1f, 0.75f);
+            var projection = em.SpawnEntity("AbductorVestProjection", At(2.5f, 1.5f));
+            transform.SetParent(projection, disguised);
+            var projContainer = containers.EnsureContainer<Robust.Shared.Containers.Container>(projection, "abductor-projection-source");
+            Assert.That(containers.Insert(victim, projContainer, force: true), Is.True);
+            var comp = em.EnsureComponent<Content.Shared._Sunrise.Antags.Abductor.AbductorDisguisedComponent>(disguised);
+            comp.Projection = projection;
+            comp.Snapshot = victim;
+
+            Assert.That(builder.TryBuild(viewer, center, Angle.Zero, out var built), Is.True);
+            snapshot = built!;
+            Assert.That(snapshot.Frame, Is.Not.Null);
+
+            // В снапшоте есть сам фотограф (viewer), сидящий персонаж, замаскированный абдуктор, стул и ручка в руках абдуктора.
+            var layers = snapshot.ReplayLayers().ToList();
+            Assert.That(layers.Any(l => l.Layer.Prototype == "ChairWood"), Is.True);
+            Assert.That(layers.Any(l => l.Layer.Prototype == "Pen"), Is.True);
+            Assert.That(layers.Count(l => l.Layer.Prototype == "MobHuman"), Is.EqualTo(3));
+
+            // Никаких служебных компонентов маскировки абдуктора в снапшоте быть не должно.
+            var factory = server.ResolveDependency<IComponentFactory>();
+            var disguiseId = factory.GetRegistration<Content.Shared._Sunrise.Antags.Abductor.AbductorDisguisedComponent>().NetID!.Value;
+            var sexId = factory.GetRegistration<Content.Shared.Humanoid.HumanoidProfileComponent>().NetID!.Value;
+            var sunriseProfileId = factory.GetRegistration<Content.Shared._Sunrise.Humanoid.SunriseHumanoidProfileComponent>().NetID!.Value;
+            var scaleId = factory.GetRegistration<Content.Shared.Sprite.ScaleVisualsComponent>().NetID!.Value;
+            foreach (var (_, state) in layers)
+                Assert.That(state.ComponentChanges.Value.Any(c => c.NetID == disguiseId), Is.False);
+
+            var humanStates = layers.Where(l => l.Layer.Prototype == "MobHuman").ToList();
+            Assert.That(humanStates.All(l => l.State.ComponentChanges.Value.Any(c => c.NetID == sexId)), Is.True);
+            Assert.That(humanStates.All(l => l.State.ComponentChanges.Value.Any(c => c.NetID == sunriseProfileId)), Is.True);
+            Assert.That(humanStates.Any(l => l.State.ComponentChanges.Value.Any(c => c.NetID == scaleId)), Is.True);
+        });
+        await pair.Client.WaitAssertion(() =>
+        {
+            var mapUid = pair.Client.System<PhotoReplaySystem>().Restore(snapshot, out var replayMap, out _);
+            Assert.That(mapUid, Is.Not.Null);
+            var client = pair.Client.EntMan;
+            var replayMapId = client.GetComponent<TransformComponent>(mapUid!.Value).MapID;
+            var humans = client.EntityQuery<Content.Shared.Humanoid.HumanoidProfileComponent,
+                Content.Shared._Sunrise.Humanoid.SunriseHumanoidProfileComponent, TransformComponent>()
+                .Where(e => e.Item3.MapID == replayMapId)
+                .ToList();
+            Assert.That(humans, Has.Count.EqualTo(3));
+            Assert.That(humans.Count(h => h.Item1.Sex == Content.Shared.Humanoid.Sex.Female), Is.EqualTo(2));
+            Assert.That(humans.Any(h => MathF.Abs(h.Item2.Height - 0.8f) < 0.001f), Is.True);
+            Assert.That(humans.Any(h => MathF.Abs(h.Item2.Height - 0.75f) < 0.001f), Is.True);
+            client.QueueDeleteEntity(mapUid.Value);
+        });
+        await pair.CleanReturnAsync();
+    }
 }
