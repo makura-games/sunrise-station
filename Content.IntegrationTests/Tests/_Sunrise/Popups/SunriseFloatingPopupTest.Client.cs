@@ -510,6 +510,67 @@ public sealed partial class SunriseFloatingPopupTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task PopupModesToggleIndependentlyAndLegacyThemeMapsToPixel()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var client = pair.Client;
+        var cfg = client.ResolveDependency<Robust.Shared.Configuration.IConfigurationManager>();
+        var popups = client.System<ClientPopups>();
+        var vanilla = client.System<PopupSystem>();
+        var oldText = cfg.GetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedPopups);
+        var oldDamage = cfg.GetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedDamagePopups);
+        var oldEmotes = cfg.GetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedEmotePopups);
+        var oldTheme = cfg.GetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.PopupTheme);
+        EntityUid source = default;
+        try
+        {
+            await client.WaitPost(() =>
+            {
+                source = client.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.PopupTheme, "doafter");
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedPopups, false);
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedDamagePopups, true);
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedEmotePopups, true);
+                ReceivePopup(client.EntMan, source, TestEntries());
+            });
+            await client.WaitAssertion(() =>
+            {
+                Assert.That(popups.Settings.Theme, Is.EqualTo(Content.Client._Sunrise.Popups.SunrisePopupTheme.Pixel));
+                Assert.That(vanilla.Presenter, Is.Null);
+                Assert.That(popups.Groups, Has.Count.EqualTo(1));
+                Assert.That(popups.TryAddAction(source, "Тестовое действие", 3), Is.True);
+            });
+
+            await client.WaitPost(() =>
+            {
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedPopups, true);
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedDamagePopups, false);
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedEmotePopups, false);
+            });
+            await client.WaitAssertion(() =>
+            {
+                Assert.That(vanilla.Presenter, Is.Not.Null);
+                Assert.That(popups.Groups, Is.Empty);
+                Assert.That(popups.Actions, Is.Empty);
+                Assert.That(popups.TryAddAction(source, "Не должно перехватиться", 3), Is.False);
+            });
+        }
+        finally
+        {
+            await client.WaitPost(() =>
+            {
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedPopups, oldText);
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedDamagePopups, oldDamage);
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.EnhancedEmotePopups, oldEmotes);
+                cfg.SetCVar(Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars.PopupTheme, oldTheme);
+                client.EntMan.DeleteEntity(source);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
     private static void ReceivePopup(IEntityManager entities, EntityUid source, SunriseFloatingPopupEntry[] entries)
     {
         ((ClientEntityManager)entities).DispatchReceivedNetworkMsg(

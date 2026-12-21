@@ -107,9 +107,11 @@ public sealed partial class ExtraTab : Control
         Control.AddOptionPercentSlider(SunriseCCVars.LobbyOpacity, LobbyOpacitySlider);
         Control.AddOptionCheckBox(SunriseCCVars.LobbyUnloadResources, LobbyUnloadResourcesCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.EnhancedPopups, EnhancedPopups);
+        Control.AddOptionCheckBox(SunriseCCVars.EnhancedDamagePopups, EnhancedDamagePopups);
+        Control.AddOptionCheckBox(SunriseCCVars.EnhancedEmotePopups, EnhancedEmotePopups);
         Control.AddOptionDropDown(SunriseCCVars.PopupTheme, PopupTheme,
         [
-            new("doafter", _loc.GetString("sunrise-popup-settings-doafter")),
+            new("pixel", _loc.GetString("sunrise-popup-settings-pixel")),
             new("minimal", _loc.GetString("sunrise-popup-settings-minimal")),
         ]);
         Control.AddOptionPercentSlider(SunriseCCVars.PopupScale, PopupScale, min: 0.75f, max: 1.5f);

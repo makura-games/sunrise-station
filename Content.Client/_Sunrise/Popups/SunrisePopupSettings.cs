@@ -5,7 +5,7 @@ namespace Content.Client._Sunrise.Popups;
 
 internal enum SunrisePopupTheme : byte
 {
-    DoAfter,
+    Pixel,
     Minimal,
 }
 
@@ -14,11 +14,13 @@ internal enum SunrisePopupTheme : byte
 /// </summary>
 internal sealed class SunrisePopupSettings(IConfigurationManager config)
 {
-    public bool Enhanced { get; } = config.GetCVar(SunriseCCVars.EnhancedPopups);
+    public bool EnhancedText { get; } = config.GetCVar(SunriseCCVars.EnhancedPopups);
+    public bool EnhancedDamage { get; } = config.GetCVar(SunriseCCVars.EnhancedDamagePopups);
+    public bool EnhancedEmotes { get; } = config.GetCVar(SunriseCCVars.EnhancedEmotePopups);
     public SunrisePopupTheme Theme { get; } = config.GetCVar(SunriseCCVars.PopupTheme) switch
     {
         "minimal" => SunrisePopupTheme.Minimal,
-        _ => SunrisePopupTheme.DoAfter,
+        _ => SunrisePopupTheme.Pixel,
     };
 
     public float TextScale { get; } = Read(config, SunriseCCVars.PopupScale, 0.75f, 1.5f);
@@ -46,6 +48,8 @@ public sealed partial class SunriseFloatingPopupSystem
     {
         Settings = new SunrisePopupSettings(_config);
         Subs.CVar(_config, SunriseCCVars.EnhancedPopups, RefreshSettings);
+        Subs.CVar(_config, SunriseCCVars.EnhancedDamagePopups, RefreshSettings);
+        Subs.CVar(_config, SunriseCCVars.EnhancedEmotePopups, RefreshSettings);
         Subs.CVar(_config, SunriseCCVars.PopupTheme, RefreshSettings);
         Subs.CVar(_config, SunriseCCVars.PopupScale, RefreshSettings);
         Subs.CVar(_config, SunriseCCVars.PopupNumberScale, RefreshSettings);
@@ -62,13 +66,21 @@ public sealed partial class SunriseFloatingPopupSystem
     {
         var old = Settings;
         Settings = new SunrisePopupSettings(_config);
-        if (old.Enhanced != Settings.Enhanced)
+        if (old.EnhancedText != Settings.EnhancedText)
         {
-            Clear();
             _overlay.Presenter.Clear();
-            _popups.Presenter = Settings.Enhanced ? _overlay.Presenter : null;
-            return;
+            _popups.Presenter = Settings.EnhancedText ? _overlay.Presenter : null;
         }
+
+        if (old.EnhancedDamage != Settings.EnhancedDamage && !Settings.EnhancedDamage)
+        {
+            _groups.Clear();
+            _stackOffsets.Clear();
+            _olderGroups.Clear();
+        }
+
+        if (old.EnhancedEmotes != Settings.EnhancedEmotes && !Settings.EnhancedEmotes)
+            _actions.Clear();
 
         foreach (var group in _groups)
         {

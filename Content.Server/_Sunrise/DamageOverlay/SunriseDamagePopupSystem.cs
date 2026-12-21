@@ -94,7 +94,7 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
         if (IsDisabledByClient(session, ent, ent.Comp.IsStructure))
             return;
 
-        if (_config.GetClientCVar(session.Channel, SunriseCCVars.EnhancedPopups))
+        if (_config.GetClientCVar(session.Channel, SunriseCCVars.EnhancedDamagePopups))
         {
             QueueDamage(session, ent, delta);
             return;
@@ -192,7 +192,7 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
                 _expired.Add(key);
 
             if (pending.Dirty && !IsDisabledByClient(session, key.Target, pending.Structure) &&
-                _config.GetClientCVar(session.Channel, SunriseCCVars.EnhancedPopups))
+                _config.GetClientCVar(session.Channel, SunriseCCVars.EnhancedDamagePopups))
                 Flush(session, pending);
             else if (!expired)
                 _expired.Add(key);

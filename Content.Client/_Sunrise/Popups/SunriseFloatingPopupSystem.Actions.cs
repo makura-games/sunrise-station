@@ -1,5 +1,7 @@
 using System.Numerics;
 using Content.Client.Popups;
+using Content.Client.UserInterface.Systems.Chat;
+using Content.Shared._Sunrise.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Utility;
 
@@ -11,9 +13,17 @@ public sealed partial class SunriseFloatingPopupSystem
     private readonly List<PopupSystem.WorldPopupLabel> _actions = new();
     internal IReadOnlyList<PopupSystem.WorldPopupLabel> Actions => _actions;
 
+    private void OnEmotePopup(SunriseEmotePopupEvent message)
+    {
+        if (!TryGetEntity(message.Source, out var source) || TerminatingOrDeleted(source.Value))
+            return;
+
+        _ui.GetUIController<ChatUIController>().ShowEmoteAction(source.Value, message.Message);
+    }
+
     internal bool TryAddAction(EntityUid sender, string wrappedMessage, int cap)
     {
-        if (!Settings.Enhanced || TerminatingOrDeleted(sender))
+        if (!Settings.EnhancedEmotes || TerminatingOrDeleted(sender))
             return false;
 
         // В сообщении уже есть отображаемое имя персонажа. Разметка предназначена для RichTextLabel.

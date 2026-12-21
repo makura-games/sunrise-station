@@ -23,7 +23,14 @@ public sealed partial class ExtraTab
             SliderTts,
             SliderTtsRadio,
             SliderTtsAnnounce);
-        _dependencies.Add(() => EnhancedPopups.Pressed, PopupAppearance, PopupIcons);
+        _dependencies.Add(() => EnhancedPopups.Pressed || EnhancedDamagePopups.Pressed || EnhancedEmotePopups.Pressed,
+            PopupTheme,
+            PopupOpacity,
+            PopupDuration,
+            PopupAnimations,
+            PopupAvoidOverlap);
+        _dependencies.Add(() => EnhancedPopups.Pressed || EnhancedEmotePopups.Pressed, PopupScale);
+        _dependencies.Add(() => EnhancedDamagePopups.Pressed, PopupNumberScale, PopupIcons);
         _dependencies.Add(() => DamageOverlayEnableCheckBox.Pressed,
             DamageOverlaySelfCheckBox,
             DamageOverlayStructuresCheckBox,

@@ -66,6 +66,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         base.Initialize();
         InitializeSettings();
         SubscribeNetworkEvent<SunriseFloatingPopupEvent>(OnPopup);
+        SubscribeNetworkEvent<SunriseEmotePopupEvent>(OnEmotePopup);
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => Clear());
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeLocalEvent<MapRemovedEvent>(OnMapRemoved);
@@ -77,7 +78,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         _replay.ReplayPlaybackStopped += Clear;
         _overlay = new SunriseFloatingPopupOverlay(EntityManager, this, _resources, _config, _ui, _player);
         _overlays.AddOverlay(_overlay);
-        _popups.Presenter = Settings.Enhanced ? _overlay.Presenter : null;
+        _popups.Presenter = Settings.EnhancedText ? _overlay.Presenter : null;
     }
 
     public override void Shutdown()
@@ -97,7 +98,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
 
     private void OnPopup(SunriseFloatingPopupEvent message)
     {
-        if (!Settings.Enhanced)
+        if (!Settings.EnhancedDamage)
             return;
 
         var hasSource = TryGetEntity(message.Source, out var source) && !TerminatingOrDeleted(source.Value);
