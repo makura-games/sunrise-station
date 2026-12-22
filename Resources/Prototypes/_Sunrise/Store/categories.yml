@@ -104,22 +104,22 @@
 - type: storeCategory
   id: UplinkCybernetics
   name: store-category-cybernetics #Cybernetics
-  priority: 7
+  priority: 12
 
 - type: storeCategory
   id: UplinkMechs
   name: store-category-mechs
-  priority: 8
+  priority: 13
 
 - type: storeCategory
   id: UplinkLootBoxes
   name: store-category-lootbox
-  priority: 11
+  priority: 14
 
 - type: storeCategory
   id: UplinkShuttle
   name: store-category-shuttle
-  priority: 13
+  priority: 15
 
 #ERTuplink categoires
 - type: storeCategory

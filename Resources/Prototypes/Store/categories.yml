@@ -82,12 +82,12 @@
 - type: storeCategory
   id: UplinkJob
   name: store-category-job
-  priority: 10 # Sunrise-Edit
+  priority: 9 # Sunrise-Edit
 
 - type: storeCategory
   id: UplinkPointless
   name: store-category-pointless
-  priority: 12 # Sunrise-Edit
+  priority: 10 # Sunrise-Edit
 
 - type: storeCategory
   id: UplinkObjective

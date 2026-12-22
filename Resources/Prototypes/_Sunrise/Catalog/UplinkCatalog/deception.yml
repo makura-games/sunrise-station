@@ -1,0 +1,35 @@
+- type: listing
+  id: UplinkHeadsetEncryptionKeyMaster
+  icon: { sprite: Objects/Devices/encryption_keys.rsi, state: crypt_red2 }
+  productEntity: EncryptionKeySyndieMaster
+  discountCategory: usualDiscounts
+  discountDownTo:
+    Telecrystal: 3
+  cost:
+    Telecrystal: 4
+  categories:
+  - UplinkDeception
+  conditions:
+  - !type:StoreWhitelistCondition
+    blacklist:
+      tags:
+      - NukeOpsUplink
+      - AssaultOpsUplink
+
+- type: listing
+  id: UplinkHeadsetEncryptionKeyMasterNukie
+  icon: { sprite: Objects/Devices/encryption_keys.rsi, state: crypt_red2 }
+  productEntity: EncryptionKeySyndieMaster
+  discountCategory: usualDiscounts
+  discountDownTo:
+    Telecrystal: 8
+  cost:
+    Telecrystal: 10
+  categories:
+  - UplinkDeception
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+      - AssaultOpsUplink

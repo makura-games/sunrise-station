@@ -200,18 +200,26 @@
   name: uplink-surplus-bundle-name
   description: uplink-surplus-bundle-desc
   productEntity: CrateSyndicateSurplusBundle
+  # Sunrise-Start
   discountCategory: veryRareDiscounts
   discountDownTo:
     Telecrystal: 10
+  # Sunrise-End
   cost:
     Telecrystal: 20
   categories:
-  - UplinkLootBoxes
+  - UplinkLootBoxes # Sunrise-Edit
   conditions:
   - !type:StoreWhitelistCondition
-    whitelist:
+  # Sunrise-Start Ремонт наличия лутбоксов
+#    whitelist:
+#      tags:
+#      - SyndieAgentUplink
+  # Sunrise-End
+    blacklist:
       tags:
-      - SyndieAgentUplink
+      - NukeOpsUplink
+      - LoneOpsUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
