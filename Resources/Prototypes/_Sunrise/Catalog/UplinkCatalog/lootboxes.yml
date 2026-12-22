@@ -5,9 +5,9 @@
   productEntity: CrateSyndicateSurplusBundleNuke
   discountCategory: veryRareDiscounts
   discountDownTo:
-    Telecrystal: 10
-  cost:
     Telecrystal: 20
+  cost:
+    Telecrystal: 30
   categories:
   - UplinkLootBoxes
   conditions:
@@ -33,7 +33,7 @@
   discountDownTo:
     Telecrystal: 40
   cost:
-    Telecrystal: 30
+    Telecrystal: 60
   categories:
   - UplinkLootBoxes
   conditions:
