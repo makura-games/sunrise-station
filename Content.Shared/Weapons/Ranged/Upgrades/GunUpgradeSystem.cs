@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._Sunrise.FiringPins; // Sunrise added - упорядочиваем действия отвёртки.
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Examine;
@@ -34,7 +35,7 @@ public sealed partial class GunUpgradeSystem : EntitySystem
         SubscribeLocalEvent<UpgradeableGunComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<UpgradeableGunComponent, AfterInteractUsingEvent>(OnAfterInteractUsing);
         // Sunrise added - отвёрткой снимаем модификаторы из контейнера ПКА.
-        SubscribeLocalEvent<UpgradeableGunComponent, InteractUsingEvent>(OnInteractUsing);
+        SubscribeLocalEvent<UpgradeableGunComponent, InteractUsingEvent>(OnInteractUsing, before: [typeof(FiringPinSystem)]);
         SubscribeLocalEvent<UpgradeableGunComponent, GunUpgradeRemovalDoAfterEvent>(OnUpgradeRemovalDoAfter);
         SubscribeLocalEvent<UpgradeableGunComponent, ExaminedEvent>(OnExamine);
 

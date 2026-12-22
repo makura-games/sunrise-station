@@ -106,12 +106,12 @@ public abstract partial class SharedGunSystem
         UseChamberedInternal(uid, component, user);
     }
 
-    internal void UseChamberedInternal(EntityUid uid, ChamberMagazineAmmoProviderComponent component, EntityUid? user = null)
+    internal bool UseChamberedInternal(EntityUid uid, ChamberMagazineAmmoProviderComponent component, EntityUid? user = null) // Sunrise edit - возвращаем результат досылания.
     {
         if (component.BoltClosed == false)
         {
             ToggleBolt(uid, component, user);
-            return;
+            return false;
         }
 
         if (TryTakeChamberEntity(uid, out var chamberEnt))
@@ -127,7 +127,8 @@ public abstract partial class SharedGunSystem
             }
         }
 
-        if (!CycleCartridge(uid, component, user))
+        var chambered = CycleCartridge(uid, component, user); // Sunrise edit - сохраняем результат досылания.
+        if (!chambered)
         {
             UpdateAmmoCount(uid);
         }
@@ -136,6 +137,8 @@ public abstract partial class SharedGunSystem
         {
             Audio.PlayPredicted(component.RackSound, uid, user);
         }
+
+        return chambered; // Sunrise added - передаём результат системе ленточного питания.
     }
 
     /// <summary>
@@ -144,6 +147,9 @@ public abstract partial class SharedGunSystem
     private void OnChamberInteractionVerb(EntityUid uid, ChamberMagazineAmmoProviderComponent component, GetVerbsEvent<InteractionVerb> args)
     {
         if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract || args.Hands == null || component.BoltClosed == null)
+            return;
+
+        if (component.BoltClosed == true && HasComp<BeltFeedComponent>(uid)) // Sunrise edit - крышку ленточного питания открывает альтернативное действие.
             return;
 
         args.Verbs.Add(new InteractionVerb()
@@ -248,7 +254,13 @@ public abstract partial class SharedGunSystem
             if (relayedArgs.Ammo.Count > 0)
             {
                 var newChamberEnt = relayedArgs.Ammo[0].Entity;
-                TryInsertChamber(uid, newChamberEnt!.Value);
+                // Sunrise edit start - предсказываем досылание без помещения локального патрона в сетевой контейнер.
+                if (_netManager.IsClient && IsClientSide(newChamberEnt!.Value))
+                    result = Containers.TryGetContainer(uid, ChamberSlot, out var chamberContainer)
+                        && chamberContainer is ContainerSlot { ContainedEntity: null };
+                else
+                    result = TryInsertChamber(uid, newChamberEnt!.Value);
+                // Sunrise edit end
                 var ammoEv = new GetAmmoCountEvent();
                 RaiseLocalEvent(magEnt.Value, ref ammoEv);
                 FinaliseMagazineTakeAmmo(uid, component, ammoEv.Count, ammoEv.Capacity, user, appearance);
@@ -270,8 +282,6 @@ public abstract partial class SharedGunSystem
             {
                 UpdateAmmoCount(uid);
             }
-
-            result = true;
         }
 
         return result;

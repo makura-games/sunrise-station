@@ -1,0 +1,6 @@
+- type: !PartialOnly entity
+  id: WeaponLightMachineGunM492
+  components:
+  - type: BeltFeed
+  - type: ChamberMagazineAmmoProvider
+    boltOpenOnEmpty: false

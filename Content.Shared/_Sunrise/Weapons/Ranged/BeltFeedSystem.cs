@@ -180,8 +180,8 @@ public sealed partial class BeltFeedSystem : EntitySystem
             return;
         }
 
-        _gun.UseChamberedInternal(ent, chamber, user);
-        UpdateRequiresCycle(ent);
+        // Предсказанный патрон удаляется после досылания, поэтому проверяем результат операции.
+        SetRequiresCycle(ent, !_gun.UseChamberedInternal(ent, chamber, user));
     }
 
     private void UpdateRequiresCycle(Entity<BeltFeedComponent> ent)

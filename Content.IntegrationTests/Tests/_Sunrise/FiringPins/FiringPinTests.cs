@@ -5,6 +5,7 @@ using Content.Shared._Sunrise.FiringPins;
 using Content.Shared._Sunrise.FiringPins.Functionality;
 using Content.Shared.AlertLevel;
 using Content.Shared.Emag.Systems;
+using Content.Shared.Interaction;
 using Content.Shared.Mindshield.Components;
 using Content.Shared.Mindshield;
 using Content.Shared.NPC.Prototypes;
@@ -13,6 +14,7 @@ using Content.Shared.Objectives.Components;
 using Content.Shared.Random;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Upgrades.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -31,6 +33,48 @@ public sealed class FiringPinTests : InteractionTest
   id: TestGammaFiringPinStation
   parent: [BaseStation, BaseStationAlertLevels]
 ";
+
+    [Test]
+    public async Task ScrewdriverRemovesUpgradeBeforeFiringPin()
+    {
+        EntityUid gun = default;
+        EntityUid screwdriver = default;
+        await Server.WaitAssertion(() =>
+        {
+            var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            gun = SEntMan.SpawnEntity("WeaponProtoKineticAccelerator", coordinates);
+            screwdriver = SEntMan.SpawnEntity("Screwdriver", coordinates);
+            var upgrade = SEntMan.SpawnEntity("PKAUpgradeDamage", coordinates);
+            var holder = SEntMan.GetComponent<FiringPinHolderComponent>(gun);
+            var upgradeable = SEntMan.GetComponent<UpgradeableGunComponent>(gun);
+            holder.PinExtractionDelay = 0.2f;
+            Assert.That(holder.PinContainer.ContainedEntities, Has.Count.EqualTo(1));
+            Assert.That(SEntMan.System<SharedContainerSystem>().Insert(upgrade,
+                SEntMan.System<SharedContainerSystem>().GetContainer(gun, upgradeable.UpgradesContainerId)), Is.True);
+            Assert.That(HandSys.TryPickupAnyHand(SPlayer, screwdriver), Is.True);
+            var interaction = new InteractUsingEvent(SPlayer, screwdriver, gun, coordinates);
+            SEntMan.EventBus.RaiseLocalEvent(gun, interaction);
+            Assert.That(interaction.Handled, Is.True);
+        });
+
+        await Pair.RunTicksSync(90);
+
+        await Server.WaitAssertion(() =>
+        {
+            var holder = SEntMan.GetComponent<FiringPinHolderComponent>(gun);
+            var upgradeable = SEntMan.GetComponent<UpgradeableGunComponent>(gun);
+            Assert.That(SEntMan.System<SharedContainerSystem>().GetContainer(gun, upgradeable.UpgradesContainerId).ContainedEntities, Is.Empty);
+            Assert.That(holder.PinContainer.ContainedEntities, Has.Count.EqualTo(1));
+            var interaction = new InteractUsingEvent(SPlayer, screwdriver, gun, SEntMan.GetComponent<TransformComponent>(gun).Coordinates);
+            SEntMan.EventBus.RaiseLocalEvent(gun, interaction);
+            Assert.That(interaction.Handled, Is.True);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<FiringPinHolderComponent>(gun).PinContainer.ContainedEntities, Is.Empty));
+    }
 
     [Test]
     public async Task RemovalCompletesWhenPinDoesNotChange()

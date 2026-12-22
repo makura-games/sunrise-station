@@ -126,6 +126,7 @@
         whitelist:
           tags:
           - CartridgeHeavyRifle
+          - CartridgeRifle
   - type: ContainerContainer
     containers:
       gun_magazine: !type:ContainerSlot
@@ -164,19 +165,6 @@
     backfireChance: 0.02
     totalIntensity: 0.75
     maxIntensity: 0.5
-  - type: WeaponDismantleOnShoot
-    dismantleChance: 0.002 # 50% chance per 300 shots
-    dismantleDistance: 1
-    items:
-      - id: WeaponMachineGunLCGEmpty
-        launchAngle: 0
-        prob: 1
-      - id: MagazineChainGun
-        launchAngle: 90
-        prob: 1
-      - id: CartridgeRifleImprovised
-        launchAngle: -90
-        prob: 1
 
 - type: entity
   id: WeaponMachineGunLCGEmpty
@@ -202,6 +190,7 @@
           whitelist:
             tags:
             - CartridgeHeavyRifle
+            - CartridgeRifle
 
 # region Magazines
 - type: entity

@@ -6,10 +6,6 @@
   - type: ChamberMagazineAmmoProvider
     boltOpenOnEmpty: false
   - type: BeltFeed
-  - type: ItemSlots
-    slots:
-      gun_magazine:
-        swap: false
 
 - type: entity
   name: RPD

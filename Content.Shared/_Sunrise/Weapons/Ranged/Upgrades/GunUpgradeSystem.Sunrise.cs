@@ -1,4 +1,5 @@
 using Content.Shared.DoAfter;
+using Content.Shared._Sunrise.FiringPins;
 using Content.Shared.Database;
 using Content.Shared.Interaction;
 using Content.Shared.Projectiles;
@@ -14,6 +15,11 @@ public sealed partial class GunUpgradeSystem
     private void OnInteractUsing(Entity<UpgradeableGunComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled)
+            return;
+
+        if (TryComp<FiringPinHolderComponent>(ent, out var holder)
+            && _tool.HasQuality(args.Used, holder.PinExtractionMethod)
+            && GetCurrentUpgrades(ent).Count == 0)
             return;
 
         args.Handled = TryDo(ent, args.Used, args.User);

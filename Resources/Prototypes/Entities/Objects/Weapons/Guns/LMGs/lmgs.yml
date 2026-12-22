@@ -109,10 +109,6 @@
   - type: ChamberMagazineAmmoProvider
     boltOpenOnEmpty: false
   - type: BeltFeed
-  - type: ItemSlots
-    slots:
-      gun_magazine:
-        swap: false
   # Sunrise edit end
   - type: Appearance
   - type: StaticPrice
