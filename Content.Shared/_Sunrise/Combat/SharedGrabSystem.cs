@@ -116,9 +116,6 @@ public sealed partial class SharedGrabSystem : EntitySystem
             return;
         }
 
-        if (!_mob.IsAlive(args.Target))
-            return;
-
         args.Handled = true;
         if (_net.IsServer)
             TryGrab(ent, args.Target);

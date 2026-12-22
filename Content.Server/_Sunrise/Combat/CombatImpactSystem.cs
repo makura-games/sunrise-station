@@ -2,7 +2,9 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Popups;
 using Content.Shared.Stunnable;
+using Content.Shared.Tag;
 using Content.Shared.Throwing;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -16,6 +18,10 @@ public sealed partial class CombatImpactSystem : EntitySystem
     [Dependency] private SharedStaminaSystem _stamina = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+
+    private const string WindowTag = "Window";
 
     public override void Initialize()
     {
@@ -54,6 +60,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
     {
         ent.Comp.SunriseCombatImpact = false;
         ApplyGrabStamina(ent);
+        _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(2), drop: false, force: true);
     }
 
     private void TryImpact(Entity<ThrownItemComponent> ent, EntityUid obstacle)
@@ -66,7 +73,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
             ? body.LinearVelocity
             : _physics.GetMapLinearVelocity(ent.Owner, body) - _physics.GetMapLinearVelocity(obstacle);
         var energy = 0.5f * body.Mass * velocity.LengthSquared();
-        if (energy > 0 && float.IsFinite(energy))
+        if (_tags.HasTag(obstacle, WindowTag) || energy > 0 && float.IsFinite(energy))
             DoImpact(ent, obstacle, energy);
     }
 
@@ -84,6 +91,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
     private void DoImpact(Entity<ThrownItemComponent> ent, EntityUid obstacle, float energy)
     {
         var hitMob = HasComp<MobStateComponent>(obstacle);
+        var hitWindow = !hitMob && _tags.HasTag(obstacle, WindowTag);
         var firstGrabImpact = ent.Comp.SunriseGrabContacts is { Count: 0 };
         if (hitMob)
             ent.Comp.SunriseGrabContacts!.Add(obstacle);
@@ -106,12 +114,19 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
         _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(2), drop: false);
 
+        if (hitWindow)
+        {
+            _damage.TryChangeDamage(ent.Owner, new DamageSpecifier { DamageDict = { ["Slash"] = 15 } }, true, origin: source);
+            _popup.PopupEntity(Loc.GetString("sunrise-grab-window-throw-user"), ent.Owner, source, PopupType.LargeCaution);
+            _popup.PopupEntity(Loc.GetString("sunrise-grab-window-throw-target"), ent.Owner, ent.Owner, PopupType.LargeCaution);
+        }
+
         if (!TryComp<DamageableComponent>(obstacle, out var structure))
             return;
 
         var damage = new DamageSpecifier();
         // У стальной стены плоское сопротивление структурному урону равно трём.
-        damage.DamageDict.Add("Structural", 4 + (int)MathF.Min(energy / 300f, 26f));
+        damage.DamageDict.Add("Structural", hitWindow ? 100 : 4 + (int)MathF.Min(energy / 300f, 26f));
         _damage.TryChangeDamage((obstacle, structure), damage, origin: source, ignoreVariance: true);
     }
 
