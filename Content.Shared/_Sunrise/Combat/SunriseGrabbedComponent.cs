@@ -18,8 +18,6 @@ public sealed partial class SunriseGrabbedComponent : Component
     [AutoNetworkedField]
     public int Failures;
 
-    /// <summary>Виртуальный предмет дополнительной руки удерживающего.</summary>
-    public EntityUid? ExtraHand;
 }
 
 public enum SunriseGrabStage : byte

@@ -26,44 +26,34 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
     private void OnStopThrow(Entity<ThrownItemComponent> ent, ref StopThrowEvent args)
     {
-        // Удаление летящей сущности тоже завершает бросок, но применять статусы уже нельзя.
-        if (TerminatingOrDeleted(ent.Owner))
-            return;
-
-        // Пол не вызывает ThrowDoHitEvent. Если контактов не было, учитываем сам бросок.
-        if (ent.Comp.SunriseCombatImpact && ent.Comp.SunriseGrabContacts is { Count: 0 })
-        {
-            ent.Comp.SunriseCombatImpact = false;
-            ApplyGrabStamina(ent);
-        }
-    }
-
-    private void ApplyGrabStamina(Entity<ThrownItemComponent> ent)
-    {
-        if (!TryComp<StaminaComponent>(ent, out var stamina) || stamina.Critical)
-            return;
-
-        var ratio = 1f;
-        if (TryComp<PhysicsComponent>(ent.Comp.Thrower, out var thrower)
-            && TryComp<PhysicsComponent>(ent, out var victim)
-            && thrower.FixturesMass > 0f && victim.FixturesMass > 0f)
-            ratio = thrower.FixturesMass / victim.FixturesMass;
-
-        // Если более тяжёлый весит не более чем на четверть больше, оба попадают в одну категорию.
-        // 34% вместо трети исключают недобор до порога при округлении.
-        var fraction = ratio switch
-        {
-            > 1.25f => 0.50f,
-            < 0.80f => 0.25f,
-            _ => 0.34f,
-        };
-        _stamina.TakeStaminaDamage(ent.Owner, stamina.CritThreshold * fraction, stamina, source: ent.Comp.Thrower);
+        TryStopThrow(ent);
     }
 
     private void OnHit(Entity<ThrownItemComponent> ent, ref ThrowDoHitEvent args)
     {
         if (ent.Comp == args.Component && ent.Comp.SunriseCombatImpact)
             TryImpact(ent, args.Target);
+    }
+
+    private bool TryStopThrow(Entity<ThrownItemComponent> ent)
+    {
+        if (!CanStopThrow(ent))
+            return false;
+
+        DoStopThrow(ent);
+        return true;
+    }
+
+    private bool CanStopThrow(Entity<ThrownItemComponent> ent)
+    {
+        return !TerminatingOrDeleted(ent.Owner) && ent.Comp.SunriseCombatImpact
+               && ent.Comp.SunriseGrabContacts is { Count: 0 };
+    }
+
+    private void DoStopThrow(Entity<ThrownItemComponent> ent)
+    {
+        ent.Comp.SunriseCombatImpact = false;
+        ApplyGrabStamina(ent);
     }
 
     private void TryImpact(Entity<ThrownItemComponent> ent, EntityUid obstacle)
@@ -123,5 +113,27 @@ public sealed partial class CombatImpactSystem : EntitySystem
         // У стальной стены плоское сопротивление структурному урону равно трём.
         damage.DamageDict.Add("Structural", 4 + (int)MathF.Min(energy / 300f, 26f));
         _damage.TryChangeDamage((obstacle, structure), damage, origin: source, ignoreVariance: true);
+    }
+
+    private void ApplyGrabStamina(Entity<ThrownItemComponent> ent)
+    {
+        if (!TryComp<StaminaComponent>(ent, out var stamina) || stamina.Critical)
+            return;
+
+        var ratio = 1f;
+        if (TryComp<PhysicsComponent>(ent.Comp.Thrower, out var thrower)
+            && TryComp<PhysicsComponent>(ent, out var victim)
+            && thrower.FixturesMass > 0f && victim.FixturesMass > 0f)
+            ratio = thrower.FixturesMass / victim.FixturesMass;
+
+        // Если более тяжёлый весит не более чем на четверть больше, оба попадают в одну категорию.
+        // 34% вместо трети исключают недобор до порога при округлении.
+        var fraction = ratio switch
+        {
+            > 1.25f => 0.50f,
+            < 0.80f => 0.25f,
+            _ => 0.34f,
+        };
+        _stamina.TakeStaminaDamage(ent.Owner, stamina.CritThreshold * fraction, stamina, source: ent.Comp.Thrower);
     }
 }

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._Sunrise.Movement.Carrying;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Alert;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
@@ -19,6 +20,7 @@ using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Pulling.Events;
+using Content.Shared.Random.Helpers;
 using Content.Shared.Speech;
 using Content.Shared.Standing;
 using Content.Shared.Throwing;
@@ -51,7 +53,6 @@ public sealed partial class SharedGrabSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedColorFlashEffectSystem _flash = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     private const string Holding = "SunriseHolding";
@@ -86,16 +87,6 @@ public sealed partial class SharedGrabSystem : EntitySystem
         base.Shutdown();
     }
 
-    private void OnGrab(Entity<PullerComponent> ent, ref SunriseGrabInputEvent args)
-    {
-        if (!_combat.IsInCombatMode(ent.Owner) || !HasComp<MobStateComponent>(args.Target) || !ent.Comp.NeedsHands)
-            return;
-
-        args.Handled = true;
-        if (_net.IsServer)
-            TryGrab(ent, args.Target);
-    }
-
     public static void ApplyGrabSpeed(SunriseGrabbedComponent grab, RefreshMovementSpeedModifiersEvent args)
     {
         var factor = grab.Stage switch
@@ -105,6 +96,27 @@ public sealed partial class SharedGrabSystem : EntitySystem
             _ => 1f,
         };
         args.ModifySpeed(factor, factor);
+    }
+
+    private void OnGrab(Entity<PullerComponent> ent, ref SunriseGrabInputEvent args)
+    {
+        if (!_combat.IsInCombatMode(ent.Owner) || !HasComp<MobStateComponent>(args.Target) || !ent.Comp.NeedsHands)
+            return;
+
+        if (HasComp<SunriseGrabbedComponent>(args.Target))
+        {
+            args.Handled = true;
+            if (_net.IsServer)
+                TryGrab(ent, args.Target);
+            return;
+        }
+
+        if (!_mob.IsAlive(args.Target))
+            return;
+
+        args.Handled = true;
+        if (_net.IsServer)
+            TryGrab(ent, args.Target);
     }
 
     private void OnMode(Entity<PullerComponent> ent, ref CombatModeChangedEvent args)
@@ -153,46 +165,24 @@ public sealed partial class SharedGrabSystem : EntitySystem
             TryResist(uid);
     }
 
-    private void TryResist(EntityUid uid)
-    {
-        if (_net.IsServer && HasComp<SunriseGrabbedComponent>(uid) && TryComp<PullableComponent>(uid, out var pulled))
-            _pull.TryStopPull(uid, pulled, uid);
-    }
-
     private void OnEscape(Entity<SunriseGrabbedComponent> ent, ref AttemptStopPullingEvent args)
     {
         if (args.Cancelled || args.User != ent.Owner)
             return;
 
-        if (_net.IsClient || _timing.CurTime < ent.Comp.NextEscape || !_blocker.CanInteract(ent.Owner, null)
-            || !TryComp<PullableComponent>(ent, out var pulled) || pulled.Puller is not { } holder)
+        if (!CanEscape(ent, out var holder))
         {
             args.Cancelled = true;
             return;
         }
 
-        if (ent.Comp.Stage == SunriseGrabStage.Soft || ent.Comp.Failures >= 5)
-            return;
-
-        var chance = ent.Comp.Stage == SunriseGrabStage.Hard ? 0.4f : 0.25f;
-        if (_standing.IsDown(ent.Owner))
-            chance *= 0.75f;
-
-        chance = chance / _contest.Advantage(holder, ent.Owner) + 0.1f * ent.Comp.Failures;
-        if (_random.Prob(Math.Clamp(chance, 0.1f, 0.95f)))
-            return;
-
-        args.Cancelled = true;
-        ent.Comp.Failures++;
-        ent.Comp.NextEscape = _timing.CurTime + TimeSpan.FromSeconds(2);
-        Dirty(ent);
-        ShowHeld(ent);
-        _popup.PopupEntity(Loc.GetString("sunrise-grab-failed"), ent.Owner, ent.Owner);
+        if (!TryEscape(ent, holder))
+            args.Cancelled = true;
     }
 
     private void OnStopAttempt(Entity<SunriseGrabbedComponent> ent, ref AttemptStopPullingEvent args)
     {
-        if ((args.User == ent.Owner || args.User == null) && _mob.IsIncapacitated(ent.Owner))
+        if (args.User == ent.Owner && _mob.IsIncapacitated(ent.Owner))
         {
             args.Cancelled = true;
             return;
@@ -235,11 +225,25 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
     private void TryThrow(EntityUid user, EntityUid target, SunriseGrabStage stage, Vector2 direction)
     {
-        if (stage < SunriseGrabStage.Hard || !_combat.IsInCombatMode(user) || direction.LengthSquared() < 0.0001f
-            || !_blocker.CanAttack(user, target) || !TryComp<PullableComponent>(target, out var pulled)
-            || pulled.Puller != user || !_pull.TryStopPull(target, pulled, user))
+        if (!CanThrow(user, target, stage, direction, out var pulled))
             return;
 
+        if (!_pull.TryStopPull(target, pulled, user))
+            return;
+
+        DoThrow(user, target, direction);
+    }
+
+    private bool CanThrow(EntityUid user, EntityUid target, SunriseGrabStage stage, Vector2 direction, out PullableComponent pulled)
+    {
+        pulled = default!;
+        return stage >= SunriseGrabStage.Hard && _combat.IsInCombatMode(user) && direction.LengthSquared() >= 0.0001f
+               && _blocker.CanAttack(user, target) && TryComp(target, out pulled) && pulled.Puller == user
+               && (!TryComp<BuckleComponent>(target, out var buckle) || !buckle.Buckled);
+    }
+
+    private void DoThrow(EntityUid user, EntityUid target, Vector2 direction)
+    {
         // Сохраняем полную скорость в полёте. После приземления тело тормозит о пол.
         var length = MathF.Min(direction.Length(), GrabThrowDistance);
         if (_throwing.TryThrow(target, direction.Normalized() * length, GrabThrowSpeed, user, pushbackRatio: 0f,
@@ -248,6 +252,63 @@ public sealed partial class SharedGrabSystem : EntitySystem
             thrown.SunriseCombatImpact = true;
             thrown.SunriseGrabContacts = [];
         }
+    }
+
+    private bool CanEscape(Entity<SunriseGrabbedComponent> ent, out EntityUid holder)
+    {
+        holder = default;
+        if (_timing.CurTime < ent.Comp.NextEscape || !_blocker.CanInteract(ent.Owner, null)
+            || !TryComp<PullableComponent>(ent, out var pulled) || pulled.Puller is not { } currentHolder)
+            return false;
+
+        holder = currentHolder;
+        return true;
+    }
+
+    private bool TryEscape(Entity<SunriseGrabbedComponent> ent, EntityUid holder)
+    {
+        if (ent.Comp.Stage == SunriseGrabStage.Soft || ent.Comp.Failures >= 5)
+            return true;
+
+        var chance = ent.Comp.Stage == SunriseGrabStage.Hard ? 0.4f : 0.25f;
+        if (_standing.IsDown(ent.Owner))
+            chance *= 0.75f;
+
+        chance = chance / _contest.Advantage(holder, ent.Owner) + 0.1f * ent.Comp.Failures;
+        if (SharedRandomExtensions.PredictedProb(_timing, Math.Clamp(chance, 0.1f, 0.95f),
+                GetNetEntity(ent), GetNetEntity(holder)))
+            return true;
+
+        if (_net.IsServer)
+        {
+            ent.Comp.Failures++;
+            ent.Comp.NextEscape = _timing.CurTime + TimeSpan.FromSeconds(2);
+            Dirty(ent);
+            ShowHeld(ent);
+            _popup.PopupEntity(Loc.GetString("sunrise-grab-failed"), ent.Owner, ent.Owner);
+        }
+
+        return false;
+    }
+
+    private bool CanResist(EntityUid uid)
+    {
+        return HasComp<SunriseGrabbedComponent>(uid) && TryComp<PullableComponent>(uid, out var pulled)
+               && pulled.Puller != null;
+    }
+
+    private void TryResist(EntityUid uid)
+    {
+        if (!_net.IsServer || !CanResist(uid))
+            return;
+
+        DoResist(uid);
+    }
+
+    private void DoResist(EntityUid uid)
+    {
+        if (TryComp<PullableComponent>(uid, out var pulled))
+            _pull.TryStopPull(uid, pulled, uid);
     }
 
     private void TryGrab(Entity<PullerComponent> ent, EntityUid target)
@@ -287,13 +348,12 @@ public sealed partial class SharedGrabSystem : EntitySystem
         if (grab.Stage == SunriseGrabStage.Hard)
         {
             if (!_hands.TryGetEmptyHand(ent.Owner, out _)
-                || !_virtual.TrySpawnVirtualItemInHand(target, ent.Owner, out var extra))
+                || !_virtual.TrySpawnVirtualItemInHand(target, ent.Owner, out _))
             {
                 _popup.PopupEntity(Loc.GetString("sunrise-grab-hand"), ent.Owner, ent.Owner);
                 return;
             }
 
-            grab.ExtraHand = extra;
         }
 
         melee.NextAttack = _timing.CurTime + TimeSpan.FromSeconds(1);
