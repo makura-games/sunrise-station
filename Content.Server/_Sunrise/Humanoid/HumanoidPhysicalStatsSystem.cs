@@ -2,7 +2,6 @@ using Content.Shared._Sunrise.Humanoid.Events;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
-using Content.Shared.Humanoid;
 using Robust.Server.GameObjects;
 using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;

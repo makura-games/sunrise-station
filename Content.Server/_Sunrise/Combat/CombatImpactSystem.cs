@@ -26,6 +26,10 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
     private void OnStopThrow(Entity<ThrownItemComponent> ent, ref StopThrowEvent args)
     {
+        // Удаление летящей сущности тоже завершает бросок, но применять статусы уже нельзя.
+        if (TerminatingOrDeleted(ent.Owner))
+            return;
+
         // Пол не вызывает ThrowDoHitEvent. Если контактов не было, учитываем сам бросок.
         if (ent.Comp.SunriseCombatImpact && ent.Comp.SunriseGrabContacts is { Count: 0 })
         {
@@ -45,8 +49,14 @@ public sealed partial class CombatImpactSystem : EntitySystem
             && thrower.FixturesMass > 0f && victim.FixturesMass > 0f)
             ratio = thrower.FixturesMass / victim.FixturesMass;
 
-        // От двух до четырёх бросков до истощения без восстановления и сопротивлений.
-        var fraction = Math.Clamp(0.34f * ratio, 0.25f, 0.5f);
+        // Если более тяжёлый весит не более чем на четверть больше, оба попадают в одну категорию.
+        // 34% вместо трети исключают недобор до порога при округлении.
+        var fraction = ratio switch
+        {
+            > 1.25f => 0.50f,
+            < 0.80f => 0.25f,
+            _ => 0.34f,
+        };
         _stamina.TakeStaminaDamage(ent.Owner, stamina.CritThreshold * fraction, stamina, source: ent.Comp.Thrower);
     }
 

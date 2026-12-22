@@ -22,6 +22,7 @@ public sealed class GrabTest : InteractionTest
 {
     [TestCase("Heavy", "Light", 2, 50)]
     [TestCase("Average", "Average", 3, 34)]
+    [TestCase("Short", "Tall", 3, 34)]
     [TestCase("Light", "Heavy", 4, 25)]
     public async Task GrabLandingStamina(string attacker, string victim, int throws, int loss)
     {
@@ -43,7 +44,8 @@ public sealed class GrabTest : InteractionTest
                 SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
                 var pos = Transform.GetWorldPosition(target) - new Vector2(sign * 0.7f, 0);
                 Transform.SetWorldPosition((user, SEntMan.GetComponent<TransformComponent>(user)), pos);
-                for (var i = 0; i < 2; i++)
+                var stages = attempt % 2 == 1 ? 2 : 3;
+                for (var i = 0; i < stages; i++)
                 {
                     SEntMan.GetComponent<MeleeWeaponComponent>(user).NextAttack = TimeSpan.Zero;
                     var input = new SunriseGrabInputEvent(target);
@@ -110,7 +112,7 @@ public sealed class GrabTest : InteractionTest
             var travelled = Transform.GetWorldPosition(target) - Transform.ToMapCoordinates(start).Position;
             Assert.That(travelled.X, Is.GreaterThan(3.7f));
             // Два контакта и приземление расходуют выносливость за один бросок.
-            Assert.That(SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage, Is.EqualTo(26.112f).Within(0.1f));
+            Assert.That(SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage, Is.EqualTo(25f).Within(0.01f));
         });
     }
 
@@ -180,7 +182,11 @@ public sealed class GrabTest : InteractionTest
         await RunTicks((int)Math.Ceiling(0.5 / TickPeriod));
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage, Is.GreaterThan(initialDamage));
+            var staminaDamage = SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage;
+            if (shove)
+                Assert.That(staminaDamage, Is.GreaterThan(initialDamage));
+            else
+                Assert.That(staminaDamage, Is.EqualTo(50f).Within(0.01f));
             var damage = SEntMan.System<DamageableSystem>().GetPositiveDamage((wall, SEntMan.GetComponent<DamageableComponent>(wall)));
             Assert.That(damage.DamageDict.ContainsKey("Structural"));
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(target));

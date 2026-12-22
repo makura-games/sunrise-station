@@ -6,6 +6,7 @@ using Content.Shared.CombatMode;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Effects;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory.VirtualItem;
@@ -48,6 +49,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedColorFlashEffectSystem _flash = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -299,9 +301,15 @@ public sealed partial class SharedGrabSystem : EntitySystem
         ShowHeld((target, grab));
         _blocker.UpdateCanMove(target);
         _speed.RefreshMovementSpeedModifiers(ent.Owner);
-        var message = Loc.GetString("sunrise-grab-" + grab.Stage.ToString().ToLowerInvariant());
-        _popup.PopupEntity(message, target, ent.Owner);
-        _popup.PopupEntity(message, target, target);
+        var color = grab.Stage switch
+        {
+            SunriseGrabStage.Soft => Color.Lime,
+            SunriseGrabStage.Hard => Color.Yellow,
+            SunriseGrabStage.Suffocate => Color.Red,
+            _ => throw new ArgumentOutOfRangeException(nameof(grab.Stage)),
+        };
+        // Выражение [target] вызывает запрещённый в песочнице CollectionsMarshal.SetCount.
+        _flash.RaiseEffect(color, new List<EntityUid> { target }, Filter.Pvs(target, entityManager: EntityManager));
     }
 
     private void ShowHeld(Entity<SunriseGrabbedComponent> ent)
