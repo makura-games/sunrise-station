@@ -83,7 +83,8 @@ public sealed partial class HumanoidCharacterProfileV1
 
     public HumanoidCharacterProfile ToV2()
     {
-        return new(Name, FlavorText, Species, Age, Sex, GetDefaultVoice(Species, Sex), Gender, Appearance.ToV2(Species), SpawnPriority, JobPriorities, PreferenceUnavailable, AntagPreferences, TraitPreferences, Loadouts);
+        var validSpecies = ResolveSunriseSpecies(Species, IoCManager.Resolve<IPrototypeManager>()); // Sunrise edit - фалбэк если неизвестная раса при импорте V1
+        return new(Name, FlavorText, validSpecies, Age, Sex, GetDefaultVoice(validSpecies, Sex), Gender, Appearance.ToV2(validSpecies), SpawnPriority, JobPriorities, PreferenceUnavailable, AntagPreferences, TraitPreferences, Loadouts);
     }
 
     // In V2 voices are stored as a separate database entry, this picks the default for the species and sex, which would give the same voice as pre-nubody.
@@ -91,8 +92,7 @@ public sealed partial class HumanoidCharacterProfileV1
     {
         var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
 
-        var speciesPrototye = prototypeManager.Index(species);
-        return speciesPrototye.DefaultSoundsBySex[(int)sex];
+        return GetSunriseDefaultVoice(species, sex, prototypeManager); // Sunrise edit - safe fallback for unknown species on V1 import
     }
 }
 
