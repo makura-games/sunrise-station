@@ -66,6 +66,11 @@ public sealed partial class SchizophreniaComponent : Component
     /// </summary>
     [DataField]
     public int MaxSpaceFailedAttempts = 5;
+    /// <summary>
+    /// Дистанция до игрока, на которой двойник-самоубийца останавливается перед выстрелом (в тайлах).
+    /// </summary>
+    [DataField]
+    public float FakeSuicideStopDistance = 4f;
 
     /// <summary>
     /// Минимальная длительность иллюзии космоса (в секундах).
@@ -121,11 +126,6 @@ public sealed partial class SchizophreniaComponent : Component
     [DataField]
     public float MaxSuicideSpawnRadius = 11f;
 
-    /// <summary>
-    /// Дистанция до игрока, на которой двойник-самоубийца останавливается перед выстрелом (в тайлах).
-    /// </summary>
-    [DataField]
-    public float FakeSuicideStopDistance = 2.5f;
 
     /// <summary>
     /// Общая длительность существования двойника при фейковом самоубийстве (в секундах).

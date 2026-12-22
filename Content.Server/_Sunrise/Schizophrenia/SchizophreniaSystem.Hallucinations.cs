@@ -135,22 +135,17 @@ public sealed partial class SchizophreniaSystem
                     }
                 }
 
-                var viewerPos = _transform.GetMapCoordinates(comp.Viewer).Position;
-                var clonePos = _transform.GetMapCoordinates(uid).Position;
-                var toViewer = viewerPos - clonePos;
-                var dir = toViewer.LengthSquared() > 0.01f ? toViewer.Normalized() : _random.NextAngle().ToVec();
-                var straightTarget = new MapCoordinates(clonePos + dir * schizo.FakeSuicideWalkDistance, _transform.GetMapId(uid));
-
+                // Направляем двойника к игроку с остановкой на дистанции 4 тайлов
                 EnsureComp<InputMoverComponent>(uid);
                 EnsureComp<MobMoverComponent>(uid);
                 EnsureComp<ActiveNPCComponent>(uid);
                 var steering = EnsureComp<NPCSteeringComponent>(uid);
-                steering.Range = 0.2f;
-                steering.Coordinates = _transform.ToCoordinates(straightTarget);
+                steering.Range = schizo.FakeSuicideStopDistance;
+                steering.Coordinates = Transform(comp.Viewer).Coordinates;
                 continue;
             }
 
-            // Фаза 2: 2 секунды после обнаружения прошли — останавливаемся, ждём прямого взгляда и стреляемся
+            // Фаза 2: двойник подходит к игроку и ждёт момента выстрела
             if (comp.SuicideShotTime != TimeSpan.Zero && _timing.CurTime >= comp.SuicideShotTime)
             {
                 if (HasComp<NPCSteeringComponent>(uid))
@@ -179,6 +174,10 @@ public sealed partial class SchizophreniaSystem
 
                 comp.HasShot = true;
                 ExecuteFakeSuicideShot(uid, comp);
+            }
+            else if (TryComp<NPCSteeringComponent>(uid, out var activeSteering))
+            {
+                activeSteering.Coordinates = Transform(comp.Viewer).Coordinates;
             }
         }
     }
