@@ -214,7 +214,8 @@ public sealed partial class GunSystem
                             }),
                             (_noMagazineLabel = new Label
                             {
-                                Text = "No Magazine!",
+                                // Sunrise edit - локализация статуса отсутствия магазина
+                                Text = Robust.Shared.Localization.Loc.GetString("weapon-status-no-magazine"),
                                 StyleClasses = {StyleClass.ItemStatus}
                             })
                         }
