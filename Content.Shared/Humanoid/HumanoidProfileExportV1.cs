@@ -83,7 +83,7 @@ public sealed partial class HumanoidCharacterProfileV1
 
     public HumanoidCharacterProfile ToV2()
     {
-        var validSpecies = ResolveSunriseSpecies(Species, IoCManager.Resolve<IPrototypeManager>()); // Sunrise edit - safe fallback for unknown species on V1 import
+        var validSpecies = ResolveSunriseSpecies(Species, IoCManager.Resolve<IPrototypeManager>()); // Sunrise edit - безопасный откат на расу по умолчанию для неизвестной расы при импорте V1
         return new(Name, FlavorText, validSpecies, Age, Sex, GetDefaultVoice(validSpecies, Sex), Gender, Appearance.ToV2(validSpecies), SpawnPriority, JobPriorities, PreferenceUnavailable, AntagPreferences, TraitPreferences, Loadouts);
     }
 
@@ -92,7 +92,7 @@ public sealed partial class HumanoidCharacterProfileV1
     {
         var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
 
-        return GetSunriseDefaultVoice(species, sex, prototypeManager); // Sunrise edit - safe fallback for unknown species on V1 import
+        return GetSunriseDefaultVoice(species, sex, prototypeManager); // Sunrise edit - безопасный подбор голоса по умолчанию с откатом при отсутствии расы или звука
     }
 }
 
