@@ -1,0 +1,25 @@
+- type: !PartialOnly entity
+  id: ShardCrystalRandom
+  components:
+  - !Remove type: EntityTableSpawner
+  - type: TriggerOnSpawn
+  - type: TimerTrigger
+    delay: 0.05
+  - type: SpawnEntityTableOnTrigger
+    keysIn:
+    - timer
+    useMapCoords: true
+    predicted: false
+    table: !type:GroupSelector
+      children:
+      - id: ShardCrystalGreen
+      - id: ShardCrystalPink
+      - id: ShardCrystalYellow
+      - id: ShardCrystalBlack
+      - id: ShardCrystalOrange
+      - id: ShardCrystalBlue
+      - id: ShardCrystalCyan
+      - id: ShardCrystalRed
+  - type: DeleteOnTrigger
+    keysIn:
+    - timer
