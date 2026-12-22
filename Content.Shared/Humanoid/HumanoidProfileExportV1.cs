@@ -83,7 +83,7 @@ public sealed partial class HumanoidCharacterProfileV1
 
     public HumanoidCharacterProfile ToV2()
     {
-        var validSpecies = ResolveSunriseSpecies(Species, IoCManager.Resolve<IPrototypeManager>()); // Sunrise edit - фалбэк если неизвестная раса при импорте V1
+        var validSpecies = ResolveSunriseSpecies(Species, IoCManager.Resolve<IPrototypeManager>()); // Sunrise edit - safe fallback for unknown species on V1 import
         return new(Name, FlavorText, validSpecies, Age, Sex, GetDefaultVoice(validSpecies, Sex), Gender, Appearance.ToV2(validSpecies), SpawnPriority, JobPriorities, PreferenceUnavailable, AntagPreferences, TraitPreferences, Loadouts);
     }
 
