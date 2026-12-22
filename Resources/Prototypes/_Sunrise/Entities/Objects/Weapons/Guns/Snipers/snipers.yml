@@ -3,6 +3,9 @@
   parent: [ BaseWeaponRifle, BaseGunWieldable ]
   id: WeaponSniperDragunov
   components:
+  - type: GunJamDefect
+    hide: true
+    jamChance: 0.01
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/dragunov/big.rsi
     layers:
@@ -327,6 +330,9 @@
   id: WeaponRifleType88AMR
   description: The standard USSP anti-materiel rifle. Uses 13mm rounds in a 10-round magazine.
   components:
+  - type: GunJamDefect
+    hide: true
+    jamChance: 0.01
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi
     layers:

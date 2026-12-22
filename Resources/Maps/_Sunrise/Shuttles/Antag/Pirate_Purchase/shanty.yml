@@ -5551,7 +5551,7 @@ entities:
     - type: Transform
       pos: 4.5,16.5
       parent: 1
-- proto: Thruster
+- proto: ThrusterPirate
   entities:
   - uid: 606
     components:

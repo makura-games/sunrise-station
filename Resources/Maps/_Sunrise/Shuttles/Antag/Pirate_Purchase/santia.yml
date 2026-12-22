@@ -53,6 +53,8 @@ entities:
       rot: 0.017453292519943295 rad
       pos: 52.88412,129.55466
       parent: invalid
+    - type: IFF
+      flags: HideLabel
     - type: MapGrid
       chunks:
         0,0:
@@ -5550,7 +5552,7 @@ entities:
     - type: Transform
       pos: 4.5,16.5
       parent: 1
-- proto: Thruster
+- proto: ThrusterPirate
   entities:
   - uid: 606
     components:

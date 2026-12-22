@@ -3419,7 +3419,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,-8.5
-- proto: Thruster
+- proto: ThrusterPirate
   entities:
   - uid: 397
     components:

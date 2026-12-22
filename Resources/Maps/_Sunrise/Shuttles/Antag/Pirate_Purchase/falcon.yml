@@ -2117,7 +2117,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 0.5,-3.5
       parent: 1
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 253
     components:
@@ -4384,7 +4384,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 6.5,-7.5
       parent: 1
-- proto: ThrusterSyndicate
+- proto: ThrusterPirate
   entities:
   - uid: 268
     components:

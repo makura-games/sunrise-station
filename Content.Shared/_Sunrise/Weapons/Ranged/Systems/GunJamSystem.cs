@@ -5,6 +5,8 @@ using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared._Sunrise.Weapons.Ranged;
+using Content.Shared.Wieldable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Timing;
 
@@ -19,6 +21,7 @@ public sealed partial class GunJamSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
 
     public override void Initialize()
     {
@@ -26,7 +29,7 @@ public sealed partial class GunJamSystem : EntitySystem
 
         SubscribeLocalEvent<GunJamDefectComponent, AttemptShootEvent>(OnAttemptShoot);
         SubscribeLocalEvent<GunJamDefectComponent, GunShotEvent>(OnGunShot);
-        SubscribeLocalEvent<GunJamDefectComponent, UseInHandEvent>(OnUseInHand);
+        SubscribeLocalEvent<GunJamDefectComponent, UseInHandEvent>(OnUseInHand, before: [typeof(SharedGunSystem), typeof(BeltFeedSystem), typeof(SharedWieldableSystem)]);
         SubscribeLocalEvent<GunJamDefectComponent, GunCockedEvent>(OnGunCocked);
         SubscribeLocalEvent<GunJamDefectComponent, GunJamClearDoAfterEvent>(OnJamClearDoAfter);
     }
@@ -64,10 +67,11 @@ public sealed partial class GunJamSystem : EntitySystem
 
     private void OnUseInHand(Entity<GunJamDefectComponent> ent, ref UseInHandEvent args)
     {
-        if (!ent.Comp.IsJammed)
+        if (args.Handled || !ent.Comp.IsJammed)
             return;
 
-        ClearJam(ent, args.User);
+        args.Handled = true;
+        StartJamClearDoAfter(ent, args.User);
     }
 
     private void OnGunCocked(Entity<GunJamDefectComponent> ent, ref GunCockedEvent args)
@@ -108,6 +112,7 @@ public sealed partial class GunJamSystem : EntitySystem
     {
         ent.Comp.IsJammed = false;
         Dirty(ent, ent.Comp);
+        _audio.PlayPredicted(_gun.GetRackSound(ent.Owner) ?? ent.Comp.SoundJamRack, ent.Owner, user);
 
         if (_timing.CurTime < ent.Comp.NextPopupTime)
             return;

@@ -7868,7 +7868,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -3.5,8.5
-- proto: ChemistryHotplate
+- proto: KitchenMicrowave
   entities:
   - uid: 2068
     components:
@@ -20123,7 +20123,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.5,-12.5
-- proto: VendingMachineCigs
+- proto: VendingMachineCigsPirate
   entities:
   - uid: 2321
     components:

@@ -104,6 +104,11 @@
   parent: [BaseWeaponLightMachineGun, BaseSovietContraband]
   description: From RA-TA-TA-TA with love. Uses .30 ammo.
   components:
+  # Sunrise added start - скрытый шанс клина оружия СССП
+  - type: GunJamDefect
+    hide: true
+    jamChance: 0.01
+  # Sunrise added end
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Guns/LMGs/DP28.rsi
     layers:

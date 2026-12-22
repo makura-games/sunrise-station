@@ -5166,7 +5166,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ThrusterSyndicate
+- proto: ThrusterPirate
   entities:
   - uid: 51
     components:

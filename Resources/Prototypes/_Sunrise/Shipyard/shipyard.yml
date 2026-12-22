@@ -1,4 +1,5 @@
-# region Salvage price on console in Ticket
+# price on console in Ticket
+# region Salvage
 - type: shipyardVessel
   id: BaseSalvageShip
   abstract: true
@@ -10,7 +11,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-pirate-asteroid-name
   description: shipyard-vessel-pirate-asteroid-description
-  price: 3000
+  price: 750
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/asteroid.yml
 
 - type: shipyardVessel
@@ -18,7 +19,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-mining-name
   description: shipyard-vessel-salvage-mining-description
-  price: 12000
+  price: 3000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/mining.yml
 
 - type: shipyardVessel
@@ -26,7 +27,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-asteroidcracker-name
   description: shipyard-vessel-salvage-asteroidcracker-description
-  price: 15000
+  price: 4500
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/asteroidcracker.yml
 
 - type: shipyardVessel
@@ -34,7 +35,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-bison-name
   description: shipyard-vessel-salvage-bison-description
-  price: 60000
+  price: 15000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/bison.yml
 
 - type: shipyardVessel
@@ -42,7 +43,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-chisel-name
   description: shipyard-vessel-salvage-chisel-description
-  price: 12000
+  price: 3000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/chisel.yml
 
 - type: shipyardVessel
@@ -50,7 +51,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-expeditioneer-name
   description: shipyard-vessel-salvage-expeditioneer-description
-  price: 18000
+  price: 4500
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/expeditioneer.yml
 
 - type: shipyardVessel
@@ -58,7 +59,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-nomad-name
   description: shipyard-vessel-salvage-nomad-description
-  price: 30000
+  price: 7500
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/nomad.yml
 
 - type: shipyardVessel
@@ -66,7 +67,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-oredozer-name
   description: shipyard-vessel-salvage-oredozer-description
-  price: 50000
+  price: 16500
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/oredozer.yml
 
 - type: shipyardVessel
@@ -74,7 +75,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-pickaxe-name
   description: shipyard-vessel-salvage-pickaxe-description
-  price: 14000
+  price: 3500
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/pickaxe.yml
 
 - type: shipyardVessel
@@ -82,7 +83,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-siera-name
   description: shipyard-vessel-salvage-siera-description
-  price: 28000
+  price: 7000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/siera.yml
 
 # region Security
@@ -140,7 +141,7 @@
   price: 60000
   gridPath: /Maps/_Sunrise/Shuttles/Security/stargaze.yml
 
-# Sunrise added - шаттлы пиратской верфи покупаются за дублоны.
+# region Pirates
 - type: shipyardVessel
   id: BasePirateShip
   abstract: true
@@ -160,7 +161,7 @@
   parent: BasePirateShip
   name: shipyard-vessel-pirate-manowar-name
   description: shipyard-vessel-pirate-manowar-description
-  price: 5
+  price: 6
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/manowar.yml
 
 - type: shipyardVessel
@@ -168,7 +169,7 @@
   parent: BasePirateShip
   name: shipyard-vessel-pirate-bocakillo-name
   description: shipyard-vessel-pirate-bocakillo-description
-  price: 10
+  price: 8
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/bocakillo.yml
 
 - type: shipyardVessel
@@ -176,7 +177,7 @@
   parent: BasePirateShip
   name: shipyard-vessel-pirate-schooner-name
   description: shipyard-vessel-pirate-schooner-description
-  price: 15
+  price: 10
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/schooner.yml
 
 - type: shipyardVessel
@@ -184,23 +185,15 @@
   parent: BasePirateShip
   name: shipyard-vessel-pirate-falcon-name
   description: shipyard-vessel-pirate-falcon-description
-  price: 20
+  price: 15
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/falcon.yml
-
-- type: shipyardVessel
-  id: PirateShipVoltage
-  parent: BasePirateShip
-  name: shipyard-vessel-pirate-voltage-name
-  description: shipyard-vessel-pirate-voltage-description
-  price: 30
-  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/voltage.yml
 
 - type: shipyardVessel
   id: PirateShipTurncoat
   parent: BasePirateShip
   name: shipyard-vessel-pirate-turncoat-name
   description: shipyard-vessel-pirate-turncoat-description
-  price: 35
+  price: 25
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/turncoat.yml
 
 - type: shipyardVessel
@@ -208,7 +201,7 @@
   parent: BasePirateShip
   name: shipyard-vessel-pirate-brass-name
   description: shipyard-vessel-pirate-brass-description
-  price: 40
+  price: 50
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/brass.yml
 
 - type: shipyardVessel

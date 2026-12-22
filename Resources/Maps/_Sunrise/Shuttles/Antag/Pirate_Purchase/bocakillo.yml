@@ -1169,7 +1169,7 @@ entities:
     - type: Transform
       pos: -0.5,11.5
       parent: 2
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 82
     components:
@@ -1935,7 +1935,7 @@ entities:
       parent: 2
     - type: AccessReader
       accessListsOriginal: []
-- proto: Thruster
+- proto: ThrusterPirate
   entities:
   - uid: 73
     components:

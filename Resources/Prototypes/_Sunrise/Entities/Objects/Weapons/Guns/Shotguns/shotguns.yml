@@ -572,6 +572,9 @@
   name: Type 23
   description: A USSP pump-action shotgun chambered in 6-gauge. Designed for situations where conventional firepower is considered insufficient. Uses 6-gauge shotgun shells.
   components:
+  - type: GunJamDefect
+    hide: true
+    jamChance: 0.01
   - type: Tag
     tags:
     - SunriseHeavyShotgunBandolierCompatible

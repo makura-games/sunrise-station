@@ -26,7 +26,7 @@ public sealed partial class GunJamDefectComponent : DefectComponent
     /// Время, необходимое персонажу для устранения клина.
     /// </summary>
     [DataField]
-    public TimeSpan ClearJamDelay = TimeSpan.FromSeconds(1.25);
+    public TimeSpan ClearJamDelay = TimeSpan.FromSeconds(0.600);
 
     // Sound to play when the gun jams (simulates the action locking up).
     [DataField]

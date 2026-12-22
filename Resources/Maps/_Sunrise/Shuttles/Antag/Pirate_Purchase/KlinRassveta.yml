@@ -14876,7 +14876,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 3.5,-37.5
-- proto: Thruster
+- proto: ThrusterPirate
   entities:
   - uid: 2095
     components:

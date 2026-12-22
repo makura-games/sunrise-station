@@ -54,6 +54,8 @@ entities:
       bodyType: Dynamic
       bodyStatus: InAir
       angularDamping: 0.05
+    - type: IFF
+      flags: HideLabel
     - type: Fixtures
       fixtures: {}
     - type: OccluderTree
@@ -2732,7 +2734,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 1.5,1.5
-- proto: Thruster
+- proto: ThrusterPirate
   entities:
   - uid: 16
     components:

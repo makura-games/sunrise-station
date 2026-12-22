@@ -334,6 +334,9 @@
   id: SunriseWeaponPistolAPS
   description: A high quality firearm issued to SNKVD elites and high ranking officials. It's half pistol, half closing argument. Uses 7.62 Auto ammo.
   components:
+    - type: GunJamDefect
+      hide: true
+      jamChance: 0.01
     - type: Sprite
       sprite: _Starlight/Objects/Weapons/Guns/Pistols/aps.rsi
     - type: Clothing

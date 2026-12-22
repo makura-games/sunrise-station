@@ -131,6 +131,7 @@
     account: Cargo
     vesselGroup: salvage
     currencyStackType: SalvageTicket
+    currencyPriceMultiplier: 1.0
     priorityTag: DockMining
     announcementChannel: Supply
   - type: AccessReader

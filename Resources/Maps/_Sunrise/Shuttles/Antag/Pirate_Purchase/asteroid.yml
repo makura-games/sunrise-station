@@ -32,6 +32,8 @@ entities:
     - type: MetaData
       name: Asteroid
       desc: ""
+    - type: IFF
+      flags: HideLabel
     - type: Transform
       pos: -0.5555547,-0.4861113
     - type: MapGrid
@@ -1148,7 +1150,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 1.5,-2.5
-- proto: Thruster
+- proto: ThrusterPirate
   entities:
   - uid: 12
     components:

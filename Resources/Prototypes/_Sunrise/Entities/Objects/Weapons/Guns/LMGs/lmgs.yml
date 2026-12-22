@@ -12,6 +12,9 @@
   parent: BaseWeaponBeltFedMachineGun
   id: WeaponLightMachineGunRPD
   components:
+  - type: GunJamDefect
+    hide: true
+    jamChance: 0.01
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/LMGs/rpd/big.rsi
     layers:
