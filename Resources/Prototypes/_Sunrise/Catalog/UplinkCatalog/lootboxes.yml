@@ -28,7 +28,7 @@
   id: UplinkSyndicateSuperSurplusBundleNuke
   name: uplink-super-surplus-bundle-name
   description: uplink-super-surplus-bundle-desc
-  productEntity: CrateSyndicateSuperSurplusBundle
+  productEntity: CrateSyndicateSuperSurplusBundleNuke
   discountCategory: veryRareDiscounts
   discountDownTo:
     Telecrystal: 40
