@@ -9,7 +9,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Medical.Cryogenics;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature.Components;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Prototypes; 
 
 namespace Content.Server._Sunrise.Temperature;
 
