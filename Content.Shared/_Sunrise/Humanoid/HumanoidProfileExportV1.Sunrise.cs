@@ -4,7 +4,7 @@ using Content.Shared.Preferences;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 
-// ReSharper disable once CheckNamespace
+// ReSharper disable once CheckNamespace 
 namespace Content.Shared.Humanoid;
 
 public sealed partial class HumanoidCharacterProfileV1
