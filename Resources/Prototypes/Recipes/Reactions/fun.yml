@@ -179,19 +179,8 @@
     Ethanol:
       amount: 5
   effects:
-    # Sunrise start
-    - !type:SpawnEntityTable
-      table: !type:GroupSelector
-        children:
-        - id: ShardCrystalGreen
-        - id: ShardCrystalPink
-        - id: ShardCrystalYellow
-        - id: ShardCrystalBlack
-        - id: ShardCrystalOrange
-        - id: ShardCrystalBlue
-        - id: ShardCrystalCyan
-        - id: ShardCrystalRed
-    # Sunrise end
+    - !type:SpawnEntity
+      entity: ShardCrystalRandom
 
 - type: reaction
   id: Gunpowder
