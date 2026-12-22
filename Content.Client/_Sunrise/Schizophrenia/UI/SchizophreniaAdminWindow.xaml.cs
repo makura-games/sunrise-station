@@ -27,6 +27,7 @@ public sealed partial class SchizophreniaAdminWindow : DefaultWindow
         BtnEnemyAppear.OnPressed += _ => Trigger(HallucinationType.EnemyAppear);
         BtnCritterAttack.OnPressed += _ => Trigger(HallucinationType.CritterAttack);
         BtnFakeSuicide.OnPressed += _ => Trigger(HallucinationType.FakeSuicide);
+        BtnRusherPhantom.OnPressed += _ => Trigger(HallucinationType.RusherPhantom);
     }
 
     private void Trigger(HallucinationType type)

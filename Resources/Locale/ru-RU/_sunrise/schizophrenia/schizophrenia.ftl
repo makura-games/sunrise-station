@@ -32,6 +32,7 @@ schizophrenia-ui-btn-space = Вызвать иллюзию космоса
 schizophrenia-ui-btn-enemy = Натравить фантома-убийцу
 schizophrenia-ui-btn-critter = Выпустить стаю тварей
 schizophrenia-ui-btn-suicide = Разыграть суицид двойника
+schizophrenia-ui-btn-rusher = Галлюцинация: заспавнить бегуна
 schizophrenia-tricks-verb = Шизофрения
 schizophrenia-tricks-verb-desc = Открыть панель управления галлюцинациями персонажа.
 

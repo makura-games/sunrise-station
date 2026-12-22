@@ -3,6 +3,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Pointing;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -19,6 +20,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
 
     private static readonly HallucinationType[] AllHallucinations = Enum.GetValues<HallucinationType>();
 
@@ -170,6 +172,9 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             case HallucinationType.EyeInterface:
                 var eyeDuration = _random.NextFloat(comp.MinEyeUiDuration, comp.MaxEyeUiDuration);
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), eyeDuration, customText), session);
+                break;
+            case HallucinationType.RusherPhantom:
+                SpawnRusherPhantom(target, comp);
                 break;
 
             default:

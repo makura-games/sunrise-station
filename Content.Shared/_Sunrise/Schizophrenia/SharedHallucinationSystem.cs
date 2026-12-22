@@ -17,9 +17,7 @@ public sealed partial class SharedHallucinationSystem : EntitySystem
             return;
 
         args.Cancel();
-
-        if (!Deleted(ent.Owner))
-            PredictedQueueDel(ent.Owner);
+        ent.Comp.DespawnTime = TimeSpan.Zero;
     }
 
     [SubscribeLocalEvent]

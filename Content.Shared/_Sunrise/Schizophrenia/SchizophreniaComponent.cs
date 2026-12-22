@@ -19,6 +19,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// </summary>
     [DataField]
     public int EyeUiPhraseCount = 6;
+
     /// <summary>
     /// Нарастающий жуткий гул во время галлюцинации глаз в интерфейсе.
     /// </summary>
@@ -138,8 +139,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// </summary>
     [DataField]
     public float MaxSuicideSpawnRadius = 11f;
-
-    /// <summary>
+        /// <summary>
     /// Задержка перед выстрелом двойника после появления (в секундах).
     /// </summary>
     [DataField]
@@ -230,6 +230,18 @@ public sealed partial class SchizophreniaComponent : Component
     public SoundSpecifier? WhisperSound;
 
     /// <summary>
+    /// Множитель скорости бега стремительного фантома (например, 2.5 = в 2.5 раза быстрее обычного бега).
+    /// </summary>
+    [DataField]
+    public float RusherSpeedMultiplier = 2.5f;
+
+    /// <summary>
+    /// Максимальное время жизни стремительного фантома, если он не успел добежать до игрока (в секундах).
+    /// </summary>
+    [DataField]
+    public float RusherMaxDuration = 5f;
+
+    /// <summary>
     /// Время следующего приступа.
     /// </summary>
     [DataField]
@@ -254,7 +266,8 @@ public enum HallucinationType : byte
     VoiceInHead,
     CritterAttack,
     FakeSpeech,
-    EyeInterface
+    EyeInterface,
+    RusherPhantom
 }
 
 /// <summary>
@@ -278,3 +291,5 @@ public sealed partial class SchizophreniaHallucinationEvent(
     public float Duration = duration;
     public string? CustomText = customText;
 }
+
+

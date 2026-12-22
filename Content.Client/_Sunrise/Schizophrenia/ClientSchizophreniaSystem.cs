@@ -5,9 +5,12 @@ using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Alerts.Controls;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._Sunrise.Schizophrenia;
+using Content.Shared.Body;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Examine;
+using Content.Shared.Humanoid;
+using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Standing;
 using Robust.Client.GameObjects;
@@ -18,6 +21,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -40,9 +44,17 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private IOverlayManager _overlayManager = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private ITileDefinitionManager _tileDefManager = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+
+    private TimeSpan _nextRusherStepTime;
+    private SoundSpecifier? _activeRusherSound;
+    private float _activeRusherSpeed = 14f;
+    private float _activeRusherStepInterval = 0.09f;
 
     private SchizophreniaAdminWindow? _adminWindow;
     private SpaceHallucinationOverlay? _spaceOverlay;
@@ -169,15 +181,23 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 var diff = targetPos - mobPos;
                 var dist = diff.Length();
 
-                if (dist <= 0.45f)
+                if (dist <= 0.55f)
                 {
                     QueueDel(ent);
                     _hallucinations.RemoveAt(i);
                     continue;
                 }
 
-                var step = Vector2.Normalize(diff) * (4.5f * frameTime);
+                var dir = Vector2.Normalize(diff);
+                var step = dir * (_activeRusherSpeed * frameTime);
                 _transform.SetWorldPosition(ent, mobPos + step);
+                _transform.SetWorldRotation(ent, dir.ToWorldAngle());
+
+                if (_timing.CurTime >= _nextRusherStepTime)
+                {
+                    _nextRusherStepTime = _timing.CurTime + TimeSpan.FromSeconds(_activeRusherStepInterval);
+                    PlayRusherFootstep(ent);
+                }
             }
         }
 
@@ -213,7 +233,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 break;
 
             case HallucinationType.FakeSpeech:
-                TriggerFakeSpeech((player, comp), ev.CustomText);
+                TriggerFakeSpeech(player, comp, ev.CustomText);
                 break;
 
             case HallucinationType.EyeInterface:
@@ -239,7 +259,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         _adminWindow.OpenCentered();
     }
 
-    private void TriggerFakeSpeech(Entity<SchizophreniaComponent> player, string? customText = null)
+    private void TriggerFakeSpeech(EntityUid player, SchizophreniaComponent comp, string? customText = null)
     {
         var hasCustom = !string.IsNullOrWhiteSpace(customText);
 
@@ -248,26 +268,26 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             if (!_speechPoolInitialized)
             {
                 _speechPoolInitialized = true;
-                for (var i = 1; i <= player.Comp.SpeechPhraseCount; i++)
+                for (var i = 1; i <= comp.SpeechPhraseCount; i++)
                     _unusedSpeechIndices.Add(i);
             }
 
             if (_unusedSpeechIndices.Count == 0)
             {
-                TriggerVoiceInHead(player.Comp);
+                TriggerVoiceInHead(comp);
                 return;
             }
         }
 
-        var coords = _transform.GetMapCoordinates(player.Owner);
+        var coords = _transform.GetMapCoordinates(player);
         var candidates = new List<EntityUid>();
 
-        foreach (var ent in _lookup.GetEntitiesInRange<MobStateComponent>(coords, player.Comp.FakeSpeechRadius))
+        foreach (var ent in _lookup.GetEntitiesInRange<MobStateComponent>(coords, comp.FakeSpeechRadius))
         {
-            if (ent.Owner == player.Owner)
+            if (ent.Owner == player)
                 continue;
 
-            if (!_examine.InRangeUnOccluded(player.Owner, ent.Owner, player.Comp.FakeSpeechRadius))
+            if (!_examine.InRangeUnOccluded(player, ent.Owner, comp.FakeSpeechRadius))
                 continue;
 
             candidates.Add(ent.Owner);
@@ -275,12 +295,12 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         if (candidates.Count == 0)
         {
-            TriggerVoiceInHead(player.Comp, customText);
+            TriggerVoiceInHead(comp, customText);
             return;
         }
 
         var speaker = _random.Pick(candidates);
-        var playerName = MetaData(player.Owner).EntityName;
+        var playerName = MetaData(player).EntityName;
         var speakerName = MetaData(speaker).EntityName;
 
         string fakeSpeech;
@@ -307,6 +327,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var chatController = _uiManager.GetUIController<ChatUIController>();
         chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Local, fakeSpeech, wrapped, GetNetEntity(speaker), null));
     }
+
 
     private void TriggerVoiceInHead(SchizophreniaComponent comp, string? customText = null)
     {
@@ -503,6 +524,25 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         foreach (var child in control.Children)
             HideSpriteViewsRecursive(child);
+    }
+    private void PlayRusherFootstep(EntityUid phantom)
+    {
+        var coords = _transform.GetMapCoordinates(phantom);
+        if (!_map.TryFindGridAt(coords, out var gridUid, out var grid))
+            return;
+
+        var tileIndices = _map.WorldToTile(gridUid, grid, coords.Position);
+        if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
+            return;
+
+        if (_tileDefManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.FootstepSounds == null)
+            return;
+
+        var audioParams = (_activeRusherSound?.Params ?? AudioParams.Default)
+            .WithVolume(6f)
+            .WithPitchScale(1.65f);
+
+        _audio.PlayEntity(tileDef.FootstepSounds, Filter.Local(), phantom, false, audioParams);
     }
     private sealed class EyeVignetteOverlay : Overlay
     {

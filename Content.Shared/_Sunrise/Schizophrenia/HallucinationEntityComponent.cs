@@ -9,6 +9,11 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 public sealed partial class HallucinationEntityComponent : Component
 {
     /// <summary>
+    /// Является ли фантом стремительным бегуном, который исчезает при контакте с игроком.
+    /// </summary>
+    [DataField]
+    public bool IsRusher;
+    /// <summary>
     /// Единственный игрок, который видит эту галлюцинацию.
     /// </summary>
     [DataField]

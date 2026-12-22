@@ -12,5 +12,6 @@
         <Button Name="BtnCritterAttack" Text="{Loc 'schizophrenia-ui-btn-critter'}" />
         <Button Name="BtnFakeSuicide" Text="{Loc 'schizophrenia-ui-btn-suicide'}" />
         <Button Name="BtnEyeInterface" Text="{Loc 'schizophrenia-ui-btn-eye'}" />
+        <Button Name="BtnRusherPhantom" Text="{Loc 'schizophrenia-ui-btn-rusher'}" />
     </BoxContainer>
 </DefaultWindow>

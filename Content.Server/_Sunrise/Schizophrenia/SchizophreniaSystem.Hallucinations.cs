@@ -50,6 +50,7 @@ using Robust.Shared.Random;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
 using Content.Shared.Body;
+using Content.Shared.Item;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
@@ -102,6 +103,28 @@ public sealed partial class SchizophreniaSystem
                 CleanupHallucination(uid);
                 continue;
             }
+            if (comp.IsRusher)
+            {
+                if (!Exists(comp.Viewer))
+                {
+                    CleanupHallucination(uid);
+                    continue;
+                }
+
+                var viewerMap = _transform.GetMapCoordinates(comp.Viewer);
+                var rusherMap = _transform.GetMapCoordinates(uid);
+                if (viewerMap.MapId != rusherMap.MapId ||
+                    (rusherMap.Position - viewerMap.Position).Length() <= 0.85f)
+                {
+                    CleanupHallucination(uid);
+                    continue;
+                }
+
+                if (TryComp<NPCSteeringComponent>(uid, out var rusherSteering))
+                    rusherSteering.Coordinates = Transform(comp.Viewer).Coordinates;
+
+                continue;
+            }
 
             if (!comp.IsSuicideClone || comp.HasShot || !Exists(comp.Viewer))
                 continue;
@@ -110,21 +133,42 @@ public sealed partial class SchizophreniaSystem
                 ? viewerComp
                 : new SchizophreniaComponent();
 
+            var viewerCoords = _transform.GetMapCoordinates(comp.Viewer);
+            var cloneCoords = _transform.GetMapCoordinates(uid);
+            var distToViewer = viewerCoords.MapId == cloneCoords.MapId
+                ? (cloneCoords.Position - viewerCoords.Position).Length()
+                : float.MaxValue;
+
+            var hasStopped = distToViewer <= schizo.FakeSuicideStopDistance;
+
+            if (TryComp<NPCSteeringComponent>(uid, out var activeSteering))
+            {
+                if (hasStopped)
+                {
+                    RemComp<NPCSteeringComponent>(uid);
+                    RemComp<ActiveNPCComponent>(uid);
+                }
+                else
+                {
+                    activeSteering.Coordinates = Transform(comp.Viewer).Coordinates;
+                }
+            }
+
             var isVisibleToViewer = _examine.InRangeUnOccluded(
                 comp.Viewer,
                 uid,
                 schizo.FakeSuicideDetectRadius);
 
-            // Фаза 1: двойник ждёт, пока игрок увидит его без преград
+            // Фаза 1: двойник остановился возле игрока (или уже в упор к нему) и виден ему — произносит реплику и готовится к выстрелу
             if (!comp.SuicideTriggered)
             {
-                if (!isVisibleToViewer)
+                if (!hasStopped || !isVisibleToViewer)
                     continue;
 
                 comp.SuicideTriggered = true;
                 comp.SuicideShotTime = _timing.CurTime + TimeSpan.FromSeconds(schizo.FakeSuicideShotDelay);
                 comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(
-                    schizo.FakeSuicideShotDelay + schizo.FakeSuicidePostShotDuration + schizo.FakeSuicideWaitTimeout);
+                    schizo.FakeSuicideShotDelay + schizo.FakeSuicidePostShotDuration + 2f);
 
                 if (TryComp<HandsComponent>(uid, out var heldHands))
                 {
@@ -134,28 +178,6 @@ public sealed partial class SchizophreniaSystem
                             heldHallu.DespawnTime = comp.DespawnTime;
                     }
                 }
-
-                // Направляем двойника к игроку с остановкой на дистанции 4 тайлов
-                EnsureComp<InputMoverComponent>(uid);
-                EnsureComp<MobMoverComponent>(uid);
-                EnsureComp<ActiveNPCComponent>(uid);
-                var steering = EnsureComp<NPCSteeringComponent>(uid);
-                steering.Range = schizo.FakeSuicideStopDistance;
-                steering.Coordinates = Transform(comp.Viewer).Coordinates;
-                continue;
-            }
-
-            // Фаза 2: двойник подходит к игроку и ждёт момента выстрела
-            if (comp.SuicideShotTime != TimeSpan.Zero && _timing.CurTime >= comp.SuicideShotTime)
-            {
-                if (HasComp<NPCSteeringComponent>(uid))
-                    RemComp<NPCSteeringComponent>(uid);
-
-                if (HasComp<ActiveNPCComponent>(uid))
-                    RemComp<ActiveNPCComponent>(uid);
-
-                if (!isVisibleToViewer)
-                    continue;
 
                 if (_random.Prob(schizo.FakeSuicideSpeakChance) &&
                     _examine.InRangeUnOccluded(comp.Viewer, uid, schizo.FakeSuicideSpeakRadius) &&
@@ -172,15 +194,24 @@ public sealed partial class SchizophreniaSystem
                     _chatManager.ChatMessageToOne(ChatChannel.Local, phrase, wrapped, uid, false, viewerActor.PlayerSession.Channel);
                 }
 
+                continue;
+            }
+
+            // Фаза 2: выдерживаем паузу после реплики, затем производим выстрел
+            if (comp.SuicideShotTime != TimeSpan.Zero && _timing.CurTime >= comp.SuicideShotTime)
+            {
+                if (HasComp<NPCSteeringComponent>(uid))
+                    RemComp<NPCSteeringComponent>(uid);
+
+                if (HasComp<ActiveNPCComponent>(uid))
+                    RemComp<ActiveNPCComponent>(uid);
+
                 comp.HasShot = true;
                 ExecuteFakeSuicideShot(uid, comp);
             }
-            else if (TryComp<NPCSteeringComponent>(uid, out var activeSteering))
-            {
-                activeSteering.Coordinates = Transform(comp.Viewer).Coordinates;
-            }
         }
     }
+
     [SubscribeLocalEvent]
     private void OnHallucinationUnequippedHand(Entity<HallucinationEntityComponent> ent, ref GotUnequippedHandEvent args)
     {
@@ -192,15 +223,10 @@ public sealed partial class SchizophreniaSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationInteractionAttempt(Entity<HallucinationEntityComponent> ent, ref InteractionAttemptEvent args)
+    private void OnHallucinationInteract(Entity<HallucinationEntityComponent> ent, ref InteractHandEvent args)
     {
-        if (args.Target == ent.Comp.Viewer)
-            return;
-
-        if (args.Target != null && HasComp<HallucinationEntityComponent>(args.Target.Value))
-            return;
-
-        args.Cancelled = true;
+        if (ent.Comp.DespawnOnInteract && !HasComp<ItemComponent>(ent.Owner))
+            CleanupHallucination(ent.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -237,13 +263,6 @@ public sealed partial class SchizophreniaSystem
         if (ent.Comp.DespawnOnHit)
             CleanupHallucination(ent.Owner);
     }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationInteract(Entity<HallucinationEntityComponent> ent, ref InteractHandEvent args)
-    {
-        if (ent.Comp.DespawnOnInteract)
-            CleanupHallucination(ent.Owner);
-    }
     /// <summary>
     /// Пытается заспавнить агрессивного фантома рядом с целью.
     /// </summary>
@@ -255,6 +274,47 @@ public sealed partial class SchizophreniaSystem
 
         DoSpawnServerAttacker(target, comp, isCritter, spawnCoords);
         return true;
+    }
+    /// <summary>
+    /// Спавнит стремительного молчаливого фантома за пределами экрана, который бежит к игроку с ускоренными шагами и исчезает при контакте.
+    /// </summary>
+    public void SpawnRusherPhantom(EntityUid target, SchizophreniaComponent comp)
+    {
+        if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords))
+            return;
+
+        var phantom = SpawnRandomPlayerClone(target, spawnCoords, comp.RusherMaxDuration, despawnOnHit: false, despawnOnInteract: false);
+
+        if (TryComp<HallucinationEntityComponent>(phantom, out var hallu))
+            hallu.IsRusher = true;
+
+        // Проходит сквозь закрытые двери, не открывая их для других игроков
+        if (TryComp<FixturesComponent>(phantom, out var fixtures))
+        {
+            foreach (var (id, fixture) in fixtures.Fixtures)
+            {
+                _physics.SetCollisionMask(phantom, id, fixture, (int)CollisionGroup.SmallMobMask, manager: fixtures);
+                _physics.SetCollisionLayer(phantom, id, fixture, (int)CollisionGroup.SmallMobLayer, manager: fixtures);
+            }
+        }
+
+        // Ускоряем бег в RusherSpeedMultiplier раз — штатный контроллер шагов сам ускорит частоту шагов
+        if (TryComp<MovementSpeedModifierComponent>(phantom, out var moveMod))
+        {
+            _movementSpeed.ChangeBaseSpeed(
+                phantom,
+                moveMod.BaseWalkSpeed * comp.RusherSpeedMultiplier,
+                moveMod.BaseSprintSpeed * comp.RusherSpeedMultiplier,
+                moveMod.Acceleration * comp.RusherSpeedMultiplier,
+                moveMod);
+        }
+
+        EnsureComp<InputMoverComponent>(phantom);
+        EnsureComp<MobMoverComponent>(phantom);
+        EnsureComp<ActiveNPCComponent>(phantom);
+        var steering = EnsureComp<NPCSteeringComponent>(phantom);
+        steering.Range = 0.2f;
+        steering.Coordinates = Transform(target).Coordinates;
     }
 
     /// <summary>
@@ -321,7 +381,6 @@ public sealed partial class SchizophreniaSystem
 
         var factionComp = EnsureComp<NpcFactionMemberComponent>(mob);
         _faction.ClearFactions((mob, factionComp));
-        _faction.AddFaction((mob, factionComp), HostileFaction);
 
         var exceptionComp = EnsureComp<FactionExceptionComponent>(mob);
         _faction.AggroEntity((mob, exceptionComp), target);
@@ -336,6 +395,13 @@ public sealed partial class SchizophreniaSystem
     /// </summary>
     public void SpawnFakeSuicide(EntityUid target, SchizophreniaComponent comp)
     {
+        var existingQuery = EntityQueryEnumerator<HallucinationEntityComponent>();
+        while (existingQuery.MoveNext(out _, out var existing))
+        {
+            if (existing.Viewer == target && existing.IsSuicideClone)
+                return;
+        }
+
         if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords))
             return;
 
@@ -345,14 +411,33 @@ public sealed partial class SchizophreniaSystem
         if (TryComp<HallucinationEntityComponent>(clone, out var cloneHallu))
             cloneHallu.IsSuicideClone = true;
 
+        // Настраиваем физику как у мыши, чтобы двойник проходил сквозь закрытые двери без их открытия
+        if (TryComp<FixturesComponent>(clone, out var fixtures))
+        {
+            foreach (var (id, fixture) in fixtures.Fixtures)
+            {
+                _physics.SetCollisionMask(clone, id, fixture, (int)CollisionGroup.SmallMobMask, manager: fixtures);
+                _physics.SetCollisionLayer(clone, id, fixture, (int)CollisionGroup.SmallMobLayer, manager: fixtures);
+            }
+        }
+
         var gun = Spawn(comp.FakeSuicideGunPrototype, spawnCoords);
         EntityManager.RunMapInit(gun, MetaData(gun));
         SetupPhantomVisibility(gun, target, waitDuration, despawnOnHit: false, despawnOnInteract: false);
+        _physics.SetCanCollide(gun, false);
 
         if (!TryComp<HandsComponent>(clone, out var hands) || hands.Count == 0)
             _hands.AddHand(clone, "right", HandLocation.Right);
 
         _hands.TryPickupAnyHand(clone, gun, checkActionBlocker: false);
+
+        // Сразу задаём ИИ точку навигации на игрока
+        EnsureComp<InputMoverComponent>(clone);
+        EnsureComp<MobMoverComponent>(clone);
+        EnsureComp<ActiveNPCComponent>(clone);
+        var steering = EnsureComp<NPCSteeringComponent>(clone);
+        steering.Range = comp.FakeSuicideStopDistance;
+        steering.Coordinates = Transform(target).Coordinates;
     }
 
     private EntityUid SpawnRandomPlayerClone(
@@ -436,17 +521,29 @@ public sealed partial class SchizophreniaSystem
         var originCoords = _transform.GetMapCoordinates(origin);
         result = originCoords;
 
-        for (var i = 0; i < 20; i++)
+        const int blockingMask = (int)(
+            CollisionGroup.Impassable |
+            CollisionGroup.MidImpassable |
+            CollisionGroup.HighImpassable |
+            CollisionGroup.LowImpassable |
+            CollisionGroup.MobLayer |
+            CollisionGroup.AirlockLayer);
+
+        for (var i = 0; i < 30; i++)
         {
             var angle = _random.NextAngle();
             var dist = _random.NextFloat(minRadius, maxRadius);
             var candidate = new MapCoordinates(originCoords.Position + angle.ToVec() * dist, originCoords.MapId);
 
-            if (!_map.TryFindGridAt(candidate, out var gridUid, out _))
+            if (!_map.TryFindGridAt(candidate, out var gridUid, out var grid))
+                continue;
+
+            var tileIndices = _map.WorldToTile(gridUid, grid, candidate.Position);
+            if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
                 continue;
 
             var blocked = false;
-            foreach (var ent in _lookup.GetEntitiesInRange(candidate, 0.4f))
+            foreach (var ent in _lookup.GetEntitiesInRange(candidate, 0.45f))
             {
                 if (ent == gridUid || ent == origin)
                     continue;
@@ -456,7 +553,7 @@ public sealed partial class SchizophreniaSystem
 
                 foreach (var fixture in fixtures.Fixtures.Values)
                 {
-                    if (fixture.Hard && (fixture.CollisionLayer & (int)CollisionGroup.Impassable) != 0)
+                    if (fixture.Hard && (fixture.CollisionLayer & blockingMask) != 0)
                     {
                         blocked = true;
                         break;

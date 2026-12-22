@@ -31,6 +31,7 @@ schizophrenia-ui-btn-space = Space illusion (7-12s)
 schizophrenia-ui-btn-enemy = Enemy appear nearby
 schizophrenia-ui-btn-critter = Critter attack
 schizophrenia-ui-btn-suicide = Fake suicide
+schizophrenia-ui-btn-rusher = Hallucination: sprinting phantom
 schizophrenia-tricks-verb = Schizophrenia
 schizophrenia-tricks-verb-desc = Open the character hallucination control panel.
 
