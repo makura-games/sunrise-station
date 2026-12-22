@@ -177,7 +177,16 @@ public sealed partial class SharedGrabSystem : EntitySystem
         }
 
         if (!TryEscape(ent, holder))
+        {
             args.Cancelled = true;
+            return;
+        }
+
+        if (_net.IsClient)
+        {
+            // Очистку захвата подтверждает сервер.
+            args.Cancelled = true;
+        }
     }
 
     private void OnStopAttempt(Entity<SunriseGrabbedComponent> ent, ref AttemptStopPullingEvent args)
@@ -237,9 +246,16 @@ public sealed partial class SharedGrabSystem : EntitySystem
     private bool CanThrow(EntityUid user, EntityUid target, SunriseGrabStage stage, Vector2 direction, out PullableComponent pulled)
     {
         pulled = default!;
-        return stage >= SunriseGrabStage.Hard && _combat.IsInCombatMode(user) && direction.LengthSquared() >= 0.0001f
-               && _blocker.CanAttack(user, target) && TryComp(target, out pulled!) && pulled.Puller == user
-               && (!TryComp<BuckleComponent>(target, out var buckle) || !buckle.Buckled);
+        if (stage >= SunriseGrabStage.Hard && _combat.IsInCombatMode(user) && direction.LengthSquared() >= 0.0001f
+            && _blocker.CanAttack(user, target) && TryComp<PullableComponent>(target, out var targetPullable)
+            && targetPullable is not null && targetPullable.Puller == user
+            && (!TryComp<BuckleComponent>(target, out var buckle) || !buckle.Buckled))
+        {
+            pulled = targetPullable;
+            return true;
+        }
+
+        return false;
     }
 
     private void DoThrow(EntityUid user, EntityUid target, Vector2 direction)
@@ -279,10 +295,10 @@ public sealed partial class SharedGrabSystem : EntitySystem
                 GetNetEntity(ent), GetNetEntity(holder)))
             return true;
 
+        ent.Comp.Failures++;
+        ent.Comp.NextEscape = _timing.CurTime + TimeSpan.FromSeconds(2);
         if (_net.IsServer)
         {
-            ent.Comp.Failures++;
-            ent.Comp.NextEscape = _timing.CurTime + TimeSpan.FromSeconds(2);
             Dirty(ent);
             ShowHeld(ent);
             _popup.PopupEntity(Loc.GetString("sunrise-grab-failed"), ent.Owner, ent.Owner);
