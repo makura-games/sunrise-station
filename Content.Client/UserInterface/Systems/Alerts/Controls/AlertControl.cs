@@ -80,6 +80,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
 
         private Control SupplyTooltip(Control? sender)
         {
+            if (TrySupplySunriseTooltip() is { } sunriseTooltip) return sunriseTooltip; // Sunrise edit - поддержка клиентской подмены тултипа алерта
             var msg = FormattedMessage.FromMarkupOrThrow(Loc.GetString(Alert.Name));
             var desc = FormattedMessage.FromMarkupOrThrow(Loc.GetString(Alert.Description));
             return new ActionAlertTooltip(msg, desc) { Cooldown = Cooldown };
@@ -96,7 +97,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
 
             if (!_entityManager.TryGetComponent<SpriteComponent>(_spriteViewEntity, out var sprite))
                 return;
-            var icon = Alert.GetIcon(_severity);
+            var icon = GetSunriseAlertIcon(); // Sunrise edit - поддержка клиентской подмены иконки алерта
             if (_sprite.LayerMapTryGet((_spriteViewEntity, sprite), AlertVisualLayers.Base, out var layer, false))
                 _sprite.LayerSetSprite((_spriteViewEntity, sprite), layer, icon);
         }
@@ -124,7 +125,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
             _spriteViewEntity = _entityManager.Spawn(Alert.AlertViewEntity);
             if (_entityManager.TryGetComponent<SpriteComponent>(_spriteViewEntity, out var sprite))
             {
-                var icon = Alert.GetIcon(_severity);
+                var icon = GetSunriseAlertIcon(); // Sunrise edit - поддержка клиентской подмены иконки алерта
                 if (_sprite.LayerMapTryGet((_spriteViewEntity, sprite), AlertVisualLayers.Base, out var layer, false))
                     _sprite.LayerSetSprite((_spriteViewEntity, sprite), layer, icon);
             }

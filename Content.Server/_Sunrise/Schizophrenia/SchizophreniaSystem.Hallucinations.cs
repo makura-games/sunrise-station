@@ -181,7 +181,6 @@ public sealed partial class SchizophreniaSystem
             }
         }
     }
-
     [SubscribeLocalEvent]
     private void OnHallucinationUnequippedHand(Entity<HallucinationEntityComponent> ent, ref GotUnequippedHandEvent args)
     {
@@ -245,17 +244,16 @@ public sealed partial class SchizophreniaSystem
         if (ent.Comp.DespawnOnInteract)
             CleanupHallucination(ent.Owner);
     }
-
     /// <summary>
     /// Пытается заспавнить агрессивного фантома рядом с целью.
     /// </summary>
     /// <returns>True, если фантом успешно заспавнен.</returns>
-    public bool TrySpawnServerAttacker(Entity<SchizophreniaComponent> target, bool isCritter)
+    public bool TrySpawnServerAttacker(EntityUid target, SchizophreniaComponent comp, bool isCritter)
     {
-        if (!CanSpawnServerAttacker(target, isCritter, out var spawnCoords))
+        if (!CanSpawnServerAttacker(target, comp, isCritter, out var spawnCoords))
             return false;
 
-        DoSpawnServerAttacker(target, isCritter, spawnCoords);
+        DoSpawnServerAttacker(target, comp, isCritter, spawnCoords);
         return true;
     }
 
@@ -263,37 +261,37 @@ public sealed partial class SchizophreniaSystem
     /// Проверяет наличие прототипов и свободной точки для спавна фантома.
     /// </summary>
     /// <returns>True, если спавн возможен.</returns>
-    public bool CanSpawnServerAttacker(Entity<SchizophreniaComponent> target, bool isCritter, out MapCoordinates spawnCoords)
+    public bool CanSpawnServerAttacker(EntityUid target, SchizophreniaComponent comp, bool isCritter, out MapCoordinates spawnCoords)
     {
         spawnCoords = default;
-        var list = isCritter ? target.Comp.CritterPrototypes : target.Comp.EnemyPrototypes;
+        var list = isCritter ? comp.CritterPrototypes : comp.EnemyPrototypes;
         if (list.Count == 0)
             return false;
 
-        return TryFindFreeSpawnCoords(target.Owner, target.Comp.MinAttackerSpawnRadius, target.Comp.MaxAttackerSpawnRadius, out spawnCoords);
+        return TryFindFreeSpawnCoords(target, comp.MinAttackerSpawnRadius, comp.MaxAttackerSpawnRadius, out spawnCoords);
     }
 
     /// <summary>
     /// Спавнит фантомного врага, существо или агрессивного двойника случайного живого игрока с ИИ, видимого только владельцу и наносящего 0 урона.
     /// </summary>
-    public void DoSpawnServerAttacker(Entity<SchizophreniaComponent> target, bool isCritter, MapCoordinates spawnCoords)
+    public void DoSpawnServerAttacker(EntityUid target, SchizophreniaComponent comp, bool isCritter, MapCoordinates spawnCoords)
     {
-        var duration = _random.NextFloat(target.Comp.MinAttackerDuration, target.Comp.MaxAttackerDuration);
+        var duration = _random.NextFloat(comp.MinAttackerDuration, comp.MaxAttackerDuration);
 
         EntityUid mob;
-        if (!isCritter && _random.Prob(target.Comp.PlayerCloneAttackChance))
+        if (!isCritter && _random.Prob(comp.PlayerCloneAttackChance))
         {
-            mob = SpawnRandomPlayerClone(target.Owner, spawnCoords, duration, despawnOnHit: true, despawnOnInteract: false);
+            mob = SpawnRandomPlayerClone(target, spawnCoords, duration, despawnOnHit: true, despawnOnInteract: false);
         }
         else
         {
-            var list = isCritter ? target.Comp.CritterPrototypes : target.Comp.EnemyPrototypes;
+            var list = isCritter ? comp.CritterPrototypes : comp.EnemyPrototypes;
             var proto = _random.Pick(list);
             mob = Spawn(proto, spawnCoords);
             EntityManager.RunMapInit(mob, MetaData(mob));
 
             PreparePhantomComponents(mob);
-            SetupPhantomVisibility(mob, target.Owner, duration, despawnOnHit: true, despawnOnInteract: false);
+            SetupPhantomVisibility(mob, target, duration, despawnOnHit: true, despawnOnInteract: false);
         }
 
         EnsureComp<InputMoverComponent>(mob);
@@ -302,13 +300,13 @@ public sealed partial class SchizophreniaSystem
         if (!TryComp<HandsComponent>(mob, out var hands) || hands.Count == 0)
             _hands.AddHand(mob, "right", HandLocation.Right);
 
-        if (!isCritter && target.Comp.EnemyWeapons.Count > 0)
+        if (!isCritter && comp.EnemyWeapons.Count > 0)
         {
-            var weaponProto = _random.Pick(target.Comp.EnemyWeapons);
+            var weaponProto = _random.Pick(comp.EnemyWeapons);
             var weapon = Spawn(weaponProto, spawnCoords);
             EntityManager.RunMapInit(weapon, MetaData(weapon));
 
-            SetupPhantomVisibility(weapon, target.Owner, duration, despawnOnHit: false, despawnOnInteract: false);
+            SetupPhantomVisibility(weapon, target, duration, despawnOnHit: false, despawnOnInteract: false);
             _physics.SetCanCollide(weapon, false);
             _hands.TryPickupAnyHand(mob, weapon, checkActionBlocker: false);
         }
@@ -326,7 +324,7 @@ public sealed partial class SchizophreniaSystem
         _faction.AddFaction((mob, factionComp), HostileFaction);
 
         var exceptionComp = EnsureComp<FactionExceptionComponent>(mob);
-        _faction.AggroEntity((mob, exceptionComp), target.Owner);
+        _faction.AggroEntity((mob, exceptionComp), target);
 
         var htn = EnsureComp<HTNComponent>(mob);
         htn.RootTask = new HTNCompoundTask { Task = HostileCritterTask };
@@ -336,20 +334,20 @@ public sealed partial class SchizophreniaSystem
     /// <summary>
     /// Спавнит визуального двойника случайного живого игрока в радиусе вокруг цели; когда игрок его находит, двойник идёт по прямой и застреливается.
     /// </summary>
-    public void SpawnFakeSuicide(Entity<SchizophreniaComponent> target)
+    public void SpawnFakeSuicide(EntityUid target, SchizophreniaComponent comp)
     {
-        if (!TryFindFreeSpawnCoords(target.Owner, target.Comp.MinSuicideSpawnRadius, target.Comp.MaxSuicideSpawnRadius, out var spawnCoords))
+        if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords))
             return;
 
-        var waitDuration = target.Comp.FakeSuicideWaitTimeout;
-        var clone = SpawnRandomPlayerClone(target.Owner, spawnCoords, waitDuration, despawnOnHit: true, despawnOnInteract: true);
+        var waitDuration = comp.FakeSuicideWaitTimeout;
+        var clone = SpawnRandomPlayerClone(target, spawnCoords, waitDuration, despawnOnHit: true, despawnOnInteract: true);
 
         if (TryComp<HallucinationEntityComponent>(clone, out var cloneHallu))
             cloneHallu.IsSuicideClone = true;
 
-        var gun = Spawn(target.Comp.FakeSuicideGunPrototype, spawnCoords);
+        var gun = Spawn(comp.FakeSuicideGunPrototype, spawnCoords);
         EntityManager.RunMapInit(gun, MetaData(gun));
-        SetupPhantomVisibility(gun, target.Owner, waitDuration, despawnOnHit: false, despawnOnInteract: false);
+        SetupPhantomVisibility(gun, target, waitDuration, despawnOnHit: false, despawnOnInteract: false);
 
         if (!TryComp<HandsComponent>(clone, out var hands) || hands.Count == 0)
             _hands.AddHand(clone, "right", HandLocation.Right);

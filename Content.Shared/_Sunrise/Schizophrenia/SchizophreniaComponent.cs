@@ -4,6 +4,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.Schizophrenia;
 
@@ -14,22 +15,51 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 public sealed partial class SchizophreniaComponent : Component
 {
     /// <summary>
-    /// Минимальный интервал между обычными приступами (в секундах).
+    /// Количество вариантов жутких названий и описаний для иконок-глаз в локализации.
     /// </summary>
     [DataField]
-    public float MinInterval = 45f;
+    public int EyeUiPhraseCount = 6;
+    /// <summary>
+    /// Нарастающий жуткий гул во время галлюцинации глаз в интерфейсе.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier EyeUiDroneSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/hum.ogg");
 
     /// <summary>
-    /// Максимальный интервал между обычными приступами (в секундах).
+    /// Длительность плавного ухода виньетки за пределы экрана и затухания гула в конце (в секундах).
     /// </summary>
     [DataField]
-    public float MaxInterval = 120f;
+    public float EyeUiFadeOutDuration = 1.5f;
+
+    /// <summary>
+    /// Интервал между приступами галлюцинаций (в секундах). По умолчанию 300 секунд (5 минут).
+    /// </summary>
+    [DataField]
+    public float EpisodeInterval = 300f;
 
     /// <summary>
     /// Урон, наносимый персонажу при каждом приступе.
     /// </summary>
     [DataField(required: true)]
     public DamageSpecifier EpisodeDamage = new();
+
+    /// <summary>
+    /// Спрайт глаза, заменяющий иконки интерфейса при галлюцинации.
+    /// </summary>
+    [DataField]
+    public SpriteSpecifier EyeUiSprite = new SpriteSpecifier.Texture(new ResPath("Interface/Actions/eyeopen.png"));
+
+    /// <summary>
+    /// Минимальная длительность подмены иконок интерфейса на глаз (в секундах).
+    /// </summary>
+    [DataField]
+    public float MinEyeUiDuration = 8f;
+
+    /// <summary>
+    /// Максимальная длительность подмены иконок интерфейса на глаз (в секундах).
+    /// </summary>
+    [DataField]
+    public float MaxEyeUiDuration = 15f;
 
     /// <summary>
     /// Количество вариантов фраз для ложной речи соседа в локализации.
@@ -44,28 +74,11 @@ public sealed partial class SchizophreniaComponent : Component
     public float FakeSpeechRadius = 7f;
 
     /// <summary>
-    /// Интервал проверки иллюзии космоса (в секундах).
-    /// </summary>
-    [DataField]
-    public float SpaceCheckInterval = 300f;
-
-    /// <summary>
-    /// Базовый шанс срабатывания иллюзии космоса (от 0.0 до 1.0).
-    /// </summary>
-    [DataField]
-    public float SpaceIllusionChance = 0.25f;
-
-    /// <summary>
     /// Прототип пистолета для иллюзии самоубийства.
     /// </summary>
     [DataField]
     public EntProtoId FakeSuicideGunPrototype = "WeaponPistolMk58";
 
-    /// <summary>
-    /// Количество неудачных попыток подряд, после которого следующая сработает со 100% шансом.
-    /// </summary>
-    [DataField]
-    public int MaxSpaceFailedAttempts = 5;
     /// <summary>
     /// Дистанция до игрока, на которой двойник-самоубийца останавливается перед выстрелом (в тайлах).
     /// </summary>
@@ -115,29 +128,23 @@ public sealed partial class SchizophreniaComponent : Component
     public float PlayerCloneAttackChance = 0.35f;
 
     /// <summary>
-    /// Минимальный радиус спавна двойника при фейковом самоубийстве (в тайлах, за пределами экрана).
+    /// Минимальный радиус спавна двойника при фейковом самоубийстве (в тайлах).
     /// </summary>
     [DataField]
     public float MinSuicideSpawnRadius = 8.5f;
 
     /// <summary>
-    /// Максимальный радиус спавна двойника при фейковом самоубийстве (в тайлах, за пределами экрана).
+    /// Максимальный радиус спавна двойника при фейковом самоубийстве (в тайлах).
     /// </summary>
     [DataField]
     public float MaxSuicideSpawnRadius = 11f;
-
-
-    /// <summary>
-    /// Общая длительность существования двойника при фейковом самоубийстве (в секундах).
-    /// </summary>
-    [DataField]
-    public float FakeSuicideDuration = 8f;
 
     /// <summary>
     /// Задержка перед выстрелом двойника после появления (в секундах).
     /// </summary>
     [DataField]
     public float FakeSuicideShotDelay = 2f;
+
     /// <summary>
     /// Максимальное время ожидания, пока игрок обнаружит двойника-самоубийцу (в секундах).
     /// </summary>
@@ -161,22 +168,18 @@ public sealed partial class SchizophreniaComponent : Component
     /// </summary>
     [DataField]
     public int FakeSuicidePhraseCount = 5;
+
     /// <summary>
     /// Дистанция, на которой игрок видит двойника без преград и тот начинает идти (в тайлах).
     /// </summary>
     [DataField]
     public float FakeSuicideDetectRadius = 7.5f;
+
     /// <summary>
     /// Максимальная дистанция до игрока, на которой двойник-самоубийца произносит фразу перед выстрелом (в тайлах).
     /// </summary>
     [DataField]
     public float FakeSuicideSpeakRadius = 5f;
-
-    /// <summary>
-    /// Расстояние, которое двойник проходит по прямой линии после обнаружения перед выстрелом (в тайлах).
-    /// </summary>
-    [DataField]
-    public float FakeSuicideWalkDistance = 3.5f;
 
     /// <summary>
     /// Прототипы врагов, появляющихся на краю обзора.
@@ -215,12 +218,6 @@ public sealed partial class SchizophreniaComponent : Component
     };
 
     /// <summary>
-    /// Прототип лужи крови для иллюзии самоубийства.
-    /// </summary>
-    [DataField]
-    public EntProtoId BloodPuddlePrototype = "PuddleBlood";
-
-    /// <summary>
     /// Звук выстрела для иллюзии самоубийства.
     /// </summary>
     [DataField]
@@ -233,25 +230,13 @@ public sealed partial class SchizophreniaComponent : Component
     public SoundSpecifier? WhisperSound;
 
     /// <summary>
-    /// Время следующего обычного приступа.
+    /// Время следующего приступа.
     /// </summary>
     [DataField]
     public TimeSpan NextEpisodeTime;
 
     /// <summary>
-    /// Время следующей проверки иллюзии космоса.
-    /// </summary>
-    [DataField]
-    public TimeSpan NextSpaceCheckTime;
-
-    /// <summary>
-    /// Счётчик неудачных попыток срабатывания иллюзии космоса.
-    /// </summary>
-    [DataField]
-    public int SpaceFailedAttempts;
-
-    /// <summary>
-    /// Персональный бит маски видимости (VisibilityComponent), выделенный этому игроку для изоляции его галлюцинаций от других шизофреников.
+    /// Персональный бит маски видимости, выделенный этому игроку для изоляции его галлюцинаций.
     /// </summary>
     [DataField]
     public ushort PersonalVisibilityLayer;
@@ -268,7 +253,8 @@ public enum HallucinationType : byte
     FakeSuicide,
     VoiceInHead,
     CritterAttack,
-    FakeSpeech
+    FakeSpeech,
+    EyeInterface
 }
 
 /// <summary>

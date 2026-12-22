@@ -52,7 +52,7 @@ public sealed partial class SchizophreniaSystem
             return;
 
         var comp = CompOrNull<SchizophreniaComponent>(target) ?? new SchizophreniaComponent();
-        TriggerHallucinationByType((target, comp), targetActor.PlayerSession, ev.Type, ev.CustomText);
+        TriggerHallucinationByType(target, comp, targetActor.PlayerSession, ev.Type, ev.CustomText);
     }
 
     private void OnAdminToggleEvent(SchizophreniaAdminToggleEvent ev, EntitySessionEventArgs args)

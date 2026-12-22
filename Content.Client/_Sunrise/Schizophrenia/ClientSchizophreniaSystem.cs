@@ -1,5 +1,8 @@
 using System.Numerics;
 using Content.Client._Sunrise.Schizophrenia.UI;
+using Content.Client.Actions.UI;
+using Content.Client.UserInterface.Systems.Actions.Controls;
+using Content.Client.UserInterface.Systems.Alerts.Controls;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.CCVar;
@@ -10,9 +13,13 @@ using Content.Shared.Standing;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
+using Robust.Shared.Enums;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -26,6 +33,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 {
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IUserInterfaceManager _uiManager = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -34,6 +42,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     private SchizophreniaAdminWindow? _adminWindow;
     private SpaceHallucinationOverlay? _spaceOverlay;
@@ -41,10 +50,36 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private float? _savedMasterGain;
     private float? _mutedMasterGain;
 
+    private TimeSpan _eyeUiEndTime;
+    private TimeSpan _eyeUiStartTime;
+    private TimeSpan _eyeUiFadeOutEndTime;
+    private EyeVignetteOverlay? _eyeVignetteOverlay;
+    private SpriteSpecifier? _activeEyeSprite;
+    private string? _activeEyeCustomText;
+    private int _eyeUiPhraseCount = 6;
+    private EntityUid? _eyeDroneStream;
+    private readonly Dictionary<ActionButton, TooltipSupplier?> _savedActionTooltips = new();
+
     private readonly List<(EntityUid Entity, TimeSpan DespawnTime, bool ChasePlayer, EntityUid Target)> _hallucinations = new();
     private readonly List<(EntityUid Victim, TimeSpan RestoreTime)> _fakeSuicides = new();
     private readonly List<int> _unusedSpeechIndices = new();
     private bool _speechPoolInitialized;
+    private static readonly ProtoId<ShaderPrototype> VignetteShader = "GradientCircleMask";
+
+    /// <summary>
+    /// Возвращает true, если у игрока сейчас активна галлюцинация подмены иконок интерфейса на глаз.
+    /// </summary>
+    public bool IsEyeUiActive => _activeEyeSprite != null && _timing.CurTime < _eyeUiEndTime;
+
+    /// <summary>
+    /// Текущий спрайт глаза для подмены иконок интерфейса.
+    /// </summary>
+    public SpriteSpecifier? ActiveEyeSprite => IsEyeUiActive ? _activeEyeSprite : null;
+
+    /// <summary>
+    /// Кастомный текст описания глаза (если задан через админ-меню).
+    /// </summary>
+    public string? ActiveEyeCustomText => IsEyeUiActive ? _activeEyeCustomText : null;
 
     public override void Initialize()
     {
@@ -52,21 +87,68 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         SubscribeNetworkEvent<SchizophreniaHallucinationEvent>(OnHallucination);
         SubscribeNetworkEvent<SchizophreniaOpenAdminUiEvent>(OnOpenAdminUi);
-        SubscribeNetworkEvent<SchizophreniaClearEffectsEvent>(_ => EndSpaceIllusion());
+        SubscribeNetworkEvent<SchizophreniaClearEffectsEvent>(_ =>
+        {
+            EndSpaceIllusion();
+            EndEyeUiIllusion();
+        });
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
         EndSpaceIllusion();
+        EndEyeUiIllusion();
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
+        if (_eyeVignetteOverlay != null)
+        {
+            var now = _timing.CurTime;
+
+            if (now < _eyeUiEndTime)
+            {
+                // Фаза 1: нарастание виньетки и гула
+                SetHudEyeState(true);
+
+                if (_eyeDroneStream != null)
+                {
+                    var total = (_eyeUiEndTime - _eyeUiStartTime).TotalSeconds;
+                    var progress = total > 0
+                        ? Math.Clamp((float)((now - _eyeUiStartTime).TotalSeconds / total), 0f, 1f)
+                        : 1f;
+                    var eased = progress * progress * (3f - 2f * progress);
+                    _audio.SetVolume(_eyeDroneStream, MathHelper.Lerp(-24f, 2f, eased));
+                }
+            }
+            else if (now < _eyeUiFadeOutEndTime)
+            {
+                // Фаза 2: глаза в HUD возвращаются, виньетка уходит за экран, гул быстро затухает
+                ClearHudEyeOnly();
+
+                if (_eyeDroneStream != null)
+                {
+                    var fadeTotal = (_eyeUiFadeOutEndTime - _eyeUiEndTime).TotalSeconds;
+                    var fadeProgress = fadeTotal > 0
+                        ? Math.Clamp((float)((now - _eyeUiEndTime).TotalSeconds / fadeTotal), 0f, 1f)
+                        : 1f;
+                    _audio.SetVolume(_eyeDroneStream, MathHelper.Lerp(2f, -45f, fadeProgress));
+                }
+            }
+            else
+            {
+                EndEyeUiIllusion();
+            }
+        }
+
         if (_spaceOverlay != null && _timing.CurTime >= _spaceOverlayEndTime)
             EndSpaceIllusion();
+
+        if (_activeEyeSprite != null && _timing.CurTime >= _eyeUiEndTime)
+            EndEyeUiIllusion();
 
         for (var i = _hallucinations.Count - 1; i >= 0; i--)
         {
@@ -133,9 +215,15 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             case HallucinationType.FakeSpeech:
                 TriggerFakeSpeech((player, comp), ev.CustomText);
                 break;
+
+            case HallucinationType.EyeInterface:
+                var duration = ev.Duration > 0f
+                    ? ev.Duration
+                    : _random.NextFloat(comp.MinEyeUiDuration, comp.MaxEyeUiDuration);
+                TriggerEyeUiIllusion(comp, duration, ev.CustomText);
+                break;
         }
     }
-
     private void OnOpenAdminUi(SchizophreniaOpenAdminUiEvent ev)
     {
         _adminWindow?.Close();
@@ -271,4 +359,219 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             _mutedMasterGain = null;
         }
     }
+
+    private void TriggerEyeUiIllusion(SchizophreniaComponent comp, float duration, string? customText = null)
+    {
+        _eyeUiStartTime = _timing.CurTime;
+        _eyeUiEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+        _eyeUiFadeOutEndTime = _eyeUiEndTime + TimeSpan.FromSeconds(comp.EyeUiFadeOutDuration);
+        _activeEyeSprite = comp.EyeUiSprite;
+        _activeEyeCustomText = customText;
+        _eyeUiPhraseCount = comp.EyeUiPhraseCount;
+
+        _eyeDroneStream = _audio.Stop(_eyeDroneStream);
+        _eyeDroneStream = _audio.PlayGlobal(
+            comp.EyeUiDroneSound,
+            Filter.Local(),
+            recordReplay: false,
+            AudioParams.Default.WithLoop(true).WithVolume(-24f))?.Entity;
+
+        if (_eyeVignetteOverlay == null)
+        {
+            _eyeVignetteOverlay = new EyeVignetteOverlay(
+                _timing,
+                _protoManager,
+                () => (_eyeUiStartTime, _eyeUiEndTime, _eyeUiFadeOutEndTime));
+            _overlayManager.AddOverlay(_eyeVignetteOverlay);
+        }
+
+        SetHudEyeState(true);
+    }
+    private void ClearHudEyeOnly()
+    {
+        if (_activeEyeSprite == null)
+            return;
+
+        _activeEyeSprite = null;
+        _activeEyeCustomText = null;
+        SetHudEyeState(false);
+        _savedActionTooltips.Clear();
+    }
+
+    private void EndEyeUiIllusion()
+    {
+        ClearHudEyeOnly();
+        _eyeDroneStream = _audio.Stop(_eyeDroneStream);
+
+        if (_eyeVignetteOverlay != null)
+        {
+            _overlayManager.RemoveOverlay(_eyeVignetteOverlay);
+            _eyeVignetteOverlay = null;
+        }
+
+        _eyeUiStartTime = TimeSpan.Zero;
+        _eyeUiEndTime = TimeSpan.Zero;
+        _eyeUiFadeOutEndTime = TimeSpan.Zero;
+    }
+
+    private void SetHudEyeState(bool active)
+    {
+        if (_uiManager.ActiveScreen == null)
+            return;
+
+        ApplyEyeRecursive(_uiManager.ActiveScreen, active);
+    }
+
+    private void ApplyEyeRecursive(Control control, bool active)
+    {
+        if (control is AlertControl alert)
+        {
+            if (active && _activeEyeSprite != null)
+            {
+                var idx = _random.Next(1, _eyeUiPhraseCount + 1);
+                var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
+                var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
+                    ? _activeEyeCustomText
+                    : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
+
+                alert.SetSunriseAlertOverride(_activeEyeSprite, title, desc);
+            }
+            else
+            {
+                alert.SetSunriseAlertOverride(null);
+            }
+        }
+        else if (control is ActionButton button && button.Action != null)
+        {
+            const string eyeOverlayName = "SunriseEyeOverlay";
+            TextureRect? existingOverlay = null;
+            foreach (var child in button.Children)
+            {
+                if (child is TextureRect rect && rect.Name == eyeOverlayName)
+                {
+                    existingOverlay = rect;
+                    break;
+                }
+            }
+
+            if (active && _activeEyeSprite != null)
+            {
+                if (!_savedActionTooltips.ContainsKey(button))
+                {
+                    _savedActionTooltips[button] = button.TooltipSupplier;
+                    var idx = _random.Next(1, _eyeUiPhraseCount + 1);
+                    var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
+                    var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
+                        ? _activeEyeCustomText
+                        : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
+
+                    button.TooltipSupplier = _ => new ActionAlertTooltip(
+                        FormattedMessage.FromMarkupPermissive(title),
+                        FormattedMessage.FromMarkupPermissive(desc));
+                }
+
+                HideSpriteViewsRecursive(button);
+
+                if (existingOverlay == null)
+                {
+                    button.AddChild(new TextureRect
+                    {
+                        Name = eyeOverlayName,
+                        Texture = _sprite.Frame0(_activeEyeSprite),
+                        TextureScale = new Vector2(2, 2),
+                        Stretch = TextureRect.StretchMode.KeepCentered,
+                        HorizontalExpand = true,
+                        VerticalExpand = true,
+                    });
+                }
+            }
+            else if (_savedActionTooltips.Remove(button, out var originalSupplier))
+            {
+                existingOverlay?.Orphan();
+                button.TooltipSupplier = originalSupplier;
+                button.UpdateIcons();
+            }
+        }
+
+        foreach (var child in control.Children)
+            ApplyEyeRecursive(child, active);
+    }
+    private static void HideSpriteViewsRecursive(Control control)
+    {
+        if (control is SpriteView spriteView)
+            spriteView.Visible = false;
+
+        foreach (var child in control.Children)
+            HideSpriteViewsRecursive(child);
+    }
+    private sealed class EyeVignetteOverlay : Overlay
+    {
+        private readonly IGameTiming _timing;
+        private readonly Func<(TimeSpan Start, TimeSpan End, TimeSpan FadeEnd)> _timeProvider;
+        private readonly ShaderInstance _shader;
+
+        public override OverlaySpace Space => OverlaySpace.ScreenSpace;
+
+        public EyeVignetteOverlay(
+            IGameTiming timing,
+            IPrototypeManager protoManager,
+            Func<(TimeSpan Start, TimeSpan End, TimeSpan FadeEnd)> timeProvider)
+        {
+            _timing = timing;
+            _timeProvider = timeProvider;
+            _shader = protoManager.Index(VignetteShader).InstanceUnique();
+        }
+
+        protected override void Draw(in OverlayDrawArgs args)
+        {
+            var (start, end, fadeEnd) = _timeProvider();
+            var now = _timing.CurTime;
+            if (now >= fadeEnd || end <= start)
+                return;
+
+            var handle = args.ScreenHandle;
+            var bounds = args.ViewportBounds;
+
+            var maxPixelRadius = MathF.Sqrt(bounds.Size.LengthSquared) * 0.5f;
+            var minSide = MathF.Min(bounds.Width, bounds.Height);
+
+            float innerRadius;
+            float outerRadius;
+
+            if (now < end)
+            {
+                // Фаза 1: медленное сближение к центру экрана
+                var progress = Math.Clamp((float)((now - start).TotalSeconds / (end - start).TotalSeconds), 0f, 1f);
+                var eased = progress * progress * (3f - 2f * progress);
+
+                innerRadius = MathHelper.Lerp(maxPixelRadius * 0.85f, minSide * 0.10f, eased);
+                outerRadius = MathHelper.Lerp(maxPixelRadius * 1.25f, minSide * 0.42f, eased);
+            }
+            else
+            {
+                // Фаза 2: быстрый плавный уход виньетки обратно за пределы экрана (до 145% диагонали)
+                var fadeTotal = (fadeEnd - end).TotalSeconds;
+                var fadeProgress = fadeTotal > 0
+                    ? Math.Clamp((float)((now - end).TotalSeconds / fadeTotal), 0f, 1f)
+                    : 1f;
+                var fadeEased = fadeProgress * fadeProgress;
+
+                innerRadius = MathHelper.Lerp(minSide * 0.10f, maxPixelRadius * 1.15f, fadeEased);
+                outerRadius = MathHelper.Lerp(minSide * 0.42f, maxPixelRadius * 1.55f, fadeEased);
+            }
+
+            _shader.SetParameter("color", Vector3.Zero);
+            _shader.SetParameter("time", 0.0f);
+            _shader.SetParameter("innerCircleRadius", innerRadius);
+            _shader.SetParameter("innerCircleMaxRadius", innerRadius);
+            _shader.SetParameter("outerCircleRadius", outerRadius);
+            _shader.SetParameter("outerCircleMaxRadius", outerRadius);
+            _shader.SetParameter("darknessAlphaOuter", 1.0f);
+
+            handle.UseShader(_shader);
+            handle.DrawRect(bounds, Color.Black);
+            handle.UseShader(null);
+        }
+    }
 }
+

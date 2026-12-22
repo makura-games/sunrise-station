@@ -24,6 +24,7 @@ schizophrenia-ui-title = Schizophrenia Control
 schizophrenia-ui-custom-text-label = Custom message (for voice in head or neighbor speech):
 schizophrenia-ui-custom-text-placeholder = Leave empty for random phrase...
 schizophrenia-ui-btn-toggle = Toggle schizophrenia disorder
+schizophrenia-ui-btn-eye = Hallucination: eyes in interface
 schizophrenia-ui-btn-voice = Voice in head
 schizophrenia-ui-btn-fake-speech = Fake neighbor speech
 schizophrenia-ui-btn-space = Space illusion (7-12s)
@@ -32,6 +33,25 @@ schizophrenia-ui-btn-critter = Critter attack
 schizophrenia-ui-btn-suicide = Fake suicide
 schizophrenia-tricks-verb = Schizophrenia
 schizophrenia-tricks-verb-desc = Open the character hallucination control panel.
+
+schizophrenia-eye-ui-name-1 = WE SEE YOU
+schizophrenia-eye-ui-desc-1 = Don't turn around. It is already standing right behind you.
+
+schizophrenia-eye-ui-name-2 = WE KNOW WHAT YOU DID
+schizophrenia-eye-ui-desc-2 = Did you think nobody would notice? Every move you make is recorded.
+
+schizophrenia-eye-ui-name-3 = YOU ARE BEING WATCHED
+schizophrenia-eye-ui-desc-3 = Cameras, vents, walls — everything on this station has eyes.
+
+schizophrenia-eye-ui-name-4 = THEY ARE ALREADY HERE
+schizophrenia-eye-ui-desc-4 = Pretend nothing is happening. Don't let them know you can see them.
+
+schizophrenia-eye-ui-name-5 = DO NOT TRUST THEM
+schizophrenia-eye-ui-desc-5 = The person standing next to you is no longer who they claim to be.
+
+schizophrenia-eye-ui-name-6 = YOU ARE TRAPPED
+schizophrenia-eye-ui-desc-6 = There is no way out. Every airlock leads back into the dark.
+
 
 schizophrenia-suicide-1 = {$name}, this is all your fault...
 schizophrenia-suicide-2 = You could have stopped this, {$name}, you just watched.

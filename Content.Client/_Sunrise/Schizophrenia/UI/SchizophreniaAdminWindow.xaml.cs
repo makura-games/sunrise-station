@@ -17,6 +17,9 @@ public sealed partial class SchizophreniaAdminWindow : DefaultWindow
     public SchizophreniaAdminWindow()
     {
         RobustXamlLoader.Load(this);
+        BtnCritterAttack.OnPressed += _ => Trigger(HallucinationType.CritterAttack);
+        BtnFakeSuicide.OnPressed += _ => Trigger(HallucinationType.FakeSuicide);
+        BtnEyeInterface.OnPressed += _ => Trigger(HallucinationType.EyeInterface);
         BtnToggleSchizo.OnPressed += _ => OnTogglePressed?.Invoke();
         BtnVoiceInHead.OnPressed += _ => Trigger(HallucinationType.VoiceInHead);
         BtnFakeSpeech.OnPressed += _ => Trigger(HallucinationType.FakeSpeech);

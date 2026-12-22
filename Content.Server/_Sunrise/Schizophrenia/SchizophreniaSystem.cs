@@ -20,14 +20,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobStateSystem _mobState = default!;
 
-    private static readonly HallucinationType[] RegularHallucinations =
-    [
-        HallucinationType.EnemyAppear,
-        HallucinationType.FakeSuicide,
-        HallucinationType.VoiceInHead,
-        HallucinationType.CritterAttack,
-        HallucinationType.FakeSpeech
-    ];
+    private static readonly HallucinationType[] AllHallucinations = Enum.GetValues<HallucinationType>();
 
     public override void Initialize()
     {
@@ -48,17 +41,11 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         var query = EntityQueryEnumerator<SchizophreniaComponent, ActorComponent>();
         while (query.MoveNext(out var uid, out var comp, out var actor))
         {
-            if (_timing.CurTime >= comp.NextSpaceCheckTime)
-            {
-                TryTriggerSpaceIllusion((uid, comp), actor.PlayerSession);
-                comp.NextSpaceCheckTime = _timing.CurTime + TimeSpan.FromSeconds(comp.SpaceCheckInterval);
-            }
+            if (_timing.CurTime < comp.NextEpisodeTime)
+                continue;
 
-            if (_timing.CurTime >= comp.NextEpisodeTime)
-            {
-                TryTriggerEpisode((uid, comp), actor.PlayerSession);
-                ScheduleNext(comp);
-            }
+            TryTriggerEpisode((uid, comp), actor.PlayerSession);
+            ScheduleNext(comp);
         }
     }
 
@@ -66,7 +53,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private void OnStartup(Entity<SchizophreniaComponent> ent, ref ComponentStartup args)
     {
         ScheduleNext(ent.Comp);
-        ent.Comp.NextSpaceCheckTime = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.SpaceCheckInterval);
     }
 
     [SubscribeLocalEvent]
@@ -124,7 +110,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     }
 
     /// <summary>
-    /// Пытается вызвать обычный приступ галлюцинаций у указанной сущности.
+    /// Пытается вызвать приступ галлюцинаций у указанной сущности.
     /// </summary>
     /// <returns>True, если приступ успешно запущен.</returns>
     public bool TryTriggerEpisode(Entity<SchizophreniaComponent> ent, ICommonSession session)
@@ -146,90 +132,54 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     }
 
     /// <summary>
-    /// Выполняет обычный приступ: наносит урон и запускает галлюцинацию.
+    /// Выполняет приступ: наносит урон и выбирает случайный ивент из всех доступных типов.
     /// </summary>
     public void DoTriggerEpisode(Entity<SchizophreniaComponent> ent, ICommonSession session)
     {
         _damageable.TryChangeDamage(ent.Owner, ent.Comp.EpisodeDamage, ignoreResistances: true);
 
-        var type = _random.Pick(RegularHallucinations);
-        TriggerHallucinationByType(ent, session, type);
+        var roll = _random.Next(AllHallucinations.Length);
+        var type = AllHallucinations[roll];
+        TriggerHallucinationByType(ent.Owner, ent.Comp, session, type);
     }
 
     /// <summary>
     /// Маршрутизирует запуск конкретной галлюцинации на сервере или клиенте.
     /// </summary>
-    public void TriggerHallucinationByType(Entity<SchizophreniaComponent> ent, ICommonSession session, HallucinationType type, string? customText = null)
+    public void TriggerHallucinationByType(EntityUid target, SchizophreniaComponent comp, ICommonSession session, HallucinationType type, string? customText = null)
     {
         switch (type)
         {
             case HallucinationType.SpaceTeleport:
-                DoTriggerSpaceIllusion(ent, session);
+                var spaceDuration = _random.NextFloat(comp.MinSpaceDuration, comp.MaxSpaceDuration);
+                RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), spaceDuration), session);
                 break;
 
             case HallucinationType.EnemyAppear:
-                TrySpawnServerAttacker(ent, isCritter: false);
+                TrySpawnServerAttacker(target, comp, isCritter: false);
                 break;
 
             case HallucinationType.CritterAttack:
-                TrySpawnServerAttacker(ent, isCritter: true);
+                TrySpawnServerAttacker(target, comp, isCritter: true);
                 break;
 
             case HallucinationType.FakeSuicide:
-                SpawnFakeSuicide(ent);
+                SpawnFakeSuicide(target, comp);
+                break;
+
+            case HallucinationType.EyeInterface:
+                var eyeDuration = _random.NextFloat(comp.MinEyeUiDuration, comp.MaxEyeUiDuration);
+                RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), eyeDuration, customText), session);
                 break;
 
             default:
-                RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(ent.Owner), 0f, customText), session);
+                RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), 0f, customText), session);
                 break;
         }
-    }
-
-    /// <summary>
-    /// Пытается запустить иллюзию выброса в космос с учётом счётчика неудачных попыток.
-    /// </summary>
-    /// <returns>True, если иллюзия сработала.</returns>
-    public bool TryTriggerSpaceIllusion(Entity<SchizophreniaComponent> ent, ICommonSession session)
-    {
-        if (!CanTriggerSpaceIllusion(ent))
-            return false;
-
-        var guaranteed = ent.Comp.SpaceFailedAttempts >= ent.Comp.MaxSpaceFailedAttempts;
-        if (!guaranteed && !_random.Prob(ent.Comp.SpaceIllusionChance))
-        {
-            ent.Comp.SpaceFailedAttempts++;
-            return false;
-        }
-
-        ent.Comp.SpaceFailedAttempts = 0;
-        DoTriggerSpaceIllusion(ent, session);
-        return true;
-    }
-
-    /// <summary>
-    /// Проверяет, может ли персонаж испытать иллюзию космоса.
-    /// </summary>
-    /// <returns>True, если персонаж дееспособен.</returns>
-    public bool CanTriggerSpaceIllusion(Entity<SchizophreniaComponent> ent)
-    {
-        return !_mobState.IsIncapacitated(ent.Owner);
-    }
-
-    /// <summary>
-    /// Наносит урон мозгу и отправляет клиенту команду включить иллюзию космоса на случайное время.
-    /// </summary>
-    public void DoTriggerSpaceIllusion(Entity<SchizophreniaComponent> ent, ICommonSession session)
-    {
-        _damageable.TryChangeDamage(ent.Owner, ent.Comp.EpisodeDamage, ignoreResistances: true);
-
-        var duration = _random.NextFloat(ent.Comp.MinSpaceDuration, ent.Comp.MaxSpaceDuration);
-        var ev = new SchizophreniaHallucinationEvent(HallucinationType.SpaceTeleport, GetNetEntity(ent.Owner), duration);
-        RaiseNetworkEvent(ev, session);
     }
 
     private void ScheduleNext(SchizophreniaComponent comp)
     {
-        var delay = _random.NextFloat(comp.MinInterval, comp.MaxInterval);
-        comp.NextEpisodeTime = _timing.CurTime + TimeSpan.FromSeconds(delay);
+        comp.NextEpisodeTime = _timing.CurTime + TimeSpan.FromSeconds(comp.EpisodeInterval);
     }
 }
