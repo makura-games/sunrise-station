@@ -212,14 +212,15 @@
   conditions:
   - !type:StoreWhitelistCondition
   # Sunrise-Start Ремонт наличия лутбоксов
-#    whitelist:
-#      tags:
-#      - SyndieAgentUplink
+    whitelist:
+      tags:
+      - SyndieAgentUplink
+      - AssaultOpsUplink
   # Sunrise-End
     blacklist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink
+      - LoneOpsUplink  # Sunrise-Edit Ремонт наличия лутбоксов
   - !type:BuyerWhitelistCondition
     blacklist:
       components:
