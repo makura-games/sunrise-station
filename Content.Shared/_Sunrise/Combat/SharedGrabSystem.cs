@@ -72,7 +72,8 @@ public sealed partial class SharedGrabSystem : EntitySystem
         SubscribeLocalEvent<SunriseGrabbedComponent, UpdateCanMoveEvent>(OnMove);
         SubscribeLocalEvent<SunriseGrabbedComponent, MoveInputEvent>(OnMoveInput, after: [typeof(PullingSystem)]);
         SubscribeLocalEvent<SunriseGrabbedComponent, SpeakAttemptEvent>(OnSpeak);
-        SubscribeLocalEvent<SunriseGrabbedComponent, AttemptStopPullingEvent>(OnEscape, after: [typeof(SharedCuffableSystem)]);
+        SubscribeLocalEvent<SunriseGrabbedComponent, AttemptStopPullingEvent>(OnStopAttempt,
+            [typeof(PullingSystem)], [typeof(SharedCuffableSystem)]);
         SubscribeLocalEvent<SunriseGrabbedComponent, PullStoppedMessage>(OnStopped);
         CommandBinds.Builder
             .Bind(SunriseCombatKeys.ResistGrab, InputCmdHandler.FromDelegate(OnResist, handle: false))
@@ -189,6 +190,17 @@ public sealed partial class SharedGrabSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("sunrise-grab-failed"), ent.Owner, ent.Owner);
     }
 
+    private void OnStopAttempt(Entity<SunriseGrabbedComponent> ent, ref AttemptStopPullingEvent args)
+    {
+        if ((args.User == ent.Owner || args.User == null) && _mob.IsIncapacitated(ent.Owner))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        OnEscape(ent, ref args);
+    }
+
     private void OnStopped(Entity<SunriseGrabbedComponent> ent, ref PullStoppedMessage args)
     {
         if (_net.IsClient || args.PulledUid != ent.Owner)
@@ -196,11 +208,11 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
         _alerts.ClearAlert(args.PullerUid, Holding);
         _alerts.ClearAlert(ent.Owner, Held);
-        var extra = ent.Comp.ExtraHand;
         RemComp<SunriseGrabbedComponent>(ent);
-        if (extra is { } hand && TryComp<VirtualItemComponent>(hand, out var item)
-            && item.BlockingEntity == ent.Owner && _hands.IsHolding(args.PullerUid, hand, out _))
+        foreach (var hand in new List<EntityUid>(_hands.EnumerateHeld(args.PullerUid)))
         {
+            if (!TryComp<VirtualItemComponent>(hand, out var item) || item.BlockingEntity != ent.Owner)
+                continue;
             if (!_hands.TryDrop(args.PullerUid, hand, checkActionBlocker: false))
                 _virtual.DeleteVirtualItem((hand, item), args.PullerUid);
         }
@@ -262,7 +274,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
     private bool CanGrab(Entity<PullerComponent> ent, EntityUid target, MeleeWeaponComponent melee)
     {
         return ent.Owner != target && _timing.CurTime >= melee.NextAttack && _mob.IsAlive(ent.Owner)
-            && _mob.IsAlive(target) && HasComp<HandsComponent>(ent)
+            && HasComp<MobStateComponent>(target) && HasComp<HandsComponent>(ent)
             && !HasComp<ActiveCarrierComponent>(ent) && !HasComp<ActiveCanBeCarriedComponent>(ent)
             && !HasComp<ActiveCanBeCarriedComponent>(target) && !HasComp<ActiveCarrierComponent>(target)
             && !_pull.IsPulled(ent.Owner) && _blocker.CanInteract(ent.Owner, target)

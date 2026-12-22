@@ -108,7 +108,8 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
         if (hitMob)
         {
-            // Сбитый прохожий не завершает полёт и не защищает стоящих за ним.
+            _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(2), drop: false, force: true);
+            // Сбитый человек не завершает полёт и не защищает стоящих за ним.
             _stun.TryKnockdown(obstacle, TimeSpan.FromSeconds(2), drop: false);
             return;
         }

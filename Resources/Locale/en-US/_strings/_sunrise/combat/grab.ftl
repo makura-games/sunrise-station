@@ -6,3 +6,7 @@ sunrise-grab-held-desc = Click to break free or use the resist grab key.
 sunrise-grab-hand = You need another free hand for a chokehold.
 sunrise-grab-cuffs = Move the cuffs out of your active hand.
 sunrise-grab-failed = You failed to break free. Try again in 2 seconds.
+sunrise-grab-throat-user = You throw a knife into their throat!
+sunrise-grab-throat-target = They throw a knife into your throat!
+sunrise-grab-table-user = You slam the target into the table!
+sunrise-grab-table-target = You are slammed into the table!

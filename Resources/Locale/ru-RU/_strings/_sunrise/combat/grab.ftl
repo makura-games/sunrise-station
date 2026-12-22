@@ -6,3 +6,7 @@ sunrise-grab-held-desc = Нажмите, чтобы вырваться, или �
 sunrise-grab-hand = Для удушающего захвата нужна ещё одна свободная рука.
 sunrise-grab-cuffs = Уберите наручники из активной руки.
 sunrise-grab-failed = Не удалось вырваться. Повторите попытку через 2 секунды.
+sunrise-grab-throat-user = Вы ударяете ножем ему в горло!
+sunrise-grab-throat-target = Он ударяет вас ножем в горло!
+sunrise-grab-table-user = Вы с силой ударяете цель об стол!
+sunrise-grab-table-target = Вас с силой ударяют об стол!

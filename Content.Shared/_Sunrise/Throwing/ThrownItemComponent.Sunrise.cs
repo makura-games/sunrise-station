@@ -3,9 +3,11 @@ namespace Content.Shared.Throwing;
 
 public sealed partial class ThrownItemComponent
 {
-    // Только сервер. Флаг принадлежит конкретному полёту и исчезает вместе с ним.
+    /// <summary>Серверный признак боевого удара, действующий в течение конкретного полёта.</summary>
+    [NonSerialized]
     public bool SunriseCombatImpact;
 
-    // Только для броска из захвата. Одна цель может иметь несколько фикстур.
+    /// <summary>Обработанные сервером контакты броска из захвата за время конкретного полёта.</summary>
+    [NonSerialized]
     public HashSet<EntityUid>? SunriseGrabContacts;
 }

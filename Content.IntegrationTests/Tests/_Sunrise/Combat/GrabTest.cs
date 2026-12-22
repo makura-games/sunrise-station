@@ -20,6 +20,48 @@ namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
 public sealed class GrabTest : InteractionTest
 {
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task GrabFinisherReleasesVictim(bool knifeStrike)
+    {
+        await AddGravity();
+        var target = ToServer(await SpawnTarget("SunriseCombatUristAverage"));
+        var coords = ToServer(TargetCoords);
+        var holder = await SpawnEntity("SunriseCombatUristHeavy", coords.Offset(new Vector2(0.5f, 0)));
+        var table = await SpawnEntity("Table", coords.Offset(new Vector2(0, 0.6f)));
+        var knife = await SpawnEntity("SurvivalKnife", coords);
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
+            for (var stage = 0; stage < (knifeStrike ? 2 : 3); stage++)
+            {
+                SEntMan.GetComponent<MeleeWeaponComponent>(holder).NextAttack = TimeSpan.Zero;
+                var input = new SunriseGrabInputEvent(target);
+                SEntMan.EventBus.RaiseLocalEvent(holder, ref input);
+            }
+
+            var weapon = knifeStrike ? knife : holder;
+            if (knifeStrike)
+                Assert.That(HandSys.TryPickupAnyHand(holder, knife), Is.True);
+            var damage = SEntMan.System<SharedMeleeWeaponSystem>().GetDamage(weapon, holder);
+            var hit = new Content.Shared.Weapons.Melee.Events.MeleeHitEvent(
+                new System.Collections.Generic.List<EntityUid> { knifeStrike ? target : table }, holder, weapon, damage, null);
+            SEntMan.EventBus.RaiseLocalEvent(weapon, hit);
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.False);
+            Assert.That(SEntMan.GetComponent<PullableComponent>(target).Puller, Is.Null);
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(target), Is.True);
+            if (knifeStrike)
+            {
+                Assert.That(hit.Handled, Is.True);
+                Assert.That(SEntMan.GetComponent<Content.Shared.Projectiles.EmbeddableProjectileComponent>(knife).EmbeddedIntoUid, Is.EqualTo(target));
+                Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.True);
+                Assert.That(SEntMan.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>().TryGetStatusEffect(target, "StatusEffectMuted", out _), Is.True);
+            }
+            else
+                Assert.That(Transform.GetWorldPosition(target), Is.EqualTo(Transform.GetWorldPosition(table)));
+        });
+    }
+
     [TestCase("Heavy", "Light", 2, 50)]
     [TestCase("Average", "Average", 3, 34)]
     [TestCase("Short", "Tall", 3, 34)]

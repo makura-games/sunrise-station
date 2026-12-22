@@ -1,22 +1,24 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Input;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.Combat;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class SunriseGrabbedComponent : Component
 {
-    [DataField, AutoNetworkedField]
+    /// <summary>Текущая стадия захвата.</summary>
+    [AutoNetworkedField]
     public SunriseGrabStage Stage;
 
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    /// <summary>Время, после которого можно повторить попытку освобождения.</summary>
+    [AutoNetworkedField, AutoPausedField]
     public TimeSpan NextEscape;
 
-    [DataField]
+    /// <summary>Количество последовательных неудачных попыток освобождения.</summary>
+    [AutoNetworkedField]
     public int Failures;
 
-    [DataField]
+    /// <summary>Виртуальный предмет дополнительной руки удерживающего.</summary>
     public EntityUid? ExtraHand;
 }
 
