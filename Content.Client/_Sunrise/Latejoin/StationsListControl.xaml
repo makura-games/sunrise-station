@@ -1,10 +1,10 @@
-﻿<BoxContainer xmlns="https://spacestation14.io"
+<BoxContainer xmlns="https://spacestation14.io"
               Orientation="Vertical">
     <Control MinSize="0 5" />
     <LineEdit Name="FilterLineEdit"
               MinSize="100 0"
               HorizontalExpand="True"
-              PlaceHolder="{Loc Filter}"/>
+              PlaceHolder="{Loc 'late-join-gui-filter-placeholder'}"/>
     <ItemList Name="StationsItemList"
               Access="Public"
               SelectMode="Single"
