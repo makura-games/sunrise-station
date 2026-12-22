@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
 using Content.Shared.Movement.Pulling.Components;
@@ -29,7 +30,8 @@ public abstract partial class SharedMeleeWeaponSystem
             _shovePulling.TryStopPull(victim, pulled, target);
 
         var direction = TransformSystem.GetWorldPosition(target) - TransformSystem.GetWorldPosition(user);
-        if (direction.LengthSquared() > 0.0001f && !_shovePulling.IsPulled(target))
+        if (direction.LengthSquared() > 0.0001f && !_shovePulling.IsPulled(target)
+            && (!TryComp<BuckleComponent>(target, out var buckle) || !buckle.Buckled))
         {
             if (_shoveThrowing.TryThrow(target, direction.Normalized() * (0.65f * advantage), 4f, user,
                     pushbackRatio: 0f, compensateFriction: true, recoil: false, animated: false, playSound: false, doSpin: false)

@@ -202,7 +202,7 @@
   name: security energy shield
   description: An experimental adaptation of security hard-light holoprojector technology. When folded, it can fit in a pocket.
   components:
-    - type: SunriseGrabProtection # Sunrise added - щит доступен СБ
+    - type: SunriseGrabProtection # Sunrise added - щиты СБ намеренно не защищают владельца от захвата
       preventsGrab: false
     - type: HeldSpeedModifier
       walkModifier: 1

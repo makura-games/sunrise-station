@@ -24,3 +24,11 @@ public sealed partial class SunriseGrabProtectionComponent : Component
 public sealed class SunriseGrabDefenseHandChangedEvent : EntityEventArgs
 {
 }
+
+/// <summary>Проверяет, может ли атакующий обойти защиту цели от захвата.</summary>
+[ByRefEvent]
+public record struct SunriseGrabProtectionBypassEvent(EntityUid User, EntityUid Target)
+{
+    /// <summary>Разрешает ли другая система обойти защиту цели.</summary>
+    public bool CanBypass;
+}

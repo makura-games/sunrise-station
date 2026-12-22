@@ -2,7 +2,6 @@ using System.Numerics;
 using Content.Shared._Sunrise.Movement.Carrying;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Alert;
-using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
@@ -254,8 +253,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
         pulled = default!;
         if (stage >= SunriseGrabStage.Hard && _combat.IsInCombatMode(user) && direction.LengthSquared() >= 0.0001f
             && _blocker.CanAttack(user, target) && TryComp<PullableComponent>(target, out var targetPullable)
-            && targetPullable is not null && targetPullable.Puller == user
-            && (!TryComp<BuckleComponent>(target, out var buckle) || !buckle.Buckled))
+            && targetPullable is not null && targetPullable.Puller == user)
         {
             pulled = targetPullable;
             return true;
@@ -303,9 +301,9 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
         ent.Comp.Failures++;
         ent.Comp.NextEscape = _timing.CurTime + TimeSpan.FromSeconds(2);
+        Dirty(ent);
         if (_net.IsServer)
         {
-            Dirty(ent);
             ShowHeld(ent);
             _popup.PopupEntity(Loc.GetString("sunrise-grab-failed"), ent.Owner, ent.Owner);
         }
@@ -361,11 +359,16 @@ public sealed partial class SharedGrabSystem : EntitySystem
             && !HasComp<ActiveCarrierComponent>(ent) && !HasComp<ActiveCanBeCarriedComponent>(ent)
             && !HasComp<ActiveCanBeCarriedComponent>(target) && !HasComp<ActiveCarrierComponent>(target)
             && !_pull.IsPulled(ent.Owner) && _blocker.CanInteract(ent.Owner, target)
-            && _blocker.CanAttack(ent.Owner, target, (ent.Owner, melee)) && !IsProtectedFromGrab(target);
+            && _blocker.CanAttack(ent.Owner, target, (ent.Owner, melee)) && !IsProtectedFromGrab(ent.Owner, target);
     }
 
-    private bool IsProtectedFromGrab(EntityUid target)
+    private bool IsProtectedFromGrab(EntityUid user, EntityUid target)
     {
+        var bypass = new SunriseGrabProtectionBypassEvent(user, target);
+        RaiseLocalEvent(user, ref bypass);
+        if (bypass.CanBypass)
+            return false;
+
         TryComp<SunriseGrabProtectionComponent>(target, out var targetProtection);
         if (targetProtection?.PreventsGrab == true)
             return true;
