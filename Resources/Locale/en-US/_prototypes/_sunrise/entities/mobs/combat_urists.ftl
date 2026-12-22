@@ -1,0 +1,15 @@
+ent-SunriseCombatUristLight = Urist McHands
+    .desc = A human for testing shoves and grabs.
+    .suffix = Combat test, 150 cm, 58 kg
+ent-SunriseCombatUristShort = Urist McHands
+    .desc = A human for testing shoves and grabs.
+    .suffix = Combat test, 150 cm, 74 kg
+ent-SunriseCombatUristAverage = Urist McHands
+    .desc = A human for testing shoves and grabs.
+    .suffix = Combat test, 175 cm, 75 kg
+ent-SunriseCombatUristTall = Urist McHands
+    .desc = A human for testing shoves and grabs.
+    .suffix = Combat test, 200 cm, 80 kg
+ent-SunriseCombatUristHeavy = Urist McHands
+    .desc = A human for testing shoves and grabs.
+    .suffix = Combat test, 200 cm, 100 kg

@@ -1,0 +1,15 @@
+ent-SunriseCombatUristLight = урист Джон МакЛегковой
+    .desc = Человек для проверки толчков и захватов.
+    .suffix = Тест боя, 150 см, 58 кг
+ent-SunriseCombatUristShort = урист Джон МакКолобок
+    .desc = Человек для проверки толчков и захватов.
+    .suffix = Тест боя, 150 см, 74 кг
+ent-SunriseCombatUristAverage = урист Джон МакНормалды
+    .desc = Человек для проверки толчков и захватов.
+    .suffix = Тест боя, 175 см, 75 кг
+ent-SunriseCombatUristTall = урист Джон МакКачалка
+    .desc = Человек для проверки толчков и захватов.
+    .suffix = Тест боя, 200 см, 80 кг
+ent-SunriseCombatUristHeavy = урист Джон МакБигмак
+    .desc = Человек для проверки толчков и захватов.
+    .suffix = Тест боя, 200 см, 100 кг

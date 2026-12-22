@@ -294,6 +294,13 @@ public sealed partial class PullingSystem : EntitySystem
 
     private void OnRefreshMovespeed(EntityUid uid, PullerComponent component, RefreshMovementSpeedModifiersEvent args)
     {
+        // Sunrise added start - скорость боевого захвата рассчитывается отдельно
+        if (TryComp<Content.Shared._Sunrise.Combat.SunriseGrabbedComponent>(component.Pulling, out var grab))
+        {
+            Content.Shared._Sunrise.Combat.SharedGrabSystem.ApplyGrabSpeed(grab, args);
+            return;
+        }
+        // Sunrise added end
         if (TryComp<HeldSpeedModifierComponent>(component.Pulling, out var heldMoveSpeed) && component.Pulling.HasValue)
         {
             var (walkMod, sprintMod) =

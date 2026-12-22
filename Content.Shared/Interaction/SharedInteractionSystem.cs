@@ -278,6 +278,12 @@ namespace Content.Shared.Interaction
             if (!InRangeUnobstructed(userEntity.Value, uid, popup: true))
                 return false;
 
+            // Sunrise added start - отделяем боевой захват от обычного подтягивания
+            var grab = new Content.Shared._Sunrise.Combat.SunriseGrabInputEvent(uid);
+            RaiseLocalEvent(userEntity.Value, ref grab);
+            if (grab.Handled)
+                return false; // Клиент должен передать команду серверу.
+            // Sunrise added end
             _pullSystem.TogglePull(uid, userEntity.Value);
             return false;
         }

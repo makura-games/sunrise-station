@@ -1,0 +1,116 @@
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Stunnable;
+using Content.Shared.Throwing;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
+
+namespace Content.Server._Sunrise.Combat;
+
+public sealed partial class CombatImpactSystem : EntitySystem
+{
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedStaminaSystem _stamina = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<ThrownItemComponent, ThrowDoHitEvent>(OnHit);
+        SubscribeLocalEvent<ThrownItemComponent, StopThrowEvent>(OnStopThrow);
+    }
+
+    private void OnStopThrow(Entity<ThrownItemComponent> ent, ref StopThrowEvent args)
+    {
+        // Пол не вызывает ThrowDoHitEvent. Если контактов не было, учитываем сам бросок.
+        if (ent.Comp.SunriseCombatImpact && ent.Comp.SunriseGrabContacts is { Count: 0 })
+        {
+            ent.Comp.SunriseCombatImpact = false;
+            ApplyGrabStamina(ent);
+        }
+    }
+
+    private void ApplyGrabStamina(Entity<ThrownItemComponent> ent)
+    {
+        if (!TryComp<StaminaComponent>(ent, out var stamina) || stamina.Critical)
+            return;
+
+        var ratio = 1f;
+        if (TryComp<PhysicsComponent>(ent.Comp.Thrower, out var thrower)
+            && TryComp<PhysicsComponent>(ent, out var victim)
+            && thrower.FixturesMass > 0f && victim.FixturesMass > 0f)
+            ratio = thrower.FixturesMass / victim.FixturesMass;
+
+        // От двух до четырёх бросков до истощения без восстановления и сопротивлений.
+        var fraction = Math.Clamp(0.34f * ratio, 0.25f, 0.5f);
+        _stamina.TakeStaminaDamage(ent.Owner, stamina.CritThreshold * fraction, stamina, source: ent.Comp.Thrower);
+    }
+
+    private void OnHit(Entity<ThrownItemComponent> ent, ref ThrowDoHitEvent args)
+    {
+        if (ent.Comp == args.Component && ent.Comp.SunriseCombatImpact)
+            TryImpact(ent, args.Target);
+    }
+
+    private void TryImpact(Entity<ThrownItemComponent> ent, EntityUid obstacle)
+    {
+        if (!CanImpact(ent, obstacle) || !TryComp<PhysicsComponent>(ent, out var body))
+            return;
+
+        // На шаттле учитываем движение самого тела относительно палубы.
+        var velocity = ent.Comp.SunriseGrabContacts != null
+            ? body.LinearVelocity
+            : _physics.GetMapLinearVelocity(ent.Owner, body) - _physics.GetMapLinearVelocity(obstacle);
+        var energy = 0.5f * body.Mass * velocity.LengthSquared();
+        if (energy > 0 && float.IsFinite(energy))
+            DoImpact(ent, obstacle, energy);
+    }
+
+    private bool CanImpact(Entity<ThrownItemComponent> ent, EntityUid obstacle)
+    {
+        if (ent.Comp.Landed || ent.Comp.Thrower == obstacle || obstacle == ent.Owner)
+            return false;
+
+        if (HasComp<MobStateComponent>(obstacle))
+            return ent.Comp.SunriseGrabContacts is { } contacts && !contacts.Contains(obstacle);
+
+        return TryComp<PhysicsComponent>(obstacle, out var other) && other.BodyType == BodyType.Static;
+    }
+
+    private void DoImpact(Entity<ThrownItemComponent> ent, EntityUid obstacle, float energy)
+    {
+        var hitMob = HasComp<MobStateComponent>(obstacle);
+        var firstGrabImpact = ent.Comp.SunriseGrabContacts is { Count: 0 };
+        if (hitMob)
+            ent.Comp.SunriseGrabContacts!.Add(obstacle);
+        else
+            ent.Comp.SunriseCombatImpact = false;
+
+        var source = ent.Comp.Thrower;
+        if (firstGrabImpact)
+            ApplyGrabStamina(ent);
+        else if (ent.Comp.SunriseGrabContacts == null)
+            _stamina.TakeStaminaDamage(ent.Owner, Math.Clamp(MathF.Floor(energy / 200f), 1f, 50f), source: source);
+
+        if (hitMob)
+        {
+            // Сбитый прохожий не завершает полёт и не защищает стоящих за ним.
+            _stun.TryKnockdown(obstacle, TimeSpan.FromSeconds(2), drop: false);
+            return;
+        }
+
+        _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(2), drop: false);
+
+        if (!TryComp<DamageableComponent>(obstacle, out var structure))
+            return;
+
+        var damage = new DamageSpecifier();
+        // У стальной стены плоское сопротивление структурному урону равно трём.
+        damage.DamageDict.Add("Structural", 4 + (int)MathF.Min(energy / 300f, 26f));
+        _damage.TryChangeDamage((obstacle, structure), damage, origin: source, ignoreVariance: true);
+    }
+}
