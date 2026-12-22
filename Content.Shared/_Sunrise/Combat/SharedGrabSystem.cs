@@ -238,7 +238,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
     {
         pulled = default!;
         return stage >= SunriseGrabStage.Hard && _combat.IsInCombatMode(user) && direction.LengthSquared() >= 0.0001f
-               && _blocker.CanAttack(user, target) && TryComp(target, out pulled) && pulled.Puller == user
+               && _blocker.CanAttack(user, target) && TryComp(target, out pulled!) && pulled.Puller == user
                && (!TryComp<BuckleComponent>(target, out var buckle) || !buckle.Buckled);
     }
 
