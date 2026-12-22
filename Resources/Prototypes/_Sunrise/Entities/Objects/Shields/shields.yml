@@ -3,6 +3,8 @@
   id: BaseSunriseEnergyShield
   abstract: true
   components:
+    - type: SunriseGrabProtection # Sunrise added - энергощиты защищают владельца от захвата
+      countsAsMeleeWeapon: false
     - type: ItemToggle
       soundActivate:
         path: /Audio/Weapons/ebladeon.ogg
@@ -200,6 +202,8 @@
   name: security energy shield
   description: An experimental adaptation of security hard-light holoprojector technology. When folded, it can fit in a pocket.
   components:
+    - type: SunriseGrabProtection # Sunrise added - щит доступен СБ
+      preventsGrab: false
     - type: HeldSpeedModifier
       walkModifier: 1
       sprintModifier: 0.95

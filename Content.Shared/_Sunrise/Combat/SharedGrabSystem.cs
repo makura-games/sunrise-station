@@ -8,6 +8,7 @@ using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Effects;
+using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory.VirtualItem;
@@ -25,11 +26,14 @@ using Content.Shared.Speech;
 using Content.Shared.Standing;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -57,6 +61,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
     private const string Holding = "SunriseHolding";
     private const string Held = "SunriseHeld";
+    private static readonly ProtoId<AlertPrototype> MeleeGrabDefenseAlert = "SunriseMeleeHandsFull";
     private const float GrabThrowDistance = 4f;
     private const float GrabThrowSpeed = 7f;
     private static readonly SoundPathSpecifier GrabSound = new("/Audio/Effects/thudswoosh.ogg");
@@ -76,6 +81,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
         SubscribeLocalEvent<SunriseGrabbedComponent, AttemptStopPullingEvent>(OnStopAttempt,
             [typeof(PullingSystem)], [typeof(SharedCuffableSystem)]);
         SubscribeLocalEvent<SunriseGrabbedComponent, PullStoppedMessage>(OnStopped);
+        SubscribeLocalEvent<HandsComponent, SunriseGrabDefenseHandChangedEvent>(OnMeleeDefenseHandChanged);
         CommandBinds.Builder
             .Bind(SunriseCombatKeys.ResistGrab, InputCmdHandler.FromDelegate(OnResist, handle: false))
             .Register<SharedGrabSystem>();
@@ -355,7 +361,86 @@ public sealed partial class SharedGrabSystem : EntitySystem
             && !HasComp<ActiveCarrierComponent>(ent) && !HasComp<ActiveCanBeCarriedComponent>(ent)
             && !HasComp<ActiveCanBeCarriedComponent>(target) && !HasComp<ActiveCarrierComponent>(target)
             && !_pull.IsPulled(ent.Owner) && _blocker.CanInteract(ent.Owner, target)
-            && _blocker.CanAttack(ent.Owner, target, (ent.Owner, melee));
+            && _blocker.CanAttack(ent.Owner, target, (ent.Owner, melee)) && !IsProtectedFromGrab(target);
+    }
+
+    private bool IsProtectedFromGrab(EntityUid target)
+    {
+        TryComp<SunriseGrabProtectionComponent>(target, out var targetProtection);
+        if (targetProtection?.PreventsGrab == true)
+            return true;
+
+        var meleeWeaponCount = 0;
+        foreach (var held in _hands.EnumerateHeld(target))
+        {
+            if (TryComp<SunriseGrabProtectionComponent>(held, out var protection) && protection.PreventsGrab)
+                return true;
+
+            if (targetProtection is null || !IsMeleeWeaponForGrabDefense(held))
+                continue;
+
+            if (TryComp<WieldableComponent>(held, out var wieldable)
+                && targetProtection.PreventsGrabWhenWielded
+                && wieldable.Wielded
+                && wieldable.FreeHandsRequired > 0)
+                return true;
+
+            if (targetProtection.MeleeWeaponsRequired > 0
+                && ++meleeWeaponCount >= targetProtection.MeleeWeaponsRequired)
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool IsMeleeWeaponForGrabDefense(EntityUid item)
+    {
+        return !HasComp<GunComponent>(item)
+               && HasComp<MeleeWeaponComponent>(item)
+               && (!TryComp<SunriseGrabProtectionComponent>(item, out var protection)
+                   || protection.CountsAsMeleeWeapon);
+    }
+
+    private bool HasMeleeGrabDefense(EntityUid target, SunriseGrabProtectionComponent protection)
+    {
+        var meleeWeaponCount = 0;
+        foreach (var held in _hands.EnumerateHeld(target))
+        {
+            if (!IsMeleeWeaponForGrabDefense(held))
+                continue;
+
+            if (protection.PreventsGrabWhenWielded
+                && TryComp<WieldableComponent>(held, out var wieldable)
+                && wieldable.Wielded
+                && wieldable.FreeHandsRequired > 0)
+                return true;
+
+            if (protection.MeleeWeaponsRequired > 0
+                && ++meleeWeaponCount >= protection.MeleeWeaponsRequired)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void OnMeleeDefenseHandChanged(Entity<HandsComponent> ent, ref SunriseGrabDefenseHandChangedEvent args)
+    {
+        UpdateMeleeGrabDefenseAlert(ent.Owner);
+    }
+
+    private void UpdateMeleeGrabDefenseAlert(EntityUid target)
+    {
+        if (_timing.ApplyingState)
+            return;
+
+        if (TryComp<SunriseGrabProtectionComponent>(target, out var protection)
+            && HasMeleeGrabDefense(target, protection))
+        {
+            _alerts.ShowAlert(target, MeleeGrabDefenseAlert);
+            return;
+        }
+
+        _alerts.ClearAlert(target, MeleeGrabDefenseAlert);
     }
 
     private void DoGrab(Entity<PullerComponent> ent, EntityUid target, PullableComponent pulled, MeleeWeaponComponent melee)

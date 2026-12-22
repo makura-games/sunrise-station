@@ -25,6 +25,8 @@
       messages: ShieldMessages
     - type: StaticPrice
       price: 100
+    - type: SunriseGrabProtection # Sunrise added - щиты удерживают владельца от захвата
+      countsAsMeleeWeapon: false
 
 - type: entity
   abstract: true
@@ -116,6 +118,8 @@
         types:
           Blunt: 7
       bluntStaminaDamageFactor: 3.0 #Sunrise-End
+    - type: SunriseGrabProtection # Sunrise added - щит доступен СБ
+      preventsGrab: false
     - type: StaticPrice
       price: 90
     - type: Blocking
@@ -172,6 +176,8 @@
             False: {visible: false}
     - type: StaticPrice
       price: 90
+    - type: SunriseGrabProtection # Sunrise added - щит доступен СБ
+      preventsGrab: false
     - type: Blocking
       passiveBlockModifier:
         coefficients:
@@ -246,6 +252,8 @@
       reflects:
       - Energy
   # Sunrise-End
+    - type: SunriseGrabProtection # Sunrise added - щит доступен СБ
+      preventsGrab: false
 
 - type: entity
   name: ballistic shield
@@ -272,6 +280,8 @@
       reflects:
       - NonEnergy
   # Sunrise-End
+    - type: SunriseGrabProtection # Sunrise added - щит доступен СБ
+      preventsGrab: false
 
 #Craftable shields
 
@@ -620,6 +630,8 @@
       size: Normal
       sprite: Objects/Weapons/Melee/teleriot_shield.rsi
       heldPrefix: teleriot
+    - type: SunriseGrabProtection # Sunrise added - щит доступен СБ
+      preventsGrab: false
     - type: UseDelay
       delay: 0.5
     - type: ToggleableVisuals

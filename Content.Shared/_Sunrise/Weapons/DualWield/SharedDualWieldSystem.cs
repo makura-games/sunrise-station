@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Combat;
 using Content.Shared.Alert;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
@@ -39,6 +40,7 @@ public sealed partial class SharedDualWieldSystem : EntitySystem
             return;
 
         CheckAndUpdateDualWield(ent);
+        RaiseLocalEvent(ent.Owner, new SunriseGrabDefenseHandChangedEvent());
     }
 
     private void OnHandUnequipped(Entity<HandsComponent> ent, ref DidUnequipHandEvent args)
@@ -47,6 +49,7 @@ public sealed partial class SharedDualWieldSystem : EntitySystem
             return;
 
         CheckAndUpdateDualWield(ent);
+        RaiseLocalEvent(ent.Owner, new SunriseGrabDefenseHandChangedEvent());
     }
 
     private void OnHandCountChanged(Entity<HandsComponent> ent, ref HandCountChangedEvent args)
@@ -55,6 +58,7 @@ public sealed partial class SharedDualWieldSystem : EntitySystem
             return;
 
         CheckAndUpdateDualWield(ent);
+        RaiseLocalEvent(ent.Owner, new SunriseGrabDefenseHandChangedEvent());
     }
 
     private void OnDualWieldShutdown(Entity<DualWieldComponent> ent, ref ComponentShutdown args)

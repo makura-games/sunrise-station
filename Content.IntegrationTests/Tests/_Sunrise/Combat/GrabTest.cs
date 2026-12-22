@@ -6,6 +6,7 @@ using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared.Alert;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -15,6 +16,7 @@ using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Wieldable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Physics.Components;
 
@@ -355,6 +357,63 @@ public sealed class GrabTest : InteractionTest
             Assert.That(itemHeldByHit.Take(3), Is.All.True);
             for (var hit = 0; hit < 3; hit++)
                 Assert.That(staminaByHit[hit], Is.EqualTo((hit + 1) * 25f).Within(0.01f));
+        });
+    }
+
+    [TestCase("WoodenBuckler", "", false, false, false)]
+    [TestCase("RiotShield", "", false, true, false)]
+    [TestCase("SunriseEnergyShield", "", false, false, false)]
+    [TestCase("SunriseEnergyShieldSec", "", false, true, false)]
+    [TestCase("KitchenKnife", "CombatKnife", false, false, true)]
+    [TestCase("FireAxe", "", true, false, true)]
+    [TestCase("WeaponOilGun", "WeaponOilGun", false, true, false)]
+    [TestCase("RiotShield", "KitchenKnife", false, true, false)]
+    public async Task GrabProtectionDependsOnHeldEquipment(
+        string firstItemPrototype,
+        string secondItemPrototype,
+        bool wieldFirstItem,
+        bool canGrab,
+        bool meleeDefenseAlert)
+    {
+        var target = ToServer(await SpawnTarget("SunriseCombatUristAverage"));
+        var user = await SpawnEntity("SunriseCombatUristShort", ToServer(TargetCoords));
+        var firstItem = await SpawnEntity(firstItemPrototype, ToServer(TargetCoords));
+        var secondItem = secondItemPrototype.Length > 0
+            ? await SpawnEntity(secondItemPrototype, ToServer(TargetCoords))
+            : EntityUid.Invalid;
+        var firstItemPickedUp = false;
+        var secondItemPickedUp = secondItem == EntityUid.Invalid;
+        var firstItemWielded = false;
+        var grabHandled = false;
+        var wasGrabbed = false;
+        var alertShown = false;
+
+        await Server.WaitPost(() =>
+        {
+            var hands = SEntMan.System<SharedHandsSystem>();
+            firstItemPickedUp = hands.TryPickupAnyHand(target, firstItem);
+            if (secondItem != EntityUid.Invalid)
+                secondItemPickedUp = hands.TryPickupAnyHand(target, secondItem);
+
+            if (wieldFirstItem)
+                firstItemWielded = SEntMan.System<SharedWieldableSystem>().TryWield(firstItem, target);
+
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
+            var input = new SunriseGrabInputEvent(target);
+            SEntMan.EventBus.RaiseLocalEvent(user, ref input);
+            grabHandled = input.Handled;
+            wasGrabbed = SEntMan.GetComponent<PullableComponent>(target).Puller == user;
+            alertShown = SEntMan.System<AlertsSystem>().IsShowingAlert(target, "SunriseMeleeHandsFull");
+        });
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(firstItemPickedUp, Is.True);
+            Assert.That(secondItemPickedUp, Is.True);
+            Assert.That(firstItemWielded, Is.EqualTo(wieldFirstItem));
+            Assert.That(grabHandled, Is.True);
+            Assert.That(wasGrabbed, Is.EqualTo(canGrab));
+            Assert.That(alertShown, Is.EqualTo(meleeDefenseAlert));
         });
     }
 
