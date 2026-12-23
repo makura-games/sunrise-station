@@ -19,6 +19,11 @@ on:
         required: false
         type: string
         default: ''
+      private_engine_ref:
+        description: 'Full commit SHA or makura_master for the private engine (leave empty for makura_master)'
+        required: false
+        type: string
+        default: ''
 
 jobs:
   publish:
@@ -31,11 +36,13 @@ jobs:
       required_branch: 'stable'
       use_private_content: ${{ inputs.use_private_content }}
       private_commit_hash: ${{ inputs.private_commit_hash }}
+      private_engine_ref: ${{ inputs.private_engine_ref }}
       server_platforms: '--platform win-x64 --platform linux-x64 --platform osx-x64 --platform linux-arm64'
       publish_announcements: true
     secrets:
       PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
       MAKURA_PRIVATE_REPO: ${{ secrets.MAKURA_PRIVATE_REPO }}
+      MAKURA_PRIVATE_ENGINE_REPO: ${{ secrets.MAKURA_PRIVATE_ENGINE_REPO }}
       MAKURA_PRIVATE_APP_CLIENT_ID: ${{ secrets.MAKURA_PRIVATE_APP_CLIENT_ID || vars.MAKURA_PRIVATE_APP_CLIENT_ID }}
       MAKURA_PRIVATE_APP_PRIVATE_KEY: ${{ secrets.MAKURA_PRIVATE_APP_PRIVATE_KEY }}
       ANNOUNCE_UPDATE_DISCORD_WEBHOOK: ${{ secrets.ANNOUNCE_UPDATE_DISCORD_WEBHOOK }}
