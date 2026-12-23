@@ -14,6 +14,15 @@
   kind: source
   path: "/Textures/_Sunrise/Shaders/parallax_black_hole.swsl"
 
+# Граница поверхности planet2.png в пикселях от левого нижнего угла текстуры.
+- type: shader
+  id: SunriseParallaxDeltaPlanet
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/parallax_planet.swsl"
+  params:
+    surfaceCenter: "243, 237"
+    surfaceRadius: 232
+
 - type: shader
   id: SunriseParallaxSpiralGalaxy
   kind: source

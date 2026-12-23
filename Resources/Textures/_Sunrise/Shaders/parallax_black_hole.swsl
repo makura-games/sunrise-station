@@ -86,10 +86,7 @@ void fragment()
     highp vec2 screenPoint = rotatePoint(UV * 2.0 - 1.0, diskAngle);
     highp float radius = length(screenPoint);
     if (radius >= 1.0)
-    {
-        COLOR = vec4(0.0);
-        return;
-    }
+        discard;
 
     highp float edge = max(uvPixelSpan.x, uvPixelSpan.y) * 3.0;
 

@@ -60,10 +60,7 @@ void fragment()
 
     highp vec2 maskCoordinate = rotated * 0.5 + vec2(0.5);
     if (maskCoordinate.x <= 0.0 || maskCoordinate.x >= 1.0 || maskCoordinate.y <= 0.0 || maskCoordinate.y >= 1.0)
-    {
-        COLOR = vec4(0.0);
-        return;
-    }
+        discard;
 
     // Газ: крупные клубы и мелкая рябь. Клубы ещё и слегка сдвигают выборку маски, чтобы форма не была гладкой.
     highp vec2 gasPoint = maskCoordinate * 3.5 + vec2(seed * 0.021, seed * 0.037);
@@ -82,10 +79,7 @@ void fragment()
     mediump float field = mask.r * windowed + (wisps - 0.5) * 0.3 * edgeRaggedness;
     mediump float inside = smoothstep(threshold - edgeSoftness, threshold + edgeSoftness, field);
     if (inside <= 0.001)
-    {
-        COLOR = vec4(0.0);
-        return;
-    }
+        discard;
 
     // Глубина: ноль на кромке, единица в глубине облака.
     mediump float depth = clamp((mask.b * windowed - threshold) / max(rimWidth, 0.001), 0.0, 1.0);

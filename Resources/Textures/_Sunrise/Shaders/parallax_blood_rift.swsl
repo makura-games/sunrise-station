@@ -101,10 +101,7 @@ void fragment()
     mediump float opened = riftOpen * smoothstep(0.0, 10.0, effectTime);
     highp float riftLength = 0.15 + 0.06 * opened;
     if (abs(riftAlong) >= riftLength + 0.08)
-    {
-        COLOR = vec4(0.0);
-        return;
-    }
+        discard;
 
     // Два масштаба шума ломают линию разлома.
     highp float riftAcross = dot(riftOffset, vec2(-riftAxis.y, riftAxis.x));

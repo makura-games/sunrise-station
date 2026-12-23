@@ -9,6 +9,7 @@
         coreRadius: 0.1
         coreColor: "#FFE9C4"
         haloColor: "#D6E2FF"
+      drawDepth: 10
       slowness: 0.9994
       tiled: false
       scale: "0.8, 0.8"
@@ -19,5 +20,6 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Angle.png"
+      drawDepth: 55
       slowness: 0.93
       scale: 1,1

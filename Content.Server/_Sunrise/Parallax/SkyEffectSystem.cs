@@ -40,8 +40,6 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
 
     private static readonly TimeSpan CleanupInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan ThreatPollInterval = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan CometDuration = TimeSpan.FromSeconds(150);
-    private static readonly TimeSpan ShipsDuration = TimeSpan.FromSeconds(100);
 
     // Тесла без поля сдерживания в этом радиусе считается вырвавшейся.
     private const float TeslaContainmentRange = 10f;
@@ -261,7 +259,7 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
             _nextComet = now + TimeSpan.FromMinutes(_random.NextFloat(15f, 35f));
             foreach (var map in CollectStationMaps())
             {
-                StartEffect(map, CometEffect, CometDuration);
+                StartEffect(map, CometEffect);
             }
         }
 
@@ -270,7 +268,7 @@ public sealed partial class SkyEffectSystem : SharedSkyEffectSystem
             _nextShips = now + TimeSpan.FromMinutes(_random.NextFloat(12f, 30f));
             foreach (var map in CollectStationMaps())
             {
-                StartEffect(map, ShipsEffect, ShipsDuration);
+                StartEffect(map, ShipsEffect);
             }
         }
     }

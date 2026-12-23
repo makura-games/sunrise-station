@@ -15,6 +15,7 @@
         tilt: 0.35
         angle: 25
         twist: 1.6
+      drawDepth: 10
       slowness: 0.9997
       tiled: false
       scale: "0.55, 0.55"
@@ -25,6 +26,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet.png"
+      drawDepth: 50
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false
@@ -36,6 +38,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet.png"
+      drawDepth: 50
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false
@@ -58,6 +61,7 @@
         veinsFromMask: true
         color: "#8C6DC7"
         secondaryColor: "#1F182B"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "-13, -7"
@@ -72,13 +76,15 @@
         veinsFromMask: true
         color: "#C779A4"
         secondaryColor: "#2B1A24"
+      drawDepth: 30
       slowness: 0.9958
       tiled: false
       worldAdjustPosition: "13, -7.5"
       controlHomePosition: "420, 250"
       seedJitter: "5, 3"
       hueJitter: 20
-    - texture:
+    - drawDepth: 40
+      texture:
         !type:BlackHoleParallaxTextureSource
         tilt: 0.22
         diskAngle: 8
@@ -105,13 +111,15 @@
         veinsFromMask: true
         color: "#8C6DC7"
         secondaryColor: "#1F182B"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "-13, -7"
       controlHomePosition: "-440, 240"
       seedJitter: "5, 3"
       hueJitter: 20
-    - texture:
+    - drawDepth: 40
+      texture:
         !type:BlackHoleParallaxTextureSource
         tilt: 0.22
         diskAngle: 8
@@ -127,7 +135,7 @@
       hueJitter: 15
   layersLQUseHQ: false
 
-# Delta: голубые туманности, планета и чёрная дыра.
+# Delta: край планеты перекрывает часть аккреционного диска, оставляя кольцо на виду.
 - type: parallax
   id: SunriseDeltaStation
   layers:
@@ -145,6 +153,7 @@
         veinsFromMask: true
         color: "#3CA9C7"
         secondaryColor: "#0D252B"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "-12, 6.5"
@@ -159,13 +168,15 @@
         veinsFromMask: true
         color: "#3C5CC7"
         secondaryColor: "#0D142B"
+      drawDepth: 30
       slowness: 0.9971
       tiled: false
       worldAdjustPosition: "-13.5, -7.5"
       controlHomePosition: "-440, 245"
       seedJitter: "5, 3"
       hueJitter: 20
-    - texture:
+    - drawDepth: 40
+      texture:
         !type:BlackHoleParallaxTextureSource
         tilt: 0.18
         diskAngle: -12
@@ -174,13 +185,16 @@
       slowness: 0.9995
       tiled: false
       scale: "0.8, 0.8"
-      worldAdjustPosition: "5.5, 3.2"
+      worldAdjustPosition: "4.1, 2.9"
       controlHomePosition: "560, -260"
-      seedJitter: "1.5, 1"
+      seedJitter: "0.15, 0.1"
       hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet2.png"
+      drawDepth: 50
+      shader: SunriseParallaxDeltaPlanet
+      worldAdjustPosition: "-3, -2"
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false
@@ -197,13 +211,15 @@
         veinsFromMask: true
         color: "#3CA9C7"
         secondaryColor: "#0D252B"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "-12, 6.5"
       controlHomePosition: "-380, -210"
       seedJitter: "5, 3"
       hueJitter: 20
-    - texture:
+    - drawDepth: 40
+      texture:
         !type:BlackHoleParallaxTextureSource
         tilt: 0.18
         diskAngle: -12
@@ -212,13 +228,16 @@
       slowness: 0.9995
       tiled: false
       scale: "0.8, 0.8"
-      worldAdjustPosition: "5.5, 3.2"
+      worldAdjustPosition: "4.1, 2.9"
       controlHomePosition: "560, -260"
-      seedJitter: "1.5, 1"
+      seedJitter: "0.15, 0.1"
       hueJitter: 15
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet2.png"
+      drawDepth: 50
+      shader: SunriseParallaxDeltaPlanet
+      worldAdjustPosition: "-3, -2"
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false
@@ -236,6 +255,7 @@
         !type:GlobularClusterParallaxTextureSource
         coreColor: "#FFF1D6"
         haloColor: "#C8FFE0"
+      drawDepth: 10
       slowness: 0.9994
       tiled: false
       scale: "0.75, 0.75"
@@ -266,6 +286,7 @@
         veinsFromMask: true
         color: "#C73E90"
         secondaryColor: "#2B0D1F"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "12, 6.5"
@@ -281,6 +302,7 @@
         veinsFromMask: true
         color: "#8948C7"
         secondaryColor: "#1E102B"
+      drawDepth: 30
       slowness: 0.9971
       tiled: false
       worldAdjustPosition: "-13, -7"
@@ -294,6 +316,7 @@
         coronaColor: "#FF6A3A"
         coronaSize: 0.1
         spikeStrength: 0.2
+      drawDepth: 35
       slowness: 0.9995
       tiled: false
       scale: "0.75, 0.75"
@@ -314,6 +337,7 @@
         veinsFromMask: true
         color: "#C73E90"
         secondaryColor: "#2B0D1F"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "12, 6.5"
@@ -332,6 +356,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Asteroids.png"
+      drawDepth: 55
       slowness: 0.968046875
       scrolling: "0, -0.568046875"
       scale: "1.3, 1.3"
@@ -339,6 +364,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Asteroids.png"
+      drawDepth: 55
       slowness: 0.938046875
       scrolling: "0, -0.708046875"
       scale: "1, 1"
@@ -366,6 +392,7 @@
         veinsFromMask: true
         color: "#7948C7"
         secondaryColor: "#1A102B"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "-12, -6.5"
@@ -378,6 +405,7 @@
         color: "#FFF3D9"
         coronaColor: "#FFB24A"
         rayCount: 11
+      drawDepth: 35
       slowness: 0.9996
       tiled: false
       scale: "0.9, 0.9"
@@ -393,6 +421,7 @@
         veinsFromMask: true
         color: "#793CC7"
         secondaryColor: "#1A0D2B"
+      drawDepth: 30
       slowness: 0.9975
       tiled: false
       worldAdjustPosition: "7, 1"
@@ -411,6 +440,7 @@
         color: "#FFF3D9"
         coronaColor: "#FFB24A"
         rayCount: 11
+      drawDepth: 35
       slowness: 0.9996
       tiled: false
       scale: "0.9, 0.9"
@@ -442,6 +472,7 @@
         angle: 35
         coreColor: "#FFD9F2"
         armColor: "#C49BFF"
+      drawDepth: 10
       slowness: 0.9997
       tiled: false
       scale: "0.9, 0.9"
@@ -456,6 +487,7 @@
         coronaColor: "#FF5A3A"
         coronaSize: 0.08
         spikeStrength: 0.18
+      drawDepth: 35
       slowness: 0.9993
       tiled: false
       scale: "0.6, 0.6"
@@ -476,6 +508,7 @@
         angle: 35
         coreColor: "#FFD9F2"
         armColor: "#C49BFF"
+      drawDepth: 10
       slowness: 0.9997
       tiled: false
       scale: "0.9, 0.9"
