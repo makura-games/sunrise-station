@@ -27,6 +27,10 @@ public sealed partial class SchizophreniaAdminWindow : DefaultWindow
         BtnEyeInterface.OnPressed += _ => Trigger(HallucinationType.EyeInterface);
         BtnRusherPhantom.OnPressed += _ => Trigger(HallucinationType.RusherPhantom);
         BtnTeslaApproach.OnPressed += _ => Trigger(HallucinationType.TeslaApproach);
+        BtnPhantomAirlockSteps.OnPressed += _ => Trigger(HallucinationType.PhantomAirlockSteps);
+        BtnSpeechReplace.OnPressed += _ => Trigger(HallucinationType.SpeechReplace);
+        BtnBrainTickle.OnPressed += _ => Trigger(HallucinationType.BrainTickle);
+        BtnBloodyCorpses.OnPressed += _ => Trigger(HallucinationType.BloodyCorpses);
     }
 
 

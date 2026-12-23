@@ -20,6 +20,9 @@ schizophrenia-voice-3 = A quiet, indistinct whisper echoes inside your head.
 schizophrenia-voice-4 = "You forgot to lock the airlock. They are already here."
 schizophrenia-voice-5 = A cold voice whispers right behind your ear: "Run."
 
+schizophrenia-tricks-verb = Schizophrenia
+schizophrenia-tricks-verb-desc = Open the character hallucination control panel.
+
 schizophrenia-ui-title = Schizophrenia Control
 schizophrenia-ui-custom-text-label = Custom message (for voice in head or neighbor speech):
 schizophrenia-ui-custom-text-placeholder = Leave empty for random phrase...
@@ -30,11 +33,39 @@ schizophrenia-ui-btn-space = Space illusion (7-12s)
 schizophrenia-ui-btn-enemy = Enemy appear nearby
 schizophrenia-ui-btn-critter = Critter attack
 schizophrenia-ui-btn-suicide = Fake suicide
+schizophrenia-ui-btn-brain-tickle = Tickle the brain
 schizophrenia-ui-btn-rusher = Hallucination: sprinting phantom
 schizophrenia-ui-btn-tesla = Hallucination: approaching Tesla
 schizophrenia-ui-btn-eye = Hallucination: eyes in interface
-schizophrenia-tricks-verb = Schizophrenia
-schizophrenia-tricks-verb-desc = Open the character hallucination control panel.
+schizophrenia-ui-btn-airlock-steps = Hallucination: airlock and footsteps behind wall
+schizophrenia-ui-btn-speech-replace = Hallucination: replace others' speech
+schizophrenia-ui-btn-bloody-corpses = Hallucination: bloody corpses around
+
+
+schizophrenia-replace-1-1 = {$name}, none of this is real, wake up.
+schizophrenia-replace-1-2 = {$name}, none of us are actually here, you are asleep.
+schizophrenia-replace-1-3 = Wake up, {$name}, this station is just in your head.
+schizophrenia-replace-1-4 = {$name}, stop pretending, you know everything around you is fake.
+schizophrenia-replace-1-5 = Wake up, {$name}, before it is too late.
+schizophrenia-replace-1-6 = {$name}, look at the walls — it is all a lie.
+schizophrenia-replace-1-7 = You are still in cryosleep, {$name}, wake up already!
+
+schizophrenia-replace-2-1 = {$name}, you are going to suffer.
+schizophrenia-replace-2-2 = We will make you regret every breath, {$name}.
+schizophrenia-replace-2-3 = You cannot escape the pain, {$name}.
+schizophrenia-replace-2-4 = {$name}, your torment is only beginning.
+schizophrenia-replace-2-5 = Nobody will hear your screams, {$name}.
+schizophrenia-replace-2-6 = Soon you will be begging for death yourself, {$name}.
+schizophrenia-replace-2-7 = {$name}, retribution is standing right behind you.
+
+schizophrenia-replace-3-1 = {$name}, your body parts are rotting...
+schizophrenia-replace-3-2 = You reek of death, {$name}, you are decomposing alive.
+schizophrenia-replace-3-3 = {$name}, look at your skin — it is peeling off in chunks.
+schizophrenia-replace-3-4 = Worms are crawling inside you, {$name}, can you feel them?
+schizophrenia-replace-3-5 = {$name}, your organs are failing, you are a walking corpse.
+schizophrenia-replace-3-6 = Your fingers are turning black, {$name}, the rot is reaching your heart.
+schizophrenia-replace-3-7 = {$name}, soon nothing will be left of you but bones and pus.
+
 
 schizophrenia-eye-ui-name-1 = WE SEE YOU
 schizophrenia-eye-ui-desc-1 = Don't turn around. It is already standing right behind you.

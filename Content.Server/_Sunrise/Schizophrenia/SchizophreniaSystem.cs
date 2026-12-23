@@ -2,6 +2,7 @@ using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Pointing;
@@ -140,10 +141,30 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     {
         _damageable.TryChangeDamage(ent.Owner, ent.Comp.EpisodeDamage, ignoreResistances: true);
 
-        var roll = _random.Next(AllHallucinations.Length);
-        var type = AllHallucinations[roll];
+        var candidates = new List<HallucinationType>(AllHallucinations);
+        candidates.Remove(HallucinationType.SpeechReplace);
+        if (HasOtherPlayersNearby(ent.Owner, ent.Comp.EmptyAreaRadius))
+            candidates.Remove(HallucinationType.PhantomAirlockSteps);
+
+        var type = _random.Pick(candidates);
         TriggerHallucinationByType(ent.Owner, ent.Comp, session, type);
     }
+
+    private bool HasOtherPlayersNearby(EntityUid player, float radius)
+    {
+        var coords = _transform.GetMapCoordinates(player);
+        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, radius))
+        {
+            if (mob.Owner == player)
+                continue;
+
+            if (HasComp<ActorComponent>(mob.Owner) && !_mobState.IsDead(mob.Owner, mob.Comp))
+                return true;
+        }
+
+        return false;
+    }
+
 
     /// <summary>
     /// Маршрутизирует запуск конкретной галлюцинации на сервере или клиенте.
@@ -179,6 +200,12 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
             default:
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), 0f, customText), session);
+                break;
+
+            case HallucinationType.BloodyCorpses:
+                var corpsesDuration = _random.NextFloat(comp.MinCorpsesDuration, comp.MaxCorpsesDuration);
+                SpawnBloodyCorpses(target, comp, corpsesDuration);
+                RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), corpsesDuration), session);
                 break;
         }
     }

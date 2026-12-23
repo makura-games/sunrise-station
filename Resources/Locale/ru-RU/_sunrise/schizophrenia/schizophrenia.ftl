@@ -20,6 +20,8 @@ schizophrenia-voice-3 = В голове раздаётся тихий, нера�
 schizophrenia-voice-4 = «Ты забыл запереть шлюз. Они уже здесь.»
 schizophrenia-voice-5 = Чей-то холодный голос шепчет прямо в затылок: «Беги».
 
+schizophrenia-tricks-verb = Шизофрения
+schizophrenia-tricks-verb-desc = Открыть панель управления галлюцинациями персонажа.
 
 schizophrenia-ui-title = Управление шизофренией
 schizophrenia-ui-custom-text-label = Своё сообщение (для голоса в голове или речи соседа):
@@ -31,11 +33,40 @@ schizophrenia-ui-btn-space = Вызвать иллюзию космоса
 schizophrenia-ui-btn-enemy = Натравить фантома-убийцу
 schizophrenia-ui-btn-critter = Выпустить стаю тварей
 schizophrenia-ui-btn-suicide = Разыграть суицид двойника
+schizophrenia-ui-btn-brain-tickle = Пощекотать мозг
 schizophrenia-ui-btn-eye = Галлюцинация: глаза в интерфейсе
 schizophrenia-ui-btn-rusher = Галлюцинация: заспавнить бегуна
 schizophrenia-ui-btn-tesla = Галлюцинация: летящая Тесла
-schizophrenia-tricks-verb = Шизофрения
-schizophrenia-tricks-verb-desc = Открыть панель управления галлюцинациями персонажа.
+schizophrenia-ui-btn-airlock-steps = Галлюцинация: шлюз и шаги за стеной
+schizophrenia-ui-btn-speech-replace = Галлюцинация: подмена слов окружающих
+schizophrenia-ui-btn-bloody-corpses = Галлюцинация: окровавленные трупы вокруг
+
+# Список 1: нереальность происходящего / пробуждение
+schizophrenia-replace-1-1 = {$name}, это всё неправда, проснись.
+schizophrenia-replace-1-2 = {$name}, никого из нас здесь нет, ты спишь.
+schizophrenia-replace-1-3 = Очнись, {$name}, эта станция — лишь плод твоего воображения.
+schizophrenia-replace-1-4 = {$name}, хватит притворяться, ты знаешь, что всё вокруг ненастоящее.
+schizophrenia-replace-1-5 = Проснись, {$name}, пока не стало слишком поздно.
+schizophrenia-replace-1-6 = {$name}, посмотри на стены — они картонные, всё это ложь.
+schizophrenia-replace-1-7 = Ты всё ещё в криосне, {$name}, проснись же наконец!
+
+# Список 2: угрозы и страдания
+schizophrenia-replace-2-1 = {$name}, ты будешь страдать.
+schizophrenia-replace-2-2 = Мы заставим тебя пожалеть о каждом вдохе, {$name}.
+schizophrenia-replace-2-3 = Тебе не сбежать от боли, {$name}.
+schizophrenia-replace-2-4 = {$name}, твои мучения только начинаются.
+schizophrenia-replace-2-5 = Никто не услышит твоих криков, {$name}.
+schizophrenia-replace-2-6 = Скоро ты сам будешь умолять о смерти, {$name}.
+schizophrenia-replace-2-7 = {$name}, расплата уже стоит у тебя за спиной.
+
+# Список 3: гниение и распад тела
+schizophrenia-replace-3-1 = {$name}, у тебя гниют части тела...
+schizophrenia-replace-3-2 = От тебя несёт мертвечиной, {$name}, ты разлагаешься заживо.
+schizophrenia-replace-3-3 = {$name}, посмотри на свою кожу — она уже слезает кусками.
+schizophrenia-replace-3-4 = Внутри тебя копошатся черви, {$name}, ты это чувствуешь?
+schizophrenia-replace-3-5 = {$name}, твои органы уже отказывают, ты ходячий труп.
+schizophrenia-replace-3-6 = У тебя чернеют пальцы, {$name}, гниль добирается до сердца.
+schizophrenia-replace-3-7 = {$name}, от тебя скоро останутся только кости и гной.
 
 schizophrenia-eye-ui-name-1 = МЫ ВИДИМ ТЕБЯ
 schizophrenia-eye-ui-desc-1 = Не оборачивайся. Оно уже стоит прямо за твоей спиной.

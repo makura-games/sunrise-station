@@ -225,8 +225,25 @@ public sealed partial class SchizophreniaSystem
     [SubscribeLocalEvent]
     private void OnHallucinationInteract(Entity<HallucinationEntityComponent> ent, ref InteractHandEvent args)
     {
-        if (ent.Comp.DespawnOnInteract && !HasComp<ItemComponent>(ent.Owner))
+        if (HasComp<ItemComponent>(ent.Owner))
+        {
+            args.Handled = true;
+            QueueDel(ent.Owner);
+            return;
+        }
+
+        if (ent.Comp.DespawnOnInteract)
+        {
+            args.Handled = true;
             CleanupHallucination(ent.Owner);
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHallucinationPickupAttempt(Entity<HallucinationEntityComponent> ent, ref PickupAttemptEvent args)
+    {
+        args.Cancel();
+        QueueDel(ent.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -357,10 +374,10 @@ public sealed partial class SchizophreniaSystem
         EnsureComp<InputMoverComponent>(mob);
         EnsureComp<MobMoverComponent>(mob);
 
-        if (!TryComp<HandsComponent>(mob, out var hands) || hands.Count == 0)
-            _hands.AddHand(mob, "right", HandLocation.Right);
-
-        if (!isCritter && comp.EnemyWeapons.Count > 0)
+        if (!isCritter &&
+            comp.EnemyWeapons.Count > 0 &&
+            TryComp<HandsComponent>(mob, out var hands) &&
+            hands.Count > 0)
         {
             var weaponProto = _random.Pick(comp.EnemyWeapons);
             var weapon = Spawn(weaponProto, spawnCoords);
@@ -388,6 +405,43 @@ public sealed partial class SchizophreniaSystem
         var htn = EnsureComp<HTNComponent>(mob);
         htn.RootTask = new HTNCompoundTask { Task = HostileCritterTask };
         _npc.WakeNPC(mob, htn);
+    }
+    /// <summary>
+    /// Спавнит вокруг цели окровавленные трупы экипажа и разбросанные органы, видимые только игроку.
+    /// </summary>
+    public void SpawnBloodyCorpses(EntityUid target, SchizophreniaComponent comp, float duration)
+    {
+        var corpseCount = _random.Next(comp.MinCorpseCount, comp.MaxCorpseCount + 1);
+        for (var i = 0; i < corpseCount; i++)
+        {
+            if (!TryFindFreeSpawnCoords(target, 1.5f, comp.CorpseSpawnRadius, out var spawnCoords))
+                continue;
+
+            var corpse = SpawnRandomPlayerClone(target, spawnCoords, duration, despawnOnHit: true, despawnOnInteract: true);
+            _physics.SetCanCollide(corpse, false);
+
+            var lethal = new DamageSpecifier();
+            lethal.DamageDict.Add("Slash", FixedPoint2.New(250));
+            _damageable.TryChangeDamage(corpse, lethal, ignoreResistances: true);
+            _standing.Down(corpse, playSound: false, dropHeldItems: false);
+        }
+
+        if (comp.HallucinationOrganPrototypes.Count == 0)
+            return;
+
+        var organCount = _random.Next(comp.MinOrganCount, comp.MaxOrganCount + 1);
+        for (var i = 0; i < organCount; i++)
+        {
+            if (!TryFindFreeSpawnCoords(target, 1.0f, comp.CorpseSpawnRadius, out var organCoords))
+                continue;
+
+            var proto = _random.Pick(comp.HallucinationOrganPrototypes);
+            var organ = Spawn(proto, organCoords);
+            EntityManager.RunMapInit(organ, MetaData(organ));
+
+            SetupPhantomVisibility(organ, target, duration, despawnOnHit: true, despawnOnInteract: true);
+            _physics.SetCanCollide(organ, false);
+        }
     }
 
     /// <summary>
