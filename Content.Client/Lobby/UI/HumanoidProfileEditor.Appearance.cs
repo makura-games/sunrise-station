@@ -53,6 +53,7 @@ public sealed partial class HumanoidProfileEditor
     private void UpdateAgeEdit()
     {
         AgeEdit.Text = Profile?.Age.ToString() ?? "";
+        UpdateAgeDescription(); // Sunrise-Add
     }
 
     private void UpdateSexControls()
@@ -221,6 +222,7 @@ public sealed partial class HumanoidProfileEditor
         UpdateSexControls(); // update sex for new species
         UpdateVoiceControls();
         UpdateSunriseControls(); // Sunrise-Edit — обновление телосложения и голоса для нового вида
+        UpdateAgeDescription(); // Sunrise-Add — границы возраста зависят от вида
         UpdateSpeciesGuidebookIcon();
         ReloadPreview();
     }
@@ -228,6 +230,7 @@ public sealed partial class HumanoidProfileEditor
     private void SetAge(int newAge)
     {
         Profile = Profile?.WithAge(newAge);
+        UpdateAgeDescription(); // Sunrise-Add - обновляем описание возрастной категории
         ReloadPreview();
     }
 

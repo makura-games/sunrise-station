@@ -1,5 +1,6 @@
 using Content.Shared._Sunrise;
 using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Sunrise.Interfaces.Shared;
 
@@ -53,6 +54,20 @@ public sealed partial class HumanoidProfileEditor
         RefreshBodyTypes();
         UpdateSizeControls();
         UpdateTtsVoicesControls();
+    }
+
+    /// <summary>
+    /// Обновляет подпись с возрастной категорией персонажа рядом с полем возраста.
+    /// </summary>
+    private void UpdateAgeDescription()
+    {
+        if (Profile is null || !_prototypeManager.TryIndex(Profile.Species, out SpeciesPrototype? _))
+        {
+            AgeDescribeLabel.Text = string.Empty;
+            return;
+        }
+
+        AgeDescribeLabel.Text = _entManager.System<HumanoidProfileSystem>().GetAgeRepresentation(Profile.Species, Profile.Age);
     }
 
     private void RefreshBodyTypes()
