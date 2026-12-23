@@ -12,7 +12,6 @@ ingestion-try-use-wrong-utensil = Вы не можете { $verb } { $food } с 
 ingestion-remove-mask = Сначала вам нужно снять { $entity }.
 
 ## Failed Ingestion
-# Sunrise edit - перестановка на русский лад
 ingestion-you-cannot-ingest-any-more = Вы не можете больше { $verb }!
 ingestion-other-cannot-ingest-any-more = { CAPITALIZE(SUBJECT($target)) } не может { $verb } больше!
 ingestion-cant-digest = Вы не можете переварить { $entity }!
@@ -30,13 +29,10 @@ ingestion-verb-drink = Пить
         [true] { " " }Вам больше не хочется { $verb }.
        *[false] { "" }
     }
-# Sunrise edit - перевод
 edible-nom = Ням. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "есть") }
 edible-nom-other = Ням.
-# Sunrise edit - перевод
 edible-slurp = Слёрп. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "пить") }
 edible-slurp-other = Слёрп.
-# Sunrise edit - перевод
 edible-swallow = Вы глотаете { $food }.{ -edible-satiated(satiated: $satiated, verb: "глотать") }
 edible-gulp = Глоток. { $flavors }
 edible-gulp-other = Глоток.
