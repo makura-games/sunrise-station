@@ -85,6 +85,12 @@ public sealed partial class IdCardConsoleComponent : Component
         "ResearchConsoleAccess", // Sunrise-Edit
     };
 
+    /// <summary>
+    /// Допустимые шаблоны должностей; null разрешает все видимые шаблоны.
+    /// </summary>
+    [DataField, AutoNetworkedField] // Sunrise added - ограничение должностей специализированных консолей.
+    public List<ProtoId<JobPrototype>>? AllowedJobs;
+
     [Serializable, NetSerializable]
     public sealed class IdCardConsoleBoundUserInterfaceState : BoundUserInterfaceState
     {

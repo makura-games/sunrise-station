@@ -5470,7 +5470,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 0.5,14.5
       parent: 1
-- proto: WindoorSecure
+- proto: WindoorPirateLocked
   entities:
   - uid: 731
     components:

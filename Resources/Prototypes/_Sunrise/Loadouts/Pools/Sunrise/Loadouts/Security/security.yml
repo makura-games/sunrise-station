@@ -137,16 +137,6 @@
     - MK58Box
 
 - type: loadout
-  id: InspectorRevolverBox
-  startingGear: InspectorRevolverBox
-
-- type: startingGear
-  id: InspectorRevolverBox
-  storage:
-    back:
-    - InspectorRevolverBox
-
-- type: loadout
   id: MK58GoldBox
   startingGear: MK58GoldBox
   effects:

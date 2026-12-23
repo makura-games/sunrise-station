@@ -1,0 +1,21 @@
+- type: entity
+  parent: ComputerId
+  id: SunriseComputerIdExpedition
+  name: expedition ID card computer
+  description: Programs ID cards for salvagers and miners.
+  components:
+  - type: IdCardConsole
+    allowedJobs:
+    - SalvageSpecialist
+    - MiningSpecialist
+    accessLevels:
+    - Cargo
+    - Salvage
+    - Mining
+    - Maintenance
+    - External
+    - CargoPurchaseAccess
+  - type: AccessReader
+    access: [[Salvage], [Mining]]
+  - type: Computer
+    board: SunriseExpeditionIdComputerCircuitboard

@@ -1208,14 +1208,6 @@
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: ShellShotgunBirdshotHeavy
-  result: ShellShotgunBirdshotHeavy
-  materials:
-    Steel: 20
-    Cloth: 10
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
   id: MagazineCannonBallMini
   result: MagazineCannonBallMini
   materials:

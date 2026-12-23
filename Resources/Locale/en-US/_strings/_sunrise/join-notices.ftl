@@ -74,7 +74,7 @@ sunrise-exp-feature-second-hand-traitor-desc =
 sunrise-exp-feature-research-theft-name = Research Theft, Sabotage & Expansion
 sunrise-exp-feature-research-theft-desc =
     Science gained new progression mechanics and became a prime sabotage target:
-    • [bold]Data siphon & server overheat[/bold] — saboteurs can attach a siphon relay to R&D servers to extract unlocked technologies, and gained a rare objective to irreversibly overheat a full R&D server with liquid
+    • [bold]Data siphon[/bold] — saboteurs can use a relay to steal unlocked technologies from research servers
     • [bold]Recovery & DIY server[/bold] — scientists can recover stolen research and build an improvised R&D server (base technologies and 1 tier-2 discipline)
     • [bold]Research expansion[/bold] — added 4 technologies that unlock an extra tier-3 discipline plus a Research Grant (+1,000 credits to Science)
 

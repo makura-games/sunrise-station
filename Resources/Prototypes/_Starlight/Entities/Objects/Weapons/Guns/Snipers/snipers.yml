@@ -37,22 +37,6 @@
       - CartridgeLightRifleImprovised
     capacity: 2
     proto: null
-  - type: WeaponDismantleOnShoot
-    dismantleChance: 0.20
-    selfDamage:
-      types:
-        Blunt: 10
-        Heat: 10
-    items:
-      - id: ModularBarrel
-        launchAngle: 0
-        prob: 1
-      - id: ModularReceiver
-        launchAngle: 90
-        prob: 0.10
-      - id: RifleStock
-        launchAngle: 180
-        prob: 0.80
   - type: RandomDefects
     defectChanceMultiplier: 1.35
     defectSeverityMultiplier: 1.35
@@ -105,27 +89,6 @@
   - type: RandomDefects
     defectChanceMultiplier: 1.15
     defectSeverityMultiplier: 1.15
-  - type: WeaponDismantleOnShoot
-    dismantleChance: 0.10
-    items:
-      - id: ModularBarrel
-        launchAngle: 0
-        prob: 1
-      - id: ModularReceiver
-        launchAngle: 90
-        prob: 0.10
-      - id: SheetSteel1
-        launchAngle: 67
-        prob: 0.20
-      - id: SheetSteel1
-        launchAngle: 87
-        prob: 0.20
-      - id: SheetSteel1
-        launchAngle: 270
-        prob: 0.20
-      - id: RifleStock
-        launchAngle: 180
-        prob: 0.80
   - type: Construction
     graph: ImprovisedSniperGraph
     node: shotgun
@@ -157,5 +120,3 @@
   - type: RandomDefects
     defectChanceMultiplier: 0.70
     defectSeverityMultiplier: 0.75
-  - type: WeaponDismantleOnShoot
-    dismantleChance: 0

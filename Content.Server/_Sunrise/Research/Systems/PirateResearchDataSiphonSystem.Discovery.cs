@@ -21,7 +21,7 @@ public sealed partial class PirateResearchDataSiphonSystem
     private const string RadarPingPrototype = "SunrisePirateResearchDataSiphonRadarPing";
 
     private static readonly SoundSpecifier ActivationSound =
-        new SoundPathSpecifier("/Audio/Ambience/Antag/pirate_start.ogg");
+        new SoundPathSpecifier("/Audio/Ambience/Antag/pirate_start.ogg", AudioParams.Default.WithVolume(-6f));
     private static readonly SoundSpecifier RadarPingSound =
         new SoundPathSpecifier("/Audio/Effects/Shuttle/radar_ping.ogg");
 

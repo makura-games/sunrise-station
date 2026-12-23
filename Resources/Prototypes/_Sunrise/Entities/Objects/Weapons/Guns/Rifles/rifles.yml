@@ -486,50 +486,17 @@
           - CartridgeLightRifle
   - type: ChamberMagazineAmmoProvider
     availablePrefixes: []
-  - type: WeaponDismantleOnShoot
-    dismantleDistance: 4
-    dismantleChance: 0.009 # Примерно 120-150 патронов
-    selfDamage:
-      types:
-        Blunt: 8
-        Heat: 8
-    items:
-      - id: ModularBarrel
-        launchAngle: 0
-        prob: 1
-      - id: ModularReceiverAuto
-        launchAngle: 90
-        prob: 0.75
-      - id: RifleStock
-        launchAngle: 180
-        prob: 0.80
-      - id: MagazineLightRifleImprovisedEmpty
-        launchAngle: -90
-        prob: 1
-      - id: CartridgeLightRifleSP
-        launchAngle: 45
-        prob: 1
-      - id: CartridgeLightRifleSP
-        launchAngle: -45
-        prob: 0.75
-      - id: CartridgeLightRifleSP
-        launchAngle: 75
-        prob: 0.5
-      - id: CartridgeLightRifleSP
-        launchAngle: -75
-        prob: 0.25
-      - id: CartridgeLightRifleSP
-        launchAngle: 120
-        prob: 0.2
-      - id: CartridgeLightRifleSP
-        launchAngle: 120
-        prob: 0.15
-      - id: CartridgeLightRifleSP
-        launchAngle: -120
-        prob: 0.1
-      - id: CartridgeLightRifleSP
-        launchAngle: -120
-        prob: 0.05
+  - type: RandomDefects
+    updateEntityMetadata: false
+  - type: GunJamDefect
+    jamChance: 0.025
+  - type: WeakRecoilSpringDefect
+  - type: GunSpreadDefect
+    prob: 0.35
+    minAngleMin: 22
+    minAngleMax: 30
+    maxAngleMin: 40
+    maxAngleMax: 50
 
 - type: entity
   parent: WeaponRifleSKM24Scrap

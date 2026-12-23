@@ -71,7 +71,7 @@
     price: 1000
   - type: Appearance
   - type: UseDelay
-    delay: 5.0
+    delay: 3.0
   - type: ToggleClothing
     action: NVDToggleAction
     mustEquip: true
@@ -81,8 +81,8 @@
     relayOverlay: true
     lightingColor: '#FF983326'
   - type: PowerCellDraw
-    drawRate: 5
-    useCharge: 20
+    drawRate: 9
+    useCharge: 5
   - type: ItemToggle
     predictable: false
     onUse: false
@@ -94,19 +94,12 @@
     soundFailToActivate:
       path: /Audio/Machines/button.ogg
   - type: ToggleCellDraw
-  - type: FireProtection
-    reduction: 0.2
   - type: Armor
     modifiers:
       coefficients:
         Blunt: 0.95
         Slash: 0.95
-        Piercing: 0.9
-        Heat: 0.95
-        Radiation: 0.95
-        Caustic: 0.95
   - type: EyeProtection
-  - type: FlashImmunity
 
 - type: entity
   parent: ClothingHeadHelmetPirate
@@ -140,14 +133,15 @@
     sprite: _Sunrise/Clothing/Head/Helmets/scaf.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Helmets/scaf.rsi
+  - type: FlashImmunity
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.88
-        Slash: 0.88
-        Piercing: 0.8
-        Radiation: 0.88
-        Caustic: 0.88
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.85
+        Radiation: 0.9
+        Caustic: 0.9
 
 - type: entity
   parent: [ClothingHeadEVAHelmetBase, ClothingHeadHelmetArmoredBase, BaseTSFContraband]

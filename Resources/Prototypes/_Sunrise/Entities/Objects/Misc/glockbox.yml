@@ -63,24 +63,6 @@
 
 - type: entity
   parent: GlockBox
-  id: InspectorRevolverBox
-  name: Inspector revolver box
-  description: Inside rests an Inspector revolver and a rubber speedloader. Old school, ready for action.
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: Objects/Weapons/Guns/Revolvers/inspector.rsi
-    layers:
-    - state: icon
-  - type: SpawnItemsOnUse
-    items:
-      - id: WeaponRevolverInspector
-      - id: SpeedLoaderMagnumRubber
-    sound:
-      path: /Audio/Effects/unwrap.ogg
-
-- type: entity
-  parent: GlockBox
   id: DeagleGoldBox
   name: Deagle Gold
   categories: [ HideSpawnMenu ]

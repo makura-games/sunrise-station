@@ -18,6 +18,33 @@
 
 - type: entity
   parent: BaseFlatpack
+  id: SunriseSalvageShipyardFlatpack
+  name: salvage shipyard console flatpack
+  description: A flatpack used for constructing a salvage shipyard console.
+  components:
+  - type: Flatpack
+    entity: ComputerShipyard
+
+- type: entity
+  parent: BaseFlatpack
+  id: SunriseMiningShipyardFlatpack
+  name: mining shipyard console flatpack
+  description: A flatpack used for constructing a mining shipyard console.
+  components:
+  - type: Flatpack
+    entity: SunriseComputerShipyardMining
+
+- type: entity
+  parent: BaseFlatpack
+  id: SunriseSecurityShipyardFlatpack
+  name: security shipyard console flatpack
+  description: A flatpack used for constructing a security shipyard console.
+  components:
+  - type: Flatpack
+    entity: ComputerShipyardSecurity
+
+- type: entity
+  parent: BaseFlatpack
   id: ShuttleGunKineticFlatpack
   name: PTK-800 "Matter Dematerializer" Flatpack
   description: A flatpack used for constructing a PTK-800 "Matter Dematerializer".

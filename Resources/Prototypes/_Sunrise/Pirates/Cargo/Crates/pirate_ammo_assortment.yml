@@ -1,0 +1,95 @@
+- type: entity
+  id: SunriseCratePirateImprovisedRifleAmmo
+  parent: CrateAmmunitionSmall
+  name: improvised rifle ammunition crate
+  description: Contains three improvised rifle magazines and two boxes of improvised rifle ammunition.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: MagazineLightRifleImprovised
+          amount: 3
+        - id: MagazineBoxImprovisedRifle
+          amount: 2
+
+- type: entity
+  id: SunriseCratePirateSkm24Ammo
+  parent: CrateAmmunitionSmall
+  name: SKM-24 ammunition crate
+  description: Contains standard and FMJ magazines and ammunition for the SKM-24.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: MagazineLightRifle
+          amount: 3
+        - id: MagazineLightRifleFMJ
+          amount: 3
+        - id: MagazineBoxLightRifleSP
+        - id: MagazineBoxLightRifleFMJ
+
+- type: entity
+  id: SunriseCratePirateSkm28Ammo
+  parent: CrateAmmunitionSmall
+  name: SKM-28 ammunition crate
+  description: Contains standard and extended Dragunov magazines and 7.62mmR ammunition.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: MagazineDragunovFMJ
+          amount: 3
+        - id: MagazineDragunovExtended
+          amount: 3
+        - id: SpeedLoaderHeavyRifleRFMJ
+          amount: 4
+
+- type: entity
+  id: SunriseCratePiratePpshAmmo
+  parent: CrateAmmunitionSmall
+  name: PPSH ammunition crate
+  description: Contains standard and drum magazines and ammunition for the PPSH.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: MagazinePistolSubMachineGunPPSH
+          amount: 2
+        - id: MagazinePistolSubMachineGunPPSHExtended
+          amount: 2
+        - id: MagazineBoxLightRifleAuto
+          amount: 2
+
+- type: entity
+  id: SunriseCratePirateType88Ammo
+  parent: CrateAmmunitionSmall
+  name: Type 88 ammunition crate
+  description: Contains standard, hollow-point and armor-piercing 13mm magazines and ammunition boxes.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: MagazineAsh13
+        - id: MagazineAsh13HP
+        - id: MagazineAsh13AP
+        - id: MagazineBoxHeavyRifle13mm
+        - id: MagazineBoxHeavyRifle13mmHP
+        - id: MagazineBoxHeavyRifle13mmAP
+
+- type: entity
+  id: SunriseCratePirateIk30Ammo
+  parent: CrateAmmunitionSmall
+  name: IK-30 ammunition crate
+  description: Contains six laser magazines for the IK-30.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: MagazineBatteryLr30
+          amount: 6

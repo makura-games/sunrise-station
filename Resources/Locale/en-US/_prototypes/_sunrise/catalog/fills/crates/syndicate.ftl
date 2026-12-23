@@ -99,7 +99,7 @@ ent-CratePirateMagazineBoxAntiMaterielAP = 15mm AP ammo box crate
 ent-CratePirateMagazineBoxAntiMaterielFrag = 15mm frag ammo box crate
     .desc = Contains six 15mm fragmentation anti-materiel ammo boxes.
 ent-CratePirateMagazineBoxImprovisedMagnum = .45 magnum improvised ammo crate
-    .desc = Contains six .45 magnum improvised ammo boxes.
+    .desc = Contains six .45 magnum improvised ammo boxes and two speedloaders.
 ent-CratePirateMagazineBoxImprovisedPistol = .35 auto improvised ammo crate
     .desc = Contains six .35 auto improvised ammo boxes, three filled improvised SMG magazines, and three filled improvised pistol magazines.
 ent-CratePirateMagazineBoxImprovisedRifle = 7.62 improvised ammo crate
@@ -222,6 +222,3 @@ ent-CratePirateEVASuitBundle = pirate EVA suit bundle
 ent-CratePiratePrivateerBundle = pirate privateer bundle
     .suffix = Filled, Sunrise
     .desc = { ent-CratePiratePrivateSecure.desc }
-
-ent-CratePirateMagazineChainGunImprovised = improvised chaingun crate
-    .desc = Contains six chaingun ammo drums loaded with improvised ammunition.

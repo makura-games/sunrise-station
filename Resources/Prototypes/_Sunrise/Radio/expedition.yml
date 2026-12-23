@@ -1,0 +1,7 @@
+- type: radioChannel
+  id: Expedition
+  name: chat-radio-expedition
+  keycode: "o"
+  frequency: 1550
+  color: "#963dca"
+  longRange: true

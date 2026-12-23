@@ -24,6 +24,20 @@ public sealed class TradeStationAccountTest : GameTest
     private static readonly EntProtoId StandardStation = "StandardNanotrasenStation";
     private const string TestStation = "SunriseTestTradeStationHost";
 
+    [Test]
+    public async Task NewOutpostGridLoads()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var loader = Server.System<MapLoaderSystem>();
+            Assert.That(loader.TryLoadGrid(map.MapId,
+                new ResPath("/Maps/_Sunrise/Shuttles/trading_outpost_new.yml"), out var grid), Is.True);
+            Assert.That(grid, Is.Not.Null);
+        });
+        await Pair.RunTicksSync(90);
+    }
+
     [TestPrototypes]
     private const string HostPrototype = @"
 - type: entity

@@ -413,7 +413,7 @@
 - type: startingGear
   id: MobPirateT3SMGGear
   equipment:
-    gloves: ClothingHandsNoGloves
+    gloves: SunriseClothingHandsNoGloves
     belt: ClothingBeltSyndieWebbingTier3SMG
     pocket1: PouchAmmoFilledPistol40
     pocket2: MagazinePistol40SubMachineGunSP
@@ -458,7 +458,7 @@
 - type: startingGear
   id: MobPirateT3LaserSMGGear
   equipment:
-    gloves: ClothingHandsNoGloves
+    gloves: SunriseClothingHandsNoGloves
     belt: ClothingBeltSyndieWebbingTier3SMG
     pocket1: PouchAmmoFilledPistol40
     pocket2: MagazinePistol40SubMachineGunSP
@@ -477,7 +477,7 @@
 - type: startingGear
   id: MobPirateT3MedicGear
   equipment:
-    gloves: ClothingHandsNoGloves
+    gloves: SunriseClothingHandsNoGloves
     back: ClothingBackDuffelMercenaryTier3Medic
     belt: ClothingBeltMedicalFilled
     shoes: ClothingShoesBootsMagPirate

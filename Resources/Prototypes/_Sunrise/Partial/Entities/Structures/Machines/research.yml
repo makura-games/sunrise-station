@@ -1,0 +1,5 @@
+- type: !PartialOnly entity
+  id: ResearchAndDevelopmentServer
+  components:
+  - type: Damageable
+    damageModifierSet: PlasteelMod

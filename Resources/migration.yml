@@ -1772,6 +1772,9 @@ WeaponSyndieLaserPistolBiocode: null
 WeaponLaserMinigun: null
 WeaponLaserMinigunBiocode: null
 # 2026-08-27
+# Sunrise - добавляем упаковки верфей к тикетным автоматам на существующих картах.
+VendingMachineSalvageTicket: SunriseSalvageTicketShipyardSpawner
+VendingMachineMiningTicket: SunriseMiningTicketShipyardSpawner
 PottedPlantAlt9: PottedPlantRose5
 HandheldRoboAnalyzerEmpty: HandheldRoboAnalyzer
 HandheldRoboAnalyzerUnpowered: HandheldRoboAnalyzer

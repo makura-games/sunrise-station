@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: SunriseExpeditionIdComputerCircuitboard
+  name: expedition ID card computer board
+  description: A computer printed circuit board for an expedition ID card console.
+  components:
+  - type: Sprite
+    state: cpu_supply
+  - type: ComputerBoard
+    prototype: SunriseComputerIdExpedition
+  - type: StaticPrice
+    price: 750

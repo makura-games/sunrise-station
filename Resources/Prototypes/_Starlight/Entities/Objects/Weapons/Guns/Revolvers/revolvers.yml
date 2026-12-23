@@ -28,22 +28,6 @@
   - type: Construction
     graph: MakeshiftRevolverGraph
     node: shotgun
-  - type: WeaponDismantleOnShoot
-    dismantleChance: 0.15
-    selfDamage:
-      types:
-        Blunt: 8
-        Heat: 8
-    items:
-      - id: ModularBarrel
-        launchAngle: 0
-        prob: 1
-      - id: ModularReceiver
-        launchAngle: 90
-        prob: 0.10
-      - id: RifleStock
-        launchAngle: 180
-        prob: 0.80
   - type: RandomDefects
     defectChanceMultiplier: 1.35
     defectSeverityMultiplier: 1.35
@@ -81,21 +65,6 @@
   - type: RandomDefects
     defectChanceMultiplier: 1.15
     defectSeverityMultiplier: 1.15
-  - type: WeaponDismantleOnShoot
-    dismantleChance: 0.05
-    items:
-      - id: ModularBarrel
-        launchAngle: 0
-        prob: 1
-      - id: ModularReceiver
-        launchAngle: 90
-        prob: 0.10
-      - id: SheetSteel1
-        launchAngle: 67
-        prob: 0.70
-      - id: RifleStock
-        launchAngle: 180
-        prob: 0.80
 
 - type: entity
   name: Forged Revolver
@@ -114,5 +83,3 @@
   - type: RandomDefects
     defectChanceMultiplier: 0.70
     defectSeverityMultiplier: 0.75
-  - type: WeaponDismantleOnShoot
-    dismantleChance: 0

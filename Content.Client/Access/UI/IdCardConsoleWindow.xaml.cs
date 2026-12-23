@@ -25,6 +25,7 @@ namespace Content.Client.Access.UI
 
         private AccessLevelControl _accessButtons = new();
         private readonly List<string> _jobPrototypeIds = new();
+        private readonly bool _restrictedJobs; // Sunrise added - список должностей ограничен консолью.
 
         private string? _lastFullName;
         private string? _lastJobTitle;
@@ -34,13 +35,15 @@ namespace Content.Client.Access.UI
         private static ProtoId<JobPrototype> _defaultJob = "Passenger";
 
         public IdCardConsoleWindow(IdCardConsoleBoundUserInterface owner, IPrototypeManager prototypeManager,
-            List<ProtoId<AccessLevelPrototype>> accessLevels)
+            List<ProtoId<AccessLevelPrototype>> accessLevels,
+            List<ProtoId<JobPrototype>>? allowedJobs = null) // Sunrise edit - фильтр шаблонов должностей.
         {
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
             _logMill = _logManager.GetSawmill(SharedIdCardConsoleSystem.Sawmill);
 
             _owner = owner;
+            _restrictedJobs = allowedJobs != null; // Sunrise added
 
             FullNameLineEdit.OnTextEntered += _ => SubmitData();
             FullNameLineEdit.IsValid = s => s.Length <= _cfgManager.GetCVar(CCVars.MaxNameLength);
@@ -61,8 +64,16 @@ namespace Content.Client.Access.UI
             var jobs = _prototypeManager.EnumeratePrototypes<JobPrototype>().ToList();
             jobs.Sort((x, y) => string.Compare(x.LocalizedName, y.LocalizedName, StringComparison.CurrentCulture));
 
+            // Sunrise added start - пустой выбор не меняет чужую должность при редактировании карты.
+            if (_restrictedJobs)
+                JobPresetOptionButton.AddItem(Loc.GetString("id-card-console-job-unselected"), -1);
+            // Sunrise added end
+
             foreach (var job in jobs)
             {
+                if (allowedJobs != null && !allowedJobs.Contains(job.ID)) // Sunrise added
+                    continue;
+
                 if (!job.OverrideConsoleVisibility.GetValueOrDefault(job.SetPreference))
                 {
                     continue;
@@ -106,6 +117,9 @@ namespace Content.Client.Access.UI
 
         private void SelectJobPreset(OptionButton.ItemSelectedEventArgs args)
         {
+            if (args.Id < 0 || args.Id >= _jobPrototypeIds.Count) // Sunrise added - пункт без выбранной должности.
+                return;
+
             if (!_prototypeManager.TryIndex(_jobPrototypeIds[args.Id], out JobPrototype? job))
             {
                 return;
@@ -174,13 +188,13 @@ namespace Content.Client.Access.UI
             FullNameSaveButton.Disabled = !interfaceEnabled || !fullNameDirty;
 
             JobTitleLabel.Modulate = interfaceEnabled ? Color.White : Color.Gray;
-            JobTitleLineEdit.Editable = interfaceEnabled;
+            JobTitleLineEdit.Editable = interfaceEnabled && !_restrictedJobs; // Sunrise edit - должность задаётся шаблоном.
             if (!jobTitleDirty)
             {
                 JobTitleLineEdit.Text = state.TargetIdJobTitle ?? string.Empty;
             }
 
-            JobTitleSaveButton.Disabled = !interfaceEnabled || !jobTitleDirty;
+            JobTitleSaveButton.Disabled = !interfaceEnabled || !jobTitleDirty || _restrictedJobs; // Sunrise edit
 
             JobPresetOptionButton.Disabled = !interfaceEnabled;
 
@@ -195,10 +209,10 @@ namespace Content.Client.Access.UI
             // For example, a new ID from a box would have no job index.
             if (jobIndex < 0)
             {
-                jobIndex = _jobPrototypeIds.IndexOf(_defaultJob);
+                jobIndex = _restrictedJobs ? -1 : _jobPrototypeIds.IndexOf(_defaultJob); // Sunrise edit
             }
 
-            JobPresetOptionButton.SelectId(jobIndex);
+            JobPresetOptionButton.TrySelectId(jobIndex); // Sunrise edit - шаблон может отсутствовать.
 
             _lastFullName = state.TargetIdFullName;
             _lastJobTitle = state.TargetIdJobTitle;
@@ -208,15 +222,16 @@ namespace Content.Client.Access.UI
         private void SubmitData()
         {
             // Don't send this if it isn't dirty.
-            var jobProtoDirty = _lastJobProto != null &&
-                                _jobPrototypeIds[JobPresetOptionButton.SelectedId] != _lastJobProto;
+            var selectedJob = JobPresetOptionButton.SelectedId; // Sunrise edit - учитываем пустой выбор.
+            var jobProtoDirty = _lastJobProto != null && selectedJob >= 0 && selectedJob < _jobPrototypeIds.Count &&
+                                _jobPrototypeIds[selectedJob] != _lastJobProto;
 
             _owner.SubmitData(
                 FullNameLineEdit.Text,
                 JobTitleLineEdit.Text,
                 // Iterate over the buttons dictionary, filter by `Pressed`, only get key from the key/value pair
                 _accessButtons.ButtonsList.Where(x => x.Value.Pressed).Select(x => x.Key).ToList(),
-                jobProtoDirty ? _jobPrototypeIds[JobPresetOptionButton.SelectedId] : null);
+                jobProtoDirty ? _jobPrototypeIds[selectedJob] : null); // Sunrise edit
         }
     }
 }

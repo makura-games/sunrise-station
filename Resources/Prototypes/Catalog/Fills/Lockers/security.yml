@@ -48,7 +48,6 @@
     - id: PlushieLizardJobWarden
       prob: 0.02
     - id: HandheldCriminalRecordsMonitor  # Sunrise-CriminalRecords
-    - id: ClothingHandsKnuckleDustersStun # Sunrise-edit
 
 
 - type: entityTable

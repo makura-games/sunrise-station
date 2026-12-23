@@ -1,0 +1,26 @@
+- type: entity
+  parent: [EncryptionKey, BaseCargoContraband]
+  id: EncryptionKeyExpedition
+  name: expedition encryption key
+  description: An encryption key used by daring explorers.
+  components:
+  - type: EncryptionKey
+    channels:
+    - Expedition
+    defaultChannel: Expedition
+  - type: Sprite
+    layers:
+    - state: crypt_gray
+    - sprite: _Sunrise/Objects/Devices/expedition_key.rsi
+      state: expedition_label
+
+- type: entity
+  parent: BoxEncryptionKeyPassenger
+  id: BoxEncryptionKeyExpedition
+  name: expedition encryption key box
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: EncryptionKeyExpedition
+        amount: 4

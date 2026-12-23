@@ -14,3 +14,5 @@ ent-VendingMachineSalvageTicket = тикет-вендомат утилизато
     .desc = Обменивает тикеты утилизаторов на снаряжение.
 ent-VendingMachineMiningTicket = тикет-вендомат шахтёров
     .desc = Обменивает тикеты шахтёров на снаряжение.
+ent-SunriseVendingMachineMiningTicketWallmount = настенный тикет-вендомат шахтёров
+    .desc = { ent-VendingMachineMiningTicket.desc }

@@ -1303,6 +1303,22 @@
 
 # region Objective-specific
 - type: listing
+  id: UplinkResearchDataSiphon
+  name: uplink-research-data-siphon-name
+  description: uplink-research-data-siphon-desc
+  productEntity: SunriseResearchDataSiphon
+  categories:
+  - UplinkObjective
+  conditions:
+  - !type:ObjectiveUnlockCondition
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  - !type:BuyerWhitelistCondition
+    blacklist:
+      components:
+      - SurplusBundle
+
+- type: listing
   id: UplinkCoreExtractionToolbox
   name: uplink-core-extraction-toolbox-name
   description: uplink-core-extraction-toolbox-desc

@@ -788,7 +788,7 @@
   parent: CratePiratePrivateSecure
   id: CratePirateMagazineBoxImprovisedMagnum
   name: magazine box improvised magnum crate
-  description: Contains six magazine box improvised magnum items.
+  description: Contains six boxes of improvised magnum ammunition and two speedloaders.
   components:
   - type: StorageFill
     contents:
@@ -801,7 +801,7 @@
   parent: CratePiratePrivateSecure
   id: CratePirateMagazineBoxImprovisedPistol
   name: magazine box improvised pistol crate
-  description: Contains six magazine box improvised pistol items.
+  description: Contains six boxes of improvised pistol ammunition and three magazines each for pistols and SMGs.
   components:
   - type: StorageFill
     contents:
@@ -932,17 +932,6 @@
   parent: CratePiratePrivateSecure
   id: CratePirateMagazineChainGun
   name: chaingun magazine crate
-  description: Contains few chaingun magazines.
-  components:
-  - type: StorageFill
-    contents:
-      - id: MagazineChainGun
-        amount: 3
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  id: CratePirateMagazineChainGunImprovised
-  name: chaingun improvised magazine crate
   description: Contains few chaingun magazines.
   components:
   - type: StorageFill

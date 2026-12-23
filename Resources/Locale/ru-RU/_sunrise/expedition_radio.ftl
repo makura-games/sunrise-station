@@ -1,0 +1,14 @@
+chat-radio-expedition = Экспедиция
+ent-EncryptionKeyExpedition = ключ шифрования экспедиции
+    .desc = Ключ шифрования для связи исследователей в экспедиции.
+ent-BoxEncryptionKeyExpedition = коробка ключей шифрования экспедиции
+    .desc = Коробка с запасными ключами шифрования экспедиционного канала.
+station-beacon-ats = Автоматизированная торговая станция
+ent-DefaultStationBeaconATS = { ent-DefaultStationBeaconSupply }
+    .suffix = АТС
+    .desc = { ent-DefaultStationBeaconSupply.desc }
+id-card-console-job-unselected = Не выбрана
+ent-SunriseComputerIdExpedition = консоль ID-карт экспедиций
+    .desc = Консоль для настройки ID-карт утилизаторов и шахтёров.
+ent-SunriseExpeditionIdComputerCircuitboard = плата консоли ID-карт экспедиций
+    .desc = Печатная плата для консоли ID-карт экспедиций.

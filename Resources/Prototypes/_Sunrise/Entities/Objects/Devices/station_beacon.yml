@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: DefaultStationBeacon
   id: DefaultStationBeaconBlueShield
   suffix: Blue Shield
@@ -6,3 +6,14 @@
   - type: NavMapBeacon
     defaultText: station-beacon-blueshield
     color: "#00bfff"
+
+- type: entity
+  parent: DefaultStationBeaconSupply
+  id: DefaultStationBeaconATS
+  suffix: ATS
+  components:
+  - type: NavMapBeacon
+    defaultText: station-beacon-ats
+  - type: Tag
+    tags:
+    - NinjaBombingTargetBlacklist

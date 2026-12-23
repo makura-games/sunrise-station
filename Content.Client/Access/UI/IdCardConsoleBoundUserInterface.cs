@@ -25,10 +25,12 @@ namespace Content.Client.Access.UI
         {
             base.Open();
             List<ProtoId<AccessLevelPrototype>> accessLevels;
+            List<ProtoId<JobPrototype>>? allowedJobs = null; // Sunrise added - ограничение шаблонов должностей.
 
             if (EntMan.TryGetComponent<IdCardConsoleComponent>(Owner, out var idCard))
             {
                 accessLevels = idCard.AccessLevels;
+                allowedJobs = idCard.AllowedJobs; // Sunrise added
             }
             else
             {
@@ -36,7 +38,7 @@ namespace Content.Client.Access.UI
                 _idCardConsoleSystem.Log.Error($"No IdCardConsole component found for {EntMan.ToPrettyString(Owner)}!");
             }
 
-            _window = new IdCardConsoleWindow(this, _prototypeManager, accessLevels)
+            _window = new IdCardConsoleWindow(this, _prototypeManager, accessLevels, allowedJobs) // Sunrise edit - передаём допустимые должности.
             {
                 Title = EntMan.GetComponent<MetaDataComponent>(Owner).EntityName
             };

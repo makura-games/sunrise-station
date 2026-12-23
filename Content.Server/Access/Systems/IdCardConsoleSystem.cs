@@ -145,6 +145,26 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
         if (component.TargetIdSlot.Item is not { Valid: true } targetId || !PrivilegedIdIsAuthorized(uid, component, out var privilegedId))
             return;
 
+        // Sunrise added start - специализированная консоль не принимает чужие должности и доступы.
+        if (component.AllowedJobs is { } allowedJobs)
+        {
+            if (!newAccessList.All(component.AccessLevels.Contains))
+                return;
+
+            if (newJobProto is { } requestedJob)
+            {
+                if (!allowedJobs.Contains(requestedJob) || !ProtoMan.TryIndex(requestedJob, out var allowedJob))
+                    return;
+
+                newJobTitle = Loc.GetString(allowedJob.Name);
+            }
+            else
+            {
+                newJobTitle = Comp<IdCardComponent>(targetId).LocalizedJobTitle ?? string.Empty;
+            }
+        }
+        // Sunrise added end
+
         // Limit name and job title lengths
         var maxNameLength = _cfgManager.GetCVar(CCVars.MaxNameLength);
         var maxIdJobLength = _cfgManager.GetCVar(CCVars.MaxIdJobLength);
@@ -174,9 +194,9 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
         if ((!TryComp<StationRecordKeyStorageComponent>(targetId, out var keyStorage)
             || keyStorage.Key is not { } key
             || !_record.TryGetRecord<GeneralStationRecord>(key, out _))
-            && newJobProto != string.Empty)
+            && newJobProto is { } selectedJob && selectedJob != string.Empty) // Sunrise edit - пустой запрос не сбрасывает должность.
         {
-            Comp<IdCardComponent>(targetId).JobPrototype = newJobProto;
+            Comp<IdCardComponent>(targetId).JobPrototype = selectedJob; // Sunrise edit
         }
 
         if (!newAccessList.All(component.AccessLevels.Contains))

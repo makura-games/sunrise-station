@@ -37,9 +37,12 @@
       - state: green
       - sprite: _Sunrise/Objects/Specific/Mech/sec_pod.rsi
         state: sec_pod
-  - type: ConditionalSpawner
-    prototypes:
-      - MechSecPod
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:AllSelector
+      children:
+      - id: MechSecPod
+      - id: SunriseSecurityShipyardFlatpack
 
 - type: entity
   name: Paddy Spawner

@@ -1,0 +1,4 @@
+- type: entity
+  id: SunriseClothingHandsNoGloves
+  parent: ClothingHandsNoGloves
+  categories: [ HideSpawnMenu ]

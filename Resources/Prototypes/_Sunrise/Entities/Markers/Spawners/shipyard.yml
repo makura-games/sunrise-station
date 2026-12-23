@@ -1,0 +1,33 @@
+- type: entity
+  parent: MarkerBase
+  id: SunriseSalvageTicketShipyardSpawner
+  name: salvage ticket machine and shipyard flatpack spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _Sunrise/Structures/Machines/VendingMachines/salvage.rsi
+      state: off
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:AllSelector
+      children:
+      - id: VendingMachineSalvageTicket
+      - id: SunriseSalvageShipyardFlatpack
+
+- type: entity
+  parent: MarkerBase
+  id: SunriseMiningTicketShipyardSpawner
+  name: mining ticket machine and shipyard flatpack spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _Sunrise/Structures/Machines/VendingMachines/mining.rsi
+      state: off
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:AllSelector
+      children:
+      - id: VendingMachineMiningTicket
+      - id: SunriseMiningShipyardFlatpack

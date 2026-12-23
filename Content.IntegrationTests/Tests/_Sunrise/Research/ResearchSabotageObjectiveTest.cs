@@ -1,14 +1,16 @@
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._Sunrise.Objectives.Components;
-using Content.Server._Sunrise.Research.Events;
 using Content.Server.Objectives;
 using Content.Server.Objectives.Components;
+using Content.Server.Store.Conditions;
 using Content.Shared.Mind;
 using Content.Shared.Objectives.Components;
 using Content.Shared.Random;
 using Content.Shared.Research.Components;
 using Content.Shared.Research.Prototypes;
 using Content.Shared.Station.Components;
+using Content.Shared.Store;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -23,8 +25,36 @@ public sealed class ResearchSabotageObjectiveTest : GameTest
     private const string SecondaryTechnology = "SunriseTestObjectiveSecondary";
     private static readonly ProtoId<WeightedRandomPrototype> OtherObjectiveGroup = "TraitorObjectiveGroupOther";
     private static readonly ProtoId<WeightedRandomPrototype> SabotageObjectiveGroup = "TraitorObjectiveGroupSabotage";
+    private static readonly ProtoId<ListingPrototype> ResearchSiphonListing = "UplinkResearchDataSiphon";
 
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
+
+    [Test]
+    public async Task TheftObjectiveUnlocksFreeRelay()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var mindUid = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var mind = SEntMan.AddComponent<MindComponent>(mindUid);
+            var objective = SEntMan.SpawnEntity("SunriseStealResearchDataObjective", MapCoordinates.Nullspace);
+            var listing = SProtoMan.Index(ResearchSiphonListing);
+            var args = new ListingConditionArgs(mindUid, null, listing, SEntMan);
+            var unlock = listing.Conditions!.OfType<ObjectiveUnlockCondition>().Single();
+            var stock = listing.Conditions.OfType<ListingLimitedStockCondition>().Single();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(unlock.Condition(args), Is.False);
+                Assert.That(stock.Stock, Is.EqualTo(1));
+                Assert.That(listing.ProductEntity.ToString(), Is.EqualTo("SunriseResearchDataSiphon"));
+                Assert.That(listing.Categories, Does.Contain(new ProtoId<StoreCategoryPrototype>("UplinkObjective")));
+                Assert.That(listing.OriginalCost, Is.Empty);
+            });
+
+            mind.Objectives.Add(objective);
+            Assert.That(unlock.Condition(args), Is.True);
+        });
+    }
 
     [TestPrototypes]
     private const string Prototypes = """
@@ -76,7 +106,7 @@ public sealed class ResearchSabotageObjectiveTest : GameTest
         {
             Assert.Multiple(() =>
             {
-                Assert.That(target, Is.InRange(3, 10));
+                Assert.That(target, Is.InRange(5, 14));
                 Assert.That(objectives.GetProgress(objectiveUid, (mindUid, mind)),
                     Is.EqualTo(2f / target).Within(0.0001f));
             });
@@ -88,7 +118,7 @@ public sealed class ResearchSabotageObjectiveTest : GameTest
     {
         var map = await Pair.CreateTestMap();
         EntityUid theftRequirementUid = default;
-        EntityUid overheatRequirementUid = default;
+        EntityUid fullRequirementUid = default;
         EntityUid mindUid = default;
         EntityUid serverUid = default;
         MindComponent mind = default!;
@@ -102,8 +132,8 @@ public sealed class ResearchSabotageObjectiveTest : GameTest
             var theftRequirement = SEntMan.AddComponent<ResearchServerObjectiveRequirementComponent>(theftRequirementUid);
             theftRequirement.AllowLimitedServers = true;
 
-            overheatRequirementUid = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            SEntMan.AddComponent<ResearchServerObjectiveRequirementComponent>(overheatRequirementUid);
+            fullRequirementUid = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.AddComponent<ResearchServerObjectiveRequirementComponent>(fullRequirementUid);
 
             var stationUid = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             var stationMember = SEntMan.AddComponent<StationMemberComponent>(map.Grid.Owner);
@@ -117,11 +147,11 @@ public sealed class ResearchSabotageObjectiveTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(CheckRequirement(theftRequirementUid, mindUid, mind), Is.True);
-                Assert.That(CheckRequirement(overheatRequirementUid, mindUid, mind), Is.False);
+                Assert.That(CheckRequirement(fullRequirementUid, mindUid, mind), Is.False);
             });
 
             database.MaximumTechnologyTier = null;
-            Assert.That(CheckRequirement(overheatRequirementUid, mindUid, mind), Is.True);
+            Assert.That(CheckRequirement(fullRequirementUid, mindUid, mind), Is.True);
 
             SEntMan.RemoveComponent<StationMemberComponent>(map.Grid.Owner);
         });
@@ -131,71 +161,31 @@ public sealed class ResearchSabotageObjectiveTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(CheckRequirement(theftRequirementUid, mindUid, mind), Is.False);
-                Assert.That(CheckRequirement(overheatRequirementUid, mindUid, mind), Is.False);
+                Assert.That(CheckRequirement(fullRequirementUid, mindUid, mind), Is.False);
             });
         });
     }
 
     [Test]
-    public async Task OverheatStartCompletesEveryExistingObjective()
+    public async Task TheftObjectiveHasIncreasedWeight()
     {
-        var objectives = Server.System<ObjectivesSystem>();
-        EntityUid firstObjective = default;
-        EntityUid secondObjective = default;
-        EntityUid mindUid = default;
-        MindComponent mind = default!;
-
-        await Server.WaitPost(() =>
-        {
-            mindUid = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            mind = SEntMan.AddComponent<MindComponent>(mindUid);
-            firstObjective = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            secondObjective = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            SEntMan.AddComponent<OverheatResearchServerConditionComponent>(firstObjective);
-            SEntMan.AddComponent<OverheatResearchServerConditionComponent>(secondObjective);
-
-            var started = new ResearchServerOverheatStartedEvent(EntityUid.Invalid);
-            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref started);
-        });
-
-        await Server.WaitAssertion(() =>
-        {
-            Assert.Multiple(() =>
-            {
-                Assert.That(objectives.GetProgress(firstObjective, (mindUid, mind)), Is.EqualTo(1f));
-                Assert.That(objectives.GetProgress(secondObjective, (mindUid, mind)), Is.EqualTo(1f));
-            });
-        });
-    }
-
-    [Test]
-    public async Task ObjectivePrototypesAreMutuallyExclusiveAndWeighted()
-    {
-        string[] theftBlacklist = [];
-        string[] overheatBlacklist = [];
         float theftWeight = 0;
-        float overheatWeight = 0;
+        bool hasOverheat = false;
 
         await Server.WaitPost(() =>
         {
-            var theft = SEntMan.SpawnEntity("SunriseStealResearchDataObjective", MapCoordinates.Nullspace);
-            var overheat = SEntMan.SpawnEntity("SunriseOverheatResearchServerObjective", MapCoordinates.Nullspace);
-            theftBlacklist = SEntMan.GetComponent<ObjectiveBlacklistRequirementComponent>(theft).Blacklist.Components;
-            overheatBlacklist = SEntMan.GetComponent<ObjectiveBlacklistRequirementComponent>(overheat).Blacklist.Components;
             var otherGroup = SProtoMan.Index(OtherObjectiveGroup);
             var sabotageGroup = SProtoMan.Index(SabotageObjectiveGroup);
             theftWeight = otherGroup.Weights["SunriseStealResearchDataObjective"];
-            overheatWeight = sabotageGroup.Weights["SunriseOverheatResearchServerObjective"];
+            hasOverheat = sabotageGroup.Weights.ContainsKey("SunriseOverheatResearchServerObjective");
         });
 
         await Server.WaitAssertion(() =>
         {
             Assert.Multiple(() =>
             {
-                Assert.That(theftBlacklist, Does.Contain("OverheatResearchServerCondition"));
-                Assert.That(overheatBlacklist, Does.Contain("StealResearchDataCondition"));
-                Assert.That(theftWeight, Is.EqualTo(1));
-                Assert.That(overheatWeight, Is.EqualTo(0.1f));
+                Assert.That(theftWeight, Is.EqualTo(2));
+                Assert.That(hasOverheat, Is.False);
             });
         });
     }

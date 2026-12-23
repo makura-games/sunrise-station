@@ -254,3 +254,12 @@
     - TicketConsumeables
     currencyWhitelist:
     - SalvageTicket
+
+- type: entity
+  parent: [BaseWallmountMachine, VendingMachineMiningTicket]
+  id: SunriseVendingMachineMiningTicketWallmount
+  name: wall-mounted mining ticket machine
+  description: Exchanges miner tickets for equipment.
+  components:
+  - type: Sprite
+    drawdepth: WallMountedItems

@@ -23,6 +23,16 @@
   group: pirateMarket
 
 - type: cargoProduct
+  id: PirateMarketMagChainGunImprovised
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: WeaponMachineGunLCG
+  cost: 2500
+  category: pirateproduct-category-name-ammo
+  group: pirateMarket
+
+- type: cargoProduct
   id: PirateMarketDisposableLauncherSmoke
   icon:
     sprite: _Sunrise/Objects/Weapons/Guns/Launchers/disposal_rocket_launcher.rsi

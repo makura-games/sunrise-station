@@ -1,0 +1,12 @@
+ent-SunriseCratePirateImprovisedRifleAmmo = improvised rifle ammunition crate
+    .desc = Contains three improvised rifle magazines and two boxes of improvised rifle ammunition.
+ent-SunriseCratePirateSkm24Ammo = 7.62mm ammunition crate
+    .desc = Contains standard and FMJ magazines and ammunition for the SKM-24.
+ent-SunriseCratePirateSkm28Ammo = 7.62mmR ammunition crate
+    .desc = Contains standard and extended Dragunov magazines and 7.62mmR ammunition.
+ent-SunriseCratePiratePpshAmmo = PPSH ammunition crate
+    .desc = Contains standard and drum magazines and ammunition for the PPSH.
+ent-SunriseCratePirateType88Ammo = Type 88 ammunition crate
+    .desc = Contains standard, hollow-point and armor-piercing 13mm magazines and ammunition boxes.
+ent-SunriseCratePirateIk30Ammo = IK-30 ammunition crate
+    .desc = Contains six laser magazines for the IK-30.

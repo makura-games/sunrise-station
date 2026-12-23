@@ -14,3 +14,5 @@ ent-VendingMachineSalvageTicket = salvager ticket vendor
     .desc = Exchanges salvager tickets for equipment.
 ent-VendingMachineMiningTicket = miner ticket vendor
     .desc = Exchanges miner tickets for equipment.
+ent-SunriseVendingMachineMiningTicketWallmount = wall-mounted miner ticket vendor
+    .desc = { ent-VendingMachineMiningTicket.desc }

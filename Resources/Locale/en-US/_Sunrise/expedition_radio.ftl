@@ -1,0 +1,14 @@
+chat-radio-expedition = Expedition
+ent-EncryptionKeyExpedition = expedition encryption key
+    .desc = An encryption key used by daring explorers.
+ent-BoxEncryptionKeyExpedition = expedition encryption key box
+    .desc = A box of spare expedition encryption keys.
+station-beacon-ats = Automated Trade Station
+ent-DefaultStationBeaconATS = { ent-DefaultStationBeaconSupply }
+    .suffix = ATS
+    .desc = { ent-DefaultStationBeaconSupply.desc }
+id-card-console-job-unselected = No preset selected
+ent-SunriseComputerIdExpedition = expedition ID card computer
+    .desc = Programs ID cards for salvagers and miners.
+ent-SunriseExpeditionIdComputerCircuitboard = expedition ID card computer board
+    .desc = A computer printed circuit board for an expedition ID card console.

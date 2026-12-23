@@ -64,6 +64,14 @@
   name: mining headset
   description: Headset used by shaft miners.
   components:
+  # Sunrise added start - отдельный канал экспедиций для шахтёров
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCargo
+      - EncryptionKeyCommon
+      - EncryptionKeyExpedition
+  # Sunrise added end
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/mining.rsi # Sunrise-Edit
   - type: Clothing

@@ -313,6 +313,19 @@
   id: EnergyCutlass
   description: An exotic energy weapon.
   components:
+  # Sunrise added start - включённая сабля работает как лом
+  - type: ComponentToggler
+    components:
+    - type: Tool
+      qualities:
+      - Slicing
+      - Prying
+    - type: Prying
+    - type: DisarmMalus
+      malus: 0.6
+    - type: Execution
+      doAfterDuration: 4.0
+  # Sunrise added end
   - type: ItemToggleExaminableStatus
   - type: ItemToggleMeleeWeapon
     activatedDamage:

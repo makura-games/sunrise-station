@@ -61,7 +61,6 @@ entities:
     - type: MetaData
       name: PRT-PIRATE COVE
     - type: Transform
-      parent: invalid
       pos: 1,1
     - type: MapGrid
       chunks:
@@ -497,6 +496,7 @@ entities:
     - type: RadiationGridResistance
     - type: IFF
       flags: HideLabel
+      color: '#0F0F0F4B'
     - type: ExplosionAirtightGrid
     - type: NavigatorCartridge
     - type: NavMap

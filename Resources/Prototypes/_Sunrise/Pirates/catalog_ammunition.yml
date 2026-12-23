@@ -1,16 +1,65 @@
 # Каталог пиратского карго, сгруппированный по типу товаров.
 
 # region Доступно сразу — pirateMarket
-
 - type: cargoProduct
-  id: PirateMarketMagChainGunImprovised
+  id: SunrisePirateMarketImprovisedPistolAmmo
   icon:
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
-  product: CratePirateMagazineChainGunImprovised
+  product: CratePirateMagazineBoxImprovisedPistol
+  cost: 650
+  category: pirateproduct-category-name-ammo
+  group: pirateMarket
+
+- type: cargoProduct
+  id: SunrisePirateMarketImprovisedMagnumAmmo
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateMagazineBoxImprovisedMagnum
+  cost: 600
+  category: pirateproduct-category-name-ammo
+  group: pirateMarket
+
+- type: cargoProduct
+  id: SunrisePirateMarketImprovisedRifleAmmo
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateMagazineBoxImprovisedRifle
+  cost: 600
+  category: pirateproduct-category-name-ammo
+  group: pirateMarket
+
+- type: cargoProduct
+  id: SunrisePirateMarketImprovisedShotgunAmmo
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateMagazineBoxImprovisedShotgun
+  cost: 400
+  category: pirateproduct-category-name-ammo
+  group: pirateMarket
+
+- type: cargoProduct
+  id: SunrisePirateMarketImprovisedLightRifleMagazine
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: SunriseCratePirateImprovisedRifleAmmo
+  cost: 200
+  category: pirateproduct-category-name-ammo
+  group: pirateMarket
+
+- type: cargoProduct
+  id: PirateMarketMagChainGun
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: CratePirateMagazineChainGun
   cost: 2500
   category: pirateproduct-category-name-ammo
-  group: pirateMarketPirate
+  group: pirateMarket
 
 - type: cargoProduct
   id: PirateMarketMagSMGRubber
@@ -94,6 +143,26 @@
 # endregion
 
 # region Открывается на 3-м ранге — pirateMarketPirate
+
+- type: cargoProduct
+  id: SunrisePirateMarketLightRifleMagazine
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: SunriseCratePirateSkm24Ammo
+  cost: 1600
+  category: pirateproduct-category-name-ammo
+  group: pirateMarketPirate
+
+- type: cargoProduct
+  id: SunrisePirateMarketDragunovMagazine
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: SunriseCratePirateSkm28Ammo
+  cost: 1750
+  category: pirateproduct-category-name-ammo
+  group: pirateMarketPirate
 
 - type: cargoProduct
   id: PirateMarketMagChestCannonBall
@@ -188,16 +257,6 @@
   product: SunriseCratePirateRocket120mm
   cost: 4000
   category: pirateproduct-category-name-shipbuilding
-  group: pirateMarketPirate
-
-- type: cargoProduct
-  id: PirateMarketMagChainGun
-  icon:
-    sprite: Structures/Storage/Crates/piratechest.rsi
-    state: crate_icon
-  product: CratePirateMagazineChainGun
-  cost: 7500
-  category: pirateproduct-category-name-ammo
   group: pirateMarketPirate
 
 - type: cargoProduct
@@ -365,6 +424,36 @@
 # endregion
 
 # region Открывается на 6-м ранге — pirateMarketFreelance
+
+- type: cargoProduct
+  id: SunrisePirateMarketIk30Magazine
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: SunriseCratePirateIk30Ammo
+  cost: 120
+  category: pirateproduct-category-name-ammo
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: SunrisePirateMarketPpshMagazine
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: SunriseCratePiratePpshAmmo
+  cost: 1800
+  category: pirateproduct-category-name-ammo
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: SunrisePirateMarketType88Magazine
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: SunriseCratePirateType88Ammo
+  cost: 2850
+  category: pirateproduct-category-name-ammo
+  group: pirateMarketFreelance
 
 - type: cargoProduct
   id: SunrisePirateMarketRocket120mmLongFlight

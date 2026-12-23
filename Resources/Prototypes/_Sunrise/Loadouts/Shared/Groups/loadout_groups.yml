@@ -437,7 +437,6 @@
   - GlockBox
   - MK58Box
   - MK58GoldBox
-  - InspectorRevolverBox
   - SunriseLaserPistol
   - WeaponDisabler
 
@@ -461,7 +460,6 @@
   - CadetWeaponGlockBox
   - CadetWeaponMK58Box
   - MK58GoldBox
-  - InspectorRevolverBox
   - CadetWeaponMiniEnergyGun
   - CadetWeaponDisabler
 
@@ -486,7 +484,6 @@
   - GlockBox
   - MK58Box
   - MK58GoldBox
-  - InspectorRevolverBox
   - SunriseLaserPistol
   - CadetWeaponMiniEnergyGun
   - WeaponDisabler
