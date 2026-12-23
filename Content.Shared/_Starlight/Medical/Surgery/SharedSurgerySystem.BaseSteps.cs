@@ -246,7 +246,6 @@ public abstract partial class SharedSurgerySystem
 
         if (_net.IsServer && TryComp(step, out MetaDataComponent? meta))
         {
-            // Sunrise edit - локализация сообщения о начале хирургического этапа
             var message = Loc.GetString("surgery-step-start", ("surgeon", user), ("step", meta.EntityName.ToLower()));
             _popup.PopupEntity(message, part, PopupType.LargeCaution);
         }
