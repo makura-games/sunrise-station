@@ -110,7 +110,7 @@ public sealed partial class GrabFinisherSystem : EntitySystem
         if (!spear)
         {
             var embedded = EnsureComp<EmbeddableProjectileComponent>(weapon);
-            _transform.SetWorldRotation(weapon, direction.ToAngle());
+            _transform.SetWorldPositionRotation(weapon, Transform(target).WorldPosition, direction.ToAngle());
             _projectile.EmbedGrabWeapon(weapon, target, user, embedded);
         }
         _stun.TryKnockdown(target, TimeSpan.FromSeconds(2), force: true, drop: false);
@@ -170,9 +170,6 @@ public sealed partial class GrabFinisherSystem : EntitySystem
         if (!TryGetHardGrabTarget(user, out var target, out var pulled) || !_doors.TryClose(doorUid, door, user))
             return;
 
-        if (TryComp<DoorBoltComponent>(doorUid, out var bolts))
-            _doors.SetBoltsDown((doorUid, bolts), true, user);
-
         _pull.TryStopPull(target, pulled, user);
         _popup.PopupEntity(Loc.GetString("sunrise-grab-door-user"), target, user, PopupType.LargeCaution);
         _popup.PopupEntity(Loc.GetString("sunrise-grab-door-target"), target, target, PopupType.LargeCaution);
@@ -185,11 +182,18 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             || !_storage.TryCloseStorage(storageUid, user))
             return;
 
-        _pull.TryStopPull(target, pulled, user);
-        if (!storage.Contents.Contains(target))
-            _storage.Insert(target, storageUid, storage);
+        var alreadyInserted = storage.Contents.Contains(target);
+        if (!alreadyInserted && !_storage.CanInsert(target, storageUid, storage))
+            return;
+
+        if (!_pull.TryStopPull(target, pulled, user))
+            return;
+
+        if (!alreadyInserted && !_storage.Insert(target, storageUid, storage))
+            return;
+
         if (TryComp<LockComponent>(storageUid, out var lockComp))
-            _locks.Lock(storageUid, user, lockComp);
+            _locks.TryLock(storageUid, user, lockComp);
 
         _popup.PopupEntity(Loc.GetString("sunrise-grab-storage-user"), target, user, PopupType.LargeCaution);
         _popup.PopupEntity(Loc.GetString("sunrise-grab-storage-target"), target, target, PopupType.LargeCaution);

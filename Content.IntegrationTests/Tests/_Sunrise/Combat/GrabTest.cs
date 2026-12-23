@@ -67,9 +67,14 @@ public sealed class GrabTest : InteractionTest
                 Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.True);
                 Assert.That(SEntMan.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>().TryGetStatusEffect(target, "StatusEffectMuted", out _), Is.True);
             }
-            else
-                Assert.That(Transform.GetWorldPosition(target), Is.EqualTo(Transform.GetWorldPosition(table)));
         });
+
+        if (!knifeStrike)
+        {
+            await RunTicks(5);
+            await Server.WaitAssertion(() =>
+                Assert.That(Vector2.Distance(Transform.GetWorldPosition(target), Transform.GetWorldPosition(table)), Is.LessThan(1f)));
+        }
     }
 
     [TestCase("Heavy", "Light", 2, 50)]

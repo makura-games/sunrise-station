@@ -37,7 +37,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
     private void OnHit(Entity<ThrownItemComponent> ent, ref ThrowDoHitEvent args)
     {
-        if (ent.Comp == args.Component && ent.Comp.SunriseCombatImpact)
+        if (ent.Comp == args.Component && ent.Comp.SunriseCombatImpact && ent.Comp.SunriseGrabContacts != null)
             TryImpact(ent, args.Target);
     }
 
