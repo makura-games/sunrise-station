@@ -1,11 +1,21 @@
+preset raw;
 blend_mode none;
 light_mode unshaded;
 
-// Вырезает из маски блеска всё, что стоит на полу поверх него.
+// Передаём байты координаты без цветокоррекции и без смены шейдера для каждого спрайта.
+varying highp vec3 marker;
+
+void vertex()
+{
+    VERTEX = pixel_snap(apply_mvp(VERTEX));
+    marker = modulate.rgb;
+}
+
 void fragment()
 {
     if (zTexture(UV).a < 0.5)
         discard;
 
-    COLOR = vec4(0.0);
+    // Под спрайтом нет блеска даже при выключенных отражениях.
+    COLOR = vec4(marker, 0.0);
 }

@@ -1,5 +1,7 @@
+using Content.Client._Sunrise.Options;
 using Content.Shared._Sunrise.Localization;
 using Robust.Client.Input;
+using Robust.Shared.Configuration;
 using Robust.Shared.Input;
 using Robust.Shared.IoC;
 using Robust.Shared.Localization;
@@ -39,6 +41,10 @@ public sealed class SunriseClientEntry
 
     public static void PostInit()
     {
+        var cfg = IoCManager.Resolve<IConfigurationManager>();
+        if (GraphicsSettingsMigration.TryApply(cfg))
+            cfg.SaveToFile();
+
 #if SUNRISE_PRIVATE
         IoCManager.Resolve<ISharedAccountBindingsManager>().Initialize();
         IoCManager.Resolve<ISharedSponsorsManager>().Initialize();

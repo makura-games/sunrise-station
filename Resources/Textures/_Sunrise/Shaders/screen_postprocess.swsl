@@ -2,10 +2,12 @@ light_mode unshaded;
 blend_mode none;
 
 uniform sampler2D SCREEN_TEXTURE;
+uniform sampler2D WORLD_TEXTURE;
 uniform sampler2D LIGHT_TEXTURE;
 uniform sampler2D BLOOM_TEXTURE;
 uniform sampler2D HEAT_TEXTURE;
 uniform sampler2D WET_TEXTURE;
+uniform sampler2D REFLECTION_STRIP;
 uniform sampler2D FOV_TEXTURE;
 // Маска окклюдеров в размере экрана: 1 внутри стены. Нужна только при softFov > 0.
 uniform sampler2D WALL_TEXTURE;
@@ -22,6 +24,10 @@ uniform highp float haze;
 uniform highp float gloss;
 // 1, если BLOOM_TEXTURE содержит свечение этого кадра и лампы можно отражать в полу.
 uniform highp float glossGlow;
+// Высота кадра относительно дополнительной полосы и расширенных масок.
+uniform highp float stripScale;
+uniform highp float wetScale;
+uniform highp float bloomScale;
 uniform highp vec2 worldOrigin;
 uniform highp vec2 worldAxisX;
 uniform highp vec2 worldAxisY;
@@ -177,6 +183,41 @@ highp float softFovVisibility(highp vec2 diff)
     return smoothstep(0.0, 1.0, around);
 }
 
+// Все слои одного спрайта несут одну ось отражения. RG хранят номер строки от низа маски.
+highp float reflectionAxis(highp vec2 uv)
+{
+    highp vec3 marker = texture2D(WET_TEXTURE, vec2(uv.x, uv.y * wetScale)).rgb;
+    if (marker.b < 0.5)
+        return 0.0;
+
+    highp vec2 row = floor(marker.rg * 255.0 + 0.5);
+    return dot(row, vec2(1.0, 256.0)) * SCREEN_PIXEL_SIZE.y;
+}
+
+highp vec4 reflectionColor(highp vec2 uv)
+{
+    if (uv.y < 1.0)
+        return zTextureSpec(WORLD_TEXTURE, uv);
+
+    return zTextureSpec(REFLECTION_STRIP, vec2(uv.x, (uv.y - 1.0) * stripScale));
+}
+
+highp vec4 floorReflection(highp vec2 pos, highp float edge)
+{
+    highp vec2 uv = vec2(pos.x, edge * 2.0 - pos.y);
+    // Сохраняем просветы между ногами и не берём цвет перекрывшего спрайта.
+    if (uv.y * wetScale >= 1.0 || reflectionAxis(uv) != edge)
+        return vec4(0.0);
+
+    highp float depth = (edge - pos.y) * length(worldAxisY);
+    highp vec2 blur = vec2((0.012 + depth * 0.025) / length(worldAxisX), depth * 0.02 / length(worldAxisY));
+    // Видимость проверяем на полу. Источник за углом может отражаться целиком.
+    highp vec4 image = reflectionColor(uv);
+    image.rgb = image.rgb * 0.5 + (reflectionColor(uv + blur).rgb + reflectionColor(uv - blur).rgb) * 0.25;
+    image.a = step(0.25, image.a) * (1.0 - smoothstep(0.25, 1.35, depth));
+    return image;
+}
+
 void fragment()
 {
     highp vec2 world = worldOrigin + worldAxisX * Pos.x + worldAxisY * Pos.y;
@@ -244,38 +285,52 @@ void fragment()
         }
     }
 
-    if (gloss > 0.0 && lightAvailable > 0.5)
+    if (gloss > 0.0 && glossGlow > 0.5)
     {
-        highp float wet = texture2D(WET_TEXTURE, Pos).a * gloss * onScreen;
+        highp float wet = texture2D(WET_TEXTURE, vec2(Pos.x, Pos.y * wetScale)).a * gloss * onScreen;
         if (wet > 0.003)
         {
-            highp vec3 reflected = texture2D(LIGHT_TEXTURE, Pos).rgb * 0.12;
-
-            // Лампы выше по экрану отражаются вытянутыми вниз, как фонари на мокрой улице.
-            if (glossGlow > 0.5)
+            highp float tileHeight = 1.0 / length(worldAxisY);
+            highp float sway = sin(world.y * 14.0 + time * 2.3) * 0.05 / length(worldAxisX);
+            highp vec3 mirrored = vec3(0.0);
+            highp float contact = 0.0;
+            for (int i = 1; i <= 12; i++)
             {
-                highp float stepUp = 0.12 / length(worldAxisY);
-                highp float sway = sin(world.y * 14.0 + time * 2.3) * 0.05 / length(worldAxisX);
-                highp vec3 mirrored = vec3(0.0);
-                for (int i = 1; i <= 12; i++)
+                highp float fi = float(i);
+                highp vec2 probe = Pos + vec2(sway * fi / 12.0, 0.12 * tileHeight * fi);
+                mirrored += texture2D(BLOOM_TEXTURE, vec2(probe.x, probe.y * bloomScale)).rgb * (1.0 - fi / 13.0);
+                if (stripScale > 0.0 && contact == 0.0)
                 {
-                    highp float fi = float(i);
-                    highp vec2 probe = Pos + vec2(sway * fi / 12.0, stepUp * fi);
-                    mirrored += texture2D(BLOOM_TEXTURE, probe).rgb * (1.0 - fi / 13.0);
+                    // В первом тайле шаг 4 пикселя спрайта, чтобы не пропускать тонкие части.
+                    // Дальше ищем поднятые руки и голову с шагом 6 пикселей.
+                    highp float distanceUp = fi * 0.125 + max(fi - 8.0, 0.0) * 0.0625;
+                    highp float y = Pos.y + distanceUp * tileHeight;
+                    if (y * wetScale < 1.0)
+                    {
+                        highp float axis = reflectionAxis(vec2(Pos.x, y));
+                        if (axis > Pos.y)
+                            contact = axis;
+                    }
                 }
-
-                // Сумма весов равна 6.
-                reflected += mirrored * (2.5 / 6.0);
             }
 
+            highp float strength = wet * visible;
+            if (contact > 0.0)
+            {
+                // Смешиваем с полом и тёмные, и светлые силуэты. Рябь влияет только на блики.
+                highp vec4 sprite = floorReflection(Pos, contact);
+                color = mix(color, sprite.rgb * 0.3, sprite.a * strength * 0.9);
+            }
+
+            // Добавляем только блики от источников света. Сумма весов равна 6.
             highp float ripple = 0.8 + 0.2 * sin(world.x * 5.0 + world.y * 2.0 + time * 0.8) * sin(world.y * 4.0 - time * 0.6);
-            color += reflected * ripple * wet * visible;
+            color += mirrored * (2.5 / 6.0) * strength * ripple;
         }
     }
 
     if (bloom > 0.0)
     {
-        highp vec3 halo = texture2D(BLOOM_TEXTURE, Pos).rgb * bloom * visible;
+        highp vec3 halo = texture2D(BLOOM_TEXTURE, vec2(Pos.x, Pos.y * bloomScale)).rgb * bloom * visible;
         // Screen-смешивание не даёт ореолу выжечь цвет в белый.
         color = 1.0 - (1.0 - color) * (1.0 - clamp(halo, 0.0, 1.0));
     }

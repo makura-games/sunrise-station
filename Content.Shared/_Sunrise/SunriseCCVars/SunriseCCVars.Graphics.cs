@@ -5,6 +5,12 @@ namespace Content.Shared._Sunrise.SunriseCCVars;
 public sealed partial class SunriseCCVars
 {
     /// <summary>
+    /// Последняя версия сброса графики, применённая в этом клиентском профиле.
+    /// </summary>
+    public static readonly CVarDef<int> GraphicsSettingsVersion =
+        CVarDef.Create("sunrise.graphics_settings_version", 0, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     /// Включает свечение вокруг ламп, экранов и других светящихся объектов.
     /// </summary>
     public static readonly CVarDef<bool> LightBloomEnabled =
@@ -141,6 +147,12 @@ public sealed partial class SunriseCCVars
 
     public static readonly CVarDef<float> FloorGlossStrength =
         CVarDef.Create("sunrise.floor_gloss_strength", 0.6f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Добавляет отражения видимых спрайтов на полированный пол и лужи при включённых бликах.
+    /// </summary>
+    public static readonly CVarDef<bool> FloorReflections =
+        CVarDef.Create("sunrise.floor_reflections", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
     /// Растушёвывает край поля зрения, чтобы граница черноты за стенами не была резкой линией.

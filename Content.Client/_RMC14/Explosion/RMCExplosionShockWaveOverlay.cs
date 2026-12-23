@@ -28,6 +28,7 @@ public sealed partial class RMCExplosionShockWaveOverlay : Overlay, IEntityEvent
 
     public RMCExplosionShockWaveOverlay()
     {
+        ZIndex = -131; // Sunrise added - используем маску FOV до смены целей отрисовки в ScreenPostProcessOverlay.
         IoCManager.InjectDependencies(this);
         _shader = _prototypeManager.Index<ShaderPrototype>(_shockWave).Instance().Duplicate();
     }

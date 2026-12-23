@@ -6,6 +6,8 @@ blend_mode none;
 
 uniform sampler2D LIGHT_TEXTURE;
 uniform highp vec2 targetSize;
+// Карта стен и маска станции выходят за кадр на длину луча звёздного света.
+uniform highp vec2 fieldSize;
 // Дальность луча в пикселях этой цели.
 uniform highp float maxDistance;
 uniform lowp int rays;
@@ -15,9 +17,10 @@ uniform sampler2D HISTORY_TEXTURE;
 uniform highp float historyWeight;
 // Доля отражённого света у стены, которую стена отбрасывает обратно.
 uniform highp float feedback;
-// Светящиеся спрайты в пикселях этой цели, чёрное там, где ничего не светится.
-uniform sampler2D EMISSION_TEXTURE;
-uniform highp float emissionGain;
+// Звёздный свет лежит на прозрачных тайлах и не прерывает поиск стены.
+uniform sampler2D STENCIL_TEXTURE;
+uniform highp vec3 starlight;
+uniform highp float pixelsPerTile;
 // Цвета поверхностей; альфа 0 там, где цвет неизвестен.
 uniform sampler2D ALBEDO_TEXTURE;
 // Насколько цвет стены окрашивает отброшенный ею свет, от 0 до 1.
@@ -47,15 +50,25 @@ highp float ign(highp vec2 p)
     return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
 
+// Для расстояния нужна независимая фаза. Вторая решётка IGN поверх угловой
+// даёт движущиеся диагональные полосы на границе звёздного света.
+highp float sampleOffset(highp vec2 pixel)
+{
+    highp vec3 seed = fract(pixel.xyx * 0.1031);
+    seed += dot(seed, seed.yzx + 33.33);
+    return fract((seed.x + seed.y) * seed.z);
+}
+
 highp float wallDistance(highp vec2 p, out highp vec2 wall)
 {
     // Привязка к центру пикселя: смешивание двух семян указало бы куда-то между ними.
-    highp vec4 seed = texture2D(TEXTURE, (floor(p) + 0.5) / targetSize);
-    wall = seed.xy;
+    highp vec2 padding = (fieldSize - targetSize) * 0.5;
+    highp vec4 seed = texture2D(TEXTURE, (floor(p) + 0.5 + padding) / fieldSize);
+    wall = seed.xy - padding;
     if (seed.x < 0.25)
         return maxDistance;
 
-    return distance(seed.xy, p);
+    return distance(wall, p);
 }
 
 void fragment()
@@ -66,13 +79,16 @@ void fragment()
     highp float count = float(rays);
     highp float escaped = 0.0;
     highp vec3 floorSum = vec3(0.0);
+    highp float sky = 0.0;
 
     // Стены получают свет от wall bleed движка. Без раннего return: тело встраивается в main().
-    bool isFloor = wallDistance(origin, wall) >= 0.5;
+    highp float nearest = wallDistance(origin, wall);
+    bool isFloor = nearest >= 0.5;
     if (isFloor)
     {
-        // Шаги по золотому сечению равномерно покрывают круг за несколько кадров.
-        highp float jitter = fract(ign(origin) + frame * 0.61803398875);
+        // Шаги 5 и 7 взаимно просты с периодом 16. Каждая координата обходит все 16 фаз за цикл.
+        highp float jitter = fract(ign(origin) + frame * (5.0 / 16.0));
+        highp float offset = fract(sampleOffset(origin) + frame * (7.0 / 16.0));
 
         for (int i = 0; i < MAX_RAYS; i++)
         {
@@ -81,12 +97,15 @@ void fragment()
 
             highp float angle = (float(i) + jitter) / count * TAU;
             highp vec2 dir = vec2(cos(angle), sin(angle));
-            highp float travelled = 0.0;
+            // Первый шаг общий для всех направлений, расстояние до стены уже известно.
+            highp float travelled = min(max(nearest - 0.5, 1.0), maxDistance);
 
-            for (int j = 0; j < MAX_STEPS; j++)
+            for (int j = 1; j < MAX_STEPS; j++)
             {
+                if (travelled >= maxDistance)
+                    break;
                 highp vec2 p = origin + dir * travelled;
-                if (p.x < 0.0 || p.y < 0.0 || p.x >= targetSize.x || p.y >= targetSize.y)
+                if (starlight.b <= 0.0 && (p.x < 0.0 || p.y < 0.0 || p.x >= targetSize.x || p.y >= targetSize.y))
                 {
                     escaped += 1.0;
                     break;
@@ -95,6 +114,14 @@ void fragment()
                 highp float d = wallDistance(p, wall);
                 if (d < 1.0)
                 {
+                    // Стена за экраном преграждает путь звёздному свету. Значений
+                    // карты освещения и истории для неё нет.
+                    if (wall.x < 0.0 || wall.y < 0.0 || wall.x >= targetSize.x || wall.y >= targetSize.y)
+                    {
+                        escaped += 1.0;
+                        break;
+                    }
+
                     highp vec3 bounced = texture2D(LIGHT_TEXTURE, wall / targetSize).rgb;
                     if (surfaceTint > 0.0)
                     {
@@ -104,9 +131,6 @@ void fragment()
                         bounced *= after > 0.0001 ? before / after : 0.0;
                     }
 
-                    if (emissionGain > 0.0)
-                        bounced += texture2D(EMISSION_TEXTURE, wall / targetSize).rgb * emissionGain;
-
                     if (feedback > 0.0)
                     {
                         // Пол перед стеной, где лежит отражённый свет прошлого кадра.
@@ -115,20 +139,27 @@ void fragment()
                         bounced += previous.rgb * feedback;
                     }
 
-                    sum += bounced;
+                    // Плавно гасим последний участок луча вместо скачка на пределе дальности.
+                    sum += bounced * (1.0 - smoothstep(0.75 * maxDistance, maxDistance, travelled));
                     break;
                 }
 
-                highp float stepLength = min(max(d - 0.5, 1.0), maxDistance - travelled);
-                if (floorBounce > 0.0)
-                {
-                    highp float exitX = dir.x > 0.0 ? (targetSize.x - p.x) / dir.x
-                        : dir.x < 0.0 ? -p.x / dir.x : maxDistance;
-                    highp float exitY = dir.y > 0.0 ? (targetSize.y - p.y) / dir.y
-                        : dir.y < 0.0 ? -p.y / dir.y : maxDistance;
-                    highp float inside = clamp(min(exitX, exitY), 0.0, stepLength);
+                travelled += min(max(d - 0.5, 1.0), maxDistance - travelled);
+            }
 
-                    highp vec2 middle = (p + dir * inside * 0.5) / targetSize;
+            // Сдвигаем пробы каждого луча, чтобы они не попадали на край стекла одновременно.
+            highp float phase = fract(offset + float(i) * 0.61803398875);
+
+            // Две пробы цвета на открытом участке вместо пары чтений на каждом шаге поиска стены.
+            // Ограничиваем отрезок границей кадра, чтобы не растягивать цвет крайнего пикселя.
+            if (floorBounce > 0.0)
+            {
+                highp vec2 edge = mix(origin, targetSize - origin, step(vec2(0.0), dir));
+                highp vec2 exitDist = edge / max(abs(dir), vec2(0.00001));
+                highp float halfLength = min(travelled, min(exitDist.x, exitDist.y)) * 0.5;
+                for (int k = 0; k < 2; k++)
+                {
+                    highp vec2 middle = (origin + dir * ((float(k) + phase) * halfLength)) / targetSize;
                     highp vec4 floorColour = texture2D(ALBEDO_TEXTURE, middle);
                     highp vec3 light = texture2D(LIGHT_TEXTURE, middle).rgb;
                     highp float lightLuma = dot(light, LUMA);
@@ -136,13 +167,26 @@ void fragment()
                     {
                         highp vec3 weighted = light * floorColour.rgb;
                         highp vec3 shift = weighted - light * (dot(weighted, LUMA) / lightLuma);
-                        floorSum += shift * floorColour.a * inside;
+                        floorSum += shift * floorColour.a * halfLength;
                     }
                 }
+            }
 
-                travelled += stepLength;
-                if (travelled >= maxDistance)
-                    break;
+            // Отдельно проверяем открытый отрезок до стены. Один луч добавляет свет не больше раза,
+            // даже когда пересекает несколько тайлов стекла.
+            if (starlight.b > 0.0)
+            {
+                highp vec2 fieldOrigin = origin + (fieldSize - targetSize) * 0.5;
+                highp float stride = travelled / 6.0;
+                for (int k = 0; k < 6; k++)
+                {
+                    highp vec2 uv = (fieldOrigin + dir * ((float(k) + phase) * stride)) / fieldSize;
+                    if (texture2D(STENCIL_TEXTURE, uv).a < 0.5)
+                    {
+                        sky += min(travelled / pixelsPerTile, 1.0);
+                        break;
+                    }
+                }
             }
         }
     }
@@ -150,6 +194,7 @@ void fragment()
     highp vec4 history = texture2D(HISTORY_TEXTURE, origin / targetSize);
     highp float known = count - escaped;
     highp vec3 traced = known > 0.5 ? sum / known : vec3(0.0);
+    traced += starlight * (sky / count);
     traced += floorSum * (floorBounce / (count * maxDistance));
     // На границе стены или стекла пустая часть выборки замещается новым светом.
     highp vec3 accumulated = traced * (1.0 - historyWeight * history.a) + history.rgb * historyWeight;

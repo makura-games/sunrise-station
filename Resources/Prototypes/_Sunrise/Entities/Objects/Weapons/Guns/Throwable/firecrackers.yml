@@ -56,6 +56,8 @@
     damage:
       types:
         Blunt: 3
+  - type: CMExplosionEffect
+    shockWave: null
   - type: Explosive
     explosionType: Default
     maxIntensity: 0.01
