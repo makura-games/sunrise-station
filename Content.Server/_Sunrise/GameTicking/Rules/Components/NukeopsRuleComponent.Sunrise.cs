@@ -1,7 +1,5 @@
-using Content.Shared.AlertLevel;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
-// ReSharper disable once CheckNamespace
 namespace Content.Server.GameTicking.Rules.Components;
 
 public sealed partial class NukeopsRuleComponent
@@ -11,7 +9,7 @@ public sealed partial class NukeopsRuleComponent
     /// if null, the alert level will not change.
     /// </summary>
     [DataField]
-    public ProtoId<AlertLevelPrototype>? SetAlertlevel = "Gamma";
+    public string? SetAlertlevel = "gamma";
 
     /// <summary>
     /// How many seconds after the declaration of war, the alert level will change.

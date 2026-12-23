@@ -1,10 +1,10 @@
-ent-ActionHellSpawnRush = рывок
+ent-ActionHellSpawnRush = Рывок
     .desc = { "" }
-ent-ActionHellSpawnInvincibility = неуязвимость
+ent-ActionHellSpawnInvincibility = Неуязвимость
     .desc = { "" }
-ent-ActionHellSpawnTentacleRight = щупальце
+ent-ActionHellSpawnTentacleRight = Щупальце
     .desc = { "" }
-ent-ActionHellSpawnTentacleLeft = щупальце
+ent-ActionHellSpawnTentacleLeft = Щупальце
     .desc = { "" }
-ent-ActionHellSpawnSpiral = спираль
+ent-ActionHellSpawnSpiral = Спираль
     .desc = { "" }

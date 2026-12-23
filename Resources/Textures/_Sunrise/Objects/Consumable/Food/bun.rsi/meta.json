@@ -1,17 +1,14 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "heartbun by lewdxd. Discord - lewdxd | cinnabon by furacilin.tsem (discord)",
+  "copyright": "Sprites by lewdxd. Discord - lewdxd",
   "size": {
     "x": 32,
     "y": 32
   },
   "states": [
     {
-      "name": "heartbun"
-    },
-      {
-          "name": "cinnabon"
-      }
+      "name": "icon"
+    }
   ]
 }

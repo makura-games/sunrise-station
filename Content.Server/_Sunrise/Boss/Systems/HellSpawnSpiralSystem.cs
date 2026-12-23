@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Content.Server._Sunrise.Boss.Components;
 using Content.Server.Stunnable;
 using Content.Shared._Sunrise.Boss.Components;
@@ -8,13 +8,15 @@ using Robust.Shared.Map;
 
 namespace Content.Server._Sunrise.Boss.Systems;
 
-public sealed partial class HellSpawnSpiralSystem : EntitySystem
+public sealed class HellSpawnSpiralSystem : EntitySystem
 {
-    [Dependency] private StunSystem _stun = default!;
-    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private readonly StunSystem _stun = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
 
+    [DataField]
     public string BulletProto = "BulletSkyFlare";
 
+    [DataField]
     public TimeSpan TimeOffset = TimeSpan.FromSeconds(0.5);
 
     /// <inheritdoc/>

@@ -3,16 +3,18 @@
 # This accent makes speech more formal by expanding common abbreviations
 
 # Russian abbreviations moved from chatsanitize
+accent-formal-words-97 = рнд
+accent-formal-words-replace-97 = научный отдел
+accent-formal-words-98 = сб
+accent-formal-words-replace-98 = служба безопасности
+accent-formal-words-99 = кеп
+accent-formal-words-replace-99 = капитан
+accent-formal-words-100 = кэп
+accent-formal-words-replace-100 = капитан
 accent-formal-words-101 = авд
 accent-formal-words-replace-101 = агент внутренних дел
 accent-formal-words-102 = адик
 accent-formal-words-replace-102 = адъютант
-accent-formal-words-103 = вв
-accent-formal-words-replace-103 = ведущий врач
-accent-formal-words-104 = ви
-accent-formal-words-replace-104 = ведущий инженер
-accent-formal-words-105 = ву
-accent-formal-words-replace-105 = ведущий учёный
 accent-formal-words-106 = гп
 accent-formal-words-replace-106 = глава персонала
 accent-formal-words-107 = хоп
@@ -97,15 +99,10 @@ accent-formal-words-147 = нра
 accent-formal-words-replace-147 = научного руководителя
 accent-formal-words-148 = нру
 accent-formal-words-replace-148 = научному руководителю
-
 # Fish-edit-end
-
-# Russian abbreviations moved from chatsanitize
-accent-formal-words-97 = рнд
-accent-formal-words-replace-97 = научный отдел
-accent-formal-words-98 = сб
-accent-formal-words-replace-98 = служба безопасности
-accent-formal-words-99 = кеп
-accent-formal-words-replace-99 = капитан
-accent-formal-words-100 = кэп
-accent-formal-words-replace-100 = капитан
+accent-formal-words-103 = вв
+accent-formal-words-replace-103 = ведущий врач
+accent-formal-words-104 = ви
+accent-formal-words-replace-104 = ведущий инженер
+accent-formal-words-105 = ву
+accent-formal-words-replace-105 = ведущий учёный

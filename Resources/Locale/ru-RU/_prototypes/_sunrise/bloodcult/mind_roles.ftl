@@ -1,2 +1,2 @@
-ent-MindRoleCultist = кровавый культист
+ent-MindRoleCultist = Кровавый культист
     .desc = { ent-BaseMindRoleAntag.desc }

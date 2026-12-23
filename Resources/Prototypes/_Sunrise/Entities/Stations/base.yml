@@ -80,17 +80,7 @@
   abstract: true
   components:
   - type: AlertLevel
-    availableAlertLevels:
-    - SunrisePrisonRollCall
-    - SunrisePrisonBreakfast
-    - SunrisePrisonWork
-    - SunrisePrisonExercise
-    - SunrisePrisonRest
-    - SunrisePrisonShower
-    - SunrisePrisonLightsOut
-    - SunrisePrisonLockdown
-    defaultAlertLevel: SunrisePrisonLightsOut
-    currentAlertLevel: SunrisePrisonLightsOut
+    alertLevelPrototype: stationPrisonAlerts
 
 - type: entity
   id: BaseStationAntagsTargets

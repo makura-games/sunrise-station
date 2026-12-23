@@ -31,6 +31,7 @@ namespace Content.IntegrationTests.Utility;
 /// </example>
 public static partial class GameDataScrounger
 {
+
     /// <summary>
     /// <para>
     ///     YAML Linter, for Reasons, depends on the entirety of the test suite.
@@ -67,8 +68,6 @@ public static partial class GameDataScrounger
     {
         public required string Id;
         public required HashSet<string> Components;
-        // Sunrise-Edit: Удалённые в дочернем или partial-прототипе компоненты не должны возвращаться через наследование.
-        public required HashSet<string> RemovedComponents;
         public required List<string> Parents;
         public required bool Abstract;
     }
@@ -170,15 +169,17 @@ public static partial class GameDataScrounger
             // Take a directory off the stack.
             var dir = explorationStack.Pop();
 
-            var ignoredDir = ignoreList.Contains(Path.GetFullPath(dir));
+            if (ignoreList.Contains(dir))
+                continue; // It's all abstract anyway.
 
             explorationStack.AddRange(Directory.EnumerateDirectories(dir));
 
             foreach (var file in Directory.EnumerateFiles(dir, "*.yml"))
             {
-                var ignored = ignoredDir || ignoreList.Contains(Path.GetFullPath(file));
+                if (ignoreList.Contains(file))
+                    continue; // It's all abstract anyway.
 
-                foreach (var (kind, id) in IndexPrototypesIn(file, ignored))
+                foreach (var (kind, id) in IndexPrototypesIn(file))
                 {
                     // alternate universe where .net has rust's Entry api.
                     if (!_prototypeIndex.TryGetValue(kind, out var list))
@@ -192,18 +193,19 @@ public static partial class GameDataScrounger
             }
         }
 
-        ApplyEntityPrototypePatches(); // Sunrise-Edit: partial-прототипы применяются после индексации полных определений.
         PushInheritanceAndIndex();
     }
+
+    private static readonly YamlScalarNode IdNode = new("id");
+    private static readonly YamlScalarNode TypeNode = new("type");
 
     /// <summary>
     ///     Indexes all prototypes in a folder, adding them to <see cref="_entitiesMetaIndex"/> as necessary and
     ///     yielding all (type, id) pairs.
     /// </summary>
     /// <param name="file">The file to index.</param>
-    /// <param name="ignored">Whether or not the file is ignored. This treats the entire file as abstract.</param>
     /// <returns>An enumerator of all prototypes in the file, regardless of kind.</returns>
-    private static IEnumerable<(string type, string id)> IndexPrototypesIn(string file, bool ignored = false)
+    private static IEnumerable<(string type, string id)> IndexPrototypesIn(string file)
     {
         var stream = new YamlStream();
 
@@ -219,23 +221,9 @@ public static partial class GameDataScrounger
                 Assert.That(entry, Is.AssignableTo<YamlMappingNode>());
                 var entryMapping = (YamlMappingNode)entry;
 
-                if (!entryMapping.TryGetNode("type", out YamlScalarNode? type))
-                    continue;
-
-                // Sunrise-Edit: partial-прототип изменяет уже проиндексированное полное определение.
-                if (HasTag(type, PartialOnlyTag))
-                {
-                    IndexPartialPrototype(entryMapping, type, file);
-                    continue;
-                }
-
-                // Sunrise edit start - индексируем каждый прототип, созданный через CreateVariants.
-                if (!entryMapping.TryGetNode("id", out YamlNode? idNode))
-                    continue;
-
-                var ids = GetPrototypeIds(idNode, file);
-
-                var @abstract = ignored;
+                var id = entryMapping[IdNode];
+                var type = entryMapping[TypeNode];
+                var @abstract = false;
                 if (entryMapping.TryGetNode("abstract", out YamlScalarNode? abstractNode))
                 {
                     // TODO: This technically will exclude prototypes that use the abstract field for their own stuff,
@@ -248,42 +236,46 @@ public static partial class GameDataScrounger
                 }
 
                 if (!@abstract)
-                {
-                    foreach (var id in ids)
-                    {
-                        yield return (type.Value!, id);
-                    }
-                }
-                // Sunrise edit end
+                    yield return (((YamlScalarNode)type).Value!, ((YamlScalarNode)id).Value!);
 
                 // If we're an entity prototype..
-                if (type.Value != "entity")
+                if (type is not YamlScalarNode { Value: "entity" })
                     continue;
 
                 // then do some metadata indexing that's feasible w/o serializationmanager.
 
                 entryMapping.TryGetNode("components", out YamlSequenceNode? components);
 
-                // Sunrise edit start - сохраняем отдельные метаданные и родителей для каждого варианта сущности.
-                var (componentTypes, removedComponentTypes) = GetComponentOperations(components);
+                var parents = new List<string>();
 
-                for (var i = 0; i < ids.Count; i++)
+                if (entryMapping.TryGetNode("parent", out var parentNode))
                 {
-                    var id = ids[i];
-
-                    // Assemble metadata for this entity prototype w/o needing serializationmanager.
-                    var entity = new EntityMetadata()
+                    switch (parentNode)
                     {
-                        Abstract = @abstract,
-                        Components = new HashSet<string>(componentTypes),
-                        RemovedComponents = new HashSet<string>(removedComponentTypes),
-                        Parents = GetVariantParents(entryMapping, i, ids.Count, file),
-                        Id = id,
-                    };
-
-                    _entitiesMetaIndex![id] = entity;
+                        case YamlScalarNode scalar:
+                        {
+                            parents.Add(scalar.Value!);
+                            break;
+                        }
+                        case YamlSequenceNode seq:
+                        {
+                            parents.AddRange(seq.Children.Select(x => x.AsString()));
+                            break;
+                        }
+                    }
                 }
-                // Sunrise edit end
+
+
+                // Assemble metadata for this entity prototype w/o needing serializationmanager.
+                var entity = new EntityMetadata()
+                {
+                    Abstract = @abstract,
+                    Components = components?.Children.Select(x => x["type"].ToString()).ToHashSet() ?? new(),
+                    Parents = parents,
+                    Id = id.AsString(),
+                };
+
+                _entitiesMetaIndex![id.AsString()] = entity;
             }
         }
     }
@@ -329,15 +321,11 @@ public static partial class GameDataScrounger
 
         foreach (var parent in entity.Parents)
         {
-            if (!_entitiesMetaIndex!.TryGetValue(parent, out var parentMeta))
-                throw new InvalidDataException($"Entity prototype {entity.Id} has an unknown parent {parent}.");
-
+            var parentMeta = _entitiesMetaIndex![parent];
             VisitEntity(parentMeta, visitedEntities);
 
             entity.Components.UnionWith(parentMeta.Components);
         }
-
-        entity.Components.ExceptWith(entity.RemovedComponents);
     }
 
     // Did you know there's no way to find the resources folder in the real filesystem
@@ -371,7 +359,7 @@ public static partial class GameDataScrounger
                     if (entry is not YamlScalarNode { Value: {} value })
                         throw new Exception($"An entry in {path} is not a valid YAML scalar/string literal. Entry: {entry}");
 
-                    ignores.Add(Path.GetFullPath($"{resDir}{value}"));
+                    ignores.Add(value);
                 }
             }
         }

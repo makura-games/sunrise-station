@@ -6,7 +6,4 @@
   components:
   - type: Action
     useDelay: 3
-  - type: Sprite
-    sprite: Objects/Fun/whistles.rsi
-    layers:
-    - state: whistle
+    icon: { sprite: Objects/Fun/whistles.rsi , state: whistle }

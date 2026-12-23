@@ -1,12 +1,12 @@
 ent-BaseConstruct = { "" }
     .desc = { "" }
 ent-JuggernautConstruct = juggernaut
-    .desc = Big and scary.
+    .desc = big and scary
 ent-ArtificerConstruct = artificer
-    .desc = Create some shit.
+    .desc = create some shit
 ent-WraithConstruct = wraith
-    .desc = Run...
+    .desc = run...
 ent-ReaperConstruct = reaper
-    .desc = Run...
+    .desc = run...
 ent-ConstructShell = construct shell
-    .desc = Empty construct shell.
+    .desc = empty construct shell

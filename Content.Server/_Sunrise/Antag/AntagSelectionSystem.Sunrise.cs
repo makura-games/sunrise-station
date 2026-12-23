@@ -1,19 +1,19 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Content.Server.Antag.Components;
 using Content.Shared.Antag;
 using Content.Shared.GameTicking;
+using Content.Shared.Random.Helpers;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
-using AntagPrototype = Content.Shared.Roles.AntagPrototype;
+using Robust.Shared.Random;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.Antag;
 
 public sealed partial class AntagSelectionSystem
 {
-    private const int SunrisePrimaryPreferencePriority = 1;
-    private const int SunriseFallbackPreferencePriority = 0;
-
+    /* Политика выбора Sunrise и приоритет спонсоров. */
     private ISharedSponsorsManager? _sponsorsManager;
 
     private void InitializeSunriseAntagSelection()
@@ -26,176 +26,12 @@ public sealed partial class AntagSelectionSystem
         return args.CanBeAntag;
     }
 
-    private static HashSet<string> GetSunrisePreferenceRoles(IEnumerable<AntagSpecifierPrototype> definitions)
-    {
-        var roles = new HashSet<string>();
-        foreach (var definition in definitions)
-        {
-            foreach (var role in definition.PrefRoles)
-                roles.Add(role.Id);
-
-            foreach (var role in definition.FallbackRoles)
-                roles.Add(role.Id);
-        }
-
-        return roles;
-    }
-
-    private Dictionary<ICommonSession, float> GetSunrisePriorityPlayerPool(
-        Dictionary<ICommonSession, float> playerPool,
-        IEnumerable<AntagSpecifierPrototype> definitions)
-    {
-        var preferenceRoles = GetSunrisePreferenceRoles(definitions);
-        var priorityPool = new Dictionary<ICommonSession, float>();
-        foreach (var (player, weight) in playerPool)
-        {
-            if (!TryGetSunrisePriorityAntags(player, out var priorities))
-                continue;
-
-            foreach (var priority in priorities)
-            {
-                if (!preferenceRoles.Contains(priority))
-                    continue;
-
-                priorityPool.Add(player, weight);
-                break;
-            }
-        }
-
-        return priorityPool;
-    }
-
-    private bool TryGetSunrisePriorityAntags(ICommonSession player, out HashSet<string> priorities)
-    {
-        priorities = [];
-        if (_sponsorsManager?.TryGetPriorityAntags(player.UserId, out var sponsorPriorities) != true ||
-            sponsorPriorities == null)
-            return false;
-
-        priorities.UnionWith(sponsorPriorities);
-        return priorities.Count != 0;
-    }
-
-    private static bool HasSunrisePriorityAntag(
-        AntagSpecifierPrototype definition,
-        HashSet<string> priorities)
-    {
-        foreach (var role in definition.PrefRoles)
-        {
-            if (priorities.Contains(role.Id))
-                return true;
-        }
-
-        foreach (var role in definition.FallbackRoles)
-        {
-            if (priorities.Contains(role.Id))
-                return true;
-        }
-
-        return false;
-    }
-
-    private bool HasSunriseAntagPreference(ICommonSession player, AntagSpecifierPrototype definition)
-    {
-        if (!ShouldCheckSunriseAntagPreference(definition))
-            return true;
-
-        return TryGetValidAntagPreferences(player, out var preferences) &&
-               HasSunriseAntagPreference(preferences, definition);
-    }
-
-    private bool HasSunriseAntagPreference(
-        List<ProtoId<AntagPrototype>> preferences,
-        AntagSpecifierPrototype definition)
-    {
-        return !ShouldCheckSunriseAntagPreference(definition) ||
-               PrefsContain(preferences, definition.PrefRoles) ||
-               PrefsContain(preferences, definition.FallbackRoles);
-    }
-
-    /// <summary>
-    /// Проверяет предпочтение для поэтапного назначения: сначала основное либо роль без требований,
-    /// и только после этого резервное.
-    /// </summary>
-    private bool MatchesSunriseAntagPreference(
-        bool hasPreferences,
-        List<ProtoId<AntagPrototype>> preferences,
-        AntagSpecifierPrototype definition,
-        int priority)
-    {
-        if (!ShouldCheckSunriseAntagPreference(definition))
-            return priority == SunrisePrimaryPreferencePriority;
-
-        if (!hasPreferences)
-            return false;
-
-        return priority switch
-        {
-            SunrisePrimaryPreferencePriority => PrefsContain(preferences, definition.PrefRoles),
-            SunriseFallbackPreferencePriority => PrefsContain(preferences, definition.FallbackRoles),
-            _ => false
-        };
-    }
-
-    private IEnumerable<int> GetSunriseAntagAssignmentOrder(
-        bool hasPreferences,
-        List<ProtoId<AntagPrototype>> preferences,
-        IReadOnlyList<AntagRule> antags,
-        HashSet<string>? priorityAntags = null)
-    {
-        for (var priority = SunrisePrimaryPreferencePriority;
-             priority >= SunriseFallbackPreferencePriority;
-            priority--)
-        {
-            for (var i = antags.Count - 1; i >= 0; i--)
-            {
-                if (antags[i].Count <= 0)
-                    continue;
-
-                if (priorityAntags != null && !HasSunrisePriorityAntag(antags[i].Definition, priorityAntags))
-                    continue;
-
-                if (MatchesSunriseAntagPreference(hasPreferences, preferences, antags[i].Definition, priority))
-                    yield return i;
-            }
-        }
-    }
-
-    private IEnumerable<int> GetSunriseAntagAssignmentOrder(
-        bool hasPreferences,
-        List<ProtoId<AntagPrototype>> preferences,
-        IReadOnlyList<AntagCount> antags,
-        HashSet<string>? priorityAntags = null)
-    {
-        for (var priority = SunrisePrimaryPreferencePriority;
-             priority >= SunriseFallbackPreferencePriority;
-            priority--)
-        {
-            for (var i = antags.Count - 1; i >= 0; i--)
-            {
-                if (antags[i].Count <= 0)
-                    continue;
-
-                if (priorityAntags != null && !HasSunrisePriorityAntag(antags[i].Definition, priorityAntags))
-                    continue;
-
-                if (MatchesSunriseAntagPreference(hasPreferences, preferences, antags[i].Definition, priority))
-                    yield return i;
-            }
-        }
-    }
-
-    private static bool ShouldCheckSunriseAntagPreference(AntagSpecifierPrototype definition)
-    {
-        return definition.PrefRoles.Count != 0 || definition.FallbackRoles.Count != 0;
-    }
-
     private bool CanSelectSunriseCommandStaff(
-        Entity<AntagSelectionComponent> gameRule,
-        ICommonSession player,
-        AntagSpecifierPrototype definition)
+        Entity<AntagSelectionComponent> ent,
+        ICommonSession session,
+        AntagSelectionDefinition definition)
     {
-        if (!_jobs.IsCommandStaff(player))
+        if (!_jobs.IsCommandStaff(session))
             return true;
 
         if (!definition.PickCommandStaff)
@@ -204,48 +40,115 @@ public sealed partial class AntagSelectionSystem
         if (definition.MaxCommandStaff == 0)
             return true;
 
-        var selected = new HashSet<ICommonSession>();
-        foreach (var sessions in gameRule.Comp.PreSelectedSessions.Values)
-            selected.UnionWith(sessions);
+        var selected = new HashSet<ICommonSession>(ent.Comp.AssignedSessions);
+        foreach (var sessions in ent.Comp.PreSelectedSessions.Values)
+        {
+            foreach (var selectedSession in sessions)
+            {
+                selected.Add(selectedSession);
+            }
+        }
 
-        var commandCount = 0;
+        var selectedCommandStaff = 0;
         foreach (var selectedSession in selected)
         {
             if (_jobs.IsCommandStaff(selectedSession))
-                commandCount++;
+                selectedCommandStaff++;
         }
 
-        return commandCount < definition.MaxCommandStaff;
+        return selectedCommandStaff < definition.MaxCommandStaff;
     }
 
-    private void CompleteSunriseForcedAntagSelection(Entity<AntagSelectionComponent> gameRule)
+    private List<List<ICommonSession>> GetSunrisePlayerPools(
+        Entity<AntagSelectionComponent> ent,
+        IList<ICommonSession> sessions,
+        AntagSelectionDefinition definition)
     {
-        if (gameRule.Comp.AssignmentHandled)
-            RaiseSunriseAntagSelectionComplete(gameRule);
+        var preferred = new List<ICommonSession>();
+        var fallback = new List<ICommonSession>();
+
+        foreach (var session in sessions)
+        {
+            if (!IsSessionValid(ent, session, definition) || !IsEntityValid(session.AttachedEntity, definition))
+                continue;
+
+            if (ent.Comp.PreSelectedSessions.Values.Any(selected => selected.Contains(session)))
+                continue;
+
+            if (!CanSelectSunriseCommandStaff(ent, session, definition))
+                continue;
+
+            if (!ShouldCheckSunriseAntagPreference(definition) || ValidAntagPreference(session, definition.PrefRoles))
+                preferred.Add(session);
+            else if (ValidAntagPreference(session, definition.FallbackRoles))
+                fallback.Add(session);
+        }
+
+        return [preferred, fallback];
     }
 
-    private void RaiseSunriseAntagSelectionComplete(Entity<AntagSelectionComponent> gameRule)
+    private bool TryPickSunriseAntagSession(
+        Entity<AntagSelectionComponent> ent,
+        List<List<ICommonSession>> orderedPools,
+        AntagSelectionDefinition definition,
+        [NotNullWhen(true)] out ICommonSession? session)
     {
-        if (gameRule.Comp.SunriseSelectionComplete)
-            return;
+        session = null;
 
-        gameRule.Comp.SunriseSelectionComplete = true;
-        var ev = new AntagSelectionCompleteEvent(gameRule);
-        RaiseLocalEvent(gameRule, ref ev, true);
+        foreach (var pool in orderedPools)
+        {
+            pool.RemoveAll(candidate => !CanSelectSunriseCommandStaff(ent, candidate, definition));
+        }
+
+        if (_sponsorsManager != null)
+        {
+            foreach (var preferenceRole in definition.PrefRoles)
+            {
+                foreach (var pool in orderedPools)
+                {
+                    var prioritySessions = _sponsorsManager.PickPrioritySessions(pool, preferenceRole);
+                    if (prioritySessions.Count == 0)
+                        continue;
+
+                    var selected = RobustRandom.Pick(prioritySessions);
+                    pool.Remove(selected);
+                    session = selected;
+                    return true;
+                }
+            }
+        }
+
+        foreach (var pool in orderedPools)
+        {
+            if (pool.Count == 0)
+                continue;
+
+            session = RobustRandom.PickAndTake(pool);
+            return true;
+        }
+
+        return false;
     }
 
-    private static HashSet<Entity<AntagSelectionComponent>> GetSunriseSelectionRules(IEnumerable<AntagRule> antags)
+    private void RaiseSunriseAntagSelectionComplete(Entity<AntagSelectionComponent> ent)
     {
-        var rules = new HashSet<Entity<AntagSelectionComponent>>();
-        foreach (var antag in antags)
-            rules.Add(antag.GameRule);
-
-        return rules;
+        var selectionComplete = new AntagSelectionCompleteEvent(ent);
+        RaiseLocalEvent(ent, ref selectionComplete, true);
     }
 
-    private void RaiseSunriseAntagSelectionComplete(IEnumerable<Entity<AntagSelectionComponent>> gameRules)
+    private static bool ShouldCheckSunriseAntagPreference(AntagSelectionDefinition definition)
     {
-        foreach (var gameRule in gameRules)
-            RaiseSunriseAntagSelectionComplete(gameRule);
+        return !definition.IgnorePrefCheck;
+    }
+
+    private static bool CanIgnoreSunriseAntagRestriction(AntagSelectionDefinition definition)
+    {
+        return definition.IgnoreCanBeAntag;
+    }
+
+    private static void TrackSunriseAntagSpawner(Entity<AntagSelectionComponent> ent)
+    {
+        ent.Comp.UseSpawners = true;
+        ent.Comp.SpawnersCount++;
     }
 }

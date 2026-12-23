@@ -1,7 +1,6 @@
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 
-// ReSharper disable once CheckNamespace
 namespace Content.Shared.Mech.Components;
 
 public sealed partial class MechComponent

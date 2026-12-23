@@ -25,15 +25,15 @@ namespace Content.Shared.Lock;
 /// Handles (un)locking and examining of Lock components
 /// </summary>
 [UsedImplicitly]
-public sealed partial class LockSystem : EntitySystem
+public sealed class LockSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private EmagSystem _emag = default!;
-    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedPopupSystem _sharedPopupSystem = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private readonly EmagSystem _emag = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedPopupSystem _sharedPopupSystem = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
 
     private readonly LocId _defaultDenyReason = "lock-comp-has-user-access-fail";
 
@@ -110,7 +110,7 @@ public sealed partial class LockSystem : EntitySystem
             return;
 
         if (!args.Silent)
-            _sharedPopupSystem.PopupEntity(Loc.GetString("entity-storage-component-locked-message"), uid, args.User);
+            _sharedPopupSystem.PopupClient(Loc.GetString("entity-storage-component-locked-message"), uid, args.User);
 
         args.Cancelled = true;
     }
@@ -180,7 +180,7 @@ public sealed partial class LockSystem : EntitySystem
 
         if (user is { Valid: true })
         {
-            _sharedPopupSystem.PopupEntity(Loc.GetString("lock-comp-do-lock-success",
+            _sharedPopupSystem.PopupClient(Loc.GetString("lock-comp-do-lock-success",
                 ("entityName", Identity.Name(uid, EntityManager))), uid, user);
         }
 
@@ -213,7 +213,7 @@ public sealed partial class LockSystem : EntitySystem
 
         if (user is { Valid: true })
         {
-            _sharedPopupSystem.PopupEntity(Loc.GetString("lock-comp-do-unlock-success",
+            _sharedPopupSystem.PopupClient(Loc.GetString("lock-comp-do-unlock-success",
                 ("entityName", Identity.Name(uid, EntityManager))), uid, user.Value);
         }
 
@@ -359,7 +359,7 @@ public sealed partial class LockSystem : EntitySystem
         if (!quiet)
         {
             var denyReason = accessEv.DenyReason ?? Loc.GetString(_defaultDenyReason);
-            _sharedPopupSystem.PopupEntity(denyReason, ent, user);
+            _sharedPopupSystem.PopupClient(denyReason, ent, user);
         }
         return false;
     }
@@ -444,7 +444,7 @@ public sealed partial class LockSystem : EntitySystem
 
         if (!args.Silent)
         {
-            _sharedPopupSystem.PopupEntity(Loc.GetString("construction-step-condition-wire-panel-close"),
+            _sharedPopupSystem.PopupClient(Loc.GetString("construction-step-condition-wire-panel-close"),
                 ent,
                 args.User);
         }
@@ -460,7 +460,7 @@ public sealed partial class LockSystem : EntitySystem
         if (!TryComp<LockComponent>(ent, out var lockComp) || !lockComp.Locked)
             return;
 
-        _sharedPopupSystem.PopupEntity(Loc.GetString("lock-comp-generic-fail",
+        _sharedPopupSystem.PopupClient(Loc.GetString("lock-comp-generic-fail",
             ("target", Identity.Entity(ent, EntityManager))),
             ent,
             args.User);
@@ -475,7 +475,7 @@ public sealed partial class LockSystem : EntitySystem
         if (!TryComp<LockComponent>(ent, out var lockComp) || !lockComp.Locked)
             return;
 
-        _sharedPopupSystem.PopupEntity(Loc.GetString("lock-comp-generic-fail",
+        _sharedPopupSystem.PopupClient(Loc.GetString("lock-comp-generic-fail",
                 ("target", Identity.Entity(ent, EntityManager))),
             ent,
             args.User);
@@ -497,7 +497,7 @@ public sealed partial class LockSystem : EntitySystem
 
         if (lockComp.Locked && component.Popup != null)
         {
-            _sharedPopupSystem.PopupEntity(Loc.GetString(component.Popup), uid, args.User);
+            _sharedPopupSystem.PopupClient(Loc.GetString(component.Popup), uid, args.User);
         }
 
         _audio.PlayPredicted(component.AccessDeniedSound, uid, args.User);
@@ -532,7 +532,7 @@ public sealed partial class LockSystem : EntitySystem
 
         if (lockComp.Locked && component.LockedPopup != null)
         {
-            _sharedPopupSystem.PopupEntity(Loc.GetString(component.LockedPopup,
+            _sharedPopupSystem.PopupClient(Loc.GetString(component.LockedPopup,
                     ("target", Identity.Entity(uid, EntityManager))),
                 uid,
                 args.User);

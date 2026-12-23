@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Linq;
 using Prometheus;
-using Content.Shared.AlertLevel;
+using Content.Server.AlertLevel;
 using Content.Server._Sunrise.Storyteller.Components;
 using Content.Shared._Sunrise.Storyteller.Prototypes;
 using Content.Shared._Sunrise.SunriseCCVars;
@@ -220,7 +220,7 @@ public sealed partial class StorytellerSystem
             "yellow" => 3,
             "red" => 4,
             "gamma" => 5,
-            "delta" or "deltanuke" => 6,
+            "delta" => 6,
             "epsilon" => 7,
             _ => -1
         };
@@ -295,18 +295,16 @@ public sealed partial class StorytellerSystem
         TotalPlayersGauge.Set(metrics.TotalPlayers);
 
         var alertQuery = EntityQueryEnumerator<AlertLevelComponent, MainStationComponent>();
-        Entity<AlertLevelComponent>? mainAlert = null;
-        while (alertQuery.MoveNext(out var station, out var alertComp, out _))
+        AlertLevelComponent? mainAlertComp = null;
+        while (alertQuery.MoveNext(out _, out var alertComp, out _))
         {
-            mainAlert = (station, alertComp);
+            mainAlertComp = alertComp;
             break;
         }
 
-        if (mainAlert is { } alert &&
-            _alertLevel.TryGetLevel(alert.AsNullable(), out var currentAlertLevel) &&
-            currentAlertLevel is { } level)
+        if (mainAlertComp != null)
         {
-            AlertLevelGauge.Set(GetAlertLevelNumeric(level.Id));
+            AlertLevelGauge.Set(GetAlertLevelNumeric(mainAlertComp.CurrentLevel));
         }
         else
         {
@@ -334,7 +332,7 @@ public sealed partial class StorytellerSystem
         static string F4(float v, IFormatProvider p) => v.ToString("F4", p);
 
         var maxBudgetModifier = 1f;
-        if (ProtoMan.TryIndex<StorytellerTypePrototype>(comp.StorytellerType.ToString(), out var typeProto))
+        if (_protoManager.TryIndex<StorytellerTypePrototype>(comp.StorytellerType.ToString(), out var typeProto))
         {
             maxBudgetModifier = typeProto.MaxBudgetModifier;
         }
@@ -342,18 +340,15 @@ public sealed partial class StorytellerSystem
 
         var alertLevel = "green";
         var alertQuery = EntityQueryEnumerator<AlertLevelComponent, MainStationComponent>();
-        Entity<AlertLevelComponent>? mainAlert = null;
-        while (alertQuery.MoveNext(out var station, out var alertComp, out _))
+        AlertLevelComponent? mainAlertComp = null;
+        while (alertQuery.MoveNext(out _, out var alertComp, out _))
         {
-            mainAlert = (station, alertComp);
+            mainAlertComp = alertComp;
             break;
         }
-
-        if (mainAlert is { } alert &&
-            _alertLevel.TryGetLevel(alert.AsNullable(), out var currentAlertLevel) &&
-            currentAlertLevel is { } level)
+        if (mainAlertComp != null)
         {
-            alertLevel = level.Id;
+            alertLevel = mainAlertComp.CurrentLevel;
         }
 
         var message =

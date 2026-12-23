@@ -1,3 +1,3 @@
 ent-RandomCloneSpawner = случайный клон
-    .suffix = Не антагонист
+    .suffix = не антагонист
     .desc = { "" }

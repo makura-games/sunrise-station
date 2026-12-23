@@ -13,7 +13,8 @@
     xmlns:vote="clr-namespace:Content.Client.Voting.UI"
     xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="clr-namespace:Content.Client._Sunrise.Lobby.UI">
+    xmlns:ui="clr-namespace:Content.Client._Sunrise.Lobby.UI"
+    xmlns:system="clr-namespace:System;assembly=System.Runtime">
     <!--  Background  -->
     <TextureRect
         Access="Public"
@@ -119,8 +120,12 @@
                                                 HorizontalAlignment="Stretch"
                                                 HorizontalExpand="True"
                                                 MinWidth="200"
-                                                StyleClasses="ButtonBig negative"
-                                                Text="{Loc 'ui-tutorial'}" />
+                                                Text="{Loc 'ui-tutorial'}">
+                                                <Button.StyleClasses>
+                                                    <system:String>ButtonBig</system:String>
+                                                    <system:String>negative</system:String>
+                                                </Button.StyleClasses>
+                                            </Button>
                                         </BoxContainer>
                                     </controls:StripeBack>
                                     <RichTextLabel

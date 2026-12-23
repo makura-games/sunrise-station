@@ -10,7 +10,7 @@ using Content.Shared.Roles;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.IoC;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Client.Lobby.UI.ProfileEditorControls;
 
 public sealed partial class ProfilePreviewSpriteView

@@ -1,1 +1,1 @@
-ent-BaseTutorialPlayer = вы
+ent-BaseTutorialPlayer = Вы!

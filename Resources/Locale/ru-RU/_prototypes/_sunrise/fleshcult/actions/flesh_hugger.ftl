@@ -1,4 +1,4 @@
-ent-FleshHuggerJump = прыжок
+ent-FleshHuggerJump = Прыжок
     .desc = Позволяет вам прыгнуть в выбранном направлении. Если вы попадете в гуманоида без маски, вы зацепитесь за его лицо.
-ent-FleshHuggerGetOff = слезть с лица
+ent-FleshHuggerGetOff = Слезть с лица
     .desc = Позволяет вам спуститься с лица.

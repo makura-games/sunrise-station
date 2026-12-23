@@ -49,9 +49,13 @@
       storagebase: !type:AllSelector
         children:
         - id: JugBicaridine
-        - id: JugPunctTranex
-        - id: JugPyraDerma
-        - id: JugDexPlusSaline
+        - id: JugPuncturase
+        - id: JugDermaline
+        - id: JugDylovene
+        - id: JugHyronalin
+        - id: JugSaline
+        - id: JugDexalinPlus
+        - id: JugTranexamicAcid
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicateBundle
@@ -134,8 +138,8 @@
 - type: entity
   parent: ClothingBackpackDuffelSyndicateBundle
   id: ClothingBackpackDuffelSyndicateFilledGrenadeLauncher
-  name: China Lake bundle
-  description: "An old China Lake grenade launcher bundled with 11 rounds of various destruction capability."
+  name: China-Lake bundle
+  description: "An old China-Lake grenade launcher bundled with 11 rounds of various destruction capability."
   components:
   - type: EntityTableContainerFill
     containers:
@@ -152,6 +156,26 @@
           amount: 2
         - id: PouchExplosiveGrenadeFragTimerFilled
         - id: GrenadeEMPTimer
+          amount: 2
+
+- type: entity
+  parent: ClothingBackpackDuffelSyndicateBundle
+  id: ClothingBackpackDuffelSyndicateFilledCarbine
+  name: M-90gl bundle
+  description: "A versatile battle rifle with an attached grenade launcher, bundled with 3 magazines and 6 grenades of various capabilities."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: WeaponRifleM90GrenadeLauncher
+        - id: MagazineRifle
+          amount: 2
+        - id: GrenadeBlastTimer # Sunrise-edit
+          amount: 2
+        - id: GrenadeFlash # Sunrise-edit
+          amount: 2
+        - id: GrenadeFragTimer # Sunrise-edit
           amount: 2
 
 - type: entity
@@ -366,8 +390,9 @@
         - id: SyringeRomerol
         - id: WeaponRevolverPython
         - id: MagazineBoxMagnumIncendiary
-        - id: PillCanisterAmbuzol
-          amount: 5
+        - id: PillAmbuzolPlus
+        - id: PillAmbuzol
+          amount: 3
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicateMedicalBundle

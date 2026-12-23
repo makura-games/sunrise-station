@@ -1,2 +1,2 @@
-ent-ActionForceWall = магический барьер
+ent-ActionForceWall = Магический барьер
     .desc = Создаёт магический барьер.

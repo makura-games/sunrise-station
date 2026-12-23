@@ -1,3 +1,4 @@
+// © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 using System.Numerics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;

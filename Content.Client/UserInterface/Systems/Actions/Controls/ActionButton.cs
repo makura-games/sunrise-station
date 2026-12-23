@@ -2,7 +2,9 @@ using System.Numerics;
 using Content.Client.Actions;
 using Content.Client.Actions.UI;
 using Content.Client.Cooldown;
+using Content.Client.Stylesheets;
 using Content.Shared.Actions.Components;
+using Content.Shared.Charges.Systems;
 using Content.Shared.Examine;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -13,6 +15,7 @@ using Robust.Shared.Input;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
+using static Robust.Client.UserInterface.Controls.TextureRect;
 using Direction = Robust.Shared.Maths.Direction;
 
 namespace Content.Client.UserInterface.Systems.Actions.Controls;
@@ -23,12 +26,11 @@ public sealed class ActionButton : Control, IEntityControl
 
     private IEntityManager _entities;
     private IPlayerManager _player;
-    private ActionsSystem? _actionsSys;
+    private SpriteSystem? _spriteSys;
     private ActionUIController? _controller;
     private bool _beingHovered;
     private bool _depressed;
     private bool _toggled;
-    private Texture? _slotBackground;
 
     public BoundKeyFunction? KeyBind
     {
@@ -46,12 +48,14 @@ public sealed class ActionButton : Control, IEntityControl
 
     public readonly TextureRect Button;
     public readonly PanelContainer HighlightRect;
-    private readonly SpriteView _bigActionIcon;
-    private readonly SpriteView _smallActionIcon;
+    private readonly TextureRect _bigActionIcon;
+    private readonly TextureRect _smallActionIcon;
     public readonly Label Label;
     public readonly CooldownGraphic Cooldown;
     private readonly SpriteView _smallItemSpriteView;
     private readonly SpriteView _bigItemSpriteView;
+
+    private Texture? _buttonBackgroundTexture;
 
     public Entity<ActionComponent>? Action { get; private set; }
     public bool Locked { get; set; }
@@ -60,12 +64,13 @@ public sealed class ActionButton : Control, IEntityControl
     public event Action<GUIBoundKeyEventArgs, ActionButton>? ActionUnpressed;
     public event Action<ActionButton>? ActionFocusExited;
 
-    public ActionButton(IEntityManager entities, ActionUIController? controller = null)
+    public ActionButton(IEntityManager entities, SpriteSystem? spriteSys = null, ActionUIController? controller = null)
     {
         // TODO why is this constructor so slooooow. The rest of the code is fine
 
         _entities = entities;
         _player = IoCManager.Resolve<IPlayerManager>();
+        _spriteSys = spriteSys;
         _controller = controller;
 
         MouseFilter = MouseFilterMode.Pass;
@@ -80,23 +85,19 @@ public sealed class ActionButton : Control, IEntityControl
             MinSize = new Vector2(32, 32),
             Visible = false
         };
-        _bigActionIcon = new SpriteView
+        _bigActionIcon = new TextureRect
         {
-            Name = "Big Action Icon",
             HorizontalExpand = true,
             VerticalExpand = true,
-            Scale = new Vector2(2, 2),
-            SetSize = new Vector2(64, 64),
-            Visible = false,
-            OverrideDirection = Direction.South,
+            Stretch = StretchMode.Scale,
+            Visible = false
         };
-        _smallActionIcon = new SpriteView
+        _smallActionIcon = new TextureRect
         {
-            Name = "Small Action Icon",
             HorizontalAlignment = HAlignment.Right,
             VerticalAlignment = VAlignment.Bottom,
-            Visible = false,
-            OverrideDirection = Direction.South,
+            Stretch = StretchMode.Scale,
+            Visible = false
         };
         Label = new Label
         {
@@ -166,9 +167,8 @@ public sealed class ActionButton : Control, IEntityControl
     protected override void OnThemeUpdated()
     {
         base.OnThemeUpdated();
+        _buttonBackgroundTexture = Theme.ResolveTexture("SlotBackground");
         Label.FontColorOverride = Theme.ResolveColorOrSpecified("whiteText");
-        _slotBackground = Theme.ResolveTexture("SlotBackground");
-        UpdateBackground();
     }
 
     private void OnPressed(GUIBoundKeyEventArgs args)
@@ -253,45 +253,70 @@ public sealed class ActionButton : Control, IEntityControl
         }
     }
 
-    private void UpdateActionIcon()
+    private void SetActionIcon(Texture? texture)
     {
-        if (Action?.Comp is not {} action || !_entities.HasComponent<SpriteComponent>(Action.Value.Owner))
+        if (Action?.Comp is not {} action || texture == null)
         {
+            _bigActionIcon.Texture = null;
             _bigActionIcon.Visible = false;
-            _bigActionIcon.SetEntity(null);
+            _smallActionIcon.Texture = null;
             _smallActionIcon.Visible = false;
-            _smallActionIcon.SetEntity(null);
         }
         else if (action.EntityIcon != null && action.ItemIconStyle == ItemActionIconStyle.BigItem)
         {
+            _smallActionIcon.Texture = texture;
+            _smallActionIcon.Modulate = action.IconColor;
             _smallActionIcon.Visible = true;
-            _smallActionIcon.SetEntity(Action.Value.Owner);
+            _bigActionIcon.Texture = null;
             _bigActionIcon.Visible = false;
-            _bigActionIcon.SetEntity(null);
         }
         else
         {
+            _bigActionIcon.Texture = texture;
+            _bigActionIcon.Modulate = action.IconColor;
             _bigActionIcon.Visible = true;
-            _bigActionIcon.SetEntity(Action.Value.Owner);
+            _smallActionIcon.Texture = null;
             _smallActionIcon.Visible = false;
-            _smallActionIcon.SetEntity(null);
         }
     }
 
     public void UpdateIcons()
     {
         UpdateItemIcon();
-        UpdateActionIcon();
         UpdateBackground();
+
+        if (Action is not {} action)
+        {
+            SetActionIcon(null);
+            return;
+        }
+
+        _controller ??= UserInterfaceManager.GetUIController<ActionUIController>();
+        _spriteSys ??= _entities.System<SpriteSystem>();
+        var icon = action.Comp.Icon;
+        if (_controller.SelectingTargetFor == action || action.Comp.Toggled)
+        {
+            if (action.Comp.IconOn is {} iconOn)
+                icon = iconOn;
+
+            if (action.Comp.BackgroundOn is {} background)
+                _buttonBackgroundTexture = _spriteSys.Frame0(background);
+        }
+        else
+        {
+            _buttonBackgroundTexture = Theme.ResolveTexture("SlotBackground");
+        }
+
+        SetActionIcon(icon != null ? _spriteSys.Frame0(icon) : null);
     }
 
     public void UpdateBackground()
     {
         _controller ??= UserInterfaceManager.GetUIController<ActionUIController>();
-        if (Action != null
-            || _controller.IsDragging && (Parent == null || GetPositionInParent() == Parent?.ChildCount - 1))
+        if (Action != null ||
+            _controller.IsDragging && GetPositionInParent() == Parent?.ChildCount - 1)
         {
-            Button.Texture = _slotBackground;
+            Button.Texture = _buttonBackgroundTexture;
         }
         else
         {
@@ -328,6 +353,8 @@ public sealed class ActionButton : Control, IEntityControl
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+
+        UpdateBackground();
 
         Cooldown.Visible = Action?.Comp.Cooldown != null;
         if (Action?.Comp is not {} action)
@@ -402,8 +429,7 @@ public sealed class ActionButton : Control, IEntityControl
         if (action.Toggled || _controller.SelectingTargetFor == Action?.Owner)
         {
             // when there's a toggle sprite, we're showing that sprite instead of highlighting this slot
-            _actionsSys ??= _entities.System<ActionsSystem>();
-            SetOnlyStylePseudoClass(_actionsSys.HasToggleIcon(Action?.Owner)
+            SetOnlyStylePseudoClass(action.IconOn != null
                 ? ContainerButton.StylePseudoClassNormal
                 : ContainerButton.StylePseudoClassPressed);
             return;

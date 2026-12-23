@@ -81,7 +81,8 @@ public sealed partial class AbductorDispencerComponent : Component
 [RegisterComponent, NetworkedComponent, Access(typeof(SharedAbductorSystem))]
 public sealed partial class AbductorComponent : Component
 {
-    public ProtoId<CollectiveMindPrototype> AbductorCollectiveMindProto = "Abductor";
+    [ValidatePrototypeId<CollectiveMindPrototype>]
+    public string AbductorCollectiveMindProto = "Abductor";
 }
 
 [RegisterComponent, NetworkedComponent, Access(typeof(SharedAbductorSystem)), AutoGenerateComponentState]

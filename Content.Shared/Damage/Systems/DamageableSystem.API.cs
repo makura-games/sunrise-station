@@ -18,19 +18,11 @@ public sealed partial class DamageableSystem
         return _supportedTypesByContainer[container.Value].Contains(type);
     }
 
-    public DamageModifierSet? GetDamageModifierSet(Entity<DamageableComponent?> entity)
-    {
-        if (!_damageableQuery.Resolve(entity, ref entity.Comp, false)
-            || entity.Comp.DamageModifierSetId is not { } proto
-            || !ProtoMan.Resolve(proto, out var modifierSet)
-           )
-            return null;
-
-        return modifierSet;
-    }
-
     /// <summary>
     ///     Directly sets the damage in a damageable component.
+    ///     This method keeps the damage types supported by the DamageContainerPrototype in the component.
+    ///     If a type is given in <paramref name="damage"/>, but not supported then it will not be set.
+    ///     If a type is supported but not given in <paramref name="damage"/> then it will be set to 0.
     /// </summary>
     /// <remarks>
     ///     Useful for some unfriendly folk. Also ensures that cached values are updated and that a damage changed
@@ -49,7 +41,8 @@ public sealed partial class DamageableSystem
 
         foreach (var (type, amount) in damage.DamageDict)
         {
-            ent.Comp.Damage.DamageDict[type] = amount;
+            if (SupportsType(ent.Comp.DamageContainerID, type))
+                ent.Comp.Damage.DamageDict[type] = amount;
         }
 
         OnEntityDamageChanged((ent, ent.Comp));
@@ -118,7 +111,7 @@ public sealed partial class DamageableSystem
     ///     stored damage data. Division of group damage into types is managed by <see cref="DamageSpecifier"/>.
     /// </remarks>
     /// <returns>
-    ///     The actual amount of damage dealt, as a DamageSpecifier.
+    ///     The actual amount of damage taken, as a DamageSpecifier.
     /// </returns>
     public DamageSpecifier ChangeDamage(
         Entity<DamageableComponent?> ent,
@@ -163,12 +156,13 @@ public sealed partial class DamageableSystem
         // Apply resistances
         if (!ignoreResistances)
         {
-            if (GetDamageModifierSet(ent) is { } modifierSet)
-            {
-                // Sunrise edit start - учёт бронепробития и запрета лечения в базовом наборе модификаторов
+            if (
+                ent.Comp.DamageModifierSetId != null &&
+                _prototypeManager.Resolve(ent.Comp.DamageModifierSetId, out var modifierSet)
+            )
+                // Sunrise edit start - respect armor penetration and healing prevention in base damage modifier set
                 damage = DamageSpecifier.ApplyModifierSet(damage, modifierSet, armorPenetration, canHeal);
                 // Sunrise edit end
-            }
 
             // TODO DAMAGE
             // byref struct event.
@@ -194,10 +188,28 @@ public sealed partial class DamageableSystem
         if (!ignoreGlobalModifiers)
             damage = ApplyUniversalAllModifiers(damage);
 
-        var evt = new DamageDealtEvent(damage, origin, interruptsDoAfters);
-        RaiseLocalEvent(ent, ref evt);
 
-        return damage;
+        damageDone.DamageDict.EnsureCapacity(damage.DamageDict.Count);
+
+        var dict = ent.Comp.Damage.DamageDict;
+        foreach (var (type, value) in damage.DamageDict)
+        {
+            if (!SupportsType(ent.Comp.DamageContainerID, type))
+                continue;
+
+            var oldValue = dict.GetValueOrDefault(type);
+            var newValue = FixedPoint2.Max(FixedPoint2.Zero, oldValue + value);
+            if (newValue == oldValue)
+                continue;
+
+            dict[type] = newValue;
+            damageDone.DamageDict[type] = newValue - oldValue;
+        }
+
+        if (!damageDone.Empty)
+            OnEntityDamageChanged((ent, ent.Comp), damageDone, interruptsDoAfters, origin);
+
+        return damageDone;
     }
 
     /// <summary>
@@ -337,7 +349,7 @@ public sealed partial class DamageableSystem
     public DamageSpecifier GetPositiveDamage(Entity<DamageableComponent> ent, ProtoId<DamageGroupPrototype> group)
     {
         // No damage if no group exists...
-        if (!ProtoMan.Resolve(group, out var groupProto))
+        if (!_prototypeManager.Resolve(group, out var groupProto))
             return new DamageSpecifier();
 
         var damage = new DamageSpecifier();
@@ -490,11 +502,11 @@ public sealed partial class DamageableSystem
     /// Returns whether the entity can be damaged by the given type of damage
     /// </summary>
     [Obsolete("Do not rely on the ability to determine if an entity will be able to be damaged by something")]
-    public bool CanBeDamagedBy(Entity<InjurableComponent?> ent, ProtoId<DamageTypePrototype> type)
+    public bool CanBeDamagedBy(Entity<DamageableComponent?> ent, ProtoId<DamageTypePrototype> type)
     {
-        if (!_injurableQuery.Resolve(ent, ref ent.Comp, false))
+        if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return SupportsType(ent.Comp.DamageContainer, type);
+        return SupportsType(ent.Comp.DamageContainerID, type);
     }
 }

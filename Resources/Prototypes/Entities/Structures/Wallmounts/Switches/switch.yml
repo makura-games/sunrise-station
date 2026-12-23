@@ -1,35 +1,16 @@
-#todo these need a common parent
-
 - type: entity
-  parent: [ BaseWallmountMetallic, StructureHealthMachineFlimsy ]
+  parent: BaseWallmountMetallic
   id: SignalSwitch
   name: signal switch
   description: It's a switch for toggling power to things.
   components:
   - type: WallMount
-    arc: 175
+    arc: 360
   - type: StationAiWhitelist
   - type: Sprite
-    offset: 0, -0.25
-    drawdepth: WallMountedItems
+    drawdepth: SmallObjects
     sprite: Structures/Wallmounts/switch.rsi
-    layers:
-    - state: base
-    - map: [ "shaded" ]
-      state: off
-    - map: [ "unshaded" ]
-      state: off-unshaded
-      shader: unshaded
-  - type: Appearance
-  - type: GenericVisualizer
-    visuals:
-      enum.SwitchVisuals.Visuals:
-        shaded:
-          True: { state: on }
-          False: { state: off }
-        unshaded:
-          True: { state: on-unshaded }
-          False: { state: off-unshaded }
+    state: on
   - type: SignalSwitch
   - type: UseDelay
     delay: 0.5 # prevent light-toggling auto-clickers.
@@ -52,34 +33,37 @@
     anchored: false
   - type: Destructible
     thresholds:
-    - trigger: &DamageMachineFlimsy
+    - trigger:
         !type:DamageTrigger
-        damage: 50
+        damage: 80
       behaviors:
-      - &SoundMetalBreak !type:PlaySoundBehavior
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
           params:
             volume: -8
 
 - type: entity
-  parent: [ BaseWallmountMetallic, StructureHealthMachineFlimsy ]
+  parent: BaseWallmountMetallic
   id: SignalButton
   name: signal button
   description: It's a button for activating something.
   components:
   - type: WallMount
-    arc: 175
+    arc: 360
   - type: StationAiWhitelist
   - type: Sprite
-    offset: 0, -0.25
-    drawdepth: WallMountedItems
+    drawdepth: SmallObjects
     sprite: Structures/Wallmounts/switch.rsi
-    layers:
-    - state: base
-    - state: button
-    - state: button-unshaded
-      shader: unshaded
+    state: dead
   - type: UseDelay
     delay: 0.5 # prevent light-toggling auto-clickers.
   - type: SignalSwitch
@@ -101,39 +85,36 @@
     anchored: false
   - type: Destructible
     thresholds:
-    - trigger: *DamageMachineFlimsy
+    - trigger:
+        !type:DamageTrigger
+        damage: 80
       behaviors:
-      - *SoundMetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+          params:
+            volume: -8
 
 - type: entity
-  parent: [ BaseWallmountMetallic, StructureHealthMachineFlimsy ]
+  parent: BaseWallmountMetallic
   id: ApcNetSwitch
   name: apc net switch
   description: It's a switch for toggling lights that are connected to the same apc.
   components:
-  - type: Sprite
-    offset: 0, -0.25
-    drawdepth: WallMountedItems
-    sprite: Structures/Wallmounts/switch.rsi
-    layers:
-    - state: base
-    - map: [ "shaded" ]
-      state: off
-    - map: [ "unshaded" ]
-      state: off-unshaded
-      shader: unshaded
-  - type: Appearance
-  - type: GenericVisualizer
-    visuals:
-      enum.SwitchVisuals.Visuals:
-        shaded:
-          True: { state: on }
-          False: { state: off }
-        unshaded:
-          True: { state: on-unshaded }
-          False: { state: off-unshaded }
   - type: WallMount
-    arc: 175
+    arc: 360
+  - type: Sprite
+    drawdepth: SmallObjects
+    sprite: Structures/Wallmounts/switch.rsi
+    state: on
   - type: Rotatable
   - type: ExtensionCableReceiver
   - type: DeviceNetwork
@@ -146,13 +127,9 @@
   - type: Construction
     graph: LightSwitchGraph
     node: LightSwitchNode
-  - type: Destructible
-    thresholds:
-    - trigger: *DamageMachineFlimsy
-      behaviors:
-      - *SoundMetalBreak
 
 #directional
+
 - type: entity
   parent: SignalSwitch
   id: SignalSwitchDirectional
@@ -190,38 +167,25 @@
     node: LightSwitchDirectionalNode
 
 # lockable buttons
+
 - type: entity
   parent: SignalButtonDirectional
   id: LockableButton
   name: lockable button
   categories: [ HideSpawnMenu ]
   components:
+  - type: Appearance
   - type: Lock
+  - type: LockVisuals
   - type: AccessReader
   - type: Sprite
-    offset: 0, -0.25
     drawdepth: WallMountedItems
-    sprite: Structures/Wallmounts/switch-lockable.rsi
+    sprite: Structures/Wallmounts/locked_switch.rsi
     layers:
     - state: base
-    - state: button
-    - state: button-unshaded
+    - state: locked
+      map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded
-    - map: [ "lock-shaded" ]
-      state: lock-locked
-    - map: [ "lock-unshaded" ]
-      state: lock-locked-unshaded
-      shader: unshaded
-  - type: Appearance
-  - type: GenericVisualizer
-    visuals:
-      enum.LockVisuals.Locked:
-        lock-shaded:
-          True: { state: lock-locked }
-          False: { state: lock-unlocked }
-        lock-unshaded:
-          True: { state: lock-locked-unshaded }
-          False: { state: lock-unlocked-unshaded }
 
 - type: entity
   parent: LockableButton
@@ -596,23 +560,23 @@
 # button frames
 
 - type: entity
-  parent: StructureHealthFurnitureWeak
   id: ButtonFrame
   name: button frame
   categories: [ HideSpawnMenu ]
   description: It's a frame to help distinguish switches visually.
   placement:
     mode: SnapgridCenter
+    snap:
+    - Wallmount
   components:
   - type: Clickable
   - type: WallMount
-    arc: 175
+    arc: 360
   - type: Physics
     canCollide: false
   - type: Sprite
-    offset: 0, -0.25
     drawdepth: SmallObjects
-    sprite: Structures/Wallmounts/switch-frame.rsi
+    sprite: Structures/Wallmounts/switch_frame.rsi
     state: grey
   - type: Rotatable
   - type: Fixtures
@@ -623,6 +587,8 @@
   suffix: grey
   components:
   - type: Sprite
+    drawdepth: SmallObjects
+    sprite: Structures/Wallmounts/switch_frame.rsi
     state: grey
 
 - type: entity
@@ -631,6 +597,8 @@
   suffix: caution
   components:
   - type: Sprite
+    drawdepth: SmallObjects
+    sprite: Structures/Wallmounts/switch_frame.rsi
     state: caution
 
 - type: entity
@@ -639,15 +607,19 @@
   suffix: caution
   components:
   - type: Sprite
-    state: caution-security
+    drawdepth: SmallObjects
+    sprite: Structures/Wallmounts/switch_frame.rsi
+    state: caution_security
 
 - type: entity
-  id: ButtonFrameWhite
+  id: ButtonFrameExit
   parent: ButtonFrame
-  suffix: white
+  suffix: exit
   components:
   - type: Sprite
-    state: white
+    drawdepth: SmallObjects
+    sprite: Structures/Wallmounts/switch_frame.rsi
+    state: exit
 
 - type: entity
   id: ButtonFrameJanitor
@@ -655,4 +627,6 @@
   suffix: janitor
   components:
   - type: Sprite
+    drawdepth: SmallObjects
+    sprite: Structures/Wallmounts/switch_frame.rsi
     state: janitor

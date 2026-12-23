@@ -1,7 +1,7 @@
 #nullable enable annotations
 using System.Linq;
 using System.Numerics;
-using Content.IntegrationTests.Fixtures;
+using Content.Server.Disposal.Unit;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Disposal.Components;
@@ -16,19 +16,31 @@ namespace Content.IntegrationTests.Tests.Disposal
     [TestOf(typeof(DisposalHolderComponent))]
     [TestOf(typeof(DisposalEntryComponent))]
     [TestOf(typeof(DisposalUnitComponent))]
-    public sealed partial class DisposalUnitTest : GameTest
+    public sealed class DisposalUnitTest
     {
         [Reflect(false)]
-        private sealed partial class DisposalUnitTestSystem : EntitySystem
+        private sealed class DisposalUnitTestSystem : EntitySystem
         {
+            public override void Initialize()
+            {
+                base.Initialize();
 
+                SubscribeLocalEvent<DoInsertDisposalUnitEvent>(ev =>
+                {
+                    var (_, toInsert, unit) = ev;
+                    var insertTransform = Comp<TransformComponent>(toInsert);
+                    // Not in a tube yet
+                    Assert.That(insertTransform.ParentUid, Is.EqualTo(unit));
+                }, after: new[] { typeof(SharedDisposalUnitSystem) });
+            }
         }
 
-        private static void UnitInsert(EntityUid uid, DisposalUnitComponent unit, bool result, SharedDisposalUnitSystem disposalSystem, params EntityUid[] entities)
+        private static void UnitInsert(EntityUid uid, DisposalUnitComponent unit, bool result, DisposalUnitSystem disposalSystem, params EntityUid[] entities)
         {
             foreach (var entity in entities)
             {
-                Assert.That(disposalSystem.TryInsert((uid, unit), entity, null), Is.EqualTo(result));
+                Assert.That(disposalSystem.CanInsert(uid, unit, entity), Is.EqualTo(result));
+                disposalSystem.TryInsert(uid, entity, null);
             }
         }
 
@@ -40,20 +52,20 @@ namespace Content.IntegrationTests.Tests.Disposal
             }
         }
 
-        private static void UnitInsertContains(EntityUid uid, DisposalUnitComponent unit, bool result, SharedDisposalUnitSystem disposalSystem, params EntityUid[] entities)
+        private static void UnitInsertContains(EntityUid uid, DisposalUnitComponent unit, bool result, DisposalUnitSystem disposalSystem, params EntityUid[] entities)
         {
             UnitInsert(uid, unit, result, disposalSystem, entities);
             UnitContains(unit, result, entities);
         }
 
-        private static void Flush(EntityUid unitEntity, DisposalUnitComponent unit, bool result, SharedDisposalUnitSystem disposalSystem, params EntityUid[] entities)
+        private static void Flush(EntityUid unitEntity, DisposalUnitComponent unit, bool result, DisposalUnitSystem disposalSystem, params EntityUid[] entities)
         {
             Assert.Multiple(() =>
             {
                 Assert.That(unit.Container.ContainedEntities, Is.SupersetOf(entities));
                 Assert.That(entities, Has.Length.EqualTo(unit.Container.ContainedEntities.Count));
 
-                Assert.That(result, Is.EqualTo(disposalSystem.TryFlush((unitEntity, unit))));
+                Assert.That(result, Is.EqualTo(disposalSystem.TryFlush(unitEntity, unit)));
                 Assert.That(result || entities.Length == 0, Is.EqualTo(unit.Container.ContainedEntities.Count == 0));
             });
         }
@@ -72,7 +84,6 @@ namespace Content.IntegrationTests.Tests.Disposal
       0: Alive
       200: Dead
   - type: Damageable
-  - type: Injurable
     damageContainer: Biological
   - type: Physics
     bodyType: KinematicController
@@ -110,10 +121,6 @@ namespace Content.IntegrationTests.Tests.Disposal
     entryDelay: 0
     draggedEntryDelay: 0
     flushTime: 0
-    whitelist:
-      components:
-      - Item
-      - Body
   - type: Anchorable
   - type: ApcPowerReceiver
   - type: Physics
@@ -138,7 +145,7 @@ namespace Content.IntegrationTests.Tests.Disposal
         [Test]
         public async Task Test()
         {
-            var pair = Pair;
+            await using var pair = await PoolManager.GetServerClient();
             var server = pair.Server;
 
             var testMap = await pair.CreateTestMap();
@@ -153,7 +160,7 @@ namespace Content.IntegrationTests.Tests.Disposal
 
             var entityManager = server.ResolveDependency<IEntityManager>();
             var xformSystem = entityManager.System<SharedTransformSystem>();
-            var disposalSystem = entityManager.System<SharedDisposalUnitSystem>();
+            var disposalSystem = entityManager.System<DisposalUnitSystem>();
             var power = entityManager.System<PowerReceiverSystem>();
 
             await server.WaitAssertion(() =>
@@ -233,6 +240,8 @@ namespace Content.IntegrationTests.Tests.Disposal
                 // Re-pressurizing
                 Flush(disposalUnit, unitComponent, false, disposalSystem);
             });
+
+            await pair.CleanReturnAsync();
         }
     }
 }

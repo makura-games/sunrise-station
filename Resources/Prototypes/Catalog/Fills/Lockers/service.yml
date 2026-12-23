@@ -89,10 +89,9 @@
     children:
     - id: WetFloorSign
       amount: 3
-    - id: LightReplacerFilled
+    - id: LightReplacer
     - id: BoxLightMixed
     - id: Holoprojector
-    - id: WireBrush
     - !type:AllSelector
       rolls: 2
       children:
@@ -102,6 +101,7 @@
       - id: SoapNT
       - id: FlashlightLantern
       - id: Plunger
+      - id: WireBrush
     - id: PlushieLizardJobJanitor
       prob: 0.02
 
@@ -144,7 +144,7 @@
     - id: ClothingHeadBandBotany
     - id: ChemistryBottleRobustHarvest
       prob: 0.3
-    - id: ClothingBeltPlantFilled
+    - id: ClothingBeltPlant
     - id: PlantBag ##Some maps don't have nutrivend
     - id: BoxMouthSwab
     - id: Dropper

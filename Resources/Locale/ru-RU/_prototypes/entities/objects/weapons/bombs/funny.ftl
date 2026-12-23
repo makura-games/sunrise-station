@@ -6,5 +6,5 @@ ent-TrashBananaPeelExplosive = банановая кожура
     .suffix = Взрывчатка
     .desc = { ent-TrashBananaPeel.desc }
 ent-TrashBananaPeelExplosiveUnarmed = банан
-    .desc = Богат калием.
-    .suffix = Взрывной, не активирован
+    .desc = Что-то в этом банане не так.
+    .suffix = Не активирован

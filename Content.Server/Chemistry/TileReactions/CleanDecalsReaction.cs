@@ -1,6 +1,7 @@
 using Content.Server.Decals;
 using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Decals;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -30,7 +31,8 @@ public sealed partial class CleanDecalsReaction : ITileReaction
         List<ReagentData>? data)
     {
         if (reactVolume <= CleanCost ||
-            !entityManager.TryGetComponent<MapGridComponent>(tile.GridUid, out var grid))
+            !entityManager.TryGetComponent<MapGridComponent>(tile.GridUid, out var grid) ||
+            !entityManager.TryGetComponent<DecalGridComponent>(tile.GridUid, out var decalGrid))
         {
             return FixedPoint2.Zero;
         }
@@ -50,7 +52,7 @@ public sealed partial class CleanDecalsReaction : ITileReaction
             if (amount + CleanCost > reactVolume)
                 break;
 
-            decalSystem.RemoveDecal(tile.GridUid, decal.Index);
+            decalSystem.RemoveDecal(tile.GridUid, decal.Index, decalGrid);
             amount += CleanCost;
         }
 

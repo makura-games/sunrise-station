@@ -1,5 +1,3 @@
-using Content.Shared.AlertLevel;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Communications
@@ -17,39 +15,43 @@ namespace Content.Shared.Communications
         public readonly bool CanCall;
         public readonly TimeSpan? ExpectedCountdownEnd;
         public readonly bool CountdownStarted;
-        // Sunrise added start - состояние ретрансляции сообщений
+        public List<string>? AlertLevels;
+        public string CurrentAlert;
+        public float CurrentAlertDelay;
+        // Sunrise-Start
         public readonly bool CanRelay;
         public readonly bool IsRelaying;
         public readonly float RelayCooldownRemaining;
         public readonly float RelayTimeRemaining;
-        // Sunrise added end
+        // Sunrise-End
 
-        public CommunicationsConsoleInterfaceState(
-            bool canAnnounce,
-            bool canCall,
-            TimeSpan? expectedCountdownEnd = null,
-            bool canRelay = false,
-            bool isRelaying = false,
-            float relayCooldownRemaining = 0f,
-            float relayTimeRemaining = 0f) // Sunrise-Edit
+        public CommunicationsConsoleInterfaceState(bool canAnnounce, bool canCall, List<string>? alertLevels, string currentAlert, float currentAlertDelay, TimeSpan? expectedCountdownEnd = null, bool canRelay = false, bool isRelaying = false, float relayCooldownRemaining = 0f, float relayTimeRemaining = 0f) // Sunrise-Edit
         {
             CanAnnounce = canAnnounce;
             CanCall = canCall;
             ExpectedCountdownEnd = expectedCountdownEnd;
             CountdownStarted = expectedCountdownEnd != null;
-            // Sunrise added start - состояние ретрансляции сообщений
+            AlertLevels = alertLevels;
+            CurrentAlert = currentAlert;
+            CurrentAlertDelay = currentAlertDelay;
+            // Sunrise-Start
             CanRelay = canRelay;
             IsRelaying = isRelaying;
             RelayCooldownRemaining = relayCooldownRemaining;
             RelayTimeRemaining = relayTimeRemaining;
-            // Sunrise added end
+            // Sunrise-End
         }
     }
 
     [Serializable, NetSerializable]
-    public sealed class CommunicationsConsoleSelectAlertLevelMessage(ProtoId<AlertLevelPrototype> level) : BoundUserInterfaceMessage
+    public sealed class CommunicationsConsoleSelectAlertLevelMessage : BoundUserInterfaceMessage
     {
-        public ProtoId<AlertLevelPrototype> Level = level;
+        public readonly string Level;
+
+        public CommunicationsConsoleSelectAlertLevelMessage(string level)
+        {
+            Level = level;
+        }
     }
 
     [Serializable, NetSerializable]

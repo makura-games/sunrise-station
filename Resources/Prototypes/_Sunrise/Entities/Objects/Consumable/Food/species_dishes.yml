@@ -26,10 +26,11 @@
     - spicy
   - type: Sprite
     state: nian_ramen
-  - type: Solution
-    solution:
-      maxVol: 30
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
         - ReagentId: Nutriment
           Quantity: 12
         - ReagentId: Protein
@@ -52,9 +53,10 @@
     - salty
   - type: Sprite
     state: diona_salad
-  - type: Solution
-    solution:
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
         - ReagentId: Nutriment
           Quantity: 16
         - ReagentId: Vitamin
@@ -75,10 +77,11 @@
     - spicy
   - type: Sprite
     state: royal_xeno_soup
-  - type: Solution
-    solution:
-      maxVol: 30
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
         - ReagentId: Nutriment
           Quantity: 12
         - ReagentId: Protein
@@ -105,10 +108,11 @@
     - salty
   - type: Sprite
     state: facehugger_soup
-  - type: Solution
-    solution:
-      maxVol: 30
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
         - ReagentId: Nutriment
           Quantity: 10
         - ReagentId: Protein
@@ -131,10 +135,11 @@
     - meaty
   - type: Sprite
     state: demon_hell_chili
-  - type: Solution
-    solution:
-      maxVol: 30
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
         - ReagentId: Nutriment
           Quantity: 12
         - ReagentId: Protein
@@ -157,9 +162,10 @@
     - salty
   - type: Sprite
     state: baked_resomi
-  - type: Solution
-    solution:
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
         - ReagentId: Nutriment
           Quantity: 16
         - ReagentId: Protein
@@ -180,9 +186,10 @@
     - sweet
   - type: Sprite
     state: milir_wings_barbecue
-  - type: Solution
-    solution:
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
         - ReagentId: Nutriment
           Quantity: 16
         - ReagentId: Protein
@@ -205,10 +212,11 @@
     - slimy
   - type: Sprite
     state: slime_bun
-  - type: Solution
-    solution:
-      maxVol: 15
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 15
+        reagents:
         - ReagentId: Nutriment
           Quantity: 10
         - ReagentId: Sugar
@@ -226,9 +234,10 @@
     - salty
   - type: Sprite
     state: lizard_carp_nachos
-  - type: Solution
-    solution:
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
         - ReagentId: Nutriment
           Quantity: 16
         - ReagentId: Protein
@@ -249,10 +258,11 @@
     - salty
   - type: Sprite
     state: swine_stew
-  - type: Solution
-    solution:
-      maxVol: 30
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
         - ReagentId: Nutriment
           Quantity: 12
         - ReagentId: Protein
@@ -275,9 +285,10 @@
     - spicy
   - type: Sprite
     state: tajawarma
-  - type: Solution
-    solution:
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
         - ReagentId: Nutriment
           Quantity: 16
         - ReagentId: Protein
@@ -298,10 +309,11 @@
     - cheesy
   - type: Sprite
     state: felmeni
-  - type: Solution
-    solution:
-      maxVol: 30
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
         - ReagentId: Nutriment
           Quantity: 12
         - ReagentId: Protein
@@ -324,9 +336,10 @@
     - salty
   - type: Sprite
     state: vulp_loaf
-  - type: Solution
-    solution:
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
         - ReagentId: Nutriment
           Quantity: 16
         - ReagentId: Protein

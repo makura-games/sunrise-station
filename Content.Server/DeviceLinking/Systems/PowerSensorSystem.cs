@@ -1,4 +1,5 @@
 using Content.Server.DeviceLinking.Components;
+using Content.Server.NodeContainer;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Power.Nodes;
 using Content.Server.Power.NodeGroups;
@@ -7,8 +8,7 @@ using Content.Shared.Interaction;
 using Content.Shared.NodeContainer;
 using Content.Shared.Popups;
 using Content.Shared.Power.Generator;
-using Content.Shared.Timing.Components;
-using Content.Shared.Timing.Systems;
+using Content.Shared.Timing;
 using Content.Shared.Tools.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map.Components;
@@ -16,19 +16,25 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeviceLinking.Systems;
 
-public sealed partial class PowerSensorSystem : EntitySystem
+public sealed class PowerSensorSystem : EntitySystem
 {
-    [Dependency] private DeviceLinkSystem _deviceLink = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private PowerNetSystem _powerNet = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedToolSystem _tool = default!;
-    [Dependency] private UseDelaySystem _useDelay = default!;
+    [Dependency] private readonly DeviceLinkSystem _deviceLink = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly PowerNetSystem _powerNet = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedToolSystem _tool = default!;
+    [Dependency] private readonly UseDelaySystem _useDelay = default!;
+
+    private EntityQuery<NodeContainerComponent> _nodeQuery;
+    private EntityQuery<TransformComponent> _xformQuery;
 
     public override void Initialize()
     {
         base.Initialize();
+
+        _nodeQuery = GetEntityQuery<NodeContainerComponent>();
+        _xformQuery = GetEntityQuery<TransformComponent>();
 
         SubscribeLocalEvent<PowerSensorComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<PowerSensorComponent, ExaminedEvent>(OnExamined);
@@ -68,7 +74,8 @@ public sealed partial class PowerSensorSystem : EntitySystem
             return;
 
         // no sound spamming
-        if (!_useDelay.TryResetDelay(uid, true))
+        if (TryComp<UseDelayComponent>(uid, out var useDelay)
+            && !_useDelay.TryResetDelay((uid, useDelay), true))
             return;
 
         // switch between input and output mode.
@@ -92,7 +99,7 @@ public sealed partial class PowerSensorSystem : EntitySystem
         var deviceNode = (CableDeviceNode) nodeContainer.Nodes[cable.Node];
 
         // update state based on the power stats retrieved from the selected power network
-        var xform = Transform(uid);
+        var xform = _xformQuery.GetComponent(uid);
         if (!TryComp(xform.GridUid, out MapGridComponent? grid))
             return;
 

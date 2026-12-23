@@ -1,2 +1,2 @@
-ent-ActionSmoke = дым
+ent-ActionSmoke = Дым
     .desc = Создает дым вокруг заклинателя.

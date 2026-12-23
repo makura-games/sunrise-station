@@ -174,10 +174,10 @@
     speechVerb: Robotic
     speechSounds: Borg
   - type: Vocal
-    emoteSounds: UnisexSilicon
+    sounds:
+      Unsexed: UnisexSilicon
     wilhelmProbability: 0
   - type: DamagedSiliconAccent
-    damageAtMaxCorruption: 300
   - type: UnblockableSpeech
   - type: FootstepModifier
     footstepSoundCollection:
@@ -196,9 +196,33 @@
     - enum.BorgUiKey.Key
   - type: LockedWiresPanel
   - type: Damageable
-    damageModifierSet: Silicon # Sunrise-Edit
-  - type: Injurable
     damageContainer: Silicon
+    damageModifierSet: Silicon # Sunrise-Edit
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Machines/warning_buzzer.ogg
+          params:
+            volume: 5
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:EmptyContainersBehaviour
+        containers:
+        - borg_brain
+        - borg_module
+        - cell_slot
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: HandheldLight
     toggleOnInteract: false
     wattage: 0.2
@@ -227,7 +251,7 @@
       isLooped: true
   - type: PointLight
     enabled: false
-    lightMask: ConeSingle
+    mask: /Textures/Effects/LightMasks/cone.png
     autoRot: true
     energy: 2 # Sunrise-edit
     radius: 12 # Sunrise-edit
@@ -283,32 +307,6 @@
   id: BaseBorgChassis
   components:
   - type: IonStormTarget
-  - type: Destructible
-    generateOverkillThreshold: false
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 75
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/Machines/warning_buzzer.ogg
-          params:
-            volume: 5
-    - trigger:
-        !type:DamageTrigger
-        damage: 300
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-      - !type:EmptyContainersBehaviour
-        containers:
-        - borg_brain
-        - borg_module
-        - cell_slot
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
 
 - type: entity
   abstract: true
@@ -448,7 +446,8 @@
     allowedEmotes:
     - Laugh
   - type: Vocal
-    emoteSounds: UnisexSiliconSyndicate
+    sounds:
+      Unsexed: UnisexSiliconSyndicate
   - type: PointLight
     # Sunrise-Start
     color: "#f51e0f"
@@ -471,11 +470,8 @@
   - type: BlockLawChange
   - type: Loadout
     prototypes: [ BorgArmorSiliconLoadoutMk2 ]
-  - type: NightVision # Sunrise-Edit - настройки ночного зрения Wizden
-    enabled: false
-    action: ActionToggleNightVision
-    prioritized: false
-    lightingColor: '#D61B1B26'
+  - type: ToggleableNightVision
+    effect: EffectNightVisionSyndie
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -537,7 +533,8 @@
     allowedEmotes:
     - Laugh
   - type: Vocal
-    emoteSounds: UnisexSiliconSyndicate
+    sounds:
+      Unsexed: UnisexSiliconSyndicate
   - type: PointLight
     color: "#dd200b"
   - type: BypassLock
@@ -550,11 +547,8 @@
       300: Dead
   - type: TTS
     voice: Sentrybot
-  - type: NightVision # Sunrise-Edit - настройки ночного зрения Wizden
-    enabled: false
-    action: ActionToggleNightVision
-    prioritized: false
-    lightingColor: '#D61B1B26'
+  - type: ToggleableNightVision
+    effect: EffectNightVisionSyndie
   # Sunrise-end
 
 - type: entity
@@ -610,10 +604,9 @@
     speechSounds: Xenoborg
     allowedEmotes:
     - Laugh
-  - type: Injurable # Sunrise-Edit — ксеноборги не получают урон истощением
-    damageContainer: Xenoborg
   - type: Vocal
-    emoteSounds: UnisexSiliconXenoborg
+    sounds:
+      Unsexed: UnisexSiliconXenoborg
     wilhelmProbability: 0
   - type: DamagedSiliconAccent
   - type: UnblockableSpeech
@@ -632,34 +625,6 @@
   - type: NpcFactionMember
     factions:
     - Xenoborg
-  - type: PointLight
-    color: "#3010ff"
-    energy: 7
-  - type: GuideHelp
-    guides:
-    - Cyborgs
-    - Robotics
-    - Xenoborgs
-  - type: Access
-    tags:
-    - Xenoborg
-  - type: AccessReader
-    access: [["Xenoborg"]]
-  - type: ShowJobIcons # not sure if it is needed
-  - type: ShowCrewIcons
-  - type: InteractionPopup
-    interactSuccessSound:
-      path: /Audio/Ambience/Objects/periodic_beep.ogg
-  - type: Xenoborg
-  - type: BypassLock
-    bypassDelay: 15 # We don't want people to easily be able to remove xenoborg brains.
-  - type: EmpResistance
-    strengthMultiplier: 0
-
-- type: entity
-  abstract: true
-  id: BaseXenoborgDestructible
-  components:
   - type: Destructible
     thresholds:
     - trigger:
@@ -690,3 +655,24 @@
         - cell_slot
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+  - type: PointLight
+    color: "#3010ff"
+    energy: 7
+  - type: GuideHelp
+    guides:
+    - Cyborgs
+    - Robotics
+    - Xenoborgs
+  - type: Access
+    tags:
+    - Xenoborg
+  - type: AccessReader
+    access: [["Xenoborg"]]
+  - type: ShowJobIcons # not sure if it is needed
+  - type: ShowCrewIcons
+  - type: InteractionPopup
+    interactSuccessSound:
+      path: /Audio/Ambience/Objects/periodic_beep.ogg
+  - type: Xenoborg
+  - type: BypassLock
+    bypassDelay: 15 # We don't want people to easily be able to remove xenoborg brains.

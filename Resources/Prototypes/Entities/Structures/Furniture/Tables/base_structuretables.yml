@@ -1,11 +1,14 @@
 - type: entity
-  abstract: true
-  parent: BaseStructure
   id: TableBase
+  parent: BaseStructure
   name: table
   description: A square piece of metal standing on four metal legs.
+  abstract: true
   components:
   - type: Animateable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
   - type: PlaceableSurface
   - type: Fixtures
     fixtures:
@@ -40,10 +43,10 @@
     - Table
 
 - type: entity
-  abstract: true
-  parent: TableBase
   id: CounterBase
+  parent: TableBase
   name: counter
+  abstract: true
   components:
   - type: Fixtures
     fixtures:
@@ -56,4 +59,3 @@
         - TableMask
         layer:
         - TableLayer
-        - LowImpassable

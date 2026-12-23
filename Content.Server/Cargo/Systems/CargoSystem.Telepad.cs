@@ -10,6 +10,7 @@ using Content.Shared.Power;
 using Content.Shared.Station.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Random;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Cargo.Systems;
 
@@ -39,11 +40,15 @@ public sealed partial class CargoSystem
             if (_station.GetOwningStation(uid, xform) != args.Station)
                 continue;
 
-            if (!IsLinkedToConsole(uid, GetEntity(args.Order.ApprovingConsole)))
+            // todo cannot be fucking asked to figure out device linking rn but this shouldn't just default to the first port.
+            if (!TryGetLinkedConsole((uid, tele), out var console) ||
+                console.Value.Owner != args.OrderConsole.Owner)
                 continue;
 
-            tele.CurrentOrders.Add(args.Order);
-
+            for (var i = 0; i < args.Order.OrderQuantity; i++)
+            {
+                tele.CurrentOrders.Add(args.Order);
+            }
             tele.Accumulator = tele.Delay;
             args.Handled = true;
             args.FulfillmentEntity = uid;
@@ -51,19 +56,21 @@ public sealed partial class CargoSystem
         }
     }
 
-    private bool IsLinkedToConsole(
-        EntityUid uid,
-        EntityUid? approvingConsole
-    )
+    private bool TryGetLinkedConsole(Entity<CargoTelepadComponent> ent,
+        [NotNullWhen(true)] out Entity<CargoOrderConsoleComponent>? console)
     {
-        if (approvingConsole is null)
+        console = null;
+        if (!TryComp<DeviceLinkSinkComponent>(ent, out var sinkComponent) ||
+            sinkComponent.LinkedSources.FirstOrNull() is not { } linked)
             return false;
 
-        if (!TryComp<DeviceLinkSinkComponent>(uid, out var sinkComponent))
+        if (!TryComp<CargoOrderConsoleComponent>(linked, out var consoleComp))
             return false;
 
-        return sinkComponent.LinkedSources.Any(ent => ent == approvingConsole.Value);
+        console = (linked, consoleComp);
+        return true;
     }
+
 
     private void UpdateTelepad(float frameTime)
     {
@@ -75,6 +82,8 @@ public sealed partial class CargoSystem
 
             if (comp.CurrentState == CargoTelepadState.Unpowered)
             {
+                comp.CurrentState = CargoTelepadState.Idle;
+                _appearance.SetData(uid, CargoTelepadVisuals.State, CargoTelepadState.Idle, appearance);
                 comp.Accumulator = comp.Delay;
                 continue;
             }
@@ -89,31 +98,21 @@ public sealed partial class CargoSystem
                 continue;
             }
 
-            if (comp.CurrentOrders.Count == 0)
+            if (comp.CurrentOrders.Count == 0 || !TryGetLinkedConsole((uid, comp), out var console))
             {
                 comp.Accumulator += comp.Delay;
                 continue;
             }
 
             var currentOrder = comp.CurrentOrders.First();
-            if (currentOrder.NumDispatched >= currentOrder.OrderQuantity)
+            if (FulfillOrder(currentOrder, currentOrder.Account, xform.Coordinates, comp.PrinterOutput))
             {
-                comp.CurrentOrders.Remove(currentOrder);
-            }
-            else if (FulfillOrder(currentOrder, currentOrder.Account, xform.Coordinates, comp.PrinterOutput))
-            {
-                currentOrder.NumDispatched++;
-                if (currentOrder.NumDispatched >= currentOrder.OrderQuantity)
-                    comp.CurrentOrders.Remove(currentOrder);
-
-                var teleportSound = comp.TeleportSound;
-                var audioParams = teleportSound?.Params ?? AudioParams.Default;
-                audioParams = audioParams.AddVolume(-8f);
-                _audio.PlayPvs(_audio.ResolveSound(comp.TeleportSound), uid, audioParams);
+                _audio.PlayPvs(_audio.ResolveSound(comp.TeleportSound), uid, AudioParams.Default.WithVolume(-8f));
 
                 if (_station.GetOwningStation(uid) is { } station)
                     UpdateOrders(station);
 
+                comp.CurrentOrders.Remove(currentOrder);
                 comp.CurrentState = CargoTelepadState.Teleporting;
                 _appearance.SetData(uid, CargoTelepadVisuals.State, CargoTelepadState.Teleporting, appearance);
             }
@@ -144,9 +143,12 @@ public sealed partial class CargoSystem
             !TryComp<StationDataComponent>(station, out var data))
             return;
 
+        if (!TryGetLinkedConsole(ent, out var console))
+            return;
+
         foreach (var order in ent.Comp.CurrentOrders)
         {
-            TryFulfillOrder((station, data), order.Account, order, db);
+            TryFulfillOrder((station, data), console.Value.Comp.Account, order, db);
         }
     }
 
@@ -159,15 +161,13 @@ public sealed partial class CargoSystem
 
         var disabled = !receiver.Powered || !xform.Anchored;
 
-        // Turn off if disabled
-        // Only change to Idle if off
-        // don't overwrite teleporting state
+        // Setting idle state should be handled by Update();
         if (disabled)
-            component.CurrentState = CargoTelepadState.Unpowered;
-        else if (component.CurrentState == CargoTelepadState.Unpowered)
-            component.CurrentState = CargoTelepadState.Idle;
+            return;
 
-        _appearance.SetData(uid, CargoTelepadVisuals.State, component.CurrentState);
+        TryComp<AppearanceComponent>(uid, out var appearance);
+        component.CurrentState = CargoTelepadState.Unpowered;
+        _appearance.SetData(uid, CargoTelepadVisuals.State, CargoTelepadState.Unpowered, appearance);
     }
 
     private void OnTelepadPowerChange(EntityUid uid, CargoTelepadComponent component, ref PowerChangedEvent args)

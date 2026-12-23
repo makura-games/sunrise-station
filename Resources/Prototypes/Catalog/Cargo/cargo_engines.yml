@@ -41,7 +41,7 @@
 - type: cargoProduct
   id: EngineSingularityCollector
   icon:
-    sprite: _Sunrise/Structures/Power/Generation/Singularity/collector.rsi # Sunrise-Edit - показываем наш спрайт коллектора
+    sprite: Structures/Power/Generation/Singularity/collector.rsi
     state: ca_on
   product: CrateEngineeringSingularityCollector
   cost: 1000
@@ -94,6 +94,6 @@
     sprite: Structures/Power/Generation/Tesla/coil.rsi
     state: grounding_rod
   product: CrateEngineeringTeslaGroundingRod
-  cost: 600
+  cost: 400
   category: cargoproduct-category-name-engineering
   group: market

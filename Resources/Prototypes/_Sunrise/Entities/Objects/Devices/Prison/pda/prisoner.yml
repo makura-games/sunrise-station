@@ -30,16 +30,15 @@
     id: PlanetPrisonerIDCard
   - type: PdaBorderColor
     borderColor: "#3b3b3b"
-  - type: EntityTableContainerFill
-    containers:
-      preinstalled-program-container: !type:AllSelector
-        children:
-        - id: CrewManifestCartridge
-        - id: NewsReaderCartridge
-        - id: NavigatorCartridge
-        - id: MessengerCartridge
-        - id: PhotoCartridge
-        - id: CorporateLawCartridge
+  - type: CartridgeLoader
+    uiKey: enum.PdaUiKey.Key
+    preinstalled:
+      - CrewManifestCartridge
+      - NewsReaderCartridge
+      - NavigatorCartridge
+      - MessengerCartridge
+      - PhotoCartridge
+      - CorporateLawCartridge
 
 - type: entity
   parent: PlanetPrisonerPDA

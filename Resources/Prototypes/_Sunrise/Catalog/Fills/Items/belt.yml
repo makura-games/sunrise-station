@@ -3,10 +3,10 @@
   parent: ClothingBeltSheathSyndicate
   suffix: Filled
   components:
-  - type: EntityTableContainerFill
+  - type: ContainerFill
     containers:
       item:
-        id: SyndicateRapierBiocode
+      - SyndicateRapierBiocode
 
 - type: entity
   parent: [BaseItem, BaseSyndicateContraband]

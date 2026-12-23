@@ -45,21 +45,16 @@
   - type: Icon
     sprite: Mobs/Species/Human/parts.rsi
     state: full
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: SunriseFelinidHunger
-      Thirst:
-        prototype: SunriseFelinidThirst
-  - type: SatiationDamage
-    satiations:
-      Thirst:
-        thresholds:
-          Dead:
-            types:
-              Bloodloss: 0.5
-              Asphyxiation: 0.5
+  - type: Hunger
+    baseDecayRate: 0.015
+  - type: Thirst
+    baseDecayRate: 0.05
+    dehydrationDamage:
+      types:
+        Bloodloss: 0.5
+        Asphyxiation: 0.5
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatFelinid
       amount: 2
@@ -87,14 +82,13 @@
         layer:
         - MobLayer
   - type: Damageable
-    damageModifierSet: Felinid
-  - type: Injurable
     damageContainer: Biological
+    damageModifierSet: Felinid
   - type: Destructible
     thresholds:
     - trigger:
-        !type:DamageTypeTrigger
-        damageType: Blunt
+        !type:DamageGroupTrigger
+        damageGroup: Brute
         damage: 300
       behaviors:
       - !type:GibBehavior { }
@@ -138,7 +132,10 @@
     leftBareFootState: [ footprint-left-bare-cat ]
     rightBareFootState: [ footprint-right-bare-cat ]
   - type: Vocal
-    emoteSounds: MaleFelinid
+    sounds:
+      Male: MaleFelinid
+      Female: FemaleFelinid
+      Unsexed: MaleFelinid
   - type: Respirator
     damage:
       types:
@@ -171,11 +168,8 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.5
     baseSprintSpeed: 4.5
-  - type: NightVision
-    enabled: false
-    action: ActionToggleNightVision
-    prioritized: false
-    lightingColor: '#FFFFFF15'
+  - type: ToggleableNightVision
+    effect: EffectNightVisioSpecies
   - type: FlashModifier
     modifier: 2
   - type: FelinidLicking

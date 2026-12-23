@@ -1,3 +1,6 @@
+using Content.Server.DeviceLinking.Components;
+using Content.Server.DeviceNetwork;
+using Content.Server.DeviceNetwork.Components;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceLinking.Events;
@@ -7,73 +10,36 @@ using Content.Shared.DeviceNetwork.Components;
 
 namespace Content.Server.DeviceLinking.Systems;
 
-public sealed partial class DeviceLinkSystem : SharedDeviceLinkSystem
+public sealed class DeviceLinkSystem : SharedDeviceLinkSystem
 {
-    [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
+    [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        // TODO: make an engine PR to allow for auto-generated relay subscriptions
-        // Should be doable by using reflection on marker interfaces and then adding them to the auto-generated subscriptions
-        // I know it looks absolutely hilarious and horrible, but uuuhhhh anything to avoid boxing allocations!!!!!!!! :godo:
-        SubscribeLocalEvent<DeviceLinkSinkComponent, DeviceNetworkPacketEvent<SignalPayload<LogicStatePayload>>>(OnSignalReceived);
-    }
-
-    private void OnSignalReceived<T>(Entity<DeviceLinkSinkComponent> ent,
-        ref DeviceNetworkPacketEvent<SignalPayload<T>> args) where T : ISignalNetworkPayload
-    {
-        var (uid, component) = ent;
-        if (!component.Ports.Contains(args.Data.InvokedPort))
-            return;
-
-        var eventArgs = new SignalReceivedEvent<T>(args.Data.InvokedPort, args.Data.Payload, args.Sender);
-        RaiseLocalEvent(uid, ref eventArgs);
+        SubscribeLocalEvent<DeviceLinkSinkComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
+        SubscribeLocalEvent<DeviceLinkSourceComponent, NewLinkEvent>(OnNewLink);
     }
 
     #region Sending & Receiving
-
-    public override void InvokePort(Entity<DeviceLinkSourceComponent?> ent, string port)
+    public override void InvokePort(EntityUid uid, string port, NetworkPayload? data = null, DeviceLinkSourceComponent? sourceComponent = null)
     {
-        if (!DeviceLinkSourceQuery.Resolve(ent.Owner, ref ent.Comp) ||
-            !ent.Comp.Outputs.TryGetValue(port, out var sinks))
+        if (!Resolve(uid, ref sourceComponent) || !sourceComponent.Outputs.TryGetValue(port, out var sinks))
             return;
 
         foreach (var sinkUid in sinks)
         {
-            if (!ent.Comp.LinkedPorts.TryGetValue(sinkUid, out var links))
+            if (!sourceComponent.LinkedPorts.TryGetValue(sinkUid, out var links))
                 continue;
 
-            if (!DeviceLinkSinkQuery.TryComp(sinkUid, out var sinkComponent))
+            if (!TryComp<DeviceLinkSinkComponent>(sinkUid, out var sinkComponent))
                 continue;
 
             foreach (var (source, sink) in links)
             {
                 if (source == port)
-                    InvokeDirect((ent.Owner, ent.Comp), (sinkUid, sinkComponent), sink);
-            }
-        }
-    }
-
-    public override void InvokePort<T>(Entity<DeviceLinkSourceComponent?> ent, string port, ref T data)
-    {
-        if (!DeviceLinkSourceQuery.Resolve(ent.Owner, ref ent.Comp) ||
-            !ent.Comp.Outputs.TryGetValue(port, out var sinks))
-            return;
-
-        foreach (var sinkUid in sinks)
-        {
-            if (!ent.Comp.LinkedPorts.TryGetValue(sinkUid, out var links))
-                continue;
-
-            if (!DeviceLinkSinkQuery.TryComp(sinkUid, out var sinkComponent))
-                continue;
-
-            foreach (var (source, sink) in links)
-            {
-                if (source == port)
-                    InvokeDirect(ent!, (sinkUid, sinkComponent), sink, ref data);
+                    InvokeDirect((uid, sourceComponent), (sinkUid, sinkComponent), source, sink, data);
             }
         }
     }
@@ -81,11 +47,9 @@ public sealed partial class DeviceLinkSystem : SharedDeviceLinkSystem
     /// <summary>
     /// Raises an event on or sends a network packet directly to a sink from a source.
     /// </summary>
-    private void InvokeDirect(Entity<DeviceLinkSourceComponent> source,
-        Entity<DeviceLinkSinkComponent?> sink,
-        string sinkPort)
+    private void InvokeDirect(Entity<DeviceLinkSourceComponent> source, Entity<DeviceLinkSinkComponent?> sink, string sourcePort, string sinkPort, NetworkPayload? data)
     {
-        if (!DeviceLinkSinkQuery.Resolve(sink, ref sink.Comp))
+        if (!Resolve(sink, ref sink.Comp))
             return;
 
         var invokeCounter = GetEffectiveInvokeCounter(sink.Comp);
@@ -108,79 +72,41 @@ public sealed partial class DeviceLinkSystem : SharedDeviceLinkSystem
             return;
         }
 
-        var payload = new SignalPayload
+        var payload = new NetworkPayload()
         {
-            InvokedPort = sinkPort,
+            [InvokedPort] = sinkPort
         };
 
-        // force using wireless network so things like atmos devices are able to send signals
-        _deviceNetworkSystem.SendPacket(source.Owner,
-            sinkNetwork.Address,
-            ref payload,
-            sinkNetwork.ReceiveFrequency,
-            (int)DeviceNetIdDefaults.Wireless);
-    }
-
-    /// <summary>
-    /// Raises an event on or sends a network packet directly to a sink from a source.
-    /// </summary>
-    private void InvokeDirect<T>(Entity<DeviceLinkSourceComponent> source,
-        Entity<DeviceLinkSinkComponent?> sink,
-        string sinkPort,
-        ref T data) where T : ISignalNetworkPayload
-    {
-        if (!DeviceLinkSinkQuery.Resolve(sink, ref sink.Comp))
-            return;
-
-        var invokeCounter = GetEffectiveInvokeCounter(sink.Comp);
-        if (invokeCounter > sink.Comp.InvokeLimit)
+        if (data != null)
         {
-            SetInvokeCounter(sink.Comp, 0);
-            var args = new DeviceLinkOverloadedEvent();
-            RaiseLocalEvent(sink, ref args);
-            RemoveAllFromSink(sink, sink.Comp);
-            return;
+            //Prevent overriding the invoked port
+            data.Remove(InvokedPort);
+            foreach (var (key, value) in data)
+            {
+                payload.Add(key, value);
+            }
         }
 
-        SetInvokeCounter(sink.Comp, invokeCounter + 1);
-
-        //Just skip using device networking if the source or the sink doesn't support it
-        if (!HasComp<DeviceNetworkComponent>(source) || !TryComp<DeviceNetworkComponent>(sink, out var sinkNetwork))
-        {
-            var eventArgs = new SignalReceivedEvent(sinkPort, source);
-            RaiseLocalEvent(sink, ref eventArgs);
-            return;
-        }
-
-        var payload = new SignalPayload<T>
-        {
-            InvokedPort = sinkPort,
-            Payload = data,
-        };
-
         // force using wireless network so things like atmos devices are able to send signals
-        _deviceNetworkSystem.SendPacket(source.Owner,
-            sinkNetwork.Address,
-            ref payload,
-            sinkNetwork.ReceiveFrequency,
-            (int)DeviceNetIdDefaults.Wireless);
+        var network = (int) DeviceNetworkComponent.DeviceNetIdDefaults.Wireless;
+        _deviceNetworkSystem.QueuePacket(source, sinkNetwork.Address, payload, sinkNetwork.ReceiveFrequency, network);
     }
 
     /// <summary>
     /// Helper function that invokes a port with a high/low binary logic signal.
     /// </summary>
-    public void SendSignal(Entity<DeviceLinkSourceComponent?> ent, string port, bool signal)
+    public void SendSignal(EntityUid uid, string port, bool signal, DeviceLinkSourceComponent? comp = null)
     {
-        if (!DeviceLinkSourceQuery.Resolve(ent.Owner, ref ent.Comp))
+        if (!Resolve(uid, ref comp))
             return;
 
-        var data = new LogicStatePayload
+        var data = new NetworkPayload
         {
-            State = signal ? SignalState.High : SignalState.Low
+            [DeviceNetworkConstants.LogicState] = signal ? SignalState.High : SignalState.Low
         };
-        InvokePort(ent, port, ref data);
+        InvokePort(uid, port, data, comp);
 
-        ent.Comp.LastSignals[port] = signal;
+        comp.LastSignals[port] = signal;
     }
 
     /// <summary>
@@ -190,7 +116,7 @@ public sealed partial class DeviceLinkSystem : SharedDeviceLinkSystem
     /// </summary>
     public void ClearSignal(Entity<DeviceLinkSourceComponent?> ent, string port)
     {
-        if (!DeviceLinkSourceQuery.Resolve(ent, ref ent.Comp))
+        if (!Resolve(ent, ref ent.Comp))
             return;
 
         ent.Comp.LastSignals.Remove(port);
@@ -200,21 +126,18 @@ public sealed partial class DeviceLinkSystem : SharedDeviceLinkSystem
     /// Checks if the payload has a port defined and if the port is present on the sink.
     /// Raises a <see cref="SignalReceivedEvent"/> containing the payload when the check passes
     /// </summary>
-    [SubscribeLocalEvent]
-    private void OnSignalReceived(Entity<DeviceLinkSinkComponent> ent, ref DeviceNetworkPacketEvent<SignalPayload> args)
+    private void OnPacketReceived(EntityUid uid, DeviceLinkSinkComponent component, DeviceNetworkPacketEvent args)
     {
-        var (uid, component) = ent;
-        if (!component.Ports.Contains(args.Data.InvokedPort))
+        if (!args.Data.TryGetValue(InvokedPort, out string? port) || !(component.Ports?.Contains(port) ?? false))
             return;
 
-        var eventArgs = new SignalReceivedEvent(args.Data.InvokedPort, args.Sender);
-        RaiseLocalEvent(uid, ref eventArgs);
+        var eventArgs = new SignalReceivedEvent(port, args.Sender, args.Data);
+        RaiseLocalEvent(uid,  ref eventArgs);
     }
 
     /// <summary>
     /// When linking from a port that currently has a signal being sent, invoke the new link with that signal.
     /// </summary>
-    [SubscribeLocalEvent]
     private void OnNewLink(Entity<DeviceLinkSourceComponent> ent, ref NewLinkEvent args)
     {
         if (args.Source != ent.Owner)
@@ -224,12 +147,11 @@ public sealed partial class DeviceLinkSystem : SharedDeviceLinkSystem
         if (!ent.Comp.LastSignals.TryGetValue(args.SourcePort, out var signal))
             return;
 
-        var payload = new LogicStatePayload
+        var payload = new NetworkPayload()
         {
-            State = signal ? SignalState.High : SignalState.Low
+            [DeviceNetworkConstants.LogicState] = signal ? SignalState.High : SignalState.Low
         };
-        InvokeDirect(ent, args.Sink, args.SinkPort, ref payload);
+        InvokeDirect(ent, args.Sink, args.SourcePort, args.SinkPort, payload);
     }
-
     #endregion
 }

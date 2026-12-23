@@ -1,6 +1,6 @@
-ent-ActionFireball = огненный шар
+ent-ActionFireball = Огненный шар
     .desc = Выпускает взрывающийся огненный шар в выбранном направлении.
-ent-ActionFireballII = огненный шар II
+ent-ActionFireballII = Огненный шар II
     .desc = Выпускает быстрый огненный шар.
-ent-ActionFireballIII = огненный шар III
+ent-ActionFireballIII = Огненный шар III
     .desc = Самый быстрый огненный шар на Космическом Западе!

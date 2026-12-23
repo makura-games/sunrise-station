@@ -58,12 +58,12 @@
   allowManualMemberManagement: false
 
 - type: messengerAutoGroup
-  id: DepartmentService
-  name: department-service
-  groupId: dept_service
+  id: DepartmentCivilian
+  name: department-civilian
+  groupId: dept_civilian
   addAllUsers: false
   departments:
-    - Service
+    - Civilian
   radioChannel: Service
   allowManualMemberManagement: false
 

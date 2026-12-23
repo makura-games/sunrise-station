@@ -1,18 +1,16 @@
 - type: entity
   abstract: true
-  parent: MaterialBase
+  parent: BaseItem
   id: ShardCrystalBase
   name: crystal shard
   description:  A small piece of crystal.
   components:
-  - type: Tool
-    qualities:
-    - Slicing
+  - type: Sharp
   - type: Execution
     doAfterDuration: 4.0
   - type: Sprite
     layers:
-      - sprite: Objects/Materials/Shards/crystal-shard.rsi
+      - sprite: Objects/Materials/Shards/crystal.rsi
         state: shard1
         map: [ "enum.DamageStateVisualLayers.Base" ]
   - type: RandomSprite
@@ -29,7 +27,16 @@
       types:
         Slash: 3.5
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: Glass
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: StaticPrice
     price: 50
 

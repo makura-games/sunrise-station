@@ -4,7 +4,7 @@ using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Timer = Robust.Shared.Timing.Timer;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.RoundEnd;
 
 public sealed partial class RoundEndSystem

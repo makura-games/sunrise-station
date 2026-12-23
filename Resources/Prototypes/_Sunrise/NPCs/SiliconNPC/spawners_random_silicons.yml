@@ -140,6 +140,7 @@
   - type: RandomSpawner
     prototypes:
     - MobRogueSiliconT3Tesla
+    - MobRogueSiliconT3Terminator
     - MobRogueSiliconT2DerelictBorgAssaultHeavy
     - MobRogueSiliconT3DerelictBorgSyndicateSaboteur
     chance: 1
@@ -270,24 +271,26 @@
     - WeaponTurretRogueSiliconBullfrog
     - WeaponTurretRogueSiliconVympel
     - WeaponTurretRogueSiliconQuadling
-    rareChance: 0.25
+    rareChance: 0.3
 
 - type: entity
-  name: tick swarm spawner
-  id: SunriseSalvageSpaceTickGroupSpawner
   parent: MarkerBase
-  suffix: Salvage, 3-6
+  id: SalvageSpawnerMobMiningAsteroidTurret
+  name: Mining Asteroid Mob Spawner
   components:
   - type: Sprite
     layers:
-    - state: red
-    - sprite: Mobs/Aliens/Xenos/spacetick.rsi
-      state: icon
+    - state: green
+    - sprite: Mobs/Aliens/Asteroid/goliath.rsi
+      state: goliath
   - type: EntityTableSpawner
-    offset: 1
-    table: !type:AllSelector
+    table: !type:GroupSelector
       children:
-      - id: MobTickSalvage
-        amount: !type:RangeNumberSelector
-          range: 3, 6
-    deleteSpawnerAfterSpawn: true
+      - id: MobGoliath
+        weight: 40
+      - id: MobHivelord
+        weight: 30
+      - id: MobBasilisk
+        weight: 20
+      - id: SpawnWeaponTurretRogueSiliconRandom
+        weight: 15

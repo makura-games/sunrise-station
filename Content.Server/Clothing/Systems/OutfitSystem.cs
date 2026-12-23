@@ -1,6 +1,5 @@
 ﻿using Content.Server.Hands.Systems;
 using Content.Server.Preferences.Managers;
-using Content.Server.Storage.EntitySystems;
 using Content.Shared.Access.Components;
 using Content.Shared.Clothing;
 using Content.Shared.Hands.Components;
@@ -13,21 +12,19 @@ using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Shared.Station;
 using Content.Sunrise.Interfaces.Shared;
-using Robust.Shared.Configuration;
-using Content.Shared.Containers.ItemSlots;
-using Content.Shared.Storage;
+using Robust.Shared.Configuration; // Sunrise-edit
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Clothing.Systems;
 
-public sealed partial class OutfitSystem : EntitySystem
+public sealed class OutfitSystem : EntitySystem
 {
-    [Dependency] private IServerPreferencesManager _preferenceManager = default!;
-    [Dependency] private HandsSystem _handSystem = default!;
-    [Dependency] private InventorySystem _invSystem = default!;
-    [Dependency] private SharedStationSpawningSystem _spawningSystem = default!;
-    [Dependency] private ItemSlotsSystem _itemSlotsSystem = default!;
-    [Dependency] private StorageSystem _storageSystem = default!;
+    [Dependency] private readonly IServerPreferencesManager _preferenceManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly HandsSystem _handSystem = default!;
+    [Dependency] private readonly InventorySystem _invSystem = default!;
+    [Dependency] private readonly SharedStationSpawningSystem _spawningSystem = default!;
 
     private ISharedSponsorsManager? _sponsorsManager; // Sunrise-Sponsors
 
@@ -42,7 +39,7 @@ public sealed partial class OutfitSystem : EntitySystem
         if (!TryComp(target, out InventoryComponent? inventoryComponent))
             return false;
 
-        if (!ProtoMan.TryIndex<StartingGearPrototype>(gear, out var startingGear))
+        if (!_prototypeManager.TryIndex<StartingGearPrototype>(gear, out var startingGear))
             return false;
 
         HumanoidCharacterProfile? profile = null;
@@ -81,35 +78,9 @@ public sealed partial class OutfitSystem : EntitySystem
             }
         }
 
-        var coords = Transform(target).Coordinates;
-        foreach (var (slotName, storageContainers) in startingGear.Storage)
-        {
-            if (storageContainers.Count == 0)
-                continue;
-
-            if (!_invSystem.TryGetSlotEntity(target, slotName, out var slotEnt))
-                continue;
-
-            if (TryComp<StorageComponent>(slotEnt, out var storage))
-            {
-                foreach (var entProto in storageContainers)
-                {
-                    var spawnedEntity = SpawnAtPosition(entProto, coords);
-                    _storageSystem.Insert(slotEnt.Value, spawnedEntity, out _, user: null, storageComp: storage, playSound: false);
-                }
-            }
-            else if (TryComp<ItemSlotsComponent>(slotEnt, out var itemSlots))
-            {
-                foreach (var entProto in storageContainers)
-                {
-                    var spawnedEntity = SpawnAtPosition(entProto, coords);
-                    _itemSlotsSystem.TryInsertEmpty((slotEnt.Value, itemSlots), spawnedEntity, null, excludeUserAudio: true);
-                }
-            }
-        }
-
         if (TryComp(target, out HandsComponent? handsComponent))
         {
+            var coords = Comp<TransformComponent>(target).Coordinates;
             foreach (var prototype in startingGear.Inhand)
             {
                 var inhandEntity = Spawn(prototype, coords);
@@ -118,7 +89,7 @@ public sealed partial class OutfitSystem : EntitySystem
         }
 
         // See if this starting gear is associated with a job
-        var jobs = ProtoMan.EnumeratePrototypes<JobPrototype>();
+        var jobs = _prototypeManager.EnumeratePrototypes<JobPrototype>();
         foreach (var job in jobs)
         {
             if (job.StartingGear != gear)
@@ -126,9 +97,9 @@ public sealed partial class OutfitSystem : EntitySystem
 
             // Sunrise-start
             var jobProtoId = LoadoutSystem.GetJobPrototype(job.ID);
-            var effectiveJobProtoId = LoadoutSystem.GetEffectiveRolePrototype(jobProtoId, ProtoMan);
+            var effectiveJobProtoId = LoadoutSystem.GetEffectiveRolePrototype(jobProtoId, _prototypeManager);
 
-            if (!ProtoMan.TryIndex<RoleLoadoutPrototype>(effectiveJobProtoId, out var jobProto))
+            if (!_prototypeManager.TryIndex<RoleLoadoutPrototype>(effectiveJobProtoId, out var jobProto))
             // Sunrise-end
                 break;
 
@@ -153,7 +124,7 @@ public sealed partial class OutfitSystem : EntitySystem
                     }
                 }
                 // Sunrise-End
-                roleLoadout.SetDefault(profile, session, ProtoMan, sponsorsPrototypes);
+                roleLoadout.SetDefault(profile, session, _prototypeManager, sponsorsPrototypes);
             }
 
             // Equip the target with the job loadout

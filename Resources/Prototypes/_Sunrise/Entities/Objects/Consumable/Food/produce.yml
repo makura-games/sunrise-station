@@ -1,22 +1,10 @@
 - type: entity
-  id: SolutionExplosiveBananaBeaker
-  parent: Solution
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Solution
-    id: beaker
-    solution:
-      maxVol: 40
-      canReact: false
-
-- type: entity
   name: explosive banana
   description: explosive banana
   parent: [FoodProduceBase, ItemHeftyBase]
   id: ExplosiveBanana
   components:
   - type: Damageable
-  - type: Injurable
     damageContainer: Biological
   - type: DamageOnHighSpeedImpact
     minimumSpeed: 0.1
@@ -43,22 +31,22 @@
     sprite: _Sunrise/Objects/Specific/Hydroponics/explosive_banana.rsi
     state: produce
   - type: Produce
-    plantId: ExplosiveBananaPlants
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 5
-      canReact: false
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 2
-      - ReagentId: Potassium
-        Quantity: 1
-      - ReagentId: Water
-        Quantity: 1
-  - type: SolutionManager
+    seedId: ExplosiveBanana
+  - type: SolutionContainerManager
     solutions:
-    - SolutionExplosiveBananaBeaker
+      beaker:
+        maxVol: 40
+        canReact: false
+      food:
+        maxVol: 5
+        canReact: false
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Potassium
+          Quantity: 1
+        - ReagentId: Water
+          Quantity: 1
   - type: Tag
     tags:
     - Fruit
@@ -76,14 +64,14 @@
     sprite: _Sunrise/Objects/Specific/Hydroponics/coffee_arabica.rsi
     state: produce
   - type: Produce
-    plantId: CoffeeArabicaPlants
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 5
-      reagents:
-      - ReagentId: Grcoffee
-        Quantity: 1
+    seedId: CoffeeArabica
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: Grcoffee
+          Quantity: 1
   - type: Tag
     tags:
     - Fruit
@@ -101,16 +89,16 @@
     sprite: _Sunrise/Objects/Specific/Hydroponics/coffee_robust.rsi
     state: produce
   - type: Produce
-    plantId: CoffeeRobustPlants
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 10
-      reagents:
-      - ReagentId: Grcoffee
-        Quantity: 2
-      - ReagentId: Ephedrine
-        Quantity: 1
+    seedId: CoffeeRobust
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Grcoffee
+          Quantity: 2
+        - ReagentId: Ephedrine
+          Quantity: 1
   - type: Tag
     tags:
     - Fruit
@@ -128,19 +116,19 @@
   - type: FlavorProfile
     flavors:
     - medicine
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 22
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 2
-      - ReagentId: Lacerinol
-        Quantity: 20
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 22
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Lacerinol
+          Quantity: 20
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/geranium.rsi
   - type: Produce
-    plantId: GeraniumPlants
+    seedId: Geranium
   - type: Extractable
     grindableSolutionName: food
   - type: Tag
@@ -151,45 +139,43 @@
   name: glasscap
   description: Glass doesn't grow on trees! It grows on mushrooms, of course.
   id: GlassLog
-  parent: [GlassSounds, ProduceBase, BaseSlicingRefinable] # Sunrise edit
+  parent: [GlassSounds, ProduceBase] # Sunrise edit
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/glasscap.rsi
-  - type: SolutionManager
+  - type: SolutionContainerManager
   - type: MeleeWeapon
     damage:
       types:
         Blunt: 10
   - type: Produce
-    plantId: GlasscapPlants
-  - type: ToolRefinable
-    qualityNeeded: Sawing
-    refineResult:
-    - id: SheetGlass1
+    seedId: glasscap
+  - type: Log
+    spawnedPrototype: SheetGlass1
+    spawnCount: 1
 
 - type: entity
   name: plaststeelcap
   description: Plaststeel doesn't grow on trees! It grows on mushrooms, of course.
   id: PlastSteelLog
-  parent: [ProduceBase, BaseSlicingRefinable]
+  parent: ProduceBase
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/plaststeelcap.rsi
-  - type: SolutionManager
+  - type: SolutionContainerManager
   - type: MeleeWeapon
     damage:
       types:
         Blunt: 12
   - type: Produce
-    plantId: PlaststeelcapPlants
-  - type: ToolRefinable
-    qualityNeeded: Sawing
-    refineResult:
-    - id: SheetPlasteel1
+    seedId: plaststeelcap
+  - type: Log
+    spawnedPrototype: SheetPlasteel1
+    spawnCount: 1
 
 - type: entity
   name: barrelmelon
-  parent: [FoodProduceBase, BaseSlicingRefinableFood]
+  parent: FoodProduceBase
   id: FoodBarrelmelon
   description: Round brown object that you can slice and eat.
   components:
@@ -198,26 +184,25 @@
   - type: FlavorProfile
     flavors:
     - watermelon
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 25
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 10
-      - ReagentId: Moonshine
-        Quantity: 15
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 25
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Moonshine
+          Quantity: 15
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/barrelmelon.rsi
   - type: Produce
-    plantId: BarrelmelonPlants
+    seedId: Barrelmelon
   - type: Extractable
     juiceSolution:
       reagents:
       - ReagentId: Moonshine
         Quantity: 20
   - type: Damageable
-  - type: Injurable
     damageContainer: Biological
   - type: DamageOnHighSpeedImpact
     minimumSpeed: 0.1
@@ -237,10 +222,9 @@
         solution: food
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
-  - type: ToolRefinable
-    refineResult:
-    - id: FoodBarrelmelonSlice
-      amount: 5
+  - type: SliceableFood
+    count: 5
+    slice: FoodBarrelmelonSlice
   - type: Tag
     tags:
     - Fruit
@@ -258,15 +242,15 @@
     - watermelon
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/barrelmelon.rsi
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 5
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 2
-      - ReagentId: Moonshine
-        Quantity: 3
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Moonshine
+          Quantity: 3
   - type: Extractable
     juiceSolution:
       reagents:
@@ -295,18 +279,18 @@
     sprite: _Sunrise/Objects/Specific/Hydroponics/lanternfruit.rsi
     state: produce
   - type: Produce
-    plantId: LanternfruitPlants
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 20
-      reagents:
-      - ReagentId: PulverizedLantern
-        Quantity: 5
-      - ReagentId: Sulfur
-        Quantity: 10
-      - ReagentId: Licoxide
-        Quantity: 5
+    seedId: Lanternfruit
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: PulverizedLantern
+          Quantity: 5
+        - ReagentId: Sulfur
+          Quantity: 10
+        - ReagentId: Licoxide
+          Quantity: 5
   - type: Tag
     tags:
     - Fruit
@@ -324,16 +308,16 @@
     sprite: _Sunrise/Objects/Specific/Hydroponics/redrose.rsi
     state: produce
   - type: Produce # TODO добавить флавор цветка когда офы сделают цветомат
-    plantId: RedrosePlants
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 4
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 2
-      - ReagentId: Vitamin
-        Quantity: 2
+    seedId: Redrose
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 4
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Vitamin
+          Quantity: 2
   - type: Tag
     tags:
     - Fruit
@@ -350,19 +334,19 @@
   - type: Edible
     trash:
     - FoodCornTrash
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 45
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 35
-      - ReagentId: Water
-        Quantity: 10
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 45
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 35
+        - ReagentId: Water
+          Quantity: 10
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/snapcorn.rsi
   - type: Produce
-    plantId: SnapcornPlants
+    seedId: Snapcorn
 
 - type: entity
   name: white rose
@@ -377,16 +361,16 @@
     sprite: _Sunrise/Objects/Specific/Hydroponics/whiterose.rsi
     state: produce
   - type: Produce # TODO добавить флавор цветка когда офы сделают цветомат
-    plantId: WhiterosePlants
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 4
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 2
-      - ReagentId: Vitamin
-        Quantity: 2
+    seedId: Whiterose
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 4
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Vitamin
+          Quantity: 2
   - type: Tag
     tags:
     - Fruit
@@ -404,18 +388,18 @@
     sprite: _Sunrise/Objects/Specific/Hydroponics/sunflower.rsi
     state: produce
   - type: Produce
-    plantId: SunflowerPlants
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 6
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 2
-      - ReagentId: Vitamin
-        Quantity: 2
-      - ReagentId: Oil
-        Quantity: 2
+    seedId: Sunflower
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 6
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Vitamin
+          Quantity: 2
+        - ReagentId: Oil
+          Quantity: 2
   - type: Extractable
     juiceSolution:
       reagents:
@@ -439,16 +423,16 @@
     sprite: _Sunrise/Objects/Specific/Hydroponics/white_lily.rsi
     state: produce
   - type: Produce
-    plantId: WhiteLilyPlants
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 4
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 2
-      - ReagentId: Vitamin
-        Quantity: 2
+    seedId: WhiteLily
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 4
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Vitamin
+          Quantity: 2
   - type: Tag
     tags:
     - Fruit

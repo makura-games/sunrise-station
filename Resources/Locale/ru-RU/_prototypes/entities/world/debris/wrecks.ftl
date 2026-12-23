@@ -1,8 +1,8 @@
-ent-BaseScrapDebris = обломок мусора
+ent-BaseScrapDebris = Обломок мусора
     .desc = { ent-BaseDebris.desc }
-ent-ScrapDebrisSmall = обломок мусора маленький
+ent-ScrapDebrisSmall = Обломок мусора маленький
     .desc = { ent-BaseScrapDebris.desc }
-ent-ScrapDebrisMedium = обломок мусора средний
+ent-ScrapDebrisMedium = Обломок мусора средний
     .desc = { ent-BaseScrapDebris.desc }
-ent-ScrapDebrisLarge = обломок мусора большой
+ent-ScrapDebrisLarge = Обломок мусора большой
     .desc = { ent-BaseScrapDebris.desc }

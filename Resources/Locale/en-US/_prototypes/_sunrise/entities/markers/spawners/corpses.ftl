@@ -1,10 +1,10 @@
-ent-RandomSyndicateCorpseSpawner = random Syndicate Corpse Spawner
+ent-RandomSyndicateCorpseSpawner = Random Syndicate Corpse Spawner
     .desc = { ent-SalvageHumanCorpseSpawner.desc }
-ent-RandomNukieCorpseSpawner = random Nukie Corpse Spawner
+ent-RandomNukieCorpseSpawner = Random Nukie Corpse Spawner
     .desc = { ent-SalvageHumanCorpseSpawner.desc }
-ent-RandomSovietCorpseSpawner = random Soviet Corpse Spawner
+ent-RandomSovietCorpseSpawner = Random Soviet Corpse Spawner
     .desc = { ent-SalvageHumanCorpseSpawner.desc }
-ent-RandomMercenaryCorpseSpawner = random Mercenary Corpse Spawner
+ent-RandomMercenaryCorpseSpawner = Random Mercenary Corpse Spawner
     .desc = { ent-SalvageHumanCorpseSpawner.desc }
-ent-RandomPirateCorpseSpawner = random Pirate Corpse Spawner
+ent-RandomPirateCorpseSpawner = Random Pirate Corpse Spawner
     .desc = { ent-SalvageHumanCorpseSpawner.desc }

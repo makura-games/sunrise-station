@@ -1,9 +1,8 @@
 - type: entity
-  parent: [SolutionTank, SolutionHuge, StructureHealthFurnitureStrong]
-  id: SinkEmpty
   name: sink
-  description: The faucets have been tightened to the maximum possible torque but are still known to drip.
+  id: SinkEmpty
   suffix: Empty
+  description: The faucets have been tightened to the maximum possible torque but are still known to drip.
   placement:
     mode: SnapgridCenter
   components:
@@ -12,19 +11,23 @@
   - type: Sprite
     sprite: Structures/Furniture/sink.rsi
     layers:
-    - state: sink_stem
-    - map: [ "enum.SolutionContainerLayers.Fill" ]
-      state: sink-fill-1
-      visible: false
+      - state: sink_stem
+      - map: [ "enum.SolutionContainerLayers.Fill" ]
+        state: sink-fill-1
+        visible: false
   - type: Appearance
   - type: SolutionContainerVisuals
     maxFillLevels: 1
     fillBaseName: sink-fill-
     solutionName: drainBuffer
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionDrainNormal
+      drainBuffer:
+        maxVol: 100
+      tank:
+        maxVol: 500
   - type: SolutionRegeneration
+    solution: tank
     generated:
       reagents:
       - ReagentId: Water
@@ -36,24 +39,26 @@
     autoDrain: false
   - type: DumpableSolution
     solution: drainBuffer
-  - type: Edible
-    edible: Drink
-    solution: tank
-    destroyOnEmpty: false
-    utensil: Spoon
   - type: Damageable
-    damageModifierSet: RockMod
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
   - type: Destructible
     thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 80
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/Effects/break_stone.ogg
-          params:
-            volume: -3
+      - trigger:
+          !type:DamageTrigger
+          damage: 80
+        behaviors:
+          - !type:DoActsBehavior
+            acts: [ "Destruction" ]
+      - trigger:
+          !type:DamageTrigger
+          damage: 40
+        behaviors:
+          - !type:DoActsBehavior
+            acts: [ "Destruction" ]
+          - !type:PlaySoundBehavior
+            sound:
+              collection: MetalBreak
   - type: AmbientSound
     enabled: false
     volume: -8
@@ -61,21 +66,26 @@
     sound:
       path: /Audio/Ambience/Objects/drain.ogg
 
-- type: entity
-  parent: SinkEmpty
-  id: Sink
-  suffix: Water
-  components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Water
-        Quantity: 480
 
 - type: entity
-  parent: Sink
-  id: SinkWide
+  name: sink
+  id: Sink
+  parent: SinkEmpty
+  suffix: Water
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drainBuffer:
+        maxVol: 200
+      tank:
+        reagents:
+        - ReagentId: Water
+          Quantity: 500
+
+- type: entity
   name: wide sink
+  id: SinkWide
+  parent: Sink
   components:
     - type: Sprite
       sprite: Structures/Furniture/sink.rsi
@@ -110,8 +120,11 @@
   parent: SinkStemless
   suffix: Water
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Water
-        Quantity: 480
+  - type: SolutionContainerManager
+    solutions:
+      drainBuffer:
+        maxVol: 100
+      tank:
+        reagents:
+        - ReagentId: Water
+          Quantity: 500

@@ -1,6 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
-using Content.IntegrationTests.Fixtures;
-using Content.Server.PDA.Ringer;
+using System.Threading;
+using Content.Server.Store.Systems;
 using Content.Server.Traitor.Uplink;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
@@ -9,12 +10,13 @@ using Content.Shared.Store;
 using Content.Shared.Store.Components;
 using Content.Shared.StoreDiscount.Components;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.IntegrationTests.Tests;
 
 [TestFixture]
-public sealed class StoreTests : GameTest
+public sealed class StoreTests
 {
 
     [TestPrototypes]
@@ -30,11 +32,10 @@ public sealed class StoreTests : GameTest
     - idcard
   - type: Pda
 ";
-
     [Test]
     public async Task StoreDiscountAndRefund()
     {
-        var pair = Pair;
+        await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
 
         var testMap = await pair.CreateTestMap();
@@ -56,7 +57,6 @@ public sealed class StoreTests : GameTest
         EntityUid pda = default;
 
         var uplinkSystem = entManager.System<UplinkSystem>();
-        var ringerSystem = entManager.System<RingerSystem>();
 
         var listingPrototypes = prototypeManager.EnumeratePrototypes<ListingPrototype>()
                                                 .ToArray();
@@ -67,7 +67,7 @@ public sealed class StoreTests : GameTest
             var invSystem = entManager.System<InventorySystem>();
             var mindSystem = entManager.System<SharedMindSystem>();
 
-            human = entManager.SpawnEntity("MobHuman", coordinates);
+            human = entManager.SpawnEntity("HumanUniformDummy", coordinates);
             uniform = entManager.SpawnEntity("UniformDummy", coordinates);
             pda = entManager.SpawnEntity("InventoryPdaDummy", coordinates);
 
@@ -78,13 +78,10 @@ public sealed class StoreTests : GameTest
             mindSystem.TransferTo(mind, human, mind: mind);
 
             FixedPoint2 originalBalance = 20;
-            uplinkSystem.AddUplink(human, originalBalance, out var notes, pda, true);
+            uplinkSystem.AddUplink(human, originalBalance, null, true);
 
-            Assert.That(notes != null);
-            ringerSystem.TryMatchRingtoneToStore(notes, out var storeEnt);
-            Assert.That(storeEnt.HasValue);
-            var storeComponent = entManager.GetComponent<StoreComponent>(storeEnt.Value);
-            var discountComponent = entManager.GetComponent<StoreDiscountComponent>(storeEnt.Value);
+            var storeComponent = entManager.GetComponent<StoreComponent>(pda);
+            var discountComponent = entManager.GetComponent<StoreDiscountComponent>(pda);
             Assert.That(
                 discountComponent.Discounts,
                 Has.Exactly(10).Items,
@@ -130,8 +127,8 @@ public sealed class StoreTests : GameTest
                     Assert.That(plainDiscountedCost.Value, Is.LessThan(prototypeCost.Value), "Expected discounted cost to be lower then prototype cost.");
 
 
-                    var buyMsg = new StoreBuyListingMessage(discountedListingItem.ID, null){Actor = human};
-                    server.EntMan.EventBus.RaiseLocalEvent(storeEnt.Value, buyMsg);
+                    var buyMsg = new StoreBuyListingMessage(discountedListingItem.ID){Actor = human};
+                    server.EntMan.EventBus.RaiseLocalEvent(pda, buyMsg);
 
                     var newBalance = storeComponent.Balance[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(newBalance.Value, Is.EqualTo((originalBalance - plainDiscountedCost).Value), "Expected to have balance reduced by discounted cost");
@@ -144,7 +141,7 @@ public sealed class StoreTests : GameTest
                     Assert.That(costAfterBuy.Value, Is.EqualTo(prototypeCost.Value), "Expected cost after discount refund to be equal to prototype cost.");
 
                     var refundMsg = new StoreRequestRefundMessage { Actor = human };
-                    server.EntMan.EventBus.RaiseLocalEvent(storeEnt.Value, refundMsg);
+                    server.EntMan.EventBus.RaiseLocalEvent(pda, refundMsg);
 
                     // get refreshed item after refund re-generated items
                     discountedListingItem = storeComponent.FullListingsCatalog.First(x => x.ID == itemId);
@@ -171,5 +168,7 @@ public sealed class StoreTests : GameTest
             }
 
         });
+
+        await pair.CleanReturnAsync();
     }
 }

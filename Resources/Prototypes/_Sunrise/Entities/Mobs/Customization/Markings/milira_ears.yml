@@ -1,41 +1,44 @@
 - type: marking
-  id: BaseSunriseMarkingMiliraEars
-  abstract: true
-  bodyPart: HeadSide
+  id: MiliraEars
+  bodyPart: HeadTop
   forcedColoring: true
   groupWhitelist: [ Milira ]
-
-- type: marking
-  id: MiliraEars
-  parent: BaseSunriseMarkingMiliraEars
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Milira/milira_ears.rsi
     state: ears_standard
 
 - type: marking
   id: MiliraEarsShortened
-  parent: BaseSunriseMarkingMiliraEars
+  bodyPart: HeadTop
+  forcedColoring: true
+  groupWhitelist: [ Milira ]
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Milira/milira_ears.rsi
     state: ears_standard_shortened
 
 - type: marking
   id: MiliraEarsStraight
-  parent: BaseSunriseMarkingMiliraEars
+  bodyPart: HeadTop
+  forcedColoring: true
+  groupWhitelist: [ Milira ]
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Milira/milira_ears.rsi
     state: ears_straight
 
 - type: marking
   id: MiliraEarsCurved
-  parent: BaseSunriseMarkingMiliraEars
+  bodyPart: HeadTop
+  forcedColoring: true
+  groupWhitelist: [ Milira ]
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Milira/milira_ears.rsi
     state: ears_curved
 
 - type: marking
   id: MiliraEarsCurvedShortened
-  parent: BaseSunriseMarkingMiliraEars
+  bodyPart: HeadTop
+  forcedColoring: true
+  groupWhitelist: [ Milira ]
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Milira/milira_ears.rsi
     state: ears_curved_shortened

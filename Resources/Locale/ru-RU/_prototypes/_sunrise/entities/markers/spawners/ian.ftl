@@ -1,2 +1,2 @@
-ent-RandomIan = спавнер случайный иан
+ent-RandomIan = Спавнер случайный иан
     .desc = { ent-MarkerBase.desc }

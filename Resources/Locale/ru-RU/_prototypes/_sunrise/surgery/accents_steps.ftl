@@ -1,6 +1,6 @@
-ent-SurgeryStepExposeVocalCords = вскрыть голосовые связки
+ent-SurgeryStepExposeVocalCords = Вскрыть голосовые связки
     .desc = { ent-SurgeryStepBase.desc }
-ent-SurgeryStepAdjustVocalCords = скорректировать голосовые связки
+ent-SurgeryStepAdjustVocalCords = Скорректировать голосовые связки
     .desc = { ent-SurgeryStepBase.desc }
-ent-SurgeryStepSutureIncision = зашить разрез
+ent-SurgeryStepSutureIncision = Зашить разрез
     .desc = { ent-SurgeryStepBase.desc }

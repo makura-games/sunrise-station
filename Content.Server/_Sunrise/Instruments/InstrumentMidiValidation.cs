@@ -1,7 +1,7 @@
 using System;
 using Robust.Shared.Audio.Midi;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130
 namespace Content.Server.Instruments;
 
 internal static class InstrumentMidiValidation

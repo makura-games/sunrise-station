@@ -1,47 +1,53 @@
+using Content.Shared.Dataset;
 using Content.Shared.NPC.Prototypes;
+using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Robust.Shared.Audio;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
+using Robust.Shared.Utility;
 
 namespace Content.Server._Sunrise.AssaultOps;
 
 [RegisterComponent, Access(typeof(AssaultOpsRuleSystem))]
 public sealed partial class AssaultOpsRuleComponent : Component
 {
-    [DataField]
-    public EntProtoId IcarusKeyImplant = "IcarusKey";
+    [DataField("icarusKeyImplant", customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>))]
+    public string IcarusKeyImplant = "IcarusKey";
 
-    [DataField]
-    public int RequiredKeys = 3;
+    [DataField("requiredKeys")] public int RequiredKeys = 3;
 
-    [DataField]
-    public ProtoId<JobPrototype>[] KeysCarrierJobs =
-    [
+    [DataField("keysCarrierJobs", customTypeSerializer: typeof(PrototypeIdArraySerializer<JobPrototype>))]
+    public string[] KeysCarrierJobs =
+    {
         "Captain",
         "HeadOfSecurity",
         "ChiefEngineer",
         "ChiefMedicalOfficer",
         "ResearchDirector",
-        "Quartermaster",
-    ];
+        "Quartermaster"
+    };
 
-    [DataField(required: true)]
-    public ProtoId<NpcFactionPrototype> Faction = default!;
+    [DataField("faction", customTypeSerializer: typeof(PrototypeIdSerializer<NpcFactionPrototype>), required: true)]
+    public string Faction = default!;
 
     [DataField]
-    public int TcAmountPerOperative = 50;
+    public int TCAmountPerOperative = 50;
 
     public int RoundstartOperatives;
 
     public EntityUid? UplinkEnt;
 
-    [DataField]
-    public SoundSpecifier? GreetingSound = new SoundPathSpecifier("/Audio/_Sunrise/AssaultOperatives/assault_operatives_greet.ogg",
+    [DataField("greetingSound", customTypeSerializer: typeof(SoundSpecifierTypeSerializer))]
+    public SoundSpecifier? GreetSoundNotification = new SoundPathSpecifier("/Audio/_Sunrise/AssaultOperatives/assault_operatives_greet.ogg",
         AudioParams.Default.WithVolume(-6f));
 
-    public WinType WinType = WinType.Stalemate;
+    [DataField("winType")] public WinType WinType = WinType.Stalemate;
 
-    public List<WinCondition> WinConditions = [];
+    [DataField("winConditions")] public List<WinCondition> WinConditions = new ();
 
     public EntityUid? ShuttleGrid;
 

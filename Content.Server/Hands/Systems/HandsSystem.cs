@@ -23,16 +23,17 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Hands.Systems
 {
-    public sealed partial class HandsSystem : SharedHandsSystem
+    public sealed class HandsSystem : SharedHandsSystem
     {
-        [Dependency] private IGameTiming _timing = default!;
-        [Dependency] private IRobustRandom _random = default!;
-        [Dependency] private StackSystem _stackSystem = default!;
-        [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
-        [Dependency] private SharedTransformSystem _transformSystem = default!;
-        [Dependency] private PullingSystem _pullingSystem = default!;
-        [Dependency] private ThrowingSystem _throwingSystem = default!;
-        [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+        [Dependency] private readonly IGameTiming _timing = default!;
+        [Dependency] private readonly IRobustRandom _random = default!;
+        [Dependency] private readonly StackSystem _stackSystem = default!;
+        [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
+        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+        [Dependency] private readonly PullingSystem _pullingSystem = default!;
+        [Dependency] private readonly ThrowingSystem _throwingSystem = default!;
+
+        private EntityQuery<PhysicsComponent> _physicsQuery;
 
         /// <summary>
         /// Items dropped when the holder falls down will be launched in
@@ -56,6 +57,8 @@ namespace Content.Server.Hands.Systems
             CommandBinds.Builder
                 .Bind(ContentKeyFunctions.ThrowItemInHand, new PointerInputCmdHandler(HandleThrowItem))
                 .Register<HandsSystem>();
+
+            _physicsQuery = GetEntityQuery<PhysicsComponent>();
         }
 
         public override void Shutdown()
@@ -67,28 +70,7 @@ namespace Content.Server.Hands.Systems
 
         private void GetComponentState(EntityUid uid, HandsComponent hands, ref ComponentGetState args)
         {
-            // If we only switch hands don't send a full state.
-            if (args.FromTick > hands.CreationTick && hands.LastUnclassifiedDirty >= args.FromTick)
-            {
-                var aspects = EntityManager.GetModifiedAspects(hands, args.FromTick);
-
-                if (aspects == ActiveHandIdIndex)
-                {
-                    args.State = new HandsComponentActiveHandDeltaState(hands.ActiveHandId);
-                    return;
-                }
-            }
-
-            // Get full state.
-            args.State = new HandsComponentState(
-                hands.ActiveHandId,
-                hands.Hands,
-                hands.SortedHands,
-                hands.ShowInHands,
-                hands.HandDisplacement,
-                hands.LeftHandDisplacement,
-                hands.RightHandDisplacement,
-                hands.CanBeStripped);
+            args.State = new HandsComponentState(hands);
         }
 
 

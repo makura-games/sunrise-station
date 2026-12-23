@@ -1,21 +1,10 @@
 # Bounds Guide
 #1D2L3U4R
 
-# This prototype is used as a parent by unique named pets (e.g Pun Pun, Ian, Hamlet)
 - type: entity
-  abstract: true
-  id: BaseUniquePet
-  components:
-  - type: Grammar
-    attributes:
-      proper: true # Makes the pet's ingame name count as a proper noun (e.g, they have colored names when that accessibility setting is enabled)
-  - type: NameIdentifier
-    group: null # Strips the numeric identifier from the pet's ingame name
-
-- type: entity
-  parent: [ BaseUniquePet, MobCorgi, BaseSlicingRefinable ]
-  id: MobCorgiIan
   name: Ian
+  parent: MobCorgi
+  id: MobCorgiIan
   description: Favorite pet corgi.
   components:
   - type: Sprite
@@ -26,7 +15,7 @@
       state: ian
   - type: Inventory
     speciesId: dog
-    templateId: Corgi
+    templateId: petAdvanced
     displacements:
       head:
         sizeMaps:
@@ -38,11 +27,6 @@
           32:
             sprite: Mobs/Pets/displacements.rsi
             state: corgi_eyes_displacement
-      mask:
-        sizeMaps:
-          32:
-            sprite: Mobs/Pets/displacements.rsi
-            state: corgi_mask_displacement
   - type: DamageStateVisuals
     states:
       Alive:
@@ -55,8 +39,8 @@
     attributes:
       proper: true
       gender: male
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatCorgi
       amount: 2
     - id: MaterialHideCorgi
@@ -68,9 +52,9 @@
     stealGroup: AnimalIan
 
 - type: entity
-  parent: [ MobCorgiIan, BaseSlicingRefinable ]
-  id: MobCorgiIanOld
   name: Old Ian
+  parent: MobCorgiIan
+  id: MobCorgiIanOld
   description: Still the favorite pet corgi. Love his wheels.
   components:
   - type: Sprite
@@ -85,17 +69,17 @@
         Base: old_ian_dead
       Dead:
         Base: old_ian_dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatCorgi
       amount: 2
     - id: SheetSteel1
     - id: MaterialHideCorgi
 
 - type: entity
+  name: Lisa
   parent: MobCorgiIan
   id: MobCorgiLisa
-  name: Lisa
   description: Ian's favorite corgi.
   components:
   - type: Sprite
@@ -116,7 +100,7 @@
       gender: female
   - type: Inventory
     speciesId: dog
-    templateId: Corgi
+    templateId: petAdvanced
     displacements:
       head:
         sizeMaps:
@@ -128,16 +112,11 @@
           32:
             sprite: Mobs/Pets/displacements.rsi
             state: corgi_eyes_displacement
-      mask:
-        sizeMaps:
-          32:
-            sprite: Mobs/Pets/displacements.rsi
-            state: corgi_mask_displacement
 
 - type: entity
+  name: real mouse
   parent: MobCorgiIan
   id: MobCorgiMouse
-  name: real mouse
   description: It's 100% a real hungry mouse.
   components:
   - type: Sprite
@@ -156,20 +135,19 @@
     attributes:
       proper: true
       gender: female
-  - type: SpeakOnException
 
 - type: entity
-  parent: [ MobCorgiPuppy, BaseSlicingRefinable ]
-  id: MobCorgiIanPup
   name: Puppy Ian
+  parent: MobCorgiPuppy
+  id: MobCorgiIanPup
   description: Favourite puppy corgi. Awww.
   components:
   - type: Grammar
     attributes:
       proper: true
       gender: male
-  - type: ToolRefinable # A puppy? You monster...
-    refineResult:
+  - type: Butcherable # A puppy? You monster...
+    spawned:
     - id: FoodMeatCorgi
       amount: 2
     - id: MaterialHideCorgi
@@ -177,9 +155,9 @@
     stealGroup: AnimalIan
 
 - type: entity
-  parent: [ BaseUniquePet, MobCat ]
-  id: MobCatRuntime
   name: Runtime
+  parent: MobCat
+  id: MobCatRuntime
   description: Professional mouse hunter. Escape artist.
   components:
   - type: NpcFactionMember
@@ -198,22 +176,16 @@
     - VimPilot
   - type: StealTarget
     stealGroup: AnimalNamedCat
-  - type: SpeakOnException
-    speechCooldown: 3m
-    chanceSpeakNoAccent: 0.01
 
 - type: entity
-  parent: [ BaseUniquePet, MobCatCalico ]
-  id: MobCatException
   name: Exception
+  id: MobCatException
+  parent: MobCatCalico
   description: Ask nicely, and maybe they'll give you one of their spare lives.
   components:
   - type: NpcFactionMember
     factions:
       - PetsNT
-  - type: SpeakOnException
-    speechCooldown: 2m
-    chanceSpeakNoAccent: 0.007
   - type: Grammar
     attributes:
       proper: true
@@ -226,9 +198,9 @@
     stealGroup: AnimalNamedCat
 
 - type: entity
-  parent: [ BaseUniquePet, MobCatCaracal ]
-  id: MobCatFloppa
   name: Floppa
+  id: MobCatFloppa
+  parent: MobCatCaracal
   description: He out here.
   components:
   - type: Fixtures
@@ -253,9 +225,9 @@
     stealGroup: AnimalNamedCat
 
 - type: entity
-  parent: [ BaseUniquePet, MobFerret ]
-  id: MobBandito
   name: Bandito
+  parent: MobFerret
+  id: MobBandito
   description: Just a silly little guy!
   components:
   - type: Grammar
@@ -268,9 +240,9 @@
     - VimPilot
 
 - type: entity
-  parent: [ BaseUniquePet, SimpleMobBase, StripableInventoryBase, BaseSlicingRefinable , BaseMobDestructible ]
-  id: MobBingus
   name: Bingus
+  parent: [SimpleMobBase, StripableInventoryBase]
+  id: MobBingus
   description: Bingus my beloved...
   components:
   - type: Sprite
@@ -302,8 +274,8 @@
         Base: bingus_dead
       Dead:
         Base: bingus_dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeat
       amount: 2
   - type: InteractionPopup
@@ -332,9 +304,9 @@
   # Sunrise-end
 
 - type: entity
-  parent: [ BaseUniquePet, SimpleMobBase, StripableInventoryBase, BaseSlicingRefinable , BaseMobDestructible ]
-  id: MobMcGriff
   name: McGriff
+  parent: [SimpleMobBase, StripableInventoryBase]
+  id: MobMcGriff
   description: This dog can tell something smells around here, and that something is CRIME!
   components:
   - type: Sprite
@@ -379,8 +351,8 @@
         Base: mcgriff_dead
       Dead:
         Base: mcgriff_dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeat
       amount: 2
   - type: DogVision  # Sunrise-DogVision
@@ -416,9 +388,9 @@
   # Sunrise-end
 
 - type: entity
-  parent: [ BaseUniquePet, MobSloth, BaseSlicingRefinable ]
-  id: MobPaperwork
   name: Paperwork
+  parent: MobSloth
+  id: MobPaperwork
   description: Took up a new job sorting books in the library after he got transferred from Space Station 13. He seems to be just as slow at this.
   components:
   - type: Sprite
@@ -435,8 +407,8 @@
         Base: paperwork_dead
       Dead:
         Base: paperwork_dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeat
       amount: 3
   - type: InteractionPopup
@@ -450,9 +422,9 @@
       gender: male
 
 - type: entity
-  parent: [ BaseUniquePet, SimpleMobBase, StripableInventoryBase, BaseSlicingRefinable , BaseMobDestructible ]
-  id: MobWalter
   name: Walter
+  parent: [SimpleMobBase, StripableInventoryBase]
+  id: MobWalter
   description: He likes chems and treats. Walter.
   components:
   - type: Sprite
@@ -484,8 +456,8 @@
         Base: walter_dead
       Dead:
         Base: walter_dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeat
       amount: 3
   - type: ReplacementAccent
@@ -521,9 +493,9 @@
   # Sunrise-end
 
 - type: entity
-  parent: [ BaseUniquePet, MobPossum ]
-  id: MobPossumMorty
   name: Morty
+  parent: MobPossum
+  id: MobPossumMorty
   description: The station's resident Didelphis virginiana. A sensitive but resilient kind of guy.
   components:
   - type: InteractionPopup
@@ -545,9 +517,9 @@
     stealGroup: AnimalMorty
 
 - type: entity
+  name: Morty
   parent: MobPossumMorty
   id: MobPossumMortyOld
-  name: Morty
   suffix: Old sprite
   components:
   - type: Sprite
@@ -564,9 +536,9 @@
         Base: possum_dead_old
 
 - type: entity
+  name: Poppy # the Safety Possum
   parent: MobPossumMorty
   id: MobPossumPoppy
-  name: Poppy # the Safety Possum
   description: It's an opossum, a small scavenging marsupial. It's wearing appropriate personal protective equipment.
   components:
   - type: Grammar
@@ -587,9 +559,9 @@
         Base: poppy_dead
 
 - type: entity
-  parent: [ BaseUniquePet, MobRaccoon ]
-  id: MobRaccoonMorticia
   name: Morticia
+  parent: MobRaccoon
+  id: MobRaccoonMorticia
   description: A powerful creature of the night. Her eyeshadow is always on point.
   components:
   - type: InteractionPopup
@@ -615,9 +587,9 @@
   # Sunrise-End
 
 - type: entity
-  parent: [ BaseUniquePet, MobPig ]
-  id: MobAlexander
   name: Alexander
+  parent: MobPig
+  id: MobAlexander
   description: Chef's finest colleague.
   components:
   - type: InteractionPopup
@@ -637,9 +609,9 @@
     - VimPilot
 
 - type: entity
-  parent: [ BaseUniquePet, MobFox, BaseSlicingRefinable ]
-  id: MobFoxRenault
   name: Renault
+  parent: MobFox
+  id: MobFoxRenault
   description: The captain's trustworthy fox.
   components:
   - type: InteractionPopup
@@ -649,8 +621,8 @@
     interactSuccessSpawn: EffectHearts
     interactSuccessSound:
       collection: Fox
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeat
       amount: 3
     - id: Telecrystal5
@@ -673,9 +645,9 @@
   # Sunrise-End
 
 - type: entity
-  parent: [ BaseUniquePet, MobHamster, BaseSlicingRefinable ]
-  id: MobHamsterHamlet
   name: Hamlet
+  parent: MobHamster
+  id: MobHamsterHamlet
   description: A grumpy, cute and fluffy hamster.
   components:
   - type: Sprite
@@ -706,8 +678,8 @@
     interactSuccessSpawn: EffectHearts
     interactSuccessSound:
       path: /Audio/Animals/fox_squeak.ogg
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeat
       amount: 1
   - type: Grammar
@@ -742,9 +714,9 @@
     predicted: true
 
 - type: entity
-  parent: [ BaseUniquePet, MobGiantSpider ]
-  id: MobSpiderShiva
   name: Shiva
+  parent: MobGiantSpider
+  id: MobSpiderShiva
   description: The first defender of the station.
   components:
   - type: InteractionPopup
@@ -815,9 +787,9 @@
   # Sunrise-End
 
 - type: entity
-  parent: [ BaseUniquePet, MobKangaroo ]
-  id: MobKangarooWillow
   name: Willow
+  parent: MobKangaroo
+  id: MobKangarooWillow
   description: Willow the boxing kangaroo.
   components:
   - type: InteractionPopup
@@ -846,9 +818,9 @@
     prototypes: [ BoxingKangarooGear ]
 
 - type: entity
-  parent: [ BaseUniquePet, MobAdultSlimes, StripableInventoryBase, BaseSlicingRefinable ]
-  id: MobSlimesPet
   name: Smile
+  id: MobSlimesPet
+  parent: [MobAdultSlimes, StripableInventoryBase]
   description: This masterpiece has gone through thousands of experiments. But it is the sweetest creature in the world. Smile Slime!
   components:
   - type: Sprite
@@ -888,8 +860,8 @@
         BaseUnshaded: aslime-_3
       Dead:
         Base: rainbow_baby_slime_dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatSlime
       amount: 1
     - id: MaterialSmileExtract
@@ -968,9 +940,9 @@
   # Sunrise-end
 
 - type: entity
-  parent: [ BaseUniquePet, MobMonkey ]
-  id: MobMonkeyPunpun
   name: Pun Pun
+  parent: MobMonkey
+  id: MobMonkeyPunpun
   description: A prominent representative of monkeys with unlimited access to alcohol.
   components:
   - type: GhostRole
@@ -983,6 +955,7 @@
     rules: ghost-role-information-nonantagonist-rules
   - type: GhostTakeoverAvailable
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeat
       amount: 3
@@ -1002,9 +975,9 @@
       gender: male
 
 - type: entity
-  parent: [ BaseUniquePet, MobCrab ]
-  id: MobCrabAtmos
   name: Tropico
+  parent: MobCrab
+  id: MobCrabAtmos
   description: The noble and stalwart defender of Atmosia. Viva!
   components:
 #  - type: GhostRole
@@ -1029,10 +1002,10 @@
     stealGroup: AnimalTropico
 
 - type: entity
-  parent: [ BaseUniquePet, MobParrotBase ]
-  id: MobPollyParrot
   name: Polly the parrot
-  description: An expert in quantum cracker theory.
+  parent: MobParrotBase
+  id: MobPollyParrot
+  description: An expert in quantum cracker theory
   components:
   - type: Vocalizer
     maxVocalizeInterval: 240 # polly is chattier

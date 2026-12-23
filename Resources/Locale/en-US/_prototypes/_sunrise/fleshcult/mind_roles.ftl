@@ -1,4 +1,4 @@
-ent-MindRoleFleshCultist = flesh Cultist Role
+ent-MindRoleFleshCultist = Flesh Cultist Role
     .desc = { ent-BaseMindRoleAntag.desc }
-ent-MindRoleFleshCultistLeader = flesh Leader Cultist Role
+ent-MindRoleFleshCultistLeader = Flesh Leader Cultist Role
     .desc = { ent-BaseMindRoleAntag.desc }

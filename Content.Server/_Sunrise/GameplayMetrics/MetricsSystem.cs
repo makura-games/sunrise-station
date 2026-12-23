@@ -1,60 +1,69 @@
-using Content.Server._Sunrise.Auth;
-using Content.Server.Antag;
+using System.Linq;
 using Content.Server.Cargo.Components;
-using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Events;
 using Content.Server.Mind;
 using Content.Server.Objectives;
-using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Preferences.Managers;
 using Content.Server.Roles;
 using Content.Server.Store.Systems;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Objectives.Components;
 using Content.Shared.Preferences;
 using Content.Shared.Roles.Jobs;
+using Content.Shared.Store.Components;
 using Prometheus;
+using Robust.Server.DataMetrics;
 using Robust.Server.Player;
-using Robust.Shared;
-using Robust.Shared.Configuration;
+using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.GameplayMetrics;
 
 /// <summary>
-/// Серверная система, отдающая игровые метрики в Prometheus.
-/// Покрывает удержание, аудиторию, баланс, общую статистику и популярность профессий.
+/// Server-side system that reports gameplay metrics to Prometheus.
+/// Covers: retention, balance, general stats, job popularity.
 /// </summary>
-public sealed partial class MetricsSystem : EntitySystem
+public sealed class MetricsSystem : EntitySystem
 {
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IServerNetManager _net = default!;
-    [Dependency] private IServerDbManager _db = default!;
-    [Dependency] private ServerDbEntryManager _dbEntry = default!;
-    [Dependency] private PlayTimeTrackingManager _playTime = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private AccountCreationManager _accountCreation = default!;
-    [Dependency] private MindSystem _minds = default!;
-    [Dependency] private RoleSystem _roles = default!;
-    [Dependency] private ObjectivesSystem _objectives = default!;
-    [Dependency] private GameTicker _gameTicker = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
-    [Dependency] private IServerPreferencesManager _prefs = default!;
-    [Dependency] private SharedJobSystem _jobs = default!;
-    [Dependency] private AntagSelectionSystem _antagSelection = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly MindSystem _minds = default!;
+    [Dependency] private readonly RoleSystem _roles = default!;
+    [Dependency] private readonly ObjectivesSystem _objectives = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly IGameTiming _gameTiming = default!;
+    [Dependency] private readonly IServerPreferencesManager _prefs = default!;
+    [Dependency] private readonly SharedJobSystem _jobs = default!;
+
+    private static readonly Counter PlayerDisconnectsTotal = Metrics.CreateCounter(
+        "ss14_player_disconnect_total",
+        "Player disconnects with context labels.",
+        new CounterConfiguration
+        {
+            LabelNames = ["gamemode", "mob_state", "job", "is_antag"]
+        });
+
+    private static readonly Histogram PlayerSessionDurationSeconds = Metrics.CreateHistogram(
+        "ss14_player_session_duration_seconds",
+        "Player in-game session duration in seconds.",
+        new HistogramConfiguration
+        {
+            LabelNames = ["job", "is_antag"],
+            // 60 s → ~4 h, factor ×1.7, 15 buckets
+            Buckets = Histogram.ExponentialBuckets(60, 1.7, 15)
+        });
 
     private static readonly Histogram PlayerDeathsPerRound = Metrics.CreateHistogram(
         "ss14_player_deaths_per_round",
-        "Number of deaths per round participation (from spawn until leaving or the round ending).",
+        "Number of deaths per player per round.",
         new HistogramConfiguration
         {
             LabelNames = ["job"],
@@ -71,6 +80,15 @@ public sealed partial class MetricsSystem : EntitySystem
             // 30 s → ~1 h, factor ×1.8, 10 buckets
             Buckets = Histogram.ExponentialBuckets(30, 1.8, 10)
         });
+
+    // RETENTION: round-end snapshot gauges
+    private static readonly Gauge RoundEndSurvivalRateGauge = Metrics.CreateGauge(
+        "ss14_round_end_survival_rate",
+        "Fraction of non-observer players still alive at round end (0–1).");
+
+    private static readonly Gauge RoundEndConnectedRateGauge = Metrics.CreateGauge(
+        "ss14_round_end_connected_rate",
+        "Fraction of players still connected when the round ended (0–1).");
 
     // BALANCE: store / uplink
     private static readonly Counter StoreCurrencySpentTotal = Metrics.CreateCounter(
@@ -125,42 +143,63 @@ public sealed partial class MetricsSystem : EntitySystem
         "How many players had each job at each priority when the round started.",
         new CounterConfiguration { LabelNames = ["job_id", "priority"] });
 
-    /// <summary>
-    /// Включён ли экспорт метрик Prometheus. Без него система не делает запросов к базе ради метрик.
-    /// </summary>
-    private bool _metricsEnabled;
+    // Session state tracking (per NetUserId)
+    private readonly Dictionary<NetUserId, PlayerSessionData> _sessions = new();
 
-    /// <summary>
-    /// Значения, снятые на старте раунда и ожидающие подтверждения, что раунд действительно запустился.
-    /// </summary>
-    private readonly List<RoundStartSample> _roundStartSnapshot = new();
 
     public override void Initialize()
     {
         base.Initialize();
 
-        Subs.CVar(_cfg, CVars.MetricsEnabled, value => _metricsEnabled = value, true);
+        _player.PlayerStatusChanged += OnPlayerStatusChanged;
 
-        InitializeRetention();
-        InitializeAudience();
-        InitializeAntag();
+        SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeLocalEvent<RoundEndMessageEvent>(OnRoundEnd);
+
+        // Damage / healing — MindContainerComponent is on every player body and is free
+        SubscribeLocalEvent<MindContainerComponent, DamageChangedEvent>(OnActorDamageChanged);
+
+        // Deaths
+        SubscribeLocalEvent<MindContainerComponent, MobStateChangedEvent>(OnActorMobStateChanged);
+
+        // Store purchases – fires on successful currency deduction
+        SubscribeLocalEvent<MindContainerComponent, SubtractCashEvent>(OnCurrencySpent);
+
+        // Cargo
+        SubscribeLocalEvent<FulfillCargoOrderEvent>(OnCargoFulfilled);
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
-
-        ShutdownRetention();
-        ShutdownAudience();
+        _player.PlayerStatusChanged -= OnPlayerStatusChanged;
+        _sessions.Clear();
     }
 
-    [SubscribeLocalEvent]
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
+    {
+        var session = args.Session;
+
+        switch (args.NewStatus)
+        {
+            case SessionStatus.InGame:
+                _sessions[session.UserId] = new PlayerSessionData
+                {
+                    SessionStart = _gameTiming.CurTime
+                };
+                break;
+
+            case SessionStatus.Disconnected:
+                RecordDisconnect(session);
+                _sessions.Remove(session.UserId);
+                break;
+        }
+    }
+
     private void OnRoundStarting(RoundStartingEvent ev)
     {
-        // Режим может отменить запуск, поэтому здесь только снимок: после спавна состояние готовности уже не прочитать.
-        _roundStartSnapshot.Clear();
-
-        RecordAntagDemand();
+        ResetRoundSessionData();
 
         // Count job priority votes from all ready players' preferences.
         foreach (var session in _player.Sessions)
@@ -173,33 +212,74 @@ public sealed partial class MetricsSystem : EntitySystem
 
             foreach (var (jobId, priority) in profile.JobPriorities)
             {
-                _roundStartSnapshot.Add(new RoundStartSample(JobPriorityVotesTotal, jobId.Id, GetPriorityLabel(priority)));
+                var priorityLabel = priority switch
+                {
+                    JobPriority.High => "high",
+                    JobPriority.Medium => "medium",
+                    JobPriority.Low => "low",
+                    _ => "never"
+                };
+                JobPriorityVotesTotal.WithLabels(jobId.Id, priorityLabel).Inc();
             }
         }
     }
 
-    [SubscribeLocalEvent]
-    private void OnRoundStarted(RoundStartedEvent ev)
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
-        // Раунд действительно запустился, снимок со старта можно публиковать.
-        FinishRoundStartAntags();
-
-        foreach (var sample in _roundStartSnapshot)
-        {
-            sample.Counter.WithLabels(sample.First, sample.Second).Inc();
-        }
-
-        _roundStartSnapshot.Clear();
+        ResetRoundSessionData();
     }
 
-    [SubscribeLocalEvent]
+    private void ResetRoundSessionData()
+    {
+        _sessions.Clear();
+
+        var now = _gameTiming.CurTime;
+        foreach (var session in _player.Sessions)
+        {
+            _sessions[session.UserId] = new PlayerSessionData
+            {
+                SessionStart = now
+            };
+        }
+    }
+
     private void OnRoundEnd(RoundEndMessageEvent ev)
     {
-        var gamemode = GetGamemodeLabel();
+        var gamemode = _gameTicker.CurrentPreset?.ID ?? "unknown";
 
         RoundsByGamemodeTotal.WithLabels(gamemode).Inc();
 
-        RecordRoundEndRetention(ev);
+        // Survival / connection rate
+        var nonObservers = ev.AllPlayersEndInfo.Where(p => !p.Observer).ToArray();
+        double survivalRate = 0;
+        double connectedRate = 0;
+
+        if (nonObservers.Length > 0)
+        {
+            var alivePlayers = 0;
+            var connectedPlayers = 0;
+
+            foreach (var info in nonObservers)
+            {
+                if (info.Connected)
+                    connectedPlayers++;
+
+                if (info.PlayerNetEntity != null
+                    && TryGetEntity(info.PlayerNetEntity, out EntityUid? entityNullable)
+                    && entityNullable.HasValue
+                    && TryComp<MobStateComponent>(entityNullable.Value, out var mobState)
+                    && mobState.CurrentState == MobState.Alive)
+                {
+                    alivePlayers++;
+                }
+            }
+
+            survivalRate = (double)alivePlayers / nonObservers.Length;
+            connectedRate = (double)connectedPlayers / nonObservers.Length;
+        }
+
+        RoundEndSurvivalRateGauge.Set(survivalRate);
+        RoundEndConnectedRateGauge.Set(connectedRate);
 
         // Job assignment counts
         foreach (var info in ev.AllPlayersEndInfo)
@@ -229,7 +309,7 @@ public sealed partial class MetricsSystem : EntitySystem
 
             foreach (var objectiveUid in mind.Objectives)
             {
-                if (!HasComp<ObjectiveComponent>(objectiveUid))
+                if (!TryComp<ObjectiveComponent>(objectiveUid, out _))
                     continue;
 
                 AntagObjectivesTotalCount.WithLabels(antagLabel).Inc();
@@ -239,9 +319,22 @@ public sealed partial class MetricsSystem : EntitySystem
                     AntagObjectivesCompletedTotal.WithLabels(antagLabel).Inc();
             }
         }
+
+        // Deaths-per-round histogram (flush per-session data at round end)
+        foreach (var (userId, data) in _sessions)
+        {
+            if (!_minds.TryGetMind(userId, out var mId, out _) || mId == null)
+                continue;
+
+            var job = GetJobLabel(mId.Value);
+            var isAntag = _roles.MindIsAntagonist(mId.Value) ? "true" : "false";
+
+            var sessionSeconds = (_gameTiming.CurTime - data.SessionStart).TotalSeconds;
+            PlayerSessionDurationSeconds.WithLabels(job, isAntag).Observe(sessionSeconds);
+            PlayerDeathsPerRound.WithLabels(job).Observe(data.DeathCount);
+        }
     }
 
-    [SubscribeLocalEvent]
     private void OnActorDamageChanged(Entity<MindContainerComponent> ent, ref DamageChangedEvent args)
     {
         if (!HasComp<ActorComponent>(ent) || args.DamageDelta == null)
@@ -254,16 +347,15 @@ public sealed partial class MetricsSystem : EntitySystem
             HealingDoneToPlayersTotal.Inc((double)-total);
     }
 
-    [SubscribeLocalEvent]
     private void OnActorMobStateChanged(Entity<MindContainerComponent> ent, ref MobStateChangedEvent args)
     {
-        if (!TryComp<ActorComponent>(ent, out var actor))
+        if (!HasComp<ActorComponent>(ent))
             return;
 
         if (args.NewMobState != MobState.Dead || args.OldMobState == MobState.Dead)
             return;
 
-        var gamemode = GetGamemodeLabel();
+        var gamemode = _gameTicker.CurrentPreset?.ID ?? "unknown";
         var jobLabel = "unknown";
 
         if (_minds.TryGetMind(ent, out var mindId, out _))
@@ -271,30 +363,30 @@ public sealed partial class MetricsSystem : EntitySystem
 
         PlayerDeathsTotal.WithLabels(jobLabel, gamemode).Inc();
 
-        if (!_retention.TryGetValue(actor.PlayerSession.UserId, out var state))
+        if (!TryComp<ActorComponent>(ent, out var actor))
             return;
 
-        if (state.Round != null)
-            state.Round.Deaths++;
+        var userId = actor.PlayerSession.UserId;
+        if (!_sessions.TryGetValue(userId, out var data))
+            return;
 
-        state.LastDeathAt = _gameTiming.CurTime;
+        data.DeathCount++;
 
-        // Время до первой смерти в раунде
-        if (!state.HasDiedThisRound)
+        // Record time-to-first-death
+        if (!data.HasDied)
         {
-            state.HasDiedThisRound = true;
+            data.HasDied = true;
             var secondsSinceStart = (_gameTiming.CurTime - _gameTicker.RoundStartTimeSpan).TotalSeconds;
             PlayerTimeToFirstDeathSeconds.WithLabels(jobLabel, gamemode).Observe(secondsSinceStart);
         }
     }
 
-    [SubscribeLocalEvent]
     private void OnCurrencySpent(Entity<MindContainerComponent> _, ref SubtractCashEvent args)
     {
         StoreCurrencySpentTotal.WithLabels(args.Currency).Inc((double)args.Cost);
     }
 
-    [SubscribeLocalEvent]
+
     private void OnCargoFulfilled(ref FulfillCargoOrderEvent args)
     {
         CargoOrdersFulfilledTotal.WithLabels(args.Order.Product.Id).Inc(args.Order.OrderQuantity);
@@ -302,9 +394,41 @@ public sealed partial class MetricsSystem : EntitySystem
 
     // Helpers
 
-    private string GetGamemodeLabel()
+    private void RecordDisconnect(ICommonSession session)
     {
-        return _gameTicker.CurrentPreset?.ID ?? "unknown";
+        var gamemode = _gameTicker.CurrentPreset?.ID ?? "unknown";
+        var mobStateLabel = "unknown";
+        var jobLabel = "unknown";
+        var isAntagLabel = "false";
+
+        if (_minds.TryGetMind(session.UserId, out var mindId, out var mind))
+        {
+            isAntagLabel = _roles.MindIsAntagonist(mindId) ? "true" : "false";
+            jobLabel = GetJobLabel(mindId.Value);
+
+            // Mob state of the currently attached entity
+            if (mind.CurrentEntity.HasValue
+                && TryComp<MobStateComponent>(mind.CurrentEntity.Value, out var mobState))
+            {
+                mobStateLabel = mobState.CurrentState switch
+                {
+                    MobState.Alive => "alive",
+                    MobState.Critical => "critical",
+                    MobState.Dead => "dead",
+                    _ => "unknown"
+                };
+            }
+        }
+
+        PlayerDisconnectsTotal.WithLabels(gamemode, mobStateLabel, jobLabel, isAntagLabel).Inc();
+
+        // Session duration
+        if (_sessions.TryGetValue(session.UserId, out var data))
+        {
+            var durationSeconds = (_gameTiming.CurTime - data.SessionStart).TotalSeconds;
+            PlayerSessionDurationSeconds.WithLabels(jobLabel, isAntagLabel).Observe(durationSeconds);
+            PlayerDeathsPerRound.WithLabels(jobLabel).Observe(data.DeathCount);
+        }
     }
 
     private string GetJobLabel(EntityUid mindId)
@@ -314,19 +438,12 @@ public sealed partial class MetricsSystem : EntitySystem
             : "unknown";
     }
 
-    /// <summary>
-    /// Отложенное увеличение счётчика с двумя метками.
-    /// </summary>
-    private readonly record struct RoundStartSample(Counter Counter, string First, string Second);
+    // Nested types
 
-    private static string GetPriorityLabel(JobPriority priority)
+    private sealed class PlayerSessionData
     {
-        return priority switch
-        {
-            JobPriority.High => "high",
-            JobPriority.Medium => "medium",
-            JobPriority.Low => "low",
-            _ => "never"
-        };
+        public TimeSpan SessionStart;
+        public int DeathCount;
+        public bool HasDied;
     }
 }

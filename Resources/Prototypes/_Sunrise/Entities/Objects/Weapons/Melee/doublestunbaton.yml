@@ -15,10 +15,8 @@
   - type: Reflect
     reflectProb: 0.25
   - type: Wieldable
-  - type: ItemToggleRequiresCharge
-    requiredCharge: 33
-  - type: StaminaDamageOnHitRequiresCharge
-    requiredCharge: 33
+  - type: Stunbaton
+    energyPerUse: 33
   - type: StaminaDamageOnHit
     damage: 40
   - type: FlipOnAttack

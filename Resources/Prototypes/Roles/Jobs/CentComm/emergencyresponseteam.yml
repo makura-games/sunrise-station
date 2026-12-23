@@ -9,6 +9,7 @@
   icon: "JobIconERTLeader"
   overrideConsoleVisibility: false # Sunrise added
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   requirements:
     - !type:DepartmentTimeRequirement
       department: Security
@@ -123,6 +124,7 @@
   icon: "JobIconERTChaplain"
   overrideConsoleVisibility: false # Sunrise added
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   accessGroups:
   - AllAccess
   access:
@@ -201,6 +203,7 @@
   icon: "JobIconERTEngineer"
   overrideConsoleVisibility: false # Sunrise added
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   requirements:
     - !type:DepartmentTimeRequirement
       department: Security
@@ -302,6 +305,7 @@
   icon: "JobIconERTSecurity"
   overrideConsoleVisibility: false # Sunrise added
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   requirements:
     - !type:DepartmentTimeRequirement
       department: Security
@@ -493,6 +497,7 @@
   icon: "JobIconERTMedic"
   overrideConsoleVisibility: false # Sunrise added
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   requirements:
     - !type:DepartmentTimeRequirement
       department: Security
@@ -600,6 +605,7 @@
   icon: "JobIconERTJanitor"
   overrideConsoleVisibility: false # Sunrise added
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   accessGroups:
   - AllAccess
   access:
@@ -634,12 +640,13 @@
     suitstorage: WeaponLauncherHydra
   storage:
     back:
+    - TrashBag
     - SoapNT
     - Plunger
     - Screwdriver
-    - AdvMopItem
+    - AdvMopItem # End of first line
     - GrenadeCleanade
-    - GrenadeCleanade # End of first line
+    - GrenadeCleanade
     - GrenadeCleanade
     - GrenadeCleanade
     - GrenadeCleanade
@@ -647,14 +654,12 @@
     belt:
     - MegaSprayBottleSpaceCleaner
     - Holoprojector
-    - LightReplacerFilled
+    - LightReplacer
     - WireBrush
     - CrowbarRed
     - WeaponPistolMk58
     - MagazinePistol
     - EmergencyMedipen
-  inhand:
-    - TrashBag
 
 - type: chameleonOutfit
   id: ERTJanitorChameleonOutfit

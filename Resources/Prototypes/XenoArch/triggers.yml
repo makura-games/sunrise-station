@@ -1,126 +1,57 @@
-- type: entityTable
-  id: XenoArtifactTriggerDefaultTable
-  table: !type:GroupSelector
-    conditionsForChildren:
-      - !type:ExcludeEntitiesFromContextCondition
-    children:
-    - id: TriggerMusic
-    - id: TriggerHeat
-    - id: TriggerCold
-      weight: 0.5
-    - id: TriggerNoOxygen
-    - id: TriggerWater
-    - id: TriggerCO2
-      weight: 0.5
-    - id: TriggerPlasma
-      weight: 0.5
-    - id: TriggerN2O
-      weight: 0.5
-    - id: TriggerTritium
-      weight: 0.1
-    - id: TriggerAmmonia
-      weight: 0.1
-    - id: TriggerFrezon
-      weight: 0.1
-    - id: TriggerRadiation
-    - id: TriggerPressureHigh
-      weight: 0.5
-    - id: TriggerPressureLow
-    - id: TriggerExamine
-    - id: TriggerBruteDamage
-    #- id: TriggerInteraction #this one interferes with activating artifact AND brute dmg!
-    - id: TriggerWrenching
-      weight: 0.5
-    - id: TriggerPrying
-      weight: 0.5
-    - id: TriggerScrewing
-      weight: 0.5
-    - id: TriggerPulsing
-      weight: 0.5
-    # Sunrise edit start - триггер таймера отключён из-за некорректной самопроизвольной активации артефактов
-    #- id: TriggerTimer
-    #  weight: 0.25
-    # Sunrise edit end
-    - id: TriggerBlood
-    - id: TriggerDeath
-    - id: TriggerMagnet
-    - id: TriggerConsumeMoney
-    - id: TriggerConsumeKnowledge
-      weight: 0.25
-    - id: TriggerConsumeCarbs
-    - id: TriggerConsumeMeat
-      weight: 0.5
-    - id: TriggerConsumeProduce
-      weight: 0.5
-    - id: TriggerInteractStamp
-    - id: TriggerInteractShock
-    - id: TriggerAttackParticleAnomaly
-    - id: TriggerAttackStaminaDamage
-    - id: TriggerAttackLaser
-      weight: 0.5
-    - id: TriggerAttackParticleEngine
-      weight: 0.1
-    # Sunrise edit start - триггеры газов Sunrise
-    - id: TriggerElectrovae
-      weight: 0.1
-    - id: TriggerChargedElectrovae
-      weight: 0.04
-    - id: TriggerHalon
-      weight: 0.08
-    - id: TriggerPluoxium
-      weight: 0.08
-    - id: TriggerBZ
-      weight: 0.25
-    - id: TriggerHealium
-      weight: 0.15
-    - id: TriggerNitrium
-      weight: 0.15
-    - id: TriggerZauker
-      weight: 0.04
-    - id: TriggerHydrogen
-      weight: 0.5
-    - id: TriggerProtoNitrate
-      weight: 0.04
-    - id: TriggerHelium
-      weight: 0.08
-    # Sunrise edit end
+- type: weightedRandomXenoArchTrigger
+  id: DefaultTriggers
+  weights:
+    TriggerMusic: 1
+    TriggerHeat: 1
+    TriggerCold: 0.5
+    TriggerNoOxygen: 1
+    TriggerWater: 1
+    TriggerCO2: 0.5
+    TriggerPlasma: 0.5
+    TriggerN2O: 0.5
+    TriggerTritium: 0.1
+    TriggerAmmonia: 0.1
+    TriggerFrezon: 0.1
+    TriggerRadiation: 1
+    TriggerPressureHigh: 0.5
+    TriggerPressureLow: 1
+    TriggerExamine: 1
+    TriggerBruteDamage: 1
+    #TriggerInteraction: 1 #this one interferes with activating artifact AND brute dmg!
+    TriggerWrenching: 0.5
+    TriggerPrying: 0.5
+    TriggerScrewing: 0.5
+    TriggerPulsing: 0.5
+    #TriggerTimer: 0.25  # Sunrise edit  - Timer triggers disabled for artifacts. They are bugged
+    TriggerBlood: 1
+    TriggerThrow: 1
+    TriggerDeath: 1
+    TriggerMagnet: 1
+    # Sunrise-start
+    TriggerElectrovae: 0.1
+    TriggerChargedElectrovae: 0.04
+    TriggerHalon: 0.08
+    TriggerPluoxium: 0.08
+    TriggerBZ: 0.25
+    TriggerHealium: 0.15
+    TriggerNitrium: 0.15
+    TriggerZauker: 0.04
+    TriggerHydrogen: 0.5
+    TriggerProtoNitrate: 0.04
+    TriggerHelium: 0.08
+    # Sunrise-end
 
-- type: entityTable
-  id: XenoArtifactHandheldOnlyTriggerTable
-  table: !type:GroupSelector
-    conditionsForChildren:
-    - !type:ExcludeEntitiesFromContextCondition
-    children:
-    - !type:NestedSelector
-      tableId: XenoArtifactTriggerDefaultTable
-      weight: 35
-    - !type:GroupSelector # Handheld exclusive
-      weight: 2
-      children:
-      - id: TriggerThrow
-      - id: TriggerMicrowave
-
-- type: entity
-  abstract: true
-  id: BaseXenoArtifactTrigger
-  name: Unknown
-  categories: [XenoArtifactTriggers]
-
-#region Standard triggers
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerMusic
-  name: Harmonical sound vibrations
+  tip: xenoarch-trigger-tip-music
   components:
   - type: XATCompNearby
     requireComponentWithName: ActiveInstrument
     radius: 2
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerHeat
-  name: High temperature gas
+  tip: xenoarch-trigger-tip-heat
   components:
   - type: XATTemperature
     targetTemperature: 373
@@ -128,16 +59,15 @@
   - type: XATDamageThresholdReached
     typesNeeded:
       Heat: 20
-  # This kinda trivializes the difficulty.
-  #  - type: XATToolUse
-  #    requiredTool: Welding
-  #    delay: 5
-  #    fuel: 10
+# This kinda trivializes the difficulty.
+#  - type: XATToolUse
+#    requiredTool: Welding
+#    delay: 5
+#    fuel: 10
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerCold
-  name: Low temperature gas
+  tip: xenoarch-trigger-tip-cold
   components:
   - type: XATTemperature
     targetTemperature: 255
@@ -146,20 +76,18 @@
     typesNeeded:
       Cold: 20
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerNoOxygen
-  name: Oxygen-free environment
+  tip: xenoarch-trigger-tip-no-oxygen
   components:
   - type: XATGas
     targetGas: Oxygen
     moles: 10
     shouldBePresent: false
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerWater
-  name: Water
+  tip: xenoarch-trigger-tip-water
   components:
   - type: XATGas
     targetGas: WaterVapor
@@ -167,10 +95,9 @@
     reagents:
     - Water
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerCO2
-  name: Carbon dioxide
+  tip: xenoarch-trigger-tip-co2
   components:
   - type: XATGas
     targetGas: CarbonDioxide
@@ -178,10 +105,9 @@
     reagents:
     - CarbonDioxide
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerPlasma
-  name: Non-solid plasma
+  tip: xenoarch-trigger-tip-plasma
   components:
   - type: XATGas
     targetGas: Plasma
@@ -189,10 +115,9 @@
     reagents:
     - Plasma
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerTritium
-  name: Tritium
+  tip: xenoarch-trigger-tip-tritium
   components:
   - type: XATGas
     targetGas: Tritium
@@ -200,10 +125,9 @@
     reagents:
     - Tritium
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerAmmonia
-  name: Ammonia
+  tip: xenoarch-trigger-tip-ammonia
   components:
   - type: XATGas
     targetGas: Ammonia
@@ -211,10 +135,9 @@
     reagents:
     - Ammonia
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerN2O
-  name: Nitrous oxide
+  tip: xenoarch-trigger-tip-n2o
   components:
   - type: XATGas
     targetGas: NitrousOxide
@@ -222,10 +145,9 @@
     reagents:
     - NitrousOxide
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerFrezon
-  name: Frezon
+  tip: xenoarch-trigger-tip-frezon
   components:
   - type: XATGas
     targetGas: Frezon
@@ -233,58 +155,52 @@
     reagents:
     - Frezon
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerRadiation
-  name: Heavy-ion radiation
+  tip: xenoarch-trigger-tip-radiation
   components:
   - type: XATDamageThresholdReached
     typesNeeded:
       Radiation: 20
+  # TODO: legendary microwave trigger
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerPressureHigh
-  name: High pressure
+  tip: xenoarch-trigger-tip-pressure-high
   components:
   - type: XATPressure
     maxPressureThreshold: 385
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerPressureLow
-  name: Low pressure
+  tip: xenoarch-trigger-tip-pressure-low
   components:
   - type: XATPressure
     minPressureThreshold: 50
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerExamine
-  name: Close inspection
+  tip: xenoarch-trigger-tip-examine
   components:
   - type: XATExamine
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerBruteDamage
-  name: Physical damage
+  tip: xenoarch-trigger-tip-brute-damage
   components:
   - type: XATDamageThresholdReached
     groupsNeeded:
       Brute: 20
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerInteraction
-  name: Physical interaction
+  tip: xenoarch-trigger-tip-interaction
   components:
   - type: XATInteraction
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerWrenching
-  name: Tightening
+  tip: xenoarch-trigger-tip-wrenching
   components:
   - type: XATToolUse
     requiredTool: Anchoring
@@ -292,10 +208,9 @@
   #- type: XATExaminableText
   #  examineText: xenoarch-trigger-examine-wrenching
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerPrying
-  name: Prying
+  tip: xenoarch-trigger-tip-prying
   components:
   - type: XATToolUse
     requiredTool: Prying
@@ -303,10 +218,9 @@
   #- type: XATExaminableText
   #  examineText: xenoarch-trigger-examine-prying
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerScrewing
-  name: Screwing
+  tip: xenoarch-trigger-tip-screwing
   components:
   - type: XATToolUse
     requiredTool: Screwing
@@ -314,10 +228,9 @@
   #- type: XATExaminableText
   #  examineText: xenoarch-trigger-examine-screwing
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerPulsing
-  name: Pulsing
+  tip: xenoarch-trigger-tip-pulsing
   components:
   - type: XATToolUse
     requiredTool: Pulsing
@@ -325,20 +238,18 @@
   #- type: XATExaminableText
   #  examineText: xenoarch-trigger-examine-pulsing
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerTimer
-  name: Regular self-activation
+  tip: xenoarch-trigger-tip-timer
   components:
   - type: XATTimer
     possibleDelayInSeconds:
       min: 80
       max: 120
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerBlood
-  name: Blood
+  tip: xenoarch-trigger-tip-blood
   components:
   - type: XATReactive
     reagents:
@@ -351,195 +262,23 @@
     - Sap
     - SulfurBlood
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerDeath
-  name: Death
-  components:
-  - type: XATDeath
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerMagnet
-  name: Magnetic waves
-  components:
-  - type: XATMagnet
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerConsumeMoney
-  name: Bribery
-  components:
-  - type: XATInteractWith
-    interactionCount:
-      min: 100
-      max: 200
-    destroyAfter: true
-    interactionTime: 1.5
-    successTriggerSound: /Audio/Machines/machine_vend.ogg
-    whitelist:
-      components:
-      - Cash
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerConsumeKnowledge
-  name: Knowledge intake
-  components:
-  - type: XATInteractWith
-    destroyAfter: true
-    interactionTime: 1.5
-    successTriggerSound: /Audio/Machines/machine_vend.ogg
-    whitelist:
-      components:
-      - TechnologyDisk
-      tags:
-      - Book
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerConsumeCarbs
-  name: Carbohydrate intake
-  components:
-  - type: XATInteractWith
-    destroyAfter: true
-    interactionTime: 1.5
-    successTriggerSound:
-      collection: eating
-      params:
-        volume: 5
-    whitelist:
-      tags:
-      - Bread
-      - Cake
-      - DonkPocket
-      - Donut
-      - Pie
-      - Pizza
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerConsumeMeat
-  name: Protein intake
-  components:
-  - type: XATInteractWith
-    destroyAfter: true
-    interactionTime: 1.5
-    successTriggerSound:
-      collection: eating
-      params:
-        volume: 5
-    whitelist:
-      tags:
-      - Meat
-  - type: XATReactive
-    reagents:
-    - Protein
-    - UncookedAnimalProteins
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerConsumeProduce
-  name: Healthy produce intake
-  components:
-  - type: XATInteractWith
-    destroyAfter: true
-    interactionTime: 1.5
-    successTriggerSound:
-      collection: eating
-      params:
-        volume: 5
-    whitelist:
-      tags:
-      - Fruit
-      - Vegetable
-      - CottonBoll
-      - Ambrosia
-      - Mushroom
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerInteractStamp
-  name: Bureaucratic approval
-  components:
-  - type: XATInteractWith
-    interactionTime: 0.5
-    successTriggerSound:
-      path: /Audio/Items/Stamp/thick_stamp_sub.ogg
-      params:
-        volume: -2
-        maxDistance: 5
-    whitelist:
-      components:
-      - Stamp
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerInteractShock
-  name: Electrical shock
-  components:
-  - type: XATShock
-  - type: XATDamageThresholdReached
-    typesNeeded:
-      Shock: 5
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerAttackParticleEngine
-  name: Singularity-Effecting particles
-  components:
-  - type: XATInteractAttack
-    whitelist:
-      components:
-      - ParticleProjectile
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerAttackParticleAnomaly
-  name: Anomaly-Effecting particles
-  components:
-  - type: XATInteractAttack
-    whitelist:
-      components:
-      - AnomalousParticle
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerAttackStaminaDamage
-  name: Organic exhaustion
-  components:
-  - type: XATStaminaDamageThresholdReached
-    damageNeeded: 8 # half a practice disabler capacity
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerAttackLaser
-  name: High-Intensity photon impacts
-  components:
-  - type: XATInteractAttack
-    interactionCount:
-      max: 3
-    whitelist:
-      components:
-      - LaserProjectile
-      tags:
-      - EmitterBolt
-
-#endregion
-#region Handheld triggers
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
-  id: TriggerMicrowave
-  name: Microwave radiation
-  components:
-  - type: XATMicrowave
-
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerThrow
-  name: Being thrown
+  tip: xenoarch-trigger-tip-throw
+  whitelist:
+    components:
+    - Item
   components:
   - type: XATItemLand
 
-#endregion
+- type: xenoArchTrigger
+  id: TriggerDeath
+  tip: xenoarch-trigger-tip-death
+  components:
+  - type: XATDeath
+
+- type: xenoArchTrigger
+  id: TriggerMagnet
+  tip: xenoarch-trigger-tip-magnet
+  components:
+  - type: XATMagnet

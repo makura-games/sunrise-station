@@ -7,11 +7,11 @@ using Content.Server._Sunrise.Medical;
 
 namespace Content.Server._Sunrise.SolutionRegenerationSwitcherSystem
 {
-    public sealed partial class SolutionRegenerationSwitcherSystem : SharedSolutionRegenerationSwitcherSystem
+    public sealed class SolutionRegenerationSwitcherSystem : SharedSolutionRegenerationSwitcherSystem
     {
-        [Dependency] private SharedSolutionContainerSystem _solutionSystem = null!;
-        [Dependency] private SharedPopupSystem _popups = null!;
-        [Dependency] private BorgHypospraySystem _borgHypospray = null!;
+        [Dependency] private readonly SharedSolutionContainerSystem _solutionSystem = null!;
+        [Dependency] private readonly SharedPopupSystem _popups = null!;
+        [Dependency] private readonly BorgHypospraySystem _borgHypospray = null!;
 
         private ISawmill _sawmill = null!;
 
@@ -36,15 +36,21 @@ namespace Content.Server._Sunrise.SolutionRegenerationSwitcherSystem
             SolutionRegenerationSwitcherComponent component,
             EntityUid user)
         {
-            if (!TryComp<SolutionRegenerationComponent>(uid, out var solutionRegeneration))
+            if (!TryComp<SolutionRegenerationComponent>(uid, out var solutionRegenerationComponent))
             {
                 _sawmill.Warning($"{ToPrettyString(uid)} has no SolutionRegenerationComponent.");
                 return;
             }
 
-            if (!TryComp<SolutionComponent>(uid, out var solution))
+            if (!_solutionSystem.TryGetSolution(uid, solutionRegenerationComponent.SolutionName, out var solution))
             {
                 _sawmill.Error($"Can't get SolutionRegeneration.Solution for {ToPrettyString(uid)}");
+                return;
+            }
+
+            if (!TryComp<SolutionRegenerationComponent>(uid, out var solutionRegeneration))
+            {
+                _sawmill.Error($"Entity {ToPrettyString(uid)} not have SolutionRegenerationComponent");
                 return;
             }
 
@@ -56,11 +62,11 @@ namespace Content.Server._Sunrise.SolutionRegenerationSwitcherSystem
 
             // Empty out the current solution.
             if (!component.KeepSolution)
-                _solutionSystem.RemoveAllSolution((uid, solution));
+                _solutionSystem.RemoveAllSolution(solution.Value);
 
             solutionRegeneration.ChangeGenerated(reagent);
 
-            if (!ProtoMan.TryIndex(reagent.Reagent.Prototype, out ReagentPrototype? proto))
+            if (!PrototypeManager.TryIndex(reagent.Reagent.Prototype, out ReagentPrototype? proto))
             {
                 _sawmill.Error(
                     $"Can't get get reagent prototype {reagent.Reagent.Prototype} for {ToPrettyString(uid)}");

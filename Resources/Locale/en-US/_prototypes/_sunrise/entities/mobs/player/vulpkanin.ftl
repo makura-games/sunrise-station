@@ -1,2 +1,2 @@
-ent-MobVulpkanin = urist McHands The Fox
+ent-MobVulpkanin = Urist McHands The Fox
     .desc = { ent-BaseMobVulpkanin.desc }

@@ -15,6 +15,7 @@ using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Kitchen.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Events;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
@@ -24,31 +25,27 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
-using Content.Shared.Tools.Systems;
-using Content.Shared.Tools.Components;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Kitchen;
 
 /// <summary>
 /// Used to butcher some entities like monkeys.
 /// </summary>
-public sealed partial class SharedKitchenSpikeSystem : EntitySystem
+public sealed class SharedKitchenSpikeSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _gameTiming = default!;
-    [Dependency] private ISharedAdminLogManager _logger = default!;
-    [Dependency] private DamageableSystem _damageableSystem = default!;
-    [Dependency] private ExamineSystemShared _examineSystem = default!;
-    [Dependency] private MetaDataSystem _metaDataSystem = default!;
-    [Dependency] private MobStateSystem _mobStateSystem = default!;
-    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
-    [Dependency] private GibbingSystem _gibbing = default!;
-    [Dependency] private SharedContainerSystem _containerSystem = default!;
-    [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
-    [Dependency] private SharedPopupSystem _popupSystem = default!;
-    [Dependency] private SharedToolSystem _toolSystem = default!;
+    [Dependency] private readonly IGameTiming _gameTiming = default!;
+    [Dependency] private readonly ISharedAdminLogManager _logger = default!;
+    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
+    [Dependency] private readonly ExamineSystemShared _examineSystem = default!;
+    [Dependency] private readonly MetaDataSystem _metaDataSystem = default!;
+    [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
+    [Dependency] private readonly GibbingSystem _gibbing = default!;
+    [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfterSystem = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
 
     public override void Initialize()
     {
@@ -92,7 +89,7 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
 
     private void OnInsertAttempt(Entity<KitchenSpikeComponent> ent, ref ContainerIsInsertingAttemptEvent args)
     {
-        if (args.Cancelled || TryComp<ButcherableComponent>(args.EntityUid, out _))
+        if (args.Cancelled || TryComp<ButcherableComponent>(args.EntityUid, out var butcherable) && butcherable.Type == ButcheringType.Spike)
             return;
 
         args.Cancel();
@@ -131,10 +128,8 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
         if (args.Handled || !victim.HasValue)
             return;
 
-        var quality = ProtoMan.Index(ent.Comp.RequiredToolQuality);
-        _popupSystem.PopupEntity(Loc.GetString("comp-kitchen-spike-need-tool-quality",
-            ("target", Identity.Entity(victim.Value, EntityManager)),
-            ("quality", Loc.GetString(quality.Name))),
+        _popupSystem.PopupClient(Loc.GetString("butcherable-need-knife",
+            ("target", Identity.Entity(victim.Value, EntityManager))),
             ent,
             args.User,
             PopupType.Medium);
@@ -146,39 +141,31 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
     {
         var victim = ent.Comp.BodyContainer.ContainedEntity;
 
-        if (args.Handled || !TryComp<ButcherableComponent>(victim, out var butcherable))
+        if (args.Handled || !TryComp<ButcherableComponent>(victim, out var butcherable) || butcherable.SpawnedEntities.Count == 0)
             return;
-
-        if (butcherable.SpawnedEntities.Count == 0)
-        {
-            _popupSystem.PopupClient(Loc.GetString("comp-kitchen-spike-butcher-empty", ("victim", Identity.Entity(victim.Value, EntityManager))), ent, args.User, PopupType.MediumCaution);
-            return;
-        }
 
         args.Handled = true;
 
-        if (!TryComp<ToolComponent>(args.Used, out var tool) || !_toolSystem.HasQuality(args.Used, ent.Comp.RequiredToolQuality, tool))
+        if (!TryComp<SharpComponent>(args.Used, out var sharp))
         {
-            var quality = ProtoMan.Index(ent.Comp.RequiredToolQuality);
-            _popupSystem.PopupEntity(Loc.GetString("comp-kitchen-spike-need-tool-quality",
-                ("target", Identity.Entity(victim.Value, EntityManager)),
-                ("quality", Loc.GetString(quality.Name))),
-                ent,
-                args.User,
-                PopupType.Medium);
+            _popupSystem.PopupClient(Loc.GetString("butcherable-need-knife",
+                    ("target", Identity.Entity(victim.Value, EntityManager))),
+                    ent,
+                    args.User,
+                    PopupType.Medium);
 
             return;
         }
 
         var victimIdentity = Identity.Entity(victim.Value, EntityManager);
 
-        _popupSystem.PopupEntity(Loc.GetString("comp-kitchen-spike-begin-butcher-self", ("victim", victimIdentity)),
+        _popupSystem.PopupPredicted(Loc.GetString("comp-kitchen-spike-begin-butcher-self", ("victim", victimIdentity)),
             Loc.GetString("comp-kitchen-spike-begin-butcher", ("user", Identity.Entity(args.User, EntityManager)), ("victim", victimIdentity)),
             ent,
             args.User,
             PopupType.MediumCaution);
 
-        var delay = TimeSpan.FromSeconds(butcherable.ButcherDelay / tool.SpeedModifier);
+        var delay = TimeSpan.FromSeconds(sharp.ButcherDelayModifier * butcherable.ButcherDelay);
 
         if (_mobStateSystem.IsAlive(victim.Value))
             delay += ent.Comp.ButcherDelayAlive;
@@ -296,7 +283,7 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
 
         var victimIdentity = Identity.Entity(args.Target.Value, EntityManager);
 
-        _popupSystem.PopupEntity(Loc.GetString("comp-kitchen-spike-butcher-self", ("victim", victimIdentity)),
+        _popupSystem.PopupPredicted(Loc.GetString("comp-kitchen-spike-butcher-self", ("victim", victimIdentity)),
             Loc.GetString("comp-kitchen-spike-butcher", ("user", Identity.Entity(args.User, EntityManager)), ("victim", victimIdentity)),
             ent,
             args.User,
@@ -348,6 +335,13 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
         }
 
         _audioSystem.PlayPredicted(ent.Comp.ButcherSound, ent, args.User);
+
+        _popupSystem.PopupClient(Loc.GetString("butcherable-knife-butchered-success",
+            ("target", Identity.Entity(args.Target.Value, EntityManager)),
+            ("knife", args.Used.Value)),
+            ent,
+            args.User,
+            PopupType.Medium);
 
         args.Handled = true;
     }
@@ -463,7 +457,7 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
                 ("hook", hook));
         }
 
-        _popupSystem.PopupEntity(messageSelf, messageOthers, hook, user, PopupType.MediumCaution);
+        _popupSystem.PopupPredicted(messageSelf, messageOthers, hook, user, PopupType.MediumCaution);
     }
 
     /// <summary>
@@ -492,20 +486,11 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
     }
 }
 
-/// <summary>
-///     DoAfter event for putting an entity on a meat spike.
-/// </summary>
 [Serializable, NetSerializable]
 public sealed partial class SpikeHookDoAfterEvent : SimpleDoAfterEvent;
 
-/// <summary>
-///     DoAfter event for removing an entity from a meat spike.
-/// </summary>
 [Serializable, NetSerializable]
 public sealed partial class SpikeUnhookDoAfterEvent : SimpleDoAfterEvent;
 
-/// <summary>
-///     DoAfter event for slicing an entity on a meat spike.
-/// </summary>
 [Serializable, NetSerializable]
 public sealed partial class SpikeButcherDoAfterEvent : SimpleDoAfterEvent;

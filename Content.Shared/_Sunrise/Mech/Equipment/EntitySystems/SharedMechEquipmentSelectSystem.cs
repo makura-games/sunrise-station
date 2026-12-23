@@ -2,20 +2,16 @@ using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
 using Content.Shared.Popups;
-using Content.Shared.Vehicle.Systems;
 
 namespace Content.Shared._Sunrise.Mech.Equipment.EntitySystems;
 
-public sealed partial class SharedMechEquipmentSelectSystem : EntitySystem
+public sealed class SharedMechEquipmentSelectSystem : EntitySystem
 {
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private VehicleSystem _vehicle = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
 
     public override void Initialize()
     {
-        base.Initialize();
-
         SubscribeLocalEvent<MechComponent, MechToggleEquipmentEvent>(OnSelectEquipmentAction);
         Subs.BuiEvents<MechComponent>(MechEquipmentSelectUiKey.Key, subs => subs.Event<MechActiveEquipmentSelectMessage>(OnRadialSelected));
     }
@@ -35,7 +31,7 @@ public sealed partial class SharedMechEquipmentSelectSystem : EntitySystem
 
     private void OnRadialSelected(EntityUid uid, MechComponent comp, MechActiveEquipmentSelectMessage msg)
     {
-        if (msg.Actor != _vehicle.GetOperatorOrNull(uid))
+        if (msg.Actor != comp.PilotSlot.ContainedEntity)
             return;
 
         var equipment = GetEntity(msg.SelectedEquipment);
@@ -50,7 +46,7 @@ public sealed partial class SharedMechEquipmentSelectSystem : EntitySystem
             ? Loc.GetString("mech-equipment-select-popup", ("item", comp.CurrentSelectedEquipment))
             : Loc.GetString("mech-equipment-select-none-popup");
 
-        _popup.PopupEntity(popupString, uid);
+        _popup.PopupPredicted(popupString, uid, comp.PilotSlot.ContainedEntity);
         Dirty(uid, comp);
     }
 }

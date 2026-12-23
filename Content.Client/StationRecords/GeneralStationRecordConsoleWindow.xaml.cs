@@ -13,14 +13,18 @@ namespace Content.Client.StationRecords;
 [GenerateTypedNameReferences]
 public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
 {
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     public Action<uint?>? OnKeySelected;
 
     public Action<StationRecordFilterType, string>? OnFiltersChanged;
     public Action<uint>? OnDeleted;
 
-    // Sunrise added start - действия расширенной записи
+    private bool _isPopulating;
+
+    private StationRecordFilterType _currentFilterType;
+
+    // Sunrise added start
     public Action<GeneralStationRecord, uint>? OnSaved;
     public Action<uint>? OnPrinted;
 
@@ -30,16 +34,12 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
     private readonly LobbyUIController _controller;
     // Sunrise added end
 
-    private bool _isPopulating;
-
-    private StationRecordFilterType _currentFilterType;
-
     public GeneralStationRecordConsoleWindow()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        // Sunrise added start - зависимости расширенной записи
+        // Sunrise added start
         _entity = IoCManager.Resolve<IEntityManager>();
         _loc = IoCManager.Resolve<ILocalizationManager>();
         var interfaceManager = IoCManager.Resolve<IUserInterfaceManager>();
@@ -96,30 +96,24 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
         };
     }
 
-    public void UpdateState(uint? selectedKey,
-        GeneralStationRecord? record,
-        Dictionary<uint, string>? recordListing,
-        StationRecordsFilter? filter,
-        bool canDeleteEntries,
-        bool canRedactSensitiveData, // Sunrise-Edit
-        bool hasAccess) // Sunrise-Edit
+    public void UpdateState(GeneralStationRecordConsoleState state)
     {
-        if (filter != null)
+        if (state.Filter != null)
         {
-            if (filter.Type != _currentFilterType)
+            if (state.Filter.Type != _currentFilterType)
             {
-                _currentFilterType = filter.Type;
+                _currentFilterType = state.Filter.Type;
             }
 
-            if (filter.Value != StationRecordsFiltersValue.Text)
+            if (state.Filter.Value != StationRecordsFiltersValue.Text)
             {
-                StationRecordsFiltersValue.Text = filter.Value;
+                StationRecordsFiltersValue.Text = state.Filter.Value;
             }
         }
 
         StationRecordsFilterType.SelectId((int)_currentFilterType);
 
-        if (recordListing == null)
+        if (state.RecordListing == null)
         {
             RecordListingStatus.Visible = true;
             RecordListing.Visible = false;
@@ -133,22 +127,18 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
         RecordListing.Visible = true;
         RecordContainer.Visible = true;
 
-        PopulateRecordListing(recordListing, selectedKey);
+        PopulateRecordListing(state.RecordListing!, state.SelectedKey);
 
-        RecordContainerStatus.Visible = record == null;
+        RecordContainerStatus.Visible = state.Record == null;
 
-        if (record != null)
+        if (state.Record != null)
         {
-            RecordContainerStatus.Visible = selectedKey == null;
-            RecordContainerStatus.Text = selectedKey == null
+            RecordContainerStatus.Visible = state.SelectedKey == null;
+            RecordContainerStatus.Text = state.SelectedKey == null
                 ? Loc.GetString("general-station-record-console-no-record-found")
                 : Loc.GetString("general-station-record-console-select-record-info");
-            PopulateRecordContainer(
-                record,
-                canDeleteEntries,
-                canRedactSensitiveData,
-                hasAccess,
-                selectedKey); // Sunrise-Edit
+            // Sunrise edit
+            PopulateRecordContainer(state.Record, state.CanDeleteEntries, state.CanRedactSensitiveData, state.HasAccess, state.SelectedKey);
         }
         else
         {
@@ -173,30 +163,17 @@ public sealed partial class GeneralStationRecordConsoleWindow : DefaultWindow
         RecordListing.SortItemsByText();
     }
 
-    private void PopulateRecordContainer(
-        GeneralStationRecord record,
-        bool enableDelete,
-        bool canRedactSensitiveData, // Sunrise-Edit
-        bool hasAccess, // Sunrise-Edit
-        uint? id)
+    // Sunrise edit
+    private void PopulateRecordContainer(GeneralStationRecord record, bool enableDelete, bool canRedactSensitiveData, bool hasAccess, uint? id)
     {
         RecordContainer.RemoveAllChildren();
-        // Sunrise edit start - расширенная редактируемая запись
-        var newRecord = new SunriseGeneralRecord(
-            record,
-            enableDelete,
-            canRedactSensitiveData,
-            hasAccess,
-            id,
-            in _entity,
-            in _prototypeManager,
-            in _loc,
-            in _job,
-            in _controller);
-        newRecord.OnPrintPressed = OnPrinted;
-        newRecord.OnSaveButtonPressed = OnSaved;
+        // Sunrise edit start
+        var newRecord =
+            new SunriseGeneralRecord(record, enableDelete, canRedactSensitiveData, hasAccess, id, in _entity, in _prototypeManager, in _loc, in _job, in _controller);
         // Sunrise edit end
         newRecord.OnDeletePressed = OnDeleted;
+        newRecord.OnPrintPressed = OnPrinted;
+        newRecord.OnSaveButtonPressed = OnSaved;
 
         RecordContainer.AddChild(newRecord);
     }

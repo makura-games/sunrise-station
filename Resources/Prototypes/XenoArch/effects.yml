@@ -5,98 +5,94 @@
     # hijacks use key, prevents from using artifact, sadly
     #- id: XenoArtifactEffectUniversalIntercom
     #  weight: 10.0
-    - id: XenoArtifactBecomeLamp
-      weight: 10
-    - id: XenoArtifactBecomeRainbowLamp
-      weight: 1
     - id: XenoArtifactSolutionStorage
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactPhasing
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactWandering
-      weight: 4
+      weight: 4.0
     - id: XenoArtifactSpeedUp
-      weight: 4
+      weight: 4.0
     - id: XenoArtifactGhost
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactEffectBadFeeling
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactEffectGoodFeeling
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactEffectJunkSpawn
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactEffectLightFlicker
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactPotassiumWave
-      weight: 7
+      weight: 7.0
     - id: XenoArtifactFloraSpawn
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactChemicalPuddle
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactThrowThingsAround
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactColdWave
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactHeatWave
-      weight: 4
+      weight: 4.0
     - id: XenoArtifactFoamMild
-      weight: 8
+      weight: 8.0
     - id: XenoArtifactRandomInstrumentSpawn
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactMonkeySpawn
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactRadioactive
-      weight: 8
+      weight: 8.0
     - id: XenoArtifactChargeBattery
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactKnock
-      weight: 4
+      weight: 4.0
     - id: XenoArtifactMagnet
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactMagnetNegative
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactStealth
-      weight: 1
+      weight: 1.0
     - id: XenoArtifactRareMaterialSpawnSilver
       weight: 1.8 # amount is laughable
     - id: XenoArtifactRareMaterialSpawnPlasma
-      weight: 2 # amount is laughable
+      weight: 2.0 # amount is laughable
     - id: XenoArtifactRareMaterialSpawnGold
       weight: 1.8 # amount is laughable
     - id: XenoArtifactRareMaterialSpawnUranium
-      weight: 1 # amount is laughable
+      weight: 1.0 # amount is laughable
     - id: XenoArtifactAngryCarpSpawn
-      weight: 4
+      weight: 4.0
     - id: XenoArtifactFaunaSpawn
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactHostileFaunaSpawn
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactCashSpawn
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactShatterWindows
-      weight: 8
+      weight: 8.0
     - id: XenoArtifactFoamGood
-      weight: 4
+      weight: 4.0
     - id: XenoArtifactFoamDangerous
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactPuddleRare
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactAnomalySpawn
-      weight: 10
+      weight: 10.0
     - id: XenoArtifactIgnite
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactTeleport
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactEmp
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactPolyMonkey
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactPolyLuminous
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactPolyLizard
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactRadioactiveStrong
-      weight: 3
+      weight: 3.0
     - id: XenoArtifactMaterialSpawnGlass
       weight: 3.3
     - id: XenoArtifactMaterialSpawnSteel
@@ -104,51 +100,52 @@
     - id: XenoArtifactMaterialSpawnPlastic
       weight: 3.3
     - id: XenoArtifactPortal
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactArtifactSpawn
       weight: 0.5
     - id: XenoArtifactShuffle
-      weight: 3
+      weight: 3.0
     - id: XenoArtifactHealAll
-      weight: 1
+      weight: 1.0
     #- id: XenoArtifactTesla
-    #  weight: 10
+    #  weight: 10.0
     #- id: XenoArtifactSingularity
-    #  weight: 10
+    #  weight: 10.0
     - id: XenoArtifactExplosionScary
-      weight: 1
+      weight: 1.0
     - id: XenoArtifactBoom
-      weight: 5
+      weight: 5.0
     - id: XenoArtifactEffectCreationGasPlasma
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactEffectCreationGasTritium
-      weight: 2
+      weight: 2.0
     - id: XenoArtifactEffectCreationGasAmmonia
-      weight: 3
+      weight: 3.0
     - id: XenoArtifactEffectCreationGasFrezon
-      weight: 1
+      weight: 1.0
     - id: XenoArtifactEffectCreationGasNitrousOxide
-      weight: 4
+      weight: 4.0
     - id: XenoArtifactEffectCreationGasCarbonDioxide
-      weight: 4
+      weight: 4.0
 
 - type: entityTable
   id: XenoArtifactEffectsHandheldOnlyTable
   table: !type:GroupSelector
     children:
-    #- id: XenoArtifactBecomeRandomInstrument # removed until we have value-based system
-    #  weight: 1
+    #- id: XenoArtifactBecomeRandomInstrument
+    #  weight 10.0 # removed until we have value-based system
     #- id: XenoArtifactGun
-    #  weight: 0.4 #it conflicts with default interaction - it should activate artifact nodes
+    #  weight 4.0 #it conflicts with default interaction - it should activate artifact nodes
     - id: XenoArtifactOmnitool
-      weight: 1
+      weight: 10.0
     - id: XenoArtifactDrill
-      weight: 1
+      weight: 10.0
 
 - type: entity
   id: BaseXenoArtifactEffect
   name: effect
   description: Unknown
+  categories: [ HideSpawnMenu ]
   abstract: true
   components:
   - type: XenoArtifactNode
@@ -156,10 +153,11 @@
     group: XenoArtifactNode
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: BaseOneTimeXenoArtifactEffect
+  parent: BaseXenoArtifactEffect
   name: one-time-effect
   description: Unknown
+  categories: [ HideSpawnMenu ]
   abstract: true
   components:
   - type: XenoArtifactNode
@@ -171,29 +169,8 @@
     group: XenoArtifactNode
 
 - type: entity
-  id: XenoArtifactBecomeLamp
-  parent: BaseOneTimeXenoArtifactEffect
-  description: Emits strange light
-  components:
-  - type: XAEApplyComponents
-    components:
-    - type: PointLight
-    - type: RandomPointLight
-
-- type: entity
-  id: XenoArtifactBecomeRainbowLamp
-  parent: BaseOneTimeXenoArtifactEffect
-  description: Emits shifting light
-  components:
-  - type: XAEApplyComponents
-    components:
-    - type: PointLight
-      radius: 3
-    - type: RgbLightController
-
-- type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactEffectUniversalIntercom
+  parent: BaseOneTimeXenoArtifactEffect
   description: Obtains ability of long-distance communication device
   components:
   - type: XAEApplyComponents
@@ -221,8 +198,8 @@
       - Supply
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactBecomeRandomInstrument
+  parent: BaseOneTimeXenoArtifactEffect
   description: Obtains ability of musical instrument
   components:
   - type: XAEApplyComponents
@@ -234,8 +211,8 @@
       key: enum.InstrumentUiKey.Key
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactStorage
+  parent: BaseOneTimeXenoArtifactEffect
   description: Obtains ability of hidden storage
   components:
   - type: XAEApplyComponents
@@ -248,35 +225,29 @@
       - 0,0,10,5
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactPhasing
+  parent: BaseOneTimeXenoArtifactEffect
   description: Becomes phased
   components:
   - type: XAERemoveCollision
   # Sunrise-Start
-  - type: XAEApplyStatusEffect
-    statusEffect: StatusEffectClumsyArtifact
   - type: XAEApplyComponents
-    applyIfAlreadyHave: true # заменяем пассивное восстановление при фазировании
-    refreshOnReactivate: true # удаляем и заново добавляем компонент при повторной активации
     components:
-    - type: ArtifactFunnyTarget
-    - type: PassiveDamage
-      allowedStates:
-      - Alive
-      damage:
+    - type: Clumsy
+      gunShootFailDamage:
         types:
-          Heat: -0.07
-          Blunt: -0.05
-          Piercing: -0.05
-          Slash: -0.05
-          Mangleness: -0.01
-          Cellular: 0.05
+          Blunt: 3
+          Piercing: 7
+          Heat: 0.75
+          Shock: 0.75
+          Cold: 0.75
+          Caustic: 0.75
+    - type: ArtifactFunnyTarget
   # Sunrise-End
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactWandering
+  parent: BaseOneTimeXenoArtifactEffect
   description: Starts to move sporadically
   components:
   - type: XAEApplyComponents
@@ -288,16 +259,16 @@
       maxStepCooldown: 3
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactSolutionStorage
+  parent: BaseOneTimeXenoArtifactEffect
   description: Obtains ability of container for chemical solutions
   components:
   - type: XAEApplyComponents
     components:
-    - type: Solution
-      id: beaker
-      solution:
-        maxVol: 120
+    - type: SolutionContainerManager
+      solutions:
+        beaker:
+          maxVol: 150
     - type: FitsInDispenser
       solution: beaker
     - type: RefillableSolution
@@ -319,8 +290,8 @@
       utensil: None
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactSpeedUp
+  parent: BaseOneTimeXenoArtifactEffect
   description: Improves holder movement speed
   components:
   - type: XAEApplyComponents
@@ -330,8 +301,8 @@
       sprintModifier: 1.3
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactDrill
+  parent: BaseOneTimeXenoArtifactEffect
   description: Obtains ability of drill
   components:
   - type: XAEApplyComponents
@@ -343,13 +314,11 @@
           Blunt: 4
       soundHit:
         path: /Audio/Weapons/bladeslice.ogg
-    - type: Tool
-      qualities:
-      - Slicing
+    - type: Sharp
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect # todo - increment power, but only once per node
   id: XenoArtifactGenerateEnergy
+  parent: BaseOneTimeXenoArtifactEffect # todo - increment power, but only once per node
   description: Produces power
   components:
   - type: XAEApplyComponents
@@ -364,8 +333,8 @@
           nodeGroupID: HVPower
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactGun
+  parent: BaseOneTimeXenoArtifactEffect
   description: Obtains ability of firearm
   components:
   - type: XAEApplyComponents
@@ -395,8 +364,8 @@
         path: /Audio/Weapons/Guns/Gunshots/revolver.ogg
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactGhost
+  parent: BaseOneTimeXenoArtifactEffect
   description: Becomes sentient
   components:
   - type: XAEApplyComponents
@@ -415,8 +384,8 @@
     - type: GhostTakeoverAvailable
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactOmnitool
+  parent: BaseOneTimeXenoArtifactEffect
   description: Obtains ability of omnitool
   components:
   - type: XAEApplyComponents
@@ -437,33 +406,33 @@
     - type: MultipleTool
       statusShowBehavior: true
       entries:
-      - behavior: [ Screwing ]
+      - behavior: Screwing
         useSound:
           path: /Audio/Items/drill_use.ogg
         changeSound:
           path: /Audio/Items/change_drill.ogg
-      - behavior: [ Prying ]
+      - behavior: Prying
         useSound:
           path: /Audio/Items/jaws_pry.ogg
         changeSound:
           path: /Audio/Items/change_drill.ogg
-      - behavior: [ Anchoring ]
+      - behavior: Anchoring
         useSound:
           path: /Audio/Items/ratchet.ogg
         changeSound:
           path: /Audio/Items/change_drill.ogg
-      - behavior: [ Cutting ]
+      - behavior: Cutting
         useSound:
           path: /Audio/Items/jaws_cut.ogg
         changeSound:
           path: /Audio/Items/change_drill.ogg
-      - behavior: [ Pulsing ]
+      - behavior: Pulsing
         changeSound:
           path: /Audio/Items/change_drill.ogg
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectBadFeeling
+  parent: BaseXenoArtifactEffect
   description: Broadcasts sublime message
   components:
   - type: XAETelepathic
@@ -492,8 +461,8 @@
     - badfeeling-artifact-drastic-6
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectGoodFeeling
+  parent: BaseXenoArtifactEffect
   description: Broadcasts sublime message
   components:
   - type: XAETelepathic
@@ -521,8 +490,8 @@
     - goodfeeling-artifact-drastic-6
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectJunkSpawn
+  parent: BaseXenoArtifactEffect
   description: Create recyclable junk
   components:
   - type: XAEApplyComponents
@@ -532,7 +501,8 @@
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
       table: !type:GroupSelector
-        rolls: 1, 4
+        rolls: !type:RangeNumberSelector
+          range: 1, 4
         children:
         - !type:NestedSelector
           tableId: GenericTrashItems
@@ -542,15 +512,15 @@
           weight: 1
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectLightFlicker
+  parent: BaseXenoArtifactEffect
   description: Minor electromagnetic interference
   components:
   - type: XAELightFlicker
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactPotassiumWave
+  parent: BaseXenoArtifactEffect
   description: Produces potassium
   components:
   - type: XAEApplyComponents
@@ -559,10 +529,12 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      table:
-        id: FoodBanana
-        amount: !type:BinomialNumberSelector
-          trials: 6
+      table: !type:AllSelector
+        children:
+        - id: FoodBanana
+          rolls: !type:ConstantNumberSelector
+            value: 6
+          prob: 0.5
   - type: XAECreatePuddle
     chemAmount:
       min: 1
@@ -574,8 +546,8 @@
     - Potassium
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactFloraSpawn
+  parent: BaseXenoArtifactEffect
   description: Produces flora
   components:
   - type: XAEApplyComponents
@@ -584,12 +556,13 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      table: !type:NestedSelector
-        tableId: FloraTreeTable
+      table: !type:AllSelector
+        children:
+        - id: RandomFloraTree
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactChemicalPuddle
+  parent: BaseXenoArtifactEffect
   description: Produces puddle of chemical mixture # todo: make description say what exact chemical is produced, maybe add mixes into possible chemicals
   components:
   - type: XAECreatePuddle
@@ -624,31 +597,31 @@
     - Sulfur
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactThrowThingsAround
+  parent: BaseXenoArtifactEffect
   description: Minor implosion
   components:
   - type: XAEThrowThingsAround
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactColdWave
+  parent: BaseXenoArtifactEffect
   description: Cools down surrounding gas
   components:
   - type: XAETemperature
     targetTemp: 50
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactHeatWave
+  parent: BaseXenoArtifactEffect
   description: Heats up surrounding gas greatly
   components:
   - type: XAETemperature
     targetTemp: 500
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactFoamMild
+  parent: BaseXenoArtifactEffect
   description: Produces chemical foam # todo: separate in 1 for each chemical for description? actually sounds like a very good idea
   components:
   - type: XAEFoam
@@ -667,8 +640,8 @@
     - JuiceThatMakesYouWeh
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactRandomInstrumentSpawn
+  parent: BaseXenoArtifactEffect
   description: Creates musical instrument
   components:
   - type: XenoArtifactNode
@@ -682,12 +655,13 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      table: !type:NestedSelector
-        tableId: RandomInstrumentTable
+      table: !type:AllSelector
+        children:
+        - id: RandomInstruments
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactMonkeySpawn
+  parent: BaseXenoArtifactEffect
   description: Creates primate
   components:
   - type: XenoArtifactNode
@@ -704,13 +678,13 @@
       table: !type:GroupSelector
         children:
         - id: MobMonkey
-          weight: 95
+          weight: 95.0
         - id: MobGorilla
-          weight: 5
+          weight: 5.0
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactRadioactive
+  parent: BaseOneTimeXenoArtifactEffect
   description: Becomes mildly radioactive
   components:
   - type: XAEApplyComponents
@@ -722,8 +696,8 @@
       slope: 0.3
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactChargeBattery
+  parent: BaseXenoArtifactEffect
   description: Charges up batteries
   components:
   - type: XAEChargeBattery
@@ -732,16 +706,16 @@
     - charge-artifact-popup
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactKnock
+  parent: BaseXenoArtifactEffect
   description: Mild electromagnetic interference
   components:
   - type: XAEKnock
   - type: XAELightFlicker
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactMagnet
+  parent: BaseOneTimeXenoArtifactEffect
   description: Create small gravity well
   components:
   - type: XAEApplyComponents
@@ -754,8 +728,8 @@
       baseTangentialAcceleration: 3
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactMagnetNegative
+  parent: BaseOneTimeXenoArtifactEffect
   description: Create small gravity well
   components:
   - type: XAEApplyComponents
@@ -768,8 +742,8 @@
       baseTangentialAcceleration: -3
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactStealth
+  parent: BaseOneTimeXenoArtifactEffect
   description: Create light interference
   components:
   - type: XAEApplyComponents
@@ -783,8 +757,38 @@
       movementVisibilityRate: 0.10
 
 - type: entity
-  parent: BaseXenoArtifactEffect
+  id: XenoArtifactRareMaterialSpawn
+  parent: BaseXenoArtifactEffect # todo: splice into different well-named effects, amounts should reflect how rare material is
+  description: Create rare materials
+  components:
+  - type: XAEApplyComponents
+    applyIfAlreadyHave: true
+    refreshOnReactivate: true
+    components:
+    - type: EntityTableSpawner
+      deleteSpawnerAfterSpawn: false
+      table: !type:AllSelector
+        children:
+        - id: SilverOre1
+          rolls: !type:ConstantNumberSelector
+            value: 6
+          prob: 0.3
+        - id: PlasmaOre1
+          rolls: !type:ConstantNumberSelector
+            value: 6
+          prob: 0.3
+        - id: GoldOre1
+          rolls: !type:ConstantNumberSelector
+            value: 6
+          prob: 0.3
+        - id: UraniumOre1
+          rolls: !type:ConstantNumberSelector
+            value: 6
+          prob: 0.3
+
+- type: entity
   id: XenoArtifactRareMaterialSpawnSilver
+  parent: BaseXenoArtifactEffect
   description: Create rare materials
   components:
   - type: XenoArtifactNode
@@ -798,16 +802,16 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      autoStack: true
-      table:
-        id: SilverOre1
-        rolls: !type:ConstantNumberSelector
-          value: 6
-        prob: 0.7
+      table: !type:AllSelector
+        children:
+        - id: SilverOre1
+          rolls: !type:ConstantNumberSelector
+            value: 6
+          prob: 0.3
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactRareMaterialSpawnPlasma
+  parent: BaseXenoArtifactEffect
   description: Create plasma
   components:
   - type: XenoArtifactNode
@@ -821,16 +825,16 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      autoStack: true
-      table:
-        id: PlasmaOre1
-        rolls: !type:ConstantNumberSelector
-          value: 6
-        prob: 0.3
+      table: !type:AllSelector
+        children:
+        - id: PlasmaOre1
+          rolls: !type:ConstantNumberSelector
+            value: 6
+          prob: 0.3
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactRareMaterialSpawnGold
+  parent: BaseXenoArtifactEffect
   description: Create gold
   components:
   - type: XenoArtifactNode
@@ -844,16 +848,16 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      autoStack: true
-      table:
-        id: GoldOre1
-        rolls: !type:ConstantNumberSelector
-          value: 6
-        prob: 0.3
+      table: !type:AllSelector
+        children:
+        - id: GoldOre1
+          rolls: !type:ConstantNumberSelector
+            value: 6
+          prob: 0.3
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactRareMaterialSpawnUranium
+  parent: BaseXenoArtifactEffect
   description: Create uranium
   components:
   - type: XenoArtifactNode
@@ -867,16 +871,16 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      autoStack: true
-      table:
-        id: UraniumOre1
-        amount: !type:BinomialNumberSelector
-          trials: 3
-          chance: 0.3
+      table: !type:AllSelector
+        children:
+        - id: UraniumOre1
+          rolls: !type:ConstantNumberSelector
+            value: 3
+          prob: 0.3
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactAngryCarpSpawn
+  parent: BaseXenoArtifactEffect
   description: Create hostile fish
   components:
   - type: XenoArtifactNode
@@ -893,11 +897,13 @@
       table: !type:GroupSelector
         children:
         - id: MobCarpMagic
+          weight: 1.0
         - id: MobCarpHolo
+          weight: 1.0
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactFaunaSpawn
+  parent: BaseXenoArtifactEffect
   description: Create friendly fauna
   components:
   - type: XenoArtifactNode
@@ -919,25 +925,32 @@
         - id: MobKangaroo
         - id: MobFox
         - id: MobPenguin
-          amount: 1, 2
+          amount: !type:RangeNumberSelector
+            range: 1, 2
         - id: MobMothroach
-          amount: 1, 2
+          amount: !type:RangeNumberSelector
+            range: 1, 2
         - id: MobCorgiPuppy
-          amount: 1, 2
+          amount: !type:RangeNumberSelector
+            range: 1, 2
         - id: MobCatKitten
-          amount: 1, 2
+          amount: !type:RangeNumberSelector
+            range: 1, 2
         - id: MobCat
-          amount: 1, 2
+          amount: !type:RangeNumberSelector
+            range: 1, 2
         - id: MobBee
-          amount: 2, 5
+          amount: !type:RangeNumberSelector
+            range: 2, 5
         - id: MobGoat
-          amount: 1, 3
+          amount: !type:RangeNumberSelector
+            range: 1, 3
         - id: MobMonkeySyndicateAgent #so lucky
           prob: 0.03
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactHostileFaunaSpawn
+  parent: BaseXenoArtifactEffect
   description: Create hostile fauna
   components:
   - type: XenoArtifactNode
@@ -963,8 +976,8 @@
         - id: MobKangarooSpace
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactCashSpawn
+  parent: BaseXenoArtifactEffect
   description: Create money
   components:
   - type: XenoArtifactNode
@@ -979,7 +992,8 @@
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
       table: !type:GroupSelector
-        rolls: 2, 4
+        rolls: !type:RangeNumberSelector
+          range: 2, 4
         children:
         - id: SpaceCash10
           weight: 0.75
@@ -991,8 +1005,8 @@
           weight: 0.1
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactShatterWindows
+  parent: BaseXenoArtifactEffect
   description: Break windows
   components:
   - type: XenoArtifactNode
@@ -1010,8 +1024,8 @@
         Structural: 200
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactFoamGood
+  parent: BaseXenoArtifactEffect
   description: Creates wave of helpful foam
   components:
   - type: XenoArtifactNode
@@ -1031,8 +1045,8 @@
     - Omnizine
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactFoamDangerous
+  parent: BaseXenoArtifactEffect
   description: Creates wave of harmful foam
   components:
   - type: XAEFoam
@@ -1053,8 +1067,8 @@
     - Amatoxin
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactPuddleRare
+  parent: BaseXenoArtifactEffect
   description: Creates puddle of helpful chemicals
   components:
   - type: XAECreatePuddle
@@ -1083,8 +1097,8 @@
     - Siderlac
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactAnomalySpawn
+  parent: BaseOneTimeXenoArtifactEffect
   description: Creates anomaly
   components:
   - type: XAEApplyComponents
@@ -1098,8 +1112,8 @@
         - id: RandomAnomalySpawner
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactIgnite
+  parent: BaseXenoArtifactEffect
   description: Pyrokinesis
   components:
   - type: XAEIgnite
@@ -1109,15 +1123,15 @@
       max: 6
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactTeleport
+  parent: BaseXenoArtifactEffect
   description: Teleportation
   components:
   - type: XAERandomTeleportInvoker
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEmp
+  parent: BaseXenoArtifactEffect
   description: Dangerous electromagnetic interference
   components:
   - type: XenoArtifactNode
@@ -1128,31 +1142,31 @@
   - type: XAEEmpInArea
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactPolyMonkey
+  parent: BaseXenoArtifactEffect
   description: Temporarily reshape flesh to fur
   components:
   - type: XAEPolymorph
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactPolyLizard
+  parent: BaseXenoArtifactEffect
   description: Temporarily reshape flesh to scale
   components:
   - type: XAEPolymorph
     polymorphPrototypeName: ArtifactLizard
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactPolyLuminous
+  parent: BaseXenoArtifactEffect
   description: Temporarily reshape flesh to light
   components:
   - type: XAEPolymorph
     polymorphPrototypeName: ArtifactLuminous
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactRadioactiveStrong
+  parent: BaseOneTimeXenoArtifactEffect
   description: Becomes highly radioactive
   components:
   - type: XAEApplyComponents
@@ -1164,8 +1178,8 @@
       slope: 0.3
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactMaterialSpawnGlass
+  parent: BaseXenoArtifactEffect
   description: Create glass
   components:
   - type: XAEApplyComponents
@@ -1173,14 +1187,14 @@
     refreshOnReactivate: true
     components:
     - type: EntityTableSpawner
-      autoStack: true
       deleteSpawnerAfterSpawn: false
-      table:
-        id: SheetGlass
+      table: !type:GroupSelector
+        children:
+        - id: SheetGlass
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactMaterialSpawnSteel
+  parent: BaseXenoArtifactEffect
   description: Create steel
   components:
   - type: XAEApplyComponents
@@ -1188,14 +1202,14 @@
     refreshOnReactivate: true
     components:
     - type: EntityTableSpawner
-      autoStack: true
       deleteSpawnerAfterSpawn: false
-      table:
-        id: SheetSteel
+      table: !type:GroupSelector
+        children:
+        - id: SheetSteel
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactMaterialSpawnPlastic
+  parent: BaseXenoArtifactEffect
   description: Create plastic
   components:
   - type: XAEApplyComponents
@@ -1203,21 +1217,21 @@
     refreshOnReactivate: true
     components:
     - type: EntityTableSpawner
-      autoStack: true
       deleteSpawnerAfterSpawn: false
-      table:
-        id: SheetPlastic
+      table: !type:GroupSelector
+        children:
+        - id: SheetPlastic
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactPortal
+  parent: BaseXenoArtifactEffect
   description: Create short-living bluespace portal
   components:
   - type: XAEPortal
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactArtifactSpawn
+  parent: BaseXenoArtifactEffect
   description: Create artifact
   components:
   - type: XenoArtifactNode
@@ -1231,12 +1245,13 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      table: !type:NestedSelector
-        tableId: RandomArtifactTable
+      table: !type:AllSelector
+        children:
+        - id: RandomArtifactSpawner
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactShuffle
+  parent: BaseXenoArtifactEffect
   description: Switch places of sentient beings #not ALL beings, but oh well...
   components:
   - type: XAEShuffle
@@ -1246,9 +1261,9 @@
     - shuffle-artifact-popup
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactHealAll
-  description: Miraculous healing
+  parent: BaseXenoArtifactEffect
+  description: Miraclous healing
   components:
   - type: XAEDamageInArea
     damageChance: 1
@@ -1266,8 +1281,8 @@
         Shock: -100
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactTesla
+  parent: BaseOneTimeXenoArtifactEffect
   description: Mass destruction
   components:
   - type: XAEApplyComponents
@@ -1276,12 +1291,13 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      table:
-        id: TeslaEnergyBall
+      table: !type:AllSelector
+        children:
+        - id: Singularity
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactSingularity
+  parent: BaseOneTimeXenoArtifactEffect
   description: Imminent doom
   components:
   - type: XAEApplyComponents
@@ -1290,12 +1306,13 @@
     components:
     - type: EntityTableSpawner
       deleteSpawnerAfterSpawn: false
-      table:
-        id: Singularity
+      table: !type:AllSelector
+        children:
+        - id: TeslaEnergyBall
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactExplosionScary
+  parent: BaseOneTimeXenoArtifactEffect
   description: Small scale high-speed nuclear reaction
   components:
   - type: XAETriggerExplosives
@@ -1309,8 +1326,8 @@
     repeatable: true
 
 - type: entity
-  parent: BaseOneTimeXenoArtifactEffect
   id: XenoArtifactBoom
+  parent: BaseOneTimeXenoArtifactEffect
   description: Explosion
   components:
   - type: XAETriggerExplosives
@@ -1323,8 +1340,8 @@
     repeatable: true
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectCreationGasPlasma
+  parent: BaseXenoArtifactEffect
   description: Expels plasma
   components:
   - type: XAECreateGas
@@ -1332,8 +1349,8 @@
       Plasma: 300
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectCreationGasTritium
+  parent: BaseXenoArtifactEffect
   description: Expels tritium
   components:
   - type: XAECreateGas
@@ -1341,8 +1358,8 @@
       Tritium: 300
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectCreationGasAmmonia
+  parent: BaseXenoArtifactEffect
   description: Expels ammonia
   components:
   - type: XAECreateGas
@@ -1350,8 +1367,8 @@
       Ammonia: 300
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectCreationGasFrezon
+  parent: BaseXenoArtifactEffect
   description: Expels frezon
   components:
   - type: XAECreateGas
@@ -1359,8 +1376,8 @@
       Frezon: 300
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectCreationGasNitrousOxide
+  parent: BaseXenoArtifactEffect
   description: Expels nitrous oxide
   components:
   - type: XAECreateGas
@@ -1368,8 +1385,8 @@
       NitrousOxide: 300
 
 - type: entity
-  parent: BaseXenoArtifactEffect
   id: XenoArtifactEffectCreationGasCarbonDioxide
+  parent: BaseXenoArtifactEffect
   description: Expels carbon dioxide
   components:
   - type: XAECreateGas

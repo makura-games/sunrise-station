@@ -45,12 +45,6 @@
         layer:
         - WallLayer
         density: 4000
-  - type: PlacementReplacement
-    key: walls
-  - type: StructureAlignerPylon
-    pylons:
-    - Door
-    - Firelock
 
 - type: entity
   id: PlastitaniumWindowSquareBase
@@ -60,12 +54,12 @@
   components:
   - type: Sprite
     drawdepth: WallTops
-    sprite: Structures/Windows/window-plastitanium.rsi
+    sprite: Structures/Windows/plastitanium_window.rsi
   - type: Icon
-    sprite: Structures/Windows/window-plastitanium.rsi
+    sprite: Structures/Windows/plastitanium_window.rsi
     state: full
   - type: IconSmooth
-    key: walls
+    key: walls # Sunrise-edit
     base: ptwindow
   - type: Airtight
   - type: Fixtures
@@ -88,15 +82,21 @@
     messages: null
 
 - type: entity
-  parent: [ PlastitaniumWindowSquareBase, StructureHealthBarrierStrong ]
   id: PlastitaniumWindow
   name: plastitanium window
+  parent: PlastitaniumWindowSquareBase
   components:
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 120
+        damage: 1000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -109,6 +109,8 @@
           PartRodMetal:
             min: 1
             max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: DamageVisuals
     thresholds: [5, 10, 20]
     damageDivisor: 20
@@ -116,12 +118,10 @@
     damageOverlay:
       sprite: Structures/Windows/cracks.rsi
   - type: Repairable
-    # Sunrise edit start - сохраняем прежние параметры ремонта.
-    # fuelCost: 15
-    doAfterDelay: 5
-    # Sunrise edit end
+    doAfterDelay: 5 # Sunrise-Edit
   - type: Damageable
-    damageModifierSet: PlastitaniumMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: RGlass
 
 - type: entity
   id: PlastitaniumWindowDiagonalBase
@@ -132,31 +132,31 @@
   components:
   - type: Sprite
     drawdepth: WallTops
-    sprite: Structures/Windows/window-diagonal-plastitanium.rsi
+    sprite: Structures/Windows/plastitanium_window_diagonal.rsi
     state: state0
   - type: Tag
     tags:
     - Diagonal
     - Window
   - type: Icon
-    sprite: Structures/Windows/window-diagonal-plastitanium.rsi
+    sprite: Structures/Windows/plastitanium_window_diagonal.rsi
     state: state0
   - type: IconSmooth
     mode: Diagonal
-    key: walls
+    key: walls # sunrise-edit
     base: state
   - type: Fixtures
     fixtures:
       fix1:
         shape:
           !type:PolygonShape
-            # Sunrise edit start - сохраняем прежнюю форму диагонального окна.
-            vertices:
-            - "0.5,-0.5"
-            - "-0.4,-0.5"
-            - "-0.4,0.1"
-            - "0.5,0.5"
-            # Sunrise edit end
+          vertices:
+          # Sunrise-Start
+          - "0.5,-0.5"
+          - "-0.4,-0.5"
+          - "-0.4,0.1"
+          - "0.5,0.5"
+          # Sunrise-End
         mask:
         - FullTileMask
         layer:
@@ -180,14 +180,20 @@
 - type: entity
   id: PlastitaniumWindowDiagonal
   name: plastitanium window
-  parent: [ PlastitaniumWindowDiagonalBase, StructureHealthBarrierStrong ]
+  parent: PlastitaniumWindowDiagonalBase
   suffix: diagonal
   components:
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 120
+        damage: 1000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -200,16 +206,16 @@
           PartRodMetal:
             min: 1
             max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: DamageVisuals
     thresholds: [5, 10, 20]
     damageDivisor: 20
     trackAllDamage: true
     damageOverlay:
-      sprite: Structures/Windows/cracks-diagonal.rsi
+      sprite: Structures/Windows/cracks_diagonal.rsi
   - type: Repairable
-    # Sunrise edit start - сохраняем прежние параметры ремонта.
-    # fuelCost: 15
-    doAfterDelay: 5
-    # Sunrise edit end
+    doAfterDelay: 5 # Sunrise-Edit
   - type: Damageable
-    damageModifierSet: PlastitaniumMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: RGlass

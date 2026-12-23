@@ -1,27 +1,30 @@
-using Content.Server.Clothing.Systems;
+﻿using Content.Server.Clothing.Systems;
 using Content.Server.Preferences.Managers;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Shared.Station;
-using Content.Shared.Timing.Systems;
+using Content.Shared.Timing;
+using Robust.Shared.Configuration; // Sunrise-edit
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Implants;
 
-public sealed partial class ChameleonControllerSystem : SharedChameleonControllerSystem
+public sealed class ChameleonControllerSystem : SharedChameleonControllerSystem
 {
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private SharedStationSpawningSystem _stationSpawningSystem = default!;
-    [Dependency] private ChameleonClothingSystem _chameleonClothingSystem = default!;
-    [Dependency] private IServerPreferencesManager _preferences = default!;
-    [Dependency] private UseDelaySystem _delay = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly SharedStationSpawningSystem _stationSpawningSystem = default!;
+    [Dependency] private readonly ChameleonClothingSystem _chameleonClothingSystem = default!;
+    [Dependency] private readonly IServerPreferencesManager _preferences = default!;
+    [Dependency] private readonly UseDelaySystem _delay = default!;
 
     public override void Initialize()
     {
@@ -45,10 +48,10 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
     /// </summary>
     private void ChangeChameleonClothingToOutfit(EntityUid user, ProtoId<ChameleonOutfitPrototype> outfit)
     {
-        var outfitPrototype = ProtoMan.Index(outfit);
+        var outfitPrototype = _proto.Index(outfit);
 
-        ProtoMan.Resolve(outfitPrototype.Job, out var jobPrototype);
-        ProtoMan.Resolve(outfitPrototype.StartingGear, out var startingGearPrototype);
+        _proto.Resolve(outfitPrototype.Job, out var jobPrototype);
+        _proto.Resolve(outfitPrototype.StartingGear, out var startingGearPrototype);
 
         GetJobEquipmentInformation(jobPrototype, user, out var customRoleLoadout, out var defaultRoleLoadout, out var jobStartingGearPrototype);
 
@@ -79,7 +82,7 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
         if (jobPrototype == null)
             return;
 
-        ProtoMan.Resolve(jobPrototype.StartingGear, out jobStartingGearPrototype);
+        _proto.Resolve(jobPrototype.StartingGear, out jobStartingGearPrototype);
 
         if (!TryComp<ActorComponent>(user, out var actorComponent))
             return;
@@ -95,18 +98,18 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
         profile.Loadouts.TryGetValue(jobProtoId, out customRoleLoadout);
 
         // Sunrise-start
-        var effectiveJobProtoId = LoadoutSystem.GetEffectiveRolePrototype(jobProtoId, ProtoMan);
-        if (!ProtoMan.HasIndex<RoleLoadoutPrototype>(effectiveJobProtoId))
+        var effectiveJobProtoId = LoadoutSystem.GetEffectiveRolePrototype(jobProtoId, _proto);
+        if (!_proto.HasIndex<RoleLoadoutPrototype>(effectiveJobProtoId))
         // Sunrise-end
             return;
 
         defaultRoleLoadout = new RoleLoadout(jobProtoId);
-        defaultRoleLoadout.SetDefault(profile, null, ProtoMan, []); // only sets the default if the player has no loadout
+        defaultRoleLoadout.SetDefault(profile, null, _proto, []); // only sets the default if the player has no loadout
     }
 
     private void ChameleonControllerOutfitItemSelected(Entity<ChameleonClothingComponent> ent, ref InventoryRelayedEvent<ChameleonControllerOutfitSelectedEvent> args)
     {
-        if (!ent.Comp.CanBeSetByController || !_inventory.TryGetContainingSlot(ent.Owner, out var slot))
+        if (!_inventory.TryGetContainingSlot(ent.Owner, out var slot))
             return;
 
         _chameleonClothingSystem.SetSelectedPrototype(ent, GetGearForSlot(args, slot.Name), component: ent.Comp);

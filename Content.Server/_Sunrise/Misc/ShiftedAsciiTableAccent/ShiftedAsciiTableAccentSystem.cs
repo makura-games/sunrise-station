@@ -1,11 +1,12 @@
+﻿using Content.Server.Speech;
 using Content.Shared.Speech;
 using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.Misc.ShiftedAsciiTableAccent;
 
-public sealed partial class AnomalyAccentSystem : EntitySystem
+public sealed class AnomalyAccentSystem : EntitySystem
 {
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
     // Значения сдвига по юникоду
     private const int ShiftMin = 5;

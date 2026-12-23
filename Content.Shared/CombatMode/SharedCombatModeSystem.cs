@@ -1,24 +1,24 @@
 using Content.Shared.Actions;
 using Content.Shared.Mind;
 using Content.Shared.MouseRotator;
+using Content.Shared.Mech.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
-using Content.Shared.Vehicle.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.CombatMode;
 
-public abstract partial class SharedCombatModeSystem : EntitySystem
+public abstract class SharedCombatModeSystem : EntitySystem
 {
-    [Dependency] protected IGameTiming Timing = default!;
-    [Dependency] private SharedActionsSystem _actionsSystem = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedMindSystem _mind = default!;
-    [Dependency] private SharedNPCSystem _npc = default!;
+    [Dependency] protected readonly IGameTiming Timing = default!;
+    [Dependency] private   readonly SharedActionsSystem _actionsSystem = default!;
+    [Dependency] private   readonly SharedPopupSystem _popup = default!;
+    [Dependency] private   readonly SharedMindSystem  _mind = default!;
+    [Dependency] private   readonly SharedNPCSystem _npc = default!;
 
     public override void Initialize()
     {
@@ -62,7 +62,7 @@ public abstract partial class SharedCombatModeSystem : EntitySystem
         SetInCombatMode(uid, !component.IsInCombatMode, component);
 
         var msg = component.IsInCombatMode ? "action-popup-combat-enabled" : "action-popup-combat-disabled";
-        _popup.PopupEntity(Loc.GetString(msg), args.Performer, args.Performer);
+        _popup.PopupClient(Loc.GetString(msg), args.Performer, args.Performer);
     }
 
     public void SetCanDisarm(EntityUid entity, bool canDisarm, CombatModeComponent? component = null)
@@ -108,11 +108,9 @@ public abstract partial class SharedCombatModeSystem : EntitySystem
     {
         if (value)
         {
-            if (TryComp<VehicleOperatorComponent>(uid, out var vehicleOperator) &&
-                vehicleOperator.Vehicle is { } vehicle &&
-                !HasComp<NoRotateOnMoveComponent>(vehicle))
+            if (TryComp<MechPilotComponent>(uid, out var mechPilot) && !HasComp<NoRotateOnMoveComponent>(mechPilot.Mech))
             {
-                EnsureComp<NoRotateOnMoveComponent>(vehicle);
+                EnsureComp<NoRotateOnMoveComponent>(mechPilot.Mech);
             }
 
             EnsureComp<MouseRotatorComponent>(uid);
@@ -120,11 +118,9 @@ public abstract partial class SharedCombatModeSystem : EntitySystem
         }
         else
         {
-            if (TryComp<VehicleOperatorComponent>(uid, out var vehicleOperator) &&
-                vehicleOperator.Vehicle is { } vehicle &&
-                HasComp<NoRotateOnMoveComponent>(vehicle))
+            if (TryComp<MechPilotComponent>(uid, out var mechPilot) && HasComp<NoRotateOnMoveComponent>(mechPilot.Mech))
             {
-                RemComp<NoRotateOnMoveComponent>(vehicle);
+                RemComp<NoRotateOnMoveComponent>(mechPilot.Mech);
             }
 
             RemComp<MouseRotatorComponent>(uid);

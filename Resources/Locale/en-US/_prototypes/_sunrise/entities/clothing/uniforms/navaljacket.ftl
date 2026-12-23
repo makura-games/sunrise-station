@@ -1,2 +1,2 @@
-ent-ClothingNavalJacket = naval Jacket
+ent-ClothingNavalJacket = Naval Jacket
     .desc = Dark blue waterproof jacket with reflective detalis.

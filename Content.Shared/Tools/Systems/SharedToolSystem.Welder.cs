@@ -14,6 +14,8 @@ namespace Content.Shared.Tools.Systems;
 
 public abstract partial class SharedToolSystem
 {
+    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
+
     public void InitializeWelder()
     {
         SubscribeLocalEvent<WelderComponent, MapInitEvent>(OnWelderInit);
@@ -32,6 +34,7 @@ public abstract partial class SharedToolSystem
 
         SubscribeLocalEvent<WelderComponent, ItemToggledEvent>(OnToggle);
         SubscribeLocalEvent<WelderComponent, ItemToggleActivateAttemptEvent>(OnActivateAttempt);
+        SubscribeLocalEvent<WelderComponent, ItemToggleDeactivateAttemptEvent>(OnDeactivateAttempt);
     }
 
     public void TurnOn(Entity<WelderComponent> entity, EntityUid? user)
@@ -55,9 +58,9 @@ public abstract partial class SharedToolSystem
         Dirty(entity, entity.Comp);
     }
 
-    public (FixedPoint2 fuel, FixedPoint2 capacity) GetWelderFuelAndCapacity(EntityUid uid, WelderComponent? welder = null, SolutionManagerComponent? solutionContainer = null)
+    public (FixedPoint2 fuel, FixedPoint2 capacity) GetWelderFuelAndCapacity(EntityUid uid, WelderComponent? welder = null, SolutionContainerManagerComponent? solutionContainer = null)
     {
-        if (!Resolve(uid, ref welder))
+        if (!Resolve(uid, ref welder, ref solutionContainer))
             return default;
 
         if (!SolutionContainerSystem.TryGetSolution(
@@ -116,7 +119,7 @@ public abstract partial class SharedToolSystem
             && TryComp(entity, out ItemToggleComponent? itemToggleComponent) // Sunrise-Edit
             && tank.TankType == ReagentTankType.Fuel
             && SolutionContainerSystem.TryGetDrainableSolution(target, out var targetSoln, out var targetSolution)
-            && SolutionContainerSystem.TryGetSolution(entity.Owner, entity.Comp.FuelSolutionName, out var solution, out var welderSolution))
+            && SolutionContainerSystem.TryGetSolution(entity.Owner, entity.Comp.FuelSolutionName, out var solutionComp, out var welderSolution))
         {
             // Sunrise-Start
             if (itemToggleComponent.Activated)
@@ -130,17 +133,17 @@ public abstract partial class SharedToolSystem
             if (trans > 0)
             {
                 var drained = SolutionContainerSystem.Drain(target, targetSoln.Value, trans);
-                SolutionContainerSystem.TryAddSolution(solution.Value, drained);
+                SolutionContainerSystem.TryAddSolution(solutionComp.Value, drained);
                 _audioSystem.PlayPredicted(entity.Comp.WelderRefill, entity, user: args.User);
-                _popup.PopupEntity(Loc.GetString("welder-component-after-interact-refueled-message"), entity, args.User);
+                _popup.PopupClient(Loc.GetString("welder-component-after-interact-refueled-message"), entity, args.User);
             }
             else if (welderSolution.AvailableVolume <= 0)
             {
-                _popup.PopupEntity(Loc.GetString("welder-component-already-full", ("owner", entity.Owner)), entity, args.User);
+                _popup.PopupClient(Loc.GetString("welder-component-already-full"), entity, args.User);
             }
             else
             {
-                _popup.PopupEntity(Loc.GetString("welder-component-no-fuel-in-tank", ("target", args.Target)), entity, args.User);
+                _popup.PopupClient(Loc.GetString("welder-component-no-fuel-in-tank", ("owner", args.Target)), entity, args.User);
             }
 
             args.Handled = true;
@@ -151,7 +154,7 @@ public abstract partial class SharedToolSystem
     {
         if (!ItemToggle.IsActivated(entity.Owner))
         {
-            _popup.PopupEntity(Loc.GetString("welder-component-welder-not-lit-message", ("owner", entity.Owner)), entity, user);
+            _popup.PopupClient(Loc.GetString("welder-component-welder-not-lit-message"), entity, user);
             ev.Cancel();
         }
 
@@ -159,7 +162,7 @@ public abstract partial class SharedToolSystem
 
         if (requiredFuel > currentFuel)
         {
-            _popup.PopupEntity(Loc.GetString("welder-component-cannot-weld-message", ("owner", entity.Owner)), entity, user);
+            _popup.PopupClient(Loc.GetString("welder-component-cannot-weld-message"), entity, user);
             ev.Cancel();
         }
     }
@@ -185,28 +188,40 @@ public abstract partial class SharedToolSystem
 
     private void OnActivateAttempt(Entity<WelderComponent> entity, ref ItemToggleActivateAttemptEvent args)
     {
+        if (args.User != null && !_actionBlocker.CanComplexInteract(args.User.Value))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         if (!SolutionContainerSystem.TryGetSolution(entity.Owner, entity.Comp.FuelSolutionName, out _, out var solution))
         {
             args.Cancelled = true;
-            args.Popup = Loc.GetString("welder-component-no-fuel-message", ("owner", entity.Owner));
+            args.Popup = Loc.GetString("welder-component-no-fuel-message");
             return;
         }
 
         var fuel = solution.GetTotalPrototypeQuantity(entity.Comp.FuelReagent);
         if (fuel == FixedPoint2.Zero || fuel < entity.Comp.FuelLitCost)
         {
-            args.Popup = Loc.GetString("welder-component-no-fuel-message", ("owner", entity.Owner));
+            args.Popup = Loc.GetString("welder-component-no-fuel-message");
+            args.Cancelled = true;
+        }
+    }
+
+    private void OnDeactivateAttempt(Entity<WelderComponent> entity, ref ItemToggleDeactivateAttemptEvent args)
+    {
+        if (args.User != null && !_actionBlocker.CanComplexInteract(args.User.Value))
+        {
             args.Cancelled = true;
         }
     }
 
     private void UpdateWelders()
     {
-        // TODO: Same as the other EntityQueryEnumerators...
-        // TODO: ActiveWelderComponent
-        var query = EntityQueryEnumerator<WelderComponent>();
+        var query = EntityQueryEnumerator<WelderComponent, SolutionContainerManagerComponent>();
         var curTime = _timing.CurTime;
-        while (query.MoveNext(out var uid, out var welder))
+        while (query.MoveNext(out var uid, out var welder, out var solutionContainer))
         {
             if (curTime < welder.NextUpdate)
                 continue;
@@ -217,8 +232,7 @@ public abstract partial class SharedToolSystem
             if (!welder.Enabled)
                 continue;
 
-            // TODO: Relations
-            if (!SolutionContainerSystem.TryGetSolution(uid, welder.FuelSolutionName, out var solutionComp, out var solution))
+            if (!SolutionContainerSystem.TryGetSolution((uid, solutionContainer), welder.FuelSolutionName, out var solutionComp, out var solution))
                 continue;
 
             SolutionContainerSystem.RemoveReagent(solutionComp.Value, welder.FuelReagent, welder.FuelConsumption * welder.WelderUpdateTimer.TotalSeconds);

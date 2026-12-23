@@ -1,8 +1,8 @@
-ent-ActionRevenantShop = магазин
+ent-ActionRevenantShop = Магазин
     .desc = Открывает магазин способностей.
-ent-ActionRevenantDefile = осквернение
+ent-ActionRevenantDefile = Осквернение
     .desc = Цена 30 эссенций.
-ent-ActionRevenantOverloadLights = перегрузка ламп
+ent-ActionRevenantOverloadLights = Перегрузка ламп
     .desc = Цена 40 эссенций.
-ent-ActionRevenantMalfunction = сбой
+ent-ActionRevenantMalfunction = Сбой
     .desc = Цена 60 эссенций.

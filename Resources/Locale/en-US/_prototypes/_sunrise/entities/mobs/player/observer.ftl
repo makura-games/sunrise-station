@@ -1,2 +1,2 @@
-ent-ActionSunriseGhostShowRadar = mass Scanner Interface
+﻿ent-ActionSunriseGhostShowRadar = Mass Scanner Interface
     .desc = View a Mass Scanner Interface.

@@ -6,10 +6,10 @@
   components:
   - type: ContainerInteractionAnimationVisuals # Sunrise-Edit
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/backpack.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/backpack.rsi
     state: icon
   - type: Item
-    size: Colossal
+    size: Huge
   - type: Clothing
     quickEquip: false
     slots:
@@ -18,10 +18,6 @@
     grid:
     - 0,0,6,3
     maxItemSize: Huge
-    blacklist:
-      tags:
-        - TrashBag
-        - TrashBagHolding
   - type: ContainerContainer
     containers:
       storagebase: !type:Container
@@ -40,13 +36,13 @@
     tags:
     - WhitelistChameleon
     - Backpack
-  # Sunrise edit start - сохраняем состав материалов рюкзака
+  # Sunrise-start
   - type: PhysicalComposition
     materialComposition:
       Steel: 5
       Plastic: 20
       Cloth: 100
-  # Sunrise edit end
+  # Sunrise-end
 
 - type: entity
   parent: ClothingBackpack
@@ -94,7 +90,7 @@
   description: It's a very sterile backpack.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/brigmedic.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/brigmedic.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -103,7 +99,7 @@
   description: It's a tough backpack for the daily grind of station life.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/engineering.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/engineering.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -112,7 +108,7 @@
   description: It's a backpack made of fire resistant fibers. Smells like plasma.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/atmospherics.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/atmospherics.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -121,7 +117,7 @@
   description: It's a backpack especially designed for use in a sterile environment.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/medical.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/medical.rsi
 
 - type: entity
   parent: [ClothingBackpack, BaseCommandContraband]
@@ -130,7 +126,7 @@
   description: It's a special backpack made exclusively for Nanotrasen officers.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/captain.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/captain.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -139,7 +135,7 @@
   description: A silent backpack made for those silent workers. Silence Co.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/mime.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/mime.rsi
   - type: Storage
     storageOpenSound: null
     storageInsertSound: null
@@ -151,7 +147,7 @@
   description: A backpack specially designed to repel stains and hazardous liquids.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/chemistry.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/chemistry.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -160,7 +156,7 @@
   description: It's a backpack made of all-natural fibers.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/hydroponics.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/hydroponics.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -169,7 +165,7 @@
   description: A backpack specially designed to repel stains and hazardous liquids.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/science.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/science.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -178,7 +174,7 @@
   description: A backpack made of hypo-allergenic fibers. It's designed to help prevent the spread of disease. Smells like monkey.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/virology.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/virology.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -187,7 +183,7 @@
   description: A backpack designed to be super tough, just in case someone hulks out on you.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/genetics.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Backpacks/genetics.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -196,7 +192,7 @@
   description: A robust backpack for stealing cargo's loot.
   components:
     - type: Sprite
-      sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/cargo.rsi # Sunrise-Edit
+      sprite: Clothing/Back/Backpacks/cargo.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -227,14 +223,7 @@
     sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertleader.rsi # Sunrise-Edit
   - type: Storage
     grid:
-  # Sunrise-Start Добавление карманов для снаряжения
-    - 0,0,1,3
-    - 3,0,11,3
-  - type: EntityTableContainerFill # Добавляет карманы для спавна любых гост-ролей ОБР
-    containers:
-      storagebase:
-        id: PouchBackpackPockets
-  # Sunrise-End
+    - 0,0,8,3
   - type: ExplosionResistance
     damageCoefficient: 0.1
 
@@ -293,13 +282,14 @@
     sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertchaplain.rsi # Sunrise-Edit
 
 - type: entity
-  parent: [ ClothingBackpackHoldingBase, ClothingBackpackERTSecurity ]
+  parent: ClothingBackpackERTSecurity
   id: ClothingBackpackDeathSquad
   name: death squad backpack
   description: Holds the kit of CentComm's most feared agents.
   components:
-  - type: Sprite
-    sprite: Clothing/Back/Backpacks/ertsec.rsi
+    - type: Storage
+      grid:
+      - 0,0,7,6
 
 #Syndicate
 - type: entity
@@ -314,54 +304,37 @@
     damageCoefficient: 0.1
   - type: Storage
     grid:
-  # Sunrise-Start Добавление карманов для снаряжения
-    - 0,0,1,3
-    - 3,0,10,3
-    - 11,1,11,3
-  - type: EntityTableContainerFill # Добавляет карманы к рюкзакам при покупке их в аплинке
-    containers:
-      storagebase:
-        id: PouchBackpackPockets
-  # Sunrise-End
+    - 0,0,7,3
+    - 8,1,8,3
   - type: StaticPrice
     price: 1000
 
 #Special
 - type: entity
-  abstract: true
   parent: ClothingBackpack
-  id: ClothingBackpackHoldingBase
-  components:
-  - type: Item
-    size: Colossal
-  - type: Storage
-    maxItemSize: Ginormous
-    grid:
-    - 0,0,11,7 # Same with all bags of holding
-
-- type: entity
-  parent: ClothingBackpackHoldingBase
   id: ClothingBackpackHolding
-  name: backpack of holding
+  name: bag of holding
   description: A backpack that opens into a localized pocket of bluespace.
   components:
-  # Sunrise edit start - сохраняем визуалы и характеристики сумки хранения
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Back/Backpacks/holding.rsi # Sunrise-Edit
+    state: holding
+    layers:
+    - state: holding
+    - state: holding-unlit
+      shader: unshaded
   - type: Clothing
+    # Sunrise-Start
     sprite: _Sunrise/Clothing/Back/Backpacks/holding.rsi
     clothingVisuals:
       back:
       - state: holding-equipped-BACKPACK
       - state: holding-equipped-BACKPACK-unlit
         shader: unshaded
-  - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Backpacks/holding.rsi
-    state: holding
-    layers:
-    - state: holding
-    - state: holding-unlit
-      shader: unshaded
+    # Sunrise-End
   - type: Item
     size: Ginormous
+    # Sunrise-Start
     inhandVisuals:
       left:
       - state: inhand-left
@@ -371,10 +344,12 @@
       - state: inhand-right
       - state: inhand-right-unlit
         shader: unshaded
+    # Sunrise-End
   - type: Storage
     maxItemSize: Huge
     grid:
-    - 0,0,17,7
+    - 0,0,17,7 # Sunrise-Edit
+  # Sunrise-start
   - type: StaticPrice
     price: 700
   - type: PhysicalComposition
@@ -384,7 +359,7 @@
       Cloth: 500
       Plasma: 600
       Uranium: 40
-  # Sunrise edit end
+  # Sunrise-end
 
 - type: entity
   parent: ClothingBackpackClown
@@ -438,9 +413,6 @@
     - 6,4,7,5
     - 9,2,10,3
     - 9,5,9,5
-  - type: Tag
-    tags:
-    - Backpack # ignore "WhitelistChameleon" tag
 
 - type: entity
   parent: ClothingBackpack
@@ -453,9 +425,6 @@
   - type: Storage
     grid:
     - 0,0,39,24
-  - type: Tag
-    tags:
-    - Backpack # ignore "WhitelistChameleon" tag
 
 - type: entity
   parent: ClothingBackpack

@@ -7,10 +7,11 @@
   - type: Tag
     tags:
     - FireAxe
+  - type: Sharp
   - type: Execution
     doAfterDuration: 4.0
   - type: Sprite
-    sprite: _Sunrise/Objects/Weapons/Melee/fireaxe.rsi # Sunrise-Edit - используем респрайт форка.
+    sprite: Objects/Weapons/Melee/fireaxe.rsi
     state: icon
   - type: MeleeWeapon
     wideAnimationRotation: 135
@@ -21,7 +22,7 @@
         # axes are kinda like sharp hammers, you know?
         Blunt: 5
         Slash: 10
-        Structural: 3
+        Structural: 10
     soundHit:
       collection: MetalThud
   - type: Wieldable
@@ -29,26 +30,18 @@
     damage:
       types:
         Slash: 10
-        Structural: 15
+        Structural: 40
   - type: Item
-    shape:
-    - 1,0,2,5
-    - 0,0,0,2
-    storedSprite:
-      state: storage
-      sprite: Objects/Weapons/Melee/fireaxe.rsi
     size: Ginormous
   - type: Clothing
-    sprite: _Sunrise/Objects/Weapons/Melee/fireaxe.rsi # Sunrise-Edit - используем респрайт форка.
+    sprite: Objects/Weapons/Melee/fireaxe.rsi
     quickEquip: false
     slots:
     - back
-    - suitStorage
+    - suitStorage  # Sunrise-Add
   - type: Tool
     qualities:
-    - Prying
-    - Slicing
-    - Sawing
+      - Prying
   - type: ToolTileCompatible
   - type: Prying
   - type: UseDelay
@@ -61,28 +54,19 @@
 - type: entity
   id: FireAxeFlaming
   name: fire axe
-  parent: [ BaseSyndicateContraband, FireAxe ]
+  parent: [BaseSyndicateContraband, FireAxe]
   description: Why fight fire with an axe when you can fight with fire and axe? Now featuring rugged rubberized handle!
   components:
   - type: MeleeWeapon
-    wideAnimationRotation: -90 # Sunrise-Edit - ориентация анимации нашего респрайта.
-    swingLeft: true
-  - type: Item
-    shape:
-    - 1,0,2,5
-    - 0,0,0,2
-    storedSprite:
-      state: storage
-      sprite: Objects/Weapons/Melee/fireaxeflaming.rsi
-    size: Ginormous
+    wideAnimationRotation: -90 # Sunrise-Edit
   - type: IgniteOnMeleeHit
     fireStacks: 1
   - type: Sprite
-    sprite: _Sunrise/Objects/Weapons/Melee/fireaxeflaming.rsi # Sunrise-Edit - используем респрайт форка.
+    sprite: Objects/Weapons/Melee/fireaxeflaming.rsi
     state: icon
   - type: Clothing
-    sprite: _Sunrise/Objects/Weapons/Melee/fireaxeflaming.rsi # Sunrise-Edit - используем респрайт форка.
+    sprite: Objects/Weapons/Melee/fireaxeflaming.rsi
     quickEquip: false
     slots:
     - back
-    - suitStorage
+    - suitStorage  # Sunrise-Add

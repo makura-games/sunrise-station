@@ -1,5 +1,5 @@
 - type: entity
-  parent: [MobTomatoKiller, BaseSlicingRefinable]
+  parent: MobTomatoKiller
   id: SunriseMobJuicyTomatoKiller # Fat ass tomato
   name: juicy tomato killer
   description: "Looks like it's not you eating tomatoes today, it's E X T R A   T H I C C tomatoes eating you."
@@ -17,8 +17,8 @@
       reagents:
       - ReagentId: JuiceTomato
         Quantity: 70
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatTomato
       amount: 4
   - type: Destructible
@@ -48,7 +48,7 @@
       params:
         variation: 0.125
   - type: Produce
-    plantId: SunriseJuicyTomatoKillerPlants
+    seedId: SunriseJuicyTomatoKiller
   - type: StaticPrice
     price: 500
   - type: GhostRole

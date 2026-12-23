@@ -1,104 +1,84 @@
-using Content.Shared._Sunrise.CloudEmote;
-using Robust.Shared.Prototypes;
+using Robust.Server.GameObjects;
 using Robust.Shared.Spawners;
+using Content.Shared._Sunrise.CloudEmote;
+using Robust.Shared.Map;
 
 namespace Content.Server._Sunrise.CloudEmotes;
 
-public sealed partial class CloudEmoteSystem : EntitySystem
+public sealed class CloudEmoteSystem : SharedCloudEmoteSystem
 {
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly TransformSystem _transformSystem = default!;
+    [Dependency] private readonly EntityManager _entMan = default!;
 
-    private static readonly EntProtoId StartPrototype = "CloudEmoteStart";
-    private static readonly EntProtoId EndPrototype = "CloudEmoteEnd";
-
-    private readonly Dictionary<string, EntProtoId> _emotes = [];
-
-    /// <summary>
-    /// Эмоции по имени для команды emote, собранные из прототипов с <see cref="CloudEmoteComponent"/>.
-    /// </summary>
-    public IReadOnlyDictionary<string, EntProtoId> Emotes => _emotes;
+    public const string EmpPulseEffectPrototype = "EffectEmpPulse";
+    private ISawmill _sawmill = default!;
 
     public override void Initialize()
     {
         base.Initialize();
-
-        CollectEmotes();
+        SubscribeLocalEvent<CloudEmotePhaseComponent, TimedDespawnEvent>(OnChangePhase);
+        _sawmill = Logger.GetSawmill("cloud_emotes_server");
     }
 
-    [SubscribeLocalEvent]
-    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    public override void Update(float frameTime)
     {
-        if (args.WasModified<EntityPrototype>())
-            CollectEmotes();
-    }
+        base.Update(frameTime);
 
-    private void CollectEmotes()
-    {
-        _emotes.Clear();
-        foreach (var prototype in _prototype.EnumeratePrototypes<EntityPrototype>())
+        var query = EntityQueryEnumerator<CloudEmoteActiveComponent>();
+        while (query.MoveNext(out var uid, out var comp))
         {
-            if (!prototype.Abstract && prototype.TryComp<CloudEmoteComponent>(out var emote, Factory))
-                _emotes[emote.Name] = prototype.ID;
+            if (comp.Phase == -1) { // Called only one time. This segment better be moved to OnAddedComponentEvent<CloudEmoteActiveComponent> if this thing exists
+                comp.Phase += 1;
+                display("CloudEmoteStart", uid, comp);
+            }
         }
+
     }
 
-    /// <summary>
-    /// Показывает облачко эмоции над сущностью; false, если предыдущее ещё не закончилось.
-    /// </summary>
-    public bool TryStartEmote(EntityUid uid, EntProtoId emote)
+    private void OnChangePhase(EntityUid uid, CloudEmotePhaseComponent phase_comp, ref TimedDespawnEvent args)
     {
-        // Облачко могли удалить в обход таймера: тогда старый компонент не должен блокировать новую эмоцию.
-        if (TryComp<CloudEmoteActiveComponent>(uid, out var active) && Exists(active.Emote))
-            return false;
-
-        active = EnsureComp<CloudEmoteActiveComponent>(uid);
-        active.EmotePrototype = emote;
-        active.Phase = CloudEmotePhase.Start;
-        Show((uid, active), StartPrototype);
-        return true;
-    }
-
-    [SubscribeLocalEvent]
-    private void OnActiveShutdown(Entity<CloudEmoteActiveComponent> ent, ref ComponentShutdown args)
-    {
-        // Облачко не привязано к персонажу и иначе переживёт его удаление.
-        if (!TerminatingOrDeleted(ent.Comp.Emote))
-            QueueDel(ent.Comp.Emote);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnPhaseDespawn(Entity<CloudEmotePhaseComponent> ent, ref TimedDespawnEvent args)
-    {
-        if (ent.Comp.Player is not { } player
-            || !TryComp<CloudEmoteActiveComponent>(player, out var active)
-            || active.Emote != ent.Owner)
+        EntityUid? player = phase_comp.Player;
+        if (player == null) return;
+        var comp = _entMan.GetComponent<CloudEmoteActiveComponent>(player.Value);
+        if (comp.Phase == 2)
+        {
+            _entMan.RemoveComponent<CloudEmoteActiveComponent>(player.Value);
+            Dirty(player.Value, comp);
             return;
+        }
 
-        switch (active.Phase)
+
+        string phase_entity_to_spawn = "";
+        comp.Phase += 1;
+        switch (comp.Phase)
         {
-            case CloudEmotePhase.Start when active.EmotePrototype is { } emote:
-                active.Phase = CloudEmotePhase.Emote;
-                Show((player, active), emote);
+            case 1:
+                phase_entity_to_spawn = comp.EmoteName;
+                // TODO: play sound at phase 1
                 break;
-            case CloudEmotePhase.Start:
-            case CloudEmotePhase.Emote:
-                active.Phase = CloudEmotePhase.End;
-                Show((player, active), EndPrototype);
-                break;
-            default:
-                RemComp(player, active);
+            case 2:
+                phase_entity_to_spawn = "CloudEmoteEnd";
                 break;
         }
+
+        display(phase_entity_to_spawn, player.Value, comp);
     }
 
-    private void Show(Entity<CloudEmoteActiveComponent> ent, EntProtoId prototype)
+    private void display(string phase_entity_to_spawn, EntityUid player, CloudEmoteActiveComponent comp)
     {
-        var coords = _transform.GetMapCoordinates(ent.Owner).Offset(0, 0.7f);
-        var emote = Spawn(prototype, coords);
-        EnsureComp<CloudEmotePhaseComponent>(emote).Player = ent.Owner;
+        var coords = _transformSystem
+            .GetMapCoordinates(player)
+            .Offset(0, 0.7f);
+        comp.Emote = Spawn(phase_entity_to_spawn, coords);
+        var phase_comp = _entMan.GetComponent<CloudEmotePhaseComponent>(comp.Emote);
+        phase_comp.Player = player;
+        Dirty(comp.Emote, phase_comp);
+        Dirty(player, comp);
+    }
 
-        ent.Comp.Emote = emote;
-        Dirty(ent);
+    private void update_position(EntityUid player, EntityUid emote)
+    {
+        var position = _transformSystem.GetWorldPosition(player);
+        _transformSystem.SetWorldPosition(emote, position);
     }
 }

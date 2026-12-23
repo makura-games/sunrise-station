@@ -50,3 +50,11 @@
   - ReinforcedPlasmaWindow
   - ReinforcedPlasmaWindowDiagonal
   - PlasmaReinforcedWindowDirectional
+
+- type: quickConstructionCategory
+  id: ClockworkGlass
+  name: quickconstruction-category-clockwork-glass
+  constructionEntries:
+  - ClockworkWindow
+  - ClockworkWindowDiagonal
+  - WindowClockworkDirectional

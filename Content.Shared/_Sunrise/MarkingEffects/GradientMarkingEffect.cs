@@ -71,11 +71,7 @@ public sealed partial class GradientMarkingEffect : MarkingEffect
                 default:
                 {
                     if (type.StartsWith("color."))
-                    {
-                        colors[type["color.".Length..]] = Color.TryFromHex(value, out var parsedColor)
-                            ? parsedColor
-                            : Color.White;
-                    }
+                        colors[type["color.".Length..]] = Color.TryFromHex(value) ?? Color.White;
                     break;
                 }
             }

@@ -1,8 +1,6 @@
 using System.Linq;
-using Content.Client.DisplacementMap;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
-using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid;
 using Robust.Client.GameObjects;
@@ -15,10 +13,10 @@ namespace Content.Client.Body;
 
 public sealed partial class VisualBodySystem : SharedVisualBodySystem
 {
-    // [Dependency] private IConfigurationManager _cfg = default!; // Sunrise edit
-    [Dependency] private DisplacementMapSystem _displacement = default!;
-    [Dependency] private MarkingManager _marking = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    // [Dependency] private readonly IConfigurationManager _cfg = default!; // Sunrise edit
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly MarkingManager _marking = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {
@@ -70,7 +68,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
 
-        RemoveVisual(ent, body);
         ApplyVisual(ent, body);
     }
 
@@ -79,25 +76,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
-        var layerData = ent.Comp.Data; // Sunrise-Edit - не изменяем исходный шаблон органа
-        UpdateSunriseBodyTypeLayerData(ent, target, ref layerData); // Sunrise-Edit
-        _sprite.LayerSetData(target, index, layerData);
-        UpdateSunriseBodyTypeLayerVisibility(ent, target, index, layerData.Visible ?? true); // Sunrise-Edit
-
-        var displacement = ent.Comp.Displacement;
-        if (displacement != null && ProtoMan.Resolve(displacement, out var displacementProto))
-        {
-            _displacement.TryAddDisplacement(displacementProto.Displacement,
-                (target, Comp<SpriteComponent>(target)),
-                index,
-                ent.Comp.Layer,
-                out _);
-        }
-
-        if (displacement == null)
-        {
-            _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
-        }
+        UpdateSunriseBodyTypeLayerData(ent, target, ref ent.Comp.Data); // Sunrise-Edit
+        _sprite.LayerSetData(target, index, ent.Comp.Data);
+        UpdateSunriseBodyTypeLayerVisibility(ent, target, index, ent.Comp.Data.Visible ?? true); // Sunrise-Edit
     }
 
     private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
@@ -106,8 +87,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             return;
 
         _sprite.LayerSetRsiState(target, index, RSI.StateId.Invalid);
-
-        _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
     }
 
     private void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
@@ -139,9 +118,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         ApplyVisual(ent, body);
     }
 
-    protected override void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings, Dictionary<HumanoidVisualLayers, DisplacementData> displacement)
+    protected override void SetOrganMarkings(Entity<VisualOrganMarkingsComponent> ent, Dictionary<HumanoidVisualLayers, List<Marking>> markings)
     {
-        base.SetOrganMarkings(ent, markings, displacement);
+        base.SetOrganMarkings(ent, markings);
 
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
@@ -150,9 +129,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         ApplyMarkings(ent, body);
     }
 
-    protected override void SetOrganAppearance(Entity<VisualOrganComponent> ent, PrototypeLayerData data, ProtoId<DisplacementDataPrototype>? displacement)
+    protected override void SetOrganAppearance(Entity<VisualOrganComponent> ent, PrototypeLayerData data)
     {
-        base.SetOrganAppearance(ent, data, displacement);
+        base.SetOrganAppearance(ent, data);
 
         if (Comp<OrganComponent>(ent).Body is not { } body)
             return;
@@ -176,7 +155,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         //     yield break;
         // Sunrise edit end
 
-        var group = ProtoMan.Index(ent.Comp.MarkingData.Group);
+        var group = _prototype.Index(ent.Comp.MarkingData.Group);
         foreach (var layer in ent.Comp.MarkingData.Layers)
         {
             if (!group.Limits.TryGetValue(layer, out var layerLimits))
@@ -196,11 +175,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
     }
 
-    private void ApplyMarkings(Entity<VisualOrganMarkingsComponent> ent, Entity<SpriteComponent?> target)
+    private void ApplyMarkings(Entity<VisualOrganMarkingsComponent> ent, EntityUid target)
     {
-        if (!Resolve(target, ref target.Comp))
-            return;
-
         var applied = new List<Marking>();
         foreach (var marking in AllMarkings(ent))
         {
@@ -208,13 +184,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                 continue;
 
             var visualLayer = ResolveSunriseMarkingVisualLayer(proto.BodyPart); // Sunrise-Edit - совместимость старого слоя Special с NuBody
-            if (!_sprite.LayerMapTryGet(target, visualLayer, out var index, true)
-                || !_sprite.TryGetLayer(target, index, out var bodypartLayer, true))
+            if (!_sprite.LayerMapTryGet(target, visualLayer, out var index, true))
                 continue;
 
-            ent.Comp.MarkingsDisplacement.TryGetValue(proto.BodyPart, out var displacement);
-
-            var numDisplacements = 0;
             for (var i = 0; i < proto.Sprites.Count; i++)
             {
                 var sprite = proto.Sprites[i];
@@ -225,67 +197,30 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
                 var layerId = $"{proto.ID}-{rsi.RsiState}";
 
-                if (!_sprite.LayerMapTryGet(target, layerId, out var spriteLayer, false))
+                if (!_sprite.LayerMapTryGet(target, layerId, out _, false))
                 {
-                    // Having three separate indices and a magic +1 is cursed, but:
-                    // - index refers to the index of the organ the marking is applied to
-                    // - i is the current sprite of the marking that is being applied
-                    // - numDisplacements tracks how many displacements have been applied, and is
-                    //   an additional offset to ensure that the order of the base sprites is correct
-                    //   after inserting a displacement layer
-                    // - The +1 ensures that markings render on top of the base organ
-                    spriteLayer = _sprite.AddLayer(target, sprite, index + i + numDisplacements + 1);
-                    _sprite.LayerMapSet(target, layerId, spriteLayer);
-                    _sprite.LayerSetSprite(target, spriteLayer, rsi);
-                    _sprite.LayerSetVisible(target, spriteLayer, bodypartLayer.Visible);
+                    var layer = _sprite.AddLayer(target, sprite, index + i + 1);
+                    _sprite.LayerMapSet(target, layerId, layer);
+                    _sprite.LayerSetSprite(target, layerId, rsi);
                 }
 
                 if (marking.MarkingColors is not null && i < marking.MarkingColors.Count)
-                    _sprite.LayerSetColor(target, spriteLayer, marking.MarkingColors[i]);
+                    _sprite.LayerSetColor(target, layerId, marking.MarkingColors[i]);
                 else
-                    _sprite.LayerSetColor(target, spriteLayer, Color.White);
+                    _sprite.LayerSetColor(target, layerId, Color.White);
 
-                if (displacement != null && proto.CanBeDisplaced)
-                {
-                    _displacement.TryAddDisplacement(
-                        displacement,
-                        (target, target.Comp),
-                        // Similar logic as above, but this makes the displacement layer go below the
-                        // original sprite. So it should be all the displacements, then all the sprite layers on top
-                        index + i + 1,
-                        layerId,
-                        out _
-                    );
-                    numDisplacements++;
-                }
-
-                // Sunrise-Edit - учитываем скрытые Sunrise-слои
-                _sprite.LayerSetVisible(target, layerId, IsSunriseLayerVisible(target, visualLayer, bodypartLayer.Visible));
-
-                if (proto.Shaders is not null &&
-                    proto.Shaders.TryGetValue(rsi.RsiState, out var shader))
-                {
-                    // TODO: fix this when LayerSetShader is moved out of component
-                    target.Comp.LayerSetShader(index + i + 1 + numDisplacements, shader);
-                }
+                // Sunrise-Edit - учет скрытых Sunrise-слоев
+                _sprite.LayerSetVisible(target, layerId, IsSunriseLayerVisible(target, visualLayer, true));
             }
 
             applied.Add(marking);
         }
         ent.Comp.AppliedMarkings = applied;
         ApplySunriseMarkingEffects(ent, target); // Sunrise-Edit
-
-        // Sunrise edit start - уведомляем об обновлении слоёв маркировок
-        var ev = new MarkingsUpdatedEvent();
-        RaiseLocalEvent(target.Owner, ref ev);
-        // Sunrise edit end
     }
 
-    private void RemoveMarkings(Entity<VisualOrganMarkingsComponent> ent, Entity<SpriteComponent?> target)
+    private void RemoveMarkings(Entity<VisualOrganMarkingsComponent> ent, EntityUid target)
     {
-        if (!Resolve(target, ref target.Comp))
-            return;
-
         foreach (var marking in ent.Comp.AppliedMarkings)
         {
             if (!_marking.TryGetMarking(marking, out var proto))
@@ -298,13 +233,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                     continue;
 
                 var layerId = $"{proto.ID}-{rsi.RsiState}";
-
-                // If this marking is one that can be displaced, we need to remove the displacement as well; otherwise
-                // altering a marking at runtime can lead to the renderer falling over.
-                // The Vulps must be shaved.
-                // (https://github.com/space-wizards/space-station-14/issues/40135).
-                if (proto.CanBeDisplaced)
-                    _displacement.EnsureDisplacementIsNotOnSprite((target, target.Comp), layerId);
 
                 RemoveSunriseMarkingDisplacement(target, layerId); // Sunrise-Edit
 
@@ -322,9 +250,6 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!ent.Comp.HideableLayers.Contains(args.Args.Layer) &&
             !HasSunriseAliasedMarkingLayer(ent, args.Args.Layer)) // Sunrise-Edit - Special визуально относится к HeadTop
             return;
-
-        // This hurts.
-        args.Args = args.Args with { ShouldHide = true };
 
         foreach (var markings in ent.Comp.Markings.Values)
         {
@@ -344,8 +269,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
                     var layerId = $"{proto.ID}-{rsi.RsiState}";
 
-                    // Not logging, can be called on initialization before the body's sprites are setup!
-                    if (!_sprite.LayerMapTryGet(args.Body.Owner, layerId, out var index, logMissing: false))
+                    if (!_sprite.LayerMapTryGet(args.Body.Owner, layerId, out var index, true))
                         continue;
 
                     _sprite.LayerSetVisible(args.Body.Owner, index, args.Args.Visible);

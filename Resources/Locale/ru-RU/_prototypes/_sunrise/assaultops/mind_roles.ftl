@@ -1,4 +1,4 @@
-ent-MindRoleAssaultOperative = роль штурмового оперативника
+ent-MindRoleAssaultOperative = Роль штурмового оперативника
     .desc = { ent-BaseMindRoleAntag.desc }
-ent-MindRoleAssaultCommander = роль командира штурмовиков
+ent-MindRoleAssaultCommander = Роль командира штурмовиков
     .desc = { ent-MindRoleNukeops.desc }

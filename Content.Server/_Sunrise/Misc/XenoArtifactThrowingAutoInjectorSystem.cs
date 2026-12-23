@@ -15,9 +15,9 @@ using Content.Shared.Humanoid;
 
 namespace Content.Server._Sunrise.Misc;
 
-public sealed partial class XenoArtifactThrowingAutoInjectorSystem : EntitySystem
+public sealed class XenoArtifactThrowingAutoInjectorSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {

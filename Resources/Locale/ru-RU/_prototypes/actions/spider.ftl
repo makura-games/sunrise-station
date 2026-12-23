@@ -1,4 +1,4 @@
-ent-ActionSpiderWeb = паутина
+ent-ActionSpiderWeb = Паутина
     .desc = Создаёт паутину, которая замедляет вашу добычу.
-ent-ActionSericulture = ткать шёлк
+ent-ActionSericulture = Ткать шёлк
     .desc = Соткать немного шёлка для использования в декоративно-прикладном искусстве.

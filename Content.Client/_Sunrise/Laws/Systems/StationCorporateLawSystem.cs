@@ -8,9 +8,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Laws.Systems;
 
-public sealed partial class StationCorporateLawSystem : SharedStationCorporateLawSystem
+public sealed class StationCorporateLawSystem : SharedStationCorporateLawSystem
 {
-    [Dependency] private Robust.Shared.Configuration.IConfigurationManager _config = default!;
+    [Dependency] private readonly Robust.Shared.Configuration.IConfigurationManager _config = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
 
     public override void Initialize()
     {
@@ -30,7 +31,7 @@ public sealed partial class StationCorporateLawSystem : SharedStationCorporateLa
             return;
 
         var lawsetId = _config.GetCVar(SunriseCCVars.CorporateLawSet);
-        if (!ProtoMan.TryIndex<CorporateLawsetPrototype>(lawsetId, out var prototype))
+        if (!_proto.TryIndex<CorporateLawsetPrototype>(lawsetId, out var prototype))
             return;
 
         component.Provisions = new(prototype.Provisions);

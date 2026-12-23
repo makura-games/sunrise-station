@@ -1,5 +1,5 @@
-using System.Linq;
 using Content.Shared.Alert;
+using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -22,17 +22,17 @@ public sealed partial class EnsnareableDoAfterEvent : SimpleDoAfterEvent
 {
 }
 
-public abstract partial class SharedEnsnareableSystem : EntitySystem
+public abstract class SharedEnsnareableSystem : EntitySystem
 {
-    [Dependency] private AlertsSystem _alerts = default!;
-    [Dependency] private MovementSpeedModifierSystem _speedModifier = default!;
-    [Dependency] protected SharedAppearanceSystem Appearance = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] protected SharedContainerSystem Container = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] protected SharedPopupSystem Popup = default!;
-    [Dependency] private SharedStaminaSystem _stamina = default!;
+    [Dependency] private   readonly AlertsSystem _alerts = default!;
+    [Dependency] private   readonly MovementSpeedModifierSystem _speedModifier = default!;
+    [Dependency] protected readonly SharedAppearanceSystem Appearance = default!;
+    [Dependency] private   readonly SharedAudioSystem _audio = default!;
+    [Dependency] protected readonly SharedContainerSystem Container = default!;
+    [Dependency] private   readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private   readonly SharedHandsSystem _hands = default!;
+    [Dependency] protected readonly SharedPopupSystem Popup = default!;
+    [Dependency] private   readonly SharedStaminaSystem _stamina = default!;
 
     public override void Initialize()
     {
@@ -61,7 +61,7 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
 
     private void OnHandleState(EntityUid uid, EnsnareableComponent component, ref AfterAutoHandleStateEvent args)
     {
-        RaiseLocalEvent(uid, new EnsnaredChangedEvent(IsEnsnared(uid)));
+        RaiseLocalEvent(uid, new EnsnaredChangedEvent(component.IsEnsnared));
     }
 
     private void OnDoAfter(EntityUid uid, EnsnareableComponent component, DoAfterEvent args)
@@ -72,18 +72,17 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
         if (args.Handled || !TryComp<EnsnaringComponent>(args.Args.Used, out var ensnaring))
             return;
 
-        if (args.Cancelled || component.Container == null || !Container.Remove(args.Args.Used.Value, component.Container))
+        if (args.Cancelled || !Container.Remove(args.Args.Used.Value, component.Container))
         {
             if (args.User == args.Target)
-                Popup.PopupEntity(Loc.GetString("ensnare-component-try-free-fail", ("ensnare", args.Args.Used)), uid, args.User, PopupType.MediumCaution);
+                Popup.PopupPredicted(Loc.GetString("ensnare-component-try-free-fail", ("ensnare", args.Args.Used)), uid, args.User, PopupType.MediumCaution);
             else if (args.Target != null)
-                Popup.PopupEntity(Loc.GetString("ensnare-component-try-free-fail-other", ("ensnare", args.Args.Used), ("user", args.Target)), uid, args.User, PopupType.MediumCaution);
+                Popup.PopupPredicted(Loc.GetString("ensnare-component-try-free-fail-other", ("ensnare", args.Args.Used), ("user", args.Target)), uid, args.User, PopupType.MediumCaution);
 
             return;
         }
 
-        _hands.PickupOrDrop(args.Args.User, args.Args.Used.Value);
-
+        component.IsEnsnared = component.Container.ContainedEntities.Count > 0;
         Dirty(uid, component);
         ensnaring.Ensnared = null;
 
@@ -95,9 +94,9 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
         // Sunrise-End
 
         if (args.User == args.Target)
-            Popup.PopupEntity(Loc.GetString("ensnare-component-try-free-complete", ("ensnare", args.Args.Used)), uid, args.User, PopupType.Medium);
+            Popup.PopupPredicted(Loc.GetString("ensnare-component-try-free-complete", ("ensnare", args.Args.Used)), uid, args.User, PopupType.Medium);
         else if (args.Target != null)
-            Popup.PopupEntity(Loc.GetString("ensnare-component-try-free-complete-other", ("ensnare", args.Args.Used), ("user", args.Target)), uid, args.User, PopupType.Medium);
+            Popup.PopupPredicted(Loc.GetString("ensnare-component-try-free-complete-other", ("ensnare", args.Args.Used), ("user", args.Target)), uid, args.User, PopupType.Medium);
 
         UpdateAlert(args.Args.Target.Value, component);
         var ev = new EnsnareRemoveEvent(ensnaring.WalkSpeed, ensnaring.SprintSpeed);
@@ -113,7 +112,7 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
 
         _speedModifier.RefreshMovementSpeedModifiers(uid);
 
-        var ev = new EnsnaredChangedEvent(IsEnsnared(uid));
+        var ev = new EnsnaredChangedEvent(component.IsEnsnared);
         RaiseLocalEvent(uid, ev);
     }
 
@@ -124,7 +123,7 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
 
         _speedModifier.RefreshMovementSpeedModifiers(uid);
 
-        var ev = new EnsnaredChangedEvent(IsEnsnared(uid));
+        var ev = new EnsnaredChangedEvent(component.IsEnsnared);
         RaiseLocalEvent(uid, ev);
     }
 
@@ -135,13 +134,13 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
 
     private void UpdateAppearance(EntityUid uid, EnsnareableComponent component, AppearanceComponent? appearance = null)
     {
-        Appearance.SetData(uid, EnsnareableVisuals.IsEnsnared, IsEnsnared(uid), appearance);
+        Appearance.SetData(uid, EnsnareableVisuals.IsEnsnared, component.IsEnsnared, appearance);
     }
 
     private void MovementSpeedModify(EntityUid uid, EnsnareableComponent component,
         RefreshMovementSpeedModifiersEvent args)
     {
-        if (!IsEnsnared(uid))
+        if (!component.IsEnsnared)
             return;
 
         args.ModifySpeed(component.WalkSpeed, component.SprintSpeed);
@@ -169,24 +168,19 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
             BreakOnDamage = false,
             NeedHand = true,
             BreakOnDropItem = false,
-            NeedAnyFreeHand = true,
-            BreakOnHandChange = false,
         };
 
         if (!_doAfter.TryStartDoAfter(doAfterEventArgs))
             return;
 
         if (user == target)
-            Popup.PopupEntity(Loc.GetString("ensnare-component-try-free", ("ensnare", ensnare)), target, target);
+            Popup.PopupPredicted(Loc.GetString("ensnare-component-try-free", ("ensnare", ensnare)), target, target);
         else
-            Popup.PopupEntity(Loc.GetString("ensnare-component-try-free-other", ("ensnare", ensnare), ("user", Identity.Entity(target, EntityManager))), user, user);
+            Popup.PopupPredicted(Loc.GetString("ensnare-component-try-free-other", ("ensnare", ensnare), ("user", Identity.Entity(target, EntityManager))), user, user);
     }
 
     private void OnStripEnsnareMessage(EntityUid uid, EnsnareableComponent component, StrippingEnsnareButtonPressed args)
     {
-        if (component.Container == null)
-            return;
-
         foreach (var entity in component.Container.ContainedEntities)
         {
             if (!TryComp<EnsnaringComponent>(entity, out var ensnaring))
@@ -199,7 +193,7 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
 
     private void OnRemoveEnsnareAlert(Entity<EnsnareableComponent> ent, ref RemoveEnsnareAlertEvent args)
     {
-        if (args.Handled || ent.Comp.Container == null)
+        if (args.Handled)
             return;
 
         foreach (var ensnare in ent.Comp.Container.ContainedEntities)
@@ -220,8 +214,8 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
         if (!TryComp<EnsnareableComponent>(component.Ensnared, out var ensnared))
             return;
 
-        if (IsEnsnared((component.Ensnared.Value, ensnared)))
-            ForceFree((uid, component));
+        if (ensnared.IsEnsnared)
+            ForceFree(uid, component);
     }
 
     private void AttemptStepTrigger(EntityUid uid, EnsnaringComponent component, ref StepTriggerAttemptEvent args)
@@ -249,12 +243,12 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
     /// Used where you want to try to ensnare an entity with the <see cref="EnsnareableComponent"/>
     /// </summary>
     /// <param name="target">The entity that will be ensnared</param>
-    /// <param name="ensnare"> The entity that is used to ensnare</param>
+    /// <paramref name="ensnare"> The entity that is used to ensnare</param>
     /// <param name="component">The ensnaring component</param>
     public bool TryEnsnare(EntityUid target, EntityUid ensnare, EnsnaringComponent component)
     {
         //Don't do anything if they don't have the ensnareable component.
-        if (!TryComp<EnsnareableComponent>(target, out var ensnareable) || ensnareable.Container == null)
+        if (!TryComp<EnsnareableComponent>(target, out var ensnareable))
             return false;
 
         var numEnsnares = ensnareable.Container.ContainedEntities.Count;
@@ -272,6 +266,7 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
         }
 
         component.Ensnared = target;
+        ensnareable.IsEnsnared = true;
         Dirty(target, ensnareable);
 
         UpdateAlert(target, ensnareable);
@@ -283,74 +278,33 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
     /// <summary>
     /// Used to force free someone for things like if the <see cref="EnsnaringComponent"/> is removed
     /// </summary>
-    public void ForceFree(Entity<EnsnaringComponent?> entity)
+    public void ForceFree(EntityUid ensnare, EnsnaringComponent component)
     {
-        if (!Resolve(entity, ref entity.Comp, false))
+        if (component.Ensnared == null)
             return;
 
-        if (!TryComp<EnsnareableComponent>(entity.Comp.Ensnared, out var ensnareable) || ensnareable.Container == null)
+        if (!TryComp<EnsnareableComponent>(component.Ensnared, out var ensnareable))
             return;
 
-        var target = entity.Comp.Ensnared.Value;
+        var target = component.Ensnared.Value;
 
-        Container.Remove(entity.Owner, ensnareable.Container, force: true);
-
-        Dirty(entity.Comp.Ensnared.Value, ensnareable);
-        entity.Comp.Ensnared = null;
+        Container.Remove(ensnare, ensnareable.Container, force: true);
+        ensnareable.IsEnsnared = ensnareable.Container.ContainedEntities.Count > 0;
+        Dirty(component.Ensnared.Value, ensnareable);
+        component.Ensnared = null;
 
         UpdateAlert(target, ensnareable);
-        var ev = new EnsnareRemoveEvent(entity.Comp.WalkSpeed, entity.Comp.SprintSpeed);
-        RaiseLocalEvent(target, ev);
-    }
-
-    /// <summary>
-    /// Removes all ensnares from an entity.
-    /// </summary>
-    /// <param name="entity">The entity to remove snares from.</param>
-    /// <returns>The list of removed snares.</returns>
-    public List<EntityUid> ForceFreeAll(Entity<EnsnareableComponent?> entity)
-    {
-        if (!Resolve(entity, ref entity.Comp, false))
-            return new List<EntityUid>();
-
-        if (entity.Comp.Container == null)
-            return new List<EntityUid>();
-
-        List<EntityUid> snares = new();
-
-        foreach (var snare in entity.Comp.Container.ContainedEntities.ToList())
-        {
-            ForceFree(snare);
-            snares.Add(snare);
-        }
-
-        return snares;
-    }
-
-    /// <summary>
-    /// Checks whether an entity is currently being ensnared.
-    /// </summary>
-    /// <param name="entity">The entity to check.</param>
-    /// <returns>True if ensnared, otherwise False.</returns>
-    public bool IsEnsnared(Entity<EnsnareableComponent?> entity)
-    {
-        if (!Resolve(entity, ref entity.Comp, false))
-            return false;
-
-        if (entity.Comp.Container == null)
-            return false;
-
-        return entity.Comp.Container.ContainedEntities.Count > 0;
+        var ev = new EnsnareRemoveEvent(component.WalkSpeed, component.SprintSpeed);
+        RaiseLocalEvent(ensnare, ev);
     }
 
     /// <summary>
     /// Update the Ensnared alert for an entity.
     /// </summary>
     /// <param name="target">The entity that has been affected by a snare</param>
-    /// <param name="component">Entity's EnsnareableComponent.</param>
     public void UpdateAlert(EntityUid target, EnsnareableComponent component)
     {
-        if (!IsEnsnared(target))
+        if (!component.IsEnsnared)
             _alerts.ClearAlert(target, component.EnsnaredAlert);
         else
             _alerts.ShowAlert(target, component.EnsnaredAlert);

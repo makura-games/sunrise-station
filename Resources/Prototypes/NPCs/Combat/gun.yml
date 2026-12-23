@@ -96,28 +96,13 @@
 - type: htnCompound
   id: RangedCombatCompound
   branches:
-    # Close or rack the gun chamber if necessary
+    # Sunrise-Edit-Start
     - preconditions:
-        - !type:ActiveHandComponentPrecondition
-          components:
-            - type: Gun
-        - !type:GunAmmoPrecondition
-          minPercent: 0.001
-        - !type:NeedToRackBoltPrecondition
+        - !type:IsBoltOpenPrecondition
       tasks:
         - !type:HTNPrimitiveTask
-          operator: !type:RackBoltOperator
-
-    # Wield gun
-    - preconditions:
-        - !type:ActiveHandComponentPrecondition
-          components:
-            - type: Gun
-        - !type:WieldedPrecondition
-          wielded: false
-      tasks:
-        - !type:HTNPrimitiveTask
-          operator: !type:WieldOperator
+          operator: !type:CloseBoltOperator
+    # Sunrise-Edit-End
 
     # Move to target and shoot them if ammo
     - preconditions:
@@ -157,11 +142,14 @@
 #          task: PickupAmmoCompound
 
     # Pickup gun with ammo if we have no ammo
-    - preconditions:
-        - !type:ActiveHandFreePrecondition
-      tasks:
-        - !type:HTNCompoundTask
-          task: PickupGunCompound
+    -  preconditions:
+         - !type:ActiveHandComponentPrecondition
+           components:
+             - type: Gun
+           invert: true
+       tasks:
+         - !type:HTNCompoundTask
+           task: PickupGunCompound
 
     # Discard gun if no ammo
     - preconditions:

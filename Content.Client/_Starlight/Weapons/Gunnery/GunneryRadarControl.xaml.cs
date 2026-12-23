@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Content.Client.Shuttles.UI;
 using Content.Shared._Starlight.Weapons.Gunnery;
 using Content.Shared.Shuttles.BUIStates;
@@ -31,14 +31,12 @@ namespace Content.Client._Starlight.Weapons.Gunnery;
 /// • Hold RMB on open space (with cannon selected) → automatic fire at cursor.
 /// • Hold RMB while guided projectile is active → steer rocket toward cursor.
 /// </summary>
-public sealed partial class GunneryRadarControl : BaseShuttleControl
+public sealed class GunneryRadarControl : BaseShuttleControl
 {
+    [Dependency] private readonly IMapManager _mapManager = default!;
 
     private readonly SharedShuttleSystem  _shuttles;
     private readonly SharedTransformSystem _transform;
-    private readonly EntityQuery<TransformComponent> _xformQuery;
-    private readonly EntityQuery<FixturesComponent> _fixturesQuery;
-    private readonly EntityQuery<PhysicsComponent> _bodyQuery;
 
     // ── State received from server ─────────────────────────────────────────
 
@@ -92,9 +90,6 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
         RobustXamlLoader.Load(this);
         _shuttles  = EntManager.System<SharedShuttleSystem>();
         _transform = EntManager.System<SharedTransformSystem>();
-        _xformQuery = EntManager.GetEntityQuery<TransformComponent>();
-        _fixturesQuery = EntManager.GetEntityQuery<FixturesComponent>();
-        _bodyQuery = EntManager.GetEntityQuery<PhysicsComponent>();
     }
 
     // ── Public API ─────────────────────────────────────────────────────────
@@ -257,7 +252,11 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
         if (_coordinates == null || _rotation == null)
             return;
 
-        if (!_xformQuery.TryGetComponent(_coordinates.Value.EntityId, out var xform)
+        var xformQuery    = EntManager.GetEntityQuery<TransformComponent>();
+        var fixturesQuery = EntManager.GetEntityQuery<FixturesComponent>();
+        var bodyQuery     = EntManager.GetEntityQuery<PhysicsComponent>();
+
+        if (!xformQuery.TryGetComponent(_coordinates.Value.EntityId, out var xform)
             || xform.MapID == MapId.Nullspace)
             return;
 
@@ -274,7 +273,7 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
         var ourGridId = xform.GridUid;
         if (ourGridId != null
             && EntManager.TryGetComponent<MapGridComponent>(ourGridId, out var ourGrid)
-            && _fixturesQuery.HasComponent(ourGridId.Value))
+            && fixturesQuery.HasComponent(ourGridId.Value))
         {
             var ourGridToWorld   = _transform.GetWorldMatrix(ourGridId.Value);
             var ourGridToShuttle = Matrix3x2.Multiply(ourGridToWorld, worldToShuttle);
@@ -301,7 +300,7 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
         var viewAABB = viewBounds.CalcBoundingBox();
 
         _grids.Clear();
-        Maps.FindGridsIntersecting(
+        _mapManager.FindGridsIntersecting(
             xform.MapID,
             new Box2(mapPos.Position - MaxRadarRangeVector, mapPos.Position + MaxRadarRangeVector),
             ref _grids, approx: true, includeMap: false);
@@ -310,10 +309,10 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
         foreach (var grid in _grids)
         {
             var gUid = grid.Owner;
-            if (gUid == ourGridId || !_fixturesQuery.HasComponent(gUid))
+            if (gUid == ourGridId || !fixturesQuery.HasComponent(gUid))
                 continue;
 
-            var gridBody = _bodyQuery.GetComponent(gUid);
+            var gridBody = bodyQuery.GetComponent(gUid);
             EntManager.TryGetComponent<IFFComponent>(gUid, out var iff);
             if (!_shuttles.CanDraw(gUid, gridBody, iff))
                 continue;
@@ -331,7 +330,7 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
 
             if (labelName != null)
             {
-                var gridBody2    = _bodyQuery.GetComponent(gUid);
+                var gridBody2    = bodyQuery.GetComponent(gUid);
                 var gridCentre   = Vector2.Transform(gridBody2.LocalCenter, curGridToView);
                 handle.DrawString(Font, gridCentre, labelName, labelColor);
             }
@@ -467,7 +466,8 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
         if (_coordinates == null || _rotation == null)
             return default;
 
-        if (!_xformQuery.TryGetComponent(_coordinates.Value.EntityId, out var xform)
+        var xformQuery = EntManager.GetEntityQuery<TransformComponent>();
+        if (!xformQuery.TryGetComponent(_coordinates.Value.EntityId, out var xform)
             || xform.MapID == MapId.Nullspace)
             return default;
 
@@ -510,7 +510,8 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
         if (_coordinates == null || _rotation == null)
             return false;
 
-        if (!_xformQuery.TryGetComponent(_coordinates.Value.EntityId, out var xform)
+        var xformQuery = EntManager.GetEntityQuery<TransformComponent>();
+        if (!xformQuery.TryGetComponent(_coordinates.Value.EntityId, out var xform)
             || xform.MapID == MapId.Nullspace)
             return false;
 

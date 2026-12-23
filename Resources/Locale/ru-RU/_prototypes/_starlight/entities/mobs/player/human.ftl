@@ -1,2 +1,2 @@
-ent-MobJohnToe = джон То
+ent-MobJohnToe = Джон То
     .desc = { ent-BaseMobHuman.desc }

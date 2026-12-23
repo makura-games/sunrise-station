@@ -1,8 +1,8 @@
 ent-SpawnMobSnowMan = спавнер снеговика
+    .desc = { ent-MarkerBase.desc }
     .suffix = Новый Год | Пассивный
-    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobSnowManEvil = спавнер враждебного снеговика
-    .suffix = Новый Год | Враждебный
     .desc = { ent-MarkerBase.desc }
+    .suffix = Новый Год | Враждебный
 ent-SpawnMobGorillaLargo = спавнер гориллы Ларго
     .desc = { ent-MarkerBase.desc }

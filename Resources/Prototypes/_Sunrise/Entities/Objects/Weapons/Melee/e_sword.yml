@@ -34,9 +34,7 @@
         volume: 3
   - type: ComponentToggler
     components:
-    - type: Tool
-      qualities:
-      - Slicing
+    - type: Sharp
     - type: DisarmMalus
       malus: 0.7
     - type: Execution

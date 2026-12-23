@@ -1,6 +1,6 @@
 - type: entity
   name: candle
-  parent: [ BaseItem, BaseItemDestructible ]
+  parent: BaseItem
   id: Candle
   description: A thin wick threaded through fat.
   components:
@@ -41,7 +41,6 @@
     - type: FireVisuals
       sprite: Objects/Misc/candles.rsi
       normalState: fire-big
-    - type: SpookyExtinguishable
     - type: ToggleableVisuals
       spriteLayer: null
       inhandVisuals:
@@ -53,6 +52,14 @@
           shader: unshaded
     - type: Damageable
       damageModifierSet: Wood
+    - type: Destructible
+      thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 100
+        behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
 
 - type: entity
   name: red candle
@@ -160,6 +167,15 @@
       normalState: fire-small
     - type: Flammable
       firestacksOnIgnite: 2.0
+    - type: Destructible
+      thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 60
+        behaviors:
+        - !type:SpawnEntitiesBehavior
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
 
 - type: entity
   name: small red candle
@@ -260,11 +276,6 @@
   suffix: Decorative
   id: CandleInfinite
   components:
-  # Sunrise-start
-  - type: Tag
-    tags:
-      - Candle
-  # Sunrise-end
   - type: Sprite
     noRot: true
     sprite: Objects/Misc/candles.rsi

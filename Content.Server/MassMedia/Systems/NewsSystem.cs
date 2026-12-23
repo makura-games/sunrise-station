@@ -33,23 +33,22 @@ using Content.Shared._Sunrise.SunriseCCVars;
 
 namespace Content.Server.MassMedia.Systems;
 
-public sealed partial class NewsSystem : SharedNewsSystem
+public sealed class NewsSystem : SharedNewsSystem
 {
-    [Dependency] private AccessReaderSystem _accessReaderSystem = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IAdminLogManager _adminLogger = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private CartridgeLoaderSystem _cartridgeLoaderSystem = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private StationSystem _station = default!;
-    [Dependency] private GameTicker _ticker = default!;
-    [Dependency] private IChatManager _chatManager = default!;
-    [Dependency] private DiscordWebhook _discord = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IBaseServer _baseServer = default!;
-    [Dependency] private IdentitySystem _identity = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly AccessReaderSystem _accessReaderSystem = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly CartridgeLoaderSystem _cartridgeLoaderSystem = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private readonly IChatManager _chatManager = default!;
+    [Dependency] private readonly DiscordWebhook _discord = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IBaseServer _baseServer = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     private WebhookIdentifier? _webhookId = null;
     private Color _webhookEmbedColor;
@@ -181,7 +180,9 @@ public sealed partial class NewsSystem : SharedNewsSystem
         ent.Comp.PublishEnabled = false;
         ent.Comp.NextPublish = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.PublishCooldown);
 
-        var authorName = _identity.GetIdentityShortInfo(msg.Actor, ent);
+        var tryGetIdentityShortInfoEvent = new TryGetIdentityShortInfoEvent(ent, msg.Actor);
+        RaiseLocalEvent(tryGetIdentityShortInfoEvent);
+        string? authorName = tryGetIdentityShortInfoEvent.Title;
 
         var title = msg.Title.Trim();
         var content = msg.Content.Trim();

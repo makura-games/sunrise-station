@@ -14,12 +14,12 @@ using static Content.Shared.Administration.Logs.AdminLogsEuiMsg;
 namespace Content.Client.Administration.UI.Logs;
 
 [UsedImplicitly]
-public sealed partial class AdminLogsEui : BaseEui
+public sealed class AdminLogsEui : BaseEui
 {
-    [Dependency] private IClyde _clyde = default!;
-    [Dependency] private IUserInterfaceManager _uiManager = default!;
-    [Dependency] private IFileDialogManager _dialogManager = default!;
-    [Dependency] private ILogManager _log = default!;
+    [Dependency] private readonly IClyde _clyde = default!;
+    [Dependency] private readonly IUserInterfaceManager _uiManager = default!;
+    [Dependency] private readonly IFileDialogManager _dialogManager = default!;
+    [Dependency] private readonly ILogManager _log = default!;
 
     private const char CsvSeparator = ',';
     private const string CsvQuote = "\"";
@@ -234,11 +234,6 @@ public sealed partial class AdminLogsEui : BaseEui
             case SetLogFilter setLogFilter:
                 if (setLogFilter.Search != null)
                     LogsControl.LogSearch.SetText(setLogFilter.Search);
-
-                if (setLogFilter.Players != null)
-                {
-                    LogsControl.SelectPlayers(setLogFilter.Players);
-                }
 
                 if (setLogFilter.Types != null)
                     LogsControl.SetTypesSelection(setLogFilter.Types, setLogFilter.InvertTypes);

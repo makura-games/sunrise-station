@@ -3,17 +3,22 @@ using Content.Shared.CCVar;
 using Content.Shared.Dataset;
 using Content.Shared.Procedural;
 using Content.Shared.Procedural.Loot;
+using Content.Shared.Random;
+using Content.Shared.Random.Helpers;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Salvage.Expeditions.Modifiers;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.Salvage;
 
 public abstract partial class SharedSalvageSystem : EntitySystem
 {
-    [Dependency] protected IConfigurationManager CfgManager = default!;
+    [Dependency] protected readonly IConfigurationManager CfgManager = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
 
     /// <summary>
     /// Main loot table for salvage expeditions.
@@ -22,8 +27,7 @@ public abstract partial class SharedSalvageSystem : EntitySystem
 
     public string GetFTLName(LocalizedDatasetPrototype dataset, int seed)
     {
-        var random = new RobustRandom();
-        random.SetSeed(seed);
+        var random = new System.Random(seed);
         return $"{Loc.GetString(dataset.Values[random.Next(dataset.Values.Count)])}-{random.Next(10, 100)}-{(char) (65 + random.Next(26))}";
     }
 
@@ -31,8 +35,7 @@ public abstract partial class SharedSalvageSystem : EntitySystem
     {
         // This is on shared to ensure the client display for missions and what the server generates are consistent
         var modifierBudget = difficulty.ModifierBudget;
-        var rand = new RobustRandom();
-        rand.SetSeed(seed);
+        var rand = new System.Random(seed);
 
         // Run budget in order of priority
         // - Biome
@@ -65,19 +68,15 @@ public abstract partial class SharedSalvageSystem : EntitySystem
             mods.Add(Loc.GetString(light.Description));
         }
 
-        // Sunrise edit start - время экспедиции зависит от сложности; ноль означает CVar salvage.expedition_duration
-        var duration = difficulty.Duration > TimeSpan.Zero
-            ? difficulty.Duration
-            : TimeSpan.FromSeconds(CfgManager.GetCVar(CCVars.SalvageExpeditionDuration));
-        // Sunrise edit end
+        var duration = TimeSpan.FromSeconds(CfgManager.GetCVar(CCVars.SalvageExpeditionDuration));
 
         return new SalvageMission(seed, dungeon.ID, faction.ID, biome.ID, air.ID, temp.Temperature, light.Color, duration, mods);
     }
 
     // Sunrise-Start
-    public T GetBiomeMod<T>(string biome, IRobustRandom rand, ref float rating, string difficultyId) where T : class, IPrototype, IBiomeSpecificMod
+    public T GetBiomeMod<T>(string biome, System.Random rand, ref float rating, string difficultyId) where T : class, IPrototype, IBiomeSpecificMod
     {
-        var mods = ProtoMan
+        var mods = _proto
             .EnumeratePrototypes<T>()
             .Where(x => x.Difficulties == null || x.Difficulties.Contains(difficultyId))
             .ToList();
@@ -99,9 +98,9 @@ public abstract partial class SharedSalvageSystem : EntitySystem
     }
 
     // Sunrise-Start
-    public T GetMod<T>(IRobustRandom rand, ref float rating, string difficultyId) where T : class, IPrototype, ISalvageMod
+    public T GetMod<T>(System.Random rand, ref float rating, string difficultyId) where T : class, IPrototype, ISalvageMod
     {
-        var mods = ProtoMan
+        var mods = _proto
             .EnumeratePrototypes<T>()
             .Where(x => x.Difficulties == null || x.Difficulties.Contains(difficultyId))
             .ToList();

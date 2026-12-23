@@ -10,6 +10,7 @@ using Content.Shared.Database;
 using Content.Shared.Parallax;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
+using Content.Shared.StatusEffect;
 using Content.Shared.Timing;
 using Content.Shared.Whitelist;
 using JetBrains.Annotations;
@@ -28,25 +29,20 @@ using Content.Server._Sunrise.Shuttles.Components;
 
 namespace Content.Server.Shuttles.Systems;
 
-/// <summary>
-/// This is a way to move a shuttle from one location to another, via an intermediate map for fanciness.
-/// </summary>
 public sealed partial class ShuttleSystem
 {
-    [Dependency] private EntityQuery<BodyComponent> _bodyQuery = default!;
-    [Dependency] private EntityQuery<FTLSmashImmuneComponent> _immuneQuery = default!;
-    [Dependency] private EntityQuery<MapGridComponent> _mapGridQuery = default!;
-    [Dependency] private EntityQuery<MapComponent> _mapQuery = default!;
-    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    /*
+     * This is a way to move a shuttle from one location to another, via an intermediate map for fanciness.
+     */
 
     private readonly SoundSpecifier _startupSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/hyperspace_begin.ogg")
     {
-        Params = AudioParams.Default.AddVolume(-5f),
+        Params = AudioParams.Default.WithVolume(-5f),
     };
 
     private readonly SoundSpecifier _arrivalSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/hyperspace_end.ogg")
     {
-        Params = AudioParams.Default.AddVolume(-5f),
+        Params = AudioParams.Default.WithVolume(-5f),
     };
 
     public float DefaultStartupTime;
@@ -76,10 +72,20 @@ public sealed partial class ShuttleSystem
     private readonly HashSet<EntityUid> _immuneEnts = new();
     private readonly HashSet<Entity<NoFTLComponent>> _noFtls = new();
 
+    private EntityQuery<BodyComponent> _bodyQuery;
+    private EntityQuery<FTLSmashImmuneComponent> _immuneQuery;
+    private EntityQuery<StatusEffectsComponent> _statusQuery;
+
     private void InitializeFTL()
     {
         SubscribeLocalEvent<StationPostInitEvent>(OnStationPostInit);
         SubscribeLocalEvent<FTLComponent, ComponentShutdown>(OnFtlShutdown);
+
+        _bodyQuery = GetEntityQuery<BodyComponent>();
+        _immuneQuery = GetEntityQuery<FTLSmashImmuneComponent>();
+        _statusQuery = GetEntityQuery<StatusEffectsComponent>();
+
+        InitializeSunriseFtl(); // Sunrise-Edit - инициализируем состояние расширения FTL из partial-класса.
 
         _cfg.OnValueChanged(CCVars.FTLStartupTime, time => DefaultStartupTime = time, true);
         _cfg.OnValueChanged(CCVars.FTLTravelTime, time => DefaultTravelTime = time, true);
@@ -103,7 +109,8 @@ public sealed partial class ShuttleSystem
         // Add all grid maps as ftl destinations that anyone can FTL to.
         foreach (var gridUid in ev.Station.Comp.Grids)
         {
-            var gridXform = Transform(gridUid);
+            var gridXform = _xformQuery.GetComponent(gridUid);
+
             if (gridXform.MapUid == null)
             {
                 continue;
@@ -224,11 +231,11 @@ public sealed partial class ShuttleSystem
             return false;
         }
 
-        if (_physicsQuery.TryComp(shuttleUid, out var shuttlePhysics))
+        if (TryComp<PhysicsComponent>(shuttleUid, out var shuttlePhysics))
         {
 
             // Too large to FTL
-            if (FTLMassLimit > 0 && shuttlePhysics.Mass > FTLMassLimit)
+            if (FTLMassLimit > 0 &&  shuttlePhysics.Mass > FTLMassLimit)
             {
                 reason = Loc.GetString("shuttle-console-mass");
                 return false;
@@ -348,7 +355,7 @@ public sealed partial class ShuttleSystem
 
         _thruster.DisableLinearThrusters(shuttle);
         _thruster.EnableLinearThrustDirection(shuttle, DirectionFlag.North);
-        _thruster.SetAngularThrustVisualState(shuttle, false);
+        _thruster.SetAngularThrust(shuttle, false);
         _dockSystem.UndockDocks(uid);
 
         component = AddComp<FTLComponent>(uid);
@@ -369,7 +376,7 @@ public sealed partial class ShuttleSystem
     {
         var uid = entity.Owner;
         var comp = entity.Comp1;
-        var xform = Transform(entity);
+        var xform = _xformQuery.GetComponent(entity);
         // Sunrise-Edit - бросок выполняется после переноса шаттла на FTL-карту.
         //DoTheDinosaur(xform);
 
@@ -378,12 +385,7 @@ public sealed partial class ShuttleSystem
         var fromMatrix = _transform.GetWorldMatrix(xform);
         var fromRotation = _transform.GetWorldRotation(xform);
 
-        // Sunrise edit start - запоминаем карту старта для аварийного возврата.
-        if (fromMapUid != null)
-            RememberSunriseFtlOrigin(comp, fromMapUid.Value, fromMatrix);
-        // Sunrise edit end
-
-        var grid = _mapGridQuery.Comp(uid);
+        var grid = Comp<MapGridComponent>(uid);
         var width = grid.LocalAABB.Width;
         var ftlMap = EnsureFTLMap();
         var body = _physicsQuery.GetComponent(entity);
@@ -413,7 +415,7 @@ public sealed partial class ShuttleSystem
         LeaveNoFTLBehind((entity.Owner, xform), oldGridMatrix, oldMapUid);
 
         // Reset rotation so they always face the same direction.
-        _transform.SetLocalRotation(entity, Angle.Zero, xform);
+        xform.LocalRotation = Angle.Zero;
         _index += width + Buffer;
         comp.StateTime = StartEndTime.FromCurTime(_gameTiming, comp.TravelTime - DefaultArrivalTime);
 
@@ -447,12 +449,10 @@ public sealed partial class ShuttleSystem
         comp.StateTime = StartEndTime.FromCurTime(_gameTiming, DefaultArrivalTime);
         comp.State = FTLState.Arriving;
 
-        // Sunrise edit start - Бросаем до смены поворота шаттла при выходе из FTL.
         var xform = _xformQuery.GetComponent(entity.Owner);
-        DoSunriseFtlThrow(xform, Direction.North.ToVec());
-        // Sunrise edit end
+        DoSunriseFtlThrow(xform, Direction.North.ToVec()); // Sunrise-Edit - бросаем до смены поворота шаттла при выходе из FTL.
 
-        if (entity.Comp1.VisualizerProto != null && FtlTargetIsValid(comp)) // Sunrise edit - скип если координаты не валидны
+        if (entity.Comp1.VisualizerProto != null)
         {
             comp.VisualizerEntity = SpawnAttachedTo(entity.Comp1.VisualizerProto, entity.Comp1.TargetCoordinates);
             DebugTools.Assert(Transform(comp.VisualizerEntity.Value).ParentUid == entity.Comp1.TargetCoordinates.EntityId);
@@ -475,7 +475,7 @@ public sealed partial class ShuttleSystem
     private void UpdateFTLArriving(Entity<FTLComponent, ShuttleComponent> entity)
     {
         var uid = entity.Owner;
-        var xform = Transform(uid);
+        var xform = _xformQuery.GetComponent(uid);
         var body = _physicsQuery.GetComponent(uid);
         var comp = entity.Comp1;
         // Sunrise-Edit - бросок выполняется до переноса шаттла и смены его поворота.
@@ -492,37 +492,19 @@ public sealed partial class ShuttleSystem
         QueueDel(entity.Comp1.VisualizerEntity);
         entity.Comp1.VisualizerEntity = null;
 
-        if (IsInvalidSunriseFtlTarget(uid, target)) // Sunrise edit - запрещаем завершение FTL на себя или на FTL-карту
+        if (!Exists(entity.Comp1.TargetCoordinates.EntityId))
         {
-            // Sunrise edit start - при неудачном БСС пытаемся вернуть шаттл на прошлую карту
-            if (!TryRestoreSunriseFtlOrigin(uid, comp, out mapId))
-            {
-                // Get a list of maps
-                var maps = EntityQuery<MapComponent, FTLDestinationComponent>()
-                    .OrderBy(o => o.Item1.MapId.GetHashCode());
+            // Uhh good luck
+            // Pick earliest map?
+            var maps = EntityQuery<MapComponent>().Select(o => o.MapId).ToList();
+            var map = maps.Min(o => o.GetHashCode());
 
-                // Get the first map that passes the FTL whitelist
-                var fallbackMap = maps.FirstOrDefault(o =>
-                    _whitelistSystem.IsWhitelistPassOrNull(o.Item2.Whitelist, entity));
-
-                if (fallbackMap.Item1 == null)
-                {
-                    // Карт назначения нет: завершаем FTL на месте, пропуская Smimsh и разморозку карты.
-                    Log.Error($"Unable to find an FTL destination map for {ToPrettyString(uid)}, finishing FTL in place.");
-                    mapId = xform.MapID;
-                    comp.ArrivedInPlace = true;
-                }
-                else
-                {
-                    mapId = fallbackMap.Item1.MapId;
-                    TryFTLProximity(uid, _mapSystem.GetMap(mapId));
-                }
-            }
-            // Sunrise edit end
+            mapId = new MapId(map);
+            TryFTLProximity(uid, _mapSystem.GetMap(mapId));
         }
         // Docking FTL
-        else if (_mapGridQuery.HasComp(target.EntityId) &&
-                 !_mapQuery.HasComp(target.EntityId))
+        else if (HasComp<MapGridComponent>(target.EntityId) &&
+                 !HasComp<MapComponent>(target.EntityId))
         {
             // Sunrise edit start - Ignored был позиционным аргументом, кто-то его перепутал и он устанавливал fallback, а ignored по дефолту оставался true
             // из-за этого шаттлы всегда накладывались друг на друга, даже если это не нужно
@@ -559,7 +541,7 @@ public sealed partial class ShuttleSystem
 
             // Disable shuttle if it's on a planet; unfortunately can't do this in parent change messages due
             // to event ordering and awake body shenanigans (at least for now).
-            if (_mapGridQuery.HasComp(xform.MapUid))
+            if (HasComp<MapGridComponent>(xform.MapUid))
             {
                 Disable(uid, component: body);
             }
@@ -581,19 +563,13 @@ public sealed partial class ShuttleSystem
         }
 
         comp.State = FTLState.Cooldown;
-        var cooldown = entity.Comp2.FTLCooldownOverride ?? (HasComp<ArrivalsShuttleComponent>(uid) || IsSunriseArrivalsShuttle(uid) // Sunrise edit - применяем кулдаун прибытия к шаттлам Sunrise
+        var cooldown = entity.Comp2.FTLCooldownOverride ?? (HasComp<ArrivalsShuttleComponent>(uid)
                 ? ArrivalsFTLCooldown
                 : FTLCooldown);
         comp.StateTime = StartEndTime.FromCurTime(_gameTiming, cooldown);
         _console.RefreshShuttleConsoles(uid);
-
-        // Sunrise edit start - на аварийном завершении не трогаем карту и не вызываем Smimsh.
-        if (!comp.ArrivedInPlace)
-        {
-            _mapSystem.SetPaused(mapId, false);
-            Smimsh(uid, xform: xform);
-        }
-        // Sunrise edit end
+        _mapSystem.SetPaused(mapId, false);
+        Smimsh(uid, xform: xform);
 
         var ftlEvent = new FTLCompletedEvent(uid, _mapSystem.GetMap(mapId));
         RaiseLocalEvent(uid, ref ftlEvent, true);
@@ -642,6 +618,14 @@ public sealed partial class ShuttleSystem
         }
     }
 
+    private float GetSoundRange(EntityUid uid)
+    {
+        if (!TryComp<MapGridComponent>(uid, out var grid))
+            return 4f;
+
+        return MathF.Max(grid.LocalAABB.Width, grid.LocalAABB.Height) + 12.5f;
+    }
+
     /// <summary>
     /// Puts everyone unbuckled on the floor, paralyzed.
     /// </summary>
@@ -650,9 +634,9 @@ public sealed partial class ShuttleSystem
         // Get enumeration exceptions from people dropping things if we just paralyze as we go
         var toKnock = new ValueList<EntityUid>();
         KnockOverKids(xform, ref toKnock);
-        _mapGridQuery.TryComp(xform.GridUid, out var grid);
+        TryComp<MapGridComponent>(xform.GridUid, out var grid);
 
-        if (_physicsQuery.TryComp(xform.GridUid, out var shuttleBody))
+        if (TryComp<PhysicsComponent>(xform.GridUid, out var shuttleBody))
         {
             foreach (var child in toKnock)
             {
@@ -676,7 +660,7 @@ public sealed partial class ShuttleSystem
 
         foreach (var childUid in _noFtls)
         {
-            if (!TryComp(childUid, out TransformComponent? childXform))
+            if (!_xformQuery.TryComp(childUid, out var childXform))
                 continue;
 
             // If we're not parented directly to the grid the matrix may be wrong.
@@ -710,7 +694,7 @@ public sealed partial class ShuttleSystem
     {
         var shuttleGrid = shuttleEntity.Comp1;
         var shuttleBody = shuttleEntity.Comp2;
-        if (!TryComp(tossed, out TransformComponent? childXform))
+        if (!_xformQuery.TryGetComponent(tossed, out var childXform))
             return;
 
         // only toss if its on lattice/space
@@ -753,8 +737,8 @@ public sealed partial class ShuttleSystem
     {
         config = null;
 
-        if (!TryComp(shuttleUid, out TransformComponent? shuttleXform) ||
-            !TryComp(targetUid, out TransformComponent? targetXform) ||
+        if (!_xformQuery.TryGetComponent(shuttleUid, out var shuttleXform) ||
+            !_xformQuery.TryGetComponent(targetUid, out var targetXform) ||
             targetXform.MapUid == null ||
             !targetXform.MapUid.Value.IsValid())
         {
@@ -818,7 +802,7 @@ public sealed partial class ShuttleSystem
         // We essentially expand the Box2 of the target area until nothing else is added then we know it's valid.
         // Can't just get an AABB of every grid as we may spawn very far away.
         var nearbyGrids = new HashSet<EntityUid>();
-        var shuttleAABB = _mapGridQuery.Comp(shuttleUid).LocalAABB;
+        var shuttleAABB = Comp<MapGridComponent>(shuttleUid).LocalAABB;
 
         // Start with small point.
         // If our target pos is offset we mot even intersect our target's AABB so we don't include it.
@@ -845,7 +829,7 @@ public sealed partial class ShuttleSystem
             // We don't include this in the actual targetAABB because then we would be double-expanding it.
             // Once in this loop, then again when placing the shuttle later.
             // Note that targetAABB already has expansionAmount factored in already.
-            Maps.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset), ref grids);
+            _mapManager.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset), ref grids);
 
             foreach (var grid in grids)
             {
@@ -855,7 +839,7 @@ public sealed partial class ShuttleSystem
                 // Include the other grid's AABB (expanded by ours) as well.
                 targetAABB = targetAABB.Union(
                     _transform.GetWorldMatrix(grid)
-                    .TransformBox(_mapGridQuery.Comp(grid).LocalAABB.Enlarged(expansionAmount)));
+                    .TransformBox(Comp<MapGridComponent>(grid).LocalAABB.Enlarged(expansionAmount)));
             }
 
             // Can do proximity
@@ -880,7 +864,7 @@ public sealed partial class ShuttleSystem
 
                 targetAABB = targetAABB.Union(
                     _transform.GetWorldMatrix(uid)
-                    .TransformBox(_mapGridQuery.Comp(uid).LocalAABB.Enlarged(expansionAmount)));
+                    .TransformBox(Comp<MapGridComponent>(uid).LocalAABB.Enlarged(expansionAmount)));
             }
 
             break;
@@ -889,7 +873,7 @@ public sealed partial class ShuttleSystem
         // Now we have a targetAABB. This has already been expanded to account for our fat ass.
         Vector2 spawnPos;
 
-        if (_physicsQuery.TryComp(shuttleUid, out var shuttleBody))
+        if (TryComp<PhysicsComponent>(shuttleUid, out var shuttleBody))
         {
             _physics.SetLinearVelocity(shuttleUid, Vector2.Zero, body: shuttleBody);
             _physics.SetAngularVelocity(shuttleUid, 0f, body: shuttleBody);
@@ -897,7 +881,7 @@ public sealed partial class ShuttleSystem
 
         // TODO: This should prefer the position's angle instead.
         // TODO: This is pretty crude for multiple landings.
-        if (nearbyGrids.Count > 1 || !_mapQuery.HasComp(targetXform.GridUid))
+        if (nearbyGrids.Count > 1 || !HasComp<MapComponent>(targetXform.GridUid))
         {
             // Pick a random angle
             var offsetAngle = _random.NextAngle();
@@ -918,12 +902,12 @@ public sealed partial class ShuttleSystem
         var offset = Vector2.Zero;
 
         // Offset it because transform does not correspond to AABB position.
-        if (_mapGridQuery.TryComp(shuttleUid, out var shuttleGrid))
+        if (TryComp(shuttleUid, out MapGridComponent? shuttleGrid))
         {
             offset = -shuttleGrid.LocalAABB.Center;
         }
 
-        if (!_mapQuery.HasComp(targetXform.GridUid))
+        if (!HasComp<MapComponent>(targetXform.GridUid))
         {
             angle = _random.NextAngle();
         }
@@ -1022,7 +1006,7 @@ public sealed partial class ShuttleSystem
                 }
 
                 // If it's on our grid ignore it.
-                if (!TryComp(ent, out TransformComponent? childXform) || childXform.GridUid == uid)
+                if (!_xformQuery.TryComp(ent, out var childXform) || childXform.GridUid == uid)
                 {
                     continue;
                 }

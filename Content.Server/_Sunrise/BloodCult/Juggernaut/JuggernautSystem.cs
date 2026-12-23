@@ -1,21 +1,22 @@
-using Content.Server.Hands.Systems;
+﻿using Content.Server.Hands.Systems;
+using Content.Shared.Body.Events;
 
 namespace Content.Server._Sunrise.BloodCult.Juggernaut;
 
-public sealed partial class JuggernautSystem : EntitySystem
+public sealed class JuggernautSystem : EntitySystem
 {
-    [Dependency] private HandsSystem _hands = default!;
+    [Dependency] private readonly HandsSystem _handsSystem = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<JuggernautComponent, MapInitEvent>(OnMapInit, after: [typeof(HandsSystem)]);
+        SubscribeLocalEvent<JuggernautComponent, BodyInitEvent>(OnBodyInit);
     }
 
-    private void OnMapInit(Entity<JuggernautComponent> ent, ref MapInitEvent args)
+    private void OnBodyInit(EntityUid uid, JuggernautComponent component, BodyInitEvent args)
     {
-        var hammer = Spawn(ent.Comp.HummerSpawnId, Transform(ent).Coordinates);
-        _hands.TryForcePickupAnyHand(ent, hammer);
+        var hammer = Spawn(component.HummerSpawnId, Transform(uid).Coordinates);
+        _handsSystem.TryForcePickupAnyHand(uid, hammer);
     }
 }

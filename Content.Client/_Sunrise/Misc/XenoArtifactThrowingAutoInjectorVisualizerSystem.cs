@@ -4,9 +4,9 @@ using Robust.Shared.GameObjects;
 
 namespace Content.Client._Sunrise.Misc;
 
-public sealed partial class XenoArtifactThrowingAutoInjectorVisualizerSystem : EntitySystem
+public sealed class XenoArtifactThrowingAutoInjectorVisualizerSystem : EntitySystem
 {
-    [Dependency] private SpriteSystem _spriteSystem = default!;
+    [Dependency] private readonly SpriteSystem _spriteSystem = default!;
 
     public override void Initialize()
     {

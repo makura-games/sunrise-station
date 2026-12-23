@@ -1,27 +1,24 @@
 - type: entity
   abstract: true
-  parent: [ BaseStructureDynamic, SmallConstructibleMachine, BaseSmallConstructibleMachineDestructible ]
+  parent: [ BaseStructureDynamic, SmallConstructibleMachine ]
   id: SurveillanceWirelessCameraBase
   name: wireless camera
   description: A camera. It's watching you. Kinda.
-  placement:
-    mode: SnapgridCenter
   components:
     - type: InteractionOutline
     - type: Eye
     - type: WirelessNetworkConnection
       range: 200
     - type: Damageable
-      damageModifierSet: GlassMod
+      damageContainer: StructuralInorganic
+      damageModifierSet: Metallic
+    # Sunrise-Start
     - type: Destructible
       thresholds:
-      - trigger: !type:DamageTrigger
-          damage: 100
+      - trigger:
+          !type:DamageTrigger
+          damage: 200
         behaviors:
-        - !type:PlaySoundBehavior
-          sound:
-            collection: MetalGlassBreak
-        # Sunrise edit start - камера оставляет специальный лом
         - !type:SpawnEntitiesBehavior
           spawn:
             ScrapCameraTiny:
@@ -29,9 +26,7 @@
               max: 1
         - !type:DoActsBehavior
           acts: [ "Destruction" ]
-        # Sunrise edit end
-    - type: Injurable
-      damageContainer: StructuralInorganic
+    # Sunrise-End
     - type: Rotatable
       rotateWhileAnchored: true
     - type: Fixtures
@@ -57,6 +52,8 @@
       interfaces:
         enum.SurveillanceCameraSetupUiKey.Camera:
           type: SurveillanceCameraSetupBoundUi
+  placement:
+    mode: SnapgridCenter
 
 - type: entity
   abstract: true

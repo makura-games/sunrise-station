@@ -1,23 +1,24 @@
 using System.Threading;
 using Content.Server.Administration.Logs;
 using Content.Server.AlertLevel;
-using Content.Shared.AlertLevel;
-using Content.Shared.CCVar;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
+using Content.Server.Screens.Components;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
+using Content.Shared.CCVar;
 using Content.Shared.Database;
+using Content.Shared.DeviceNetwork;
 using Content.Shared.GameTicking;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Content.Shared.DeviceNetwork.Components;
-using Content.Shared.RoundEnd;
 using Content.Shared.Station.Components;
 using Timer = Robust.Shared.Timing.Timer;
 
@@ -29,16 +30,17 @@ namespace Content.Server.RoundEnd
     /// </summary>
     public sealed partial class RoundEndSystem : EntitySystem
     {
-        [Dependency] private IAdminLogManager _adminLogger = default!;
-        [Dependency] private SharedAudioSystem _audio = default!;
-        [Dependency] private IConfigurationManager _cfg = default!;
-        [Dependency] private IChatManager _chatManager = default!;
-        [Dependency] private ChatSystem _chatSystem = default!;
-        [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
-        [Dependency] private GameTicker _gameTicker = default!;
-        [Dependency] private IGameTiming _gameTiming = default!;
-        [Dependency] private EmergencyShuttleSystem _shuttle = default!;
-        [Dependency] private StationSystem _stationSystem = default!;
+        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+        [Dependency] private readonly SharedAudioSystem _audio = default!;
+        [Dependency] private readonly IConfigurationManager _cfg = default!;
+        [Dependency] private readonly IChatManager _chatManager = default!;
+        [Dependency] private readonly ChatSystem _chatSystem = default!;
+        [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
+        [Dependency] private readonly GameTicker _gameTicker = default!;
+        [Dependency] private readonly IGameTiming _gameTiming = default!;
+        [Dependency] private readonly IPrototypeManager _protoManager = default!;
+        [Dependency] private readonly EmergencyShuttleSystem _shuttle = default!;
+        [Dependency] private readonly StationSystem _stationSystem = default!;
         private bool _autoCalledBefore = false;
         private CancellationTokenSource? _cooldownTokenSource = null;
 
@@ -143,11 +145,11 @@ namespace Content.Server.RoundEnd
             if (requester != null)
             {
                 var stationUid = _stationSystem.GetOwningStation(requester.Value);
-                if (TryComp<AlertLevelComponent>(stationUid, out var alertLevelComp))
+                if (TryComp<AlertLevelComponent>(stationUid, out var alertLevel))
                 {
-                    duration = ProtoMan
-                        .Index(alertLevelComp.CurrentAlertLevel)
-                        .ShuttleTime;
+                    duration = _protoManager
+                        .Index<AlertLevelPrototype>(AlertLevelSystem.DefaultAlertLevelSet)
+                        .Levels[alertLevel.CurrentLevel].ShuttleTime;
                 }
             }
 
@@ -222,16 +224,19 @@ namespace Content.Server.RoundEnd
             var shuttle = _shuttle.GetShuttle();
             if (shuttle != null && TryComp<DeviceNetworkComponent>(shuttle, out var net))
             {
-                var payload = new ScreenShuttlePayload
+                var payload = new NetworkPayload
                 {
-                    Shuttle = shuttle,
-                    SourceMap = GetCentcomm(), // Sunrise-Edit - метод возвращает карту транзитного хаба.
-                    DestinationMap = GetStation(),
-                    ShuttleTime = countdownTime,
-                    SourceTime = countdownTime + TimeSpan.FromSeconds(_shuttle.TransitTime + _cfg.GetCVar(CCVars.EmergencyShuttleDockTime)),
-                    DestinationTime = countdownTime,
+                    [ShuttleTimerMasks.ShuttleMap] = shuttle,
+                    [ShuttleTimerMasks.SourceMap] = GetSunriseShuttleSourceMap(), // Sunrise-Edit — шаттл отправляется из транзитного хаба.
+                    [ShuttleTimerMasks.DestMap] = GetStation(),
+                    [ShuttleTimerMasks.ShuttleTime] = countdownTime,
+                    [ShuttleTimerMasks.SourceTime] = countdownTime +
+                                                     TimeSpan.FromSeconds(_shuttle.TransitTime +
+                                                                          _cfg.GetCVar(
+                                                                              CCVars.EmergencyShuttleDockTime)),
+                    [ShuttleTimerMasks.DestTime] = countdownTime,
                 };
-                _deviceNetworkSystem.SendPacket(shuttle.Value, null, ref payload, net.TransmitFrequency);
+                _deviceNetworkSystem.QueuePacket(shuttle.Value, null, payload, net.TransmitFrequency);
             }
         }
 
@@ -270,16 +275,16 @@ namespace Content.Server.RoundEnd
             var shuttle = _shuttle.GetShuttle();
             if (shuttle != null && TryComp<DeviceNetworkComponent>(shuttle, out var net))
             {
-                var payload = new ScreenShuttlePayload
+                var payload = new NetworkPayload
                 {
-                    Shuttle = shuttle,
-                    SourceMap = GetCentcomm(), // Sunrise-Edit - метод возвращает карту транзитного хаба.
-                    DestinationMap = GetStation(),
-                    ShuttleTime = zero,
-                    SourceTime = zero,
-                    DestinationTime = zero,
+                    [ShuttleTimerMasks.ShuttleMap] = shuttle,
+                    [ShuttleTimerMasks.SourceMap] = GetSunriseShuttleSourceMap(), // Sunrise-Edit — используем транзитный хаб.
+                    [ShuttleTimerMasks.DestMap] = GetStation(),
+                    [ShuttleTimerMasks.ShuttleTime] = zero,
+                    [ShuttleTimerMasks.SourceTime] = zero,
+                    [ShuttleTimerMasks.DestTime] = zero,
                 };
-                _deviceNetworkSystem.SendPacket(shuttle.Value, null, ref payload, net.TransmitFrequency);
+                _deviceNetworkSystem.QueuePacket(shuttle.Value, null, payload, net.TransmitFrequency);
             }
         }
 
@@ -312,7 +317,7 @@ namespace Content.Server.RoundEnd
                 Loc.GetString(
                     "round-end-system-round-restart-eta-announcement",
                     ("time", time),
-                    ("units", Loc.GetString(unitsLocString, ("amount", time)))));
+                    ("units", Loc.GetString(unitsLocString))));
             Timer.Spawn(countdownTime.Value, AfterEndRoundRestart, _countdownTokenSource.Token);
         }
 

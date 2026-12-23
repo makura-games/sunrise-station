@@ -1,2 +1,2 @@
-ent-ActionRepulse = отталкивание
+ent-ActionRepulse = Отталкивание
     .desc = Отталкивает сущности от пользователя.

@@ -10,10 +10,10 @@ using Content.Shared._Sunrise.Stunnable;
 
 namespace Content.Server._Sunrise.Stunnable.Systems
 {
-    public sealed partial class TelescopicbatonSystem : SharedTelescopicbatonSystem
+    public sealed class TelescopicbatonSystem : SharedTelescopicbatonSystem
     {
-        [Dependency] private SharedItemSystem _item = default!;
-        [Dependency] private ItemToggleSystem _itemToggle = default!;
+        [Dependency] private readonly SharedItemSystem _item = default!;
+        [Dependency] private readonly ItemToggleSystem _itemToggle = default!;
 
         public override void Initialize()
         {

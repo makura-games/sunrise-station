@@ -1,5 +1,5 @@
 ---
-name: ss14-ui-xaml
+name: SS14 UI XAML
 description: A practical guide to SS14 XAML interfaces: window structure, GenerateTypedNameReferences, loading via RobustXamlLoader, layout containers, localization and style classes. Use it when creating, refactoring and visually polishing UI windows.
 ---
 
@@ -28,7 +28,7 @@ AdminPanel.xaml.cs -> public sealed partial class AdminPanel : FancyWindow
 
 ## Statically retrieving data in XAML
 
-For static values use `x:Static` and `x:Type`.
+For static values ​​use `x:Static` and `x:Type`.
 
 When needed:
 - size/parameter constants from C#;
@@ -73,8 +73,8 @@ Example for a UI element:
 [GenerateTypedNameReferences]
 public partial class FancyWindow : BaseWindow
 {
-    [Dependency] private IEntitySystemManager _sysMan = default!;
-    [Dependency] private IStylesheetManager _styleMan = default!;
+    [Dependency] private readonly IEntitySystemManager _sysMan = default!;
+    [Dependency] private readonly IStylesheetManager _styleMan = default!;
 
     public FancyWindow()
     {
@@ -90,7 +90,7 @@ Example for `UIController`:
 public sealed class GuidebookUIController : UIController
 {
     [UISystemDependency] private readonly GuidebookSystem _guidebookSystem = default!;
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 }
 ```
 
@@ -195,10 +195,13 @@ public sealed partial class ActionsWindow : DefaultWindow
 ### Example 3: Multiple style classes in XAML
 
 ```xml
-<!-- Combine button size and shape -->
-<Button Name="DoneButton"
-        StyleClasses="ButtonSmall OpenLeft"
-        Text="{Loc 'nano-task-ui-done'}" />
+<Button Name="DoneButton" Text="{Loc 'nano-task-ui-done'}">
+    <Button.StyleClasses>
+        <!-- Combine button size and shape -->
+        <system:String>ButtonSmall</system:String>
+        <system:String>OpenLeft</system:String>
+    </Button.StyleClasses>
+</Button>
 ```
 
 ### Example 4: Data and event binding after markup is loaded

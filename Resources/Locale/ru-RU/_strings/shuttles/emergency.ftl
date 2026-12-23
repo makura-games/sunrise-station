@@ -3,20 +3,17 @@
 
 ## Delay shuttle round end
 
-cmd-delayroundend-desc = Останавливает таймер окончания раунда при выходе эвакуационного шаттла из гиперпространства.
-cmd-delayroundend-help = Использование: delayroundend
+emergency-shuttle-command-round-desc = Останавливает таймер окончания раунда, когда эвакуационный шаттл покидает гиперпространство.
 emergency-shuttle-command-round-yes = Раунд продлён.
 emergency-shuttle-command-round-no = Невозможно продлить окончание раунда.
 
 ## Dock emergency shuttle
 
-cmd-dockemergencyshuttle-desc = Вызывает эвакуационный шаттл и стыкует его со станцией... если сможет.
-cmd-dockemergencyshuttle-help = Использование: dockemergencyshuttle
+emergency-shuttle-command-dock-desc = Вызывает спасательный шаттл и пристыковывает его к станции... если это возможно.
 
 ## Launch emergency shuttle
 
-cmd-launchemergencyshuttle-desc = Досрочно запускает эвакуационный шаттл, если это возможно.
-cmd-launchemergencyshuttle-help = Использование: launchemergencyshuttle
+emergency-shuttle-command-launch-desc = Досрочно запускает эвакуационный шаттл, если это возможно.
 # Emergency shuttle
 emergency-shuttle-left = Эвакуационный шаттл покинул станцию. Расчётное время прибытия шаттла в космопорт - { $transitTime } секунд.
 emergency-shuttle-launch-time = Эвакуационный шаттл будет запущен через { $consoleAccumulator } секунд.
@@ -26,6 +23,7 @@ emergency-shuttle-nearby = Эвакуационный шаттл не может
 emergency-shuttle-extended = Время запуска { " " } было продлено из-за неудобных обстоятельств.
 # Emergency shuttle console popup / announcement
 emergency-shuttle-console-no-early-launches = Досрочный запуск отключён
+# Emergency shuttle console popup / announcement
 emergency-shuttle-console-auth-left =
     { $remaining } { $remaining ->
         [one] авторизация осталась
@@ -41,6 +39,7 @@ emergency-shuttle-console-auth-revoked =
 emergency-shuttle-console-denied = Доступ запрещён
 # UI
 emergency-shuttle-console-window-title = Консоль эвакуационного шаттла
+# UI
 emergency-shuttle-ui-engines = ДВИГАТЕЛИ:
 emergency-shuttle-ui-idle = Простой
 emergency-shuttle-ui-repeal-all = Повторить всё
@@ -52,6 +51,13 @@ emergency-shuttle-ui-remaining = Осталось: { $remaining }
 # Map Misc.
 map-name-centcomm = Центральное командование
 map-name-terminal = Терминал прибытия
-emergency-shuttle-command-round-desc = Останавливает таймер окончания раунда, когда эвакуационный шаттл покидает гиперпространство.
-emergency-shuttle-command-dock-desc = Вызывает спасательный шаттл и пристыковывает его к станции... если это возможно.
-emergency-shuttle-command-launch-desc = Досрочно запускает эвакуационный шаттл, если это возможно.
+cmd-delayroundend-desc = Останавливает таймер окончания раунда при выходе эвакуационного шаттла из гиперпространства.
+cmd-delayroundend-help = Использование: delayroundend
+cmd-dockemergencyshuttle-desc = Вызывает эвакуационный шаттл и стыкует его со станцией... если сможет.
+cmd-dockemergencyshuttle-help = Использование: dockemergencyshuttle
+
+## Launch emergency shuttle
+cmd-launchemergencyshuttle-desc = Досрочно запускает эвакуационный шаттл, если это возможно.
+cmd-launchemergencyshuttle-help = Использование: launchemergencyshuttle
+
+# Emergency shuttle

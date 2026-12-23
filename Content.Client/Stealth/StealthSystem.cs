@@ -1,5 +1,5 @@
 using Content.Client.Interactable.Components;
-using Content.Client.Graphics;
+using Content.Client.StatusIcon;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Robust.Client.GameObjects;
@@ -8,13 +8,14 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Stealth;
 
-public sealed partial class StealthSystem : SharedStealthSystem
+public sealed class StealthSystem : SharedStealthSystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Stealth";
     private static readonly ProtoId<ShaderPrototype> NoMirageShader = "NoMirageStealth";
 
-    [Dependency] private SharedTransformSystem _transformSystem = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly IPrototypeManager _protoMan = default!;
+    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     private ShaderInstance _shader = default!;
     private ShaderInstance _noMirageShader = default!; // Sunrise-Edit
@@ -23,8 +24,8 @@ public sealed partial class StealthSystem : SharedStealthSystem
     {
         base.Initialize();
 
-        _shader = ProtoMan.Index(Shader).InstanceUnique();
-        _noMirageShader = ProtoMan.Index(NoMirageShader).InstanceUnique(); // Sunrise-Edit
+        _shader = _protoMan.Index(Shader).InstanceUnique();
+        _noMirageShader = _protoMan.Index(NoMirageShader).InstanceUnique(); // Sunrise-Edit
 
         SubscribeLocalEvent<StealthComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<StealthComponent, ComponentStartup>(OnStartup);
@@ -46,20 +47,14 @@ public sealed partial class StealthSystem : SharedStealthSystem
             return;
 
         _sprite.SetColor((uid, sprite), Color.White);
-        if (enabled)
-        {
-            var shader = component.Mirage ? _shader : _noMirageShader; // Sunrise-Edit - сохраняем вариант невидимости без миража
-            _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, shader)
-            {
-                GetScreenTexture = true,
-                RaiseShaderEvent = true,
-                Before = ContentPostShaderIds.BeforeOutlines,
-            });
-        }
+        // Sunrise-Start
+        if (component.Mirage)
+            sprite.PostShader = enabled ? _shader : null;
         else
-        {
-            _sprite.RemovePostShader((uid, sprite), ContentPostShaderIds.Stealth);
-        }
+            sprite.PostShader = enabled ? _noMirageShader : null;
+        // Sunrise-End
+        sprite.GetScreenTexture = enabled;
+        sprite.RaiseShaderEvent = enabled;
 
         if (!enabled)
         {
@@ -68,8 +63,11 @@ public sealed partial class StealthSystem : SharedStealthSystem
             return;
         }
 
-        if (HasComp<InteractionOutlineComponent>(uid))
+        if (TryComp(uid, out InteractionOutlineComponent? outline))
+        {
+            RemCompDeferred(uid, outline);
             component.HadOutline = true;
+        }
     }
 
     private void OnStartup(EntityUid uid, StealthComponent component, ComponentStartup args)
@@ -101,12 +99,12 @@ public sealed partial class StealthSystem : SharedStealthSystem
 
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
-        // Sunrise start
-        var shaderToUse = component.Mirage ? _shader : _noMirageShader;
+
+        // Sunrise-Start
+        ShaderInstance shaderToUse = component.Mirage ? _shader : _noMirageShader;
         shaderToUse.SetParameter("reference", reference);
         shaderToUse.SetParameter("visibility", visibility);
-        shaderToUse.SetParameter("shimmer_frequency", component.ShimmerFrequency);
-        // Sunrise end
+        // Sunrise-End
 
         visibility = MathF.Max(0, visibility);
         _sprite.SetColor((uid, args.Sprite), new Color(visibility, visibility, 1, 1));

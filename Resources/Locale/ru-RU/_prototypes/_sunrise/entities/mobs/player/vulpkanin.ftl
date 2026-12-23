@@ -1,2 +1,2 @@
-ent-MobVulpkanin = урист МакВульп
+﻿ent-MobVulpkanin = Урист МакВульп
     .desc = { ent-BaseMobVulpkanin.desc }

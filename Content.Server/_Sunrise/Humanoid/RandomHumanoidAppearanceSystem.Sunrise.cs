@@ -3,14 +3,14 @@ using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.Humanoid.Systems;
 
 public sealed partial class RandomHumanoidAppearanceSystem
 {
-    [Dependency] private SunriseHumanoidBodySystem _sunriseBody = default!;
-    [Dependency] private SunriseHumanoidMarkingSystem _sunriseMarking = default!;
-    [Dependency] private SunriseHumanoidProfileSystem _sunriseProfile = default!;
+    [Dependency] private readonly SunriseHumanoidBodySystem _sunriseBody = default!;
+    [Dependency] private readonly SunriseHumanoidMarkingSystem _sunriseMarking = default!;
+    [Dependency] private readonly SunriseHumanoidProfileSystem _sunriseProfile = default!;
 
     public void ApplySunriseProfileTo(EntityUid uid, HumanoidCharacterProfile profile)
     {

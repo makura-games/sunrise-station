@@ -24,7 +24,6 @@
   - DeviceQuantumSpinInverter
   - DeviceDesynchronizer
   - ClothingBackpackHarmpack
-  - TeleporterChipBlank
 
 - type: latheRecipePack
   id: ScienceClothing
@@ -87,8 +86,6 @@
   - APECircuitboard
   - ArtifactAnalyzerMachineCircuitboard
   - ArtifactCrusherMachineCircuitboard
-  - StationTeleportersControlCircuitboard
-  - StationTeleporterMachineCircuitboard
 
 - type: latheRecipePack
   id: CameraBoards

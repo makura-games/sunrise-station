@@ -1,2 +1,2 @@
-ent-FTLPointShuttle = посадочная площадка
+ent-FTLPointShuttle = Посадочная площадка
     .desc = { ent-MarkerBase.desc }

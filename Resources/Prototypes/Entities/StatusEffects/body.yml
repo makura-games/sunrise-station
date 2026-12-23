@@ -24,9 +24,8 @@
   - type: DrunkStatusEffect
 
 - type: entity
-  abstract: true
   parent: MobStatusEffectBase
-  id: PainNumbnessStatusEffectBase
+  id: PainNumbnessTraitStatusEffect
   components:
   - type: StatusEffect
     whitelist:
@@ -34,6 +33,12 @@
       - MobState
       - MobThresholds
   - type: PainNumbnessStatusEffect
+
+- type: entity
+  parent: BloodstreamStatusEffectBase
+  id: StatusEffectHemophiliaTrait
+  components:
+  - type: HemophiliaStatusEffect
 
 - type: entity
   parent: BloodstreamStatusEffectDebuff
@@ -54,21 +59,9 @@
     bleedAmountMultiplier: 1.33
 
 - type: entity
-  parent: [ PainNumbnessStatusEffectBase, MobStatusEffectDebuff ]
+  parent: [ PainNumbnessTraitStatusEffect, MobStatusEffectDebuff ]
   id: StatusEffectPainNumbness
   name: pain numbness
-
-# Ignore movement slowdown from damage thresholds.
-- type: entity
-  parent: MobStatusEffectBase
-  id: StatusEffectAdrenaline
-  name: adrenaline
-  components:
-  - type: IgnoreSlowOnDamage
-  - type: StatusEffectAlert
-    alert: Adrenaline
-  - type: ExaminableStatusEffect
-    messageId: status-effect-examine-adrenaline
 
 - type: entity
   parent: MobStatusEffectBase
@@ -92,11 +85,3 @@
   components:
   - type: StaminaModifierStatusEffect
     modifier: 1.5
-
-- type: entity
-  parent: MobStatusEffectBase
-  id: StatusEffectNightVision
-  name: Night Vision
-  components:
-    - type: NightVision
-      relayOverlay: True

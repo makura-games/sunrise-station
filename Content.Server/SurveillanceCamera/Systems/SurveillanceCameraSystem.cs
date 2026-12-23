@@ -1,28 +1,54 @@
 using Content.Server.Administration.Logs;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Shared.Database;
-using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Events;
-using Content.Shared.DeviceNetwork.Systems;
 using Content.Shared.Power;
 using Content.Shared.SurveillanceCamera;
 using Content.Shared.SurveillanceCamera.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Content.Shared.DeviceNetwork.Components;
 
 namespace Content.Server.SurveillanceCamera;
 
-public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraSystem
+public sealed class SurveillanceCameraSystem : SharedSurveillanceCameraSystem
 {
-    [Dependency] private ViewSubscriberSystem _viewSubscriberSystem = default!;
-    [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
-    [Dependency] private DeviceNetworkRouterSystem _deviceNetworkRouter = default!;
-    [Dependency] private UserInterfaceSystem _userInterface = default!;
-    [Dependency] private IAdminLogManager _adminLogger = default!;
-    [Dependency] private SurveillanceCameraMapSystem _cameraMapSystem = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly ViewSubscriberSystem _viewSubscriberSystem = default!;
+    [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
+    [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly SurveillanceCameraMapSystem _cameraMapSystem = default!;
 
-    [Dependency] private EntityQuery<SurveillanceCameraRouterComponent> _routerQuery = default!;
+    // Pings a surveillance camera subnet. All cameras will always respond
+    // with a data message if they are on the same subnet.
+    public const string CameraPingSubnetMessage = "surveillance_camera_ping_subnet";
+
+    // Pings a surveillance camera. Useful to ensure that the camera is still on
+    // before connecting fully.
+    public const string CameraPingMessage = "surveillance_camera_ping";
+
+    // Camera heartbeat. Monitors ping this to ensure that a camera is still able to
+    // be contacted. If this doesn't get sent after some time, the monitor will
+    // automatically disconnect.
+    public const string CameraHeartbeatMessage = "surveillance_camera_heartbeat";
+
+    // Surveillance camera data. This generally should contain nothing
+    // except for the subnet that this camera is on -
+    // this is because of the fact that the PacketEvent already
+    // contains the sender UID, and that this will always be targeted
+    // towards the sender that pinged the camera.
+    public const string CameraDataMessage = "surveillance_camera_data";
+    public const string CameraConnectMessage = "surveillance_camera_connect";
+    public const string CameraSubnetConnectMessage = "surveillance_camera_subnet_connect";
+    public const string CameraSubnetDisconnectMessage = "surveillance_camera_subnet_disconnect";
+
+    public const string CameraAddressData = "surveillance_camera_data_origin";
+    public const string CameraNameData = "surveillance_camera_data_name";
+    public const string CameraSubnetData = "surveillance_camera_data_subnet";
 
     public const int CameraNameLimit = 32;
 
@@ -32,53 +58,72 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
 
         SubscribeLocalEvent<SurveillanceCameraComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<SurveillanceCameraComponent, PowerChangedEvent>(OnPowerChanged);
+        SubscribeLocalEvent<SurveillanceCameraComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
         SubscribeLocalEvent<SurveillanceCameraComponent, SurveillanceCameraSetupSetName>(OnSetName);
         SubscribeLocalEvent<SurveillanceCameraComponent, SurveillanceCameraSetupSetNetwork>(OnSetNetwork);
-
-        InitializeCollide();
     }
 
-    [SubscribeLocalEvent]
-    private void OnConnectRequest(Entity<SurveillanceCameraComponent> ent, ref DeviceNetworkPacketEvent<SurveillanceCameraConnectRequestPayload> args)
+    private void OnPacketReceived(EntityUid uid, SurveillanceCameraComponent component, DeviceNetworkPacketEvent args)
     {
-        var payload = args.Data;
-        if (!ent.Comp.Active)
-            return;
-
-        var responsePayload = new SurveillanceCameraConnectPayload();
-        _deviceNetworkRouter.SendPacketRouted(ent.Owner, ref responsePayload, args.SenderAddress, payload.SenderAddress);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHeartbeatRequest(Entity<SurveillanceCameraComponent> ent, ref DeviceNetworkPacketEvent<SurveillanceCameraHeartbeatRequestPayload> args)
-    {
-        var payload = args.Data;
-        if (!ent.Comp.Active)
-            return;
-
-        var responsePayload = new SurveillanceCameraHeartbeatPayload();
-        _deviceNetworkRouter.SendPacketRouted(ent.Owner, ref responsePayload, args.SenderAddress, payload.SenderAddress);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnPing(Entity<SurveillanceCameraComponent> ent, ref DeviceNetworkPacketEvent<SurveillanceCameraPingPayload> args)
-    {
-        var payload = args.Data;
-        if (!ent.Comp.Active)
-            return;
-
-        if (!_routerQuery.TryComp(args.Sender, out var routerComp))
-            return;
-
-        if (routerComp.SubnetName != payload.Subnet)
-            return;
-
-        var name = ent.Comp.UseEntityNameAsCameraId ? MetaData(ent).EntityName : ent.Comp.CameraId;
-        var responsePayload = new SurveillanceCameraDataPayload
+        if (!component.Active)
         {
-            Name = name,
-        };
-        _deviceNetworkRouter.SendPacketRouted(ent.Owner, ref responsePayload, args.SenderAddress, payload.SenderAddress);
+            return;
+        }
+
+        if (!TryComp(uid, out DeviceNetworkComponent? deviceNet))
+        {
+            return;
+        }
+
+        if (args.Data.TryGetValue(DeviceNetworkConstants.Command, out string? command))
+        {
+            var payload = new NetworkPayload()
+            {
+                { DeviceNetworkConstants.Command, string.Empty },
+                { CameraAddressData, deviceNet.Address },
+                { CameraNameData, component.UseEntityNameAsCameraId ? MetaData(uid).EntityName : component.CameraId },
+                { CameraSubnetData, string.Empty }
+            };
+
+            var dest = string.Empty;
+
+            switch (command)
+            {
+                case CameraConnectMessage:
+                    if (!args.Data.TryGetValue(CameraAddressData, out dest)
+                        || string.IsNullOrEmpty(args.Address))
+                    {
+                        return;
+                    }
+
+                    payload[DeviceNetworkConstants.Command] = CameraConnectMessage;
+                    break;
+                case CameraHeartbeatMessage:
+                    if (!args.Data.TryGetValue(CameraAddressData, out dest)
+                        || string.IsNullOrEmpty(args.Address))
+                    {
+                        return;
+                    }
+
+                    payload[DeviceNetworkConstants.Command] = CameraHeartbeatMessage;
+                    break;
+                case CameraPingMessage:
+                    if (!args.Data.TryGetValue(CameraSubnetData, out string? subnet))
+                    {
+                        return;
+                    }
+
+                    dest = args.SenderAddress;
+                    payload[CameraSubnetData] = subnet;
+                    payload[DeviceNetworkConstants.Command] = CameraDataMessage;
+                    break;
+            }
+
+            _deviceNetworkSystem.QueuePacket(
+                uid,
+                dest,
+                payload);
+        }
     }
 
     private void OnPowerChanged(EntityUid camera, SurveillanceCameraComponent component, ref PowerChangedEvent args)
@@ -108,9 +153,9 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"{ToPrettyString(args.Actor)} set the name of {ToPrettyString(uid)} to \"{args.Name}.\"");
     }
 
-    private void OnSetNetwork(Entity<SurveillanceCameraComponent> ent, ref SurveillanceCameraSetupSetNetwork args)
+    private void OnSetNetwork(EntityUid uid, SurveillanceCameraComponent component,
+        SurveillanceCameraSetupSetNetwork args)
     {
-        var (uid, component) = ent;
         if (args.UiKey is not SurveillanceCameraSetupUiKey key
             || key != SurveillanceCameraSetupUiKey.Camera)
         {
@@ -121,7 +166,8 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
             return;
         }
 
-        if (!ProtoMan.Resolve(component.AvailableNetworks[args.Network], out var frequency))
+        if (!_prototypeManager.Resolve<DeviceFrequencyPrototype>(component.AvailableNetworks[args.Network],
+                out var frequency))
         {
             return;
         }
@@ -158,9 +204,9 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
 
         if (camera.AvailableNetworks.Count == 0)
         {
-            if (deviceNet.ReceiveFrequencyId is { } recvFreq)
+            if (deviceNet.ReceiveFrequencyId != null)
             {
-                camera.AvailableNetworks.Add(recvFreq);
+                camera.AvailableNetworks.Add(deviceNet.ReceiveFrequencyId);
             }
             else if (!camera.NetworkSet)
             {
@@ -170,11 +216,8 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         }
 
         var name = camera.UseEntityNameAsCameraId ? MetaData(uid).EntityName : camera.CameraId;
-        var state = new SurveillanceCameraSetupBoundUiState(name,
-            deviceNet.ReceiveFrequency ?? 0,
-            camera.AvailableNetworks,
-            camera.NameSet,
-            camera.NetworkSet);
+        var state = new SurveillanceCameraSetupBoundUiState(name, deviceNet.ReceiveFrequency ?? 0,
+            camera.AvailableNetworks, camera.NameSet, camera.NetworkSet);
         _userInterface.SetUiState(uid, SurveillanceCameraSetupUiKey.Camera, state);
     }
 
@@ -189,7 +232,7 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
 
         var ev = new SurveillanceCameraDeactivateEvent(camera);
 
-        RemoveActiveViewers(camera, new(component.ActivePvsViewers), null, component);
+        RemoveActiveViewers(camera, new(component.ActiveViewers), null, component);
         component.Active = false;
 
         // Send a targetted event to all monitors.
@@ -204,25 +247,6 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         RaiseLocalEvent(ev);
 
         UpdateVisuals(camera, component);
-    }
-
-    /// <summary>
-    /// Checks whether the camera is being viewed through by anyone at all.
-    /// </summary>
-    /// <param name="ent">The camera to check</param>
-    /// <returns>True if the camera is looked through, otherwise False.</returns>
-    public bool IsGettingViewed(Entity<SurveillanceCameraComponent?> ent)
-    {
-        if (!Resolve(ent, ref ent.Comp))
-            return false;
-
-        if (ent.Comp.ActivePvsViewers.Count > 0 || ent.Comp.ActiveMonitors.Count > 0)
-            return true;
-
-        var ev = new SurveillanceCameraGetIsViewedExternallyEvent();
-        RaiseLocalEvent(ent, ref ev);
-
-        return ev.Viewed;
     }
 
     public override void SetActive(EntityUid camera, bool setting, SurveillanceCameraComponent? component = null)
@@ -260,8 +284,7 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         }
 
         _viewSubscriberSystem.AddViewSubscriber(camera, actor.PlayerSession);
-
-        component.ActivePvsViewers.Add(player);
+        component.ActiveViewers.Add(player);
 
         if (monitor != null)
         {
@@ -323,7 +346,7 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         if (Resolve(player, ref actor))
             _viewSubscriberSystem.RemoveViewSubscriber(camera, actor.PlayerSession);
 
-        component.ActivePvsViewers.Remove(player);
+        component.ActiveViewers.Remove(player);
 
         if (monitor != null)
         {
@@ -368,7 +391,7 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
             key = SurveillanceCameraVisuals.Active;
         }
 
-        if (IsGettingViewed((uid, component)))
+        if (component.ActiveViewers.Count > 0 || component.ActiveMonitors.Count > 0)
         {
             key = SurveillanceCameraVisuals.InUse;
         }

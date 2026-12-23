@@ -1,8 +1,8 @@
-ent-BaseBloodCultGod = nar'si
+ent-BaseBloodCultGod = Nar'si
     .desc = { "" }
-ent-Narsie = nar'Si
+ent-Narsie = Nar'Si
     .desc = { ent-BaseBloodCultGod.desc }
-ent-Narbee = pir'Kus
+ent-Narbee = Pir'Kus
     .desc = { ent-BaseBloodCultGod.desc }
-ent-Reaper = reaper
+ent-Reaper = Reaper
     .desc = { ent-BaseBloodCultGod.desc }

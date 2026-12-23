@@ -7,13 +7,14 @@ using Content.Server.Store.Systems;
 using Content.Shared._Sunrise.StatsBoard;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Clumsy;
 using Content.Shared.Construction;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
 using Content.Shared.Doors.Systems;
 using Content.Shared.Electrocution;
 using Content.Shared.Fluids;
-using Content.Shared.Ghost.Components;
+using Content.Shared.Ghost;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Interaction.Components;
@@ -21,10 +22,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
-using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Slippery;
-using Content.Shared.StatusEffectNew;
-using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Tag;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -35,19 +33,18 @@ using Content.Shared.Damage.Systems;
 
 namespace Content.Server.StatsBoard;
 
-public sealed partial class StatsBoardSystem : EntitySystem
+public sealed class StatsBoardSystem : EntitySystem
 {
-    [Dependency] private TagSystem _tagSystem = default!;
-    [Dependency] private StationSystem _station = default!;
-    [Dependency] private MindSystem _mindSystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
-    [Dependency] private GameTicker _gameTicker = default!;
-    [Dependency] private ISharedPlayerManager _player = default!;
-    [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly TagSystem _tagSystem = default!;
+    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly MindSystem _mindSystem = default!;
+    [Dependency] private readonly IGameTiming _gameTiming = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly ISharedPlayerManager _player = default!;
 
     private static readonly ProtoId<TagPrototype> HamsterTag = "Hamster";
     private static readonly ProtoId<TagPrototype> MouseTag = "Mouse";
-    private static readonly EntProtoId<StatusEffectComponent> ClumsyClownStatusEffect = "StatusEffectClumsyClown";
 
     private (EntityUid? killer, EntityUid? victim, TimeSpan time) _firstMurder = (null, null, TimeSpan.Zero);
     private EntityUid? _hamsterKiller;
@@ -59,7 +56,7 @@ public sealed partial class StatsBoardSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ActorComponent, DamageDealtEvent>(OnDamageModify);
+        SubscribeLocalEvent<ActorComponent, DamageChangedEvent>(OnDamageModify);
         SubscribeLocalEvent<ActorComponent, SlippedEvent>(OnSlippedEvent);
         SubscribeLocalEvent<ActorComponent, CreamedEvent>(OnCreamedEvent);
         SubscribeLocalEvent<ActorComponent, InteractionAttemptEvent>(OnInteractionAttempt);
@@ -132,7 +129,7 @@ public sealed partial class StatsBoardSystem : EntitySystem
         value.CuffedCount += 1;
         if (_clownCuffed.clown != null)
             return;
-        if (!_statusEffects.HasStatusEffect(uid, ClumsyClownStatusEffect))
+        if (!HasComp<ClumsyComponent>(uid))
             return;
         _clownCuffed.clown = uid;
         _clownCuffed.time = _gameTiming.CurTime.Subtract(_gameTicker.RoundStartTimeSpan);
@@ -245,38 +242,48 @@ public sealed partial class StatsBoardSystem : EntitySystem
         }
     }
 
-    private void OnDamageModify(EntityUid uid, ActorComponent comp, ref DamageDealtEvent ev)
+    private void OnDamageModify(EntityUid uid, ActorComponent comp, DamageChangedEvent ev)
     {
-        DamageGetModify(uid, ev.Damage);
+        DamageGetModify(uid, ev);
 
-        if (ev.Origin is { } origin)
-            DamageTakeModify(origin, ev.Damage);
+        if (ev.Origin != null)
+            DamageTakeModify(ev.Origin.Value, ev);
     }
 
-    private void DamageTakeModify(EntityUid uid, DamageSpecifier damage)
+    private void DamageTakeModify(EntityUid uid, DamageChangedEvent ev)
     {
         if (!_statisticEntries.TryGetValue(uid, out var value))
             return;
 
-        var total = damage.GetTotal().Int();
+        if (ev.DamageDelta == null)
+            return;
 
-        if (total > 0)
-            value.TotalInflictedDamage += total;
-        else if (total < 0)
-            value.TotalInflictedHeal += Math.Abs(total);
+        if (ev.DamageIncreased)
+        {
+            value.TotalInflictedDamage += ev.DamageDelta.GetTotal().Int();
+        }
+        else
+        {
+            value.TotalInflictedHeal += Math.Abs(ev.DamageDelta.GetTotal().Int());
+        }
     }
 
-    private void DamageGetModify(EntityUid uid, DamageSpecifier damage)
+    private void DamageGetModify(EntityUid uid, DamageChangedEvent ev)
     {
         if (!_statisticEntries.TryGetValue(uid, out var value))
             return;
 
-        var total = damage.GetTotal().Int();
+        if (ev.DamageDelta == null)
+            return;
 
-        if (total > 0)
-            value.TotalTakeDamage += total;
-        else if (total < 0)
-            value.TotalTakeHeal += Math.Abs(total);
+        if (ev.DamageIncreased)
+        {
+            value.TotalTakeDamage += ev.DamageDelta.GetTotal().Int();
+        }
+        else
+        {
+            value.TotalTakeHeal += Math.Abs(ev.DamageDelta.GetTotal().Int());
+        }
     }
 
     private void OnSlippedEvent(EntityUid uid, ActorComponent comp, ref SlippedEvent ev)
@@ -398,7 +405,7 @@ public sealed partial class StatsBoardSystem : EntitySystem
         {
             if (TryComp<HumanoidProfileComponent>(uid, out var humanoidAppearanceComponent))
             {
-                var speciesProto = ProtoMan.Index<SpeciesPrototype>(humanoidAppearanceComponent.Species);
+                var speciesProto = _prototypeManager.Index<SpeciesPrototype>(humanoidAppearanceComponent.Species);
 
                 if (roundSpecies.TryGetValue(speciesProto.Name, out var count))
                 {

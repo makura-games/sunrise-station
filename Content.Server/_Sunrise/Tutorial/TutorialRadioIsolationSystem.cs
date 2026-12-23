@@ -1,13 +1,12 @@
 using Content.Server.Radio;
 using Content.Shared._Sunrise.Tutorial.Components;
-using Content.Shared.Radio;
 
 namespace Content.Server._Sunrise.Tutorial;
 
-public sealed partial class TutorialRadioIsolationSystem : EntitySystem
+public sealed class TutorialRadioIsolationSystem : EntitySystem
 {
-    [Dependency] private EntityQuery<TutorialPlayerComponent> _tutorialPlayerQuery = default!;
-    [Dependency] private EntityQuery<TransformComponent> _transformQuery = default!;
+    private EntityQuery<TutorialPlayerComponent> _tutorialPlayerQuery;
+    private EntityQuery<TransformComponent> _transformQuery;
 
     public override void Initialize()
     {
@@ -15,6 +14,8 @@ public sealed partial class TutorialRadioIsolationSystem : EntitySystem
 
         SubscribeLocalEvent<RadioReceiveAttemptEvent>(OnRadioReceiveAttempt);
 
+        _tutorialPlayerQuery = GetEntityQuery<TutorialPlayerComponent>();
+        _transformQuery = GetEntityQuery<TransformComponent>();
     }
 
     private void OnRadioReceiveAttempt(ref RadioReceiveAttemptEvent args)

@@ -1,7 +1,0 @@
-- type: !PartialOnly entity
-  id: CargoTelepadMachineCircuitboard
-  components:
-  - type: Tag
-    tags:
-    - Board
-    - SunriseCargoTelepadBoard

@@ -1,2 +1,2 @@
-ent-ActionTakeAim = включить прицеливание
+ent-ActionTakeAim = Включить прицеливание
     .desc = { "" }

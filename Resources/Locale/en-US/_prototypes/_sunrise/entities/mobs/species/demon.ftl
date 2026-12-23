@@ -1,4 +1,4 @@
-ent-BaseMobDemon = urisst' Mzhand Demon
+ent-BaseMobDemon = Urisst' Mzhand Demon
     .desc = { ent-BaseMobSpeciesOrganic.desc }
-ent-MobDemonDummy = urist McHands
+ent-MobDemonDummy = Urist McHands
     .desc = A dummy reptilian meant to be used in character setup.

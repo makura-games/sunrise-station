@@ -10,9 +10,9 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Sunrise.Storyteller.Commands
 {
     [AdminCommand(AdminFlags.Admin)]
-    public sealed partial class ForceStorytellerEventCommand : IConsoleCommand
+    public sealed class ForceStorytellerEventCommand : IConsoleCommand
     {
-        [Dependency] private IEntityManager _entManager = default!;
+        [Dependency] private readonly IEntityManager _entManager = default!;
 
         public string Command => "forcestorytellerevent";
         public string Description => "Force triggers a storyteller event, bypassing all stress, threat budget, and state restrictions.";

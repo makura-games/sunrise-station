@@ -2,9 +2,9 @@ using Content.Shared.Objectives.Components;
 
 namespace Content.Server._Sunrise.PlanetPrison;
 
-public sealed partial class EscapePrisonConditionSystem : EntitySystem
+public sealed class EscapePrisonConditionSystem : EntitySystem
 {
-    [Dependency] private PlanetPrisonSystem _planetPrisonSystem = default!;
+    [Dependency] private readonly PlanetPrisonSystem _planetPrisonSystem = default!;
 
     public override void Initialize()
     {

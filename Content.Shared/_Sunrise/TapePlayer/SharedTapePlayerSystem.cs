@@ -2,7 +2,7 @@ using Robust.Shared.Audio.Systems;
 
 namespace Content.Shared._Sunrise.TapePlayer;
 
-public abstract partial class SharedTapePlayerSystem : EntitySystem
+public abstract class SharedTapePlayerSystem : EntitySystem
 {
-    [Dependency] protected SharedAudioSystem Audio = default!;
+    [Dependency] protected readonly SharedAudioSystem Audio = default!;
 }

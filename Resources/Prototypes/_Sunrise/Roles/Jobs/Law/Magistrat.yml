@@ -10,8 +10,10 @@
   startingGear: MagistratGear
   icon: "JobIconMagistrat"
   supervisors: job-supervisors-centcom
-  setPreference: true
+  canBeAntag: false
+  setPreference: false
   radioBold: true
+  displayWeight: 75
   access:
   - Magistrat
   - Bar

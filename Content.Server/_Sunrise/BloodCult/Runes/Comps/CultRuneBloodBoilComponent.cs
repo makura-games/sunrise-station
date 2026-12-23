@@ -1,4 +1,5 @@
 ﻿using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Server._Sunrise.BloodCult.Runes.Comps;
 
@@ -11,8 +12,10 @@ public sealed partial class CultRuneBloodBoilComponent : Component
     [DataField("minProjectiles"), ViewVariables(VVAccess.ReadWrite)]
     public int MinProjectiles = 5;
 
-    [DataField(required: true), ViewVariables(VVAccess.ReadWrite)]
-    public EntProtoId ProjectilePrototype;
+    [DataField("projectilePrototype",
+         required: true,
+         customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>)), ViewVariables(VVAccess.ReadWrite)]
+    public string ProjectilePrototype = default!;
 
     [DataField("projectileRange"), ViewVariables(VVAccess.ReadWrite)]
     public float ProjectileRange = 50f;

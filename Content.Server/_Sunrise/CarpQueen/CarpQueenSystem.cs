@@ -23,16 +23,16 @@ using Content.Shared.Chat;
 
 namespace Content.Server._Sunrise.CarpQueen;
 
-public sealed partial class CarpQueenSystem : SharedCarpQueenSystem
+public sealed class CarpQueenSystem : SharedCarpQueenSystem
 {
-    [Dependency] private NPCSystem _npc = default!;
-    [Dependency] private HTNSystem _htn = default!;
-    [Dependency] private CarpEggSystem _carpEggs = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private SatiationSystem _satiation = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private NpcFactionSystem _npcFaction = default!;
+    [Dependency] private readonly NPCSystem _npc = default!;
+    [Dependency] private readonly HTNSystem _htn = default!;
+    [Dependency] private readonly CarpEggSystem _carpEggs = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly HungerSystem _hunger = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
 
     public override void Initialize()
     {
@@ -47,8 +47,8 @@ public sealed partial class CarpQueenSystem : SharedCarpQueenSystem
     {
         base.OnStartup(uid, component, args);
 
-        if (TryComp<SatiationComponent>(uid, out var satiation))
-            component.LastObservedHunger = _satiation.GetValueOrNull((uid, satiation), SatiationSystem.Hunger) ?? 0f;
+        if (TryComp<HungerComponent>(uid, out var hunger))
+            component.LastObservedHunger = _hunger.GetHunger(hunger);
     }
 
     private void OnSummon(EntityUid uid, CarpQueenComponent component, CarpQueenSummonActionEvent args)
@@ -93,18 +93,17 @@ public sealed partial class CarpQueenSystem : SharedCarpQueenSystem
         }
 
         // Стоимость голода работает как у крысиного короля.
-        if (!TryComp<SatiationComponent>(uid, out var satiation))
+        if (!TryComp<HungerComponent>(uid, out var hungerComp))
             return;
 
-        if (_satiation.GetValueOrNull((uid, satiation), SatiationSystem.Hunger) is not { } hunger ||
-            hunger < component.HungerPerSummon)
+        if (_hunger.GetHunger(hungerComp) < component.HungerPerSummon)
         {
             _popup.PopupEntity(Loc.GetString("rat-king-too-hungry"), uid, uid);
             return;
         }
 
         args.Handled = true;
-        _satiation.ModifyValue((uid, satiation), SatiationSystem.Hunger, -component.HungerPerSummon);
+        _hunger.ModifyHunger(uid, -component.HungerPerSummon, hungerComp);
         // Создаем яйцо вместо мгновенного слуги.
         var egg = Spawn("MobCarpEgg", Transform(uid).Coordinates);
         var eggComp = EnsureComp<CarpEggComponent>(egg);
@@ -175,12 +174,10 @@ public sealed partial class CarpQueenSystem : SharedCarpQueenSystem
         base.Update(frameTime);
 
         // Небольшое самолечение при росте голода, то есть при еде.
-        var query = EntityQueryEnumerator<CarpQueenComponent, SatiationComponent>();
-        while (query.MoveNext(out var uid, out var queen, out var satiation))
+        var query = EntityQueryEnumerator<CarpQueenComponent, HungerComponent>();
+        while (query.MoveNext(out var uid, out var queen, out var hunger))
         {
-            if (_satiation.GetValueOrNull((uid, satiation), SatiationSystem.Hunger) is not { } current)
-                continue;
-
+            var current = _hunger.GetHunger(hunger);
             if (current > queen.LastObservedHunger)
             {
                 var delta = current - queen.LastObservedHunger;
@@ -231,7 +228,7 @@ public sealed partial class CarpQueenSystem : SharedCarpQueenSystem
         base.DoCommandCallout(uid, component);
 
         if (!component.OrderCallouts.TryGetValue(component.CurrentOrder, out var datasetId) ||
-            !ProtoMan.TryIndex<LocalizedDatasetPrototype>(datasetId, out var datasetPrototype))
+            !PrototypeManager.TryIndex<LocalizedDatasetPrototype>(datasetId, out var datasetPrototype))
             return;
 
         var msg = Random.Pick(datasetPrototype);

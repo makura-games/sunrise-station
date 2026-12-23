@@ -8,10 +8,11 @@
       department: Security
       time: 62000 # 20 hrs
     - !type:AgeRequirement
-      requiredAge: 29
+      requiredAge: 30
   startingGear: BlueShieldOfficerGear
   icon: JobIconBlueShield
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   alternativeTitles:
   - job-alt-title-bodyguard
   access:
@@ -42,7 +43,7 @@
     - Mining
   special:
     - !type:AddImplantSpecial
-      implants: [ MindShieldImplant, BluespaceImplant, ReviverImplant, ProtoAdrenalImplant, DeathRattleImplantBlueShield ]
+      implants: [ MindShieldImplant ]
 
 - type: startingGear
   id: BlueShieldOfficerGear
@@ -51,8 +52,11 @@
     eyes: ClothingEyesGlassesBlueShield
     outerClothing: ClothingOuterArmorBlueShield
     id: BlueShieldOfficerPDA
-    ears: ClothingHeadsetBlueShield
+    ears: ClothingHeadsetAltCommand
     gloves: ClothingHandsGlovesCombat
+  storage:
+    back:
+    # - HandheldBSOCrewMonitor
 
 - type: chameleonOutfit
   id: BlueShieldOfficerChameleonOutfit

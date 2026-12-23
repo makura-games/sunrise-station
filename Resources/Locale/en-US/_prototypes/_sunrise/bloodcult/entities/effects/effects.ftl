@@ -1,8 +1,8 @@
-ent-CultTileSpawnEffect = sparkle
+ent-CultTileSpawnEffect = Sparkle
     .desc = { "" }
-ent-CultTeleportInEffect = teleport in
+ent-CultTeleportInEffect = Teleport in
     .desc = { "" }
-ent-CultTeleportOutEffect = teleport out
+ent-CultTeleportOutEffect = Teleport out
     .desc = { "" }
 ent-CultWallGlow = wall glow
     .desc = { "" }

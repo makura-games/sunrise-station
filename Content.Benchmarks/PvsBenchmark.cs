@@ -1,6 +1,5 @@
 ﻿#nullable enable
 using System;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using BenchmarkDotNet.Attributes;
@@ -51,7 +50,7 @@ public class PvsBenchmark
 #endif
         PoolManager.Startup();
 
-        _pair = PoolManager.GetServerClient(testContext: new ExternalTestContext("Benchmark", StreamWriter.Null)).GetAwaiter().GetResult();
+        _pair = PoolManager.GetServerClient().GetAwaiter().GetResult();
         _entMan = _pair.Server.ResolveDependency<IEntityManager>();
         _pair.Server.CfgMan.SetCVar(CVars.NetPVS, true);
         _pair.Server.CfgMan.SetCVar(CVars.ThreadParallelCount, 0);
@@ -97,8 +96,7 @@ public class PvsBenchmark
 
         // Repeatedly move players around so that they "explore" the map and see lots of entities.
         // This will populate their PVS data with out-of-view entities.
-        var rng = new RobustRandom();
-        rng.SetSeed(42);
+        var rng = new Random(42);
         ShufflePlayers(rng, 100);
 
         _pair.Server.PvsTick(_players);
@@ -108,7 +106,7 @@ public class PvsBenchmark
         _locations = ents.Select(x => _entMan.GetComponent<TransformComponent>(x).Coordinates).ToArray();
     }
 
-    private void ShufflePlayers(IRobustRandom rng, int count)
+    private void ShufflePlayers(Random rng, int count)
     {
         while (count > 0)
         {
@@ -117,7 +115,7 @@ public class PvsBenchmark
         }
     }
 
-    private void ShufflePlayers(IRobustRandom rng)
+    private void ShufflePlayers(Random rng)
     {
         _pair.Server.PvsTick(_players);
 

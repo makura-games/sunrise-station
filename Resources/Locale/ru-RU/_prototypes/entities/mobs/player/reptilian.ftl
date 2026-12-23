@@ -1,3 +1,3 @@
-ent-MobReptilian = урист МакХэндс Унатх
-    .suffix = Урисст' МссХэндс
+ent-MobReptilian = Урист МакХэндс Унатх
     .desc = { ent-BaseMobReptilian.desc }
+    .suffix = Урисст' МссХэндс

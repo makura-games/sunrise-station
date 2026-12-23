@@ -1,9 +1,10 @@
-- type: entity
+﻿- type: entity
   parent: [BaseItem, BaseXenoArtifact]
   id: BaseXenoArtifactItem
   name: artifact
   description: A strange artifact from time unknown. Looks like a good time. Fits in hand perfectly.
   abstract: true
+  noSpawn: true
   components:
   # Visual
   - type: Sprite
@@ -52,8 +53,6 @@
     graph: Artifact
     node: done
   - type: XenoArtifact
-    triggersTable: !type:NestedSelector
-      tableId: XenoArtifactHandheldOnlyTriggerTable
     effectsTable: !type:GroupSelector
       children:
       # Sunrise edit start - новые смешные эффекты
@@ -67,15 +66,6 @@
         tableId: SunriseArtifactEffectsUltraFunnyTable
         weight: 1
       # Sunrise edit end
-
-- type: entity
-  id: DummyArtifactItem
-  parent: BaseXenoArtifactItem
-  name: artifact
-  suffix: Debug
-  components:
-  - type: XenoArtifact
-    isGenerationRequired: false
 
 - type: entity
   parent: BaseXenoArtifactItem

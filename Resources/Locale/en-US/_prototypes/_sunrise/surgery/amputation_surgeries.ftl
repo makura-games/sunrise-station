@@ -1,6 +1,6 @@
-ent-SurgeryAmputation = amputation
+ent-SurgeryAmputation = Amputation
     .desc = Surgical removal of a limb.
-ent-SurgeryAmputationHead = amputation
+ent-SurgeryAmputationHead = Amputation
     .desc = Surgical removal of a head.
 ent-SurgeryAmputationSlime = { ent-SurgeryAmputation }
     .desc = { ent-SurgeryAmputation.desc }

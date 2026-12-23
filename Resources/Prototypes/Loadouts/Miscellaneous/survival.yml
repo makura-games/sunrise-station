@@ -63,7 +63,7 @@
     proto: OxygenBreather
   storage:
     back:
-    - BoxSurvivalHug
+    - BoxHug
 
 - type: loadout
   id: EmergencyNitrogenClown
@@ -72,7 +72,7 @@
     proto: NitrogenBreather
   storage:
     back:
-    - BoxSurvivalHugNitrogen
+    - BoxHugNitrogen
 
 # Mime
 - type: loadoutEffectGroup
@@ -187,26 +187,7 @@
     back:
     - BoxSurvivalSecurityNitrogen
 
-# Antagonist
-
-- type: loadout
-  id: EmergencyOxygenExtendedAntag
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: OxygenBreather
-  storage:
-    back:
-    - BoxSurvivalDeluxeExtended
-
-- type: loadout
-  id: EmergencyNitrogenExtendedAntag
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: NitrogenBreather
-  storage:
-    back:
-    - BoxSurvivalDeluxeExtendedNitrogen
-
+# Syndicate
 - type: loadout
   id: EmergencyOxygenSyndicate
   effects:

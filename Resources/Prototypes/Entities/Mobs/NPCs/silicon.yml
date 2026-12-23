@@ -9,7 +9,6 @@
     groups:
       Acidic: [Touch]
   - type: Damageable
-  - type: Injurable
     damageContainer: Inorganic
   - type: MovedByPressure
   - type: Physics
@@ -45,7 +44,8 @@
   - type: TypingIndicator
     proto: robot
   - type: Vocal
-    emoteSounds: UnisexSilicon
+    sounds:
+      Unsexed: UnisexSilicon
   - type: Emoting
   - type: ZombieImmune
   - type: ProtectedFromStepTriggers
@@ -113,7 +113,7 @@
     voice: Portal2FactCore  # Sunrise-TTS
 
 - type: entity
-  parent: [MobSiliconBase, SolutionFireExtinguisherMini]
+  parent: MobSiliconBase
   id: MobFireBot
   name: firebot
   description: A little fire extinguishing bot. He looks rather anxious.
@@ -127,7 +127,15 @@
   - type: HTN
     rootTask:
       task: FirebotCompound
+  - type: SolutionContainerManager
+    solutions:
+      spray:
+        maxVol: 10
+        reagents:
+        - ReagentId: Water
+          Quantity: 10
   - type: SolutionRegeneration
+    solution: spray
     generated:
       reagents:
         - ReagentId: Water
@@ -246,7 +254,8 @@
       params:
         variation: 0.125
   - type: Vocal
-    emoteSounds: Cluwne
+    sounds:
+      Unsexed: Cluwne
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default
@@ -256,7 +265,7 @@
     canCreateVacuum: false
 
 - type: entity
-  parent: [MobSiliconBase, SolutionMopNormal]
+  parent: MobSiliconBase
   id: MobCleanBot
   name: cleanbot
   description: The creep of automation now threatening space janitors.
@@ -272,20 +281,28 @@
   - type: UseDelay
     delay: 2
   - type: SolutionRegeneration
+    solution: absorbed
     generated:
       reagents:
         - ReagentId: Water
           Quantity: 10
   - type: SolutionPurge
+    solution: absorbed
     preserve:
       - Water
     quantity: 10
+  - type: SolutionContainerManager
+    solutions:
+      absorbed:
+        maxVol: 50
   - type: MovementSpeedModifier
     baseWalkSpeed: 2
     baseSprintSpeed: 3
   - type: HTN
     rootTask:
       task: CleanbotCompound
+  - type: DrainableSolution
+    solution: drainBuffer
   - type: InteractionPopup
     interactSuccessString: petting-success-cleanbot
     interactFailureString: petting-failure-cleanbot
@@ -448,7 +465,7 @@
     enabled: false
     radius: 3.5
     softness: 2
-    lightMask: ConeSingle
+    mask: /Textures/Effects/LightMasks/cone.png
     autoRot: true
   - type: FootstepModifier
     footstepSoundCollection:

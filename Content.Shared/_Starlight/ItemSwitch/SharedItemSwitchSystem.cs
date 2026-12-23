@@ -15,20 +15,22 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 
 namespace Content.Shared.Starlight.ItemSwitch;
-public abstract partial class SharedItemSwitchSystem : EntitySystem
+public abstract class SharedItemSwitchSystem : EntitySystem
 {
-    [Dependency] private INetManager _netManager = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedItemSystem _item = default!;
-    [Dependency] private ClothingSystem _clothing = default!;
+    [Dependency] private readonly INetManager _netManager = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedItemSystem _item = default!;
+    [Dependency] private readonly ClothingSystem _clothing = default!;
 
-    [Dependency] private EntityQuery<ItemSwitchComponent> _itemSwitchQuery = default!;
+    private EntityQuery<ItemSwitchComponent> _query;
 
     public override void Initialize()
     {
         base.Initialize();
+
+        _query = GetEntityQuery<ItemSwitchComponent>();
 
         SubscribeLocalEvent<ItemSwitchComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ItemSwitchComponent, UseInHandEvent>(OnUseInHand);
@@ -119,7 +121,7 @@ public abstract partial class SharedItemSwitchSystem : EntitySystem
     /// <returns>Same as <see cref="TrySetActive"/></returns>
     public bool Switch(Entity<ItemSwitchComponent?> ent, string key, EntityUid? user = null, bool predicted = true)
     {
-        if (!_itemSwitchQuery.Resolve(ent, ref ent.Comp, false) || !ent.Comp.States.TryGetValue(key, out var state))
+        if (!_query.Resolve(ent, ref ent.Comp, false) || !ent.Comp.States.TryGetValue(key, out var state))
             return false;
 
         var uid = ent.Owner;
@@ -151,7 +153,10 @@ public abstract partial class SharedItemSwitchSystem : EntitySystem
                 _audio.PlayPvs(state.SoundFailToActivate, uid);
 
             if (attempt.Popup != null && user != null)
-                _popup.PopupEntity(attempt.Popup, uid, user.Value);
+                if (predicted)
+                    _popup.PopupClient(attempt.Popup, uid, user.Value);
+                else
+                    _popup.PopupEntity(attempt.Popup, uid, user.Value);
 
             return false;
         }

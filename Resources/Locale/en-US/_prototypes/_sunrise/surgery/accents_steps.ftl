@@ -1,6 +1,6 @@
-ent-SurgeryStepExposeVocalCords = expose Vocal Cords
+ent-SurgeryStepExposeVocalCords = Expose Vocal Cords
     .desc = { ent-SurgeryStepBase.desc }
-ent-SurgeryStepAdjustVocalCords = adjust Vocal Cords
+ent-SurgeryStepAdjustVocalCords = Adjust Vocal Cords
     .desc = { ent-SurgeryStepBase.desc }
-ent-SurgeryStepSutureIncision = suture Incision
+ent-SurgeryStepSutureIncision = Suture Incision
     .desc = { ent-SurgeryStepBase.desc }

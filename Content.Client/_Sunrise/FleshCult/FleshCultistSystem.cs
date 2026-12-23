@@ -1,10 +1,11 @@
-using Content.Shared._Sunrise.FleshCult;
+﻿using Content.Shared._Sunrise.FleshCult;
 using Content.Shared.StatusIcon.Components;
 using Robust.Shared.Prototypes;
 namespace Content.Client._Sunrise.FleshCult;
 
-public sealed partial class FleshCultistSystem : EntitySystem
+public sealed class FleshCultistSystem : EntitySystem
 {
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     public override void Initialize()
     {
@@ -16,7 +17,7 @@ public sealed partial class FleshCultistSystem : EntitySystem
 
     private void GetFleshCultistIcon(Entity<FleshCultistComponent> ent, ref GetStatusIconsEvent args)
     {
-        var iconPrototype = ProtoMan.Index(ent.Comp.StatusIcon);
+        var iconPrototype = _prototype.Index(ent.Comp.StatusIcon);
         args.StatusIcons.Add(iconPrototype);
     }
 
@@ -25,7 +26,7 @@ public sealed partial class FleshCultistSystem : EntitySystem
         if (HasComp<FleshCultistComponent>(ent))
             return;
 
-        var iconPrototype = ProtoMan.Index(ent.Comp.StatusIcon);
+        var iconPrototype = _prototype.Index(ent.Comp.StatusIcon);
         args.StatusIcons.Add(iconPrototype);
     }
 }

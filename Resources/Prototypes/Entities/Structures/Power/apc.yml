@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ BaseWallmount, StructureHealthMachineWeak ]
+  parent: BaseWallmount
   categories: [ HideSpawnMenu ]
   id: BaseAPC
   name: APC
@@ -24,8 +24,7 @@
     access: [["Engineering"]]
   - type: Sprite
     drawdepth: WallMountedItems
-    sprite: Structures/Wallmounts/apc.rsi
-    offset: 0, -0.25
+    sprite: Structures/Power/apc.rsi
     layers:
     - state: base
     - state: panel
@@ -34,9 +33,25 @@
     - state: display-charging
       shader: unshaded
       map: ["enum.ApcVisualLayers.ChargeState"]
-    - state: channel-on
+    - state: lock0-locked
+      shader: unshaded
+      map: ["enum.ApcVisualLayers.InterfaceLock"]
+      visible: false
+    - state: lock1-locked
+      shader: unshaded
+      map: ["enum.ApcVisualLayers.PanelLock"]
+      visible: false
+    - state: lock1-locked #when these are implemented get actual sprites.
       shader: unshaded
       map: ["enum.ApcVisualLayers.Equipment"]
+      visible: false
+    - state: lock1-locked
+      shader: unshaded
+      map: ["enum.ApcVisualLayers.Lighting"]
+      visible: false
+    - state: lock1-locked
+      shader: unshaded
+      map: ["enum.ApcVisualLayers.Environment"]
       visible: false
   - type: Appearance
   - type: ApcVisuals
@@ -63,7 +78,7 @@
     sourceNode: input
     loadNode: output
     collectionName: apc
-    sprite: Structures/Wallmounts/apc.rsi
+    sprite: Structures/Power/apc.rsi
     state: static
   - type: BatteryCharger
     voltage: Medium
@@ -97,9 +112,19 @@
     layoutId: APC
   - type: WiresVisuals
   - type: Damageable
-    damageModifierSet: SteelMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors: #excess damage, don't spawn entities.
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
     - trigger:
         !type:DamageTrigger
         damage: 50
@@ -107,8 +132,10 @@
       - !type:SpawnEntitiesBehavior
         spawn:
           SheetSteel1:
-            min: 0
-            max: 2
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
       - !type:PlaySoundBehavior
         sound:
           collection: MetalGlassBreak
@@ -124,7 +151,6 @@
     priority: 1
   - type: StaticPrice
     price: 500
-  - type: PowerGridCheckNotify
   - type: GuideHelp
     guides:
     - VoltageNetworks
@@ -132,7 +158,7 @@
 
 # APC under construction
 - type: entity
-  parent: [ BaseWallmountMetallic, StructureHealthMachineFlimsy ]
+  parent: BaseWallmountMetallic
   categories: [ HideSpawnMenu ]
   id: APCFrame
   name: APC frame
@@ -141,7 +167,7 @@
     mode: SnapgridCenter
   components:
   - type: Sprite
-    sprite: Structures/Wallmounts/apc.rsi
+    sprite: Structures/Power/apc.rsi
     state: frame
   - type: Construction
     graph: APC
@@ -150,16 +176,25 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
+        damage: 200
+      behaviors: #excess damage, don't spawn entities.
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
         damage: 50
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
           SheetSteel1:
-            min: 0
-            max: 2
+            min: 1
+            max: 1
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
 # Constructed APC
 - type: entity
   parent: BaseAPC

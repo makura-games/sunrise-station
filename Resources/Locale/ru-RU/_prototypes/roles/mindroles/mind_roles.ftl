@@ -1,5 +1,5 @@
 ent-BaseMindRole = роль сознания
-    .desc = Энтити роли сознания.
+    .desc = Энтити роли сознания
 ent-BaseMindRoleAntag = { ent-BaseMindRole }
     .desc = { ent-BaseMindRole.desc }
 ent-MindRoleObserver = роль наблюдатель
@@ -60,7 +60,7 @@ ent-MindRoleInitialInfected = роль нулевой пациент
     .desc = { ent-BaseMindRoleAntag.desc }
 ent-MindRoleZombie = роль Зомби
     .desc = { ent-BaseMindRoleAntag.desc }
-ent-MindRoleChangeling = роль Генокрада
+ent-MindRoleChangeling = Роль Генокрада
     .desc = { ent-BaseMindRoleAntag.desc }
-ent-MindRoleGhostMarker = гост роль
+ent-MindRoleGhostMarker = Гост роль
     .desc = { ent-BaseMindRole.desc }

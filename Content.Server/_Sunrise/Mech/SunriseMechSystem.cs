@@ -4,8 +4,7 @@ using Content.Shared.Coordinates;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
 using Content.Shared.Mech.Components;
-using Content.Shared.Vehicle.Components;
-using Content.Shared.Vehicle.Systems;
+using Content.Shared.Mech.EntitySystems;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Mech;
@@ -13,9 +12,9 @@ namespace Content.Server._Sunrise.Mech;
 /// <inheritdoc/>
 public sealed partial class SunriseMechSystem : EntitySystem
 {
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private VehicleSystem _vehicle = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedMechSystem _mech = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -23,16 +22,17 @@ public sealed partial class SunriseMechSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<MechVulnerableToEMPComponent, EmpPulseEvent>(OnEmpPulse);
-        SubscribeLocalEvent<VehicleOperatorComponent, BeforeCryoTeleportEvent>(OnCryoTeleportAttemptEvent);
+        SubscribeLocalEvent<MechPilotComponent, BeforeCryoTeleportEvent>(OnCryoTeleportAttemptEvent);
     }
 
-    private void OnCryoTeleportAttemptEvent(Entity<VehicleOperatorComponent> ent, ref BeforeCryoTeleportEvent args)
+    // Sunrise-start
+    private void OnCryoTeleportAttemptEvent(EntityUid uid, MechPilotComponent component, BeforeCryoTeleportEvent args)
     {
-        if (ent.Comp.Vehicle is not { } mech || !HasComp<MechComponent>(mech))
+        if (!TryComp<MechComponent>(component.Mech, out var mechComponent))
             return;
-
-        _vehicle.TryExit(mech);
+        _mech.TryEject(uid, mechComponent);
     }
+    // Sunrise-end
 
     public override void Update(float frameTime)
     {

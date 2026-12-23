@@ -1,3 +1,10 @@
+salvage-expedition-structure-examine = Это необходимо [color=#B02E26]уничтожить[/color]
+salvage-expedition-structure-remaining =
+    Осталось разрушить { $count } { $count ->
+        [one] цель.
+        [few] цели.
+       *[other] целей.
+    }
 salvage-expedition-type = Миссии
 salvage-expedition-window-title = Утилизаторские экспедиции
 salvage-expedition-window-difficulty = Сложность:
@@ -9,20 +16,15 @@ salvage-expedition-window-modifiers = Модификаторы:
 offering-window-claimed = Принято
 offering-window-claim = Принять
 salvage-expedition-window-next = Следующее предложение
-# Sunrise-Start
-salvage-expedition-difficulty-Easy = Лёгкая
+# Expedition descriptions
+salvage-expedition-difficulty-players = Рекомендовано утилизаторов:
+#  С вас удержат налог в размере { $tax }% от добытых ресурсов.
 salvage-expedition-difficulty-Moderate = Умеренная
-salvage-expedition-difficulty-Challenging = Повышенная
-salvage-expedition-difficulty-Difficult = Сложная
-salvage-expedition-difficulty-Impossible = Невозможная
 salvage-expedition-difficulty-Hazardous = Высокая
 salvage-expedition-difficulty-Extreme = Экстремальная
-
-# Sunrise-End
-
-salvage-expedition-difficulty-players = Рекомендовано утилизаторов:
 # Runner
 salvage-expedition-not-all-present = Не все утилизаторы вернулись на борт шаттла!
+# Runner
 salvage-expedition-announcement-countdown-minutes =
     До окончания экспедиции осталась { $duration } { $duration ->
         [one] минута
@@ -35,9 +37,9 @@ salvage-expedition-announcement-countdown-seconds =
         [few] секунды
        *[other] секунд
     }.
+salvage-expedition-reward-description = Награда за завершение миссии
 salvage-expedition-announcement-dungeon = Подземелье расположено от вас на { $direction }.
 salvage-expedition-completed = Экспедиция окончена.
-salvage-expedition-reward-description = Награда за завершение миссии
 # Salvage biome mod
 salvage-biome-mod-caves = Пещеры
 salvage-biome-mod-grasslands = Луга
@@ -64,10 +66,10 @@ salvage-dungeon-mod-snowy-labs = Снежная лаборатория
 salvage-dungeon-mod-experiment = Эксперимент
 salvage-dungeon-mod-haunted = Призраки
 salvage-dungeon-mod-mineshaft = Шахта
-salvage-expedition-structure-examine = Это необходимо [color=#B02E26]уничтожить[/color]
-salvage-expedition-structure-remaining =
-    Осталось разрушить { $count } { $count ->
-        [one] цель.
-        [few] цели.
-       *[other] целей.
-    }
+
+# Sunrise-Start
+salvage-expedition-difficulty-Easy = Лёгкая
+salvage-expedition-difficulty-Challenging = Повышенная
+salvage-expedition-difficulty-Difficult = Сложная
+salvage-expedition-difficulty-Impossible = Невозможная
+# Sunrise-End

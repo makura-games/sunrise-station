@@ -1,3 +1,3 @@
-# Sunrise-Edit - Ghost GUI
+# Sunrise-Edit - Ghost GUI Russian
 
 ghost-gui-respawn-button = Возродиться

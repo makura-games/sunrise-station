@@ -1,4 +1,4 @@
-ent-DionaGibAction = развалить себя
+ent-DionaGibAction = Развалить себя!
     .desc = Разделиться на трёх нимф.
-ent-DionaReformAction = переформироваться
+ent-DionaReformAction = Переформироваться
     .desc = Переформироваться в цельную диону.

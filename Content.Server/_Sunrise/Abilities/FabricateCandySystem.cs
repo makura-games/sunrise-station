@@ -3,9 +3,9 @@ using Content.Shared.Actions;
 
 namespace Content.Server._Sunrise.Abilities
 {
-    public sealed partial class FabricateCandySystem : EntitySystem
+    public sealed class FabricateCandySystem : EntitySystem
     {
-        [Dependency] private SharedActionsSystem _actions = default!;
+        [Dependency] private readonly SharedActionsSystem _actions = default!;
         public override void Initialize()
         {
             base.Initialize();

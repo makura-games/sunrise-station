@@ -1,3 +1,3 @@
 ent-EnergySwordDoubleSunrise = { ent-EnergySwordDouble }
-    .suffix = САНРАЙЗ
+    .suffix = SUNRISE
     .desc = { ent-EnergySwordDouble.desc }

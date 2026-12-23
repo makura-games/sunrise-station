@@ -3,9 +3,9 @@ using JetBrains.Annotations;
 
 namespace Content.Shared._Sunrise.Movement.Carrying.Slowdown;
 
-public sealed partial class CarryingSlowdownSystem : EntitySystem
+public sealed class CarryingSlowdownSystem : EntitySystem
 {
-    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -23,7 +23,7 @@ public sealed partial class CarryingSlowdownSystem : EntitySystem
 
     private void OnAfterAutoHandleState(Entity<CarryingSlowdownComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        _movementSpeed.RefreshMovementSpeedModifiers(ent.Owner);
+        _movementSpeed.RefreshMovementSpeedModifiers(ent);
     }
 
     /// <summary>

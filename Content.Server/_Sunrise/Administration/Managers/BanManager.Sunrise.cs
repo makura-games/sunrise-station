@@ -10,7 +10,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.Administration.Managers;
 
 public sealed partial class BanManager
@@ -31,9 +31,9 @@ public sealed partial class BanManager
     {
         _sunriseBanIpWhitelist.Clear();
 
-        foreach (var value in addresses.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        foreach (var value in addresses.Split(','))
         {
-            if (IPAddress.TryParse(value, out var address))
+            if (IPAddress.TryParse(value.Trim(), out var address))
             {
                 _sunriseBanIpWhitelist.Add(address);
                 continue;

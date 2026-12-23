@@ -31,9 +31,7 @@
     - state: eyes_night
   - type: FunctionalOrgan
     comps:
-    - type: NightVision
-      enabled: false
-      action: ActionToggleNightVision
+    - type: ToggleableNightVision
   - type: OrganVisualization
     layer: Eyes
     data:

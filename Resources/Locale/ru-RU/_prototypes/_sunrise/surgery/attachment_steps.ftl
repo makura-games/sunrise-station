@@ -1,8 +1,8 @@
 ent-SurgeryLimbAttachmentStep = прикрепить конечность
     .desc = { ent-SurgeryStepBase.desc }
-ent-SurgeryStepRejoinNerves = соединить нервы
+ent-SurgeryStepRejoinNerves = Соединить нервы
     .desc = { ent-SurgeryStepBase.desc }
-ent-SurgeryStepRejoinBloodVessels = соединить кровеносные сосуды
+ent-SurgeryStepRejoinBloodVessels = Соединить кровеносные сосуды
     .desc = { ent-SurgeryStepBase.desc }
-ent-SurgeryStepRestoreCartilage = восстановить хрящ
+ent-SurgeryStepRestoreCartilage = Восстановить хрящ
     .desc = { ent-SurgeryStepBase.desc }

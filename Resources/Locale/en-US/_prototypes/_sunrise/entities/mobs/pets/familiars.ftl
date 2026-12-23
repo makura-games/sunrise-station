@@ -1,2 +1,2 @@
-ent-MobBook = foliant
+ent-MobBook = Foliant
     .desc = A living book-mimic guarding library knowledge.

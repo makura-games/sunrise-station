@@ -1,4 +1,4 @@
-ent-BaseMobVulpkanin = urist McFox
+ent-BaseMobVulpkanin = Urist McFox
     .desc = { ent-BaseMobHuman.desc }
-ent-MobVulpkaninDummy = urist McHands
+ent-MobVulpkaninDummy = Urist McHands
     .desc = A dummy fox meant to be used in character setup.

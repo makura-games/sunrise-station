@@ -19,16 +19,6 @@
     sprite: _Sunrise/Clothing/OuterClothing/Armor/blueshield.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/OuterClothing/Armor/blueshield.rsi
-  - type: Pierceable
-    level: Metal
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.65
-        Slash: 0.65
-        Piercing: 0.6
-        Heat: 0.7
-        Caustic: 0.75
   - type: Tag
     tags:
     - Vest
@@ -74,7 +64,8 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: TemperatureProtection
-    coefficient: 0.05
+    heatingCoefficient: 0.05
+    coolingCoefficient: 0.45
   - type: FireProtection
     reduction: 0.4
   - type: ClothingSpeedModifier

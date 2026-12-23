@@ -16,7 +16,6 @@ from .github import GitHub, GitHubError
 from .metadata import enrich_event
 from .state import State
 from .transport import (
-    DiscordDeliveryUncertainError,
     DiscordError,
     DiscordPublishTimeoutError,
     UnexpectedDiscordStatusError,
@@ -128,12 +127,6 @@ def enqueue(
     record_key, editing, forget = message_reference(event, payload)
     messages = state.data.setdefault("messages", {})
     message_ids = messages.get(record_key, []) if editing else []
-    if editing and not any(message_ids):
-        log(
-            f"Пропущено изменение: исходное сообщение Discord для "
-            f"{explanation} неизвестно."
-        )
-        return
     created_at = utc_now()
     for index, part in enumerate(parts):
         part_key = key if len(parts) == 1 else f"{key}:part{index + 1:05d}"
@@ -178,121 +171,9 @@ def enqueue(
     log(f"Сохранено в очередь {operation}: {explanation}.")
 
 
-PULL_REQUEST_EVENTS = {
-    "pull_request",
-    "pull_request_review",
-    "pull_request_review_comment",
-}
-# Запуск из форка может ждать одобрения мейнтейнера или не прийти вовсе; дольше этого сбор не держим.
-FORK_RUN_WAIT = timedelta(hours=24)
-
-
-def is_fork_run(github: GitHub, run: dict) -> bool:
-    head_repository = (run.get("head_repository") or {}).get("full_name") or ""
-    return (
-        run["event"] in PULL_REQUEST_EVENTS
-        and head_repository.casefold() != github.repository.casefold()
-    )
-
-
-def find_object(github: GitHub, path: str) -> dict | None:
-    response = github.request("GET", path)
-    if response.status_code == 404:
-        return None
-    if response.status_code != 200:
-        raise GitHubError(
-            f"GitHub HTTP {response.status_code}: "
-            "проверьте доступ и наличие объекта"
-        )
-    return response.json()
-
-
-def trusted_pull_request(github: GitHub, run: dict, number) -> dict | None:
-    """PR из API, если он открыт из ветки запуска: артефакт fork-запуска может быть подменён."""
-    if type(number) is not int or number <= 0:
-        return None
-    pull = find_object(github, f"{github.root}/pulls/{number}")
-    if pull is None:
-        return None
-    head = pull.get("head") or {}
-    head_repository = (head.get("repo") or {}).get("full_name") or ""
-    run_repository = (run.get("head_repository") or {}).get("full_name") or ""
-    if (
-        not head_repository
-        or head_repository.casefold() != run_repository.casefold()
-        or head.get("ref") != run.get("head_branch")
-    ):
-        return None
-    return pull
-
-
-def verify_pull_request_event(github: GitHub, run: dict, payload: dict) -> bool:
-    """Пересобирает событие только из данных API и проверенных полей; False — событие не подтверждено."""
-    action = payload.get("action")
-    if not isinstance(action, str):
-        return False
-    pull = trusted_pull_request(
-        github, run, (payload.get("pull_request") or {}).get("number")
-    )
-    if pull is None:
-        return False
-    # API отдаёт текущее состояние: слияние или закрытие после события не должно попасть в карточку.
-    if (pull.get("merged_at") or "") > run["created_at"]:
-        pull["merged"] = False
-    if (pull.get("closed_at") or "") > run["created_at"]:
-        pull["state"] = "open"
-    # Остальные поля артефакта fork-запуск может подставить: форматтер берёт comment раньше review и тела PR.
-    verified = {
-        "action": action,
-        "repository": payload.get("repository"),
-        "pull_request": pull,
-        "sender": run["actor"],
-    }
-    number = pull["number"]
-    if run["event"] == "pull_request_review":
-        review_id = (payload.get("review") or {}).get("id")
-        if type(review_id) is not int or review_id <= 0:
-            return False
-        review = find_object(
-            github, f"{github.root}/pulls/{number}/reviews/{review_id}"
-        )
-        if review is None:
-            return False
-        verified["review"] = review
-    elif run["event"] == "pull_request_review_comment":
-        comment = payload.get("comment") or {}
-        comment_id = comment.get("id")
-        if type(comment_id) is not int or comment_id <= 0:
-            return False
-        trusted = find_object(github, f"{github.root}/pulls/comments/{comment_id}")
-        if action == "deleted":
-            if trusted is not None:
-                return False
-            # Удалённый комментарий не проверить через API: текст из артефакта не показываем.
-            reply_to = comment.get("in_reply_to_id")
-            verified["comment"] = {
-                "id": comment_id,
-                "user": run["actor"],
-                "body": "",
-                "in_reply_to_id": reply_to if type(reply_to) is int else None,
-            }
-        elif trusted is None or not str(
-            trusted.get("pull_request_url", "")
-        ).endswith(f"/pulls/{number}"):
-            return False
-        else:
-            verified["comment"] = trusted
-    payload.clear()
-    payload.update(verified)
-    return True
-
-
 def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
     github = state.github
     cutoff = (datetime.now(UTC) - timedelta(minutes=5)).strftime(
-        "%Y-%m-%dT%H:%M:%SZ"
-    )
-    fork_deadline = (datetime.now(UTC) - FORK_RUN_WAIT).strftime(
         "%Y-%m-%dT%H:%M:%SZ"
     )
     cursor = state.data["cursor"]
@@ -326,15 +207,7 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
         key = f"run:{run['id']}"
         if key in state.data["seen"]:
             continue
-        fork = is_fork_run(github, run)
-        if run["status"] != "completed" or run["conclusion"] == "action_required":
-            if fork and run["created_at"] < fork_deadline:
-                log(
-                    f"Событие запуска {run['id']} из форка пропущено: "
-                    "запуск не завершился или не был одобрен за сутки."
-                )
-                state.data["seen"][key] = run["created_at"]
-                continue
+        if run["status"] != "completed":
             failures.append(run["created_at"])
             log(f"Сбор события {run['id']} ещё не завершён; подождём.")
             continue
@@ -351,15 +224,6 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
             number = payload.get("pull_request", {}).get("number")
             if pull_numbers and number not in pull_numbers:
                 raise ValueError("Номер PR не совпадает с данными запуска")
-            if run["event"] in PULL_REQUEST_EVENTS and not verify_pull_request_event(
-                github, run, payload
-            ):
-                log(
-                    f"Событие запуска {run['id']} пропущено: "
-                    "данные не подтверждены GitHub API."
-                )
-                state.data["seen"][key] = run["created_at"]
-                continue
             payload.pop("_discord_pr_status", None)
             payload.pop("_discord_review_state", None)
             if format_event(run["event"], payload, config)[0] is not None:
@@ -368,24 +232,9 @@ def collect(state: State, config: dict, log: Journal, deadline: float) -> int:
             for pending_key, pending in state.data["pending"].items():
                 if pending_key == key or pending_key.startswith(key + ":part"):
                     pending["created_at"] = run["created_at"]
-        except (
-            GitHubError,
-            ValueError,
-            KeyError,
-            TypeError,
-            AttributeError,
-        ) as error:
-            # Файл события из форка недоверенный: битые данные не повторяем, сбои GitHub ждём ограниченно.
-            if fork and (
-                not isinstance(error, GitHubError)
-                or run["created_at"] < fork_deadline
-            ):
-                log(f"Событие запуска {run['id']} из форка пропущено: {error}.")
-                state.data["seen"][key] = run["created_at"]
-                continue
+        except (GitHubError, ValueError, KeyError, TypeError) as error:
             failures.append(run["created_at"])
-            if not fork:
-                errors += 1
+            errors += 1
             log(
                 f"Не получено событие запуска {run['id']}: {error}. "
                 "Оно не отмечено доставленным."
@@ -487,12 +336,6 @@ def deliver_pending(
         if key not in state.data["pending"]:
             continue
         retry = item.get("retry", {})
-        if not force_retry and retry.get("manual"):
-            log(
-                f"Сообщение {key} ожидает ручной проверки результата "
-                "предыдущей отправки."
-            )
-            continue
         if not force_retry and retry.get("after", 0) > time.time():
             log(f"Сообщение {key} ожидает назначенного повтора.")
             continue
@@ -519,7 +362,6 @@ def deliver_pending(
                 delete=item.get("delete", False),
                 attempts=config["delivery"]["attempts"],
                 timeout=config["delivery"]["request_timeout"],
-                retry_ambiguous_creates=False,
                 deadline=min(
                     deadline - 20,
                     time.monotonic() + config["delivery"]["message_timeout"],
@@ -527,17 +369,9 @@ def deliver_pending(
                 report=log,
             )
             if not receipt.get("id"):
-                raise DiscordDeliveryUncertainError(
+                raise ValueError(
                     "Discord не вернул ID сообщения; доставка не подтверждена"
                 )
-        except DiscordDeliveryUncertainError as error:
-            failures += 1
-            log(
-                f"Неизвестен результат отправки: {error}. "
-                "Автоматический повтор отключён во избежание дубликатов."
-            )
-            defer(state, item, config, manual=True)
-            continue
         except (
             DiscordError,
             DiscordPublishTimeoutError,
@@ -576,13 +410,12 @@ def deliver_pending(
                 state.data["messages"].pop(record_key, None)
             elif item.get("delete"):
                 if record_key in state.data["messages"]:
-                    message_ids = state.data["messages"].pop(record_key)
-                    state.data["messages"][record_key] = message_ids[
-                        : item["part_count"]
-                    ]
+                    state.data["messages"][record_key] = state.data[
+                        "messages"
+                    ][record_key][: item["part_count"]]
             else:
                 part_count = item["part_count"]
-                message_ids = state.data["messages"].pop(record_key, [])
+                message_ids = state.data["messages"].get(record_key, [])
                 message_ids = (message_ids[:part_count] + [None] * part_count)[
                     :part_count
                 ]
@@ -622,19 +455,13 @@ def deliver_pending(
     return failures
 
 
-def defer(
-    state: State, item: dict, config: dict, *, manual: bool = False
-) -> None:
+def defer(state: State, item: dict, config: dict) -> None:
     attempts = item.get("retry", {}).get("attempts", 0) + 1
     delay = min(
         config["delivery"]["retry_interval"] * 2 ** min(attempts - 1, 12),
         config["delivery"]["max_retry_interval"],
     )
-    item["retry"] = {
-        "attempts": attempts,
-        "after": time.time() + delay,
-        "manual": manual,
-    }
+    item["retry"] = {"attempts": attempts, "after": time.time() + delay}
     state.save()
 
 

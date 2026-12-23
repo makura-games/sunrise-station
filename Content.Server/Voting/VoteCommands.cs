@@ -2,9 +2,7 @@ using System.Linq;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
-using Content.Server.Database;
 using Content.Server.Discord.WebhookMessages;
-using Content.Server.GameTicking;
 using Content.Server.Voting.Managers;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
@@ -16,10 +14,10 @@ using Robust.Shared.Console;
 namespace Content.Server.Voting
 {
     [AnyCommand]
-    public sealed partial class CreateVoteCommand : LocalizedEntityCommands
+    public sealed class CreateVoteCommand : LocalizedEntityCommands
     {
-        [Dependency] private IAdminLogManager _adminLogger = default!;
-        [Dependency] private IVoteManager _voteManager = default!;
+        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+        [Dependency] private readonly IVoteManager _voteManager = default!;
 
         public override string Command => "createvote";
 
@@ -66,21 +64,19 @@ namespace Content.Server.Voting
     }
 
     [AdminCommand(AdminFlags.Round)]
-    public sealed partial class CreateCustomCommand : LocalizedEntityCommands
+    public sealed class CreateCustomCommand : LocalizedEntityCommands
     {
-        [Dependency] private IVoteManager _voteManager = default!;
-        [Dependency] private IAdminLogManager _adminLogger = default!;
-        [Dependency] private IChatManager _chatManager = default!;
-        [Dependency] private VoteWebhooks _voteWebhooks = default!;
-        [Dependency] private IConfigurationManager _cfg = default!;
-        [Dependency] private IServerDbManager _dbManager = default!;
-        [Dependency] private IEntitySystemManager _esm = default!;
+        [Dependency] private readonly IVoteManager _voteManager = default!;
+        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+        [Dependency] private readonly IChatManager _chatManager = default!;
+        [Dependency] private readonly VoteWebhooks _voteWebhooks = default!;
+        [Dependency] private readonly IConfigurationManager _cfg = default!;
 
         private const int MaxArgCount = 10;
 
         public override string Command => "customvote";
 
-        public override async void Execute(IConsoleShell shell, string argStr, string[] args)
+        public override void Execute(IConsoleShell shell, string argStr, string[] args)
         {
             if (args.Length < 3 || args.Length > MaxArgCount)
             {
@@ -110,15 +106,9 @@ namespace Content.Server.Voting
 
             var vote = _voteManager.CreateVote(options);
 
-            var voteLogId = await _dbManager.CustomVoteLogAdd(
-                title,
-                GameTicker.GetRoundId(_esm),
-                shell.Player?.UserId,
-                [..options.Options.Select(x => x.text)]);
-
             var webhookState = _voteWebhooks.CreateWebhookIfConfigured(options, _cfg.GetCVar(CCVars.DiscordVoteWebhook));
 
-            vote.OnFinished += async (_, eventArgs) =>
+            vote.OnFinished += (_, eventArgs) =>
             {
                 if (eventArgs.Winner == null)
                 {
@@ -133,13 +123,11 @@ namespace Content.Server.Voting
                 }
 
                 _voteWebhooks.UpdateWebhookIfConfigured(webhookState, eventArgs);
-                await _dbManager.CustomVoteLogFinish(voteLogId, [..eventArgs.Votes]);
             };
 
-            vote.OnCancelled += async _ =>
+            vote.OnCancelled += _ =>
             {
                 _voteWebhooks.UpdateCancelledWebhookIfConfigured(webhookState);
-                await _dbManager.CustomVoteLogCancel(voteLogId);
             };
         }
 
@@ -157,9 +145,9 @@ namespace Content.Server.Voting
     }
 
     [AnyCommand]
-    public sealed partial class VoteCommand : LocalizedEntityCommands
+    public sealed class VoteCommand : LocalizedEntityCommands
     {
-        [Dependency] private IVoteManager _voteManager = default!;
+        [Dependency] private readonly IVoteManager _voteManager = default!;
 
         public override string Command => "vote";
 
@@ -215,9 +203,9 @@ namespace Content.Server.Voting
     }
 
     [AnyCommand]
-    public sealed partial class ListVotesCommand : LocalizedEntityCommands
+    public sealed class ListVotesCommand : LocalizedEntityCommands
     {
-        [Dependency] private IVoteManager _voteManager = default!;
+        [Dependency] private readonly IVoteManager _voteManager = default!;
 
         public override string Command => "listvotes";
 
@@ -231,10 +219,10 @@ namespace Content.Server.Voting
     }
 
     [AdminCommand(AdminFlags.Round)]
-    public sealed partial class CancelVoteCommand : LocalizedEntityCommands
+    public sealed class CancelVoteCommand : LocalizedEntityCommands
     {
-        [Dependency] private IAdminLogManager _adminLogger = default!;
-        [Dependency] private IVoteManager _voteManager = default!;
+        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+        [Dependency] private readonly IVoteManager _voteManager = default!;
 
         public override string Command => "cancelvote";
 

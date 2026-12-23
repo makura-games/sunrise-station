@@ -66,50 +66,43 @@ ent-GunSafeDoubleBarreled = safe
     .desc = According to the paperwork — state-of-the-art tactical shotguns. In reality — antique double-barrels.
     .suffix = Shotgun Double-Barreled
 
-ent-GunSafeSuperweaponSmartGun = sMART safe
+ent-GunSafeSuperweaponSmartGun = SMART safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = SMART, Gamma
 
-ent-GunSafeSuperweaponLWAP = lWAP safe
+ent-GunSafeSuperweaponLWAP = LWAP safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = LWAP, Gamma
 
-ent-GunSafeSuperweaponRocketLauncher = rPG safe
+ent-GunSafeSuperweaponRocketLauncher = RPG safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = RPG, Gamma
 
 ent-GunSafeSuperweaponDisposableRocketLauncher = disposable launcher safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = Одноразовые гранатомёты, Гамма
 
-ent-GunSafeSuperIonRifle = ion-Temperature safe
+ent-GunSafeSuperIonRifle = Ion-Temperature safe
     .desc = { ent-GunSafeSuperweaponBaseSecure.desc }
-    .suffix = Ионно-термальная
 
-ent-GunSafeSuperDMR = larker safe
+ent-GunSafeSuperDMR = Larker safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = Ларкер
 
-ent-GunSafeSuperDMRElite = sKM-28 safe
+ent-GunSafeSuperDMRElite = SKM-28 safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = СКМ-28
 
-ent-SpawnerSafeSmallArms = armory Safe Spawner
+ent-SpawnerSafeSmallArms = Armory Safe Spawner
     .suffix = Armory, Pistols
     .desc = { ent-MarkerBase.desc }
 
-ent-SpawnerSafeShotguns = armory Safe Spawner
+ent-SpawnerSafeShotguns = Armory Safe Spawner
     .suffix = Armory, Shotguns
     .desc = { ent-MarkerBase.desc }
 
-ent-SpawnerSafeRifle = armory Safe Spawner
+ent-SpawnerSafeRifle = Armory Safe Spawner
     .suffix = Armory, Rifle
     .desc = { ent-MarkerBase.desc }
 
-ent-SpawnerSafeSMG = armory Safe Spawner
+ent-SpawnerSafeSMG = Armory Safe Spawner
     .suffix = Armory, SMG
     .desc = { ent-MarkerBase.desc }
 
-ent-SpawnerSafeEnergyGuns = armory Safe Spawner
+ent-SpawnerSafeEnergyGuns = Armory Safe Spawner
     .suffix = Armory, Laser/Energy
     .desc = { ent-MarkerBase.desc }

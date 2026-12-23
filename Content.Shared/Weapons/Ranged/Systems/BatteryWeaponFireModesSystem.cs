@@ -2,7 +2,7 @@ using Content.Shared.Access.Systems;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Item;
+using Content.Shared.Item; // Sunrise-Edit - обновление спрайта предмета в руках при смене режима
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
@@ -10,13 +10,14 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
-public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
+public sealed class BatteryWeaponFireModesSystem : EntitySystem
 {
-    [Dependency] private AccessReaderSystem _accessReaderSystem = default!;
-    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private SharedGunSystem _gun = default!;
-    [Dependency] private SharedPopupSystem _popupSystem = default!;
-    [Dependency] private SharedItemSystem _item = default!; // Sunrise-Edit
+    [Dependency] private readonly AccessReaderSystem _accessReaderSystem = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private readonly SharedGunSystem _gun = default!;
+    [Dependency] private readonly SharedItemSystem _item = default!; // Sunrise-Edit - поддержка heldPrefix режимов стрельбы
+    [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
 
     public override void Initialize()
     {
@@ -34,7 +35,7 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
 
         var fireMode = GetMode(ent.Comp);
 
-        if (!ProtoMan.TryIndex<EntityPrototype>(fireMode.Prototype, out var proto))
+        if (!_prototypeManager.TryIndex<EntityPrototype>(fireMode.Prototype, out var proto))
             return;
 
         args.PushMarkup(Loc.GetString("gun-set-fire-mode-examine", ("mode", proto.Name)));
@@ -59,7 +60,7 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
         for (var i = 0; i < component.FireModes.Count; i++)
         {
             var fireMode = component.FireModes[i];
-            var entProto = ProtoMan.Index<EntityPrototype>(fireMode.Prototype);
+            var entProto = _prototypeManager.Index<EntityPrototype>(fireMode.Prototype);
             var index = i;
 
             var v = new Verb
@@ -119,13 +120,13 @@ public sealed partial class BatteryWeaponFireModesSystem : EntitySystem
 
         _item.SetHeldPrefix(ent, fireMode.HeldPrefix); // Sunrise-Edit - синхронизируем спрайт в руках с режимом стрельбы
 
-        if (ProtoMan.TryIndex<EntityPrototype>(fireMode.Prototype, out var prototype))
+        if (_prototypeManager.TryIndex<EntityPrototype>(fireMode.Prototype, out var prototype))
         {
             if (TryComp<AppearanceComponent>(ent, out var appearance))
                 _appearanceSystem.SetData(ent, BatteryWeaponFireModeVisuals.State, prototype.ID, appearance);
 
             if (user != null)
-                _popupSystem.PopupEntity(Loc.GetString("gun-set-fire-mode-popup", ("mode", prototype.Name)), ent, user.Value);
+                _popupSystem.PopupClient(Loc.GetString("gun-set-fire-mode-popup", ("mode", prototype.Name)), ent, user.Value);
         }
 
         if (TryComp(ent, out BatteryAmmoProviderComponent? batteryAmmoProviderComponent))

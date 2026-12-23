@@ -14,14 +14,8 @@ using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.Connection;
-
-public partial interface IConnectionManager
-{
-    Task<bool> HavePrivilegedJoin(NetUserId userId);
-    event EventHandler<PlayerConnectingWithBanEvent>? PlayerConnectingWithBan;
-}
 
 public sealed partial class ConnectionManager
 {
@@ -41,9 +35,9 @@ public sealed partial class ConnectionManager
     {
         _sunriseConnectionIpWhitelist.Clear();
 
-        foreach (var value in addresses.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        foreach (var value in addresses.Split(','))
         {
-            if (IPAddress.TryParse(value, out var address))
+            if (IPAddress.TryParse(value.Trim(), out var address))
             {
                 _sunriseConnectionIpWhitelist.Add(address);
                 continue;

@@ -29,13 +29,13 @@ namespace Content.Client._Sunrise.MentorHelp;
 /// Контроллер интерфейса системы менторской помощи.
 /// </summary>
 [UsedImplicitly]
-public sealed partial class MentorHelpUIController : UIController, IOnSystemChanged<MentorHelpSystem>, IOnStateChanged<GameplayState>, IOnStateChanged<LobbyState>
+public sealed class MentorHelpUIController : UIController, IOnSystemChanged<MentorHelpSystem>, IOnStateChanged<GameplayState>, IOnStateChanged<LobbyState>
 {
-    [Dependency] private IClientAdminManager _adminManager = default!;
-    [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private ILocalizationManager _loc = default!;
-    [Dependency] private IPlayerManager _playerManager = default!;
-    [Dependency] private IClyde _clyde = default!;
+    [Dependency] private readonly IClientAdminManager _adminManager = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly ILocalizationManager _loc = default!;
+    [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private readonly IClyde _clyde = default!;
     [UISystemDependency] private readonly AudioSystem _audio = default!;
 
     private MentorHelpSystem? _mentorHelpSystem;
@@ -73,7 +73,7 @@ public sealed partial class MentorHelpUIController : UIController, IOnSystemChan
 
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.OpenMentorHelp,
-                InputCmdHandler.FromDelegate(_ => ToggleWindow()))
+                InputCmdHandler.FromDelegate(_ => Open()))
             .Register<MentorHelpUIController>();
     }
 
@@ -160,7 +160,7 @@ public sealed partial class MentorHelpUIController : UIController, IOnSystemChan
 
     private void MHelpButtonPressed(BaseButton.ButtonEventArgs obj)
     {
-        ToggleWindow();
+        Open();
     }
 
     private void OnAdminStatusUpdated()
@@ -308,14 +308,6 @@ public sealed partial class MentorHelpUIController : UIController, IOnSystemChan
         UIHelper = CreateUiHandler(ownerUserId, hasMentorPerms);
 
         UIHelper.OnClose += () => { SetMentorHelpPressed(false); };
-    }
-
-    private void ToggleWindow()
-    {
-        if (UIHelper is { IsOpen: true })
-            UIHelper.CloseWindow();
-        else
-            Open();
     }
 
     /// <summary>

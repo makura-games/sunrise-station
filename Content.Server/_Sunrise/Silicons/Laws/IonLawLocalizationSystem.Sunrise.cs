@@ -1,6 +1,6 @@
 using System.Globalization;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Пространство имён vanilla-системы сохраняется для partial-расширения.
 namespace Content.Server.Silicons.Laws;
 
 public sealed partial class IonLawLocalizationSystem
@@ -35,13 +35,13 @@ public sealed partial class IonLawLocalizationSystem
 
     private void RegisterFallbackIonFunctions(CultureInfo defaultCulture)
     {
-        foreach (var culture in Loc.GetFoundCultures())
+        foreach (var culture in _loc.GetFoundCultures())
         {
-            if (!Loc.HasCulture(culture) || culture.Name == defaultCulture.Name)
+            if (!_loc.HasCulture(culture) || culture.Name == defaultCulture.Name)
                 continue;
 
             foreach (var functionName in IonFunctionNames)
-                Loc.AddFunction(culture, functionName, _ => GetIonLawValue(functionName));
+                _loc.AddFunction(culture, functionName, _ => GetIonLawValue(functionName));
         }
     }
 }

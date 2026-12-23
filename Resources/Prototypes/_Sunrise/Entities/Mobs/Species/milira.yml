@@ -36,7 +36,9 @@
   - type: Interactions
   - type: WingToggle
   - type: MoodVisuals
-    marking: SunriseMiliraHalo
+    sprite:
+      sprite: _Sunrise/Mobs/Effects/Milira/mood.rsi
+      state: mood_neutral
     moodStates:
       Insane: mood_bad
       Horrible: mood_bad
@@ -49,18 +51,17 @@
       Exceptional: mood_great
       Perfect: mood_great
       Dead: mood_dead
+  - type: Hunger
   - type: Icon
     sprite: _Sunrise/Mobs/Species/Milira/parts.rsi
     state: full
-  - type: SatiationDamage
-    satiations:
-      Thirst:
-        thresholds:
-          Dead:
-            types:
-              Bloodloss: 0.5
-              Asphyxiation: 0.5
+  - type: Thirst
+    dehydrationDamage:
+      types:
+        Bloodloss: 0.5
+        Asphyxiation: 0.5
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatMilira
       amount: 5
@@ -69,7 +70,8 @@
   - type: SunriseHumanoidProfile
   - type: SunriseHumanoidBaseLayers
   - type: Temperature
-    temperature: 310.15
+    currentTemperature: 310.15
+    specificHeat: 42
   - type: TemperatureDamage
     heatDamageThreshold: 313
     coldDamageThreshold: 230
@@ -82,7 +84,10 @@
   - type: Stamina
     baseCritThreshold: 100 # не убавляйте милирам стамину в угоду баланса
   - type: Vocal
-    emoteSounds: MaleHuman
+    sounds:
+      Male: MaleHuman
+      Female: FemaleHuman
+      Unsexed: MaleHuman
   - type: Damageable
     damageModifierSet: Milira
   - type: FootprintEmitter
@@ -106,5 +111,7 @@
   - type: SunriseHumanoidProfile
   - type: SunriseHumanoidBaseLayers
   - type: MoodVisuals
-    marking: SunriseMiliraHalo
-    visibleWithoutMood: true
+    sprite:
+      sprite: _Sunrise/Mobs/Effects/Milira/mood.rsi
+      state: mood_neutral
+

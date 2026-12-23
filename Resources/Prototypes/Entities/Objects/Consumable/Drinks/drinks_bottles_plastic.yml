@@ -1,8 +1,8 @@
 - type: entity
   abstract: true
-  parent: [ DrinkBaseMaterialPlastic, SolutionNormal, DrinkBase, DrinkBaseOpenable ]
-  id: DrinkBottlePlasticBase
-  suffix:
+  parent: [ DrinkBaseMaterialPlastic, DrinkBase, DrinkBaseOpenable ]
+  id: DrinkBottlePlasticBaseFull
+  suffix: Full
   components:
   - type: Item
     size: Normal
@@ -12,6 +12,10 @@
     closeable: true
     closeSound:
       collection: bottleCloseSounds
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 100
   - type: Sprite
     sprite: Objects/Consumable/Drinks/generic_jug.rsi # fallback to generic plastic jug
   - type: TrashOnSolutionEmpty
@@ -20,40 +24,36 @@
     tags:
     - DrinkBottle # Needed to fit in the soda dispenser, needs a better name
 
-# Empty
-
-- type: entity
-  parent: [DrinkVisualsOpenable, SolutionLarge, DrinkBottlePlasticBase]
-  id: CustomDrinkJug
-  name: beverage jug
-  description: A jug for storing custom made drinks.
-  components:
-  - type: Item
-    size: Large
-    shape:
-    - 0,0,1,3
-
 - type: entity
   abstract: true
-  parent: CustomDrinkJug
-  id: CustomDrinkJugFilled
-  name: beverage jug
-  suffix: Full
-
-# Small Plastic Bottles
-
-- type: entity
-  abstract: true
-  parent: [SolutionSmall, DrinkBottlePlasticBase]
+  parent: DrinkBottlePlasticBaseFull
   id: DrinkBottlePlasticSmallBaseFull
-  suffix: Full
   components:
   - type: Item
     size: Small
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
   - type: Sprite
     sprite: Objects/Consumable/Drinks/waterbottle.rsi # fallback
   - type: FitsInDispenser
     solution: drink
+
+# Empty
+
+- type: entity
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
+  id: CustomDrinkJug
+  name: beverage jug
+  description: A jug for storing custom made drinks.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 150
+
+# Small Plastic Bottles
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottlePlasticSmallBaseFull]
@@ -61,23 +61,18 @@
   name: water bottle
   description: Simple clean water of unknown origin. You think that maybe you dont want to know it.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Water
-        Quantity: 60
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        reagents:
+        - ReagentId: Water
+          Quantity: 30
   - type: Sprite
     sprite: Objects/Consumable/Drinks/waterbottle.rsi
   - type: Label
-    localizedLabel: reagent-name-water
+    currentLabel: reagent-name-water
 
 # Large Plastic Bottles
-
-- type: entity
-  abstract: true
-  parent: DrinkBottlePlasticBase
-  id: DrinkBottlePlasticBaseFull
-  suffix: Full
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottlePlasticBaseFull]
@@ -85,13 +80,14 @@
   name: Space Cola bottle
   description: Cola. In spaaace!
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Cola
-        Quantity: 120
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        reagents:
+        - ReagentId: Cola
+          Quantity: 100
   - type: Label
-    localizedLabel: reagent-name-cola
+    currentLabel: reagent-name-cola
   - type: Sprite
     sprite: Objects/Consumable/Drinks/colabottle.rsi
 
@@ -101,13 +97,14 @@
   name: Space Solar Wind bottle
   description: Blows right through you like a solar wind.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: SpaceMountainWind
-        Quantity: 120
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        reagents:
+        - ReagentId: SpaceMountainWind
+          Quantity: 100
   - type: Label
-    localizedLabel: reagent-name-space-mountain-wind
+    currentLabel: reagent-name-space-mountain-wind
   - type: Sprite
     sprite: Objects/Consumable/Drinks/space_mountain_wind_bottle.rsi
 
@@ -117,13 +114,14 @@
   name: Space-Up bottle
   description: Tastes like a hull breach in your mouth.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: SpaceUp
-        Quantity: 120
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        reagents:
+        - ReagentId: SpaceUp
+          Quantity: 100
   - type: Label
-    localizedLabel: reagent-name-space-up
+    currentLabel: reagent-name-space-up
   - type: Sprite
     sprite: Objects/Consumable/Drinks/space-up_bottle.rsi
 
@@ -133,15 +131,17 @@
   name: soda water bottle
   description: Like water, but angry!
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: SodaWater
-        Quantity: 120
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 100
+        reagents:
+        - ReagentId: SodaWater
+          Quantity: 100
   - type: Sprite
     sprite: Objects/Consumable/Drinks/sodawater-bottle.rsi
   - type: Label
-    localizedLabel: reagent-name-soda-water
+    currentLabel: reagent-name-soda-water
 
 - type: entity
   parent: [DrinkVisualsAllFilled, DrinkBottlePlasticBaseFull]
@@ -149,210 +149,239 @@
   name: tonic water bottle
   description: Like soda water, but angrier maybe? Often sweeter.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: TonicWater
-        Quantity: 120
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 100
+        reagents:
+        - ReagentId: TonicWater
+          Quantity: 100
   - type: Sprite
     sprite: Objects/Consumable/Drinks/tonic-bottle.rsi
   - type: Label
-    localizedLabel: reagent-name-tonic-water
-
-# Large
+    currentLabel: reagent-name-tonic-water
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
+  id: DrinkEnergyDrinkJug
+  name: Red Bool jug
+  description: A jug of Red Bool, with enough caffeine to kill a whole station.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 100
+        reagents:
+        - ReagentId: EnergyDrink
+          Quantity: 100
+  - type: Label
+    currentLabel: reagent-name-energy-drink
+  # TODO new sprite
+
+# Xtra large
+# TODO these have too much volume
+
+- type: entity
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkSugarJug
   name: sugar jug
   suffix: For Drinks, Full
   description: Some people put this in their coffee...
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Sugar
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: Sugar
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-sugar
+    currentLabel: reagent-name-sugar
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkLemonLimeJug
   name: Smite jug
   description: A dual citrus sensation.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: LemonLime
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: LemonLime
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-lemon-lime
+    currentLabel: reagent-name-lemon-lime
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkMeadJug
   name: mead jug
   description: Storing mead in a plastic jug should be a crime.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Mead
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 150
+        reagents:
+        - ReagentId: Mead
+          Quantity: 150
   - type: Label
-    localizedLabel: reagent-name-mead
+    currentLabel: reagent-name-mead
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkIceJug
   name: ice jug
   description: Stubborn water. Pretty cool.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Ice
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: Ice
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-ice
+    currentLabel: reagent-name-ice
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkCoconutWaterJug
   name: coconut water jug
   description: It's on the inside of the coconut that counts.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: CoconutWater
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: CoconutWater
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-coconut-water
+    currentLabel: reagent-name-coconut-water
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkCoffeeJug
   name: coffee jug
   description: Wake up juice, of the heated kind.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Coffee
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: Coffee
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-coffee
+    currentLabel: reagent-name-coffee
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkTeaJug
   name: tea jug
   description: The drink of choice for the Bri'ish and hipsters.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Tea
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: Tea
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-tea
+    currentLabel: reagent-name-tea
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkGreenTeaJug
   name: green tea jug
   description: It's like tea... but green! great for settling the stomach.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: GreenTea
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: GreenTea
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-green-tea
+    currentLabel: reagent-name-green-tea
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkIcedTeaJug
   name: iced tea jug
   description: For when the regular tea is too hot for you. Boohoo.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: IcedTea
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: IcedTea
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-iced-tea
+    currentLabel: reagent-name-iced-tea
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkDrGibbJug
   name: Dr. Gibb jug
   description: 42 different flavours... in a jug!
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: DrGibb
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: DrGibb
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-dr-gibb
+    currentLabel: reagent-name-dr-gibb
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkRootBeerJug
   name: root beer jug
   description: This drink makes Australians giggle.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: RootBeer
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: RootBeer
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-root-beer
+    currentLabel: reagent-name-root-beer
   # TODO new sprite
 
 - type: entity
-  parent: CustomDrinkJugFilled
+  parent: [DrinkVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: DrinkWaterMelonJuiceJug
   name: watermelon juice jug
   description: May include leftover seeds.
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: JuiceWatermelon
-        Quantity: 240
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: JuiceWatermelon
+          Quantity: 300
   - type: Label
-    localizedLabel: reagent-name-juice-watermelon
-  # TODO new sprite
-
-- type: entity
-  parent: CustomDrinkJugFilled
-  id: DrinkEnergyDrinkJug
-  name: Red Bool jug
-  description: A jug of Red Bool, with enough caffeine to kill a whole station.
-  components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: EnergyDrink
-        Quantity: 240
-  - type: Label
-    localizedLabel: reagent-name-energy-drink
+    currentLabel: reagent-name-juice-watermelon
   # TODO new sprite

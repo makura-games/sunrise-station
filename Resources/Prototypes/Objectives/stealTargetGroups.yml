@@ -232,7 +232,7 @@
   id: FireAxe
   name: steal-target-groups-fire-axe
   sprite:
-    sprite: _Sunrise/Objects/Weapons/Melee/fireaxe.rsi # Sunrise-Edit - используем респрайт форка.
+    sprite: Objects/Weapons/Melee/fireaxe.rsi
     state: icon
 
 - type: stealTargetGroup
@@ -311,7 +311,7 @@
   id: FaxMachineCaptain
   name: steal-target-groups-fax-machine-captain
   sprite:
-    sprite: _Sunrise/Structures/Machines/fax_machine.rsi # Sunrise-Edit
+    sprite: Structures/Machines/fax_machine.rsi
     state: icon
 
 - type: stealTargetGroup

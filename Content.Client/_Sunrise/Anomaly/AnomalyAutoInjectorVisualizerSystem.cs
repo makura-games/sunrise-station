@@ -5,9 +5,9 @@ using Robust.Shared.GameObjects;
 
 namespace Content.Client._Sunrise.Anomaly;
 
-public sealed partial class AnomalyAutoInjectorVisualizerSystem : EntitySystem
+public sealed class AnomalyAutoInjectorVisualizerSystem : EntitySystem
 {
-    [Dependency] private SpriteSystem _spriteSystem = default!;
+    [Dependency] private readonly SpriteSystem _spriteSystem = default!;
 
     public override void Initialize()
     {

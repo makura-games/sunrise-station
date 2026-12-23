@@ -31,50 +31,50 @@
     # Ores
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockIron
-      count: 50
+      entity: SunriseVGRoidIronRockIronCrabChance # Sunrise-edit
+      count: 30 # Sunrise-edit
       minGroupSize: 10
       maxGroupSize: 15
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockCoal
-      count: 50
+      entity: SunriseVGRoidIronRockCoalCrabChance # Sunrise-edit
+      count: 30 # Sunrise-edit
       minGroupSize: 8
       maxGroupSize: 12
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockQuartz
-      count: 50
+      entity: SunriseVGRoidIronRockQuartzCrabChance # Sunrise-edit
+      count: 30 # Sunrise-edit
       minGroupSize: 10
       maxGroupSize: 15
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockSalt
-      count: 25
+      entity: SunriseVGRoidIronRockSaltCrabChance # Sunrise-edit
+      count: 10 # Sunrise-edit
       minGroupSize: 8
       maxGroupSize: 12
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockGold
-      count: 40
+      entity: SunriseVGRoidIronRockGoldCrabChance # Sunrise-edit
+      count: 25 # Sunrise-edit
       minGroupSize: 8
       maxGroupSize: 12
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockSilver
-      count: 40
+      entity: SunriseVGRoidIronRockSilverCrabChance # Sunrise-edit
+      count: 25 # Sunrise-edit
       minGroupSize: 8
       maxGroupSize: 12
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockPlasma
-      count: 35
+      entity: SunriseVGRoidIronRockPlasmaCrabChance # Sunrise-edit
+      count: 15
       minGroupSize: 4
       maxGroupSize: 8
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockUranium
-      count: 35
+      entity: SunriseVGRoidIronRockUraniumCrabChance # Sunrise-edit
+      count: 20 # Sunrise-edit
       minGroupSize: 4
       maxGroupSize: 8
     - !type:OreDunGen
@@ -85,8 +85,8 @@
       maxGroupSize: 3
     - !type:OreDunGen
       replacement: IronRock
-      entity: IronRockDiamond
-      count: 15
+      entity: SunriseVGRoidIronRockDiamondCrabChance # Sunrise-edit
+      count: 10
       minGroupSize: 1
       maxGroupSize: 2
     - !type:OreDunGen
@@ -95,6 +95,74 @@
       count: 60 # you don't really hit it on purpose so it should be common
       minGroupSize: 1
       maxGroupSize: 1
+      # Sunrise-start
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockIronCrab
+      count: 8
+      minGroupSize: 2
+      maxGroupSize: 3
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockCoalCrab
+      count: 8
+      minGroupSize: 1
+      maxGroupSize: 2
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockQuartzCrab
+      count: 8
+      minGroupSize: 2
+      maxGroupSize: 4
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockGoldCrab
+      count: 5
+      minGroupSize: 2
+      maxGroupSize: 3
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockSilverCrab
+      count: 5
+      minGroupSize: 2
+      maxGroupSize: 3
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: SunriseVGRoidIronRockBananiumCrabChance
+      count: 3
+      minGroupSize: 1
+      maxGroupSize: 3
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockBananiumCrab
+      count: 3
+      minGroupSize: 1
+      maxGroupSize: 3
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockSaltCrab
+      count: 8
+      minGroupSize: 3
+      maxGroupSize: 8
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockPlasmaCrab
+      count: 8
+      minGroupSize: 2
+      maxGroupSize: 8
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockDiamondCrab
+      count: 3
+      minGroupSize: 1
+      maxGroupSize: 2
+    - !type:OreDunGen
+      replacement: IronRock
+      entity: IronRockUraniumCrab
+      count: 5
+      minGroupSize: 1
+      maxGroupSize: 3
+      # Sunrise-end
 
 # Configs
 - type: dungeonConfig
@@ -155,29 +223,37 @@
   - !type:EntityTableDunGen
     minCount: 25
     maxCount: 40
+    # Sunrise-Start
     perDungeon: true
     ignoreReserved: true
+    # Sunrise-Start
     table: !type:NestedSelector
       tableId: SalvageScrapSpawnerCommon
   - !type:EntityTableDunGen
     minCount: 30
     maxCount: 40
+    # Sunrise-Start
     perDungeon: true
     ignoreReserved: true
+    # Sunrise-Start
     table: !type:NestedSelector
       tableId: SalvageScrapSpawnerValuable
   - !type:EntityTableDunGen
     minCount: 30
     maxCount: 45
+    # Sunrise-Start
     perDungeon: true
     ignoreReserved: true
+    # Sunrise-Start
     table: !type:NestedSelector
       tableId: SalvageTreasureSpawnerCommon
   - !type:EntityTableDunGen
     minCount: 30
     maxCount: 45
+    # Sunrise-Start
     perDungeon: true
     ignoreReserved: true
+    # Sunrise-Start
     table: !type:NestedSelector
       tableId: SalvageTreasureSpawnerValuable
   - !type:MobsDunGen
@@ -189,7 +265,7 @@
   id: VGRoidExteriorDungeonsMobs
   table: !type:GroupSelector
     children:
-    - id: SalvageSpawnerMobMiningAsteroid
+    - id: SalvageSpawnerMobMiningAsteroidTurret # Sunrise-Edit
       amount: 1
 
 #- type: dungeonConfig

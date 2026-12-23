@@ -1,5 +1,5 @@
 ---
-name: ss14-ecs-prototypes
+name: SS14 ECS Prototypes
 description: YAML prototypes in Space Station 14 — entity definitions, field inheritance, prototype classes, YAML linter, naming conventions, and localization
 ---
 
@@ -13,7 +13,7 @@ If the naming example differs from `ss14-naming-conventions`, use `ss14-naming-c
 
 ## What is Prototype
 
-A prototype is a YAML data definition that the engine loads upon initialization. Prototypes describe entities, recipes, reagents, and other game objects. Entity prototypes determine what components and with what values the entity will have when created.
+A prototype is a YAML data definition that the engine loads upon initialization. Prototypes describe entities, recipes, reagents, and other game objects. Entity prototypes determine what components and with what values ​​the entity will have when created.
 
 ## ID format - quick reminder (see ss14-naming-conventions)
 
@@ -303,7 +303,7 @@ public sealed partial class MyInheritingPrototype : IPrototype, IInheritingProto
 [Prototype(loadPriority: -1)]      // Download priority
 ```
 
-The type `type` in YAML is calculated from the class name: `MyTriggerPrototype` → `MyTrigger` (the `Prototype` suffix is discarded).
+The type `type` in YAML is calculated from the class name: `MyTriggerPrototype` → `MyTrigger` (the `Prototype` suffix is ​​discarded).
 
 ## Links to prototypes in code
 
@@ -317,7 +317,7 @@ public EntProtoId SpawnEntity = "DefaultEntity";
 public ProtoId<DamageModifierSetPrototype> DamageModifier = "Default";
 
 // Getting a prototype in the system
-[Dependency] private IPrototypeManager _proto = default!;
+[Dependency] private readonly IPrototypeManager _proto = default!;
 
 var proto = _proto.Index<MyPrototype>("protoId");
 if (_proto.TryIndex<MyPrototype>("protoId", out var proto))

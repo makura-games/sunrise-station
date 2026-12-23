@@ -75,12 +75,11 @@ public sealed partial class MappingAccessOverlay : Overlay
         IResourceCache resourceCache,
         IUserInterfaceManager uiManager,
         MappingAccessReaderResolver readerResolver,
-        MappingAccessTightBounds tightBounds,
-        EntityQuery<PhysicsComponent> physicsQuery)
+        MappingAccessTightBounds tightBounds)
     {
         _ent = entityManager;
         _entityLookup = entityLookup;
-        _physicsQuery = physicsQuery;
+        _physicsQuery = _ent.GetEntityQuery<PhysicsComponent>();
         _readerResolver = readerResolver;
         _spriteSystem = spriteSystem;
         _tightBounds = tightBounds;

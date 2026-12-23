@@ -3,9 +3,9 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.NewLife
 {
-    public abstract partial class SharedNewLifeSystem : EntitySystem
+    public abstract class SharedNewLifeSystem : EntitySystem
     {
-        [Dependency] protected SharedPopupSystem Popup = default!;
+        [Dependency] protected readonly SharedPopupSystem Popup = default!;
 
         public override void Initialize()
         {

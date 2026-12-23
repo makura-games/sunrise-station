@@ -1,3 +1,4 @@
+# © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 - type: entity
   parent: BaseSpeciesAppearance
   id: AppearanceHumanoidXeno
@@ -43,14 +44,15 @@
     maxSaturation: 50
     minSaturation: 40
   - type: Vocal
-    emoteSounds: XenoHumanoid
-  - type: PermanentStatusEffects
-    statusEffects:
-    - StatusEffectPressureImmunity
+    sounds:
+      Male: XenoHumanoid
+      Female: XenoHumanoid
+      Unsexed: XenoHumanoid
+  - type: PressureImmunity
   - type: TypingIndicator
     proto: alien
   - type: Temperature
-    temperature: 310.15
+    currentTemperature: 310.15
   - type: TemperatureDamage
     coldDamage:
       types:
@@ -83,9 +85,8 @@
         Quantity: 300
   - type: ProtectedFromStepTriggers
   - type: Damageable
-    damageModifierSet: Xenomorph
-  - type: Injurable
     damageContainer: Biological
+    damageModifierSet: Xenomorph
   - type: MovementSpeedModifier
     baseWalkSpeed: 3
     baseSprintSpeed: 4
@@ -137,31 +138,26 @@
       sprite: Objects/Misc/handcuffs.rsi
       state: body-overlay-2
       visible: false
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: SunriseFastHunger
-      Thirst:
-        prototype: SunriseFastThirst
-  - type: SatiationDamage
-    satiations:
-      Thirst:
-        thresholds:
-          Dead:
-            types:
-              Bloodloss: 0.5
-              Asphyxiation: 0.5
-              Caustic: 0.05
+  - type: Hunger
+    baseDecayRate: 0.08
+  - type: Thirst
+    baseDecayRate: 0.15
+    dehydrationDamage:
+      types:
+        Bloodloss: 0.5
+        Asphyxiation: 0.5
+        Caustic: 0.05
   - type: Icon # It will not have an icon in the adminspawn menu without this. Body parts seem fine for whatever reason.
     sprite: _Sunrise/Mobs/Species/HumanoidXeno/parts.rsi
     state: full
   - type: Perishable
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatXeno
       amount: 5
   - type: Inventory
-    speciesId: human
+    speciesId: reptilian
     templateId: humanoidxeno
     femaleDisplacements:
       jumpsuit:
@@ -289,7 +285,7 @@
   - type: SunriseHumanoidProfile
   - type: SunriseHumanoidBaseLayers
   - type: Inventory
-    speciesId: human
+    speciesId: reptilian
     templateId: humanoidxeno
     femaleDisplacements:
       jumpsuit:

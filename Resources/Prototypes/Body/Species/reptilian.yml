@@ -54,7 +54,6 @@
 - type: entity
   parent: BaseSpeciesAppearance
   id: AppearanceReptilian
-  categories: [ HideSpawnMenu ]
   name: reptilian appearance
   components:
   - type: Inventory
@@ -177,6 +176,7 @@
   - type: Puller
     needsHands: false
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatUnath
       amount: 5
@@ -187,12 +187,11 @@
     allowedEmotes: ['Thump']
   - type: TypingIndicator
     proto: lizard
-  - type: CreamPied
-    sprite:
-      sprite: Effects/creampie.rsi
-      state: creampie_lizard
   - type: Vocal
-    emoteSounds: MaleReptilian
+    sounds:
+      Male: MaleReptilian
+      Female: FemaleReptilian
+      Unsexed: MaleReptilian
   - type: BodyEmotes
     soundsId: ReptilianBodyEmotes
   - type: Damageable
@@ -205,8 +204,11 @@
     damage:
       types:
         Slash: 5
+  - type: Temperature
+    currentTemperature: 310.15
+    specificHeat: 42
   - type: TemperatureDamage
-    heatDamageThreshold: 321.15
+    heatDamageThreshold: 400
     coldDamageThreshold: 285
     coldDamage:
       types:
@@ -236,7 +238,7 @@
   # Sunrise end
 
 - type: entity
-  parent: OrganBaseOrganic
+  parent: OrganBase
   id: OrganReptilian
   abstract: true
   suffix: Reptilian

@@ -2,5 +2,5 @@ ent-MobParadox = пространственно-временной парадо�
     .desc = Большой клубок хлипко-вобблого, таймиво-вимового вещества.
 ent-MobParadoxTimed = { ent-MobParadox }
     .desc = { ent-MobParadox.desc }
-ent-ParadoxCloneDummy = парадоксальный клон
+ent-ParadoxCloneDummy = Парадоксальный клон
     .desc = { "" }

@@ -1,5 +1,5 @@
-ent-ActionToggleWings = расправить крылья
+ent-ActionToggleWings = Расправить крылья
     .desc = Расправить или сложить свои крылья. На вас не должно быть верхней одежды.
 
-ent-ActionToggleFlight = взмахнуть крыльями
+ent-ActionToggleFlight = Взмахнуть крыльями
     .desc = Перейти в полёт, увеличивая скорость ценой выносливости.

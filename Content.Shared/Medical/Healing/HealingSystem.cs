@@ -3,6 +3,7 @@ using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using System.Linq;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage.Components;
@@ -23,19 +24,19 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Medical.Healing;
 
-public sealed partial class HealingSystem : EntitySystem
+public sealed class HealingSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedStackSystem _stacks = default!;
-    [Dependency] private SharedInteractionSystem _interactionSystem = default!;
-    [Dependency] private MobThresholdSystem _mobThresholdSystem = default!;
-    [Dependency] private SharedPopupSystem _popupSystem = default!;
-    [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly SharedBloodstreamSystem _bloodstreamSystem = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedStackSystem _stacks = default!;
+    [Dependency] private readonly SharedInteractionSystem _interactionSystem = default!;
+    [Dependency] private readonly MobStateSystem _mobStateSystem = default!;//Sunrise-Edit
+    [Dependency] private readonly MobThresholdSystem _mobThresholdSystem = default!;
+    [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
 
     public override void Initialize()
     {
@@ -55,12 +56,9 @@ public sealed partial class HealingSystem : EntitySystem
         if (!TryComp(args.Used, out HealingComponent? healing))
             return;
 
-        if (!TryComp<InjurableComponent>(target, out var injurable))
-            return;
-
         if (healing.DamageContainers is not null &&
-            injurable.DamageContainer is not null &&
-            !healing.DamageContainers.Contains(injurable.DamageContainer.Value))
+            target.Comp.DamageContainerID is not null &&
+            !healing.DamageContainers.Contains(target.Comp.DamageContainerID.Value))
         {
             return;
         }
@@ -77,7 +75,7 @@ public sealed partial class HealingSystem : EntitySystem
                 var popup = (args.User == target.Owner)
                     ? Loc.GetString("medical-item-stop-bleeding-self")
                     : Loc.GetString("medical-item-stop-bleeding", ("target", Identity.Entity(target.Owner, EntityManager)));
-                _popupSystem.PopupEntity(popup, target, args.User);
+                _popupSystem.PopupClient(popup, target, args.User);
             }
         }
 
@@ -100,7 +98,7 @@ public sealed partial class HealingSystem : EntitySystem
                 dontRepeat = true;
         }
         // Starlight start
-        else if (healing.SolutionDrain)
+        else if (healing.SolutionDrain && TryComp<SolutionContainerManagerComponent>(args.Used, out var solutionManager))
         {
             Entity<SolutionComponent>? solutionEntity = null;
             if (_solutionContainerSystem.ResolveSolution(args.Used.Value, "injector", ref solutionEntity, out var solution))
@@ -149,7 +147,7 @@ public sealed partial class HealingSystem : EntitySystem
 
         if (!args.Repeat)
         {
-            _popupSystem.PopupEntity(Loc.GetString("medical-item-finished-using", ("item", args.Used)), target.Owner, args.User);
+            _popupSystem.PopupClient(Loc.GetString("medical-item-finished-using", ("item", args.Used)), target.Owner, args.User);
             return;
         }
 
@@ -215,12 +213,9 @@ public sealed partial class HealingSystem : EntitySystem
         if (!Resolve(target, ref target.Comp, false))
             return false;
 
-        if (!TryComp<InjurableComponent>(target, out var injurable))
-            return false;
-
         if (healing.Comp.DamageContainers is not null &&
-            injurable.DamageContainer is not null &&
-            !healing.Comp.DamageContainers.Contains(injurable.DamageContainer.Value))
+            target.Comp.DamageContainerID is not null &&
+            !healing.Comp.DamageContainers.Contains(target.Comp.DamageContainerID.Value))
         {
             return false;
         }
@@ -234,13 +229,13 @@ public sealed partial class HealingSystem : EntitySystem
         //Sunrise-Start
         if (TryComp<MobStateComponent>(target.Owner, out var state))
         {
-            if (!healing.Comp.WorksOnTheDead && _mobState.IsDead(target.Owner, state))
+            if (!healing.Comp.WorksOnTheDead && _mobStateSystem.IsDead(target.Owner, state))
                 return false;
         }
         //Sunrise-End
 
         // Starlight start
-        if (healing.Comp.SolutionDrain)
+        if (healing.Comp.SolutionDrain && TryComp<SolutionContainerManagerComponent>(healing.Owner, out var solutionManager))
         {
             Entity<SolutionComponent>? solutionEntity = null;
             if (_solutionContainerSystem.ResolveSolution(healing.Owner, "injector", ref solutionEntity, out var solution))
@@ -257,7 +252,7 @@ public sealed partial class HealingSystem : EntitySystem
         // Starlight end
         if (!HasDamage(healing, target!))
         {
-            _popupSystem.PopupEntity(Loc.GetString("medical-item-cant-use", ("item", healing.Owner)), healing, user);
+            _popupSystem.PopupClient(Loc.GetString("medical-item-cant-use", ("item", healing.Owner)), healing, user);
             return false;
         }
 

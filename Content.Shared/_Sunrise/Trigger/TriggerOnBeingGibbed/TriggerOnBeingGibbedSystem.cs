@@ -3,9 +3,9 @@ using Content.Shared.Trigger.Systems;
 
 namespace Content.Shared._Sunrise.Trigger.TriggerOnBeingGibbed;
 
-public sealed partial class TriggerOnBeingGibbedSystem : EntitySystem
+public sealed class TriggerOnBeingGibbedSystem : EntitySystem
 {
-    [Dependency] private TriggerSystem _trigger = default!;
+    [Dependency] private readonly TriggerSystem _trigger = default!;
 
     public override void Initialize()
     {

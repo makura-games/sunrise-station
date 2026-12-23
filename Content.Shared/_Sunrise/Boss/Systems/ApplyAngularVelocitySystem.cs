@@ -1,4 +1,4 @@
-using Content.Shared._Sunrise.Boss.Components;
+﻿using Content.Shared._Sunrise.Boss.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 
@@ -7,9 +7,9 @@ namespace Content.Shared._Sunrise.Boss.Systems;
 /// <summary>
 /// This handles...
 /// </summary>
-public sealed partial class ApplyAngularVelocitySystem : EntitySystem
+public sealed class ApplyAngularVelocitySystem : EntitySystem
 {
-    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
 
     /// <inheritdoc/>
     public override void Initialize()

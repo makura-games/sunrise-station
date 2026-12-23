@@ -1,13 +1,15 @@
 using System.Text;
 using Content.Server._Sunrise.Speech.Components;
+using Content.Server.Speech;
+using Content.Server.Speech.Components;
+using Content.Server.Speech.EntitySystems;
 using Content.Shared.Speech;
-using Content.Shared.Speech.EntitySystems;
 
 namespace Content.Server._Sunrise.Speech.EntitySystems;
 
-public sealed partial class ItalianAccentSystem : EntitySystem
+public sealed class ItalianAccentSystem : EntitySystem
 {
-    [Dependency] private ReplacementAccentSystem _replacement = default!;
+    [Dependency] private readonly ReplacementAccentSystem _replacement = default!;
     public override void Initialize()
     {
         SubscribeLocalEvent<ItalianAccentComponent, AccentGetEvent>(OnAccent);
@@ -18,7 +20,7 @@ public sealed partial class ItalianAccentSystem : EntitySystem
         return _replacement.ApplyReplacements(message, "italian");
     }
 
-    private void OnAccent(Entity<ItalianAccentComponent> ent, ref AccentGetEvent args)
+    private void OnAccent(EntityUid uid, ItalianAccentComponent component, AccentGetEvent args)
     {
         args.Message = Accentuate(args.Message);
     }

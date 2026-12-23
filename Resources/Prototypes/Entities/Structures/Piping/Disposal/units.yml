@@ -1,77 +1,34 @@
 - type: entity
   abstract: true
-  parent: [ BaseMachinePowered, StructureHealthMachineWeak ]
   id: DisposalUnitBase
+  parent: BaseMachinePowered
   description: A pneumatic waste disposal unit.
   placement:
     mode: SnapgridCenter
     snap:
     - Disposal
   components:
-  - type: DisposalUnit
-    container:
-      occludes: true
-      showEnts: false
-      ents: []
-    whitelist:
-      components:
-      - Item
-      - Body
   - type: Climbable
     vaultable: false
   - type: Sprite
     sprite: Structures/Piping/disposal.rsi
     layers:
-    - map: [ "enum.DisposalUnitVisualLayers.Base" ]
-      state: disposal
-    - map: [ "enum.DisposalUnitVisualLayers.OverlayFlushing" ]
-      state: disposal
-      visible: false
-    - map: [ "enum.DisposalUnitVisualLayers.OverlayCharging" ]
-      state: dispover-ready
-    - map: [ "enum.DisposalUnitVisualLayers.OverlayFull" ]
-      state: dispover-full
-      visible: false
-    - map: [ "enum.DisposalUnitVisualLayers.OverlayEngaged" ]
-      state: dispover-handle
-      visible: false
-  - type: GenericVisualizer
-    visuals:
-      enum.DisposalUnitVisuals.IsReady:
-        enum.DisposalUnitVisualLayers.Base:
-          True: { state: disposal }
-          False: { state: disposal-charging }
-      enum.DisposalUnitVisuals.IsFlushing:
-        enum.DisposalUnitVisualLayers.OverlayFlushing:
-          True: { visible: true }
-          False: { visible: false }
-      enum.DisposalUnitVisuals.IsEngaged:
-        enum.DisposalUnitVisualLayers.OverlayEngaged:
-          True: { visible: true }
-          False: { visible: false }
-      enum.DisposalUnitVisuals.IsCharging:
-        enum.DisposalUnitVisualLayers.OverlayCharging:
-          True: { state: dispover-charge, visible: true }
-          False: { state: dispover-ready, visible: true }
-      enum.DisposalUnitVisuals.IsFull:
-        enum.DisposalUnitVisualLayers.OverlayFull:
-          True: { visible: true }
-          False: { visible: false }
-      enum.PowerDeviceVisuals.Powered:
-        enum.DisposalUnitVisualLayers.OverlayCharging:
-          False: { visible: false }
-        enum.DisposalUnitVisualLayers.OverlayFull:
-          False: { visible: false }
-      enum.AnchorVisuals.Anchored:
-        enum.DisposalUnitVisualLayers.Base:
-          True: { state: disposal }
-          False: { state: condisposal }
-        enum.DisposalUnitVisualLayers.OverlayEngaged:
-          False: { visible: false }
-        enum.DisposalUnitVisualLayers.OverlayCharging:
-          False: { visible: false }
-        enum.DisposalUnitVisualLayers.OverlayFull:
-          False: { visible: false }
+    - state: condisposal
+      map: [ "enum.DisposalUnitVisualLayers.Unanchored" ]
+    - state: disposal
+      map: [ "enum.DisposalUnitVisualLayers.Base" ]
+    - state: disposal-charging
+      map: [ "enum.DisposalUnitVisualLayers.BaseCharging" ]
+    - state: disposal-flush
+      map: [ "enum.DisposalUnitVisualLayers.OverlayFlush" ]
+    - state: dispover-charge
+      map: [ "enum.DisposalUnitVisualLayers.OverlayCharging" ]
+    - state: dispover-ready
+      map: [ "enum.DisposalUnitVisualLayers.OverlayReady" ]
+    - state: dispover-full
+      map: [ "enum.DisposalUnitVisualLayers.OverlayFull" ]
+    - state: dispover-handle
+      map: [ "enum.DisposalUnitVisualLayers.OverlayEngaged" ]
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -85,14 +42,20 @@
         - MachineMask
         layer:
         - MachineLayer
-  - type: Damageable
-    damageModifierSet: PlasticMod
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
         damage: 100
       behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
@@ -100,17 +63,9 @@
             volume: -6
       - !type:SpawnEntitiesBehavior
         spawn:
-          SheetPlastic1:
-            min: 0
-            max: 1
           SheetSteel1:
-            min: 0
+            min: 1
             max: 1
-      - !type:EmptyContainersBehaviour
-        containers:
-        - DisposalUnitComponent
-      - !type:ChangeConstructionNodeBehavior
-        node: frame
   - type: Appearance
   - type: UserInterface
     interfaces:
@@ -118,15 +73,10 @@
         type: DisposalUnitBoundUserInterface
   - type: ContainerContainer
     containers:
-      DisposalUnitComponent: !type:Container
+      disposals: !type:Container
   - type: StaticPrice
     price: 70
   - type: PowerSwitch
-  - type: ApcPowerReceiver
-    powerLoad: 5
-  - type: PowerState
-    idlePowerDraw: 5
-    workingPowerDraw: 1000
   # Sunrise-Edit-Start
   - type: StationAiWhitelist
     enabled: false
@@ -144,8 +94,9 @@
   - type: Construction
     graph: DisposalMachine
     node: disposal_unit
+  - type: DisposalUnit
   - type: ThrowInsertContainer
-    containerId: DisposalUnitComponent
+    containerId: disposals
     probability: 0.67
   - type: UserInterface
     interfaces:
@@ -164,62 +115,28 @@
   components:
   - type: Sprite
     sprite: Structures/Piping/disposal.rsi
+    snapCardinals: true
     layers:
-    - map: [ "enum.DisposalUnitVisualLayers.Base" ]
-      state: mailing
-    - map: [ "enum.DisposalUnitVisualLayers.OverlayCharging" ]
-      state: mailing-charging
-      visible: false
-    - map: [ "enum.DisposalUnitVisualLayers.OverlayFull" ]
-      state: mailing-full
-      visible: false
-    - map: [ "enum.DisposalUnitVisualLayers.OverlayFlushing" ]
-      state: mailing-flush
-      visible: false
-    - map: [ "enum.DisposalUnitVisualLayers.OverlayEngaged" ]
-      state: mailover-handle
-  - type: GenericVisualizer
-    visuals:
-      enum.DisposalUnitVisuals.IsFlushing:
-        enum.DisposalUnitVisualLayers.OverlayFlushing:
-          True: { visible: true }
-          False: { visible: false }
-      enum.DisposalUnitVisuals.IsReady:
-        enum.DisposalUnitVisualLayers.Base:
-          True: { state: mailing }
-          False: { state: mailing-charging }
-      enum.DisposalUnitVisuals.IsEngaged:
-        enum.DisposalUnitVisualLayers.OverlayEngaged:
-          True: { state: mailover-handle }
-          False: { state: mailover-handle-off }
-      enum.DisposalUnitVisuals.IsCharging:
-        enum.DisposalUnitVisualLayers.OverlayCharging:
-          True: { visible: true }
-          False: { visible: false }
-      enum.DisposalUnitVisuals.IsFull:
-        enum.DisposalUnitVisualLayers.OverlayFull:
-          True: { visible: true }
-          False: { visible: false }
-      enum.PowerDeviceVisuals.Powered:
-        enum.DisposalUnitVisualLayers.OverlayCharging:
-          False: { visible: false }
-        enum.DisposalUnitVisualLayers.OverlayFull:
-          False: { visible: false }
-      enum.AnchorVisuals.Anchored:
-        enum.DisposalUnitVisualLayers.Base:
-          True: { state: mailing }
-          False: { state: conmailing }
-        enum.DisposalUnitVisualLayers.OverlayEngaged:
-          False: { visible: false }
-        enum.DisposalUnitVisualLayers.OverlayCharging:
-          False: { visible: false }
-        enum.DisposalUnitVisualLayers.OverlayFull:
-          False: { visible: false }
+      - state: conmailing
+        map: [ "enum.DisposalUnitVisualLayers.Unanchored" ]
+      - state: mailing
+        map: [ "enum.DisposalUnitVisualLayers.Base" ]
+      - state: mailing-charging
+        map: [ "enum.DisposalUnitVisualLayers.BaseCharging" ]
+      - state: mailing-flush
+        map: [ "enum.DisposalUnitVisualLayers.OverlayFlush" ]
+      - state: dispover-charge
+        map: [ "enum.DisposalUnitVisualLayers.OverlayCharging" ]
+      - state: dispover-ready
+        map: [ "enum.DisposalUnitVisualLayers.OverlayReady" ]
+      - state: dispover-full
+        map: [ "enum.DisposalUnitVisualLayers.OverlayFull" ]
+      - state: mailover-handle
+        map: [ "enum.DisposalUnitVisualLayers.OverlayEngaged" ]
   - type: Construction
     graph: DisposalMachine
     node: mailing_unit
   - type: DisposalUnit
-    flushingState: mailing-flush
     whitelist:
       components:
       - Item
@@ -231,7 +148,6 @@
     deviceNetId: Wired
     receiveFrequencyId: MailingUnit
     transmitFrequencyId: MailingUnit
-  - type: DeviceNetworkRequiresPower
   - type: WiredNetworkConnection
   - type: Configuration
     config:

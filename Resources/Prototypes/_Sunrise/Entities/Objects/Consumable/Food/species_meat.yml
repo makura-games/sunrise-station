@@ -1,21 +1,23 @@
 - type: entity
   abstract: true
-  parent: [FoodMeatRawBase, BaseSlicingRefinableFood]
+  parent: FoodMeatRawBase
   id: FoodMeatSpeciesBase
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Consumable/Food/species_meat.rsi
-  - type: Solution
-    solution:
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
         - ReagentId: UncookedAnimalProteins
           Quantity: 9
         - ReagentId: Fat
           Quantity: 9
-  - type: ToolRefinable
-    refineResult:
-    - id: FoodMeatCutlet
-      amount: 3
+  - type: SliceableFood
+    count: 3
+    slice: FoodMeatCutlet
+  - type: InternalTemperature
+    conductivity: 0.43
   - type: Construction
     graph: MeatSteak
     node: start
@@ -37,7 +39,7 @@
     defaultTarget: demon steak
 
 - type: entity
-  parent: [FoodMeatPlant, BaseSlicingRefinableFood]
+  parent: FoodMeatPlant
   id: FoodMeatDionaRoots
   name: diona roots
   description: A bundle of roots. Technically edible. Technically.
@@ -52,10 +54,9 @@
     tags:
     - Raw
     - Meat
-  - type: ToolRefinable
-    refineResult:
-    - id: FoodMeatCutlet
-      amount: 3
+  - type: SliceableFood
+    count: 3
+    slice: FoodMeatCutlet
 
 - type: entity
   parent: FoodMeatSpeciesBase
@@ -122,10 +123,11 @@
     tags:
     - Raw
     - Meat
-  - type: Solution
-    solution:
-      maxVol: 20
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
         - ReagentId: Slime
           Quantity: 10
         - ReagentId: Nutriment
@@ -195,7 +197,7 @@
 
 - type: entity
   abstract: true
-  parent: [FoodMeatBase, BaseSlicingRefinableFood]
+  parent: FoodMeatBase
   id: FoodMeatSpeciesCookedBase
   components:
   - type: Tag
@@ -203,17 +205,17 @@
     - Cooked
     - Meat
     - Steak
-  - type: Solution
-    solution:
-      reagents:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
         - ReagentId: Nutriment
           Quantity: 10
         - ReagentId: Protein
           Quantity: 5
-  - type: ToolRefinable
-    refineResult:
-    - id: FoodMeatCutletCooked
-      amount: 3
+  - type: SliceableFood
+    count: 3
+    slice: FoodMeatCutletCooked
   - type: FoodSequenceElement
     entries:
       Burger: MeatSteak

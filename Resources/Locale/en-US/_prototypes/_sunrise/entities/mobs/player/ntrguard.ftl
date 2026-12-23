@@ -1,6 +1,6 @@
-ent-RandomHumanoidSpawnerNtrLeader = nTR leader
+ent-RandomHumanoidSpawnerNtrLeader = NTR leader
     .suffix = NTR Role, Leader
     .desc = { "" }
-ent-RandomHumanoidSpawnerNtrGuard = nTR operator
+ent-RandomHumanoidSpawnerNtrGuard = NTR operator
     .suffix = NTR Role, Operator
     .desc = { ent-RandomHumanoidSpawnerNtrLeader.desc }

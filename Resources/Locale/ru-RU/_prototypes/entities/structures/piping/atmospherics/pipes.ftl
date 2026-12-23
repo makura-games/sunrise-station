@@ -1,5 +1,5 @@
 ent-GasPipeSansLayers = труба
-    .desc = Содержит газ.
+    .desc = содержит газ
 ent-VentCrawHolder = держатель вентиляционного когтя
     .desc = { "" }
 ent-GasPipeBase = труба

@@ -1,5 +1,5 @@
 ﻿using Content.Shared.Interaction;
-using Content.Shared.Vehicle.Components;
+using Content.Shared.Mech.Components;
 
 namespace Content.Shared.MouseRotator;
 
@@ -7,10 +7,10 @@ namespace Content.Shared.MouseRotator;
 /// This handles rotating an entity based on mouse location
 /// </summary>
 /// <see cref="MouseRotatorComponent"/>
-public abstract partial class SharedMouseRotatorSystem : EntitySystem
+public abstract class SharedMouseRotatorSystem : EntitySystem
 {
-    [Dependency] private RotateToFaceSystem _rotate = default!;
-
+    [Dependency] private readonly RotateToFaceSystem _rotate = default!;
+    
 
     public override void Initialize()
     {
@@ -31,14 +31,13 @@ public abstract partial class SharedMouseRotatorSystem : EntitySystem
         {
             if (rotator.GoalRotation == null)
                 continue;
-
+            
             var target = uid;
-
-            if (TryComp<VehicleOperatorComponent>(uid, out var vehicleOperator) &&
-                vehicleOperator.Vehicle is { } vehicle)
+            
+            if (TryComp<MechPilotComponent>(uid, out var mechPilot))
             {
-                target = vehicle;
-                xform = Transform(vehicle);
+                target = mechPilot.Mech;
+                xform = Transform(mechPilot.Mech);
             }
 
             if (_rotate.TryRotateTo(

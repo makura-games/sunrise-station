@@ -1,4 +1,4 @@
-ent-BaseBulletStarlight = baseBullet
+ent-BaseBulletStarlight = BaseBullet
     .desc = If you can see this you're probably dead!
 ent-BulletAdvTaser = taser bolt
     .desc = { ent-BaseBulletStarlight.desc }

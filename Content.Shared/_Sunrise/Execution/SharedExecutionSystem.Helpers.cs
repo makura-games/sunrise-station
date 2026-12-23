@@ -19,11 +19,12 @@ namespace Content.Shared._Sunrise.Execution;
 
 public abstract partial class SharedExecutionSystem
 {
-    [Dependency] private SharedContainerSystem _containerSystem = default!;
-    [Dependency] private MobStateSystem _mobStateSystem = default!;
-    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
-    [Dependency] private IComponentFactory _componentFactory = default!;
-    [Dependency] private SharedGunSystem _gunSystem = default!;
+    [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
+    [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IComponentFactory _componentFactory = default!;
+    [Dependency] private readonly SharedGunSystem _gunSystem = default!;
 
     protected static bool TryGetVerbContext(
         ref GetVerbsEvent<UtilityVerb> args,
@@ -137,7 +138,7 @@ public abstract partial class SharedExecutionSystem
 
     private bool PrototypeHasLethalEffect(EntProtoId ammoPrototype)
     {
-        var proto = ProtoMan.Index(ammoPrototype);
+        var proto = _prototypeManager.Index(ammoPrototype);
 
         if (proto.TryGetComponent<ExplosiveComponent>(out _, _componentFactory))
             return true;

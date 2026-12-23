@@ -101,7 +101,8 @@
       - SecretStash
       - WrappedParcel
   - type: Vocal
-    emoteSounds: UnisexSilicon
+    sounds:
+      Unsexed: UnisexSilicon
   - type: Tag
     tags:
     - SiliconEmotes

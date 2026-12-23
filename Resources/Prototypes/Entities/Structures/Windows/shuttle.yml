@@ -1,22 +1,29 @@
 - type: entity
-  parent: [BaseDeltaPressureReinforcedGlass, BaseWindowStructure, BaseRCDResistant, StructureHealthBarrierStrong]
   id: ShuttleWindow
   name: shuttle window
+  parent: [BaseDeltaPressureReinforcedGlass, WindowRCDResistant]
   components:
   - type: Sprite
-    sprite: Structures/Windows/window-shuttle.rsi
+    drawdepth: WallTops
+    sprite: Structures/Windows/shuttle_window.rsi
   - type: Icon
-    sprite: Structures/Windows/window-shuttle.rsi
-    state: full
+    sprite: Structures/Windows/shuttle_window.rsi
   - type: Repairable
     doAfterDelay: 5 # Sunrise-Edit
   - type: Damageable
-    damageModifierSet: PlasteelMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: RGlass
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 120
+        damage: 1000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -29,6 +36,8 @@
           PartRodMetal:
             min: 1
             max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
     base: swindow
   - type: Construction
@@ -55,7 +64,7 @@
   components:
   - type: Sprite
     drawdepth: WallTops
-    sprite: Structures/Windows/window-diagonal-shuttle.rsi
+    sprite: Structures/Windows/shuttle_window_diagonal.rsi
     state: state0
   - type: Tag
     tags:
@@ -66,7 +75,7 @@
     key: walls
     base: state
   - type: Icon
-    sprite: Structures/Windows/window-diagonal-shuttle.rsi
+    sprite: Structures/Windows/shuttle_window_diagonal.rsi
     state: state0
   - type: Fixtures
     fixtures:
@@ -91,4 +100,4 @@
     - East
   - type: DamageVisuals
     damageOverlay:
-      sprite: Structures/Windows/cracks-diagonal.rsi
+      sprite: Structures/Windows/cracks_diagonal.rsi

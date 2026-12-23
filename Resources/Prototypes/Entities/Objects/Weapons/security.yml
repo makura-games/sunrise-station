@@ -2,7 +2,7 @@
   name: stun baton
   parent: [BaseItem, BaseSecurityContraband]
   id: Stunbaton
-  description: A stun baton for incapacitating people with. Has advanced wrist strap technology to prevent cadets accidentally dropping it.
+  description: A stun baton for incapacitating people with. Actively harming with this is considered bad tone.
   components:
   # Sunrise added start
   - type: EmitSoundOnPickup
@@ -20,11 +20,10 @@
     layers:
     - state: stunbaton_off
       map: [ "enum.ToggleableVisuals.Layer" ]
-  - type: ItemToggleExaminableStatus
-  - type: ItemToggleRequiresCharge
-    requiredCharge: 50
+  - type: Stunbaton
+    energyPerUse: 50
   - type: ItemToggle
-    onActivate: false
+    predictable: false
     soundActivate:
       collection: sparks
       params:
@@ -45,7 +44,6 @@
       types:
         Blunt: 0
   - type: MeleeWeapon
-    attackRate: 1.3
     wideAnimationRotation: -135
     damage:
       types:
@@ -53,16 +51,11 @@
     bluntStaminaDamageFactor: 2.0
     angle: 60
     animation: WeaponArcThrust
-    undamagedAlertThreshold: 0
-  - type: MeleeBatteryHitsLeft
-  - type: StaminaDamageOnHitRequiresToggle
-  - type: StaminaDamageOnHitRequiresCharge
-    requiredCharge: 40
   - type: StaminaDamageOnHit
-    damage: 23
+    damage: 35
     sound: /Audio/Weapons/egloves.ogg
   - type: StaminaDamageOnCollide
-    damage: 23
+    damage: 35
     sound: /Audio/Weapons/egloves.ogg
   - type: LandAtCursor # it deals stamina damage when thrown
   - type: Battery
@@ -89,9 +82,10 @@
   - type: StaticPrice
     price: 80
   - type: Riggable
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionRiggable
+      battery:
+        maxVol: 5
   - type: InjectableSolution
     solution: battery
   - type: DrawableSolution
@@ -108,10 +102,6 @@
     guides:
     - Security
     - Antagonists
-  - type: Tag
-    tags:
-    - Stunbaton
-  - type: PreventForcedThrow
 
 - type: entity
   name: truncheon
@@ -167,7 +157,6 @@
         visible: false
         shader: unshaded
     - type: Flash
-    - type: RevolutionaryConverter
     - type: LimitedCharges
       maxCharges: 5
     - type: MeleeWeapon
@@ -214,7 +203,7 @@
 
 - type: entity
   name: portable flasher
-  parent: [BaseMachine, BaseSecurityContraband, BaseMachineDestructible]
+  parent: [BaseMachine, BaseSecurityContraband]
   id: PortableFlasher
   description: An ultrabright flashbulb with a proximity trigger, useful for making an area security-only.
   components:
@@ -258,11 +247,3 @@
       guides:
       - Security
       - Antagonists
-    - type: Destructible
-      thresholds:
-      - trigger: !type:DamageTrigger
-          damage: 175
-        behaviors:
-        - !type:PlaySoundBehavior
-          sound:
-            collection: MetalGlassBreak

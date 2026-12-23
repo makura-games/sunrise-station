@@ -12,6 +12,7 @@
   icon: "JobIconMiner"
   startingGear: MiningSpecialistGear
   supervisors: job-supervisors-qm
+  canBeAntag: true
   alternativeTitles:
   - job-alt-title-prospector
   access:

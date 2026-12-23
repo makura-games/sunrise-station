@@ -1,49 +1,33 @@
 {
     "version": 1,
-    "license": "CC-BY-SA-3.0",
-    "copyright": "By AftrLite (GitHub). Based on the anywall format by 20nypercent and rye-rice (GitHub).",
+    "license": "CLA",
+    "copyright": "Sprited by discord: odlieerr",
     "size": {
         "x": 32,
         "y": 32
     },
     "states": [
         {
-            "name": "full"
+            "name": "grille"
         },
         {
-            "name": "broken"
-        },
-        {
-            "name": "grille0",
+            "name": "grille_diagonal",
             "directions": 4
         },
         {
-            "name": "grille1",
-            "directions": 4
+            "name": "grille_broken"
         },
         {
-            "name": "grille2",
-            "directions": 4
+            "name": "grille_damaged_0"
         },
         {
-            "name": "grille3",
-            "directions": 4
+            "name": "grille_damaged_1"
         },
         {
-            "name": "grille4",
-            "directions": 4
+            "name": "grille_damaged_2"
         },
         {
-            "name": "grille5",
-            "directions": 4
-        },
-        {
-            "name": "grille6",
-            "directions": 4
-        },
-        {
-            "name": "grille7",
-            "directions": 4
+            "name": "grille_damaged_3"
         }
     ]
 }

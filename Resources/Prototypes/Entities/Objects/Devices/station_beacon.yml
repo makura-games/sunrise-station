@@ -1,11 +1,11 @@
 - type: entity
-  parent: [ BaseItem, StructureHealthMachineWeak ]
-  id: BaseStationBeacon
+  parent: BaseItem
+  id: DefaultStationBeacon
   name: station beacon
-  suffix: Not teleport point, Ninja bombing target blacklist
   description: A small device that transmits information to station maps. Can be configured.
   placement:
     mode: SnapgridCenter
+  suffix: General
   components:
   - type: Sprite
     sprite: Objects/Devices/station_beacon.rsi
@@ -38,6 +38,9 @@
     layer: 1
   - type: SubFloorHide
   - type: Anchorable
+  - type: Construction
+    graph: StationBeaconPart
+    node: complete
   - type: CollideOnAnchor
   - type: Physics
     canCollide: false
@@ -45,52 +48,40 @@
   - type: Transform
     anchored: true
   - type: Damageable
-    damageModifierSet: SteelMod
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
   - type: Destructible
     thresholds:
+    - trigger: # for nukes
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+        - !type:DoActsBehavior
+          acts: ["Destruction"]
     - trigger:
         !type:DamageTrigger
         damage: 100
       behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-          params:
-            volume: -8
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          SheetSteel1:
-            min: 1
-            max: 1
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalBreak
+            params:
+              volume: -8
+        - !type:SpawnEntitiesBehavior
+          spawn:
+            SheetSteel1:
+              min: 1
+              max: 1
+          offset: 0
+        - !type:DoActsBehavior
+          acts: ["Breakage"]
   - type: StaticPrice
     price: 25
 
 - type: entity
-  parent: BaseStationBeacon
-  id: TeleportStationBeacon # You can teleport to this Beacon using a teleport scroll
-  suffix: Ninja bombing target blacklist
-  components:
-  - type: Tag
-    tags:
-    - TeleportScrollWarp
-
-- type: entity
-  parent: BaseStationBeacon
-  id: DefaultStationBeacon  # the ninja's objective is to bomb this location.
-  suffix: General
-  components:
-  - type: Tag
-    tags:
-    - NinjaBombingTarget
-    - TeleportScrollWarp
-  - type: Construction
-    graph: StationBeaconPart
-    node: complete
-
-- type: entity
   parent: DefaultStationBeacon
   id: DefaultStationBeaconUnanchored
-  suffix: Unanchored
+  suffix: General, Unanchored
   placement:
     mode: PlaceFree
   components:
@@ -458,16 +449,18 @@
     defaultText: station-beacon-ame
 
 - type: entity
-  parent: TeleportStationBeacon
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolars
   suffix: Solars
   components:
   - type: NavMapBeacon
     defaultText: station-beacon-solars
-    color: "#EFB341"
+  - type: Tag
+    tags:
+    - NinjaBombingTargetBlocker
 
 - type: entity
-  parent: DefaultStationBeaconSolars
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolarsN
   suffix: Solars, North
   components:
@@ -475,7 +468,7 @@
     defaultText: station-beacon-solars-N
 
 - type: entity
-  parent: DefaultStationBeaconSolars
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolarsNE
   suffix: Solars, Northeast
   components:
@@ -483,7 +476,7 @@
     defaultText: station-beacon-solars-NE
 
 - type: entity
-  parent: DefaultStationBeaconSolars
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolarsE
   suffix: Solars, East
   components:
@@ -491,7 +484,7 @@
     defaultText: station-beacon-solars-E
 
 - type: entity
-  parent: DefaultStationBeaconSolars
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolarsSE
   suffix: Solars, Southeast
   components:
@@ -499,7 +492,7 @@
     defaultText: station-beacon-solars-SE
 
 - type: entity
-  parent: DefaultStationBeaconSolars
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolarsS
   suffix: Solars, South
   components:
@@ -507,7 +500,7 @@
     defaultText: station-beacon-solars-S
 
 - type: entity
-  parent: DefaultStationBeaconSolars
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolarsSW
   suffix: Solars, Southwest
   components:
@@ -515,7 +508,7 @@
     defaultText: station-beacon-solars-SW
 
 - type: entity
-  parent: DefaultStationBeaconSolars
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolarsW
   suffix: Solars, West
   components:
@@ -523,7 +516,7 @@
     defaultText: station-beacon-solars-W
 
 - type: entity
-  parent: DefaultStationBeaconSolars
+  parent: DefaultStationBeaconEngineering
   id: DefaultStationBeaconSolarsNW
   suffix: Solars, Northwest
   components:
@@ -677,12 +670,15 @@
     defaultText: station-beacon-ai-power
 
 - type: entity
-  parent: TeleportStationBeacon
+  parent: DefaultStationBeacon
   id: DefaultStationBeaconArrivals
   suffix: Arrivals
   components:
   - type: NavMapBeacon
     defaultText: station-beacon-arrivals
+  - type: Tag
+    tags:
+    - NinjaBombingTargetBlocker
 
 - type: entity
   parent: DefaultStationBeacon
@@ -771,6 +767,9 @@
   components:
   - type: NavMapBeacon
     defaultText: station-beacon-cryosleep
+  - type: Tag
+    tags:
+    - NinjaBombingTargetBlocker
 
 - type: entity
   parent: DefaultStationBeacon
@@ -852,35 +851,49 @@
   - type: NavMapBeacon
     defaultText: station-beacon-vox
 
+# Ghost Only Beacons
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconGhost
+  suffix: Boo
+  components:
+  - type: Tag
+    tags:
+    - GhostOnlyWarp
+  - type: WarpPoint
+    blacklist:
+      tags:
+      - GhostOnlyWarp
+
 # CentComm Beacons
 - type: entity
-  parent: BaseStationBeacon
+  parent: DefaultStationBeaconGhost
   id: DefaultStationBeaconCentComm
-  suffix: Not teleport point, CentComm
+  suffix: CentComm
   components:
   - type: NavMapBeacon
     text: CentComm
 
 - type: entity
-  parent: DefaultStationBeaconCentComm
+  parent: DefaultStationBeaconGhost
   id: DefaultStationBeaconCentCommAfterhours
-  suffix: Not teleport point, CentComm Afterhours
+  suffix: CentComm Afterhours
   components:
   - type: NavMapBeacon
     text: Afterhours
 
 - type: entity
-  parent: DefaultStationBeaconCentComm
+  parent: DefaultStationBeaconGhost
   id: DefaultStationBeaconCentCommThunderdome
-  suffix: Not teleport point, CentComm Thunder Dome
+  suffix: CentComm Thunder Dome
   components:
   - type: NavMapBeacon
     text: Thunderdome
 
 - type: entity
-  parent: DefaultStationBeaconCentComm
+  parent: DefaultStationBeaconGhost
   id: DefaultStationBeaconCentCommERT
-  suffix: Not teleport point, CentComm ERT
+  suffix: CentComm ERT
   components:
   - type: NavMapBeacon
     text: ERT

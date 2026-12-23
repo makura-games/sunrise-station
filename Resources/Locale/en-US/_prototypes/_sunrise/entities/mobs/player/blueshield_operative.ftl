@@ -1,3 +1,3 @@
-ent-RandomHumanoidSpawnerBlueShieldOperative = blueShield Operative
+ent-RandomHumanoidSpawnerBlueShieldOperative = BlueShield Operative
     .suffix = BlueShieldRole, Basic
     .desc = { ent-RandomHumanoidSpawnerERTLeader.desc }

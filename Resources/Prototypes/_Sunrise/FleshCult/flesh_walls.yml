@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak ]
+  parent: BaseWall
   id: WallFlesh
   name: flesh wall
   components:
@@ -17,13 +17,14 @@
       - !type:DoActsBehavior
         acts: ["Destruction"]
   - type: Damageable
-    damageModifierSet: WoodMod
+    damageModifierSet: Wood
   - type: IconSmooth
     key: walls
     base: flesh
   - type: Tag
     tags:
     - Flesh
+    - Wall
     - Window
   - type: TemperatureDamage
     heatDamage:

@@ -9,10 +9,10 @@ using Robust.Shared.Player;
 
 namespace Content.Server._Sunrise.Antags.Abductor;
 
-public sealed partial class AbductorSystem
+public sealed partial class AbductorSystem : SharedAbductorSystem
 {
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
 
     public void InitializeGizmo()
     {

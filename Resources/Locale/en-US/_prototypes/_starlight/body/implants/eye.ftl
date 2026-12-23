@@ -1,12 +1,12 @@
 ent-BaseEntityEyeImplant = { ent-BaseItem }
     .desc = { ent-BaseItem.desc }
-ent-EyeImplantWelding = welding Implant
+ent-EyeImplantWelding = Welding Implant
     .desc = Protects eyes from welding flashes.
-ent-EyeImplantMedical = medical Implant
+ent-EyeImplantMedical = Medical Implant
     .desc = Enables you to see information about humanoids without medical glasses.
-ent-EyeImplantSecurity = security Implant
+ent-EyeImplantSecurity = Security Implant
     .desc = Enables you to see information about station crew without security glasses.
-ent-EyeImplantSyndie = syndie Implant
+ent-EyeImplantSyndie = Syndie Implant
     .desc = Enables you to see information about station crew, humanoids and syndie without any glasses.
-ent-EyeImplantChemical = chemical HUD Implant
+ent-EyeImplantChemical = Chemical HUD Implant
     .desc = Enables you to see information about chemical without chem glasses.

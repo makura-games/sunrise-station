@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   id: CultBarrier
   parent: BaseStructure
   components:
@@ -23,9 +23,8 @@
           layer:
             - WallLayer
     - type: Damageable
-      damageModifierSet: Metallic
-    - type: Injurable
       damageContainer: Inorganic
+      damageModifierSet: Metallic
     - type: Destructible
       thresholds:
         - trigger:

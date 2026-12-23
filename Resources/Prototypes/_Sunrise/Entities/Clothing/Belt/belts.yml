@@ -203,8 +203,8 @@
       - Taser
       - SecBeltEquip
       - Radio
-      - Stunbaton
       components:
+      - Stunbaton
       - FlashOnTrigger
       - Flash
       - Handcuff
@@ -216,7 +216,7 @@
           - FlashOnTrigger
       stunbaton:
         whitelist:
-          tags:
+          components:
           - Stunbaton
     sprite: Clothing/Belt/belt_overlay.rsi
   - type: Appearance
@@ -366,7 +366,6 @@
         - JawsOfLife
         - GPS
         - WeldingMask
-        - Stunbaton
       components:
         - SprayPainter
         - NetworkConfigurator
@@ -376,6 +375,7 @@
         - TrayScanner
         - GasAnalyzer
         - HandLabeler
+        - Stunbaton
         - FlashOnTrigger
         - SmokeOnTrigger
         - Flash

@@ -40,7 +40,6 @@
       types:
         Blunt: 100
   - type: Damageable
-  - type: Injurable
     damageContainer: Inorganic
   - type: Destructible
     thresholds:
@@ -177,7 +176,6 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     state: rocket60mm
   - type: Damageable
-  - type: Injurable
     damageContainer: Inorganic
   - type: Destructible
     thresholds:
@@ -206,7 +204,7 @@
     requireInSpace: true
   - type: WarpPoint
     follow: true
-    location: location-artillery-60mm-rocket-payload
+    location: 60mm Rocket Payload
   - type: GuidedProjectile
     turnRate: 180
   - type: TimedDespawn
@@ -362,7 +360,6 @@
   - type: Explosive
     maxTileBreak: 0
   - type: Damageable
-  - type: Injurable
     damageContainer: Inorganic
   - type: Destructible
     thresholds:

@@ -84,29 +84,15 @@
 
 - type: entity
   parent: ClothingOuterHardsuitSecurity
-  id: ClothingOuterHardsuitSergeant
-  name: sergeant hardsuit
-  description: A special suit for leading a squad through hazardous environments. High-tech and efficient, it embodies corporate security.
+  id: ClothingOuterHardsuitSecuritySunrise
+  suffix: SUNRISE
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Security/sergeant.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/secoff.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Security/sergeant.rsi
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.6
-        Slash: 0.6
-        Piercing: 0.6
-        Heat: 0.8
-        Caustic: 0.7
-  - type: StaminaResistance
-    damageCoefficient: 0.7
-  - type: ClothingSpeedModifier
-    walkModifier: 0.8
-    sprintModifier: 0.8
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/secoff.rsi
   - type: ToggleableClothing
-    clothingPrototype: ClothingHeadHelmetHardsuitSergeant
+    clothingPrototype: ClothingHeadHelmetHardsuitSecuritySunrise
 
 - type: entity
   parent: ClothingOuterHardsuitBase
@@ -116,25 +102,24 @@
   suffix: Sunrise
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Security/brigmedic.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/brigmedic.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Security/brigmedic.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/brigmedic.rsi
   - type: PressureProtection
-    highPressureMultiplier: 0.6
-    lowPressureMultiplier: 1000
-  - type: ExplosionResistance
-    damageCoefficient: 0.70
+    highPressureMultiplier: 0.3
+    lowPressureMultiplier: 5500
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.85
+        Blunt: 0.8
+        Slash: 0.8
         Piercing: 0.75
-        Caustic: 0.7
+        Heat: 0.9
+        Radiation: 0.30
+        Caustic: 0.2
   - type: ClothingSpeedModifier
-    walkModifier: 1.00
+    walkModifier: 0.85
     sprintModifier: 0.85
-  - type: HeldSpeedModifier
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitBrigmedic
 
@@ -145,9 +130,9 @@
   description: A lightweight version of the Security Service spacesuit, it provides good mobility but less protection.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Security/security-ranger.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pilothardsuit.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Security/security-ranger.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pilothardsuit.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitPilot
 
@@ -267,7 +252,7 @@
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
   - type: TemperatureProtection
-    coefficient: 0.001
+    heatingCoefficient: 0.001
   - type: FireProtection
     reduction: 0.3
   - type: ExplosionResistance
@@ -311,9 +296,9 @@
   description: An ancient armored hardsuit, perfect for defending against space scurvy and toolbox-wielding scallywags.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
@@ -347,9 +332,9 @@
   description: An ancient armored hardsuit, perfect for defending against space scurvy and toolbox-wielding scallywags.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/piratecaptain.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/piratecaptain.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/piratecaptain.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/piratecaptain.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
@@ -383,9 +368,9 @@
   description: A hardsuit worn by those who roam the stars without a flag, ready to dive into any raid or misadventure for a handful of doubloons. Scratched and dented but still holds air without duct tape.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
   - type: ExplosionResistance
     damageCoefficient: 0.5
   - type: FireProtection
@@ -405,7 +390,7 @@
   - type: Storage
     grid:
     - 0,0,1,2
-    - 0,2,1,3
+    - 0,3,1,2
     - 3,0,4,2
   - type: ContainerContainer
     containers:
@@ -429,9 +414,9 @@
   description: A hardsuit worn by those who roam the stars without a flag, ready to dive into any raid or misadventure for a handful of doubloons. Scratched and dented but still holds air without duct tape.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/private_sec.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/private_sec.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/private_sec.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/private_sec.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitPrivateSec
   - type: Construction
@@ -445,9 +430,9 @@
   description: A hardsuit worn by those who roam the stars without a flag, ready to dive into any raid or misadventure for a handful of doubloons. Scratched and dented but still holds air without duct tape.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/private_sec.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/private_sec.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/private_sec.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/private_sec.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitPrivateSec
   - type: Construction
@@ -461,9 +446,9 @@
   description: For when you really need to put the dashing into dashing rogue.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/rogue.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/rogue.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/rogue.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/rogue.rsi
   - type: ExplosionResistance
     damageCoefficient: 0.5
   - type: Armor
@@ -492,9 +477,9 @@
   description: An upgraded version of the freelance hardsuit, pieced together from honestly acquired ballistic plates and fueled by a few bottles of rum. Heavy as a hangover but perfect for friendly visits with fireworks.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
   - type: FireProtection
     reduction: 0.5
   - type: ExplosionResistance
@@ -516,7 +501,7 @@
   - type: Storage
     grid:
     - 0,0,1,2
-    - 0,2,1,3
+    - 0,3,1,2
     - 3,0,4,2
   - type: ContainerContainer
     containers:
@@ -538,11 +523,11 @@
   description: One of the most feared hardsuits in the galaxy.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/blackbeard.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/blackbeard.rsi
   - type: Item
     size: Huge
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/blackbeard.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/blackbeard.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
@@ -579,9 +564,9 @@
   description: A suit fabled to have been worn by Davy Jones himself.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/davyjones.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/davyjones.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/davyjones.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/davyjones.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.2
     lowPressureMultiplier: 1000
@@ -620,9 +605,9 @@
   description: A brutal heavy hardsuit. You will be clad in a heavily armored ancient spacesuit featuring an integrated berserker chemical delivery system that keeps you fighting through the worst. Slow but incredibly resilient.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/murmillo.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/murmillo.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/murmillo.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/murmillo.rsi
     equipDelay: 3
     unequipDelay: 9
     stripDelay: 18
@@ -663,7 +648,7 @@
       gasTank:
         length: 1.0
   - type: GasTank
-    releasePressure: 42.6
+    outputPressure: 42.6
     air:
       volume: 10
       temperature: 293.15
@@ -697,7 +682,8 @@
     highPressureMultiplier: 1
     lowPressureMultiplier: 1
   - type: TemperatureProtection
-    coefficient: 1
+    heatingCoefficient: 1
+    coolingCoefficient: 1
   - type: Tag
     tags:
     - FullBodyOuter
@@ -718,7 +704,8 @@
     highPressureMultiplier: 1
     lowPressureMultiplier: 1
   - type: TemperatureProtection
-    coefficient: 1
+    heatingCoefficient: 1
+    coolingCoefficient: 1
   - type: Tag
     tags:
     - FullBodyOuter
@@ -746,7 +733,8 @@
     highPressureMultiplier: 1
     lowPressureMultiplier: 1
   - type: TemperatureProtection
-    coefficient: 1
+    heatingCoefficient: 1
+    coolingCoefficient: 1
   - type: Tag
     tags:
     - FullBodyOuter
@@ -760,11 +748,11 @@
   description: The flagship hardsuit for seasoned deep-space pirates.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/buccaneer.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/buccaneer.rsi
   - type: Item
     size: Huge
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/buccaneer.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/buccaneer.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
@@ -801,11 +789,11 @@
   description: A lightweight hardsuit made for hit-and-run operations in space.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/swashbuckler.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/swashbuckler.rsi
   - type: Item
     size: Huge
   - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/swashbuckler.rsi
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/swashbuckler.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
@@ -1044,10 +1032,6 @@
   id: ClothingOuterModsuitBase
   name: modsuit base
   components:
-  - type: ToggleableClothing
-    action: ActionToggleSuitPiece
-    slot: head
-    verbText: toggle-clothing-verb-helmet
   - type: Clothing
     equipSound: /Audio/_Sunrise/Modsuit/modsuit_equipsound.ogg
     unequipSound: /Audio/_Sunrise/Modsuit/modsuit_unequipsound.ogg
@@ -1055,7 +1039,8 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: TemperatureProtection
-    coefficient: 0.01
+    heatingCoefficient: 0.01
+    coolingCoefficient: 0.01
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9
@@ -1234,6 +1219,12 @@
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9
+  - type: EmitSoundOnWearerMove
+    sound:
+      collection: FootstepHeavy
+      params:
+        volume: -6
+        variation: 0.09
   - type: HeldSpeedModifier
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitTSF
@@ -1310,7 +1301,8 @@
     sprintModifier: 0.85
   - type: HeldSpeedModifier
   - type: TemperatureProtection
-    coefficient: 0.001
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.001
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitAdvancedMining
   # - type: Jump
@@ -1327,7 +1319,7 @@
       gasTank:
         length: 1.0
   - type: GasTank
-    releasePressure: 42.6
+    outputPressure: 42.6
     air:
       volume: 10
       temperature: 293.15

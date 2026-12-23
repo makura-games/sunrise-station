@@ -1,6 +1,6 @@
 - type: marking
   id: ResomiTail
-  bodyPart: Tail
+  bodyPart: Chest
   groupWhitelist: [ Resomi ]
   forcedColoring: true
   sprites:
@@ -9,7 +9,7 @@
 
 - type: marking
   id: ResomiTailFeathers
-  bodyPart: Tail
+  bodyPart: Chest
   groupWhitelist: [ Resomi ]
   sprites:
   - sprite: _Sunrise/Mobs/Customization/resomi_parts.rsi

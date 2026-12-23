@@ -1,15 +1,14 @@
 ﻿using Content.Shared.Throwing;
-using Content.Shared.Timing.Components;
-using Content.Shared.Timing.Systems;
+using Content.Shared.Timing;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Melee.Events;
 
 namespace Content.Shared.Weapons.Melee;
 
 /// <inheritdoc cref="UseDelayOnMeleeHitComponent"/>
-public sealed partial class UseDelayOnMeleeHitSystem : EntitySystem
+public sealed class UseDelayOnMeleeHitSystem : EntitySystem
 {
-    [Dependency] private UseDelaySystem _delay = default!;
+    [Dependency] private readonly UseDelaySystem _delay = default!;
 
     public override void Initialize()
     {
@@ -32,6 +31,9 @@ public sealed partial class UseDelayOnMeleeHitSystem : EntitySystem
     {
         var uid = ent.Owner;
 
-        _delay.TryResetDelay(uid, checkDelayed: true);
+        if (!TryComp<UseDelayComponent>(uid, out var useDelay))
+            return;
+
+        _delay.TryResetDelay((uid, useDelay), checkDelayed: true);
     }
 }

@@ -4,7 +4,7 @@
   id: BaseCultistObjective
   components:
   - type: Objective
-    issuer: SunriseBloodCult
+    issuer: objective-issuer-cult
   - type: RoleRequirement
     roles:
     - BloodCultistRole

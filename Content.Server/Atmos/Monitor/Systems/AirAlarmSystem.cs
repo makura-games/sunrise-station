@@ -12,58 +12,58 @@ using Content.Shared.Atmos.Monitor.Components;
 using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Database;
 using Content.Shared.DeviceLinking;
+using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Power;
 using Content.Shared.Wires;
 using Robust.Server.GameObjects;
 using System.Linq;
-using Content.Server.Atmos.Monitor.Payloads;
 using Content.Shared.Atmos.Components;
 using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.DeviceNetwork.Components;
-using Content.Shared.UserInterface;
 
 namespace Content.Server.Atmos.Monitor.Systems;
 
 // AirAlarm system - specific for atmos devices, rather than
 // atmos monitors.
-public sealed partial class AirAlarmSystem : EntitySystem
+//
+// oh boy, message passing!
+//
+// Commands should always be sent into packet's Command
+// data key. In response, a packet will be transmitted
+// with the response type as its command, and the
+// response data in its data key.
+public sealed class AirAlarmSystem : EntitySystem
 {
-    [Dependency] private AccessReaderSystem _access = default!;
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private AtmosAlarmableSystem _atmosAlarmable = default!;
-    [Dependency] private AtmosDeviceNetworkSystem _atmosDevNet = default!;
-    [Dependency] private DeviceNetworkSystem _deviceNet = default!;
-    [Dependency] private DeviceLinkSystem _deviceLink = default!;
-    [Dependency] private DeviceListSystem _deviceList = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
-
-    [Dependency] private EntityQuery<DeviceNetworkComponent> _deviceNetworkQuery = default!;
+    [Dependency] private readonly AccessReaderSystem _access = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly AtmosAlarmableSystem _atmosAlarmable = default!;
+    [Dependency] private readonly AtmosDeviceNetworkSystem _atmosDevNet = default!;
+    [Dependency] private readonly DeviceNetworkSystem _deviceNet = default!;
+    [Dependency] private readonly DeviceLinkSystem _deviceLink = default!;
+    [Dependency] private readonly DeviceListSystem _deviceList = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
     #region Device Network API
 
+    /// <summary>
+    ///     Command to set an air alarm's mode.
+    /// </summary>
+    public const string AirAlarmSetMode = "air_alarm_set_mode";
+
     // -- API --
 
-    public void SetData(EntityUid uid, string address, GasVentPumpData payload)
+    /// <summary>
+    ///     Set the data for an air alarm managed device.
+    /// </summary>
+    /// <param name="address">The address of the device.</param>
+    /// <param name="data">The data to send to the device.</param>
+    public void SetData(EntityUid uid, string address, IAtmosDeviceData data)
     {
-        var sendPayload = new GasVentPumpSetDataPayload { Data = payload };
-        _deviceNet.SendPacket(uid, address, ref sendPayload);
-        SetDeviceDataInternal(uid, address, payload);
-    }
-
-    public void SetData(EntityUid uid, string address, GasVentScrubberData payload)
-    {
-        var sendPayload = new GasVentScrubberSetDataPayload { Data = payload };
-        _deviceNet.SendPacket(uid, address, ref sendPayload);
-        SetDeviceDataInternal(uid, address, payload);
-    }
-
-    private void SetDeviceDataInternal(EntityUid uid, string address, IAtmosDeviceData payload)
-    {
-        var setPayload = new AirAlarmSetDataPayload { Payload = payload };
-        _deviceNet.SendPacket(uid, address, ref setPayload);
+        _atmosDevNet.SetDeviceState(uid, address, data);
+        _atmosDevNet.Sync(uid, address);
     }
 
     /// <summary>
@@ -115,26 +115,32 @@ public sealed partial class AirAlarmSystem : EntitySystem
     private void SetThreshold(EntityUid uid, string address, AtmosMonitorThresholdType type,
         AtmosAlarmThreshold threshold, Gas? gas = null)
     {
-        var payload = new AtmosMonitorSetThresholdPayload
+        var payload = new NetworkPayload
         {
-            Type = type,
-            Threshold = threshold,
-            Gas = gas,
+            [DeviceNetworkConstants.Command] = AtmosMonitorSystem.AtmosMonitorSetThresholdCmd,
+            [AtmosMonitorSystem.AtmosMonitorThresholdDataType] = type,
+            [AtmosMonitorSystem.AtmosMonitorThresholdData] = threshold,
         };
 
-        _deviceNet.SendPacket(uid, address, ref payload);
+        if (gas != null)
+        {
+            payload.Add(AtmosMonitorSystem.AtmosMonitorThresholdGasType, gas);
+        }
+
+        _deviceNet.QueuePacket(uid, address, payload);
 
         SyncDevice(uid, address);
     }
 
-    private void SetAllThresholds(EntityUid uid, string address, AtmosMonitorData dataPayload)
+    private void SetAllThresholds(EntityUid uid, string address, AtmosSensorData data)
     {
-        var payload = new AtmosMonitorSetAllThresholdsPayload
+        var payload = new NetworkPayload
         {
-            Data = dataPayload
+            [DeviceNetworkConstants.Command] = AtmosMonitorSystem.AtmosMonitorSetAllThresholdsCmd,
+            [AtmosMonitorSystem.AtmosMonitorAllThresholdData] = data
         };
 
-        _deviceNet.SendPacket(uid, address, ref payload);
+        _deviceNet.QueuePacket(uid, address, payload);
 
         SyncDevice(uid, address);
     }
@@ -148,12 +154,13 @@ public sealed partial class AirAlarmSystem : EntitySystem
         if (TryComp<AtmosMonitorComponent>(uid, out var monitor) && !monitor.NetEnabled)
             return;
 
-        var payload = new AirAlarmSetModePayload
+        var payload = new NetworkPayload
         {
-            Mode = mode,
+            [DeviceNetworkConstants.Command] = AirAlarmSetMode,
+            [AirAlarmSetMode] = mode
         };
 
-        _deviceNet.SendPacket(uid, null, ref payload);
+        _deviceNet.QueuePacket(uid, null, payload);
     }
 
     #endregion
@@ -162,7 +169,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
 
     public override void Initialize()
     {
-        base.Initialize();
+        SubscribeLocalEvent<AirAlarmComponent, DeviceNetworkPacketEvent>(OnPacketRecv);
         SubscribeLocalEvent<AirAlarmComponent, AtmosDeviceUpdateEvent>(OnAtmosUpdate);
         SubscribeLocalEvent<AirAlarmComponent, AtmosAlarmEvent>(OnAtmosAlarm);
         SubscribeLocalEvent<AirAlarmComponent, PowerChangedEvent>(OnPowerChanged);
@@ -170,7 +177,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
         SubscribeLocalEvent<AirAlarmComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<AirAlarmComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<AirAlarmComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<AirAlarmComponent, AfterActivatableUIOpenEvent>(OnActivate);
+        SubscribeLocalEvent<AirAlarmComponent, ActivateInWorldEvent>(OnActivate);
 
         Subs.BuiEvents<AirAlarmComponent>(SharedAirAlarmInterfaceKey.Key, subs =>
         {
@@ -186,9 +193,10 @@ public sealed partial class AirAlarmSystem : EntitySystem
 
     private void OnDeviceListUpdate(EntityUid uid, AirAlarmComponent component, DeviceListUpdateEvent args)
     {
+        var query = GetEntityQuery<DeviceNetworkComponent>();
         foreach (var device in args.OldDevices)
         {
-            if (!_deviceNetworkQuery.TryGetComponent(device, out var deviceNet))
+            if (!query.TryGetComponent(device, out var deviceNet))
             {
                 continue;
             }
@@ -244,8 +252,21 @@ public sealed partial class AirAlarmSystem : EntitySystem
         _activeUserInterfaces.Remove(uid);
     }
 
-    private void OnActivate(EntityUid uid, AirAlarmComponent component, AfterActivatableUIOpenEvent args)
+    private void OnActivate(EntityUid uid, AirAlarmComponent component, ActivateInWorldEvent args)
     {
+        if (!args.Complex)
+            return;
+
+        if (TryComp<WiresPanelComponent>(uid, out var panel) && panel.Open)
+        {
+            args.Handled = false;
+            return;
+        }
+
+        if (!this.IsPowered(uid, EntityManager))
+            return;
+
+        _ui.OpenUi(uid, SharedAirAlarmInterfaceKey.Key, args.User);
         AddActiveInterface(uid);
         SyncAllDevices(uid);
         UpdateUI(uid, component);
@@ -339,7 +360,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
                 foreach (string addr in component.VentData.Keys)
                 {
                     _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} copied settings to vent {addr}");
-                    SetData(uid, addr, ventData);
+                    SetData(uid, addr, args.Data);
                 }
                 break;
 
@@ -347,11 +368,11 @@ public sealed partial class AirAlarmSystem : EntitySystem
                 foreach (string addr in component.ScrubberData.Keys)
                 {
                     _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} copied settings to scrubber {addr}");
-                    SetData(uid, addr, scrubberData);
+                    SetData(uid, addr, args.Data);
                 }
                 break;
 
-            case AtmosMonitorData sensorData:
+            case AtmosSensorData sensorData:
                 foreach (string addr in component.SensorData.Keys)
                 {
                     SetAllThresholds(uid, addr, sensorData);
@@ -409,12 +430,14 @@ public sealed partial class AirAlarmSystem : EntitySystem
 
         if (component.State != args.AlarmType)
         {
+            TryComp<DeviceLinkSourceComponent>(uid, out var source);
+
             // send low to old state's port
-            _deviceLink.SendSignal(uid, GetPort(component), false);
+            _deviceLink.SendSignal(uid, GetPort(component), false, source);
 
             // send high to new state's port, along with updating the cached state
             component.State = args.AlarmType;
-            _deviceLink.SendSignal(uid, GetPort(component), true);
+            _deviceLink.SendSignal(uid, GetPort(component), true, source);
         }
 
         UpdateUI(uid, component);
@@ -494,7 +517,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Sets device data.
+    ///     Sets device data. Practically a wrapper around the packet sending function, SetData.
     /// </summary>
     /// <param name="address">The address to send the new data to.</param>
     /// <param name="devData">The device data to be sent.</param>
@@ -506,44 +529,52 @@ public sealed partial class AirAlarmSystem : EntitySystem
         }
 
         devData.Dirty = true;
-
-        devData.RaisePayload(uid, address, _deviceNet);
-        SetDeviceDataInternal(uid, address, devData);
+        SetData(uid, address, devData);
     }
 
-    [SubscribeLocalEvent]
-    private void OnSetData(Entity<AirAlarmComponent> ent, ref DeviceNetworkPacketEvent<AirAlarmSetDataPayload> args)
+    private void OnPacketRecv(EntityUid uid, AirAlarmComponent controller, DeviceNetworkPacketEvent args)
     {
-        var (uid, controller) = ent;
-        if (!controller.CanSync)
+        if (!args.Data.TryGetValue(DeviceNetworkConstants.Command, out string? cmd))
             return;
 
-        // Save into component.
-        // Sync data to interface.
-        switch (args.Data.Payload)
+        switch (cmd)
         {
-            case GasVentPumpData ventData:
-                if (!controller.VentData.TryAdd(args.SenderAddress, ventData))
-                    controller.VentData[args.SenderAddress] = ventData;
-                break;
-            case GasVentScrubberData scrubberData:
-                if (!controller.ScrubberData.TryAdd(args.SenderAddress, scrubberData))
-                    controller.ScrubberData[args.SenderAddress] = scrubberData;
-                break;
-            case AtmosMonitorData sensorData:
-                if (!controller.SensorData.TryAdd(args.SenderAddress, sensorData))
-                    controller.SensorData[args.SenderAddress] = sensorData;
-                break;
+            case AtmosDeviceNetworkSystem.SyncData:
+                if (!args.Data.TryGetValue(AtmosDeviceNetworkSystem.SyncData, out IAtmosDeviceData? data)
+                    || !controller.CanSync)
+                    break;
+
+                // Save into component.
+                // Sync data to interface.
+                switch (data)
+                {
+                    case GasVentPumpData ventData:
+                        if (!controller.VentData.TryAdd(args.SenderAddress, ventData))
+                            controller.VentData[args.SenderAddress] = ventData;
+                        break;
+                    case GasVentScrubberData scrubberData:
+                        if (!controller.ScrubberData.TryAdd(args.SenderAddress, scrubberData))
+                            controller.ScrubberData[args.SenderAddress] = scrubberData;
+                        break;
+                    case AtmosSensorData sensorData:
+                        if (!controller.SensorData.TryAdd(args.SenderAddress, sensorData))
+                            controller.SensorData[args.SenderAddress] = sensorData;
+                        break;
+                }
+
+                controller.KnownDevices.Add(args.SenderAddress);
+
+                UpdateUI(uid, controller);
+
+                return;
+            case AirAlarmSetMode:
+                if (!args.Data.TryGetValue(AirAlarmSetMode, out AirAlarmMode alarmMode))
+                    break;
+
+                SetMode(uid, args.SenderAddress, alarmMode, uiOnly: false);
+
+                return;
         }
-
-        controller.KnownDevices.Add(args.SenderAddress);
-        UpdateUI(uid, controller);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnSetMode(Entity<AirAlarmComponent> ent, ref DeviceNetworkPacketEvent<AirAlarmSetModePayload> args)
-    {
-        SetMode(ent, args.SenderAddress, args.Data.Mode, uiOnly: false);
     }
 
     #endregion

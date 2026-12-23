@@ -1,4 +1,4 @@
-ent-MobDiona = урист МакДиона
+ent-MobDiona = Урист МакДиона
     .desc = { ent-BaseMobDiona.desc }
-ent-MobDionaReformed = реформированная Диона
+ent-MobDionaReformed = Реформированная Диона
     .desc = { ent-MobDiona.desc }

@@ -6,5 +6,4 @@
   components:
     - type: Pda
       id: AgentIDCard
-      penSlot:
-        startingItem: Hypopen
+      pen: Hypopen

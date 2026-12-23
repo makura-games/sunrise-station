@@ -3,16 +3,15 @@ using Content.Shared._Sunrise.TapePlayer;
 using Robust.Client.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
-using Robust.Shared.Player;
 
 namespace Content.Client._Sunrise.TapePlayer
 {
-    public sealed partial class TapePlayerSystem : SharedTapePlayerSystem
+    public sealed class TapePlayerSystem : SharedTapePlayerSystem
     {
-        [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
-        [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
-        [Dependency] private IConfigurationManager _cfg = default!;
-        [Dependency] private IClientNetManager _netManager = default!;
+        [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
+        [Dependency] private readonly SharedUserInterfaceSystem _uiSystem = default!;
+        [Dependency] private readonly IConfigurationManager _cfg = default!;
+        [Dependency] private readonly INetManager _netManager = default!;
 
         private bool _tapePlayerClientEnabled;
 
@@ -31,7 +30,6 @@ namespace Content.Client._Sunrise.TapePlayer
         {
             base.Shutdown();
             _cfg.UnsubValueChanged(SunriseCCVars.TapePlayerClientEnabled, OnTapePlayerClientOptionChanged);
-            _netManager.Connected -= OnConnected;
         }
 
         private void OnTapePlayerClientOptionChanged(bool option)
@@ -41,7 +39,7 @@ namespace Content.Client._Sunrise.TapePlayer
                 RaiseNetworkEvent(new ClientOptionTapePlayerEvent(_tapePlayerClientEnabled));
         }
 
-        private void OnConnected(object? sender, NetChannelArgs args)
+        private async void OnConnected(object? sender, NetChannelArgs e)
         {
             RaiseNetworkEvent(new ClientOptionTapePlayerEvent(_tapePlayerClientEnabled));
         }

@@ -1,12 +1,14 @@
+using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.VoiceMask;
 using Robust.Client.UserInterface;
+using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.VoiceMask;
 
-public sealed partial class VoiceMaskBoundUserInterface : BoundUserInterface // Sunrise-Edit: интерфейс расширяется выбором TTS в partial.
+public sealed class VoiceMaskBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private IPrototypeManager _protomanager = default!;
+    [Dependency] private readonly IPrototypeManager _protomanager = default!;
 
     [ViewVariables]
     private VoiceMaskNameChangeWindow? _window;
@@ -22,12 +24,18 @@ public sealed partial class VoiceMaskBoundUserInterface : BoundUserInterface // 
         _window = this.CreateWindow<VoiceMaskNameChangeWindow>();
         _window.ReloadVerbs(_protomanager);
         _window.AddVerbs();
-        InitializeSunriseVoiceMaskWindow(_window); // Sunrise-Edit
+        // Sunrise-Start
+        if (IoCManager.Resolve<IConfigurationManager>().GetCVar(SunriseCCVars.TTSEnabled))
+        {
+            _window.ReloadVoices(IoCManager.Resolve<IPrototypeManager>());
+        }
+        // Sunrise-End
 
         _window.OnNameChange += OnNameSelected;
         _window.OnVerbChange += verb => SendMessage(new VoiceMaskChangeVerbMessage(verb));
         _window.OnToggle += OnToggle;
         _window.OnAccentToggle += OnAccentToggle;
+        _window.OnVoiceChange += voice => SendMessage(new VoiceMaskChangeVoiceMessage(voice)); // Sunrise-Edit
     }
 
     private void OnNameSelected(string name)
@@ -52,8 +60,7 @@ public sealed partial class VoiceMaskBoundUserInterface : BoundUserInterface // 
             return;
         }
 
-        _window.UpdateState(cast.Name, cast.Verb, cast.Active, cast.AccentHide, cast.TitleText);
-        UpdateSunriseVoiceMaskState(_window, cast); // Sunrise-Edit
+        _window.UpdateState(cast.Name, cast.Voice, cast.Verb, cast.Active, cast.AccentHide); // Sunrise-Edit
     }
 
     protected override void Dispose(bool disposing)

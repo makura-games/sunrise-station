@@ -5,12 +5,12 @@ namespace Content.Shared._Sunrise.BloodCult.Systems;
 /// <summary>
 /// Words generator for whisper
 /// </summary>
-public sealed partial class CultistWordGeneratorManager
+public sealed class CultistWordGeneratorManager
 {
     private const string Vowels = "aeiou";
     private const string Consonants = "bcdfghjklmnpqrstvwxyz";
 
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
     public string GenerateText(string text)
     {

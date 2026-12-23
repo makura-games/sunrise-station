@@ -51,7 +51,6 @@
 - type: entity
   parent: BaseSpeciesAppearance
   id: AppearanceMoth
-  categories: [ HideSpawnMenu ]
   name: moth appearance
   components:
   - type: Inventory
@@ -163,15 +162,11 @@
     allowedEmotes: ['Chitter', 'Squeak', 'Flap']
   - type: TypingIndicator
     proto: moth
-  - type: CreamPied
-    sprite:
-      sprite: Effects/creampie.rsi
-      state: creampie_moth
   - type: Bloodstream
     bloodReferenceSolution:
       reagents:
       - ReagentId: InsectBlood
-        Quantity: 600
+        Quantity: 300
   - type: DamageVisuals
     damageOverlayGroups:
       Brute:
@@ -181,7 +176,10 @@
         sprite: Mobs/Effects/burn_damage.rsi
   - type: MothAccent
   - type: Vocal
-    emoteSounds: UnisexMoth
+    sounds:
+      Male: UnisexMoth
+      Female: UnisexMoth
+      Unsexed: UnisexMoth
   - type: BodyEmotes
     soundsId: MothBodyEmotes
   - type: MovementSpeedModifier
@@ -192,8 +190,11 @@
     damage:
       types:
         Heat: 2.5 # moths burn more easily
+  - type: Temperature
+    currentTemperature: 310.15
+    specificHeat: 46
   - type: TemperatureDamage # Moths hate the heat and thrive in the cold.
-    heatDamageThreshold: 314.15
+    heatDamageThreshold: 320
     coldDamageThreshold: 230
     coldDamage:
       types:
@@ -212,7 +213,7 @@
   # Sunrise-end
 
 - type: entity
-  parent: OrganBaseOrganic
+  parent: OrganBase
   id: OrganMoth
   abstract: true
   suffix: Moth

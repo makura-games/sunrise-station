@@ -7,10 +7,10 @@ using System.Linq;
 
 namespace Content.Server.CartridgeLoader.Cartridges;
 
-public sealed partial class NavigatorCartridgeSystem : EntitySystem
+public sealed class NavigatorCartridgeSystem : EntitySystem
 {
-    [Dependency] private CartridgeLoaderSystem _cartridgeLoader = default!;
-    [Dependency] private StationSystem _stationSystem = default!;
+    [Dependency] private readonly CartridgeLoaderSystem _cartridgeLoader = default!;
+    [Dependency] private readonly StationSystem _stationSystem = default!;
 
     public override void Initialize()
     {
@@ -33,9 +33,8 @@ public sealed partial class NavigatorCartridgeSystem : EntitySystem
     /// <summary>
     /// This gets called when the ui fragment needs to be updated for the first time after activating
     /// </summary>
-    private void OnUiReady(Entity<NavigatorCartridgeComponent> ent, ref CartridgeUiReadyEvent args)
+    private void OnUiReady(EntityUid uid, NavigatorCartridgeComponent component, CartridgeUiReadyEvent args)
     {
-        var (uid, component) = ent;
         UpdateUiState(uid, args.Loader, component);
     }
 

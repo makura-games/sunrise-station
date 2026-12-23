@@ -1,10 +1,8 @@
 - type: entity
-  parent: [ BaseStructure, StructureHealthDoorWeak ]
   id: WindoorAssembly
   name: windoor assembly
   description: It opens, it closes, and you can see through it!
-  placement:
-    mode: SnapgridCenter
+  parent: BaseStructure
   components:
   - type: InteractionOutline
   - type: Sprite
@@ -25,33 +23,93 @@
   - type: Anchorable
   - type: Pullable
   - type: Rotatable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
   - type: RCDDeconstructable
     cost: 6
     delay: 8
     fx: EffectRCDDeconstruct8
-  - type: Damageable
-    damageModifierSet: SteelStaticMod
   - type: Destructible
     thresholds:
-    - trigger: &DamageDoorWeak
+    - trigger:
         !type:DamageTrigger
-        damage: 100
+        damage: 300
       behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
         spawn:
-          SheetSteel1: &BaseWindoorDrop
+          SheetSteel1:
+            min: 1
+            max: 3
+  - type: Construction
+    graph: Windoor
+    node: assembly
+  placement:
+    mode: SnapgridCenter
+
+- type: entity
+  id: WindoorAssemblySecure
+  name: secure windoor assembly
+  description: It opens, it closes, and you can see through it! This one looks tough.
+  parent: WindoorAssembly
+  components:
+  - type: Sprite
+    sprite: Structures/Doors/Windoors/windoor.rsi
+    layers:
+    - state: secure_underlay
+    - state: assembly
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetPlasteel1:
             min: 1
             max: 2
   - type: Construction
     graph: Windoor
-    node: assembly
+    node: assemblySecure
+
+- type: entity
+  id: WindoorAssemblyClockwork
+  name: clockwork windoor assembly
+  description: It opens, it closes, and you can see through it! This one looks tough.
+  parent: WindoorAssembly
+  components:
+  - type: Sprite
+    sprite: Structures/Doors/Windoors/clockwork_windoor.rsi
+    layers:
+    - state: open
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 450
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetBrass1:
+            min: 1
+            max: 2
+  - type: Construction
+    graph: Windoor
+    node: assemblyClockwork
 
 #plasma windoor assemblies
 - type: entity
-  parent: WindoorAssembly
   id: WindoorAssemblyPlasma
   name: plasma windoor assembly
   description: It opens, it closes, and you can see through it! This one looks purp-, no, pink. Wait...
+  parent: WindoorAssembly
   components:
   - type: Sprite
     sprite: Structures/Doors/Windoors/plasma.rsi
@@ -59,21 +117,61 @@
     - state: assembly
   - type: Destructible
     thresholds:
-    - trigger: *DamageDoorWeak
+    - trigger:
+        !type:DamageTrigger
+        damage: 360
       behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
         spawn:
-          SheetPGlass1: *BaseWindoorDrop
+          SheetSteel1:
+            min: 1
+            max: 2
+          SheetPGlass1:
+            min: 1
+            max: 3
   - type: Construction
     graph: Windoor
     node: pglass
 
+- type: entity
+  id: WindoorAssemblySecurePlasma
+  name: secure plasma windoor assembly
+  description: It opens, it closes, and you can see through it! This one looks strong and pin-, no, purple. Hold on...
+  parent: WindoorAssembly
+  components:
+  - type: Sprite
+    sprite: Structures/Doors/Windoors/plasma.rsi
+    layers:
+    - state: secure_underlay
+    - state: assembly
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetPlasteel1:
+            min: 1
+            max: 2
+          SheetRPGlass1:
+            min: 1
+            max: 3
+  - type: Construction
+    graph: Windoor
+    node: pglassSecure
+
 #uranium windoor assemblies
 - type: entity
-  parent: WindoorAssembly
   id: WindoorAssemblyUranium
   name: uranium windoor assembly
   description: It opens, it closes, and you can see through it! This one looks sickly green...
+  parent: WindoorAssembly
   components:
   - type: Sprite
     sprite: Structures/Doors/Windoors/uranium.rsi
@@ -81,11 +179,52 @@
     - state: assembly
   - type: Destructible
     thresholds:
-    - trigger: *DamageDoorWeak
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
       behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
         spawn:
-          SheetUGlass1: *BaseWindoorDrop
+          SheetSteel1:
+            min: 1
+            max: 2
+          SheetUGlass1:
+            min: 1
+            max: 3
   - type: Construction
     graph: Windoor
     node: uglass
+
+- type: entity
+  id: WindoorAssemblySecureUranium
+  name: secure uranium windoor assembly
+  description: It opens, it closes, and you can see through it! This one looks strong and radioactive-lime-green!
+  parent: WindoorAssembly
+  components:
+  - type: Sprite
+    sprite: Structures/Doors/Windoors/uranium.rsi
+    layers:
+    - state: secure_underlay
+    - state: assembly
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetPlasteel1:
+            min: 1
+            max: 2
+          SheetRUGlass1:
+            min: 1
+            max: 3
+  - type: Construction
+    graph: Windoor
+    node: uglassSecure
+

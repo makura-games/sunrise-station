@@ -1,8 +1,8 @@
 ent-ImmovableRod = неподвижный жезл
     .desc = Вы чувствуете, что он голоден. Как правило, это плохой знак.
 ent-ImmovableRodDespawn = { ent-ImmovableRod }
-    .suffix = Деспавн
     .desc = { ent-ImmovableRod.desc }
+    .suffix = Деспавн
 ent-ImmovableRodSlow = { ent-ImmovableRod }
     .suffix = Медленный
     .desc = { ent-ImmovableRod.desc }

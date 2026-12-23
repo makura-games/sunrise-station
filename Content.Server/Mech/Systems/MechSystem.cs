@@ -1,74 +1,120 @@
-using System.Linq;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Mech.Components;
-using Content.Shared.Atmos;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Mech;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.EntitySystems;
+using Content.Shared.Movement.Events;
+using Content.Shared.Popups;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Tools;
 using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
-using Content.Shared.Vehicle;
-using Content.Shared.Vehicle.Components;
+using Content.Shared.Verbs;
+using Content.Shared.Whitelist;
 using Content.Shared.Wires;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Systems;
+using Content.Shared.Tag;
 using Robust.Server.Containers;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using System.Linq;
+using Content.Shared.Atmos;
+using Content.Shared.Access.Components;
+using Content.Shared.Access.Systems;
 
 namespace Content.Server.Mech.Systems;
 
 /// <inheritdoc/>
 public sealed partial class MechSystem : SharedMechSystem
 {
-    [Dependency] private AtmosphereSystem _atmosphere = default!;
-    [Dependency] private SharedBatterySystem _battery = default!;
-    [Dependency] private ContainerSystem _container = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private SharedToolSystem _toolSystem = default!;
+    [Dependency] private readonly NpcFactionSystem _factionSystem = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
+    [Dependency] private readonly SharedBatterySystem _battery = default!;
+    [Dependency] private readonly ContainerSystem _container = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private readonly SharedToolSystem _toolSystem = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private readonly AccessReaderSystem _accessReader = default!;
+
 
     private static readonly ProtoId<ToolQualityPrototype> PryingQuality = "Prying";
+    private static readonly ProtoId<TagPrototype> PowerCageTag = "PowerCage";
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
-        InitializeSunrise(); // Sunrise-Edit - регистрируем серверные расширения мехов
+
+        SubscribeLocalEvent<MechComponent, InteractUsingEvent>(OnInteractUsing);
+        SubscribeLocalEvent<MechComponent, EntInsertedIntoContainerMessage>(OnInsertBattery);
+        SubscribeLocalEvent<MechComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<MechComponent, GetVerbsEvent<AlternativeVerb>>(OnAlternativeVerb);
+        SubscribeLocalEvent<MechComponent, MechOpenUiEvent>(OnOpenUi);
+        SubscribeLocalEvent<MechComponent, RemoveBatteryEvent>(OnRemoveBattery);
+        SubscribeLocalEvent<MechComponent, MechEntryEvent>(OnMechEntry);
+        SubscribeLocalEvent<MechComponent, MechExitEvent>(OnMechExit);
+        SubscribeLocalEvent<MechComponent, DamageChangedEvent>(OnDamageChanged);
+        SubscribeLocalEvent<MechComponent, MechEquipmentRemoveMessage>(OnRemoveEquipmentMessage);
+
+        SubscribeLocalEvent<MechComponent, UpdateCanMoveEvent>(OnMechCanMoveEvent);
+
+
+        SubscribeLocalEvent<MechPilotComponent, ToolUserAttemptUseEvent>(OnToolUseAttempt);
+        SubscribeLocalEvent<MechPilotComponent, InhaleLocationEvent>(OnInhale);
+        SubscribeLocalEvent<MechPilotComponent, ExhaleLocationEvent>(OnExhale);
+        SubscribeLocalEvent<MechPilotComponent, AtmosExposedGetAirEvent>(OnExpose);
+
+        SubscribeLocalEvent<MechAirComponent, GetFilterAirEvent>(OnGetFilterAir);
+
+        InitializeSunrise(); // Sunrise-Edit — регистрация расширений мехов
+
+        #region Equipment UI message relays
+        SubscribeLocalEvent<MechComponent, MechGrabberEjectMessage>(ReceiveEquipmentUiMesssages);
+        SubscribeLocalEvent<MechComponent, MechSoundboardPlayMessage>(ReceiveEquipmentUiMesssages);
+        #endregion
     }
 
-    [SubscribeLocalEvent]
-    private void OnMechCanMoveEvent(Entity<MechComponent> ent, ref VehicleCanRunEvent args)
+    private void OnMechCanMoveEvent(EntityUid uid, MechComponent component, UpdateCanMoveEvent args)
     {
-        if (ent.Comp.Broken || ent.Comp.Integrity <= 0 || ent.Comp.Energy <= 0)
-            args.CanRun = false;
+        if (component.Broken || component.Integrity <= 0 || component.Energy <= 0)
+            args.Cancel();
     }
 
-    [SubscribeLocalEvent]
     private void OnInteractUsing(EntityUid uid, MechComponent component, InteractUsingEvent args)
     {
         if (TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open)
             return;
 
-        if (component.BatterySlot.ContainedEntity == null &&
-            TryComp<BatteryComponent>(args.Used, out var battery) &&
-            _tag.HasTag(args.Used, PowerCageTag)) // Sunrise-Edit - мехи используют только силовые ячейки
+        if (component.BatterySlot.ContainedEntity == null && TryComp<BatteryComponent>(args.Used, out var battery) && _tag.HasTag(args.Used, PowerCageTag))
         {
             InsertBattery(uid, args.Used, component, battery);
+            _actionBlocker.UpdateCanMove(uid);
             return;
         }
 
         if (_toolSystem.HasQuality(args.Used, PryingQuality) && component.BatterySlot.ContainedEntity != null)
         {
             var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.BatteryRemovalDelay,
-                new RemoveBatteryEvent(), uid, target: uid, used: args.Used)
+                new RemoveBatteryEvent(), uid, target: uid, used: args.Target)
             {
                 BreakOnMove = true
             };
@@ -77,7 +123,6 @@ public sealed partial class MechSystem : SharedMechSystem
         }
     }
 
-    [SubscribeLocalEvent]
     private void OnInsertBattery(EntityUid uid, MechComponent component, EntInsertedIntoContainerMessage args)
     {
         if (args.Container != component.BatterySlot || !TryComp<BatteryComponent>(args.Entity, out var battery))
@@ -87,21 +132,20 @@ public sealed partial class MechSystem : SharedMechSystem
         component.MaxEnergy = battery.MaxCharge;
 
         Dirty(uid, component);
-        Vehicle.RefreshCanRun(uid);
+        _actionBlocker.UpdateCanMove(uid);
     }
 
-    [SubscribeLocalEvent]
     private void OnRemoveBattery(EntityUid uid, MechComponent component, RemoveBatteryEvent args)
     {
         if (args.Cancelled || args.Handled)
             return;
 
         RemoveBattery(uid, component);
+        _actionBlocker.UpdateCanMove(uid);
 
         args.Handled = true;
     }
 
-    [SubscribeLocalEvent]
     private void OnMapInit(EntityUid uid, MechComponent component, MapInitEvent args)
     {
         var xform = Transform(uid);
@@ -113,15 +157,14 @@ public sealed partial class MechSystem : SharedMechSystem
         }
 
         // TODO: this should just be damage and battery
-        SetSunriseMaxIntegrity(uid, component); // Sunrise-Edit - сохраняем пороги прочности существующих прототипов
+        SetSunriseMaxIntegrity(uid, component); // Sunrise-Edit — сохраняем пороги прочности существующих прототипов
         component.Integrity = component.MaxIntegrity;
         component.Energy = component.MaxEnergy;
 
-        Vehicle.RefreshCanRun(uid);
+        _actionBlocker.UpdateCanMove(uid);
         Dirty(uid, component);
     }
 
-    [SubscribeLocalEvent]
     private void OnRemoveEquipmentMessage(EntityUid uid, MechComponent component, MechEquipmentRemoveMessage args)
     {
         var equip = GetEntity(args.Equipment);
@@ -135,35 +178,154 @@ public sealed partial class MechSystem : SharedMechSystem
         RemoveEquipment(uid, equip, component);
     }
 
-    [SubscribeLocalEvent]
-    private void OnToolUseAttempt(Entity<VehicleOperatorComponent> ent, ref ToolUserAttemptUseEvent args)
+    private void OnOpenUi(EntityUid uid, MechComponent component, MechOpenUiEvent args)
     {
-        if (ent.Comp.Vehicle is { } vehicle && args.Target == vehicle)
+        args.Handled = true;
+        ToggleMechUi(uid, component);
+    }
+
+    private void OnToolUseAttempt(EntityUid uid, MechPilotComponent component, ref ToolUserAttemptUseEvent args)
+    {
+        if (args.Target == component.Mech)
             args.Cancelled = true;
     }
 
-    [SubscribeLocalEvent]
+    private void OnAlternativeVerb(EntityUid uid, MechComponent component, GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || component.Broken)
+            return;
+
+        if (CanInsert(uid, args.User, component))
+        {
+            var enterVerb = new AlternativeVerb
+            {
+                Text = Loc.GetString("mech-verb-enter"),
+                Act = () =>
+                {
+                    var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.EntryDelay, new MechEntryEvent(), uid, target: uid)
+                    {
+                        BreakOnMove = true,
+                    };
+
+                    _doAfter.TryStartDoAfter(doAfterEventArgs);
+                }
+            };
+            var openUiVerb = new AlternativeVerb //can't hijack someone else's mech
+            {
+                Act = () => ToggleMechUi(uid, component, args.User),
+                Text = Loc.GetString("mech-ui-open-verb")
+            };
+            args.Verbs.Add(enterVerb);
+            args.Verbs.Add(openUiVerb);
+        }
+        else if (!IsEmpty(component))
+        {
+            var ejectVerb = new AlternativeVerb
+            {
+                Text = Loc.GetString("mech-verb-exit"),
+                Priority = 1, // Promote to top to make ejecting the ALT-click action
+                Act = () =>
+                {
+                    if (args.User == uid || args.User == component.PilotSlot.ContainedEntity)
+                    {
+                        TryEject(uid, component);
+                        return;
+                    }
+
+                    var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, component.ExitDelay, new MechExitEvent(), uid, target: uid)
+                    {
+                        BreakOnMove = true,
+                    };
+                    _popup.PopupEntity(Loc.GetString("mech-eject-pilot-alert", ("item", uid), ("user", Identity.Entity(args.User, EntityManager))), uid, PopupType.Large);
+
+                    _doAfter.TryStartDoAfter(doAfterEventArgs);
+                }
+            };
+            args.Verbs.Add(ejectVerb);
+        }
+    }
+
+    private void OnMechEntry(EntityUid uid, MechComponent component, MechEntryEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
+
+        if (_whitelistSystem.IsWhitelistFail(component.PilotWhitelist, args.User))
+        {
+            _popup.PopupEntity(Loc.GetString("mech-no-enter", ("item", uid)), Identity.Entity(args.User, EntityManager));
+            return;
+        }
+
+        if (_whitelistSystem.IsWhitelistPass(component.PilotBlacklist, args.User))
+        {
+            _popup.PopupEntity(Loc.GetString("mech-no-enter", ("item", uid)), args.User);
+            return;
+        }
+
+        if (TryComp<AccessReaderComponent>(uid, out var accessReader))
+            if (!_accessReader.IsAllowed(args.Args.User, uid, accessReader))
+            {
+                _popup.PopupEntity(Loc.GetString("mech-no-access", ("item", uid)), args.User);
+                return;
+            }
+
+        foreach (var hand in _hands.EnumerateHands(args.Args.User))
+        {
+            _hands.DoDrop(args.Args.User, hand);
+        }
+
+        _factionSystem.Up(args.Args.User, uid);
+        TryInsert(uid, args.Args.User, component);
+        _actionBlocker.UpdateCanMove(uid);
+
+        args.Handled = true;
+    }
+
+    private void OnMechExit(EntityUid uid, MechComponent component, MechExitEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
+
+        RemComp<NpcFactionMemberComponent>(component.Owner);
+        TryEject(uid, component);
+
+        args.Handled = true;
+    }
+
     private void OnDamageChanged(EntityUid uid, MechComponent component, DamageChangedEvent args)
     {
         var totalDamage = _damageable.GetTotalDamage((uid, args.Damageable));
         var integrity = component.MaxIntegrity - totalDamage;
         SetIntegrity(uid, integrity, component);
-        SaySunriseCritMessage(uid, component, totalDamage, args.DamageIncreased); // Sunrise-Edit - озвучиваем пороги повреждения
+
+        SaySunriseCritMessage(uid, component, totalDamage, args.DamageIncreased); // Sunrise-Edit
+
+        if (args.DamageIncreased &&
+            args.DamageDelta != null &&
+            component.PilotSlot.ContainedEntity != null)
+        {
+            var damage = args.DamageDelta * component.MechToPilotDamageMultiplier;
+            RemoveSunrisePilotDamage(damage); // Sunrise-Edit — Mangleness не передаётся пилоту
+            _damageable.ChangeDamage(component.PilotSlot.ContainedEntity.Value, damage);
+        }
     }
 
-    [SubscribeLocalEvent]
-    private void RelayGrabberUiMessage(EntityUid uid, MechComponent component, ref MechGrabberEjectMessage args)
+    private void ToggleMechUi(EntityUid uid, MechComponent? component = null, EntityUid? user = null)
     {
-        ReceiveEquipmentUiMesssages(component, args);
+        if (!Resolve(uid, ref component))
+            return;
+        user ??= component.PilotSlot.ContainedEntity;
+        if (user == null)
+            return;
+
+        if (!TryComp<ActorComponent>(user, out var actor))
+            return;
+
+        _ui.TryToggleUi(uid, MechUiKey.Key, actor.PlayerSession);
+        UpdateUserInterface(uid, component);
     }
 
-    [SubscribeLocalEvent]
-    private void RelaySoundboardUiMessage(EntityUid uid, MechComponent component, ref MechSoundboardPlayMessage args)
-    {
-        ReceiveEquipmentUiMesssages(component, args);
-    }
-
-    private void ReceiveEquipmentUiMesssages<T>(MechComponent component, T args) where T : MechEquipmentUiMessage
+    private void ReceiveEquipmentUiMesssages<T>(EntityUid uid, MechComponent component, T args) where T : MechEquipmentUiMessage
     {
         var ev = new MechEquipmentUiMessageRelayEvent(args);
         var allEquipment = new List<EntityUid>(component.EquipmentContainer.ContainedEntities);
@@ -201,7 +363,7 @@ public sealed partial class MechSystem : SharedMechSystem
         base.BreakMech(uid, component);
 
         _ui.CloseUi(uid, MechUiKey.Key);
-        Vehicle.RefreshCanRun(uid);
+        _actionBlocker.UpdateCanMove(uid);
     }
 
     public override bool TryChangeEnergy(EntityUid uid, FixedPoint2 delta, MechComponent? component = null)
@@ -228,7 +390,7 @@ public sealed partial class MechSystem : SharedMechSystem
             component.Energy = charge;
             Dirty(uid, component);
         }
-        Vehicle.RefreshCanRun(uid);
+        _actionBlocker.UpdateCanMove(uid);
         return true;
     }
 
@@ -244,7 +406,7 @@ public sealed partial class MechSystem : SharedMechSystem
         component.Energy = _battery.GetCharge((toInsert, battery));
         component.MaxEnergy = battery.MaxCharge;
 
-        Vehicle.RefreshCanRun(uid);
+        _actionBlocker.UpdateCanMove(uid);
 
         Dirty(uid, component);
         UpdateUserInterface(uid, component);
@@ -259,19 +421,17 @@ public sealed partial class MechSystem : SharedMechSystem
         component.Energy = 0;
         component.MaxEnergy = 0;
 
-        Vehicle.RefreshCanRun(uid);
+        _actionBlocker.UpdateCanMove(uid);
 
         Dirty(uid, component);
         UpdateUserInterface(uid, component);
     }
 
     #region Atmos Handling
-    [SubscribeLocalEvent]
-    private void OnInhale(Entity<VehicleOperatorComponent> ent, ref InhaleLocationEvent args)
+    private void OnInhale(EntityUid uid, MechPilotComponent component, InhaleLocationEvent args)
     {
-        if (ent.Comp.Vehicle is not { } vehicle ||
-            !TryComp<MechComponent>(vehicle, out var mech) ||
-            !TryComp<MechAirComponent>(vehicle, out var mechAir))
+        if (!TryComp<MechComponent>(component.Mech, out var mech) ||
+            !TryComp<MechAirComponent>(component.Mech, out var mechAir))
         {
             return;
         }
@@ -280,12 +440,10 @@ public sealed partial class MechSystem : SharedMechSystem
             args.Gas = mechAir.Air;
     }
 
-    [SubscribeLocalEvent]
-    private void OnExhale(Entity<VehicleOperatorComponent> ent, ref ExhaleLocationEvent args)
+    private void OnExhale(EntityUid uid, MechPilotComponent component, ExhaleLocationEvent args)
     {
-        if (ent.Comp.Vehicle is not { } vehicle ||
-            !TryComp<MechComponent>(vehicle, out var mech) ||
-            !TryComp<MechAirComponent>(vehicle, out var mechAir))
+        if (!TryComp<MechComponent>(component.Mech, out var mech) ||
+            !TryComp<MechAirComponent>(component.Mech, out var mechAir))
         {
             return;
         }
@@ -294,27 +452,25 @@ public sealed partial class MechSystem : SharedMechSystem
             args.Gas = mechAir.Air;
     }
 
-    [SubscribeLocalEvent]
-    private void OnExpose(Entity<VehicleOperatorComponent> ent, ref AtmosExposedGetAirEvent args)
+    private void OnExpose(EntityUid uid, MechPilotComponent component, ref AtmosExposedGetAirEvent args)
     {
-        if (args.Handled || ent.Comp.Vehicle is not { } vehicle)
+        if (args.Handled)
             return;
 
-        if (!TryComp(vehicle, out MechComponent? mech))
+        if (!TryComp(component.Mech, out MechComponent? mech))
             return;
 
-        if (mech.Airtight && TryComp(vehicle, out MechAirComponent? air))
+        if (mech.Airtight && TryComp(component.Mech, out MechAirComponent? air))
         {
             args.Handled = true;
             args.Gas = air.Air;
             return;
         }
 
-        args.Gas = _atmosphere.GetContainingMixture(vehicle, excite: args.Excite);
+        args.Gas =  _atmosphere.GetContainingMixture(component.Mech, excite: args.Excite);
         args.Handled = true;
     }
 
-    [SubscribeLocalEvent]
     private void OnGetFilterAir(EntityUid uid, MechAirComponent comp, ref GetFilterAirEvent args)
     {
         if (args.Air != null)

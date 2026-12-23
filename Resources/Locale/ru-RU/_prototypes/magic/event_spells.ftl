@@ -1,6 +1,6 @@
-ent-ActionSummonGhosts = призвать призраков
+ent-ActionSummonGhosts = Призвать призраков
     .desc = Делает всех существующих призраков видимыми навсегда.
-ent-ActionSummonGuns = призвать оружие
+ent-ActionSummonGuns = Призвать оружие
     .desc = АК-47 для всех! Воплощает случайное оружие перед каждым.
-ent-ActionSummonMagic = призвать магию
+ent-ActionSummonMagic = Призвать магию
     .desc = Воплощает случайный магический предмет перед каждым. Ничего не может пойти не так!

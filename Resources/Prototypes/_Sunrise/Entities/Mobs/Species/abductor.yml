@@ -34,9 +34,7 @@
   id: BaseMobAbductor
   abstract: true
   components:
-  - type: PermanentStatusEffects
-    statusEffects:
-    - StatusEffectMuted
+  - type: Muted
   - type: HumanoidProfile
     species: Abductor
   - type: SunriseHumanoidProfile
@@ -49,7 +47,6 @@
   - type: FireVisuals
     alternateState: Standing
   - type: Damageable
-  - type: Injurable
     damageContainer: Biological
   - type: Tag
     tags:

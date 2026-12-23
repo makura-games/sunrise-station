@@ -1,11 +1,11 @@
-using Content.Shared.Timing.Systems;
+using Content.Shared.Timing;
 using Content.Shared.Weapons.Ranged.Components;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
-public sealed partial class UseDelayOnShootSystem : EntitySystem
+public sealed class UseDelayOnShootSystem : EntitySystem
 {
-    [Dependency] private UseDelaySystem _delay = default!;
+    [Dependency] private readonly UseDelaySystem _delay = default!;
 
     public override void Initialize()
     {
@@ -15,6 +15,7 @@ public sealed partial class UseDelayOnShootSystem : EntitySystem
 
     private void OnUseShoot(Entity<UseDelayOnShootComponent> ent, ref GunShotEvent args)
     {
-        _delay.TryResetDelay(ent.Owner);
+        if (TryComp(ent, out UseDelayComponent? useDelay))
+            _delay.TryResetDelay((ent, useDelay));
     }
 }

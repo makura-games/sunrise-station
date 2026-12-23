@@ -1,5 +1,6 @@
 using Content.Server.Maps;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Server.GameTicking.Presets
 {
@@ -12,22 +13,22 @@ namespace Content.Server.GameTicking.Presets
         [IdDataField]
         public string ID { get; private set; } = default!;
 
-        [DataField]
+        [DataField("alias")]
         public string[] Alias = Array.Empty<string>();
 
         [DataField("name")]
         public string ModeTitle = "????";
 
-        [DataField]
+        [DataField("description")]
         public string Description = string.Empty;
 
-        [DataField]
+        [DataField("showInVote")]
         public bool ShowInVote;
 
-        [DataField]
+        [DataField("minPlayers")]
         public int? MinPlayers;
 
-        [DataField]
+        [DataField("maxPlayers")]
         public int? MaxPlayers;
 
         // Sunrise-Start
@@ -42,7 +43,7 @@ namespace Content.Server.GameTicking.Presets
         /// If specified, the gamemode will only be run with these maps.
         /// If none are elligible, the global fallback will be used.
         /// </summary>
-        [DataField("supportedMaps")]
-        public ProtoId<GameMapPoolPrototype>? MapPool;
+        [DataField("supportedMaps", customTypeSerializer: typeof(PrototypeIdSerializer<GameMapPoolPrototype>))]
+        public string? MapPool;
     }
 }

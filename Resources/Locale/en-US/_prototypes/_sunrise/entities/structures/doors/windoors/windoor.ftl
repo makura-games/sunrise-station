@@ -1,3 +1,3 @@
-ent-WindoorPirateLocked = { ent-Windoor }
+ent-WindoorSecurePirateLocked = { ent-WindoorSecure }
     .suffix = Pirate, Locked
-    .desc = { ent-Windoor.desc }
+    .desc = { ent-WindoorSecure.desc }

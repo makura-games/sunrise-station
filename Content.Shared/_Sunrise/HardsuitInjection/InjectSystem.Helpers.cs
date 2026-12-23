@@ -1,4 +1,5 @@
 using Content.Shared.Chemistry;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
@@ -26,7 +27,7 @@ public sealed partial class InjectSystem
 
         component.Locked = !component.Locked;
 
-        _itemSlotsSystem.SetLock((uid, comp), component.ContainerId, component.Locked);
+        _itemSlotsSystem.SetLock(uid, component.ContainerId, component.Locked, comp);
 
         if (component.Locked)
         {
@@ -76,10 +77,10 @@ public sealed partial class InjectSystem
 
         if (action == null) return;
         if (action.Value.Comp.AttachedEntity == null) return;
-        if (!TryComp<ItemSlotsComponent>(uid, out var itemSlots)) return;
+        if (TryComp<ItemSlotsComponent>(action.Value.Comp.AttachedEntity, out var itemslots)) return;
 
         var user = action.Value.Comp.AttachedEntity.Value;
-        var beaker = _itemSlotsSystem.GetItemOrNull((uid, itemSlots), component.ContainerId);
+        var beaker = _itemSlotsSystem.GetItemOrNull(uid, component.ContainerId, itemslots);
 
         if (beaker == null)
         {
@@ -91,7 +92,11 @@ public sealed partial class InjectSystem
         var actualBeaker = beaker.Value;
 
         if (!_solutions.TryGetSolution(actualBeaker, "beaker", out var solution)) return;
-        if (!_solutions.TryGetInjectableSolution(user, out var targetSolutionEntity, out var targetSolution)) return;
+        if (!_solutions.TryGetInjectableSolution(
+            (user, Comp<InjectableSolutionComponent>(user), Comp<SolutionContainerManagerComponent>(user)),
+            out var targetSolutionEntity,
+            out var targetSolution
+        )) return;
 
         if (solution.Value.Comp.Solution.Volume <= 0)
         {

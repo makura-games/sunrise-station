@@ -1,2 +1,2 @@
-ent-MobArachnid = урист МакВеб
+ent-MobArachnid = Урист МакВеб
     .desc = { ent-BaseMobArachnid.desc }

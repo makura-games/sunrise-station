@@ -92,7 +92,7 @@
     ears: ClothingHeadsetAltERT
     belt: ClothingBeltMilitaryWebbingERT
     pocket1: DoubleEmergencyOxygenTankFilled
-    pocket2: PouchAmmoFilledPistol40
+    pocket2: PouchAmmo
   inhand:
   - WeaponPistolM1911
   - WeaponRifleLecterXL8
@@ -106,6 +106,10 @@
     - HoloprojectorField
     - WeaponAdvancedTaser
     - DoorRemoteOmni
+    - MagazineMagnumFMJ
+    - MagazineMagnum
+    - MagazineMagnum
+    - MagazineMagnum
     - ClothingHandsPowerGlovesUplinkNTERTGammaLeader
     belt:
     - Handcuffs
@@ -292,7 +296,7 @@
     ears: ClothingHeadsetAltERT
     belt: ClothingBeltChiefEngineerFilled
     pocket1: DoubleEmergencyOxygenTankFilled
-    pocket2: PouchMaterial
+    pocket2: CableHVStack
   inhand:
   - ClothingHandsPowerGlovesUplinkNTERTAmber
   - RCD
@@ -310,7 +314,6 @@
     - CableDetStack
     - MiningDrillDiamond
     - CyberGrenadeThrowerAtmos
-    - CableHVStack
 
 - type: startingGear
   id: ERTEngineerGearGamma
@@ -325,7 +328,7 @@
     ears: ClothingHeadsetAltERT
     belt: ClothingBeltChiefEngineerFilled
     pocket1: DoubleEmergencyOxygenTankFilled
-    pocket2: PouchMaterial
+    pocket2: CableHVStack
   inhand:
   - ClothingHandsPowerGlovesUplinkNTERTRed
   - RCDRecharging
@@ -342,7 +345,6 @@
     - CableDetStack
     - MiningDrillDiamond
     - CyberGrenadeThrowerAtmos
-    - CableHVStack
 # Medical
 
 - type: startingGear

@@ -1,5 +1,5 @@
-ent-MechLocker = шкафомех
+ent-MechLocker = Шкафомех
     .desc = Медленный, но герметичный мех. Собран из мусора и подручных материалов.
 ent-MechLockerBattery = { ent-MechLocker }
-    .suffix = Батарея
     .desc = { ent-MechLocker.desc }
+    .suffix = Батарея

@@ -1,10 +1,9 @@
 - type: entity
   id: BaseLathe
-  parent: [ BaseMachinePowered, ConstructibleMachine, BaseConstructibleMachineDestructible ]
+  parent: [ BaseMachinePowered, ConstructibleMachine ]
   abstract: true
   name: lathe
   components:
-  - type: SunriseLatheProgress # Sunrise added - отображаем прогресс производства
   - type: Appearance
   - type: WiresVisuals
   - type: Fixtures
@@ -30,11 +29,15 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 175
+        damage: 100
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: WiresPanel
   - type: ActivatableUI
     key: enum.LatheUiKey.Key
@@ -69,20 +72,16 @@
     modifiers:
       SpaceLube: 0.25
       SpaceGlue: 5
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionLatheLube
+      lube:
+        maxVol: 250
   - type: Spillable
     solution: lube
   - type: RefillableSolution
     solution: lube
   - type: ExaminableSolution
     solution: lube
-
-- type: entity
-  parent: [SolutionLube, SolutionLarge]
-  id: SolutionLatheLube # Its own prototype since some lathes might interface with solutions in other ways
-  categories: [ HideSpawnMenu ]
 
 - type: entity
   abstract: true
@@ -225,6 +224,7 @@
     # Sunrise-Start
     - Modsuits
     - PowerCages
+    - CargoSuit
     - SurgeryDynamicSunrise
     - NightVisionDevice
     # Sunrise-End
@@ -552,7 +552,6 @@
   - type: OreSiloClient
   - type: LatheAnnouncing
     channels: [Medical]
-  - type: AmbientMusicMarkerMedical
 
 - type: entity
   parent: BaseLathe
@@ -734,6 +733,8 @@
   name: cutter machine
   description: This is a cutter. It cuts. Add variety to your station floor with eye-pleasing patterns! Don't stick your fingers in.
   components:
+  - type: Transform
+    noRot: false
   - type: Sprite
     sprite: Structures/Machines/cuttermachine.rsi
     snapCardinals: true
@@ -756,15 +757,10 @@
     - FloorSteelTilesStatic
     - FloorWhiteTilesStatic
     - FloorMaintsTilesStatic
-    - FloorIndustrialTilesStatic
     - FloorWoodTilesStatic
     - FloorConcreteTilesStatic
     - CircuitFloorsStatic
     - FloorMarbleTilesStatic
-    - FloorShuttleTilesStatic
-    - PlasticTilesStatic
-    - CarpetTilesStatic
-    - PreciousTilesStatic
     - SunriseFloorTilesStatic # Sunrise-Edit
     dynamicPacks:
     - FauxTiles

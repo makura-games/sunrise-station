@@ -1,5 +1,5 @@
 using Content.Shared.Interaction;
-using Content.Shared.Timing.Systems;
+using Content.Shared.Timing;
 using Content.Shared.Verbs;
 using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Shared.Xenoarchaeology.Equipment.Components;
@@ -8,12 +8,12 @@ using Robust.Shared.Timing;
 namespace Content.Shared.Xenoarchaeology.Equipment;
 
 /// <summary> Controls behaviour of artifact node scanner device. </summary>
-public sealed partial class NodeScannerSystem : EntitySystem
+public sealed class NodeScannerSystem : EntitySystem
 {
-    [Dependency] private UseDelaySystem _useDelay = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly UseDelaySystem _useDelay = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -80,7 +80,11 @@ public sealed partial class NodeScannerSystem : EntitySystem
         EntityUid actor
     )
     {
-        if (!_useDelay.TryResetDelay(device.Owner, true))
+        if (!_timing.IsFirstTimePredicted)
+            return;
+
+        if (TryComp(device, out UseDelayComponent? useDelay)
+            && !_useDelay.TryResetDelay((device, useDelay), true))
             return;
 
         var connected = EnsureComp<NodeScannerConnectedComponent>(device);

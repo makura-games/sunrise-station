@@ -23,55 +23,61 @@
   id: SunriseHardsuitHelmetNightVisionCyan
   abstract: true
   components:
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#00FFFF26'
+  - type: ComponentToggler
+    parent: true
+    components:
+    - type: NightVision
+      effect: EffectNightVisionCyan
 
 - type: entity
   id: SunriseHardsuitHelmetNightVisionGreen
   abstract: true
   components:
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#12AC2726'
+  - type: ComponentToggler
+    parent: true
+    components:
+    - type: NightVision
+      effect: EffectNightVisionGreen
 
 - type: entity
   id: SunriseHardsuitHelmetNightVisionWhite
   abstract: true
   components:
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#FFFFFF26'
+  - type: ComponentToggler
+    parent: true
+    components:
+    - type: NightVision
+      effect: EffectNightVisionWhite
 
 - type: entity
   id: SunriseHardsuitHelmetNightVisionMint
   abstract: true
   components:
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#ADFFEC26'
+  - type: ComponentToggler
+    parent: true
+    components:
+    - type: NightVision
+      effect: EffectNightVisionMint
 
 - type: entity
   id: SunriseHardsuitHelmetNightVisionPurple
   abstract: true
   components:
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#CBADFF26'
+  - type: ComponentToggler
+    parent: true
+    components:
+    - type: NightVision
+      effect: EffectNightVisionPurple
 
 - type: entity
   id: SunriseHardsuitHelmetNightVisionSyndie
   abstract: true
   components:
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#D61B1B26'
+  - type: ComponentToggler
+    parent: true
+    components:
+    - type: NightVision
+      effect: EffectNightVisionSyndie
 
 - type: entity
   parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
@@ -102,7 +108,8 @@
     highPressureMultiplier: 0.08
     lowPressureMultiplier: 1000
   - type: TemperatureProtection
-    coefficient: 0.005
+    heatingCoefficient: 0.005
+    coolingCoefficient: 0.005
   - type: Armor
     modifiers:
       coefficients:
@@ -124,21 +131,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/blueshield.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/blueshield.rsi
   - type: PointLight
     color: "#adeeff"
   - type: PressureProtection
@@ -162,9 +156,15 @@
     sprite: _Sunrise/Clothing/Head/Hardsuits/ntrguard_head.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Hardsuits/ntrguard_head.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-HELMET
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecuritySunrise
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hardsuits/secoff.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hardsuits/secoff.rsi
 
 - type: entity
   parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
@@ -175,29 +175,11 @@
   components:
   - type: BreathMask
   - type: Sprite
-    sprite: _Sunrise/Clothing/Head/Hardsuits/security-ranger.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
+    sprite: _Sunrise/Clothing/Head/Hardsuits/pilothardsuithelmet.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/Head/Hardsuits/security-ranger.rsi
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-      head-vox:
-      - state: off-equipped-HELMET-vox
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
-      head-vox:
-      - state: on-equipped-HELMET-vox
+    sprite: _Sunrise/Clothing/Head/Hardsuits/pilothardsuithelmet.rsi
   - type: PointLight
-    color: "#ffeead"
+    color: cyan
   - type: PressureProtection
     highPressureMultiplier: 0.525
     lowPressureMultiplier: 1000
@@ -220,9 +202,6 @@
     sprite: _Sunrise/Clothing/Head/Hardsuits/ussp_elite.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Hardsuits/ussp_elite.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-HELMET
   - type: PressureProtection
     highPressureMultiplier: 0.08
     lowPressureMultiplier: 1000
@@ -244,9 +223,6 @@
     sprite: _Sunrise/Clothing/Head/Hardsuits/ussp_heavy.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Hardsuits/ussp_heavy.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-HELMET
   - type: PressureProtection
     highPressureMultiplier: 0.08
     lowPressureMultiplier: 1000
@@ -268,9 +244,6 @@
     sprite: _Sunrise/Clothing/Head/Hardsuits/ussp_light.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Hardsuits/ussp_light.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-HELMET
   - type: PressureProtection
     highPressureMultiplier: 0.525
     lowPressureMultiplier: 1000
@@ -291,21 +264,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/engineering_compact.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/engineering_compact.rsi
   - type: PointLight
     color: cyan
   - type: PressureProtection
@@ -324,21 +284,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/ueg_paratrooperh.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/ueg_paratrooperh.rsi
   - type: PointLight
     color: cyan
   - type: PressureProtection
@@ -363,21 +310,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/ueg_captainh.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/ueg_captainh.rsi
   - type: PointLight
     color: cyan
   - type: PressureProtection
@@ -409,9 +343,6 @@
     sprite: _Sunrise/Clothing/Head/Hardsuits/piratecaptainhelm.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-HELMET
   - type: PressureProtection
     highPressureMultiplier: 0.3
     lowPressureMultiplier: 1000
@@ -437,9 +368,6 @@
     sprite: _Sunrise/Clothing/Head/Hardsuits/piratecaptainhelm.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-HELMET
 
 - type: entity
   parent: ClothingHeadHelmetHardsuitPirateCapSun
@@ -491,21 +419,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/rogue.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/rogue.rsi
   - type: PointLight
     color: "#ffeead"
   - type: UseDelay
@@ -514,10 +429,11 @@
     action: NVDToggleAction
     mustEquip: true
     disableOnUnequip: true
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#FF983326'
+  - type: ComponentToggler
+    parent: true
+    components:
+      - type: NightVision
+        effect: EffectNightVisionPirate
   - type: ItemToggle
     predictable: false
     onUse: false
@@ -550,19 +466,17 @@
     sprite: _Starlight/Objects/Clothing/Head/Hardsuits/infiltrationsyndie.rsi
   - type: Clothing
     sprite: _Starlight/Objects/Clothing/Head/Hardsuits/infiltrationsyndie.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-HELMET
   - type: UseDelay
     delay: 3
   - type: ToggleClothing
     action: NVDToggleAction
     mustEquip: true
     disableOnUnequip: true
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#D61B1B26'
+  - type: ComponentToggler
+    parent: true
+    components:
+      - type: NightVision
+        effect: EffectNightVisionSyndie
   - type: PowerCellDraw
     drawRate: 2
     useCharge: 20
@@ -672,10 +586,11 @@
     action: NVDToggleAction
     mustEquip: true
     disableOnUnequip: true
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#D61B1B26'
+  - type: ComponentToggler
+    parent: true
+    components:
+      - type: NightVision
+        effect: EffectNightVisionSyndie
   - type: PowerCellDraw
     drawRate: 2
     useCharge: 20
@@ -727,9 +642,6 @@
   components:
   - type: BreathMask
   - type: Sprite
-    sprite: _Sunrise/Modsuits/Clothing/Head/passenger.rsi
-    state: icon
-  - type: Clothing
     sprite: _Sunrise/Modsuits/Clothing/Head/passenger.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.08
@@ -831,9 +743,6 @@
     sprite: _Sunrise/Clothing/Head/Hardsuits/spacehazard.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Hardsuits/spacehazard.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-HELMET
   - type: PressureProtection
     highPressureMultiplier: 0.525
     lowPressureMultiplier: 1000
@@ -1012,21 +921,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/blackbeard.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/blackbeard.rsi
   - type: PointLight
     color: red
     radius: 5
@@ -1043,21 +939,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/davyjones.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/davyjones.rsi
   - type: PointLight
     color: green
     radius: 5
@@ -1091,10 +974,11 @@
     action: NVDToggleAction
     mustEquip: true
     disableOnUnequip: true
-  - type: NightVision
-    enabled: false
-    relayOverlay: true
-    lightingColor: '#12AC2726'
+  - type: ComponentToggler
+    parent: true
+    components:
+    - type: NightVision
+      effect: EffectNightVisionGreen
   - type: ItemToggle
     predictable: false
     onUse: false
@@ -1119,21 +1003,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/buccaneer.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/buccaneer.rsi
   - type: PointLight
     color: cyan
     radius: 7
@@ -1143,105 +1014,6 @@
     lowPressureMultiplier: 1000
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitSecurity
-  id: ClothingHeadHelmetHardsuitSergeant
-  name: sergeant hardsuit helmet
-  description: A smoothly designed armored hardsuit helmet.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Clothing/Head/Hardsuits/sergeant.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [ light ]
-  - type: HandheldLight
-    addPrefix: false
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
-      head-reptilian:
-      - state: on-equipped-HELMET-reptilian
-  - type: Clothing
-    sprite: _Sunrise/Clothing/Head/Hardsuits/sergeant.rsi
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-      head-reptilian:
-      - state: off-equipped-HELMET-reptilian
-  - type: PointLight
-    color: "#dead68"
-    radius: 7
-    energy: 3
-  - type: Tag
-    tags:
-    - CorgiWearable
-    - WhitelistChameleon
-
-- type: entity
-  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
-  id: ClothingHeadHelmetSoftsuitHop
-  categories: [ HideSpawnMenu ]
-  name: head of personnel's EVA helmet
-  description: A lightweight EVA helmet designed for the Head of Personnel.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Clothing/Head/Hardsuits/hop_softsuit.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [ light ]
-  - type: HandheldLight
-    addPrefix: false
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
-      head-vox:
-      - state: on-equipped-HELMET-vox
-      head-reptilian:
-      - state: on-equipped-HELMET-reptilian
-      head-dog:
-      - state: on-equipped-HELMET-dog
-      head-resomi:
-      - state: on-equipped-HELMET-resomi
-      head-arachnid:
-      - state: on-equipped-HELMET-arachnid
-  - type: Clothing
-    sprite: _Sunrise/Clothing/Head/Hardsuits/hop_softsuit.rsi
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-      head-vox:
-      - state: off-equipped-HELMET-vox
-      head-reptilian:
-      - state: off-equipped-HELMET-reptilian
-      head-dog:
-      - state: off-equipped-HELMET-dog
-      head-resomi:
-      - state: off-equipped-HELMET-resomi
-      head-arachnid:
-      - state: off-equipped-HELMET-arachnid
-  - type: PointLight
-    color: "#adeeff"
-    radius: 7
-    energy: 3
-  - type: PressureProtection
-    highPressureMultiplier: 0.45
-    lowPressureMultiplier: 1000
-  - type: Tag
-    tags:
-    - HelmetEVA
-    - CorgiWearable
-    - WhitelistChameleon
-
-- type: entity
   parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
   id: ClothingHeadHelmetHardsuitPirateSwashbuckler
   name: swashbuckler hardsuit helmet
@@ -1249,21 +1021,8 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Head/Hardsuits/swashbuckler.rsi
-    layers:
-    - state: icon
-    - state: icon-flash
-      visible: false
-      shader: unshaded
-      map: [light]
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: off-equipped-HELMET
-  - type: ToggleableVisuals
-    spriteLayer: light
-    clothingVisuals:
-      head:
-      - state: on-equipped-HELMET
+    sprite: _Sunrise/Clothing/Head/Hardsuits/swashbuckler.rsi
   - type: PointLight
     color: cyan
     radius: 7

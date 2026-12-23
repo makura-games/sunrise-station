@@ -7,10 +7,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Laws.Systems;
 
-public abstract partial class SharedStationCorporateLawSystem : EntitySystem
+public abstract class SharedStationCorporateLawSystem : EntitySystem
 {
-    [Dependency] private SharedStationSystem _station = default!;
-    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private readonly SharedStationSystem _station = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
 
     public Entity<StationCorporateLawComponent>? GetStationLawset(EntityUid uid)
     {
@@ -60,7 +61,7 @@ public abstract partial class SharedStationCorporateLawSystem : EntitySystem
 
         // Fallback to CVar
         var lawsetId = _config.GetCVar(SunriseCCVars.SunriseCCVars.CorporateLawSet);
-        if (ProtoMan.TryIndex<CorporateLawsetPrototype>(lawsetId, out var proto))
+        if (_proto.TryIndex<CorporateLawsetPrototype>(lawsetId, out var proto))
         {
             provisions = proto.Provisions;
             articles = proto.Articles;
@@ -85,7 +86,7 @@ public abstract partial class SharedStationCorporateLawSystem : EntitySystem
 
         foreach (var sId in sections)
         {
-            if (ProtoMan.TryIndex(sId, out var section) && section.Entries.Contains(lawId))
+            if (_proto.TryIndex(sId, out var section) && section.Entries.Contains(lawId))
                 return true;
         }
 
@@ -103,7 +104,7 @@ public abstract partial class SharedStationCorporateLawSystem : EntitySystem
         // Check Articles
         foreach (var sectionId in component.Articles)
         {
-            if (ProtoMan.TryIndex(sectionId, out var section) && section.Entries.Contains(lawId))
+            if (_proto.TryIndex(sectionId, out var section) && section.Entries.Contains(lawId))
                 return true;
         }
 

@@ -5,10 +5,10 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Sunrise.GasRegeneration;
 
-public sealed partial class GasRegenerationSystem : EntitySystem
+public sealed class GasRegenerationSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private AtmosphereSystem _atmosphereSystem = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly AtmosphereSystem _atmosphereSystem = default!;
 
     public override void Initialize()
     {

@@ -1,16 +1,16 @@
-using System.Linq;
 using Content.Shared.Store;
 using JetBrains.Annotations;
+using System.Linq;
+using Content.Shared.Store.Components;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Store.Ui;
 
 [UsedImplicitly]
-public sealed partial class StoreBoundUserInterface : BoundUserInterface // Sunrise-Edit - генератор инъекции зависимостей требует partial-класс.
+public sealed class StoreBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private IPrototypeManager _prototypeManager = default!; // Sunrise-Edit - менеджер нужен для поиска по прототипам товаров.
-    private readonly StoreSystem _storeSystem = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     [ViewVariables]
     private StoreMenu? _menu;
@@ -23,7 +23,6 @@ public sealed partial class StoreBoundUserInterface : BoundUserInterface // Sunr
 
     public StoreBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
-        _storeSystem = EntMan.System<StoreSystem>();
     }
 
     protected override void Open()
@@ -31,12 +30,12 @@ public sealed partial class StoreBoundUserInterface : BoundUserInterface // Sunr
         base.Open();
 
         _menu = this.CreateWindow<StoreMenu>();
-        if (_storeSystem.TryGetStore(Owner, out var store))
-            _menu.Title = Loc.GetString(store.Value.Comp.Name);
+        if (EntMan.TryGetComponent<StoreComponent>(Owner, out var store))
+            _menu.Title = Loc.GetString(store.Name);
 
         _menu.OnListingButtonPressed += (_, listing) =>
         {
-            SendMessage(new StoreBuyListingMessage(listing.ID, EntMan.GetNetEntity(Owner)));
+            SendMessage(new StoreBuyListingMessage(listing.ID));
         };
 
         _menu.OnCategoryButtonPressed += (_, category) =>
