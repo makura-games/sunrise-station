@@ -24,7 +24,6 @@ schizophrenia-ui-title = Schizophrenia Control
 schizophrenia-ui-custom-text-label = Custom message (for voice in head or neighbor speech):
 schizophrenia-ui-custom-text-placeholder = Leave empty for random phrase...
 schizophrenia-ui-btn-toggle = Toggle schizophrenia disorder
-schizophrenia-ui-btn-eye = Hallucination: eyes in interface
 schizophrenia-ui-btn-voice = Voice in head
 schizophrenia-ui-btn-fake-speech = Fake neighbor speech
 schizophrenia-ui-btn-space = Space illusion (7-12s)
@@ -32,6 +31,8 @@ schizophrenia-ui-btn-enemy = Enemy appear nearby
 schizophrenia-ui-btn-critter = Critter attack
 schizophrenia-ui-btn-suicide = Fake suicide
 schizophrenia-ui-btn-rusher = Hallucination: sprinting phantom
+schizophrenia-ui-btn-tesla = Hallucination: approaching Tesla
+schizophrenia-ui-btn-eye = Hallucination: eyes in interface
 schizophrenia-tricks-verb = Schizophrenia
 schizophrenia-tricks-verb-desc = Open the character hallucination control panel.
 

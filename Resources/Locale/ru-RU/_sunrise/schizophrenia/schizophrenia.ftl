@@ -25,14 +25,15 @@ schizophrenia-ui-title = Управление шизофренией
 schizophrenia-ui-custom-text-label = Своё сообщение (для голоса в голове или речи соседа):
 schizophrenia-ui-custom-text-placeholder = Оставьте пустым для случайной фразы...
 schizophrenia-ui-btn-toggle = Выдать / снять черту «Шизофрения»
-schizophrenia-ui-btn-eye = Галлюцинация: глаза в интерфейсе
 schizophrenia-ui-btn-voice = Внушить голос в голове
 schizophrenia-ui-btn-fake-speech = Подделать реплику соседа
 schizophrenia-ui-btn-space = Вызвать иллюзию космоса
 schizophrenia-ui-btn-enemy = Натравить фантома-убийцу
 schizophrenia-ui-btn-critter = Выпустить стаю тварей
 schizophrenia-ui-btn-suicide = Разыграть суицид двойника
+schizophrenia-ui-btn-eye = Галлюцинация: глаза в интерфейсе
 schizophrenia-ui-btn-rusher = Галлюцинация: заспавнить бегуна
+schizophrenia-ui-btn-tesla = Галлюцинация: летящая Тесла
 schizophrenia-tricks-verb = Шизофрения
 schizophrenia-tricks-verb-desc = Открыть панель управления галлюцинациями персонажа.
 

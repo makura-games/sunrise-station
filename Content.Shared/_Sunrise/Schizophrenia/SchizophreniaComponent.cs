@@ -15,6 +15,44 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 public sealed partial class SchizophreniaComponent : Component
 {
     /// <summary>
+    /// Спрайт фантомной Теслы, летящей в игрока.
+    /// </summary>
+    [DataField]
+    public SpriteSpecifier PhantomTeslaSprite = new SpriteSpecifier.Rsi(
+        new ResPath("Structures/Power/Generation/Tesla/energy_ball.rsi"),
+        "energy_ball");
+
+    /// <summary>
+    /// Звук разряда при столкновении фантомной Теслы с игроком.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier PhantomTeslaImpactSound = new SoundPathSpecifier("/Audio/Effects/Lightning/lightningshock.ogg");
+
+
+    /// <summary>
+    /// Минимальная дистанция появления фантомной Теслы от игрока (в тайлах).
+    /// </summary>
+    [DataField]
+    public float MinTeslaSpawnRadius = 12f;
+
+    /// <summary>
+    /// Максимальная дистанция появления фантомной Теслы от игрока (в тайлах).
+    /// </summary>
+    [DataField]
+    public float MaxTeslaSpawnRadius = 16f;
+
+    /// <summary>
+    /// Скорость полёта фантомной Теслы к центру игрока (в тайлах/сек).
+    /// </summary>
+    [DataField]
+    public float PhantomTeslaSpeed = 9f;
+
+    /// <summary>
+    /// Максимальное время жизни фантомной Теслы (в секундах).
+    /// </summary>
+    [DataField]
+    public float PhantomTeslaMaxDuration = 4f;
+    /// <summary>
     /// Количество вариантов жутких названий и описаний для иконок-глаз в локализации.
     /// </summary>
     [DataField]
@@ -139,7 +177,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// </summary>
     [DataField]
     public float MaxSuicideSpawnRadius = 11f;
-        /// <summary>
+    /// <summary>
     /// Задержка перед выстрелом двойника после появления (в секундах).
     /// </summary>
     [DataField]
@@ -267,7 +305,8 @@ public enum HallucinationType : byte
     CritterAttack,
     FakeSpeech,
     EyeInterface,
-    RusherPhantom
+    RusherPhantom,
+    TeslaApproach
 }
 
 /// <summary>

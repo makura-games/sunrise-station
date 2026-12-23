@@ -1,6 +1,6 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                Title="{Loc 'schizophrenia-ui-title'}"
-               MinSize="360 355">
+               MinSize="360 390">
     <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="8">
         <Label Text="{Loc 'schizophrenia-ui-custom-text-label'}" />
         <LineEdit Name="CustomTextEdit" PlaceHolder="{Loc 'schizophrenia-ui-custom-text-placeholder'}" />
@@ -13,5 +13,6 @@
         <Button Name="BtnFakeSuicide" Text="{Loc 'schizophrenia-ui-btn-suicide'}" />
         <Button Name="BtnEyeInterface" Text="{Loc 'schizophrenia-ui-btn-eye'}" />
         <Button Name="BtnRusherPhantom" Text="{Loc 'schizophrenia-ui-btn-rusher'}" />
+        <Button Name="BtnTeslaApproach" Text="{Loc 'schizophrenia-ui-btn-tesla'}" />
     </BoxContainer>
 </DefaultWindow>

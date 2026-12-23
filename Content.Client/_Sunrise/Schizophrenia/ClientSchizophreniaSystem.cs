@@ -15,12 +15,14 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Standing;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -48,11 +50,12 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private SharedVisualBodySystem _visualBody = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private IResourceCache _resCache = default!;
 
     private TimeSpan _nextRusherStepTime;
-    private SoundSpecifier? _activeRusherSound;
+    private SoundSpecifier? _activeTeslaImpactSound;
+
     private float _activeRusherSpeed = 14f;
     private float _activeRusherStepInterval = 0.09f;
 
@@ -61,7 +64,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private TimeSpan _spaceOverlayEndTime;
     private float? _savedMasterGain;
     private float? _mutedMasterGain;
-
+    private TeslaApproachOverlay? _teslaOverlay;
     private TimeSpan _eyeUiEndTime;
     private TimeSpan _eyeUiStartTime;
     private TimeSpan _eyeUiFadeOutEndTime;
@@ -77,6 +80,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private readonly List<int> _unusedSpeechIndices = new();
     private bool _speechPoolInitialized;
     private static readonly ProtoId<ShaderPrototype> VignetteShader = "GradientCircleMask";
+    private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
     /// <summary>
     /// Возвращает true, если у игрока сейчас активна галлюцинация подмены иконок интерфейса на глаз.
@@ -103,6 +107,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         {
             EndSpaceIllusion();
             EndEyeUiIllusion();
+            EndTeslaIllusion();
         });
     }
 
@@ -111,6 +116,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         base.Shutdown();
         EndSpaceIllusion();
         EndEyeUiIllusion();
+        CleanupClientHallucinations();
     }
 
     public override void Update(float frameTime)
@@ -155,6 +161,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 EndEyeUiIllusion();
             }
         }
+        if (_teslaOverlay != null)
+            UpdateTeslaIllusion(frameTime);
 
         if (_spaceOverlay != null && _timing.CurTime >= _spaceOverlayEndTime)
             EndSpaceIllusion();
@@ -183,6 +191,9 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
                 if (dist <= 0.55f)
                 {
+                    if (_activeTeslaImpactSound != null)
+                        _audio.PlayEntity(_activeTeslaImpactSound, Filter.Local(), target, false);
+
                     QueueDel(ent);
                     _hallucinations.RemoveAt(i);
                     continue;
@@ -242,6 +253,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                     : _random.NextFloat(comp.MinEyeUiDuration, comp.MaxEyeUiDuration);
                 TriggerEyeUiIllusion(comp, duration, ev.CustomText);
                 break;
+
+            case HallucinationType.TeslaApproach:
+                TriggerTeslaIllusion(player, comp);
+                break;
+
         }
     }
     private void OnOpenAdminUi(SchizophreniaOpenAdminUiEvent ev)
@@ -538,7 +554,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         if (_tileDefManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.FootstepSounds == null)
             return;
 
-        var audioParams = (_activeRusherSound?.Params ?? AudioParams.Default)
+        var audioParams = AudioParams.Default
             .WithVolume(6f)
             .WithPitchScale(1.65f);
 
@@ -611,6 +627,148 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             handle.UseShader(_shader);
             handle.DrawRect(bounds, Color.Black);
             handle.UseShader(null);
+        }
+    }
+
+    private void CleanupClientHallucinations()
+    {
+        for (var i = _hallucinations.Count - 1; i >= 0; i--)
+        {
+            var (ent, _, _, _) = _hallucinations[i];
+            if (Exists(ent))
+                QueueDel(ent);
+        }
+
+        _hallucinations.Clear();
+        _activeTeslaImpactSound = null;
+    }
+    private void TriggerTeslaIllusion(EntityUid player, SchizophreniaComponent comp)
+    {
+        EndTeslaIllusion();
+
+        var origin = _transform.GetMapCoordinates(player);
+        var angle = _random.NextAngle();
+        var dist = _random.NextFloat(comp.MinTeslaSpawnRadius, comp.MaxTeslaSpawnRadius);
+        var startPos = origin.Position + angle.ToVec() * dist;
+
+        Texture[] frames;
+        if (comp.PhantomTeslaSprite is SpriteSpecifier.Rsi rsi &&
+            _resCache.TryGetResource<RSIResource>(SpriteSystem.TextureRoot / rsi.RsiPath, out var rsiRes) &&
+            rsiRes.RSI.TryGetState(rsi.RsiState, out var state))
+        {
+            frames = state.GetFrames(RsiDirection.South);
+
+        }
+        else
+        {
+            frames = [_sprite.Frame0(comp.PhantomTeslaSprite)];
+        }
+
+        _teslaOverlay = new TeslaApproachOverlay(
+            _timing,
+            _protoManager,
+            frames,
+            origin.MapId,
+            startPos,
+            player,
+            comp.PhantomTeslaSpeed,
+            _timing.CurTime + TimeSpan.FromSeconds(comp.PhantomTeslaMaxDuration),
+            comp.PhantomTeslaImpactSound);
+
+        _overlayManager.AddOverlay(_teslaOverlay);
+    }
+
+    private void UpdateTeslaIllusion(float frameTime)
+    {
+        if (_teslaOverlay == null)
+            return;
+
+        if (!Exists(_teslaOverlay.Target) || _timing.CurTime >= _teslaOverlay.EndTime)
+        {
+            EndTeslaIllusion();
+            return;
+        }
+
+        var targetCoords = _transform.GetMapCoordinates(_teslaOverlay.Target);
+        if (targetCoords.MapId != _teslaOverlay.MapId)
+        {
+            EndTeslaIllusion();
+            return;
+        }
+
+        var diff = targetCoords.Position - _teslaOverlay.WorldPos;
+        var dist = diff.Length();
+
+        if (dist <= 0.35f)
+        {
+            _audio.PlayEntity(_teslaOverlay.ImpactSound, Filter.Local(), _teslaOverlay.Target, false);
+            EndTeslaIllusion();
+            return;
+        }
+
+        var dir = diff / dist;
+        _teslaOverlay.WorldPos += dir * (_teslaOverlay.Speed * frameTime);
+    }
+
+    private void EndTeslaIllusion()
+    {
+        if (_teslaOverlay != null)
+        {
+            _overlayManager.RemoveOverlay(_teslaOverlay);
+            _teslaOverlay = null;
+        }
+    }
+
+    private sealed class TeslaApproachOverlay : Overlay
+    {
+        private readonly IGameTiming _timing;
+        private readonly ShaderInstance _unshadedShader;
+        private readonly Texture[] _frames;
+        public readonly MapId MapId;
+        public Vector2 WorldPos;
+        public readonly EntityUid Target;
+        public readonly float Speed;
+        public readonly TimeSpan EndTime;
+        public readonly SoundSpecifier ImpactSound;
+
+        public override OverlaySpace Space => OverlaySpace.WorldSpace;
+
+        public TeslaApproachOverlay(
+            IGameTiming timing,
+            IPrototypeManager protoManager,
+            Texture[] frames,
+            MapId mapId,
+            Vector2 startPos,
+            EntityUid target,
+            float speed,
+            TimeSpan endTime,
+            SoundSpecifier impactSound)
+        {
+            _timing = timing;
+            _unshadedShader = protoManager.Index(UnshadedShader).Instance();
+            _frames = frames;
+            MapId = mapId;
+            WorldPos = startPos;
+            Target = target;
+            Speed = speed;
+            EndTime = endTime;
+            ImpactSound = impactSound;
+        }
+
+        protected override void Draw(in OverlayDrawArgs args)
+        {
+            if (args.MapId != MapId || _frames.Length == 0)
+                return;
+
+            var frameIdx = (int)(_timing.CurTime.TotalSeconds / 0.08) % _frames.Length;
+            var texture = _frames[frameIdx];
+
+            var halfSize = texture.Size / (2f * EyeManager.PixelsPerMeter);
+            var box = new Box2(WorldPos - halfSize, WorldPos + halfSize);
+
+            args.WorldHandle.UseShader(_unshadedShader);
+            args.WorldHandle.DrawTextureRect(texture, box);
+            args.WorldHandle.UseShader(null);
         }
     }
 }
