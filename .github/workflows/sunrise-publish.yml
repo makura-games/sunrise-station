@@ -31,7 +31,7 @@ on:
         type: string
         default: ''
       private_engine_ref:
-        description: 'Full commit SHA or makura_master for the private engine (leave empty for makura_master)'
+        description: 'Full commit SHA or master for the private engine (leave empty for master)'
         required: false
         type: string
         default: ''
@@ -67,7 +67,7 @@ on:
         type: string
         default: ''
       private_engine_ref:
-        description: 'Full commit SHA or makura_master for the private engine repository'
+        description: 'Full commit SHA or master for the private engine repository'
         required: false
         type: string
         default: ''
@@ -192,7 +192,7 @@ jobs:
         repository: ${{ secrets.MAKURA_PRIVATE_ENGINE_REPO }}
         path: private-engine
         token: ${{ steps.private-content-token.outputs.token }}
-        ref: ${{ inputs.private_engine_ref || 'makura_master' }}
+        ref: ${{ inputs.private_engine_ref || 'master' }}
         persist-credentials: false
 
     # Подмодули движка публичные, приватный токен им не нужен.

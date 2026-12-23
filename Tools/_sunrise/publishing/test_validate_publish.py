@@ -49,7 +49,7 @@ class PublishTests(unittest.TestCase):
                 "USE_PRIVATE_CONTENT": "true",
                 "PRIVATE_REPOSITORY": "org/private",
                 "PRIVATE_ENGINE_REPOSITORY": "org/engine",
-                "PRIVATE_ENGINE_REF": "makura_master",
+                "PRIVATE_ENGINE_REF": "master",
                 "PRIVATE_APP_CLIENT_ID": "test-client-id",
                 "PRIVATE_APP_PRIVATE_KEY": "test-private-key",
             }):

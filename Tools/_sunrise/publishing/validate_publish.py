@@ -7,7 +7,7 @@ from typing import NoReturn
 from urllib.parse import urlparse
 
 TRUSTED_BRANCHES = {"master", "stable"}
-TRUSTED_ENGINE_BRANCHES = {"makura_master"}
+TRUSTED_ENGINE_BRANCHES = {"master"}
 FULL_SHA_PATTERN = re.compile(r"^[0-9a-fA-F]{40}$")
 INVALID_CDN_URL_MESSAGE = (
     "ROBUST_CDN_URL must be an HTTPS URL with a host and "
@@ -76,7 +76,7 @@ def main() -> None:
 
     engine_ref = os.environ.get("PRIVATE_ENGINE_REF", "").strip()
     if engine_ref and engine_ref not in TRUSTED_ENGINE_BRANCHES and not FULL_SHA_PATTERN.fullmatch(engine_ref):
-        fail("private_engine_ref must be a full 40-character SHA or the makura_master branch.")
+        fail("private_engine_ref must be a full 40-character SHA or the master branch.")
 
     use_private_content = os.environ.get("USE_PRIVATE_CONTENT", "").strip().casefold() == "true"
     if use_private_content:

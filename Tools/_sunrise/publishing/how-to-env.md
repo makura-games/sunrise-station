@@ -29,7 +29,7 @@
 | `PUBLISH_FORK_ID` | Для скрипта выбирается соответствующий ID: обычный, стабильный или тестовый. |
 | `COMMIT_HASH` | Поле запуска `commit_hash`: идентификатор версии кода из 40 символов, то есть полный хеш коммита. Пустое значение означает версию на момент запуска. |
 | `PRIVATE_COMMIT_HASH` | Поле `private_commit_hash`, а у Test — `private_ref`. Допускается полный хеш либо `master`/`stable`; пустое значение выбирает основную ветку закрытого репозитория. |
-| `PRIVATE_ENGINE_REF` | Поле `private_engine_ref`: полный хеш или `makura_master`. Пустое значение выбирает `makura_master`. |
+| `PRIVATE_ENGINE_REF` | Поле `private_engine_ref`: полный хеш или `master`. Пустое значение выбирает `master`. |
 | `USE_PRIVATE_CONTENT` | Поле `use_private_content`: `true` включает приватное содержимое и приватный движок, `false` выключает. |
 | `PRIVATE_REPOSITORY`, `PRIVATE_ENGINE_REPOSITORY`, `PRIVATE_APP_CLIENT_ID`, `PRIVATE_APP_PRIVATE_KEY` | Значения секретов и переменных `MAKURA_PRIVATE_*` для проверки настроек перед сборкой. |
 | `CURRENT_REF_NAME`, `CURRENT_REF_TYPE` | Имя выбранной ветки и тип ссылки. Для обычного запуска без хеша разрешены ветки `master` и `stable`. |
