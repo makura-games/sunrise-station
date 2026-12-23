@@ -22,20 +22,20 @@ internal sealed class SoundCategoryMixer
         _prefixes.Clear();
     }
 
-    public void AddPath(string path, Rule rule)
+    /// <summary>
+    /// Возвращает false, если для пути уже действует другое правило. Первое правило при этом сохраняется.
+    /// </summary>
+    public bool TryAddPath(string path, Rule rule, out Rule existing)
     {
         // Один файл может повторяться в нескольких коллекциях с одинаковым правилом.
-        if (!_rules.TryAdd(path, rule))
-        {
-            var existing = _rules[path];
-            if (existing.Category != rule.Category || !existing.SourceComponents.SetEquals(rule.SourceComponents))
-                throw new InvalidOperationException($"Conflicting sound rules for {path}: {existing} and {rule}");
+        if (_rules.TryGetValue(path, out existing))
+            return existing.Category == rule.Category && existing.SourceComponents.SetEquals(rule.SourceComponents);
 
-            return;
-        }
-
+        _rules.Add(path, rule);
         if (path.EndsWith('/'))
             _prefixes.Add((path, rule));
+
+        return true;
     }
 
     public void SortPrefixes()

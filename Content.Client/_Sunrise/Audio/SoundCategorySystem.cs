@@ -197,16 +197,23 @@ public sealed partial class SoundCategorySystem : EntitySystem
             var rule = new SoundCategoryMixer.Rule(prototype.Category, sources);
 
             foreach (var path in prototype.Paths)
-                _mixer.AddPath(path, rule);
+                AddRule(path, rule, prototype);
 
             foreach (var collection in prototype.Collections)
             {
                 foreach (var file in _proto.Index(collection).PickFiles)
-                    _mixer.AddPath(file.ToString(), rule);
+                    AddRule(file.ToString(), rule, prototype);
             }
         }
 
         _mixer.SortPrefixes();
+    }
+
+    private void AddRule(string path, SoundCategoryMixer.Rule rule, SoundCategoryPrototype prototype)
+    {
+        // Исключение здесь сорвало бы инициализацию систем клиента из-за одного прототипа.
+        if (!_mixer.TryAddPath(path, rule, out var existing))
+            Log.Error($"Conflicting sound rules for {path}: keeping {existing}, ignoring {rule} from {prototype.ID}");
     }
 
     public readonly struct BypassScope(SoundCategorySystem system) : IDisposable
