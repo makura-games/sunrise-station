@@ -1,0 +1,40 @@
+light_mode unshaded;
+blend_mode none;
+
+// Локальная подсветка не участвует в накоплении света от стен.
+// Карта источников вдвое подробнее этой цели. В альфе лежит маска окклюдеров.
+uniform highp vec2 sourceSize;
+uniform highp vec2 worldOrigin;
+uniform highp float radius;
+
+const lowp int RAYS = 24;
+const lowp int STEPS = 12;
+
+void fragment()
+{
+    highp vec2 origin = FRAGCOORD.xy * 2.0;
+    highp vec3 sum = vec3(0.0);
+    if (texture2D(TEXTURE, origin / sourceSize).a < 0.5)
+    {
+        // Поворот соседних пучков уменьшает полосы от узких вывесок.
+        highp float jitter = fract(dot(FRAGCOORD.xy - worldOrigin, vec2(0.5, 0.25)));
+        for (int i = 0; i < RAYS; i++)
+        {
+            highp float angle = (float(i) + jitter) * (6.28318530718 / float(RAYS));
+            highp vec2 stepVector = vec2(cos(angle), sin(angle)) * (radius / float(STEPS));
+            highp vec3 light = vec3(0.0);
+            for (int j = 1; j <= STEPS; j++)
+            {
+                highp vec2 pos = origin + stepVector * float(j);
+                highp vec4 sampleValue = texture2D(TEXTURE, pos / sourceSize);
+                highp float falloff = 1.0 - smoothstep(0.0, 1.0, float(j) / float(STEPS));
+                light = max(light, sampleValue.rgb * falloff);
+                if (sampleValue.a >= 0.5)
+                    break;
+            }
+            sum += light;
+        }
+    }
+
+    COLOR = vec4(sum / float(RAYS), 1.0);
+}

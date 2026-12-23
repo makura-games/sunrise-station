@@ -43,6 +43,11 @@
   path: "/Textures/_Sunrise/Shaders/screen_postprocess.swsl"
 
 - type: shader
+  id: SunriseWorldLightSource
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/world_light_source.swsl"
+
+- type: shader
   id: SunriseBloomExtract
   kind: source
   path: "/Textures/_Sunrise/Shaders/bloom_extract.swsl"
@@ -61,6 +66,11 @@
   id: SunriseWetCover
   kind: source
   path: "/Textures/_Sunrise/Shaders/wet_cover.swsl"
+
+- type: shader
+  id: SunriseReflectionSource
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/reflection_source.swsl"
 
 - type: shader
   id: SunriseLightTonemap
@@ -103,9 +113,9 @@
   path: "/Textures/_Sunrise/Shaders/gi_copy.swsl"
 
 - type: shader
-  id: SunriseGiEmissionSeed
+  id: SunriseGiSpriteLight
   kind: source
-  path: "/Textures/_Sunrise/Shaders/gi_emission_seed.swsl"
+  path: "/Textures/_Sunrise/Shaders/gi_sprite_light.swsl"
 
 - type: shader
   id: SunriseGiEmissionExtract

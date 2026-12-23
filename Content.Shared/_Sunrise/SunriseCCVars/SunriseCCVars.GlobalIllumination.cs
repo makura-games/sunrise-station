@@ -73,13 +73,13 @@ public sealed partial class SunriseCCVars
         CVarDef.Create("sunrise.gi_distance", 6f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
-    /// Яркость светящихся спрайтов как источников отражённого света относительно света, отражённого стеной.
+    /// Яркость локальной подсветки от светящихся слоёв закреплённых спрайтов.
     /// </summary>
     public static readonly CVarDef<float> GlobalIlluminationEmissionStrength =
-        CVarDef.Create("sunrise.gi_emission_strength", 1f, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("sunrise.gi_emission_strength", 0.25f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
-    /// Насколько пиксель должен быть ярче падающего на него света, чтобы считаться источником, от 0 до 1.
+    /// Минимальная яркость пикселя светящегося слоя, от 0 до 1.
     /// </summary>
     public static readonly CVarDef<float> GlobalIlluminationEmissionThreshold =
         CVarDef.Create("sunrise.gi_emission_threshold", 0.1f, CVar.SERVER | CVar.REPLICATED);
@@ -88,7 +88,7 @@ public sealed partial class SunriseCCVars
     /// Яркость открытого космоса как источника отражённого света, в той же шкале, что и светящиеся спрайты.
     /// </summary>
     public static readonly CVarDef<float> GlobalIlluminationStarlightStrength =
-        CVarDef.Create("sunrise.gi_starlight_strength", 0.3f, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("sunrise.gi_starlight_strength", 0.2f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Насколько цвет стены окрашивает отброшенный ею свет, от 0 до 1. Меняет цвет, но не яркость.

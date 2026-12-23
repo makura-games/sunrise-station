@@ -25,6 +25,7 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
         base.Initialize();
 
         _postProcess = new ScreenPostProcessOverlay();
+        _overlay.AddOverlay(_postProcess.LightSource);
         _tonemap = new LightTonemapOverlay();
         _gi = new GlobalIlluminationOverlay();
         _overlay.AddOverlay(_postProcess);
@@ -44,6 +45,7 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
         Subs.CVar(_cfg, SunriseCCVars.HeatHaze, v => { _hazeOn = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.HeatHazeStrength, v => { _hazeStrength = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.FloorGloss, v => { _glossOn = v; UpdateStrengths(); }, true);
+        Subs.CVar(_cfg, SunriseCCVars.FloorReflections, v => _postProcess.FloorReflections = v, true);
         Subs.CVar(_cfg, SunriseCCVars.FloorGlossStrength, v => { _glossStrength = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.SoftFov, v => { _softFovOn = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.SoftFovStrength, v => { _softFovStrength = v; UpdateStrengths(); }, true);
@@ -61,7 +63,7 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
             true);
 
         Subs.CVar(_cfg, SunriseCCVars.GlobalIllumination, v => _gi.Enabled = _postProcess.GiEnabled = v, true);
-        Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationEmission, v => _gi.Emission = _postProcess.GiEmission = v, true);
+        Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationEmission, v => _postProcess.GiEmission = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationStarlight, v => _gi.Starlight = _postProcess.GiStarlight = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationSurfaceColor, v => _gi.SurfaceColor = _postProcess.GiSurfaceColor = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationDebug, v => _gi.Debug = _postProcess.GiDebug = v, true);
@@ -80,6 +82,7 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
 
     public override void Shutdown()
     {
+        _overlay.RemoveOverlay(_postProcess.LightSource);
         _overlay.RemoveOverlay(_postProcess);
         _postProcess.Dispose();
         _overlay.RemoveOverlay(_tonemap);
