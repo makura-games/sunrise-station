@@ -22,4 +22,4 @@ sunrise-grab-window-user = You break the window with the target's head!
 sunrise-grab-window-target = Your head is slammed into a window!
 sunrise-grab-window-throw-user = You throw the target through the window!
 sunrise-grab-window-throw-target = Your body breaks through the window!
-guide-entry-sunrise-grab-finishers = Grabs and environmental finishers
+guide-entry-sunrise-grab-finishers = Grabs, shoves, and combat finishers

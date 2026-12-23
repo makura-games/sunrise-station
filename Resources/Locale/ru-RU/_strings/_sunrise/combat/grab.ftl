@@ -22,4 +22,4 @@ sunrise-grab-window-user = Вы разбиваете окно головой ц�
 sunrise-grab-window-target = Вас ударяют головой об окно!
 sunrise-grab-window-throw-user = Вы бросаете цель сквозь окно!
 sunrise-grab-window-throw-target = Вы разбиваете окно своим телом!
-guide-entry-sunrise-grab-finishers = Захваты и удары о препятствия
+guide-entry-sunrise-grab-finishers = Захваты, толчки и боевые приёмы
