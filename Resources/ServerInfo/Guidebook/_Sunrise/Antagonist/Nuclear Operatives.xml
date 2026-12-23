@@ -2,10 +2,10 @@
   # Ядерные операторы
 
   <Box>
-    [color=#999999][italic]"ОПЕРАТИВНИКИ, ГОТОВНОСТЬ. ВАШИ ЦЕЛИ ПРОСТЫ: ДОСТАВЬТЕ ЗАРЯД И ЭВАКУИРУЙТЕСЬ ДО ЕГО ДЕТОНАЦИИ. [/italic][/color]
+    [color=#999999][italic]"ОПЕРАТИВНИКИ, ГОТОВНОСТЬ.[/italic][/color]
   </Box>
   <Box>
-    [color=#999999][italic]ПРИСТУПАЙТЕ К МИССИИ."[/italic][/color]
+    [color=#999999][italic]ВАШИ ЦЕЛИ ПРОСТЫ: ДОСТАВЬТЕ ЗАРЯД И ЭВАКУИРУЙТЕСЬ ДО ЕГО ДЕТОНАЦИИ. ПРИСТУПАЙТЕ К МИССИИ."[/italic][/color]
   </Box>
   <Box>
     <GuideEntityEmbed Entity="PosterContrabandEnlistGorlex" Caption=""/>
@@ -21,8 +21,8 @@
 
   <Box>
     <GuideEntityEmbed Entity="ClothingOuterHardsuitSyndie"/>
-    <GuideEntityEmbed Entity="ClothingOuterHardsuitSyndieMedic" Caption="corpsman's hardsuit"/>
-    <GuideEntityEmbed Entity="ClothingOuterHardsuitSyndieCommander" Caption="commander's hardsuit"/>
+    <GuideEntityEmbed Entity="ClothingOuterHardsuitSyndieMedic" Caption="скафандр медика"/>
+    <GuideEntityEmbed Entity="ClothingOuterHardsuitSyndieCommander" Caption="скафандр командира"/>
   </Box>
 
   Если вас назначили хирургом или командиром, но вы не чувствуете себя готовым, одну из ваших обязанностей может взять на себя напарник.
@@ -41,23 +41,23 @@
   Каждому члену отряда дают [color=cyan]uplink[/color], чтобы приобрести всё, что понадобится для миссии — как у [textlink="traitors." link="Traitors"]
 
   <Box>
-    <GuideEntityEmbed Entity="BaseUplinkRadio40TC" Caption="your uplink"/>
+    <GuideEntityEmbed Entity="BaseUplinkRadio40TC" Caption="ваш аплинк"/>
   </Box>
 
   Вы можете брать те же виды снаряжения, что и предатели, но у вас доступно более качественное снаряжение и больше телекристаллов.
   <Box>
-    <GuideEntityEmbed Entity="WeaponLightMachineGunL6" Caption="Weaponry"/>
-    <GuideEntityEmbed Entity="MagazineRifleBoxSP" State="icon" Caption="Ammo"/>
-    <GuideEntityEmbed Entity="C4" Caption="Explosives"/>
-    <GuideEntityEmbed Entity="ClothingOuterHardsuitJuggernaut" Caption="Wearables"/>
-    <GuideEntityEmbed Entity="Stimpack" Caption="Chemicals"/>
+    <GuideEntityEmbed Entity="WeaponLightMachineGunL6" Caption="Вооружение"/>
+    <GuideEntityEmbed Entity="MagazineRifleBoxSP" State="icon" Caption="Боеприпасы"/>
+    <GuideEntityEmbed Entity="C4" Caption="Взрывчатка"/>
+    <GuideEntityEmbed Entity="ClothingOuterHardsuitJuggernaut" Caption="Снаряжение"/>
+    <GuideEntityEmbed Entity="Stimpack" Caption="Химикаты"/>
   </Box>
   <Box>
-    <GuideEntityEmbed Entity="ChameleonProjector" Caption="Deception"/>
-    <GuideEntityEmbed Entity="Emag" Caption="Disruption"/>
-    <GuideEntityEmbed Entity="MacroBombImplanter" Caption="Implants"/>
-    <GuideEntityEmbed Entity="BorgChassisSyndicateAssault" Caption="Allies"/>
-    <GuideEntityEmbed Entity="ClothingEyesGlassesOutlawGlasses" Caption="Pointless"/>
+    <GuideEntityEmbed Entity="ChameleonProjector" Caption="Обман"/>
+    <GuideEntityEmbed Entity="Emag" Caption="Диверсии"/>
+    <GuideEntityEmbed Entity="MacroBombImplanter" Caption="Импланты"/>
+    <GuideEntityEmbed Entity="BorgChassisSyndicateAssault" Caption="Союзники"/>
+    <GuideEntityEmbed Entity="ClothingEyesGlassesOutlawGlasses" Caption="Бесполезное"/>
   </Box>
 
   Вам ещё предстоит решить, [color=red]объявлять ли войну[/color]. Это даст вашей команде [bold]ещё по 40 телекристаллов каждому.[/bold]
@@ -92,7 +92,7 @@
   - Если заряд перезарядят, таймер продолжит отсчёт с предыдущего значения.
 
   <Box>
-    <GuideEntityEmbed Entity="NuclearBomb" Caption="The Nuclear Fission Explosive"/>
+    <GuideEntityEmbed Entity="NuclearBomb" Caption="Ядерная боеголовка"/>
   </Box>
 
   ## Условия победы

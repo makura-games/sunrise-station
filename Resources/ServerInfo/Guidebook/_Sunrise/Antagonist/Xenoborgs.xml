@@ -24,14 +24,14 @@
     <GuideEntityEmbed Entity="MothershipCore" Caption=""/>
   </Box>
   Материнский корабль — лидер и жизненная сила ксеноборгов, только он способен создавать новых ксеноборгов, и если его уничтожить, все ксеноборги умрут. Он не может покидать позицию в центре корабля.
-  Материнский корабль может улучшать ксеноборгов специальными модульными апгрейдами, адаптированными к типу Borg, чтобы сделать сбор мозгов эффективнее.
+  Материнский корабль может улучшать ксеноборгов специальными модульными апгрейдами, адаптированными к типу ксеноборга, чтобы сделать сбор мозгов эффективнее.
 
   ### Присоединяйте экипаж
   <Box>
-    <GuideEntityEmbed Entity="MachineArtifactCrusher" Caption="body crusher"/>
+    <GuideEntityEmbed Entity="MachineArtifactCrusher" Caption="измельчитель тел"/>
   </Box>
   Как Материнский корабль, вы должны увеличивать армию боргов. Для этого нужно превращать разумных существ:
-  - 1. Приведите мёртвое тело экипажа к телопрессе и поместите его туда.
+  - 1. Приведите мёртвое тело экипажа к измельчителю тел и поместите его туда.
   - 2. Как Материнский корабль, вы можете печатать корпуса ксеноборгов, вводя материалы в себя и используя себя как токарный станок.
   - 3. Откройте пустой ксеноборг монтировкой и извлеките пустой MMI.
   - 4. Если мозг органический, положите его в только что извлечённый MMI.
@@ -48,42 +48,42 @@
   Все ксеноборги имеют пинпойнтер с указанием положения Материнского корабля, GPS, мешок для материалов и базовые инструменты.
   [bold]Базовые модули ксеноборга:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleBasic" Caption="basic xenoborg module"/>
-    <GuideEntityEmbed Entity="XenoborgModuleTool" Caption="tool xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleBasic" Caption="базовый модуль ксеноборга"/>
+    <GuideEntityEmbed Entity="XenoborgModuleTool" Caption="инструментальный модуль ксеноборга"/>
   </Box>
 
   ### Инженерный ксеноборг
   <Box>
     <GuideEntityEmbed Entity="XenoborgEngi" Caption=""/>
   </Box>
-  Инженер ксеноборг — взломщик и бронебойщик. Его задача — пробить станцию и создать точки доступа, чтобы другие ксеноборги атаковали тела с разумными мозгами. У него встроен инструмент для открытия дверей и набор инструментов для ремонта Материнского корабля и других ксеноборгов.
+  Инженерный ксеноборг — взломщик и бронебойщик. Его задача — пробить станцию и создать точки доступа, чтобы другие ксеноборги атаковали тела с разумными мозгами. У него встроен инструмент для открытия дверей и набор инструментов для ремонта Материнского корабля и других ксеноборгов.
 
   [bold]Исключительные стартовые модули:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleAccessBreaker" Caption="access breaker xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleAccessBreaker" Caption="модуль взлома доступа ксеноборга"/>
   </Box>
 
   [bold]Кроме того, инженер получает инженерные модули, такие как:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleAdvancedTool" Caption="advanced tool cyborg module"/>
-    <GuideEntityEmbed Entity="XenoborgModuleConstruction" Caption="construction cyborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleAdvancedTool" Caption="продвинутый инструментальный модуль"/>
+    <GuideEntityEmbed Entity="XenoborgModuleConstruction" Caption="строительный модуль киборга"/>
   </Box>
 
   ### Тяжёлый ксеноборг
   <Box>
     <GuideEntityEmbed Entity="XenoborgHeavy" Caption=""/>
   </Box>
-  Тяжёлый ксеноборг — медленный, но бронированный боец с лазерным оружием для уничтожения тел с мозгами. Он обладает глушилкой радиосвязи, чтобы мешать жертвам звать на помощь и волновым сигналом, задерживающим обнаружение угрозы.
+  Тяжёлый ксеноборг — медленный, но бронированный боец с лазерным оружием для уничтожения тел с мозгами. Он обладает глушилкой радиосвязи, чтобы мешать жертвам звать на помощь, и волновым сигналом, задерживающим обнаружение угрозы.
 
   [bold]Исключительные стартовые модули:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleLaser" Caption="laser xenoborg module"/>
-    <GuideEntityEmbed Entity="XenoborgModuleJammer" Caption="jammer xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleLaser" Caption="лазерный модуль ксеноборга"/>
+    <GuideEntityEmbed Entity="XenoborgModuleJammer" Caption="модуль глушения ксеноборга"/>
   </Box>
 
   [bold]Исключительные модули для апгрейда:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleHeavyLaser" Caption="heavy laser xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleHeavyLaser" Caption="тяжёлый лазерный модуль ксеноборга"/>
   </Box>
 
   ### Разведывательный ксеноборг
@@ -94,33 +94,33 @@
 
   [bold]Исключительные стартовые модули:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleSword" Caption="sword xenoborg module"/>
-    <GuideEntityEmbed Entity="XenoborgModuleSpaceMovement" Caption="space movement xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleSword" Caption="модуль меча ксеноборга"/>
+    <GuideEntityEmbed Entity="XenoborgModuleSpaceMovement" Caption="модуль космического маневрирования"/>
   </Box>
 
   [bold]Исключительные модули для апгрейда:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleEnergySword" Caption="energy sword xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleEnergySword" Caption="модуль энергетического меча ксеноборга"/>
   </Box>
 
-  ### Стелс-киненоборг
+  ### Стелс-ксеноборг
   <Box>
     <GuideEntityEmbed Entity="XenoborgStealth" Caption=""/>
   </Box>
-  [bold]Стелс-кисеноборг[/bold] не имеет встроенного оружия, вместо этого он отключает и похищает тела с мозгами. У него встроена гипо-ручка, которая генерирует реагент для усыпления. Также он имеет устройство маскировки, делащее его почти невидимым на короткое время. Есть и проектор хамелеона, позволяющий маскироваться под случайные объекты.
+  [bold]Стелс-ксеноборг[/bold] не имеет встроенного оружия, вместо этого он отключает и похищает тела с мозгами. У него встроена гипо-ручка, которая генерирует реагент для усыпления. Также он имеет устройство маскировки, делающее его почти невидимым на короткое время. Есть и проектор хамелеона, позволяющий маскироваться под случайные объекты.
 
   [bold]Исключительные стартовые модули:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleHypo" Caption="nocturine hypo xenoborg module"/>
-    <GuideEntityEmbed Entity="XenoborgModuleChameleonProjector" Caption="chameleon projector xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleHypo" Caption="гипо-модуль ноктурина ксеноборга"/>
+    <GuideEntityEmbed Entity="XenoborgModuleChameleonProjector" Caption="проектор хамелеона ксеноборга"/>
   </Box>
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleCloakDevice" Caption="cloaking device xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleCloakDevice" Caption="устройство маскировки ксеноборга"/>
   </Box>
 
   [bold]Исключительные модули для апгрейда:[/bold]
   <Box>
-    <GuideEntityEmbed Entity="XenoborgModuleSuperCloakDevice" Caption="cloaking device xenoborg module"/>
+    <GuideEntityEmbed Entity="XenoborgModuleSuperCloakDevice" Caption="улучшенное устройство маскировки ксеноборга"/>
   </Box>
 
   ## Подготовка

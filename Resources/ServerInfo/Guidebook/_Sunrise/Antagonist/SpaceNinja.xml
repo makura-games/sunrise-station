@@ -22,9 +22,9 @@
   ## Ваш костюм
 
   <Box>
-    <GuideEntityEmbed Entity="ClothingEyesVisorNinja" Caption="your visor"/>
-    <GuideEntityEmbed Entity="ClothingOuterSuitSpaceNinja" Caption="your suit"/>
-    <GuideEntityEmbed Entity="ClothingShoesSpaceNinja" Caption="your boots"/>
+    <GuideEntityEmbed Entity="ClothingEyesVisorNinja" Caption="ваш визор"/>
+    <GuideEntityEmbed Entity="ClothingOuterSuitSpaceNinja" Caption="ваш костюм"/>
+    <GuideEntityEmbed Entity="ClothingShoesSpaceNinja" Caption="ваши ботинки"/>
   </Box>
 
   Самый важный предмет — [color=cyan]костюм[/color]. Без него ни одна способность не работает.
@@ -37,7 +37,7 @@
   ## Ниндзя-перчатки
 
   <Box>
-    <GuideEntityEmbed Entity="ClothingHandsGlovesSpaceNinja" Caption="your gloves"/>
+    <GuideEntityEmbed Entity="ClothingHandsGlovesSpaceNinja" Caption="ваши перчатки"/>
   </Box>
 
   [color=#66FF00]Эти перчатки — ваш хлеб с маслом.[/color] Они сделаны из [bold]изолированных наномашин[/bold], чтобы вы могли тихо проникать на запретные участки, не оставляя отпечатков.
@@ -77,7 +77,7 @@
   - Скачать \[9-13\] узлов исследований: используйте перчатки на сервере R&D, чтобы получить доступ к разблокированным технологиям. Возможно, придётся сначала разблокировать технологии самим.
   - Эмагнуть \[15-40\] дверей на станции: используйте перчатки, чтобы взломать соответствующее количество шлюзов.
   - Подорвать заряд клана пауков: установите заряд в заданном месте и подорвите его.
-  - Вызвать [textlink=\"threat\" link=\"MinorAntagonists\"]: используйте перчатки на терминале связи.
+  - Вызвать [textlink=\"угрозу\" link=\"MinorAntagonists\"]: используйте перчатки на терминале связи.
   - Поставить всех в розыск: используйте перчатки на терминале с криминальными записями.
   - Выжить: не умереть.
 

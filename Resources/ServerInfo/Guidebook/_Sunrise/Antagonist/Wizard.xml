@@ -13,7 +13,7 @@
 
   ## Гримуар
   <Box>
-    <GuideEntityEmbed Entity="WizardsGrimoire" Caption="Wizards Grimoire"/>
+    <GuideEntityEmbed Entity="WizardsGrimoire" Caption="Гримуар волшебника"/>
   </Box>
 
   [bold]По волшебному закону гримуар привязан к вам.[/bold] Это значит, что вы не можете делиться им. Заклинания и снаряжение предназначены только для вас.
@@ -21,7 +21,7 @@
   Единственное ограничение кроме цены — ваша фантазия. Пробуйте разные комбинации!
 
   <Box>
-    <GuideEntityEmbed Entity="PonderingOrbWizard" Caption="The Pondering Orb"/>
+    <GuideEntityEmbed Entity="PonderingOrbWizard" Caption="Сфера раздумий"/>
   </Box>
 
   Если вам хочется раздумать, [bold]Pondering Orb[/bold] позволяет волшебнику подключаться к камерам станции и шпионить незаметно.
