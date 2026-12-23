@@ -6,7 +6,7 @@
 
 ## Стиль кода
 
-`code_style/check_code_style.py` проверяет в папках форка только строки, изменённые в PR: форматирование C# по `.editorconfig` и правила ast-grep из `.coderabbit/ast-grep/rules`.
+`code_style/check_code_style.py` проверяет в папках форка только строки, изменённые в PR: форматирование C# по `.editorconfig`, правила ast-grep из `.coderabbit/ast-grep/rules` и наличие ключей локализации, на которые ссылаются C# и XAML.
 
 По умолчанию замечания не блокируют PR. Чтобы сделать нарушения уровня `error` и форматирования обязательными к исправлению, задайте переменную репозитория `CODE_STYLE_STRICT=true`.
 

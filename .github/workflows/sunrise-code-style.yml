@@ -28,9 +28,19 @@ jobs:
             /global.json
             /.coderabbit/ast-grep/
             /Tools/_sunrise/ci/code_style/
-            /Content.*/_*/
-            /Resources/Prototypes/_*/
+            /Content.*/**/_*/
+            /Resources/Prototypes/**/_*/
+            /Resources/Locale/
           sparse-checkout-cone-mode: false
+
+      # Код форка вправе использовать ключи движка, весь подмодуль ради них не нужен.
+      - name: Checkout engine locale
+        run: |
+          git init -q RobustToolbox
+          git -C RobustToolbox remote add origin "$(git config --blob HEAD:.gitmodules submodule.RobustToolbox.url)"
+          echo /Resources/Locale/ | git -C RobustToolbox sparse-checkout set --no-cone --stdin
+          git -C RobustToolbox fetch -q --depth 1 --filter=blob:none origin "$(git rev-parse HEAD:RobustToolbox)"
+          git -C RobustToolbox checkout -q FETCH_HEAD
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0

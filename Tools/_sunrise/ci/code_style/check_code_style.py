@@ -1,4 +1,4 @@
-"""Проверяет стиль строк, изменённых относительно базовой ревизии: форматирование C# и правила ast-grep."""
+"""Проверяет строки, изменённые относительно базовой ревизии: форматирование C#, правила ast-grep, ключи локализации."""
 
 import argparse
 import json
@@ -22,6 +22,13 @@ FORMAT_MESSAGE = "Отступы, пробелы или пустые строк�
 # Ограничение длины командной строки в Windows.
 FILES_PER_RUN = 200
 SUMMARY_LIMIT = 200
+LOCALE_DIRS = ("Resources/Locale", "RobustToolbox/Resources/Locale")
+LOCALE_KEY = re.compile(r"^([A-Za-z][\w-]*)\s*=", re.MULTILINE)
+# Склейку вида GetString("prefix-" + id) не проверяем: полный ключ известен только во время игры.
+LOCALE_USAGE = {
+    ".cs": re.compile(r'(?<![\w.])(?:Loc|_loc\w*)\.GetString\(\s*"([\w-]+)"\s*[,)]'),
+    ".xaml": re.compile(r"\{Loc\s+'?([\w-]+)'?\s*\}"),
+}
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
@@ -67,7 +74,11 @@ def get_changed_lines(base: str) -> dict[str, set[int]]:
     pathspecs = [
         spec
         for fork in FORK_DIRS
-        for spec in (f":(glob)Content.*/{fork}/**/*.cs", f":(glob)Resources/Prototypes/{fork}/**/*.yml")
+        for spec in (
+            f":(glob)Content.*/**/{fork}/**/*.cs",
+            f":(glob)Content.*/**/{fork}/**/*.xaml",
+            f":(glob)Resources/Prototypes/**/{fork}/**/*.yml",
+        )
     ]
     return parse_changed_lines(run([
         "git", "-c", "core.quotePath=false", "diff", "--unified=0", "--no-color", "--no-ext-diff",
@@ -77,7 +88,7 @@ def get_changed_lines(base: str) -> dict[str, set[int]]:
 
 def check_ast_grep(changed: dict[str, set[int]]) -> set[Finding]:
     findings = set()
-    paths = sorted(changed)
+    paths = sorted(path for path in changed if path.endswith((".cs", ".yml")))
     for i in range(0, len(paths), FILES_PER_RUN):
         # Код 1 означает, что найдены нарушения уровня error.
         output = run([
@@ -135,6 +146,34 @@ def check_format(changed: dict[str, set[int]]) -> set[Finding]:
     return findings
 
 
+def check_locale(changed: dict[str, set[int]]) -> set[Finding]:
+    usages = []
+    for path, lines in changed.items():
+        if not (pattern := LOCALE_USAGE.get(Path(path).suffix)):
+            continue
+        content = read_lines(REPO_ROOT / path)
+        text = "\n".join(content)
+        for match in pattern.finditer(text):
+            line = text.count("\n", 0, match.start(1)) + 1
+            if line in lines and not content[line - 1].lstrip().startswith("//"):
+                usages.append((path, line, match[1]))
+    if not usages:
+        return set()
+
+    keys = set()
+    for directory in LOCALE_DIRS:
+        for file in (REPO_ROOT / directory).rglob("*.ftl"):
+            keys.update(LOCALE_KEY.findall("\n".join(read_lines(file))))
+    if not keys:
+        raise RuntimeError(f"Не найдены ключи локализации в {', '.join(LOCALE_DIRS)}")
+
+    return {
+        Finding(path, line, "missing-locale-key", f"Ключа `{key}` нет ни в одном языке, игрок увидит сам ключ.", True)
+        for path, line, key in usages
+        if key not in keys
+    }
+
+
 def escape(value: str, is_property: bool = False) -> str:
     value = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     return value.replace(":", "%3A").replace(",", "%2C") if is_property else value
@@ -173,7 +212,7 @@ def main() -> int:
     args = parser.parse_args()
 
     changed = get_changed_lines(args.base)
-    findings = sorted(check_ast_grep(changed) | check_format(changed))
+    findings = sorted(check_ast_grep(changed) | check_format(changed) | check_locale(changed))
     report(findings, len(changed), args.strict)
     return int(args.strict and any(item.blocking for item in findings))
 
