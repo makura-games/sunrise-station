@@ -13,7 +13,6 @@ using Content.Shared.Lock;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
-using Content.Shared.Projectiles;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
@@ -40,7 +39,6 @@ public sealed partial class GrabFinisherSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedProjectileSystem _projectile = default!;
     [Dependency] private DoorSystem _doors = default!;
     [Dependency] private EntityStorageSystem _storage = default!;
     [Dependency] private LockSystem _locks = default!;
@@ -99,9 +97,9 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             return false;
 
         var damage = _melee.GetDamage(weapon, user) * (spear ? 1 : 2);
-        _damage.TryChangeDamage(target, damage, true, origin: user);
+        _damage.TryChangeDamage(target, damage, origin: user);
         if (!spear)
-            _statuses.TrySetStatusEffectDuration(target, "StatusEffectMuted", TimeSpan.FromSeconds(15));
+            _statuses.TryUpdateStatusEffectDuration(target, "StatusEffectMuted", TimeSpan.FromSeconds(15));
 
         var direction = Transform(target).WorldPosition - Transform(user).WorldPosition;
         if (direction.LengthSquared() < 0.001f)
@@ -109,9 +107,11 @@ public sealed partial class GrabFinisherSystem : EntitySystem
 
         if (!spear)
         {
-            var embedded = EnsureComp<EmbeddableProjectileComponent>(weapon);
-            _transform.SetWorldPositionRotation(weapon, Transform(target).WorldPosition, direction.ToAngle());
-            _projectile.EmbedGrabWeapon(weapon, target, user, embedded);
+            var weaponDirection = Transform(target).WorldPosition - Transform(weapon).WorldPosition;
+            if (weaponDirection.LengthSquared() < 0.001f)
+                weaponDirection = direction;
+
+            _throwing.TryThrow(weapon, weaponDirection, 10f, user, pushbackRatio: 0f, compensateFriction: false);
         }
         _stun.TryKnockdown(target, TimeSpan.FromSeconds(2), force: true, drop: false);
         if (!spear)

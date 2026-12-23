@@ -14,6 +14,8 @@ using Content.Shared.Stunnable;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Wieldable;
@@ -37,8 +39,17 @@ public sealed class GrabTest : InteractionTest
         var hit = default(Content.Shared.Weapons.Melee.Events.MeleeHitEvent);
         var pickupResult = true;
         var initialDistanceToTable = 0f;
+        var existingMuteEndTime = TimeSpan.Zero;
         await Server.WaitPost(() =>
         {
+            if (knifeStrike)
+            {
+                var statusEffects = SEntMan.System<StatusEffectsSystem>();
+                statusEffects.TrySetStatusEffectDuration(target, "StatusEffectMuted", TimeSpan.FromSeconds(60));
+                if (statusEffects.TryGetStatusEffect(target, "StatusEffectMuted", out var mutedStatus))
+                    existingMuteEndTime = SEntMan.GetComponent<StatusEffectComponent>(mutedStatus.Value).EndEffectTime!.Value;
+            }
+
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
             for (var stage = 0; stage < (knifeStrike ? 2 : 3); stage++)
             {
@@ -58,6 +69,10 @@ public sealed class GrabTest : InteractionTest
                 new System.Collections.Generic.List<EntityUid> { knifeStrike ? target : table }, holder, weapon, damage, null);
             SEntMan.EventBus.RaiseLocalEvent(weapon, hit);
         });
+
+        if (knifeStrike)
+            await RunTicks(5);
+
         await Server.WaitAssertion(() =>
         {
             Assert.That(pickupResult, Is.True);
@@ -70,6 +85,8 @@ public sealed class GrabTest : InteractionTest
                 Assert.That(SEntMan.GetComponent<Content.Shared.Projectiles.EmbeddableProjectileComponent>(knife).EmbeddedIntoUid, Is.EqualTo(target));
                 Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.True);
                 Assert.That(SEntMan.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>().TryGetStatusEffect(target, "StatusEffectMuted", out _), Is.True);
+                Assert.That(SEntMan.System<StatusEffectsSystem>().TryGetStatusEffect(target, "StatusEffectMuted", out var mutedStatus), Is.True);
+                Assert.That(SEntMan.GetComponent<StatusEffectComponent>(mutedStatus!.Value).EndEffectTime, Is.EqualTo(existingMuteEndTime));
             }
         });
 
