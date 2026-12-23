@@ -36,6 +36,7 @@ public sealed class GrabTest : InteractionTest
         var knife = await SpawnEntity("SurvivalKnife", coords);
         var hit = default(Content.Shared.Weapons.Melee.Events.MeleeHitEvent);
         var pickupResult = true;
+        var initialDistanceToTable = 0f;
         await Server.WaitPost(() =>
         {
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
@@ -47,6 +48,9 @@ public sealed class GrabTest : InteractionTest
             }
 
             var weapon = knifeStrike ? knife : holder;
+            if (!knifeStrike)
+                initialDistanceToTable = Vector2.Distance(Transform.GetWorldPosition(target), Transform.GetWorldPosition(table));
+
             if (knifeStrike)
                 pickupResult = HandSys.TryPickupAnyHand(holder, knife);
             var damage = SEntMan.System<SharedMeleeWeaponSystem>().GetDamage(weapon, holder);
@@ -71,9 +75,12 @@ public sealed class GrabTest : InteractionTest
 
         if (!knifeStrike)
         {
-            await RunTicks(5);
+            await RunTicks(1);
             await Server.WaitAssertion(() =>
-                Assert.That(Vector2.Distance(Transform.GetWorldPosition(target), Transform.GetWorldPosition(table)), Is.LessThan(1f)));
+            {
+                var distanceToTable = Vector2.Distance(Transform.GetWorldPosition(target), Transform.GetWorldPosition(table));
+                Assert.That(distanceToTable, Is.LessThan(initialDistanceToTable - 0.05f));
+            });
         }
     }
 

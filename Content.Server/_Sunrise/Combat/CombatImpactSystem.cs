@@ -37,7 +37,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
     private void OnHit(Entity<ThrownItemComponent> ent, ref ThrowDoHitEvent args)
     {
-        if (ent.Comp == args.Component && ent.Comp.SunriseCombatImpact && ent.Comp.SunriseGrabContacts != null)
+        if (ent.Comp == args.Component && ent.Comp.SunriseCombatImpact)
             TryImpact(ent, args.Target);
     }
 
@@ -91,7 +91,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
     private void DoImpact(Entity<ThrownItemComponent> ent, EntityUid obstacle, float energy)
     {
         var hitMob = HasComp<MobStateComponent>(obstacle);
-        var hitWindow = !hitMob && _tags.HasTag(obstacle, WindowTag);
+        var hitWindow = ent.Comp.SunriseGrabContacts != null && !hitMob && _tags.HasTag(obstacle, WindowTag);
         var firstGrabImpact = ent.Comp.SunriseGrabContacts is { Count: 0 };
         if (hitMob)
             ent.Comp.SunriseGrabContacts!.Add(obstacle);
