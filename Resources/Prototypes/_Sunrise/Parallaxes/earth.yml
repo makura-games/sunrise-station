@@ -9,6 +9,7 @@
         tilt: 0.3
         angle: -28
         twist: 1.4
+      drawDepth: 10
       slowness: 0.9997
       tiled: false
       scale: "0.7, 0.7"
@@ -19,6 +20,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet3.png"
+      drawDepth: 50
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false
@@ -31,6 +33,7 @@
         tilt: 0.3
         angle: -28
         twist: 1.4
+      drawDepth: 10
       slowness: 0.9997
       tiled: false
       scale: "0.7, 0.7"

@@ -29,6 +29,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/core_planet.png"
+      drawDepth: 50 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false

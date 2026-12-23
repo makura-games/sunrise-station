@@ -55,10 +55,7 @@ void fragment()
     highp vec2 diskPoint = vec2(screenPoint.x, screenPoint.y / max(tilt, 0.1));
     highp float radius = length(diskPoint);
     if (radius >= 1.0)
-    {
-        COLOR = vec4(0.0);
-        return;
-    }
+        discard;
 
     // При целом числе рукавов узор непрерывен на разрыве atan.
     highp float angle = atan(diskPoint.y, diskPoint.x) + TIME * rotationSpeed;

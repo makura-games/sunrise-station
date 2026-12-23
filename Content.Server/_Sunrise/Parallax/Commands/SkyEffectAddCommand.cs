@@ -44,7 +44,7 @@ public sealed partial class SkyEffectAddCommand : LocalizedEntityCommands
         if (args.Length == 3)
         {
             if (!float.TryParse(args[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) ||
-                seconds <= 0f)
+                !float.IsFinite(seconds) || seconds < 0f || seconds >= TimeSpan.MaxValue.TotalSeconds)
             {
                 shell.WriteError(Loc.GetString("cmd-skyeffectadd-invalid-duration", ("duration", args[2])));
                 return;
