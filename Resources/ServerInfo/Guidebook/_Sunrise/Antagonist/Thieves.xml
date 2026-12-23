@@ -2,7 +2,7 @@
   # Воры
 
   <Box>
-    [color=#999999][italic]"Yoink! I'll be taking that! And that! Ooh, don't mind if I do!"[/italic][/color]
+    [color=#999999][italic]"Цап! Это я забираю! И это тоже! О-о, не возражаете, если я прихвачу и это?"[/italic][/color]
   </Box>
   <Box>
     <GuideEntityEmbed Entity="ClothingNeckCloakVoid" Caption=""/>

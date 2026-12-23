@@ -1,0 +1,52 @@
+<Document>
+
+# Рецепты для микроволновки
+
+Это новейшее издание сборника рецептов от шеф-поваров Центрального Командования NanoTrasen для коков на борту судов корпорации.
+
+## Пицца
+<GuideMicrowaveGroupEmbed Group="Pizza"/>
+
+## Сытные блюда
+<GuideMicrowaveGroupEmbed Group="Savory"/>
+
+## Хлеб
+<GuideMicrowaveGroupEmbed Group="Breads"/>
+
+## Завтраки
+<GuideMicrowaveGroupEmbed Group="Breakfast"/>
+
+## Блюда для молей
+<GuideMicrowaveGroupEmbed Group="Moth"/>
+
+## Паста и лапша
+<GuideMicrowaveGroupEmbed Group="Pasta"/>
+
+## Выпечка и десерты
+<GuideMicrowaveGroupEmbed Group="Dessert"/>
+
+## Супы и рагу
+<GuideMicrowaveGroupEmbed Group="Soup"/>
+
+## Пироги и тарты
+<GuideMicrowaveGroupEmbed Group="Pie"/>
+
+## Батончики и печенье
+<GuideMicrowaveGroupEmbed Group="BarsAndCookies"/>
+
+## Торты
+<GuideMicrowaveGroupEmbed Group="Cake"/>
+
+## Салаты
+<GuideMicrowaveGroupEmbed Group="Salad"/>
+
+## Лечебные блюда
+<GuideMicrowaveGroupEmbed Group="Medicinal"/>
+
+## Прочие
+<GuideMicrowaveGroupEmbed Group="Other"/>
+
+## Секретные рецепты
+<GuideMicrowaveGroupEmbed Group="Secret"/>
+
+</Document>

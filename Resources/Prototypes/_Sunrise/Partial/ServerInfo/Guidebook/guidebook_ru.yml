@@ -1,0 +1,422 @@
+# Правила сервера
+- type: !PartialOnly guideEntry
+  id: DefaultRuleset
+  text: /ServerInfo/Guidebook/_Sunrise/ServerRules/DefaultRules.xml
+
+# Общие разделы
+- type: !PartialOnly guideEntry
+  id: SS14
+  text: /ServerInfo/Guidebook/_Sunrise/SpaceStation14.xml
+
+- type: !PartialOnly guideEntry
+  id: DefaultRuleset
+  ruleEntry: false
+
+- type: !PartialOnly guideEntry
+  id: Jobs
+  text: /ServerInfo/Guidebook/_Sunrise/Jobs.xml
+
+- type: !PartialOnly guideEntry
+  id: Survival
+  text: /ServerInfo/Guidebook/_Sunrise/Survival.xml
+
+- type: !PartialOnly guideEntry
+  id: Writing
+  text: /ServerInfo/Guidebook/_Sunrise/Writing.xml
+
+- type: !PartialOnly guideEntry
+  id: Glossary
+  text: /ServerInfo/Guidebook/_Sunrise/Glossary.xml
+
+- type: !PartialOnly guideEntry
+  id: References
+  text: /ServerInfo/Guidebook/_Sunrise/References.xml
+
+- type: !PartialOnly guideEntry
+  id: Chemicals
+  text: /ServerInfo/Guidebook/_Sunrise/Chemicals.xml
+
+- type: !PartialOnly guideEntry
+  id: Chemical
+  text: /ServerInfo/Guidebook/_Sunrise/Chemicals.xml
+
+# NewPlayer
+- type: !PartialOnly guideEntry
+  id: NewPlayer
+  text: /ServerInfo/Guidebook/_Sunrise/NewPlayer/NewPlayer.xml
+
+- type: !PartialOnly guideEntry
+  id: CharacterCreation
+  text: /ServerInfo/Guidebook/_Sunrise/NewPlayer/CharacterCreation.xml
+
+- type: !PartialOnly guideEntry
+  id: YourFirstCharacter
+  text: /ServerInfo/Guidebook/_Sunrise/NewPlayer/YourFirstCharacter.xml
+
+- type: !PartialOnly guideEntry
+  id: Controls
+  text: /ServerInfo/Guidebook/_Sunrise/NewPlayer/Controls/Controls.xml
+
+- type: !PartialOnly guideEntry
+  id: Radio
+  text: /ServerInfo/Guidebook/_Sunrise/NewPlayer/Controls/Radio.xml
+
+# Antagonist
+- type: !PartialOnly guideEntry
+  id: Changelings
+  text: /ServerInfo/Guidebook/_Sunrise/Antagonist/Changelings.xml
+
+# ChemicalTabs
+- type: !PartialOnly guideEntry
+  id: Biological
+  text: /ServerInfo/Guidebook/_Sunrise/ChemicalTabs/Biological.xml
+
+- type: !PartialOnly guideEntry
+  id: Elements
+  text: /ServerInfo/Guidebook/_Sunrise/ChemicalTabs/Elements.xml
+
+- type: !PartialOnly guideEntry
+  id: Foods
+  text: /ServerInfo/Guidebook/_Sunrise/ChemicalTabs/Foods.xml
+
+- type: !PartialOnly guideEntry
+  id: Narcotics
+  text: /ServerInfo/Guidebook/_Sunrise/ChemicalTabs/Narcotics.xml
+
+- type: !PartialOnly guideEntry
+  id: Others
+  text: /ServerInfo/Guidebook/_Sunrise/ChemicalTabs/Other.xml
+
+- type: !PartialOnly guideEntry
+  id: Pyrotechnic
+  text: /ServerInfo/Guidebook/_Sunrise/ChemicalTabs/Pyrotechnic.xml
+
+- type: !PartialOnly guideEntry
+  id: Special
+  text: /ServerInfo/Guidebook/_Sunrise/ChemicalTabs/Special.xml
+
+- type: !PartialOnly guideEntry
+  id: Toxins
+  text: /ServerInfo/Guidebook/_Sunrise/ChemicalTabs/Toxins.xml
+
+# Engineering
+- type: !PartialOnly guideEntry
+  id: Engineering
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/Engineering.xml
+
+- type: !PartialOnly guideEntry
+  id: Construction
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/Construction.xml
+
+- type: !PartialOnly guideEntry
+  id: ExpandingRepairingStation
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/ExpandingRepairingStation.xml
+
+- type: !PartialOnly guideEntry
+  id: Airlocks
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/Airlocks.xml
+
+- type: !PartialOnly guideEntry
+  id: AirlockSecurity
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/AirlockSecurity.xml
+
+- type: !PartialOnly guideEntry
+  id: AccessConfigurator
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/AccessConfigurator.xml
+
+- type: !PartialOnly guideEntry
+  id: Networking
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/Networking.xml
+
+- type: !PartialOnly guideEntry
+  id: WirePanels
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/WirePanels.xml
+
+- type: !PartialOnly guideEntry
+  id: Power
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/Power.xml
+
+- type: !PartialOnly guideEntry
+  id: VoltageNetworks
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/VoltageNetworks.xml
+
+- type: !PartialOnly guideEntry
+  id: Ramping
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/Ramping.xml
+
+- type: !PartialOnly guideEntry
+  id: InspectingPower
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/InspectingPower.xml
+
+- type: !PartialOnly guideEntry
+  id: Generators
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/Generators.xml
+
+- type: !PartialOnly guideEntry
+  id: PortableGenerator
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/PortableGenerator.xml
+
+- type: !PartialOnly guideEntry
+  id: SolarPanels
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/SolarPanels.xml
+
+- type: !PartialOnly guideEntry
+  id: AME
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/AME.xml
+
+- type: !PartialOnly guideEntry
+  id: RTG
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/RTG.xml
+
+- type: !PartialOnly guideEntry
+  id: TEG
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/TEG.xml
+
+- type: !PartialOnly guideEntry
+  id: SingularityTeslaEngine
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/SingularityTeslaEngine.xml
+
+- type: !PartialOnly guideEntry
+  id: SingularityEngine
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/SingularityEngine.xml
+
+- type: !PartialOnly guideEntry
+  id: TeslaEngine
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/TeslaEngine.xml
+
+- type: !PartialOnly guideEntry
+  id: ShuttleCraft
+  text: /ServerInfo/Guidebook/_Sunrise/Engineering/Shuttlecraft.xml
+
+# Medical
+- type: !PartialOnly guideEntry
+  id: Medical
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/Medical.xml
+
+- type: !PartialOnly guideEntry
+  id: MedicalDoctor
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/MedicalDoctor.xml
+
+- type: !PartialOnly guideEntry
+  id: AdvancedBrute
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/AdvancedBrute.xml
+
+- type: !PartialOnly guideEntry
+  id: Medicine
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/Medicine.xml
+
+- type: !PartialOnly guideEntry
+  id: Botanicals
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/Botanicals.xml
+
+- type: !PartialOnly guideEntry
+  id: Botanical
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/Botanicals.xml
+
+- type: !PartialOnly guideEntry
+  id: Chemist
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/Chemist.xml
+
+- type: !PartialOnly guideEntry
+  id: Cloning
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/Cloning.xml
+
+- type: !PartialOnly guideEntry
+  id: Cryogenics
+  text: /ServerInfo/Guidebook/_Sunrise/Medical/Cryogenics.xml
+
+# Science
+- type: !PartialOnly guideEntry
+  id: XenoarchaeologyUnlockingNodes
+  text: /ServerInfo/Guidebook/_Sunrise/Science/UnlockingNodes.xml
+
+- type: !PartialOnly guideEntry
+  id: Science
+  text: /ServerInfo/Guidebook/_Sunrise/Science/Science.xml
+
+- type: !PartialOnly guideEntry
+  id: AnomalousResearch
+  text: /ServerInfo/Guidebook/_Sunrise/Science/AnomalousResearch.xml
+
+- type: !PartialOnly guideEntry
+  id: APE
+  text: /ServerInfo/Guidebook/_Sunrise/Science/APE.xml
+
+- type: !PartialOnly guideEntry
+  id: ScannersAndVessels
+  text: /ServerInfo/Guidebook/_Sunrise/Science/ScannersAndVessels.xml
+
+- type: !PartialOnly guideEntry
+  id: Xenoarchaeology
+  text: /ServerInfo/Guidebook/_Sunrise/Science/Xenoarchaeology.xml
+
+- type: !PartialOnly guideEntry
+  id: AnalysisConsole
+  text: /ServerInfo/Guidebook/_Sunrise/Science/AnalysisConsole.xml
+
+- type: !PartialOnly guideEntry
+  id: UnlockingNodes
+  text: /ServerInfo/Guidebook/_Sunrise/Science/UnlockingNodes.xml
+
+- type: !PartialOnly guideEntry
+  id: Robotics
+  text: /ServerInfo/Guidebook/_Sunrise/Science/Robotics.xml
+
+- type: !PartialOnly guideEntry
+  id: Cyborgs
+  text: /ServerInfo/Guidebook/_Sunrise/Science/Cyborgs.xml
+
+# Security
+- type: !PartialOnly guideEntry
+  id: CrimeList
+  text: /ServerInfo/Guidebook/_Sunrise/Security/CrimeList.xml
+
+- type: !PartialOnly guideEntry
+  id: SpaceLaw
+  text: /ServerInfo/Guidebook/_Sunrise/ServerRules/SpaceLaw/SpaceLaw.xml
+
+- type: !PartialOnly guideEntry
+  id: SpaceLawCrimeList
+  text: /ServerInfo/Guidebook/_Sunrise/ServerRules/SpaceLaw/SLCrimeList.xml
+
+- type: !PartialOnly guideEntry
+  id: Security
+  text: /ServerInfo/Guidebook/_Sunrise/Security/Security.xml
+
+- type: !PartialOnly guideEntry
+  id: CriminalRecords
+  text: /ServerInfo/Guidebook/_Sunrise/Security/CriminalRecords.xml
+
+- type: !PartialOnly guideEntry
+  id: Defusal
+  text: /ServerInfo/Guidebook/_Sunrise/Security/Defusal.xml
+
+- type: !PartialOnly guideEntry
+  id: Forensics
+  text: /ServerInfo/Guidebook/_Sunrise/Security/Forensics.xml
+
+- type: !PartialOnly guideEntry
+  id: DefaultRuleset
+  ruleEntry: false
+
+- type: !PartialOnly guideEntry
+  id: BarsAndCookiesRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/BarsAndCookiesRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: Bartender
+  text: /ServerInfo/Guidebook/_Sunrise/Service/Bartender.xml
+
+- type: !PartialOnly guideEntry
+  id: Botany
+  text: /ServerInfo/Guidebook/_Sunrise/Service/Botany.xml
+
+- type: !PartialOnly guideEntry
+  id: BreadRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/BreadRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: BreakfastRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/BreakfastRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: CakeRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/CakeRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: Chef
+  text: /ServerInfo/Guidebook/_Sunrise/Service/Chef.xml
+
+- type: !PartialOnly guideEntry
+  id: DessertRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/DessertRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: FoodRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/FoodRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: Janitorial
+  text: /ServerInfo/Guidebook/_Sunrise/Service/Janitorial.xml
+
+- type: !PartialOnly guideEntry
+  id: MedicinalRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/MedicinalRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: MothRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/MothRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: OtherRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/OtherRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: PastaRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/PastaRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: PieRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/PieRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: PizzaRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/PizzaRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: SaladRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/SaladRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: SavoryRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/SavoryRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: SecretRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/SecretRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: Service
+  text: /ServerInfo/Guidebook/_Sunrise/Service/Service.xml
+
+- type: !PartialOnly guideEntry
+  id: SoupRecipes
+  text: /ServerInfo/Guidebook/_Sunrise/Service/SoupRecipes.xml
+
+- type: !PartialOnly guideEntry
+  id: Drinks
+  text: /ServerInfo/Guidebook/_Sunrise/ReferenceTables/Drinks.xml
+
+- type: !PartialOnly guideEntry
+  id: Lawsets
+  text: /ServerInfo/Guidebook/_Sunrise/ReferenceTables/Lawsets.xml
+
+# Misc
+
+- type: !PartialOnly siliconLawset
+  id: SecurityLawset
+  name: lawset-security-name
+
+- type: !PartialOnly siliconLawset
+  id: SecurityLawsetAiAssigned
+  name: lawset-security-ai-assigned-name
+
+- type: !PartialOnly siliconLawset
+  id: PeaceLawset
+  name: lawset-peace-name
+
+- type: !PartialOnly siliconLawset
+  id: PeaceLawsetAiAssigned
+  name: lawset-peace-ai-assigned-name
+
+- type: !PartialOnly siliconLawset
+  id: ERTStatic
+  name: lawset-ert-static-name
+
+- type: !PartialOnly siliconLawset
+  id: DeathSquadLawset
+  name: lawset-deathsquad-name
+
+- type: !PartialOnly siliconLawset
+  id: ERTLawset
+  name: lawset-ert-name

@@ -1,0 +1,400 @@
+<Document>
+  # Корпоративный закон: Справочник статей
+  Сводная таблица статей Корпоративного закона по категориям тяжести (`1XX`–`6XX`) и кодам правонарушений (`01`–`10`).
+
+  ## Таблица статей
+  <Table Columns="7">
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Код
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        1XX
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        2XX
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        3XX
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        4XX
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        5XX
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        6XX
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        01
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Нарушение дифференциации отдела
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Проникновение в отдел со взломом
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Проникновение в стратегическую точку
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Проникновение в стратегическую точку со взломом
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Проникновение в защищённую стратегическую точку
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        02
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Халатность
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Мелкий саботаж
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Грубая халатность
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Саботаж
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Особо крупный саботаж
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        03
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Аморальное поведение
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Нанесение лёгких увечий
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Нанесение серьёзных увечий
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Нанесение увечий должностному лицу
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Убийство
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Убийство высокопоставленного лица
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        04
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Злоупотребление экипировкой
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Владение самодельным/холодным вооружением
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Владение нелетальным вооружением
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Владение самодельным огнестрельным оружием
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Владение летальным вооружением
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Незаконный оборот летального вооружения
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        05
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Нарушение правил радиосвязи
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Оскорбление высокопоставленных лиц
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Сопротивление органам власти
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Призыв к мятежу
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Мятеж
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        06
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Хранение наркотических веществ
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Изготовление наркотических веществ
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Распространение наркотических веществ
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Хранение контрабанды
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Распространение контрабанды
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Владение вражеским снаряжением
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        07
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Разглашение личной информации
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Домогательство
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Похищение
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Изнасилование
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Похищение высокопоставленных лиц
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        08
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Жестокое обращение с животными
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Повреждение борга станции
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Особо жестокое обращение с животными
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Повреждения стратегически важных боргов станции
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Уничтожение борга станции
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Уничтожение тела
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        09
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Порча имущества
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Мелкая кража
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Кража
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Грабёж
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Крупная кража
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Особая кража
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        10
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3d5233">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#7d7a32">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#8f5032">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#752b2b">
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        ---
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2">
+        Несанкционированное изменение ДНК
+      </Box>
+    </ColorBox>
+  </Table>
+</Document>

@@ -5,7 +5,7 @@
   <Box>
     <GuideEntityEmbed Entity="GasVentScrubber"/>
   </Box>
-  Для работы воздушному скрубберу требуется [textlink="питание" link="Power"] через ближайший [textlink="LV-кабель" link="VoltageNetworks"].
+  Для работы воздушному скрубберу требуется [textlink="питание" link="Power"] через ближайший [textlink="НВ-кабель" link="VoltageNetworks"].
 
   По умолчанию воздушный скруббер удаляет из окружающей атмосферы все газы, кроме азота и кислорода. Он продолжит работать так, пока [textlink="привязанная" link="Networking"] [textlink="воздушная сигнализация" link="AirAlarms"] не задаст ему другой режим.
 

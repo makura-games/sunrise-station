@@ -2,10 +2,10 @@
   # Ядерные операторы
 
   <Box>
-    [color=#999999][italic]"OPERATIVES STANDBY. YOUR OBJECTIVES ARE SIMPLE.[/italic][/color]
+    [color=#999999][italic]"ОПЕРАТИВНИКИ, ГОТОВНОСТЬ. ВАШИ ЦЕЛИ ПРОСТЫ: ДОСТАВЬТЕ ЗАРЯД И ЭВАКУИРУЙТЕСЬ ДО ЕГО ДЕТОНАЦИИ. [/italic][/color]
   </Box>
   <Box>
-    [color=#999999][italic]DELIVER THE PAYLOAD AND GET OUT BEFORE THE PAYLOAD DETONATES. BEGIN MISSION."[/italic][/color]
+    [color=#999999][italic]ПРИСТУПАЙТЕ К МИССИИ."[/italic][/color]
   </Box>
   <Box>
     <GuideEntityEmbed Entity="PosterContrabandEnlistGorlex" Caption=""/>

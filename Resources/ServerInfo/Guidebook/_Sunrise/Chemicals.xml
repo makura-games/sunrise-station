@@ -1,0 +1,37 @@
+﻿<Document>
+# Химикаты
+
+Химикаты — мощный инструмент, способный вызывать самые разные эффекты при употреблении. Некоторые из них можно получить из растений, заказать через снабжение или синтезировать путём смешивания с другими реагентами.
+
+Знание различных видов химикатов и их свойств крайне важно для лечения травм и предотвращения опасностей.
+
+## Элементы
+<GuideReagentGroupEmbed Group="Elements"/>
+
+## Медикаменты
+<GuideReagentGroupEmbed Group="Medicine"/>
+
+## Наркотики
+<GuideReagentGroupEmbed Group="Narcotics"/>
+
+## Пиротехника
+<GuideReagentGroupEmbed Group="Pyrotechnic"/>
+
+## Токсины
+<GuideReagentGroupEmbed Group="Toxins"/>
+
+## Пищевые реагенты
+<GuideReagentGroupEmbed Group="Foods"/>
+
+## Ботаника
+<GuideReagentGroupEmbed Group="Botanical"/>
+
+## Биологические реагенты
+<GuideReagentGroupEmbed Group="Biological"/>
+
+## Особые
+<GuideReagentGroupEmbed Group="Special"/>
+
+## Прочие
+<GuideReagentGroupEmbed Group="Unknown"/>
+</Document>

@@ -1,0 +1,136 @@
+<Document>
+  # Шаттлостроение
+
+  Постройка собственного шаттла — дело вполне понятное, хоть и довольно затратное, и уложиться в один час бывает непросто.
+
+  Это отличное занятие, если у вас есть много свободного времени и хочется бросить себе интересный вызов.
+
+  ## С чего начать
+  <Box>Обязательные компоненты:</Box>
+  <Box>
+  <GuideEntityEmbed Entity="Thruster"/>
+  <GuideEntityEmbed Entity="Gyroscope"/>
+  <GuideEntityEmbed Entity="ComputerShuttle"/>
+  <GuideEntityEmbed Entity="SubstationBasic"/>
+  <GuideEntityEmbed Entity="PortableGeneratorPacman" Caption="П.А.К.М.А.Н." />
+  </Box>
+  <Box>
+  <GuideEntityEmbed Entity="CableHVStack"/>
+  <GuideEntityEmbed Entity="CableMVStack"/>
+  <GuideEntityEmbed Entity="CableApcStack"/>
+  <GuideEntityEmbed Entity="APCBasic"/>
+  </Box>
+
+  <Box>Дополнительные компоненты:</Box>
+  <Box>
+  <GuideEntityEmbed Entity="AirCanister"/>
+  <GuideEntityEmbed Entity="LightTube" Caption="освещение"/>
+  <GuideEntityEmbed Entity="AirlockGlassShuttle"/>
+  <GuideEntityEmbed Entity="SMESBasic"/>
+  </Box>
+  <Box>
+  <GuideEntityEmbed Entity="MobCorgiIan"/>
+  <GuideEntityEmbed Entity="NuclearBomb"/>
+  </Box>
+
+  ## Основание
+  Для этого этапа вам понадобятся листы стали, металлические стержни и напольная плитка (по желанию).
+
+  <Box>
+    <GuideEntityEmbed Entity="SheetSteel" Caption=""/>
+    <GuideEntityEmbed Entity="PartRodMetal" Caption=""/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="FloorTileItemSteel" Caption=""/>
+    <GuideEntityEmbed Entity="FloorTileItemDark" Caption=""/>
+    <GuideEntityEmbed Entity="FloorTileItemWhite" Caption=""/>
+  </Box>
+
+  Выйдите в открытый космос, взяв в руки листы стали и металлические стержни, и нажмите на край станции, чтобы начать укладывать решётку.
+
+  Выведите линию решётки примерно на 3–4 тайла в сторону от станции, а затем начните строить из решёток платформу.
+
+  Продолжайте, пока не получите площадку размером минимум 3×3, соединённую со станцией одной перемычкой из решётки.
+
+  Когда основание шаттла будет готово, перекусите кусачками соединительную решётку между вашим новым кораблём и станцией.
+
+  Эта платформа считается отдельной сеткой от станции, поэтому на ней не будет гравитации и она не будет закреплена якорем станции — корабль сможет свободно перемещаться.
+
+  Дальше расширять платформу можно, нажимая стержнями прямо за её край.
+
+  ## Стыковочные узлы
+  Шаттловые шлюзы служат стыковочными узлами, позволяя кораблям безопасно стыковаться со станциями.
+
+  Ориентация стыковочного шлюза крайне важна, так как она определяет, какой именно стороной шаттл будет пристыковываться.
+
+  Небольшой выступ на нижней части шлюза указывает направление стыковки.
+
+  <Box>
+    <GuideEntityEmbed Entity="AirlockShuttle"/>
+    <GuideEntityEmbed Entity="AirlockGlassShuttle"/>
+  </Box>
+
+  ## Управление движением
+  Когда вы придадите корпусу желаемую форму, принесите и установите по краям маневровые двигатели.
+
+  <Box>
+    <GuideEntityEmbed Entity="Thruster" Caption="" Rotation="0"/>
+    <GuideEntityEmbed Entity="Thruster" Caption="" Rotation="90"/>
+    <GuideEntityEmbed Entity="Thruster" Caption="" Rotation="180"/>
+    <GuideEntityEmbed Entity="Thruster" Caption="" Rotation="270"/>
+  </Box>
+
+  Лучше всего поставить четыре двигателя — по одному с каждой стороны платформы, чтобы иметь возможность лететь в любом направлении.
+
+  Сопла двигателей должны смотреть наружу в открытый космос: двигатель не заработает, если перед соплом находится какой-либо тайл.
+  Поворачивать двигатели — даже уже прикрученные — можно клавишами [color=yellow][bold][keybind="RotateObjectClockwise"][/bold][/color] (по часовой стрелке) или [color=yellow][bold][keybind="RotateObjectCounterclockwise"][/bold][/color] (против часовой стрелки).
+
+  Включать и отключать двигатели можно нажатием [color=yellow][bold][keybind="Use"][/bold][/color] пустой рукой или клавишей [color=yellow][bold][keybind="ActivateItemInWorld"][/bold][/color].
+
+  ## Управление вращением
+  Теперь, когда у вас есть тяга во все стороны, установите гироскоп для управления поворотами корабля.
+
+  <Box>
+    <GuideEntityEmbed Entity="Gyroscope"/>
+  </Box>
+  Место установки гироскопа не так критично, как у двигателей, но лучше поставить его туда, где к нему удобно подойти и подвести питание.
+
+  Учтите, что для кораблей с большой массой может понадобиться несколько гироскопов, чтобы шаттл поворачивался достаточно быстро.
+
+  ## Электроснабжение
+  Когда все системы установлены, их нужно запитать.
+
+  Для небольших шаттлов отлично подойдёт портативный генератор типа М.Л.П.А.К.М.А.Н. Он сразу выдаёт напряжение НВ, так что вам не придётся возиться с трансформаторами и подстанциями.
+  Кроме того, сварочное топливо для него легко найти в технических тоннелях.
+
+  <Box HorizontalAlignment="Stretch">
+    <Box>
+      <GuideEntityEmbed Entity="PortableGeneratorJrPacman" Caption="М.Л.П.А.К.М.А.Н."/>
+    </Box>
+    <Box>
+      <GuideEntityEmbed Entity="WeldingFuelTankFull"/>
+    </Box>
+  </Box>
+
+  Впрочем, на некоторых станциях доступны куда более мощные и компактные решения — например, ВСУ шаттла или стационарный генератор.
+  Они выдают высокое напряжение (ВВ), которое потребуется понизить до среднего (СВ) и низкого (НВ).
+  К счастью, на таких станциях обычно есть настенные платы подстанций как раз для этой цели.
+
+  <Box HorizontalAlignment="Stretch">
+    <Box>
+      <GuideEntityEmbed Entity="GeneratorWallmountAPU"/>
+    </Box>
+    <Box>
+      <GuideEntityEmbed Entity="GeneratorBasic15kW"/>
+    </Box>
+    <Box>
+      <GuideEntityEmbed Entity="SubstationWallBasic"/>
+    </Box>
+  </Box>
+
+  ## Пилотирование
+  Наконец, установите консоль управления шаттлом в любом удобном месте и убедитесь, что все двигатели и гироскопы получают питание (не забудьте проложить кабели СВ и НВ!).
+  Если всё подключено верно — поздравляем! У вас есть полностью рабочий шаттл!
+
+  Обустройство жилого отсека и придание кораблю красивого вида остаётся на усмотрение автора.
+</Document>

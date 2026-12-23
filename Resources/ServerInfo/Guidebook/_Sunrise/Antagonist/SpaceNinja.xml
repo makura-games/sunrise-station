@@ -1,8 +1,8 @@
 <Document>
   # Космический ниндзя
-  
+
   <Box>
-    [color=#999999][italic]"Spider of the night, silent is my bite."[/italic][/color]
+    [color=#999999][italic]"Я — паук ночной, и бесшумен укус мой."[/italic][/color]
   </Box>
 
   Вы — элитный наёмник, которого [color=#66FF00]Клан Пауков[/color] отправил посеять хаос на станции. Вы экипированы так, чтобы действовать тихо — но смертельно.
@@ -18,9 +18,9 @@
     <GuideEntityEmbed Entity="JetpackBlack"/>
     <GuideEntityEmbed Entity="PinpointerStation"/>
   </Box>
-  
+
   ## Ваш костюм
-  
+
   <Box>
     <GuideEntityEmbed Entity="ClothingEyesVisorNinja" Caption="your visor"/>
     <GuideEntityEmbed Entity="ClothingOuterSuitSpaceNinja" Caption="your suit"/>
@@ -63,11 +63,11 @@
   Когда катан в руках, вы можете [color=cyan]телепортироваться[/color] в любое видимое место, [bold]включая окна[/bold]. Затраты на «бросок» восстанавливаются медленно, так что держите пару зарядов в запасе для быстрого отхода.
 
   ## Заряд клана пауков
-  
+
   <Box>
     <GuideEntityEmbed Entity="SpiderCharge"/>
   </Box>
-  
+
   Это [color=cyan]модифицированный C-4[/color], который лежит в кармане. Он даёт мощный взрыв, но [bold]его нужно установить прямо в цели[/bold] — это и есть одна из ваших задач.
 
   Он не активируется вручную, так что прикрепите его к стене или мебели, которая не будет случайно подожжена. Выбирайте место осторожно: его нельзя снять.
