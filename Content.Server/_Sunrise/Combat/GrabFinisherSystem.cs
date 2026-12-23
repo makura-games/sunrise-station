@@ -53,6 +53,12 @@ public sealed partial class GrabFinisherSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<MeleeWeaponComponent, MeleeHitEvent>(OnMeleeHit);
+        SubscribeLocalEvent<GrabFinisherThrownWeaponComponent, StopThrowEvent>(OnFinisherThrowStopped);
+    }
+
+    private void OnFinisherThrowStopped(Entity<GrabFinisherThrownWeaponComponent> ent, ref StopThrowEvent args)
+    {
+        RemCompDeferred<GrabFinisherThrownWeaponComponent>(ent);
     }
 
     private void OnMeleeHit(Entity<MeleeWeaponComponent> ent, ref MeleeHitEvent args)
@@ -111,7 +117,11 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             if (weaponDirection.LengthSquared() < 0.001f)
                 weaponDirection = direction;
 
-            _throwing.TryThrow(weapon, weaponDirection, 10f, user, pushbackRatio: 0f, compensateFriction: false);
+            if (_throwing.TryThrow(weapon, weaponDirection, 10f, user, pushbackRatio: 0f, compensateFriction: false))
+            {
+                var finisherThrow = EnsureComp<GrabFinisherThrownWeaponComponent>(weapon);
+                finisherThrow.Target = target;
+            }
         }
         _stun.TryKnockdown(target, TimeSpan.FromSeconds(2), force: true, drop: false);
         if (!spear)

@@ -3,7 +3,6 @@ using Content.Shared._Sunrise.Combat;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
-using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Throwing;
 
@@ -24,13 +23,8 @@ public abstract partial class SharedMeleeWeaponSystem
             : 1f;
         var fraction = MathF.Min(0.25f, 0.2f * advantage * protection);
 
-        // Прерываем удержание, но не выбрасываем активный предмет.
-        if (TryComp<PullerComponent>(target, out var puller) && puller.Pulling is { } victim
-            && TryComp<PullableComponent>(victim, out var pulled))
-            _shovePulling.TryStopPull(victim, pulled, target);
-
         var direction = TransformSystem.GetWorldPosition(target) - TransformSystem.GetWorldPosition(user);
-        if (direction.LengthSquared() > 0.0001f && !_shovePulling.IsPulled(target)
+        if (direction.LengthSquared() > 0.0001f && !_shovePulling.IsPulled(target) && !_shovePulling.IsPulling(target)
             && (!TryComp<BuckleComponent>(target, out var buckle) || !buckle.Buckled))
         {
             if (_shoveThrowing.TryThrow(target, direction.Normalized() * (0.65f * advantage), 4f, user,
