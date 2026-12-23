@@ -244,6 +244,7 @@ public abstract partial class SharedSurgerySystem
             return;
         }
 
+        // Sunrise added start - локализация сообщения о начале хирургического этапа
         if (_net.IsServer && TryComp(step, out MetaDataComponent? meta))
         {
             var message = Loc.GetString("surgery-step-start",
@@ -251,6 +252,7 @@ public abstract partial class SharedSurgerySystem
                 ("step", meta.EntityName.ToLower()));
             _popup.PopupEntity(message, part, PopupType.LargeCaution);
         }
+        // Sunrise added end
 
         var duration = stepComp.Duration;
         float SmallestSuccessRate = 1f;
