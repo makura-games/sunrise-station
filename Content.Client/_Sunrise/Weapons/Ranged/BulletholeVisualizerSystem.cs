@@ -1,8 +1,9 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared._Sunrise.Weapons.Ranged;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Shared.Utility;
+using Robust.Shared.Prototypes;
 using static Content.Shared._Sunrise.Weapons.Ranged.BulletholeComponent;
 
 namespace Content.Client._Sunrise.Weapons.Ranged;
@@ -10,16 +11,11 @@ namespace Content.Client._Sunrise.Weapons.Ranged;
 public sealed partial class BulletholeVisualizerSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
-    private const int HoleSize = 3;
     private const int CellSize = EyeManager.PixelsPerMeter / GridSize;
-    private const int CellPadding = CellSize - HoleSize;
-    private const int JitterSteps = CellPadding + 1;
-    private const float JitterRadius = CellPadding / 2f;
-    private const int JitterSeed = 0;
-    private static readonly (string Key, Vector2 Offset)[] Cells = CreateCells();
-
-    private Texture? _texture;
+    private static readonly string[] LayerKeys =
+        Enumerable.Range(0, GridCellCount).Select(i => $"sunriseBullethole{i}").ToArray();
 
     [SubscribeLocalEvent]
     private void OnAppearanceChange(Entity<BulletholeComponent> ent, ref AppearanceChangeEvent args)
@@ -27,51 +23,53 @@ public sealed partial class BulletholeVisualizerSystem : EntitySystem
         if (args.Sprite is not { } sprite)
             return;
 
-        args.TryGetData<ulong>(BulletholeVisuals.OccupiedCells, out var occupied);
-        var changed = occupied ^ ent.Comp.RenderedCells;
-        while (changed != 0)
-        {
-            var index = BitOperations.TrailingZeroCount(changed);
-            changed &= changed - 1;
-            if (index >= Cells.Length)
-                break;
+        args.TryGetData<BulletholeVisualsData>(BulletholeVisuals.Holes, out var holes);
+        var rendered = ent.Comp.Rendered;
+        if (ReferenceEquals(holes, rendered))
+            return;
 
-            var (key, offset) = Cells[index];
-            if ((occupied & (1UL << index)) == 0)
+        ent.Comp.Rendered = holes;
+        if (rendered != null)
+        {
+            foreach (var impact in rendered.Impacts)
             {
-                _sprite.RemoveLayer((ent.Owner, sprite), key, logMissing: false);
-                continue;
+                if (holes == null || !holes.Impacts.Contains(impact))
+                    _sprite.RemoveLayer((ent.Owner, sprite), LayerKeys[impact.Cell], logMissing: false);
             }
-
-            var layer = _sprite.LayerMapReserve((ent.Owner, sprite), key);
-            _sprite.LayerSetTexture((ent.Owner, sprite), layer, _texture ??= GetHoleTexture());
-            _sprite.LayerSetOffset((ent.Owner, sprite), layer, offset);
         }
 
-        ent.Comp.RenderedCells = occupied;
-    }
+        if (holes == null)
+            return;
 
-    private AtlasTexture GetHoleTexture()
-    {
-        var hole = new SpriteSpecifier.Rsi(new ResPath("_Sunrise/Effects/bulletholes.rsi"), "bullethole");
-        var frame = (AtlasTexture)_sprite.Frame0(hole);
-        var origin = frame.SubRegion.BottomLeft - new Vector2(0, HoleSize);
-        return new AtlasTexture(frame.SourceTexture, UIBox2.FromDimensions(origin, new Vector2(HoleSize)));
-    }
-
-    private static (string Key, Vector2 Offset)[] CreateCells()
-    {
-        // Смещение внутри ячейки скрывает ровные ряды. Все клиенты получают одинаковые координаты.
-        var random = new Random(JitterSeed);
-        var cells = new (string, Vector2)[GridCellCount];
-        for (var i = 0; i < cells.Length; i++)
+        foreach (var impact in holes.Impacts)
         {
-            var cell = new Vector2(i % GridSize, i / GridSize);
-            var jitter = new Vector2(random.Next(JitterSteps), random.Next(JitterSteps)) - new Vector2(JitterRadius);
-            var pixels = (cell - new Vector2(GridCenter)) * CellSize + jitter;
-            cells[i] = ($"sunriseBullethole{i}", pixels / EyeManager.PixelsPerMeter);
+            if (rendered == null || !rendered.Impacts.Contains(impact))
+                AddLayer((ent.Owner, sprite), impact);
         }
+    }
 
-        return cells;
+    private void AddLayer(Entity<SpriteComponent?> wall, BulletholeImpact impact)
+    {
+        if (!_prototype.TryIndex(impact.Mark, out var mark) || mark.Sprites.Count == 0)
+            return;
+
+        // Рисунок и сдвиг зависят только от стены и ячейки, поэтому одинаковы у всех клиентов.
+        var hash = GetHash(GetNetEntity(wall).Id, impact.Cell);
+        var jitter = new Vector2(hash & 1, (hash >> 1) & 1);
+        var cell = new Vector2(impact.Cell % GridSize, impact.Cell / GridSize);
+        var pixels = (cell - new Vector2(GridCenter)) * CellSize + jitter;
+
+        var layer = _sprite.LayerMapReserve(wall, LayerKeys[impact.Cell]);
+        _sprite.LayerSetSprite(wall, layer, mark.Sprites[(int) ((hash >> 2) % (uint) mark.Sprites.Count)]);
+        _sprite.LayerSetOffset(wall, layer, pixels / EyeManager.PixelsPerMeter);
+    }
+
+    private static uint GetHash(int wall, int cell)
+    {
+        // У соседних стен и ячеек близкие номера. Перемешиваем биты, чтобы рисунки не складывались в узор.
+        var hash = (uint)(wall * GridCellCount + cell);
+        hash = (hash ^ (hash >> 16)) * 0x45d9f3b;
+        hash = (hash ^ (hash >> 16)) * 0x45d9f3b;
+        return hash ^ (hash >> 16);
     }
 }

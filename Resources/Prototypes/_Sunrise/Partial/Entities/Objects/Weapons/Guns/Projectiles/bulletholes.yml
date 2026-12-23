@@ -1,0 +1,160 @@
+# Следы попаданий для прототипов Wizden и Starlight. По умолчанию снаряд оставляет SunriseBulletMark.
+
+# Лазеры
+- type: !PartialOnly entity
+  id: BasicHitscanNoBeam
+  components:
+  - type: BulletholeGenerator
+    mark: SunriseLaserMark
+
+- type: !PartialOnly entity
+  id: BulletLaser
+  components:
+  - type: BulletholeGenerator
+    mark: SunriseLaserMark
+
+- type: !PartialOnly entity
+  id: BulletEnergyTurretLaser
+  components:
+  - type: BulletholeGenerator
+    mark: SunriseLaserMark
+
+- type: !PartialOnly entity
+  id: BulletEnergySMGLaser
+  components:
+  - type: BulletholeGenerator
+    mark: SunriseLaserMark
+
+- type: !PartialOnly entity
+  id: EmitterBolt
+  components:
+  - type: BulletholeGenerator
+    mark: SunriseLaserMark
+
+- type: !PartialOnly entity
+  id: WatcherBoltMagmawing
+  components:
+  - type: BulletholeGenerator
+    mark: SunriseLaserMark
+
+# Электричество
+- type: !PartialOnly entity
+  id: TeslaGunBullet
+  components:
+  - type: BulletholeGenerator
+    mark: SunriseElectricMark
+
+# Нелетальные, учебные и бесплотные снаряды не оставляют следов
+- type: !PartialOnly entity
+  id: BaseBulletPractice
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: RedLaserPractice
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: RangeLaser
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: TaserBolt
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BulletTaser
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BulletDisabler
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BulletDisablerPractice
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BulletDisablerSmgBase
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BulletEnergyTurretDisabler
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BulletEnergySMGDisabler
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BulletGrenadeBaton
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: PelletClusterRubber
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BulletCap
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: ProjectileHealingBolt
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: ProjectilePolyboltBase
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: WatcherBolt
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: BasiliskRay
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: ParticlesProjectile
+  components:
+  - type: BulletholeGenerator
+    mark: null
+
+- type: !PartialOnly entity
+  id: AnomalousParticleDelta
+  components:
+  - type: BulletholeGenerator
+    mark: null

@@ -64,6 +64,8 @@
   parent: BulletRifleTraceHeavyPractice
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: SunriseBulletMark
   - type: Projectile
     armorPenetration: 0.25
     damage:

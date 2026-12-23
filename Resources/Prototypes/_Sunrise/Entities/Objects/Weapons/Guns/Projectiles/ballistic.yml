@@ -952,6 +952,8 @@
   parent: [ SunriseBulletStoppingPowerMedium, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: null
   - type: RadarBlip
     color: "#FF6A6A"
     scale: 0.3
@@ -1059,6 +1061,8 @@
   parent: [ SunriseBulletStoppingPowerMagnum, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: null
   - type: Projectile
     armorPenetration: -0.99
     damage:
@@ -1090,6 +1094,8 @@
   parent: [ SunriseBulletStoppingPowerMedium, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: null
   - type: Projectile
     armorPenetration: -0.99
     damage:
@@ -1121,6 +1127,8 @@
   id: XrayLaserBeam
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: SunriseLaserMark
   - type: HitscanReflect
     reflectiveType: None
   - type: ProjectilePierce

@@ -41,6 +41,8 @@
   description: A low-impact shot that leaves a rally marker for pirate raiders.
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: null
   - type: InteractionOutline
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
