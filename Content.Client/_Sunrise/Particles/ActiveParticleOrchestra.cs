@@ -8,7 +8,7 @@ namespace Content.Client._Sunrise.Particles;
 
 /// <summary>
 /// Запущенный оркестр, которым управляет его владелец: группа эмиттеров одного вызова
-/// <see cref="ParticleOrchestraSystem.Start(ParticleOrchestraSpecifier,EntityUid,EntityUid?,Vector2,ParticleRuntimeOverrides?,Vector2)"/>.
+/// <see cref="ParticleOrchestraSystem.Start"/>.
 /// </summary>
 public sealed class ActiveParticleOrchestra
 {

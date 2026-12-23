@@ -88,7 +88,7 @@ public sealed partial class ParticleSystem
         {
             // Последний шаг эмитит только до конца длительности, а не весь dt.
             var emitDt = finishing ? Math.Max(0f, duration - previousAge) : dt;
-            EmitContinuous(emitter, emitDt, eyeAngle, duration, emissionRate, scaledMax, globalBudget);
+            EmitContinuous(emitter, emitDt, eyeAngle, duration, emissionRate * qualityMultiplier, scaledMax, globalBudget);
         }
 
         if (finishing)
@@ -155,6 +155,12 @@ public sealed partial class ParticleSystem
             return;
         }
 
+        if (emitter.EmitDirection is { } emitDirection)
+        {
+            emitter.EffectiveEmitAngle = WorldDirectionToEmitAngle(emitDirection, eyeAngle);
+            return;
+        }
+
         var velocityDirection = emitter.Proto.DirectionMode switch
         {
             ParticleEmissionDirectionMode.EmitterVelocity => emitter.EmitterVelocity,
@@ -168,7 +174,7 @@ public sealed partial class ParticleSystem
     }
 
     // Угол эмиссии отсчитывается от направления «вверх по экрану».
-    internal static float WorldDirectionToEmitAngle(Vector2 worldDirection, float eyeAngle)
+    private static float WorldDirectionToEmitAngle(Vector2 worldDirection, float eyeAngle)
     {
         var screen = WorldToScreen(worldDirection, eyeAngle);
         return MathF.Atan2(screen.X, screen.Y);
@@ -259,6 +265,7 @@ public sealed partial class ParticleSystem
         if (proto.DirectionMode is ParticleEmissionDirectionMode.RadialOutward or ParticleEmissionDirectionMode.RadialInward &&
             emitter.TargetPosition == null &&
             overrides?.EmitAngle == null &&
+            emitter.EmitDirection == null &&
             particle.LocalOffset.LengthSquared() > MinDirectionLengthSquared)
         {
             // Радиальное направление зависит от точки, выбранной на форме эмиссии.
@@ -324,10 +331,10 @@ public sealed partial class ParticleSystem
         {
             var currentSpeed = particle.Velocity.Length();
             if (currentSpeed > 0f)
-            {
-                var curveSpeed = CompiledParticleEffect.Sample(speedSamples, ageRatio) * particle.SpawnSpeed;
-                particle.Velocity = particle.Velocity / currentSpeed * curveSpeed;
-            }
+                particle.Direction = particle.Velocity / currentSpeed;
+
+            var curveSpeed = CompiledParticleEffect.Sample(speedSamples, ageRatio) * particle.SpawnSpeed;
+            particle.Velocity = particle.Direction * curveSpeed;
         }
 
         if (step.TerminalSpeed > 0f)
@@ -396,7 +403,7 @@ public sealed partial class ParticleSystem
         }
 
         emitter.Suppressed = attachedEntity is { } hidden &&
-                             IsPersistentEmitter(emitter.Proto, emitter.Overrides) &&
+                             emitter.Proto.IsPersistentWith(emitter.Overrides) &&
                              IsHiddenInContainer(hidden);
 
         // Скорость из физики не дрожит между кадрами, в отличие от разницы позиций.

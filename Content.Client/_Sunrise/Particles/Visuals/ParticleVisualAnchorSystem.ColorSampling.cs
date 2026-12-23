@@ -23,7 +23,7 @@ public sealed partial class ParticleVisualAnchorSystem
     /// <summary>Сколько палитр кадров хранится, прежде чем кэш сбрасывается целиком.</summary>
     private const int MaxCachedPalettes = 512;
 
-    private readonly Dictionary<SpriteFramePaletteKey, SpritePaletteEntry[]?> _spritePaletteCache = [];
+    private readonly Dictionary<AtlasTexture, SpritePaletteEntry[]?> _spritePaletteCache = [];
     private readonly Dictionary<int, DominantColorBucket> _dominantColorBuckets = [];
 
     /// <summary>
@@ -122,21 +122,16 @@ public sealed partial class ParticleVisualAnchorSystem
         out SpritePaletteEntry[] palette)
     {
         palette = [];
-        if (texture is not AtlasTexture atlas ||
-            state.StateId.Name is not { } stateName ||
-            !TryGetRelativeFrameIndex(state, atlas, out var frameIndex))
-        {
+        if (texture is not AtlasTexture frame)
             return false;
-        }
 
-        var key = new SpriteFramePaletteKey(state.RSI.Path, stateName, frameIndex);
-        if (!_spritePaletteCache.TryGetValue(key, out var cached))
+        if (!_spritePaletteCache.TryGetValue(frame, out var cached))
         {
             if (_spritePaletteCache.Count >= MaxCachedPalettes)
                 _spritePaletteCache.Clear();
 
-            cached = LoadFramePalette(state, atlas, frameIndex);
-            _spritePaletteCache[key] = cached;
+            LoadStatePalettes(state);
+            _spritePaletteCache.TryGetValue(frame, out cached);
         }
 
         if (cached == null)
@@ -146,23 +141,27 @@ public sealed partial class ParticleVisualAnchorSystem
         return true;
     }
 
-    // Движок не отдаёт пиксели текстуры без чтения с видеокарты, поэтому кадр декодируется из исходного файла.
-    private SpritePaletteEntry[]? LoadFramePalette(RSI.State state, AtlasTexture atlas, int frameIndex)
+    // Движок не отдаёт пиксели текстуры без чтения с видеокарты, поэтому состояние декодируется из исходного файла.
+    private void LoadStatePalettes(RSI.State state)
     {
+        // Неудача тоже запоминается, чтобы не читать файл повторно.
+        foreach (var frame in EnumerateFrames(state))
+            _spritePaletteCache[frame] = null;
+
         try
         {
-            return DecodeFramePalette(state, atlas, frameIndex);
+            DecodeStatePalettes(state);
         }
         catch (Exception e)
         {
             Log.Warning($"Failed to read sprite colors of state '{state.StateId.Name}' in '{state.RSI.Path}': {e.Message}");
-            return null;
         }
     }
 
-    private SpritePaletteEntry[]? DecodeFramePalette(RSI.State state, AtlasTexture atlas, int frameIndex)
+    private void DecodeStatePalettes(RSI.State state)
     {
         var frameSize = state.Size;
+        var layout = GetSheetLayout(state.RSI);
         var statePath = state.RSI.Path / $"{state.StateId.Name}.png";
         if (_resources.TryContentFileRead(statePath, out var stateStream))
         {
@@ -171,24 +170,56 @@ public sealed partial class ParticleVisualAnchorSystem
             {
                 var framesPerRow = image.Width / frameSize.X;
                 if (framesPerRow <= 0)
-                    return null;
+                    return;
 
-                var origin = new Vector2i(
-                    frameIndex % framesPerRow * frameSize.X,
-                    frameIndex / framesPerRow * frameSize.Y);
-                return ExtractPalette(image, origin, frameSize);
+                // Кадры состояния лежат в листе RSI подряд, начиная с первого.
+                var firstIndex = layout.GetIndex(state.Icons[0][0]);
+                foreach (var frame in EnumerateFrames(state))
+                {
+                    var index = layout.GetIndex(frame) - firstIndex;
+                    var origin = new Vector2i(index % framesPerRow, index / framesPerRow) * frameSize;
+                    _spritePaletteCache[frame] = ExtractPalette(image, origin, frameSize);
+                }
+            }
+
+            return;
+        }
+
+        if (!_resources.TryContentFileRead(state.RSI.Path.WithExtension("rsic"), out var sheetStream))
+            return;
+
+        using (sheetStream)
+        using (var image = Image.Load<Rgba32>(sheetStream))
+        {
+            foreach (var frame in EnumerateFrames(state))
+                _spritePaletteCache[frame] = ExtractPalette(image, layout.GetPosition(frame), frameSize);
+        }
+    }
+
+    // Лист RSI может лежать в любом месте общего атласа. Его первый кадр занят всегда, поэтому начало листа — минимум.
+    private static RsiSheetLayout GetSheetLayout(RSI rsi)
+    {
+        var origin = new Vector2i(int.MaxValue, int.MaxValue);
+        var right = 0;
+        foreach (var state in rsi)
+        {
+            foreach (var frame in EnumerateFrames(state))
+            {
+                var position = (Vector2i)frame.SubRegion.TopLeft;
+                origin = Vector2i.ComponentMin(origin, position);
+                right = Math.Max(right, position.X);
             }
         }
 
-        var compiledPath = state.RSI.Path.WithExtension("rsic");
-        if (!_resources.TryContentFileRead(compiledPath, out var compiledStream))
-            return null;
+        return new RsiSheetLayout(origin, rsi.Size, (right - origin.X) / rsi.Size.X + 1);
+    }
 
-        using (compiledStream)
-        using (var image = Image.Load<Rgba32>(compiledStream))
+    private static IEnumerable<AtlasTexture> EnumerateFrames(RSI.State state)
+    {
+        foreach (var directionFrames in state.Icons)
         {
-            var origin = new Vector2i((int)atlas.SubRegion.Left, (int)atlas.SubRegion.Top);
-            return ExtractPalette(image, origin, frameSize);
+            foreach (var frame in directionFrames)
+                yield return frame;
         }
     }
 
@@ -244,53 +275,20 @@ public sealed partial class ParticleVisualAnchorSystem
         return palette;
     }
 
-    // Номер кадра внутри исходного файла состояния восстанавливается по положению кадра в атласе.
-    private static bool TryGetRelativeFrameIndex(RSI.State state, AtlasTexture current, out int frameIndex)
+    /// <summary>Положение листа RSI внутри текстуры атласа.</summary>
+    private readonly record struct RsiSheetLayout(Vector2i Origin, Vector2i FrameSize, int Columns)
     {
-        frameIndex = 0;
-        if (!TryGetAtlasFrameIndex(current, state.Size, out var currentIndex))
-            return false;
-
-        var firstIndex = int.MaxValue;
-        foreach (var directionFrames in state.Icons)
+        public Vector2i GetPosition(AtlasTexture frame)
         {
-            foreach (var frame in directionFrames)
-            {
-                if (frame is not AtlasTexture atlas ||
-                    !ReferenceEquals(atlas.SourceTexture, current.SourceTexture) ||
-                    !TryGetAtlasFrameIndex(atlas, state.Size, out var atlasIndex))
-                {
-                    continue;
-                }
-
-                firstIndex = Math.Min(firstIndex, atlasIndex);
-            }
+            return (Vector2i)frame.SubRegion.TopLeft - Origin;
         }
 
-        if (firstIndex == int.MaxValue || currentIndex < firstIndex)
-            return false;
-
-        frameIndex = currentIndex - firstIndex;
-        return true;
+        public int GetIndex(AtlasTexture frame)
+        {
+            var position = GetPosition(frame);
+            return position.Y / FrameSize.Y * Columns + position.X / FrameSize.X;
+        }
     }
-
-    private static bool TryGetAtlasFrameIndex(AtlasTexture texture, Vector2i frameSize, out int frameIndex)
-    {
-        frameIndex = 0;
-        if (frameSize.X <= 0 || frameSize.Y <= 0)
-            return false;
-
-        var framesPerRow = texture.SourceTexture.Width / frameSize.X;
-        if (framesPerRow <= 0)
-            return false;
-
-        var column = (int)texture.SubRegion.Left / frameSize.X;
-        var row = (int)texture.SubRegion.Top / frameSize.Y;
-        frameIndex = row * framesPerRow + column;
-        return true;
-    }
-
-    private readonly record struct SpriteFramePaletteKey(ResPath RsiPath, string State, int FrameIndex);
 
     private readonly record struct SpritePaletteEntry(Color Color, int Count);
 

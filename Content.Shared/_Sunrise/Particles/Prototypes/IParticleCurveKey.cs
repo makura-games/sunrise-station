@@ -1,4 +1,3 @@
-
 namespace Content.Shared._Sunrise.Particles.Prototypes;
 
 /// <summary>

@@ -52,6 +52,26 @@ public sealed class ParticleOnTriggerPrototypeTest : GameTest
           parent: SunriseTestParticleBurst
           subEmitterOnDeath: SunriseTestParticleCycleA
 
+        - type: particleEffect
+          id: SunriseTestParticleDeepA
+          parent: SunriseTestParticleBurst
+          subEmitterOnDeath: SunriseTestParticleDeepB
+
+        - type: particleEffect
+          id: SunriseTestParticleDeepB
+          parent: SunriseTestParticleBurst
+          subEmitterOnDeath: SunriseTestParticleDeepC
+
+        - type: particleEffect
+          id: SunriseTestParticleDeepC
+          parent: SunriseTestParticleBurst
+          subEmitterOnDeath: SunriseTestParticleDeepD
+
+        - type: particleEffect
+          id: SunriseTestParticleDeepD
+          parent: SunriseTestParticleBurst
+          subEmitterOnDeath: SunriseTestParticleBurst
+
         - type: particleOrchestra
           id: SunriseTestParticleOneShot
           layers:
@@ -101,6 +121,7 @@ public sealed class ParticleOnTriggerPrototypeTest : GameTest
     /// <summary>Проверяются обе ветки графа дочерних эффектов, включая переходы между ними.</summary>
     [TestCase("SunriseTestParticleCycleA", "cyclic")]
     [TestCase("SunriseTestParticlePersistentChild", "persistent")]
+    [TestCase("SunriseTestParticleDeepA", "deeper")]
     [RunOnSide(Side.Server)]
     public void InvalidSubEmitterChainIsRejected(string effect, string reason)
     {

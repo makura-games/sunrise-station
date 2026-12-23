@@ -22,6 +22,15 @@ public enum ParticleVisualColorSource : byte
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class ParticleOrchestraSpecifier
 {
+    public ParticleOrchestraSpecifier()
+    {
+    }
+
+    public ParticleOrchestraSpecifier(ProtoId<ParticleOrchestraPrototype> orchestra)
+    {
+        Orchestra = orchestra;
+    }
+
     /// <summary>Оркестр, который нужно запустить.</summary>
     [DataField(required: true)]
     public ProtoId<ParticleOrchestraPrototype> Orchestra;

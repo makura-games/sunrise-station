@@ -1,5 +1,4 @@
 using Content.Shared.Trigger.Components.Effects;
-using Content.Shared._Sunrise.Particles;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared._Sunrise.Particles.Components;

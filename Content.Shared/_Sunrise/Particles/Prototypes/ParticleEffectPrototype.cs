@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Shared._Sunrise.Particles;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 using Robust.Shared.Utility;
@@ -426,5 +425,15 @@ public sealed partial class ParticleEffectPrototype : IPrototype, IInheritingPro
     /// <summary>
     /// Эмиттер без конечной длительности: сам не остановится, ему нужен владелец, который его выключит.
     /// </summary>
-    public bool IsPersistent => !Burst && Duration <= TimeSpan.Zero && EmissionRate > 0f;
+    public bool IsPersistent => IsPersistentWith(null);
+
+    /// <summary>
+    /// Проверяет <see cref="IsPersistent"/> с учётом переопределённых длительности и темпа эмиссии.
+    /// </summary>
+    public bool IsPersistentWith(ParticleRuntimeOverrides? overrides)
+    {
+        var duration = overrides?.Duration ?? Duration;
+        var emissionRate = overrides?.EmissionRate ?? EmissionRate;
+        return !Burst && duration <= TimeSpan.Zero && emissionRate > 0f;
+    }
 }

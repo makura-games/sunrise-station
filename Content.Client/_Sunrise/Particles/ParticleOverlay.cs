@@ -38,6 +38,7 @@ public sealed partial class ParticleOverlay : Overlay
         var cosR = MathF.Cos(-eyeAngle);
         var sinR = MathF.Sin(-eyeAngle);
         var particleBounds = args.WorldBounds.Enlarged(ParticleSystem.EmitterCullMargin);
+        _system.AddDrawnView(new ParticleSystem.ParticleView(mapId, particleBounds, eyeAngle));
 
         _sortBuffer.Clear();
         foreach (var emitter in _system.Emitters)

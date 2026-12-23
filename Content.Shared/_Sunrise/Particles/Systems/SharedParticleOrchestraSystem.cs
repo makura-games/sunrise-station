@@ -66,27 +66,6 @@ public abstract partial class SharedParticleOrchestraSystem : EntitySystem
     }
 
     /// <summary>
-    /// Запускает оркестр с предсказанием по идентификатору и параметрам, заданным в коде.
-    /// </summary>
-    public bool PlayPredicted(
-        ProtoId<ParticleOrchestraPrototype> orchestra,
-        EntityUid source,
-        EntityUid? user,
-        EntityUid? target = null,
-        Vector2 movement = default,
-        Color? colorOverride = null,
-        float intensity = 1f,
-        MapCoordinates? coordinates = null,
-        ParticleVisualColorSource colorSource = ParticleVisualColorSource.None,
-        Color? fallbackColor = null,
-        Vector2 spawnOffset = default,
-        int predictionKey = 0)
-    {
-        var specifier = CreateSpecifier(orchestra, colorOverride, intensity, colorSource, fallbackColor, spawnOffset);
-        return PlayPredicted(specifier, source, user, target, movement, coordinates, predictionKey);
-    }
-
-    /// <summary>
     /// Воспроизводит эффект на предсказывающем клиенте или рассылает серверное событие.
     /// </summary>
     protected abstract void PlayPredictedResolved(
@@ -122,25 +101,5 @@ public abstract partial class SharedParticleOrchestraSystem : EntitySystem
             Log.Error($"Particle orchestra '{orchestra}' cannot be played as one-shot: {error}");
 
         return valid;
-    }
-
-    /// <summary>Собирает настройки для перегрузок, принимающих отдельные параметры запуска.</summary>
-    protected static ParticleOrchestraSpecifier CreateSpecifier(
-        ProtoId<ParticleOrchestraPrototype> orchestra,
-        Color? colorOverride,
-        float intensity,
-        ParticleVisualColorSource colorSource,
-        Color? fallbackColor,
-        Vector2 spawnOffset)
-    {
-        return new ParticleOrchestraSpecifier
-        {
-            Orchestra = orchestra,
-            ColorOverride = colorOverride,
-            Intensity = intensity,
-            ColorSource = colorSource,
-            FallbackColor = fallbackColor,
-            SpawnOffset = spawnOffset,
-        };
     }
 }

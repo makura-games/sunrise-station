@@ -19,6 +19,9 @@ public sealed class ParticleData
     /// <summary>Скорость в экранных координатах.</summary>
     public Vector2 Velocity;
 
+    /// <summary>Последнее ненулевое направление скорости, нужно кривой скорости с нулевыми участками.</summary>
+    public Vector2 Direction;
+
     /// <summary>Возраст в секундах.</summary>
     public float Age;
 
@@ -54,6 +57,7 @@ public sealed class ParticleData
         LocalOffset = default;
         SpawnOrigin = default;
         Velocity = default;
+        Direction = default;
         Age = 0f;
         Lifetime = 1f;
         SpawnSpeed = 0f;

@@ -5,7 +5,6 @@ using Robust.Client.Graphics;
 using Robust.Client.Utility;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
-using Robust.Shared.Maths;
 
 namespace Content.Client._Sunrise.Particles;
 
@@ -98,17 +97,6 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
         var localPoint = localCenter + direction * edgeScale;
         var worldPoint = bounds.Origin + bounds.Rotation.RotateVec(localPoint - bounds.Origin);
         return worldPoint - coordinates.Position;
-    }
-
-    /// <summary>
-    /// Переводит мировое направление в угол эмиссии, где ноль направлен вверх по экрану.
-    /// </summary>
-    public Angle GetEmitAngle(Vector2 worldDirection)
-    {
-        if (worldDirection.LengthSquared() < ParticleSystem.MinDirectionLengthSquared)
-            return Angle.Zero;
-
-        return new Angle(ParticleSystem.WorldDirectionToEmitAngle(worldDirection, (float)_eye.CurrentEye.Rotation));
     }
 
     /// <summary>

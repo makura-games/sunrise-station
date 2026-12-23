@@ -1,5 +1,3 @@
-using Content.Shared._Sunrise.Particles;
-
 namespace Content.Shared._Sunrise.Particles.Components;
 
 /// <summary>

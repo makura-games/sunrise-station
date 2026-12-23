@@ -1,11 +1,9 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Particles;
 using Content.Shared._Sunrise.Particles.Events;
-using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared._Sunrise.Particles.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Particles;
@@ -34,58 +32,32 @@ public sealed partial class ParticleOrchestraSystem : SharedParticleOrchestraSys
     /// </summary>
     /// <param name="recipients">Получатели вместо игроков в PVS.</param>
     public void Play(
-        ProtoId<ParticleOrchestraPrototype> orchestra,
+        ParticleOrchestraSpecifier specifier,
         EntityUid source,
         EntityUid? target = null,
         Vector2 movement = default,
-        Color? colorOverride = null,
-        float intensity = 1f,
-        ParticleVisualColorSource colorSource = ParticleVisualColorSource.None,
-        Color? fallbackColor = null,
-        Vector2 spawnOffset = default,
         Filter? recipients = null)
     {
         if (TerminatingOrDeleted(source))
             return;
 
-        PlayAt(
-            orchestra,
-            TransformSystem.GetMapCoordinates(source),
-            source,
-            target,
-            movement,
-            colorOverride,
-            intensity,
-            colorSource,
-            fallbackColor,
-            spawnOffset,
-            recipients);
+        PlayAt(specifier, TransformSystem.GetMapCoordinates(source), source, target, movement, recipients);
     }
 
     /// <summary>
     /// Проигрывает одноразовый оркестр в точке карты; источник и цель остаются контекстом для слоёв.
     /// </summary>
     /// <param name="recipients">Получатели вместо игроков в PVS.</param>
-    /// <param name="predictedBy">Игрок, чей клиент мог проиграть оркестр предсказанием и пропустит эту копию.</param>
-    /// <param name="predictionKey">Ключ запуска, совпадающий с ключом на предсказывающем клиенте.</param>
     public void PlayAt(
-        ProtoId<ParticleOrchestraPrototype> orchestra,
+        ParticleOrchestraSpecifier specifier,
         MapCoordinates coordinates,
         EntityUid? source = null,
         EntityUid? target = null,
         Vector2 movement = default,
-        Color? colorOverride = null,
-        float intensity = 1f,
-        ParticleVisualColorSource colorSource = ParticleVisualColorSource.None,
-        Color? fallbackColor = null,
-        Vector2 spawnOffset = default,
-        Filter? recipients = null,
-        EntityUid? predictedBy = null,
-        int predictionKey = 0)
+        Filter? recipients = null)
     {
-        var specifier = CreateSpecifier(orchestra, colorOverride, intensity, colorSource, fallbackColor, spawnOffset);
         if (CanPlayOneShot(specifier))
-            SendOrchestra(specifier, coordinates, source, target, movement, recipients, predictedBy, predictionKey);
+            SendOrchestra(specifier, coordinates, source, target, movement, recipients, predictedBy: null, predictionKey: 0);
     }
 
     private void SendOrchestra(

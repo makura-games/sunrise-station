@@ -175,18 +175,14 @@ public sealed partial class ParticleSystem
             RecycleEmitterAt(emitterIndex);
     }
 
-    private static float NormalizeIntensity(float intensity)
+    /// <summary>
+    /// Приводит интенсивность к допустимому диапазону; нечисловые значения превращаются в ноль.
+    /// </summary>
+    public static float NormalizeIntensity(float intensity)
     {
         return float.IsFinite(intensity)
                 ? Math.Clamp(intensity, 0f, MaxIntensity)
                 : 0f;
-    }
-
-    private static bool IsPersistentEmitter(ParticleEffectPrototype proto, ParticleRuntimeOverrides? overrides)
-    {
-        var duration = overrides?.Duration ?? proto.Duration;
-        var emissionRate = overrides?.EmissionRate ?? proto.EmissionRate;
-        return !proto.Burst && duration <= TimeSpan.Zero && emissionRate > 0f;
     }
 
     private void KillCosmeticParticles()

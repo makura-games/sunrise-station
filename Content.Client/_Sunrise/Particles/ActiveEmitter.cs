@@ -22,7 +22,7 @@ public sealed class ActiveEmitter
     public MapCoordinates MapCoords;
 
     /// <summary>Смещение точки появления частиц от <see cref="MapCoords"/> в мировых координатах.</summary>
-    public Vector2 SpawnOffset => VisualAnchorOffset + AnchorOffset;
+    public Vector2 SpawnOffset => BaseSpawnOffset + AnchorOffset;
 
     // Переопределение заменяет только смещение прототипа. Смещения вызова и якоря независимы.
     internal Vector2 AdditionalSpawnOffset;
@@ -34,8 +34,8 @@ public sealed class ActiveEmitter
     /// <summary>Точка привязки на спрайте <see cref="AttachedEntity"/>, пересчитывается каждый кадр.</summary>
     public ParticleVisualAnchor? VisualAnchor;
 
-    /// <summary>Смещение в мировых координатах поверх вычисленной <see cref="VisualAnchor"/>.</summary>
-    public Vector2 VisualAnchorOffset => (Overrides?.SpawnOffset ?? Proto.SpawnOffset) + AdditionalSpawnOffset;
+    /// <summary>Смещение эффекта и вызова в мировых координатах, без <see cref="VisualAnchor"/>.</summary>
+    public Vector2 BaseSpawnOffset => (Overrides?.SpawnOffset ?? Proto.SpawnOffset) + AdditionalSpawnOffset;
 
     /// <summary>Боковое смещение в координатах спрайта, передаётся точке привязки.</summary>
     public float VisualAnchorLateralOffset;
@@ -75,6 +75,9 @@ public sealed class ActiveEmitter
 
     /// <summary>Мировая точка, на которую направлена эмиссия.</summary>
     public Vector2? TargetPosition;
+
+    /// <summary>Мировое направление эмиссии, если нет ни <see cref="TargetPosition"/>, ни переопределённого угла.</summary>
+    public Vector2? EmitDirection;
 
     /// <summary>Итоговый угол эмиссии в радианах.</summary>
     public float EffectiveEmitAngle;

@@ -8,6 +8,9 @@ namespace Content.Shared._Sunrise.Particles;
 /// </summary>
 public static class ParticleOrchestraValidator
 {
+    /// <summary>Предел вложенности дочерних эмиттеров, у корневого эффекта глубина 0.</summary>
+    public const int MaxSubEmitterDepth = 3;
+
     /// <summary>
     /// Проверяет, что оркестр и все его дочерние эмиттеры завершаются без внешней остановки.
     /// </summary>
@@ -23,10 +26,9 @@ public static class ParticleOrchestraValidator
         }
 
         var path = new HashSet<ProtoId<ParticleEffectPrototype>>();
-        var validated = new HashSet<ProtoId<ParticleEffectPrototype>>();
         foreach (var layer in orchestra.Layers)
         {
-            if (!TryValidateFinite(prototype, layer.Effect, path, validated, out error))
+            if (!TryValidateFinite(prototype, layer.Effect, path, out error))
                 return false;
         }
 
@@ -50,50 +52,42 @@ public static class ParticleOrchestraValidator
         }
 
         var path = new HashSet<ProtoId<ParticleEffectPrototype>> { effectId };
-        var validated = new HashSet<ProtoId<ParticleEffectPrototype>>();
-        return TryValidateChildren(prototype, effect, path, validated, out error);
+        return TryValidateChildren(prototype, effect, path, out error);
     }
 
     private static bool TryValidateFinite(
         IPrototypeManager prototype,
         ProtoId<ParticleEffectPrototype> effectId,
         HashSet<ProtoId<ParticleEffectPrototype>> path,
-        HashSet<ProtoId<ParticleEffectPrototype>> validated,
         out string? error)
     {
-        if (validated.Contains(effectId))
-        {
-            error = null;
-            return true;
-        }
-
         if (!prototype.TryIndex(effectId, out var effect))
         {
             error = $"unknown particle effect '{effectId}'";
             return false;
         }
 
-        if (!path.Add(effectId))
+        if (path.Contains(effectId))
         {
             error = $"cyclic sub-emitter chain at '{effectId}'";
             return false;
         }
 
-        bool valid;
+        if (path.Count > MaxSubEmitterDepth)
+        {
+            error = $"sub-emitter chain at '{effectId}' is deeper than {MaxSubEmitterDepth}";
+            return false;
+        }
+
         if (effect.IsPersistent)
         {
             error = $"persistent particle effect '{effectId}' requires an explicit stop lifecycle";
-            valid = false;
-        }
-        else
-        {
-            valid = TryValidateChildren(prototype, effect, path, validated, out error);
+            return false;
         }
 
+        path.Add(effectId);
+        var valid = TryValidateChildren(prototype, effect, path, out error);
         path.Remove(effectId);
-        if (valid)
-            validated.Add(effectId);
-
         return valid;
     }
 
@@ -101,17 +95,16 @@ public static class ParticleOrchestraValidator
         IPrototypeManager prototype,
         ParticleEffectPrototype effect,
         HashSet<ProtoId<ParticleEffectPrototype>> path,
-        HashSet<ProtoId<ParticleEffectPrototype>> validated,
         out string? error)
     {
         if (effect.SubEmitterOnSpawn is { } spawnEffect &&
-            !TryValidateFinite(prototype, spawnEffect, path, validated, out error))
+            !TryValidateFinite(prototype, spawnEffect, path, out error))
         {
             return false;
         }
 
         if (effect.SubEmitterOnDeath is { } deathEffect &&
-            !TryValidateFinite(prototype, deathEffect, path, validated, out error))
+            !TryValidateFinite(prototype, deathEffect, path, out error))
         {
             return false;
         }
